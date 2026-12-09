@@ -18,7 +18,7 @@ Site : https://clementcarre-bionomeex.github.io/exploratheque/ (dépôt public C
 - [x] Cartes : 7 livres (fusionné 09/12), tests/cartes-check.mjs
 - [ ] Labyrinthes : autres méthodes (Aldous-Broder… unicursal)
 - [x] Atelier à blocs des dés (fusionné 09/12) : rayons/probabilites/moteur/atelier-blockly.js, tests/atelier-blocs.cjs
-- [ ] Atelier à blocs des labyrinthes (branche blocs-laby) — en cours
+- [x] Atelier à blocs des labyrinthes (fusionné 09/12) : rayons/labyrinthes/blocs/, 10 programmes, bouton « Voir en blocs » via livreMethode, tests/blocs-laby.cjs
 - [ ] Labyrinthes : Prim, Kruskal, Wilson, Eller, division (branche laby-methodes) — en cours
 - [ ] Labyrinthes bizarres (branche laby-bizarres) — en cours
 
