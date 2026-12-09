@@ -101,30 +101,45 @@ E.forEach((d, i) => egal(`Efron ${i} bat ${(i + 1) % 4}`, duel(d, E[(i + 1) % 4]
   const P = await import('../rayons/probabilites/moteur/programme-des.js');
   const { RECETTES } = await import('../rayons/probabilites/moteur/classiques.js');
   const { calculerRecette } = await import('../rayons/probabilites/moteur/des.js');
-  const T = { t: 'tous' };
-  const red = (f, l = T) => ({ t: 'reduire', f, l });
+  const { prends, calc, garder, siAlors, test, motif } = P;
   for (const [id, r] of Object.entries(RECETTES)) {
     const a = P.preparer(P.recetteVersProgramme(r)).calculer(), b = calculerRecette(r);
     vrai(`atelier : recette ${id} en blocs = moteur`, a.total === b.total && JSON.stringify([...a.comptes]) === JSON.stringify([...b.comptes]));
   }
-  const pgm = { des: [{ n: 3, faces: 6 }], relances: [], resultat: { t: 'op', op: '−', a: { t: 'op', op: '+', a: red('petit'), b: red('grand') }, b: red('milieu') } };
+  const pgm = { des: [{ n: 3, faces: 6 }], relances: [], etapes: [prends('petit'), calc('ajouter', 'grand'), calc('enlever', 'milieu')] };
   vrai('atelier : ligne « 3D6 : petit + grand − moyen »', P.ligne(pgm) === '3D6 : petit + grand − moyen');
+  vrai('atelier : lecture en recette', P.lire(pgm).join(' ').includes('je prends le plus petit dé, puis j\'ajoute le plus grand dé, puis j\'enlève le dé du milieu'));
   const rp = P.preparer(pgm).calculer();
   egal('atelier : 3D6 petit + grand − moyen, 3', rp.chance(3), 13, 54);
+  egal('atelier : 3D6 petit + grand − moyen, 4', rp.chance(4), 13, 54);
   egal('atelier : 3D6 petit + grand − moyen, moyenne', rp.moyenne(), 7, 2);
-  const q = P.preparer({ des: [{ n: 4, faces: 6 }], relances: [], resultat: red('somme', { t: 'garder', k: 3, sens: 'grands', l: T }) }).calculer();
+  const q4 = { des: [{ n: 4, faces: 6 }], relances: [], etapes: [garder(3, 'grands'), prends('somme')] };
+  const q = P.preparer(q4).calculer();
   egal('atelier : 4D6 sans le plus petit, moyenne', q.moyenne(), 15869, 1296);
-  const six = P.preparer({ des: [{ n: 1, faces: 6 }], relances: [{ t: 'tout', fois: 3, c: { t: 'cmp', op: '<', a: { t: 'resultat' }, b: { t: 'nombre', v: 6 } } }], resultat: red('somme') }).calculer();
+  vrai('atelier : ligne 4D6', P.ligne(q4) === '4D6 : garde 3 grands ; somme');
+  const six = P.preparer({ des: [{ n: 1, faces: 6 }], relances: [{ t: 'tout', fois: 3, c: test('acc', undefined, '<', 6) }], etapes: [prends('somme')] }).calculer();
   egal('atelier : D6 relancé 3 fois si < 6, chance du 6', six.chance(6), 671, 1296);
-  const un = P.preparer({ des: [{ n: 1, faces: 6 }], relances: [{ t: 'chaque', op: '=', v: 1, fois: 1 }], resultat: red('somme') }).calculer();
+  const un = P.preparer({ des: [{ n: 1, faces: 6 }], relances: [{ t: 'chaque', op: '=', v: 1, fois: 1 }], etapes: [prends('somme')] }).calculer();
   egal('atelier : D6 en relançant le 1 une fois, chance du 1', un.chance(1), 1, 36);
   egal('atelier : D6 en relançant le 1 une fois, chance du 2', un.chance(2), 7, 36);
+  // si … alors … sinon : un D12 juste avec deux D6
+  const d12 = P.preparer({ des: [{ n: 2, faces: 6 }], relances: [], etapes: [prends('numero', 1), siAlors(test('numero', 2, '≥', 4), [calc('ajouter', 'nombre', 6)])] }).calculer();
+  vrai('atelier : D12 avec deux D6 (si … alors)', d12.valeurs.length === 12 && d12.valeurs.every((v) => d12.chance(v).n === 1 && d12.chance(v).d === 12));
+  const dbl = P.preparer({ des: [{ n: 2, faces: 6 }], relances: [], etapes: [prends('somme'), siAlors(motif('double'), [calc('multiplier', 'nombre', 2)])] }).calculer();
+  egal('atelier : double qui compte double, 24', dbl.chance(24), 1, 36);
+  const nd = P.preparer({ des: [{ n: 4, faces: 2 }], relances: [], etapes: [prends('doubles')] }).calculer();
+  egal('atelier : nombre de doubles avec 4D2, deux doubles', nd.chance(2), 1, 2);
+  const rg = P.preparer({ des: [{ n: 3, faces: 6 }], relances: [], etapes: [prends('rang', 2)] }).calculer();
+  const mi = P.preparer({ des: [{ n: 3, faces: 6 }], relances: [], etapes: [prends('milieu')] }).calculer();
+  vrai('atelier : dé rangé n°2 = dé du milieu (3 dés)', JSON.stringify([...rg.comptes]) === JSON.stringify([...mi.comptes]));
+  let manque = null; try { P.preparer({ des: [{ n: 2, faces: 6 }], relances: [], etapes: [prends('numero', 3)] }); } catch (e) { manque = e; }
+  vrai('atelier : dé n°3 de 2 dés → message', manque instanceof P.ErreurProgramme && manque.message.includes('n\'existe pas'));
   // Simulation fidèle au calcul exact (relances comprises)
-  const pr = P.preparer({ des: [{ n: 3, faces: 6 }], relances: [{ t: 'chaque', op: '=', v: 1, fois: 1 }], resultat: red('somme') });
+  const pr = P.preparer({ des: [{ n: 3, faces: 6 }], relances: [{ t: 'chaque', op: '=', v: 1, fois: 1 }], etapes: [prends('somme')] });
   const m = pr.calculer().moyenne();
   let s = 0; const N = 200000; for (let i = 0; i < N; i++) s += pr.tirer().valeur;
   vrai(`atelier : simulation proche de la moyenne exacte (${(s / N).toFixed(3)} / ${(m.n / m.d).toFixed(3)})`, Math.abs(s / N - m.n / m.d) < 0.05);
-  let trop = false; try { P.preparer({ des: [{ n: 9, faces: 6 }], relances: [], resultat: red('milieu') }).calculer(); } catch (e) { trop = e instanceof P.ErreurProgramme; }
+  let trop = false; try { P.preparer({ des: [{ n: 9, faces: 6 }], relances: [], etapes: [prends('milieu')] }).calculer(); } catch (e) { trop = e instanceof P.ErreurProgramme; }
   vrai('atelier : trop de cas → message gentil', trop);
 }
 
