@@ -1,0 +1,1 @@
+Blockly 12.3.1 (npm), copié tel quel. Licence Apache 2.0 (voir package.json de blockly). Scripts classiques : blockly_compressed.js puis blocks_compressed.js, javascript_compressed.js, msg/fr.js.
