@@ -326,7 +326,7 @@ export function arbre({ quandFeuille } = {}) {
   const calc = el('div', { class: 'arbre-calcul', 'aria-live': 'polite' });
   racine.append(dessin, calc);
   const a = { element: racine, etapeVisible: 0, racine: null, feuilles: [], quandFeuille };
-  const ESP = 46; // hauteur par feuille (px)
+  const ESP = 58; // hauteur par feuille (px)
 
   function preparer(noeud, profondeur, chemin) {
     noeud.profondeur = profondeur;
@@ -359,7 +359,8 @@ export function arbre({ quandFeuille } = {}) {
     if (!a.racine) return;
     const H = a.feuilles.length * ESP;
     const P = a.profondeurMax;
-    const x = (p) => 3 + p * (P >= 2 ? 30 : 42); // en % de la largeur
+    const x = (p) => 1 + p * (P >= 2 ? 33 : 45); // en % de la largeur
+    const LARG = 13; // largeur approximative d'une étiquette de nœud (en %)
     const lignes = [];
     const etiquettes = [];
     const parcourir = (n) => {
@@ -372,7 +373,8 @@ export function arbre({ quandFeuille } = {}) {
         lignes.push(`<line x1="${x(n.profondeur) + 2}" y1="${n.y}" x2="${x(e.profondeur) - 1}" y2="${e.y}" class="${e.eclaire ? 'eclaire' : ''}" vector-effect="non-scaling-stroke"/>`);
         etiquettes.push(el('div', {
           class: `chance-branche${e.eclaire ? ' eclaire' : ''}`,
-          style: { left: `${(x(n.profondeur) + x(e.profondeur)) / 2 + 1}%`, top: `${(n.y + e.y) / 2}px` }, html: brute(e.n, e.d),
+          // l'étiquette se place aux 3/5 de la branche, côté enfant : les deux fractions d'un même nœud s'écartent
+          style: { left: `${x(n.profondeur) + LARG + 0.6 * (x(e.profondeur) - x(n.profondeur) - LARG)}%`, top: `${n.y + 0.6 * (e.y - n.y)}px` }, html: brute(e.n, e.d),
         }));
         parcourir(e);
       }

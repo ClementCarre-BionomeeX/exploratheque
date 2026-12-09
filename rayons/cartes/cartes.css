@@ -156,7 +156,7 @@
 .rayon-cartes .emplacement .nb-choix { font-weight: 800; color: var(--violet); }
 .rayon-cartes .liste-ordres { display: flex; flex-wrap: wrap; gap: .4em; justify-content: center; }
 .rayon-cartes .liste-ordres .ordre { display: inline-flex; padding: .15em; border-radius: 8px; background: var(--papier-ombre); font-size: .8em; animation: apparait .3s ease-out both; }
-.rayon-cartes .table-tirage { display: flex; gap: .8em; justify-content: center; flex-wrap: wrap; margin: .4em 0; }
+.rayon-cartes .table-tirage { display: flex; gap: .8em; justify-content: center; align-items: center; flex-wrap: wrap; margin: .4em 0; }
 .rayon-cartes .table-tirage .place { display: flex; flex-direction: column; align-items: center; gap: .2em; font-weight: 700; color: var(--encre-douce); }
 .rayon-cartes .table-tirage .carte-mini { font-size: 1.5em; }
 .rayon-cartes .grosse-carte { font-size: 2em; }
