@@ -3,7 +3,7 @@
  "titre": "La tache qui pousse",
  "colonnes": 6,
  "lignes": 6,
- "explication": "La liste garde le bord de la tache. On prend au hasard une case du bord, on la relie à la tache, et ses voisins pas visités rejoignent le bord.",
+ "explication": "La tache part de la case de départ. La liste « à visiter » garde le bord de la tache. On prend au hasard une case de la liste, on casse un seul mur entre elle et la tache, et ses voisins pas visités entrent dans la liste.",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -18,7 +18,7 @@
        "inputs": {
         "CASE": {
          "block": {
-          "type": "case_hasard",
+          "type": "case_depart",
           "id": "b3"
          }
         }

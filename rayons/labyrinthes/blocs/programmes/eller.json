@@ -3,7 +3,7 @@
  "titre": "Ligne par ligne",
  "colonnes": 6,
  "lignes": 6,
- "explication": "Une ligne à la fois, avec des couleurs pour les familles. On relie vers l'est deux familles différentes quand la pièce le veut ; au bout de la ligne, chaque famille reçoit au moins une porte vers le sud. La dernière ligne relie tout ce qui reste.",
+ "explication": "Une ligne à la fois, avec des couleurs pour les familles. Vers l'est : même couleur, on garde le mur ; sinon la pièce décide. Vers le sud : la pièce décide, mais la dernière case d'une famille dans la ligne doit descendre si personne de sa famille n'est descendu (la liste garde les cases pas encore regardées). La dernière ligne relie tout ce qui reste.",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -372,85 +372,7 @@
                     },
                     "ALORS": {
                      "block": {
-                      "type": "pour_chaque",
-                      "inputs": {
-                       "LISTE": {
-                        "block": {
-                         "type": "cases_ligne",
-                         "inputs": {
-                          "CASE": {
-                           "block": {
-                            "type": "case_courante",
-                            "id": "b48"
-                           }
-                          }
-                         },
-                         "id": "b47"
-                        }
-                       },
-                       "FAIRE": {
-                        "block": {
-                         "type": "si",
-                         "inputs": {
-                          "COND": {
-                           "block": {
-                            "type": "piece",
-                            "id": "b50"
-                           }
-                          },
-                          "ALORS": {
-                           "block": {
-                            "type": "casser_dir",
-                            "fields": {
-                             "DIR": "sud"
-                            },
-                            "inputs": {
-                             "CASE": {
-                              "block": {
-                               "type": "cette_case",
-                               "id": "b52"
-                              }
-                             }
-                            },
-                            "next": {
-                             "block": {
-                              "type": "colorier_comme",
-                              "inputs": {
-                               "CASE": {
-                                "block": {
-                                 "type": "case_voisine",
-                                 "fields": {
-                                  "DIR": "sud"
-                                 },
-                                 "inputs": {
-                                  "CASE": {
-                                   "block": {
-                                    "type": "cette_case",
-                                    "id": "b55"
-                                   }
-                                  }
-                                 },
-                                 "id": "b54"
-                                }
-                               },
-                               "MODELE": {
-                                "block": {
-                                 "type": "cette_case",
-                                 "id": "b56"
-                                }
-                               }
-                              },
-                              "id": "b53"
-                             }
-                            },
-                            "id": "b51"
-                           }
-                          }
-                         },
-                         "id": "b49"
-                        }
-                       }
-                      },
+                      "type": "vider",
                       "next": {
                        "block": {
                         "type": "pour_chaque",
@@ -462,28 +384,161 @@
                             "CASE": {
                              "block": {
                               "type": "case_courante",
-                              "id": "b59"
+                              "id": "b49"
                              }
                             }
                            },
-                           "id": "b58"
+                           "id": "b48"
                           }
                          },
                          "FAIRE": {
                           "block": {
-                           "type": "si",
+                           "type": "ajouter",
                            "inputs": {
-                            "COND": {
+                            "CASE": {
                              "block": {
-                              "type": "est_vide",
-                              "inputs": {
-                               "LISTE": {
-                                "block": {
-                                 "type": "cases_couleur",
-                                 "inputs": {
-                                  "LISTE": {
+                              "type": "cette_case",
+                              "id": "b51"
+                             }
+                            }
+                           },
+                           "id": "b50"
+                          }
+                         }
+                        },
+                        "next": {
+                         "block": {
+                          "type": "pour_chaque",
+                          "inputs": {
+                           "LISTE": {
+                            "block": {
+                             "type": "cases_ligne",
+                             "inputs": {
+                              "CASE": {
+                               "block": {
+                                "type": "case_courante",
+                                "id": "b54"
+                               }
+                              }
+                             },
+                             "id": "b53"
+                            }
+                           },
+                           "FAIRE": {
+                            "block": {
+                             "type": "retirer",
+                             "inputs": {
+                              "CASE": {
+                               "block": {
+                                "type": "cette_case",
+                                "id": "b56"
+                               }
+                              }
+                             },
+                             "next": {
+                              "block": {
+                               "type": "si_sinon",
+                               "inputs": {
+                                "COND": {
+                                 "block": {
+                                  "type": "et",
+                                  "inputs": {
+                                   "A": {
+                                    "block": {
+                                     "type": "est_vide",
+                                     "inputs": {
+                                      "LISTE": {
+                                       "block": {
+                                        "type": "cases_couleur",
+                                        "inputs": {
+                                         "LISTE": {
+                                          "block": {
+                                           "type": "la_liste",
+                                           "id": "b61"
+                                          }
+                                         },
+                                         "CASE": {
+                                          "block": {
+                                           "type": "cette_case",
+                                           "id": "b62"
+                                          }
+                                         }
+                                        },
+                                        "id": "b60"
+                                       }
+                                      }
+                                     },
+                                     "id": "b59"
+                                    }
+                                   },
+                                   "B": {
+                                    "block": {
+                                     "type": "est_vide",
+                                     "inputs": {
+                                      "LISTE": {
+                                       "block": {
+                                        "type": "cases_couleur",
+                                        "inputs": {
+                                         "LISTE": {
+                                          "block": {
+                                           "type": "cases_ligne",
+                                           "inputs": {
+                                            "CASE": {
+                                             "block": {
+                                              "type": "case_voisine",
+                                              "fields": {
+                                               "DIR": "sud"
+                                              },
+                                              "inputs": {
+                                               "CASE": {
+                                                "block": {
+                                                 "type": "cette_case",
+                                                 "id": "b67"
+                                                }
+                                               }
+                                              },
+                                              "id": "b66"
+                                             }
+                                            }
+                                           },
+                                           "id": "b65"
+                                          }
+                                         },
+                                         "CASE": {
+                                          "block": {
+                                           "type": "cette_case",
+                                           "id": "b68"
+                                          }
+                                         }
+                                        },
+                                        "id": "b64"
+                                       }
+                                      }
+                                     },
+                                     "id": "b63"
+                                    }
+                                   }
+                                  },
+                                  "id": "b58"
+                                 }
+                                },
+                                "ALORS": {
+                                 "block": {
+                                  "type": "casser_dir",
+                                  "fields": {
+                                   "DIR": "sud"
+                                  },
+                                  "inputs": {
+                                   "CASE": {
+                                    "block": {
+                                     "type": "cette_case",
+                                     "id": "b70"
+                                    }
+                                   }
+                                  },
+                                  "next": {
                                    "block": {
-                                    "type": "cases_ligne",
+                                    "type": "colorier_comme",
                                     "inputs": {
                                      "CASE": {
                                       "block": {
@@ -495,85 +550,100 @@
                                         "CASE": {
                                          "block": {
                                           "type": "cette_case",
-                                          "id": "b65"
+                                          "id": "b73"
                                          }
                                         }
                                        },
-                                       "id": "b64"
+                                       "id": "b72"
+                                      }
+                                     },
+                                     "MODELE": {
+                                      "block": {
+                                       "type": "cette_case",
+                                       "id": "b74"
                                       }
                                      }
                                     },
-                                    "id": "b63"
+                                    "id": "b71"
                                    }
                                   },
-                                  "CASE": {
-                                   "block": {
-                                    "type": "cette_case",
-                                    "id": "b66"
-                                   }
-                                  }
-                                 },
-                                 "id": "b62"
-                                }
-                               }
-                              },
-                              "id": "b61"
-                             }
-                            },
-                            "ALORS": {
-                             "block": {
-                              "type": "casser_dir",
-                              "fields": {
-                               "DIR": "sud"
-                              },
-                              "inputs": {
-                               "CASE": {
-                                "block": {
-                                 "type": "cette_case",
-                                 "id": "b68"
-                                }
-                               }
-                              },
-                              "next": {
-                               "block": {
-                                "type": "colorier_comme",
-                                "inputs": {
-                                 "CASE": {
-                                  "block": {
-                                   "type": "case_voisine",
-                                   "fields": {
-                                    "DIR": "sud"
-                                   },
-                                   "inputs": {
-                                    "CASE": {
-                                     "block": {
-                                      "type": "cette_case",
-                                      "id": "b71"
-                                     }
-                                    }
-                                   },
-                                   "id": "b70"
-                                  }
-                                 },
-                                 "MODELE": {
-                                  "block": {
-                                   "type": "cette_case",
-                                   "id": "b72"
-                                  }
+                                  "id": "b69"
                                  }
                                 },
-                                "id": "b69"
-                               }
-                              },
-                              "id": "b67"
-                             }
+                                "SINON": {
+                                 "block": {
+                                  "type": "si",
+                                  "inputs": {
+                                   "COND": {
+                                    "block": {
+                                     "type": "piece",
+                                     "id": "b76"
+                                    }
+                                   },
+                                   "ALORS": {
+                                    "block": {
+                                     "type": "casser_dir",
+                                     "fields": {
+                                      "DIR": "sud"
+                                     },
+                                     "inputs": {
+                                      "CASE": {
+                                       "block": {
+                                        "type": "cette_case",
+                                        "id": "b78"
+                                       }
+                                      }
+                                     },
+                                     "next": {
+                                      "block": {
+                                       "type": "colorier_comme",
+                                       "inputs": {
+                                        "CASE": {
+                                         "block": {
+                                          "type": "case_voisine",
+                                          "fields": {
+                                           "DIR": "sud"
+                                          },
+                                          "inputs": {
+                                           "CASE": {
+                                            "block": {
+                                             "type": "cette_case",
+                                             "id": "b81"
+                                            }
+                                           }
+                                          },
+                                          "id": "b80"
+                                         }
+                                        },
+                                        "MODELE": {
+                                         "block": {
+                                          "type": "cette_case",
+                                          "id": "b82"
+                                         }
+                                        }
+                                       },
+                                       "id": "b79"
+                                      }
+                                     },
+                                     "id": "b77"
+                                    }
+                                   }
+                                  },
+                                  "id": "b75"
+                                 }
+                                }
+                               },
+                               "id": "b57"
+                              }
+                             },
+                             "id": "b55"
                             }
-                           },
-                           "id": "b60"
-                          }
+                           }
+                          },
+                          "id": "b52"
                          }
                         },
-                        "id": "b57"
+                        "id": "b47"
                        }
                       },
                       "id": "b46"

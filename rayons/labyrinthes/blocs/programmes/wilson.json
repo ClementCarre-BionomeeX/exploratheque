@@ -3,7 +3,7 @@
  "titre": "Le promeneur qui efface ses boucles",
  "colonnes": 6,
  "lignes": 6,
- "explication": "Le promeneur part d'une case pas visitée et note son chemin dans la pile. S'il recoupe son chemin, il efface la boucle. Quand il touche le labyrinthe, on casse les murs tout le long du chemin.",
+ "explication": "Le labyrinthe commence en A1. Le promeneur part de la première case pas encore visitée (en lisant) et note son chemin dans la pile. S'il recoupe son chemin, il efface la boucle. Quand il touche le labyrinthe, on casse les murs tout le long du chemin.",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -18,7 +18,7 @@
        "inputs": {
         "CASE": {
          "block": {
-          "type": "case_hasard",
+          "type": "case_depart",
           "id": "b3"
          }
         }
@@ -43,23 +43,35 @@
           },
           "FAIRE": {
            "block": {
-            "type": "aller",
+            "type": "pour_chaque",
             "inputs": {
-             "CASE": {
+             "LISTE": {
               "block": {
-               "type": "hasard_dans",
+               "type": "cases",
+               "fields": {
+                "SORTE": "non-visitees"
+               },
+               "id": "b8"
+              }
+             },
+             "FAIRE": {
+              "block": {
+               "type": "aller",
                "inputs": {
-                "LISTE": {
+                "CASE": {
                  "block": {
-                  "type": "cases",
-                  "fields": {
-                   "SORTE": "non-visitees"
-                  },
-                  "id": "b9"
+                  "type": "cette_case",
+                  "id": "b10"
                  }
                 }
                },
-               "id": "b8"
+               "next": {
+                "block": {
+                 "type": "sortir",
+                 "id": "b11"
+                }
+               },
+               "id": "b9"
               }
              }
             },
@@ -70,7 +82,7 @@
                "CASE": {
                 "block": {
                  "type": "case_courante",
-                 "id": "b11"
+                 "id": "b13"
                 }
                }
               },
@@ -89,15 +101,15 @@
                        "CASE": {
                         "block": {
                          "type": "case_courante",
-                         "id": "b15"
+                         "id": "b17"
                         }
                        }
                       },
-                      "id": "b14"
+                      "id": "b16"
                      }
                     }
                    },
-                   "id": "b13"
+                   "id": "b15"
                   }
                  },
                  "FAIRE": {
@@ -118,15 +130,15 @@
                           "CASE": {
                            "block": {
                             "type": "case_courante",
-                            "id": "b19"
+                            "id": "b21"
                            }
                           }
                          },
-                         "id": "b18"
+                         "id": "b20"
                         }
                        }
                       },
-                      "id": "b17"
+                      "id": "b19"
                      }
                     }
                    },
@@ -141,17 +153,17 @@
                          "CASE": {
                           "block": {
                            "type": "case_courante",
-                           "id": "b22"
+                           "id": "b24"
                           }
                          },
                          "LISTE": {
                           "block": {
                            "type": "la_pile",
-                           "id": "b23"
+                           "id": "b25"
                           }
                          }
                         },
-                        "id": "b21"
+                        "id": "b23"
                        }
                       },
                       "ALORS": {
@@ -169,31 +181,31 @@
                                "A": {
                                 "block": {
                                  "type": "haut_pile",
-                                 "id": "b27"
+                                 "id": "b29"
                                 }
                                },
                                "B": {
                                 "block": {
                                  "type": "case_courante",
-                                 "id": "b28"
+                                 "id": "b30"
                                 }
                                }
                               },
-                              "id": "b26"
+                              "id": "b28"
                              }
                             }
                            },
-                           "id": "b25"
+                           "id": "b27"
                           }
                          },
                          "FAIRE": {
                           "block": {
                            "type": "depiler",
-                           "id": "b29"
+                           "id": "b31"
                           }
                          }
                         },
-                        "id": "b24"
+                        "id": "b26"
                        }
                       },
                       "SINON": {
@@ -203,18 +215,18 @@
                          "CASE": {
                           "block": {
                            "type": "case_courante",
-                           "id": "b31"
+                           "id": "b33"
                           }
                          }
                         },
-                        "id": "b30"
+                        "id": "b32"
                        }
                       }
                      },
-                     "id": "b20"
+                     "id": "b22"
                     }
                    },
-                   "id": "b16"
+                   "id": "b18"
                   }
                  }
                 },
@@ -236,11 +248,11 @@
                          "LISTE": {
                           "block": {
                            "type": "la_pile",
-                           "id": "b35"
+                           "id": "b37"
                           }
                          }
                         },
-                        "id": "b34"
+                        "id": "b36"
                        }
                       },
                       "B": {
@@ -249,11 +261,11 @@
                         "fields": {
                          "N": 1
                         },
-                        "id": "b36"
+                        "id": "b38"
                        }
                       }
                      },
-                     "id": "b33"
+                     "id": "b35"
                     }
                    },
                    "FAIRE": {
@@ -270,7 +282,7 @@
                       "VAL": {
                        "block": {
                         "type": "haut_pile",
-                        "id": "b38"
+                        "id": "b40"
                        }
                       }
                      },
@@ -291,13 +303,13 @@
                               "type": ""
                              }
                             },
-                            "id": "b41"
+                            "id": "b43"
                            }
                           },
                           "B": {
                            "block": {
                             "type": "haut_pile",
-                            "id": "b42"
+                            "id": "b44"
                            }
                           }
                          },
@@ -308,36 +320,36 @@
                             "CASE": {
                              "block": {
                               "type": "haut_pile",
-                              "id": "b44"
+                              "id": "b46"
                              }
                             }
                            },
-                           "id": "b43"
+                           "id": "b45"
                           }
                          },
-                         "id": "b40"
+                         "id": "b42"
                         }
                        },
-                       "id": "b39"
+                       "id": "b41"
                       }
                      },
-                     "id": "b37"
+                     "id": "b39"
                     }
                    }
                   },
                   "next": {
                    "block": {
                     "type": "depiler",
-                    "id": "b45"
+                    "id": "b47"
                    }
                   },
-                  "id": "b32"
+                  "id": "b34"
                  }
                 },
-                "id": "b12"
+                "id": "b14"
                }
               },
-              "id": "b10"
+              "id": "b12"
              }
             },
             "id": "b7"

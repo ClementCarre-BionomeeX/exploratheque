@@ -96,9 +96,9 @@ export const SOURCES = [
   },
   {
     id: 'prim', titre: 'La tache qui pousse', colonnes: 6, lignes: 6,
-    explication: 'La liste garde le bord de la tache. On prend au hasard une case du bord, on la relie à la tache, et ses voisins pas visités rejoignent le bord.',
+    explication: 'La tache part de la case de départ. La liste « à visiter » garde le bord de la tache. On prend au hasard une case de la liste, on casse un seul mur entre elle et la tache, et ses voisins pas visités entrent dans la liste.',
     instructions: () => [
-      aller(caseHasard()),
+      aller(depart()),
       marquer(courante()),
       pourChaque(voisins('non-visites', courante()), [ajouter(cette())]),
       tantQue(non(vide(liste())), [
@@ -113,13 +113,13 @@ export const SOURCES = [
   },
   {
     id: 'kruskal', titre: 'Les familles qui fusionnent', colonnes: 6, lignes: 6,
-    explication: 'Chaque case a sa couleur (sa famille). On ne casse un mur qu\'entre deux couleurs différentes, et les deux familles fusionnent. Fini quand il ne reste qu\'une couleur.',
+    explication: 'Chaque case a sa couleur (sa famille). On tire un mur au hasard (une case au hasard et un de ses voisins). Deux couleurs différentes : on casse, les familles fusionnent. Même couleur : on garde le mur (sinon boucle). Fini quand il ne reste qu\'une couleur.',
     instructions: () => [
       pourChaque(cases('toutes'), [colorierNouvelle(cette())]),
       tantQue(comparer(nbCouleurs(), '>', 1), [
         aller(caseHasard()),
-        retenir('voisine', hasard(voisins('autre-couleur', courante()))),
-        si(existe(boite('voisine')), [
+        retenir('voisine', hasard(voisins('tous', courante()))),
+        si(non(memeCouleur(courante(), boite('voisine'))), [
           casser(courante(), boite('voisine')),
           repeindre(boite('voisine'), courante()),
         ]),
@@ -128,11 +128,11 @@ export const SOURCES = [
   },
   {
     id: 'wilson', titre: 'Le promeneur qui efface ses boucles', colonnes: 6, lignes: 6,
-    explication: 'Le promeneur part d\'une case pas visitée et note son chemin dans la pile. S\'il recoupe son chemin, il efface la boucle. Quand il touche le labyrinthe, on casse les murs tout le long du chemin.',
+    explication: 'Le labyrinthe commence en A1. Le promeneur part de la première case pas encore visitée (en lisant) et note son chemin dans la pile. S\'il recoupe son chemin, il efface la boucle. Quand il touche le labyrinthe, on casse les murs tout le long du chemin.',
     instructions: () => [
-      marquer(caseHasard()),
+      marquer(depart()),
       tantQue(non(toutesVisitees()), [
-        aller(hasard(cases('non-visitees'))),
+        pourChaque(cases('non-visitees'), [aller(cette()), sortir()]),
         empiler(courante()),
         tantQue(non(visitee(courante())), [
           aller(hasard(voisins('tous', courante()))),
@@ -152,7 +152,7 @@ export const SOURCES = [
   },
   {
     id: 'eller', titre: 'Ligne par ligne', colonnes: 6, lignes: 6,
-    explication: 'Une ligne à la fois, avec des couleurs pour les familles. On relie vers l\'est deux familles différentes quand la pièce le veut ; au bout de la ligne, chaque famille reçoit au moins une porte vers le sud. La dernière ligne relie tout ce qui reste.',
+    explication: 'Une ligne à la fois, avec des couleurs pour les familles. Vers l\'est : même couleur, on garde le mur ; sinon la pièce décide. Vers le sud : la pièce décide, mais la dernière case d\'une famille dans la ligne doit descendre si personne de sa famille n\'est descendu (la liste garde les cases pas encore regardées). La dernière ligne relie tout ce qui reste.',
     instructions: () => [
       pourChaque(cases('toutes'), [
         aller(cette()),
@@ -168,13 +168,13 @@ export const SOURCES = [
           ],
           [
             si(existe(voisine('sud', courante())), [
+              vider(),
+              pourChaque(casesLigne(courante()), [ajouter(cette())]),
               pourChaque(casesLigne(courante()), [
-                si(piece(), [casserDir('sud', cette()), colorierComme(voisine('sud', cette()), cette())]),
-              ]),
-              pourChaque(casesLigne(courante()), [
-                si(vide(casesCouleur(casesLigne(voisine('sud', cette())), cette())), [
-                  casserDir('sud', cette()), colorierComme(voisine('sud', cette()), cette()),
-                ]),
+                retirer(cette()),
+                siSinon(et(vide(casesCouleur(liste(), cette())), vide(casesCouleur(casesLigne(voisine('sud', cette())), cette()))),
+                  [casserDir('sud', cette()), colorierComme(voisine('sud', cette()), cette())],
+                  [si(piece(), [casserDir('sud', cette()), colorierComme(voisine('sud', cette()), cette())])]),
               ]),
             ]),
           ]),
@@ -183,7 +183,7 @@ export const SOURCES = [
   },
   {
     id: 'division', titre: 'La division', colonnes: 6, lignes: 6,
-    explication: 'On part d\'une grande salle sans murs. On coupe une salle en deux par un mur avec une seule porte, puis on recommence dans chaque moitié. La pile garde les salles à couper (deux coins par salle).',
+    explication: 'On part d\'une grande salle sans murs. On coupe une salle en deux par un mur en travers du côté long (salle carrée : pile = couché, face = debout), avec une seule porte, puis on recommence dans chaque moitié, celle du haut (ou de gauche) d\'abord. Une salle d\'une case de large est finie. La pile garde les salles à couper (deux coins par salle).',
     instructions: () => {
       const fin = () => boite('fin'); const debut = () => boite('debut');
       const L = () => boite('largeur'); const H = () => boite('hauteur');
@@ -197,16 +197,16 @@ export const SOURCES = [
           retenir('debut', hautPile()), depiler(),
           retenir('largeur', calcul(calcul(colonne(fin()), '-', colonne(debut())), '+', 1)),
           retenir('hauteur', calcul(calcul(ligne(fin()), '-', ligne(debut())), '+', 1)),
-          si(ou(comparer(L(), '>', 1), comparer(H(), '>', 1)), [
-            siSinon(ou(comparer(L(), '>', H()), et(comparer(L(), '=', H()), piece())),
+          si(et(comparer(L(), '>', 1), comparer(H(), '>', 1)), [
+            siSinon(ou(comparer(L(), '>', H()), et(comparer(L(), '=', H()), non(piece()))),
               [
                 retenir('coupe', hasardEntre(colonne(debut()), calcul(colonne(fin()), '-', 1))),
                 retenir('porte', hasardEntre(ligne(debut()), ligne(fin()))),
                 compter('y', ligne(debut()), ligne(fin()), [
                   si(comparer(boite('y'), '≠', porte()), [poserDir('est', caseEn(coupe(), boite('y')))]),
                 ]),
-                empiler(debut()), empiler(caseEn(coupe(), ligne(fin()))),
                 empiler(caseEn(calcul(coupe(), '+', 1), ligne(debut()))), empiler(fin()),
+                empiler(debut()), empiler(caseEn(coupe(), ligne(fin()))),
               ],
               [
                 retenir('coupe', hasardEntre(ligne(debut()), calcul(ligne(fin()), '-', 1))),
@@ -214,8 +214,8 @@ export const SOURCES = [
                 compter('x', colonne(debut()), colonne(fin()), [
                   si(comparer(boite('x'), '≠', porte()), [poserDir('sud', caseEn(boite('x'), coupe()))]),
                 ]),
-                empiler(debut()), empiler(caseEn(colonne(fin()), coupe())),
                 empiler(caseEn(colonne(debut()), calcul(coupe(), '+', 1))), empiler(fin()),
+                empiler(debut()), empiler(caseEn(colonne(fin()), coupe())),
               ]),
           ]),
         ]),
