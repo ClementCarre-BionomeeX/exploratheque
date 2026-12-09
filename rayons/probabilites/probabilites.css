@@ -221,3 +221,7 @@
 /* Bloc posé en touchant la réserve : petit éclat pour le retrouver */
 .atelier .clignote-bloc > .blocklyPath { animation: eclat-bloc .9s ease-out; }
 @keyframes eclat-bloc { 0% { stroke: #ffd23f; stroke-width: 6px; } 100% { stroke-width: 0; } }
+/* Gros boutons de zoom, en barre au-dessus des blocs (refonte du 09/12) */
+.atelier-zoom { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+.atelier-zoom button { min-height: 44px; min-width: 44px; padding: .1em .7em; display: inline-flex; align-items: center; gap: .3em; font-size: .95em; }
+.atelier-zoom button b { font-size: 1.4em; line-height: 1; }

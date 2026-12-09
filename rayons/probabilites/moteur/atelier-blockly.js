@@ -2,13 +2,19 @@
 //  Les blocs de l'atelier des dés (Blockly, copié dans vendor/blockly)
 // =====================================================================
 //   await chargerBlockly()           charge Blockly (scripts classiques) une seule fois → window.Blockly
-//   const ws = creerEspace(div)      l'espace de travail : blocs français, gros, menu « Dés / Calculs… »
+//   const ws = creerEspace(div)      l'espace de travail : blocs français, gros, réserve toujours ouverte
 //   lireEspace(ws)                   les blocs → programme (voir programme-des.js), ou null
 //   chargerProgramme(ws, prog)       un programme → les blocs (efface l'espace)
 //   etatEspace(ws) / chargerEtat(ws, etat)   sauvegarde Blockly brute (JSON)
 //   signalerBloc(ws, id, message)    met un petit avertissement sur le bloc fautif (null = enlève tout)
+//   zoomer(ws, sens) / ajuster(ws)   gros boutons + et − de l'atelier ; « tout voir »
+//
+// Refonte du 09/12 : plus AUCUN bloc rond à glisser dans un petit trou rond. Le résultat est une PILE
+// de lignes (« je prends le plus grand dé », « j'ajoute … »), chaque ligne se pose SOUS une autre,
+// comme dans Scratch ; ce qu'on choisit est dans des menus déroulants sur la ligne elle-même.
+// Le « si … alors … sinon » a la forme d'un C qui contient des lignes (c'est encore de l'empilement).
 // =====================================================================
-import { FACES_POSSIBLES, MAX_RELANCES } from './programme-des.js';
+import { FACES_POSSIBLES, MAX_RELANCES, VERBES, SOURCES, AVEC_NOMBRE, MOTIFS, COMPARAISONS } from './programme-des.js';
 
 const BASE = new URL('../../../vendor/blockly/', import.meta.url).href;
 let chargement = null;
@@ -39,8 +45,11 @@ export function chargerBlockly() {
 // Blockly 12.3.1 appelle lui-même workspace.getAllVariables(), qu'il déclare dépréciée : un avertissement
 // dans la console à chaque chargement de blocs. On remplace par la forme conseillée (même résultat).
 function sansAvertissement(B) {
-  // Aimant plus fort : un bloc s'accroche dans un trou même posé un peu à côté (doigts d'enfant, tablette).
+  // Aimant plus fort : un bloc s'accroche même posé un peu à côté (doigts d'enfant, tablette).
   if (B.config) { B.config.snapRadius = 56; B.config.connectingSnapRadius = 64; }
+  // Dans la réserve (toujours ouverte), toucher un menu ou un bouton d'un bloc doit POSER le bloc,
+  // pas ouvrir le menu : les champs n'y sont pas cliquables.
+  if (B.Field && B.Field.prototype.isClickableInFlyout) B.Field.prototype.isClickableInFlyout = function nonCliquable() { return false; };
   for (const C of [B.Workspace, B.WorkspaceSvg]) {
     if (C && C.prototype && Object.prototype.hasOwnProperty.call(C.prototype, 'getAllVariables')) {
       C.prototype.getAllVariables = function getAllVariables() { return this.getVariableMap().getAllVariables(); };
@@ -52,17 +61,39 @@ function sansAvertissement(B) {
 const COULEURS = { des: '#b8432f', calculs: '#2f6db5', groupes: '#7d4fb3', conditions: '#d07a00', relances: '#2e8b57', programme: '#5e3a1f' };
 
 const op = (liste) => liste.map((x) => (Array.isArray(x) ? x : [x, x]));
+// Le petit bouton « replier » (un triangle blanc dans un rond), sur les blocs en C
+const BOUTON_REPLIER = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff" fill-opacity=".9"/><path d="M6 9h12l-6 7z" fill="#5e3a1f"/></svg>')}`;
+
+/** Montre ou cache les champs selon les menus (le nombre après « le dé n° », la comparaison après une question…) */
+function majForme(bloc, change = {}) {
+  const val = (nom) => (nom in change ? change[nom] : bloc.getFieldValue(nom));
+  const voir = (nom, oui) => { const f = bloc.getField(nom); if (f && f.isVisible() !== oui) f.setVisible(oui); };
+  if (bloc.getField('QUOI')) voir('P', AVEC_NOMBRE.has(val('QUOI')));
+  if (bloc.getField('GAUCHE')) {
+    const g = val('GAUCHE');
+    const motif = MOTIFS.some(([, v]) => v === g);
+    voir('P', !motif && AVEC_NOMBRE.has(g));
+    voir('OP', !motif); voir('N', !motif);
+  }
+  if (bloc.rendered && bloc.queueRender) bloc.queueRender();
+}
+function menuQuiChange(B, options) {
+  return new B.FieldDropdown(options, function changer(v) { const b = this.getSourceBlock(); if (b) majForme(b, { [this.name]: v }); return undefined; });
+}
+/** Les champs d'une question : [menu] [nombre] [= ≠ < …] [nombre] */
+function champsQuestion(B, input, nomAcc) {
+  const gauche = [[nomAcc, 'acc'], ...SOURCES.filter(([, v]) => v !== 'nombre'), ...MOTIFS];
+  input.appendField(menuQuiChange(B, gauche), 'GAUCHE')
+    .appendField(new B.FieldNumber(1, 0, 100, 1), 'P')
+    .appendField(new B.FieldDropdown(op(COMPARAISONS)), 'OP')
+    .appendField(new B.FieldNumber(10, -1000, 1000, 1), 'N');
+}
 
 function definirBlocs(Blockly) {
   if (Blockly.Blocks.prog) return;
+  const B = Blockly;
   const facesMenu = FACES_POSSIBLES.map((f) => [`D${f}`, String(f)]);
   Blockly.common.defineBlocksWithJsonArray([
-    {
-      type: 'prog', message0: '🎲 On lance', message1: '%1', args1: [{ type: 'input_statement', name: 'DES', check: 'de' }],
-      message2: '🔁 Relances %1', args2: [{ type: 'input_statement', name: 'RELANCES', check: 'relance' }],
-      message3: '🏁 Résultat %1', args3: [{ type: 'input_value', name: 'RESULTAT', check: 'Number' }],
-      colour: COULEURS.programme, tooltip: 'Le programme : les dés, les relances, puis le calcul du résultat.',
-    },
     {
       type: 'de', message0: '%1 × %2', args0: [
         { type: 'field_number', name: 'N', value: 1, min: 1, max: 10, precision: 1 },
@@ -71,114 +102,80 @@ function definirBlocs(Blockly) {
       tooltip: 'Combien de dés, et combien de faces. D6 = dé à 6 faces.',
     },
     {
-      type: 'relance_chaque', message0: 'relancer chaque dé qui fait %1 %2 , %3 fois au plus',
+      type: 'relance_chaque', message0: 'je relance chaque dé qui fait %1 %2', message1: '%1 fois au plus',
       args0: [{ type: 'field_dropdown', name: 'OP', options: op([['', '='], ['au moins', '≥'], ['au plus', '≤']]) },
-        { type: 'field_number', name: 'V', value: 1, min: 1, max: 100, precision: 1 },
-        { type: 'field_number', name: 'FOIS', value: 1, min: 1, max: MAX_RELANCES, precision: 1 }],
+        { type: 'field_number', name: 'V', value: 1, min: 1, max: 100, precision: 1 }],
+      args1: [{ type: 'field_number', name: 'FOIS', value: 1, min: 1, max: MAX_RELANCES, precision: 1 }], inputsInline: false,
       previousStatement: 'relance', nextStatement: 'relance', colour: COULEURS.relances,
       tooltip: `Chaque dé qui fait ce nombre est relancé. Au plus ${MAX_RELANCES} fois : ensuite on garde ce qui sort.`,
     },
     {
-      type: 'relance_tout', message0: 'tout relancer si %1 %2 fois au plus',
-      args0: [{ type: 'input_value', name: 'C', check: 'Boolean' }, { type: 'field_number', name: 'FOIS', value: 1, min: 1, max: MAX_RELANCES, precision: 1 }],
-      previousStatement: 'relance', nextStatement: 'relance', colour: COULEURS.relances, inputsInline: true,
-      tooltip: 'Si la question est vraie, on relance tous les dés. Au bout des relances, on garde le dernier lancer.',
+      type: 'garder_des', message0: 'je garde les %1 %2 dés',
+      args0: [{ type: 'field_number', name: 'K', value: 3, min: 1, max: 20, precision: 1 },
+        { type: 'field_dropdown', name: 'SENS', options: [['plus grands', 'grands'], ['plus petits', 'petits']] }],
+      previousStatement: 'etape', nextStatement: 'etape', colour: COULEURS.groupes,
+      tooltip: 'Les lignes en dessous ne regardent plus que ces dés-là.',
     },
-    { type: 'nombre', message0: '%1', args0: [{ type: 'field_number', name: 'V', value: 0, precision: 1 }], output: 'Number', colour: COULEURS.calculs, tooltip: 'Un nombre.' },
-    {
-      type: 'n_reduire', message0: '%1 de %2', args0: [
-        { type: 'field_dropdown', name: 'F', options: [['la somme', 'somme'], ['le plus grand', 'grand'], ['le plus petit', 'petit'], ['celui du milieu', 'milieu']] },
-        { type: 'input_value', name: 'L', check: 'Liste' }],
-      output: 'Number', colour: COULEURS.calculs, inputsInline: true, tooltip: 'Un nombre tiré d\'un groupe de dés.',
-    },
-    {
-      type: 'n_numero', message0: 'le dé n° %1 de %2', args0: [{ type: 'field_number', name: 'K', value: 1, min: 1, max: 20, precision: 1 }, { type: 'input_value', name: 'L', check: 'Liste' }],
-      output: 'Number', colour: COULEURS.calculs, inputsInline: true, tooltip: 'Le dé à cette place (le 1er, le 2e…).',
-    },
-    {
-      type: 'n_compter', message0: 'combien de dés font %1 %2 dans %3', args0: [
-        { type: 'field_dropdown', name: 'OP', options: op([['', '='], ['au moins', '≥'], ['au plus', '≤']]) },
-        { type: 'field_number', name: 'V', value: 6, min: 1, max: 100, precision: 1 }, { type: 'input_value', name: 'L', check: 'Liste' }],
-      output: 'Number', colour: COULEURS.calculs, inputsInline: true, tooltip: 'Compte les dés qui font ce nombre.',
-    },
-    {
-      type: 'n_op', message0: '%1 %2 %3', args0: [{ type: 'input_value', name: 'A', check: 'Number' },
-        { type: 'field_dropdown', name: 'OP', options: op(['+', '−', '×']) }, { type: 'input_value', name: 'B', check: 'Number' }],
-      output: 'Number', colour: COULEURS.calculs, inputsInline: true, tooltip: 'Additionner, soustraire ou multiplier.',
-    },
-    {
-      type: 'n_ecart', message0: 'l\'écart entre %1 et %2', args0: [{ type: 'input_value', name: 'A', check: 'Number' }, { type: 'input_value', name: 'B', check: 'Number' }],
-      output: 'Number', colour: COULEURS.calculs, inputsInline: true, tooltip: 'La différence, toujours positive : l\'écart entre 2 et 5 est 3.',
-    },
-    { type: 'l_tous', message0: 'tous les dés', output: 'Liste', colour: COULEURS.groupes, tooltip: 'Tous les dés lancés.' },
-    {
-      type: 'l_garder', message0: 'les %1 plus %2 de %3', args0: [{ type: 'field_number', name: 'K', value: 3, min: 1, max: 20, precision: 1 },
-        { type: 'field_dropdown', name: 'SENS', options: [['grands', 'grands'], ['petits', 'petits']] }, { type: 'input_value', name: 'L', check: 'Liste' }],
-      output: 'Liste', colour: COULEURS.groupes, inputsInline: true, tooltip: 'On garde seulement les meilleurs (ou les pires) dés.',
-    },
-    {
-      type: 'l_ranger', message0: '%1 rangés du %2', args0: [{ type: 'input_value', name: 'L', check: 'Liste' },
-        { type: 'field_dropdown', name: 'SENS', options: [['plus petit au plus grand', 'croissant'], ['plus grand au plus petit', 'decroissant']] }],
-      output: 'Liste', colour: COULEURS.groupes, inputsInline: true, tooltip: 'Les dés rangés dans l\'ordre (utile avec « le dé n° »).',
-    },
-    {
-      type: 'n_si', message0: 'si %1', args0: [{ type: 'input_value', name: 'C', check: 'Boolean' }],
-      message1: 'alors %1', args1: [{ type: 'input_value', name: 'A', check: 'Number' }],
-      message2: 'sinon %1', args2: [{ type: 'input_value', name: 'B', check: 'Number' }],
-      output: 'Number', colour: COULEURS.conditions, tooltip: 'Si la question est vraie, le premier nombre, sinon le second.',
-    },
-    {
-      type: 'b_cmp', message0: '%1 %2 %3', args0: [{ type: 'input_value', name: 'A', check: 'Number' },
-        { type: 'field_dropdown', name: 'OP', options: op(['=', '≠', '<', '≤', '>', '≥']) }, { type: 'input_value', name: 'B', check: 'Number' }],
-      output: 'Boolean', colour: COULEURS.conditions, inputsInline: true, tooltip: 'Une question vraie ou fausse.',
-    },
-    {
-      type: 'b_motif', message0: '%1 dans %2', args0: [
-        { type: 'field_dropdown', name: 'M', options: [['il y a un double', 'double'], ['tous pareils', 'pareils'], ['tous différents', 'differents']] },
-        { type: 'input_value', name: 'L', check: 'Liste' }],
-      output: 'Boolean', colour: COULEURS.conditions, inputsInline: true, tooltip: 'Double = au moins deux dés qui font pareil.',
-    },
-    {
-      type: 'b_logique', message0: '%1 %2 %3', args0: [{ type: 'input_value', name: 'A', check: 'Boolean' },
-        { type: 'field_dropdown', name: 'OP', options: op(['et', 'ou']) }, { type: 'input_value', name: 'B', check: 'Boolean' }],
-      output: 'Boolean', colour: COULEURS.conditions, inputsInline: true, tooltip: '« et » : les deux sont vraies. « ou » : au moins une est vraie.',
-    },
-    { type: 'n_resultat', message0: 'le résultat', output: 'Number', colour: COULEURS.relances, tooltip: 'Le résultat calculé (à utiliser dans « tout relancer si »).' },
   ]);
+
+  B.Blocks.prog = {
+    init() {
+      this.appendDummyInput().appendField('🎲 On lance');
+      this.appendStatementInput('DES').setCheck('de');
+      this.appendDummyInput().appendField('🔁 Relances');
+      this.appendStatementInput('RELANCES').setCheck('relance');
+      this.appendDummyInput().appendField('🏁 Résultat');
+      this.appendStatementInput('ETAPES').setCheck('etape');
+      this.setColour(COULEURS.programme);
+      this.setTooltip('Le programme : les dés, les relances, puis les lignes qui calculent le résultat.');
+    },
+  };
+  B.Blocks.etape = {
+    init() {
+      this.appendDummyInput('LIGNE')
+        .appendField(new B.FieldDropdown(VERBES), 'VERBE')
+        .appendField(menuQuiChange(B, SOURCES), 'QUOI')
+        .appendField(new B.FieldNumber(1, 0, 100, 1), 'P');
+      this.setPreviousStatement(true, 'etape');
+      this.setNextStatement(true, 'etape');
+      this.setColour(COULEURS.calculs);
+      this.setTooltip('Une ligne de la recette. « Ce que j\'ai » passe d\'une ligne à la suivante ; à la fin, c\'est le résultat.');
+      majForme(this);
+    },
+  };
+  B.Blocks.si = {
+    init() {
+      const tete = this.appendDummyInput('TETE')
+        .appendField(new B.FieldImage(BOUTON_REPLIER, 24, 24, 'replier', (f) => replier(f.getSourceBlock())), 'REPLIER')
+        .appendField('si');
+      champsQuestion(B, tete, 'ce que j\'ai');
+      this.appendStatementInput('ALORS').setCheck('etape').appendField('alors');
+      this.appendStatementInput('SINON').setCheck('etape').appendField('sinon');
+      this.setPreviousStatement(true, 'etape');
+      this.setNextStatement(true, 'etape');
+      this.setColour(COULEURS.conditions);
+      this.setTooltip('Si la question est vraie, on fait les lignes de « alors », sinon celles de « sinon » (on peut laisser vide).');
+      majForme(this);
+    },
+  };
+  B.Blocks.relance_tout = {
+    init() {
+      const l = this.appendDummyInput('LIGNE').appendField('je relance tout si');
+      champsQuestion(B, l, 'le résultat');
+      this.appendDummyInput('FOIS_L').appendField(new B.FieldNumber(1, 1, MAX_RELANCES, 1), 'FOIS').appendField('fois au plus');
+      this.setInputsInline(false);
+      this.setPreviousStatement(true, 'relance');
+      this.setNextStatement(true, 'relance');
+      this.setColour(COULEURS.relances);
+      this.setTooltip('Si la question est vraie, on relance tous les dés. Au bout des relances, on garde le dernier lancer.');
+      majForme(this);
+    },
+  };
 }
+
+function replier(b) { if (b && !b.isInFlyout && !b.isCollapsed()) b.setCollapsed(true); }
 
 // ---------- Programme → état Blockly (JSON) ----------
-const TOUS = { type: 'l_tous' };
-const ombreNombre = (v = 0) => ({ shadow: { type: 'nombre', fields: { V: v } } });
-
-function blocListe(e) {
-  if (!e || e.t === 'tous') return { shadow: TOUS };
-  if (e.t === 'garder') return { shadow: TOUS, block: { type: 'l_garder', fields: { K: e.k, SENS: e.sens || 'grands' }, inputs: { L: blocListe(e.l) } } };
-  if (e.t === 'ranger') return { shadow: TOUS, block: { type: 'l_ranger', fields: { SENS: e.sens || 'croissant' }, inputs: { L: blocListe(e.l) } } };
-  return { shadow: TOUS };
-}
-function bloc(e) {
-  switch (e.t) {
-    case 'nombre': return { type: 'nombre', fields: { V: Number(e.v) } };
-    case 'reduire': return { type: 'n_reduire', fields: { F: e.f }, inputs: { L: blocListe(e.l) } };
-    case 'numero': return { type: 'n_numero', fields: { K: e.k }, inputs: { L: blocListe(e.l) } };
-    case 'compter': return { type: 'n_compter', fields: { OP: e.op || '=', V: e.v }, inputs: { L: blocListe(e.l) } };
-    case 'op': return { type: 'n_op', fields: { OP: e.op }, inputs: { A: entree(e.a), B: entree(e.b) } };
-    case 'ecart': return { type: 'n_ecart', inputs: { A: entree(e.a), B: entree(e.b) } };
-    case 'si': return { type: 'n_si', inputs: { C: entree(e.c, false), A: entree(e.a), B: entree(e.b) } };
-    case 'resultat': return { type: 'n_resultat' };
-    case 'cmp': return { type: 'b_cmp', fields: { OP: e.op }, inputs: { A: entree(e.a), B: entree(e.b) } };
-    case 'motif': return { type: 'b_motif', fields: { M: e.m }, inputs: { L: blocListe(e.l) } };
-    case 'logique': return { type: 'b_logique', fields: { OP: e.op }, inputs: { A: entree(e.a, false), B: entree(e.b, false) } };
-    default: throw new Error(`Bloc inconnu : ${e.t}`);
-  }
-}
-/** Une entrée : bloc réel (avec ombre « nombre » dessous si c'est un nombre) */
-function entree(e, nombre = true) {
-  const o = nombre ? ombreNombre(e && e.t === 'nombre' ? Number(e.v) : 0) : {};
-  if (e && !(nombre && e.t === 'nombre')) o.block = bloc(e);
-  return o;
-}
 function pile(liste) {
   let suivant;
   for (let i = liste.length - 1; i >= 0; i--) {
@@ -188,47 +185,56 @@ function pile(liste) {
   }
   return suivant ? { block: suivant } : undefined;
 }
+function champsTest(c) {
+  if (!c) return { GAUCHE: 'double' };
+  if (c.t === 'motif') return { GAUCHE: c.m || 'double' };
+  return { GAUCHE: (c.a && c.a.f) || 'acc', P: Number(c.a && c.a.p) || 1, OP: c.op || '=', N: Number(c.v) || 0 };
+}
+function blocEtape(e) {
+  if (e.t === 'calc') return { type: 'etape', fields: { VERBE: e.verbe || 'prendre', QUOI: (e.quoi && e.quoi.f) || 'somme', P: Number(e.quoi && e.quoi.p) || (e.quoi && e.quoi.f === 'nombre' ? 0 : 1) } };
+  if (e.t === 'garder') return { type: 'garder_des', fields: { K: e.k, SENS: e.sens || 'grands' } };
+  if (e.t === 'si') {
+    const inputs = {};
+    const a = pile((e.alors || []).map(blocEtape)), s = pile((e.sinon || []).map(blocEtape));
+    if (a) inputs.ALORS = a;
+    if (s) inputs.SINON = s;
+    return { type: 'si', fields: champsTest(e.c), inputs };
+  }
+  throw new Error(`Ligne inconnue : ${e.t}`);
+}
 
 export function versEtat(prog) {
   const des = pile(prog.des.map((g) => ({ type: 'de', fields: { N: g.n, FACES: String(g.faces) } })));
   const relances = pile((prog.relances || []).map((r) => (r.t === 'chaque'
     ? { type: 'relance_chaque', fields: { OP: r.op || '=', V: r.v, FOIS: r.fois } }
-    : { type: 'relance_tout', fields: { FOIS: r.fois }, inputs: { C: entree(r.c, false) } })));
+    : { type: 'relance_tout', fields: { ...champsTest(r.c), FOIS: r.fois } })));
+  const etapes = pile((prog.etapes || []).filter(Boolean).map(blocEtape));
   const inputs = {};
   if (des) inputs.DES = des;
   if (relances) inputs.RELANCES = relances;
-  if (prog.resultat) inputs.RESULTAT = { block: bloc(prog.resultat) };
+  if (etapes) inputs.ETAPES = etapes;
   return { blocks: { languageVersion: 0, blocks: [{ type: 'prog', x: 16, y: 16, deletable: false, inputs }] } };
 }
 
 // ---------- Blocs → programme ----------
-function lireListe(b) {
-  if (!b) return null;
-  if (b.type === 'l_tous') return { t: 'tous', id: b.id };
-  if (b.type === 'l_garder') return { t: 'garder', id: b.id, k: Number(b.getFieldValue('K')), sens: b.getFieldValue('SENS'), l: lireListe(b.getInputTargetBlock('L')) };
-  if (b.type === 'l_ranger') return { t: 'ranger', id: b.id, sens: b.getFieldValue('SENS'), l: lireListe(b.getInputTargetBlock('L')) };
-  return lireExpr(b);
+function lireTest(b) {
+  const g = b.getFieldValue('GAUCHE');
+  if (MOTIFS.some(([, v]) => v === g)) return { t: 'motif', m: g };
+  const a = { f: g };
+  if (AVEC_NOMBRE.has(g)) a.p = Number(b.getFieldValue('P'));
+  return { t: 'cmp', a, op: b.getFieldValue('OP'), v: Number(b.getFieldValue('N')) };
 }
-function lireExpr(b) {
-  if (!b) return null;
-  const e = (n) => lireExpr(b.getInputTargetBlock(n));
-  const l = () => lireListe(b.getInputTargetBlock('L'));
-  const f = (n) => b.getFieldValue(n);
-  switch (b.type) {
-    case 'nombre': return { t: 'nombre', id: b.id, v: Number(f('V')) };
-    case 'n_reduire': return { t: 'reduire', id: b.id, f: f('F'), l: l() };
-    case 'n_numero': return { t: 'numero', id: b.id, k: Number(f('K')), l: l() };
-    case 'n_compter': return { t: 'compter', id: b.id, op: f('OP'), v: Number(f('V')), l: l() };
-    case 'n_op': return { t: 'op', id: b.id, op: f('OP'), a: e('A'), b: e('B') };
-    case 'n_ecart': return { t: 'ecart', id: b.id, a: e('A'), b: e('B') };
-    case 'n_si': return { t: 'si', id: b.id, c: e('C'), a: e('A'), b: e('B') };
-    case 'n_resultat': return { t: 'resultat', id: b.id };
-    case 'b_cmp': return { t: 'cmp', id: b.id, op: f('OP'), a: e('A'), b: e('B') };
-    case 'b_motif': return { t: 'motif', id: b.id, m: f('M'), l: l() };
-    case 'b_logique': return { t: 'logique', id: b.id, op: f('OP'), a: e('A'), b: e('B') };
-    case 'l_tous': case 'l_garder': case 'l_ranger': return lireListe(b);
-    default: return null;
+function lireEtape(b) {
+  if (b.type === 'etape') {
+    const quoi = { f: b.getFieldValue('QUOI') };
+    if (AVEC_NOMBRE.has(quoi.f)) quoi.p = Number(b.getFieldValue('P'));
+    return { t: 'calc', id: b.id, verbe: b.getFieldValue('VERBE'), quoi };
   }
+  if (b.type === 'garder_des') return { t: 'garder', id: b.id, k: Number(b.getFieldValue('K')), sens: b.getFieldValue('SENS') };
+  if (b.type === 'si') {
+    return { t: 'si', id: b.id, c: lireTest(b), alors: lirePile(b.getInputTargetBlock('ALORS'), lireEtape), sinon: lirePile(b.getInputTargetBlock('SINON'), lireEtape) };
+  }
+  return null;
 }
 function lirePile(b, lire) { const t = []; for (; b; b = b.getNextBlock()) { const x = lire(b); if (x) t.push(x); } return t; }
 
@@ -240,38 +246,49 @@ export function lireEspace(ws) {
     des: lirePile(prog.getInputTargetBlock('DES'), (b) => (b.type === 'de' ? { n: Number(b.getFieldValue('N')), faces: Number(b.getFieldValue('FACES')) } : null)),
     relances: lirePile(prog.getInputTargetBlock('RELANCES'), (b) => {
       if (b.type === 'relance_chaque') return { t: 'chaque', id: b.id, op: b.getFieldValue('OP'), v: Number(b.getFieldValue('V')), fois: Number(b.getFieldValue('FOIS')) };
-      if (b.type === 'relance_tout') return { t: 'tout', id: b.id, c: lireExpr(b.getInputTargetBlock('C')), fois: Number(b.getFieldValue('FOIS')) };
+      if (b.type === 'relance_tout') return { t: 'tout', id: b.id, c: lireTest(b), fois: Number(b.getFieldValue('FOIS')) };
       return null;
     }),
-    resultat: lireExpr(prog.getInputTargetBlock('RESULTAT')),
+    etapes: lirePile(prog.getInputTargetBlock('ETAPES'), lireEtape),
   };
 }
 
 /** Enlève les identifiants de blocs (pour garder ou comparer un programme) */
 export function sansId(prog) { return JSON.parse(JSON.stringify(prog, (k, v) => (k === 'id' ? undefined : v))); }
 
+/** Un état Blockly gardé est-il fait avec les blocs d'aujourd'hui ? (sinon : ancien atelier, à migrer) */
+export function etatActuel(etat) {
+  const connus = new Set(['prog', 'de', 'etape', 'garder_des', 'si', 'relance_chaque', 'relance_tout']);
+  let ok = true;
+  const voir = (b) => {
+    if (!b || !ok) return;
+    if (!connus.has(b.type)) { ok = false; return; }
+    for (const i of Object.values(b.inputs || {})) { voir(i.block); voir(i.shadow); }
+    if (b.next) voir(b.next.block);
+  };
+  const blocs = etat && etat.blocks && etat.blocks.blocks;
+  if (!Array.isArray(blocs)) return false;
+  blocs.forEach(voir);
+  return ok;
+}
+
 // ---------- Menu des blocs ----------
-const avec = (type, fields, inputs) => ({ kind: 'block', type, ...(fields ? { fields } : {}), ...(inputs ? { inputs } : {}) });
-const L = { L: { shadow: TOUS } };
-const AB = { A: ombreNombre(), B: ombreNombre() };
+const avec = (type, fields) => ({ kind: 'block', type, ...(fields ? { fields } : {}) });
+const ligneMenu = (VERBE, QUOI, P) => avec('etape', P === undefined ? { VERBE, QUOI } : { VERBE, QUOI, P });
 
 // Le menu reste toujours ouvert à gauche (pas de catégories à toucher pour voir les blocs) :
 // chaque famille a un titre coloré, puis ses blocs. Retour du 09/12 : « je ne comprends pas où sont les blocs ».
 const FAMILLES = [
-    { kind: 'category', name: '🎲 Dés', colour: COULEURS.des, contents: [
-      avec('de', { N: 3, FACES: '6' }), avec('de', { N: 1, FACES: '20' }), avec('de', { N: 2, FACES: '4' }), avec('de', { N: 1, FACES: '10' })] },
-    { kind: 'category', name: '➕ Calculs', colour: COULEURS.calculs, contents: [
-      avec('n_reduire', { F: 'somme' }, L), avec('n_reduire', { F: 'grand' }, L), avec('n_reduire', { F: 'petit' }, L), avec('n_reduire', { F: 'milieu' }, L),
-      avec('n_op', { OP: '+' }, AB), avec('n_op', { OP: '−' }, AB), avec('n_op', { OP: '×' }, AB), avec('n_ecart', null, AB),
-      avec('nombre', { V: 1 }), avec('n_numero', { K: 1 }, L), avec('n_compter', { OP: '=', V: 6 }, L)] },
-    { kind: 'category', name: '📚 Groupes', colour: COULEURS.groupes, contents: [
-      avec('l_tous'), avec('l_garder', { K: 3, SENS: 'grands' }, L), avec('l_garder', { K: 1, SENS: 'petits' }, L), avec('l_ranger', { SENS: 'croissant' }, L)] },
-    { kind: 'category', name: '❓ Si…', colour: COULEURS.conditions, contents: [
-      avec('n_si', null, AB), avec('b_cmp', { OP: '=' }, AB), avec('b_cmp', { OP: '≥' }, AB), avec('b_motif', { M: 'double' }, L), avec('b_logique', { OP: 'et' })] },
-    { kind: 'category', name: '🔁 Relances', colour: COULEURS.relances, contents: [
-      avec('relance_chaque', { OP: '=', V: 1, FOIS: 1 }),
-      { kind: 'block', type: 'relance_tout', fields: { FOIS: 2 }, inputs: { C: { block: { type: 'b_cmp', fields: { OP: '<' }, inputs: { A: { block: { type: 'n_resultat' } }, B: ombreNombre(5) } } } } },
-      avec('n_resultat')] },
+  { name: '🎲 Dés', contents: [avec('de', { N: 3, FACES: '6' }), avec('de', { N: 1, FACES: '20' }), avec('de', { N: 2, FACES: '4' }), avec('de', { N: 1, FACES: '10' })] },
+  { name: '🧮 Lignes de calcul', contents: [
+    ligneMenu('prendre', 'somme'), ligneMenu('prendre', 'grand'), ligneMenu('prendre', 'petit'),
+    ligneMenu('ajouter', 'grand'), ligneMenu('enlever', 'milieu'), ligneMenu('ajouter', 'nombre', 1), ligneMenu('multiplier', 'nombre', 2),
+    ligneMenu('prendre', 'numero', 1), ligneMenu('prendre', 'rang', 1), ligneMenu('prendre', 'compter', 6), ligneMenu('prendre', 'doubles')] },
+  { name: '📚 Garder des dés', contents: [avec('garder_des', { K: 3, SENS: 'grands' }), avec('garder_des', { K: 1, SENS: 'petits' })] },
+  { name: '❓ Si…', contents: [
+    avec('si', { GAUCHE: 'double' }), avec('si', { GAUCHE: 'acc', OP: '≥', N: 10 }), avec('si', { GAUCHE: 'numero', P: 1, OP: '=', N: 20 })] },
+  { name: '🔁 Relances', contents: [
+    avec('relance_chaque', { OP: '=', V: 1, FOIS: 1 }), avec('relance_tout', { GAUCHE: 'acc', OP: '<', N: 5, FOIS: 2 })] },
 ];
 export const MENU = {
   kind: 'flyoutToolbox',
@@ -279,7 +296,9 @@ export const MENU = {
 };
 
 // ---------- L'espace de travail ----------
-const ECHELLE = 0.85;
+const ECHELLE = 1;          // zoom de départ (plus gros qu'avant : retour du 09/12)
+const ECHELLE_MIN_AJUSTE = 0.85;
+const ECHELLE_RESERVE = 0.72; // la réserve reste compacte (au plus ce zoom) pour laisser de la place au programme
 export function creerEspace(div, { surChangement } = {}) {
   const B = window.Blockly;
   const theme = B.Theme.defineTheme('exploratheque-des', {
@@ -294,7 +313,8 @@ export function creerEspace(div, { surChangement } = {}) {
   });
   const ws = B.inject(div, {
     toolbox: MENU, renderer: 'zelos', theme, media: `${BASE}media/`, sounds: false, trashcan: true,
-    zoom: { controls: true, startScale: ECHELLE, maxScale: 1.6, minScale: 0.4, pinch: true, wheel: false },
+    // les boutons + et − sont de gros boutons de l'atelier (voir zoomer), pas les petites loupes de Blockly
+    zoom: { controls: false, startScale: ECHELLE, maxScale: 2, minScale: 0.4, pinch: true, wheel: false },
     move: { scrollbars: true, drag: true, wheel: true }, maxInstances: { prog: 1 },
   });
   if (surChangement) {
@@ -304,25 +324,31 @@ export function creerEspace(div, { surChangement } = {}) {
       surChangement(e);
     });
   }
+  const reserve = ws.getFlyout && ws.getFlyout();
+  if (reserve) reserve.getFlyoutScale = () => Math.min(ws.scale, ECHELLE_RESERVE);
   new ResizeObserver(() => B.svgResize(ws)).observe(div);
   toucherPourPoser(ws);
+  replierAuDoigt(ws);
   return ws;
 }
+
+/** Les gros boutons + et − : sens = 1 (plus gros) ou −1 (plus petit) */
+export function zoomer(ws, sens) { ws.zoomCenter(sens); return ws.scale; }
 
 export function chargerProgramme(ws, prog) {
   window.Blockly.serialization.workspaces.load(versEtat(prog), ws);
   ajuster(ws);
 }
-// (Blockly 12.3.1 : workspaces.save() appelle une fonction dépréciée et écrit un avertissement ; on garde seulement les blocs)
 /** Zoom pour que le programme tienne en largeur (sans dépasser le zoom normal), puis montre son coin haut-gauche */
 export function ajuster(ws) {
   const boite = ws.getBlocksBoundingBox();
   const vue = ws.getMetrics();
   const largeur = boite.right - boite.left;
   if (!vue || !vue.viewWidth || !(largeur > 0)) return;
-  ws.setScale(Math.max(0.6, Math.min(ECHELLE, (vue.viewWidth - 30) / largeur)));
+  ws.setScale(Math.max(ECHELLE_MIN_AJUSTE, Math.min(ECHELLE, (vue.viewWidth - 30) / largeur)));
   ws.scroll(10 - boite.left * ws.scale, 10 - boite.top * ws.scale);
 }
+// (Blockly 12.3.1 : workspaces.save() appelle une fonction dépréciée et écrit un avertissement ; on garde seulement les blocs)
 export function etatEspace(ws) {
   const S = window.Blockly.serialization.blocks;
   return { blocks: { languageVersion: 0, blocks: ws.getTopBlocks(false).map((b) => S.save(b, { addCoordinates: true })) } };
@@ -334,42 +360,54 @@ export function signalerBloc(ws, id, message) {
   if (id && message) { const b = ws.getBlockById(id); if (b) b.setWarningText(message); }
 }
 
+// ---------- Replier un bloc (au doigt) ----------
+// Le bouton ▾ des blocs « si » les replie ; toucher deux fois vite un bloc le replie aussi ;
+// toucher un bloc replié le rouvre. (Le menu du clic droit n'existe pas sur tablette.)
+function replierAuDoigt(ws) {
+  const B = window.Blockly;
+  let dernier = null;
+  ws.addChangeListener((e) => {
+    if (e.type !== B.Events.CLICK || e.targetType !== 'block' || !e.blockId) return;
+    const b = ws.getBlockById(e.blockId);
+    if (!b) return;
+    if (b.isCollapsed()) { b.setCollapsed(false); dernier = null; return; }
+    const t = Date.now();
+    if (dernier && dernier.id === b.id && t - dernier.t < 450 && b.type !== 'prog') { b.setCollapsed(true); dernier = null; return; }
+    dernier = { id: b.id, t };
+  });
+}
+
 // ---------- Toucher pour poser ----------
-// Glisser un bloc dans un trou bien précis est difficile quand les blocs s'emboîtent beaucoup
-// (retour du 09/12). Ici, TOUCHER un bloc de la réserve le pose tout seul :
-//   - dans le premier trou libre (ou contenant un nombre gris) du bloc sélectionné (celui qu'on a touché avant) ;
-//   - sinon dans le premier trou vide du programme (en lisant de haut en bas).
-// Le bloc sélectionné reste sélectionné : toucher deux blocs de suite remplit ses deux trous.
-function trousDe(bloc) {
-  const t = [];
-  for (const input of bloc.inputList) {
-    const c = input.connection;
-    if (!c) continue;
-    const cible = c.targetBlock();
-    t.push({ c, cible, vide: !cible || cible.isShadow() });
-  }
-  return t;
+// Glisser un bloc au bon endroit est difficile au doigt (retour du 09/12). Ici, TOUCHER un bloc de la
+// réserve le pose tout seul, toujours AU BOUT D'UNE PILE :
+//   - une ligne de calcul / « garder » / « si » : au bout de la pile du bloc sélectionné (celui touché avant),
+//     ou dans le « si » sélectionné (« alors » s'il est vide, puis « sinon » s'il est vide, sinon au bout d'« alors ») ;
+//     sinon au bout de « Résultat » ;
+//   - un dé : au bout de « On lance » ; une relance : au bout de « Relances ».
+// Le bloc sélectionné reste sélectionné : toucher trois lignes de suite les empile dans l'ordre.
+function bout(conn) {
+  let b = conn.targetBlock();
+  if (!b) return conn;
+  while (b.getNextBlock()) b = b.getNextBlock();
+  return b.nextConnection;
 }
-function accepte(ws, conn, bloc) {
-  const autre = conn.type === window.Blockly.ConnectionType.NEXT_STATEMENT ? bloc.previousConnection : bloc.outputConnection;
-  if (!autre) return null;
-  return ws.connectionChecker.canConnect(autre, conn, false) ? autre : null;
-}
-function chercherTrou(ws, bloc, nouveau, seulementVides) {
-  for (const { c, cible, vide } of trousDe(bloc)) {
-    if (c.type === window.Blockly.ConnectionType.NEXT_STATEMENT) {
-      // trou d'empilement (les dés) : on pose au bout de la pile
-      let dernier = cible; while (dernier && dernier.getNextBlock()) dernier = dernier.getNextBlock();
-      const conn = dernier ? dernier.nextConnection : c;
-      const autre = accepte(ws, conn, nouveau);
-      if (autre) return { conn, autre };
-      continue;
-    }
-    if (vide || !seulementVides) { const autre = accepte(ws, c, nouveau); if (autre && vide) return { conn: c, autre }; }
-    if (cible && !cible.isShadow()) { const r = chercherTrou(ws, cible, nouveau, seulementVides); if (r) return r; }
+const ENTREE = { de: 'DES', relance: 'RELANCES', etape: 'ETAPES' };
+function genre(bloc) { const c = bloc.previousConnection && bloc.previousConnection.getCheck(); return c ? c[0] : null; }
+
+function chercherPlace(selection, prog, nouveau) {
+  const g = genre(nouveau);
+  if (selection && g === 'etape' && selection.type === 'si') {
+    const alors = selection.getInput('ALORS').connection, sinon = selection.getInput('SINON').connection;
+    return !alors.targetBlock() ? alors : !sinon.targetBlock() ? sinon : bout(alors);
   }
+  if (selection && selection.type !== 'prog' && genre(selection) === g) {
+    let b = selection; while (b.getNextBlock()) b = b.getNextBlock();
+    return b.nextConnection;
+  }
+  if (prog && ENTREE[g]) return bout(prog.getInput(ENTREE[g]).connection);
   return null;
 }
+
 function toucherPourPoser(ws) {
   const B = window.Blockly;
   const reserve = ws.getFlyout && ws.getFlyout();
@@ -389,20 +427,18 @@ function toucherPourPoser(ws) {
     B.Events.setGroup(true);
     const nouveau = B.serialization.blocks.append(etat, ws);
     const prog = ws.getTopBlocks(true).find((b) => b.type === 'prog');
-    const cibles = [selection && !selection.isDisposed() ? selection : null, prog].filter(Boolean);
-    let place = null;
-    for (const c of cibles) { place = chercherTrou(ws, c, nouveau, true); if (place) break; }
-    if (place) {
-      const ancien = place.conn.targetBlock();
-      if (ancien && ancien.isShadow()) { /* le nombre gris est remplacé, Blockly le garde en réserve */ }
-      place.conn.connect(place.autre);
+    const sel = selection && !selection.isDisposed() && selection.workspace === ws ? selection : null;
+    const conn = chercherPlace(sel, prog, nouveau);
+    if (conn && ws.connectionChecker.canConnect(nouveau.previousConnection, conn, false)) {
+      if (sel && sel.isCollapsed()) sel.setCollapsed(false);
+      conn.connect(nouveau.previousConnection);
     } else {
-      // aucun trou libre : on le pose à côté du programme, bien visible
+      // aucune place : on le pose à côté du programme, bien visible
       const r = prog ? prog.getBoundingRectangle() : { right: 20, top: 20 };
       nouveau.moveTo(new B.utils.Coordinate(r.right + 30, r.top));
     }
     B.Events.setGroup(false);
-    if (selection && !selection.isDisposed()) selection.select();
+    if (sel) sel.select();
     nouveau.getSvgRoot().classList.add('clignote-bloc');
     setTimeout(() => nouveau.getSvgRoot()?.classList.remove('clignote-bloc'), 900);
   });
