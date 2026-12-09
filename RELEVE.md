@@ -13,8 +13,8 @@ Site : https://clementcarre-bionomeex.github.io/exploratheque/ (dépôt public C
 - [x] Socle : étagère, moteur double page, progression, polices locales, atelier de chimie copié (gros-livres/), QR.
 - [x] Blockly 12.3.1 copié dans vendor/blockly (avec msg/fr.js).
 - [x] Probabilités dés : 6 livres (fusionné 09/12). Moteur rayons/probabilites/moteur/des.js (API en tête du fichier)
-- [ ] Labyrinthes partie 1 : boîte à outils, intro, arbre binaire, serpentin, fil d'Ariane, atelier libre (branche labyrinthes) — en cours
-- [ ] Atomes : données PubChem, 118 fiches, tableau, duel, quiz (branche atomes) — en cours
+- [x] Labyrinthes partie 1 (fusionné 09/12) : boîte à outils rayons/labyrinthes/boite (LISEZMOI.md), secret, arbre binaire, serpentin, Aldous-Broder, fil d'Ariane, chasse et tue, atelier libre ; tests/lab-juge.cjs
+- [x] Atomes (fusionné 09/12) : données rayons/atomes/donnees (SOURCES.md, construire.py), tableau, 118 fiches, duel, quiz
 - [x] Cartes : 7 livres (fusionné 09/12), tests/cartes-check.mjs
 - [ ] Labyrinthes : autres méthodes (Aldous-Broder… unicursal)
 - [ ] Ateliers à blocs (labyrinthes, dés)
