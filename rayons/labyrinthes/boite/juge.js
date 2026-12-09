@@ -8,7 +8,8 @@
 //   v.eff       les entrées effectives (après les « annuler ») ; v.erreur.indice pointe dedans
 //
 // Règles pour les dés : quand la méthode demande un dé, on prend le DERNIER lancer de cette sorte
-// fait juste avant le geste suivant (relancer avant d'agir n'est pas une faute).
+// fait juste avant le geste suivant (relancer avant d'agir n'est pas une faute). Les lancers d'une
+// autre sorte placés après lui restent pour les demandes suivantes (pièce puis dé de la série).
 // Un lancer inutile (pas demandé par la méthode) est ignoré.
 
 import { effectif } from './journal.js';
@@ -59,7 +60,7 @@ export function juger(methode, colonnes, lignes, entrees) {
           `${ici()}Tu as lancé un dé à ${lancer.faces} faces, mais il en fallait ${faces.length}. <i>${e.texte || ''}</i>`);
       }
       lancers.push(lancer.valeur);
-      pos = k;
+      pos = dernier + 1; // les lancers d'autres dés qui suivent servent aux demandes suivantes
       r = gen.next(lancer.valeur);
       continue;
     }

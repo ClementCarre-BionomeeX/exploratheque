@@ -105,6 +105,7 @@ export function creerJeu(cfg) {
   // ----- Le ralenti -----
   function ralenti() {
     mode('ralenti');
+    etabli.info('🎬 Ralenti');
     const eff = verdict.eff;
     const fin = verdict.erreur ? verdict.erreur.indice : eff.length;
     const pas = Math.max(90, Math.min(450, 9000 / Math.max(1, fin)));
@@ -145,6 +146,7 @@ export function creerJeu(cfg) {
       const cases = {};
       if (p.courante !== null && p.courante !== undefined) cases[p.courante] = 'attention';
       etabli.montrer(p, decor(p, { cible: null, murs, cases }));
+      etabli.info(`Arrêt sur l'erreur${p.courante !== null && p.courante !== undefined ? ` : case <b>${nomCase(p.lab, p.courante)}</b>` : ''}`);
       for (const w of Object.values(etabli.des)) w.montrer(null);
       const lancer = v.eff.slice(0, er.indice).reverse().find((e) => e.type === 'de');
       if (lancer && etabli.des[lancer.de]) etabli.des[lancer.de].montrer(lancer.valeur);

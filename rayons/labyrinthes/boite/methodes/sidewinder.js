@@ -7,14 +7,14 @@
 
 import { nomCase } from '../modele.js';
 
-function avancer(p) {
+function avancer(p, serieFermee = false) {
   const lab = p.lab; const c = p.courante;
   for (const s of p.liste) p.visitees.add(s);
   p.visitees.add(c);
   const s = c + 1 < lab.n ? c + 1 : null;
   p.courante = s;
   if (s === null) { p.liste = []; p.fini = true; return; }
-  if (lab.x(s) === 0) p.liste = [s]; else p.liste.push(s);
+  if (lab.x(s) === 0 || serieFermee) p.liste = [s]; else p.liste.push(s);
   // Fin de la première ligne : rien à faire, on passe à la ligne suivante.
   if (lab.y(s) === 0 && lab.x(s) === lab.colonnes - 1) avancer(p);
 }
@@ -69,7 +69,7 @@ export default {
     const versEst = (a.a === c && a.b === c + 1) || (a.b === c && a.a === c + 1);
     const versNord = p.liste.includes(a.a) ? lab.voisin(a.a, 'nord') === a.b : p.liste.includes(a.b) && lab.voisin(a.b, 'nord') === a.a;
     if (versEst && lab.y(c + 1) === lab.y(c)) avancer(p);
-    else if (versNord) avancer(p);
+    else if (versNord) avancer(p, true);
     return true;
   },
 };
