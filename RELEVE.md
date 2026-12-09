@@ -18,3 +18,6 @@ Site : https://clementcarre-bionomeex.github.io/exploratheque/ (dépôt public C
 - [x] Cartes : 7 livres (fusionné 09/12), tests/cartes-check.mjs
 - [ ] Labyrinthes : autres méthodes (Aldous-Broder… unicursal)
 - [ ] Ateliers à blocs (labyrinthes, dés)
+
+## Passe de finition (demandée par Clément le 09/12, à faire APRÈS les activités)
+- [ ] Dans chaque application, un lien bien visible vers la bibliothèque pour choisir une autre activité (aujourd'hui seulement « ← Étagère » en haut à gauche du livre, et un bouton en bas à gauche dans l'Atelier de chimie).
