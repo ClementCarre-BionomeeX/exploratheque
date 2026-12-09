@@ -97,7 +97,7 @@
 .at-duel { display: flex; flex-direction: column; gap: .7em; }
 .at-table-jeu { display: flex; gap: 1em; justify-content: center; flex-wrap: wrap; align-items: flex-start; }
 .at-carte {
-  width: 210px; border-radius: 14px; border: 3px solid var(--bois-fonce); background: #fffaf0; box-shadow: var(--ombre);
+  width: 250px; border-radius: 14px; border: 3px solid var(--bois-fonce); background: #fffaf0; box-shadow: var(--ombre);
   overflow: hidden; display: flex; flex-direction: column; break-inside: avoid; page-break-inside: avoid;
 }
 .at-carte .haut { background: var(--fam, #ddd); padding: .3em .6em; display: flex; align-items: center; gap: .5em; }
@@ -105,6 +105,7 @@
 .at-carte .haut .n { font-weight: 800; }
 .at-carte .haut .nom { font-weight: 800; text-transform: capitalize; line-height: 1.1; }
 .at-carte ul { list-style: none; margin: 0; padding: .3em .4em; }
+.at-carte li b { white-space: nowrap; }
 .at-carte li { display: flex; justify-content: space-between; gap: .4em; padding: .15em .3em; border-radius: 6px; font-size: .86em; }
 .at-carte li button { all: unset; display: flex; justify-content: space-between; gap: .4em; width: 100%; cursor: pointer; padding: .2em .3em; border-radius: 6px; }
 .at-carte li button:hover, .at-carte li button:focus-visible { background: var(--accent-doux); }

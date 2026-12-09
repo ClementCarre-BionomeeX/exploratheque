@@ -2,7 +2,7 @@
 // Gauche : l'élément raconté en petites étapes. Droite : la fiche illustrée.
 import { el, nombre, echapper } from '../../../commun/outils.js';
 import {
-  chargerElements, adresseFiche, ADRESSE_TABLEAU, ADRESSE_LEGO, inconnu, degres, enC, joli, fois, ORIGINES, FAMILLES,
+  chargerElements, FAMILLES_PLURIEL, adresseFiche, ADRESSE_TABLEAU, ADRESSE_LEGO, inconnu, degres, enC, joli, fois, ORIGINES, FAMILLES,
 } from '../atomes.js';
 
 const ELEMENTS = await chargerElements();
@@ -16,11 +16,6 @@ const voyelle = /^[aeiouyéèêâîôûhAEIOUYÉH]/;
 const le = (e) => (voyelle.test(e.nom) ? `l'${e.nom}` : `le ${e.nom}`);
 const Le = (e) => (voyelle.test(e.nom) ? `L'${e.nom}` : `Le ${e.nom}`);
 const de = (e) => (voyelle.test(e.nom) ? `d'${e.nom}` : `de ${e.nom}`);
-const FAMILLES_PLURIEL = {
-  'métal alcalin': 'métaux alcalins', 'métal alcalino-terreux': 'métaux alcalino-terreux', 'métal de transition': 'métaux de transition',
-  'métal pauvre': 'métaux pauvres', 'métalloïde': 'métalloïdes', 'non-métal': 'non-métaux', 'halogène': 'halogènes',
-  'gaz noble': 'gaz nobles', lanthanide: 'lanthanides', actinide: 'actinides',
-};
 const inc = (e) => `<span class="at-inconnu">${inconnu(e)}</span>`;
 
 // Repères du thermomètre (°C), voir SOURCES.md

@@ -56,6 +56,11 @@ export const FAMILLES = {
   'métal pauvre': '#9ccf8a', 'métalloïde': '#6fc2b0', 'non-métal': '#7fb3e6', 'halogène': '#a99be8',
   'gaz noble': '#d58ad8', lanthanide: '#f2a3a3', actinide: '#d49a7a',
 };
+export const FAMILLES_PLURIEL = {
+  'métal alcalin': 'métaux alcalins', 'métal alcalino-terreux': 'métaux alcalino-terreux', 'métal de transition': 'métaux de transition',
+  'métal pauvre': 'métaux pauvres', 'métalloïde': 'métalloïdes', 'non-métal': 'non-métaux', 'halogène': 'halogènes',
+  'gaz noble': 'gaz nobles', lanthanide: 'lanthanides', actinide: 'actinides',
+};
 export const ETATS = { solide: '#8d7a5f', liquide: '#3a86d4', gaz: '#cfe6f7' };
 
 // Échelle de couleur continue (du clair au foncé)
