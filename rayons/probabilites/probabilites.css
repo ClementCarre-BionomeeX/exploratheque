@@ -212,3 +212,5 @@
 /* Blockly : menu en gros, lisible au doigt */
 .atelier .blocklyToolboxCategory { min-height: 40px; display: flex; align-items: center; }
 .atelier .blocklyTreeLabel, .atelier .blocklyToolboxCategoryLabel { font-family: var(--police-texte); font-weight: 800; font-size: 15px; }
+/* Lien « 🧩 Atelier » des classiques, à la taille des petits boutons */
+.recette-ligne a.ouvrir-atelier { text-decoration: none; min-height: 32px; padding: .15em .55em; font-size: .9em; white-space: nowrap; }
