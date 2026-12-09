@@ -470,7 +470,7 @@ export default {
         <p>La ligne violette <b>« je garde les 3 plus grands dés »</b> met de côté les autres dés : les lignes <b>en dessous</b> ne voient plus que ceux qu'on a gardés.</p>
         <p>Pour créer un héros, on lance <b>4 D6</b>, on garde <b>les 3 plus grands</b>, et on prend leur somme :</p>
         <button class="montre" data-action="charger" data-prog="quatreD6">Montre-moi 4D6 sans le plus petit</button>
-        <p>Il y a ${nombre(R.quatreD6.total)} cas. Moyenne exacte : ${tc(R.quatreD6.moyenne())}, au lieu de ${moy('troisD6')} avec 3D6.</p>
+        <p>Il y a ${nombre(R.quatreD6.total)} cas. Moyenne exacte : ${fractionHTML(R.quatreD6.moyenne().n, R.quatreD6.moyenne().d)} ≈ ${moy('quatreD6')}, au lieu de ${moy('troisD6')} avec 3D6.</p>
         <p>« <b>Le dé rangé n°…</b> » range les dés du plus petit au plus grand avant de choisir : le dé rangé n°1 est le plus petit. Avec 4 D6, les deux du milieu :</p>
         <button class="montre" data-action="charger" data-prog="rang">Montre-moi le 2e + le 3e dé rangé</button>`,
     },
