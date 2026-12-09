@@ -20,26 +20,42 @@ function montrerAnalyse(app, p, extra = {}) {
 }
 
 /** Toucher deux cases : montre le(s) chemin(s) entre elles */
-function toucherDeuxCases(app, livre, p, signal) {
+function toucherDeuxCases(app, livre, p, signal, base = {}) {
   let premiere = null;
-  app.demo.montrer(p, { pion: false, visitees: false, cible: 'cases' });
+  app.demo.montrer(p, { pion: false, visitees: false, cible: 'cases', ...base });
   app.demo.info('Touche une case de départ…');
   app.surCaseDemo = (c) => {
     if (premiere === null) {
       premiere = c;
-      app.demo.montrer(p, { pion: false, visitees: false, cible: 'cases', cases: { [c]: 'attention' } });
+      app.demo.montrer(p, { pion: false, visitees: false, cible: 'cases', ...base, cases: { ...(base.cases || {}), [c]: 'attention' } });
       app.demo.info(`Départ : <b>${nomCase(p.lab, c)}</b>. Touche une case d'arrivée…`);
       return;
     }
     const ch = chemin(p.lab, premiere, c);
+    const autre = ch ? autreChemin(p.lab, ch) : null;
     const cases = {};
+    if (autre) for (const x of autre) cases[x] = 'choix';
     if (ch) for (const x of ch) cases[x] = 'bon';
     cases[premiere] = 'attention'; cases[c] = 'attention';
-    app.demo.montrer(p, { pion: false, visitees: false, cible: 'cases', cases, fleches: ch ? ch.slice(0, -1).map((x, k) => [x, ch[k + 1]]) : [] });
-    app.demo.info(ch ? `De <b>${nomCase(p.lab, premiere)}</b> à <b>${nomCase(p.lab, c)}</b> : ${ch.length - 1} pas. Touche un autre départ.` : 'Aucun chemin !');
+    const fl = (t) => t.slice(0, -1).map((x, k) => [x, t[k + 1]]);
+    app.demo.montrer(p, { pion: false, visitees: false, cible: 'cases', ...base, cases, fleches: ch ? [...fl(ch), ...(autre ? fl(autre) : [])] : [] });
+    app.demo.info(!ch ? 'Aucun chemin !'
+      : autre ? `<b>Deux</b> chemins de ${nomCase(p.lab, premiere)} à ${nomCase(p.lab, c)} : un vert, un bleu !`
+        : `De <b>${nomCase(p.lab, premiere)}</b> à <b>${nomCase(p.lab, c)}</b> : un seul chemin, ${ch.length - 1} pas.`);
     premiere = null;
     if (signal) livre.signaler(signal);
   };
+}
+
+/** Un deuxième chemin qui n'emprunte pas tous les passages du premier (s'il y a une boucle) */
+function autreChemin(lab, ch) {
+  for (let k = 0; k < ch.length - 1; k++) {
+    lab.fermer(ch[k], ch[k + 1]);
+    const autre = chemin(lab, ch[0], ch[ch.length - 1]);
+    lab.casser(ch[k], ch[k + 1]);
+    if (autre) return autre;
+  }
+  return null;
 }
 
 export default livreMethode({
@@ -113,12 +129,13 @@ export default livreMethode({
           for (const [a, b] of lab.murs()) {
             if (lab.ouvert(a, b)) continue;
             const ch = chemin(lab, a, b);
-            if (ch && ch.length <= 12 && ch.length > taille) { taille = ch.length; meilleur = [a, b]; }
+            if (ch && ch.length <= 8 && ch.length > taille) { taille = ch.length; meilleur = [a, b]; }
           }
           lab.casser(meilleur[0], meilleur[1]);
-          montrerAnalyse(app, p, { murs: [{ a: meilleur[0], b: meilleur[1], ton: 'erreur', attendu: true }], cible: 'cases' });
+          const a = analyser(lab, 0);
+          toucherDeuxCases(app, livre, p, null, { cases: Object.fromEntries(a.casesBoucle.map((c) => [c, 'boucle'])) });
           app.demo.titre('Un mur cassé de trop');
-          app.demo.info('Le mur cassé en trop est en pointillés rouges');
+          app.demo.info('Touche deux cases rouges…');
           livre.signaler('boucle');
         },
       },

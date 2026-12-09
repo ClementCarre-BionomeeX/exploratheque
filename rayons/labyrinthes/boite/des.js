@@ -46,7 +46,7 @@ export function nomValeur(de, v) { return (SORTES[de] || SORTES.nombre).nom(v); 
 export function creerDe(options) {
   const sorte = SORTES[options.de] || SORTES.nombre;
   const nom = options.nom || sorte.nom;
-  const symbole = options.symbole || options.nom || sorte.symbole;
+  const symbole = options.symbole || sorte.symbole;
   const face = el('div', { class: 'de-face', 'aria-live': 'polite' }, '?');
   const legende = el('div', { class: 'de-legende' }, '');
   const bouton = el('button', { class: 'de-lancer', onclick: () => w.lancer() }, '🎲 Lancer');

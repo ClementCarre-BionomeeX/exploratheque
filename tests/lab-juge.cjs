@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 
 const base = process.argv[2] || 'http://127.0.0.1:8792';
-const methodes = (process.argv[3] || 'arbre-binaire,sidewinder,backtracker').split(',');
+const methodes = (process.argv[3] || 'arbre-binaire,sidewinder,backtracker,libre').split(',');
 let echecs = 0;
 const ok = (cond, msg) => { console.log(`${cond ? '  ✔' : '  ✘'} ${msg}`); if (!cond) echecs++; };
 
@@ -89,11 +89,45 @@ async function avancerJusquAuMur(p, id, n) {
   throw new Error('pas trouvé de geste sur un mur');
 }
 
+// Atelier libre : le juge « libre » (relié ? boucle ? cases pas atteintes ?)
+async function testerLibre(b) {
+  const erreurs = [];
+  const ctx = await b.newContext({ viewport: { width: 1024, height: 768 } });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => erreurs.push(e.message));
+  await p.goto(`${base}/livre.html?l=labyrinthes/atelier-libre`, { waitUntil: 'networkidle' });
+  await p.selectOption('.etabli select[aria-label="Taille de la grille"]', '4x4');
+  // un labyrinthe parfait fabriqué par le fil d'Ariane, recopié mur par mur en touchant
+  const passages = await p.evaluate(async () => {
+    const { derouler } = await import('./rayons/labyrinthes/boite/methode.js');
+    const { hasardGraine } = await import('./commun/outils.js');
+    const m = (await import('./rayons/labyrinthes/boite/methodes/backtracker.js')).default;
+    return [...derouler(m, 4, 4, hasardGraine(3)).plateau.lab.passages];
+  });
+  for (const k of passages) await p.click(`[data-mur="${k}"]`);
+  const valider = async () => { await p.click('button.valider'); return p.evaluate(() => ({ verdict: document.querySelector('.atelier').dataset.verdict, bulle: document.querySelector('.bulle').textContent, boucle: document.querySelectorAll('.surb-boucle').length, loin: document.querySelectorAll('.surb-loin').length })); };
+  let r = await valider();
+  ok(r.verdict === 'ok' && /parfait/.test(r.bulle), `(libre) un labyrinthe parfait est validé (${r.verdict})`);
+  // un mur de plus : boucle
+  const mur = await p.evaluate(() => { const lab = window.livre.app.atelier.plateau.lab; const m = lab.murs().find(([a, b]) => !lab.ouvert(a, b)); return `${m[0]}-${m[1]}`; });
+  await p.click(`[data-mur="${mur}"]`);
+  r = await valider();
+  ok(r.verdict === 'erreur' && r.boucle >= 4 && /boucle/i.test(r.bulle), `(libre) un mur cassé de trop : boucle signalée en rouge (${r.boucle} cases)`);
+  await p.click('button:has-text("Annuler")');
+  // un passage de moins : cases pas atteintes
+  await p.click(`[data-mur="${passages[passages.length - 1]}"]`);
+  r = await valider();
+  ok(r.verdict === 'erreur' && r.loin >= 1 && /Pas tout relié/.test(r.bulle), `(libre) un passage remis : cases pas atteintes en violet (${r.loin})`);
+  ok(!erreurs.length, `(libre) aucune erreur console ${erreurs.join(' | ')}`);
+  await ctx.close();
+}
+
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
   try {
     for (const id of methodes) {
       console.log(`— ${id}`);
+      if (id === 'libre') { await testerLibre(b); continue; }
       const erreurs = [];
       // la méthode de référence donne toujours un labyrinthe parfait (beaucoup de tirages, plusieurs tailles)
       {
