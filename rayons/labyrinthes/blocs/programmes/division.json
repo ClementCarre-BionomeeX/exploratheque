@@ -1,0 +1,1517 @@
+{
+ "id": "division",
+ "titre": "La division",
+ "colonnes": 6,
+ "lignes": 6,
+ "explication": "On part d'une grande salle sans murs. On coupe une salle en deux par un mur avec une seule porte, puis on recommence dans chaque moitié. La pile garde les salles à couper (deux coins par salle).",
+ "blocs": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "quand_lancer",
+     "x": 20,
+     "y": 20,
+     "next": {
+      "block": {
+       "type": "pour_chaque",
+       "inputs": {
+        "LISTE": {
+         "block": {
+          "type": "cases",
+          "fields": {
+           "SORTE": "toutes"
+          },
+          "id": "b3"
+         }
+        },
+        "FAIRE": {
+         "block": {
+          "type": "casser_dir",
+          "fields": {
+           "DIR": "est"
+          },
+          "inputs": {
+           "CASE": {
+            "block": {
+             "type": "cette_case",
+             "id": "b5"
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "casser_dir",
+            "fields": {
+             "DIR": "sud"
+            },
+            "inputs": {
+             "CASE": {
+              "block": {
+               "type": "cette_case",
+               "id": "b7"
+              }
+             }
+            },
+            "id": "b6"
+           }
+          },
+          "id": "b4"
+         }
+        }
+       },
+       "next": {
+        "block": {
+         "type": "empiler",
+         "inputs": {
+          "CASE": {
+           "block": {
+            "type": "case_depart",
+            "id": "b9"
+           }
+          }
+         },
+         "next": {
+          "block": {
+           "type": "empiler",
+           "inputs": {
+            "CASE": {
+             "block": {
+              "type": "case_en",
+              "inputs": {
+               "COL": {
+                "block": {
+                 "type": "taille_grille",
+                 "fields": {
+                  "QUOI": "largeur"
+                 },
+                 "id": "b12"
+                }
+               },
+               "LIG": {
+                "block": {
+                 "type": "taille_grille",
+                 "fields": {
+                  "QUOI": "hauteur"
+                 },
+                 "id": "b13"
+                }
+               }
+              },
+              "id": "b11"
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "tant_que",
+             "inputs": {
+              "COND": {
+               "block": {
+                "type": "non",
+                "inputs": {
+                 "A": {
+                  "block": {
+                   "type": "est_vide",
+                   "inputs": {
+                    "LISTE": {
+                     "block": {
+                      "type": "la_pile",
+                      "id": "b17"
+                     }
+                    }
+                   },
+                   "id": "b16"
+                  }
+                 }
+                },
+                "id": "b15"
+               }
+              },
+              "FAIRE": {
+               "block": {
+                "type": "retenir",
+                "fields": {
+                 "VAR": {
+                  "id": "boite-fin",
+                  "name": "fin",
+                  "type": ""
+                 }
+                },
+                "inputs": {
+                 "VAL": {
+                  "block": {
+                   "type": "haut_pile",
+                   "id": "b19"
+                  }
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "depiler",
+                  "next": {
+                   "block": {
+                    "type": "retenir",
+                    "fields": {
+                     "VAR": {
+                      "id": "boite-debut",
+                      "name": "debut",
+                      "type": ""
+                     }
+                    },
+                    "inputs": {
+                     "VAL": {
+                      "block": {
+                       "type": "haut_pile",
+                       "id": "b22"
+                      }
+                     }
+                    },
+                    "next": {
+                     "block": {
+                      "type": "depiler",
+                      "next": {
+                       "block": {
+                        "type": "retenir",
+                        "fields": {
+                         "VAR": {
+                          "id": "boite-largeur",
+                          "name": "largeur",
+                          "type": ""
+                         }
+                        },
+                        "inputs": {
+                         "VAL": {
+                          "block": {
+                           "type": "calcul",
+                           "fields": {
+                            "OP": "+"
+                           },
+                           "inputs": {
+                            "A": {
+                             "block": {
+                              "type": "calcul",
+                              "fields": {
+                               "OP": "-"
+                              },
+                              "inputs": {
+                               "A": {
+                                "block": {
+                                 "type": "colonne_de",
+                                 "inputs": {
+                                  "CASE": {
+                                   "block": {
+                                    "type": "boite",
+                                    "fields": {
+                                     "VAR": {
+                                      "id": "boite-fin",
+                                      "name": "fin",
+                                      "type": ""
+                                     }
+                                    },
+                                    "id": "b28"
+                                   }
+                                  }
+                                 },
+                                 "id": "b27"
+                                }
+                               },
+                               "B": {
+                                "block": {
+                                 "type": "colonne_de",
+                                 "inputs": {
+                                  "CASE": {
+                                   "block": {
+                                    "type": "boite",
+                                    "fields": {
+                                     "VAR": {
+                                      "id": "boite-debut",
+                                      "name": "debut",
+                                      "type": ""
+                                     }
+                                    },
+                                    "id": "b30"
+                                   }
+                                  }
+                                 },
+                                 "id": "b29"
+                                }
+                               }
+                              },
+                              "id": "b26"
+                             }
+                            },
+                            "B": {
+                             "block": {
+                              "type": "nombre",
+                              "fields": {
+                               "N": 1
+                              },
+                              "id": "b31"
+                             }
+                            }
+                           },
+                           "id": "b25"
+                          }
+                         }
+                        },
+                        "next": {
+                         "block": {
+                          "type": "retenir",
+                          "fields": {
+                           "VAR": {
+                            "id": "boite-hauteur",
+                            "name": "hauteur",
+                            "type": ""
+                           }
+                          },
+                          "inputs": {
+                           "VAL": {
+                            "block": {
+                             "type": "calcul",
+                             "fields": {
+                              "OP": "+"
+                             },
+                             "inputs": {
+                              "A": {
+                               "block": {
+                                "type": "calcul",
+                                "fields": {
+                                 "OP": "-"
+                                },
+                                "inputs": {
+                                 "A": {
+                                  "block": {
+                                   "type": "ligne_de",
+                                   "inputs": {
+                                    "CASE": {
+                                     "block": {
+                                      "type": "boite",
+                                      "fields": {
+                                       "VAR": {
+                                        "id": "boite-fin",
+                                        "name": "fin",
+                                        "type": ""
+                                       }
+                                      },
+                                      "id": "b36"
+                                     }
+                                    }
+                                   },
+                                   "id": "b35"
+                                  }
+                                 },
+                                 "B": {
+                                  "block": {
+                                   "type": "ligne_de",
+                                   "inputs": {
+                                    "CASE": {
+                                     "block": {
+                                      "type": "boite",
+                                      "fields": {
+                                       "VAR": {
+                                        "id": "boite-debut",
+                                        "name": "debut",
+                                        "type": ""
+                                       }
+                                      },
+                                      "id": "b38"
+                                     }
+                                    }
+                                   },
+                                   "id": "b37"
+                                  }
+                                 }
+                                },
+                                "id": "b34"
+                               }
+                              },
+                              "B": {
+                               "block": {
+                                "type": "nombre",
+                                "fields": {
+                                 "N": 1
+                                },
+                                "id": "b39"
+                               }
+                              }
+                             },
+                             "id": "b33"
+                            }
+                           }
+                          },
+                          "next": {
+                           "block": {
+                            "type": "si",
+                            "inputs": {
+                             "COND": {
+                              "block": {
+                               "type": "ou",
+                               "inputs": {
+                                "A": {
+                                 "block": {
+                                  "type": "comparer",
+                                  "fields": {
+                                   "OP": ">"
+                                  },
+                                  "inputs": {
+                                   "A": {
+                                    "block": {
+                                     "type": "boite",
+                                     "fields": {
+                                      "VAR": {
+                                       "id": "boite-largeur",
+                                       "name": "largeur",
+                                       "type": ""
+                                      }
+                                     },
+                                     "id": "b43"
+                                    }
+                                   },
+                                   "B": {
+                                    "block": {
+                                     "type": "nombre",
+                                     "fields": {
+                                      "N": 1
+                                     },
+                                     "id": "b44"
+                                    }
+                                   }
+                                  },
+                                  "id": "b42"
+                                 }
+                                },
+                                "B": {
+                                 "block": {
+                                  "type": "comparer",
+                                  "fields": {
+                                   "OP": ">"
+                                  },
+                                  "inputs": {
+                                   "A": {
+                                    "block": {
+                                     "type": "boite",
+                                     "fields": {
+                                      "VAR": {
+                                       "id": "boite-hauteur",
+                                       "name": "hauteur",
+                                       "type": ""
+                                      }
+                                     },
+                                     "id": "b46"
+                                    }
+                                   },
+                                   "B": {
+                                    "block": {
+                                     "type": "nombre",
+                                     "fields": {
+                                      "N": 1
+                                     },
+                                     "id": "b47"
+                                    }
+                                   }
+                                  },
+                                  "id": "b45"
+                                 }
+                                }
+                               },
+                               "id": "b41"
+                              }
+                             },
+                             "ALORS": {
+                              "block": {
+                               "type": "si_sinon",
+                               "inputs": {
+                                "COND": {
+                                 "block": {
+                                  "type": "ou",
+                                  "inputs": {
+                                   "A": {
+                                    "block": {
+                                     "type": "comparer",
+                                     "fields": {
+                                      "OP": ">"
+                                     },
+                                     "inputs": {
+                                      "A": {
+                                       "block": {
+                                        "type": "boite",
+                                        "fields": {
+                                         "VAR": {
+                                          "id": "boite-largeur",
+                                          "name": "largeur",
+                                          "type": ""
+                                         }
+                                        },
+                                        "id": "b51"
+                                       }
+                                      },
+                                      "B": {
+                                       "block": {
+                                        "type": "boite",
+                                        "fields": {
+                                         "VAR": {
+                                          "id": "boite-hauteur",
+                                          "name": "hauteur",
+                                          "type": ""
+                                         }
+                                        },
+                                        "id": "b52"
+                                       }
+                                      }
+                                     },
+                                     "id": "b50"
+                                    }
+                                   },
+                                   "B": {
+                                    "block": {
+                                     "type": "et",
+                                     "inputs": {
+                                      "A": {
+                                       "block": {
+                                        "type": "comparer",
+                                        "fields": {
+                                         "OP": "="
+                                        },
+                                        "inputs": {
+                                         "A": {
+                                          "block": {
+                                           "type": "boite",
+                                           "fields": {
+                                            "VAR": {
+                                             "id": "boite-largeur",
+                                             "name": "largeur",
+                                             "type": ""
+                                            }
+                                           },
+                                           "id": "b55"
+                                          }
+                                         },
+                                         "B": {
+                                          "block": {
+                                           "type": "boite",
+                                           "fields": {
+                                            "VAR": {
+                                             "id": "boite-hauteur",
+                                             "name": "hauteur",
+                                             "type": ""
+                                            }
+                                           },
+                                           "id": "b56"
+                                          }
+                                         }
+                                        },
+                                        "id": "b54"
+                                       }
+                                      },
+                                      "B": {
+                                       "block": {
+                                        "type": "piece",
+                                        "id": "b57"
+                                       }
+                                      }
+                                     },
+                                     "id": "b53"
+                                    }
+                                   }
+                                  },
+                                  "id": "b49"
+                                 }
+                                },
+                                "ALORS": {
+                                 "block": {
+                                  "type": "retenir",
+                                  "fields": {
+                                   "VAR": {
+                                    "id": "boite-coupe",
+                                    "name": "coupe",
+                                    "type": ""
+                                   }
+                                  },
+                                  "inputs": {
+                                   "VAL": {
+                                    "block": {
+                                     "type": "hasard_entre",
+                                     "inputs": {
+                                      "DE": {
+                                       "block": {
+                                        "type": "colonne_de",
+                                        "inputs": {
+                                         "CASE": {
+                                          "block": {
+                                           "type": "boite",
+                                           "fields": {
+                                            "VAR": {
+                                             "id": "boite-debut",
+                                             "name": "debut",
+                                             "type": ""
+                                            }
+                                           },
+                                           "id": "b61"
+                                          }
+                                         }
+                                        },
+                                        "id": "b60"
+                                       }
+                                      },
+                                      "A": {
+                                       "block": {
+                                        "type": "calcul",
+                                        "fields": {
+                                         "OP": "-"
+                                        },
+                                        "inputs": {
+                                         "A": {
+                                          "block": {
+                                           "type": "colonne_de",
+                                           "inputs": {
+                                            "CASE": {
+                                             "block": {
+                                              "type": "boite",
+                                              "fields": {
+                                               "VAR": {
+                                                "id": "boite-fin",
+                                                "name": "fin",
+                                                "type": ""
+                                               }
+                                              },
+                                              "id": "b64"
+                                             }
+                                            }
+                                           },
+                                           "id": "b63"
+                                          }
+                                         },
+                                         "B": {
+                                          "block": {
+                                           "type": "nombre",
+                                           "fields": {
+                                            "N": 1
+                                           },
+                                           "id": "b65"
+                                          }
+                                         }
+                                        },
+                                        "id": "b62"
+                                       }
+                                      }
+                                     },
+                                     "id": "b59"
+                                    }
+                                   }
+                                  },
+                                  "next": {
+                                   "block": {
+                                    "type": "retenir",
+                                    "fields": {
+                                     "VAR": {
+                                      "id": "boite-porte",
+                                      "name": "porte",
+                                      "type": ""
+                                     }
+                                    },
+                                    "inputs": {
+                                     "VAL": {
+                                      "block": {
+                                       "type": "hasard_entre",
+                                       "inputs": {
+                                        "DE": {
+                                         "block": {
+                                          "type": "ligne_de",
+                                          "inputs": {
+                                           "CASE": {
+                                            "block": {
+                                             "type": "boite",
+                                             "fields": {
+                                              "VAR": {
+                                               "id": "boite-debut",
+                                               "name": "debut",
+                                               "type": ""
+                                              }
+                                             },
+                                             "id": "b69"
+                                            }
+                                           }
+                                          },
+                                          "id": "b68"
+                                         }
+                                        },
+                                        "A": {
+                                         "block": {
+                                          "type": "ligne_de",
+                                          "inputs": {
+                                           "CASE": {
+                                            "block": {
+                                             "type": "boite",
+                                             "fields": {
+                                              "VAR": {
+                                               "id": "boite-fin",
+                                               "name": "fin",
+                                               "type": ""
+                                              }
+                                             },
+                                             "id": "b71"
+                                            }
+                                           }
+                                          },
+                                          "id": "b70"
+                                         }
+                                        }
+                                       },
+                                       "id": "b67"
+                                      }
+                                     }
+                                    },
+                                    "next": {
+                                     "block": {
+                                      "type": "compter",
+                                      "fields": {
+                                       "VAR": {
+                                        "id": "boite-y",
+                                        "name": "y",
+                                        "type": ""
+                                       }
+                                      },
+                                      "inputs": {
+                                       "DE": {
+                                        "block": {
+                                         "type": "ligne_de",
+                                         "inputs": {
+                                          "CASE": {
+                                           "block": {
+                                            "type": "boite",
+                                            "fields": {
+                                             "VAR": {
+                                              "id": "boite-debut",
+                                              "name": "debut",
+                                              "type": ""
+                                             }
+                                            },
+                                            "id": "b74"
+                                           }
+                                          }
+                                         },
+                                         "id": "b73"
+                                        }
+                                       },
+                                       "A": {
+                                        "block": {
+                                         "type": "ligne_de",
+                                         "inputs": {
+                                          "CASE": {
+                                           "block": {
+                                            "type": "boite",
+                                            "fields": {
+                                             "VAR": {
+                                              "id": "boite-fin",
+                                              "name": "fin",
+                                              "type": ""
+                                             }
+                                            },
+                                            "id": "b76"
+                                           }
+                                          }
+                                         },
+                                         "id": "b75"
+                                        }
+                                       },
+                                       "FAIRE": {
+                                        "block": {
+                                         "type": "si",
+                                         "inputs": {
+                                          "COND": {
+                                           "block": {
+                                            "type": "comparer",
+                                            "fields": {
+                                             "OP": "≠"
+                                            },
+                                            "inputs": {
+                                             "A": {
+                                              "block": {
+                                               "type": "boite",
+                                               "fields": {
+                                                "VAR": {
+                                                 "id": "boite-y",
+                                                 "name": "y",
+                                                 "type": ""
+                                                }
+                                               },
+                                               "id": "b79"
+                                              }
+                                             },
+                                             "B": {
+                                              "block": {
+                                               "type": "boite",
+                                               "fields": {
+                                                "VAR": {
+                                                 "id": "boite-porte",
+                                                 "name": "porte",
+                                                 "type": ""
+                                                }
+                                               },
+                                               "id": "b80"
+                                              }
+                                             }
+                                            },
+                                            "id": "b78"
+                                           }
+                                          },
+                                          "ALORS": {
+                                           "block": {
+                                            "type": "poser_dir",
+                                            "fields": {
+                                             "DIR": "est"
+                                            },
+                                            "inputs": {
+                                             "CASE": {
+                                              "block": {
+                                               "type": "case_en",
+                                               "inputs": {
+                                                "COL": {
+                                                 "block": {
+                                                  "type": "boite",
+                                                  "fields": {
+                                                   "VAR": {
+                                                    "id": "boite-coupe",
+                                                    "name": "coupe",
+                                                    "type": ""
+                                                   }
+                                                  },
+                                                  "id": "b83"
+                                                 }
+                                                },
+                                                "LIG": {
+                                                 "block": {
+                                                  "type": "boite",
+                                                  "fields": {
+                                                   "VAR": {
+                                                    "id": "boite-y",
+                                                    "name": "y",
+                                                    "type": ""
+                                                   }
+                                                  },
+                                                  "id": "b84"
+                                                 }
+                                                }
+                                               },
+                                               "id": "b82"
+                                              }
+                                             }
+                                            },
+                                            "id": "b81"
+                                           }
+                                          }
+                                         },
+                                         "id": "b77"
+                                        }
+                                       }
+                                      },
+                                      "next": {
+                                       "block": {
+                                        "type": "empiler",
+                                        "inputs": {
+                                         "CASE": {
+                                          "block": {
+                                           "type": "boite",
+                                           "fields": {
+                                            "VAR": {
+                                             "id": "boite-debut",
+                                             "name": "debut",
+                                             "type": ""
+                                            }
+                                           },
+                                           "id": "b86"
+                                          }
+                                         }
+                                        },
+                                        "next": {
+                                         "block": {
+                                          "type": "empiler",
+                                          "inputs": {
+                                           "CASE": {
+                                            "block": {
+                                             "type": "case_en",
+                                             "inputs": {
+                                              "COL": {
+                                               "block": {
+                                                "type": "boite",
+                                                "fields": {
+                                                 "VAR": {
+                                                  "id": "boite-coupe",
+                                                  "name": "coupe",
+                                                  "type": ""
+                                                 }
+                                                },
+                                                "id": "b89"
+                                               }
+                                              },
+                                              "LIG": {
+                                               "block": {
+                                                "type": "ligne_de",
+                                                "inputs": {
+                                                 "CASE": {
+                                                  "block": {
+                                                   "type": "boite",
+                                                   "fields": {
+                                                    "VAR": {
+                                                     "id": "boite-fin",
+                                                     "name": "fin",
+                                                     "type": ""
+                                                    }
+                                                   },
+                                                   "id": "b91"
+                                                  }
+                                                 }
+                                                },
+                                                "id": "b90"
+                                               }
+                                              }
+                                             },
+                                             "id": "b88"
+                                            }
+                                           }
+                                          },
+                                          "next": {
+                                           "block": {
+                                            "type": "empiler",
+                                            "inputs": {
+                                             "CASE": {
+                                              "block": {
+                                               "type": "case_en",
+                                               "inputs": {
+                                                "COL": {
+                                                 "block": {
+                                                  "type": "calcul",
+                                                  "fields": {
+                                                   "OP": "+"
+                                                  },
+                                                  "inputs": {
+                                                   "A": {
+                                                    "block": {
+                                                     "type": "boite",
+                                                     "fields": {
+                                                      "VAR": {
+                                                       "id": "boite-coupe",
+                                                       "name": "coupe",
+                                                       "type": ""
+                                                      }
+                                                     },
+                                                     "id": "b95"
+                                                    }
+                                                   },
+                                                   "B": {
+                                                    "block": {
+                                                     "type": "nombre",
+                                                     "fields": {
+                                                      "N": 1
+                                                     },
+                                                     "id": "b96"
+                                                    }
+                                                   }
+                                                  },
+                                                  "id": "b94"
+                                                 }
+                                                },
+                                                "LIG": {
+                                                 "block": {
+                                                  "type": "ligne_de",
+                                                  "inputs": {
+                                                   "CASE": {
+                                                    "block": {
+                                                     "type": "boite",
+                                                     "fields": {
+                                                      "VAR": {
+                                                       "id": "boite-debut",
+                                                       "name": "debut",
+                                                       "type": ""
+                                                      }
+                                                     },
+                                                     "id": "b98"
+                                                    }
+                                                   }
+                                                  },
+                                                  "id": "b97"
+                                                 }
+                                                }
+                                               },
+                                               "id": "b93"
+                                              }
+                                             }
+                                            },
+                                            "next": {
+                                             "block": {
+                                              "type": "empiler",
+                                              "inputs": {
+                                               "CASE": {
+                                                "block": {
+                                                 "type": "boite",
+                                                 "fields": {
+                                                  "VAR": {
+                                                   "id": "boite-fin",
+                                                   "name": "fin",
+                                                   "type": ""
+                                                  }
+                                                 },
+                                                 "id": "b100"
+                                                }
+                                               }
+                                              },
+                                              "id": "b99"
+                                             }
+                                            },
+                                            "id": "b92"
+                                           }
+                                          },
+                                          "id": "b87"
+                                         }
+                                        },
+                                        "id": "b85"
+                                       }
+                                      },
+                                      "id": "b72"
+                                     }
+                                    },
+                                    "id": "b66"
+                                   }
+                                  },
+                                  "id": "b58"
+                                 }
+                                },
+                                "SINON": {
+                                 "block": {
+                                  "type": "retenir",
+                                  "fields": {
+                                   "VAR": {
+                                    "id": "boite-coupe",
+                                    "name": "coupe",
+                                    "type": ""
+                                   }
+                                  },
+                                  "inputs": {
+                                   "VAL": {
+                                    "block": {
+                                     "type": "hasard_entre",
+                                     "inputs": {
+                                      "DE": {
+                                       "block": {
+                                        "type": "ligne_de",
+                                        "inputs": {
+                                         "CASE": {
+                                          "block": {
+                                           "type": "boite",
+                                           "fields": {
+                                            "VAR": {
+                                             "id": "boite-debut",
+                                             "name": "debut",
+                                             "type": ""
+                                            }
+                                           },
+                                           "id": "b104"
+                                          }
+                                         }
+                                        },
+                                        "id": "b103"
+                                       }
+                                      },
+                                      "A": {
+                                       "block": {
+                                        "type": "calcul",
+                                        "fields": {
+                                         "OP": "-"
+                                        },
+                                        "inputs": {
+                                         "A": {
+                                          "block": {
+                                           "type": "ligne_de",
+                                           "inputs": {
+                                            "CASE": {
+                                             "block": {
+                                              "type": "boite",
+                                              "fields": {
+                                               "VAR": {
+                                                "id": "boite-fin",
+                                                "name": "fin",
+                                                "type": ""
+                                               }
+                                              },
+                                              "id": "b107"
+                                             }
+                                            }
+                                           },
+                                           "id": "b106"
+                                          }
+                                         },
+                                         "B": {
+                                          "block": {
+                                           "type": "nombre",
+                                           "fields": {
+                                            "N": 1
+                                           },
+                                           "id": "b108"
+                                          }
+                                         }
+                                        },
+                                        "id": "b105"
+                                       }
+                                      }
+                                     },
+                                     "id": "b102"
+                                    }
+                                   }
+                                  },
+                                  "next": {
+                                   "block": {
+                                    "type": "retenir",
+                                    "fields": {
+                                     "VAR": {
+                                      "id": "boite-porte",
+                                      "name": "porte",
+                                      "type": ""
+                                     }
+                                    },
+                                    "inputs": {
+                                     "VAL": {
+                                      "block": {
+                                       "type": "hasard_entre",
+                                       "inputs": {
+                                        "DE": {
+                                         "block": {
+                                          "type": "colonne_de",
+                                          "inputs": {
+                                           "CASE": {
+                                            "block": {
+                                             "type": "boite",
+                                             "fields": {
+                                              "VAR": {
+                                               "id": "boite-debut",
+                                               "name": "debut",
+                                               "type": ""
+                                              }
+                                             },
+                                             "id": "b112"
+                                            }
+                                           }
+                                          },
+                                          "id": "b111"
+                                         }
+                                        },
+                                        "A": {
+                                         "block": {
+                                          "type": "colonne_de",
+                                          "inputs": {
+                                           "CASE": {
+                                            "block": {
+                                             "type": "boite",
+                                             "fields": {
+                                              "VAR": {
+                                               "id": "boite-fin",
+                                               "name": "fin",
+                                               "type": ""
+                                              }
+                                             },
+                                             "id": "b114"
+                                            }
+                                           }
+                                          },
+                                          "id": "b113"
+                                         }
+                                        }
+                                       },
+                                       "id": "b110"
+                                      }
+                                     }
+                                    },
+                                    "next": {
+                                     "block": {
+                                      "type": "compter",
+                                      "fields": {
+                                       "VAR": {
+                                        "id": "boite-x",
+                                        "name": "x",
+                                        "type": ""
+                                       }
+                                      },
+                                      "inputs": {
+                                       "DE": {
+                                        "block": {
+                                         "type": "colonne_de",
+                                         "inputs": {
+                                          "CASE": {
+                                           "block": {
+                                            "type": "boite",
+                                            "fields": {
+                                             "VAR": {
+                                              "id": "boite-debut",
+                                              "name": "debut",
+                                              "type": ""
+                                             }
+                                            },
+                                            "id": "b117"
+                                           }
+                                          }
+                                         },
+                                         "id": "b116"
+                                        }
+                                       },
+                                       "A": {
+                                        "block": {
+                                         "type": "colonne_de",
+                                         "inputs": {
+                                          "CASE": {
+                                           "block": {
+                                            "type": "boite",
+                                            "fields": {
+                                             "VAR": {
+                                              "id": "boite-fin",
+                                              "name": "fin",
+                                              "type": ""
+                                             }
+                                            },
+                                            "id": "b119"
+                                           }
+                                          }
+                                         },
+                                         "id": "b118"
+                                        }
+                                       },
+                                       "FAIRE": {
+                                        "block": {
+                                         "type": "si",
+                                         "inputs": {
+                                          "COND": {
+                                           "block": {
+                                            "type": "comparer",
+                                            "fields": {
+                                             "OP": "≠"
+                                            },
+                                            "inputs": {
+                                             "A": {
+                                              "block": {
+                                               "type": "boite",
+                                               "fields": {
+                                                "VAR": {
+                                                 "id": "boite-x",
+                                                 "name": "x",
+                                                 "type": ""
+                                                }
+                                               },
+                                               "id": "b122"
+                                              }
+                                             },
+                                             "B": {
+                                              "block": {
+                                               "type": "boite",
+                                               "fields": {
+                                                "VAR": {
+                                                 "id": "boite-porte",
+                                                 "name": "porte",
+                                                 "type": ""
+                                                }
+                                               },
+                                               "id": "b123"
+                                              }
+                                             }
+                                            },
+                                            "id": "b121"
+                                           }
+                                          },
+                                          "ALORS": {
+                                           "block": {
+                                            "type": "poser_dir",
+                                            "fields": {
+                                             "DIR": "sud"
+                                            },
+                                            "inputs": {
+                                             "CASE": {
+                                              "block": {
+                                               "type": "case_en",
+                                               "inputs": {
+                                                "COL": {
+                                                 "block": {
+                                                  "type": "boite",
+                                                  "fields": {
+                                                   "VAR": {
+                                                    "id": "boite-x",
+                                                    "name": "x",
+                                                    "type": ""
+                                                   }
+                                                  },
+                                                  "id": "b126"
+                                                 }
+                                                },
+                                                "LIG": {
+                                                 "block": {
+                                                  "type": "boite",
+                                                  "fields": {
+                                                   "VAR": {
+                                                    "id": "boite-coupe",
+                                                    "name": "coupe",
+                                                    "type": ""
+                                                   }
+                                                  },
+                                                  "id": "b127"
+                                                 }
+                                                }
+                                               },
+                                               "id": "b125"
+                                              }
+                                             }
+                                            },
+                                            "id": "b124"
+                                           }
+                                          }
+                                         },
+                                         "id": "b120"
+                                        }
+                                       }
+                                      },
+                                      "next": {
+                                       "block": {
+                                        "type": "empiler",
+                                        "inputs": {
+                                         "CASE": {
+                                          "block": {
+                                           "type": "boite",
+                                           "fields": {
+                                            "VAR": {
+                                             "id": "boite-debut",
+                                             "name": "debut",
+                                             "type": ""
+                                            }
+                                           },
+                                           "id": "b129"
+                                          }
+                                         }
+                                        },
+                                        "next": {
+                                         "block": {
+                                          "type": "empiler",
+                                          "inputs": {
+                                           "CASE": {
+                                            "block": {
+                                             "type": "case_en",
+                                             "inputs": {
+                                              "COL": {
+                                               "block": {
+                                                "type": "colonne_de",
+                                                "inputs": {
+                                                 "CASE": {
+                                                  "block": {
+                                                   "type": "boite",
+                                                   "fields": {
+                                                    "VAR": {
+                                                     "id": "boite-fin",
+                                                     "name": "fin",
+                                                     "type": ""
+                                                    }
+                                                   },
+                                                   "id": "b133"
+                                                  }
+                                                 }
+                                                },
+                                                "id": "b132"
+                                               }
+                                              },
+                                              "LIG": {
+                                               "block": {
+                                                "type": "boite",
+                                                "fields": {
+                                                 "VAR": {
+                                                  "id": "boite-coupe",
+                                                  "name": "coupe",
+                                                  "type": ""
+                                                 }
+                                                },
+                                                "id": "b134"
+                                               }
+                                              }
+                                             },
+                                             "id": "b131"
+                                            }
+                                           }
+                                          },
+                                          "next": {
+                                           "block": {
+                                            "type": "empiler",
+                                            "inputs": {
+                                             "CASE": {
+                                              "block": {
+                                               "type": "case_en",
+                                               "inputs": {
+                                                "COL": {
+                                                 "block": {
+                                                  "type": "colonne_de",
+                                                  "inputs": {
+                                                   "CASE": {
+                                                    "block": {
+                                                     "type": "boite",
+                                                     "fields": {
+                                                      "VAR": {
+                                                       "id": "boite-debut",
+                                                       "name": "debut",
+                                                       "type": ""
+                                                      }
+                                                     },
+                                                     "id": "b138"
+                                                    }
+                                                   }
+                                                  },
+                                                  "id": "b137"
+                                                 }
+                                                },
+                                                "LIG": {
+                                                 "block": {
+                                                  "type": "calcul",
+                                                  "fields": {
+                                                   "OP": "+"
+                                                  },
+                                                  "inputs": {
+                                                   "A": {
+                                                    "block": {
+                                                     "type": "boite",
+                                                     "fields": {
+                                                      "VAR": {
+                                                       "id": "boite-coupe",
+                                                       "name": "coupe",
+                                                       "type": ""
+                                                      }
+                                                     },
+                                                     "id": "b140"
+                                                    }
+                                                   },
+                                                   "B": {
+                                                    "block": {
+                                                     "type": "nombre",
+                                                     "fields": {
+                                                      "N": 1
+                                                     },
+                                                     "id": "b141"
+                                                    }
+                                                   }
+                                                  },
+                                                  "id": "b139"
+                                                 }
+                                                }
+                                               },
+                                               "id": "b136"
+                                              }
+                                             }
+                                            },
+                                            "next": {
+                                             "block": {
+                                              "type": "empiler",
+                                              "inputs": {
+                                               "CASE": {
+                                                "block": {
+                                                 "type": "boite",
+                                                 "fields": {
+                                                  "VAR": {
+                                                   "id": "boite-fin",
+                                                   "name": "fin",
+                                                   "type": ""
+                                                  }
+                                                 },
+                                                 "id": "b143"
+                                                }
+                                               }
+                                              },
+                                              "id": "b142"
+                                             }
+                                            },
+                                            "id": "b135"
+                                           }
+                                          },
+                                          "id": "b130"
+                                         }
+                                        },
+                                        "id": "b128"
+                                       }
+                                      },
+                                      "id": "b115"
+                                     }
+                                    },
+                                    "id": "b109"
+                                   }
+                                  },
+                                  "id": "b101"
+                                 }
+                                }
+                               },
+                               "id": "b48"
+                              }
+                             }
+                            },
+                            "id": "b40"
+                           }
+                          },
+                          "id": "b32"
+                         }
+                        },
+                        "id": "b24"
+                       }
+                      },
+                      "id": "b23"
+                     }
+                    },
+                    "id": "b21"
+                   }
+                  },
+                  "id": "b20"
+                 }
+                },
+                "id": "b18"
+               }
+              }
+             },
+             "id": "b14"
+            }
+           },
+           "id": "b10"
+          }
+         },
+         "id": "b8"
+        }
+       },
+       "id": "b2"
+      }
+     },
+     "id": "b1"
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "fin",
+    "id": "boite-fin"
+   },
+   {
+    "name": "debut",
+    "id": "boite-debut"
+   },
+   {
+    "name": "largeur",
+    "id": "boite-largeur"
+   },
+   {
+    "name": "hauteur",
+    "id": "boite-hauteur"
+   },
+   {
+    "name": "coupe",
+    "id": "boite-coupe"
+   },
+   {
+    "name": "porte",
+    "id": "boite-porte"
+   },
+   {
+    "name": "y",
+    "id": "boite-y"
+   },
+   {
+    "name": "x",
+    "id": "boite-x"
+   }
+  ]
+ }
+}
