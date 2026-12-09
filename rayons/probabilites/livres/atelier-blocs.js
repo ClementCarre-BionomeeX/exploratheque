@@ -402,7 +402,7 @@ export default {
         <p>Le gros bloc marron, c'est ton <b>programme</b>. Il a trois étages :</p>
         <ul><li>🎲 <b>On lance</b> : quels dés on lance ;</li><li>🔁 <b>Relances</b> : si on relance certains dés (on peut laisser vide) ;</li><li>🏁 <b>Résultat</b> : ce qu'on calcule avec les dés.</li></ul>
         <button class="montre" data-action="charger" data-prog="deuxD6">Montre-moi deux D6 additionnés</button>
-        <p>Dans le cadre des blocs, la <b>colonne de gauche</b> est la réserve : elle montre <b>tous les blocs</b>, rangés par famille (🎲 Dés, ➕ Calculs, 📚 Groupes, ❓ Si…, 🔁 Relances). Fais-la défiler pour les voir tous. Pour en prendre un, <b>glisse-le vers la droite</b> et pose-le dans un trou du programme marron. Pour jeter un bloc, glisse-le dans la poubelle. Touche un nombre pour le changer.</p>
+        <p>Dans le cadre des blocs, la <b>colonne de gauche</b> est la réserve : elle montre <b>tous les blocs</b>, rangés par famille (🎲 Dés, ➕ Calculs, 📚 Groupes, ❓ Si…, 🔁 Relances). Fais-la défiler pour les voir tous. Pour en prendre un, <b>glisse-le vers la droite</b> et pose-le dans un trou du programme marron. Pour mettre un bloc rond dans un trou rond (par exemple « le plus grand » dans le premier nombre d'un bloc « + »), amène son <b>bout gauche</b> sur le trou : quand le trou s'allume, lâche, il s'emboîte tout seul. Pour jeter un bloc, glisse-le dans la poubelle. Touche un nombre pour le changer.</p>
         <p>Sous les blocs, l'appli <b>relit ta règle en français</b> et l'écrit aussi en <b>une ligne</b>, comme un petit langage : <code>2D6 : somme</code>.</p>`,
     },
     {

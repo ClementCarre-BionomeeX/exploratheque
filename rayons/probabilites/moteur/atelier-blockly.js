@@ -39,6 +39,8 @@ export function chargerBlockly() {
 // Blockly 12.3.1 appelle lui-même workspace.getAllVariables(), qu'il déclare dépréciée : un avertissement
 // dans la console à chaque chargement de blocs. On remplace par la forme conseillée (même résultat).
 function sansAvertissement(B) {
+  // Aimant plus fort : un bloc s'accroche dans un trou même posé un peu à côté (doigts d'enfant, tablette).
+  if (B.config) { B.config.snapRadius = 56; B.config.connectingSnapRadius = 64; }
   for (const C of [B.Workspace, B.WorkspaceSvg]) {
     if (C && C.prototype && Object.prototype.hasOwnProperty.call(C.prototype, 'getAllVariables')) {
       C.prototype.getAllVariables = function getAllVariables() { return this.getVariableMap().getAllVariables(); };

@@ -38,6 +38,8 @@ export function chargerBlockly() {
 // (les mêmes méthodes sur getVariableMap(), même résultat).
 const VERS_LA_CARTE = ['getAllVariables', 'getVariableById', 'getVariable', 'getVariablesOfType', 'createVariable'];
 function sansAvertissement(B) {
+  // Aimant plus fort : un bloc s'accroche dans un trou même posé un peu à côté (doigts d'enfant, tablette).
+  if (B.config) { B.config.snapRadius = 56; B.config.connectingSnapRadius = 64; }
   for (const C of [B.Workspace, B.WorkspaceSvg]) {
     if (!C || !C.prototype) continue;
     for (const m of VERS_LA_CARTE) {
