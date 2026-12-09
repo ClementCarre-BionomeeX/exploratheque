@@ -1,0 +1,431 @@
+// Fiche d'un élément : livre.html?l=atomes/element&z=26&cle=atomes/element-26
+// Gauche : l'élément raconté en petites étapes. Droite : la fiche illustrée.
+import { el, nombre, echapper } from '../../../commun/outils.js';
+import {
+  chargerElements, FAMILLES_PLURIEL, adresseFiche, ADRESSE_TABLEAU, ADRESSE_LEGO, inconnu, degres, enC, joli, fois, ORIGINES, FAMILLES,
+} from '../atomes.js';
+
+const ELEMENTS = await chargerElements();
+const z = Math.min(118, Math.max(1, Number(new URLSearchParams(location.search).get('z')) || 1));
+const E = ELEMENTS[z - 1];
+const CUIVRE = ELEMENTS[28];
+const ARGENT = ELEMENTS[46];
+const nomMaj = (e) => e.nom.charAt(0).toUpperCase() + e.nom.slice(1);
+const voyelle = /^[aeiouyéèêâîôûhAEIOUYÉH]/;
+/** « le fer », « l'oxygène » */
+const le = (e) => (voyelle.test(e.nom) ? `l'${e.nom}` : `le ${e.nom}`);
+const Le = (e) => (voyelle.test(e.nom) ? `L'${e.nom}` : `Le ${e.nom}`);
+const de = (e) => (voyelle.test(e.nom) ? `d'${e.nom}` : `de ${e.nom}`);
+const inc = (e) => `<span class="at-inconnu">${inconnu(e)}</span>`;
+
+// Repères du thermomètre (°C), voir SOURCES.md
+const REPERES = [
+  { c: -18, nom: 'congélateur', icone: '🧊' },
+  { c: 20, nom: 'ici (20 °C)', icone: '🏠', ici: true },
+  { c: 100, nom: 'eau qui bout', icone: '♨️' },
+  { c: 250, nom: 'four', icone: '🍕' },
+  { c: 1200, nom: 'lave', icone: '🌋' },
+  { c: 5500, nom: 'surface du Soleil', icone: '☀️' },
+];
+const AIR = 0.0012; // g/cm³ (repère)
+const KMIN = 0.5; const KMAX = 6273.15;
+// Échelle du thermomètre : morceaux de même largeur entre ces températures (°C), pour bien voir le froid comme le très chaud
+const PALIERS = [-273.15, -100, 0, 100, 300, 1000, 3000, 6000];
+function position(k) { // 0…1
+  const c = Math.max(PALIERS[0], Math.min(PALIERS[PALIERS.length - 1], k - 273.15));
+  let i = 0;
+  while (i < PALIERS.length - 2 && c > PALIERS[i + 1]) i++;
+  return (i + (c - PALIERS[i]) / (PALIERS[i + 1] - PALIERS[i])) / (PALIERS.length - 1);
+}
+function depuisPosition(p) {
+  const n = PALIERS.length - 1;
+  const i = Math.min(n - 1, Math.floor(p * n));
+  return PALIERS[i] + (p * n - i) * (PALIERS[i + 1] - PALIERS[i]) + 273.15;
+}
+
+function etatA(e, k) {
+  const f = e.fusionK; const b = e.ebullitionK;
+  if (f === null && b === null) return null;
+  if (b !== null && f !== null && b < f) return k < b ? 'solide' : 'gaz'; // passe directement de solide à gaz
+  if (f !== null && k < f) return 'solide';
+  if (b !== null && k >= b) return 'gaz';
+  if (f !== null && (b !== null || k < f)) return 'liquide';
+  return null;
+}
+
+function masseTexte(grammes) {
+  if (grammes >= 1000) return `${joli(grammes / 1000)} kg`;
+  if (grammes >= 1) return `${joli(grammes)} g`;
+  if (grammes >= 1e-3) return `${joli(grammes * 1e3)} mg`;
+  if (grammes >= 1e-6) return `${joli(grammes * 1e6)} µg (millionièmes de gramme)`;
+  return `${joli(grammes)} g`;
+}
+
+function annee(e) {
+  if (e.decouverte === 'Antiquité') return 'connu depuis l\'Antiquité';
+  return e.decouverte ? `en ${e.decouverte}` : null;
+}
+
+// ---------- Construction de la fiche (page de droite) ----------
+function carte(id, titre, ...contenu) {
+  return el('section', { class: 'carte-appli', 'data-carte': id }, el('h3', { class: 'titre-appli' }, titre), ...contenu);
+}
+function ligne(etiquette, html) {
+  return el('div', { class: 'at-ligne' }, el('span', { class: 'etiquette' }, etiquette), el('div', { html }));
+}
+
+function thermometre(e, livre) {
+  const L = 640; const H = 160; const g = 14; const d = L - 14;
+  const x = (k) => g + position(k) * (d - g);
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = (balise, attrs = {}, texte) => {
+    const n = document.createElementNS(ns, balise);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (texte !== undefined) n.textContent = texte;
+    return n;
+  };
+  const racine = svg('svg', { viewBox: `0 0 ${L} ${H}`, role: 'img', 'aria-label': 'Thermomètre' });
+  const yB = 62; const hB = 26;
+  // bandes solide / liquide / gaz
+  const bandes = [];
+  const f = e.fusionK; const b = e.ebullitionK;
+  const couleurs = { solide: '#8d7a5f', liquide: '#3a86d4', gaz: '#bfe0f5' };
+  if (f === null && b === null) {
+    racine.append(svg('rect', { x: g, y: yB, width: d - g, height: hB, fill: '#e6e6e6', rx: 8 }));
+    racine.append(svg('text', { x: L / 2, y: yB + 18, 'text-anchor': 'middle', 'font-size': 14, fill: '#666' }, `Fonte et ébullition : ${inconnu(e)}`));
+  } else {
+    const pts = [KMIN];
+    if (b !== null && f !== null && b < f) { bandes.push(['solide', KMIN, b], ['gaz', b, KMAX]); } else {
+      if (f !== null) { bandes.push(['solide', KMIN, f]); pts.push(f); }
+      if (f !== null && b !== null) bandes.push(['liquide', f, b]);
+      if (b !== null) bandes.push(['gaz', b, KMAX]);
+      if (f !== null && b === null) bandes.push(['?', f, KMAX]);
+      if (f === null && b !== null) bandes.unshift(['?', KMIN, b]);
+    }
+    for (const [etat, a, c] of bandes) {
+      racine.append(svg('rect', { x: x(a), y: yB, width: Math.max(1, x(c) - x(a)), height: hB, fill: couleurs[etat] || '#e6e6e6' }));
+      if (x(c) - x(a) > 50) racine.append(svg('text', { x: (x(a) + x(c)) / 2, y: yB + 18, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: etat === 'gaz' || etat === '?' ? '#234' : '#fff' }, etat === '?' ? '? (pas de mesure)' : etat));
+    }
+    racine.append(svg('rect', { x: g, y: yB, width: d - g, height: hB, fill: 'none', stroke: '#5e3a1f', 'stroke-width': 2, rx: 6 }));
+    const marque = (k, texte, prevu) => {
+      racine.append(svg('line', { x1: x(k), x2: x(k), y1: yB - 4, y2: yB + hB + 4, stroke: '#2b2620', 'stroke-width': 3 }));
+      racine.append(svg('text', { x: Math.max(80, Math.min(L - 80, x(k))), y: yB + hB + 20, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#2b2620' }, `${texte} ${degres(k)}${prevu ? ' ?' : ''}`));
+    };
+    if (f !== null && !(b !== null && b < f)) marque(f, 'fond à', e.fusionPrevue);
+    if (b !== null) {
+      // si les deux marques se touchent, on décale le texte
+      const proche = f !== null && Math.abs(x(b) - x(f)) < 90;
+      if (proche) {
+        racine.append(svg('line', { x1: x(b), x2: x(b), y1: yB - 4, y2: yB + hB + 4, stroke: '#2b2620', 'stroke-width': 3 }));
+        racine.append(svg('text', { x: Math.max(80, Math.min(L - 80, x(b))), y: yB + hB + 38, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800 }, `${b < f ? 'devient gaz à' : 'bout à'} ${degres(b)}${e.ebullitionPrevue ? ' ?' : ''}`));
+      } else marque(b, b < (f ?? Infinity) ? 'devient gaz à' : 'bout à', e.ebullitionPrevue);
+    }
+  }
+  // repères
+  REPERES.forEach((r, i) => {
+    const k = r.c + 273.15;
+    racine.append(svg('line', { x1: x(k), x2: x(k), y1: 30, y2: yB, stroke: r.ici ? '#2f6db5' : '#b07a48', 'stroke-width': r.ici ? 2.5 : 1.5, 'stroke-dasharray': r.ici ? '' : '3 3' }));
+    racine.append(svg('text', { x: x(k), y: i % 2 ? 26 : 12, 'text-anchor': i === REPERES.length - 1 ? 'end' : 'middle', 'font-size': 11.5, fill: r.ici ? '#2f6db5' : '#5e3a1f', 'font-weight': 700 }, `${r.icone} ${r.nom}`));
+  });
+  // graduations
+  for (const c of PALIERS) {
+    racine.append(svg('text', { x: x(c + 273.15), y: H - 2, 'text-anchor': 'middle', 'font-size': 10, fill: '#8a7d6a' }, `${nombre(Math.round(c))}°`));
+  }
+  // curseur
+  const curseur = svg('g', {});
+  curseur.append(svg('polygon', { points: '-8,0 8,0 0,12', fill: '#c0392b' }));
+  curseur.append(svg('line', { x1: 0, x2: 0, y1: 12, y2: hB + 14, stroke: '#c0392b', 'stroke-width': 2 }));
+  racine.append(curseur);
+
+  const etatTexte = el('span', { class: 'at-etat-courant' });
+  const reglette = el('input', { type: 'range', min: 0, max: 1000, step: 1, 'aria-label': 'Température' });
+  const kDe = (v) => Math.max(KMIN, depuisPosition(v / 1000));
+  const vDe = (k) => Math.round(position(k) * 1000);
+  let dernier = null;
+  const api = {
+    racine: el('div', { class: 'at-thermo' }, racine, el('div', { class: 'curseur' }, el('span', {}, '🌡️'), reglette, etatTexte)),
+    regler(k, prevenir = true) {
+      reglette.value = vDe(k);
+      curseur.setAttribute('transform', `translate(${x(k)},${yB - 14})`);
+      const etat = etatA(e, k);
+      etatTexte.textContent = `${degres(k)} : ${etat ? (etat === 'gaz' ? 'gaz' : etat) : 'on ne sait pas'}`;
+      if (prevenir && etat !== dernier) { dernier = etat; livre.signaler('etat', { etat, k }); }
+    },
+  };
+  reglette.addEventListener('input', () => api.regler(kDe(Number(reglette.value))));
+  api.regler(293.15, false);
+  dernier = etatA(e, 293.15);
+  return api;
+}
+
+function densite(e) {
+  const dd = e.densite;
+  const boite = el('div');
+  if (dd === null) {
+    boite.append(el('p', { html: `Sa lourdeur : ${inc(e)}.` }));
+    return { racine: boite, plonger() {} };
+  }
+  const gaz = e.etat === 'gaz';
+  const cube = el('div', { class: 'at-cube', style: { background: FAMILLES[e.famille] || '#ccc' } }, e.symbole);
+  const bac = el('div', { class: 'at-bac' }, cube);
+  const kg = dd; // g/cm³ × 1000 cm³ = dd kg
+  const lignes = [];
+  if (gaz) {
+    lignes.push(`Un litre ${de(e)} pèse <b>${masseTexte(dd * 1000)}</b>. Un litre d'eau pèse 1 kg : ${le(e)} est <b>${joli(1 / dd)} fois plus léger</b> que l'eau.`);
+    lignes.push(dd < AIR ? `Il est même plus léger que l'air (environ 1,2 g par litre) : un ballon rempli ${de(e)} s'envolerait !` : `Il est plus lourd que l'air (environ 1,2 g par litre) : il a tendance à rester en bas.`);
+  } else {
+    lignes.push(`Un cube de 10 cm de côté (1 litre) ${de(e)} pèserait <b>${masseTexte(kg * 1000)}</b>, comme <b>${joli(kg)}</b> bouteille${kg >= 2 ? 's' : ''} d'eau d'un litre.`);
+    lignes.push(dd < 1 ? `C'est plus léger que l'eau : <b>il flotterait</b>.` : `C'est plus lourd que l'eau : <b>il coule</b>.`);
+    if (e.etat === 'liquide') {
+      const flottent = ELEMENTS.filter((x) => x.etat === 'solide' && x.densite && x.densite < dd && x.densite > 1 && !x.densitePrevue && x.z <= 92);
+      if (flottent.length) lignes.push(`Sur ${le(e)} liquide, ${flottent.length} éléments solides flotteraient, par exemple ${flottent.filter((x) => [26, 82, 29, 47, 28, 22].includes(x.z)).map((x) => le(x)).join(', ') || le(flottent[0])}.`);
+    }
+  }
+  if (e.densitePrevue) lignes.push('<i>Attention : cette valeur est prévue par le calcul, personne ne l\'a mesurée.</i>');
+  if (!gaz) boite.append(bac);
+  boite.append(...lignes.map((h) => el('p', { html: h })));
+  return {
+    racine: boite,
+    plonger() {
+      cube.style.transition = 'none'; cube.style.top = '-70px';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        cube.style.transition = '';
+        const eau = 67; // ligne d'eau (45 % de 150 px)
+        cube.style.top = gaz ? (dd < AIR ? '-70px' : `${eau - 62}px`) : dd < 1 ? `${eau - 60 + 60 * dd}px` : `${150 - 62}px`;
+      }));
+    },
+  };
+}
+
+function barres(e) {
+  const piste = (r) => Math.max(1, Math.min(100, ((Math.log10(Math.max(r, 1e-12)) + 12) / 12.05) * 100));
+  const grille = el('div', { class: 'at-barres' });
+  const rangee = (nom, r, ref, moi) => {
+    grille.append(el('span', { class: moi ? 'moi' : '' }, nom),
+      el('div', { class: 'piste' }, el('div', { class: `remplie${ref ? ' ref' : ''}`, style: { width: `${piste(r)}%` } })));
+  };
+  const boite = el('div', {}, grille);
+  // électricité
+  grille.append(el('b', { style: { gridColumn: '1 / -1' } }, '⚡ Électricité'));
+  rangee('argent', ARGENT.conductiviteVsCuivre, true, e.z === 47);
+  rangee('cuivre', 1, true, e.z === 29);
+  if (e.conductiviteVsCuivre !== null) { if (![29, 47].includes(e.z)) rangee(e.nom, e.conductiviteVsCuivre, false, true); } else grille.append(el('span', { class: 'moi' }, e.nom), el('span', { html: inc(e) }));
+  // chaleur
+  grille.append(el('b', { style: { gridColumn: '1 / -1' } }, '🔥 Chaleur'));
+  const th = (v) => v / CUIVRE.conductiviteThermique;
+  rangee('argent', th(ARGENT.conductiviteThermique), true, e.z === 47);
+  rangee('cuivre', 1, true, e.z === 29);
+  if (e.conductiviteThermique !== null) { if (![29, 47].includes(e.z)) rangee(e.nom, th(e.conductiviteThermique), false, true); } else grille.append(el('span', { class: 'moi' }, e.nom), el('span', { html: inc(e) }));
+  boite.append(el('p', { class: 'etiquette' }, 'Chaque cran de la barre = 10 fois plus. Le cuivre sert dans les fils électriques et les casseroles.'));
+  return boite;
+}
+
+function texteElec(e) {
+  if (e.z === 29) return 'Le cuivre est notre étalon : c\'est le métal des fils électriques.';
+  if (e.conductiviteVsCuivre === null) return `Conduit-il l'électricité ? ${inc(e)}.`;
+  return `${Le(e)} conduit l'électricité ${fois(e.conductiviteVsCuivre)} le cuivre.`;
+}
+function texteChaleur(e) {
+  if (e.z === 29) return 'Le cuivre conduit très bien la chaleur : on en fait des casseroles.';
+  if (e.conductiviteThermique === null) return `Conduit-il la chaleur ? ${inc(e)}.`;
+  return `Il conduit la chaleur ${fois(e.conductiviteThermique / CUIVRE.conductiviteThermique)} le cuivre.`;
+}
+
+function badges(e) {
+  const b = el('div', { class: 'at-badges' });
+  b.append(el('span', { class: `at-badge ${e.magnetique ? 'oui' : ''}` }, e.magnetique ? '🧲 attiré par les aimants' : '🧲 pas magnétique (d\'après nos sources)'));
+  b.append(el('span', { class: `at-badge ${e.radioactif ? 'oui' : 'calme'}` }, e.radioactif ? '☢️ radioactif' : '✓ pas radioactif'));
+  b.append(el('span', { class: `at-badge ${e.danger ? 'danger' : 'calme'}` }, e.danger ? '⚠️ attention' : '✓ pas de danger signalé'));
+  const details = [];
+  if (e.radioactif && e.demiVieMaxAns) details.push(`☢️ Ses atomes se transforment tout seuls en d'autres atomes. Même pour sa sorte la plus durable, la moitié des atomes a disparu au bout de <b>${dureeTexte(e.demiVieMaxAns)}</b>.`);
+  if (e.danger) details.push(`⚠️ ${echapper(e.danger)}`);
+  return el('div', {}, b, ...details.map((h) => el('p', { html: h })));
+}
+
+function dureeTexte(ans) {
+  const s = ans * 365.25 * 24 * 3600;
+  if (s < 1e-3) return `${joli(s * 1e6)} millionièmes de seconde`;
+  if (s < 1) return `${joli(s * 1000)} millièmes de seconde`;
+  if (s < 120) return `${joli(s)} secondes`;
+  if (s < 7200) return `${joli(s / 60)} minutes`;
+  if (s < 3 * 86400) return `${joli(s / 3600)} heures`;
+  if (ans < 2) return `${joli(s / 86400)} jours`;
+  if (ans < 1e6) return `${joli(ans)} ans`;
+  if (ans < 1e9) return `${joli(ans / 1e6)} millions d'années`;
+  return `${joli(ans / 1e9)} milliards d'années`;
+}
+
+function origines(e) {
+  if (!e.origines) return el('p', { html: inc(e) });
+  return el('div', { class: 'at-origines' }, ...e.origines.map((o) => el('div', { class: 'at-origine' },
+    el('span', { class: 'icone' }, ORIGINES[o].icone),
+    el('div', {}, el('b', {}, ORIGINES[o].nom.charAt(0).toUpperCase() + ORIGINES[o].nom.slice(1)), el('div', {}, ORIGINES[o].texte)))));
+}
+
+function ouTrouver(e) {
+  const g = el('div', { class: 'at-ou' });
+  const rang = (icone, html) => g.append(el('span', { class: 'icone' }, icone), el('div', { html }));
+  rang('🧍', e.corpsHumainKg !== null
+    ? `Dans ton corps : un adulte de 70 kg en contient environ <b>${masseTexte(e.corpsHumainKg * 1000)}</b>.`
+    : 'Dans le corps humain : pas dans notre liste des éléments du corps.');
+  rang('🌍', e.croute !== null
+    ? `Dans la croûte de la Terre : <b>${joli(e.croute)} g</b> par tonne de roche.`
+    : `Dans la croûte de la Terre : ${inc(e)}.`);
+  if (e.ocean !== null) rang('🌊', `Dans la mer : <b>${masseTexte(e.ocean / 1000)}</b> par litre d'eau de mer.`);
+  rang('🪐', e.systemeSolaire !== null
+    ? (() => {
+      const echelles = [[100, '100'], [1e6, 'un million'], [1e9, 'un milliard'], [1e12, 'mille milliards'], [1e15, 'un million de milliards']];
+      const [n, mot] = echelles.find(([k]) => e.systemeSolaire * k >= 1) || echelles[echelles.length - 1];
+      return `Dans le Système solaire : <b>${joli(e.systemeSolaire * n)}</b> atome${e.systemeSolaire * n >= 2 ? 's' : ''} sur ${mot}.`;
+    })()
+    : `Dans le Système solaire : ${inc(e)}.`);
+  return el('div', {}, g, e.ouTrouver ? el('p', {}, e.ouTrouver) : null);
+}
+
+function construireFiche(zone, livre) {
+  const e = E;
+  const fam = FAMILLES[e.famille] || '#ddd';
+  const prec = e.z > 1 ? ELEMENTS[e.z - 2] : null;
+  const suiv = e.z < 118 ? ELEMENTS[e.z] : null;
+  const entete = el('div', { class: 'at-entete carte-appli large', 'data-carte': 'identite' },
+    el('div', { class: 'at-grande-case', style: { '--fam': fam } }, el('span', { class: 'z' }, e.z), el('b', {}, e.symbole), el('span', { class: 'm' }, e.masse ? nombre(e.masse, 3) : '')),
+    el('div', { class: 'at-entete-texte' },
+      el('h2', {}, e.nom),
+      el('div', { class: 'famille' }, `${e.famille} · ligne ${e.periode}${e.groupe ? ` · colonne ${e.groupe}` : ''}`),
+      el('div', { html: `État à 20 °C : <b>${e.etat ?? inconnu(e)}</b>${e.etatPrevu ? ' <i>(prévu, jamais observé)</i>' : ''}` }),
+      el('div', { html: `Aspect : ${e.aspect ? echapper(e.aspect) : inc(e)}` })),
+    el('nav', { class: 'at-nav-elements' },
+      prec ? el('a', { class: 'bouton', href: adresseFiche(prec.z), title: prec.nom }, `◀ ${prec.symbole}`) : null,
+      el('a', { class: 'bouton', href: ADRESSE_TABLEAU }, '▦ Tableau'),
+      suiv ? el('a', { class: 'bouton', href: adresseFiche(suiv.z), title: suiv.nom }, `${suiv.symbole} ▶`) : null));
+
+  const thermo = thermometre(e, livre);
+  const dens = densite(e);
+  const fiche = el('div', { class: 'at-fiche' },
+    entete,
+    el('section', { class: 'carte-appli large', 'data-carte': 'thermo' }, el('h3', { class: 'titre-appli' }, '🌡️ Solide, liquide ou gaz ?'), thermo.racine),
+    carte('nom', '📜 Son nom, sa découverte',
+      ligne('Origine du nom', e.origineNom ? echapper(e.origineNom) : inc(e)),
+      ligne('Découvert', [e.decouvreur ? echapper(e.decouvreur) : null, /^connu/i.test(e.decouvreur || '') || (e.decouvreur && e.decouverte === 'Antiquité') ? null : annee(e)].filter(Boolean).join(', ') || inc(e)),
+      e.recitDecouverte ? el('p', {}, e.recitDecouverte) : null),
+    carte('densite', '⚖️ Lourd ou léger ?', dens.racine),
+    carte('conduction', '⚡ Conduit-il ?', barres(e), el('p', { html: texteElec(e) }), el('p', { html: texteChaleur(e) })),
+    carte('badges', '🧲 Aimant, radioactivité, danger', badges(e)),
+    carte('origine', '✨ Où ses atomes sont nés', origines(e)),
+    carte('ou', '🔎 Où le trouver', ouTrouver(e)),
+    carte('usages', '🛠️ À quoi il sert', e.usages && e.usages.length
+      ? el('ul', {}, ...e.usages.map((u) => el('li', {}, u)))
+      : el('p', {}, 'Nos sources ne lui connaissent pas d\'usage en dehors de la recherche.')),
+    e.surprise ? el('section', { class: 'carte-appli at-surprise', 'data-carte': 'surprise' }, el('h3', { class: 'titre-appli' }, '😮 Le savais-tu ?'), el('p', {}, e.surprise)) : null,
+    carte('lego', '🧱 Jouer avec ses atomes',
+      el('p', {}, 'Dans l\'atelier de chimie, on assemble des atomes comme des Lego pour fabriquer des molécules.'),
+      el('a', { class: 'bouton', href: ADRESSE_LEGO }, '⚗️ Ouvrir l\'atelier de chimie')),
+    el('p', { class: 'etiquette large' }, `Sources : PubChem (${(e.sources || []).join(', ')}), Wikipédia, Wikidata, J. Johnson. « ? » = valeur prévue par le calcul.`));
+  zone.append(fiche);
+  return {
+    thermo, dens,
+    viser(id) {
+      for (const c of fiche.querySelectorAll('[data-carte]')) c.classList.toggle('vise', c.dataset.carte === id);
+      const c = fiche.querySelector(`[data-carte="${id}"]`);
+      if (c) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    },
+  };
+}
+
+// ---------- Les pages de gauche ----------
+function phraseEtat(e) {
+  if (!e.etat) return `À 20 °C, est-ce un solide, un liquide ou un gaz ? ${inc(e)}.`;
+  const t = { solide: 'un <b>solide</b>', liquide: 'un <b>liquide</b>', gaz: 'un <b>gaz</b>' }[e.etat];
+  return `À la température d'une pièce (20 °C), ${le(e)} est ${t}${e.etatPrevu ? ' — du moins, c\'est ce que les savants prévoient' : ''}.`;
+}
+
+export default {
+  titre: () => `${nomMaj(E)} (${E.symbole})`,
+  sousTitre: () => `élément n° ${E.z} sur 118`,
+  monter(zone, livre) { return construireFiche(zone, livre); },
+  actions: {
+    viser(app, livre, d) { app.viser(d.carte); },
+  },
+  pages: [
+    {
+      chapitre: 'Qui suis-je', titre: `Je suis ${le(E)}`,
+      texte: () => `<p>Mon symbole est <b>${E.symbole}</b> et mon numéro est le <b>${E.z}</b>.</p>
+<p>Ce numéro veut dire que chacun de mes atomes a <b>${E.z}</b> <span class="mot" data-def="De toutes petites billes au cœur de l'atome. Leur nombre décide de quel élément il s'agit.">proton${E.z > 1 ? 's' : ''}</span> en son cœur. ${E.z > 1 ? `Un de moins, et ce serait ${le(ELEMENTS[E.z - 2])} !` : 'Je suis le plus simple de tous.'}</p>
+<p>Je fais partie de la famille des <b>${FAMILLES_PLURIEL[E.famille] || E.famille}</b>.</p>
+<button class="montre" data-action="viser" data-carte="identite">Montre-moi ma carte</button>`,
+      entree(app) { app.viser('identite'); },
+    },
+    {
+      chapitre: 'Qui suis-je', titre: 'Mon nom',
+      texte: () => `<p>${E.origineNom ? echapper(E.origineNom) : `D'où vient mon nom ? ${inc(E)}.`}</p>
+<p>${/^connu/i.test(E.decouvreur || '') ? `Je suis ${echapper(E.decouvreur)}.` : E.decouvreur ? `Qui m'a découvert ? <b>${echapper(E.decouvreur)}</b>${E.decouverte && E.decouverte !== 'Antiquité' ? `, en <b>${E.decouverte}</b>` : ''}.` : (annee(E) ? `On me connaît ${annee(E)}.` : '')}</p>
+<button class="montre" data-action="viser" data-carte="nom">Montre-moi l'histoire</button>`,
+      entree(app) { app.viser('nom'); },
+    },
+    {
+      chapitre: 'Ce que je suis', titre: 'Solide, liquide ou gaz ?',
+      texte: () => `<p>${phraseEtat(E)}</p>
+<p>Si on me chauffe, je change : un solide <b>fond</b> et devient liquide, puis le liquide <b>bout</b> et devient gaz.</p>
+<p>Fais glisser la température 🌡️ sous le thermomètre et regarde ce que je deviens.</p>
+${E.fusionK !== null ? '<button class="montre" data-action="fondre">Montre-moi quand je fonds</button>' : ''}
+<button class="montre" data-action="ici">Reviens à 20 °C</button>
+<div data-quand="etat" class="cache encadre">Tu as changé mon état ! Regarde la bulle en dessous.</div>`,
+      entree(app) { app.viser('thermo'); },
+      actions: {
+        fondre(app) { app.thermo.regler(E.fusionK * (E.ebullitionK && E.ebullitionK < E.fusionK ? 0.98 : 1.02)); },
+        ici(app) { app.thermo.regler(293.15); },
+      },
+      quand: {
+        etat({ etat, k }, livre) {
+          if (!etat) livre.dire(`À ${degres(k)} : ${inconnu(E)}.`);
+          else livre.dire(`À ${degres(k)}, ${le(E)} est <b>${etat}</b>.`, etat === 'gaz' ? 'attention' : etat === 'liquide' ? '' : 'bon');
+        },
+      },
+    },
+    {
+      chapitre: 'Ce que je suis', titre: 'Lourd ou léger ?',
+      texte: () => `<p>Pour comparer, on prend la même taille de chaque chose : un <b>litre</b>, c'est-à-dire un cube de 10 cm de côté.</p>
+<p>Un litre d'eau pèse 1 kg. Et un litre ${de(E)} ?</p>
+${E.densite === null ? `<p>${inc(E)}.</p>` : E.etat === 'gaz' ? '<button class="montre" data-action="viser" data-carte="densite">Montre-moi combien pèse un litre</button>' : '<button class="montre" data-action="plonger">Plonge-le dans l\'eau</button>'}`,
+      entree(app) { app.viser('densite'); },
+      actions: { plonger(app, livre) { app.dens.plonger(); setTimeout(() => livre.dire(E.etat === 'gaz' ? 'Un gaz ne se met pas en cube… mais on peut quand même peser un litre de gaz !' : E.densite < 1 ? 'Il flotte !' : 'Plouf, il coule !', 'bon'), 1400); } },
+    },
+    {
+      chapitre: 'Ce que je suis', titre: 'Est-ce que je conduis ?',
+      texte: () => `<p>Un fil électrique est en <b>cuivre</b> parce que l'électricité y passe très facilement. L'<b>argent</b> fait encore un peu mieux.</p>
+<p>${texteElec(E)}</p><p>${texteChaleur(E)}</p>
+<button class="montre" data-action="viser" data-carte="conduction">Montre-moi les barres</button>`,
+      entree(app) { app.viser('conduction'); },
+    },
+    {
+      chapitre: 'Ce que je suis', titre: 'Aimant, radioactivité, danger',
+      texte: () => `<p>${E.magnetique ? 'Un aimant m\'attire !' : 'Nos sources ne disent pas qu\'un aimant m\'attire.'}</p>
+<p>${E.radioactif ? 'Je suis <b>radioactif</b> : mes atomes finissent par se casser tout seuls et se transformer.' : 'Je ne suis pas radioactif : mes atomes peuvent rester les mêmes pour toujours.'}</p>
+<p>${E.danger ? `<b>Attention :</b> ${echapper(E.danger)}` : 'Nos sources ne signalent pas de danger particulier.'}</p>
+<button class="montre" data-action="viser" data-carte="badges">Montre-moi</button>`,
+      entree(app) { app.viser('badges'); },
+    },
+    {
+      chapitre: 'Mon histoire', titre: 'Où je suis né',
+      texte: () => `<p>Mes atomes n'ont pas toujours existé. ${E.origines && E.origines.length > 1 ? 'Ils ont été fabriqués à plusieurs endroits :' : 'Ils ont été fabriqués :'}</p>
+<ul>${(E.origines || []).map((o) => `<li>${ORIGINES[o].icone} par ${ORIGINES[o].nom}</li>`).join('') || `<li>${inconnu(E)}</li>`}</ul>
+<button class="montre" data-action="viser" data-carte="origine">Montre-moi</button>`,
+      entree(app) { app.viser('origine'); },
+    },
+    {
+      chapitre: 'Mon histoire', titre: 'Où me trouver',
+      texte: () => `<p>${E.ouTrouver ? echapper(E.ouTrouver) : `Où me trouver ? ${inc(E)}.`}</p>
+<p>${E.corpsHumainKg !== null ? `Il y en a même un peu dans ton corps !` : ''}</p>
+<button class="montre" data-action="viser" data-carte="ou">Montre-moi les quantités</button>`,
+      entree(app) { app.viser('ou'); },
+    },
+    {
+      chapitre: 'Mon histoire', titre: 'À quoi je sers',
+      texte: () => `${E.usages && E.usages.length ? `<ul>${E.usages.map((u) => `<li>${echapper(u)}</li>`).join('')}</ul>` : '<p>On ne me fabrique que pour la recherche : je disparais trop vite pour servir à autre chose.</p>'}
+${E.surprise ? `<div class="encadre at-surprise"><b>Le savais-tu ?</b> ${echapper(E.surprise)}</div>` : ''}
+<p>${E.z < 118 ? `Prochain élément : <a href="${adresseFiche(E.z + 1)}">${ELEMENTS[E.z].nom} ▶</a>` : 'Je suis le dernier élément connu… pour l\'instant !'}</p>
+<p><a href="${ADRESSE_TABLEAU}">Retour au tableau</a></p>`,
+      entree(app) { app.viser(E.surprise ? 'surprise' : 'usages'); },
+    },
+  ],
+};

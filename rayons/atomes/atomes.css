@@ -1,1 +1,144 @@
-/* Styles du rayon atomes */
+/* Styles du rayon atomes (préfixe at-) */
+
+/* ---------- Tableau périodique ---------- */
+.at-tableau {
+  display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); grid-template-rows: repeat(7, auto) 10px auto auto;
+  gap: 2px; width: 100%; margin: .4em 0;
+}
+.at-tableau.large { grid-template-columns: repeat(32, minmax(0, 1fr)); }
+.at-tableau.large .at-renvoi, .at-tableau.large .at-espace { display: none; }
+.at-case {
+  all: unset; box-sizing: border-box; cursor: pointer; aspect-ratio: 1 / 1.08; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #f3ecdc; border: 1px solid rgba(0,0,0,.18); border-radius: 4px; color: var(--encre);
+  font-size: clamp(6px, 1vw, 12px); line-height: 1.05; position: relative; overflow: hidden;
+  transition: transform .12s, box-shadow .12s;
+}
+.at-case b { font-family: var(--police-titre); font-size: 1.55em; font-weight: 800; }
+.at-case .z { font-size: .85em; opacity: .8; }
+.at-case .nom { font-size: .72em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 1px; }
+.at-tableau.large .at-case .nom, .at-tableau.petit .at-case .nom { display: none; }
+.at-case.fonce { color: #fff; }
+.at-case.inconnu { background: repeating-linear-gradient(45deg, #ddd 0 4px, #f6f6f6 4px 8px) !important; color: #777; }
+.at-case.prevu::after { content: "?"; position: absolute; top: 1px; right: 3px; font-weight: 800; font-size: .9em; }
+.at-case:focus-visible { outline: 3px solid var(--accent); z-index: 2; }
+.at-case.marque { box-shadow: 0 0 0 3px var(--accent); z-index: 2; transform: scale(1.12); }
+.at-case.choisi { box-shadow: 0 0 0 3px var(--bois-fonce), 0 4px 10px rgba(0,0,0,.35); z-index: 3; transform: scale(1.18); }
+.at-renvoi { display: flex; align-items: center; justify-content: center; font-size: clamp(6px, .9vw, 11px); color: var(--encre-douce); border: 1px dashed var(--trait); border-radius: 4px; }
+.at-proprietes { display: flex; flex-wrap: wrap; gap: 4px; }
+.at-proprietes button { font-size: .8em; }
+.at-info { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: .3em; padding: .3em .6em; margin-top: .4em; background: var(--papier); border-radius: 8px; border: 1px solid var(--trait); }
+.at-info .bouton { text-decoration: none; padding: .2em .6em; min-height: 0; }
+.at-legende { display: flex; flex-wrap: wrap; gap: .3em .9em; font-size: .85em; align-items: center; }
+.at-leg { display: inline-flex; align-items: center; gap: .3em; }
+.at-leg i { width: 16px; height: 16px; border-radius: 3px; display: inline-block; border: 1px solid rgba(0,0,0,.2); }
+.at-degrade { display: flex; flex: 1 1 100%; border-radius: 6px; overflow: hidden; border: 1px solid rgba(0,0,0,.15); }
+.at-degrade span { flex: 1; text-align: center; font-size: .78em; padding: .25em .1em; }
+.at-degrade span:nth-child(n+4) { color: #fff; }
+
+/* ---------- Fiche d'un élément ---------- */
+.at-fiche { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .7em; align-items: start; }
+.at-fiche .carte-appli { margin: 0; transition: box-shadow .2s; }
+.at-fiche .carte-appli.vise { box-shadow: 0 0 0 4px var(--accent); }
+.at-fiche .large { grid-column: 1 / -1; }
+.at-entete { display: flex; gap: 1em; align-items: center; flex-wrap: wrap; }
+.at-grande-case {
+  width: 120px; height: 128px; border-radius: 10px; border: 3px solid var(--bois-fonce); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; background: var(--fam, #eee); box-shadow: var(--ombre); flex: none;
+}
+.at-grande-case .z { font-weight: 800; font-size: 1.1em; }
+.at-grande-case b { font-family: var(--police-titre); font-size: 3em; line-height: 1; }
+.at-grande-case .m { font-size: .8em; }
+.at-entete-texte { flex: 1 1 240px; min-width: 0; }
+.at-entete h2 { margin: 0; font-size: 2em; color: var(--bois-fonce); text-transform: capitalize; }
+.at-entete .famille { font-weight: 700; color: var(--encre-douce); }
+.at-nav-elements { display: flex; gap: .4em; flex-wrap: wrap; margin-left: auto; }
+.at-nav-elements a { text-decoration: none; }
+.at-badges { display: flex; flex-wrap: wrap; gap: .4em; margin-top: .4em; }
+.at-badge { display: inline-flex; align-items: center; gap: .3em; border-radius: 999px; padding: .15em .7em; font-weight: 700; font-size: .9em; background: var(--papier-ombre); }
+.at-badge.oui { background: var(--attention-doux); border: 2px solid var(--attention); }
+.at-badge.danger { background: var(--erreur-doux); border: 2px solid var(--erreur); }
+.at-badge.calme { background: var(--bon-doux); border: 2px solid var(--bon); }
+.at-ligne { margin: .25em 0; }
+.at-ligne .etiquette { display: block; }
+.at-inconnu { font-style: italic; color: var(--encre-douce); }
+.at-surprise { background: #efe3fa; border-left: 6px solid var(--violet); }
+.at-surprise .titre-appli { color: var(--violet); }
+
+/* Thermomètre */
+.at-thermo svg { width: 100%; height: auto; display: block; touch-action: none; }
+.at-thermo .curseur { display: flex; align-items: center; gap: .5em; flex-wrap: wrap; }
+.at-thermo input[type="range"] { flex: 1; }
+.at-etat-courant { font-weight: 800; font-family: var(--police-titre); font-size: 1.15em; }
+
+/* Densité */
+.at-bac { position: relative; height: 150px; border-radius: 0 0 14px 14px; border: 3px solid #7aa7c7; border-top: 0; background: linear-gradient(#ffffff00 0 45%, #bfe0f5 45%); overflow: hidden; }
+.at-cube { position: absolute; left: calc(50% - 30px); width: 60px; height: 60px; border-radius: 6px; border: 2px solid rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-weight: 800; font-family: var(--police-titre); font-size: 1.4em; transition: top 1.4s cubic-bezier(.3,.7,.4,1); top: 4px; }
+.at-poids { display: flex; gap: .6em; align-items: flex-end; flex-wrap: wrap; margin-top: .4em; }
+.at-poids .barre { height: 18px; border-radius: 4px; background: var(--accent); min-width: 2px; }
+
+/* Barres de conductivité */
+.at-barres { display: grid; grid-template-columns: auto 1fr; gap: .3em .6em; align-items: center; font-size: .92em; }
+.at-barres .piste { background: var(--papier-ombre); border-radius: 6px; height: 18px; position: relative; overflow: hidden; }
+.at-barres .piste::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 12 - 2px), rgba(255,255,255,.85) calc(100% / 12 - 2px) calc(100% / 12)); }
+.at-barres .remplie { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--attention); transition: width .8s; }
+.at-barres .remplie.ref { background: #b98a5a; }
+.at-barres .moi { font-weight: 800; }
+
+/* Origines */
+.at-origines { display: flex; flex-direction: column; gap: .4em; }
+.at-origine { display: flex; gap: .6em; align-items: center; }
+.at-origine .icone { font-size: 1.8em; width: 1.6em; text-align: center; flex: none; }
+
+/* Où le trouver */
+.at-ou { display: grid; grid-template-columns: auto 1fr; gap: .4em .7em; align-items: center; }
+.at-ou .icone { font-size: 1.6em; }
+
+/* ---------- Duel ---------- */
+.at-duel { display: flex; flex-direction: column; gap: .7em; }
+.at-table-jeu { display: flex; gap: 1em; justify-content: center; flex-wrap: wrap; align-items: flex-start; }
+.at-carte {
+  width: 250px; border-radius: 14px; border: 3px solid var(--bois-fonce); background: #fffaf0; box-shadow: var(--ombre);
+  overflow: hidden; display: flex; flex-direction: column; break-inside: avoid; page-break-inside: avoid;
+}
+.at-carte .haut { background: var(--fam, #ddd); padding: .3em .6em; display: flex; align-items: center; gap: .5em; }
+.at-carte .haut b { font-family: var(--police-titre); font-size: 2em; line-height: 1; }
+.at-carte .haut .n { font-weight: 800; }
+.at-carte .haut .nom { font-weight: 800; text-transform: capitalize; line-height: 1.1; }
+.at-carte ul { list-style: none; margin: 0; padding: .3em .4em; }
+.at-carte li b { white-space: nowrap; }
+.at-carte li { display: flex; justify-content: space-between; gap: .4em; padding: .15em .3em; border-radius: 6px; font-size: .86em; }
+.at-carte li button { all: unset; display: flex; justify-content: space-between; gap: .4em; width: 100%; cursor: pointer; padding: .2em .3em; border-radius: 6px; }
+.at-carte li button:hover, .at-carte li button:focus-visible { background: var(--accent-doux); }
+.at-carte li.gagne { background: var(--bon-doux); }
+.at-carte li.perd { background: var(--erreur-doux); }
+.at-carte .dos-carte { flex: 1; min-height: 230px; display: flex; align-items: center; justify-content: center; font-size: 3em; background: repeating-linear-gradient(45deg, #2a6fb0 0 10px, #1f5a94 10px 20px); color: #fff; }
+.at-carte .fait { font-size: .78em; padding: 0 .6em .5em; color: var(--encre-douce); }
+.at-score { text-align: center; font-family: var(--police-titre); font-size: 1.2em; font-weight: 800; }
+.at-planche { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.at-planche .at-carte { width: 63mm; }
+
+@media print {
+  body.rayon-atomes { height: auto !important; overflow: visible !important; background: #fff !important; display: block !important; }
+  body.rayon-atomes .barre-livre, body.rayon-atomes .page-gauche, body.rayon-atomes .at-pas-imprime { display: none !important; }
+  body.rayon-atomes .double-page { display: block !important; box-shadow: none !important; margin: 0 !important; overflow: visible !important; }
+  body.rayon-atomes .page-droite { overflow: visible !important; }
+  .at-planche { gap: 4mm; }
+  .at-planche .at-carte { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .at-carte .haut, .at-case { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ---------- Qui suis-je ---------- */
+.at-quiz { display: flex; flex-direction: column; gap: .6em; }
+.at-indices { margin: 0; padding-left: 1.2em; }
+.at-indices li { margin: .3em 0; animation: at-apparait .4s; }
+@keyframes at-apparait { from { opacity: 0; transform: translateY(-4px); } }
+.at-reponses { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .4em; }
+.at-reponses button { text-transform: capitalize; }
+.at-reponses button.juste { background: var(--bon); color: #fff; }
+.at-reponses button.faux { background: var(--erreur-doux); }
+
+@media (max-width: 700px) {
+  .at-grande-case { width: 92px; height: 100px; }
+  .at-grande-case b { font-size: 2.3em; }
+}

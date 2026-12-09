@@ -7,9 +7,9 @@ export default {
   planches: [
     { titre: 'Les atomes', livres: [
       { id: 'atelier-chimie', titre: 'L\'atelier de chimie', couleur: '#2a6fb0', gros: true, icone: '⚗️', url: 'gros-livres/atelier-chimie/', resume: 'Assembler des atomes comme des Lego, construire des molécules, des cristaux…' },
-      { id: 'tableau', titre: 'Le tableau des 118 éléments', couleur: '#1f5a94', gros: true, icone: '🧪', bientot: true },
-      { id: 'duel', titre: 'Le duel des éléments', couleur: '#3a7fc0', bientot: true },
-      { id: 'qui-suis-je', titre: 'Qui suis-je ?', couleur: '#2a5f90', bientot: true },
+      { id: 'tableau', titre: 'Le tableau des 118 éléments', couleur: '#1f5a94', gros: true, icone: '🧪', resume: 'Pourquoi le tableau a cette forme, le colorier propriété par propriété, et une fiche pour chacun des 118 éléments.' },
+      { id: 'duel', titre: 'Le duel des éléments', couleur: '#3a7fc0', resume: 'Un jeu de cartes : quel élément fond le plus chaud, pèse le plus lourd… Cartes à imprimer.' },
+      { id: 'qui-suis-je', titre: 'Qui suis-je ?', couleur: '#2a5f90', resume: 'Devine l\'élément caché à partir d\'indices.' },
     ] },
   ],
 };
