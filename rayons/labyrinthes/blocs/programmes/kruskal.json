@@ -3,7 +3,7 @@
  "titre": "Les familles qui fusionnent",
  "colonnes": 6,
  "lignes": 6,
- "explication": "Chaque case a sa couleur (sa famille). On ne casse un mur qu'entre deux couleurs différentes, et les deux familles fusionnent. Fini quand il ne reste qu'une couleur.",
+ "explication": "Chaque case a sa couleur (sa famille). On tire un mur au hasard (une case au hasard et un de ses voisins). Deux couleurs différentes : on casse, les familles fusionnent. Même couleur : on garde le mur (sinon boucle). Fini quand il ne reste qu'une couleur.",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -100,7 +100,7 @@
                    "block": {
                     "type": "voisins",
                     "fields": {
-                     "SORTE": "autre-couleur"
+                     "SORTE": "tous"
                     },
                     "inputs": {
                      "CASE": {
@@ -124,16 +124,30 @@
                 "inputs": {
                  "COND": {
                   "block": {
-                   "type": "existe",
+                   "type": "non",
                    "inputs": {
-                    "CASE": {
+                    "A": {
                      "block": {
-                      "type": "boite",
-                      "fields": {
-                       "VAR": {
-                        "id": "boite-voisine",
-                        "name": "voisine",
-                        "type": ""
+                      "type": "meme_couleur",
+                      "inputs": {
+                       "A": {
+                        "block": {
+                         "type": "case_courante",
+                         "id": "b19"
+                        }
+                       },
+                       "B": {
+                        "block": {
+                         "type": "boite",
+                         "fields": {
+                          "VAR": {
+                           "id": "boite-voisine",
+                           "name": "voisine",
+                           "type": ""
+                          }
+                         },
+                         "id": "b20"
+                        }
                        }
                       },
                       "id": "b18"
@@ -150,7 +164,7 @@
                     "A": {
                      "block": {
                       "type": "case_courante",
-                      "id": "b20"
+                      "id": "b22"
                      }
                     },
                     "B": {
@@ -163,7 +177,7 @@
                         "type": ""
                        }
                       },
-                      "id": "b21"
+                      "id": "b23"
                      }
                     }
                    },
@@ -181,20 +195,20 @@
                           "type": ""
                          }
                         },
-                        "id": "b23"
+                        "id": "b25"
                        }
                       },
                       "MODELE": {
                        "block": {
                         "type": "case_courante",
-                        "id": "b24"
+                        "id": "b26"
                        }
                       }
                      },
-                     "id": "b22"
+                     "id": "b24"
                     }
                    },
-                   "id": "b19"
+                   "id": "b21"
                   }
                  }
                 },

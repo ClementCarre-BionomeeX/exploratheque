@@ -3,7 +3,7 @@
  "titre": "La division",
  "colonnes": 6,
  "lignes": 6,
- "explication": "On part d'une grande salle sans murs. On coupe une salle en deux par un mur avec une seule porte, puis on recommence dans chaque moitié. La pile garde les salles à couper (deux coins par salle).",
+ "explication": "On part d'une grande salle sans murs. On coupe une salle en deux par un mur en travers du côté long (salle carrée : pile = couché, face = debout), avec une seule porte, puis on recommence dans chaque moitié, celle du haut (ou de gauche) d'abord. Une salle d'une case de large est finie. La pile garde les salles à couper (deux coins par salle).",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -346,7 +346,7 @@
                             "inputs": {
                              "COND": {
                               "block": {
-                               "type": "ou",
+                               "type": "et",
                                "inputs": {
                                 "A": {
                                  "block": {
@@ -506,7 +506,15 @@
                                       },
                                       "B": {
                                        "block": {
-                                        "type": "piece",
+                                        "type": "non",
+                                        "inputs": {
+                                         "A": {
+                                          "block": {
+                                           "type": "piece",
+                                           "id": "b58"
+                                          }
+                                         }
+                                        },
                                         "id": "b57"
                                        }
                                       }
@@ -547,11 +555,11 @@
                                              "type": ""
                                             }
                                            },
-                                           "id": "b61"
+                                           "id": "b62"
                                           }
                                          }
                                         },
-                                        "id": "b60"
+                                        "id": "b61"
                                        }
                                       },
                                       "A": {
@@ -575,11 +583,11 @@
                                                 "type": ""
                                                }
                                               },
-                                              "id": "b64"
+                                              "id": "b65"
                                              }
                                             }
                                            },
-                                           "id": "b63"
+                                           "id": "b64"
                                           }
                                          },
                                          "B": {
@@ -588,15 +596,15 @@
                                            "fields": {
                                             "N": 1
                                            },
-                                           "id": "b65"
+                                           "id": "b66"
                                           }
                                          }
                                         },
-                                        "id": "b62"
+                                        "id": "b63"
                                        }
                                       }
                                      },
-                                     "id": "b59"
+                                     "id": "b60"
                                     }
                                    }
                                   },
@@ -629,11 +637,11 @@
                                                "type": ""
                                               }
                                              },
-                                             "id": "b69"
+                                             "id": "b70"
                                             }
                                            }
                                           },
-                                          "id": "b68"
+                                          "id": "b69"
                                          }
                                         },
                                         "A": {
@@ -650,15 +658,15 @@
                                                "type": ""
                                               }
                                              },
-                                             "id": "b71"
+                                             "id": "b72"
                                             }
                                            }
                                           },
-                                          "id": "b70"
+                                          "id": "b71"
                                          }
                                         }
                                        },
-                                       "id": "b67"
+                                       "id": "b68"
                                       }
                                      }
                                     },
@@ -687,11 +695,11 @@
                                               "type": ""
                                              }
                                             },
-                                            "id": "b74"
+                                            "id": "b75"
                                            }
                                           }
                                          },
-                                         "id": "b73"
+                                         "id": "b74"
                                         }
                                        },
                                        "A": {
@@ -708,11 +716,11 @@
                                               "type": ""
                                              }
                                             },
-                                            "id": "b76"
+                                            "id": "b77"
                                            }
                                           }
                                          },
-                                         "id": "b75"
+                                         "id": "b76"
                                         }
                                        },
                                        "FAIRE": {
@@ -736,7 +744,7 @@
                                                  "type": ""
                                                 }
                                                },
-                                               "id": "b79"
+                                               "id": "b80"
                                               }
                                              },
                                              "B": {
@@ -749,11 +757,11 @@
                                                  "type": ""
                                                 }
                                                },
-                                               "id": "b80"
+                                               "id": "b81"
                                               }
                                              }
                                             },
-                                            "id": "b78"
+                                            "id": "b79"
                                            }
                                           },
                                           "ALORS": {
@@ -777,7 +785,7 @@
                                                     "type": ""
                                                    }
                                                   },
-                                                  "id": "b83"
+                                                  "id": "b84"
                                                  }
                                                 },
                                                 "LIG": {
@@ -790,19 +798,19 @@
                                                     "type": ""
                                                    }
                                                   },
-                                                  "id": "b84"
+                                                  "id": "b85"
                                                  }
                                                 }
                                                },
-                                               "id": "b82"
+                                               "id": "b83"
                                               }
                                              }
                                             },
-                                            "id": "b81"
+                                            "id": "b82"
                                            }
                                           }
                                          },
-                                         "id": "b77"
+                                         "id": "b78"
                                         }
                                        }
                                       },
@@ -812,15 +820,64 @@
                                         "inputs": {
                                          "CASE": {
                                           "block": {
-                                           "type": "boite",
-                                           "fields": {
-                                            "VAR": {
-                                             "id": "boite-debut",
-                                             "name": "debut",
-                                             "type": ""
+                                           "type": "case_en",
+                                           "inputs": {
+                                            "COL": {
+                                             "block": {
+                                              "type": "calcul",
+                                              "fields": {
+                                               "OP": "+"
+                                              },
+                                              "inputs": {
+                                               "A": {
+                                                "block": {
+                                                 "type": "boite",
+                                                 "fields": {
+                                                  "VAR": {
+                                                   "id": "boite-coupe",
+                                                   "name": "coupe",
+                                                   "type": ""
+                                                  }
+                                                 },
+                                                 "id": "b89"
+                                                }
+                                               },
+                                               "B": {
+                                                "block": {
+                                                 "type": "nombre",
+                                                 "fields": {
+                                                  "N": 1
+                                                 },
+                                                 "id": "b90"
+                                                }
+                                               }
+                                              },
+                                              "id": "b88"
+                                             }
+                                            },
+                                            "LIG": {
+                                             "block": {
+                                              "type": "ligne_de",
+                                              "inputs": {
+                                               "CASE": {
+                                                "block": {
+                                                 "type": "boite",
+                                                 "fields": {
+                                                  "VAR": {
+                                                   "id": "boite-debut",
+                                                   "name": "debut",
+                                                   "type": ""
+                                                  }
+                                                 },
+                                                 "id": "b92"
+                                                }
+                                               }
+                                              },
+                                              "id": "b91"
+                                             }
                                             }
                                            },
-                                           "id": "b86"
+                                           "id": "b87"
                                           }
                                          }
                                         },
@@ -830,44 +887,15 @@
                                           "inputs": {
                                            "CASE": {
                                             "block": {
-                                             "type": "case_en",
-                                             "inputs": {
-                                              "COL": {
-                                               "block": {
-                                                "type": "boite",
-                                                "fields": {
-                                                 "VAR": {
-                                                  "id": "boite-coupe",
-                                                  "name": "coupe",
-                                                  "type": ""
-                                                 }
-                                                },
-                                                "id": "b89"
-                                               }
-                                              },
-                                              "LIG": {
-                                               "block": {
-                                                "type": "ligne_de",
-                                                "inputs": {
-                                                 "CASE": {
-                                                  "block": {
-                                                   "type": "boite",
-                                                   "fields": {
-                                                    "VAR": {
-                                                     "id": "boite-fin",
-                                                     "name": "fin",
-                                                     "type": ""
-                                                    }
-                                                   },
-                                                   "id": "b91"
-                                                  }
-                                                 }
-                                                },
-                                                "id": "b90"
-                                               }
+                                             "type": "boite",
+                                             "fields": {
+                                              "VAR": {
+                                               "id": "boite-fin",
+                                               "name": "fin",
+                                               "type": ""
                                               }
                                              },
-                                             "id": "b88"
+                                             "id": "b94"
                                             }
                                            }
                                           },
@@ -877,64 +905,15 @@
                                             "inputs": {
                                              "CASE": {
                                               "block": {
-                                               "type": "case_en",
-                                               "inputs": {
-                                                "COL": {
-                                                 "block": {
-                                                  "type": "calcul",
-                                                  "fields": {
-                                                   "OP": "+"
-                                                  },
-                                                  "inputs": {
-                                                   "A": {
-                                                    "block": {
-                                                     "type": "boite",
-                                                     "fields": {
-                                                      "VAR": {
-                                                       "id": "boite-coupe",
-                                                       "name": "coupe",
-                                                       "type": ""
-                                                      }
-                                                     },
-                                                     "id": "b95"
-                                                    }
-                                                   },
-                                                   "B": {
-                                                    "block": {
-                                                     "type": "nombre",
-                                                     "fields": {
-                                                      "N": 1
-                                                     },
-                                                     "id": "b96"
-                                                    }
-                                                   }
-                                                  },
-                                                  "id": "b94"
-                                                 }
-                                                },
-                                                "LIG": {
-                                                 "block": {
-                                                  "type": "ligne_de",
-                                                  "inputs": {
-                                                   "CASE": {
-                                                    "block": {
-                                                     "type": "boite",
-                                                     "fields": {
-                                                      "VAR": {
-                                                       "id": "boite-debut",
-                                                       "name": "debut",
-                                                       "type": ""
-                                                      }
-                                                     },
-                                                     "id": "b98"
-                                                    }
-                                                   }
-                                                  },
-                                                  "id": "b97"
-                                                 }
+                                               "type": "boite",
+                                               "fields": {
+                                                "VAR": {
+                                                 "id": "boite-debut",
+                                                 "name": "debut",
+                                                 "type": ""
                                                 }
                                                },
-                                               "id": "b93"
+                                               "id": "b96"
                                               }
                                              }
                                             },
@@ -944,37 +923,66 @@
                                               "inputs": {
                                                "CASE": {
                                                 "block": {
-                                                 "type": "boite",
-                                                 "fields": {
-                                                  "VAR": {
-                                                   "id": "boite-fin",
-                                                   "name": "fin",
-                                                   "type": ""
+                                                 "type": "case_en",
+                                                 "inputs": {
+                                                  "COL": {
+                                                   "block": {
+                                                    "type": "boite",
+                                                    "fields": {
+                                                     "VAR": {
+                                                      "id": "boite-coupe",
+                                                      "name": "coupe",
+                                                      "type": ""
+                                                     }
+                                                    },
+                                                    "id": "b99"
+                                                   }
+                                                  },
+                                                  "LIG": {
+                                                   "block": {
+                                                    "type": "ligne_de",
+                                                    "inputs": {
+                                                     "CASE": {
+                                                      "block": {
+                                                       "type": "boite",
+                                                       "fields": {
+                                                        "VAR": {
+                                                         "id": "boite-fin",
+                                                         "name": "fin",
+                                                         "type": ""
+                                                        }
+                                                       },
+                                                       "id": "b101"
+                                                      }
+                                                     }
+                                                    },
+                                                    "id": "b100"
+                                                   }
                                                   }
                                                  },
-                                                 "id": "b100"
+                                                 "id": "b98"
                                                 }
                                                }
                                               },
-                                              "id": "b99"
+                                              "id": "b97"
                                              }
                                             },
-                                            "id": "b92"
+                                            "id": "b95"
                                            }
                                           },
-                                          "id": "b87"
+                                          "id": "b93"
                                          }
                                         },
-                                        "id": "b85"
+                                        "id": "b86"
                                        }
                                       },
-                                      "id": "b72"
+                                      "id": "b73"
                                      }
                                     },
-                                    "id": "b66"
+                                    "id": "b67"
                                    }
                                   },
-                                  "id": "b58"
+                                  "id": "b59"
                                  }
                                 },
                                 "SINON": {
@@ -1006,11 +1014,11 @@
                                              "type": ""
                                             }
                                            },
-                                           "id": "b104"
+                                           "id": "b105"
                                           }
                                          }
                                         },
-                                        "id": "b103"
+                                        "id": "b104"
                                        }
                                       },
                                       "A": {
@@ -1034,11 +1042,11 @@
                                                 "type": ""
                                                }
                                               },
-                                              "id": "b107"
+                                              "id": "b108"
                                              }
                                             }
                                            },
-                                           "id": "b106"
+                                           "id": "b107"
                                           }
                                          },
                                          "B": {
@@ -1047,15 +1055,15 @@
                                            "fields": {
                                             "N": 1
                                            },
-                                           "id": "b108"
+                                           "id": "b109"
                                           }
                                          }
                                         },
-                                        "id": "b105"
+                                        "id": "b106"
                                        }
                                       }
                                      },
-                                     "id": "b102"
+                                     "id": "b103"
                                     }
                                    }
                                   },
@@ -1088,11 +1096,11 @@
                                                "type": ""
                                               }
                                              },
-                                             "id": "b112"
+                                             "id": "b113"
                                             }
                                            }
                                           },
-                                          "id": "b111"
+                                          "id": "b112"
                                          }
                                         },
                                         "A": {
@@ -1109,15 +1117,15 @@
                                                "type": ""
                                               }
                                              },
-                                             "id": "b114"
+                                             "id": "b115"
                                             }
                                            }
                                           },
-                                          "id": "b113"
+                                          "id": "b114"
                                          }
                                         }
                                        },
-                                       "id": "b110"
+                                       "id": "b111"
                                       }
                                      }
                                     },
@@ -1146,11 +1154,11 @@
                                               "type": ""
                                              }
                                             },
-                                            "id": "b117"
+                                            "id": "b118"
                                            }
                                           }
                                          },
-                                         "id": "b116"
+                                         "id": "b117"
                                         }
                                        },
                                        "A": {
@@ -1167,11 +1175,11 @@
                                               "type": ""
                                              }
                                             },
-                                            "id": "b119"
+                                            "id": "b120"
                                            }
                                           }
                                          },
-                                         "id": "b118"
+                                         "id": "b119"
                                         }
                                        },
                                        "FAIRE": {
@@ -1195,7 +1203,7 @@
                                                  "type": ""
                                                 }
                                                },
-                                               "id": "b122"
+                                               "id": "b123"
                                               }
                                              },
                                              "B": {
@@ -1208,11 +1216,11 @@
                                                  "type": ""
                                                 }
                                                },
-                                               "id": "b123"
+                                               "id": "b124"
                                               }
                                              }
                                             },
-                                            "id": "b121"
+                                            "id": "b122"
                                            }
                                           },
                                           "ALORS": {
@@ -1236,7 +1244,7 @@
                                                     "type": ""
                                                    }
                                                   },
-                                                  "id": "b126"
+                                                  "id": "b127"
                                                  }
                                                 },
                                                 "LIG": {
@@ -1249,19 +1257,19 @@
                                                     "type": ""
                                                    }
                                                   },
-                                                  "id": "b127"
+                                                  "id": "b128"
                                                  }
                                                 }
                                                },
-                                               "id": "b125"
+                                               "id": "b126"
                                               }
                                              }
                                             },
-                                            "id": "b124"
+                                            "id": "b125"
                                            }
                                           }
                                          },
-                                         "id": "b120"
+                                         "id": "b121"
                                         }
                                        }
                                       },
@@ -1271,15 +1279,64 @@
                                         "inputs": {
                                          "CASE": {
                                           "block": {
-                                           "type": "boite",
-                                           "fields": {
-                                            "VAR": {
-                                             "id": "boite-debut",
-                                             "name": "debut",
-                                             "type": ""
+                                           "type": "case_en",
+                                           "inputs": {
+                                            "COL": {
+                                             "block": {
+                                              "type": "colonne_de",
+                                              "inputs": {
+                                               "CASE": {
+                                                "block": {
+                                                 "type": "boite",
+                                                 "fields": {
+                                                  "VAR": {
+                                                   "id": "boite-debut",
+                                                   "name": "debut",
+                                                   "type": ""
+                                                  }
+                                                 },
+                                                 "id": "b132"
+                                                }
+                                               }
+                                              },
+                                              "id": "b131"
+                                             }
+                                            },
+                                            "LIG": {
+                                             "block": {
+                                              "type": "calcul",
+                                              "fields": {
+                                               "OP": "+"
+                                              },
+                                              "inputs": {
+                                               "A": {
+                                                "block": {
+                                                 "type": "boite",
+                                                 "fields": {
+                                                  "VAR": {
+                                                   "id": "boite-coupe",
+                                                   "name": "coupe",
+                                                   "type": ""
+                                                  }
+                                                 },
+                                                 "id": "b134"
+                                                }
+                                               },
+                                               "B": {
+                                                "block": {
+                                                 "type": "nombre",
+                                                 "fields": {
+                                                  "N": 1
+                                                 },
+                                                 "id": "b135"
+                                                }
+                                               }
+                                              },
+                                              "id": "b133"
+                                             }
                                             }
                                            },
-                                           "id": "b129"
+                                           "id": "b130"
                                           }
                                          }
                                         },
@@ -1289,44 +1346,15 @@
                                           "inputs": {
                                            "CASE": {
                                             "block": {
-                                             "type": "case_en",
-                                             "inputs": {
-                                              "COL": {
-                                               "block": {
-                                                "type": "colonne_de",
-                                                "inputs": {
-                                                 "CASE": {
-                                                  "block": {
-                                                   "type": "boite",
-                                                   "fields": {
-                                                    "VAR": {
-                                                     "id": "boite-fin",
-                                                     "name": "fin",
-                                                     "type": ""
-                                                    }
-                                                   },
-                                                   "id": "b133"
-                                                  }
-                                                 }
-                                                },
-                                                "id": "b132"
-                                               }
-                                              },
-                                              "LIG": {
-                                               "block": {
-                                                "type": "boite",
-                                                "fields": {
-                                                 "VAR": {
-                                                  "id": "boite-coupe",
-                                                  "name": "coupe",
-                                                  "type": ""
-                                                 }
-                                                },
-                                                "id": "b134"
-                                               }
+                                             "type": "boite",
+                                             "fields": {
+                                              "VAR": {
+                                               "id": "boite-fin",
+                                               "name": "fin",
+                                               "type": ""
                                               }
                                              },
-                                             "id": "b131"
+                                             "id": "b137"
                                             }
                                            }
                                           },
@@ -1336,64 +1364,15 @@
                                             "inputs": {
                                              "CASE": {
                                               "block": {
-                                               "type": "case_en",
-                                               "inputs": {
-                                                "COL": {
-                                                 "block": {
-                                                  "type": "colonne_de",
-                                                  "inputs": {
-                                                   "CASE": {
-                                                    "block": {
-                                                     "type": "boite",
-                                                     "fields": {
-                                                      "VAR": {
-                                                       "id": "boite-debut",
-                                                       "name": "debut",
-                                                       "type": ""
-                                                      }
-                                                     },
-                                                     "id": "b138"
-                                                    }
-                                                   }
-                                                  },
-                                                  "id": "b137"
-                                                 }
-                                                },
-                                                "LIG": {
-                                                 "block": {
-                                                  "type": "calcul",
-                                                  "fields": {
-                                                   "OP": "+"
-                                                  },
-                                                  "inputs": {
-                                                   "A": {
-                                                    "block": {
-                                                     "type": "boite",
-                                                     "fields": {
-                                                      "VAR": {
-                                                       "id": "boite-coupe",
-                                                       "name": "coupe",
-                                                       "type": ""
-                                                      }
-                                                     },
-                                                     "id": "b140"
-                                                    }
-                                                   },
-                                                   "B": {
-                                                    "block": {
-                                                     "type": "nombre",
-                                                     "fields": {
-                                                      "N": 1
-                                                     },
-                                                     "id": "b141"
-                                                    }
-                                                   }
-                                                  },
-                                                  "id": "b139"
-                                                 }
+                                               "type": "boite",
+                                               "fields": {
+                                                "VAR": {
+                                                 "id": "boite-debut",
+                                                 "name": "debut",
+                                                 "type": ""
                                                 }
                                                },
-                                               "id": "b136"
+                                               "id": "b139"
                                               }
                                              }
                                             },
@@ -1403,37 +1382,66 @@
                                               "inputs": {
                                                "CASE": {
                                                 "block": {
-                                                 "type": "boite",
-                                                 "fields": {
-                                                  "VAR": {
-                                                   "id": "boite-fin",
-                                                   "name": "fin",
-                                                   "type": ""
+                                                 "type": "case_en",
+                                                 "inputs": {
+                                                  "COL": {
+                                                   "block": {
+                                                    "type": "colonne_de",
+                                                    "inputs": {
+                                                     "CASE": {
+                                                      "block": {
+                                                       "type": "boite",
+                                                       "fields": {
+                                                        "VAR": {
+                                                         "id": "boite-fin",
+                                                         "name": "fin",
+                                                         "type": ""
+                                                        }
+                                                       },
+                                                       "id": "b143"
+                                                      }
+                                                     }
+                                                    },
+                                                    "id": "b142"
+                                                   }
+                                                  },
+                                                  "LIG": {
+                                                   "block": {
+                                                    "type": "boite",
+                                                    "fields": {
+                                                     "VAR": {
+                                                      "id": "boite-coupe",
+                                                      "name": "coupe",
+                                                      "type": ""
+                                                     }
+                                                    },
+                                                    "id": "b144"
+                                                   }
                                                   }
                                                  },
-                                                 "id": "b143"
+                                                 "id": "b141"
                                                 }
                                                }
                                               },
-                                              "id": "b142"
+                                              "id": "b140"
                                              }
                                             },
-                                            "id": "b135"
+                                            "id": "b138"
                                            }
                                           },
-                                          "id": "b130"
+                                          "id": "b136"
                                          }
                                         },
-                                        "id": "b128"
+                                        "id": "b129"
                                        }
                                       },
-                                      "id": "b115"
+                                      "id": "b116"
                                      }
                                     },
-                                    "id": "b109"
+                                    "id": "b110"
                                    }
                                   },
-                                  "id": "b101"
+                                  "id": "b102"
                                  }
                                 }
                                },
