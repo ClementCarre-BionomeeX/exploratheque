@@ -1,1 +1,195 @@
-/* Styles du rayon cartes */
+/* Styles du rayon cartes (grille 4 × 13, fraction vivante, pari, simulateur, arbre…) */
+
+.rayon-cartes .appli { --rouge-carte: #c62f3a; --noir-carte: #23202a; --or: #e0a526; }
+.panneau-cartes { padding: .5em .7em; }
+.panneau-cartes .titre-appli { font-size: 1.1rem; }
+.rayon-cartes .consigne { font-weight: 700; color: var(--bois-fonce); margin: .2em 0 .4em; }
+
+/* ---------- La grille 4 × 13 ---------- */
+.grille-cartes {
+  container-type: inline-size;
+  display: grid; grid-template-columns: 1.6em repeat(13, minmax(0, 1fr)); gap: 3px;
+  user-select: none; -webkit-user-select: none;
+}
+.grille-cartes .coin { display: block; }
+.grille-cartes button { min-height: 0; padding: 0; box-shadow: none; border-radius: 6px; }
+.grille-cartes .entete {
+  border: 0; background: transparent; color: var(--encre-douce); font-family: var(--police-titre); font-weight: 800;
+  font-size: clamp(12px, 2.4cqi, 18px); min-height: 26px;
+}
+.grille-cartes .entete.ligne { font-size: clamp(16px, 3.6cqi, 26px); }
+.grille-cartes .entete.rouge { color: var(--rouge-carte); }
+.grille-cartes .entete.noire { color: var(--noir-carte); }
+.grille-cartes.inactive .entete { pointer-events: none; }
+.grille-cartes .carte {
+  position: relative; aspect-ratio: 5 / 7; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  background: #fff; border: 2px solid #cfc3a8; line-height: 1;
+  font-size: clamp(11px, 2.6cqi, 20px); transition: transform .12s, background .15s, opacity .2s, border-color .15s;
+}
+.grille-cartes .carte b { font-family: var(--police-titre); font-weight: 800; }
+.grille-cartes .carte i { font-style: normal; font-size: 1.15em; }
+.grille-cartes .carte.rouge { color: var(--rouge-carte); }
+.grille-cartes .carte.noire { color: var(--noir-carte); }
+.grille-cartes .carte.figure { background: #fff7e3; }
+.grille-cartes .carte.choisie { background: #ffe9a6; border-color: var(--or); transform: translateY(-3px); box-shadow: 0 3px 0 #b5821a; }
+.grille-cartes .carte.marque-a { outline: 3px solid var(--accent); outline-offset: -1px; }
+.grille-cartes .carte.marque-b { background: #ffd9c2; }
+.grille-cartes .carte.marque-a.marque-b { background: #d9c6f5; }
+.grille-cartes .carte.eclair { animation: eclair-carte .9s ease-in-out 2; }
+.grille-cartes .carte.tiree { background: #cfe9ff; border-color: var(--accent); transform: scale(1.08); z-index: 1; }
+.grille-cartes .carte.grisee { opacity: .18; pointer-events: none; filter: grayscale(1); }
+.grille-cartes.inactive .carte { cursor: default; }
+.grille-cartes .pastille {
+  position: absolute; top: -6px; right: -6px; min-width: 1.4em; padding: 0 .25em; border-radius: 1em;
+  background: var(--accent); color: #fff; font-size: .78em; font-weight: 800; line-height: 1.4em; font-family: var(--police-texte);
+}
+.grille-cartes .pastille.double { background: var(--erreur); }
+.grille-cartes .pastille.gain { background: var(--bon); }
+.grille-cartes .pastille.perte { background: #8b8172; }
+@keyframes eclair-carte { 50% { transform: translateY(-5px) scale(1.08); box-shadow: 0 0 0 4px rgba(224,165,38,.7); } }
+
+/* ---------- Petite carte ---------- */
+.carte-mini {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 2.1em; height: 2.9em; border-radius: 5px; border: 2px solid #cfc3a8; background: #fff; margin: 0 .1em;
+  line-height: 1; font-size: 1em; vertical-align: middle;
+}
+.carte-mini b { font-family: var(--police-titre); }
+.carte-mini i { font-style: normal; }
+.carte-mini.rouge { color: var(--rouge-carte); }
+.carte-mini.noire { color: var(--noir-carte); }
+.carte-mini.dos { background: repeating-linear-gradient(45deg, #6b3fa0 0 5px, #8a5ab8 5px 10px); border-color: #4f2f80; }
+.rangee-mini { display: inline-flex; flex-wrap: wrap; gap: .2em; vertical-align: middle; }
+
+/* ---------- Fraction vivante ---------- */
+.fraction-vivante { text-align: center; padding: .2em 0; }
+.fraction-vivante .compte { color: var(--encre-douce); }
+.fraction-vivante .calcul { font-size: 1.5em; display: flex; align-items: center; justify-content: center; gap: .35em; flex-wrap: wrap; min-height: 2.3em; }
+.fraction-vivante .fleche { display: inline-flex; flex-direction: column; align-items: center; color: var(--violet); font-weight: 800; line-height: 1; }
+.fraction-vivante .fleche small { font-size: .5em; }
+.fraction-vivante .simplifiee { color: var(--violet); }
+.fraction-vivante .pc { color: var(--bon); }
+.fraction-vivante .deja { font-size: .5em; color: var(--encre-douce); }
+.fraction-vivante .phrase { font-family: var(--police-titre); font-weight: 800; color: var(--bois-fonce); font-size: 1.1em; }
+.fraction-vivante.nouveau .fleche, .fraction-vivante.nouveau .simplifiee, .fraction-vivante.nouveau .pc { animation: apparait .6s ease-out both; }
+.fraction-vivante.nouveau .simplifiee { animation-delay: .25s; }
+.fraction-vivante.nouveau .pc { animation-delay: .45s; }
+@keyframes apparait { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Pari ---------- */
+.pari .question { font-weight: 700; margin-bottom: .4em; }
+.pari .choix button { flex: 1 1 10em; }
+.pari button.pari-fait { background: #ffe9a6; border-color: var(--or); opacity: 1; }
+.pari button.pari-bon { background: var(--bon-doux); border-color: var(--bon); opacity: 1; }
+.pari button.pari-faux { background: var(--erreur-doux); border-color: var(--erreur); opacity: 1; }
+.pari .etat { margin-top: .4em; color: var(--encre-douce); font-weight: 700; min-height: 1.5em; }
+
+/* ---------- Simulateur ---------- */
+.simulateur .titre-sim { font-family: var(--police-titre); font-weight: 800; color: var(--bois-fonce); }
+.simulateur .boutons-sim { margin: .3em 0 .5em; }
+.simulateur .serie { border-top: 1px dashed var(--trait); padding: .35em 0; }
+.simulateur .nom-serie { font-weight: 800; }
+.simulateur .barre-sim { position: relative; height: 16px; background: var(--papier-ombre); border-radius: 8px; margin: .25em 0; overflow: visible; }
+.simulateur .barre-sim .rempli { position: absolute; left: 0; top: 0; bottom: 0; background: var(--violet); border-radius: 8px; transition: width .3s; }
+.simulateur .barre-sim .repere { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; background: var(--bon); border-radius: 2px; }
+.simulateur .chiffres { display: flex; flex-wrap: wrap; gap: .2em 1em; align-items: center; font-size: .95em; }
+.simulateur .ecart { padding: 0 .5em; border-radius: 1em; font-weight: 800; background: var(--papier-ombre); }
+.simulateur .ecart.loin { background: var(--erreur-doux); color: var(--erreur); }
+.simulateur .ecart.proche { background: var(--attention-doux); color: #9a5a00; }
+.simulateur .ecart.colle { background: var(--bon-doux); color: var(--bon); }
+.simulateur .cagnotte.plus b { color: var(--bon); }
+.simulateur .cagnotte.moins b { color: var(--erreur); }
+.simulateur .derniers { display: flex; gap: 3px; flex-wrap: wrap; min-height: 1.5em; margin-top: .15em; }
+.simulateur .derniers i { font-style: normal; font-size: .8em; padding: 0 .35em; border-radius: 6px; background: var(--papier-ombre); }
+.simulateur .derniers i.oui { background: var(--bon-doux); color: var(--bon); }
+.simulateur .derniers i.non { background: var(--erreur-doux); color: var(--erreur); }
+.simulateur .derniers i.jete { color: var(--encre-douce); }
+.simulateur .dernier-tirage { min-height: 3.2em; display: flex; align-items: center; flex-wrap: wrap; gap: .3em; }
+.simulateur .verdict { font-weight: 800; }
+.simulateur .verdict.oui { color: var(--bon); }
+.simulateur .verdict.non { color: var(--erreur); }
+.simulateur .repere-legende { font-size: .85em; color: var(--encre-douce); }
+.legende-sim { font-size: .85em; color: var(--encre-douce); }
+.legende-sim i { display: inline-block; width: 1em; height: .7em; border-radius: 3px; vertical-align: middle; }
+.legende-sim i.simu { background: var(--violet); }
+.legende-sim i.exact { width: 3px; height: 1em; background: var(--bon); }
+
+/* ---------- Arbre ---------- */
+.arbre-dessin { position: relative; width: 100%; margin: .3em 0; }
+.arbre-dessin svg { position: absolute; inset: 0; overflow: visible; }
+.arbre-dessin line { stroke: var(--bois-clair); stroke-width: 3; }
+.arbre-dessin line.eclaire { stroke: var(--or, #e0a526); stroke-width: 5; }
+.arbre-dessin .noeud, .arbre-dessin .chance-branche, .arbre-dessin .produit { position: absolute; transform: translateY(-50%); animation: apparait .4s ease-out both; }
+.arbre-dessin .noeud { background: #fff; border: 2px solid var(--trait); border-radius: 8px; padding: 0 .4em; font-weight: 800; white-space: nowrap; font-size: .92em; }
+.arbre-dessin .noeud.depart { background: var(--bois-fonce); color: #fff; border-color: var(--bois-fonce); }
+.arbre-dessin .noeud.gagne { border-color: var(--bon); background: var(--bon-doux); }
+.arbre-dessin .noeud.eclaire { box-shadow: 0 0 0 3px #e0a526; }
+.arbre-dessin .chance-branche { transform: translate(-50%, -50%); background: #fffdf7; border-radius: 6px; padding: 0 .15em; color: var(--violet); font-size: .9em; }
+.arbre-dessin .chance-branche.eclaire { background: #ffe9a6; }
+.arbre-dessin .produit { right: 0; min-height: 34px; padding: .05em .45em; font-size: .95em; color: var(--violet); border-color: var(--violet); box-shadow: 0 2px 0 var(--violet); }
+.arbre-dessin .produit.gagne { color: var(--bon); border-color: var(--bon); box-shadow: 0 2px 0 var(--bon); }
+.arbre-dessin .produit.eclaire { background: #ffe9a6; }
+.arbre-calcul { min-height: 2.4em; display: flex; align-items: center; justify-content: center; gap: .3em; flex-wrap: wrap; font-size: 1.15em; }
+.arbre-calcul .egal, .fraction-vivante .egal { color: var(--encre-douce); font-weight: 800; }
+
+/* ---------- Petits morceaux communs aux livres ---------- */
+.rayon-cartes .duo { display: grid; grid-template-columns: 1fr 1fr; gap: .6em; }
+.rayon-cartes .choix-conditions { display: flex; flex-wrap: wrap; gap: .3em; align-items: center; }
+.rayon-cartes .choix-conditions button { min-height: 36px; padding: .1em .55em; font-size: .9em; }
+.rayon-cartes .choix-conditions .etiquette { min-width: 4.5em; }
+.rayon-cartes .choix-conditions.a button.actif { background: #dbe8f7; border-color: var(--accent); }
+.rayon-cartes .choix-conditions.b button.actif { background: #ffd9c2; border-color: #d0662a; box-shadow: 0 2px 0 #d0662a; }
+.rayon-cartes .cle-a { display: inline-block; width: 1em; height: 1em; border: 3px solid var(--accent); border-radius: 3px; vertical-align: middle; }
+.rayon-cartes .cle-b { display: inline-block; width: 1em; height: 1em; background: #ffd9c2; border: 1px solid #d0662a; border-radius: 3px; vertical-align: middle; }
+.rayon-cartes .cle-ab { display: inline-block; width: 1em; height: 1em; background: #d9c6f5; border: 3px solid var(--accent); border-radius: 3px; vertical-align: middle; }
+.rayon-cartes .bilan { font-size: 1.05em; }
+.rayon-cartes .bilan .gros { font-family: var(--police-titre); font-size: 1.4em; font-weight: 800; }
+.rayon-cartes .plus { color: var(--bon); }
+.rayon-cartes .moins { color: var(--erreur); }
+.rayon-cartes .saisie-nombre { display: flex; gap: .4em; align-items: center; flex-wrap: wrap; }
+.rayon-cartes .saisie-nombre input { width: 5em; font-size: 1.1em; min-height: 40px; }
+.rayon-cartes .nombre-geant { font-family: var(--police-code); font-size: 1.05em; word-spacing: -.15em; background: var(--papier-ombre); border-radius: 8px; padding: .3em .5em; }
+.rayon-cartes .emplacements { display: flex; gap: .5em; flex-wrap: wrap; justify-content: center; margin: .4em 0; }
+.rayon-cartes .emplacement { display: flex; flex-direction: column; align-items: center; gap: .2em; }
+.rayon-cartes .emplacement .case { width: 3.2em; height: 4.3em; border: 2px dashed var(--trait); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; }
+.rayon-cartes .emplacement .nb-choix { font-weight: 800; color: var(--violet); }
+.rayon-cartes .liste-ordres { display: flex; flex-wrap: wrap; gap: .4em; justify-content: center; }
+.rayon-cartes .liste-ordres .ordre { display: inline-flex; padding: .15em; border-radius: 8px; background: var(--papier-ombre); font-size: .8em; animation: apparait .3s ease-out both; }
+.rayon-cartes .table-tirage { display: flex; gap: .8em; justify-content: center; align-items: center; flex-wrap: wrap; margin: .4em 0; }
+.rayon-cartes .table-tirage .place { display: flex; flex-direction: column; align-items: center; gap: .2em; font-weight: 700; color: var(--encre-douce); }
+.rayon-cartes .table-tirage .carte-mini { font-size: 1.5em; }
+.rayon-cartes .grosse-carte { font-size: 2em; }
+.rayon-cartes button.grosse { font-size: 1.6em; padding: .1em; min-height: 0; border-radius: 10px; background: transparent; box-shadow: none; border: 0; }
+.rayon-cartes button.grosse:disabled { opacity: 1; }
+.rayon-cartes .gros-lot { box-shadow: 0 0 0 4px var(--or) !important; }
+
+/* Trois cartes recto-verso */
+.rayon-cartes .recto-verso { display: flex; gap: 1em; justify-content: center; flex-wrap: wrap; }
+.rayon-cartes .rv { display: flex; flex-direction: column; align-items: center; gap: .2em; }
+.rayon-cartes .rv .faces { display: flex; gap: .3em; }
+.rayon-cartes .face { width: 3.6em; height: 4.8em; border-radius: 8px; border: 2px solid #9a8f7a; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .8em; }
+.rayon-cartes .face.r { background: #e2434f; color: #fff; }
+.rayon-cartes .face.b { background: #fff; color: var(--encre-douce); }
+.rayon-cartes .face.eclaire { box-shadow: 0 0 0 4px var(--or); }
+.rayon-cartes .face.gagne { outline: 3px solid var(--bon); outline-offset: 2px; }
+.rayon-cartes .face.grande { width: 4.4em; height: 6em; font-size: 1em; }
+
+/* Anniversaires */
+.rayon-cartes .calendrier { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
+.rayon-cartes .mois { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; align-content: start; }
+.rayon-cartes .mois > b { grid-column: 1 / -1; font-size: .7em; text-align: center; color: var(--encre-douce); }
+.rayon-cartes .jour { aspect-ratio: 1; background: var(--papier-ombre); border-radius: 2px; }
+.rayon-cartes .jour.n1 { background: var(--accent); }
+.rayon-cartes .jour.n2 { background: var(--erreur); box-shadow: 0 0 0 2px #e0a526; }
+.rayon-cartes .courbe svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; }
+.rayon-cartes .courbe .axe { stroke: var(--trait); stroke-width: 1; }
+.rayon-cartes .courbe .ligne { fill: none; stroke: var(--violet); stroke-width: 2.5; }
+.rayon-cartes .courbe .moitie { stroke: var(--attention); stroke-dasharray: 4 3; stroke-width: 1.5; }
+.rayon-cartes .courbe .point { fill: var(--erreur); }
+.rayon-cartes .courbe text { font-size: 11px; fill: var(--encre-douce); font-family: var(--police-texte); }
+.rayon-cartes input[type="range"] { width: 100%; }
+
+@media (max-width: 1100px) {
+  .rayon-cartes .duo { grid-template-columns: 1fr; }
+}
