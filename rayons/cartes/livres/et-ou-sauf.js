@@ -42,7 +42,7 @@ export default {
 
     app.quiz = el('div', { class: 'cache' });
     app.pari = pari({ question: '', choix: [], quandPari: (id) => livre.signaler('pari', id) });
-    app.sim = simulateur({ titre: 'On tire une carte au hasard, encore et encore' });
+    app.sim = simulateur({ titre: 'On tire une carte au hasard, encore et encore', tirer: () => tirerUne() });
     app.vue = vues(zone, {
       choix: panneau('Les deux conditions', app.choixA, app.choixB, app.choixOp),
       grille: panneau(null, app.grille.element, app.comptes, app.fraction.element, app.quiz),
@@ -283,10 +283,10 @@ export default {
 <p data-quand="beaucoup" class="cache">Le bon calcul est <b>presque collé</b> à la simulation, le calcul piégé reste <b>loin</b>. Le double compte est démasqué !</p>`,
       entree(app, livre) {
         app.vue.montrer('sim');
-        const essai = () => { const c = tirerUne(); return { r: C.coeur.test(c) || C.figure.test(c), dessin: [c] }; };
+        const test = (c) => C.coeur.test(c) || C.figure.test(c);
         app.sim.definir([
-          { nom: 'Bon calcul : 13 + 12 − 3 = 22 cartes', exact: 22 / 52, exactHTML: `${simple(22, 52)} ≈ 42,31 %`, essai },
-          { nom: 'Calcul piégé : 13 + 12 = 25 cartes', exact: 25 / 52, exactHTML: `${simple(25, 52)} ≈ 48,08 %`, essai },
+          { nom: 'Bon calcul : 13 + 12 − 3 = 22 cartes', exact: 22 / 52, exactHTML: `${simple(22, 52)} ≈ 42,31 %`, test },
+          { nom: 'Calcul piégé : 13 + 12 = 25 cartes', exact: 25 / 52, exactHTML: `${simple(25, 52)} ≈ 48,08 %`, test },
         ]);
         app.sim.quandLot = (s) => { if (s.series[0].essais >= 5000) livre.signaler('beaucoup'); };
       },
