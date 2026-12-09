@@ -1,0 +1,214 @@
+{
+ "id": "arbre-binaire",
+ "titre": "L'arbre binaire",
+ "colonnes": 6,
+ "lignes": 6,
+ "explication": "Chaque case, en lisant, casse le mur du nord ou celui de l'est : la pièce choisit. Au bord, pas le choix.",
+ "blocs": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "quand_lancer",
+     "x": 20,
+     "y": 20,
+     "next": {
+      "block": {
+       "type": "pour_chaque",
+       "inputs": {
+        "LISTE": {
+         "block": {
+          "type": "cases",
+          "fields": {
+           "SORTE": "toutes"
+          },
+          "id": "b3"
+         }
+        },
+        "FAIRE": {
+         "block": {
+          "type": "aller",
+          "inputs": {
+           "CASE": {
+            "block": {
+             "type": "cette_case",
+             "id": "b5"
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "marquer",
+            "inputs": {
+             "CASE": {
+              "block": {
+               "type": "case_courante",
+               "id": "b7"
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "si_sinon",
+              "inputs": {
+               "COND": {
+                "block": {
+                 "type": "et",
+                 "inputs": {
+                  "A": {
+                   "block": {
+                    "type": "existe",
+                    "inputs": {
+                     "CASE": {
+                      "block": {
+                       "type": "case_voisine",
+                       "fields": {
+                        "DIR": "nord"
+                       },
+                       "inputs": {
+                        "CASE": {
+                         "block": {
+                          "type": "case_courante",
+                          "id": "b12"
+                         }
+                        }
+                       },
+                       "id": "b11"
+                      }
+                     }
+                    },
+                    "id": "b10"
+                   }
+                  },
+                  "B": {
+                   "block": {
+                    "type": "existe",
+                    "inputs": {
+                     "CASE": {
+                      "block": {
+                       "type": "case_voisine",
+                       "fields": {
+                        "DIR": "est"
+                       },
+                       "inputs": {
+                        "CASE": {
+                         "block": {
+                          "type": "case_courante",
+                          "id": "b15"
+                         }
+                        }
+                       },
+                       "id": "b14"
+                      }
+                     }
+                    },
+                    "id": "b13"
+                   }
+                  }
+                 },
+                 "id": "b9"
+                }
+               },
+               "ALORS": {
+                "block": {
+                 "type": "si_sinon",
+                 "inputs": {
+                  "COND": {
+                   "block": {
+                    "type": "piece",
+                    "id": "b17"
+                   }
+                  },
+                  "ALORS": {
+                   "block": {
+                    "type": "casser_dir",
+                    "fields": {
+                     "DIR": "nord"
+                    },
+                    "inputs": {
+                     "CASE": {
+                      "block": {
+                       "type": "case_courante",
+                       "id": "b19"
+                      }
+                     }
+                    },
+                    "id": "b18"
+                   }
+                  },
+                  "SINON": {
+                   "block": {
+                    "type": "casser_dir",
+                    "fields": {
+                     "DIR": "est"
+                    },
+                    "inputs": {
+                     "CASE": {
+                      "block": {
+                       "type": "case_courante",
+                       "id": "b21"
+                      }
+                     }
+                    },
+                    "id": "b20"
+                   }
+                  }
+                 },
+                 "id": "b16"
+                }
+               },
+               "SINON": {
+                "block": {
+                 "type": "casser_dir",
+                 "fields": {
+                  "DIR": "nord"
+                 },
+                 "inputs": {
+                  "CASE": {
+                   "block": {
+                    "type": "case_courante",
+                    "id": "b23"
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "casser_dir",
+                   "fields": {
+                    "DIR": "est"
+                   },
+                   "inputs": {
+                    "CASE": {
+                     "block": {
+                      "type": "case_courante",
+                      "id": "b25"
+                     }
+                    }
+                   },
+                   "id": "b24"
+                  }
+                 },
+                 "id": "b22"
+                }
+               }
+              },
+              "id": "b8"
+             }
+            },
+            "id": "b6"
+           }
+          },
+          "id": "b4"
+         }
+        }
+       },
+       "id": "b2"
+      }
+     },
+     "id": "b1"
+    }
+   ]
+  },
+  "variables": []
+ }
+}

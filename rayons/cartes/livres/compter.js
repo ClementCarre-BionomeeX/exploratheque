@@ -28,7 +28,7 @@ export default {
       },
     });
     app.pari = pari({ question: '', choix: [], quandPari: (id) => livre.signaler('pari', id) });
-    app.sim = simulateur({ titre: 'On tire une carte au hasard, encore et encore' });
+    app.sim = simulateur({ titre: 'On tire une carte au hasard, encore et encore', tirer: () => tirerUne() });
     app.vue = vues(zone, {
       grille: panneau('Le paquet de 52 cartes', el('div', { class: 'rangee' }, app.consigne, app.boutonSuite), app.grille.element, app.fraction.element),
       pari: panneau('Parie d\'abord', app.pari.element),
@@ -225,8 +225,8 @@ export default {
         app.vue.montrer('sim');
         app.sim.quandLot = (s) => { if (s.series[0].essais >= 1000) livre.signaler('beaucoup'); };
         app.sim.definir([
-          { nom: 'Tirer un cœur ♥', exact: 13 / 52, exactHTML: `${simple(13, 52)} = 25 %`, essai: () => { const c = tirerUne(); return { r: C.coeur.test(c), dessin: [c] }; } },
-          { nom: 'Tirer une figure', exact: 12 / 52, exactHTML: `${simple(12, 52)} ≈ 23,08 %`, essai: () => C.figure.test(tirerUne()) },
+          { nom: 'Tirer un cœur ♥', exact: 13 / 52, exactHTML: `${simple(13, 52)} = 25 %`, test: (c) => C.coeur.test(c) },
+          { nom: 'Tirer une figure', exact: 12 / 52, exactHTML: `${simple(12, 52)} ≈ 23,08 %`, test: (c) => C.figure.test(c) },
         ]);
       },
       sortie(app) { app.sim.quandLot = null; },

@@ -1,0 +1,276 @@
+{
+ "id": "chasse-et-tue",
+ "titre": "Chasse et tue",
+ "colonnes": 6,
+ "lignes": 6,
+ "explication": "Comme le fil d'Ariane, mais au cul-de-sac on part à la chasse : la première case pas visitée (en lisant) qui touche une case visitée.",
+ "blocs": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "quand_lancer",
+     "x": 20,
+     "y": 20,
+     "next": {
+      "block": {
+       "type": "aller",
+       "inputs": {
+        "CASE": {
+         "block": {
+          "type": "case_depart",
+          "id": "b3"
+         }
+        }
+       },
+       "next": {
+        "block": {
+         "type": "marquer",
+         "inputs": {
+          "CASE": {
+           "block": {
+            "type": "case_courante",
+            "id": "b5"
+           }
+          }
+         },
+         "next": {
+          "block": {
+           "type": "tant_que",
+           "inputs": {
+            "COND": {
+             "block": {
+              "type": "non",
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "toutes_visitees",
+                 "id": "b8"
+                }
+               }
+              },
+              "id": "b7"
+             }
+            },
+            "FAIRE": {
+             "block": {
+              "type": "si_sinon",
+              "inputs": {
+               "COND": {
+                "block": {
+                 "type": "non",
+                 "inputs": {
+                  "A": {
+                   "block": {
+                    "type": "est_vide",
+                    "inputs": {
+                     "LISTE": {
+                      "block": {
+                       "type": "voisins",
+                       "fields": {
+                        "SORTE": "non-visites"
+                       },
+                       "inputs": {
+                        "CASE": {
+                         "block": {
+                          "type": "case_courante",
+                          "id": "b13"
+                         }
+                        }
+                       },
+                       "id": "b12"
+                      }
+                     }
+                    },
+                    "id": "b11"
+                   }
+                  }
+                 },
+                 "id": "b10"
+                }
+               },
+               "ALORS": {
+                "block": {
+                 "type": "avancer",
+                 "inputs": {
+                  "CASE": {
+                   "block": {
+                    "type": "hasard_dans",
+                    "inputs": {
+                     "LISTE": {
+                      "block": {
+                       "type": "voisins",
+                       "fields": {
+                        "SORTE": "non-visites"
+                       },
+                       "inputs": {
+                        "CASE": {
+                         "block": {
+                          "type": "case_courante",
+                          "id": "b17"
+                         }
+                        }
+                       },
+                       "id": "b16"
+                      }
+                     }
+                    },
+                    "id": "b15"
+                   }
+                  }
+                 },
+                 "id": "b14"
+                }
+               },
+               "SINON": {
+                "block": {
+                 "type": "pour_chaque",
+                 "inputs": {
+                  "LISTE": {
+                   "block": {
+                    "type": "cases",
+                    "fields": {
+                     "SORTE": "non-visitees"
+                    },
+                    "id": "b19"
+                   }
+                  },
+                  "FAIRE": {
+                   "block": {
+                    "type": "si",
+                    "inputs": {
+                     "COND": {
+                      "block": {
+                       "type": "non",
+                       "inputs": {
+                        "A": {
+                         "block": {
+                          "type": "est_vide",
+                          "inputs": {
+                           "LISTE": {
+                            "block": {
+                             "type": "voisins",
+                             "fields": {
+                              "SORTE": "visites"
+                             },
+                             "inputs": {
+                              "CASE": {
+                               "block": {
+                                "type": "cette_case",
+                                "id": "b24"
+                               }
+                              }
+                             },
+                             "id": "b23"
+                            }
+                           }
+                          },
+                          "id": "b22"
+                         }
+                        }
+                       },
+                       "id": "b21"
+                      }
+                     },
+                     "ALORS": {
+                      "block": {
+                       "type": "casser",
+                       "inputs": {
+                        "A": {
+                         "block": {
+                          "type": "cette_case",
+                          "id": "b26"
+                         }
+                        },
+                        "B": {
+                         "block": {
+                          "type": "hasard_dans",
+                          "inputs": {
+                           "LISTE": {
+                            "block": {
+                             "type": "voisins",
+                             "fields": {
+                              "SORTE": "visites"
+                             },
+                             "inputs": {
+                              "CASE": {
+                               "block": {
+                                "type": "cette_case",
+                                "id": "b29"
+                               }
+                              }
+                             },
+                             "id": "b28"
+                            }
+                           }
+                          },
+                          "id": "b27"
+                         }
+                        }
+                       },
+                       "next": {
+                        "block": {
+                         "type": "marquer",
+                         "inputs": {
+                          "CASE": {
+                           "block": {
+                            "type": "cette_case",
+                            "id": "b31"
+                           }
+                          }
+                         },
+                         "next": {
+                          "block": {
+                           "type": "aller",
+                           "inputs": {
+                            "CASE": {
+                             "block": {
+                              "type": "cette_case",
+                              "id": "b33"
+                             }
+                            }
+                           },
+                           "next": {
+                            "block": {
+                             "type": "sortir",
+                             "id": "b34"
+                            }
+                           },
+                           "id": "b32"
+                          }
+                         },
+                         "id": "b30"
+                        }
+                       },
+                       "id": "b25"
+                      }
+                     }
+                    },
+                    "id": "b20"
+                   }
+                  }
+                 },
+                 "id": "b18"
+                }
+               }
+              },
+              "id": "b9"
+             }
+            }
+           },
+           "id": "b6"
+          }
+         },
+         "id": "b4"
+        }
+       },
+       "id": "b2"
+      }
+     },
+     "id": "b1"
+    }
+   ]
+  },
+  "variables": []
+ }
+}

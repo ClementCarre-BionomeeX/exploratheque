@@ -1,0 +1,21 @@
+// Service worker de L'Exploratheque : « le réseau d'abord ».
+// À chaque chargement, on redemande les fichiers au serveur (sans le cache de 10 minutes de GitHub Pages),
+// donc une correction mise en ligne se voit tout de suite. Sans Internet, on se sert de la copie gardée.
+const CACHE = 'exploratheque-v1';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    try {
+      const rep = await fetch(req, { cache: 'no-cache' });
+      if (rep.ok) { const c = await caches.open(CACHE); c.put(req, rep.clone()); }
+      return rep;
+    } catch {
+      const copie = await caches.match(req);
+      if (copie) return copie;
+      throw new Error('hors ligne');
+    }
+  })());
+});

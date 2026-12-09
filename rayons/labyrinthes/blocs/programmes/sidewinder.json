@@ -1,0 +1,239 @@
+{
+ "id": "sidewinder",
+ "titre": "Le serpentin",
+ "colonnes": 6,
+ "lignes": 6,
+ "explication": "La liste sert de « série ». Pile : la série continue vers l'est. Face (ou bout de la ligne) : une case de la série, prise au hasard, reçoit une porte vers le nord.",
+ "blocs": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "quand_lancer",
+     "x": 20,
+     "y": 20,
+     "next": {
+      "block": {
+       "type": "pour_chaque",
+       "inputs": {
+        "LISTE": {
+         "block": {
+          "type": "cases",
+          "fields": {
+           "SORTE": "toutes"
+          },
+          "id": "b3"
+         }
+        },
+        "FAIRE": {
+         "block": {
+          "type": "aller",
+          "inputs": {
+           "CASE": {
+            "block": {
+             "type": "cette_case",
+             "id": "b5"
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "marquer",
+            "inputs": {
+             "CASE": {
+              "block": {
+               "type": "case_courante",
+               "id": "b7"
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "ajouter",
+              "inputs": {
+               "CASE": {
+                "block": {
+                 "type": "case_courante",
+                 "id": "b9"
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "si_sinon",
+                "inputs": {
+                 "COND": {
+                  "block": {
+                   "type": "non",
+                   "inputs": {
+                    "A": {
+                     "block": {
+                      "type": "existe",
+                      "inputs": {
+                       "CASE": {
+                        "block": {
+                         "type": "case_voisine",
+                         "fields": {
+                          "DIR": "nord"
+                         },
+                         "inputs": {
+                          "CASE": {
+                           "block": {
+                            "type": "case_courante",
+                            "id": "b14"
+                           }
+                          }
+                         },
+                         "id": "b13"
+                        }
+                       }
+                      },
+                      "id": "b12"
+                     }
+                    }
+                   },
+                   "id": "b11"
+                  }
+                 },
+                 "ALORS": {
+                  "block": {
+                   "type": "casser_dir",
+                   "fields": {
+                    "DIR": "est"
+                   },
+                   "inputs": {
+                    "CASE": {
+                     "block": {
+                      "type": "case_courante",
+                      "id": "b16"
+                     }
+                    }
+                   },
+                   "next": {
+                    "block": {
+                     "type": "vider",
+                     "id": "b17"
+                    }
+                   },
+                   "id": "b15"
+                  }
+                 },
+                 "SINON": {
+                  "block": {
+                   "type": "si_sinon",
+                   "inputs": {
+                    "COND": {
+                     "block": {
+                      "type": "et",
+                      "inputs": {
+                       "A": {
+                        "block": {
+                         "type": "existe",
+                         "inputs": {
+                          "CASE": {
+                           "block": {
+                            "type": "case_voisine",
+                            "fields": {
+                             "DIR": "est"
+                            },
+                            "inputs": {
+                             "CASE": {
+                              "block": {
+                               "type": "case_courante",
+                               "id": "b22"
+                              }
+                             }
+                            },
+                            "id": "b21"
+                           }
+                          }
+                         },
+                         "id": "b20"
+                        }
+                       },
+                       "B": {
+                        "block": {
+                         "type": "piece",
+                         "id": "b23"
+                        }
+                       }
+                      },
+                      "id": "b19"
+                     }
+                    },
+                    "ALORS": {
+                     "block": {
+                      "type": "casser_dir",
+                      "fields": {
+                       "DIR": "est"
+                      },
+                      "inputs": {
+                       "CASE": {
+                        "block": {
+                         "type": "case_courante",
+                         "id": "b25"
+                        }
+                       }
+                      },
+                      "id": "b24"
+                     }
+                    },
+                    "SINON": {
+                     "block": {
+                      "type": "casser_dir",
+                      "fields": {
+                       "DIR": "nord"
+                      },
+                      "inputs": {
+                       "CASE": {
+                        "block": {
+                         "type": "hasard_dans",
+                         "inputs": {
+                          "LISTE": {
+                           "block": {
+                            "type": "la_liste",
+                            "id": "b28"
+                           }
+                          }
+                         },
+                         "id": "b27"
+                        }
+                       }
+                      },
+                      "next": {
+                       "block": {
+                        "type": "vider",
+                        "id": "b29"
+                       }
+                      },
+                      "id": "b26"
+                     }
+                    }
+                   },
+                   "id": "b18"
+                  }
+                 }
+                },
+                "id": "b10"
+               }
+              },
+              "id": "b8"
+             }
+            },
+            "id": "b6"
+           }
+          },
+          "id": "b4"
+         }
+        }
+       },
+       "id": "b2"
+      }
+     },
+     "id": "b1"
+    }
+   ]
+  },
+  "variables": []
+ }
+}

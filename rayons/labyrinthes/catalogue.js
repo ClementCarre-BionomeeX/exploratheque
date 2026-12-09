@@ -29,7 +29,7 @@ export default {
     ] },
     { titre: 'Ateliers', livres: [
       { id: 'atelier-libre', titre: 'Atelier libre', couleur: '#2b4f3f', gros: true, icone: '🛠️' },
-      { id: 'atelier-blocs', titre: 'Atelier à blocs', couleur: '#24483a', gros: true, icone: '🧩', bientot: true },
+      { id: 'atelier-blocs', titre: 'Atelier à blocs', couleur: '#24483a', gros: true, icone: '🧩' },
     ] },
   ],
 };

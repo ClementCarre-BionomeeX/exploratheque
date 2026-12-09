@@ -221,11 +221,13 @@ export function pari({ question, choix, quandPari }) {
 //   mode 'chance' : le résultat est vrai / faux (ou null = tirage jeté, il ne compte pas)
 //   mode 'gain'   : le résultat est un nombre de jetons gagnés (négatif = perdu)
 //   Le résultat peut aussi être { r, dessin: [cartes] | élément } pour montrer le dernier tirage.
-export function simulateur({ titre = 'Simulation', series = [], mode = 'chance', jetes = 'tirages jetés', quandLot, unite = 'jeton' } = {}) {
+//   Tirage commun : si le simulateur reçoit tirer() et que les séries ont test(tirage), chaque essai tire UNE seule fois
+//   et toutes les séries regardent le MÊME tirage (ex. la même carte : est-ce un cœur ? est-ce une figure ?).
+export function simulateur({ titre = 'Simulation', series = [], mode = 'chance', jetes = 'tirages jetés', quandLot, unite = 'jeton', tirer = null } = {}) {
   const racine = el('div', { class: `simulateur mode-${mode}` });
   const lignes = el('div', { class: 'series' });
   const dessin = el('div', { class: 'dernier-tirage' });
-  const s = { element: racine, series: [], total: 0, mode, quandLot };
+  const s = { element: racine, series: [], total: 0, mode, quandLot, tirer };
 
   const boutons = el('div', { class: 'rangee boutons-sim' },
     ...[1, 10, 100, 10000].map((n) => el('button', { class: n === 1 ? 'principal' : '', onclick: () => s.lancer(n) }, `× ${nombre(n)}`)),
@@ -280,7 +282,38 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
     s.total = 0;
     dessin.replaceChildren();
   };
+  function noter(o, r) {
+    if (r === null || r === undefined) { o.jetes++; o.derniers.push(null); return false; }
+    if (mode === 'chance') { o.essais++; if (r) o.ok++; o.derniers.push(!!r); }
+    else { o.essais++; o.somme += r; o.carres += r * r; o.derniers.push(r); }
+    return true;
+  }
+  // Tirage commun : un seul tirage par essai, regardé par toutes les séries.
+  function lancerCommun(n) {
+    let dernier = null, garde = 0, fait = 0;
+    while (garde < n && fait < n * 200) {
+      fait++;
+      const t = s.tirer();
+      const verdicts = s.series.map((o) => o.test(t));
+      s.series.forEach((o, i) => noter(o, verdicts[i]));
+      if (verdicts[0] !== null && verdicts[0] !== undefined) garde++;
+      dernier = { t, verdicts };
+    }
+    for (const o of s.series) { o.derniers = o.derniers.slice(-10); dessinerSerie(o); }
+    s.total += n;
+    if (dernier && n <= 10) {
+      const d = Array.isArray(dernier.t) ? dernier.t : [dernier.t];
+      dessin.replaceChildren(el('span', { class: 'etiquette' }, 'Dernier tirage : '), el('span', { class: 'rangee-mini' }, ...d.map((c) => carteMini(c))),
+        ...s.series.map((o, i) => {
+          const r = dernier.verdicts[i];
+          return el('span', { class: `verdict ${r === null || r === undefined ? 'jete' : r ? 'oui' : 'non'}`, title: o.nom },
+            ` ${r === null || r === undefined ? '–' : r ? '✔' : '✘'} ${s.series.length > 1 ? o.nom.replace(/<[^>]*>/g, '') : ''}`);
+        }));
+    } else if (n > 10) dessin.replaceChildren(el('span', { class: 'etiquette' }, `${nombre(n)} tirages d'un coup : trop vite pour les montrer !`));
+    if (s.quandLot) s.quandLot(s, n);
+  }
   s.lancer = (n) => {
+    if (s.tirer && s.series.length && s.series.every((o) => o.test)) return lancerCommun(n);
     let dernierDessin = null;
     for (const o of s.series) {
       let fait = 0, garde = 0;
@@ -306,7 +339,7 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
     if (dernierDessin && n <= 10) {
       const { d, r } = dernierDessin;
       const contenu = d instanceof Node ? d : el('span', { class: 'rangee-mini' }, ...d.map((c) => carteMini(c)));
-      dessin.replaceChildren(el('span', { class: 'etiquette' }, 'Dernier tirage : '), contenu,
+      dessin.replaceChildren(el('span', { class: 'etiquette' }, s.series.length > 1 ? `Dernier tirage (${dernierDessin.nom.replace(/<[^>]*>/g, '')}) : ` : 'Dernier tirage : '), contenu,
         el('span', { class: `verdict ${r === null ? 'jete' : (mode === 'chance' ? r : r > 0) ? 'oui' : 'non'}` },
           r === null ? ' jeté' : mode === 'chance' ? (r ? ' ✔' : ' ✘') : ` ${r > 0 ? '+' : ''}${nombre(r)}`));
     } else if (n > 10) dessin.replaceChildren(el('span', { class: 'etiquette' }, `${nombre(n)} tirages d'un coup : trop vite pour les montrer !`));

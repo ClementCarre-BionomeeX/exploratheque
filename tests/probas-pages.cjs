@@ -2,7 +2,7 @@
 // et les boutons de lancer, et relève les erreurs de la console.
 // usage : node tests/probas-pages.cjs http://127.0.0.1:8791 [largeur hauteur] [dossier-captures]
 const { chromium } = require('playwright');
-const LIVRES = ['somme-deux-des', 'au-moins', 'meilleur-de-deux', 'attendre-le-6', 'classiques', 'non-transitifs'];
+const LIVRES = ['somme-deux-des', 'au-moins', 'meilleur-de-deux', 'attendre-le-6', 'classiques', 'non-transitifs', 'atelier-blocs'];
 (async () => {
   const [base, w = 1280, h = 800, dossier] = process.argv.slice(2);
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });

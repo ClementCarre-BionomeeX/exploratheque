@@ -37,7 +37,7 @@ export default {
       el('button', { onclick: () => app.poserIndices([]) }, 'aucun'));
     app.jeu = el('div');
     app.pari = pari({ question: '', choix: [], quandPari: (id) => livre.signaler('pari', id) });
-    app.sim = simulateur({ titre: 'On tire une carte, on jette celles qui ne collent pas à l\'indice', jetes: 'cartes jetées' });
+    app.sim = simulateur({ titre: 'On tire une carte, on jette celles qui ne collent pas à l\'indice', jetes: 'cartes jetées', tirer: () => tirerUne() });
     app.vue = vues(zone, {
       indices: panneau('Ce que l\'on sait déjà', app.choixIndices),
       jeu: panneau('Devine la carte', app.jeu),
@@ -243,10 +243,10 @@ export default {
 <p data-quand="beaucoup" class="cache">La simulation confirme : <b>sachant que c'est une figure</b>, le roi sort plus souvent que le cœur.</p>`,
       entree(app, livre) {
         app.vue.montrer('sim');
-        const tirage = (test) => () => { const c = tirerUne(); return { r: c.figure ? test(c) : null, dessin: [c] }; };
+        const tirage = (test) => (c) => (c.figure ? test(c) : null);
         app.sim.definir([
-          { nom: 'Un roi, sachant que c\'est une figure', exact: 1 / 3, exactHTML: `${simple(4, 12)} ≈ 33,33 %`, essai: tirage(C.roi.test) },
-          { nom: 'Un cœur, sachant que c\'est une figure', exact: 1 / 4, exactHTML: `${simple(3, 12)} = 25 %`, essai: tirage(C.coeur.test) },
+          { nom: 'Un roi, sachant que c\'est une figure', exact: 1 / 3, exactHTML: `${simple(4, 12)} ≈ 33,33 %`, test: tirage(C.roi.test) },
+          { nom: 'Un cœur, sachant que c\'est une figure', exact: 1 / 4, exactHTML: `${simple(3, 12)} = 25 %`, test: tirage(C.coeur.test) },
         ]);
         app.sim.quandLot = (s) => { if (s.series[0].essais >= 2000) livre.signaler('beaucoup'); };
       },

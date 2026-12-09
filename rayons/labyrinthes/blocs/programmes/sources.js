@@ -1,0 +1,225 @@
+// Les programmes officiels des méthodes, écrits avec ecrire.js.
+// Ce fichier est la SOURCE ; les fichiers <id>.json (le JSON de Blockly, lu par l'atelier) en sont fabriqués par :
+//   node rayons/labyrinthes/blocs/programmes/fabriquer.mjs
+// Après une modification ici, relancer cette commande (et tests/blocs-laby.cjs).
+
+import { X } from '../ecrire.js';
+
+const {
+  pourChaque, cases, aller, cette, marquer, siSinon, si, et, ou, non, existe, voisine, courante, piece, casserDir,
+  ajouter, vider, liste, hasard, depart, tantQue, toutesVisitees, retenir, boite, visitee, voisins, casser, empiler,
+  vide, pile, hautPile, depiler, avancer, sortir, caseHasard, retirer, colorierNouvelle, comparer, nbCouleurs, repeindre,
+  dans, memeCase, combien, coloriee, memeCouleur, casesLigne, casesCouleur, colorierComme, caseEn, largeur, hauteur,
+  calcul, colonne, ligne, hasardEntre, compter, poserDir,
+} = X;
+
+export const SOURCES = [
+  {
+    id: 'arbre-binaire', titre: 'L\'arbre binaire', colonnes: 6, lignes: 6,
+    explication: 'Chaque case, en lisant, casse le mur du nord ou celui de l\'est : la pièce choisit. Au bord, pas le choix.',
+    instructions: () => [
+      pourChaque(cases('toutes'), [
+        aller(cette()),
+        marquer(courante()),
+        siSinon(et(existe(voisine('nord', courante())), existe(voisine('est', courante()))),
+          [siSinon(piece(), [casserDir('nord', courante())], [casserDir('est', courante())])],
+          [casserDir('nord', courante()), casserDir('est', courante())]),
+      ]),
+    ],
+  },
+  {
+    id: 'sidewinder', titre: 'Le serpentin', colonnes: 6, lignes: 6,
+    explication: 'La liste sert de « série ». Pile : la série continue vers l\'est. Face (ou bout de la ligne) : une case de la série, prise au hasard, reçoit une porte vers le nord.',
+    instructions: () => [
+      pourChaque(cases('toutes'), [
+        aller(cette()),
+        marquer(courante()),
+        ajouter(courante()),
+        siSinon(non(existe(voisine('nord', courante()))),
+          [casserDir('est', courante()), vider()],
+          [siSinon(et(existe(voisine('est', courante())), piece()),
+            [casserDir('est', courante())],
+            [casserDir('nord', hasard(liste())), vider()])]),
+      ]),
+    ],
+  },
+  {
+    id: 'aldous-broder', titre: 'La promenade au hasard', colonnes: 5, lignes: 5,
+    explication: 'On se promène au hasard. On ne casse un mur que pour entrer dans une case pas encore visitée.',
+    instructions: () => [
+      aller(depart()),
+      marquer(courante()),
+      tantQue(non(toutesVisitees()), [
+        retenir('suivante', hasard(voisins('tous', courante()))),
+        si(non(visitee(boite('suivante'))), [
+          casser(courante(), boite('suivante')),
+          marquer(boite('suivante')),
+        ]),
+        aller(boite('suivante')),
+      ]),
+    ],
+  },
+  {
+    id: 'backtracker', titre: 'Le fil d\'Ariane', colonnes: 6, lignes: 6,
+    explication: 'On avance vers un voisin pas visité en déroulant le fil (la pile). Au cul-de-sac, on recule en enlevant le haut de la pile.',
+    instructions: () => [
+      aller(depart()),
+      marquer(courante()),
+      empiler(courante()),
+      tantQue(non(vide(pile())), [
+        aller(hautPile()),
+        siSinon(vide(voisins('non-visites', courante())),
+          [depiler()],
+          [avancer(hasard(voisins('non-visites', courante()))), empiler(courante())]),
+      ]),
+    ],
+  },
+  {
+    id: 'chasse-et-tue', titre: 'Chasse et tue', colonnes: 6, lignes: 6,
+    explication: 'Comme le fil d\'Ariane, mais au cul-de-sac on part à la chasse : la première case pas visitée (en lisant) qui touche une case visitée.',
+    instructions: () => [
+      aller(depart()),
+      marquer(courante()),
+      tantQue(non(toutesVisitees()), [
+        siSinon(non(vide(voisins('non-visites', courante()))),
+          [avancer(hasard(voisins('non-visites', courante())))],
+          [pourChaque(cases('non-visitees'), [
+            si(non(vide(voisins('visites', cette()))), [
+              casser(cette(), hasard(voisins('visites', cette()))),
+              marquer(cette()),
+              aller(cette()),
+              sortir(),
+            ]),
+          ])]),
+      ]),
+    ],
+  },
+  {
+    id: 'prim', titre: 'La tache qui pousse', colonnes: 6, lignes: 6,
+    explication: 'La liste garde le bord de la tache. On prend au hasard une case du bord, on la relie à la tache, et ses voisins pas visités rejoignent le bord.',
+    instructions: () => [
+      aller(caseHasard()),
+      marquer(courante()),
+      pourChaque(voisins('non-visites', courante()), [ajouter(cette())]),
+      tantQue(non(vide(liste())), [
+        retenir('suivante', hasard(liste())),
+        retirer(boite('suivante')),
+        aller(boite('suivante')),
+        casser(courante(), hasard(voisins('visites', courante()))),
+        marquer(courante()),
+        pourChaque(voisins('non-visites', courante()), [ajouter(cette())]),
+      ]),
+    ],
+  },
+  {
+    id: 'kruskal', titre: 'Les familles qui fusionnent', colonnes: 6, lignes: 6,
+    explication: 'Chaque case a sa couleur (sa famille). On ne casse un mur qu\'entre deux couleurs différentes, et les deux familles fusionnent. Fini quand il ne reste qu\'une couleur.',
+    instructions: () => [
+      pourChaque(cases('toutes'), [colorierNouvelle(cette())]),
+      tantQue(comparer(nbCouleurs(), '>', 1), [
+        aller(caseHasard()),
+        retenir('voisine', hasard(voisins('autre-couleur', courante()))),
+        si(existe(boite('voisine')), [
+          casser(courante(), boite('voisine')),
+          repeindre(boite('voisine'), courante()),
+        ]),
+      ]),
+    ],
+  },
+  {
+    id: 'wilson', titre: 'Le promeneur qui efface ses boucles', colonnes: 6, lignes: 6,
+    explication: 'Le promeneur part d\'une case pas visitée et note son chemin dans la pile. S\'il recoupe son chemin, il efface la boucle. Quand il touche le labyrinthe, on casse les murs tout le long du chemin.',
+    instructions: () => [
+      marquer(caseHasard()),
+      tantQue(non(toutesVisitees()), [
+        aller(hasard(cases('non-visitees'))),
+        empiler(courante()),
+        tantQue(non(visitee(courante())), [
+          aller(hasard(voisins('tous', courante()))),
+          siSinon(dans(courante(), pile()),
+            [tantQue(non(memeCase(hautPile(), courante())), [depiler()])],
+            [empiler(courante())]),
+        ]),
+        tantQue(comparer(combien(pile()), '>', 1), [
+          retenir('bout', hautPile()),
+          depiler(),
+          casser(boite('bout'), hautPile()),
+          marquer(hautPile()),
+        ]),
+        depiler(),
+      ]),
+    ],
+  },
+  {
+    id: 'eller', titre: 'Ligne par ligne', colonnes: 6, lignes: 6,
+    explication: 'Une ligne à la fois, avec des couleurs pour les familles. On relie vers l\'est deux familles différentes quand la pièce le veut ; au bout de la ligne, chaque famille reçoit au moins une porte vers le sud. La dernière ligne relie tout ce qui reste.',
+    instructions: () => [
+      pourChaque(cases('toutes'), [
+        aller(cette()),
+        si(non(coloriee(courante())), [colorierNouvelle(courante())]),
+        retenir('est', voisine('est', courante())),
+        siSinon(existe(boite('est')),
+          [
+            si(non(coloriee(boite('est'))), [colorierNouvelle(boite('est'))]),
+            si(et(non(memeCouleur(courante(), boite('est'))), ou(non(existe(voisine('sud', courante()))), piece())), [
+              casser(courante(), boite('est')),
+              repeindre(boite('est'), courante()),
+            ]),
+          ],
+          [
+            si(existe(voisine('sud', courante())), [
+              pourChaque(casesLigne(courante()), [
+                si(piece(), [casserDir('sud', cette()), colorierComme(voisine('sud', cette()), cette())]),
+              ]),
+              pourChaque(casesLigne(courante()), [
+                si(vide(casesCouleur(casesLigne(voisine('sud', cette())), cette())), [
+                  casserDir('sud', cette()), colorierComme(voisine('sud', cette()), cette()),
+                ]),
+              ]),
+            ]),
+          ]),
+      ]),
+    ],
+  },
+  {
+    id: 'division', titre: 'La division', colonnes: 6, lignes: 6,
+    explication: 'On part d\'une grande salle sans murs. On coupe une salle en deux par un mur avec une seule porte, puis on recommence dans chaque moitié. La pile garde les salles à couper (deux coins par salle).',
+    instructions: () => {
+      const fin = () => boite('fin'); const debut = () => boite('debut');
+      const L = () => boite('largeur'); const H = () => boite('hauteur');
+      const coupe = () => boite('coupe'); const porte = () => boite('porte');
+      return [
+        pourChaque(cases('toutes'), [casserDir('est', cette()), casserDir('sud', cette())]),
+        empiler(depart()),
+        empiler(caseEn(largeur(), hauteur())),
+        tantQue(non(vide(pile())), [
+          retenir('fin', hautPile()), depiler(),
+          retenir('debut', hautPile()), depiler(),
+          retenir('largeur', calcul(calcul(colonne(fin()), '-', colonne(debut())), '+', 1)),
+          retenir('hauteur', calcul(calcul(ligne(fin()), '-', ligne(debut())), '+', 1)),
+          si(ou(comparer(L(), '>', 1), comparer(H(), '>', 1)), [
+            siSinon(ou(comparer(L(), '>', H()), et(comparer(L(), '=', H()), piece())),
+              [
+                retenir('coupe', hasardEntre(colonne(debut()), calcul(colonne(fin()), '-', 1))),
+                retenir('porte', hasardEntre(ligne(debut()), ligne(fin()))),
+                compter('y', ligne(debut()), ligne(fin()), [
+                  si(comparer(boite('y'), '≠', porte()), [poserDir('est', caseEn(coupe(), boite('y')))]),
+                ]),
+                empiler(debut()), empiler(caseEn(coupe(), ligne(fin()))),
+                empiler(caseEn(calcul(coupe(), '+', 1), ligne(debut()))), empiler(fin()),
+              ],
+              [
+                retenir('coupe', hasardEntre(ligne(debut()), calcul(ligne(fin()), '-', 1))),
+                retenir('porte', hasardEntre(colonne(debut()), colonne(fin()))),
+                compter('x', colonne(debut()), colonne(fin()), [
+                  si(comparer(boite('x'), '≠', porte()), [poserDir('sud', caseEn(boite('x'), coupe()))]),
+                ]),
+                empiler(debut()), empiler(caseEn(colonne(fin()), coupe())),
+                empiler(caseEn(colonne(debut()), calcul(coupe(), '+', 1))), empiler(fin()),
+              ]),
+          ]),
+        ]),
+      ];
+    },
+  },
+];

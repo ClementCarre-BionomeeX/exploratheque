@@ -1,4 +1,5 @@
 // Fabrique un livre « méthode » en 4 parties : Comprendre, Regarder, À toi de jouer, Pourquoi ça marche toujours ?
+// Si l'atelier à blocs a un programme pour ce livre (blocs/programmes/), un bouton « 🧩 Voir en blocs » l'y ouvre.
 //
 //   export default livreMethode({
 //     titre, sousTitre, methode,
@@ -22,6 +23,7 @@ import { creerFilm } from './film.js';
 import { creerJeu } from './jeu.js';
 import { creerAtelier } from './atelier.js';
 import { derouler, nouveauPlateau } from './methode.js';
+import { programmeExiste } from '../blocs/programmes/index.js';
 
 export function livreMethode(cfg) {
   const { methode } = cfg;
@@ -48,6 +50,7 @@ export function livreMethode(cfg) {
       }
       vues.jeu = el('div', { class: 'vue vue-jeu' }, app.jeu.el);
       zone.append(vues.demo, vues.film, vues.jeu);
+      boutonVoirEnBlocs(app, livre);
       app.vue = (nom) => { for (const [k, v] of Object.entries(vues)) v.classList.toggle('cache', k !== nom); app.vueCourante = nom; };
       /** Vide l'établi de démonstration (titre, info, boutons) */
       app.viderDemo = (titre = '') => {
@@ -82,6 +85,26 @@ export function livreMethode(cfg) {
       },
     })),
   };
+}
+
+/**
+ * « 🧩 Voir en blocs » : si l'atelier à blocs a le programme officiel de cette méthode
+ * (blocs/programmes/<id>.json, id du livre ou de la méthode), un bouton l'ouvre là-bas.
+ * Il se met en haut de l'établi de démonstration et du film.
+ */
+function boutonVoirEnBlocs(app, livre) {
+  const id = [livre && livre.id, app.methode && app.methode.id].find((x) => x && programmeExiste(x));
+  if (!id) return;
+  for (const etabli of [app.demo, app.film.etabli]) {
+    const haut = etabli.el.querySelector('.etabli-haut');
+    if (haut) {
+      haut.append(el('a', {
+        class: 'bouton voir-blocs', href: `livre.html?l=labyrinthes/atelier-blocs&programme=${id}`,
+        title: 'Voir le programme de cette méthode dans l\'atelier à blocs',
+      }, '🧩 Voir en blocs'));
+    }
+  }
+  app.voirEnBlocs = id;
 }
 
 /** Joue une suite d'images dans l'établi de démonstration (petite animation) */
