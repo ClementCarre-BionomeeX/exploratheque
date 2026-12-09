@@ -11,9 +11,10 @@ const { chromium } = require('playwright');
   let total = 0;
   for (let z = 1; z <= 118; z++) {
     errs = [];
-    await p.goto(`${base}/livre.html?l=atomes/element&z=${z}&cle=atomes/element-${z}`, { waitUntil: 'networkidle' });
+    await p.goto(`${base}/livre.html?l=atomes/element&z=${z}&cle=atomes/element-${z}`, { waitUntil: 'load' });
+    await p.waitForFunction(() => window.livre, null, { timeout: 10000 });
     // parcourt les 9 pages de gauche
-    for (let i = 0; i < 9; i++) { await p.click('button.principal:has-text("Suivant")').catch(() => {}); }
+    await p.evaluate(() => { for (let i = 0; i < window.livre.pages.length; i++) window.livre.allerA(i); });
     const texte = await p.textContent('body');
     if (/undefined|NaN|null|\[object/.test(texte)) errs.push('texte suspect : ' + (texte.match(/.{30}(undefined|NaN|null|\[object).{30}/) || [''])[0]);
     if (errs.length) { total++; console.log(z, errs.join(' | ')); }

@@ -273,9 +273,11 @@ function ouTrouver(e) {
     : `Dans la croûte de la Terre : ${inc(e)}.`);
   if (e.ocean !== null) rang('🌊', `Dans la mer : <b>${masseTexte(e.ocean / 1000)}</b> par litre d'eau de mer.`);
   rang('🪐', e.systemeSolaire !== null
-    ? (e.systemeSolaire > 1e-3
-      ? `Dans le Système solaire : <b>${joli(e.systemeSolaire * 100)}</b> atomes sur 100.`
-      : `Dans le Système solaire : <b>${joli(e.systemeSolaire * 1e9)}</b> atomes sur un milliard.`)
+    ? (() => {
+      const echelles = [[100, '100'], [1e6, 'un million'], [1e9, 'un milliard'], [1e12, 'mille milliards'], [1e15, 'un million de milliards']];
+      const [n, mot] = echelles.find(([k]) => e.systemeSolaire * k >= 1) || echelles[echelles.length - 1];
+      return `Dans le Système solaire : <b>${joli(e.systemeSolaire * n)}</b> atome${e.systemeSolaire * n >= 2 ? 's' : ''} sur ${mot}.`;
+    })()
     : `Dans le Système solaire : ${inc(e)}.`);
   return el('div', {}, g, e.ouTrouver ? el('p', {}, e.ouTrouver) : null);
 }

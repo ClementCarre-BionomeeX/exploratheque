@@ -80,7 +80,7 @@ export const PROPRIETES = [
   { id: 'etat', nom: 'Solide, liquide ou gaz à 20 °C', categories: ETATS, valeur: (e) => e.etat, prevu: (e) => e.etatPrevu },
   { id: 'fusion', nom: 'Température de fonte', valeur: (e) => e.fusionK, prevu: (e) => e.fusionPrevue, min: 0, max: 4000, format: degres, unite: '' },
   { id: 'ebullition', nom: 'Température d\'ébullition', valeur: (e) => e.ebullitionK, prevu: (e) => e.ebullitionPrevue, min: 0, max: 6000, format: degres },
-  { id: 'densite', nom: 'Lourdeur (densité)', valeur: (e) => e.densite, prevu: (e) => e.densitePrevue, log: true, min: 1e-4, max: 23, format: (v) => `${joli(v)} fois l'eau` },
+  { id: 'densite', nom: 'Lourdeur (densité)', valeur: (e) => e.densite, prevu: (e) => e.densitePrevue, min: 0, max: 23, format: (v) => `${joli(v)} fois l'eau` },
   { id: 'electricite', nom: 'Conduit l\'électricité', valeur: (e) => e.conductiviteVsCuivre, log: true, min: 1e-8, max: 1.1, format: (v) => `${joli(v * 100)} % du cuivre` },
   { id: 'chaleur', nom: 'Conduit la chaleur', valeur: (e) => e.conductiviteThermique, log: true, min: 0.005, max: 430, format: (v) => `${joli(v)} W/(m·K)` },
   { id: 'decouverte', nom: 'Date de découverte', valeur: (e) => (e.decouverte === 'Antiquité' ? 1500 : e.decouverte), min: 1500, max: 2010, format: (v) => (v <= 1500 ? 'Antiquité' : String(v)) },
