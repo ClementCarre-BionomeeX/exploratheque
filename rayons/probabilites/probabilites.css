@@ -1,1 +1,163 @@
-/* Styles du rayon probabilites */
+/* Styles du rayon probabilites (jeux de dés) */
+
+.rayon-probabilites { --proba-exact: var(--encre); --proba-obs: var(--accent); --proba-surligne: var(--bon); --proba-pari: var(--attention); }
+
+/* ---------- Mise en page commune des applis de dés ---------- */
+.proba-app { display: flex; flex-direction: column; gap: .6em; max-width: 980px; margin: 0 auto; }
+.proba-app .carte-appli { margin-bottom: 0; }
+.proba-reglages { display: flex; flex-wrap: wrap; gap: .4em 1.2em; align-items: center; }
+.proba-reglages .choix-des, .proba-reglages .choix-boutons { gap: .3em; }
+.proba-deux-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: .6em; align-items: start; }
+.proba-gros { font-family: var(--police-titre); font-size: 1.35rem; font-weight: 800; color: var(--bois-fonce); }
+.proba-gros .fraction { font-size: .95em; }
+.proba-note { color: var(--encre-douce); font-size: .92em; }
+.choix-des .etiquette, .choix-boutons .etiquette { margin-right: .2em; }
+.choix-des button, .choix-boutons button { min-height: 40px; }
+
+/* ---------- Un dé dessiné ---------- */
+.de-dessin {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 2.3em; height: 2.3em; padding: 0 .25em; margin: 0 .12em;
+  background: #fff; border: 2px solid var(--bois-fonce); border-radius: 9px; box-shadow: 0 2px 0 var(--bois-fonce);
+  line-height: 1; vertical-align: middle;
+}
+.de-dessin b { font-family: var(--police-titre); font-size: 1.15em; }
+.de-dessin small { font-size: .55em; color: var(--encre-douce); font-weight: 700; }
+.de-dessin.d4 { border-color: #2e8b57; box-shadow: 0 2px 0 #2e8b57; }
+.de-dessin.d8 { border-color: #7d4fb3; box-shadow: 0 2px 0 #7d4fb3; }
+.de-dessin.d10 { border-color: #2f6db5; box-shadow: 0 2px 0 #2f6db5; }
+.de-dessin.d12 { border-color: #c2477f; box-shadow: 0 2px 0 #c2477f; }
+.de-dessin.d20 { border-color: #b8432f; box-shadow: 0 2px 0 #b8432f; }
+.de-dessin.special { border-color: var(--violet); background: #f4ecfb; }
+.de-dessin.gagne { background: var(--bon-doux); border-color: var(--bon); }
+.de-dessin.rate { opacity: .7; }
+.secoue { animation: secoue .35s ease-out; }
+@keyframes secoue { 0% { transform: rotate(-14deg) scale(.8); } 60% { transform: rotate(6deg) scale(1.08); } 100% { transform: none; } }
+
+/* ---------- Widget de simulation ---------- */
+.simulation { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .5em .7em .6em; }
+.sim-entete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2em .8em; }
+.sim-entete .titre-appli { margin: 0; }
+.sim-legende { display: flex; gap: .8em; font-size: .82em; color: var(--encre-douce); font-weight: 700; flex-wrap: wrap; }
+.sim-legende .leg-exact::before { content: ""; display: inline-block; width: .9em; height: .9em; border: 2px dashed var(--proba-exact); margin-right: .3em; vertical-align: -2px; }
+.sim-legende .leg-obs::before { content: ""; display: inline-block; width: .9em; height: .9em; background: var(--proba-obs); opacity: .75; margin-right: .3em; vertical-align: -2px; border-radius: 2px; }
+.sim-question { margin: .25em 0; font-size: .95em; }
+.sim-pari { color: var(--attention); }
+.sim-boutons { margin: .3em 0; gap: .35em; }
+.sim-boutons .sim-lancer { min-width: 4.2em; }
+.simulation.occupe .sim-boutons button { pointer-events: none; opacity: .7; }
+.sim-courses.n4 { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
+.sim-course { --couleur-course: var(--accent); border-radius: 10px; padding: .2em .3em; }
+.sim-courses.n4 .sim-course { border: 2px solid var(--couleur-course); background: #fffdf7; }
+.sim-nom-course { font-weight: 800; color: var(--couleur-course); font-size: .9em; }
+.sim-infos { justify-content: space-between; font-size: .92em; gap: .3em .8em; }
+.sim-compteur b { font-family: var(--police-titre); font-size: 1.2em; }
+.sim-ecart { font-weight: 800; padding: .05em .55em; border-radius: 999px; background: var(--papier-ombre); }
+.sim-ecart.tres-loin { background: var(--erreur-doux); color: var(--erreur); }
+.sim-ecart.loin { background: var(--attention-doux); color: #8a5200; }
+.sim-ecart.proche { background: var(--accent-doux); color: #1d4c85; }
+.sim-ecart.colle { background: var(--bon-doux); color: #1d5c39; }
+.sim-graphe { display: flex; align-items: flex-end; gap: 2px; height: 210px; padding: 4px 0 0; border-bottom: 2px solid var(--encre-douce); }
+.sim-courses.n4 .sim-graphe { height: 120px; gap: 1px; }
+.sim-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; cursor: pointer; position: relative; }
+.sim-barres { flex: 1; position: relative; }
+.sim-exact, .sim-obs { position: absolute; bottom: 0; left: 6%; right: 6%; transition: height .12s; }
+.sim-obs { background: var(--couleur-course, var(--proba-obs)); opacity: .72; border-radius: 3px 3px 0 0; }
+.sim-exact { border: 2px dashed var(--proba-exact); border-bottom: 0; z-index: 1; border-radius: 3px 3px 0 0; }
+.sim-col.surligne .sim-barres { background: var(--bon-doux); }
+.sim-col.surligne .sim-obs { background: var(--proba-surligne); }
+.sim-col.dernier .sim-barres { box-shadow: inset 0 -4px 0 var(--attention); }
+.sim-col.pari .sim-etiq { background: var(--attention); color: #fff; border-radius: 5px; }
+.sim-col.pari .sim-etiq:empty::before { content: "🎯"; }
+.sim-col.en-tete .sim-etiq { text-decoration: underline 3px var(--couleur-course, var(--accent)); text-underline-offset: 3px; }
+.sim-etiq { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font-size: .78em; font-weight: 800; white-space: nowrap; padding: 0 .15em; margin-top: 2px; }
+.sim-graphe { margin-bottom: 1.5em; }
+.sim-courses.n4 .sim-etiq { font-size: .68em; }
+.sim-tirage { display: flex; flex-wrap: wrap; align-items: center; gap: .2em; min-height: 2.6em; }
+.sim-courses.n4 .sim-tirage { font-size: .8em; min-height: 2.2em; }
+.sim-des { display: inline-flex; flex-wrap: wrap; gap: .15em; }
+.sim-egal { font-size: 1.1em; }
+.sim-message { min-height: 1.5em; margin-top: .2em; }
+.pastille-course { display: inline-block; padding: 0 .45em; border-radius: 999px; color: #fff; font-weight: 800; background: var(--couleur-course); margin: 0 .1em; }
+.sim-moyenne { display: flex; flex-wrap: wrap; gap: .2em .9em; margin-top: .2em; }
+.sim-moyenne:empty { display: none; }
+.sim-moy { border-left: 5px solid var(--couleur-course); padding-left: .35em; }
+.sim-moy-exacte { color: var(--encre-douce); }
+.sim-courbe:empty, .sim-bilan:empty { display: none; }
+.courbe-svg { width: 100%; height: auto; display: block; margin-top: .3em; background: #fffdf7; border: 1px solid var(--trait); border-radius: 8px; }
+.courbe-exacte { stroke: var(--encre); stroke-dasharray: 6 4; stroke-width: 2; }
+.courbe-txt { font-size: 12px; fill: var(--encre-douce); font-family: var(--police-texte); font-weight: 700; }
+.sim-bilan { margin-top: .4em; padding: .35em .6em; background: var(--papier); border-radius: 8px; }
+
+/* ---------- Grille de tous les cas ---------- */
+.grille-des { overflow-x: auto; }
+.grille-titre { margin-bottom: .2em; }
+.grille-table { border-collapse: separate; border-spacing: 2px; margin: 0 auto; font-weight: 800; }
+.grille-table th, .grille-table td { text-align: center; border-radius: 5px; }
+.grille-table td { cursor: pointer; transition: opacity .15s, transform .15s; }
+.grille-table.tm td, .grille-table.tm th { width: 1.95em; height: 1.95em; font-size: 1em; }
+.grille-table.ts td, .grille-table.ts th { width: 1.75em; height: 1.75em; font-size: .82em; }
+.grille-table.txs td, .grille-table.txs th { width: 1.32em; height: 1.32em; font-size: .6em; border-radius: 3px; }
+.grille-table th { color: var(--encre-douce); background: var(--papier-ombre); }
+.grille-table th.face-a { background: #f8dcd8; color: #8f2f2a; }
+.grille-table th.face-b { background: var(--accent-doux); color: #1d4c85; }
+.grille-table th.coin { position: relative; font-size: .62em; background: transparent; min-width: 2.6em; }
+.grille-table th.coin .coin-a { position: absolute; left: 1px; bottom: 0; color: #8f2f2a; }
+.grille-table th.coin .coin-b { position: absolute; right: 1px; top: 0; color: #1d4c85; }
+.grille-table td.surligne { outline: 3px solid var(--bois-fonce); outline-offset: -3px; }
+.grille-table td.eteint { opacity: .28; }
+.grille-table td.allume { animation: allume 1.1s ease-out; outline: 3px solid var(--attention); outline-offset: -3px; }
+@keyframes allume { 0% { transform: scale(1.5); box-shadow: 0 0 0 6px var(--attention); } 100% { transform: none; } }
+
+/* ---------- Escalier « au moins » ---------- */
+.escalier { display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 2px solid var(--encre-douce); margin-bottom: 1.5em; }
+.escalier .marche { flex: 1 1 0; min-width: 0; height: 100%; position: relative; cursor: pointer; }
+.escalier .marche i { position: absolute; bottom: 0; left: 5%; right: 5%; background: var(--trait); border-radius: 3px 3px 0 0; }
+.escalier .marche.oui i { background: var(--bon); }
+.escalier .marche.ici i { background: var(--bois-fonce); }
+.escalier .marche span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font-size: .75em; font-weight: 800; margin-top: 2px; }
+.curseur-seuil { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
+.curseur-seuil input[type="range"] { flex: 1; min-width: 180px; height: 40px; }
+
+/* ---------- Comparateur (livre des classiques) ---------- */
+.comparateur { display: flex; align-items: flex-end; gap: 1px; height: 200px; border-bottom: 2px solid var(--encre-douce); margin-bottom: 1.5em; }
+.comparateur .cmp-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; gap: 0; position: relative; cursor: pointer; }
+.comparateur .cmp-col.choisie { background: var(--attention-doux); }
+.comparateur .cmp-col.dedans { background: var(--bon-doux); }
+.comparateur .cmp-col i { flex: 1; display: block; border-radius: 2px 2px 0 0; min-width: 1px; }
+.comparateur .cmp-col span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font-size: .72em; font-weight: 800; margin-top: 2px; white-space: nowrap; }
+.recettes-legende { display: flex; flex-wrap: wrap; gap: .3em .9em; }
+.recettes-legende .pastille { display: inline-block; width: .9em; height: .9em; border-radius: 3px; vertical-align: -1px; margin-right: .25em; }
+.recettes-legende button { min-height: 40px; }
+.tableau-chances { border-collapse: collapse; width: 100%; font-size: .95em; }
+.tableau-chances th, .tableau-chances td { border-bottom: 1px solid var(--trait); padding: .25em .4em; text-align: left; vertical-align: middle; }
+.tableau-chances th { color: var(--encre-douce); font-size: .9em; }
+.duels { display: flex; flex-wrap: wrap; gap: .3em; }
+.atelier-bientot { font-size: .85em; color: var(--encre-douce); }
+
+/* ---------- Dés qui tournent en rond ---------- */
+.des-speciaux { display: flex; flex-wrap: wrap; gap: .5em; }
+.de-special { border: 2px solid var(--trait); border-radius: 12px; padding: .3em .5em; background: #fff; cursor: pointer; text-align: center; min-width: 8.5em; }
+.de-special[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-doux); }
+.de-special.adversaire { border-color: var(--rose); background: #fbe6ef; }
+.de-special .nom { font-family: var(--police-titre); font-weight: 800; font-size: 1.1em; }
+.de-special .faces { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: .2em; }
+.de-special .faces b { display: inline-block; min-width: 1.5em; border: 1.5px solid var(--bois-fonce); border-radius: 5px; background: #fff; font-size: .9em; }
+.cercle-des { width: 100%; max-width: 330px; display: block; margin: 0 auto; }
+.cercle-des text { font-family: var(--police-titre); font-weight: 800; }
+.score-duel { display: flex; gap: .6em; flex-wrap: wrap; align-items: center; font-size: 1.05em; }
+.score-duel b { font-family: var(--police-titre); font-size: 1.3em; }
+
+/* ---------- Attendre le 6 ---------- */
+.partie-lancers { display: flex; flex-wrap: wrap; gap: .2em; min-height: 2.6em; align-items: center; }
+.partie-lancers .de-dessin { margin: 0; }
+
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
+  .sim-graphe { height: 170px; }
+  .sim-courses.n4 .sim-graphe { height: 95px; }
+}
+
+/* En mode « 4 courses », la simulation prend toute la largeur et passe en premier */
+.proba-deux-col > :has(> .simulation.quatre) { grid-column: 1 / -1; order: -1; }
+.sim-courses.n4 .sim-infos { font-size: .8em; flex-wrap: nowrap; }
+.sim-courses.n4 .sim-ecart { white-space: nowrap; }
