@@ -1,0 +1,232 @@
+// Le moteur du « livre ouvert » : une double page.
+//   - à gauche, les explications, découpées en petites pages (Précédent / Suivant) ;
+//   - à droite, l'application.
+// La page de gauche PILOTE l'appli (boutons « Montre-moi ») et l'appli peut
+// faire réagir le texte (livre.dire, livre.signaler).
+//
+// Un livre est un module JavaScript dans rayons/<rayon>/livres/<id>.js qui exporte :
+//
+// export default {
+//   titre: 'Somme de deux dés', sousTitre: '…',
+//   monter(zone, livre) { …construit l'appli dans zone, renvoie un objet « app »… },
+//   actions: { nom(app, livre) {…} },          // actions communes à toutes les pages
+//   pages: [
+//     { chapitre: 'Comprendre', titre: '…', texte: `…html…` ou (livre) => `…`,
+//       entree(app, livre) {…},                  // quand on arrive sur la page
+//       sortie(app, livre) {…},                  // quand on la quitte
+//       actions: { nom(app, livre) {…} },        // <button class="montre" data-action="nom">Montre-moi</button>
+//       quand: { signal(donnees, livre, app) {…} } // réaction aux livre.signaler('signal', donnees)
+//     }, …
+//   ]
+// }
+//
+// Dans le texte :
+//   <button class="montre" data-action="nom">Montre-moi</button>  → appelle l'action « nom »
+//   <span class="mot" data-def="explication">mot savant</span>      → petite bulle d'explication
+//   <div data-quand="signal" class="cache">…</div>                   → apparaît quand l'appli envoie ce signal
+
+import { el } from './outils.js';
+import { progressionLivre, majLivre } from './progression.js';
+
+export async function ouvrirLivre() {
+  const params = new URLSearchParams(location.search);
+  const chemin = params.get('l') || '';
+  if (!/^[a-z0-9-]+\/[a-z0-9-]+$/.test(chemin)) return echec('Ce livre n\'existe pas.');
+  const [rayon, id] = chemin.split('/');
+  let def;
+  try {
+    def = (await import(`../rayons/${rayon}/livres/${id}.js`)).default;
+  } catch (e) {
+    console.error(e);
+    return echec('Impossible d\'ouvrir ce livre.');
+  }
+  const cleProgression = params.get('cle') || chemin; // un même module peut servir plusieurs livres (ex. une fiche par élément)
+  const livre = new Livre(def, { chemin, rayon, id, params, cle: cleProgression });
+  await livre.demarrer();
+  window.livre = livre; // pratique pour les tests
+}
+
+function echec(message) {
+  document.body.append(el('div', { class: 'erreur-chargement' }, message, ' ', el('a', { href: './' }, 'Retour à l\'étagère')));
+}
+
+class Livre {
+  constructor(def, infos) {
+    this.def = def;
+    Object.assign(this, infos);
+    this.page = 0;
+    this.pages = def.pages || [];
+    this.signauxRecus = new Set();
+  }
+
+  // ---------- Construction ----------
+  async demarrer() {
+    const d = this.def;
+    document.title = `${typeof d.titre === 'function' ? d.titre(this) : d.titre} — L'Exploratheque`;
+    document.body.classList.add('livre', `rayon-${this.rayon}`);
+    const titre = typeof d.titre === 'function' ? d.titre(this) : d.titre;
+    const sousTitre = typeof d.sousTitre === 'function' ? d.sousTitre(this) : d.sousTitre;
+
+    this.btnAgrandir = el('button', { class: 'petit', title: 'Agrandir l\'appli', onclick: () => this.agrandir() }, '⤢ Agrandir');
+    const barre = el('header', { class: 'barre-livre' },
+      el('a', { class: 'retour', href: d.retour || `./#${this.rayon}` }, '← Étagère'),
+      el('h1', {}, titre, sousTitre ? el('small', {}, sousTitre) : null),
+      this.btnAgrandir);
+
+    this.zoneChapitres = el('nav', { class: 'chapitres' });
+    this.zoneTexte = el('article', { class: 'texte', tabindex: '-1' });
+    this.zoneBulle = el('div', { class: 'bulle', 'aria-live': 'polite' });
+    this.btnPrec = el('button', { onclick: () => this.precedent() }, '◀ Précédent');
+    this.btnSuiv = el('button', { class: 'principal', onclick: () => this.suivant() }, 'Suivant ▶');
+    this.zoneNumero = el('div', { class: 'numero' });
+    this.btnRabat = el('button', { class: 'rabat petit', onclick: () => this.replierTexte() }, '▲ Replier');
+    this.gauche = el('section', { class: 'page-gauche' },
+      this.btnRabat, this.zoneChapitres, this.zoneTexte, this.zoneBulle,
+      el('nav', { class: 'nav-pages' }, this.btnPrec, this.zoneNumero, this.btnSuiv));
+    this.zoneAppli = el('div', { class: 'appli' });
+    this.droite = el('section', { class: 'page-droite' }, this.zoneAppli);
+    this.double = el('main', { class: 'double-page' }, this.gauche, this.droite);
+    document.body.append(barre, this.double);
+
+    this.zoneTexte.addEventListener('click', (e) => this.clicTexte(e));
+    document.addEventListener('keydown', (e) => this.clavier(e));
+
+    this.app = d.monter ? await d.monter(this.zoneAppli, this) : null;
+    if (!this.pages.length) this.gauche.classList.add('cache');
+
+    const prog = progressionLivre(this.cle);
+    const depuisAdresse = /^#p(\d+)$/.exec(location.hash);
+    const depart = depuisAdresse ? Number(depuisAdresse[1]) - 1 : prog.dernierePage;
+    this.allerA(Math.min(Math.max(depart, 0), Math.max(this.pages.length - 1, 0)), { premiere: true });
+  }
+
+  // ---------- Navigation ----------
+  allerA(i, { premiere = false } = {}) {
+    if (!this.pages.length) return;
+    i = Math.max(0, Math.min(this.pages.length - 1, i));
+    const ancienne = this.pages[this.page];
+    if (!premiere && ancienne && ancienne.sortie) ancienne.sortie(this.app, this);
+    this.page = i;
+    this.taire();
+    this.signauxRecus.clear();
+    this.dessinerTexte();
+    const p = this.pages[i];
+    if (p.entree) p.entree(this.app, this);
+    history.replaceState(null, '', `${location.pathname}${location.search}#p${i + 1}`);
+    majLivre(this.cle, (a) => ({
+      dernierePage: i,
+      pagesVues: [...new Set([...a.pagesVues, i])].sort((x, y) => x - y),
+      termine: a.termine || i === this.pages.length - 1,
+    }));
+    this.dessinerNav();
+    this.zoneTexte.scrollTop = 0;
+  }
+  suivant() { if (this.page < this.pages.length - 1) this.allerA(this.page + 1); }
+  precedent() { if (this.page > 0) this.allerA(this.page - 1); }
+
+  dessinerTexte() {
+    const p = this.pages[this.page];
+    const texte = typeof p.texte === 'function' ? p.texte(this, this.app) : (p.texte || '');
+    this.zoneTexte.innerHTML = (p.titre ? `<h2>${p.titre}</h2>` : '') + texte;
+    for (const n of this.zoneTexte.querySelectorAll('[data-quand]')) {
+      if (this.signauxRecus.has(n.dataset.quand)) n.classList.remove('cache');
+    }
+  }
+  /** Redessine le texte de la page courante (utile si le texte dépend de l'état de l'appli) */
+  majTexte() { const s = this.zoneTexte.scrollTop; this.dessinerTexte(); this.zoneTexte.scrollTop = s; }
+
+  dessinerNav() {
+    const vues = new Set(progressionLivre(this.cle).pagesVues);
+    // Onglets de chapitres
+    const chapitres = [];
+    this.pages.forEach((p, i) => { if (p.chapitre && !chapitres.find((c) => c.nom === p.chapitre)) chapitres.push({ nom: p.chapitre, debut: i }); });
+    this.zoneChapitres.replaceChildren(...chapitres.map((c) =>
+      el('button', { class: this.pages[this.page].chapitre === c.nom ? 'actif' : '', onclick: () => this.allerA(c.debut) }, c.nom)));
+    this.zoneChapitres.classList.toggle('cache', chapitres.length < 2);
+    // Numéro + petits points
+    const points = el('div', { class: 'points' }, ...this.pages.map((_, i) =>
+      el('i', { class: i === this.page ? 'ici' : vues.has(i) ? 'vu' : '', title: `Page ${i + 1}` })));
+    this.zoneNumero.replaceChildren(el('div', {}, `Page ${this.page + 1} sur ${this.pages.length}`), points);
+    this.btnPrec.disabled = this.page === 0;
+    this.btnSuiv.disabled = this.page === this.pages.length - 1;
+  }
+
+  clicTexte(e) {
+    const b = e.target.closest('button[data-action]');
+    if (b) {
+      const nom = b.dataset.action;
+      const p = this.pages[this.page];
+      const f = (p.actions && p.actions[nom]) || (this.def.actions && this.def.actions[nom]);
+      if (f) {
+        f(this.app, this, b.dataset);
+        if (this.double.classList.contains('texte-replie') === false && window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches) {
+          this.droite.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      } else console.warn('Action inconnue :', nom);
+      return;
+    }
+    const lien = e.target.closest('[data-page]');
+    if (lien) { this.allerA(Number(lien.dataset.page) - 1); return; }
+    const mot = e.target.closest('.mot[data-def]');
+    if (mot) montrerDefinition(mot);
+  }
+
+  clavier(e) {
+    const cible = e.target;
+    if (cible.closest && cible.closest('input, textarea, select, [contenteditable], .blocklyWidgetDiv, .injectionDiv')) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || !this.pages.length || this.def.flechesPourAppli) return;
+    if (e.key === 'ArrowRight') this.suivant();
+    else if (e.key === 'ArrowLeft') this.precedent();
+  }
+
+  // ---------- Dialogue avec l'appli ----------
+  /** Affiche un message sous le texte. ton : '', 'bon', 'attention', 'erreur' */
+  dire(html, ton = '') {
+    this.zoneBulle.className = `bulle ${ton}`;
+    this.zoneBulle.innerHTML = html;
+  }
+  taire() { this.zoneBulle.className = 'bulle'; this.zoneBulle.innerHTML = ''; }
+
+  /** L'appli prévient le texte qu'il s'est passé quelque chose */
+  signaler(nom, donnees) {
+    this.signauxRecus.add(nom);
+    for (const n of this.zoneTexte.querySelectorAll(`[data-quand="${nom}"]`)) n.classList.remove('cache');
+    const p = this.pages[this.page];
+    if (p && p.quand && p.quand[nom]) p.quand[nom](donnees, this, this.app);
+    if (this.def.quand && this.def.quand[nom]) this.def.quand[nom](donnees, this, this.app);
+  }
+
+  /** Retient une réussite (affichée sur l'étagère) */
+  reussir(cle, valeur = true) { majLivre(this.cle, (a) => ({ reussites: { ...a.reussites, [cle]: valeur } })); }
+  reussites() { return progressionLivre(this.cle).reussites; }
+  /** Petite mémoire propre au livre (réglages, travail en cours…) */
+  lire(cle, defaut) { const d = progressionLivre(this.cle).donnees; return cle in d ? d[cle] : defaut; }
+  garder(cle, valeur) { majLivre(this.cle, (a) => ({ donnees: { ...a.donnees, [cle]: valeur } })); }
+
+  agrandir(oui) {
+    const v = oui === undefined ? !this.double.classList.contains('agrandie') : oui;
+    this.double.classList.toggle('agrandie', v);
+    this.btnAgrandir.textContent = v ? '📖 Remettre le texte' : '⤢ Agrandir';
+    window.dispatchEvent(new Event('resize'));
+  }
+  replierTexte(oui) {
+    const v = oui === undefined ? !this.double.classList.contains('texte-replie') : oui;
+    this.double.classList.toggle('texte-replie', v);
+    this.btnRabat.textContent = v ? '▼ Lire le texte' : '▲ Replier';
+    window.dispatchEvent(new Event('resize'));
+  }
+}
+
+// ---------- Petite bulle qui explique un mot ----------
+let bulleMot = null;
+function montrerDefinition(mot) {
+  if (bulleMot) bulleMot.remove();
+  bulleMot = el('div', { class: 'infobulle', html: mot.dataset.def });
+  document.body.append(bulleMot);
+  const r = mot.getBoundingClientRect();
+  const b = bulleMot.getBoundingClientRect();
+  bulleMot.style.left = `${Math.max(8, Math.min(innerWidth - b.width - 8, r.left))}px`;
+  bulleMot.style.top = `${r.bottom + 6 + b.height > innerHeight ? r.top - b.height - 6 : r.bottom + 6}px`;
+  const fermer = (e) => { if (e.target !== mot) { bulleMot?.remove(); bulleMot = null; document.removeEventListener('pointerdown', fermer); } };
+  setTimeout(() => document.addEventListener('pointerdown', fermer), 0);
+}

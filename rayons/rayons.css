@@ -1,0 +1,5 @@
+/* Chaque rayon a sa propre feuille de style, importée ici. */
+@import url("labyrinthes/labyrinthes.css");
+@import url("probabilites/probabilites.css");
+@import url("cartes/cartes.css");
+@import url("atomes/atomes.css");

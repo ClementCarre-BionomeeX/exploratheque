@@ -1,0 +1,80 @@
+# Écrire un livre de L'Exploratheque
+
+Guide pour quiconque (humain ou agent) ajoute un livre au site.
+
+## Le public
+
+Un enfant de 9-10 ans, très en avance, curieux, qui veut comprendre *pourquoi*.
+- Tout en français, phrases courtes, **beaucoup** d'explications mais claires.
+- Pas de jargon. Un mot technique est soit évité, soit expliqué sur place :
+  `<span class="mot" data-def="explication simple">mot</span>` (une bulle s'ouvre quand on le touche).
+- Ne jamais écrire le prénom de l'enfant (le site est public).
+- Fractions toujours simplifiées **et** en pourcentage (`fractionHTML`, `pourcent` dans `commun/outils.js`).
+
+## Où sont les fichiers
+
+```
+index.html                 l'étagère (rien à toucher)
+livre.html?l=<rayon>/<id>  ouvre rayons/<rayon>/livres/<id>.js en double page
+commun/                    moteur partagé : style.css, livre.js, outils.js, progression.js
+rayons/<rayon>/catalogue.js   la liste des livres du rayon (titre, couleur, bientot…)
+rayons/<rayon>/<rayon>.css    les styles du rayon (importés par rayons/rayons.css)
+rayons/<rayon>/livres/<id>.js un livre
+rayons/<rayon>/…              widgets et moteurs propres au rayon (modules ES)
+vendor/                    bibliothèques copiées (pas de CDN)
+tests/verif.cjs            vérification dans Chromium (erreurs console + capture)
+```
+
+Pour publier un livre : l'écrire, puis enlever `bientot: true` dans le catalogue du rayon.
+
+## Forme d'un livre
+
+```js
+import { el } from '../../../commun/outils.js';
+
+export default {
+  titre: 'La somme de deux dés',
+  sousTitre: 'pourquoi le 7 sort si souvent',
+  // Construit l'appli dans la page de droite. Renvoie un objet « app » que les actions reçoivent.
+  monter(zone, livre) { … return app; },
+  actions: { … },             // actions disponibles sur toutes les pages
+  pages: [
+    {
+      chapitre: 'Comprendre',  // onglets en haut de la page de gauche
+      titre: 'Deux dés, une somme',
+      texte: `<p>…</p><button class="montre" data-action="montrer7">Montre-moi</button>`,
+      // ou texte: (livre, app) => `…` si le texte dépend de l'état
+      entree(app, livre) { … },   // met l'appli dans l'état voulu pour cette page
+      sortie(app, livre) { … },
+      actions: { montrer7(app, livre, dataset) { … } },
+      quand: { lancer(donnees, livre, app) { … } },  // réagit à livre.signaler('lancer', …)
+    },
+  ],
+};
+```
+
+API du `livre` (passé à `monter`, aux actions, etc.) :
+
+| | |
+|---|---|
+| `livre.dire(html, ton)` | bulle sous le texte ; `ton` = `''`, `'bon'`, `'attention'`, `'erreur'` |
+| `livre.taire()` | efface la bulle |
+| `livre.signaler(nom, donnees)` | l'appli prévient le texte ; montre les `<… data-quand="nom" class="cache">` |
+| `livre.allerA(i)`, `suivant()`, `precedent()`, `livre.page` | navigation |
+| `livre.majTexte()` | redessine le texte de la page (texte-fonction) |
+| `livre.reussir(cle)`, `livre.reussites()` | réussites gardées |
+| `livre.lire(cle, defaut)`, `livre.garder(cle, valeur)` | petite mémoire du livre (localStorage) |
+| `livre.agrandir(bool)` | appli plein écran |
+| `livre.params` | paramètres de l'adresse (ex. `&z=26`) |
+
+Dans le texte : `<a data-page="3">page 3</a>` saute à une page.
+Un même module peut servir à plusieurs livres : `livre.html?l=atomes/element&z=26&cle=atomes/fer`.
+
+## Règles de construction
+
+- HTML/CSS/JS sans framework, modules ES, pas d'étape de compilation.
+- Les couleurs viennent des jetons de `commun/style.css` (`var(--accent)`…).
+- Cibles : tablette paysage (1024×768, 1280×800) et ordinateur. En portrait, le texte passe en bandeau repliable : l'appli doit tenir dans la largeur.
+- Gros boutons (au moins 40 px de haut), tout se fait au doigt (pas de survol obligatoire, pas de clic droit).
+- Tester chaque livre : `python3 -m http.server` à la racine, puis
+  `node tests/verif.cjs "http://127.0.0.1:PORT/livre.html?l=rayon/id" capture.png 1280 800` → doit dire « aucune erreur ».

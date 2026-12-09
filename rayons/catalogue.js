@@ -1,0 +1,9 @@
+// Liste des rayons de l'étagère, dans l'ordre d'affichage.
+// Chaque rayon a son propre catalogue (rayons/<rayon>/catalogue.js) :
+// pour ajouter un livre, on ne touche qu'au catalogue de son rayon.
+import labyrinthes from './labyrinthes/catalogue.js';
+import probabilites from './probabilites/catalogue.js';
+import cartes from './cartes/catalogue.js';
+import atomes from './atomes/catalogue.js';
+
+export const rayons = [labyrinthes, probabilites, cartes, atomes];

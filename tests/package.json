@@ -1,0 +1,1 @@
+{"name":"exploratheque-tests","private":true,"type":"commonjs","devDependencies":{"playwright":"1.64.1"},"dependencies":{"qrcode":"^1.5.4"}}
