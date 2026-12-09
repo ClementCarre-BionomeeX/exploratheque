@@ -129,9 +129,11 @@ export function creerEspace(div, { surChangement, dire } = {}) {
     const voulu = Math.max(RESERVE_MIN, Math.min(RESERVE_MAX, (scene.clientWidth * RESERVE_PART - 30) / large));
     if (Math.abs(voulu - echelleReserve) < 0.02) return;
     echelleReserve = voulu;
-    ws.updateToolbox(RESERVE);
+    remplirReserve();
   };
-  if (reserve) { reserve.getFlyoutScale = () => echelleReserve; ws.updateToolbox(RESERVE); ajusterReserve(); }
+  // Les menus des blocs de la réserve ne s'ouvrent pas : toucher n'importe où sur un bloc le pose
+  const remplirReserve = () => { ws.updateToolbox(RESERVE); for (const b of reserve.getWorkspace().getAllBlocks(false)) b.setEditable(false); };
+  if (reserve) { reserve.getFlyoutScale = () => echelleReserve; remplirReserve(); ajusterReserve(); }
   if (surChangement) {
     ws.addChangeListener((e) => {
       if (e.isUiEvent || e.type === B.Events.FINISHED_LOADING) return;
@@ -228,7 +230,12 @@ function toucherPourPoser(ws) {
     if (e.type !== B.Events.CLICK || e.targetType !== 'block' || !e.blockId) return;
     const modele = reserve.getWorkspace().getBlockById(e.blockId);
     if (!modele) return;
-    poserCopie(ws, modele.getRootBlock());
+    const nouveau = poserCopie(ws, modele.getRootBlock());
+    // Blockly sélectionne le bloc de la réserve après nous : on rend la sélection au bloc posé
+    setTimeout(() => {
+      if (modele.unselect && !modele.isDisposed()) modele.unselect();
+      if (nouveau && !nouveau.isDisposed()) { nouveau.select(); ws.ab.selection = nouveau; majReplier(ws); }
+    }, 0);
   });
 }
 
