@@ -70,8 +70,8 @@ export function factorielle(n) {
 }
 
 /** Écrit un BigInt par paquets de 3 chiffres : 80 658 175 … */
-export function grandEntier(b) {
-  return b.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+export function grandEntier(b, separateur = '\u202f') {
+  return b.toString().replace(/\B(?=(\d{3})+(?!\d))/g, separateur);
 }
 
 /** Chance que, parmi n personnes, deux au moins aient le même anniversaire (365 jours) */
