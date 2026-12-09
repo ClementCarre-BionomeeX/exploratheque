@@ -297,7 +297,7 @@ export const MENU = {
 
 // ---------- L'espace de travail ----------
 const ECHELLE = 1;          // zoom de départ (plus gros qu'avant : retour du 09/12)
-const ECHELLE_MIN_AJUSTE = 0.85;
+const ECHELLE_MIN_AJUSTE = 0.75; // en ouvrant un programme ; « Tout voir » peut descendre plus bas
 const ECHELLE_RESERVE = 0.72; // la réserve reste compacte (au plus ce zoom) pour laisser de la place au programme
 export function creerEspace(div, { surChangement } = {}) {
   const B = window.Blockly;
@@ -340,12 +340,12 @@ export function chargerProgramme(ws, prog) {
   ajuster(ws);
 }
 /** Zoom pour que le programme tienne en largeur (sans dépasser le zoom normal), puis montre son coin haut-gauche */
-export function ajuster(ws) {
+export function ajuster(ws, min = ECHELLE_MIN_AJUSTE) {
   const boite = ws.getBlocksBoundingBox();
   const vue = ws.getMetrics();
   const largeur = boite.right - boite.left;
   if (!vue || !vue.viewWidth || !(largeur > 0)) return;
-  ws.setScale(Math.max(ECHELLE_MIN_AJUSTE, Math.min(ECHELLE, (vue.viewWidth - 30) / largeur)));
+  ws.setScale(Math.max(min, Math.min(ECHELLE, (vue.viewWidth - 30) / largeur)));
   ws.scroll(10 - boite.left * ws.scale, 10 - boite.top * ws.scale);
 }
 // (Blockly 12.3.1 : workspaces.save() appelle une fonction dépréciée et écrit un avertissement ; on garde seulement les blocs)

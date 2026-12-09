@@ -142,7 +142,7 @@ export default {
     const zoom = el('div', { class: 'atelier-zoom', role: 'group', 'aria-label': 'Taille des blocs' },
       el('button', { class: 'petit', 'data-zoom': 'plus', title: 'Blocs plus gros', onclick: () => app.ws && zoomer(app.ws, 1) }, el('b', {}, '＋'), ' Plus gros'),
       el('button', { class: 'petit', 'data-zoom': 'moins', title: 'Blocs plus petits', onclick: () => app.ws && zoomer(app.ws, -1) }, el('b', {}, '－'), ' Plus petit'),
-      el('button', { class: 'petit', 'data-zoom': 'voir', title: 'Revoir tout le programme', onclick: () => app.ws && ajuster(app.ws) }, el('b', {}, '⤢'), ' Tout voir'));
+      el('button', { class: 'petit', 'data-zoom': 'voir', title: 'Revoir tout le programme', onclick: () => app.ws && ajuster(app.ws, 0.5) }, el('b', {}, '⤢'), ' Tout voir'));
     const cadre = el('div', { class: 'atelier-cadre' }, zoom, espace);
     const lecture = el('div', { class: 'atelier-lecture' });
     const erreur = el('div', { class: 'atelier-erreur cache', 'aria-live': 'polite' });
