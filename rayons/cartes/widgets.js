@@ -246,7 +246,7 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
       // écart comparé à la dispersion des gains (calculée sur la série)
       const e = Math.abs(sim - o.exact) / (o.dispersion || 1);
       ecart = !o.essais ? { mot: 'pas encore de partie', classe: '' }
-        : e <= 0.02 ? { mot: 'presque collé', classe: 'colle' } : e <= 0.15 ? { mot: 'proche', classe: 'proche' } : { mot: 'très loin', classe: 'loin' };
+        : e <= 0.012 ? { mot: 'presque collé', classe: 'colle' } : e <= 0.06 ? { mot: 'proche', classe: 'proche' } : { mot: 'très loin', classe: 'loin' };
     }
     const petits = o.derniers.map((r) => mode === 'chance'
       ? `<i class="${r === null ? 'jete' : r ? 'oui' : 'non'}">${r === null ? '–' : r ? '✔' : '✘'}</i>`
