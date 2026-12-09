@@ -454,3 +454,17 @@ export function reseauSolideBrut(villes, { panne = 'fil' } = {}) {
   })(0, 0);
   return { total: meilleur, fils: choix };
 }
+
+/** Nombre de chemins différents de a à b (sans repasser par une ville) */
+export function compterChemins(n, routes, a, b) {
+  let c = 0; const vu = new Set([a]);
+  (function aller(v) {
+    if (v === b) { c++; return; }
+    for (const r of routes) {
+      const w = r.a === v ? r.b : r.b === v ? r.a : -1;
+      if (w < 0 || vu.has(w)) continue;
+      vu.add(w); aller(w); vu.delete(w);
+    }
+  })(a);
+  return c;
+}
