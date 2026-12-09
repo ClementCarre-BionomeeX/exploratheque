@@ -134,4 +134,4 @@
 }
 
 /* ---------- Calque : un labyrinthe modèle dessiné en grand par-dessus (fractal, doublé) ---------- */
-.lab-svg .calque { stroke: var(--erreur); stroke-width: 9; stroke-linecap: round; opacity: .42; fill: none; pointer-events: none; }
+.lab-svg .calque { stroke: var(--erreur); stroke-width: 13; stroke-linecap: round; opacity: .5; fill: none; pointer-events: none; }
