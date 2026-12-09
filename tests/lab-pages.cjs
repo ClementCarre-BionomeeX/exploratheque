@@ -6,7 +6,7 @@ const fs = require('fs');
 const TAILLES = [[1280, 800], [1024, 768], [800, 1200]];
 (async () => {
   const [base, dossier, liste] = process.argv.slice(2);
-  const ids = (liste || 'secret,arbre-binaire,sidewinder,aldous-broder,backtracker,chasse-et-tue,atelier-libre').split(',');
+  const ids = (liste || 'secret,arbre-binaire,sidewinder,aldous-broder,backtracker,chasse-et-tue,atelier-libre,atelier-blocs').split(',');
   fs.mkdirSync(dossier, { recursive: true });
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
   let total = 0;

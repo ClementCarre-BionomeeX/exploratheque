@@ -17,7 +17,10 @@ Site : https://clementcarre-bionomeex.github.io/exploratheque/ (dépôt public C
 - [x] Atomes (fusionné 09/12) : données rayons/atomes/donnees (SOURCES.md, construire.py), tableau, 118 fiches, duel, quiz
 - [x] Cartes : 7 livres (fusionné 09/12), tests/cartes-check.mjs
 - [ ] Labyrinthes : autres méthodes (Aldous-Broder… unicursal)
-- [ ] Ateliers à blocs (labyrinthes, dés)
+- [x] Atelier à blocs des dés (fusionné 09/12) : rayons/probabilites/moteur/atelier-blockly.js, tests/atelier-blocs.cjs
+- [x] Atelier à blocs des labyrinthes (fusionné 09/12) : rayons/labyrinthes/blocs/, 10 programmes, bouton « Voir en blocs » via livreMethode, tests/blocs-laby.cjs
+- [ ] Labyrinthes : Prim, Kruskal, Wilson, Eller, division (branche laby-methodes) — en cours
+- [ ] Labyrinthes bizarres (branche laby-bizarres) — en cours
 
 ## Passe de finition (demandée par Clément le 09/12, à faire APRÈS les activités)
 - [ ] Dans chaque application, un lien bien visible vers la bibliothèque pour choisir une autre activité (aujourd'hui seulement « ← Étagère » en haut à gauche du livre, et un bouton en bas à gauche dans l'Atelier de chimie).
