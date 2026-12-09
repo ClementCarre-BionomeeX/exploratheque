@@ -1,0 +1,2572 @@
+{
+ "1": {
+  "origineNom": "Son nom vient du grec « hydro » (eau) et « genes » (qui forme), car en brûlant dans l'air il forme de l'eau. C'est Antoine Lavoisier qui l'a baptisé ainsi en 1783.",
+  "decouverte": {
+   "qui": "Henry Cavendish",
+   "texte": "En 1766, Henry Cavendish a remarqué un gaz qui s'échappait de copeaux de métal arrosés d'acide ; il l'appelait « air inflammable ». Robert Boyle en avait déjà fabriqué dès 1671, sans savoir que c'était un élément."
+  },
+  "aspect": "Un gaz incolore, sans odeur et sans goût.",
+  "ouTrouver": "Surtout dans l'eau, car il est presque toujours accroché à d'autres éléments. Tout seul, il est si léger qu'il s'échappe de l'atmosphère de la Terre !",
+  "usages": [
+   "fabriquer l'ammoniac des engrais",
+   "carburant de fusée",
+   "fabriquer le méthanol",
+   "piles à combustible"
+  ],
+  "surprise": "Environ 90 % des atomes de l'Univers sont de l'hydrogène. C'est le carburant qui fait briller la plupart des étoiles, en fusionnant pour fabriquer d'autres éléments.",
+  "danger": "Très inflammable : il prend feu très facilement.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "2": {
+  "origineNom": "Son nom vient du grec « helios », le Soleil, car on l'a d'abord repéré dans la lumière du Soleil.",
+  "decouverte": {
+   "qui": "Pierre Janssen et Joseph Norman Lockyer",
+   "texte": "En 1868, pendant une éclipse, Janssen a vu une raie jaune inconnue dans la lumière du Soleil, et Lockyer a compris qu'elle venait d'un nouvel élément. En 1895, William Ramsay l'a enfin trouvé sur Terre, dans un minerai d'uranium."
+  },
+  "aspect": "Un gaz incolore et sans odeur, qui brille d'une lueur rose-orangé quand on y fait passer de l'électricité.",
+  "ouTrouver": "On le récupère dans les gisements de gaz naturel. Il y en a un tout petit peu dans l'air, mais il s'échappe sans cesse vers l'espace.",
+  "usages": [
+   "gonfler les ballons et les dirigeables",
+   "faire marcher les appareils d'IRM",
+   "air spécial pour les plongeurs",
+   "soudure"
+  ],
+  "surprise": "L'hélium a été découvert sur le Soleil avant d'être trouvé sur Terre ! C'est aussi le seul élément qu'on ne peut pas geler à la pression normale.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "3": {
+  "origineNom": "Son nom vient du grec « lithos », qui veut dire « pierre », car on l'a découvert dans un minéral, et non dans une plante ou un animal.",
+  "decouverte": {
+   "qui": "Johan August Arfwedson",
+   "texte": "En 1817, dans le laboratoire du chimiste Berzelius, Arfwedson a compris que le minéral pétalite cachait un nouvel élément. William Thomas Brande l'a ensuite séparé grâce à l'électricité (l'électrolyse)."
+  },
+  "aspect": "Un métal argenté et brillant, si mou qu'on peut le couper au couteau.",
+  "ouTrouver": "Dans des minéraux comme la pétalite ou le spodumène, et surtout dans l'eau très salée des grands déserts de sel d'Argentine, du Chili et de Bolivie.",
+  "usages": [
+   "batteries des téléphones et des voitures électriques",
+   "alliages légers pour les avions",
+   "verres qui résistent à la chaleur",
+   "médicament"
+  ],
+  "surprise": "C'est le plus léger de tous les métaux : il flotte sur l'eau ! Et il colore les flammes d'un beau rouge vif.",
+  "danger": "Très réactif : il réagit fortement avec l'eau, c'est pourquoi on le conserve dans l'huile.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "4": {
+  "origineNom": "Son nom vient du béryl, la pierre précieuse où on l'a trouvé (« beryllos » en grec). On l'a aussi appelé « glucinium », du grec « glykys », « sucré », car ses sels ont un goût sucré.",
+  "decouverte": {
+   "qui": "Louis-Nicolas Vauquelin",
+   "texte": "En 1798, Vauquelin a découvert un élément inconnu dans le béryl et l'émeraude. Trente ans plus tard, en 1828, Friedrich Wöhler et Antoine Bussy ont réussi, chacun de son côté, à isoler le métal."
+  },
+  "aspect": "Un métal gris argenté.",
+  "ouTrouver": "Dans une trentaine de minéraux, surtout le béryl et la bertrandite.",
+  "usages": [
+   "fenêtres des appareils à rayons X",
+   "miroirs de télescopes spatiaux",
+   "outils qui ne font pas d'étincelles",
+   "pièces d'avions et de satellites"
+  ],
+  "surprise": "C'est l'un des métaux les plus légers, et pourtant il est bien plus rigide que l'acier. En plus, les rayons X le traversent presque comme une vitre !",
+  "danger": "Le béryllium et beaucoup de ses composés sont toxiques : il ne faut jamais y goûter.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "5": {
+  "origineNom": "Son nom viendrait de l'arabe « buraq », qui veut dire « blanc ».",
+  "decouverte": {
+   "qui": "Joseph Louis Gay-Lussac, Louis Jacques Thénard et Humphry Davy",
+   "texte": "En 1808, ces trois chimistes l'ont isolé presque en même temps en chauffant de l'acide borique ou du borax avec du potassium, ce qui donnait une poudre sombre. Le bore vraiment pur n'a été obtenu qu'en 1909, par Ezekiel Weintraub."
+  },
+  "aspect": "Une poudre sombre, noire-brune.",
+  "ouTrouver": "Jamais seul dans la nature : on le trouve dans le borax et d'autres minerais, par exemple dans le désert de Mojave aux États-Unis et en Turquie, et dans certaines sources volcaniques.",
+  "usages": [
+   "donner une couleur verte aux feux d'artifice",
+   "verre qui résiste à la chaleur",
+   "laine de verre pour isoler",
+   "contrôler les réacteurs nucléaires"
+  ],
+  "surprise": "Les Égyptiens utilisaient déjà le borax pour fabriquer les momies ! Et un composé du bore, le nitrure de bore, est presque aussi dur que le diamant.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "6": {
+  "origineNom": "Son nom vient du latin « carbo », qui veut dire « charbon de bois ».",
+  "decouverte": {
+   "qui": "connu depuis la Préhistoire",
+   "texte": "Les humains le connaissent depuis la Préhistoire sous forme de suie et de charbon de bois. Bien plus tard, Lavoisier puis Smithson Tennant ont montré que le diamant est lui aussi fait de carbone pur."
+  },
+  "aspect": "Cela dépend de sa forme : le graphite est un solide noir et mou, alors que le diamant est transparent et extrêmement dur.",
+  "ouTrouver": "Dans le charbon, le graphite et le diamant, mais aussi dans le pétrole, le gaz naturel et tous les êtres vivants.",
+  "usages": [
+   "mines des crayons (graphite)",
+   "fabriquer l'acier",
+   "fibre de carbone pour vélos et avions",
+   "dater les fossiles"
+  ],
+  "surprise": "Le diamant et la mine de crayon sont faits du même élément, juste rangé autrement ! En 1694, des savants ont même fait brûler un diamant avec une loupe et le soleil.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "7": {
+  "origineNom": "Son nom veut dire « qui forme le nitre » (le salpêtre, qui servait à faire la poudre à canon) ; il a été donné par Jean-Antoine Chaptal en 1790. On l'appelle aussi « azote », « sans vie » en grec, car on ne peut pas le respirer seul.",
+  "decouverte": {
+   "qui": "Daniel Rutherford",
+   "texte": "En 1772, le médecin écossais Daniel Rutherford a isolé ce gaz de l'air et a proposé que ce soit un nouvel élément. Avant lui, d'autres chimistes avaient remarqué que l'air sans oxygène n'entretenait ni les bougies ni la vie."
+  },
+  "aspect": "Un gaz incolore et sans odeur ; liquide, il ressemble à de l'eau.",
+  "ouTrouver": "Dans l'air : il en forme environ 78 %. On l'obtient en refroidissant l'air jusqu'à le rendre liquide, puis en séparant ses gaz.",
+  "usages": [
+   "fabriquer les engrais",
+   "conserver les aliments",
+   "azote liquide pour congeler",
+   "fabriquer des explosifs"
+  ],
+  "surprise": "L'air que tu respires est fait aux trois quarts d'azote, et pourtant personne ne savait qu'il existait avant les années 1770 ! Environ la moitié de la nourriture du monde dépend des engrais fabriqués avec l'azote de l'air.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "8": {
+  "origineNom": "Son nom vient du grec « oxys » (acide) et « genes » (qui forme), car Lavoisier croyait à tort que l'oxygène était dans tous les acides.",
+  "decouverte": {
+   "qui": "Carl Wilhelm Scheele et Joseph Priestley",
+   "texte": "Dans les années 1770, Scheele en Suède et Priestley en Angleterre l'ont obtenu chacun de leur côté en chauffant de l'oxyde de mercure. Priestley a publié le premier, en 1774, et il a remarqué que ce gaz faisait briller les bougies plus fort."
+  },
+  "aspect": "Un gaz incolore, sans odeur et sans goût, qui devient bleu pâle quand il est liquide ou solide.",
+  "ouTrouver": "Partout : il forme 21 % de l'air, presque la moitié de la croûte terrestre et la plus grande partie de l'eau des océans.",
+  "usages": [
+   "fabriquer l'acier",
+   "souder et découper les métaux",
+   "carburant de fusée",
+   "aider les malades à respirer"
+  ],
+  "surprise": "Dès 1668, John Mayow avait deviné avec une bougie et une souris qu'une partie de l'air, environ un cinquième, était « consommée » par la flamme et la respiration. Il avait raison, cent ans avant qu'on découvre l'oxygène !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "9": {
+  "origineNom": "Son nom vient du latin « fluere », « couler », car la fluorine, un minéral qui le contient, aidait les métaux à fondre et à couler.",
+  "decouverte": {
+   "qui": "Henri Moissan",
+   "texte": "Il était si réactif que beaucoup de chimistes se sont empoisonnés ou blessés en essayant de l'isoler. Henri Moissan y est enfin arrivé en 1886, avec un appareil tout en platine, et a reçu le prix Nobel en 1906."
+  },
+  "aspect": "Un gaz jaune pâle tirant sur le vert, qui ronge les matériaux.",
+  "ouTrouver": "Jamais seul dans la nature, car il est trop réactif : on le trouve dans des minéraux comme la fluorine.",
+  "usages": [
+   "dentifrice contre les caries",
+   "graver le verre",
+   "lentilles pour la lumière infrarouge",
+   "plastiques qui résistent à la chaleur"
+  ],
+  "surprise": "C'est l'élément le plus réactif de tous : même le verre et l'eau brûlent avec une flamme vive dans le fluor !",
+  "danger": "Très dangereux : c'est un gaz corrosif et toxique, et il explose au contact de l'hydrogène.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "10": {
+  "origineNom": "Son nom vient du grec « neos », qui veut dire « nouveau ».",
+  "decouverte": {
+   "qui": "William Ramsay et Morris Travers",
+   "texte": "En 1898, Ramsay et Travers ont fait évaporer de l'air liquide pour en séparer les gaz un par un. Le néon les a éblouis : dans leur tube, il brillait d'une lumière rouge-orangé éclatante."
+  },
+  "aspect": "Un gaz incolore et sans odeur, qui brille d'une lueur rouge-orangé quand on y fait passer de l'électricité.",
+  "ouTrouver": "Dans l'air, en toute petite quantité ; on l'obtient en faisant évaporer de l'air liquide.",
+  "usages": [
+   "enseignes lumineuses",
+   "lasers des lecteurs de codes-barres",
+   "refroidir à très basse température",
+   "voyants haute tension"
+  ],
+  "surprise": "Quand Georges Claude a voulu vendre des tubes au néon pour éclairer les maisons en 1910, personne n'en a voulu : la couleur était trop vive ! Ils ont eu plus de succès pour la publicité.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "11": {
+  "origineNom": "Son nom vient de « soda », la soude. Son symbole Na vient du latin « natrium », d'après le natron, un sel naturel.",
+  "decouverte": {
+   "qui": "Humphry Davy",
+   "texte": "En 1807, Humphry Davy a été le premier à isoler le sodium, en faisant passer de l'électricité dans de la soude caustique (l'électrolyse)."
+  },
+  "aspect": "Un métal blanc argenté et brillant, si mou qu'on le coupe au couteau, qui se ternit vite à l'air.",
+  "ouTrouver": "Jamais seul dans la nature : surtout dans le sel, dissous dans l'eau des océans ou déposé au fond d'anciennes mers et lacs asséchés.",
+  "usages": [
+   "sel de cuisine",
+   "lampes jaunes des rues",
+   "bicarbonate pour la pâtisserie",
+   "fabriquer le savon et le verre"
+  ],
+  "surprise": "Le sel était si précieux que les soldats romains étaient parfois payés en sel : c'est de là que vient le mot « salaire » !",
+  "danger": "Il réagit violemment avec l'eau et peut prendre feu à son contact.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "12": {
+  "origineNom": "Son nom vient de Magnésie, une région où l'on avait trouvé un composé du magnésium.",
+  "decouverte": {
+   "qui": "Joseph Black, puis Humphry Davy",
+   "texte": "En 1755, Joseph Black a compris que la magnésie contenait un élément nouveau. En 1808, Humphry Davy en a isolé un petit morceau grâce à l'électricité, et en 1831 Antoine Bussy en a obtenu une bonne quantité."
+  },
+  "aspect": "Un métal léger, brillant et argenté, qui se ternit à l'air.",
+  "ouTrouver": "Jamais seul dans la nature : dans des minéraux comme la dolomite et la magnésite, et surtout dans l'eau de mer.",
+  "usages": [
+   "feux d'artifice et fusées éclairantes",
+   "alliages légers pour avions et voitures",
+   "ordinateurs portables et vélos",
+   "médicaments contre les maux d'estomac"
+  ],
+  "surprise": "En 1618, un fermier anglais a remarqué que ses vaches refusaient de boire l'eau amère d'une mare : en la faisant évaporer, il a obtenu un sel de magnésium, le « sel d'Epsom ».",
+  "danger": "Il brûle facilement avec une lumière blanche éblouissante, et l'eau rend le feu encore pire : on l'éteint avec du sable.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "13": {
+  "origineNom": "Son nom vient du latin « alumen », l'alun : un sel d'aluminium utilisé depuis l'Antiquité pour rendre l'eau claire et fixer les teintures sur les tissus.",
+  "decouverte": {
+   "qui": "Hans Christian Ørsted et Friedrich Wöhler",
+   "texte": "En 1825, Ørsted a obtenu un peu d'aluminium encore impur en chauffant un sel d'aluminium avec du potassium. Deux ans plus tard, en 1827, Wöhler a fabriqué de l'aluminium pur, d'abord sous forme de poudre grise."
+  },
+  "aspect": "Un métal léger, blanc argenté et brillant, qui ne rouille pas.",
+  "ouTrouver": "C'est le métal le plus abondant de la croûte terrestre, mais il n'est jamais seul : on l'extrait d'une roche appelée bauxite.",
+  "usages": [
+   "canettes et papier d'aluminium",
+   "avions et fusées",
+   "câbles électriques",
+   "coques de téléphones et d'ordinateurs"
+  ],
+  "surprise": "Au début, l'aluminium coûtait très cher : environ 1200 dollars le kilo en 1852 ! Aujourd'hui, on peut le recycler à l'infini, et des coques de téléphones sont faites avec de vieilles canettes.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "14": {
+  "origineNom": "Son nom vient du latin « silex », car les silex, ces pierres tranchantes parmi les premiers outils des humains, contiennent du silicium.",
+  "decouverte": {
+   "qui": "Jöns Jacob Berzelius",
+   "texte": "En 1824, Berzelius a obtenu du silicium en poudre en chauffant du potassium avec un composé de silicium, puis en lavant soigneusement le reste. En 1854, Henri Sainte-Claire Deville a fabriqué les premiers cristaux de silicium."
+  },
+  "aspect": "Un solide cristallin gris bleuté, avec un éclat de métal.",
+  "ouTrouver": "Presque partout dans les roches, l'argile, la terre et le sable : c'est le deuxième élément le plus abondant de la croûte terrestre, après l'oxygène.",
+  "usages": [
+   "puces d'ordinateurs",
+   "panneaux solaires",
+   "fabriquer le verre",
+   "silicones (joints, ustensiles de cuisine)"
+  ],
+  "surprise": "Le sable de la plage et les puces de ton ordinateur sont faits avec le même élément ! Pour les puces, on fait pousser des cristaux de silicium très purs en les tirant lentement d'un bain de silicium fondu.",
+  "danger": "Respirer de la poussière contenant du silicium pendant longtemps peut causer une grave maladie des poumons, la silicose.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "15": {
+  "origineNom": "Son nom vient du grec « phosphoros », « qui apporte la lumière », car le phosphore blanc brille dans le noir.",
+  "decouverte": {
+   "qui": "Hennig Brand",
+   "texte": "En 1669, l'alchimiste Hennig Brand cherchait la pierre philosophale pour fabriquer de l'or. En faisant bouillir des seaux entiers d'urine, il a obtenu à la place une matière qui brillait dans le noir : le phosphore !"
+  },
+  "aspect": "Cela dépend de sa forme : le phosphore blanc est un solide pâle et cireux, le phosphore rouge une poudre rouge foncé.",
+  "ouTrouver": "Surtout dans une roche appelée roche phosphatée ; autrefois on l'extrayait aussi des os et des fientes d'oiseaux et de chauves-souris.",
+  "usages": [
+   "engrais",
+   "allumettes de sûreté",
+   "feux d'artifice",
+   "boissons comme le cola"
+  ],
+  "surprise": "Le phosphore a été le premier élément découvert depuis l'Antiquité, et il a été trouvé dans de l'urine, en cherchant à fabriquer de l'or !",
+  "danger": "Le phosphore blanc est toxique et peut prendre feu tout seul à l'air ; on le garde sous l'eau.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "16": {
+  "origineNom": "Son nom vient du latin « sulphurium ». On l'appelait aussi la « pierre qui brûle ».",
+  "decouverte": {
+   "qui": "connu depuis la Préhistoire",
+   "texte": "On le connaît depuis des milliers d'années, et les Romains l'extrayaient déjà en Sicile. Lavoisier a proposé que ce soit un élément, et Gay-Lussac et Thénard l'ont prouvé en 1809."
+  },
+  "aspect": "Des cristaux ou une poudre jaune citron, sans odeur et cassants.",
+  "ouTrouver": "Autour des volcans et des sources chaudes, dans de nombreux minéraux comme la pyrite, et surtout comme sous-produit du pétrole et du gaz naturel.",
+  "usages": [
+   "fabriquer l'acide sulfurique",
+   "engrais",
+   "durcir le caoutchouc des pneus",
+   "poudre à canon et feux d'artifice"
+  ],
+  "surprise": "Le soufre solide est jaune citron, mais quand il fond, il devient rouge sang !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "17": {
+  "origineNom": "Son nom vient du grec « chloros », qui veut dire « vert pâle » ou « jaune-vert », la couleur de ce gaz.",
+  "decouverte": {
+   "qui": "Carl Wilhelm Scheele",
+   "texte": "En 1774, Scheele a chauffé de l'acide chlorhydrique avec un minéral et a obtenu un gaz jaune-vert qui décolorait les feuilles et les fleurs. En 1810, Humphry Davy a prouvé que c'était un élément."
+  },
+  "aspect": "Un gaz jaune-vert pâle, à l'odeur suffocante.",
+  "ouTrouver": "Jamais seul dans la nature : surtout dans le sel, dissous dans l'eau des océans, dont il forme presque 2 % du poids.",
+  "usages": [
+   "rendre l'eau potable",
+   "désinfecter les piscines",
+   "fabriquer le plastique PVC",
+   "eau de Javel et désinfectants"
+  ],
+  "surprise": "Le chlore est un gaz très dangereux, mais accroché au sodium, il forme le sel que tu mets sur tes frites !",
+  "danger": "Le chlore gazeux est un poison très dangereux, et le chlore liquide brûle la peau.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "18": {
+  "origineNom": "Son nom vient du grec « argos », qui veut dire « paresseux », car il ne se combine pas avec les autres éléments.",
+  "decouverte": {
+   "qui": "William Ramsay et Lord Rayleigh",
+   "texte": "En 1785, Henry Cavendish avait remarqué un gaz mystérieux qui restait quand on retirait l'azote et l'oxygène de l'air. En 1894, Ramsay et Rayleigh l'ont enfin identifié : c'était l'argon."
+  },
+  "aspect": "Un gaz incolore et sans odeur, qui brille d'une lueur violette quand on y fait passer de l'électricité.",
+  "ouTrouver": "Dans l'air : c'est le troisième gaz de l'atmosphère, avec presque 1 %. On le récupère en fabriquant l'oxygène et l'azote.",
+  "usages": [
+   "remplir les ampoules",
+   "protéger les soudures",
+   "lasers pour soigner les yeux",
+   "fabriquer des cristaux pour l'électronique"
+  ],
+  "surprise": "L'argon a été le tout premier gaz noble découvert. On le croyait incapable de former le moindre composé, jusqu'en 2000 !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "19": {
+  "origineNom": "Son nom vient de l'anglais « potash » (la potasse, « cendres de pot »). Son symbole K vient du latin « kalium », lui-même tiré de l'arabe « qali », alcali.",
+  "decouverte": {
+   "qui": "Humphry Davy",
+   "texte": "En 1807, Humphry Davy a fait passer de l'électricité dans de la potasse fondue et a obtenu des petites billes de métal. C'était le premier élément découvert grâce à l'électrolyse."
+  },
+  "aspect": "Un métal argenté et mou, qu'on coupe au couteau, et qui se ternit à l'air en quelques minutes.",
+  "ouTrouver": "Jamais seul dans la nature : dans des roches comme le granite, et surtout dans des minéraux déposés au fond d'anciens lacs et mers, comme la sylvite.",
+  "usages": [
+   "engrais pour les cultures",
+   "savons et détergents",
+   "fabriquer le verre",
+   "poudre et feux d'artifice"
+  ],
+  "surprise": "Quand Davy a jeté ses billes de potassium dans l'eau, elles flottaient, prenaient feu et dansaient à la surface avec une flamme violette !",
+  "danger": "Il prend feu tout seul au contact de l'eau ; on le conserve dans l'huile.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "20": {
+  "origineNom": "Son nom vient du latin « calx », qui désigne la chaux, dans laquelle on l'a trouvé.",
+  "decouverte": {
+   "qui": "Humphry Davy",
+   "texte": "Lavoisier avait deviné en 1789 que la chaux cachait un élément nouveau. En 1808, Humphry Davy l'a isolé grâce à l'électricité, en s'appuyant sur les expériences de Berzelius et de Pontin."
+  },
+  "aspect": "Un métal blanc argenté, qui se ternit vite à l'air.",
+  "ouTrouver": "Jamais seul dans la nature : dans le calcaire, le gypse et la fluorine, mais aussi dans les os, les dents et les coquillages.",
+  "usages": [
+   "chaux et ciment pour construire",
+   "plâtre pour les plâtres de jambes cassées",
+   "dentifrice",
+   "batteries de voiture (alliage avec le plomb)"
+  ],
+  "surprise": "Le calcaire est en grande partie fait de vieux coraux et de morceaux de coquillages ! Et la craie, le marbre et le calcaire sont en fait le même composé de calcium.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "21": {
+  "origineNom": "Son nom vient de « Scandia », le nom latin de la Scandinavie, où l'on a trouvé le minéral qui le contenait.",
+  "decouverte": {
+   "qui": "Lars Fredrik Nilson",
+   "texte": "En 1879, le chimiste suédois Lars Fredrik Nilson l'a trouvé dans un minéral appelé euxénite. La même année, Per Teodor Cleve a montré que c'était l'élément prédit par Mendeleïev."
+  },
+  "aspect": "Un métal argenté, mou et léger, qui prend une teinte jaune ou rosée à l'air.",
+  "ouTrouver": "Il n'est pas très rare, mais il est éparpillé en petites quantités : on le récupère surtout en traitant l'uranium.",
+  "usages": [
+   "battes de baseball et cadres de vélo",
+   "pièces d'avions",
+   "lampes qui imitent la lumière du soleil"
+  ],
+  "surprise": "Dix ans avant sa découverte, Mendeleïev avait prédit son existence grâce à son tableau périodique et l'avait appelé « eka-bore ». Le scandium avait bien les propriétés annoncées !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "22": {
+  "origineNom": "Son nom vient des Titans, des géants de la mythologie grecque, les « premiers fils de la Terre ».",
+  "decouverte": {
+   "qui": "William Gregor",
+   "texte": "En 1791, le pasteur William Gregor, qui collectionnait les minéraux, a trouvé une substance inconnue dans du sable noir en Cornouailles. En 1795, Martin Heinrich Klaproth l'a retrouvé et lui a donné le nom de titane."
+  },
+  "aspect": "Un métal dur, brillant et gris argenté.",
+  "ouTrouver": "Dans des minéraux comme le rutile et l'ilménite, et dans beaucoup de minerais de fer.",
+  "usages": [
+   "avions et vaisseaux spatiaux",
+   "prothèses de hanche et implants dentaires",
+   "peinture blanche",
+   "pièces de bateaux"
+  ],
+  "surprise": "Le titane est aussi solide que l'acier mais 45 % plus léger. Et il s'accroche si bien aux os qu'on l'utilise pour réparer le corps humain !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "23": {
+  "origineNom": "Son nom vient de Vanadis, un autre nom de Freyja, la déesse nordique de l'amour et de la beauté, à cause des belles couleurs de ses composés.",
+  "decouverte": {
+   "qui": "Andrés Manuel del Río, puis Nils Gabriel Sefström",
+   "texte": "Del Río l'a découvert en 1801 dans un minerai mexicain, mais un autre chimiste l'a convaincu à tort que c'était du chrome. Sefström l'a redécouvert vers 1830 en étudiant du fer suédois, et c'est son nom qui est resté."
+  },
+  "aspect": "Un métal blanc argenté, assez mou, qu'on peut étirer sans le casser.",
+  "ouTrouver": "Dans environ 65 minéraux, comme la vanadinite, mais surtout dans un minerai de fer appelé magnétite.",
+  "usages": [
+   "acier très solide pour les outils",
+   "pièces de voitures et de moteurs d'avion",
+   "batteries rechargeables",
+   "colorer la céramique et le verre"
+  ],
+  "surprise": "Le vanadium a été découvert deux fois ! La lettre de del Río qui décrivait sa découverte a même été perdue dans un naufrage.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "24": {
+  "origineNom": "Son nom vient du grec « chroma », qui veut dire « couleur », car ses composés ont de nombreuses couleurs.",
+  "decouverte": {
+   "qui": "Louis-Nicolas Vauquelin",
+   "texte": "En 1797, Vauquelin étudiait un minéral rouge vif venu de l'Oural, le « plomb rouge de Sibérie ». Il y a trouvé un nouvel élément, puis en 1798 il a obtenu le métal en chauffant son oxyde dans un four à charbon."
+  },
+  "aspect": "Un métal dur et brillant, gris argenté tirant sur le bleu.",
+  "ouTrouver": "Surtout dans un minéral appelé chromite ; l'Afrique du Sud en produit environ deux cinquièmes.",
+  "usages": [
+   "fabriquer l'acier inoxydable",
+   "rendre les objets brillants (chromage)",
+   "tanner le cuir",
+   "pigments jaunes et verts"
+  ],
+  "surprise": "Le rouge des rubis et le vert des émeraudes viennent du chrome !",
+  "danger": "Notre corps en a besoin en toute petite quantité, mais trop de chrome peut être dangereux.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "25": {
+  "origineNom": "Son nom vient du latin « magnes », « aimant », car la pyrolusite, le minéral d'où on le tire, a des propriétés magnétiques.",
+  "decouverte": {
+   "qui": "Carl Wilhelm Scheele et Johan Gottlieb Gahn",
+   "texte": "En 1774, Scheele a proposé que ce soit un nouvel élément. La même année, Gahn l'a obtenu pour la première fois en chauffant de la pyrolusite avec du charbon de bois."
+  },
+  "aspect": "Un métal dur et cassant, gris argenté, qui ressemble beaucoup au fer.",
+  "ouTrouver": "Dans des minéraux présents partout dans le monde, surtout la pyrolusite et la rhodochrosite ; l'Afrique du Sud en est le plus gros producteur.",
+  "usages": [
+   "rendre l'acier plus solide (rails de train)",
+   "canettes en aluminium",
+   "piles alcalines",
+   "engrais"
+  ],
+  "surprise": "Les peintures de la grotte de Lascaux, parmi les plus vieilles œuvres d'art connues, ont été faites en partie avec un pigment au manganèse !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "26": {
+  "origineNom": "Son symbole Fe vient du latin « ferrum », qui évoque la solidité. L'origine du mot anglais « iron » reste inconnue.",
+  "decouverte": {
+   "qui": "connu depuis la Préhistoire",
+   "texte": "On l'utilise depuis au moins 5000 ans. Le plus ancien objet en fer connu est une perle trouvée dans une tombe égyptienne d'environ 3200 avant notre ère."
+  },
+  "aspect": "Un métal gris argenté, qui se couvre de rouille brun-rouge dans l'air humide.",
+  "ouTrouver": "Dans des minerais comme l'hématite et la magnétite ; il forme presque tout le noyau de la Terre et on en trouve aussi dans les météorites.",
+  "usages": [
+   "fabriquer l'acier, des trombones aux gratte-ciel",
+   "fabriquer des aimants",
+   "tuyaux en fonte",
+   "médicament contre l'anémie"
+  ],
+  "surprise": "Le premier fer utilisé par les humains venait de l'espace : il était tiré des météorites et valait plus cher que l'or ! Et c'est le fer de ton sang qui transporte l'oxygène dans ton corps.",
+  "danger": null,
+  "magnetique": true,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "27": {
+  "origineNom": "Son nom vient de l'allemand « Kobold », un lutin malfaisant : les mineurs croyaient que des lutins leur jouaient des tours, car ce minerai contenait de l'arsenic qui les rendait malades et ne donnait pas de métal.",
+  "decouverte": {
+   "qui": "Georg Brandt",
+   "texte": "Vers 1735, le chimiste suédois Georg Brandt a voulu comprendre pourquoi certains minéraux coloraient le verre en bleu. Il a prouvé que c'était grâce à un métal nouveau, le cobalt."
+  },
+  "aspect": "Un métal dur, brillant et cassant, gris argenté tirant sur le bleu.",
+  "ouTrouver": "Dans des minéraux comme la cobaltite et l'érythrite ; on le récupère souvent en extrayant le nickel, le cuivre, l'argent, le plomb ou le fer.",
+  "usages": [
+   "aimants puissants",
+   "couleur bleue des poteries et du verre",
+   "moteurs d'avion",
+   "batteries"
+  ],
+  "surprise": "Le cobalt est le premier métal dont on connaît le découvreur : tous les métaux connus avant lui n'ont pas de découvreur connu. Et il reste magnétique même quand il est très chaud !",
+  "danger": null,
+  "magnetique": true,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "28": {
+  "origineNom": "Son nom vient de l'allemand « Kupfernickel », le « faux cuivre » : les mineurs pensaient que ce minerai contenait du cuivre, mais ils n'en trouvaient jamais.",
+  "decouverte": {
+   "qui": "Axel Fredrik Cronstedt",
+   "texte": "En 1751, le Suédois Axel Fredrik Cronstedt a isolé un nouvel élément à partir du minerai appelé « Kupfernickel », et l'a nommé nickel."
+  },
+  "aspect": "Un métal brillant, argenté avec une teinte dorée.",
+  "ouTrouver": "Dans des minéraux comme la pentlandite ; une grande partie du nickel de la Terre est arrivée avec des météorites, par exemple dans la région de Sudbury, au Canada.",
+  "usages": [
+   "acier inoxydable",
+   "pièces de monnaie",
+   "batteries des voitures électriques",
+   "protéger d'autres métaux (nickelage)"
+  ],
+  "surprise": "Avec un seul kilo de nickel, on peut fabriquer un fil long de 300 kilomètres !",
+  "danger": null,
+  "magnetique": true,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "29": {
+  "origineNom": "Son nom et son symbole Cu viennent du latin « cuprum », d'après Chypre, l'île d'où les Romains tiraient leur cuivre.",
+  "decouverte": {
+   "qui": "connu depuis la Préhistoire",
+   "texte": "Les humains l'utilisent depuis au moins 11 000 ans : c'est l'un des tout premiers métaux qu'ils ont travaillés, pour faire des outils et des bijoux. En le mélangeant à l'étain, ils ont inventé le bronze."
+  },
+  "aspect": "Un métal rougeâtre et doré, très brillant et facile à plier.",
+  "ouTrouver": "Parfois pur dans la nature, mais surtout dans des minerais comme la malachite, l'azurite ou la chalcopyrite, notamment au Chili, aux États-Unis, en Zambie, au Pérou et au Canada.",
+  "usages": [
+   "fils et câbles électriques",
+   "tuyaux d'eau",
+   "pièces de monnaie",
+   "instruments de musique (en laiton)"
+  ],
+  "surprise": "Le « bleu égyptien », la toute première couleur fabriquée par les humains, était fait avec du cuivre ! Les Égyptiens s'en servaient pour décorer tombes, temples et statues.",
+  "danger": "Notre corps a besoin d'un tout petit peu de cuivre, mais trop de cuivre peut nous faire du mal.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "30": {
+  "origineNom": "Son nom vient de l'allemand « Zink », d'origine incertaine : il viendrait peut-être de « Zinke », « en forme de dent », à cause de la forme pointue de ses cristaux.",
+  "decouverte": {
+   "qui": "Andreas Sigismund Marggraf",
+   "texte": "Le zinc était déjà fabriqué en Inde il y a plusieurs siècles. En Europe, c'est Andreas Marggraf qui l'a isolé en 1746 en chauffant un minerai appelé calamine avec du charbon de bois, et il a décrit sa méthode en détail."
+  },
+  "aspect": "Un métal blanc argenté à reflets bleutés, dur et cassant.",
+  "ouTrouver": "Dans des minerais comme la blende (sphalérite) ; jusqu'à 30 % du zinc produit vient du recyclage.",
+  "usages": [
+   "protéger le fer et l'acier de la rouille",
+   "fabriquer le laiton",
+   "piles",
+   "crèmes et produits de beauté"
+  ],
+  "surprise": "On recouvre le fer d'une couche de zinc pour l'empêcher de rouiller : c'est la galvanisation. Plus de la moitié du zinc sert à ça, sur les voitures, les bateaux et les ponts !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "31": {
+  "origineNom": "Son nom vient du mot latin « Gallia », la Gaule, l'ancienne région où se trouve la France, le pays de son découvreur.",
+  "decouverte": {
+   "qui": "Paul-Émile Lecoq de Boisbaudran",
+   "texte": "En 1875, ce chimiste français a repéré deux raies violettes inconnues en observant la lumière d'un minerai de zinc avec un spectromètre. La même année, il a obtenu le métal pur."
+  },
+  "aspect": "Un métal mou, blanc argenté et brillant.",
+  "ouTrouver": "Le gallium n'existe pas pur dans la nature : on en trouve de toutes petites quantités dans des minerais de zinc et dans la bauxite, le minerai de l'aluminium.",
+  "usages": [
+   "fabriquer des composants électroniques (semi-conducteurs)",
+   "les diodes électroluminescentes (LED)",
+   "des thermomètres sans mercure",
+   "des lasers"
+  ],
+  "surprise": "Le gallium fond dans la main, à la température du corps ! Et Mendeleïev avait prédit son existence et ses propriétés en 1871, avant même qu'on le découvre.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "32": {
+  "origineNom": "Son nom vient du mot latin « Germania », l'Allemagne, le pays de son découvreur.",
+  "decouverte": {
+   "qui": "Clemens Winkler",
+   "texte": "Près de Freiberg, en Allemagne, un mineur a trouvé une pierre étrange. En 1886, le chimiste Clemens Winkler a découvert qu'une partie de cette pierre était faite d'un élément inconnu, et il l'a isolé."
+  },
+  "aspect": "Un semi-métal blanc grisâtre, brillant, cristallin et cassant.",
+  "ouTrouver": "Le germanium est rare. On l'obtient surtout en traitant des minerais de zinc, et aussi à partir de restes de la combustion de certains charbons.",
+  "usages": [
+   "fabriquer des transistors",
+   "des lentilles et caméras qui voient la chaleur (infrarouge)",
+   "des détecteurs de radioactivité",
+   "fabriquer certains plastiques (PET)"
+  ],
+  "surprise": "Ses propriétés correspondaient presque exactement à ce que Mendeleïev avait prédit pour l'élément 32 : c'était une preuve que son tableau périodique fonctionnait vraiment.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "33": {
+  "origineNom": "Son nom viendrait du mot syriaque « zarnikh », qui veut dire « jaune » ou « couleur d'or », à cause d'un minéral jaune qui contient de l'arsenic. Les mots grecs et latins proches voulaient dire « masculin ».",
+  "decouverte": {
+   "qui": "connu depuis l'Antiquité ; isolé par Albert le Grand vers 1250",
+   "texte": "Ses minerais étaient déjà utilisés dans l'Antiquité. Vers 1250, le savant allemand Albert le Grand (Albertus Magnus) l'a isolé en chauffant du savon avec un composé d'arsenic."
+  },
+  "aspect": "Le plus souvent un semi-métal gris argenté, cassant, qui ressemble à un métal ; il existe aussi un arsenic jaune et cireux et un arsenic noir et vitreux.",
+  "ouTrouver": "On le trouve dans des minéraux, surtout l'arsénopyrite. Aujourd'hui, on le récupère en traitant des minerais de plomb, de cuivre, de cobalt et d'or.",
+  "usages": [
+   "traiter le bois",
+   "des alliages de plomb pour les batteries de voiture",
+   "des composants électroniques et des LED"
+  ],
+  "surprise": "Quand on le chauffe normalement, l'arsenic ne fond pas : il passe directement de l'état solide à l'état de gaz !",
+  "danger": "L'arsenic et ses composés sont des poisons très puissants.",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "34": {
+  "origineNom": "Son nom vient du mot grec « selene », la Lune, parce qu'on le trouve avec le tellure, dont le nom vient du mot latin pour la Terre.",
+  "decouverte": {
+   "qui": "Jöns Jacob Berzelius",
+   "texte": "En 1817, ce chimiste suédois a remarqué une boue rougeâtre au fond des cuves d'une usine d'acide sulfurique. Il a d'abord cru que c'était du tellure, puis a compris que c'était un nouvel élément."
+  },
+  "aspect": "Il peut être une poudre rouge, un solide noir comme du verre, ou un semi-métal gris et brillant.",
+  "ouTrouver": "La plupart du sélénium vient des boues produites quand on purifie le cuivre. On en trouve aussi un peu dans beaucoup d'aliments.",
+  "usages": [
+   "les panneaux solaires",
+   "les capteurs de lumière et les photocopieurs",
+   "colorer le verre en rouge, comme celui des feux de circulation"
+  ],
+  "surprise": "Le sélénium conduit mieux l'électricité quand il est éclairé. En 1873, un ingénieur l'a remarqué en testant des câbles de télégraphe sous-marins.",
+  "danger": "Notre corps en a besoin en toute petite quantité, mais trop de sélénium est toxique : on peut perdre ses ongles et ses cheveux.",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "35": {
+  "origineNom": "Son nom vient du mot grec « bromos », qui veut dire « mauvaise odeur » : il sent très fort !",
+  "decouverte": {
+   "qui": "Antoine-Jérôme Balard et Carl Löwig",
+   "texte": "Carl Löwig l'a obtenu en 1825 à partir d'une eau de source allemande, mais il a tardé à publier. Antoine-Jérôme Balard l'a trouvé dans des algues des marais salants de Montpellier et l'a annoncé en 1826 : c'est lui qui a reçu le mérite de la découverte."
+  },
+  "aspect": "Un liquide rouge foncé et huileux, qui dégage facilement un gaz brun-rouge qui pue.",
+  "ouTrouver": "Il n'existe pas pur dans la nature. On l'extrait de l'eau de mer et des bassins où l'on fait évaporer de l'eau salée.",
+  "usages": [
+   "la pellicule photo",
+   "purifier l'eau",
+   "rendre des matériaux moins inflammables",
+   "des médicaments contre l'épilepsie"
+  ],
+  "surprise": "Le brome est le seul non-métal liquide à température ambiante ; le seul autre élément liquide dans ces conditions est le mercure.",
+  "danger": "Le brome brûle gravement la peau et ses vapeurs irritent les yeux, le nez et la gorge.",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "36": {
+  "origineNom": "Son nom vient du mot grec « kryptos », qui veut dire « caché ».",
+  "decouverte": {
+   "qui": "William Ramsay et Morris Travers",
+   "texte": "Le 30 mai 1898, ces deux chimistes ont laissé s'évaporer de l'air rendu liquide. Un petit reste de liquide est resté au fond : c'était le krypton."
+  },
+  "aspect": "Un gaz incolore et sans odeur, qui brille d'une lueur blanche quand on y fait passer de l'électricité.",
+  "ouTrouver": "Dans l'air, en très petite quantité : on l'en sépare en distillant de l'air liquide.",
+  "usages": [
+   "les flashs photo",
+   "certaines ampoules et lampes de poche",
+   "des enseignes lumineuses",
+   "certains lasers"
+  ],
+  "surprise": "De 1960 à 1983, le mètre a été défini grâce à la lumière du krypton-86, au lieu d'une barre de métal.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "37": {
+  "origineNom": "Son nom vient du mot latin « rubidus », qui veut dire « rouge profond », à cause des deux raies rouges de sa lumière. Le mot « rubis » a la même racine.",
+  "decouverte": {
+   "qui": "Robert Bunsen et Gustav Kirchhoff",
+   "texte": "En 1861, ces deux savants allemands ont brûlé un minéral, la lépidolite, et ont vu dans sa lumière des raies rouges jamais vues. Le rubidium métal pur n'a été obtenu qu'en 1928."
+  },
+  "aspect": "Un métal mou, blanc argenté, qui se ternit très vite à l'air.",
+  "ouTrouver": "On l'obtient surtout comme sous-produit en extrayant le césium d'un minéral, la pollucite, ou le lithium de la lépidolite.",
+  "usages": [
+   "des horloges atomiques",
+   "des verres spéciaux",
+   "colorer les feux d'artifice en rouge-violet",
+   "repérer des tumeurs au cerveau"
+  ],
+  "surprise": "Le rubidium fond un peu au-dessus de la température du corps, et il prend feu tout seul à l'air !",
+  "danger": "Il s'enflamme spontanément à l'air et réagit violemment avec l'eau : on doit le conserver dans de l'huile.",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "38": {
+  "origineNom": "Son nom vient de Strontian, un village d'Écosse où l'on trouve dans les mines un minéral, la strontianite.",
+  "decouverte": {
+   "qui": "Adair Crawford, Thomas Charles Hope, puis Humphry Davy",
+   "texte": "Vers 1790, Adair Crawford a remarqué qu'un minerai des mines de Strontian se comportait bizarrement. Thomas Charles Hope a confirmé qu'il contenait un nouvel élément, et Humphry Davy l'a isolé en 1808 grâce à l'électricité."
+  },
+  "aspect": "Un métal mou, argenté et un peu jaunâtre, qui jaunit encore à l'air.",
+  "ouTrouver": "Dans deux minéraux blanchâtres, la célestine et la strontianite.",
+  "usages": [
+   "les feux d'artifice et fusées de détresse rouges",
+   "les jouets qui brillent dans le noir",
+   "le dentifrice pour dents sensibles",
+   "des aimants"
+  ],
+  "surprise": "Le strontium-90 radioactif peut servir de « pile » pendant des années pour alimenter des phares isolés, des bouées en pleine mer ou des engins spatiaux.",
+  "danger": "En petits morceaux, il prend feu tout seul à l'air, et le strontium-90 radioactif est très dangereux car il s'accumule dans les os.",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "39": {
+  "origineNom": "Son nom vient d'Ytterby, un village de Suède près duquel on a trouvé le minéral qui le contient.",
+  "decouverte": {
+   "qui": "Johan Gadolin",
+   "texte": "En 1787, un soldat suédois, Carl Axel Arrhenius, a trouvé une étrange roche noire près d'une carrière d'Ytterby. En 1794, le chimiste finlandais Johan Gadolin y a découvert un nouveau composé qui contenait l'yttrium."
+  },
+  "aspect": "Un métal mou et argenté.",
+  "ouTrouver": "On le trouve dans tous les minéraux de « terres rares », et surtout dans les sables de monazite.",
+  "usages": [
+   "la couleur rouge des anciennes télévisions",
+   "des diamants artificiels",
+   "des lasers",
+   "des supraconducteurs"
+  ],
+  "surprise": "Quatre éléments portent le nom du même petit village suédois d'Ytterby : l'yttrium, l'ytterbium, l'erbium et le terbium !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "40": {
+  "origineNom": "Son nom vient du zircon, un minéral dont le nom vient du persan « zargun », qui veut dire « semblable à l'or ».",
+  "decouverte": {
+   "qui": "Martin Heinrich Klaproth",
+   "texte": "En 1789, ce chimiste allemand a compris que le zircon contenait un nouvel élément. Jöns Jacob Berzelius a isolé un zirconium encore impur en 1824."
+  },
+  "aspect": "Un métal dur, brillant et blanc argenté.",
+  "ouTrouver": "Surtout dans deux minéraux : le zircon et la baddeleyite.",
+  "usages": [
+   "protéger le combustible des centrales nucléaires",
+   "des moteurs d'avion et des pièces de navette spatiale",
+   "des bijoux",
+   "des implants dentaires"
+  ],
+  "surprise": "Le zircon, une pierre précieuse contenant du zirconium, peut être taillé pour ressembler à un diamant.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "41": {
+  "origineNom": "Son nom vient de Niobé, fille de Tantale dans la mythologie grecque, parce que le niobium ressemble énormément au tantale.",
+  "decouverte": {
+   "qui": "Charles Hatchett",
+   "texte": "En 1801, ce chimiste anglais a trouvé un nouvel élément dans un minéral venu d'Amérique et l'a appelé « columbium ». On l'a longtemps confondu avec le tantale, avant de prouver dans les années 1860 que c'étaient deux éléments différents."
+  },
+  "aspect": "Un métal brillant gris argenté, qui peut se couvrir d'une fine couche bleue à l'air humide.",
+  "ouTrouver": "Surtout dans un minéral appelé columbite ; le Brésil et le Canada en produisent le plus.",
+  "usages": [
+   "rendre l'acier plus solide",
+   "des fils supraconducteurs pour des aimants géants",
+   "des accélérateurs de particules",
+   "des bijoux qui ne donnent pas d'allergie"
+  ],
+  "surprise": "Pendant un siècle, il a porté deux noms : « columbium » en Amérique et « niobium » en Europe, jusqu'à ce qu'on choisisse officiellement « niobium » en 1949.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "42": {
+  "origineNom": "Son nom vient du mot grec « molybdos », qui veut dire « plomb », car on confondait son minerai avec du plomb ou du graphite.",
+  "decouverte": {
+   "qui": "Carl Wilhelm Scheele",
+   "texte": "En 1778, ce chimiste suédois a montré que la molybdénite n'était ni du graphite ni un minerai de plomb, mais contenait un nouvel élément. Peter Jacob Hjelm l'a isolé en 1781."
+  },
+  "aspect": "Un métal brillant, blanc argenté et très dur.",
+  "ouTrouver": "Surtout dans un minerai appelé molybdénite ; on en récupère aussi dans les mines de cuivre et de tungstène.",
+  "usages": [
+   "renforcer l'acier",
+   "des pièces de moteurs et d'avions",
+   "lubrifier des machines très chaudes",
+   "des filaments électriques"
+  ],
+  "surprise": "Autrefois, on utilisait son minerai comme la « mine » d'un crayon pour noircir, et sa poudre sert encore de lubrifiant sec qui résiste à la chaleur.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "43": {
+  "origineNom": "Son nom vient du mot grec qui veut dire « artificiel », car c'est le premier élément fabriqué par l'être humain.",
+  "decouverte": {
+   "qui": "Carlo Perrier et Emilio Segrè",
+   "texte": "En 1937, ces deux savants italiens l'ont obtenu à partir de pièces usagées d'un cyclotron, une machine qui bombarde les atomes, données par le physicien américain Ernest Lawrence."
+  },
+  "aspect": "Un métal gris argenté qui ressemble au platine et se ternit lentement à l'air humide.",
+  "ouTrouver": "On le produit surtout dans les réacteurs nucléaires. Il en existe un tout petit peu dans les minerais d'uranium, et certaines étoiles en fabriquent aussi.",
+  "usages": [
+   "examiner les organes des malades à l'hôpital",
+   "protéger l'acier de la rouille",
+   "régler des détecteurs de particules"
+  ],
+  "surprise": "Le technétium-99 est utilisé dans des millions d'examens médicaux chaque année : les médecins suivent ses rayons pour « voir » si les organes fonctionnent bien.",
+  "danger": "Il est radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab"
+  ]
+ },
+ "44": {
+  "origineNom": "Son nom vient de « Ruthenia », un ancien nom latin de la Russie.",
+  "decouverte": {
+   "qui": "Karl Klaus",
+   "texte": "Plusieurs chimistes ont cru le trouver avant lui dans du minerai de platine. C'est le chimiste russe Karl Klaus qui l'a vraiment découvert en 1844, dans du platine venu des montagnes de l'Oural."
+  },
+  "aspect": "Un métal dur, brillant et blanc argenté qui ressemble au platine.",
+  "ouTrouver": "Il est rare et se trouve avec le platine ; on l'obtient surtout en traitant du minerai de nickel.",
+  "usages": [
+   "des contacts électriques",
+   "aider des réactions chimiques (catalyseur)",
+   "durcir le platine",
+   "protéger le titane de la corrosion"
+  ],
+  "surprise": "Il a été « découvert » deux fois ! Et en ajoutant seulement 0,1 % de ruthénium au titane, on le rend 100 fois plus résistant à la corrosion.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "45": {
+  "origineNom": "Son nom vient du mot grec « rhodon », qui veut dire « rose », à cause de la couleur rose-rouge de ses sels.",
+  "decouverte": {
+   "qui": "William Hyde Wollaston",
+   "texte": "En 1803, ce chimiste anglais a dissous du minerai de platine d'Amérique du Sud dans un mélange d'acides. Il en a tiré une poudre rouge foncé, d'où il a extrait le rhodium."
+  },
+  "aspect": "Un métal dur, brillant et blanc argenté qui ressemble au platine.",
+  "ouTrouver": "C'est un des éléments les plus rares. On le trouve dans les minerais de platine, surtout en Afrique du Sud, et on le recycle à partir des pots d'échappement.",
+  "usages": [
+   "les pots catalytiques des voitures",
+   "rendre le verre plus réfléchissant",
+   "des bijoux",
+   "des contacts électriques"
+  ],
+  "surprise": "Le minerai où il a trouvé le rhodium contenait aussi trois autres nouveaux éléments : le palladium, l'osmium et l'iridium !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "46": {
+  "origineNom": "Son nom vient de Pallas, un astéroïde découvert un an plus tôt, lui-même nommé d'après la déesse grecque Pallas Athéna.",
+  "decouverte": {
+   "qui": "William Hyde Wollaston",
+   "texte": "En 1803, ce chimiste anglais l'a trouvé dans du minerai de platine d'Amérique du Sud. Il a d'abord gardé le secret et vendu le métal anonymement sous le nom de « nouvel argent », avant de révéler sa découverte en 1805."
+  },
+  "aspect": "Un métal mou, brillant et blanc argenté qui ressemble au platine et ne se ternit pas.",
+  "ouTrouver": "Il est rare et se trouve avec le platine, le nickel, le cuivre, l'argent et l'or ; on le recycle aussi beaucoup à partir des voitures.",
+  "usages": [
+   "les pots catalytiques des voitures",
+   "l'or blanc des bijoux",
+   "purifier l'hydrogène",
+   "des téléphones et ordinateurs"
+  ],
+  "surprise": "Le palladium peut absorber jusqu'à 900 fois son propre volume d'hydrogène, comme une éponge à gaz !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "47": {
+  "origineNom": "Son symbole Ag vient du latin « argentum », qui veut dire « brillant ». Le mot « argent » en français vient de là aussi.",
+  "decouverte": {
+   "qui": "connu depuis la Préhistoire",
+   "texte": "Les humains utilisent l'argent depuis au moins 5000 ans. On le séparait déjà du plomb vers 3000 avant notre ère."
+  },
+  "aspect": "Un métal mou, blanc et très brillant.",
+  "ouTrouver": "On le trouve parfois pur, mais surtout dans des minerais de plomb, de zinc, de cuivre et d'or. Un cinquième de l'argent utilisé vient du recyclage.",
+  "usages": [
+   "des bijoux et de la vaisselle",
+   "des circuits électroniques",
+   "des miroirs",
+   "tuer les microbes sur les poignées de porte"
+  ],
+  "surprise": "L'argent est le métal qui conduit le mieux l'électricité, et poli, c'est le meilleur réflecteur de lumière connu.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "48": {
+  "origineNom": "Son nom vient du grec « kadmeia », qui désignait la calamine, un minerai de zinc dans lequel on l'a trouvé.",
+  "decouverte": {
+   "qui": "Friedrich Stromeyer",
+   "texte": "En 1817, ce médecin allemand a cherché pourquoi certains médicaments à base de calamine, censés être blancs, devenaient jaunes. Il a découvert qu'ils contenaient un nouvel élément."
+  },
+  "aspect": "Un métal mou, brillant, gris bleuté, qui ressemble à l'argent.",
+  "ouTrouver": "Il est assez rare ; on l'obtient surtout en traitant des minerais de zinc, de cuivre et de plomb.",
+  "usages": [
+   "des piles rechargeables",
+   "protéger d'autres métaux de la corrosion",
+   "les barres de contrôle des réacteurs nucléaires",
+   "un pigment jaune"
+  ],
+  "surprise": "Deux autres savants allemands l'ont découvert presque en même temps : les historiens ne savent pas vraiment qui a été le premier !",
+  "danger": "Le cadmium est un poison qui peut causer des maladies comme le cancer.",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "49": {
+  "origineNom": "Son nom vient de l'indigo, la couleur bleu-violet d'une raie brillante dans sa lumière.",
+  "decouverte": {
+   "qui": "Ferdinand Reich et Hieronymus Theodor Richter",
+   "texte": "En 1863, Reich cherchait du thallium dans un minerai de zinc et a vu une raie de lumière inconnue. Comme il ne voyait pas bien les couleurs, il a demandé à Richter de regarder : la raie était d'un violet éclatant."
+  },
+  "aspect": "Un métal blanc argenté, très brillant, assez mou pour être coupé au couteau.",
+  "ouTrouver": "On le trouve en petite quantité dans les minerais de zinc et parfois de plomb.",
+  "usages": [
+   "les écrans tactiles et les écrans plats",
+   "des panneaux solaires",
+   "des miroirs",
+   "des alliages qui fondent facilement"
+  ],
+  "surprise": "Quand on plie un morceau d'indium pur, il pousse un petit « cri » aigu, car ses minuscules cristaux frottent entre eux !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "50": {
+  "origineNom": "Son symbole Sn vient du latin « stannum », un mot pour des alliages contenant du plomb.",
+  "decouverte": {
+   "qui": "connu depuis la Préhistoire",
+   "texte": "On l'utilise depuis au moins 5500 ans. Vers 3500 avant notre ère, des métallurgistes de l'actuelle Turquie ont découvert qu'en ajoutant de l'étain au cuivre, on obtenait un métal plus dur : le bronze."
+  },
+  "aspect": "Un métal mou, blanc argenté ; par grand froid, il peut se changer en poudre grise et terne.",
+  "ouTrouver": "Surtout dans un minéral appelé cassitérite, souvent avec le granite ; la plupart vient d'Asie et d'Amérique du Sud.",
+  "usages": [
+   "fabriquer le bronze",
+   "les boîtes de conserve",
+   "la soudure",
+   "fabriquer le verre des fenêtres"
+  ],
+  "surprise": "Pour faire le verre plat des fenêtres, on verse du verre fondu sur un bain d'étain fondu : le verre flotte dessus et refroidit bien à plat.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "51": {
+  "origineNom": "Son nom viendrait du grec et voudrait dire « pas seul », car on le trouve rarement pur. Son symbole Sb vient du latin « stibium », lié à un mot grec qui veut dire « marque ».",
+  "decouverte": {
+   "qui": "connu depuis l'Antiquité",
+   "texte": "On ne sait pas qui l'a isolé en premier ni quand. Le chimiste français Nicolas Lémery a été le premier à l'étudier scientifiquement, en 1707."
+  },
+  "aspect": "Un semi-métal gris argenté, brillant, dur et cassant.",
+  "ouTrouver": "Presque toujours dans des minerais, surtout la stibine ; plus de la moitié de l'antimoine du monde est extraite en Chine.",
+  "usages": [
+   "durcir le plomb des batteries de voiture",
+   "rendre des matériaux moins inflammables",
+   "des puces électroniques et des panneaux solaires"
+  ],
+  "surprise": "Il y a 5000 ans déjà, on écrasait son minerai pour s'en servir de maquillage noir autour des yeux.",
+  "danger": "L'antimoine et beaucoup de ses composés sont toxiques, un peu comme l'arsenic.",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "52": {
+  "origineNom": "Son nom vient du latin « tellus », qui veut dire « la Terre ».",
+  "decouverte": {
+   "qui": "Franz Joseph Müller von Reichenstein",
+   "texte": "En 1782, ce responsable des mines de Transylvanie a trouvé un métal inconnu dans un minerai d'or. Sa découverte est restée oubliée jusqu'à ce que Martin Heinrich Klaproth la confirme et lui donne son nom."
+  },
+  "aspect": "Un semi-métal blanc argenté et cassant, souvent sous forme de poudre grise ou brun foncé.",
+  "ouTrouver": "On le trouve parfois pur, mais on l'obtient surtout en purifiant le cuivre.",
+  "usages": [
+   "des panneaux solaires",
+   "rendre l'acier et le cuivre plus faciles à usiner",
+   "colorer le verre et la céramique"
+  ],
+  "surprise": "Son découvreur s'arrachait les cheveux : il l'appelait « or paradoxal » et « métal problématique » !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "53": {
+  "origineNom": "Son nom vient du mot grec « iodes », qui veut dire « violet », à cause de la couleur de ses vapeurs.",
+  "decouverte": {
+   "qui": "Bernard Courtois",
+   "texte": "En 1811, ce chimiste français traitait des cendres d'algues et a versé par erreur trop d'acide : un nuage violet est apparu, puis s'est transformé en cristaux sombres. Joseph Louis Gay-Lussac a ensuite prouvé que c'était un nouvel élément."
+  },
+  "aspect": "Un solide noir bleuté et brillant, qui se change en un gaz bleu-violet.",
+  "ouTrouver": "On en trouve un peu dans les roches et davantage dans l'océan ; les algues en contiennent beaucoup.",
+  "usages": [
+   "le sel de table iodé",
+   "désinfecter les blessures",
+   "soigner la thyroïde",
+   "détecter l'amidon"
+  ],
+  "surprise": "Notre corps a besoin d'un tout petit peu d'iode pour bien grandir, c'est pour ça qu'on en ajoute au sel de cuisine.",
+  "danger": "L'iode pur peut brûler la peau, abîmer les yeux et il est toxique si on l'avale.",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "54": {
+  "origineNom": "Son nom vient du mot grec « xenos », qui veut dire « l'étranger ».",
+  "decouverte": {
+   "qui": "William Ramsay et Morris Travers",
+   "texte": "Le 12 juillet 1898, peu après avoir trouvé le krypton et le néon, ces deux chimistes ont isolé un gaz plus lourd en faisant évaporer de l'air liquide. Dans un tube, il brillait d'un beau bleu."
+  },
+  "aspect": "Un gaz incolore qui brille d'une lueur bleue quand on y fait passer de l'électricité.",
+  "ouTrouver": "Dans l'air, en toute petite quantité : on l'en sépare en faisant évaporer de l'air liquide. On en trouve aussi dans le gaz de certaines sources.",
+  "usages": [
+   "les flashs et lampes stroboscopiques",
+   "propulser des sondes spatiales",
+   "certains lasers"
+  ],
+  "surprise": "Dans les années 1980, des chercheurs ont déplacé un par un des atomes de xénon pour les ranger sur une surface : c'était la première fois qu'on plaçait des atomes exprès !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "55": {
+  "origineNom": "Son nom vient du mot latin « caesius », qui veut dire « bleu ciel » ou « gris bleuté », la couleur des raies de sa lumière.",
+  "decouverte": {
+   "qui": "Robert Bunsen et Gustav Kirchhoff",
+   "texte": "En 1860, ces deux savants allemands ont observé la lumière d'une eau minérale de Dürkheim et ont vu des raies bleues inconnues. C'est le premier élément découvert de cette façon ; Carl Setterberg l'a isolé en 1882."
+  },
+  "aspect": "Un métal mou et brillant, de couleur or pâle.",
+  "ouTrouver": "On l'obtient surtout à partir d'un minéral blanchâtre appelé pollucite.",
+  "usages": [
+   "les horloges atomiques",
+   "des cellules sensibles à la lumière",
+   "des liquides pour forer les puits de pétrole"
+  ],
+  "surprise": "Les horloges atomiques au césium sont si précises qu'elles ne perdraient qu'une seconde en 20 millions d'années. C'est grâce au césium qu'on définit la seconde !",
+  "danger": "Le césium réagit de façon explosive avec l'eau, même avec la glace.",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "56": {
+  "origineNom": "Son nom vient du mot grec « barys », qui veut dire « lourd ».",
+  "decouverte": {
+   "qui": "Carl Scheele, puis Humphry Davy",
+   "texte": "En 1772, Carl Scheele a compris qu'un minéral, la baryte, contenait un nouvel élément. Humphry Davy a isolé le baryum en 1808 grâce à l'électricité."
+  },
+  "aspect": "Un métal mou, blanc argenté, qui se ternit vite à l'air.",
+  "ouTrouver": "Il n'existe jamais pur dans la nature ; on le trouve surtout dans un minéral appelé baryte.",
+  "usages": [
+   "les feux d'artifice verts",
+   "un pigment blanc pour la peinture et le papier",
+   "voir l'intestin aux rayons X",
+   "les bougies des voitures"
+  ],
+  "surprise": "Près de Bologne, en Italie, on trouve des « pierres de Bologne » contenant du baryum qui brillent dans le noir après avoir été éclairées. Les alchimistes en étaient fascinés !",
+  "danger": "Presque tous les composés du baryum sont des poisons (on en fait même de la mort-aux-rats).",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab"
+  ]
+ },
+ "57": {
+  "origineNom": "Son nom vient du mot grec « lanthanein », qui veut dire « être caché », car il se cachait dans le minerai de cérium.",
+  "decouverte": {
+   "qui": "Carl Gustaf Mosander",
+   "texte": "Ce chimiste suédois soupçonnait un nouvel élément dans un minéral, la cérite, mais il en a manqué pendant plus de dix ans. En 1839, il a enfin trouvé le lanthane."
+  },
+  "aspect": "Un métal mou et argenté, qu'on peut couper au couteau et qui se ternit vite à l'air.",
+  "ouTrouver": "Surtout dans deux minerais, la monazite et la bastnäsite.",
+  "usages": [
+   "l'éclairage des studios de cinéma",
+   "les lentilles d'appareils photo",
+   "les pierres à briquet",
+   "stocker de l'hydrogène"
+  ],
+  "surprise": "Mosander n'osait pas annoncer sa découverte pour ne pas vexer son professeur Berzelius, qui ne l'avait pas trouvé avant lui !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "58": {
+  "origineNom": "Son nom vient de Cérès, un astéroïde découvert en 1801, lui-même nommé d'après la déesse romaine des récoltes.",
+  "decouverte": {
+   "qui": "Jöns Jacob Berzelius et Wilhelm Hisinger ; Martin Heinrich Klaproth presque en même temps",
+   "texte": "En 1803, Hisinger a trouvé une roche étrange sur le domaine de son père et l'a apportée à Berzelius : ensemble, ils y ont découvert un nouvel élément. Klaproth l'a trouvé en Allemagne presque au même moment."
+  },
+  "aspect": "Un métal argenté, à peu près aussi dur que l'argent, qui se ternit vite à l'air.",
+  "ouTrouver": "C'est la plus courante des « terres rares » : il y en a presque autant que de cuivre dans l'écorce terrestre. On l'extrait surtout de la monazite et de la bastnäsite.",
+  "usages": [
+   "les pierres à briquet",
+   "les pots catalytiques des voitures",
+   "polir le verre",
+   "les ampoules LED"
+  ],
+  "surprise": "Le cérium est, avec le fer, l'un des deux éléments qui font des étincelles quand on les frappe !",
+  "danger": "Le cérium pur peut prendre feu quand on le gratte avec un objet pointu.",
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "59": {
+  "origineNom": "Son nom vient des mots grecs « prasios », « vert », et « didymos », « jumeau », à cause de la couleur vert pâle de ses sels.",
+  "decouverte": {
+   "qui": "Carl Auer von Welsbach",
+   "texte": "On croyait qu'une substance appelée « didymium » était un élément. En 1885, ce chimiste autrichien a réussi à la séparer en deux éléments : le praséodyme et le néodyme."
+  },
+  "aspect": "Un métal mou, gris argenté, qui se couvre d'une couche verdâtre à l'air.",
+  "ouTrouver": "Toujours avec d'autres terres rares, surtout dans la monazite et la bastnäsite ; la Chine en produit le plus.",
+  "usages": [
+   "des aimants pour voitures électriques et éoliennes",
+   "des métaux très solides pour les moteurs d'avion",
+   "colorer le verre et la céramique en jaune",
+   "des lunettes de protection pour soudeurs"
+  ],
+  "surprise": "Le praséodyme et le néodyme se ressemblent tellement que pendant des dizaines d'années, on les a pris pour un seul élément !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "60": {
+  "origineNom": "Son nom vient des mots grecs « neos », « nouveau », et « didymos », « jumeau » : c'est le « nouveau jumeau ».",
+  "decouverte": {
+   "qui": "Carl Auer von Welsbach",
+   "texte": "En 1885, ce chimiste autrichien a séparé le « didymium », qu'on croyait être un élément, en deux éléments différents, et l'a prouvé en étudiant leur lumière."
+  },
+  "aspect": "Un métal blanc argenté qui se ternit vite à l'air.",
+  "ouTrouver": "Surtout dans les minerais de monazite et de bastnäsite ; la Chine en produit le plus.",
+  "usages": [
+   "des aimants très puissants (voitures électriques, éoliennes, téléphones)",
+   "des lasers",
+   "colorer le verre",
+   "des lunettes de protection pour soudeurs"
+  ],
+  "surprise": "Les aimants au néodyme se cachent dans les voitures électriques, les éoliennes, les disques durs et les téléphones.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Los Alamos",
+   "Jefferson Lab",
+   "CIAAW"
+  ]
+ },
+ "61": {
+  "origineNom": "Le prométhium porte le nom de Prométhée, le héros de la mythologie grecque qui a volé le feu aux dieux.",
+  "decouverte": {
+   "qui": "Jacob A. Marinsky, Lawrence E. Glendenin et Charles D. Coryell",
+   "texte": "Le chimiste tchèque Bohuslav Brauner avait prédit son existence en 1902. Il a été trouvé dans les restes de l'uranium cassé dans un réacteur nucléaire, à Oak Ridge aux États-Unis, pendant la Seconde Guerre mondiale."
+  },
+  "aspect": "Un métal argenté et radioactif.",
+  "ouTrouver": "Il ne se garde pas dans la nature, car il disparaît trop vite. On le récupère dans les déchets des réacteurs nucléaires ; seulement quelques centaines de grammes sont fabriqués chaque année.",
+  "usages": [
+   "faire briller de la peinture",
+   "piles atomiques pour montres et stimulateurs cardiaques",
+   "jauges qui mesurent l'épaisseur"
+  ],
+  "surprise": "Il n'existe presque pas sur Terre, mais on l'a repéré dans la lumière d'une étoile de la constellation d'Andromède !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "62": {
+  "origineNom": "Le samarium tient son nom du minéral samarskite, où on l'a trouvé. Ce minéral avait lui-même été nommé d'après un ingénieur des mines russe, Samarsky-Bykhovets.",
+  "decouverte": {
+   "qui": "Paul-Émile Lecoq de Boisbaudran",
+   "texte": "En 1879, ce chimiste français l'a séparé d'une substance appelée « didyme », tirée du minéral samarskite. Le chimiste suisse Marc Delafontaine l'avait peut-être déjà vu en 1878 sous le nom de « décipium »."
+  },
+  "aspect": "Un métal blanc argenté, qui ressemble beaucoup aux autres terres rares.",
+  "ouTrouver": "Dans des minerais de terres rares comme la monazite et la bastnäsite. La Chine en produit le plus, devant la Russie et la Malaisie.",
+  "usages": [
+   "aimants très puissants (avec le cobalt)",
+   "lampes des plateaux de cinéma",
+   "pierres à briquet",
+   "réacteurs nucléaires"
+  ],
+  "surprise": "Mélangé au cobalt, il fait des aimants jusqu'à 10 000 fois plus puissants que des aimants en fer.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "63": {
+  "origineNom": "L'europium porte le nom de l'Europe. Ça tombe bien : il a fallu beaucoup de savants européens pour le trouver !",
+  "decouverte": {
+   "qui": "Eugène-Anatole Demarçay",
+   "texte": "Ce chimiste français se doutait que le samarium contenait un élément caché. Il l'a repéré en 1896 et en a obtenu un échantillon assez pur en 1901."
+  },
+  "aspect": "Un métal mou et argenté qui se ternit très vite à l'air.",
+  "ouTrouver": "Jamais seul dans la nature : on l'extrait avec d'autres terres rares, de minerais comme la bastnäsite et la monazite.",
+  "usages": [
+   "couleur rouge des écrans de télévision",
+   "barres de contrôle des réacteurs nucléaires",
+   "lasers"
+  ],
+  "surprise": "C'est la plus réactive de toutes les terres rares. Il a été caché dans d'autres éléments comme une poupée russe : il a fallu les ouvrir un par un pour le trouver.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "64": {
+  "origineNom": "Le gadolinium vient du minéral gadolinite, nommé en l'honneur du chimiste finlandais Johan Gadolin.",
+  "decouverte": {
+   "qui": "Jean Charles Galissard de Marignac",
+   "texte": "Ce chimiste suisse a repéré sa trace en 1880, grâce à la lumière qu'il émet, dans des minéraux dont la gadolinite."
+  },
+  "aspect": "Un métal mou, blanc argenté, qui se ternit vite à l'air humide.",
+  "ouTrouver": "Avec d'autres terres rares, surtout dans la monazite et la bastnäsite. Il vient de Chine, des États-Unis, du Brésil, du Sri Lanka, d'Inde et d'Australie.",
+  "usages": [
+   "voir l'intérieur du corps à l'IRM",
+   "réacteurs nucléaires",
+   "aimants",
+   "lasers"
+  ],
+  "surprise": "De tous les éléments connus, c'est lui qui attrape le mieux certains neutrons. Et Gadolin n'a jamais découvert cet élément, mais il porte quand même son nom !",
+  "danger": null,
+  "magnetique": true,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "65": {
+  "origineNom": "Le terbium doit son nom au village d'Ytterby, en Suède, où a été trouvé le minéral qui le contenait.",
+  "decouverte": {
+   "qui": "Carl Gustaf Mosander",
+   "texte": "En 1843, ce chimiste suédois a séparé une substance en trois, qu'il a appelées yttria, erbia et terbia. Ensuite, les savants ont mélangé les noms d'erbia et de terbia, si bien qu'ils ont fini par être échangés !"
+  },
+  "aspect": "Un métal argenté, assez mou pour être coupé au couteau.",
+  "ouTrouver": "Dans des minerais de terres rares comme la monazite et la bastnäsite, surtout en Chine, en Russie et en Malaisie.",
+  "usages": [
+   "haut-parleurs",
+   "lasers",
+   "couleur verte des écrans de télévision",
+   "piles à combustible"
+  ],
+  "surprise": "Un gramme de terbium coûte quatre fois plus cher qu'un gramme de platine !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "66": {
+  "origineNom": "Le dysprosium vient du grec « dysprositos », qui veut dire « difficile à atteindre », car il était très dur à séparer des autres éléments.",
+  "decouverte": {
+   "qui": "Paul-Émile Lecoq de Boisbaudran",
+   "texte": "En 1886, ce chimiste français, qui avait monté son labo au premier étage de la maison familiale, a vu une lumière inhabituelle dans de l'oxyde d'erbium. Il a mis très longtemps à en séparer le nouvel élément."
+  },
+  "aspect": "Un métal argenté brillant, assez mou pour être coupé au couteau.",
+  "ouTrouver": "Surtout dans le sable de monazite. Il vient en majorité de Chine, et de plus en plus d'Australie.",
+  "usages": [
+   "aimants des éoliennes et des voitures électriques",
+   "disques durs d'ordinateur",
+   "réacteurs nucléaires",
+   "appareils qui mesurent les radiations"
+  ],
+  "surprise": "C'est un des éléments les plus magnétiques qui existent, et il reste magnétique même quand il fait très chaud.",
+  "danger": null,
+  "magnetique": true,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "67": {
+  "origineNom": "L'holmium vient de « Holmia », le nom latin de Stockholm, la capitale de la Suède.",
+  "decouverte": {
+   "qui": "Per Teodor Cleve ; aussi Jacques-Louis Soret et Marc Delafontaine",
+   "texte": "En 1878, deux chimistes suisses ont vu des lignes de lumière inconnues et parlé d'un « élément X ». En 1879, le Suédois Per Teodor Cleve a tiré de l'oxyde d'erbium une poudre brune, l'oxyde d'holmium."
+  },
+  "aspect": "Un métal argenté, brillant et mou.",
+  "ouTrouver": "Surtout dans les mines de terres rares de Mongolie-Intérieure, en Chine, dans la monazite et la bastnäsite. La Russie et la Malaisie en produisent aussi.",
+  "usages": [
+   "lasers pour soigner les dents ou les tumeurs",
+   "certains aimants",
+   "réacteurs nucléaires"
+  ],
+  "surprise": "Placé près d'un aimant, il devient l'élément le plus magnétique de tous !",
+  "danger": null,
+  "magnetique": true,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "68": {
+  "origineNom": "L'erbium doit son nom au village d'Ytterby, en Suède, où l'on extrayait le minerai qui le contenait.",
+  "decouverte": {
+   "qui": "Carl Gustaf Mosander",
+   "texte": "En 1843, ce chimiste suédois l'a trouvé dans un morceau de gadolinite venu d'Ytterby. Il a appelé deux de ses découvertes « erbia » et « terbia », des noms si proches qu'on les a vite confondus."
+  },
+  "aspect": "Un métal mou et blanc argenté ; ses composés, eux, sont roses.",
+  "ouTrouver": "Dans des minerais de terres rares comme la monazite et la bastnäsite, surtout en Chine, en Russie et en Malaisie.",
+  "usages": [
+   "renforcer les signaux d'Internet dans la fibre optique",
+   "lasers des dentistes et des chirurgiens",
+   "colorer le verre en rose"
+  ],
+  "surprise": "Grâce à l'erbium placé dans les câbles de fibre optique, la lumière qui transporte Internet garde sa force sur de longues distances.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "69": {
+  "origineNom": "Le thulium vient de « Thulé », un ancien nom du grand Nord, la Scandinavie.",
+  "decouverte": {
+   "qui": "Per Teodor Cleve",
+   "texte": "En 1879, ce chimiste suédois a tiré de l'oxyde d'erbium une poudre verte, l'oxyde de thulium."
+  },
+  "aspect": "Un métal gris argenté et brillant, assez mou pour être coupé au couteau.",
+  "ouTrouver": "En toutes petites quantités dans la monazite et la bastnäsite, surtout en Mongolie-Intérieure (Chine), en Russie et en Malaisie.",
+  "usages": [
+   "lasers de chirurgie",
+   "appareils de radiographie portables"
+  ],
+  "surprise": "Pour obtenir du thulium pur, le chimiste Theodore William Richards a recristallisé son produit 15 000 fois ! C'est l'une des terres rares les moins abondantes.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "70": {
+  "origineNom": "L'ytterbium porte le nom du village d'Ytterby, en Suède, où l'on a trouvé le minéral qui le contenait.",
+  "decouverte": {
+   "qui": "Jean Charles Galissard de Marignac",
+   "texte": "En 1878, ce chimiste suisse a trouvé un nouvel élément caché dans de l'erbium. Plus tard, en 1907, Georges Urbain a montré que cet « ytterbium » contenait en fait deux éléments."
+  },
+  "aspect": "Un métal mou, blanc argenté, qui se ternit à l'air.",
+  "ouTrouver": "Surtout dans la monazite. Il n'est pas si rare : c'est le 44e élément le plus abondant de la croûte terrestre.",
+  "usages": [
+   "renforcer l'acier inoxydable",
+   "fibres optiques",
+   "appareils de radiographie",
+   "lasers"
+  ],
+  "surprise": "Le chimiste autrichien Carl Auer von Welsbach l'a trouvé à peu près en même temps et voulait l'appeler « aldébaranium ».",
+  "danger": "En poudre, il peut prendre feu.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "71": {
+  "origineNom": "Le lutécium vient de « Lutetia », l'ancien nom latin de Paris.",
+  "decouverte": {
+   "qui": "Georges Urbain",
+   "texte": "En 1907, ce chimiste français l'a trouvé dans de l'oxyde d'ytterbium. Au même moment, Carl Auer von Welsbach et Charles James l'ont trouvé aussi, mais c'est Urbain qui a été reconnu en 1909."
+  },
+  "aspect": "Un métal dur, dense et blanc argenté.",
+  "ouTrouver": "C'est l'un des éléments les plus rares sur Terre. On le trouve avec d'autres terres rares, surtout dans la monazite ; la Chine en produit le plus.",
+  "usages": [
+   "raffiner le pétrole",
+   "recherche contre le cancer"
+  ],
+  "surprise": "Il a été découvert par trois savants à la fois ! Von Welsbach voulait l'appeler « cassiopéium », d'après la constellation de Cassiopée.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "72": {
+  "origineNom": "Le hafnium vient de « Hafnia », le nom latin de Copenhague, la capitale du Danemark.",
+  "decouverte": {
+   "qui": "Dirk Coster et George de Hevesy",
+   "texte": "En 1923, à Copenhague, ils l'ont trouvé dans du minerai de zirconium grâce aux rayons X. Le physicien Niels Bohr avait prédit qu'il se cacherait là."
+  },
+  "aspect": "Un métal brillant, gris argenté foncé.",
+  "ouTrouver": "Dans les minerais de zirconium, qui en contiennent environ 5 %.",
+  "usages": [
+   "barres de contrôle des réacteurs nucléaires",
+   "puces d'ordinateur",
+   "pièces de vaisseaux spatiaux",
+   "lampes"
+  ],
+  "surprise": "Un de ses composés, le carbure de hafnium, fond seulement vers 3890 °C : aucun autre composé de deux éléments ne résiste mieux à la chaleur.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "73": {
+  "origineNom": "Le tantale tient son nom de Tantale, un personnage grec puni dans l'eau jusqu'au menton sans jamais pouvoir boire. Comme lui, le tantale plongé dans les acides n'en « boit » rien.",
+  "decouverte": {
+   "qui": "Anders Gustaf Ekeberg",
+   "texte": "Ce chimiste suédois l'a découvert en 1802 dans des minéraux d'Ytterby. Beaucoup ont cru que c'était du niobium, et il a fallu attendre 1866 pour prouver que c'étaient deux éléments différents."
+  },
+  "aspect": "Un métal gris bleuté, brillant, lourd et très dur.",
+  "ouTrouver": "Surtout dans le coltan (columbite-tantalite), en Australie, au Brésil, au Canada, en Chine, en République démocratique du Congo, au Rwanda et ailleurs.",
+  "usages": [
+   "implants et outils de chirurgie",
+   "condensateurs des téléphones et ordinateurs",
+   "tuyères de fusées",
+   "objectifs d'appareils photo"
+  ],
+  "surprise": "Le corps ne le rejette pas : on en fait des articulations artificielles et des plaques pour réparer le crâne.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "74": {
+  "origineNom": "« Tungsten » veut dire « pierre lourde » en suédois. Son symbole W vient de « wolfram », car ce minerai « mangeait » l'étain comme un loup mange les moutons.",
+  "decouverte": {
+   "qui": "Juan José et Fausto Elhuyar",
+   "texte": "En 1783, ces deux frères chimistes espagnols l'ont extrait du minéral wolframite. Deux ans plus tôt, Carl Wilhelm Scheele avait deviné qu'un nouveau métal s'y cachait."
+  },
+  "aspect": "Un métal brillant, gris foncé à blanc argenté.",
+  "ouTrouver": "Dans les minéraux scheelite et wolframite. La Chine, la Russie, le Canada, la Bolivie et bien d'autres pays en produisent.",
+  "usages": [
+   "filaments des anciennes ampoules",
+   "outils de coupe et forets",
+   "tuyères de fusées",
+   "fours électriques"
+  ],
+  "surprise": "C'est le métal qui fond à la plus haute température de tous. Il y a plus de 350 ans, des potiers chinois s'en servaient déjà pour donner une couleur pêche à leur porcelaine.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "75": {
+  "origineNom": "Le rhénium vient de « Rhenus », le nom latin du Rhin, un grand fleuve d'Allemagne.",
+  "decouverte": {
+   "qui": "Walter Noddack, Ida Tacke et Otto Berg",
+   "texte": "En 1925, ces chimistes allemands l'ont repéré dans du minerai de platine et de la columbite. Avant eux, le Japonais Masataka Ogawa l'avait sans doute trouvé en croyant tenir un autre élément."
+  },
+  "aspect": "Un métal brillant, blanc argenté, souvent vendu en poudre.",
+  "ouTrouver": "C'est l'un des éléments les plus rares. On le récupère en traitant des minerais de cuivre et de molybdène, surtout au Chili, aux États-Unis et en Pologne.",
+  "usages": [
+   "aubes des moteurs d'avion",
+   "alliages avec le tungstène",
+   "raffiner le pétrole",
+   "lampes flash"
+  ],
+  "surprise": "Pour obtenir 1 gramme de rhénium, il a fallu traiter 660 kilos de minerai !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "76": {
+  "origineNom": "L'osmium vient du grec « osme », qui veut dire « odeur », à cause de l'odeur piquante d'un de ses composés.",
+  "decouverte": {
+   "qui": "Smithson Tennant",
+   "texte": "En 1803, ce chimiste anglais l'a trouvé, avec l'iridium, dans le résidu noir qui reste quand on dissout du minerai de platine dans de l'eau régale, un mélange d'acides."
+  },
+  "aspect": "Un métal dur, cassant, brillant et blanc bleuté.",
+  "ouTrouver": "C'est l'élément stable le moins abondant de la croûte terrestre. On le récupère en traitant des minerais de platine et de nickel, en Afrique du Sud, en Russie et au Canada.",
+  "usages": [
+   "pointes de stylos-plumes",
+   "contacts électriques",
+   "relever les empreintes digitales",
+   "valves cardiaques"
+  ],
+  "surprise": "On en trouve dans les cratères laissés par des météorites.",
+  "danger": "En poudre, il dégage à l'air un gaz qui sent mauvais et qui est très toxique.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "77": {
+  "origineNom": "L'iridium vient d'Iris, la déesse grecque de l'arc-en-ciel, car ses sels prennent plein de couleurs différentes.",
+  "decouverte": {
+   "qui": "Smithson Tennant",
+   "texte": "En 1803, ce chimiste anglais l'a trouvé, avec l'osmium, dans les restes de minerai de platine dissous dans l'eau régale. Le Français Collet-Descotils l'avait trouvé aussi, de son côté."
+  },
+  "aspect": "Un métal blanc, dur et dense, qui ressemble au platine avec une légère teinte jaune.",
+  "ouTrouver": "Surtout dans les roches volcaniques et les cratères de météorites, comme en Afrique du Sud, et dans des gisements de cuivre et de nickel en Russie.",
+  "usages": [
+   "durcir le platine",
+   "pointes de stylos-plumes",
+   "traitement des lentilles de télescopes",
+   "ancien mètre étalon"
+  ],
+  "surprise": "On trouve une fine couche d'iridium partout sur Terre, déposée par la chute d'une énorme météorite. Cette catastrophe aurait fait disparaître les dinosaures.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "78": {
+  "origineNom": "Le platine vient de l'espagnol « platina », qui veut dire « petit argent ».",
+  "decouverte": {
+   "qui": "Antonio de Ulloa ; William Brownrigg",
+   "texte": "Les peuples d'Amérique du Sud s'en servaient déjà. En 1735, l'explorateur espagnol Antonio de Ulloa l'a décrit, et l'Anglais William Brownrigg a été le premier à comprendre que c'était un nouvel élément."
+  },
+  "aspect": "Un beau métal blanc argenté qui ne rouille pas à l'air.",
+  "ouTrouver": "Il est très rare. On le trouve parfois pur dans des sables aurifères, en Russie, en Colombie et aux États-Unis, et au Canada dans le minéral sperrylite.",
+  "usages": [
+   "bijoux",
+   "pots catalytiques des voitures",
+   "piles à combustible",
+   "couronnes dentaires"
+  ],
+  "surprise": "Les explorateurs espagnols qui cherchaient de l'or le trouvaient mélangé à l'or, mais il fondait si mal qu'ils le croyaient sans valeur ! On a trouvé un objet en platine dans un coffre égyptien très ancien.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "79": {
+  "origineNom": "Le symbole Au vient du latin « aurum ». Le mot « gold » des Anglais est très ancien et son origine reste inconnue.",
+  "decouverte": {
+   "qui": "connu depuis la Préhistoire",
+   "texte": "L'or est l'un des premiers métaux utilisés par les humains, car on le trouve souvent pur dans la nature. On le connaît depuis au moins 5500 ans."
+  },
+  "aspect": "Un métal jaune, brillant et mou.",
+  "ouTrouver": "Dans des filons de roche, ou en paillettes dans le sable et le gravier des rivières. Il y en a aussi un peu dissous dans l'eau de mer.",
+  "usages": [
+   "bijoux et pièces de monnaie",
+   "circuits électroniques",
+   "protéger les satellites de la chaleur",
+   "soins dentaires"
+  ],
+  "surprise": "Une feuille d'or peut être 400 fois plus fine qu'un cheveu. Et tout l'or jamais raffiné tiendrait dans un cube de 20 mètres de côté !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "80": {
+  "origineNom": "Le mercure porte le nom du dieu romain Mercure, le messager agile des dieux. Son symbole Hg vient du grec « hydrargyrum », « argent liquide ».",
+  "decouverte": {
+   "qui": "connu depuis l'Antiquité",
+   "texte": "Les anciens Chinois et Hindous le connaissaient, et on en a trouvé dans des tombes égyptiennes vieilles de 3500 ans."
+  },
+  "aspect": "Un métal liquide, lourd et blanc argenté.",
+  "ouTrouver": "Rarement pur : on le tire surtout d'un minerai rouge, le cinabre.",
+  "usages": [
+   "anciens thermomètres et baromètres",
+   "lampes à vapeur et enseignes lumineuses",
+   "interrupteurs électriques",
+   "piles"
+  ],
+  "surprise": "C'est le seul métal liquide à température ambiante, et il est si lourd que du fer ou même du plomb flottent à sa surface !",
+  "danger": "Il est très toxique : il peut entrer dans le corps par la respiration, la bouche ou même la peau.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "81": {
+  "origineNom": "Le thallium vient du grec « thallos », « jeune pousse verte », à cause de la ligne vert vif de sa lumière.",
+  "decouverte": {
+   "qui": "William Crookes ; Claude-Auguste Lamy",
+   "texte": "En 1861, l'Anglais William Crookes a vu une ligne verte jamais vue dans la lumière des restes de fabrication d'acide sulfurique. En 1862, le Français Claude-Auguste Lamy a été le premier à en obtenir une pépite de métal."
+  },
+  "aspect": "Un métal mou et lourd, gris argenté, qui se ternit très vite à l'air.",
+  "ouTrouver": "Jamais pur dans la nature, mais dans quelques minéraux et dans des nodules au fond de l'océan. On le récupère en fabriquant de l'acide sulfurique ou en raffinant le cuivre, le plomb et le zinc.",
+  "usages": [
+   "feux d'artifice verts",
+   "imagerie du cœur",
+   "verres d'instruments d'optique",
+   "thermomètres pour le grand froid"
+  ],
+  "surprise": "Il donne une flamme d'un vert brillant dans un bec Bunsen.",
+  "danger": "Il est très toxique : on s'en servait comme mort-aux-rats, avant de l'interdire.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "82": {
+  "origineNom": "Son symbole Pb vient du latin « plumbum ». C'est aussi l'origine du mot anglais « plumbing », la plomberie, car les Romains faisaient leurs tuyaux en plomb.",
+  "decouverte": {
+   "qui": "connu depuis la Préhistoire",
+   "texte": "Les humains l'utilisent depuis des milliers d'années : on a trouvé de très vieilles perles en plomb en Asie Mineure."
+  },
+  "aspect": "Un métal mou, gris argenté, terne ou bleuté.",
+  "ouTrouver": "Surtout dans un minerai appelé galène, qu'on chauffe pour en tirer le plomb. Une bonne partie vient aussi du recyclage.",
+  "usages": [
+   "batteries de voitures",
+   "protection contre les rayons X",
+   "soudure",
+   "lests de plongée"
+  ],
+  "surprise": "Certains tuyaux en plomb des Romains servent encore aujourd'hui !",
+  "danger": "C'est un poison qui s'accumule dans le corps, surtout dangereux pour les enfants.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "83": {
+  "origineNom": "Le bismuth vient d'un vieux mot allemand qui veut dire « masse blanche ».",
+  "decouverte": {
+   "qui": "connu depuis l'Antiquité ; Claude François Geoffroy",
+   "texte": "On le connaît depuis très longtemps, mais on le confondait avec le plomb et l'étain. En 1753, le Français Claude François Geoffroy a montré que c'était un élément à part."
+  },
+  "aspect": "Un métal blanc, cassant et brillant, avec une teinte rose.",
+  "ouTrouver": "Dans les minerais bismuthinite et bismite, et en le récupérant lors du raffinage du plomb, du cuivre et du tungstène.",
+  "usages": [
+   "déclencheurs d'extincteurs automatiques",
+   "médicaments pour l'estomac",
+   "maquillage brillant",
+   "remplacer le plomb"
+  ],
+  "surprise": "De tous les métaux, c'est celui qui est le plus fortement repoussé par un aimant !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "84": {
+  "origineNom": "Le polonium porte le nom de la Pologne, le pays de Marie Curie, qui à l'époque n'était pas libre.",
+  "decouverte": {
+   "qui": "Marie et Pierre Curie",
+   "texte": "En 1898, ils ont remarqué que la pechblende restait très radioactive même sans son uranium. Il a fallu traiter des tonnes de ce minerai pour obtenir de minuscules quantités de polonium."
+  },
+  "aspect": "Un semi-métal gris argenté et radioactif.",
+  "ouTrouver": "Seulement à l'état de traces dans les minerais d'uranium. Aujourd'hui, tout le polonium du monde est fabriqué dans un réacteur nucléaire en Russie, environ 100 grammes par an.",
+  "usages": [
+   "chauffer les robots lunaires et les satellites",
+   "supprimer l'électricité statique dans les usines",
+   "sources de neutrons"
+  ],
+  "surprise": "Un seul gramme de polonium-210 dégage à lui seul 140 watts de chaleur : on a pensé à s'en servir pour alimenter des vaisseaux spatiaux.",
+  "danger": "C'est l'élément naturel le plus radioactif : moins d'un millionième de gramme peut tuer.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "85": {
+  "origineNom": "L'astate vient du grec « astatos », qui veut dire « instable », car il se désintègre très vite.",
+  "decouverte": {
+   "qui": "Dale R. Corson, K. R. MacKenzie et Emilio Segrè",
+   "texte": "En 1940, à l'université de Californie, ils l'ont fabriqué en bombardant du bismuth avec des particules dans une machine appelée cyclotron."
+  },
+  "aspect": "Personne ne l'a jamais vu : on pense que ce serait un solide très sombre.",
+  "ouTrouver": "Il se forme sans cesse dans la croûte terrestre à partir de l'uranium et du thorium, mais disparaît aussitôt : il y en a moins de 30 grammes sur Terre à chaque instant.",
+  "usages": [
+   "recherche scientifique",
+   "piste pour soigner certains cancers"
+  ],
+  "surprise": "Un morceau assez gros pour être vu s'évaporerait aussitôt à cause de sa propre radioactivité !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "86": {
+  "origineNom": "Il s'est d'abord appelé « niton », du latin « nitens », « brillant », avant de prendre le nom de radon en 1923.",
+  "decouverte": {
+   "qui": "Friedrich Ernst Dorn",
+   "texte": "En 1900, ce chimiste allemand l'a vu s'échapper du radium. Ernest Rutherford et les Curie avaient déjà observé ce gaz en 1899."
+  },
+  "aspect": "Un gaz incolore, sans odeur et radioactif.",
+  "ouTrouver": "Il sort naturellement des roches qui contiennent de l'uranium ou du radium, et peut entrer dans les maisons par le sol.",
+  "usages": [
+   "suivre les masses d'air en météo",
+   "anciens traitements de cancers"
+  ],
+  "surprise": "Refroidi jusqu'à devenir solide, il brille en jaune, puis en rouge orangé quand il fait encore plus froid. C'est le plus lourd des gaz connus.",
+  "danger": "Il est radioactif et dangereux quand on le respire.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "87": {
+  "origineNom": "Le francium porte le nom de la France, le pays de Marguerite Perey qui l'a découvert.",
+  "decouverte": {
+   "qui": "Marguerite Perey",
+   "texte": "En 1939, à l'Institut Curie à Paris, elle a vu que de l'actinium se transformait en quelque chose d'inconnu, et a compris que c'était l'élément 87 que l'on cherchait depuis longtemps."
+  },
+  "aspect": "Personne ne l'a jamais vu : on pense que ce serait un métal mou et argenté.",
+  "ouTrouver": "En infimes quantités dans les minerais d'uranium : environ 30 grammes dans toute la croûte terrestre à chaque instant. On le fabrique pour l'étudier.",
+  "usages": [
+   "recherche scientifique"
+  ],
+  "surprise": "Même sa forme la plus durable disparaît de moitié en 22 minutes : jamais personne n'a pu en peser un morceau.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "88": {
+  "origineNom": "Le radium a été nommé ainsi à cause des rayons radioactifs intenses qu'il émet.",
+  "decouverte": {
+   "qui": "Marie et Pierre Curie",
+   "texte": "En 1898, ils l'ont trouvé dans un minerai d'uranium, à force de purifier des tonnes de roche. En 1911, Marie Curie et André-Louis Debierne ont obtenu du radium métal pur."
+  },
+  "aspect": "Un métal mou, blanc argenté et brillant, qui noircit à l'air.",
+  "ouTrouver": "Il est très rare, dans les gisements d'uranium. Aujourd'hui, on le récupère dans le combustible usé des réacteurs nucléaires.",
+  "usages": [
+   "soigner certains cancers des os",
+   "recherche en physique",
+   "anciennes peintures lumineuses de montres"
+  ],
+  "surprise": "Ses échantillons brillaient d'une faible lueur bleue dans le noir. Les cahiers de laboratoire des Curie sont encore trop radioactifs pour être manipulés sans danger !",
+  "danger": "Il est radioactif et dangereux : il peut provoquer des cancers si on le touche, l'avale ou le respire.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "89": {
+  "origineNom": "L'actinium vient du grec « aktinos », qui veut dire « rayon », à cause de sa lueur bleutée.",
+  "decouverte": {
+   "qui": "André-Louis Debierne ; Friedrich Oskar Giesel",
+   "texte": "Le Français André-Louis Debierne l'a découvert en 1899. Vers 1902, l'Allemand Friedrich Giesel l'a retrouvé et en a obtenu le premier échantillon pur."
+  },
+  "aspect": "Un métal mou et argenté, parfois un peu doré, qui brille d'une lumière bleue dans le noir.",
+  "ouTrouver": "En toutes petites quantités dans les minerais d'uranium. Pour en avoir, on bombarde du radium avec des neutrons dans un réacteur nucléaire.",
+  "usages": [
+   "recherche sur la radioactivité",
+   "piste pour soigner des cancers",
+   "étudier le mélange des eaux au fond des océans"
+  ],
+  "surprise": "Il a donné son nom à toute une famille de 15 éléments, les actinides.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "90": {
+  "origineNom": "Le thorium porte le nom de Thor, le dieu du tonnerre des Scandinaves.",
+  "decouverte": {
+   "qui": "Jöns Jacob Berzelius",
+   "texte": "Un minéralogiste amateur, Morten Thrane Esmark, a trouvé une curieuse pierre noire sur une île de Norvège. Il l'a envoyée au chimiste suédois Berzelius, qui y a découvert un nouveau métal en 1828."
+  },
+  "aspect": "Un métal argenté brillant, qui devient gris puis noir à l'air ; il est faiblement radioactif.",
+  "ouTrouver": "Il y en a des traces dans presque toutes les roches, les sols et l'eau. On l'extrait surtout de la monazite, en Inde, en Afrique du Sud, au Brésil, en Australie et en Malaisie.",
+  "usages": [
+   "renforcer le magnésium",
+   "verres d'objectifs d'appareils photo",
+   "anciens manchons de lampes à gaz",
+   "combustible nucléaire"
+  ],
+  "surprise": "Une forme de thorium met environ 14 milliards d'années à disparaître de moitié : c'est pour ça qu'il en reste encore sur Terre.",
+  "danger": "De petits morceaux peuvent s'enflammer tout seuls à l'air.",
+  "magnetique": false,
+  "sources": [
+   "CIAAW",
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "91": {
+  "origineNom": "Son nom vient du grec protos, « premier » : le protactinium vient juste avant l'actinium, car il se transforme en actinium en se désintégrant.",
+  "decouverte": {
+   "qui": "Kasimir Fajans et Oswald Helmuth Göhring (1913) ; Otto Hahn et Lise Meitner, Frederick Soddy et John Cranston (1918)",
+   "texte": "En 1913, Fajans et Göhring l'ont repéré en étudiant comment l'uranium se transforme, et l'ont appelé « brevium » (« bref »), car la forme trouvée disparaissait très vite. En 1918, deux équipes ont découvert une forme plus durable, et Aristid V. Grosse l'a isolé pour la première fois en 1934."
+  },
+  "aspect": "Un métal dense, gris argenté et brillant.",
+  "ouTrouver": "En toute petite quantité dans tous les minerais d'uranium, surtout la pechblende. On en obtient aussi en traitant l'uranium dans les réacteurs nucléaires.",
+  "usages": [
+   "dater les sédiments du fond des océans",
+   "la recherche scientifique"
+  ],
+  "surprise": "En 1961, pour obtenir 125 grammes de protactinium pur, il a fallu traiter environ 55 000 kilos de minerai.",
+  "danger": "Il est très toxique et radioactif : il faut des précautions spéciales pour le manipuler.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "CIAAW"
+  ]
+ },
+ "92": {
+  "origineNom": "Il porte le nom de la planète Uranus, découverte en 1781, peu avant lui ; dans la mythologie romaine, Uranus était le « Père du Ciel ».",
+  "decouverte": {
+   "qui": "Martin Heinrich Klaproth",
+   "texte": "En 1789, dans son laboratoire de Berlin, Klaproth l'a tiré d'un minerai appelé pechblende, mais il avait en fait obtenu un oxyde d'uranium. Le métal pur a été isolé en 1841 par le chimiste français Eugène-Melchior Péligot."
+  },
+  "aspect": "Un métal blanc argenté, très dense, qui noircit à l'air.",
+  "ouTrouver": "Un peu partout en petite quantité : dans le sol, les roches, l'eau et même les êtres vivants. On l'extrait de minerais comme la pechblende ou l'uraninite.",
+  "usages": [
+   "produire de l'électricité dans les centrales nucléaires",
+   "colorer le verre et les poteries en jaune",
+   "mesurer l'âge des roches",
+   "servir de contrepoids dans les avions"
+  ],
+  "surprise": "C'est grâce à l'uranium qu'Henri Becquerel a découvert la radioactivité en 1896, par accident : un sel d'uranium posé sur une plaque photographique l'avait voilée.",
+  "danger": "Il est radioactif : les objets qui en contiennent doivent être manipulés avec précaution.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "CIAAW"
+  ]
+ },
+ "93": {
+  "origineNom": "Il porte le nom de la planète Neptune, la suivante après Uranus, tout comme l'uranium porte le nom d'Uranus.",
+  "decouverte": {
+   "qui": "Edwin McMillan et Philip Abelson",
+   "texte": "En 1940, à l'université de Californie à Berkeley, ils l'ont fabriqué en bombardant de l'uranium avec des neutrons. Ils ont remarqué qu'une substance produite ne se comportait comme aucun élément connu."
+  },
+  "aspect": "Un métal argenté qui se ternit à l'air.",
+  "ouTrouver": "On le récupère surtout dans le combustible usé des réacteurs nucléaires. Il en existe des traces minuscules dans les minerais d'uranium.",
+  "usages": [
+   "détecter les neutrons",
+   "fabriquer du plutonium",
+   "la recherche scientifique"
+  ],
+  "surprise": "Il reste liquide sur un intervalle de températures plus grand que n'importe quel autre élément.",
+  "danger": "C'est un métal radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "94": {
+  "origineNom": "Il porte le nom de Pluton, qui vient après Neptune ; à l'époque, Pluton était encore considérée comme une planète.",
+  "decouverte": {
+   "qui": "Glenn Seaborg, Arthur Wahl, Joseph Kennedy et Edwin McMillan",
+   "texte": "Ils l'ont fabriqué en 1940 à l'université de Californie à Berkeley, en bombardant de l'uranium dans un accélérateur de particules appelé cyclotron. La découverte est restée secrète jusqu'après la Seconde Guerre mondiale."
+  },
+  "aspect": "Un métal argenté qui se ternit à l'air en prenant une teinte grise, jaune ou vert olive.",
+  "ouTrouver": "Presque tout le plutonium est fabriqué dans les réacteurs nucléaires. Il en existe des traces dans les gisements naturels d'uranium.",
+  "usages": [
+   "alimenter les sondes spatiales lointaines",
+   "faire fonctionner des réacteurs nucléaires",
+   "alimenter des instruments laissés sur la Lune",
+   "les armes nucléaires"
+  ],
+  "surprise": "Un gros morceau de plutonium est tiède au toucher : sa radioactivité produit assez de chaleur pour faire bouillir de l'eau.",
+  "danger": "Il est très radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos"
+  ]
+ },
+ "95": {
+  "origineNom": "Il a été nommé d'après l'Amérique, car il a été fabriqué pour la première fois aux États-Unis, en écho à l'europium placé juste au-dessus de lui dans le tableau.",
+  "decouverte": {
+   "qui": "Glenn Seaborg, Ralph James, Leon Morgan et Albert Ghiorso",
+   "texte": "Ils l'ont fabriqué en 1944 en bombardant du plutonium avec des neutrons. Sa découverte est restée secrète jusqu'en novembre 1945."
+  },
+  "aspect": "Un métal blanc argenté, brillant et assez mou.",
+  "ouTrouver": "Il n'existe presque pas dans la nature : on le fabrique dans les réacteurs nucléaires en bombardant de l'uranium ou du plutonium avec des neutrons.",
+  "usages": [
+   "les détecteurs de fumée",
+   "source portable de rayons gamma",
+   "fabriquer du verre plat"
+  ],
+  "surprise": "Ce métal fabriqué par l'homme se cache dans les détecteurs de fumée : la fumée coupe le flot de particules qu'il crée, et l'alarme se déclenche.",
+  "danger": "Il est très radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "96": {
+  "origineNom": "Il porte le nom de Marie et Pierre Curie, qui ont découvert le radium et le polonium.",
+  "decouverte": {
+   "qui": "Glenn Seaborg, Ralph James et Albert Ghiorso",
+   "texte": "Ils l'ont fabriqué en 1944 à Berkeley, en bombardant du plutonium avec des particules alpha dans un cyclotron. La nouvelle n'a été annoncée au public qu'en 1947."
+  },
+  "aspect": "Un métal argenté, dur et dense, qui se ternit vite à l'air.",
+  "ouTrouver": "Seulement fabriqué, en petites quantités, dans les réacteurs nucléaires. Le curium naturel a disparu depuis très longtemps.",
+  "usages": [
+   "analyser les roches à la surface de Mars",
+   "source d'énergie pour des engins spatiaux",
+   "fabriquer des éléments plus lourds"
+  ],
+  "surprise": "Dans le noir, le curium brille d'une lueur violette.",
+  "danger": "Il est radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "97": {
+  "origineNom": "Il porte le nom de Berkeley, la ville de Californie où il a été fabriqué.",
+  "decouverte": {
+   "qui": "Stanley Thompson, Glenn Seaborg, Kenneth Street Jr. et Albert Ghiorso",
+   "texte": "En décembre 1949, à Berkeley, ils ont bombardé de l'américium avec des particules alpha pendant plusieurs heures dans un cyclotron."
+  },
+  "aspect": "Un métal mou, blanc argenté.",
+  "ouTrouver": "Seulement fabriqué, en très petites quantités ; presque tout vient d'un réacteur du laboratoire d'Oak Ridge, aux États-Unis.",
+  "usages": [
+   "servir de cible pour fabriquer des éléments plus lourds, comme le tennesse"
+  ],
+  "surprise": "Il a fallu neuf ans après sa découverte pour en fabriquer assez pour le voir à l'œil nu, et ce n'était que quelques microgrammes.",
+  "danger": "Il est radioactif et son rayonnement est dangereux pour la santé : chez des rats, il s'accumule dans les os.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "98": {
+  "origineNom": "Il porte le nom de l'université et de l'État de Californie, où il a été fabriqué.",
+  "decouverte": {
+   "qui": "Stanley Thompson, Kenneth Street, Albert Ghiorso et Glenn Seaborg",
+   "texte": "En février 1950, à Berkeley, ils ont bombardé quelques microgrammes de curium avec des noyaux d'hélium dans un cyclotron."
+  },
+  "aspect": "Un métal blanc argenté, si mou qu'on pourrait le couper avec une lame de rasoir.",
+  "ouTrouver": "Seulement fabriqué par l'homme ; on en trouve des traces près des endroits où on l'utilise et dans les retombées des essais nucléaires.",
+  "usages": [
+   "aider à démarrer des réacteurs nucléaires",
+   "repérer des minerais d'or et d'argent",
+   "trouver l'eau et le pétrole dans les puits",
+   "soigner certains cancers"
+  ],
+  "surprise": "Un seul microgramme de californium-252 lance 170 millions de neutrons par minute.",
+  "danger": "Il est extrêmement radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "99": {
+  "origineNom": "Il a été nommé en l'honneur d'Albert Einstein.",
+  "decouverte": {
+   "qui": "Albert Ghiorso et son équipe",
+   "texte": "Il a été découvert en décembre 1952 dans les retombées de la première bombe à hydrogène, testée dans le Pacifique Sud. La découverte est restée secrète jusqu'en 1955."
+  },
+  "aspect": "Un métal mou et argenté.",
+  "ouTrouver": "Il n'existe pas dans la nature : on n'en fabrique que de petites quantités dans des réacteurs nucléaires et des laboratoires.",
+  "usages": [],
+  "surprise": "On l'a trouvé dans des débris de corail ramassés sur un atoll, après l'explosion d'une bombe.",
+  "danger": "Il est radioactif et dégage tant de rayonnement et de chaleur qu'il est difficile de faire des expériences avec lui.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "100": {
+  "origineNom": "Il a été nommé en l'honneur d'Enrico Fermi, qui a construit le premier réacteur nucléaire.",
+  "decouverte": {
+   "qui": "Albert Ghiorso et son équipe",
+   "texte": "Il a été découvert en 1952 dans les retombées de l'essai « Ivy Mike », la première bombe à hydrogène, grâce à du corail contaminé de l'atoll d'Enewetak envoyé à Berkeley."
+  },
+  "aspect": "Personne ne l'a jamais vu ; on pense qu'il serait argenté.",
+  "ouTrouver": "Seulement fabriqué, surtout dans un réacteur du laboratoire d'Oak Ridge, aux États-Unis.",
+  "usages": [],
+  "surprise": "C'est l'élément le plus lourd qu'on puisse fabriquer en bombardant des éléments plus légers avec des neutrons.",
+  "danger": "Il est très radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "101": {
+  "origineNom": "Il porte le nom de Dmitri Mendeleïev, le père du tableau périodique : c'était le premier élément de la deuxième centaine.",
+  "decouverte": {
+   "qui": "Albert Ghiorso, Glenn Seaborg, Gregory Choppin, Bernard Harvey et Stanley Thompson",
+   "texte": "En 1955, à Berkeley, ils ont bombardé de l'einsteinium avec des particules alpha dans un cyclotron et ont obtenu dix-sept atomes."
+  },
+  "aspect": null,
+  "ouTrouver": "Seulement fabriqué dans des accélérateurs de particules ; seuls quelques atomes ont jamais existé.",
+  "usages": [],
+  "surprise": "En pleine guerre froide, Glenn Seaborg a dû demander la permission au gouvernement américain pour donner à l'élément le nom d'un savant russe.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "102": {
+  "origineNom": "Il porte le nom d'Alfred Nobel, l'inventeur de la dynamite et le fondateur des prix Nobel.",
+  "decouverte": {
+   "qui": "L'équipe de Georgi Flerov à Doubna (Russie)",
+   "texte": "Des équipes suédoise (1957), américaine (1958) et russe se sont disputé la découverte. En 1994, l'IUPAC a donné raison à l'équipe russe, mais a gardé le nom « nobélium », utilisé depuis plus de 30 ans."
+  },
+  "aspect": "Personne ne l'a jamais vu ; on pense qu'il serait argenté, comme les autres actinides.",
+  "ouTrouver": "Seulement fabriqué dans des accélérateurs de particules ; il n'existe pas dans la nature.",
+  "usages": [],
+  "surprise": "Trois équipes avaient mesuré trois durées de vie différentes : 10 minutes, 3 secondes et 50 secondes. Ce sont les Russes qui avaient raison.",
+  "danger": "Il est très radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "103": {
+  "origineNom": "Il porte le nom d'Ernest Lawrence, l'inventeur du cyclotron. Son symbole devait être Lw, mais on l'a changé en Lr car la lettre « w » posait problème dans d'autres langues que l'anglais.",
+  "decouverte": {
+   "qui": "Albert Ghiorso, Torbjørn Sikkeland, Almon Larsh et Robert Latimer",
+   "texte": "En 1961, à Berkeley, ils ont bombardé trois microgrammes de californium avec du bore dans un accélérateur. Plus tard, le mérite a été partagé avec l'équipe de Georgi Flerov à Doubna."
+  },
+  "aspect": "Personne ne l'a jamais vu ; on pense que ce serait un métal argenté.",
+  "ouTrouver": "Seulement fabriqué, dans des accélérateurs de particules, en bombardant du californium avec du bore.",
+  "usages": [],
+  "surprise": "C'est le dernier élément de la famille des actinides à avoir été découvert.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "104": {
+  "origineNom": "Il porte le nom d'Ernest Rutherford, physicien néo-zélandais surnommé le père de la physique nucléaire.",
+  "decouverte": {
+   "qui": "L'équipe de Georgi Flerov (Doubna) et celle d'Albert Ghiorso (Berkeley)",
+   "texte": "En 1964, l'équipe russe a annoncé l'avoir créé en bombardant du plutonium avec du néon ; en 1969, l'équipe américaine l'a fabriqué autrement. En 1992, l'IUPAC a partagé le mérite entre les deux et choisi le nom américain."
+  },
+  "aspect": "Personne ne l'a jamais vu ; on pense que ce serait un métal argenté, comme le titane.",
+  "ouTrouver": "Seulement fabriqué en laboratoire, avec des machines très spéciales.",
+  "usages": [],
+  "surprise": "Les Russes voulaient l'appeler « kurchatovium », en l'honneur du physicien Igor Kourtchatov ; c'est finalement le nom proposé par les Américains qui l'a emporté.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "105": {
+  "origineNom": "Il porte le nom de Doubna, la ville de Russie où se trouve l'Institut unifié de recherches nucléaires.",
+  "decouverte": {
+   "qui": "L'équipe de Georgi Flerov (Doubna) et celle d'Albert Ghiorso (Berkeley)",
+   "texte": "L'équipe russe l'a fabriqué vers 1967-1968 en bombardant de l'américium avec du néon, l'équipe américaine en 1970 avec du californium et de l'azote. En 1997, l'IUPAC a partagé le mérite entre les deux."
+  },
+  "aspect": null,
+  "ouTrouver": "Seulement fabriqué en laboratoire ; il n'existe pas dans la nature.",
+  "usages": [],
+  "surprise": "On en a fabriqué si peu qu'on ne peut même pas le peser : les études se font atome par atome.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "106": {
+  "origineNom": "Il porte le nom de Glenn Seaborg, chimiste américain qui a fabriqué plusieurs éléments plus lourds que l'uranium.",
+  "decouverte": {
+   "qui": "Albert Ghiorso et son équipe",
+   "texte": "En 1974, à Berkeley, ils ont bombardé du californium avec de l'oxygène dans un accélérateur. Une équipe soviétique disait l'avoir trouvé quelques mois plus tôt, mais le mérite est allé aux Américains."
+  },
+  "aspect": "Personne ne l'a jamais vu ; on pense qu'il serait gris argenté, comme le tungstène.",
+  "ouTrouver": "Seulement fabriqué, dans quelques rares laboratoires au monde ; il n'existe pas dans la nature.",
+  "usages": [],
+  "surprise": "Sa forme la plus durable ne vit qu'environ deux minutes : l'observer, c'est un peu comme guetter une étoile filante.",
+  "danger": "Il est extrêmement radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "107": {
+  "origineNom": "Il porte le nom de Niels Bohr, physicien et prix Nobel.",
+  "decouverte": {
+   "qui": "Peter Armbruster, Gottfried Münzenberg et leur équipe du GSI (Darmstadt, Allemagne)",
+   "texte": "Une équipe de Doubna l'avait observé dans les années 1970, mais c'est l'équipe allemande du GSI qui l'a confirmé en 1981, en bombardant du bismuth avec du chrome."
+  },
+  "aspect": null,
+  "ouTrouver": "Seulement fabriqué dans des accélérateurs de particules, en bombardant du bismuth avec du chrome.",
+  "usages": [],
+  "surprise": "Sa forme la plus durable disparaît en une minute environ, en se transformant en dubnium.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "108": {
+  "origineNom": "Il porte le nom de la Hesse (Hassia en latin), la région d'Allemagne où se trouve le laboratoire qui l'a fabriqué.",
+  "decouverte": {
+   "qui": "Peter Armbruster, Gottfried Münzenberg et leur équipe du GSI",
+   "texte": "En 1984, à Darmstadt (Allemagne), ils ont bombardé du plomb avec du fer dans un accélérateur linéaire."
+  },
+  "aspect": null,
+  "ouTrouver": "Seulement fabriqué en laboratoire ; il n'existe pas dans la nature.",
+  "usages": [],
+  "surprise": "On pense qu'il ressemblerait à l'osmium et résisterait à la corrosion, mais il disparaît trop vite pour qu'on puisse le vérifier.",
+  "danger": "Il est extrêmement radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "109": {
+  "origineNom": "Il porte le nom de Lise Meitner, physicienne autrichienne qui a inventé le mot « fission » pour la cassure des noyaux d'atomes.",
+  "decouverte": {
+   "qui": "Peter Armbruster, Gottfried Münzenberg et leur équipe",
+   "texte": "En 1982, à Darmstadt (Allemagne), ils ont bombardé du bismuth avec des noyaux de fer ; l'atome créé a disparu 5 millisecondes après être apparu."
+  },
+  "aspect": null,
+  "ouTrouver": "Seulement fabriqué en laboratoire ; il se désintègre presque aussitôt.",
+  "usages": [],
+  "surprise": "Lise Meitner, qui lui donne son nom, avait elle-même découvert un autre élément : le protactinium.",
+  "danger": "Il est très radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "110": {
+  "origineNom": "Il porte le nom de Darmstadt, la ville d'Allemagne où il a été fabriqué.",
+  "decouverte": {
+   "qui": "Peter Armbruster, Gottfried Münzenberg et leur équipe du GSI",
+   "texte": "Le 9 novembre 1994, à Darmstadt, ils ont bombardé du plomb avec du nickel dans un accélérateur linéaire. C'était un travail international, avec des chercheurs de Russie, de Slovaquie et de Finlande."
+  },
+  "aspect": null,
+  "ouTrouver": "Seulement fabriqué en laboratoire ; il n'existe pas dans la nature.",
+  "usages": [],
+  "surprise": "Pour obtenir un seul atome, il a fallu tirer au moins un milliard de milliards d'ions de nickel sur la cible pendant une semaine.",
+  "danger": "Il est très radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "111": {
+  "origineNom": "Il porte le nom de Wilhelm Conrad Roentgen, le physicien allemand qui a découvert les rayons X en 1895.",
+  "decouverte": {
+   "qui": "Une équipe internationale du GSI de Darmstadt (Allemagne), avec Peter Armbruster et Gottfried Münzenberg",
+   "texte": "Fin 1994, ils ont bombardé du bismuth avec du nickel et obtenu trois atomes. Le mérite de la découverte a été confirmé en 2003."
+  },
+  "aspect": "Personne ne l'a jamais vu ; on pense que ce serait un métal argenté et dense.",
+  "ouTrouver": "Seulement fabriqué en laboratoire.",
+  "usages": [],
+  "surprise": "Avant d'avoir son vrai nom, il s'appelait « unununium », d'après les racines latines de son numéro 111.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "112": {
+  "origineNom": "Il porte le nom de l'astronome Nicolas Copernic, qui a expliqué que les planètes tournent autour du Soleil. Son symbole devait être Cp, mais ce symbole avait déjà servi pour le lutécium.",
+  "decouverte": {
+   "qui": "Une équipe du GSI de Darmstadt (Allemagne), avec Sigurd Hofmann",
+   "texte": "Le 9 février 1996, ils ont bombardé du plomb avec du zinc lancé à 30 000 km par seconde, et ont obtenu un seul atome."
+  },
+  "aspect": null,
+  "ouTrouver": "Seulement fabriqué en laboratoire ; on ne le connaît pas dans la nature.",
+  "usages": [],
+  "surprise": "Le tout premier atome de copernicium a disparu au bout de 0,24 milliseconde seulement.",
+  "danger": "Il est très radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "113": {
+  "origineNom": "Il porte le nom de Nihon, l'une des deux façons de dire « Japon » en japonais, qui signifie « le pays du Soleil levant ».",
+  "decouverte": {
+   "qui": "L'équipe de l'institut RIKEN (Japon)",
+   "texte": "Le 23 juillet 2004, à Wako au Japon, ils ont lancé des ions de zinc à 10 % de la vitesse de la lumière sur une fine cible de bismuth. Le mérite de la découverte leur a été donné en 2015."
+  },
+  "aspect": null,
+  "ouTrouver": "Seulement fabriqué en laboratoire.",
+  "usages": [],
+  "surprise": "C'est le premier élément découvert dans un pays d'Asie.",
+  "danger": "Il est très radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "114": {
+  "origineNom": "Il porte le nom du laboratoire Flerov de Doubna, en Russie, et de son fondateur, le physicien Georgi Flerov.",
+  "decouverte": {
+   "qui": "Une équipe de Doubna (Russie), avec le laboratoire de Livermore (États-Unis)",
+   "texte": "En 1998, ils ont bombardé du plutonium avec du calcium et observé un premier atome ; deux autres ont suivi l'année suivante."
+  },
+  "aspect": null,
+  "ouTrouver": "Seulement fabriqué en laboratoire, dans un accélérateur de particules.",
+  "usages": [],
+  "surprise": "Pour obtenir le premier atome, il a fallu bombarder du plutonium pendant 40 jours, jusqu'à ce qu'un atome de calcium finisse par fusionner avec lui.",
+  "danger": "Il est radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "115": {
+  "origineNom": "Il porte le nom de la région de Moscou (l'ancienne Moscovie), où se trouve le laboratoire de Doubna qui l'a fabriqué.",
+  "decouverte": {
+   "qui": "Une équipe de Doubna (Russie), avec les laboratoires de Livermore et d'Oak Ridge (États-Unis)",
+   "texte": "Entre juillet et août 2003, ils ont bombardé de l'américium avec du calcium et obtenu quatre atomes. Son existence n'a été officiellement reconnue qu'en 2016."
+  },
+  "aspect": "Personne ne l'a jamais vu ; on pense que ce serait un métal dense et solide, proche du bismuth.",
+  "ouTrouver": "Seulement fabriqué en laboratoire, en toutes petites quantités.",
+  "usages": [],
+  "surprise": "Les chercheurs ont vu cinq désintégrations en 20 secondes, puis plus rien… jusqu'au lendemain !",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "116": {
+  "origineNom": "Il porte le nom du laboratoire national Lawrence Livermore, en Californie, pour honorer le travail de ses chercheurs.",
+  "decouverte": {
+   "qui": "Une équipe de Doubna (Russie) et du laboratoire Lawrence Livermore (États-Unis)",
+   "texte": "En 2000, ils l'ont fabriqué en bombardant du curium avec du calcium. Il n'a été officiellement reconnu qu'en 2011."
+  },
+  "aspect": "Personne ne l'a jamais vu ; on pense que ce serait un métal ou un métalloïde, solide à température ambiante.",
+  "ouTrouver": "Seulement fabriqué en laboratoire.",
+  "usages": [],
+  "surprise": "En 2024, des chercheurs l'ont fabriqué d'une nouvelle façon, avec du titane : un grand pas vers la découverte des éléments 119 et 120.",
+  "danger": "Il est très radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "117": {
+  "origineNom": "Il porte le nom du Tennessee, l'État américain où se trouvent le laboratoire d'Oak Ridge et des universités qui ont aidé à le fabriquer.",
+  "decouverte": {
+   "qui": "Une équipe de Doubna (Russie) avec le laboratoire d'Oak Ridge et d'autres laboratoires américains",
+   "texte": "Oak Ridge a préparé 22 milligrammes de berkélium, envoyés en Russie ; après 150 jours de bombardement avec du calcium, cette cible a donné six atomes. La découverte a été annoncée en avril 2010."
+  },
+  "aspect": null,
+  "ouTrouver": "Seulement fabriqué, avec un accélérateur de particules.",
+  "usages": [],
+  "surprise": "Le berkélium nécessaire disparaissait peu à peu, alors il a fallu faire vite : son voyage des États-Unis vers la Russie reste le transport d'actinide le plus rapide entre les deux pays.",
+  "danger": null,
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ },
+ "118": {
+  "origineNom": "Il porte le nom du physicien russe Yuri Oganessian, pionnier de la recherche sur les éléments superlourds.",
+  "decouverte": {
+   "qui": "Une équipe de Doubna (Russie) et du laboratoire Lawrence Livermore (États-Unis)",
+   "texte": "Ils ont bombardé du californium avec du calcium pendant 1 080 heures et obtenu trois atomes ; la création a été annoncée le 16 octobre 2006."
+  },
+  "aspect": "Personne ne l'a jamais vu ; on pense que ce serait un gaz, comme les autres gaz nobles.",
+  "ouTrouver": "Seulement fabriqué en laboratoire.",
+  "usages": [],
+  "surprise": "Dès 1895, le chimiste danois Julius Thomsen avait prédit qu'un gaz de cette famille aurait une masse proche de 292 : presque exactement celle de l'oganesson-294.",
+  "danger": "Il est très radioactif.",
+  "magnetique": false,
+  "sources": [
+   "Jefferson Lab",
+   "Los Alamos",
+   "IUPAC"
+  ]
+ }
+}
