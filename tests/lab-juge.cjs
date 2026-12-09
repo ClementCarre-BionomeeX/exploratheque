@@ -37,7 +37,7 @@ async function faire(p, e) {
   else if (e.type === 'aller') await p.click('.vue-jeu button.aller');
   else await toucherMur(p, e.a, e.b);
 }
-async function jouerJuste(p, id, max = 400) {
+async function jouerJuste(p, id, max = 5000) {
   for (let k = 0; k < max; k++) {
     const e = await attendue(p, id);
     if (!e) return;

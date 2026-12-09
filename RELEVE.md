@@ -16,13 +16,16 @@ Site : https://clementcarre-bionomeex.github.io/exploratheque/ (dépôt public C
 - [x] Labyrinthes partie 1 (fusionné 09/12) : boîte à outils rayons/labyrinthes/boite (LISEZMOI.md), secret, arbre binaire, serpentin, Aldous-Broder, fil d'Ariane, chasse et tue, atelier libre ; tests/lab-juge.cjs
 - [x] Atomes (fusionné 09/12) : données rayons/atomes/donnees (SOURCES.md, construire.py), tableau, 118 fiches, duel, quiz
 - [x] Cartes : 7 livres (fusionné 09/12), tests/cartes-check.mjs
-- [ ] Labyrinthes : autres méthodes (Aldous-Broder… unicursal)
 - [x] Atelier à blocs des dés (fusionné 09/12) : rayons/probabilites/moteur/atelier-blockly.js, tests/atelier-blocs.cjs
 - [x] Atelier à blocs des labyrinthes (fusionné 09/12) : rayons/labyrinthes/blocs/, 10 programmes, bouton « Voir en blocs » via livreMethode, tests/blocs-laby.cjs
 - [x] Labyrinthes : Prim, Kruskal, Wilson, Eller, division (fusionné 09/12), tests/lab-juge-2.cjs
-- [ ] Labyrinthes bizarres (branche laby-bizarres) — en cours
+- [x] Labyrinthes bizarres (fusionné 09/12) : automate + 4 réparations, Hilbert, fractal, tressé, unicursal ; tests/lab-bizarres.cjs
 
 ## Passe de finition (demandée par Clément le 09/12, à faire APRÈS les activités)
-- [ ] Dans chaque application, un lien bien visible vers la bibliothèque pour choisir une autre activité (aujourd'hui seulement « ← Étagère » en haut à gauche du livre, et un bouton en bas à gauche dans l'Atelier de chimie).
+- [x] Lien vers la bibliothèque dans chaque application : bouton « 📚 Bibliothèque » en haut, « 📚 Autre activité » à la dernière page, bouton rond 📚 quand l'appli est agrandie, bouton en bas à gauche dans l'Atelier de chimie.
 - [ ] Atelier à blocs des labyrinthes : même retour possible que pour les dés (« où sont les blocs ? ») ; son menu a des catégories, dont une dynamique (boîtes) qui empêche le menu toujours ouvert tel quel.
 - [ ] Atelier à blocs des dés à 1024 px : la réserve de blocs est large (blocs Relances), le programme est un peu à l'étroit (le bouton Agrandir aide).
+
+## Tests (tous à lancer avec un serveur à la racine, ex. python3 -m http.server 8790)
+tests/verif.cjs (une page), probas-check.mjs, probas-pages.cjs, atelier-blocs.cjs, cartes-check.mjs, cartes-parcours.cjs, cartes-tirage-commun.cjs,
+lab-juge.cjs, lab-juge-2.cjs, lab-pages.cjs, lab-bizarres.cjs, blocs-laby.cjs, atomes-fiches.cjs.

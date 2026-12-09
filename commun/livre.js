@@ -69,7 +69,7 @@ class Livre {
 
     this.btnAgrandir = el('button', { class: 'petit', title: 'Agrandir l\'appli', onclick: () => this.agrandir() }, '⤢ Agrandir');
     const barre = el('header', { class: 'barre-livre' },
-      el('a', { class: 'retour', href: d.retour || `./#${this.rayon}` }, '← Étagère'),
+      el('a', { class: 'retour bouton', href: d.retour || `./#${this.rayon}`, title: 'Revenir à la bibliothèque pour choisir une autre activité' }, '📚 Bibliothèque'),
       el('h1', {}, titre, sousTitre ? el('small', {}, sousTitre) : null),
       this.btnAgrandir);
 
@@ -86,6 +86,8 @@ class Livre {
     this.zoneAppli = el('div', { class: 'appli' });
     this.droite = el('section', { class: 'page-droite' }, this.zoneAppli);
     this.double = el('main', { class: 'double-page' }, this.gauche, this.droite);
+    // Bouton toujours visible quand l'appli est agrandie ou qu'on défile loin dans la page de droite
+    this.droite.append(el('a', { class: 'vers-bibliotheque bouton', href: d.retour || `./#${this.rayon}`, title: 'Revenir à la bibliothèque' }, '📚'));
     document.body.append(barre, this.double);
 
     this.zoneTexte.addEventListener('click', (e) => this.clicTexte(e));
@@ -121,7 +123,10 @@ class Livre {
     this.dessinerNav();
     this.zoneTexte.scrollTop = 0;
   }
-  suivant() { if (this.page < this.pages.length - 1) this.allerA(this.page + 1); }
+  suivant() {
+    if (this.page < this.pages.length - 1) this.allerA(this.page + 1);
+    else location.href = this.def.retour || `./#${this.rayon}`; // dernière page : retour à la bibliothèque
+  }
   precedent() { if (this.page > 0) this.allerA(this.page - 1); }
 
   dessinerTexte() {
@@ -148,7 +153,10 @@ class Livre {
       el('i', { class: i === this.page ? 'ici' : vues.has(i) ? 'vu' : '', title: `Page ${i + 1}` })));
     this.zoneNumero.replaceChildren(el('div', {}, `Page ${this.page + 1} sur ${this.pages.length}`), points);
     this.btnPrec.disabled = this.page === 0;
-    this.btnSuiv.disabled = this.page === this.pages.length - 1;
+    const derniere = this.page === this.pages.length - 1;
+    this.btnSuiv.disabled = false;
+    this.btnSuiv.textContent = derniere ? '📚 Autre activité' : 'Suivant ▶';
+    this.btnSuiv.title = derniere ? 'Fin du livre : revenir à la bibliothèque pour choisir une autre activité' : '';
   }
 
   clicTexte(e) {
@@ -175,7 +183,7 @@ class Livre {
     const cible = e.target;
     if (cible.closest && cible.closest('input, textarea, select, [contenteditable], .blocklyWidgetDiv, .injectionDiv')) return;
     if (e.altKey || e.ctrlKey || e.metaKey || !this.pages.length || this.def.flechesPourAppli) return;
-    if (e.key === 'ArrowRight') this.suivant();
+    if (e.key === 'ArrowRight') { if (this.page < this.pages.length - 1) this.suivant(); }
     else if (e.key === 'ArrowLeft') this.precedent();
   }
 
