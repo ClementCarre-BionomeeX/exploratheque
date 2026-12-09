@@ -16,7 +16,7 @@ export default {
       { id: 'non-transitifs', titre: 'Les dés qui tournent en rond', couleur: '#9a4a3a', resume: 'Trois dés où chacun est battu par un autre, comme pierre-feuille-ciseaux.' },
     ] },
     { titre: 'Atelier', livres: [
-      { id: 'atelier-blocs', titre: 'Atelier à blocs des dés', couleur: '#6f2a20', gros: true, icone: '🧩', bientot: true },
+      { id: 'atelier-blocs', titre: 'Atelier à blocs des dés', couleur: '#6f2a20', gros: true, icone: '🧩', resume: 'Fabrique tes règles de dés avec des blocs : chances exactes, simulation, duels et défis.' },
     ] },
   ],
 };
