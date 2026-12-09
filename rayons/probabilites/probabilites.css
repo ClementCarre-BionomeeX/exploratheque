@@ -188,7 +188,7 @@
 .atelier-bandeau { background: var(--accent-doux); border-left: 6px solid var(--accent); border-radius: 8px; padding: .35em .6em; }
 .atelier-bloc { padding: .4em .5em .5em; }
 .atelier-ligne { display: block; font-family: var(--police-code); font-size: .95em; background: var(--encre); color: #fdf6e3; border-radius: 8px; padding: .3em .6em; margin-bottom: .4em; overflow-x: auto; white-space: pre; }
-.atelier-espace { height: clamp(320px, 56vh, 560px); border: 2px solid var(--trait); border-radius: 10px; overflow: hidden; touch-action: none; }
+.atelier-espace { height: clamp(380px, 68vh, 720px); border: 2px solid var(--trait); border-radius: 10px; overflow: hidden; touch-action: none; }
 .double-page.agrandie .atelier-espace { height: clamp(360px, 64vh, 700px); }
 .atelier-lecture { margin-top: .4em; }
 .atelier-lecture p { margin: .15em 0; }
@@ -214,3 +214,7 @@
 .atelier .blocklyTreeLabel, .atelier .blocklyToolboxCategoryLabel { font-family: var(--police-texte); font-weight: 800; font-size: 15px; }
 /* Lien « 🧩 Atelier » des classiques, à la taille des petits boutons */
 .recette-ligne a.ouvrir-atelier { text-decoration: none; min-height: 32px; padding: .15em .55em; font-size: .9em; white-space: nowrap; }
+/* Menu de blocs toujours ouvert : titres des familles */
+.atelier .blocklyFlyoutLabelText, .atelier .titre-famille-blocs text { font-family: var(--police-titre); font-weight: 800; font-size: 16px; fill: var(--bois-fonce); }
+/* La barre de défilement (invisible) du menu de la poubelle se posait sur le bord des premiers blocs du menu */
+.atelier .blocklyTrashcanFlyout:not([style*="display: block"]) + .blocklyFlyoutScrollbar { display: none; }

@@ -253,9 +253,9 @@ const avec = (type, fields, inputs) => ({ kind: 'block', type, ...(fields ? { fi
 const L = { L: { shadow: TOUS } };
 const AB = { A: ombreNombre(), B: ombreNombre() };
 
-export const MENU = {
-  kind: 'categoryToolbox',
-  contents: [
+// Le menu reste toujours ouvert à gauche (pas de catégories à toucher pour voir les blocs) :
+// chaque famille a un titre coloré, puis ses blocs. Retour du 09/12 : « je ne comprends pas où sont les blocs ».
+const FAMILLES = [
     { kind: 'category', name: '🎲 Dés', colour: COULEURS.des, contents: [
       avec('de', { N: 3, FACES: '6' }), avec('de', { N: 1, FACES: '20' }), avec('de', { N: 2, FACES: '4' }), avec('de', { N: 1, FACES: '10' })] },
     { kind: 'category', name: '➕ Calculs', colour: COULEURS.calculs, contents: [
@@ -270,7 +270,10 @@ export const MENU = {
       avec('relance_chaque', { OP: '=', V: 1, FOIS: 1 }),
       { kind: 'block', type: 'relance_tout', fields: { FOIS: 2 }, inputs: { C: { block: { type: 'b_cmp', fields: { OP: '<' }, inputs: { A: { block: { type: 'n_resultat' } }, B: ombreNombre(5) } } } } },
       avec('n_resultat')] },
-  ],
+];
+export const MENU = {
+  kind: 'flyoutToolbox',
+  contents: FAMILLES.flatMap((f) => [{ kind: 'label', text: f.name, 'web-class': 'titre-famille-blocs' }, ...f.contents, { kind: 'sep', gap: 28 }]),
 };
 
 // ---------- L'espace de travail ----------

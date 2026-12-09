@@ -24,3 +24,5 @@ Site : https://clementcarre-bionomeex.github.io/exploratheque/ (dépôt public C
 
 ## Passe de finition (demandée par Clément le 09/12, à faire APRÈS les activités)
 - [ ] Dans chaque application, un lien bien visible vers la bibliothèque pour choisir une autre activité (aujourd'hui seulement « ← Étagère » en haut à gauche du livre, et un bouton en bas à gauche dans l'Atelier de chimie).
+- [ ] Atelier à blocs des labyrinthes : même retour possible que pour les dés (« où sont les blocs ? ») ; son menu a des catégories, dont une dynamique (boîtes) qui empêche le menu toujours ouvert tel quel.
+- [ ] Atelier à blocs des dés à 1024 px : la réserve de blocs est large (blocs Relances), le programme est un peu à l'étroit (le bouton Agrandir aide).

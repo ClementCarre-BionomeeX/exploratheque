@@ -61,7 +61,7 @@ const { chromium } = require('playwright');
     vrai('toucher 3 allume 52 cases', (await p.$$eval('.cas-grille td.surligne', (x) => x.length)) === 52);
 
     // 3. Glisser-déposer réel : un bloc « 1 × D20 » du menu sous les dés
-    await p.click('div.blocklyToolboxCategory:has-text("Dés")');
+    await p.$eval('.atelier-espace', (e) => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(200); // menu toujours ouvert
     await p.waitForTimeout(300);
     const cible = await p.evaluate(() => {
       const ws = window.livre.app.ws;
@@ -71,12 +71,13 @@ const { chromium } = require('playwright');
     });
     const blocs = await p.$$('.blocklyFlyout .blocklyDraggable');
     const source = await blocs[1].boundingBox(); // 2e bloc du menu : 1 × D20
-    await p.mouse.move(source.x + 6, source.y + source.height / 2);
+    await p.mouse.move(source.x + source.width / 2, source.y + 8);
     await p.mouse.down();
-    await p.mouse.move(source.x + 60, source.y + 40, { steps: 5 });
-    await p.mouse.move(cible.x + 6, cible.y + source.height / 2 - 4, { steps: 12 });
+    await p.mouse.move(source.x + source.width / 2 + 80, source.y + 8, { steps: 5 }); // d'abord vers la droite : sinon le menu défile
+    await p.mouse.move(cible.x - 8 + source.width / 2, cible.y + 4, { steps: 12 }); // le coin du bloc tiré arrive sous le dé
     await p.mouse.up();
     await attendre();
+    if (process.env.DEBUG) { console.log('blocs', await p.evaluate(() => window.livre.app.ws.getAllBlocks(false).map((x) => x.type).join(','))); console.log('source', source, 'cible', cible); await p.screenshot({ path: process.env.DEBUG }); }
     vrai('glisser un D20 : ligne « 3D6 + D20 : … »', (await texte('.atelier-ligne')).startsWith('3D6 + D20 :'), await texte('.atelier-ligne'));
 
     // 4. Les « Montre-moi » : 4D6 sans le plus petit, moyenne 15869/1296 ≈ 12,24
