@@ -43,6 +43,7 @@
 .lab-svg .fil { fill: none; stroke: var(--rose); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
 .lab-svg .fleche { stroke: var(--violet); stroke-width: 3.5; stroke-linecap: round; }
 .lab-svg .pointe { fill: var(--violet); }
+.lab-svg .zone { fill: var(--accent); opacity: .16; }
 .lab-svg .dans-liste { fill: none; stroke: var(--attention); stroke-width: 3; stroke-dasharray: 5 3; }
 .lab-svg .surb { fill: none; stroke-width: 4; }
 .lab-svg .surb-bon { stroke: var(--bon); fill: rgba(46, 139, 87, .18); }

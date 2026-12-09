@@ -18,6 +18,7 @@
 //   murs        [{ a, b, ton: 'erreur' | 'bon' | 'attention', attendu: true (pointillés) }]
 //   cible       'murs' (on touche les murs), 'cases' (on touche les cases) ou null
 //   mursCasses  montrer les murs cassés en pointillés très clairs (false)
+//   zones       [{ x, y, l, h }] rectangles de cases teintés en bleu clair (ex. la salle à couper de la division)
 
 import { el } from '../../../commun/outils.js';
 import { familles } from './modele.js';
@@ -69,6 +70,8 @@ function svg(p, decor) {
     if (s) o.push(`<rect class="surb surb-${s}" x="${x + 3}" y="${y + 3}" width="${T - 6}" height="${T - 6}" rx="5"/>`);
     if (liste.has(i)) o.push(`<rect class="dans-liste" x="${x + 5}" y="${y + 5}" width="${T - 10}" height="${T - 10}" rx="6"/>`);
   }
+  // Zones (rectangles de cases teintés)
+  for (const z of decor.zones || []) o.push(`<rect class="zone" x="${z.x * T}" y="${z.y * T}" width="${z.l * T}" height="${z.h * T}"/>`);
   // Fil de la pile
   if (decor.fil && p.pile.length > 1) {
     o.push(`<polyline class="fil" points="${p.pile.map((c) => `${cx(c)},${cy(c)}`).join(' ')}"/>`);

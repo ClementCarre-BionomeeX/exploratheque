@@ -18,7 +18,7 @@ export default {
       { id: 'kruskal', titre: 'Les familles qui fusionnent', couleur: '#2f6a4f' },
       { id: 'wilson', titre: 'Le promeneur qui efface ses boucles', couleur: '#46806a' },
       { id: 'eller', titre: 'Ligne par ligne', couleur: '#5f7f3f' },
-      { id: 'division', titre: 'La division', couleur: '#3a6f80', bientot: true },
+      { id: 'division', titre: 'La division', couleur: '#3a6f80' },
     ] },
     { titre: 'Labyrinthes bizarres', livres: [
       { id: 'automate', titre: 'Le labyrinthe qui pousse tout seul', couleur: '#7a6a2f', bientot: true },

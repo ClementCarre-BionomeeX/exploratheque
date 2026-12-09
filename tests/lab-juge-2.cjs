@@ -4,7 +4,9 @@
 //  (a) une partie juste est validée ;
 //  (b) une erreur défaite tout de suite (↶ Annuler, ou re-toucher le mur) n'est pas signalée ;
 //  (c) une erreur sur laquelle on continue est signalée à la bonne étape, avec le bon geste attendu ;
-//  (d) agir sans lancer le dé demandé est signalé.
+//  (d) agir sans lancer le dé demandé est signalé ;
+//  (e) le geste typique de la méthode fait de travers (casser au lieu de garder, autre direction, autre case
+//      de la liste, mur posé ailleurs) est signalé avec le bon geste attendu.
 // usage : node tests/lab-juge-2.cjs http://127.0.0.1:8796 [méthodes séparées par des virgules]
 const { chromium } = require('playwright');
 
@@ -13,6 +15,31 @@ const methodes = (process.argv[3] || 'prim,kruskal,wilson,eller,division').split
 const FICHIER = { kruskal: 'familles' }; // le livre kruskal reprend la méthode « familles »
 let echecs = 0;
 const ok = (cond, msg) => { console.log(`${cond ? '  ✔' : '  ✘'} ${msg}`); if (!cond) echecs++; };
+
+// (e) le geste typique de chaque méthode, et comment le faire de travers (calculé dans la page)
+const TYPIQUE = { prim: 'pousser', kruskal: 'garder', wilson: 'pas', eller: 'garder', division: 'poser' };
+const TRAVERS = (e) => {
+  const pl = window.livre.app.jeu.plateau; const lab = pl.lab;
+  const meme = (a, b) => (a === e.a && b === e.b) || (a === e.b && b === e.a);
+  if (e.type === 'garder') return { a: e.a, b: e.b }; // casser le mur au lieu de le garder
+  if (e.type === 'pousser') { // faire entrer une autre case de la liste
+    for (const c of pl.liste) if (c !== e.b) { const v = lab.voisins(c).find((x) => pl.visitees.has(x.c)); if (v) return { a: v.c, b: c }; }
+    return null;
+  }
+  if (e.type === 'pas') { // aller dans une autre direction que celle du dé
+    const v = lab.voisins(pl.courante).find((x) => x.c !== e.b && !pl.visitees.has(x.c) && !pl.pile.includes(x.c));
+    return v ? { a: pl.courante, b: v.c } : null;
+  }
+  if (e.type === 'poser') { // poser le mur à une autre place (ou dans l'autre sens) dans la salle à couper
+    const s = pl.etat.salles[pl.etat.salles.length - 1];
+    const dans = (c) => lab.x(c) >= s.x && lab.x(c) < s.x + s.l && lab.y(c) >= s.y && lab.y(c) < s.y + s.h;
+    const ligne = (a, b) => (b - a === 1 ? `x${lab.x(a)}` : `y${lab.y(a)}`);
+    const ici = ligne(Math.min(e.a, e.b), Math.max(e.a, e.b));
+    const m = lab.murs().find(([a, b]) => lab.ouvert(a, b) && dans(a) && dans(b) && ligne(a, b) !== ici);
+    return m ? { a: m[0], b: m[1] } : null;
+  }
+  return null;
+};
 
 async function ouvrir(b, id, erreurs) {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
@@ -181,6 +208,28 @@ async function avancerJusquAuMur(p, id, n) {
         await continuer(p, 2, m);
         const r = await valider(p);
         ok(r.verdict === 'erreur' && r.v.erreur.sorte === 'de-oublie', `(d) agir sans lancer le dé est signalé (${r.v.erreur && r.v.erreur.sorte})`);
+        await ctx.close();
+      }
+      // (e) le geste propre à la méthode, fait de travers
+      {
+        const { p, ctx } = await ouvrir(b, id, erreurs);
+        let e; let m = null;
+        for (let k = 0; k < 600; k++) {
+          e = await attendue(p, id);
+          if (!e) break;
+          if (k >= 3 && e.type === TYPIQUE[id]) { m = await p.evaluate(TRAVERS, e); if (m) break; }
+          await faire(p, e);
+        }
+        if (!m) ok(false, `(e) pas trouvé de moment pour un « ${TYPIQUE[id]} » de travers`);
+        else {
+          const indice = await p.evaluate(() => window.livre.app.jeu.journal.effectif().length);
+          await toucherMur(p, m.a, m.b);
+          await continuer(p, 2, m);
+          const r = await valider(p);
+          const at = r.v.erreur && r.v.erreur.attendu;
+          ok(r.verdict === 'erreur' && r.v.erreur.indice === indice && at.type === e.type && cleMur(at.a, at.b) === cleMur(e.a, e.b),
+            `(e) « ${TYPIQUE[id]} » de travers (${r.v.erreur && r.v.erreur.fait.type} ${cleMur(m.a, m.b)}) : signalé, il fallait ${at && at.type} ${at && cleMur(at.a, at.b)}`);
+        }
         await ctx.close();
       }
       ok(!erreurs.length, `aucune erreur console ${erreurs.join(' | ')}`);

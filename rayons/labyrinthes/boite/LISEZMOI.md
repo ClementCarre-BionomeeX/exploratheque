@@ -7,7 +7,7 @@ Lire d'abord `ECRIRE-UN-LIVRE.md` à la racine du dépôt. Modules ES, sans dép
 
 | fichier | rôle |
 |---|---|
-| `modele.js` | `Labyrinthe` (grille, murs, passages), `Plateau` (labyrinthe + case courante, cases marquées, couleurs, numéros, pile, liste), `analyser()` (relié ? boucles ? compteur), `familles()`, `chemin()`, `nomCase()` (« B3 »), le **vocabulaire des actions** (`appliquerBase`, `decrireBase`, `memeAction`) |
+| `modele.js` | `Labyrinthe` (grille, murs, passages), `Plateau` (labyrinthe + case courante, cases marquées, couleurs, numéros, pile, liste, et `etat` : l'état propre à une méthode, copié avec le plateau), `analyser()` (relié ? boucles ? compteur), `familles()`, `chemin()`, `nomCase()` (« B3 »), le **vocabulaire des actions** (`appliquerBase`, `decrireBase`, `memeAction`) |
 | `dessin.js` | `creerDessin({ surMur, surCase })` → SVG : murs, poteaux, couleurs, familles, numéros, pion, fil de la pile, flèches, surbrillances ; zones à toucher en losange autour de chaque mur (gros doigts) |
 | `des.js` | les dés : `piece`, `direction`, `nombre` (N faces), `case`, `mur` ; `creerDe()` (widget), `tirerDe()`, `facesDe()` |
 | `listes.js` | panneaux `creerPile()`, `creerListe()` (« à visiter » ou série), `creerCompteur()` (passages / cases − 1) |
@@ -19,7 +19,7 @@ Lire d'abord `ECRIRE-UN-LIVRE.md` à la racine du dépôt. Modules ES, sans dép
 | `jeu.js` | `creerJeu()` : « À toi de jouer » + bouton « J'ai terminé — Valide mon labyrinthe » + ralenti + arrêt sur l'erreur |
 | `atelier.js` | `creerAtelier()` : atelier libre (outils au choix, tous les dés, familles, validation du résultat) |
 | `livre-methode.js` | `livreMethode(cfg)` : fabrique un livre en 4 parties ; `animerDemo()` |
-| `methodes/*.js` | les méthodes de référence : `arbre-binaire`, `sidewinder`, `backtracker`, `aldous-broder`, `chasse-et-tue`, `familles` (= Kruskal, prête pour le livre kruskal) |
+| `methodes/*.js` | les méthodes de référence : `arbre-binaire`, `sidewinder`, `backtracker`, `aldous-broder`, `chasse-et-tue`, `familles` (= Kruskal, livres secret et kruskal), `prim`, `wilson`, `eller`, `division` |
 
 ## Écrire une méthode (`methodes/<id>.js`)
 
@@ -38,6 +38,8 @@ export default {
 };
 ```
 
+État propre à une méthode : ce qui n'est ni case courante, ni marques, ni couleurs, ni pile, ni liste va dans `p.etat` (objet simple, copié par `structuredClone`). Exemples : `p.etat.gardes` (murs gardés, familles), `p.etat.phase` (eller), `p.etat.salles` et `p.etat.porte` (division). Un dé du jeu dont les faces dépendent de l'état les calcule depuis le plateau (`parmi: (p) => mursATirer(p)`, `faces: (p) => facesPorte(p)`) : il doit donner **les mêmes faces** que la demande de la méthode, sinon le juge dit « dé faux ». Deux dés de même sorte (division : position et porte) : leur donner une `cle`, aussi dans la demande `yield { type: 'de', de: 'nombre', cle: 'porte', … }` (le film montre alors le bon).
+
 Règles d'or :
 - `etapes` **lit** le plateau ; c'est le moteur qui applique chaque action (via `appliquer`) avant de reprendre le générateur. Ne jamais modifier le plateau dans `etapes`.
 - Tout ce qui est hasard passe par `yield { type: 'de', … }` : c'est ce qui permet au juge de rejouer avec les dés de l'enfant, et au film d'être reproductible (graine).
@@ -48,7 +50,7 @@ Règles d'or :
 ### Vocabulaire des actions (pour l'atelier à blocs aussi)
 
 `casser {a,b}` casser le mur entre · `fermer {a,b}` · `aller {c}` · `marquer {c}` · `colorier {c, couleur}` · `numeroter {c, n}` · `empiler {c}` · `depiler` · `ajouter {c}` (liste) · `retirer {c}` · `vider` · `fin` · `de {de, valeur, faces}`.
-Gestes composés propres aux méthodes : `avancer {a,b}` et `reculer` (backtracker), `avancer` + `aller {c}` sans casser (aldous-broder), `chasser {a,b}` (chasse-et-tue), `garder {a,b}` (familles). Un bouton de méthode reçoit `action(plateau, jeu)` : `jeu.etabli.des.direction.valeur` donne le dernier lancer.
+Gestes composés propres aux méthodes : `avancer {a,b}` et `reculer` (backtracker), `avancer` + `aller {c}` sans casser (aldous-broder), `chasser {a,b}` (chasse-et-tue), `garder {a,b}` (familles, eller : laisser le mur debout), `pousser {a,b}` (prim : casser + marquer b + la liste se met à jour), `pas {a,b}` / `effacer {a,b}` / `brancher {a,b}` (wilson : le chemin est la pile), `poser {a,b}` (division : **poser un mur** d'un bord à l'autre de la salle, a-b = son premier morceau). Un bouton de méthode reçoit `action(plateau, jeu)` : `jeu.etabli.des.direction.valeur` donne le dernier lancer.
 Mots à garder dans les textes : case de départ, case au hasard, case courante, voisins non visités, voisins d'une autre couleur, aller, casser le mur entre, colorier, marquer, numéroter, pile, liste, prendre au hasard.
 
 ## Écrire le livre (`livres/<id>.js`)
@@ -59,7 +61,7 @@ import methode from '../boite/methodes/ma-methode.js';
 export default livreMethode({
   titre: 'Ma méthode', sousTitre: '…', methode,
   etabli: { des: [{ de: 'piece' }], pile: { titre: 'La pile' }, liste: false, compteur: true },  // seulement ce qu'il faut
-  decor: (plateau) => ({ pion: true, fil: false }),           // voir l'en-tête de dessin.js
+  decor: (plateau) => ({ pion: true, fil: false }),           // voir l'en-tête de dessin.js ; ATTENTION : le film l'appelle avec (image, images, i), le jeu avec (plateau) → `const p = x.plateau || x`
   regarder: { colonnes: 4, lignes: 4, graine: 7, intro: '…' },
   jouer: {
     colonnes: 5, lignes: 5,
@@ -79,6 +81,7 @@ export default livreMethode({
 - Le geste de l'enfant doit produire **les mêmes actions** que la référence (`memeAction` compare type, cases ; un mur se casse dans les deux sens).
 - « Re-toucher le mur qu'on vient de casser » produit `fermer` : le journal l'annule avec le geste précédent.
 - Page « Pourquoi ça marche toujours ? » : expliquer la **garantie** (une seule porte par nouvelle pièce, familles différentes, une flèche par case…) et proposer un **défi** de variante cassée (montrer pourquoi elle perd la garantie).
+- `jouer.apres(plateau, jeu)` (facultatif) : appelé après chaque geste, par ex. pour écrire « 3 familles » avec `jeu.etabli.info()`.
 - Publier : enlever `bientot: true` dans `catalogue.js`. Styles : uniquement dans `rayons/labyrinthes/labyrinthes.css`.
 
 ## Le juge, en bref
@@ -94,5 +97,6 @@ export default livreMethode({
 ```
 python3 -m http.server 8792 --bind 127.0.0.1
 node tests/lab-juge.cjs http://127.0.0.1:8792            # juge : partie juste, erreur défaite, erreur utilisée, dé oublié, atelier libre
+node tests/lab-juge-2.cjs http://127.0.0.1:8792          # pareil pour prim, kruskal, wilson, eller, division (+ geste typique fait de travers)
 node tests/lab-pages.cjs http://127.0.0.1:8792 /tmp/cap  # chaque page de chaque livre, 3 tailles, erreurs console + captures
 ```
