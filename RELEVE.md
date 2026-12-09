@@ -21,6 +21,9 @@ Site : https://clementcarre-bionomeex.github.io/exploratheque/ (dépôt public C
 - [x] Labyrinthes : Prim, Kruskal, Wilson, Eller, division (fusionné 09/12), tests/lab-juge-2.cjs
 - [x] Labyrinthes bizarres (fusionné 09/12) : automate + 4 réparations, Hilbert, fractal, tressé, unicursal ; tests/lab-bizarres.cjs
 
+- [x] Rayon Villes (fusionné 09/12) : 8 livres (relier, moins-de-fil, panne, chemin-court, grand-tour, carrefour, sans-lever, atelier) ; tests/villes-check.mjs, villes-pages.cjs
+- [x] Ateliers à blocs refaits en lignes empilées (dés + labyrinthes), zoom, replier, toucher pour poser
+
 ## Passe de finition (demandée par Clément le 09/12, à faire APRÈS les activités)
 - [x] Lien vers la bibliothèque dans chaque application : bouton « 📚 Bibliothèque » en haut, « 📚 Autre activité » à la dernière page, bouton rond 📚 quand l'appli est agrandie, bouton en bas à gauche dans l'Atelier de chimie.
 - [ ] Atelier à blocs des labyrinthes : même retour possible que pour les dés (« où sont les blocs ? ») ; son menu a des catégories, dont une dynamique (boîtes) qui empêche le menu toujours ouvert tel quel.
