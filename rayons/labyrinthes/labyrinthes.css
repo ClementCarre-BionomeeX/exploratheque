@@ -1,1 +1,118 @@
-/* Styles du rayon labyrinthes */
+/* Styles du rayon labyrinthes (boîte à outils dans rayons/labyrinthes/boite/) */
+
+.rayon-labyrinthes {
+  /* couleurs des familles (colorier, familles qui fusionnent) */
+  --fam-0: #ffd7a8; --fam-1: #bfe3c4; --fam-2: #c9d8f5; --fam-3: #f6c6d7;
+  --fam-4: #fff0a0; --fam-5: #d9c9f0; --fam-6: #b8ece6; --fam-7: #f3d1b5;
+  --fam-8: #dfeeb0; --fam-9: #f0c0c0; --fam-10: #c4e0f0; --fam-11: #e6d8c0;
+  --lab-case: #fffdf7;
+  --lab-visite: #ece4d2;
+  --lab-mur: var(--encre);
+}
+/* la page de droite devient un « conteneur » : le plateau se règle sur sa hauteur */
+.rayon-labyrinthes .page-droite { container-type: size; }
+
+/* ---------- L'établi ---------- */
+.etabli { display: flex; flex-direction: column; gap: 8px; }
+.etabli-haut { display: flex; justify-content: space-between; align-items: baseline; gap: .6em; flex-wrap: wrap; min-height: 1.6em; }
+.etabli-titre { font-family: var(--police-titre); font-weight: 800; font-size: 1.15rem; color: var(--bois-fonce); }
+.etabli-info { color: var(--encre-douce); font-weight: 700; }
+.etabli-corps { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.etabli-cote { flex: 0 1 170px; display: flex; flex-direction: column; gap: 8px; min-width: 150px; }
+.etabli-barre { gap: .45em; }
+.etabli-barre > .rangee { gap: .45em; }
+.etabli-barre .film-compte { font-weight: 800; color: var(--encre-douce); min-width: 4.5em; text-align: center; }
+.etabli-barre button.valider { font-size: 1.02em; }
+
+/* ---------- Le plateau ---------- */
+.lab-plateau { flex: 1 1 300px; min-width: 240px; max-width: max(260px, calc(100cqh - 200px)); }
+.lab-svg { width: 100%; height: auto; display: block; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.lab-svg .case { fill: var(--lab-case); }
+.lab-svg .case.visitee { fill: var(--lab-visite); }
+.lab-svg .mur { stroke: var(--lab-mur); stroke-width: 4; stroke-linecap: round; }
+.lab-svg .mur-casse { stroke: var(--trait); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.lab-svg .bord { fill: none; stroke: var(--lab-mur); stroke-width: 5; }
+.lab-svg .poteau { fill: var(--bois-fonce); }
+.lab-svg .axe { font: 700 13px var(--police-texte); fill: var(--encre-douce); text-anchor: middle; }
+.lab-svg .numero { font: 800 17px var(--police-titre); fill: var(--encre); text-anchor: middle; pointer-events: none; }
+.lab-svg .rang { font: 800 11px var(--police-texte); fill: var(--accent); text-anchor: middle; pointer-events: none; }
+.lab-svg .pion { fill: var(--accent); stroke: #fff; stroke-width: 3; }
+.lab-svg .fil { fill: none; stroke: var(--rose); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.lab-svg .fleche { stroke: var(--violet); stroke-width: 3.5; stroke-linecap: round; }
+.lab-svg .pointe { fill: var(--violet); }
+.lab-svg .dans-liste { fill: none; stroke: var(--attention); stroke-width: 3; stroke-dasharray: 5 3; }
+.lab-svg .surb { fill: none; stroke-width: 4; }
+.lab-svg .surb-bon { stroke: var(--bon); fill: rgba(46, 139, 87, .18); }
+.lab-svg .surb-erreur { stroke: var(--erreur); fill: rgba(192, 57, 43, .2); }
+.lab-svg .surb-attention { stroke: var(--attention); fill: rgba(208, 122, 0, .15); }
+.lab-svg .surb-choix { stroke: var(--accent); stroke-dasharray: 6 4; fill: rgba(47, 109, 181, .1); }
+.lab-svg .surb-boucle { stroke: var(--erreur); fill: rgba(192, 57, 43, .28); }
+.lab-svg .surb-loin { stroke: var(--violet); stroke-dasharray: 4 3; fill: rgba(125, 79, 179, .22); }
+.lab-svg .mur-surb { stroke-width: 9; stroke-linecap: round; opacity: .85; }
+.lab-svg .mur-surb.surb-bon { stroke: var(--bon); fill: none; }
+.lab-svg .mur-surb.surb-erreur { stroke: var(--erreur); fill: none; }
+.lab-svg .mur-surb.surb-attention { stroke: var(--attention); fill: none; }
+.lab-svg .mur-surb.attendu { stroke-dasharray: 6 6; }
+.lab-svg .touche-mur, .lab-svg .touche-case { fill: transparent; cursor: pointer; }
+.lab-svg .touche-mur:hover { fill: rgba(47, 109, 181, .12); }
+.lab-svg .touche-case:hover { fill: rgba(47, 109, 181, .1); }
+
+/* ---------- Les dés ---------- */
+.de {
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "titre titre" "face legende" "bouton bouton";
+  gap: 2px 8px; align-items: center;
+  background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: 6px 8px;
+}
+.de-titre { grid-area: titre; font-size: .82em; font-weight: 800; color: var(--encre-douce); }
+.de-face {
+  grid-area: face; width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--papier); border: 2px solid var(--bois-fonce); font: 800 1.45em var(--police-titre); color: var(--bois-fonce);
+}
+.de.vide .de-face { color: var(--trait); border-color: var(--trait); }
+.de.roule .de-face { transform: rotate(-8deg); }
+.de-legende { grid-area: legende; font-weight: 800; }
+.de-lancer { grid-area: bouton; margin-top: 4px; }
+.de.inactif { opacity: .7; }
+
+/* ---------- Pile, liste, compteur ---------- */
+.panneau { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: 6px 8px; }
+.panneau-titre { font-size: .82em; font-weight: 800; color: var(--encre-douce); margin-bottom: 3px; }
+.pile-corps { display: flex; flex-direction: column; gap: 3px; }
+.pile-case { background: #fde4ef; border: 2px solid var(--rose); border-radius: 6px; padding: 0 .5em; font-weight: 800; }
+.pile-case.haut { background: var(--rose); color: #fff; }
+.pile-case small { font-weight: 600; }
+.pile-plus, .pile-vide { color: var(--encre-douce); font-style: italic; font-size: .9em; }
+.liste-corps { display: flex; flex-wrap: wrap; gap: 4px; }
+.liste-case { background: var(--attention-doux); border: 2px solid var(--attention); border-radius: 6px; padding: 0 .45em; font-weight: 800; }
+.compteur-ligne { display: flex; justify-content: space-between; gap: .5em; }
+.compteur-ligne b { font-family: var(--police-titre); font-size: 1.2em; }
+.compteur-verdict { font-weight: 800; font-size: .9em; }
+.compteur[data-etat="juste"] { border-color: var(--bon); background: var(--bon-doux); }
+.compteur[data-etat="trop"] .compteur-verdict { color: var(--erreur); }
+.compteur[data-etat="manque"] .compteur-verdict { color: var(--attention); }
+
+/* ---------- Verdict ---------- */
+.verdict-libre { display: flex; flex-direction: column; gap: 4px; }
+.verdict-libre .ligne { display: flex; gap: .5em; align-items: baseline; }
+.lab-outils { display: flex; flex-wrap: wrap; gap: 6px; }
+.lab-outils button { min-width: 44px; }
+.pastille-couleur { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--bois-fonce); vertical-align: middle; }
+.lab-choix-couleurs { display: flex; flex-wrap: wrap; gap: 4px; }
+.lab-choix-couleurs button { min-width: 40px; padding: 0; display: grid; place-items: center; }
+.etabli .reglage { display: flex; gap: .4em; align-items: center; flex-wrap: wrap; }
+
+/* Texte des livres */
+.texte .regle { font-family: var(--police-titre); font-size: 1.15em; font-weight: 800; color: var(--bois-fonce); }
+.texte .etapes-algo { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .5em .8em .5em 2em; }
+.bulle .tirage { color: var(--accent); }
+
+/* Tablette en portrait : le côté passe sous le plateau, en rangée */
+@media (orientation: portrait) and (max-width: 1100px), (max-width: 760px) {
+  .etabli-cote { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; }
+  .etabli-cote > * { flex: 1 1 150px; }
+  .lab-plateau { max-width: max(260px, calc(100cqh - 280px)); margin: 0 auto; }
+}
+
+/* les boutons verts gardent leur couleur au survol (le survol commun les blanchit) */
+.rayon-labyrinthes button.vert:hover:not(:disabled) { background: #36a066; }
+.etabli-cote:empty { display: none; }

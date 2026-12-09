@@ -9,10 +9,10 @@ export default {
       { id: 'secret', titre: 'Le secret des labyrinthes parfaits', couleur: '#1f5e43', icone: '🗝️', bientot: true },
     ] },
     { titre: 'Les méthodes, de la plus simple à la plus difficile', livres: [
-      { id: 'arbre-binaire', titre: 'L\'arbre binaire', couleur: '#3a8f5f', bientot: true },
-      { id: 'sidewinder', titre: 'Le serpentin', couleur: '#4b9a6a', bientot: true },
+      { id: 'arbre-binaire', titre: 'L\'arbre binaire', couleur: '#3a8f5f' },
+      { id: 'sidewinder', titre: 'Le serpentin', couleur: '#4b9a6a' },
       { id: 'aldous-broder', titre: 'La promenade au hasard', couleur: '#2f7d70', bientot: true },
-      { id: 'backtracker', titre: 'Le fil d\'Ariane', couleur: '#2a6f5a', bientot: true },
+      { id: 'backtracker', titre: 'Le fil d\'Ariane', couleur: '#2a6f5a' },
       { id: 'chasse-et-tue', titre: 'Chasse et tue', couleur: '#5a8a3a', bientot: true },
       { id: 'prim', titre: 'La tache qui pousse', couleur: '#3d7a3d', bientot: true },
       { id: 'kruskal', titre: 'Les familles qui fusionnent', couleur: '#2f6a4f', bientot: true },
