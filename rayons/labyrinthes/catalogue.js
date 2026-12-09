@@ -25,7 +25,7 @@ export default {
       { id: 'hilbert', titre: 'La courbe de Hilbert', couleur: '#6a5a8a' },
       { id: 'fractal', titre: 'Le labyrinthe fractal', couleur: '#5a4a7a' },
       { id: 'tresse', titre: 'Le labyrinthe tressé', couleur: '#7a4a5a' },
-      { id: 'unicursal', titre: 'Le labyrinthe à un seul chemin', couleur: '#8a5a3a', bientot: true },
+      { id: 'unicursal', titre: 'Le labyrinthe à un seul chemin', couleur: '#8a5a3a' },
     ] },
     { titre: 'Ateliers', livres: [
       { id: 'atelier-libre', titre: 'Atelier libre', couleur: '#2b4f3f', gros: true, icone: '🛠️' },
