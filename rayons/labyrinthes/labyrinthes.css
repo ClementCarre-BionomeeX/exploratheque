@@ -135,3 +135,39 @@
 
 /* ---------- Calque : un labyrinthe modèle dessiné en grand par-dessus (fractal, doublé) ---------- */
 .lab-svg .calque { stroke: var(--erreur); stroke-width: 13; stroke-linecap: round; opacity: .5; fill: none; pointer-events: none; }
+
+/* ---------- Labyrinthes en cellules (automate) ---------- */
+.cel-svg .cel-sol { fill: var(--lab-case); }
+.cel-svg .cel-mur { fill: var(--lab-mur); }
+.cel-svg .cel-ne { fill: #e0a91b; }
+.cel-svg .cel-bord { fill: none; stroke: var(--trait); stroke-width: .6; }
+.cel-svg .surb { stroke-width: 1.3; }
+.cel-svg .surb-bon { fill: rgba(46, 139, 87, .55); }
+.cel-svg .surb-loin { stroke-dasharray: 2 1; fill: rgba(125, 79, 179, .45); }
+.cel-svg .surb-boucle { fill: rgba(192, 57, 43, .45); }
+.cel-svg .surb-attention { fill: rgba(208, 122, 0, .5); }
+.cel-svg .cel-voisin { fill: rgba(47, 109, 181, .18); stroke: var(--accent); stroke-width: 1.2; }
+.cel-svg .cel-voisin.mur { fill: rgba(208, 122, 0, .55); stroke: var(--attention); }
+.cel-svg .cel-centre { fill: none; stroke: var(--erreur); stroke-width: 2; }
+.cel-svg .cel-fil { stroke-width: 3.2; opacity: .9; }
+.cel-svg .cel-porte { font: 800 8px var(--police-texte); fill: var(--bon); text-anchor: middle; }
+.cel-dessous { display: flex; flex-direction: column; gap: 6px; }
+.cel-dessous:empty { display: none; }
+.cel-dessous .rangee { gap: 4px; flex-wrap: wrap; align-items: center; }
+.regle-ligne { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.regle-ligne .regle-nom { font-weight: 800; min-width: 6.5em; color: var(--bois-fonce); }
+.regle-ligne button { min-width: 40px; padding: .1em .3em; font-weight: 800; }
+.regle-ligne button[aria-pressed="true"] { background: var(--bois-fonce); color: #fff; }
+.mesures-corps { display: flex; flex-direction: column; gap: 2px; font-size: .92em; }
+.mesure { display: flex; justify-content: space-between; gap: .5em; }
+.mesure.ko b { color: var(--erreur); }
+.mesure.ok b { color: var(--bon); }
+.etabli-cellules .petit-lab { max-width: 170px; }
+.etabli-cellules .petit-lab .lab-plateau { min-width: 0; max-width: 170px; }
+.etabli-cellules.avec-reglages .lab-plateau { max-width: max(240px, calc(100cqh - 330px)); }
+@media (orientation: portrait) and (max-width: 1100px), (max-width: 760px) {
+  .etabli-cellules.avec-reglages .lab-plateau { max-width: max(300px, calc(100cqh - 420px)); }
+}
+@media (orientation: portrait) and (max-width: 1100px), (max-width: 760px) {
+  .etabli-cellules .lab-plateau { max-width: max(280px, calc(100cqh - 380px)); }
+}
