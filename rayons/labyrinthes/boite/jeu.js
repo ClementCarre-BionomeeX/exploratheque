@@ -8,7 +8,7 @@
 //     decor: (plateau) => ({ … }),                       // voir dessin.js
 //     geste(plateau, a, b) { return { type: 'casser', a, b } },  // toucher un mur → action (ou null)
 //     gesteCase(plateau, i) { … },                       // toucher une case (facultatif)
-//     boutons: [{ texte: '↩ Reculer', action: (plateau) => ({ type: 'reculer' }) }],
+//     boutons: [{ texte: '↩ Reculer', action: (plateau, jeu) => ({ type: 'reculer' }) }],  // jeu.etabli.des.direction.valeur…
 //     sauvegarde: 'jeu',                                 // clé livre.garder (facultatif)
 //   });
 //   zone.append(j.el);  j.reprendre();
@@ -48,7 +48,7 @@ export function creerJeu(cfg) {
 
   const boutonsMethode = (cfg.boutons || []).map((b) => el('button', {
     class: b.classe || '',
-    onclick: () => { if (etat === 'jeu') { const a = b.action(plateau); if (a) noter(a); } },
+    onclick: () => { if (etat === 'jeu') { const a = b.action(plateau, j); if (a) noter(a); } },
   }, b.texte));
   const btnAnnuler = el('button', { onclick: () => { journal.annuler(); sauver(); reconstruire(); } }, '↶ Annuler');
   let confirmer = null;
@@ -163,7 +163,7 @@ export function creerJeu(cfg) {
   }
 
   const j = {
-    el: etabli.el, etabli, journal,
+    el: etabli.el, etabli, journal, colonnes: cfg.colonnes, lignes: cfg.lignes,
     get plateau() { return plateau; },
     get etat() { return etat; },
     get verdict() { return verdict; },

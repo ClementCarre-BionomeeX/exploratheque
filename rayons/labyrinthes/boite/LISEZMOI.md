@@ -19,7 +19,7 @@ Lire d'abord `ECRIRE-UN-LIVRE.md` à la racine du dépôt. Modules ES, sans dép
 | `jeu.js` | `creerJeu()` : « À toi de jouer » + bouton « J'ai terminé — Valide mon labyrinthe » + ralenti + arrêt sur l'erreur |
 | `atelier.js` | `creerAtelier()` : atelier libre (outils au choix, tous les dés, familles, validation du résultat) |
 | `livre-methode.js` | `livreMethode(cfg)` : fabrique un livre en 4 parties ; `animerDemo()` |
-| `methodes/*.js` | les méthodes de référence : `arbre-binaire`, `sidewinder`, `backtracker`, `familles` (= Kruskal) |
+| `methodes/*.js` | les méthodes de référence : `arbre-binaire`, `sidewinder`, `backtracker`, `aldous-broder`, `chasse-et-tue`, `familles` (= Kruskal, prête pour le livre kruskal) |
 
 ## Écrire une méthode (`methodes/<id>.js`)
 
@@ -48,7 +48,7 @@ Règles d'or :
 ### Vocabulaire des actions (pour l'atelier à blocs aussi)
 
 `casser {a,b}` casser le mur entre · `fermer {a,b}` · `aller {c}` · `marquer {c}` · `colorier {c, couleur}` · `numeroter {c, n}` · `empiler {c}` · `depiler` · `ajouter {c}` (liste) · `retirer {c}` · `vider` · `fin` · `de {de, valeur, faces}`.
-Gestes composés propres aux méthodes : `avancer {a,b}` et `reculer` (backtracker), `garder {a,b}` (familles).
+Gestes composés propres aux méthodes : `avancer {a,b}` et `reculer` (backtracker), `avancer` + `aller {c}` sans casser (aldous-broder), `chasser {a,b}` (chasse-et-tue), `garder {a,b}` (familles). Un bouton de méthode reçoit `action(plateau, jeu)` : `jeu.etabli.des.direction.valeur` donne le dernier lancer.
 Mots à garder dans les textes : case de départ, case au hasard, case courante, voisins non visités, voisins d'une autre couleur, aller, casser le mur entre, colorier, marquer, numéroter, pile, liste, prendre au hasard.
 
 ## Écrire le livre (`livres/<id>.js`)

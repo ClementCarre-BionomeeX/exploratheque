@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 
 const base = process.argv[2] || 'http://127.0.0.1:8792';
-const methodes = (process.argv[3] || 'arbre-binaire,sidewinder,backtracker,libre').split(',');
+const methodes = (process.argv[3] || 'arbre-binaire,sidewinder,backtracker,aldous-broder,chasse-et-tue,libre').split(',');
 let echecs = 0;
 const ok = (cond, msg) => { console.log(`${cond ? '  ✔' : '  ✘'} ${msg}`); if (!cond) echecs++; };
 
@@ -26,7 +26,7 @@ const attendue = (p, id) => p.evaluate(async (id) => {
   const { prochaineEtape } = await import('./rayons/labyrinthes/boite/juge.js');
   const m = (await import(`./rayons/labyrinthes/boite/methodes/${id}.js`)).default;
   const j = window.livre.app.jeu;
-  return prochaineEtape(m, 5, 5, j.journal.entrees);
+  return prochaineEtape(m, j.colonnes, j.lignes, j.journal.entrees);
 }, id);
 
 const cleMur = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
@@ -34,6 +34,7 @@ async function toucherMur(p, a, b) { await p.click(`.vue-jeu [data-mur="${cleMur
 async function faire(p, e) {
   if (e.type === 'de') await p.click(`.vue-jeu .de-${e.de} .de-lancer`);
   else if (e.type === 'reculer') await p.click('.vue-jeu button.reculer');
+  else if (e.type === 'aller') await p.click('.vue-jeu button.aller');
   else await toucherMur(p, e.a, e.b);
 }
 async function jouerJuste(p, id, max = 400) {
