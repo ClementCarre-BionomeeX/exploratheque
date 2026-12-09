@@ -25,66 +25,122 @@ const { chromium } = require('playwright');
     // 1. Le programme de départ : 2D6, somme
     vrai('départ : ligne 2D6 : somme', (await texte('.atelier-ligne')) === '2D6 : somme', await texte('.atelier-ligne'));
 
-    // 2. Construire un programme AVEC LES BLOCS (API Blockly, comme un glisser-déposer) : 3D6 petit + grand − moyen
+    // 2. Construire un programme AVEC LES BLOCS (API Blockly) : 3D6, trois lignes empilées petit + grand − moyen
     await p.evaluate(() => {
       const ws = window.livre.app.ws;
       const prog = ws.getTopBlocks(false).find((x) => x.type === 'prog');
-      const de = prog.getInputTargetBlock('DES');
-      de.setFieldValue(3, 'N');
-      const ancien = prog.getInputTargetBlock('RESULTAT'); ancien.dispose(false);
-      const nouveau = (type, champs = {}) => {
-        const x = ws.newBlock(type);
-        for (const [k, v] of Object.entries(champs)) x.setFieldValue(v, k);
-        x.initSvg(); x.render();
-        if (x.getInput('L')) { const t = ws.newBlock('l_tous'); t.setShadow(true); t.initSvg(); t.render(); x.getInput('L').connection.connect(t.outputConnection); }
-        return x;
-      };
-      const moins = nouveau('n_op', { OP: '−' });
-      const plus = nouveau('n_op', { OP: '+' });
-      plus.getInput('A').connection.connect(nouveau('n_reduire', { F: 'petit' }).outputConnection);
-      plus.getInput('B').connection.connect(nouveau('n_reduire', { F: 'grand' }).outputConnection);
-      moins.getInput('A').connection.connect(plus.outputConnection);
-      moins.getInput('B').connection.connect(nouveau('n_reduire', { F: 'milieu' }).outputConnection);
-      prog.getInput('RESULTAT').connection.connect(moins.outputConnection);
+      prog.getInputTargetBlock('DES').setFieldValue(3, 'N');
+      prog.getInputTargetBlock('ETAPES').dispose(false);
+      const ligne = (verbe, quoi) => { const x = ws.newBlock('etape'); x.setFieldValue(verbe, 'VERBE'); x.setFieldValue(quoi, 'QUOI'); x.initSvg(); x.render(); return x; };
+      const l1 = ligne('prendre', 'petit'), l2 = ligne('ajouter', 'grand'), l3 = ligne('enlever', 'milieu');
+      l2.nextConnection.connect(l3.previousConnection);
+      l1.nextConnection.connect(l2.previousConnection);
+      prog.getInput('ETAPES').connection.connect(l1.previousConnection);
     });
     await attendre();
     vrai('blocs construits : ligne « 3D6 : petit + grand − moyen »', (await texte('.atelier-ligne')) === '3D6 : petit + grand − moyen', await texte('.atelier-ligne'));
     const lecture = await texte('.atelier-lecture');
-    vrai('lecture en français', lecture.includes('On lance 3 dés à 6 faces') && lecture.includes('le plus petit dé plus le plus grand dé moins le dé du milieu'), lecture);
+    vrai('lecture en français, comme une recette', lecture.includes('On lance 3 dés à 6 faces') && lecture.includes('je prends le plus petit dé, puis j\'ajoute le plus grand dé, puis j\'enlève le dé du milieu'), lecture);
     const resume = await texte('.atelier-resume');
     vrai('216 cas, de 1 à 6, moyenne 7/2', resume.includes('216 cas') && resume.includes('de 1 à 6') && /Moyenne exacte : 7\s*2 ≈ 3,5/.test(resume), resume);
     const puce = async (v) => texte(`.puce-chance[data-v="${v}"]`);
     vrai('chance de 3 = 13/54 ≈ 24,1 %', /^3\s*13\s*54 ≈ 24,1 %$/.test(await puce(3)), await puce(3));
+    vrai('chance de 4 = 13/54 ≈ 24,1 %', /^4\s*13\s*54 ≈ 24,1 %$/.test(await puce(4)), await puce(4));
     vrai('chance de 1 = 2/27 ≈ 7,4 %', /^1\s*2\s*27 ≈ 7,4 %$/.test(await puce(1)), await puce(1));
     vrai('petites grilles : 6 grilles de 36 cases', (await p.$$eval('.cas-grille', (x) => x.length)) === 6 && (await p.$$eval('.cas-grille td', (x) => x.length)) === 216);
     await p.click('.puce-chance[data-v="3"]');
     vrai('toucher 3 allume 52 cases', (await p.$$eval('.cas-grille td.surligne', (x) => x.length)) === 52);
+    vrai('aucun trou rond : aucun bloc n\'a d\'entrée « valeur »', await p.evaluate(() => {
+      const B = window.Blockly; const ws = window.livre.app.ws;
+      const tous = [...ws.getAllBlocks(false), ...ws.getFlyout().getWorkspace().getAllBlocks(false)];
+      return tous.length > 10 && tous.every((b) => !b.outputConnection && b.inputList.every((i) => i.type !== B.inputs.inputTypes.VALUE));
+    }));
 
-    // 3. Glisser-déposer réel : un bloc « 1 × D20 » du menu sous les dés
-    await p.$eval('.atelier-espace', (e) => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(200); // menu toujours ouvert
-    await p.waitForTimeout(300);
-    const cible = await p.evaluate(() => {
+    // 3. Glisser-déposer réel : la ligne « j'ajoute le plus grand dé » de la réserve, SOUS la dernière ligne
+    await p.$eval('.atelier-espace', (e) => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
+    const pos = await p.evaluate(() => {
       const ws = window.livre.app.ws;
-      const de = ws.getTopBlocks(false).find((x) => x.type === 'prog').getInputTargetBlock('DES');
-      const r = de.getSvgRoot().getBoundingClientRect();
-      return { x: r.left + 8, y: r.bottom + 4 };
+      const etapes = ws.getTopBlocks(false).find((x) => x.type === 'prog').getInputTargetBlock('ETAPES');
+      let der = etapes; while (der.getNextBlock()) der = der.getNextBlock();
+      const r = der.getSvgRoot().getBoundingClientRect();
+      const m = ws.getFlyout().getWorkspace().getTopBlocks(true).find((b) => b.type === 'etape' && b.getFieldValue('VERBE') === 'ajouter' && b.getFieldValue('QUOI') === 'grand');
+      const s = m.getSvgRoot().getBoundingClientRect();
+      return { cible: { x: r.left, y: r.bottom }, source: { x: s.left, y: s.top, w: s.width, h: s.height }, haut: innerHeight };
     });
-    const blocs = await p.$$('.blocklyFlyout .blocklyDraggable');
-    const source = await blocs[1].boundingBox(); // 2e bloc du menu : 1 × D20
-    await p.mouse.move(source.x + source.width / 2, source.y + 8);
+    vrai('la ligne à glisser est visible dans la réserve', pos.source.y > 0 && pos.source.y + pos.source.h < pos.haut, JSON.stringify(pos));
+    await p.mouse.move(pos.source.x + 8, pos.source.y + pos.source.h / 2);
     await p.mouse.down();
-    await p.mouse.move(source.x + source.width / 2 + 80, source.y + 8, { steps: 5 }); // d'abord vers la droite : sinon le menu défile
-    await p.mouse.move(cible.x - 8 + source.width / 2, cible.y + 4, { steps: 12 }); // le coin du bloc tiré arrive sous le dé
+    await p.mouse.move(pos.source.x + 90, pos.source.y + pos.source.h / 2, { steps: 5 }); // d'abord vers la droite : sinon la réserve défile
+    await p.mouse.move(pos.cible.x + 12, pos.cible.y + 14, { steps: 12 }); // le haut-gauche du bloc tiré arrive sous la dernière ligne
     await p.mouse.up();
     await attendre();
-    if (process.env.DEBUG) { console.log('blocs', await p.evaluate(() => window.livre.app.ws.getAllBlocks(false).map((x) => x.type).join(','))); console.log('source', source, 'cible', cible); await p.screenshot({ path: process.env.DEBUG }); }
-    vrai('glisser un D20 : ligne « 3D6 + D20 : … »', (await texte('.atelier-ligne')).startsWith('3D6 + D20 :'), await texte('.atelier-ligne'));
+    if (process.env.DEBUG) await p.screenshot({ path: process.env.DEBUG });
+    vrai('glisser une ligne sous une autre : « 3D6 : petit + grand − moyen + grand »', (await texte('.atelier-ligne')) === '3D6 : petit + grand − moyen + grand', await texte('.atelier-ligne'));
+
+    // 3b. Toucher pour poser : le « si il y a un double » va au bout de Résultat ; on touche le « si »,
+    //     puis « je multiplie par le nombre 2 » va DANS son « alors »
+    await p.evaluate(() => window.livre.app.charger({ des: [{ n: 2, faces: 6 }], relances: [], etapes: [{ t: 'calc', verbe: 'prendre', quoi: { f: 'somme' } }] }));
+    await attendre();
+    const toucherReserve = async (filtre) => {
+      const ou = () => p.evaluate((f) => {
+        const ws = window.livre.app.ws;
+        const fly = ws.getFlyout();
+        const b = fly.getWorkspace().getTopBlocks(true).find((x) => x.type === f.type && Object.entries(f.champs).every(([k, v]) => String(x.getFieldValue(k)) === String(v)));
+        const s = b.getSvgRoot().getBoundingClientRect(), r = fly.svgGroup_.getBoundingClientRect();
+        return { x: s.left + Math.min(s.width / 2, 120), y: s.top + Math.min(12, s.height / 2), haut: s.top, bas: s.bottom, rHaut: r.top, rBas: r.bottom, rx: r.left + r.width / 2 };
+      }, filtre);
+      let r = await ou();
+      // la réserve défile à la molette jusqu'à montrer le bloc
+      for (let i = 0; i < 30 && (r.bas > r.rBas - 10 || r.haut < r.rHaut + 10); i++) {
+        await p.mouse.move(r.rx, (r.rHaut + r.rBas) / 2);
+        await p.mouse.wheel(0, r.bas > r.rBas - 10 ? 120 : -120);
+        await p.waitForTimeout(80);
+        r = await ou();
+      }
+      if (process.env.DEBUG) console.log('toucher', JSON.stringify(r));
+      await p.mouse.click(r.x, r.y);
+      await attendre();
+      if (process.env.DEBUG) await p.screenshot({ path: process.env.DEBUG });
+    };
+    await toucherReserve({ type: 'si', champs: { GAUCHE: 'double' } });
+    vrai('toucher « si » : posé au bout de Résultat', (await texte('.atelier-ligne')) === '2D6 : somme ; si double alors []', await texte('.atelier-ligne'));
+    const coinSi = await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); const r = b.getSvgRoot().getBoundingClientRect(); return { x: r.left + 6, y: r.top + 30 }; });
+    await p.mouse.click(coinSi.x, coinSi.y);
+    await p.waitForTimeout(500); // pas de double toucher
+    await toucherReserve({ type: 'etape', champs: { VERBE: 'multiplier', QUOI: 'nombre' } });
+    vrai('toucher une ligne avec le « si » choisi : elle va dans « alors »', (await texte('.atelier-ligne')) === '2D6 : somme ; si double alors [× 2]', await texte('.atelier-ligne'));
+    vrai('double qui compte double : 24 = 1/36', /^24\s*1\s*36/.test(await puce(24)), await puce(24));
+
+    // 3c. Gros boutons + et −
+    const echelle = () => p.evaluate(() => window.livre.app.ws.scale);
+    const e0 = await echelle();
+    await p.click('[data-zoom="plus"]'); await p.waitForTimeout(400);
+    const e1 = await echelle();
+    await p.click('[data-zoom="moins"]'); await p.click('[data-zoom="moins"]'); await p.waitForTimeout(400);
+    const e2 = await echelle();
+    vrai(`zoom : + grossit, − rapetisse (${e0} → ${e1} → ${e2})`, e1 > e0 && e2 < e1, `${e0} ${e1} ${e2}`);
+    const bouton = await p.$('[data-zoom="plus"]'); const bb = await bouton.boundingBox();
+    vrai('boutons de zoom assez gros pour le doigt', bb.height >= 40 && (await texte('[data-zoom="plus"]')).includes('Plus gros'));
+    await p.click('[data-zoom="voir"]'); await p.waitForTimeout(300);
+
+    // 3d. Replier : le bouton ▾ du « si », puis toucher pour rouvrir ; toucher deux fois vite replie aussi
+    const replie = () => p.evaluate(() => window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si').isCollapsed());
+    const btn = await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); const r = b.getField('REPLIER').getSvgRoot().getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await p.mouse.click(btn.x, btn.y); await attendre();
+    vrai('bouton ▾ : le « si » est replié', await replie());
+    vrai('replié, la règle ne change pas', (await texte('.atelier-ligne')) === '2D6 : somme ; si double alors [× 2]', await texte('.atelier-ligne'));
+    const coin2 = await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); const r = b.getSvgRoot().getBoundingClientRect(); return { x: r.left + 10, y: r.top + r.height / 2 }; });
+    await p.mouse.click(coin2.x, coin2.y); await p.waitForTimeout(600);
+    vrai('toucher un bloc replié le rouvre', !(await replie()));
+    const coin3 = await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); const r = b.getSvgRoot().getBoundingClientRect(); return { x: r.left + 6, y: r.top + 30 }; });
+    await p.mouse.click(coin3.x, coin3.y); await p.waitForTimeout(120); await p.mouse.click(coin3.x, coin3.y); await attendre();
+    vrai('toucher deux fois vite replie', await replie());
 
     // 4. Les « Montre-moi » : 4D6 sans le plus petit, moyenne 15869/1296 ≈ 12,24
     await p.evaluate(() => window.livre.allerA(4));
     await p.click('.texte button[data-prog="quatreD6"]');
     await attendre();
-    vrai('4D6 : ligne « 4D6 : somme(3 grands) »', (await texte('.atelier-ligne')) === '4D6 : somme(3 grands)', await texte('.atelier-ligne'));
+    vrai('4D6 : ligne « 4D6 : garde 3 grands ; somme »', (await texte('.atelier-ligne')) === '4D6 : garde 3 grands ; somme', await texte('.atelier-ligne'));
     const r4 = await texte('.atelier-resume');
     vrai('4D6 sans le plus petit : 1 296 cas, moyenne 15 869/1 296 ≈ 12,24', /1\s296 cas/.test(r4) && /15\s869\s*1\s296 ≈ 12,24/.test(r4), r4);
     vrai('trop de dés pour un tableau', (await texte('.atelier-cas')).includes('trop pour les dessiner'));
@@ -100,13 +156,13 @@ const { chromium } = require('playwright');
     vrai('simulation : 100 lancers', (await texte('.sim-compteur')).startsWith('100'), await texte('.sim-compteur'));
 
     // 6. Trop de cas : 9 D6 avec le dé du milieu
-    await p.evaluate(() => window.livre.app.charger({ des: [{ n: 9, faces: 6 }], relances: [], resultat: { t: 'reduire', f: 'milieu', l: { t: 'tous' } } }));
+    await p.evaluate(() => window.livre.app.charger({ des: [{ n: 9, faces: 6 }], relances: [], etapes: [{ t: 'calc', verbe: 'prendre', quoi: { f: 'milieu' } }] }));
     await attendre();
     vrai('trop de cas : message gentil', (await texte('.atelier-erreur')).includes('c\'est trop pour l\'atelier'), await texte('.atelier-erreur'));
     // Bloc manquant
-    await p.evaluate(() => window.livre.app.charger({ des: [{ n: 2, faces: 6 }], relances: [], resultat: null }));
+    await p.evaluate(() => window.livre.app.charger({ des: [{ n: 2, faces: 6 }], relances: [], etapes: [] }));
     await attendre();
-    vrai('bloc manquant : message', (await texte('.atelier-erreur')).includes('Il manque un bloc après « Résultat »'), await texte('.atelier-erreur'));
+    vrai('bloc manquant : message', (await texte('.atelier-erreur')).includes('Il manque une ligne sous « Résultat »'), await texte('.atelier-erreur'));
 
     // 7. Comparer : 3D6 contre 4D6 sans le plus petit
     await p.evaluate(() => window.livre.allerA(9));
@@ -129,20 +185,20 @@ const { chromium } = require('playwright');
       const ok = await p.evaluate((c) => !!window.livre.reussites()[c], cle);
       vrai(`défi ${cle} réussi`, ok, bulle);
     };
-    const T = { t: 'tous' };
-    const somme = { t: 'reduire', f: 'somme', l: T };
-    await defi(10, { des: [{ n: 3, faces: 3 }], relances: [], resultat: { t: 'op', op: '+', a: somme, b: { t: 'nombre', v: 1 } } }, 'sept');
+    const L = (verbe, f, pp) => ({ t: 'calc', verbe, quoi: pp === undefined ? { f } : { f, p: pp } });
+    const somme = L('prendre', 'somme');
+    const pr = (des, etapes, relances = []) => ({ des, relances, etapes });
+    await defi(10, pr([{ n: 3, faces: 3 }], [somme, L('ajouter', 'nombre', 1)]), 'sept');
     // un essai raté d'abord : 3D6
     await p.evaluate(() => window.livre.allerA(11));
-    await p.evaluate(() => window.livre.app.charger({ des: [{ n: 3, faces: 6 }], relances: [], resultat: { t: 'reduire', f: 'somme', l: { t: 'tous' } } }));
+    await p.evaluate((x) => window.livre.app.charger(x), pr([{ n: 3, faces: 6 }], [somme]));
     await attendre();
     await p.click('.texte button[data-action="verifier"]');
     vrai('défi quinze : 3D6 ne suffit pas', (await texte('.bulle')).includes('Il faut battre'), await texte('.bulle'));
-    await defi(11, { des: [{ n: 4, faces: 6 }], relances: [], resultat: { t: 'reduire', f: 'somme', l: { t: 'garder', k: 3, sens: 'grands', l: T } } }, 'quinze');
-    const d = (k) => ({ t: 'numero', k, l: T });
-    await defi(12, { des: [{ n: 2, faces: 6 }], relances: [], resultat: { t: 'si', c: { t: 'cmp', op: '≥', a: d(2), b: { t: 'nombre', v: 4 } }, a: { t: 'op', op: '+', a: d(1), b: { t: 'nombre', v: 6 } }, b: d(1) } }, 'douze');
-    await defi(13, { des: [{ n: 3, faces: 6 }], relances: [{ t: 'chaque', op: '≤', v: 2, fois: 1 }], resultat: somme }, 'duel');
-    await defi(14, { des: [{ n: 1, faces: 6 }], relances: [{ t: 'tout', c: { t: 'cmp', op: '<', a: { t: 'resultat' }, b: { t: 'nombre', v: 6 } }, fois: 3 }], resultat: somme }, 'six');
+    await defi(11, pr([{ n: 4, faces: 6 }], [{ t: 'garder', k: 3, sens: 'grands' }, somme]), 'quinze');
+    await defi(12, pr([{ n: 2, faces: 6 }], [L('prendre', 'numero', 1), { t: 'si', c: { t: 'cmp', a: { f: 'numero', p: 2 }, op: '≥', v: 4 }, alors: [L('ajouter', 'nombre', 6)], sinon: [] }]), 'douze');
+    await defi(13, pr([{ n: 3, faces: 6 }], [somme], [{ t: 'chaque', op: '≤', v: 2, fois: 1 }]), 'duel');
+    await defi(14, pr([{ n: 1, faces: 6 }], [somme], [{ t: 'tout', c: { t: 'cmp', a: { f: 'acc' }, op: '<', v: 6 }, fois: 3 }]), 'six');
 
     // 9. Toutes les pages, tous les boutons du texte
     const n = await p.evaluate(() => window.livre.pages.length);
@@ -173,8 +229,33 @@ const { chromium } = require('playwright');
       await Promise.all([p2.waitForNavigation(), lien.click()]);
       await p2.waitForFunction(() => document.querySelector('.atelier-ligne') && document.querySelector('.atelier-ligne').textContent.length > 0);
       await p2.waitForTimeout(300);
-      vrai('ouvert dans l\'atelier : 4D6 : somme(3 grands)', (await t2('.atelier-ligne')) === '4D6 : somme(3 grands)', await t2('.atelier-ligne'));
+      vrai('ouvert dans l\'atelier : 4D6 : garde 3 grands ; somme', (await t2('.atelier-ligne')) === '4D6 : garde 3 grands ; somme', await t2('.atelier-ligne'));
     }
+    // Le D100 et le D20 contre 3D6 : les classiques sont des piles de lignes
+    await p2.goto(`${base}/livre.html?l=probabilites/atelier-blocs&recette=d100`, { waitUntil: 'networkidle' });
+    await p2.waitForTimeout(400);
+    vrai('recette d100 : des lignes empilées, dont des « si »', await p2.evaluate(() => window.livre.app.ws.getAllBlocks(false).filter((b) => b.type === 'si').length === 3));
+
+    // 11. Le travail gardé avec l'ANCIEN atelier (blocs ronds emboîtés) : recopié en lignes, ou oublié gentiment
+    const ombre = (v = 0) => ({ shadow: { type: 'nombre', fields: { V: v } } });
+    const red = (F) => ({ type: 'n_reduire', fields: { F }, inputs: { L: { shadow: { type: 'l_tous' } } } });
+    const vieux = (resultat) => ({ blocks: { languageVersion: 0, blocks: [{ type: 'prog', x: 16, y: 16, deletable: false, inputs: {
+      DES: { block: { type: 'de', fields: { N: 3, FACES: '6' } } }, RESULTAT: { block: resultat } } }] } });
+    const pgmVieux = vieux({ type: 'n_op', fields: { OP: '−' }, inputs: { A: { ...ombre(), block: { type: 'n_op', fields: { OP: '+' }, inputs: { A: { ...ombre(), block: red('petit') }, B: { ...ombre(), block: red('grand') } } } }, B: { ...ombre(), block: red('milieu') } } });
+    const etVieux = vieux({ type: 'n_si', inputs: { C: { block: { type: 'b_logique', fields: { OP: 'et' }, inputs: {} } }, A: ombre(1), B: ombre(2) } });
+    await p2.goto(`${base}/livre.html?l=probabilites/atelier-blocs#p1`, { waitUntil: 'networkidle' });
+    await p2.waitForFunction(() => window.livre && window.livre.app && window.livre.app.ws);
+    await p2.evaluate(([a, b]) => { window.livre.garder('pileA', null); window.livre.garder('pileB', null); window.livre.garder('etatA', a); window.livre.garder('etatB', b); }, [pgmVieux, etVieux]);
+    await p2.reload({ waitUntil: 'networkidle' });
+    await p2.waitForFunction(() => document.querySelector('.atelier-ligne') && document.querySelector('.atelier-ligne').textContent.length > 0);
+    await p2.waitForTimeout(300);
+    vrai('ancien travail : règle A recopiée en lignes', (await t2('.atelier-ligne')) === '3D6 : petit + grand − moyen', await t2('.atelier-ligne'));
+    const mot = await t2('.atelier-bandeau');
+    vrai('ancien travail : petit mot gentil (A recopiée, B repart de zéro)', mot.includes('règle A a été recopiée') && mot.includes('règle B utilisait des blocs qui n\'existent plus'), mot);
+    vrai('ancien travail : plus de vieille clé', await p2.evaluate(() => window.livre.lire('etatA', null) === null && window.livre.lire('etatB', null) === null));
+    await p2.reload({ waitUntil: 'networkidle' });
+    await p2.waitForTimeout(500);
+    vrai('rechargé : la règle recopiée est gardée, sans nouveau mot', (await t2('.atelier-ligne')) === '3D6 : petit + grand − moyen' && (await p2.$eval('.atelier-bandeau', (x) => x.classList.contains('cache'))), await t2('.atelier-ligne'));
     await p2.close();
   } finally {
     await b.close();
