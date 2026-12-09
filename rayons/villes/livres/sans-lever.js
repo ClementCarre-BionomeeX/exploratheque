@@ -71,7 +71,7 @@ function filmEuler(carte) {
 
 const VERDICTS = {
   boucle: 'c\'est possible, en partant de n\'importe où, et on revient au départ',
-  chemin: 'c\'est possible, en partant de l\'une et en arrivant à l\'autre',
+  chemin: 'c\'est possible, en partant de l\'un et en arrivant à l\'autre',
   impossible: 'plus de deux, c\'est impossible',
 };
 
