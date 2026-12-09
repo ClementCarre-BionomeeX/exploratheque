@@ -83,6 +83,7 @@ export class Plateau {
     this.pile = [];              // la pile (le haut est à la fin)
     this.liste = [];             // la liste « à visiter » (ou la série du serpentin)
     this.fini = false;
+    this.etat = {};              // l'état propre à une méthode (chambres de la division, phase d'Eller…), copié avec le plateau
   }
   get n() { return this.lab.n; }
   copie() {
@@ -90,6 +91,7 @@ export class Plateau {
     p.lab = this.lab.copie(); p.courante = this.courante; p.visitees = new Set(this.visitees);
     p.couleurs = this.couleurs.slice(); p.numeros = this.numeros.slice();
     p.pile = this.pile.slice(); p.liste = this.liste.slice(); p.fini = this.fini;
+    p.etat = structuredClone(this.etat || {});
     return p;
   }
 }
