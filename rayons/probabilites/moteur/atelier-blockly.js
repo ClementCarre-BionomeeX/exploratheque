@@ -305,6 +305,7 @@ export function creerEspace(div, { surChangement } = {}) {
     });
   }
   new ResizeObserver(() => B.svgResize(ws)).observe(div);
+  toucherPourPoser(ws);
   return ws;
 }
 
@@ -331,4 +332,78 @@ export function chargerEtat(ws, etat) { window.Blockly.serialization.workspaces.
 export function signalerBloc(ws, id, message) {
   for (const b of ws.getAllBlocks(false)) b.setWarningText(null);
   if (id && message) { const b = ws.getBlockById(id); if (b) b.setWarningText(message); }
+}
+
+// ---------- Toucher pour poser ----------
+// Glisser un bloc dans un trou bien précis est difficile quand les blocs s'emboîtent beaucoup
+// (retour du 09/12). Ici, TOUCHER un bloc de la réserve le pose tout seul :
+//   - dans le premier trou libre (ou contenant un nombre gris) du bloc sélectionné (celui qu'on a touché avant) ;
+//   - sinon dans le premier trou vide du programme (en lisant de haut en bas).
+// Le bloc sélectionné reste sélectionné : toucher deux blocs de suite remplit ses deux trous.
+function trousDe(bloc) {
+  const t = [];
+  for (const input of bloc.inputList) {
+    const c = input.connection;
+    if (!c) continue;
+    const cible = c.targetBlock();
+    t.push({ c, cible, vide: !cible || cible.isShadow() });
+  }
+  return t;
+}
+function accepte(ws, conn, bloc) {
+  const autre = conn.type === window.Blockly.ConnectionType.NEXT_STATEMENT ? bloc.previousConnection : bloc.outputConnection;
+  if (!autre) return null;
+  return ws.connectionChecker.canConnect(autre, conn, false) ? autre : null;
+}
+function chercherTrou(ws, bloc, nouveau, seulementVides) {
+  for (const { c, cible, vide } of trousDe(bloc)) {
+    if (c.type === window.Blockly.ConnectionType.NEXT_STATEMENT) {
+      // trou d'empilement (les dés) : on pose au bout de la pile
+      let dernier = cible; while (dernier && dernier.getNextBlock()) dernier = dernier.getNextBlock();
+      const conn = dernier ? dernier.nextConnection : c;
+      const autre = accepte(ws, conn, nouveau);
+      if (autre) return { conn, autre };
+      continue;
+    }
+    if (vide || !seulementVides) { const autre = accepte(ws, c, nouveau); if (autre && vide) return { conn: c, autre }; }
+    if (cible && !cible.isShadow()) { const r = chercherTrou(ws, cible, nouveau, seulementVides); if (r) return r; }
+  }
+  return null;
+}
+function toucherPourPoser(ws) {
+  const B = window.Blockly;
+  const reserve = ws.getFlyout && ws.getFlyout();
+  if (!reserve) return;
+  let selection = null; // le dernier bloc du programme touché
+  ws.addChangeListener((e) => {
+    if (e.type === B.Events.SELECTED && e.newElementId) {
+      const b = ws.getBlockById(e.newElementId);
+      if (b && !b.isShadow()) selection = b;
+    }
+  });
+  reserve.getWorkspace().addChangeListener((e) => {
+    if (e.type !== B.Events.CLICK || e.targetType !== 'block' || !e.blockId) return;
+    const modele = reserve.getWorkspace().getBlockById(e.blockId);
+    if (!modele) return;
+    const etat = B.serialization.blocks.save(modele.getRootBlock(), { addCoordinates: false, saveIds: false });
+    B.Events.setGroup(true);
+    const nouveau = B.serialization.blocks.append(etat, ws);
+    const prog = ws.getTopBlocks(true).find((b) => b.type === 'prog');
+    const cibles = [selection && !selection.isDisposed() ? selection : null, prog].filter(Boolean);
+    let place = null;
+    for (const c of cibles) { place = chercherTrou(ws, c, nouveau, true); if (place) break; }
+    if (place) {
+      const ancien = place.conn.targetBlock();
+      if (ancien && ancien.isShadow()) { /* le nombre gris est remplacé, Blockly le garde en réserve */ }
+      place.conn.connect(place.autre);
+    } else {
+      // aucun trou libre : on le pose à côté du programme, bien visible
+      const r = prog ? prog.getBoundingRectangle() : { right: 20, top: 20 };
+      nouveau.moveTo(new B.utils.Coordinate(r.right + 30, r.top));
+    }
+    B.Events.setGroup(false);
+    if (selection && !selection.isDisposed()) selection.select();
+    nouveau.getSvgRoot().classList.add('clignote-bloc');
+    setTimeout(() => nouveau.getSvgRoot()?.classList.remove('clignote-bloc'), 900);
+  });
 }

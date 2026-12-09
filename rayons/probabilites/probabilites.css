@@ -218,3 +218,6 @@
 .atelier .blocklyFlyoutLabelText, .atelier .titre-famille-blocs text { font-family: var(--police-titre); font-weight: 800; font-size: 16px; fill: var(--bois-fonce); }
 /* La barre de défilement (invisible) du menu de la poubelle se posait sur le bord des premiers blocs du menu */
 .atelier .blocklyTrashcanFlyout:not([style*="display: block"]) + .blocklyFlyoutScrollbar { display: none; }
+/* Bloc posé en touchant la réserve : petit éclat pour le retrouver */
+.atelier .clignote-bloc > .blocklyPath { animation: eclat-bloc .9s ease-out; }
+@keyframes eclat-bloc { 0% { stroke: #ffd23f; stroke-width: 6px; } 100% { stroke-width: 0; } }
