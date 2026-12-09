@@ -3,7 +3,7 @@
  "titre": "Ligne par ligne",
  "colonnes": 6,
  "lignes": 6,
- "explication": "Une ligne à la fois, avec des couleurs pour les familles. Vers l'est : même couleur, on garde le mur ; sinon la pièce décide. Vers le sud : la pièce décide, mais la dernière case d'une famille dans la ligne doit descendre si personne de sa famille n'est descendu (la liste garde les cases pas encore regardées). La dernière ligne relie tout ce qui reste.",
+ "explication": "Une ligne à la fois, avec des couleurs pour les familles. Avec la case à l'ouest : même couleur, on garde le mur ; sinon la pièce décide (sur la dernière ligne, on casse toujours). Au bout de la ligne, on décide les portes vers le sud : la pièce décide, mais la dernière case d'une famille doit descendre si sa famille n'a pas encore de porte.",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -15,655 +15,208 @@
      "next": {
       "block": {
        "type": "pour_chaque",
+       "fields": {
+        "SORTE": "toutes"
+       },
        "inputs": {
-        "LISTE": {
-         "block": {
-          "type": "cases",
-          "fields": {
-           "SORTE": "toutes"
-          },
-          "id": "b3"
-         }
-        },
         "FAIRE": {
          "block": {
-          "type": "aller",
+          "type": "si",
+          "fields": {
+           "SUJET": "case",
+           "COND": "pas-coloriee"
+          },
           "inputs": {
-           "CASE": {
+           "ALORS": {
             "block": {
-             "type": "cette_case",
-             "id": "b5"
+             "type": "colorier",
+             "fields": {
+              "COMME": "nouvelle"
+             },
+             "id": "b4"
             }
            }
           },
           "next": {
            "block": {
             "type": "si",
+            "fields": {
+             "SUJET": "case",
+             "COND": "pas-bord-ouest"
+            },
             "inputs": {
-             "COND": {
+             "ALORS": {
               "block": {
-               "type": "non",
+               "type": "si",
+               "fields": {
+                "SUJET": "case",
+                "COND": "autre-couleur-ouest"
+               },
                "inputs": {
-                "A": {
+                "ALORS": {
                  "block": {
-                  "type": "est_coloriee",
+                  "type": "si_sinon",
+                  "fields": {
+                   "SUJET": "case",
+                   "COND": "bord-sud"
+                  },
                   "inputs": {
-                   "CASE": {
+                   "ALORS": {
                     "block": {
-                     "type": "case_courante",
-                     "id": "b9"
+                     "type": "casser",
+                     "fields": {
+                      "MUR": "ouest"
+                     },
+                     "next": {
+                      "block": {
+                       "type": "repeindre",
+                       "fields": {
+                        "MODELE": "ouest"
+                       },
+                       "id": "b9"
+                      }
+                     },
+                     "id": "b8"
+                    }
+                   },
+                   "SINON": {
+                    "block": {
+                     "type": "si",
+                     "fields": {
+                      "SUJET": "piece",
+                      "COND": "pile"
+                     },
+                     "inputs": {
+                      "ALORS": {
+                       "block": {
+                        "type": "casser",
+                        "fields": {
+                         "MUR": "ouest"
+                        },
+                        "next": {
+                         "block": {
+                          "type": "repeindre",
+                          "fields": {
+                           "MODELE": "ouest"
+                          },
+                          "id": "b12"
+                         }
+                        },
+                        "id": "b11"
+                       }
+                      }
+                     },
+                     "id": "b10"
                     }
                    }
                   },
-                  "id": "b8"
+                  "id": "b7"
                  }
                 }
                },
-               "id": "b7"
-              }
-             },
-             "ALORS": {
-              "block": {
-               "type": "colorier_nouvelle",
-               "inputs": {
-                "CASE": {
-                 "block": {
-                  "type": "case_courante",
-                  "id": "b11"
-                 }
-                }
-               },
-               "id": "b10"
+               "id": "b6"
               }
              }
             },
             "next": {
              "block": {
-              "type": "retenir",
+              "type": "si",
               "fields": {
-               "VAR": {
-                "id": "boite-est",
-                "name": "est",
-                "type": ""
-               }
+               "SUJET": "case",
+               "COND": "bord-est"
               },
               "inputs": {
-               "VAL": {
+               "ALORS": {
                 "block": {
-                 "type": "case_voisine",
+                 "type": "si",
                  "fields": {
-                  "DIR": "est"
+                  "SUJET": "case",
+                  "COND": "pas-bord-sud"
                  },
                  "inputs": {
-                  "CASE": {
+                  "ALORS": {
                    "block": {
-                    "type": "case_courante",
-                    "id": "b14"
-                   }
-                  }
-                 },
-                 "id": "b13"
-                }
-               }
-              },
-              "next": {
-               "block": {
-                "type": "si_sinon",
-                "inputs": {
-                 "COND": {
-                  "block": {
-                   "type": "existe",
-                   "inputs": {
-                    "CASE": {
-                     "block": {
-                      "type": "boite",
-                      "fields": {
-                       "VAR": {
-                        "id": "boite-est",
-                        "name": "est",
-                        "type": ""
-                       }
-                      },
-                      "id": "b17"
-                     }
-                    }
-                   },
-                   "id": "b16"
-                  }
-                 },
-                 "ALORS": {
-                  "block": {
-                   "type": "si",
-                   "inputs": {
-                    "COND": {
-                     "block": {
-                      "type": "non",
-                      "inputs": {
-                       "A": {
-                        "block": {
-                         "type": "est_coloriee",
-                         "inputs": {
-                          "CASE": {
-                           "block": {
-                            "type": "boite",
-                            "fields": {
-                             "VAR": {
-                              "id": "boite-est",
-                              "name": "est",
-                              "type": ""
-                             }
-                            },
-                            "id": "b21"
-                           }
-                          }
-                         },
-                         "id": "b20"
-                        }
-                       }
-                      },
-                      "id": "b19"
-                     }
+                    "type": "pour_chaque",
+                    "fields": {
+                     "SORTE": "ligne"
                     },
-                    "ALORS": {
-                     "block": {
-                      "type": "colorier_nouvelle",
-                      "inputs": {
-                       "CASE": {
-                        "block": {
-                         "type": "boite",
-                         "fields": {
-                          "VAR": {
-                           "id": "boite-est",
-                           "name": "est",
-                           "type": ""
-                          }
-                         },
-                         "id": "b23"
-                        }
-                       }
-                      },
-                      "id": "b22"
-                     }
-                    }
-                   },
-                   "next": {
-                    "block": {
-                     "type": "si",
-                     "inputs": {
-                      "COND": {
-                       "block": {
-                        "type": "et",
-                        "inputs": {
-                         "A": {
-                          "block": {
-                           "type": "non",
-                           "inputs": {
-                            "A": {
-                             "block": {
-                              "type": "meme_couleur",
-                              "inputs": {
-                               "A": {
-                                "block": {
-                                 "type": "case_courante",
-                                 "id": "b28"
-                                }
-                               },
-                               "B": {
-                                "block": {
-                                 "type": "boite",
-                                 "fields": {
-                                  "VAR": {
-                                   "id": "boite-est",
-                                   "name": "est",
-                                   "type": ""
-                                  }
-                                 },
-                                 "id": "b29"
-                                }
-                               }
-                              },
-                              "id": "b27"
-                             }
-                            }
-                           },
-                           "id": "b26"
-                          }
-                         },
-                         "B": {
-                          "block": {
-                           "type": "ou",
-                           "inputs": {
-                            "A": {
-                             "block": {
-                              "type": "non",
-                              "inputs": {
-                               "A": {
-                                "block": {
-                                 "type": "existe",
-                                 "inputs": {
-                                  "CASE": {
-                                   "block": {
-                                    "type": "case_voisine",
-                                    "fields": {
-                                     "DIR": "sud"
-                                    },
-                                    "inputs": {
-                                     "CASE": {
-                                      "block": {
-                                       "type": "case_courante",
-                                       "id": "b34"
-                                      }
-                                     }
-                                    },
-                                    "id": "b33"
-                                   }
-                                  }
-                                 },
-                                 "id": "b32"
-                                }
-                               }
-                              },
-                              "id": "b31"
-                             }
-                            },
-                            "B": {
-                             "block": {
-                              "type": "piece",
-                              "id": "b35"
-                             }
-                            }
-                           },
-                           "id": "b30"
-                          }
-                         }
-                        },
-                        "id": "b25"
-                       }
-                      },
-                      "ALORS": {
-                       "block": {
-                        "type": "casser",
-                        "inputs": {
-                         "A": {
-                          "block": {
-                           "type": "case_courante",
-                           "id": "b37"
-                          }
-                         },
-                         "B": {
-                          "block": {
-                           "type": "boite",
-                           "fields": {
-                            "VAR": {
-                             "id": "boite-est",
-                             "name": "est",
-                             "type": ""
-                            }
-                           },
-                           "id": "b38"
-                          }
-                         }
-                        },
-                        "next": {
+                    "inputs": {
+                     "FAIRE": {
+                      "block": {
+                       "type": "si_sinon",
+                       "fields": {
+                        "SUJET": "case",
+                        "COND": "doit-descendre"
+                       },
+                       "inputs": {
+                        "ALORS": {
                          "block": {
-                          "type": "repeindre",
-                          "inputs": {
-                           "CASE": {
-                            "block": {
-                             "type": "boite",
-                             "fields": {
-                              "VAR": {
-                               "id": "boite-est",
-                               "name": "est",
-                               "type": ""
-                              }
-                             },
-                             "id": "b40"
-                            }
-                           },
-                           "MODELE": {
-                            "block": {
-                             "type": "case_courante",
-                             "id": "b41"
-                            }
+                          "type": "avancer",
+                          "fields": {
+                           "LIEU": "sud"
+                          },
+                          "next": {
+                           "block": {
+                            "type": "colorier",
+                            "fields": {
+                             "COMME": "avant"
+                            },
+                            "id": "b18"
                            }
                           },
-                          "id": "b39"
+                          "id": "b17"
                          }
                         },
-                        "id": "b36"
-                       }
-                      }
-                     },
-                     "id": "b24"
-                    }
-                   },
-                   "id": "b18"
-                  }
-                 },
-                 "SINON": {
-                  "block": {
-                   "type": "si",
-                   "inputs": {
-                    "COND": {
-                     "block": {
-                      "type": "existe",
-                      "inputs": {
-                       "CASE": {
-                        "block": {
-                         "type": "case_voisine",
-                         "fields": {
-                          "DIR": "sud"
-                         },
-                         "inputs": {
-                          "CASE": {
-                           "block": {
-                            "type": "case_courante",
-                            "id": "b45"
-                           }
-                          }
-                         },
-                         "id": "b44"
-                        }
-                       }
-                      },
-                      "id": "b43"
-                     }
-                    },
-                    "ALORS": {
-                     "block": {
-                      "type": "vider",
-                      "next": {
-                       "block": {
-                        "type": "pour_chaque",
-                        "inputs": {
-                         "LISTE": {
-                          "block": {
-                           "type": "cases_ligne",
-                           "inputs": {
-                            "CASE": {
-                             "block": {
-                              "type": "case_courante",
-                              "id": "b49"
-                             }
-                            }
-                           },
-                           "id": "b48"
-                          }
-                         },
-                         "FAIRE": {
-                          "block": {
-                           "type": "ajouter",
-                           "inputs": {
-                            "CASE": {
-                             "block": {
-                              "type": "cette_case",
-                              "id": "b51"
-                             }
-                            }
-                           },
-                           "id": "b50"
-                          }
-                         }
-                        },
-                        "next": {
+                        "SINON": {
                          "block": {
-                          "type": "pour_chaque",
+                          "type": "si",
+                          "fields": {
+                           "SUJET": "piece",
+                           "COND": "pile"
+                          },
                           "inputs": {
-                           "LISTE": {
+                           "ALORS": {
                             "block": {
-                             "type": "cases_ligne",
-                             "inputs": {
-                              "CASE": {
-                               "block": {
-                                "type": "case_courante",
-                                "id": "b54"
-                               }
-                              }
-                             },
-                             "id": "b53"
-                            }
-                           },
-                           "FAIRE": {
-                            "block": {
-                             "type": "retirer",
-                             "inputs": {
-                              "CASE": {
-                               "block": {
-                                "type": "cette_case",
-                                "id": "b56"
-                               }
-                              }
+                             "type": "avancer",
+                             "fields": {
+                              "LIEU": "sud"
                              },
                              "next": {
                               "block": {
-                               "type": "si_sinon",
-                               "inputs": {
-                                "COND": {
-                                 "block": {
-                                  "type": "et",
-                                  "inputs": {
-                                   "A": {
-                                    "block": {
-                                     "type": "est_vide",
-                                     "inputs": {
-                                      "LISTE": {
-                                       "block": {
-                                        "type": "cases_couleur",
-                                        "inputs": {
-                                         "LISTE": {
-                                          "block": {
-                                           "type": "la_liste",
-                                           "id": "b61"
-                                          }
-                                         },
-                                         "CASE": {
-                                          "block": {
-                                           "type": "cette_case",
-                                           "id": "b62"
-                                          }
-                                         }
-                                        },
-                                        "id": "b60"
-                                       }
-                                      }
-                                     },
-                                     "id": "b59"
-                                    }
-                                   },
-                                   "B": {
-                                    "block": {
-                                     "type": "est_vide",
-                                     "inputs": {
-                                      "LISTE": {
-                                       "block": {
-                                        "type": "cases_couleur",
-                                        "inputs": {
-                                         "LISTE": {
-                                          "block": {
-                                           "type": "cases_ligne",
-                                           "inputs": {
-                                            "CASE": {
-                                             "block": {
-                                              "type": "case_voisine",
-                                              "fields": {
-                                               "DIR": "sud"
-                                              },
-                                              "inputs": {
-                                               "CASE": {
-                                                "block": {
-                                                 "type": "cette_case",
-                                                 "id": "b67"
-                                                }
-                                               }
-                                              },
-                                              "id": "b66"
-                                             }
-                                            }
-                                           },
-                                           "id": "b65"
-                                          }
-                                         },
-                                         "CASE": {
-                                          "block": {
-                                           "type": "cette_case",
-                                           "id": "b68"
-                                          }
-                                         }
-                                        },
-                                        "id": "b64"
-                                       }
-                                      }
-                                     },
-                                     "id": "b63"
-                                    }
-                                   }
-                                  },
-                                  "id": "b58"
-                                 }
-                                },
-                                "ALORS": {
-                                 "block": {
-                                  "type": "casser_dir",
-                                  "fields": {
-                                   "DIR": "sud"
-                                  },
-                                  "inputs": {
-                                   "CASE": {
-                                    "block": {
-                                     "type": "cette_case",
-                                     "id": "b70"
-                                    }
-                                   }
-                                  },
-                                  "next": {
-                                   "block": {
-                                    "type": "colorier_comme",
-                                    "inputs": {
-                                     "CASE": {
-                                      "block": {
-                                       "type": "case_voisine",
-                                       "fields": {
-                                        "DIR": "sud"
-                                       },
-                                       "inputs": {
-                                        "CASE": {
-                                         "block": {
-                                          "type": "cette_case",
-                                          "id": "b73"
-                                         }
-                                        }
-                                       },
-                                       "id": "b72"
-                                      }
-                                     },
-                                     "MODELE": {
-                                      "block": {
-                                       "type": "cette_case",
-                                       "id": "b74"
-                                      }
-                                     }
-                                    },
-                                    "id": "b71"
-                                   }
-                                  },
-                                  "id": "b69"
-                                 }
-                                },
-                                "SINON": {
-                                 "block": {
-                                  "type": "si",
-                                  "inputs": {
-                                   "COND": {
-                                    "block": {
-                                     "type": "piece",
-                                     "id": "b76"
-                                    }
-                                   },
-                                   "ALORS": {
-                                    "block": {
-                                     "type": "casser_dir",
-                                     "fields": {
-                                      "DIR": "sud"
-                                     },
-                                     "inputs": {
-                                      "CASE": {
-                                       "block": {
-                                        "type": "cette_case",
-                                        "id": "b78"
-                                       }
-                                      }
-                                     },
-                                     "next": {
-                                      "block": {
-                                       "type": "colorier_comme",
-                                       "inputs": {
-                                        "CASE": {
-                                         "block": {
-                                          "type": "case_voisine",
-                                          "fields": {
-                                           "DIR": "sud"
-                                          },
-                                          "inputs": {
-                                           "CASE": {
-                                            "block": {
-                                             "type": "cette_case",
-                                             "id": "b81"
-                                            }
-                                           }
-                                          },
-                                          "id": "b80"
-                                         }
-                                        },
-                                        "MODELE": {
-                                         "block": {
-                                          "type": "cette_case",
-                                          "id": "b82"
-                                         }
-                                        }
-                                       },
-                                       "id": "b79"
-                                      }
-                                     },
-                                     "id": "b77"
-                                    }
-                                   }
-                                  },
-                                  "id": "b75"
-                                 }
-                                }
+                               "type": "colorier",
+                               "fields": {
+                                "COMME": "avant"
                                },
-                               "id": "b57"
+                               "id": "b21"
                               }
                              },
-                             "id": "b55"
+                             "id": "b20"
                             }
                            }
                           },
-                          "id": "b52"
+                          "id": "b19"
                          }
-                        },
-                        "id": "b47"
-                       }
-                      },
-                      "id": "b46"
+                        }
+                       },
+                       "id": "b16"
+                      }
                      }
-                    }
-                   },
-                   "id": "b42"
+                    },
+                    "id": "b15"
+                   }
                   }
-                 }
-                },
-                "id": "b15"
+                 },
+                 "id": "b14"
+                }
                }
               },
-              "id": "b12"
+              "id": "b13"
              }
             },
-            "id": "b6"
+            "id": "b5"
            }
           },
-          "id": "b4"
+          "id": "b3"
          }
         }
        },
@@ -673,12 +226,6 @@
      "id": "b1"
     }
    ]
-  },
-  "variables": [
-   {
-    "name": "est",
-    "id": "boite-est"
-   }
-  ]
+  }
  }
 }

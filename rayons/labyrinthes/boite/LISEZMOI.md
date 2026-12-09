@@ -96,10 +96,11 @@ export default livreMethode({
 
 | fichier | rôle |
 |---|---|
-| `blocs/definitions.js` | les blocs en français (JSON Blockly), la boîte à blocs, `INSTRUCTIONS` |
+| `blocs/definitions.js` | les blocs en français (JSON Blockly) : **que des lignes avec menus** (aucun trou rond), conditions en deux menus (`CONDITIONS`), la réserve (`FAMILLES`), `INSTRUCTIONS` |
 | `blocs/interprete.js` | `executer()` (générateur pas à pas sur un `Plateau`, mêmes actions que `appliquerBase`), `lancer()` sans écran, `compterInstructions()`, `versOuest()` |
-| `blocs/ecrire.js` | `programme([...])` + `X.aller(X.depart())`… : écrire un programme à blocs en JS court |
-| `blocs/espace.js` | charge Blockly (`vendor/blockly`) et crée l'espace de travail |
+| `blocs/ecrire.js` | `programme([...])` + `X.aller('depart')`, `X.tantQue('pile-pas-vide', [...])`… : écrire un programme à blocs en JS court (les menus par leur valeur) |
+| `blocs/espace.js` | charge Blockly (`vendor/blockly`) et crée l'espace : réserve toujours ouverte, toucher pour poser, boutons − + et Replier (ou double toucher) |
+| `blocs/migrer.js` | traduit les programmes gardés avec les anciens blocs (avant le 09/12), si possible |
 | `blocs/atelier.js` | `creerAtelierBlocs()` : espace + plateau + Lecture / Pas à pas / vitesse / taille, juge `jugerLibre` à la fin |
 | `blocs/programmes/` | programmes officiels `<id>.json` (fabriqués depuis `sources.js` par `node rayons/labyrinthes/blocs/programmes/fabriquer.mjs`), `index.js` |
 
@@ -112,5 +113,5 @@ python3 -m http.server 8792 --bind 127.0.0.1
 node tests/lab-juge.cjs http://127.0.0.1:8792            # juge : partie juste, erreur défaite, erreur utilisée, dé oublié, atelier libre
 node tests/lab-juge-2.cjs http://127.0.0.1:8792          # pareil pour prim, kruskal, wilson, eller, division (+ geste typique fait de travers)
 node tests/lab-pages.cjs http://127.0.0.1:8792 /tmp/cap  # chaque page de chaque livre, 3 tailles, erreurs console + captures
-node tests/blocs-laby.cjs http://127.0.0.1:8792 [/tmp/cap] # atelier à blocs : programmes officiels parfaits, pas à pas, défis, « Voir en blocs »
+node tests/blocs-laby.cjs http://127.0.0.1:8792 [/tmp/cap] # atelier à blocs : programmes officiels parfaits, pas à pas, défis, gestes (glisser, toucher, zoom, replier), anciens programmes, « Voir en blocs »
 ```

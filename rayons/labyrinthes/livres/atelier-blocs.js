@@ -6,58 +6,55 @@ import { creerAtelierBlocs } from '../blocs/atelier.js';
 import { X, programme } from '../blocs/ecrire.js';
 import { PROGRAMMES, lireProgramme, programmeExiste } from '../blocs/programmes/index.js';
 import { lancer, compterInstructions, chapeaux } from '../blocs/interprete.js';
+import { estAJour, migrer } from '../blocs/migrer.js';
 import { analyser, nomCase } from '../boite/modele.js';
 
 const {
-  pourChaque, cases, aller, cette, casserDir, courante, repeter, caseHasard, marquer, depart, avancer, voisine,
-  hasard, voisins, tantQue, non, vide, siSinon, piece, colorierNouvelle, empiler, pile, hautPile, depiler,
-  toutesVisitees, retenir, boite, casser,
+  pourChaque, aller, casser, repeter, marquer, avancer, tantQue, siSinon, colorier, empiler, depiler,
 } = X;
 
 // ---------- Les petits programmes des « Montre-moi » ----------
 const PETITS = {
   couloirs: { titre: 'Les couloirs', taille: [5, 5], prog: () => programme([
-    pourChaque(cases('toutes'), [aller(cette()), casserDir('est', courante())]),
+    pourChaque('toutes', [casser('est')]),
   ]) },
   sauts: { titre: 'Des sauts au hasard', taille: [5, 5], prog: () => programme([
-    repeter(8, [aller(caseHasard()), marquer(courante())]),
+    repeter(8, [aller('hasard'), marquer()]),
   ]) },
   equerre: { titre: 'Une équerre', taille: [5, 5], prog: () => programme([
-    aller(depart()), marquer(courante()),
-    repeter(4, [avancer(voisine('est', courante()))]),
-    repeter(4, [avancer(voisine('sud', courante()))]),
+    aller('depart'), marquer(),
+    repeter(4, [avancer('est')]),
+    repeter(4, [avancer('sud')]),
   ]) },
   serpent: { titre: 'Le serpent au hasard', taille: [5, 5], prog: () => programme([
-    aller(depart()), marquer(courante()),
-    repeter(12, [avancer(hasard(voisins('non-visites', courante())))]),
+    aller('depart'), marquer(),
+    repeter(12, [avancer('voisin-non-visite')]),
   ]) },
   coince: { titre: 'Jusqu\'à être coincé', taille: [6, 6], prog: () => programme([
-    aller(depart()), marquer(courante()),
-    tantQue(non(vide(voisins('non-visites', courante()))), [avancer(hasard(voisins('non-visites', courante())))]),
+    aller('depart'), marquer(),
+    tantQue('voisins-non-visites', [avancer('voisin-non-visite')]),
   ]) },
   confettis: { titre: 'Les confettis', taille: [6, 6], prog: () => programme([
-    pourChaque(cases('toutes'), [siSinon(piece(), [colorierNouvelle(cette())], [marquer(cette())])]),
+    pourChaque('toutes', [siSinon('pile', [colorier('nouvelle')], [marquer()])]),
   ]) },
   fil: { titre: 'Aller et retour avec la pile', taille: [6, 6], prog: () => programme([
-    aller(depart()), marquer(courante()), empiler(courante()),
-    tantQue(non(vide(voisins('non-visites', courante()))), [avancer(hasard(voisins('non-visites', courante()))), empiler(courante())]),
-    tantQue(non(vide(pile())), [aller(hautPile()), depiler()]),
+    aller('depart'), marquer(), empiler(),
+    tantQue('voisins-non-visites', [avancer('voisin-non-visite'), empiler()]),
+    tantQue('pile-pas-vide', [aller('haut-pile'), depiler()]),
   ]) },
   rond: { titre: 'Un programme qui tourne en rond', taille: [5, 5], prog: () => programme([
-    tantQue(non(toutesVisitees()), [aller(depart())]),
+    tantQue('reste-non-visitees', [aller('depart')]),
   ]) },
   // Défi 3 : la promenade au hasard… qui casse même quand la case est déjà visitée
   boucles: { titre: 'Programme à réparer', taille: [5, 5], prog: () => programme([
-    aller(depart()), marquer(courante()),
-    tantQue(non(toutesVisitees()), [
-      retenir('suivante', hasard(voisins('tous', courante()))),
-      casser(courante(), boite('suivante')),
-      marquer(boite('suivante')),
-      aller(boite('suivante')),
+    aller('depart'), marquer(),
+    tantQue('reste-non-visitees', [
+      aller('voisin'),
+      casser('avant'),
+      marquer(),
     ]),
   ]) },
 };
-
 function chargerPetit(app, livre, cle, lire = true) {
   const p = PETITS[cle];
   app.atelier.charger(p.prog(), { colonnes: p.taille[0], lignes: p.taille[1] });
@@ -106,14 +103,14 @@ function verifierDefi(app, livre, cle) {
   if (!chapeaux(json).length) { livre.dire('Il manque le bloc <b>🏁 Quand je lance le programme</b>.', 'attention'); return false; }
   if (cle === 'cinq') {
     const n = compterInstructions(json);
-    if (n > 5) { livre.dire(`Ton programme a <b>${n} blocs-instructions</b>. Il en faut 5 au plus. (Les blocs ronds ou pointus qu'on emboîte <i>dedans</i> ne comptent pas.)`, 'erreur'); return false; }
+    if (n > 5) { livre.dire(`Ton programme a <b>${n} blocs</b> (sans compter 🏁). Il en faut 5 au plus. Un bloc en C (répéter, tant que, si…) compte pour un, et les blocs qu'il contient comptent aussi.`, 'erreur'); return false; }
   }
   const rate = essayer(app, { ouest: cle === 'ouest' });
   if (rate) { raconterEchec(app, livre, rate); return false; }
   const n = compterInstructions(json);
   const bravo = {
     ouest: 'Bravo ! Le pion n\'a <b>jamais</b> fait un pas vers l\'ouest, et tous les labyrinthes sont parfaits.',
-    cinq: `Bravo ! Avec seulement <b>${n} bloc${n > 1 ? 's' : ''}-instruction${n > 1 ? 's' : ''}</b>, ton programme fait des labyrinthes parfaits.`,
+    cinq: `Bravo ! Avec seulement <b>${n} bloc${n > 1 ? 's' : ''}</b>, ton programme fait des labyrinthes parfaits.`,
     boucles: 'Bravo, programme réparé ! Plus aucune boucle : tous les labyrinthes sont parfaits.',
   }[cle];
   livre.dire(`${bravo}<br>J'ai essayé ${GRAINES.length} fois, avec des hasards différents.`, 'bon');
@@ -136,7 +133,14 @@ export default {
     atelier.demarrerEspace();
     const app = { atelier, annonce: null };
     const id = livre.params.get('programme');
-    const sauve = livre.lire('programme', null);
+    let sauve = livre.lire('programme', null);
+    let traduit = null;
+    // Un programme gardé avec les anciens blocs (avant le 09/12) : on le traduit si on peut
+    if (sauve && sauve.json && chapeaux(sauve.json).length && !estAJour(sauve.json)) {
+      const m = migrer(sauve.json);
+      traduit = m ? (m.perdus ? 'perdus' : 'ok') : 'non';
+      sauve = m ? { ...sauve, json: m.json } : null;
+    }
     if (id && programmeExiste(id)) {
       const p = await lireProgramme(id);
       atelier.charger(p.blocs, { colonnes: p.colonnes, lignes: p.lignes });
@@ -146,6 +150,13 @@ export default {
       if (id) app.annonce = 'Je ne connais pas ce programme. Voici ton programme à toi.';
     } else {
       atelier.charger(PETITS.couloirs.prog(), { colonnes: 5, lignes: 5 }, { garderAvant: false });
+    }
+    if (traduit && !app.annonce) {
+      app.annonce = {
+        ok: '🧩 Les blocs ont changé : ce sont maintenant des lignes toutes prêtes, avec des menus ▾. J\'ai traduit ton programme dans les nouveaux blocs. Vérifie-le avec <b>▶ Lecture</b> !',
+        perdus: '🧩 Les blocs ont changé : ce sont maintenant des lignes toutes prêtes, avec des menus ▾. J\'ai traduit ton programme, mais quelques blocs posés à côté n\'existent plus : je les ai enlevés.',
+        non: '🧩 Les blocs ont changé : ce sont maintenant des lignes toutes prêtes, avec des menus ▾, bien plus faciles à poser. Ton ancien programme utilisait des blocs qui n\'existent plus, et je n\'ai pas su le traduire. Désolé ! Tu peux le refaire avec les nouveaux blocs (les méthodes sont dans « Les méthodes en blocs »).',
+      }[traduit];
     }
     return app;
   },
@@ -163,68 +174,71 @@ export default {
       chapitre: 'Les blocs', titre: 'Un programme, c\'est une recette',
       texte: `<p>Dans les autres livres, c'est <b>toi</b> qui fabriques le labyrinthe en suivant une méthode. Ici, tu écris la méthode avec des <b>blocs</b>, et c'est l'ordinateur qui la suit… <b>exactement</b>, sans jamais se tromper ni rien deviner.</p>
         <p>Un programme commence toujours par le bloc <b>🏁 Quand je lance le programme</b>. Les blocs accrochés dessous sont faits <b>l'un après l'autre</b>, de haut en bas.</p>
-        <p>Pour prendre un bloc, touche une couleur dans le menu à gauche des blocs, puis fais glisser le bloc. Pour en jeter un, fais-le glisser sur la poubelle.</p>
+        <p>Les blocs sont rangés à gauche, dans la <b>réserve</b>, par familles. Pour en prendre un :</p>
+        <ul>
+          <li><b>touche-le</b> : il se pose tout seul au bout du programme, ou <b>juste sous</b> le bloc que tu as touché avant (et <b>dedans</b> si c'est un bloc en C encore vide) ;</li>
+          <li>ou <b>fais-le glisser</b> où tu veux.</li>
+        </ul>
+        <p>Les petits menus <b>▾</b> changent ce que fait le bloc. Pour jeter un bloc, fais-le glisser sur la poubelle. Les gros boutons <b>+</b> et <b>−</b> agrandissent ou rapetissent les blocs.</p>
         <p>${montre('couloirs')} Ce programme passe dans chaque case et casse le mur de l'est. Est-ce que ça fait un labyrinthe parfait ?</p>`,
     },
     {
-      chapitre: 'Les blocs', titre: 'Les cases',
-      texte: `<p>Les blocs verts (<b>Cases</b>) désignent une case. Ils sont ronds : on les emboîte <i>dans</i> d'autres blocs.</p>
+      chapitre: 'Les blocs', titre: 'Le pion',
+      texte: `<p>Tout se passe là où est le <b>pion bleu</b> : sa case s'appelle la <b>case courante</b>. Les blocs bleus (<b>🚶 Le pion</b>) le déplacent :</p>
         <ul>
-          <li><b>case de départ</b> : A1, en haut à gauche.</li>
-          <li><b>case courante</b> : là où est le pion bleu.</li>
-          <li><b>🎲 case au hasard</b> : n'importe laquelle, tirée au sort.</li>
-          <li><b>la case au nord de…</b> : une voisine. Au bord, il n'y en a pas : ça donne <i>rien</i>.</li>
-          <li><b>voisins non visités de…</b> : une <i>liste</i> de cases (aussi : visités, d'une autre couleur…).</li>
+          <li><b>aller en</b> <span class="mot" data-def="touche la flèche ▾ du bloc pour choisir">[menu ▾]</span> : il saute, sans rien casser. Le menu choisit où : la case de départ (A1), <b>une case au hasard 🎲</b>, la case à l'est, le haut de la pile…</li>
+          <li>Au bord de la grille, la case « au nord » n'existe pas : ça donne <i>rien</i>, et le pion ne bouge pas.</li>
+          <li><b>la case d'avant</b>, c'est la case où était le pion juste avant de bouger. Très utile !</li>
         </ul>
         <p>${montre('sauts')} Huit sauts au hasard : le pion va dans une case au hasard et la marque.</p>`,
       actions: { sauts: (app, livre) => chargerPetit(app, livre, 'sauts') },
     },
     {
-      chapitre: 'Les blocs', titre: 'Les actions',
-      texte: `<p>Les blocs orange (<b>Actions</b>) changent le plateau :</p>
+      chapitre: 'Les blocs', titre: 'Les murs et les marques',
+      texte: `<p>Ces blocs changent le plateau, toujours autour de la case courante :</p>
         <ul>
-          <li><b>aller en</b> (déplacer le pion), <b>marquer</b> (case grise « visitée ») ;</li>
-          <li><b>casser le mur entre</b> deux cases, ou <b>casser le mur de l'est de</b> une case ;</li>
-          <li><b>avancer vers… en cassant le mur</b> : casser + aller + marquer, trois blocs en un ;</li>
-          <li><b>colorier</b>, <b>numéroter</b>, et même <b>poser un mur</b>.</li>
+          <li><b>casser le mur</b> <i>du nord, de l'est…</i>, ou <i>vers la case d'avant</i> (orange) ;</li>
+          <li><b>avancer vers… en cassant le mur</b> (bleu) : casser + aller + marquer, trois choses en un bloc ;</li>
+          <li><b>marquer la case courante</b> (case grise « visitée »), <b>colorier</b> (vert) ;</li>
+          <li>et même <b>poser le mur</b>, pour en remettre un.</li>
         </ul>
-        <p>Le bloc <b>répéter 4 fois</b> (marron, dans <b>Contrôle</b>) fait 4 fois ce qu'il y a dedans.</p>
+        <p>Le bloc <b>répéter 4 fois</b> (marron, dans <b>🔁 Contrôle</b>) fait 4 fois les lignes qu'il contient.</p>
         <p>${montre('equerre')} Une équerre : 4 pas vers l'est, puis 4 pas vers le sud.</p>
         <div class="encadre">Essaie <b>⏭ Pas à pas</b> : à chaque appui, un seul bloc est fait, et il s'allume en jaune. La bulle dit ce qu'il a fait.</div>`,
       actions: { equerre: (app, livre) => chargerPetit(app, livre, 'equerre') },
     },
     {
       chapitre: 'Les blocs', titre: 'Le hasard',
-      texte: `<p>Les blocs violets (<b>Hasard</b>) tirent au sort :</p>
+      texte: `<p>Le dé 🎲 dans un menu veut dire : <b>tiré au sort</b>.</p>
         <ul>
-          <li><b>🎲 prendre au hasard dans</b> une liste : une case de la liste (rien si elle est vide) ;</li>
-          <li><b>🪙 la pièce dit pile</b> : vrai une fois sur deux ;</li>
-          <li><b>🎲 un nombre au hasard entre… et…</b></li>
+          <li><b>un voisin non visité 🎲</b> : une des cases voisines pas encore visitées (s'il n'y en a aucune : <i>rien</i>) ;</li>
+          <li><b>une case au hasard 🎲</b> : n'importe laquelle de la grille ;</li>
+          <li>dans un bloc <b>si</b>, <b>la pièce 🪙 dit pile</b> : vrai une fois sur deux.</li>
         </ul>
-        <p>${montre('serpent')} Le serpent : 12 fois, il avance vers un voisin <b>non visité</b> pris au hasard. Relance-le plusieurs fois : il ne fait jamais le même chemin. Parfois il est coincé avant la fin : « prendre au hasard » dans une liste vide donne <i>rien</i>, et avancer vers rien… ne fait rien !</p>`,
+        <p>${montre('serpent')} Le serpent : 12 fois, il avance vers un voisin <b>non visité</b> pris au hasard. Relance-le plusieurs fois : il ne fait jamais le même chemin. Parfois il est coincé avant la fin : il n'y a plus de voisin non visité, et avancer vers <i>rien</i>… ne fait rien !</p>`,
       actions: { serpent: (app, livre) => chargerPetit(app, livre, 'serpent') },
     },
     {
       chapitre: 'Les blocs', titre: 'Si, tant que, pour chaque',
-      texte: `<p>Les blocs marron (<b>Contrôle</b>) décident de ce qu'on fait :</p>
+      texte: `<p>Les blocs marron (<b>🔁 Contrôle</b>) ont la forme d'un <b>C</b> : ils contiennent d'autres lignes et décident quand les faire.</p>
         <ul>
           <li><b>répéter 10 fois</b> : un nombre de tours connu d'avance ;</li>
-          <li><b>tant que</b> <i>condition</i> : on refait tant que c'est vrai ;</li>
-          <li><b>si</b> <i>condition</i> <b>alors… sinon…</b> : l'un ou l'autre ;</li>
-          <li><b>pour chaque case de</b> <i>liste</i> : une fois par case ; dedans, <b>cette case</b> est la case du tour.</li>
+          <li><b>tant que</b> … : on refait tant que c'est vrai ;</li>
+          <li><b>si</b> … <b>sinon</b> … : l'un ou l'autre ;</li>
+          <li><b>pour chaque case</b> … : le pion va dans chaque case, l'une après l'autre, et fait les lignes à chaque fois.</li>
         </ul>
-        <p>Les conditions sont les blocs bleus pointus (<b>Conditions</b>) : <i>est visitée</i>, <i>est vide</i>, <i>et</i>, <i>ou</i>, <i>pas</i>…</p>
-        <p>${montre('coince')} Le serpent continue <b>tant que</b> la liste des voisins non visités n'est pas vide.</p>
-        <p>${montre('confettis')} Pour chaque case : <b>si</b> la pièce dit pile, une nouvelle couleur, <b>sinon</b> on la marque.</p>`,
+        <p>La condition se choisit avec <b>deux menus</b> : d'abord de quoi on parle (<i>la case courante</i>, <i>la pile</i>, <i>la pièce</i>…), puis ce qu'on en dit (<i>a des voisins non visités</i>, <i>n'est pas vide</i>, <i>dit pile</i>…).</p>
+        <p>${montre('coince')} Le serpent continue <b>tant que</b> la case courante a des voisins non visités.</p>
+        <p>${montre('confettis')} Pour chaque case : <b>si</b> la pièce dit pile, une nouvelle couleur, <b>sinon</b> on la marque.</p>
+        <p class="encadre">Un programme devient long ? Touche un bloc en C puis <b>▸ Replier</b> (ou touche-le deux fois, vite) : il tient sur une seule ligne. Pareil pour le déplier.</p>`,
       actions: { coince: (app, livre) => chargerPetit(app, livre, 'coince'), confettis: (app, livre) => chargerPetit(app, livre, 'confettis') },
     },
     {
-      chapitre: 'Les blocs', titre: 'La mémoire : pile, liste, boîtes',
-      texte: `<p>Les blocs roses (<b>Mémoire</b>) retiennent des cases :</p>
+      chapitre: 'Les blocs', titre: 'La mémoire : la pile et la liste',
+      texte: `<p>Les blocs roses (<b>📚 La pile et la liste</b>) retiennent des cases :</p>
         <ul>
-          <li>la <b>pile</b> : on pose une case <b>en haut</b>, on enlève <b>le haut</b> (comme une pile d'assiettes) ;</li>
-          <li>la <b>liste</b> : on ajoute, on retire, on prend au hasard dedans ;</li>
-          <li>les <b>📦 boîtes</b> : « retenir… dans 📦 suivante » range une case (ou un nombre) sous un nom. Touche <b>📦 Créer une boîte</b> pour en inventer une.</li>
+          <li>la <b>pile</b> : on pose la case courante <b>en haut</b>, on enlève <b>le haut</b> (comme une pile d'assiettes) ; « aller en <i>le haut de la pile</i> » y ramène le pion ;</li>
+          <li>la <b>liste</b> : on ajoute la case courante (ou ses voisins non visités), on la retire, et « aller en <i>une case de la liste 🎲</i> » en tire une au sort.</li>
         </ul>
         <p>${montre('fil')} Le serpent pose chaque case sur la pile (le fil rose). Quand il est coincé, il revient en arrière en enlevant le haut de la pile, jusqu'à ce qu'elle soit vide.</p>`,
       actions: { fil: (app, livre) => chargerPetit(app, livre, 'fil') },
@@ -238,9 +252,9 @@ export default {
     },
     {
       chapitre: 'Les méthodes', titre: 'Les méthodes en blocs',
-      texte: () => `<p>Chaque méthode des autres livres peut s'écrire en blocs. Touche une méthode pour voir son programme, puis lance-le. Ensuite, <b>modifie-le</b> : que se passe-t-il si tu enlèves un bloc ? si tu changes « non visités » en « tous » ?</p>
+      texte: () => `<p>Chaque méthode des autres livres peut s'écrire en blocs. Touche une méthode pour voir son programme, puis lance-le. Ensuite, <b>modifie-le</b> : que se passe-t-il si tu enlèves un bloc ? si tu changes « un voisin non visité » en « un voisin » dans un menu ?</p>
         <div class="ab-liste-methodes">${PROGRAMMES.map((p) => montre('methode', p.titre, ` data-id="${p.id}"`)).join(' ')}</div>
-        <p class="encadre">Ligne par ligne (Eller) et la division sont les plus longs : ils utilisent des couleurs, des boîtes et des nombres. La division commence par casser <b>tous</b> les murs, puis elle <b>pose</b> des murs.</p>
+        <p class="encadre">Ligne par ligne (Eller) et la division sont les plus longs : Eller utilise des couleurs (les familles), la division des <b>salles</b> rangées sur la pile. La division commence par casser <b>tous</b> les murs, puis elle <b>pose</b> des murs. Replie les blocs en C pour t'y retrouver !</p>
         <p>Dans chaque livre de méthode, le bouton <b>🧩 Voir en blocs</b> ouvre directement son programme ici.</p>`,
     },
     {
@@ -254,9 +268,9 @@ export default {
     },
     {
       chapitre: 'Défis', titre: 'Défi 2 : 5 blocs au plus',
-      texte: (livre) => `<p>Écris un programme qui fait <b>toujours</b> un labyrinthe parfait avec <b>5 blocs-instructions au plus</b> (sans compter 🏁).</p>
-        <p>Les blocs-instructions sont ceux qui s'empilent (aller, casser, répéter, tant que, si…). Les blocs qu'on emboîte <i>dedans</i> (cases, conditions, hasard, nombres) ne comptent pas.</p>
-        <p class="encadre">Indice : le bloc « avancer vers… en cassant le mur » fait trois choses à la fois. Et « aller en » peut sauter n'importe où, même dans une case déjà visitée…</p>
+      texte: (livre) => `<p>Écris un programme qui fait <b>toujours</b> un labyrinthe parfait avec <b>5 blocs au plus</b> (sans compter 🏁).</p>
+        <p>Chaque bloc compte pour un : une ligne (aller, casser, marquer…) comme un bloc en C (répéter, tant que, si…). Les lignes rangées <i>dans</i> un bloc en C comptent aussi. Les menus ▾ ne comptent pas.</p>
+        <p class="encadre">Indice : le bloc « avancer vers… en cassant le mur » fait trois choses à la fois. Et « aller en » peut sauter n'importe où, par exemple dans <i>une case visitée 🎲</i>…</p>
         ${montre('verifierCinq', '✔ Vérifie mon programme')}
         ${reussi(livre, 'cinq')}`,
       actions: { verifierCinq: verifier('cinq') },

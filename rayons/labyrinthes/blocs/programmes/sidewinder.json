@@ -3,7 +3,7 @@
  "titre": "Le serpentin",
  "colonnes": 6,
  "lignes": 6,
- "explication": "La liste sert de « série ». Pile : la série continue vers l'est. Face (ou bout de la ligne) : une case de la série, prise au hasard, reçoit une porte vers le nord.",
+ "explication": "La liste sert de « série ». Pile : la série continue vers l'est. Face (ou bout de la ligne) : le pion va dans une case de la série prise au hasard, qui reçoit une porte vers le nord, et la série recommence.",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -15,215 +15,131 @@
      "next": {
       "block": {
        "type": "pour_chaque",
+       "fields": {
+        "SORTE": "toutes"
+       },
        "inputs": {
-        "LISTE": {
-         "block": {
-          "type": "cases",
-          "fields": {
-           "SORTE": "toutes"
-          },
-          "id": "b3"
-         }
-        },
         "FAIRE": {
          "block": {
-          "type": "aller",
-          "inputs": {
-           "CASE": {
-            "block": {
-             "type": "cette_case",
-             "id": "b5"
-            }
-           }
-          },
+          "type": "marquer",
           "next": {
            "block": {
-            "type": "marquer",
-            "inputs": {
-             "CASE": {
-              "block": {
-               "type": "case_courante",
-               "id": "b7"
-              }
-             }
+            "type": "ajouter",
+            "fields": {
+             "QUOI": "courante"
             },
             "next": {
              "block": {
-              "type": "ajouter",
-              "inputs": {
-               "CASE": {
-                "block": {
-                 "type": "case_courante",
-                 "id": "b9"
-                }
-               }
+              "type": "si_sinon",
+              "fields": {
+               "SUJET": "case",
+               "COND": "bord-nord"
               },
-              "next": {
-               "block": {
-                "type": "si_sinon",
-                "inputs": {
-                 "COND": {
+              "inputs": {
+               "ALORS": {
+                "block": {
+                 "type": "casser",
+                 "fields": {
+                  "MUR": "est"
+                 },
+                 "next": {
                   "block": {
-                   "type": "non",
-                   "inputs": {
-                    "A": {
-                     "block": {
-                      "type": "existe",
-                      "inputs": {
-                       "CASE": {
-                        "block": {
-                         "type": "case_voisine",
-                         "fields": {
-                          "DIR": "nord"
-                         },
-                         "inputs": {
-                          "CASE": {
-                           "block": {
-                            "type": "case_courante",
-                            "id": "b14"
-                           }
-                          }
-                         },
-                         "id": "b13"
-                        }
-                       }
-                      },
-                      "id": "b12"
-                     }
-                    }
-                   },
-                   "id": "b11"
+                   "type": "vider",
+                   "id": "b7"
                   }
                  },
-                 "ALORS": {
-                  "block": {
-                   "type": "casser_dir",
-                   "fields": {
-                    "DIR": "est"
-                   },
-                   "inputs": {
-                    "CASE": {
-                     "block": {
-                      "type": "case_courante",
-                      "id": "b16"
-                     }
-                    }
-                   },
-                   "next": {
-                    "block": {
-                     "type": "vider",
-                     "id": "b17"
-                    }
-                   },
-                   "id": "b15"
-                  }
+                 "id": "b6"
+                }
+               },
+               "SINON": {
+                "block": {
+                 "type": "si_sinon",
+                 "fields": {
+                  "SUJET": "case",
+                  "COND": "bord-est"
                  },
-                 "SINON": {
-                  "block": {
-                   "type": "si_sinon",
-                   "inputs": {
-                    "COND": {
-                     "block": {
-                      "type": "et",
-                      "inputs": {
-                       "A": {
-                        "block": {
-                         "type": "existe",
-                         "inputs": {
-                          "CASE": {
-                           "block": {
-                            "type": "case_voisine",
-                            "fields": {
-                             "DIR": "est"
-                            },
-                            "inputs": {
-                             "CASE": {
-                              "block": {
-                               "type": "case_courante",
-                               "id": "b22"
-                              }
-                             }
-                            },
-                            "id": "b21"
-                           }
-                          }
-                         },
-                         "id": "b20"
-                        }
-                       },
-                       "B": {
-                        "block": {
-                         "type": "piece",
-                         "id": "b23"
-                        }
-                       }
-                      },
-                      "id": "b19"
-                     }
+                 "inputs": {
+                  "ALORS": {
+                   "block": {
+                    "type": "aller",
+                    "fields": {
+                     "LIEU": "liste"
                     },
-                    "ALORS": {
+                    "next": {
                      "block": {
-                      "type": "casser_dir",
+                      "type": "casser",
                       "fields": {
-                       "DIR": "est"
-                      },
-                      "inputs": {
-                       "CASE": {
-                        "block": {
-                         "type": "case_courante",
-                         "id": "b25"
-                        }
-                       }
-                      },
-                      "id": "b24"
-                     }
-                    },
-                    "SINON": {
-                     "block": {
-                      "type": "casser_dir",
-                      "fields": {
-                       "DIR": "nord"
-                      },
-                      "inputs": {
-                       "CASE": {
-                        "block": {
-                         "type": "hasard_dans",
-                         "inputs": {
-                          "LISTE": {
-                           "block": {
-                            "type": "la_liste",
-                            "id": "b28"
-                           }
-                          }
-                         },
-                         "id": "b27"
-                        }
-                       }
+                       "MUR": "nord"
                       },
                       "next": {
                        "block": {
                         "type": "vider",
-                        "id": "b29"
+                        "id": "b11"
                        }
                       },
-                      "id": "b26"
+                      "id": "b10"
                      }
-                    }
-                   },
-                   "id": "b18"
+                    },
+                    "id": "b9"
+                   }
+                  },
+                  "SINON": {
+                   "block": {
+                    "type": "si_sinon",
+                    "fields": {
+                     "SUJET": "piece",
+                     "COND": "pile"
+                    },
+                    "inputs": {
+                     "ALORS": {
+                      "block": {
+                       "type": "casser",
+                       "fields": {
+                        "MUR": "est"
+                       },
+                       "id": "b13"
+                      }
+                     },
+                     "SINON": {
+                      "block": {
+                       "type": "aller",
+                       "fields": {
+                        "LIEU": "liste"
+                       },
+                       "next": {
+                        "block": {
+                         "type": "casser",
+                         "fields": {
+                          "MUR": "nord"
+                         },
+                         "next": {
+                          "block": {
+                           "type": "vider",
+                           "id": "b16"
+                          }
+                         },
+                         "id": "b15"
+                        }
+                       },
+                       "id": "b14"
+                      }
+                     }
+                    },
+                    "id": "b12"
+                   }
                   }
-                 }
-                },
-                "id": "b10"
+                 },
+                 "id": "b8"
+                }
                }
               },
-              "id": "b8"
+              "id": "b5"
              }
             },
-            "id": "b6"
+            "id": "b4"
            }
           },
-          "id": "b4"
+          "id": "b3"
          }
         }
        },
@@ -233,7 +149,6 @@
      "id": "b1"
     }
    ]
-  },
-  "variables": []
+  }
  }
 }

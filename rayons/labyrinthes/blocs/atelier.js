@@ -48,7 +48,7 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
   const nomVitesse = el('span', { class: 'etiquette ab-nom-vitesse' });
   const choixTaille = el('select', { 'aria-label': 'Taille de la grille', class: 'ab-taille', onchange: (e) => { const [c, l] = e.target.value.split('x').map(Number); a.taille(c, l); } },
     ...TAILLES.map(([c, l]) => el('option', { value: `${c}x${l}` }, `Grille ${c} × ${l}`)));
-  const btnAvant = el('button', { class: 'petit ab-avant', disabled: true, title: 'Remettre le programme qu\'il y avait avant', onclick: () => { if (precedent) a.charger(precedent.json, precedent.taille, { garderAvant: false }); } }, '↩ Mon programme d\'avant');
+  const btnAvant = el('button', { class: 'petit ab-avant', disabled: true, title: 'Remettre le programme qu\'il y avait avant', onclick: () => { if (precedent) a.charger(precedent.json, precedent.taille, { garderAvant: false }); } }, '↩ Programme d\'avant');
   const commandes = el('div', { class: 'ab-commandes' },
     el('div', { class: 'rangee' }, btnLecture, btnPas, btnZero),
     el('label', { class: 'ab-reglage' }, '🐢', curseur, '🚀', nomVitesse),
@@ -94,7 +94,7 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
   function demarrer() {
     const json = a.lire();
     if (!chapeaux(json).length) {
-      if (livre) livre.dire('Il manque le bloc <b>🏁 Quand je lance le programme</b> (dans <b>Contrôle</b>) : c\'est là que ton programme commence. Accroche tes blocs dessous.', 'attention');
+      if (livre) livre.dire('Il manque le bloc <b>🏁 Quand je lance le programme</b> (dans la réserve, famille <b>🔁 Contrôle</b>) : c\'est là que ton programme commence. Accroche tes blocs dessous.', 'attention');
       return false;
     }
     nouveauPlateau();
@@ -177,7 +177,7 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
   function sauver() {
     if (!livre || !ws) return;
     clearTimeout(sauver.t);
-    sauver.t = setTimeout(() => livre.garder(sauvegarde, { json: a.lire(), colonnes, lignes }), 400);
+    sauver.t = setTimeout(() => livre.garder(sauvegarde, { v: 2, json: a.lire(), colonnes, lignes }), 400);
   }
 
   const a = {
@@ -192,6 +192,7 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
     demarrerEspace() {
       if (ws) return;
       ws = creerEspace(zoneBlocs, {
+        dire: (html) => { if (livre) livre.dire(html, 'attention'); },
         surChangement: () => {
           if (charge) return;
           if (gen || etat === 'fini') {
