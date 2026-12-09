@@ -10,7 +10,7 @@ export default {
       { id: 'et-ou-sauf', titre: 'Et, ou, sauf', couleur: '#7d4fb3' },
       { id: 'je-sais-deja', titre: 'Je sais déjà quelque chose', couleur: '#5a3590' },
       { id: 'deux-cartes', titre: 'Deux cartes de suite', couleur: '#8a5ab8' },
-      { id: 'combien-de-facons', titre: 'Combien de façons ?', couleur: '#4f2f80', bientot: true },
+      { id: 'combien-de-facons', titre: 'Combien de façons ?', couleur: '#4f2f80' },
       { id: 'jeu-juste', titre: 'Est-ce un jeu juste ?', couleur: '#6a4a9a', bientot: true },
       { id: 'pieges', titre: 'Les pièges du hasard', couleur: '#3f2570', icone: '🪤', bientot: true },
     ] },

@@ -149,7 +149,7 @@
 .rayon-cartes .moins { color: var(--erreur); }
 .rayon-cartes .saisie-nombre { display: flex; gap: .4em; align-items: center; flex-wrap: wrap; }
 .rayon-cartes .saisie-nombre input { width: 5em; font-size: 1.1em; min-height: 40px; }
-.rayon-cartes .nombre-geant { font-family: var(--police-code); font-size: 1.05em; word-break: break-all; background: var(--papier-ombre); border-radius: 8px; padding: .3em .5em; }
+.rayon-cartes .nombre-geant { font-family: var(--police-code); font-size: 1.05em; word-spacing: -.15em; background: var(--papier-ombre); border-radius: 8px; padding: .3em .5em; }
 .rayon-cartes .emplacements { display: flex; gap: .5em; flex-wrap: wrap; justify-content: center; margin: .4em 0; }
 .rayon-cartes .emplacement { display: flex; flex-direction: column; align-items: center; gap: .2em; }
 .rayon-cartes .emplacement .case { width: 3.2em; height: 4.3em; border: 2px dashed var(--trait); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2em; }
