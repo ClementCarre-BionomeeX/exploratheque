@@ -329,18 +329,24 @@ export function steiner(villes) {
   }
   // 4 villes : deux carrefours, chacun relié à une paire de villes, et reliés entre eux
   if (n === 4) {
-    for (const [[a, b], [c, d]] of [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]]) {
-      const f = ([x1, y1, x2, y2]) => {
-        const s = { x: x1, y: y1 }; const t = { x: x2, y: y2 };
-        return dist(villes[a], s) + dist(villes[b], s) + dist(s, t) + dist(villes[c], t) + dist(villes[d], t);
-      };
-      const m1 = { x: (villes[a].x + villes[b].x) / 2, y: (villes[a].y + villes[b].y) / 2 };
-      const m2 = { x: (villes[c].x + villes[d].x) / 2, y: (villes[c].y + villes[d].y) / 2 };
-      const { x } = optimiser(f, [m1.x * 0.7 + m2.x * 0.3, m1.y * 0.7 + m2.y * 0.3, m2.x * 0.7 + m1.x * 0.3, m2.y * 0.7 + m1.y * 0.3]);
-      essayer([{ x: x[0], y: x[1] }, { x: x[2], y: x[3] }], [{ a, b: 4 }, { a: b, b: 4 }, { a: 4, b: 5 }, { a: c, b: 5 }, { a: d, b: 5 }]);
+    for (const paires of [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]]) {
+      const r = deuxCarrefours(villes, paires);
+      essayer(r.carrefours, r.fils);
     }
   }
   return best;
+}
+
+/** 4 villes, deux carrefours : le premier relié à la paire [a, b], le second à [c, d], et les deux carrefours entre eux */
+export function deuxCarrefours(villes, [[a, b], [c, d]]) {
+  const f = ([x1, y1, x2, y2]) => {
+    const s = { x: x1, y: y1 }; const t = { x: x2, y: y2 };
+    return dist(villes[a], s) + dist(villes[b], s) + dist(s, t) + dist(villes[c], t) + dist(villes[d], t);
+  };
+  const m1 = { x: (villes[a].x + villes[b].x) / 2, y: (villes[a].y + villes[b].y) / 2 };
+  const m2 = { x: (villes[c].x + villes[d].x) / 2, y: (villes[c].y + villes[d].y) / 2 };
+  const { x, v } = optimiser(f, [m1.x * 0.7 + m2.x * 0.3, m1.y * 0.7 + m2.y * 0.3, m2.x * 0.7 + m1.x * 0.3, m2.y * 0.7 + m1.y * 0.3]);
+  return { total: v, carrefours: [{ x: x[0], y: x[1] }, { x: x[2], y: x[3] }], fils: [{ a, b: 4 }, { a: b, b: 4 }, { a: 4, b: 5 }, { a: c, b: 5 }, { a: d, b: 5 }] };
 }
 
 // ---------------------------------------------------------------- Sans lever le crayon (Euler)
