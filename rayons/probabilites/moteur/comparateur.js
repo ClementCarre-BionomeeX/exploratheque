@@ -29,12 +29,14 @@ export function creerComparateur(zone, options) {
     legende.replaceChildren(...series.map((s, i) => el('span', {}, el('span', { class: 'pastille', style: { background: s.couleur || COULEURS_SERIES[i] } }), el('b', {}, s.nom))));
     const valeurs = [...new Set(series.flatMap((s) => s.res.valeurs))].sort((a, b) => a - b);
     const max = Math.max(...series.flatMap((s) => s.res.valeurs.map((v) => s.res.proba(v))));
-    const pas = valeurs.length > 60 ? 10 : valeurs.length > 30 ? 5 : valeurs.length > 22 ? 2 : 1;
+    // Une étiquette toutes les « pas » colonnes, selon la place disponible
+    const largeur = graphe.clientWidth ? graphe.clientWidth / valeurs.length : 30;
+    const pas = valeurs.length > 60 || largeur < 5 ? 10 : valeurs.length > 30 || largeur < 9 ? 5 : valeurs.length > 22 || largeur < 19 ? 2 : 1;
     graphe.replaceChildren(...valeurs.map((v, k) => el('div', {
       class: `cmp-col${v === choisie ? ' choisie' : ''}${test && test(v) ? ' dedans' : ''}`, title: String(v),
       onclick: () => o.surClic && o.surClic(v),
     }, ...series.map((s, i) => el('i', { style: { height: `${(s.res.proba(v) / max) * 100}%`, background: s.couleur || COULEURS_SERIES[i] } })),
-    el('span', {}, (k % pas === 0 || v === choisie) ? String(v) : ''))));
+    el('span', {}, (v === choisie || k === valeurs.length - 1 || (k % pas === 0 && valeurs.length - 1 - k >= pas)) ? String(v) : ''))));
   }
 
   const api = {

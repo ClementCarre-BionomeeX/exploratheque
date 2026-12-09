@@ -1,0 +1,222 @@
+// Livre des classiques : des façons célèbres de lancer des dés, comparées deux à deux.
+// Chaque classique est une « recette » (moteur/classiques.js) : de simples données
+// que l'atelier à blocs pourra ouvrir plus tard.
+import { el, nombre } from '../../../commun/outils.js';
+import { calculerRecette, enNombre } from '../moteur/des.js';
+import { RECETTES, DUELS } from '../moteur/classiques.js';
+import { creerSimulation } from '../moteur/simulation.js';
+import { creerComparateur, COULEURS_SERIES } from '../moteur/comparateur.js';
+import { texteChance } from '../moteur/ui.js';
+
+// Tous les résultats exacts, calculés une fois
+const R = Object.fromEntries(Object.entries(RECETTES).map(([id, r]) => [id, calculerRecette(r)]));
+const tc = (f) => texteChance(f);
+const moy = (id) => nombre(enNombre(R[id].moyenne()), 2);
+const entre = (a, b) => (v) => v >= a && v <= b;
+
+export default {
+  titre: 'Le livre des classiques',
+  sousTitre: 'des dés célèbres, comparés',
+
+  monter(zone, livre) {
+    const app = { duel: null, simulee: null };
+    const racine = el('div', { class: 'proba-app' });
+    zone.append(racine);
+    const boutonsDuels = DUELS.map((d) => el('button', { class: 'petit', 'data-duel': d.id, onclick: () => app.montrer(d.id) }, d.titre));
+    const zoneCmp = el('div', { class: 'carte-appli' });
+    const titre = el('div', { class: 'titre-appli' });
+    const recettes = el('div', { class: 'recettes' });
+    const tableau = el('div');
+    zoneCmp.append(titre);
+    const zoneGraphe = el('div');
+    zoneCmp.append(zoneGraphe, tableau, recettes);
+    const zoneSim = el('div');
+    racine.append(el('div', { class: 'carte-appli' }, el('div', { class: 'etiquette' }, 'Choisis un duel :'), el('div', { class: 'duels' }, ...boutonsDuels)), zoneCmp, zoneSim);
+
+    app.cmp = creerComparateur(zoneGraphe, { series: [], surClic: (v) => { app.choisir(v); livre.signaler('valeur', v); } });
+    app.sim = creerSimulation(zoneSim, {
+      source: R.d20.source(), titre: 'Simuler', pari: 'Ton pari : quel résultat sortira le plus souvent ?',
+      surLancer: (i) => livre.signaler('lancer', i),
+    });
+
+    app.montrer = (id, { simuler, valeur = null, test = null, titreTest = '' } = {}) => {
+      const d = DUELS.find((x) => x.id === id);
+      app.duel = d;
+      for (const b of boutonsDuels) b.setAttribute('aria-pressed', String(b.dataset.duel === id));
+      titre.textContent = d.titre;
+      app.series = d.recettes.map((rid, i) => ({ nom: RECETTES[rid].nom, res: R[rid], couleur: COULEURS_SERIES[i], id: rid }));
+      app.cmp.changer(app.series);
+      // data-recette : l'atelier à blocs pourra ouvrir la recette (RECETTES[id]) depuis cette ligne.
+      recettes.replaceChildren(...app.series.map((s) => el('div', { class: 'rangee recette-ligne', 'data-recette': s.id },
+        el('span', { class: 'pastille', style: { background: s.couleur } }),
+        el('span', { class: 'recette-texte' }, el('b', {}, s.nom), ` : ${RECETTES[s.id].texte}. Moyenne ${nombre(enNombre(s.res.moyenne()), 2)}.`),
+        el('button', { class: 'petit', 'data-simuler': s.id, onclick: () => app.simuler(s.id) }, '🎲 Simuler'))),
+      el('div', { class: 'atelier-bientot' }, '🧩 Bientôt : ouvrir chaque recette dans l\'atelier à blocs pour la modifier.'));
+      app.simuler(simuler || d.recettes[0]);
+      app.choisir(valeur, test, titreTest);
+      livre.signaler('duel', id);
+    };
+    app.simuler = (rid) => {
+      app.simulee = rid;
+      for (const b of recettes.querySelectorAll('[data-simuler]')) b.setAttribute('aria-pressed', String(b.dataset.simuler === rid));
+      app.sim.changerSource(R[rid].source(), { titre: `Simuler : ${RECETTES[rid].nom}` });
+      app.sim.surligner(app.test || (app.valeur === null || app.valeur === undefined ? null : (v) => v === app.valeur));
+    };
+    app.choisir = (v, test = null, titreTest = '') => {
+      app.valeur = v; app.test = test;
+      app.cmp.choisir(v);
+      app.cmp.zone(test);
+      app.sim.surligner(test || (v === null ? null : (x) => x === v));
+      tableau.innerHTML = app.cmp.tableau(v, test, titreTest) + (v === null && !test ? '<p class="proba-note">Touche une colonne pour comparer les chances de ce résultat.</p>' : '');
+    };
+    app.montrer('d20-3d6');
+    return app;
+  },
+
+  actions: {
+    lancer10000(app) { app.sim.lancer(10000); },
+  },
+
+  pages: [
+    {
+      chapitre: 'D20 ou 3D6',
+      titre: 'Deux façons de tirer un nombre',
+      texte: `
+        <p>Dans les jeux, il y a deux façons célèbres de tirer un nombre autour de 10 :</p>
+        <ul><li>lancer <b>un D20</b> (de 1 à 20) ;</li><li>lancer <b>trois D6</b> et les additionner, qu'on écrit <b>3D6</b> (de 3 à 18).</li></ul>
+        <p>Les deux ont <b>la même moyenne</b> : ${moy('d20')} pour le D20 et ${moy('3d6')} pour 3D6. Alors, c'est pareil ?</p>
+        <p>Regarde le comparateur : le D20 est <b style="color:${COULEURS_SERIES[0]}">tout plat</b>, 3D6 fait une <b style="color:${COULEURS_SERIES[1]}">bosse</b> au milieu. Pas du tout pareil !</p>
+        <button class="montre" data-action="voir">Montre-moi D20 contre 3D6</button>`,
+      entree(app) { app.montrer('d20-3d6'); },
+      actions: { voir(app) { app.montrer('d20-3d6'); } },
+    },
+    {
+      titre: 'Faire 18',
+      texte: `
+        <div class="encadre defi">Tu veux faire <b>exactement 18</b>. Tu prends le D20 ou les 3D6 ?<br>
+          <button class="pari-bouton" data-action="parier" data-choix="d20">Le D20</button> <button class="pari-bouton" data-action="parier" data-choix="3d6">Les 3D6</button></div>
+        <div data-quand="parie" class="cache">
+          <p>Avec le D20, le 18 est une face comme les autres : ${tc(R.d20.chance(18))}.</p>
+          <p>Avec 3D6, il faut <b>6 + 6 + 6</b>, et rien d'autre. Sur les 6 × 6 × 6 = <b>216</b> cas, un seul marche : ${tc(R['3d6'].chance(18))}.</p>
+          <p>Le D20 est donc <b>plus de 10 fois</b> plus généreux pour faire 18 !</p>
+          <button class="montre" data-action="voir18">Montre-moi le 18</button></div>`,
+      entree(app) { app.montrer('d20-3d6'); },
+      actions: {
+        parier(app, livre, d) {
+          livre.dire(d.choix === 'd20' ? 'Bien vu, le D20 !' : 'Raté : lis pourquoi.', d.choix === 'd20' ? 'bon' : 'attention');
+          livre.signaler('parie');
+          app.montrer('d20-3d6', { valeur: 18 });
+        },
+        voir18(app) { app.montrer('d20-3d6', { valeur: 18, simuler: '3d6' }); },
+      },
+    },
+    {
+      titre: 'Les bords et le milieu',
+      texte: `
+        <p><b>Au moins 16</b> : avec le D20, 5 faces sur 20 (16, 17, 18, 19, 20) → ${tc(R.d20.auMoins(16))}. Avec 3D6 → seulement ${tc(R['3d6'].auMoins(16))}.</p>
+        <button class="montre" data-action="voir16">Montre-moi « au moins 16 »</button>
+        <p>Mais au milieu, c'est l'inverse. <b>Faire 10 ou 11</b> : avec le D20, ${tc(R.d20.chanceSi(entre(10, 11)))}. Avec 3D6, ${tc(R['3d6'].chanceSi(entre(10, 11)))}.</p>
+        <button class="montre" data-action="voir1011">Montre-moi « 10 ou 11 »</button>
+        <div class="encadre retiens">Le D20 est <b>surprenant</b> : tous les résultats ont la même chance, même les extrêmes. 3D6 est <b>régulier</b> : il tombe souvent au milieu et rarement aux bords.</div>`,
+      entree(app) { app.montrer('d20-3d6', { test: (v) => v >= 16, titreTest: 'au moins 16' }); },
+      actions: {
+        voir16(app) { app.montrer('d20-3d6', { test: (v) => v >= 16, titreTest: 'au moins 16' }); },
+        voir1011(app) { app.montrer('d20-3d6', { test: entre(10, 11), titreTest: '10 ou 11' }); },
+      },
+    },
+    {
+      titre: 'Plus de dés, plus au milieu',
+      texte: `
+        <p>Comparons quatre façons d'aller jusqu'à 18 : <b>1D18</b>, <b>2D9</b>, <b>3D6</b> et <b>6D3</b> (six dés à 3 faces).</p>
+        <button class="montre" data-action="cloches">Montre-moi les quatre</button>
+        <p>Plus on additionne de dés, plus la bosse est <b>haute et étroite</b> :</p>
+        <ul>
+          <li>1D18 : tout plat, ${tc(R.d18.chance(18))} pour chaque nombre ;</li>
+          <li>2D9 : un toit pointu, le 10 a ${tc(R['2d9'].chance(10))} ;</li>
+          <li>3D6 : une bosse, le 10 a ${tc(R['3d6'].chance(10))} ;</li>
+          <li>6D3 : une bosse serrée, le 12 a ${tc(R['6d3'].chance(12))}.</li>
+        </ul>
+        <p>Pourquoi ? Pour tomber tout en haut, il faut que <b>tous</b> les dés tombent haut <b>en même temps</b>. Avec beaucoup de dés, c'est très rare : les grands et les petits se compensent.</p>
+        <div class="encadre retiens">Plus on additionne de dés, plus on tombe au milieu.</div>`,
+      entree(app) { app.montrer('cloches', { simuler: '6d3' }); },
+      actions: { cloches(app) { app.montrer('cloches', { simuler: '6d3' }); } },
+    },
+    {
+      chapitre: '4D6',
+      titre: '4D6 sans le plus petit',
+      texte: `
+        <p>Pour créer un héros costaud, certains jeux font ainsi : on lance <b>quatre D6</b>, on <b>enlève le plus petit</b>, et on additionne les trois autres.</p>
+        <p>Exemple : 5, 2, 6, 3 → on enlève le 2 → 5 + 6 + 3 = <b>14</b>.</p>
+        <p>Il y a 6 × 6 × 6 × 6 = <b>1 296</b> cas. Le moteur les écrit tous et compte :</p>
+        <ul>
+          <li>moyenne : ${moy('4d6-1')} au lieu de ${moy('3d6')} pour 3D6 ;</li>
+          <li>faire 18 : ${tc(R['4d6-1'].chance(18))} au lieu de ${tc(R['3d6'].chance(18))} ;</li>
+          <li>au moins 15 : ${tc(R['4d6-1'].auMoins(15))} au lieu de ${tc(R['3d6'].auMoins(15))}.</li>
+        </ul>
+        <button class="montre" data-action="voir">Montre-moi</button>
+        <p>La bosse <b>glisse vers la droite</b> : le dé de trop sert de « joker » pour enlever un mauvais lancer.</p>`,
+      entree(app) { app.montrer('4d6', { test: (v) => v >= 15, titreTest: 'au moins 15' }); },
+      actions: { voir(app) { app.montrer('4d6', { test: (v) => v >= 15, titreTest: 'au moins 15' }); } },
+    },
+    {
+      chapitre: 'Avantage',
+      titre: 'Avantage et désavantage',
+      texte: `
+        <p>Encore un classique : lancer <b>deux D20</b> et garder le meilleur (avantage) ou le pire (désavantage).</p>
+        <button class="montre" data-action="voir">Montre-moi</button>
+        <ul>
+          <li>1D20 : moyenne ${moy('d20')}, au moins 11 : ${tc(R.d20.auMoins(11))} ;</li>
+          <li>avantage : moyenne ${moy('avantage')}, au moins 11 : ${tc(R.avantage.auMoins(11))} ;</li>
+          <li>désavantage : moyenne ${moy('desavantage')}, au moins 11 : ${tc(R.desavantage.auMoins(11))}.</li>
+        </ul>
+        <p>Le livre « Le meilleur de deux dés » explique tout ça en détail.</p>`,
+      entree(app) { app.montrer('avantage', { test: (v) => v >= 11, titreTest: 'au moins 11' }); },
+      actions: { voir(app) { app.montrer('avantage', { test: (v) => v >= 11, titreTest: 'au moins 11' }); } },
+    },
+    {
+      chapitre: 'D100',
+      titre: 'Un D100 avec deux D10',
+      texte: `
+        <p>Il n'existe presque pas de vrai dé à 100 faces. L'astuce : deux D10 de couleurs différentes. Le premier donne les <b>dizaines</b>, le second les <b>unités</b>. Le 0 compte pour zéro, et « 0 et 0 » veut dire <b>100</b>.</p>
+        <p>Exemple : 4 et 7 → <b>47</b>. 0 et 3 → <b>3</b>.</p>
+        <p>Il y a 10 × 10 = 100 cas, et chaque nombre de 1 à 100 correspond à <b>exactement un</b> cas. Chaque nombre a donc ${tc(R.d100.chance(42))} : c'est un dé <span class="mot" data-def="Juste : tous les résultats ont exactement la même chance.">équitable</span>.</p>
+        <div class="encadre attention">Et si on additionnait <b>dix D10</b> ? Ça va aussi de 10 à 100… mais ce n'est pas du tout pareil !</div>
+        <button class="montre" data-action="voir">Montre-moi les deux</button>
+        <p>10D10 fait une bosse très serrée autour de 55. Même le 55, le plus fréquent, n'a que ${tc(R['10d10'].chance(55))}. Et faire 100 demande dix 10 à la fois : ${tc(R['10d10'].chance(100))}. Une chance sur dix milliards !</p>
+        <p>Pour le calculer, le moteur avance dé par dé au lieu d'écrire les 10 milliards de cas un par un.</p>`,
+      entree(app) { app.montrer('d100', { valeur: 55 }); },
+      actions: { voir(app) { app.montrer('d100', { valeur: 55, simuler: '10d10' }); } },
+    },
+    {
+      chapitre: 'D6 ou 2D3',
+      titre: 'Un D6, ou deux D3 ?',
+      texte: `
+        <p>Un D3 a trois faces : 1, 2, 3. Deux D3 additionnés vont de 2 à 6. Est-ce que ça remplace un D6 ?</p>
+        <div class="encadre defi">Avec 2D3, quel résultat sort le plus souvent ? Parie en touchant une colonne du graphique « Simuler », puis lance ×100.</div>
+        <button class="montre" data-action="voir">Montre-moi</button>
+        <p>Non, ce n'est pas pareil :</p>
+        <ul>
+          <li>avec 2D3, le <b>1</b> est impossible ;</li>
+          <li>le <b>4</b> sort ${tc(R['2d3'].chance(4))} du temps (3 cas sur 9 : 1 + 3, 2 + 2, 3 + 1) ;</li>
+          <li>avec un D6, chaque nombre a ${tc(R.d6.chance(4))}.</li>
+        </ul>
+        <p>Même la moyenne change : ${moy('d6')} pour le D6, ${moy('2d3')} pour 2D3.</p>`,
+      entree(app) { app.montrer('d6-2d3', { simuler: '2d3' }); },
+      actions: { voir(app) { app.montrer('d6-2d3', { simuler: '2d3', valeur: 4 }); } },
+    },
+    {
+      chapitre: 'À retenir',
+      titre: 'Ce qu\'on a appris',
+      texte: `
+        <div class="encadre retiens"><ul>
+          <li>Même moyenne ne veut pas dire mêmes chances : le D20 et 3D6 ont tous deux ${moy('d20')} de moyenne, mais 18 a ${tc(R.d20.chance(18))} contre ${tc(R['3d6'].chance(18))}.</li>
+          <li>Plus on additionne de dés, plus on tombe au milieu.</li>
+          <li>Enlever le plus petit dé, ou garder le meilleur, pousse les résultats vers le haut.</li>
+          <li>Dizaines + unités avec deux D10 donne un D100 équitable ; additionner dix D10, non.</li>
+        </ul></div>
+        <p>Bientôt, l'<b>atelier à blocs</b> te permettra de fabriquer tes propres recettes de dés, et d'ouvrir chacun de ces classiques pour le modifier.</p>
+        <p>En attendant, simule n'importe quel classique avec les boutons 🎲 de l'appli.</p>`,
+      actions: {},
+    },
+  ],
+};

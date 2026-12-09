@@ -107,7 +107,7 @@ export default {
         <p>Les nombres forment des « équerres » de plus en plus grandes : 1, 3, 5, 7, 9, 11 cases.</p>`,
       entree(app) { app.regler({ de: 6, mode: 'avantage' }); app.choisir(6); },
       actions: { voir6(app) { app.choisir(6); }, voir1(app) { app.choisir(1); } },
-      quand: { case(v, livre, app) { livre.dire(`${v} : ${app.res.compte(v)} cases sur ${app.res.total} → ${texteChance(app.res.chance(v))}`); } },
+      quand: { case(v, livre, app) { livre.dire(`${v} : ${app.res.compte(v)} case${app.res.compte(v) > 1 ? 's' : ''} sur ${app.res.total} → ${texteChance(app.res.chance(v))}`); } },
     },
     {
       chapitre: 'Avantage au D20',
@@ -138,7 +138,7 @@ export default {
           <li>Moyenne : ${moy(DV20)}.</li>
         </ul>
         <button class="montre" data-action="pire">Montre-moi le pire de deux D20</button>
-        <p>Dans le comparateur à droite, les trois formes : <b style="color:#8a7f70">un dé</b> est tout plat, le <b style="color:#2e8b57">meilleur de 2</b> monte vers la droite, le <b style="color:#c0392b">pire de 2</b> descend.</p>`,
+        <p>Dans le comparateur « les trois côte à côte », les trois formes : <b style="color:#8a7f70">un dé</b> est tout plat, le <b style="color:#2e8b57">meilleur de 2</b> monte vers la droite, le <b style="color:#c0392b">pire de 2</b> descend.</p>`,
       entree(app) { app.regler({ de: 20, mode: 'desavantage' }); },
       actions: { pire(app) { app.regler({ de: 20, mode: 'desavantage' }); app.choisir(null, (v) => v >= 11, 'au moins 11'); } },
     },

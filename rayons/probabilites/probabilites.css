@@ -172,3 +172,11 @@
 
 /* Contournement : dans commun/style.css, le survol d'un bouton .vert le rend blanc sur blanc */
 .rayon-probabilites button.vert:hover:not(:disabled) { background: #379e66; }
+
+/* Beaucoup de colonnes : le contour exact devient un simple trait en haut */
+.sim-graphe.dense { gap: 0; }
+.sim-graphe.dense .sim-exact { border: 0; border-top: 2px solid var(--proba-exact); left: 0; right: 0; border-radius: 0; }
+.sim-graphe.dense .sim-obs { left: 8%; right: 8%; border-radius: 0; }
+.recette-ligne { flex-wrap: nowrap; margin: .2em 0; }
+.recette-ligne .recette-texte { flex: 1; min-width: 0; }
+.recette-ligne .pastille { flex: none; width: .9em; height: .9em; border-radius: 3px; }

@@ -94,13 +94,13 @@ export function creerSimulation(zone, options) {
 
   function construireCourse(c) {
     const colonnes = new Map();
-    const graphe = el('div', { class: 'sim-graphe' });
     const nb = source.valeurs.length;
+    const graphe = el('div', { class: `sim-graphe${nb > 40 ? ' dense' : ''}` });
     const pasEtiquette = nb > 60 ? 10 : nb > 30 ? 5 : nb > 14 ? 2 : 1;
     source.valeurs.forEach((v, k) => {
       const exact = el('div', { class: 'sim-exact' });
       const obs = el('div', { class: 'sim-obs' });
-      const montre = k % pasEtiquette === 0 || k === nb - 1 ? etiquette(v) : '';
+      const montre = k === nb - 1 || (k % pasEtiquette === 0 && nb - 1 - k >= pasEtiquette) ? etiquette(v) : '';
       const col = el('div', { class: 'sim-col', 'data-v': String(v), title: etiquette(v), onclick: () => o.pari && parier(v) },
         el('div', { class: 'sim-barres' }, exact, obs), el('div', { class: 'sim-etiq' }, montre));
       colonnes.set(v, { col, exact, obs });
