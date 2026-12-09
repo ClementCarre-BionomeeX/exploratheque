@@ -15,6 +15,6 @@ Site : https://clementcarre-bionomeex.github.io/exploratheque/ (dépôt public C
 - [x] Probabilités dés : 6 livres (fusionné 09/12). Moteur rayons/probabilites/moteur/des.js (API en tête du fichier)
 - [ ] Labyrinthes partie 1 : boîte à outils, intro, arbre binaire, serpentin, fil d'Ariane, atelier libre (branche labyrinthes) — en cours
 - [ ] Atomes : données PubChem, 118 fiches, tableau, duel, quiz (branche atomes) — en cours
-- [ ] Cartes : 7 livres (branche cartes) — en cours
+- [x] Cartes : 7 livres (fusionné 09/12), tests/cartes-check.mjs
 - [ ] Labyrinthes : autres méthodes (Aldous-Broder… unicursal)
 - [ ] Ateliers à blocs (labyrinthes, dés)
