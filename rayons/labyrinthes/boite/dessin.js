@@ -1,0 +1,130 @@
+// Dessine un Plateau en SVG : cases, murs, poteaux, couleurs, numéros, pion, pile, flèches, surbrillances.
+//
+//   const d = creerDessin({ surMur(a, b) {…}, surCase(i) {…} });
+//   zone.append(d.el);
+//   d.dessiner(plateau, decor);
+//
+// decor (tout est facultatif) :
+//   axes        lettres et chiffres autour de la grille (true)
+//   couleurs    colorier les cases avec plateau.couleurs (true)
+//   familles    colorier automatiquement chaque famille de cases reliées (false)
+//   visitees    griser les cases marquées (true)
+//   numeros     écrire plateau.numeros (true)
+//   pion        montrer la case courante (true)
+//   fil         tracer le fil de la pile (false)
+//   liste       entourer les cases de la liste (true) ; rangListe : écrire 1, 2, 3… dedans (false)
+//   fleches     [[a, b], …] flèches de a vers b
+//   cases       { i: 'bon' | 'erreur' | 'attention' | 'choix' | 'boucle' | 'loin' }
+//   murs        [{ a, b, ton: 'erreur' | 'bon' | 'attention', attendu: true (pointillés) }]
+//   cible       'murs' (on touche les murs), 'cases' (on touche les cases) ou null
+//   mursCasses  montrer les murs cassés en pointillés très clairs (false)
+
+import { el } from '../../../commun/outils.js';
+import { familles } from './modele.js';
+
+const T = 40; // taille d'une case
+export const NB_COULEURS = 24;
+
+export function creerDessin({ surMur, surCase } = {}) {
+  const boite = el('div', { class: 'lab-plateau' });
+  let dernier = null;
+  boite.addEventListener('click', (e) => {
+    const m = e.target.closest('[data-mur]');
+    if (m && surMur) { const [a, b] = m.dataset.mur.split('-').map(Number); surMur(a, b, e); return; }
+    const c = e.target.closest('[data-case]');
+    if (c && surCase) surCase(Number(c.dataset.case), e);
+  });
+  return {
+    el: boite,
+    dessiner(p, decor = {}) { dernier = { p, decor }; boite.innerHTML = svg(p, decor); },
+    redessiner() { if (dernier) boite.innerHTML = svg(dernier.p, dernier.decor); },
+  };
+}
+
+function svg(p, decor) {
+  const lab = p.lab; const W = lab.colonnes; const H = lab.lignes;
+  const axes = decor.axes !== false;
+  const M = axes ? 24 : 8;
+  const largeur = W * T + M + 8; const hauteur = H * T + M + 8;
+  const o = [];
+  const cx = (i) => (lab.x(i) + 0.5) * T; const cy = (i) => (lab.y(i) + 0.5) * T;
+  o.push(`<svg class="lab-svg cible-${decor.cible || 'rien'}" viewBox="${-M} ${-M} ${largeur} ${hauteur}" role="img" aria-label="labyrinthe ${W} sur ${H}">`);
+  o.push(`<defs><marker id="pointe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="pointe"/></marker></defs>`);
+  if (axes) {
+    for (let x = 0; x < W; x++) o.push(`<text class="axe" x="${(x + 0.5) * T}" y="${-8}">${String.fromCharCode(65 + x)}</text>`);
+    for (let y = 0; y < H; y++) o.push(`<text class="axe" x="${-12}" y="${(y + 0.5) * T + 5}">${y + 1}</text>`);
+  }
+  // Cases
+  const fam = decor.familles ? familles(lab).famille : null;
+  const liste = new Set(decor.liste === false ? [] : p.liste);
+  for (let i = 0; i < lab.n; i++) {
+    const x = lab.x(i) * T; const y = lab.y(i) * T;
+    let classe = 'case';
+    let style = '';
+    const coul = fam ? fam[i] : (decor.couleurs !== false ? p.couleurs[i] : null);
+    if (coul !== null && coul !== undefined) style = `fill:var(--fam-${((coul % NB_COULEURS) + NB_COULEURS) % NB_COULEURS})`;
+    else if (decor.visitees !== false && p.visitees.has(i)) classe += ' visitee';
+    o.push(`<rect class="${classe}" x="${x}" y="${y}" width="${T}" height="${T}"${style ? ` style="${style}"` : ''}/>`);
+    const s = decor.cases && decor.cases[i];
+    if (s) o.push(`<rect class="surb surb-${s}" x="${x + 3}" y="${y + 3}" width="${T - 6}" height="${T - 6}" rx="5"/>`);
+    if (liste.has(i)) o.push(`<rect class="dans-liste" x="${x + 5}" y="${y + 5}" width="${T - 10}" height="${T - 10}" rx="6"/>`);
+  }
+  // Fil de la pile
+  if (decor.fil && p.pile.length > 1) {
+    o.push(`<polyline class="fil" points="${p.pile.map((c) => `${cx(c)},${cy(c)}`).join(' ')}"/>`);
+  }
+  // Murs cassés (facultatif)
+  if (decor.mursCasses) {
+    for (const [a, b] of lab.murs()) if (lab.ouvert(a, b)) o.push(ligneMur(lab, a, b, 'mur-casse'));
+  }
+  // Murs
+  for (const [a, b] of lab.murs()) if (!lab.ouvert(a, b)) o.push(ligneMur(lab, a, b, 'mur'));
+  o.push(`<rect class="bord" x="0" y="0" width="${W * T}" height="${H * T}"/>`);
+  // Poteaux
+  for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) o.push(`<rect class="poteau" x="${x * T - 3}" y="${y * T - 3}" width="6" height="6" rx="1.5"/>`);
+  // Murs en surbrillance
+  for (const m of decor.murs || []) o.push(ligneMur(lab, m.a, m.b, `mur-surb surb-${m.ton || 'attention'}${m.attendu ? ' attendu' : ''}`));
+  // Flèches
+  for (const [a, b] of decor.fleches || []) {
+    const ax = cx(a); const ay = cy(a); const bx = cx(b); const by = cy(b);
+    const k = 0.62;
+    o.push(`<line class="fleche" x1="${ax}" y1="${ay}" x2="${ax + (bx - ax) * k}" y2="${ay + (by - ay) * k}" marker-end="url(#pointe)"/>`);
+  }
+  // Numéros, rangs dans la liste
+  for (let i = 0; i < lab.n; i++) {
+    if (decor.numeros !== false && p.numeros[i] !== null && p.numeros[i] !== undefined) {
+      o.push(`<text class="numero" x="${cx(i)}" y="${cy(i) + 6}">${p.numeros[i]}</text>`);
+    }
+  }
+  if (decor.rangListe) p.liste.forEach((c, k) => o.push(`<text class="rang" x="${lab.x(c) * T + 9}" y="${lab.y(c) * T + 14}">${k + 1}</text>`));
+  // Pion
+  if (decor.pion !== false && p.courante !== null && p.courante !== undefined) {
+    o.push(`<circle class="pion" cx="${cx(p.courante)}" cy="${cy(p.courante)}" r="${T * 0.24}"/>`);
+  }
+  // Zones à toucher (au-dessus de tout)
+  if (decor.cible === 'murs') {
+    for (const [a, b] of lab.murs()) o.push(`<polygon class="touche-mur" data-mur="${a}-${b}" points="${losange(lab, a, b)}"/>`);
+  } else if (decor.cible === 'cases') {
+    for (let i = 0; i < lab.n; i++) o.push(`<rect class="touche-case" data-case="${i}" x="${lab.x(i) * T}" y="${lab.y(i) * T}" width="${T}" height="${T}"/>`);
+  }
+  o.push('</svg>');
+  return o.join('');
+}
+
+function ligneMur(lab, a, b, classe) {
+  if (a > b) [a, b] = [b, a];
+  const x = lab.x(a); const y = lab.y(a);
+  if (b === a + 1) return `<line class="${classe}" x1="${(x + 1) * T}" y1="${y * T}" x2="${(x + 1) * T}" y2="${(y + 1) * T}"/>`;
+  return `<line class="${classe}" x1="${x * T}" y1="${(y + 1) * T}" x2="${(x + 1) * T}" y2="${(y + 1) * T}"/>`;
+}
+
+// Le losange autour d'un mur : ses deux poteaux et le centre des deux cases.
+// Toucher n'importe où près d'un mur le touche (gros doigts bienvenus).
+function losange(lab, a, b) {
+  if (a > b) [a, b] = [b, a];
+  const x = lab.x(a); const y = lab.y(a);
+  const pts = b === a + 1
+    ? [[x + 1, y], [x + 1.5, y + 0.5], [x + 1, y + 1], [x + 0.5, y + 0.5]]
+    : [[x, y + 1], [x + 0.5, y + 0.5], [x + 1, y + 1], [x + 0.5, y + 1.5]];
+  return pts.map(([u, v]) => `${u * T},${v * T}`).join(' ');
+}
