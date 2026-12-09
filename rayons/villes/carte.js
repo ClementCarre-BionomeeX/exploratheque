@@ -186,7 +186,9 @@ function dessinRegle({ de, a, carres }) {
       let nx = -vy; let ny = vx;
       const mx = (p.x + q.x) / 2; const my = (p.y + q.y) / 2;
       if ((autre.x - mx) * nx + (autre.y - my) * ny > 0) { nx = -nx; ny = -ny; }
-      return s('path', { class: 'carre', d: `M${p.x} ${p.y} L${q.x} ${q.y} L${q.x + nx} ${q.y + ny} L${p.x + nx} ${p.y + ny} Z` });
+      const aire = Math.round((vx * vx + vy * vy) * 10) / 10;
+      return s('g', {}, s('path', { class: 'carre', d: `M${p.x} ${p.y} L${q.x} ${q.y} L${q.x + nx} ${q.y + ny} L${p.x + nx} ${p.y + ny} Z` }),
+        s('text', { class: 'aire', x: mx + nx / 2, y: my + ny / 2 + 0.15 }, String(aire).replace('.', ',')));
     };
     if (dx) g.append(carre(de, coin, a));
     if (dy) g.append(carre(coin, a, de));
@@ -242,6 +244,7 @@ export function creerAppli(zone, livre, { largeur = 10, hauteur = 7 } = {}) {
     app.minuteries.clear();
     app.film.arreter();
     app.gestes = {};
+    if (app.carte.largeur !== largeur || app.carte.hauteur !== hauteur) app.carte.taille(largeur, hauteur);
     app.titre(''); app.info(''); app.cote(null); app.boutons([]);
   };
   return app;

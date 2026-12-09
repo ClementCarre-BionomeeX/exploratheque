@@ -81,6 +81,7 @@
 .carte-svg .regle .jambes { fill: none; stroke: var(--attention); stroke-width: .07; stroke-dasharray: .15 .1; }
 .carte-svg .regle .biais { stroke: var(--accent); stroke-width: .12; }
 .carte-svg .regle .carre { fill: rgba(47, 109, 181, .08); stroke: var(--accent); stroke-width: .03; }
+.carte-svg .regle text.aire { font-size: .55px; fill: #1d4c85; }
 .carte-svg .regle text { font: 800 .34px var(--police-texte); fill: #8a5200; text-anchor: middle; paint-order: stroke; stroke: #fffdf7; stroke-width: .1; }
 
 /* ---------- Film ---------- */
