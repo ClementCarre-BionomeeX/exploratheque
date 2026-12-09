@@ -1,0 +1,194 @@
+// Livre : combien de lancers pour faire un 6 ? (attendre la plus grande face)
+import { el, nombre, pourcent } from '../../../commun/outils.js';
+import { attente, enNombre } from '../moteur/des.js';
+import { creerSimulation } from '../moteur/simulation.js';
+import { choixDe, dessinDe, texteChance } from '../moteur/ui.js';
+
+const A6 = attente(6);
+const tc = (f) => texteChance(f);
+const pc = (f) => pourcent(Number(f.n) / Number(f.d));
+const rater = (k) => { const f = A6.chanceAvant(k); return { n: f.d - f.n, d: f.d }; }; // pas encore de 6 après k lancers
+const pari = (action, choix, texte) => `<button class="pari-bouton" data-action="${action}" data-choix="${choix}">${texte}</button>`;
+
+/** Source pour le widget : colonnes 1, 2, …, K-1 et « K ou plus » */
+function sourceAttente(de) {
+  const a = attente(de);
+  const K = 3 * de;
+  return {
+    valeurs: Array.from({ length: K }, (_, i) => i + 1),
+    proba: (k) => (k < K ? a.proba(k) : Math.pow(1 - 1 / de, K - 1)),
+    tirer: (h) => a.tirer(h),
+    ranger: (k) => Math.min(k, K),
+    etiquette: (k) => (k < K ? String(k) : `${K}+`),
+    afficherTirage: (t) => el('span', { class: 'sim-des' },
+      ...t.valeurs.slice(0, 24).map((x, i) => dessinDe(x, de, { classe: x === de ? 'gagne' : 'rate' })),
+      t.valeurs.length > 24 ? el('span', {}, ' … ') : null,
+      el('span', { class: 'sim-egal' }, ` → ${t.valeur} lancer${t.valeur > 1 ? 's' : ''}`)),
+    des: [de],
+  };
+}
+
+export default {
+  titre: 'Combien de lancers pour un 6 ?',
+  sousTitre: 'attendre le plus grand nombre',
+
+  monter(zone, livre) {
+    const app = { de: 6, partie: [] };
+    const racine = el('div', { class: 'proba-app' });
+    zone.append(racine);
+    const choix = choixDe({ valeur: 6, etiquette: 'Dé :', surChoix: (n) => app.regler(n) });
+    const but = el('span', { class: 'proba-note' });
+    const zonePartie = el('div', { class: 'partie-lancers' });
+    const etatPartie = el('div');
+    const btnUn = el('button', { class: 'vert', onclick: () => app.lancerUn() }, '🎲 Lancer le dé');
+    const zoneSim = el('div');
+    racine.append(
+      el('div', { class: 'carte-appli proba-reglages' }, choix, but),
+      el('div', { class: 'carte-appli' }, el('div', { class: 'titre-appli' }, 'Une partie, lancer par lancer'),
+        el('div', { class: 'rangee' }, btnUn, etatPartie), zonePartie),
+      zoneSim);
+
+    app.sim = creerSimulation(zoneSim, {
+      source: sourceAttente(6), titre: 'Beaucoup de parties', pari: 'Ton pari : combien de lancers faudra-t-il le plus souvent ?',
+      moyenne: 6, courbe: true, unite: ['partie', 'parties', 'Première partie'], boutons: [1, 10, 100, 10000],
+      surLancer: (i) => livre.signaler('partie', i),
+      surPari: (v) => livre.signaler('pari', v),
+    });
+
+    app.regler = (de) => {
+      app.de = de; choix.choisir(de);
+      app.a = attente(de);
+      but.innerHTML = `On lance un D${de} jusqu'à faire un <b>${de}</b>.`;
+      app.sim.changerSource(sourceAttente(de), { moyenne: de });
+      app.nouvellePartie();
+      livre.signaler('de', de);
+    };
+    app.nouvellePartie = () => {
+      app.partie = [];
+      zonePartie.replaceChildren();
+      etatPartie.textContent = 'Lance jusqu\'à faire le plus grand nombre.';
+    };
+    app.lancerUn = () => {
+      if (app.fini) { app.fini = false; app.nouvellePartie(); }
+      const x = 1 + Math.floor(Math.random() * app.de);
+      app.partie.push(x);
+      const d = dessinDe(x, app.de, { classe: `${x === app.de ? 'gagne' : 'rate'} secoue` });
+      zonePartie.append(d);
+      if (x === app.de) {
+        const k = app.partie.length;
+        etatPartie.innerHTML = `🎉 Un <b>${app.de}</b> en <b>${k}</b> lancer${k > 1 ? 's' : ''} ! (relance pour une nouvelle partie)`;
+        app.fini = true;
+        app.sim.ajouter({ valeurs: app.partie.slice(), valeur: k });
+        livre.signaler('fini', k);
+      } else {
+        etatPartie.textContent = `Lancer n° ${app.partie.length} : pas de ${app.de}…`;
+        livre.signaler('rate', app.partie.length);
+      }
+    };
+    app.regler(6);
+    return app;
+  },
+
+  actions: {
+    lancer10000(app) { app.sim.lancer(10000); },
+  },
+
+  pages: [
+    {
+      chapitre: 'Comprendre',
+      titre: 'Combien de lancers ?',
+      texte: `
+        <p>Le jeu est simple : on lance un dé à 6 faces <b>jusqu'à faire un 6</b>. Puis on compte combien de lancers il a fallu.</p>
+        <p>Parfois le 6 arrive tout de suite. Parfois il se fait attendre…</p>
+        <div class="encadre defi">À ton avis, <b>en moyenne</b>, combien de lancers faut-il pour faire un 6 ?<br>
+          ${pari('parierMoyenne', '3', 'Environ 3')} ${pari('parierMoyenne', '6', 'Environ 6')} ${pari('parierMoyenne', '10', 'Environ 10')}</div>
+        <p data-quand="parie" class="cache">On va vérifier ! Joue d'abord quelques parties avec le bouton vert <b>« Lancer le dé »</b>.</p>`,
+      entree(app) { app.regler(6); },
+      actions: {
+        parierMoyenne(app, livre, d) {
+          livre.garder('pariMoyenne', d.choix);
+          livre.dire(`Ton pari : environ ${d.choix}. Réponse à la fin du chapitre « Simuler » !`);
+          livre.signaler('parie');
+        },
+      },
+    },
+    {
+      titre: 'Jouer quelques parties',
+      texte: `
+        <p>Appuie sur <b>« Lancer le dé »</b> jusqu'à ce que le 6 sorte. Chaque partie terminée s'ajoute au graphique du bas : une barre de plus dans la colonne « nombre de lancers ».</p>
+        <p>Joue 4 ou 5 parties. Est-ce que ça prend toujours le même nombre de lancers ?</p>
+        <p data-quand="fini" class="cache">Tu vois : une partie peut finir en 1 lancer, une autre en 12 ! On ne peut <b>pas</b> prévoir une partie.</p>`,
+      entree(app) { app.nouvellePartie(); },
+      quand: {
+        fini(k, livre) { livre.dire(`Partie finie en <b>${k}</b> lancer${k > 1 ? 's' : ''}.${k === 1 ? ' Du premier coup !' : k >= 12 ? ' Quelle attente !' : ''}`, 'bon'); },
+        rate(k, livre) { if (k >= 10) livre.dire(`Déjà ${k} lancers sans 6… Le dé ne fait pas exprès : il n'a pas de mémoire.`, 'attention'); },
+      },
+    },
+    {
+      titre: 'La chance de chaque partie',
+      texte: `
+        <p>Quelle est la chance que la partie finisse <b>pile au 1er lancer</b> ? Il faut un 6 tout de suite : ${tc(A6.chanceAuLancer(1))}.</p>
+        <p><b>Pile au 2e lancer</b> ? Il faut <i>rater</i> le 1er (5 faces sur 6), <i>puis</i> faire 6. Sur 36 cas pour deux lancers, 5 marchent : ${tc(A6.chanceAuLancer(2))}.</p>
+        <p><b>Pile au 3e lancer</b> ? Rater, rater, puis 6 : 5 × 5 = 25 cas sur 6 × 6 × 6 = 216, soit ${tc(A6.chanceAuLancer(3))}.</p>
+        <button class="montre" data-action="voir123">Montre-moi les colonnes 1, 2, 3</button>
+        <p>Chaque colonne est un peu plus petite que la précédente (on multiplie par 5/6). Donc le nombre de lancers <b>le plus fréquent</b> est… <b>1</b> ! Même si en moyenne il en faut bien plus.</p>`,
+      entree(app) { app.regler(6); },
+      actions: { voir123(app) { app.sim.surligner((k) => k <= 3); } },
+      sortie(app) { app.sim.surligner(null); },
+    },
+    {
+      titre: 'Le dé n\'a pas de mémoire',
+      texte: `
+        <p>Imagine : tu as raté 5 fois de suite. « Maintenant, le 6 doit forcément arriver ! » ?</p>
+        <p><b>Non.</b> Le dé ne se souvient pas de ce qu'il a fait. Au lancer suivant, il a toujours ${tc(A6.chanceAuLancer(1))} de faire 6. Pas plus, pas moins.</p>
+        <div class="encadre attention">Beaucoup de gens croient qu'après une longue série de ratés, la réussite « est due ». C'est faux pour les dés, pour les pièces et pour les loteries !</div>
+        <p>Et faire un 6 <b>dans les 6 premiers lancers</b>, est-ce certain ? Non plus ! Il faut que les 6 lancers ratent tous pour perdre : la chance de réussir est ${tc(A6.chanceAvant(6))}. Environ 2 fois sur 3 seulement.</p>
+        <p>Attendre <b>plus de 12 lancers</b> (12 ratés de suite) arrive environ ${pc(rater(12))} du temps : à peu près une partie sur 9.</p>`,
+    },
+    {
+      chapitre: 'Simuler',
+      titre: 'La moyenne se rapproche',
+      texte: (livre) => `
+        <p>Jouons <b>10 000 parties</b> d'un coup. Sous le graphique, la <span class="mot" data-def="On additionne les nombres de lancers de toutes les parties, et on divise par le nombre de parties.">moyenne</span> des parties, et une <b>courbe</b> qui montre comment elle bouge.</p>
+        <button class="montre" data-action="lancer10000">Jouer 10 000 parties</button>
+        <p>Au début, la courbe fait des bonds (une partie de 15 lancers la fait sauter). Puis elle se calme et se colle au trait pointillé : <b>6</b>.</p>
+        <p data-quand="partie" class="cache">${livre.lire('pariMoyenne', null) ? `Ton pari était « environ ${livre.lire('pariMoyenne')} » : ${livre.lire('pariMoyenne') === '6' ? 'bravo, c\'est ça !' : 'la bonne réponse est 6.'}` : 'La bonne réponse est 6.'}</p>
+        <p>Essaie les <b>4 courses</b> : quatre courbes partent n'importe où, mais finissent toutes près de 6.</p>
+        <button class="montre" data-action="quatre">4 courses</button>`,
+      entree(app) { app.regler(6); app.sim.mettreCourses(1); },
+      sortie(app) { app.sim.mettreCourses(1); },
+      actions: { quatre(app) { app.sim.mettreCourses(4); } },
+      quand: {
+        partie(i, livre) {
+          const m = i.courses.map((c) => nombre(c.moyenne, 2)).join(' · ');
+          livre.dire(`${nombre(i.lancers)} parties : moyenne <b>${m}</b>`, i.lancers >= 1000 ? 'bon' : '');
+        },
+      },
+    },
+    {
+      titre: 'Avec d\'autres dés',
+      texte: `
+        <p>Et avec un D4, on attend un 4 ? Avec un D20, on attend un 20 ?</p>
+        <button class="montre" data-action="d4">D4</button> <button class="montre" data-action="d20">D20</button>
+        <p>Joue 10 000 parties à chaque fois et regarde la moyenne :</p>
+        <ul><li>D4 → environ <b>4</b> lancers ;</li><li>D20 → environ <b>20</b> lancers.</li></ul>
+        <div class="encadre retiens">En moyenne, il faut autant de lancers que le dé a de faces. Si une chose arrive <b>1 fois sur 6</b>, il faut l'attendre <b>6 lancers</b> en moyenne.</div>`,
+      entree(app) { app.regler(20); },
+      actions: { d4(app) { app.regler(4); app.sim.lancer(10000); }, d20(app) { app.regler(20); app.sim.lancer(10000); } },
+      quand: {
+        partie(i, livre, app) { livre.dire(`D${app.de} : moyenne <b>${nombre(i.courses[0].moyenne, 2)}</b> après ${nombre(i.lancers)} parties (exacte : ${nombre(enNombre(app.a.moyenne))}).`); },
+      },
+    },
+    {
+      chapitre: 'À retenir',
+      titre: 'Ce qu\'on a appris',
+      texte: `
+        <div class="encadre retiens"><ul>
+          <li>Une partie est <b>imprévisible</b> : 1 lancer ou 20, on ne sait jamais.</li>
+          <li>Le plus fréquent, c'est de réussir <b>au 1er lancer</b> (${tc(A6.chanceAuLancer(1))}) ; chaque lancer de plus est un peu moins probable.</li>
+          <li>Le dé <b>n'a pas de mémoire</b> : après 5 ratés, c'est toujours ${tc(A6.chanceAuLancer(1))}.</li>
+          <li>Sur <b>beaucoup</b> de parties, la moyenne se rapproche du nombre de faces : 6 pour un D6, 20 pour un D20.</li>
+        </ul></div>`,
+    },
+  ],
+};

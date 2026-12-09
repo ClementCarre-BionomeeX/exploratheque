@@ -12,12 +12,12 @@
 //   const sim = creerSimulation(zone, {
 //     source,          // { valeurs, proba(v), tirer(hasard) → {valeurs, valeur}, des?, ranger?(valeur) → colonne,
 //                      //   etiquette?(v), afficherTirage?(tirage) → Node }
-//     titre, courses: 1 | 4, pari: true | false | 'texte de la question',
+//     titre, unite: ['lancer', 'lancers', 'Premier lancer'], courses: 1 | 4, pari: true | false | 'texte de la question',
 //     boutons: [1, 10, 100, 10000], surligner: (v) => bool,
 //     moyenne: nombre exact | null,  courbe: bool,  bilan(sim) → html,
 //     surLancer(info), surPari(v),
 //   });
-//   sim.lancer(n) → Promise   sim.remettre()   sim.changerSource(source)   sim.mettreCourses(1 | 4)
+//   sim.lancer(n) → Promise   sim.ajouter(tirage)   sim.remettre()   sim.changerSource(source)   sim.mettreCourses(1 | 4)
 //   sim.parier(v)   sim.surligner(fn)   sim.etat()
 // =====================================================================
 import { el, nombre, pourcent } from '../../../commun/outils.js';
@@ -36,7 +36,7 @@ const COULEURS_COURSES = ['var(--accent)', 'var(--rose)', 'var(--bon)', 'var(--v
 const NOMS_COURSES = ['Course bleue', 'Course rose', 'Course verte', 'Course violette'];
 
 export function creerSimulation(zone, options) {
-  const o = { courses: 1, pari: true, boutons: [1, 10, 100, 10000], courbe: false, moyenne: null, ...options };
+  const o = { courses: 1, pari: true, boutons: [1, 10, 100, 10000], courbe: false, moyenne: null, unite: ['lancer', 'lancers', 'Premier lancer'], ...options };
   let source = o.source;
   let surligner = o.surligner || null;
   let pari = null;
@@ -145,10 +145,10 @@ export function creerSimulation(zone, options) {
         col.classList.toggle('dernier', c.dernier !== null && colonneDe(c.dernier.valeur) === v);
         col.classList.toggle('en-tete', c.lancers >= 10 && tete.has(v));
       }
-      n.compteur.innerHTML = `<b>${nombre(c.lancers)}</b> lancer${c.lancers > 1 ? 's' : ''}`;
+      n.compteur.innerHTML = `<b>${nombre(c.lancers)}</b> ${c.lancers > 1 ? o.unite[1] : o.unite[0]}`;
       const e = ecartEnMots(ecartDe(c), c.lancers);
       n.ecart.className = `sim-ecart ${e.classe}`;
-      n.ecart.textContent = c.lancers ? `écart : ${e.mot}` : e.mot;
+      n.ecart.textContent = c.lancers ? `écart : ${e.mot}` : `pas encore de ${o.unite[0]}`;
       n.tirage.replaceChildren(...(c.dernier ? dessinTirage(c.dernier) : []));
     }
     dessinerMoyenne();
@@ -168,7 +168,7 @@ export function creerSimulation(zone, options) {
     if (o.moyenne === null || o.moyenne === undefined) { zoneMoyenne.innerHTML = ''; zoneCourbe.innerHTML = ''; return; }
     zoneMoyenne.innerHTML = courses.map((c, i) => {
       const m = c.lancers ? nombre(c.somme / c.lancers, 2) : '—';
-      return `<span class="sim-moy" style="--couleur-course:${COULEURS_COURSES[i]}">Moyenne${courses.length > 1 ? '' : ' de nos lancers'} : <b>${m}</b></span>`;
+      return `<span class="sim-moy" style="--couleur-course:${COULEURS_COURSES[i]}">Moyenne${courses.length > 1 ? '' : ` de nos ${o.unite[1]}`} : <b>${m}</b></span>`;
     }).join(' ') + ` <span class="sim-moy-exacte">moyenne exacte : <b>${nombre(o.moyenne, 2)}</b></span>`;
     if (o.courbe) zoneCourbe.innerHTML = courbe();
   }
@@ -193,7 +193,7 @@ export function creerSimulation(zone, options) {
       const pts = c.points.map(([n, y]) => `${X(n).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');
       s += `<polyline points="${pts}" fill="none" stroke="${COULEURS_COURSES[i]}" stroke-width="2.5"/>`;
     });
-    return `${s}</svg><div class="etiquette">La moyenne de nos lancers au fil du temps (à droite : beaucoup de lancers). Le trait pointillé est la moyenne exacte.</div>`;
+    return `${s}</svg><div class="etiquette">La moyenne au fil du temps (à droite : beaucoup de ${o.unite[1]}). Le trait pointillé est la moyenne exacte.</div>`;
   }
 
   function unLancer(c) {
@@ -249,11 +249,11 @@ export function creerSimulation(zone, options) {
     let html = '';
     if (n === 1 && c0.lancers === 1) {
       const v = colonneDe(c0.dernier.valeur);
-      html = `Premier lancer : <b>${etiquette(v)}</b>.`;
+      html = `${o.unite[2]} : <b>${etiquette(v)}</b>.`;
       if (pari !== null) html += pari === v ? ' Ton pari tombe pile !' : ' Pas ton pari… mais un seul lancer, c\'est imprévisible.';
     } else if (courses.length === 1) {
       const t = enTete(c0);
-      html = `Après ${nombre(c0.lancers)} lancers, en tête : <b>${t.map(etiquette).join(', ')}</b>.`;
+      html = `Après ${nombre(c0.lancers)} ${o.unite[1]}, en tête : <b>${t.map(etiquette).join(', ')}</b>.`;
       if (pari !== null) html += t.includes(pari) ? ' ✔ C\'est ton pari !' : ` Ton pari (${etiquette(pari)}) n'est pas en tête.`;
     } else {
       html = `En tête : ${courses.map((c, i) => `<span class="pastille-course" style="--couleur-course:${COULEURS_COURSES[i]}">${enTete(c).map(etiquette).join(', ')}</span>`).join(' ')}`;
@@ -276,8 +276,20 @@ export function creerSimulation(zone, options) {
     o.surPari && o.surPari(v);
   }
 
+  /** Ajoute un tirage fait ailleurs (ex. une partie jouée lancer par lancer) dans la première course */
+  function ajouter(t) {
+    const c = courses[0];
+    const v = colonneDe(t.valeur);
+    c.comptes.set(v, (c.comptes.get(v) || 0) + 1);
+    c.lancers++; c.somme += t.valeur; c.dernier = t;
+    if (o.courbe) c.points.push([c.lancers, c.somme / c.lancers]);
+    dessiner();
+    message(1);
+    o.surLancer && o.surLancer(info(1));
+  }
+
   const api = {
-    racine, lancer, remettre, changerSource, mettreCourses, parier,
+    racine, lancer, ajouter, remettre, changerSource, mettreCourses, parier,
     surligner(fn) { surligner = fn; dessiner(); },
     reglerMoyenne(m) { o.moyenne = m; dessiner(); },
     etat: () => info(0),

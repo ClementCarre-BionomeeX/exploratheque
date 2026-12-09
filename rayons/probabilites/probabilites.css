@@ -169,3 +169,6 @@
 .texte button.pari-bouton { border-color: var(--violet); box-shadow: 0 2px 0 var(--violet); color: #4f2d78; margin: .2em .2em .2em 0; }
 .texte button.pari-bouton::before { content: "🎯 "; }
 .proba-resultat { margin: .3em 0 .5em; }
+
+/* Contournement : dans commun/style.css, le survol d'un bouton .vert le rend blanc sur blanc */
+.rayon-probabilites button.vert:hover:not(:disabled) { background: #379e66; }
