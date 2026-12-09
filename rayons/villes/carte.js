@@ -75,12 +75,14 @@ export function creerCarte({ largeur = 10, hauteur = 7, gestes }) {
       const g = s('g', { class: `fil ${f.ton || ''}${f.tirets ? ' tirets' : ''}${gestes ? ' touchable' : ''}`, 'data-fil': k });
       g.append(s('path', { class: 'zone-toucher', d }), s('path', { class: 'trait', d }));
       if (f.fleche) {
-        const mx = cx; const my = cy; const a = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
+        const mx = rang ? cx : p.x + (q.x - p.x) * 0.66; const my = rang ? cy : p.y + (q.y - p.y) * 0.66; const a = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
         g.append(s('path', { class: 'fleche', d: 'M-0.2 -0.17 L0.18 0 L-0.2 0.17 Z', transform: `translate(${mx} ${my}) rotate(${a})` }));
       }
       gFils.append(g);
       const etiq = f.etiquette ?? (sc.longueurs !== false && f.longueur !== false ? km(f.l ?? L) : null);
-      if (etiq !== null && etiq !== '') gEtiq.append(s('text', { class: `longueur ${f.ton || ''}`, x: cx, y: cy + 0.11 }, etiq));
+      const t = f.fleche && !rang ? 0.36 : 0.5;
+      const ex = rang ? cx : p.x + (q.x - p.x) * t; const ey = rang ? cy : p.y + (q.y - p.y) * t;
+      if (etiq !== null && etiq !== '') gEtiq.append(s('text', { class: `longueur ${f.ton || ''}`, x: ex, y: ey + 0.11 }, etiq));
     });
     contenu.append(gFils);
     // angles au carrefour
@@ -163,6 +165,7 @@ function dessinAngles(V, { centre, vers }) {
   dirs.forEach((d, i) => {
     const e = i + 1 < dirs.length ? dirs[i + 1] : dirs[0] + 2 * Math.PI;
     const deg = ((e - d) * 180) / Math.PI;
+    if (vers.length === 2 && deg > 180) return; // deux fils : on ne montre que l'angle entre eux
     const r = 0.62;
     const p1 = { x: c.x + r * Math.cos(d), y: c.y + r * Math.sin(d) }; const p2 = { x: c.x + r * Math.cos(e), y: c.y + r * Math.sin(e) };
     const proche = Math.abs(deg - 120) < 1.5;

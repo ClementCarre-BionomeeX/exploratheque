@@ -69,7 +69,7 @@ export const ROUTES = [
 
 /** Livre « Le grand tour » : une carte où le plus proche voisin se trompe beaucoup (vérifié par les tests) */
 export const TOUR = [P(0, 0), P(3, 2), P(5, 6), P(9, 5), P(9, 1), P(6, 3)];
-export const PIEGE_VOISIN = [P(8, 6), P(7, 4), P(4, 2), P(3, 5), P(0, 1), P(10, 7), P(5, 7)];
+export const PIEGE_VOISIN = [P(10, 5), P(6, 7), P(5, 2), P(10, 0), P(0, 4), P(10, 2), P(8, 7)];
 
 /** Livre « Le carrefour » : un triangle et un carré */
 export const TRIANGLE = [P(1, 6), P(9, 6), P(4, 1)];

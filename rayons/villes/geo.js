@@ -468,3 +468,26 @@ export function compterChemins(n, routes, a, b) {
   })(a);
   return c;
 }
+
+/** Décroiser : tant que deux trajets du tour peuvent être échangés pour raccourcir, on retourne le morceau entre eux */
+export function decroiser(villes, ordre) {
+  const t = ordre.slice(); const n = t.length; const etapes = [];
+  let mieux = true;
+  while (mieux) {
+    mieux = false;
+    for (let i = 0; i < n - 1 && !mieux; i++) {
+      for (let j = i + 2; j < n && !mieux; j++) {
+        if (i === 0 && j === n - 1) continue;
+        const a = villes[t[i]]; const b = villes[t[i + 1]]; const c = villes[t[j]]; const d = villes[t[(j + 1) % n]];
+        const gain = dist(a, b) + dist(c, d) - dist(a, c) - dist(b, d);
+        if (gain > 1e-9) {
+          const avant = t.slice();
+          t.splice(i + 1, j - i, ...t.slice(i + 1, j + 1).reverse());
+          etapes.push({ avant, apres: t.slice(), enleve: [[avant[i], avant[i + 1]], [avant[j], avant[(j + 1) % n]]], gain });
+          mieux = true;
+        }
+      }
+    }
+  }
+  return { ordre: t, longueur: longueurTour(villes, t), etapes };
+}
