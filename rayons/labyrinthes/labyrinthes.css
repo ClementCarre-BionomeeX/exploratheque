@@ -2,9 +2,12 @@
 
 .rayon-labyrinthes {
   /* couleurs des familles (colorier, familles qui fusionnent) */
-  --fam-0: #ffd7a8; --fam-1: #bfe3c4; --fam-2: #c9d8f5; --fam-3: #f6c6d7;
-  --fam-4: #fff0a0; --fam-5: #d9c9f0; --fam-6: #b8ece6; --fam-7: #f3d1b5;
-  --fam-8: #dfeeb0; --fam-9: #f0c0c0; --fam-10: #c4e0f0; --fam-11: #e6d8c0;
+  --fam-0: #e8afaf; --fam-1: #c2f4d0; --fam-2: #d1a8ef; --fam-3: #eeeac7;
+  --fam-4: #a8e3ef; --fam-5: #f4c2dd; --fam-6: #bde8af; --fam-7: #c4c2f4;
+  --fam-8: #efc0a8; --fam-9: #c7eee0; --fam-10: #e9a8ef; --fam-11: #e9f4c2;
+  --fam-12: #afcbe8; --fam-13: #f4c2cc; --fam-14: #a8efae; --fam-15: #d6c7ee;
+  --fam-16: #efd8a8; --fam-17: #c2f4f2; --fam-18: #e8afd9; --fam-19: #d9f4c2;
+  --fam-20: #a8b4ef; --fam-21: #eeccc7; --fam-22: #a8efc6; --fam-23: #e5c2f4;
   --lab-case: #fffdf7;
   --lab-visite: #ece4d2;
   --lab-mur: var(--encre);
@@ -116,3 +119,16 @@
 /* les boutons verts gardent leur couleur au survol (le survol commun les blanchit) */
 .rayon-labyrinthes button.vert:hover:not(:disabled) { background: #36a066; }
 .etabli-cote:empty { display: none; }
+
+/* ---------- Atelier libre ---------- */
+.atelier-outils { display: flex; flex-direction: column; gap: 4px; }
+.atelier .lab-plateau { max-width: max(260px, calc(100cqh - 340px)); }
+.atelier-des { display: flex; flex-wrap: wrap; gap: 6px; }
+.atelier-des .de { grid-template-areas: "titre legende" "face bouton"; grid-template-columns: auto auto; padding: 4px 6px; flex: 0 1 auto; }
+.atelier-des .de-face { width: 40px; height: 40px; font-size: 1.1em; }
+.atelier-des .de-legende { font-size: .85em; text-align: right; }
+.atelier-des .de-lancer { margin-top: 0; min-height: 40px; padding: .1em .55em; }
+.atelier-des .de select { grid-column: 1 / -1; }
+@media (orientation: portrait) and (max-width: 1100px), (max-width: 760px) {
+  .atelier .lab-plateau { max-width: max(360px, calc(100cqh - 300px)); }
+}

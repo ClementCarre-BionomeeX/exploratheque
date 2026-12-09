@@ -12,6 +12,12 @@ import { derouler } from './methode.js';
 import { creerEtabli } from './etabli.js';
 import { nomValeur } from './des.js';
 
+function nomTirage(de, v, lab) {
+  if (de === 'case') return nomCase(lab, v);
+  if (de === 'mur') return `le mur entre ${String(v).split('-').map((x) => nomCase(lab, Number(x))).join(' et ')}`;
+  return nomValeur(de, v);
+}
+
 export function creerFilm(cfg) {
   const { methode, livre } = cfg;
   const etabli = creerEtabli({ titre: cfg.titre || 'Regarder la méthode', ...cfg.etabli });
@@ -34,7 +40,7 @@ export function creerFilm(cfg) {
     const im = film.images[i];
     if (!im.etape) return cfg.intro || 'Voici la grille de départ. Appuie sur <b>Étape ▶</b>.';
     let t = im.etape.texte || '';
-    if (im.etape.type === 'de') t += `<br>🎲 Résultat : <b class="tirage">${nomValeur(im.etape.de, im.valeur)}</b>`;
+    if (im.etape.type === 'de') t += `<br>🎲 Résultat : <b class="tirage">${nomTirage(im.etape.de, im.valeur, im.plateau.lab)}</b>`;
     if (i === film.images.length - 1) {
       const a = analyser(im.plateau.lab);
       t += `<br><b>C'est fini !</b> ${a.passages} passages pour ${a.cases} cases : ${a.cases} − 1 = ${a.cible}. ${cfg.fin ? cfg.fin(im.plateau) : ''}`;

@@ -23,7 +23,7 @@ import { el } from '../../../commun/outils.js';
 import { familles } from './modele.js';
 
 const T = 40; // taille d'une case
-export const NB_COULEURS = 12;
+export const NB_COULEURS = 24;
 
 export function creerDessin({ surMur, surCase } = {}) {
   const boite = el('div', { class: 'lab-plateau' });

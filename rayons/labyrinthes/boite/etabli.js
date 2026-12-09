@@ -24,8 +24,11 @@ export function creerEtabli(cfg = {}) {
   const dessin = creerDessin({ surMur: cfg.surMur, surCase: cfg.surCase });
   const des = {};
   for (const d of cfg.des || []) {
+    const nomDe = d.nom || (d.de === 'case' ? (v) => nom(v) : d.de === 'mur' ? (v) => String(v).split('-').map((x) => nom(Number(x))).join(' | ') : null);
     des[d.cle || d.de] = creerDe({
       ...d,
+      nom: nomDe || undefined,
+      symbole: d.symbole || (d.de === 'case' ? nomDe : undefined),
       // faces / parmi peuvent dépendre du plateau affiché : (plateau) => …
       faces: typeof d.faces === 'function' ? () => d.faces(plateau) : d.faces,
       parmi: typeof d.parmi === 'function' ? () => d.parmi(plateau) : d.parmi,

@@ -148,6 +148,22 @@ export function analyser(lab, depart = 0) {
   };
 }
 
+/** Le chemin (liste de cases) de a vers b en passant par les passages, ou null */
+export function chemin(lab, a, b) {
+  const venu = new Array(lab.n).fill(-1);
+  venu[a] = a;
+  const file = [a];
+  while (file.length) {
+    const c = file.shift();
+    if (c === b) break;
+    for (const v of lab.relieesA(c)) if (venu[v] < 0) { venu[v] = c; file.push(v); }
+  }
+  if (venu[b] < 0) return null;
+  const ch = [b];
+  while (ch[0] !== a) ch.unshift(venu[ch[0]]);
+  return ch;
+}
+
 // ---------------------------------------------------------------------------
 // Le vocabulaire des actions (commun à toutes les méthodes et à l'atelier à blocs)
 // ---------------------------------------------------------------------------

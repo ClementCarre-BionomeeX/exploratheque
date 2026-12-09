@@ -6,7 +6,7 @@ export default {
   description: 'Comment fabriquer un labyrinthe parfait, et pourquoi chaque méthode marche à coup sûr.',
   planches: [
     { titre: 'Pour commencer', livres: [
-      { id: 'secret', titre: 'Le secret des labyrinthes parfaits', couleur: '#1f5e43', icone: '🗝️', bientot: true },
+      { id: 'secret', titre: 'Le secret des labyrinthes parfaits', couleur: '#1f5e43', icone: '🗝️' },
     ] },
     { titre: 'Les méthodes, de la plus simple à la plus difficile', livres: [
       { id: 'arbre-binaire', titre: 'L\'arbre binaire', couleur: '#3a8f5f' },
@@ -28,7 +28,7 @@ export default {
       { id: 'unicursal', titre: 'Le labyrinthe à un seul chemin', couleur: '#8a5a3a', bientot: true },
     ] },
     { titre: 'Ateliers', livres: [
-      { id: 'atelier-libre', titre: 'Atelier libre', couleur: '#2b4f3f', gros: true, icone: '🛠️', bientot: true },
+      { id: 'atelier-libre', titre: 'Atelier libre', couleur: '#2b4f3f', gros: true, icone: '🛠️' },
       { id: 'atelier-blocs', titre: 'Atelier à blocs', couleur: '#24483a', gros: true, icone: '🧩', bientot: true },
     ] },
   ],

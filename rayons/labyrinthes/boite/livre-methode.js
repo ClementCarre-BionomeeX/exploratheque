@@ -6,6 +6,8 @@
 //     decor: (plateau) => ({ … }),                       // décor commun (voir dessin.js)
 //     regarder: { colonnes, lignes, graine, intro, fin },
 //     jouer: { colonnes, lignes, geste, gesteCase, boutons, bravo },
+//     atelier: { …cfg de creerAtelier… }   // à la place de « jouer » : atelier libre jugé sur le résultat
+//     demo: { compteur: true, … }          // cfg de l'établi de démonstration
 //     pages: [ { chapitre, titre, texte, vue: 'demo' | 'film' | 'jeu', entree, sortie, actions, quand }, … ],
 //   });
 //
@@ -18,6 +20,7 @@ import { el, hasardGraine } from '../../../commun/outils.js';
 import { creerEtabli } from './etabli.js';
 import { creerFilm } from './film.js';
 import { creerJeu } from './jeu.js';
+import { creerAtelier } from './atelier.js';
 import { derouler, nouveauPlateau } from './methode.js';
 
 export function livreMethode(cfg) {
@@ -36,7 +39,13 @@ export function livreMethode(cfg) {
       vues.demo = el('div', { class: 'vue vue-demo' }, app.demo.el);
       app.film = creerFilm({ methode, livre, etabli: cfg.etabli, decor: cfg.decor, ...cfg.regarder });
       vues.film = el('div', { class: 'vue vue-film' }, app.film.el);
-      app.jeu = creerJeu({ methode, livre, etabli: cfg.etabli, decor: cfg.decor, sauvegarde: 'jeu', ...cfg.jouer });
+      if (cfg.atelier) {
+        // pas de méthode à suivre : un atelier libre jugé seulement sur le résultat
+        app.atelier = creerAtelier({ livre, sauvegarde: 'jeu', ...cfg.atelier });
+        app.jeu = { el: app.atelier.el, reprendre: () => app.atelier.reprendre(), quitter() {} };
+      } else {
+        app.jeu = creerJeu({ methode, livre, etabli: cfg.etabli, decor: cfg.decor, sauvegarde: 'jeu', ...cfg.jouer });
+      }
       vues.jeu = el('div', { class: 'vue vue-jeu' }, app.jeu.el);
       zone.append(vues.demo, vues.film, vues.jeu);
       app.vue = (nom) => { for (const [k, v] of Object.entries(vues)) v.classList.toggle('cache', k !== nom); app.vueCourante = nom; };

@@ -7,13 +7,15 @@
 //   v.manque    { attendu, message } — c'était juste, mais pas fini
 //   v.eff       les entrées effectives (après les « annuler ») ; v.erreur.indice pointe dedans
 //
+//   jugerLibre(lab, depart) : sans méthode, vérifie seulement le résultat (relié ? boucle ? compteur ?)
+//
 // Règles pour les dés : quand la méthode demande un dé, on prend le DERNIER lancer de cette sorte
 // fait juste avant le geste suivant (relancer avant d'agir n'est pas une faute). Les lancers d'une
 // autre sorte placés après lui restent pour les demandes suivantes (pièce puis dé de la série).
 // Un lancer inutile (pas demandé par la méthode) est ignoré.
 
 import { effectif } from './journal.js';
-import { memeAction, nomCase } from './modele.js';
+import { memeAction, nomCase, analyser } from './modele.js';
 import { nouveauPlateau, appliquer, decrire } from './methode.js';
 import { facesDe } from './des.js';
 
@@ -95,3 +97,29 @@ export function prochaineEtape(methode, colonnes, lignes, entrees) {
   return null;
 }
 
+
+// ---------------------------------------------------------------------------
+// Le juge « libre » : pas de méthode à suivre, on regarde seulement le résultat.
+// ---------------------------------------------------------------------------
+
+/**
+ * Vérifie un labyrinthe fabriqué librement.
+ * Renvoie { parfait, analyse, message (html), ton, decor: { cases } } :
+ * cases pas atteintes depuis « depart » en violet ('loin'), cases sur une boucle en rouge ('boucle').
+ */
+export function jugerLibre(lab, depart = 0) {
+  const a = analyser(lab, depart);
+  const cases = {};
+  for (const c of a.nonAtteintes) cases[c] = 'loin';
+  for (const c of a.casesBoucle) cases[c] = 'boucle';
+  const lignes = [];
+  lignes.push(a.relie
+    ? '✅ <b>Tout est relié</b> : on peut aller de n\'importe quelle case à n\'importe quelle autre.'
+    : `❌ <b>Pas tout relié</b> : ${a.nonAtteintes.length} case${a.nonAtteintes.length > 1 ? 's' : ''} (en violet) ne ${a.nonAtteintes.length > 1 ? 'peuvent' : 'peut'} pas être atteinte${a.nonAtteintes.length > 1 ? 's' : ''} depuis <b>${nomCase(lab, depart)}</b>. Il y a ${a.nbFamilles} morceaux séparés.`);
+  lignes.push(!a.boucle
+    ? '✅ <b>Aucune boucle</b> : entre deux cases, il n\'y a qu\'un seul chemin.'
+    : `❌ <b>${a.nbBoucles > 1 ? `${a.nbBoucles} boucles` : 'Une boucle'}</b> (cases en rouge) : on peut tourner en rond.`);
+  lignes.push(`${a.passages === a.cible ? '✅' : '🔢'} Compteur : ${a.passages} passage${a.passages > 1 ? 's' : ''} pour ${a.cases} cases (il en faut ${a.cible}).`);
+  const message = (a.parfait ? '<b>Bravo, ton labyrinthe est parfait !</b><br>' : '<b>Pas encore parfait.</b><br>') + lignes.join('<br>');
+  return { parfait: a.parfait, analyse: a, message, ton: a.parfait ? 'bon' : 'erreur', decor: { cases } };
+}
