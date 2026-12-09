@@ -42,7 +42,7 @@
 .grille-cartes.inactive .carte { cursor: default; }
 .grille-cartes .pastille {
   position: absolute; top: -6px; right: -6px; min-width: 1.4em; padding: 0 .25em; border-radius: 1em;
-  background: var(--accent); color: #fff; font-size: .62em; font-weight: 800; line-height: 1.4em; font-family: var(--police-texte);
+  background: var(--accent); color: #fff; font-size: .78em; font-weight: 800; line-height: 1.4em; font-family: var(--police-texte);
 }
 .grille-cartes .pastille.double { background: var(--erreur); }
 .grille-cartes .pastille.gain { background: var(--bon); }

@@ -7,7 +7,7 @@ export default {
   planches: [
     { titre: 'Compter les chances', livres: [
       { id: 'compter', titre: 'Compter les chances', couleur: '#6b3fa0', icone: '🃏' },
-      { id: 'et-ou-sauf', titre: 'Et, ou, sauf', couleur: '#7d4fb3', bientot: true },
+      { id: 'et-ou-sauf', titre: 'Et, ou, sauf', couleur: '#7d4fb3' },
       { id: 'je-sais-deja', titre: 'Je sais déjà quelque chose', couleur: '#5a3590', bientot: true },
       { id: 'deux-cartes', titre: 'Deux cartes de suite', couleur: '#8a5ab8', bientot: true },
       { id: 'combien-de-facons', titre: 'Combien de façons ?', couleur: '#4f2f80', bientot: true },

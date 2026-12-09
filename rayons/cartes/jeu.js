@@ -136,9 +136,9 @@ export function ecartEnMots(simule, exact, essais) {
   if (e < 0.0005) return { mot: 'presque collé', classe: 'colle' };
   const base = Math.max(Math.min(exact, 1 - exact), 1e-9);
   const r = e / base;
-  if (r <= 0.04) return { mot: 'presque collé', classe: 'colle' };
-  if (r <= 0.2) return { mot: 'proche', classe: 'proche' };
-  return { mot: 'très loin', classe: 'loin' };
+  if (e >= 0.03 || r > 0.5) return { mot: 'très loin', classe: 'loin' };
+  if (e >= 0.01 || r > 0.1) return { mot: 'proche', classe: 'proche' };
+  return { mot: 'presque collé', classe: 'colle' };
 }
 
 export { pourcent, nombre, simplifier };
