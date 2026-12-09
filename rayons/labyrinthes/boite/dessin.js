@@ -19,6 +19,8 @@
 //   cible       'murs' (on touche les murs), 'cases' (on touche les cases) ou null
 //   mursCasses  montrer les murs cassés en pointillés très clairs (false)
 //   zones       [{ x, y, l, h }] rectangles de cases teintés en bleu clair (ex. la salle à couper de la division)
+//   calque      { lab, facteur } un autre labyrinthe dessiné par-dessus, agrandi (sinon plateau.calque) :
+//               ses murs fermés en rouge transparent (le petit modèle du fractal, le labyrinthe doublé…) ; false pour le cacher
 
 import { el } from '../../../commun/outils.js';
 import { familles } from './modele.js';
@@ -85,6 +87,19 @@ function svg(p, decor) {
   o.push(`<rect class="bord" x="0" y="0" width="${W * T}" height="${H * T}"/>`);
   // Poteaux
   for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) o.push(`<rect class="poteau" x="${x * T - 3}" y="${y * T - 3}" width="6" height="6" rx="1.5"/>`);
+  // Calque : les murs d'un autre labyrinthe, agrandis (une de ses cases = facteur × facteur cases d'ici)
+  const calque = decor.calque === false ? null : (decor.calque || p.calque);
+  if (calque) {
+    const L = calque.lab; const F = calque.facteur * T;
+    for (const [a, b] of L.murs()) {
+      if (L.ouvert(a, b)) continue;
+      const x = L.x(a); const y = L.y(a);
+      o.push(b === a + 1
+        ? `<line class="calque" x1="${(x + 1) * F}" y1="${y * F}" x2="${(x + 1) * F}" y2="${(y + 1) * F}"/>`
+        : `<line class="calque" x1="${x * F}" y1="${(y + 1) * F}" x2="${(x + 1) * F}" y2="${(y + 1) * F}"/>`);
+    }
+    o.push(`<rect class="calque" x="0" y="0" width="${L.colonnes * F}" height="${L.lignes * F}" fill="none"/>`);
+  }
   // Murs en surbrillance
   for (const m of decor.murs || []) o.push(ligneMur(lab, m.a, m.b, `mur-surb surb-${m.ton || 'attention'}${m.attendu ? ' attendu' : ''}`));
   // Flèches

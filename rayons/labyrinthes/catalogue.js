@@ -21,11 +21,11 @@ export default {
       { id: 'division', titre: 'La division', couleur: '#3a6f80' },
     ] },
     { titre: 'Labyrinthes bizarres', livres: [
-      { id: 'automate', titre: 'Le labyrinthe qui pousse tout seul', couleur: '#7a6a2f', bientot: true },
-      { id: 'hilbert', titre: 'La courbe de Hilbert', couleur: '#6a5a8a', bientot: true },
-      { id: 'fractal', titre: 'Le labyrinthe fractal', couleur: '#5a4a7a', bientot: true },
-      { id: 'tresse', titre: 'Le labyrinthe tressé', couleur: '#7a4a5a', bientot: true },
-      { id: 'unicursal', titre: 'Le labyrinthe à un seul chemin', couleur: '#8a5a3a', bientot: true },
+      { id: 'automate', titre: 'Le labyrinthe qui pousse tout seul', couleur: '#7a6a2f' },
+      { id: 'hilbert', titre: 'La courbe de Hilbert', couleur: '#6a5a8a' },
+      { id: 'fractal', titre: 'Le labyrinthe fractal', couleur: '#5a4a7a' },
+      { id: 'tresse', titre: 'Le labyrinthe tressé', couleur: '#7a4a5a' },
+      { id: 'unicursal', titre: 'Le labyrinthe à un seul chemin', couleur: '#8a5a3a' },
     ] },
     { titre: 'Ateliers', livres: [
       { id: 'atelier-libre', titre: 'Atelier libre', couleur: '#2b4f3f', gros: true, icone: '🛠️' },

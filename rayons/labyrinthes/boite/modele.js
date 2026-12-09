@@ -84,6 +84,7 @@ export class Plateau {
     this.liste = [];             // la liste « à visiter » (ou la série du serpentin)
     this.fini = false;
     this.etat = {};              // l'état propre à une méthode (chambres de la division, phase d'Eller…), copié avec le plateau
+    this.calque = null;          // { lab, facteur } : un labyrinthe modèle dessiné en grand par-dessus (voir dessin.js)
   }
   get n() { return this.lab.n; }
   copie() {
@@ -92,6 +93,7 @@ export class Plateau {
     p.couleurs = this.couleurs.slice(); p.numeros = this.numeros.slice();
     p.pile = this.pile.slice(); p.liste = this.liste.slice(); p.fini = this.fini;
     p.etat = structuredClone(this.etat || {});
+    if (this.calque) p.calque = this.calque; // { lab, facteur } : un autre labyrinthe dessiné par-dessus (jamais modifié)
     return p;
   }
 }
