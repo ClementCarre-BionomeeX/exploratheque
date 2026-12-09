@@ -97,7 +97,10 @@
 .grille-table td { cursor: pointer; transition: opacity .15s, transform .15s; }
 .grille-table.tm td, .grille-table.tm th { width: 1.95em; height: 1.95em; font-size: 1em; }
 .grille-table.ts td, .grille-table.ts th { width: 1.75em; height: 1.75em; font-size: .82em; }
-.grille-table.txs td, .grille-table.txs th { width: 1.32em; height: 1.32em; font-size: .6em; border-radius: 3px; }
+.grille-table.txs { border-spacing: 1px; }
+.grille-table.txs td, .grille-table.txs th { width: 1.45em; height: 1.45em; font-size: .52em; border-radius: 3px; }
+.grille-table.txs th.coin { min-width: 2.2em; font-size: .45em; }
+.grille-table.txs td.surligne { outline-width: 2px; outline-offset: -2px; }
 .grille-table th { color: var(--encre-douce); background: var(--papier-ombre); }
 .grille-table th.face-a { background: #f8dcd8; color: #8f2f2a; }
 .grille-table th.face-b { background: var(--accent-doux); color: #1d4c85; }
@@ -161,3 +164,8 @@
 .proba-deux-col > :has(> .simulation.quatre) { grid-column: 1 / -1; order: -1; }
 .sim-courses.n4 .sim-infos { font-size: .8em; flex-wrap: nowrap; }
 .sim-courses.n4 .sim-ecart { white-space: nowrap; }
+
+/* Boutons de pari dans le texte (« plus » / « moins ») */
+.texte button.pari-bouton { border-color: var(--violet); box-shadow: 0 2px 0 var(--violet); color: #4f2d78; margin: .2em .2em .2em 0; }
+.texte button.pari-bouton::before { content: "🎯 "; }
+.proba-resultat { margin: .3em 0 .5em; }

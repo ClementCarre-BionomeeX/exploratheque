@@ -96,7 +96,7 @@ export function creerSimulation(zone, options) {
     const colonnes = new Map();
     const graphe = el('div', { class: 'sim-graphe' });
     const nb = source.valeurs.length;
-    const pasEtiquette = nb > 60 ? 10 : nb > 30 ? 5 : nb > 16 && courses.length > 1 ? 2 : 1;
+    const pasEtiquette = nb > 60 ? 10 : nb > 30 ? 5 : nb > 14 ? 2 : 1;
     source.valeurs.forEach((v, k) => {
       const exact = el('div', { class: 'sim-exact' });
       const obs = el('div', { class: 'sim-obs' });
