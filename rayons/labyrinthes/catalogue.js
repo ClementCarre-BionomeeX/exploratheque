@@ -15,7 +15,7 @@ export default {
       { id: 'backtracker', titre: 'Le fil d\'Ariane', couleur: '#2a6f5a' },
       { id: 'chasse-et-tue', titre: 'Chasse et tue', couleur: '#5a8a3a' },
       { id: 'prim', titre: 'La tache qui pousse', couleur: '#3d7a3d' },
-      { id: 'kruskal', titre: 'Les familles qui fusionnent', couleur: '#2f6a4f', bientot: true },
+      { id: 'kruskal', titre: 'Les familles qui fusionnent', couleur: '#2f6a4f' },
       { id: 'wilson', titre: 'Le promeneur qui efface ses boucles', couleur: '#46806a', bientot: true },
       { id: 'eller', titre: 'Ligne par ligne', couleur: '#5f7f3f', bientot: true },
       { id: 'division', titre: 'La division', couleur: '#3a6f80', bientot: true },
