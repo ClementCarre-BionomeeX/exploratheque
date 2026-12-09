@@ -1,6 +1,6 @@
 // Livre des classiques : des façons célèbres de lancer des dés, comparées deux à deux.
 // Chaque classique est une « recette » (moteur/classiques.js) : de simples données
-// que l'atelier à blocs pourra ouvrir plus tard.
+// que l'atelier à blocs ouvre en blocs (livre.html?l=probabilites/atelier-blocs&recette=<id>).
 import { el, nombre } from '../../../commun/outils.js';
 import { calculerRecette, enNombre } from '../moteur/des.js';
 import { RECETTES, DUELS } from '../moteur/classiques.js';
@@ -46,12 +46,12 @@ export default {
       titre.textContent = d.titre;
       app.series = d.recettes.map((rid, i) => ({ nom: RECETTES[rid].nom, res: R[rid], couleur: COULEURS_SERIES[i], id: rid }));
       app.cmp.changer(app.series);
-      // data-recette : l'atelier à blocs pourra ouvrir la recette (RECETTES[id]) depuis cette ligne.
+      // data-recette + bouton « 🧩 Atelier » : ouvre la recette (RECETTES[id]) en blocs dans l'atelier.
       recettes.replaceChildren(...app.series.map((s) => el('div', { class: 'rangee recette-ligne', 'data-recette': s.id },
         el('span', { class: 'pastille', style: { background: s.couleur } }),
         el('span', { class: 'recette-texte' }, el('b', {}, s.nom), ` : ${RECETTES[s.id].texte}. Moyenne ${nombre(enNombre(s.res.moyenne()), 2)}.`),
-        el('button', { class: 'petit', 'data-simuler': s.id, onclick: () => app.simuler(s.id) }, '🎲 Simuler'))),
-      el('div', { class: 'atelier-bientot' }, '🧩 Bientôt : ouvrir chaque recette dans l\'atelier à blocs pour la modifier.'));
+        el('button', { class: 'petit', 'data-simuler': s.id, onclick: () => app.simuler(s.id) }, '🎲 Simuler'),
+        el('a', { class: 'bouton petit ouvrir-atelier', href: `livre.html?l=probabilites/atelier-blocs&recette=${encodeURIComponent(s.id)}`, title: 'Ouvrir cette recette en blocs, pour la modifier' }, '🧩 Atelier'))));
       app.simuler(simuler || d.recettes[0]);
       app.choisir(valeur, test, titreTest);
       livre.signaler('duel', id);
@@ -214,8 +214,8 @@ export default {
           <li>Enlever le plus petit dé, ou garder le meilleur, pousse les résultats vers le haut.</li>
           <li>Dizaines + unités avec deux D10 donne un D100 équitable ; additionner dix D10, non.</li>
         </ul></div>
-        <p>Bientôt, l'<b>atelier à blocs</b> te permettra de fabriquer tes propres recettes de dés, et d'ouvrir chacun de ces classiques pour le modifier.</p>
-        <p>En attendant, simule n'importe quel classique avec les boutons 🎲 de l'appli.</p>`,
+        <p>Simule n'importe quel classique avec les boutons 🎲 de l'appli, ou ouvre-le en blocs avec 🧩 <b>Atelier</b> pour fabriquer ta propre version.</p>
+        <p><a href="livre.html?l=probabilites/atelier-blocs">Aller à l'atelier à blocs des dés</a></p>`,
       actions: {},
     },
   ],
