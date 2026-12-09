@@ -6,7 +6,7 @@ export default {
   description: 'Un jeu de 52 cartes pour apprendre à compter les chances… et déjouer les pièges du hasard.',
   planches: [
     { titre: 'Compter les chances', livres: [
-      { id: 'compter', titre: 'Compter les chances', couleur: '#6b3fa0', icone: '🃏', bientot: true },
+      { id: 'compter', titre: 'Compter les chances', couleur: '#6b3fa0', icone: '🃏' },
       { id: 'et-ou-sauf', titre: 'Et, ou, sauf', couleur: '#7d4fb3', bientot: true },
       { id: 'je-sais-deja', titre: 'Je sais déjà quelque chose', couleur: '#5a3590', bientot: true },
       { id: 'deux-cartes', titre: 'Deux cartes de suite', couleur: '#8a5ab8', bientot: true },
