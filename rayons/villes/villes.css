@@ -1,0 +1,110 @@
+/* Styles du rayon Villes : la carte (grille, villes, fils), le panneau à côté, le film pas à pas. */
+:root { --rayon-villes: #b0702a; }
+
+.rayon-villes .appli { --encre-fil: #5b4a3a; --fil-bon: #2e8b57; --fil-erreur: #c0392b; --fil-choix: #2f6db5; --fil-tache: #e07a2c; --crayon: #8c8c8c; }
+.appli-villes { display: flex; flex-direction: column; gap: .4em; }
+.appli-villes .titre-appli { margin: 0; }
+.info-villes { font-weight: 700; color: var(--bois-fonce); min-height: 1.5em; }
+.info-villes .pastille-info { display: inline-block; padding: .05em .55em; border-radius: 999px; background: var(--papier-ombre); margin: 0 .25em .2em 0; font-weight: 800; }
+.info-villes .pastille-info.bon { background: var(--bon-doux); color: #1d5c39; }
+.info-villes .pastille-info.erreur { background: var(--erreur-doux); color: #8a2318; }
+.info-villes .pastille-info.attention { background: var(--attention-doux); color: #8a5200; }
+.corps-villes { display: flex; gap: .6em; align-items: flex-start; }
+.carte-villes { flex: 1 1 auto; min-width: 0; }
+.cote-villes { flex: 0 0 13em; max-height: min(62vh, 560px); overflow-y: auto; background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .4em .5em; font-size: .92em; }
+@media (max-width: 1100px) { .corps-villes { flex-direction: column; align-items: stretch; } .cote-villes { flex: none; max-height: none; } }
+.outils-villes:empty { display: none; }
+
+/* ---------- La carte ---------- */
+.carte-svg { display: block; width: 100%; height: auto; max-height: calc(100dvh - 230px); min-height: 220px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.carte-svg .terre { fill: #f3ecd6; stroke: var(--trait); stroke-width: .04; }
+.carte-svg .grille line { stroke: #d9ccae; stroke-width: .025; }
+.carte-svg .echelle line { stroke: var(--encre-douce); stroke-width: .06; }
+.carte-svg .echelle text { font: 700 .32px var(--police-texte); fill: var(--encre-douce); }
+.carte-svg .riviere path { fill: #a9cfe8; stroke: #7fb2d6; stroke-width: .05; }
+.carte-svg .zone { fill: rgba(224, 122, 44, .16); stroke: none; }
+.carte-svg .zone.encre { fill: rgba(47, 109, 181, .14); }
+
+.carte-svg .fil .trait { fill: none; stroke: var(--encre-fil); stroke-width: .11; stroke-linecap: round; }
+.carte-svg .fil .zone-toucher { fill: none; stroke: transparent; stroke-width: .5; }
+.carte-svg .fil.touchable { cursor: pointer; }
+.carte-svg .fil.tirets .trait { stroke-dasharray: .2 .16; }
+.carte-svg .fil.bon .trait { stroke: var(--fil-bon); stroke-width: .16; }
+.carte-svg .fil.erreur .trait { stroke: var(--fil-erreur); stroke-width: .16; }
+.carte-svg .fil.attention .trait { stroke: var(--attention); stroke-width: .17; }
+.carte-svg .fil.choix .trait { stroke: var(--fil-choix); stroke-width: .16; }
+.carte-svg .fil.tache .trait { stroke: var(--fil-tache); stroke-width: .09; stroke-dasharray: .18 .14; }
+.carte-svg .fil.pale .trait { stroke: #c9bb9c; stroke-width: .07; }
+.carte-svg .fil.route .trait { stroke: #9a8a70; stroke-width: .2; }
+.carte-svg .fil.encre .trait { stroke: var(--fil-choix); stroke-width: .2; }
+.carte-svg .fil.trace .trait { stroke: var(--rose); stroke-width: .22; }
+.carte-svg .fil.coupe .trait { stroke: var(--fil-erreur); stroke-width: .1; stroke-dasharray: .08 .22; }
+.carte-svg .fil .fleche { fill: var(--rose); }
+.carte-svg .fil.bon .fleche { fill: var(--fil-bon); }
+.carte-svg text.longueur { font: 800 .3px var(--police-texte); fill: var(--encre); text-anchor: middle; paint-order: stroke; stroke: #fffdf7; stroke-width: .12; stroke-linejoin: round; pointer-events: none; }
+.carte-svg text.longueur.pale { fill: #a89878; font-weight: 700; }
+.carte-svg text.longueur.bon { fill: #1d5c39; }
+.carte-svg text.longueur.erreur { fill: #8a2318; }
+.carte-svg text.longueur.choix, .carte-svg text.longueur.encre { fill: #1d4c85; }
+.carte-svg text.longueur.attention { fill: #8a5200; }
+
+.carte-svg .ville { cursor: pointer; }
+.carte-svg .ville .zone-toucher { fill: transparent; }
+.carte-svg .ville .rond { fill: #fffaf0; stroke: var(--bois-fonce); stroke-width: .06; }
+.carte-svg .ville text.nom { font: 800 .34px var(--police-titre); text-anchor: middle; fill: var(--encre); pointer-events: none; }
+.carte-svg .ville.choisie .anneau { fill: none; stroke: var(--accent); stroke-width: .08; stroke-dasharray: .14 .08; }
+.carte-svg .ville.bon .rond { fill: var(--bon-doux); stroke: var(--bon); }
+.carte-svg .ville.attention .rond { fill: #ffd98a; stroke: var(--attention); stroke-width: .09; }
+.carte-svg .ville.erreur .rond { fill: var(--erreur-doux); stroke: var(--erreur); stroke-width: .09; }
+.carte-svg .ville.choix .rond { fill: var(--accent-doux); stroke: var(--accent); }
+.carte-svg .ville.encre .rond { fill: var(--accent); stroke: #1d4c85; }
+.carte-svg .ville.encre text.nom { fill: #fff; }
+.carte-svg .ville.tache .rond { fill: #ffc38f; stroke: var(--fil-tache); }
+.carte-svg .ville.pale .rond { fill: #e4e0d8; stroke: #a8a298; }
+.carte-svg .ville.pale text.nom { fill: #8a857c; }
+.carte-svg .ville.carrefour .rond { fill: var(--rose); stroke: #7a2350; stroke-width: .05; }
+.carte-svg .ville.carrefour .poignee { fill: rgba(194, 71, 127, .12); stroke: var(--rose); stroke-width: .03; stroke-dasharray: .08 .08; }
+.carte-svg .ville.deplacable { cursor: grab; }
+.carte-svg .badge rect { fill: #fff; stroke: var(--bois-clair); stroke-width: .04; }
+.carte-svg .badge text { font: 800 .27px var(--police-texte); text-anchor: middle; fill: var(--encre); }
+.carte-svg .badge.encre rect { fill: var(--accent); stroke: #1d4c85; }
+.carte-svg .badge.encre text { fill: #fff; }
+.carte-svg .badge.crayon rect { fill: #f4f4f4; stroke: var(--crayon); stroke-dasharray: .06 .05; }
+.carte-svg .badge.crayon text { fill: #555; font-style: italic; }
+.carte-svg .badge.impair rect { fill: #ffd98a; stroke: var(--attention); }
+.carte-svg .badge.pair rect { fill: var(--bon-doux); stroke: var(--bon); }
+
+.carte-svg .angles .arc { fill: none; stroke: var(--violet); stroke-width: .05; }
+.carte-svg .angles .arc.juste { stroke: var(--bon); stroke-width: .08; }
+.carte-svg .angles .degres { font: 800 .3px var(--police-texte); fill: var(--violet); text-anchor: middle; paint-order: stroke; stroke: #fffdf7; stroke-width: .1; }
+.carte-svg .angles .degres.juste { fill: #1d5c39; }
+.carte-svg .regle .jambes { fill: none; stroke: var(--attention); stroke-width: .07; stroke-dasharray: .15 .1; }
+.carte-svg .regle .biais { stroke: var(--accent); stroke-width: .12; }
+.carte-svg .regle .carre { fill: rgba(47, 109, 181, .08); stroke: var(--accent); stroke-width: .03; }
+.carte-svg .regle text { font: 800 .34px var(--police-texte); fill: #8a5200; text-anchor: middle; paint-order: stroke; stroke: #fffdf7; stroke-width: .1; }
+
+/* ---------- Film ---------- */
+.film-villes { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; }
+.film-villes .film-compte { font-weight: 800; color: var(--encre-douce); min-width: 4.5em; text-align: center; }
+
+/* ---------- Panneau à côté : listes de fils, tableaux ---------- */
+.liste-fils { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.liste-fils li { display: flex; justify-content: space-between; gap: .5em; padding: .1em .45em; border-radius: 7px; background: var(--papier); border: 1.5px solid transparent; }
+.liste-fils li.ici { border-color: var(--accent); background: var(--accent-doux); }
+.liste-fils li.pris { background: var(--bon-doux); color: #1d5c39; }
+.liste-fils li.saute { background: var(--erreur-doux); color: #8a2318; text-decoration: line-through; }
+.liste-fils li.pris::after { content: "✔"; } .liste-fils li.saute::after { content: "✖"; text-decoration: none; }
+.cote-villes h4 { margin: .1em 0 .3em; font-size: 1rem; color: var(--bois-fonce); }
+.table-villes { border-collapse: collapse; width: 100%; }
+.table-villes td, .table-villes th { border-bottom: 1px solid var(--trait); padding: .15em .3em; text-align: right; }
+.table-villes td:first-child, .table-villes th:first-child { text-align: left; }
+.table-villes .enorme { font-family: var(--police-code); font-size: .8em; word-break: break-all; }
+
+/* ---------- Texte de gauche ---------- */
+.rayon-villes .texte .etapes-villes { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .5em .8em .5em 2em; }
+.rayon-villes .texte .etapes-villes li { border-radius: 6px; padding: 0 .3em; transition: background .2s; }
+.rayon-villes .texte .etapes-villes li.ici { background: var(--accent-doux); outline: 2px solid var(--accent); }
+.rayon-villes .texte .regle { font-family: var(--police-titre); font-size: 1.15em; font-weight: 800; color: var(--bois-fonce); }
+.rayon-villes .texte .paris { display: flex; flex-wrap: wrap; gap: .4em; margin: .4em 0; }
+.rayon-villes .texte .paris button[aria-pressed="true"] { background: var(--bois-fonce); color: #fff; }
+.rayon-villes .grand-nombre-ville { font-family: var(--police-code); word-break: break-all; font-size: .85em; }

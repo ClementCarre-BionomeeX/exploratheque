@@ -5,5 +5,6 @@ import labyrinthes from './labyrinthes/catalogue.js';
 import probabilites from './probabilites/catalogue.js';
 import cartes from './cartes/catalogue.js';
 import atomes from './atomes/catalogue.js';
+import villes from './villes/catalogue.js';
 
-export const rayons = [labyrinthes, probabilites, cartes, atomes];
+export const rayons = [labyrinthes, probabilites, cartes, atomes, villes];
