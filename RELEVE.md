@@ -12,7 +12,7 @@ Site : https://clementcarre-bionomeex.github.io/exploratheque/ (dépôt public C
 ## État (09/12)
 - [x] Socle : étagère, moteur double page, progression, polices locales, atelier de chimie copié (gros-livres/), QR.
 - [x] Blockly 12.3.1 copié dans vendor/blockly (avec msg/fr.js).
-- [ ] Probabilités dés (branche probas) — en cours
+- [x] Probabilités dés : 6 livres (fusionné 09/12). Moteur rayons/probabilites/moteur/des.js (API en tête du fichier)
 - [ ] Labyrinthes partie 1 : boîte à outils, intro, arbre binaire, serpentin, fil d'Ariane, atelier libre (branche labyrinthes) — en cours
 - [ ] Atomes : données PubChem, 118 fiches, tableau, duel, quiz (branche atomes) — en cours
 - [ ] Cartes : 7 livres (branche cartes) — en cours
