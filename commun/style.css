@@ -69,6 +69,7 @@ button:disabled { opacity: .45; cursor: default; }
 button.principal { background: var(--accent); color: #fff; border-color: #1d4c85; box-shadow: 0 2px 0 #1d4c85; }
 button.principal:hover:not(:disabled) { background: #3a7fcc; }
 button.vert { background: var(--bon); color: #fff; border-color: #1d5c39; box-shadow: 0 2px 0 #1d5c39; }
+button.vert:hover:not(:disabled) { background: #379e65; }
 button.petit { min-height: 32px; padding: .15em .55em; font-size: .9em; }
 button.actif, button[aria-pressed="true"] { background: var(--accent-doux); border-color: var(--accent); box-shadow: 0 2px 0 var(--accent); }
 .rangee { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; }
