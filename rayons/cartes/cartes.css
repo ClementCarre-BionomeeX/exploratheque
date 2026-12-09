@@ -168,12 +168,12 @@
 .rayon-cartes .recto-verso { display: flex; gap: 1em; justify-content: center; flex-wrap: wrap; }
 .rayon-cartes .rv { display: flex; flex-direction: column; align-items: center; gap: .2em; }
 .rayon-cartes .rv .faces { display: flex; gap: .3em; }
-.rayon-cartes .face { width: 2.6em; height: 3.6em; border-radius: 8px; border: 2px solid #9a8f7a; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .95em; }
+.rayon-cartes .face { width: 3.6em; height: 4.8em; border-radius: 8px; border: 2px solid #9a8f7a; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .8em; }
 .rayon-cartes .face.r { background: #e2434f; color: #fff; }
 .rayon-cartes .face.b { background: #fff; color: var(--encre-douce); }
 .rayon-cartes .face.eclaire { box-shadow: 0 0 0 4px var(--or); }
 .rayon-cartes .face.gagne { outline: 3px solid var(--bon); outline-offset: 2px; }
-.rayon-cartes .face.grande { width: 4.2em; height: 5.8em; font-size: 1.1em; }
+.rayon-cartes .face.grande { width: 4.4em; height: 6em; font-size: 1em; }
 
 /* Anniversaires */
 .rayon-cartes .calendrier { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
@@ -182,7 +182,7 @@
 .rayon-cartes .jour { aspect-ratio: 1; background: var(--papier-ombre); border-radius: 2px; }
 .rayon-cartes .jour.n1 { background: var(--accent); }
 .rayon-cartes .jour.n2 { background: var(--erreur); box-shadow: 0 0 0 2px #e0a526; }
-.rayon-cartes .courbe svg { width: 100%; height: auto; display: block; }
+.rayon-cartes .courbe svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; }
 .rayon-cartes .courbe .axe { stroke: var(--trait); stroke-width: 1; }
 .rayon-cartes .courbe .ligne { fill: none; stroke: var(--violet); stroke-width: 2.5; }
 .rayon-cartes .courbe .moitie { stroke: var(--attention); stroke-dasharray: 4 3; stroke-width: 1.5; }
