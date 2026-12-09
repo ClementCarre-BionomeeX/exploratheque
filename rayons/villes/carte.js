@@ -273,7 +273,7 @@ export function creerFilm(livre, app) {
     const im = images[i];
     app.carte.dessiner(im.scene);
     if (im.info !== undefined) app.info(im.info);
-    if (im.cote !== undefined) app.cote(im.cote);
+    app.cote(im.cote === undefined ? null : im.cote);
     if (im.texte) livre.dire(im.texte, im.ton || '');
     for (const li of livre.zoneTexte.querySelectorAll('[data-etape]')) li.classList.toggle('ici', im.etape !== undefined && li.dataset.etape === String(im.etape));
     compte.textContent = `${i + 1} / ${images.length}`;
@@ -291,7 +291,7 @@ export function creerFilm(livre, app) {
   return {
     el: zone,
     charger(liste, { surFin } = {}) { images = liste; fin = surFin || null; stop(); zone.classList.remove('cache'); montrer(0); },
-    arreter() { stop(); images = []; zone.classList.add('cache'); for (const li of livre.zoneTexte.querySelectorAll('[data-etape].ici')) li.classList.remove('ici'); },
+    arreter() { stop(); if (images.length) app.cote(null); images = []; zone.classList.add('cache'); for (const li of livre.zoneTexte.querySelectorAll('[data-etape].ici')) li.classList.remove('ici'); },
     get index() { return i; },
     get longueur() { return images.length; },
     aller: (k) => montrer(k),
