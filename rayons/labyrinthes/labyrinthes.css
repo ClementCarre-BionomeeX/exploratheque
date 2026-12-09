@@ -174,14 +174,14 @@
 }
 
 /* ---------- Atelier à blocs (blocs/atelier.js) ---------- */
-.atelier-blocs { display: flex; flex-direction: column; gap: 8px; height: calc(100cqh - 24px); min-height: 480px; }
+.atelier-blocs { display: flex; flex-direction: column; gap: 6px; height: calc(100cqh - 24px); min-height: 480px; }
 .ab-commandes { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 .ab-commandes .rangee { gap: 6px; flex-wrap: wrap; }
 .ab-reglage { display: flex; align-items: center; gap: 6px; font-size: 1.15em; }
 .ab-reglage input[type="range"] { width: 120px; height: 32px; accent-color: var(--bon); }
 .ab-reglage .etiquette { font-size: .75em; min-width: 6.5em; }
 .ab-taille { min-height: 40px; font-size: 1em; }
-.ab-corps { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr); gap: 10px; }
+.ab-corps { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 30%, 330px); gap: 10px; }
 .ab-blocs { position: relative; min-height: 300px; border: 2px solid var(--trait); border-radius: var(--rayon); overflow: hidden; background: #fffdf7; }
 .ab-plateau { min-width: 0; overflow: auto; }
 .ab-etabli .etabli-corps { flex-direction: column; align-items: stretch; }
@@ -191,19 +191,42 @@
 .ab-etabli .etabli-barre:empty { display: none; }
 .atelier-blocs[data-verdict="parfait"] .lab-svg { outline: 4px solid var(--bon); outline-offset: 2px; border-radius: 4px; }
 .ab-liste-methodes { display: flex; flex-wrap: wrap; gap: 4px; }
-/* Blockly : la boîte à blocs en gros, pour les doigts */
-.atelier-blocs .blocklyToolboxCategory { padding: 6px 4px; }
-.atelier-blocs .blocklyTreeLabel, .atelier-blocs .blocklyToolboxCategoryLabel { font: 800 15px var(--police-texte); }
-.atelier-blocs .blocklyFlyoutButton .blocklyText { font: 800 14px var(--police-texte); }
+/* Blockly : la réserve toujours ouverte (un titre par famille), gros boutons pour les doigts */
+.atelier-blocs .blocklyFlyoutLabelText, .atelier-blocs .ab-titre-famille text { font-family: var(--police-titre); font-weight: 800; font-size: 17px; fill: var(--bois-fonce); }
+.ab-blocs { display: flex; flex-direction: column; }
+.ab-scene { position: relative; flex: 1 1 auto; min-height: 0; }
+.ab-barre-espace { display: flex; align-items: center; gap: 6px; padding: 4px 6px; background: #efe5cf; border-bottom: 2px solid var(--trait); }
+.ab-barre-espace .ab-astuce { flex: 1 1 auto; min-width: 0; font-size: .85em; color: var(--encre-douce); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-barre-espace button { min-width: 50px; min-height: 46px; padding: 0 .5em; font: 800 30px/1 var(--police-titre); border-radius: 12px; }
+.ab-barre-espace .ab-replier { font-size: 17px; min-width: 0; }
+.ab-barre-espace .ab-replier.inactif { opacity: .6; }
+.ab-secoue { animation: ab-secoue .5s; }
+@keyframes ab-secoue { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.ab-blocs .ab-clignote > .blocklyPath { animation: ab-eclat .9s ease-out; }
+@keyframes ab-eclat { 0% { stroke: #ffc400; stroke-width: 8px; } 100% { stroke-width: 0; } }
 
 /* Bouton « Voir en blocs » des livres méthode (boite/livre-methode.js) */
 .voir-blocs { min-height: 34px; padding: .1em .7em; font-size: .9em; text-decoration: none; display: inline-flex; align-items: center; margin-left: auto; }
 
+/* Appli étroite (tablette en paysage, livre ouvert) : les blocs prennent toute la largeur, le plateau dessous */
+@container (max-width: 900px) {
+  .ab-corps { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 1fr) auto; gap: 6px; }
+  .ab-etabli { gap: 4px; }
+  .ab-etabli .etabli-corps { flex-direction: row; align-items: flex-start; flex-wrap: nowrap; gap: 8px; }
+  .ab-etabli .lab-plateau { width: clamp(140px, 24cqh, 260px); min-width: 0; margin: 0; }
+  .ab-etabli .etabli-titre:empty, .ab-etabli .etabli-info { font-size: .9em; }
+  .ab-nom-vitesse { display: none; }
+  .ab-etabli .etabli-cote { flex: 1 1 150px; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .ab-commandes { gap: 4px 10px; }
+  .ab-commandes button { min-height: 42px; }
+  .ab-reglage input[type="range"] { width: 90px; }
+  .ab-reglage .etiquette { min-width: 0; }
+}
 @media (orientation: portrait) and (max-width: 1100px), (max-width: 760px) {
-  .ab-corps { grid-template-columns: 1fr; grid-template-rows: minmax(340px, 1.2fr) auto; }
-  .ab-etabli .etabli-corps { flex-direction: row; align-items: flex-start; }
-  .ab-etabli .lab-plateau { width: min(60%, 420px); }
-  .ab-etabli .etabli-cote { flex: 1 1 150px; flex-direction: column; }
+  .ab-corps { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 1.2fr) auto; }
+  .ab-etabli .etabli-corps { flex-direction: row; align-items: flex-start; flex-wrap: nowrap; }
+  .ab-etabli .lab-plateau { width: clamp(150px, 30cqh, 340px); margin: 0; }
+  .ab-etabli .etabli-cote { flex: 1 1 150px; flex-direction: row; flex-wrap: wrap; }
 }
 /* le bloc en cours (pas à pas, lecture) : bien visible */
 .ab-blocs .blocklyHighlighted > .blocklyPath, .ab-blocs .blocklyHighlighted > .blocklyPathLight { stroke: #ffc400 !important; stroke-width: 6px !important; }

@@ -10,15 +10,15 @@
 //   Les actions passent par appliquerBase : le même vocabulaire que les méthodes et le juge.
 //
 //   lancer(json, colonnes, lignes, graine) : tout d'un coup, sans écran (tests, défis) ; voir plus bas.
-//   compterInstructions(json) : le nombre de blocs-instructions accrochés sous « Quand je lance ».
+//   compterInstructions(json) : le nombre de blocs accrochés sous « Quand je lance ».
 //
-// Une case vaut un numéro (0, 1, 2… en lisant) ou null (« rien », par exemple au-delà du bord).
+// Tous les blocs sont des lignes (avec des menus) : tout se passe autour du pion (la case courante).
+// « La case d'avant » = où était le pion avant son dernier déplacement.
+// La division range ses salles sur la pile (deux coins par salle) ; « la salle » est la dernière prise.
 
 import { Plateau, appliquerBase, decrireBase, nomCase, DIRECTIONS } from '../boite/modele.js';
 import { hasardGraine } from '../../../commun/outils.js';
-import { INSTRUCTIONS, BLOCS } from './definitions.js';
-
-const SORTIES = new Map(BLOCS.map((b) => [b.type, b.output]));
+import { INSTRUCTIONS, texteCondition } from './definitions.js';
 
 /** Au-delà, on arrête : le programme tourne en rond (rien ne change sur le plateau) */
 export const MAX_SANS_CHANGEMENT = 4000;
@@ -34,26 +34,29 @@ export function chapeaux(json) {
   return tous.filter((b) => b.type === 'quand_lancer');
 }
 
-const sous = (b, nom) => (b.inputs && b.inputs[nom] ? (b.inputs[nom].block || b.inputs[nom].shadow || null) : null);
+const sous = (b, nom) => (b.inputs && b.inputs[nom] ? (b.inputs[nom].block || null) : null);
 const champ = (b, nom) => (b.fields ? b.fields[nom] : undefined);
-const idVar = (b) => { const v = champ(b, 'VAR'); return v && typeof v === 'object' ? (v.id || v.name) : v; };
+const DIRS = ['nord', 'est', 'sud', 'ouest'];
+const DE_LA = { nord: 'du nord', est: 'de l\'est', sud: 'du sud', ouest: 'de l\'ouest' };
 
 export function* executer(json, p, { aleatoire = Math.random } = {}) {
   const lab = p.lab;
   const nom = (c) => (estCase(c) ? `<b>${nomCase(lab, c)}</b>` : '<i>rien</i>');
-  const boites = new Map();
-  const cettes = [];       // pile des « cette case » (boucles imbriquées)
+  let avant = null;        // la case d'avant
+  let salle = null;        // { x0, y0, x1, y1 } : la salle prise sur la pile
+  let moities = null;      // [premiere, seconde] après « couper la salle »
   let tirages = [];        // les hasards tirés pendant le bloc en cours (pour le texte)
   let change = false;
   let action = null;
 
   function estCase(c) { return Number.isInteger(c) && c >= 0 && c < lab.n; }
+  const ici = () => (estCase(p.courante) ? p.courante : null);
   function hasard(t) { return t[Math.floor(aleatoire() * t.length)]; }
   function faire(a) {
-    const avant = JSON.stringify([p.courante, a.type === 'casser' || a.type === 'fermer' ? lab.ouvert(a.a, a.b) : null, p.visitees.size, p.pile.length, p.liste.length, a.type === 'colorier' ? p.couleurs[a.c] : null, a.type === 'numeroter' ? p.numeros[a.c] : null]);
+    const photo = () => JSON.stringify([p.courante, a.type === 'casser' || a.type === 'fermer' ? lab.ouvert(a.a, a.b) : null, p.visitees.size, p.pile.length, p.liste.length, a.type === 'colorier' ? p.couleurs[a.c] : null]);
+    const x = photo();
     appliquerBase(p, a);
-    const apres = JSON.stringify([p.courante, a.type === 'casser' || a.type === 'fermer' ? lab.ouvert(a.a, a.b) : null, p.visitees.size, p.pile.length, p.liste.length, a.type === 'colorier' ? p.couleurs[a.c] : null, a.type === 'numeroter' ? p.numeros[a.c] : null]);
-    if (avant !== apres) change = true;
+    if (x !== photo()) change = true;
     action = a;
   }
   function evt(b, texte) {
@@ -62,118 +65,134 @@ export function* executer(json, p, { aleatoire = Math.random } = {}) {
     tirages = []; change = false; action = null;
     return e;
   }
+  function deplacer(c) {
+    const depuis = ici();
+    avant = depuis;
+    faire({ type: 'aller', c });
+    action = { type: 'aller', c, depuis };
+  }
 
-  // ---------- Valeurs ----------
-  function caseDe(b, nomEntree) { const v = valeur(sous(b, nomEntree)); return estCase(v) ? v : null; }
-  function listeDe(b, nomEntree) { const v = valeur(sous(b, nomEntree)); return Array.isArray(v) ? v : []; }
-  function nombreDe(b, nomEntree) { const v = valeur(sous(b, nomEntree)); return typeof v === 'number' ? v : NaN; }
-  function vrai(b, nomEntree) { return valeur(sous(b, nomEntree)) === true; }
-  function voisineDir(c, dir) { return estCase(c) ? lab.voisin(c, dir) : null; }
+  // ---------- Les cases désignées par les menus ----------
   function voisinsDe(c, sorte) {
     if (!estCase(c)) return [];
     const v = lab.voisins(c).map((x) => x.c);
-    switch (sorte) {
-      case 'non-visites': return v.filter((x) => !p.visitees.has(x));
-      case 'visites': return v.filter((x) => p.visitees.has(x));
-      case 'autre-couleur': return v.filter((x) => p.couleurs[x] !== p.couleurs[c] || p.couleurs[c] === null);
-      case 'meme-couleur': return v.filter((x) => p.couleurs[c] !== null && p.couleurs[x] === p.couleurs[c]);
-      case 'relies': return v.filter((x) => lab.ouvert(c, x));
-      case 'murs': return v.filter((x) => !lab.ouvert(c, x));
-      default: return v;
-    }
+    if (sorte === 'non-visites') return v.filter((x) => !p.visitees.has(x));
+    if (sorte === 'visites') return v.filter((x) => p.visitees.has(x));
+    return v;
   }
-
-  function valeur(b) {
-    if (!b) return null;
-    switch (b.type) {
-      case 'case_depart': return 0;
-      case 'case_courante': return estCase(p.courante) ? p.courante : null;
-      case 'case_hasard': { const c = Math.floor(aleatoire() * lab.n); tirages.push(`case au hasard : ${nom(c)}`); return c; }
-      case 'cette_case': return cettes.length ? cettes[cettes.length - 1] : null;
-      case 'case_voisine': return voisineDir(caseDe(b, 'CASE'), champ(b, 'DIR'));
-      case 'case_en': {
-        const x = nombreDe(b, 'COL') - 1; const y = nombreDe(b, 'LIG') - 1;
-        return Number.isInteger(x) && Number.isInteger(y) && lab.dans(x, y) ? lab.index(x, y) : null;
-      }
-      case 'voisins': return voisinsDe(caseDe(b, 'CASE'), champ(b, 'SORTE'));
-      case 'cases': {
-        const t = Array.from({ length: lab.n }, (_, i) => i);
-        const s = champ(b, 'SORTE');
-        return s === 'non-visitees' ? t.filter((c) => !p.visitees.has(c)) : s === 'visitees' ? t.filter((c) => p.visitees.has(c)) : t;
-      }
-      case 'cases_ligne': {
-        const c = caseDe(b, 'CASE'); if (c === null) return [];
-        const y = lab.y(c); return Array.from({ length: lab.colonnes }, (_, x) => lab.index(x, y));
-      }
-      case 'cases_couleur': {
-        const c = caseDe(b, 'CASE'); const l = listeDe(b, 'LISTE');
-        if (c === null || p.couleurs[c] === null) return [];
-        return l.filter((x) => p.couleurs[x] === p.couleurs[c]);
-      }
-      case 'haut_pile': return p.pile.length ? p.pile[p.pile.length - 1] : null;
-      case 'la_pile': return p.pile.slice();
-      case 'la_liste': return p.liste.slice();
-      case 'boite': return boites.has(idVar(b)) ? boites.get(idVar(b)) : null;
-      case 'hasard_dans': {
-        const l = listeDe(b, 'LISTE');
-        if (!l.length) { tirages.push('prendre au hasard dans une liste vide : <i>rien</i>'); return null; }
-        const c = hasard(l); tirages.push(`pris au hasard parmi ${l.length} : ${nom(c)}`); return c;
-      }
-      case 'piece': { const v = aleatoire() < 0.5; tirages.push(`la pièce dit ${v ? 'pile' : 'face'}`); return v; }
-      case 'hasard_entre': {
-        let a = Math.round(nombreDe(b, 'DE')); let z = Math.round(nombreDe(b, 'A'));
-        if (Number.isNaN(a) || Number.isNaN(z)) return NaN;
-        if (a > z) [a, z] = [z, a];
-        const v = a + Math.floor(aleatoire() * (z - a + 1)); tirages.push(`nombre au hasard entre ${a} et ${z} : <b>${v}</b>`); return v;
-      }
-      case 'est_visitee': { const c = caseDe(b, 'CASE'); return c !== null && p.visitees.has(c); }
-      case 'existe': return caseDe(b, 'CASE') !== null;
-      case 'meme_case': { const x = caseDe(b, 'A'); const y = caseDe(b, 'B'); return x !== null && x === y; }
-      case 'meme_couleur': { const x = caseDe(b, 'A'); const y = caseDe(b, 'B'); return x !== null && y !== null && p.couleurs[x] !== null && p.couleurs[x] === p.couleurs[y]; }
-      case 'est_coloriee': { const c = caseDe(b, 'CASE'); return c !== null && p.couleurs[c] !== null; }
-      case 'mur_entre': { const x = caseDe(b, 'A'); const y = caseDe(b, 'B'); return x !== null && y !== null && lab.sontVoisines(x, y) && !lab.ouvert(x, y); }
-      case 'est_vide': return listeDe(b, 'LISTE').length === 0;
-      case 'dans_liste': { const c = caseDe(b, 'CASE'); return c !== null && listeDe(b, 'LISTE').includes(c); }
-      case 'toutes_visitees': return p.visitees.size >= lab.n;
-      case 'et': return vrai(b, 'A') && vrai(b, 'B');
-      case 'ou': return vrai(b, 'A') || vrai(b, 'B');
-      case 'non': return !vrai(b, 'A');
-      case 'comparer': {
-        const x = nombreDe(b, 'A'); const y = nombreDe(b, 'B');
-        switch (champ(b, 'OP')) {
-          case '=': return x === y; case '≠': return x !== y; case '<': return x < y;
-          case '>': return x > y; case '≤': return x <= y; case '≥': return x >= y; default: return false;
-        }
-      }
-      case 'nombre': return Number(champ(b, 'N'));
-      case 'calcul': {
-        const x = nombreDe(b, 'A'); const y = nombreDe(b, 'B');
-        return champ(b, 'OP') === '+' ? x + y : champ(b, 'OP') === '-' ? x - y : x * y;
-      }
-      case 'colonne_de': { const c = caseDe(b, 'CASE'); return c === null ? NaN : lab.x(c) + 1; }
-      case 'ligne_de': { const c = caseDe(b, 'CASE'); return c === null ? NaN : lab.y(c) + 1; }
-      case 'taille_grille': return champ(b, 'QUOI') === 'hauteur' ? lab.lignes : lab.colonnes;
-      case 'combien': return listeDe(b, 'LISTE').length;
-      case 'nb_couleurs': return new Set(p.couleurs.filter((x) => x !== null)).size;
-      case 'numero_de': { const c = caseDe(b, 'CASE'); return c === null || p.numeros[c] === null ? NaN : p.numeros[c]; }
+  function tirer(liste, quoi) {
+    if (!liste.length) { tirages.push(`${quoi} : il n'y en a aucun, donc <i>rien</i>`); return null; }
+    const c = hasard(liste);
+    tirages.push(liste.length > 1 ? `${quoi} : tiré au hasard parmi ${liste.length} → ${nom(c)}` : `${quoi} : un seul possible → ${nom(c)}`);
+    return c;
+  }
+  const toutes = () => Array.from({ length: lab.n }, (_, i) => i);
+  function lieu(v) {
+    const c = ici();
+    if (DIRS.includes(v)) return c === null ? null : lab.voisin(c, v);
+    switch (v) {
+      case 'depart': return 0;
+      case 'hasard': return tirer(toutes(), 'une case au hasard');
+      case 'voisin': return tirer(voisinsDe(c, 'tous'), 'un voisin');
+      case 'voisin-non-visite': return tirer(voisinsDe(c, 'non-visites'), 'un voisin non visité');
+      case 'voisin-visite': return tirer(voisinsDe(c, 'visites'), 'un voisin visité');
+      case 'visitee': return tirer(toutes().filter((x) => p.visitees.has(x)), 'une case visitée');
+      case 'premiere-non-visitee': { const k = toutes().find((x) => !p.visitees.has(x)); return k === undefined ? null : k; }
+      case 'haut-pile': return p.pile.length ? p.pile[p.pile.length - 1] : null;
+      case 'liste': return tirer(p.liste.slice(), 'une case de la liste');
+      case 'avant': return estCase(avant) ? avant : null;
       default: return null;
     }
   }
+  const couleur = (c) => (estCase(c) ? p.couleurs[c] : null);
+  function memeCouleur(a, b) { return estCase(a) && estCase(b) && couleur(a) !== null && couleur(a) === couleur(b); }
 
+  // ---------- Les conditions ----------
+  function vrai(cond) {
+    const c = ici();
+    const bord = (d) => c !== null && lab.voisin(c, d) === null;
+    switch (cond) {
+      case 'voisins-non-visites': return voisinsDe(c, 'non-visites').length > 0;
+      case 'aucun-voisin-non-visite': return voisinsDe(c, 'non-visites').length === 0;
+      case 'voisins-visites': return voisinsDe(c, 'visites').length > 0;
+      case 'visitee': return c !== null && p.visitees.has(c);
+      case 'pas-visitee': return !(c !== null && p.visitees.has(c));
+      case 'coloriee': return couleur(c) !== null;
+      case 'pas-coloriee': return couleur(c) === null;
+      case 'meme-couleur-avant': return memeCouleur(c, avant);
+      case 'autre-couleur-avant': return !memeCouleur(c, avant);
+      case 'meme-couleur-ouest': return memeCouleur(c, c === null ? null : lab.voisin(c, 'ouest'));
+      case 'autre-couleur-ouest': return !memeCouleur(c, c === null ? null : lab.voisin(c, 'ouest'));
+      case 'dans-pile': return c !== null && p.pile.includes(c);
+      case 'pas-dans-pile': return !(c !== null && p.pile.includes(c));
+      case 'haut-pile': return c !== null && p.pile.length > 0 && p.pile[p.pile.length - 1] === c;
+      case 'pas-haut-pile': return !(c !== null && p.pile.length > 0 && p.pile[p.pile.length - 1] === c);
+      case 'dans-liste': return c !== null && p.liste.includes(c);
+      case 'pas-dans-liste': return !(c !== null && p.liste.includes(c));
+      case 'bord-nord': case 'bord-est': case 'bord-sud': case 'bord-ouest': return bord(cond.slice(5));
+      case 'pas-bord-nord': case 'pas-bord-est': case 'pas-bord-sud': case 'pas-bord-ouest': return c !== null && !bord(cond.slice(9));
+      case 'doit-descendre': {
+        if (c === null || couleur(c) === null) return false;
+        const y = lab.y(c);
+        const ligne = Array.from({ length: lab.colonnes }, (_, x) => lab.index(x, y));
+        const famille = ligne.filter((x) => couleur(x) === couleur(c));
+        const derniere = famille[famille.length - 1] === c;
+        const porte = famille.some((x) => { const s = lab.voisin(x, 'sud'); return s !== null && lab.ouvert(x, s); });
+        return derniere && !porte;
+      }
+      case 'pile-pas-vide': return p.pile.length > 0;
+      case 'pile-vide': return p.pile.length === 0;
+      case 'liste-pas-vide': return p.liste.length > 0;
+      case 'liste-vide': return p.liste.length === 0;
+      case 'reste-non-visitees': return p.visitees.size < lab.n;
+      case 'toutes-visitees': return p.visitees.size >= lab.n;
+      case 'plusieurs-couleurs': case 'une-couleur': {
+        const n = new Set(p.couleurs.filter((x) => x !== null)).size;
+        return cond === 'plusieurs-couleurs' ? n > 1 : n <= 1;
+      }
+      case 'pile': case 'face': {
+        const v = aleatoire() < 0.5;
+        tirages.push(`la pièce dit ${v ? 'pile' : 'face'}`);
+        return cond === 'pile' ? v : !v;
+      }
+      case 'salle-coupable': return !!salle && salle.x1 > salle.x0 && salle.y1 > salle.y0;
+      case 'salle-large': return !!salle && salle.x1 - salle.x0 > salle.y1 - salle.y0;
+      case 'salle-haute': return !!salle && salle.y1 - salle.y0 > salle.x1 - salle.x0;
+      case 'salle-carree': return !!salle && salle.x1 - salle.x0 === salle.y1 - salle.y0;
+      default: return false;
+    }
+  }
+
+  // ---------- Les murs ----------
   const rien = (quoi) => `${quoi} : il n'y a pas de case ici (<i>rien</i>), donc rien à faire.`;
-  function murEntre(b, a, c, type) {
-    if (a === null || c === null) return rien(type === 'casser' ? 'casser' : 'poser');
-    if (!lab.sontVoisines(a, c)) return `${nom(a)} et ${nom(c)} ne se touchent pas : il n'y a pas de mur entre elles.`;
-    faire({ type, a, b: c });
-    return decrireBase(lab, { type, a, b: c });
+  function murVers(b, cible, type, texteCible) {
+    const c = ici();
+    const verbe = type === 'casser' ? 'casser' : 'poser';
+    if (c === null) return rien(verbe);
+    if (cible === null) return `${verbe} le mur ${texteCible} : ${DIRS.some((d) => texteCible === DE_LA[d]) ? `${nom(c)} est au bord, il n'y a pas de mur à ${verbe} de ce côté` : 'il n\'y a pas de case de ce côté'}.`;
+    if (!lab.sontVoisines(c, cible)) return `${nom(c)} et ${nom(cible)} ne se touchent pas : il n'y a pas de mur entre elles.`;
+    faire({ type, a: c, b: cible });
+    return decrireBase(lab, { type, a: c, b: cible });
   }
   function nouvelleCouleur() { let m = -1; for (const x of p.couleurs) if (x !== null && x > m) m = x; return m + 1; }
+  function caseModele(v) {
+    const c = ici();
+    if (v === 'avant') return estCase(avant) ? avant : null;
+    return c === null ? null : lab.voisin(c, v);
+  }
+  const nomModele = (v) => (v === 'avant' ? 'la case d\'avant' : `la case ${v === 'nord' ? 'au nord' : v === 'sud' ? 'au sud' : `à l'${v}`}`);
+
+  // ---------- Les salles ----------
+  const coin = (x, y) => lab.index(x, y);
+  function poserSalle(s) { faire({ type: 'empiler', c: coin(s.x0, s.y0) }); faire({ type: 'empiler', c: coin(s.x1, s.y1) }); }
+  const decrireSalle = (s) => `${nom(coin(s.x0, s.y0))}–${nom(coin(s.x1, s.y1))} (${s.x1 - s.x0 + 1} × ${s.y1 - s.y0 + 1})`;
+  function nombre(a, z, quoi) { const v = a + Math.floor(aleatoire() * (z - a + 1)); tirages.push(`${quoi} : ${v - a + 1} sur ${z - a + 1}`); return v; }
 
   // ---------- Instructions ----------
   function* suite(b) {
-    while (b) { yield* instruction(b); b = b.next ? b.next.block : null; }
+    while (b) { if (b.enabled !== false) yield* instruction(b); b = b.next ? b.next.block : null; }
   }
-  function* boucle(b, corps) {
+  function* boucle(corps) {
     try { yield* suite(corps); } catch (e) { if (e instanceof Sortir) return false; throw e; }
     return true;
   }
@@ -181,121 +200,143 @@ export function* executer(json, p, { aleatoire = Math.random } = {}) {
   function* instruction(b) {
     switch (b.type) {
       case 'aller': {
-        const c = caseDe(b, 'CASE');
+        const c = lieu(champ(b, 'LIEU'));
         if (c === null) { yield evt(b, rien('aller')); break; }
-        const depuis = p.courante; faire({ type: 'aller', c }); action = { type: 'aller', c, depuis };
+        deplacer(c);
         yield evt(b, `aller en ${nom(c)}`); break;
       }
-      case 'casser': yield evt(b, murEntre(b, caseDe(b, 'A'), caseDe(b, 'B'), 'casser')); break;
-      case 'poser': yield evt(b, murEntre(b, caseDe(b, 'A'), caseDe(b, 'B'), 'fermer')); break;
-      case 'casser_dir': case 'poser_dir': {
-        const c = caseDe(b, 'CASE'); const v = voisineDir(c, champ(b, 'DIR'));
-        const type = b.type === 'casser_dir' ? 'casser' : 'fermer';
-        if (c !== null && v === null) { yield evt(b, `${nom(c)} est au bord : pas de mur ${champ(b, 'DIR') === 'nord' ? 'du nord' : champ(b, 'DIR') === 'sud' ? 'du sud' : `de l'${champ(b, 'DIR')}`} à ${type === 'casser' ? 'casser' : 'poser'}.`); break; }
-        yield evt(b, murEntre(b, c, v, type)); break;
-      }
       case 'avancer': {
-        const c = caseDe(b, 'CASE'); const ici = estCase(p.courante) ? p.courante : null;
+        const de = ici(); const c = lieu(champ(b, 'LIEU'));
         if (c === null) { yield evt(b, rien('avancer')); break; }
-        if (ici === null || !lab.sontVoisines(ici, c)) { yield evt(b, `${nom(c)} n'est pas juste à côté de la case courante : on ne peut pas y avancer.`); break; }
-        faire({ type: 'casser', a: ici, b: c }); faire({ type: 'aller', c }); faire({ type: 'marquer', c });
-        action = { type: 'avancer', a: ici, b: c, depuis: ici, c };
-        yield evt(b, `avancer de ${nom(ici)} vers ${nom(c)} : on casse le mur, on y va, on la marque`); break;
+        if (de === null || !lab.sontVoisines(de, c)) { yield evt(b, `${nom(c)} n'est pas juste à côté de la case courante : on ne peut pas y avancer.`); break; }
+        faire({ type: 'casser', a: de, b: c }); deplacer(c); faire({ type: 'marquer', c });
+        action = { type: 'avancer', a: de, b: c, depuis: de, c };
+        yield evt(b, `avancer de ${nom(de)} vers ${nom(c)} : on casse le mur, on y va, on la marque`); break;
       }
-      case 'marquer': { const c = caseDe(b, 'CASE'); if (c === null) { yield evt(b, rien('marquer')); break; } faire({ type: 'marquer', c }); yield evt(b, `marquer ${nom(c)}`); break; }
-      case 'colorier_nouvelle': {
-        const c = caseDe(b, 'CASE'); if (c === null) { yield evt(b, rien('colorier')); break; }
-        faire({ type: 'colorier', c, couleur: nouvelleCouleur() }); yield evt(b, `colorier ${nom(c)} avec une nouvelle couleur`); break;
+      case 'casser': case 'poser': {
+        const v = champ(b, 'MUR'); const c = ici();
+        const type = b.type === 'casser' ? 'casser' : 'fermer';
+        let cible; let texte;
+        if (DIRS.includes(v)) { cible = c === null ? null : lab.voisin(c, v); texte = DE_LA[v]; }
+        else if (v === 'avant') { cible = estCase(avant) ? avant : null; texte = 'vers la case d\'avant'; }
+        else { cible = tirer(voisinsDe(c, v === 'voisin-visite' ? 'visites' : 'tous'), v === 'voisin-visite' ? 'un voisin visité' : 'un voisin'); texte = 'vers un voisin'; }
+        yield evt(b, murVers(b, cible, type, texte)); break;
       }
-      case 'colorier_comme': {
-        const c = caseDe(b, 'CASE'); const m = caseDe(b, 'MODELE'); if (c === null || m === null) { yield evt(b, rien('colorier')); break; }
+      case 'marquer': { const c = ici(); if (c === null) { yield evt(b, rien('marquer')); break; } faire({ type: 'marquer', c }); yield evt(b, `marquer ${nom(c)}`); break; }
+      case 'colorier': {
+        const c = ici(); const v = champ(b, 'COMME');
+        if (c === null) { yield evt(b, rien('colorier')); break; }
+        if (v === 'nouvelle') { faire({ type: 'colorier', c, couleur: nouvelleCouleur() }); yield evt(b, `colorier ${nom(c)} avec une nouvelle couleur`); break; }
+        const m = caseModele(v);
+        if (m === null) { yield evt(b, `colorier comme ${nomModele(v)} : il n'y a pas de case de ce côté.`); break; }
         faire({ type: 'colorier', c, couleur: p.couleurs[m] }); yield evt(b, `colorier ${nom(c)} comme ${nom(m)}`); break;
       }
       case 'repeindre': {
-        const c = caseDe(b, 'CASE'); const m = caseDe(b, 'MODELE'); if (c === null || m === null) { yield evt(b, rien('repeindre')); break; }
+        const c = ici(); const m = caseModele(champ(b, 'MODELE'));
+        if (c === null || m === null) { yield evt(b, rien('repeindre')); break; }
         const ancienne = p.couleurs[c]; const nouvelle = p.couleurs[m];
-        const qui = ancienne === null ? [c] : Array.from({ length: lab.n }, (_, i) => i).filter((i) => p.couleurs[i] === ancienne);
+        const qui = ancienne === null ? [c] : toutes().filter((i) => p.couleurs[i] === ancienne);
         for (const i of qui) faire({ type: 'colorier', c: i, couleur: nouvelle });
         action = { type: 'colorier', c };
         yield evt(b, `toute la famille de ${nom(c)} (${qui.length} case${qui.length > 1 ? 's' : ''}) prend la couleur de ${nom(m)}`); break;
       }
-      case 'numeroter': {
-        const c = caseDe(b, 'CASE'); const n = nombreDe(b, 'N'); if (c === null) { yield evt(b, rien('écrire')); break; }
-        faire({ type: 'numeroter', c, n: Number.isNaN(n) ? null : n }); yield evt(b, `écrire ${Number.isNaN(n) ? '?' : n} dans ${nom(c)}`); break;
-      }
-      case 'empiler': { const c = caseDe(b, 'CASE'); if (c === null) { yield evt(b, rien('poser sur la pile')); break; } faire({ type: 'empiler', c }); yield evt(b, `poser ${nom(c)} sur la pile`); break; }
+      case 'empiler': { const c = ici(); if (c === null) { yield evt(b, rien('poser sur la pile')); break; } faire({ type: 'empiler', c }); yield evt(b, `poser ${nom(c)} sur la pile`); break; }
       case 'depiler': {
         if (!p.pile.length) { yield evt(b, 'enlever le haut de la pile : la pile est déjà vide.'); break; }
         const c = p.pile[p.pile.length - 1]; faire({ type: 'depiler' }); action = { type: 'depiler', c };
         yield evt(b, `enlever ${nom(c)} du haut de la pile`); break;
       }
       case 'ajouter': {
-        const c = caseDe(b, 'CASE'); if (c === null) { yield evt(b, rien('ajouter à la liste')); break; }
-        if (p.liste.includes(c)) { yield evt(b, `${nom(c)} est déjà dans la liste.`); break; }
-        faire({ type: 'ajouter', c }); yield evt(b, `ajouter ${nom(c)} à la liste`); break;
-      }
-      case 'retirer': { const c = caseDe(b, 'CASE'); if (c === null) { yield evt(b, rien('retirer de la liste')); break; } faire({ type: 'retirer', c }); yield evt(b, `retirer ${nom(c)} de la liste`); break; }
-      case 'vider': faire({ type: 'vider' }); yield evt(b, 'vider la liste'); break;
-      case 'retenir': {
-        const v = valeur(sous(b, 'VAL'));
-        const nomBoite = (champ(b, 'VAR') && champ(b, 'VAR').name) || 'boîte';
-        boites.set(idVar(b), v);
-        const sortie = sous(b, 'VAL') ? SORTIES.get(sous(b, 'VAL').type) : null;
-        const montre = Array.isArray(v) ? `une liste de ${v.length} case${v.length > 1 ? 's' : ''}` : v === null || Number.isNaN(v) ? '<i>rien</i>'
-          : sortie !== 'Nombre' && estCase(v) ? nom(v) : `<b>${v}</b>`;
-        yield evt(b, `retenir ${montre} dans 📦 ${nomBoite}`);
+        const c = ici();
+        if (c === null) { yield evt(b, rien('ajouter à la liste')); break; }
+        const qui = champ(b, 'QUOI') === 'voisins-non-visites' ? voisinsDe(c, 'non-visites') : [c];
+        const neufs = qui.filter((x) => !p.liste.includes(x));
+        for (const x of neufs) faire({ type: 'ajouter', c: x });
+        if (neufs.length === 1 && Number.isInteger(neufs[0])) action = { type: 'ajouter', c: neufs[0] };
+        yield evt(b, !qui.length ? 'ajouter les voisins non visités : il n\'y en a aucun.'
+          : neufs.length ? `ajouter ${neufs.map(nom).join(', ')} à la liste` : `${qui.map(nom).join(', ')} : déjà dans la liste.`);
         break;
       }
+      case 'retirer': { const c = ici(); if (c === null) { yield evt(b, rien('retirer de la liste')); break; } faire({ type: 'retirer', c }); yield evt(b, `retirer ${nom(c)} de la liste`); break; }
+      case 'vider': faire({ type: 'vider' }); yield evt(b, 'vider la liste'); break;
+      case 'salle_grille': {
+        const s = { x0: 0, y0: 0, x1: lab.colonnes - 1, y1: lab.lignes - 1 };
+        poserSalle(s); yield evt(b, `poser la salle ${decrireSalle(s)} sur la pile (ses deux coins)`); break;
+      }
+      case 'salle_prendre': {
+        if (p.pile.length < 2) { yield evt(b, 'prendre une salle : la pile n\'a pas deux coins.'); salle = null; break; }
+        const fin = p.pile[p.pile.length - 1]; faire({ type: 'depiler' });
+        const debut = p.pile[p.pile.length - 1]; faire({ type: 'depiler' });
+        salle = { x0: Math.min(lab.x(debut), lab.x(fin)), y0: Math.min(lab.y(debut), lab.y(fin)), x1: Math.max(lab.x(debut), lab.x(fin)), y1: Math.max(lab.y(debut), lab.y(fin)) };
+        moities = null;
+        deplacer(coin(salle.x0, salle.y0));
+        yield evt(b, `prendre la salle ${decrireSalle(salle)}`); break;
+      }
+      case 'salle_couper': {
+        const debout = champ(b, 'SENS') !== 'couche';
+        if (!salle) { yield evt(b, 'couper la salle : il n\'y a pas de salle (prends-en une sur la pile).'); break; }
+        const s = salle;
+        if (debout ? s.x1 === s.x0 : s.y1 === s.y0) { yield evt(b, `couper la salle par un mur ${debout ? 'debout' : 'couché'} : elle est trop étroite (une seule case de ${debout ? 'large' : 'haut'}).`); break; }
+        if (debout) {
+          const k = nombre(s.x0, s.x1 - 1, 'place du mur (de gauche à droite)'); const porte = nombre(s.y0, s.y1, 'place de la porte (de haut en bas)');
+          for (let y = s.y0; y <= s.y1; y++) if (y !== porte) faire({ type: 'fermer', a: coin(k, y), b: coin(k + 1, y) });
+          moities = [{ ...s, x1: k }, { ...s, x0: k + 1 }];
+        } else {
+          const k = nombre(s.y0, s.y1 - 1, 'place du mur (de haut en bas)'); const porte = nombre(s.x0, s.x1, 'place de la porte (de gauche à droite)');
+          for (let x = s.x0; x <= s.x1; x++) if (x !== porte) faire({ type: 'fermer', a: coin(x, k), b: coin(x, k + 1) });
+          moities = [{ ...s, y1: k }, { ...s, y0: k + 1 }];
+        }
+        action = null;
+        yield evt(b, `couper la salle par un mur ${debout ? 'debout' : 'couché'} : deux moitiés, ${decrireSalle(moities[0])} et ${decrireSalle(moities[1])}`); break;
+      }
+      case 'salle_moities': {
+        if (!moities) { yield evt(b, 'poser les deux moitiés : la salle n\'a pas été coupée.'); break; }
+        poserSalle(moities[1]); poserSalle(moities[0]);
+        yield evt(b, `poser les moitiés sur la pile : ${decrireSalle(moities[1])}, puis ${decrireSalle(moities[0])} au-dessus`);
+        moities = null; break;
+      }
       case 'repeter': {
-        const n = Math.max(0, Math.floor(nombreDe(b, 'N')) || 0);
+        const n = Math.max(0, Math.floor(Number(champ(b, 'N'))) || 0);
         for (let k = 1; k <= n; k++) {
           yield evt(b, `répéter : tour ${k} sur ${n}`);
-          if (!(yield* boucle(b, sous(b, 'FAIRE')))) break;
+          if (!(yield* boucle(sous(b, 'FAIRE')))) break;
         }
         if (!n) yield evt(b, 'répéter 0 fois : rien à faire');
         break;
       }
       case 'tant_que': {
+        const cond = champ(b, 'COND');
         for (;;) {
-          const ok = vrai(b, 'COND');
-          yield evt(b, ok ? 'tant que : la condition est <b>vraie</b>, on fait l\'intérieur' : 'tant que : la condition est <b>fausse</b>, la boucle s\'arrête');
+          const ok = vrai(cond);
+          yield evt(b, ok ? `tant que : « ${texteCondition(cond)} », c'est <b>vrai</b>, on fait l'intérieur` : `tant que : « ${texteCondition(cond)} », c'est <b>faux</b>, la boucle s'arrête`);
           if (!ok) break;
-          if (!(yield* boucle(b, sous(b, 'FAIRE')))) break;
+          if (!(yield* boucle(sous(b, 'FAIRE')))) break;
         }
         break;
       }
       case 'si': {
-        const ok = vrai(b, 'COND');
-        yield evt(b, ok ? 'si : c\'est <b>vrai</b>, on fait l\'intérieur' : 'si : c\'est <b>faux</b>, on passe');
+        const cond = champ(b, 'COND'); const ok = vrai(cond);
+        yield evt(b, ok ? `si « ${texteCondition(cond)} » : c'est <b>vrai</b>, on fait l'intérieur` : `si « ${texteCondition(cond)} » : c'est <b>faux</b>, on passe`);
         if (ok) yield* suite(sous(b, 'ALORS'));
         break;
       }
       case 'si_sinon': {
-        const ok = vrai(b, 'COND');
-        yield evt(b, ok ? 'si : c\'est <b>vrai</b>, on fait le premier morceau' : 'si : c\'est <b>faux</b>, on fait le morceau « sinon »');
+        const cond = champ(b, 'COND'); const ok = vrai(cond);
+        yield evt(b, ok ? `si « ${texteCondition(cond)} » : c'est <b>vrai</b>, on fait le premier morceau` : `si « ${texteCondition(cond)} » : c'est <b>faux</b>, on fait le morceau « sinon »`);
         yield* suite(sous(b, ok ? 'ALORS' : 'SINON'));
         break;
       }
       case 'pour_chaque': {
-        const l = listeDe(b, 'LISTE');
-        if (!l.length) { yield evt(b, 'pour chaque case : la liste est vide, rien à faire'); break; }
+        const s = champ(b, 'SORTE'); const c = ici();
+        const l = s === 'non-visitees' ? toutes().filter((x) => !p.visitees.has(x))
+          : s === 'visitees' ? toutes().filter((x) => p.visitees.has(x))
+            : s === 'ligne' ? (c === null ? [] : Array.from({ length: lab.colonnes }, (_, x) => lab.index(x, lab.y(c))))
+              : s === 'liste' ? p.liste.slice() : toutes();
+        if (!l.length) { yield evt(b, 'pour chaque case : il n\'y en a aucune, rien à faire'); break; }
         for (let k = 0; k < l.length; k++) {
-          cettes.push(l[k]);
-          try {
-            yield evt(b, `pour chaque case : tour ${k + 1} sur ${l.length}, cette case = ${nom(l[k])}`);
-            if (!(yield* boucle(b, sous(b, 'FAIRE')))) break;
-          } finally { cettes.pop(); }
-        }
-        break;
-      }
-      case 'compter': {
-        const de = Math.round(nombreDe(b, 'DE')); const a = Math.round(nombreDe(b, 'A'));
-        const nomBoite = (champ(b, 'VAR') && champ(b, 'VAR').name) || 'n';
-        if (Number.isNaN(de) || Number.isNaN(a) || de > a) { yield evt(b, 'compter : il n\'y a aucun nombre à compter'); break; }
-        for (let k = de; k <= a; k++) {
-          boites.set(idVar(b), k);
-          yield evt(b, `compter : 📦 ${nomBoite} = <b>${k}</b>`);
-          if (!(yield* boucle(b, sous(b, 'FAIRE')))) break;
+          deplacer(l[k]);
+          yield evt(b, `pour chaque case : tour ${k + 1} sur ${l.length}, le pion va en ${nom(l[k])}`);
+          if (!(yield* boucle(sous(b, 'FAIRE')))) break;
         }
         break;
       }
@@ -347,7 +388,7 @@ export function lancer(json, colonnes, lignes, graine = 1, { max = MAX_ETAPES, m
   }
 }
 
-/** Combien de blocs-instructions sous « Quand je lance » (les blocs-valeurs emboîtés ne comptent pas) */
+/** Combien de blocs sous « Quand je lance » (chaque ligne compte 1, un bloc en C aussi, 🏁 non) */
 export function compterInstructions(json) {
   let n = 0;
   const voir = (b) => {
@@ -363,7 +404,7 @@ export function compterInstructions(json) {
 /** Tous les types de blocs utilisés sous « Quand je lance » */
 export function typesUtilises(json) {
   const t = new Set();
-  const voir = (b) => { if (!b) return; t.add(b.type); for (const i of Object.values(b.inputs || {})) voir(i.block || i.shadow); if (b.next) voir(b.next.block); };
+  const voir = (b) => { if (!b) return; t.add(b.type); for (const i of Object.values(b.inputs || {})) voir(i.block); if (b.next) voir(b.next.block); };
   for (const h of chapeaux(json)) voir(h);
   return t;
 }

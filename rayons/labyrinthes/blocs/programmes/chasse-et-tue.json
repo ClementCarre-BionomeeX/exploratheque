@@ -3,7 +3,7 @@
  "titre": "Chasse et tue",
  "colonnes": 6,
  "lignes": 6,
- "explication": "Comme le fil d'Ariane, mais au cul-de-sac on part à la chasse : la première case pas visitée (en lisant) qui touche une case visitée.",
+ "explication": "Comme le fil d'Ariane, mais au cul-de-sac on part à la chasse : la première case pas visitée (en lisant) qui touche une case visitée. On casse un mur vers une case visitée, et on repart de là.",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -15,253 +15,90 @@
      "next": {
       "block": {
        "type": "aller",
-       "inputs": {
-        "CASE": {
-         "block": {
-          "type": "case_depart",
-          "id": "b3"
-         }
-        }
+       "fields": {
+        "LIEU": "depart"
        },
        "next": {
         "block": {
          "type": "marquer",
-         "inputs": {
-          "CASE": {
-           "block": {
-            "type": "case_courante",
-            "id": "b5"
-           }
-          }
-         },
          "next": {
           "block": {
            "type": "tant_que",
+           "fields": {
+            "SUJET": "grille",
+            "COND": "reste-non-visitees"
+           },
            "inputs": {
-            "COND": {
-             "block": {
-              "type": "non",
-              "inputs": {
-               "A": {
-                "block": {
-                 "type": "toutes_visitees",
-                 "id": "b8"
-                }
-               }
-              },
-              "id": "b7"
-             }
-            },
             "FAIRE": {
              "block": {
               "type": "si_sinon",
+              "fields": {
+               "SUJET": "case",
+               "COND": "voisins-non-visites"
+              },
               "inputs": {
-               "COND": {
-                "block": {
-                 "type": "non",
-                 "inputs": {
-                  "A": {
-                   "block": {
-                    "type": "est_vide",
-                    "inputs": {
-                     "LISTE": {
-                      "block": {
-                       "type": "voisins",
-                       "fields": {
-                        "SORTE": "non-visites"
-                       },
-                       "inputs": {
-                        "CASE": {
-                         "block": {
-                          "type": "case_courante",
-                          "id": "b13"
-                         }
-                        }
-                       },
-                       "id": "b12"
-                      }
-                     }
-                    },
-                    "id": "b11"
-                   }
-                  }
-                 },
-                 "id": "b10"
-                }
-               },
                "ALORS": {
                 "block": {
                  "type": "avancer",
-                 "inputs": {
-                  "CASE": {
-                   "block": {
-                    "type": "hasard_dans",
-                    "inputs": {
-                     "LISTE": {
-                      "block": {
-                       "type": "voisins",
-                       "fields": {
-                        "SORTE": "non-visites"
-                       },
-                       "inputs": {
-                        "CASE": {
-                         "block": {
-                          "type": "case_courante",
-                          "id": "b17"
-                         }
-                        }
-                       },
-                       "id": "b16"
-                      }
-                     }
-                    },
-                    "id": "b15"
-                   }
-                  }
+                 "fields": {
+                  "LIEU": "voisin-non-visite"
                  },
-                 "id": "b14"
+                 "id": "b6"
                 }
                },
                "SINON": {
                 "block": {
                  "type": "pour_chaque",
+                 "fields": {
+                  "SORTE": "non-visitees"
+                 },
                  "inputs": {
-                  "LISTE": {
-                   "block": {
-                    "type": "cases",
-                    "fields": {
-                     "SORTE": "non-visitees"
-                    },
-                    "id": "b19"
-                   }
-                  },
                   "FAIRE": {
                    "block": {
                     "type": "si",
+                    "fields": {
+                     "SUJET": "case",
+                     "COND": "voisins-visites"
+                    },
                     "inputs": {
-                     "COND": {
-                      "block": {
-                       "type": "non",
-                       "inputs": {
-                        "A": {
-                         "block": {
-                          "type": "est_vide",
-                          "inputs": {
-                           "LISTE": {
-                            "block": {
-                             "type": "voisins",
-                             "fields": {
-                              "SORTE": "visites"
-                             },
-                             "inputs": {
-                              "CASE": {
-                               "block": {
-                                "type": "cette_case",
-                                "id": "b24"
-                               }
-                              }
-                             },
-                             "id": "b23"
-                            }
-                           }
-                          },
-                          "id": "b22"
-                         }
-                        }
-                       },
-                       "id": "b21"
-                      }
-                     },
                      "ALORS": {
                       "block": {
                        "type": "casser",
-                       "inputs": {
-                        "A": {
-                         "block": {
-                          "type": "cette_case",
-                          "id": "b26"
-                         }
-                        },
-                        "B": {
-                         "block": {
-                          "type": "hasard_dans",
-                          "inputs": {
-                           "LISTE": {
-                            "block": {
-                             "type": "voisins",
-                             "fields": {
-                              "SORTE": "visites"
-                             },
-                             "inputs": {
-                              "CASE": {
-                               "block": {
-                                "type": "cette_case",
-                                "id": "b29"
-                               }
-                              }
-                             },
-                             "id": "b28"
-                            }
-                           }
-                          },
-                          "id": "b27"
-                         }
-                        }
+                       "fields": {
+                        "MUR": "voisin-visite"
                        },
                        "next": {
                         "block": {
                          "type": "marquer",
-                         "inputs": {
-                          "CASE": {
-                           "block": {
-                            "type": "cette_case",
-                            "id": "b31"
-                           }
-                          }
-                         },
                          "next": {
                           "block": {
-                           "type": "aller",
-                           "inputs": {
-                            "CASE": {
-                             "block": {
-                              "type": "cette_case",
-                              "id": "b33"
-                             }
-                            }
-                           },
-                           "next": {
-                            "block": {
-                             "type": "sortir",
-                             "id": "b34"
-                            }
-                           },
-                           "id": "b32"
+                           "type": "sortir",
+                           "id": "b11"
                           }
                          },
-                         "id": "b30"
+                         "id": "b10"
                         }
                        },
-                       "id": "b25"
+                       "id": "b9"
                       }
                      }
                     },
-                    "id": "b20"
+                    "id": "b8"
                    }
                   }
                  },
-                 "id": "b18"
+                 "id": "b7"
                 }
                }
               },
-              "id": "b9"
+              "id": "b5"
              }
             }
            },
-           "id": "b6"
+           "id": "b4"
           }
          },
-         "id": "b4"
+         "id": "b3"
         }
        },
        "id": "b2"
@@ -270,7 +107,6 @@
      "id": "b1"
     }
    ]
-  },
-  "variables": []
+  }
  }
 }

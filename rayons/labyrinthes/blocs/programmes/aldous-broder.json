@@ -3,7 +3,7 @@
  "titre": "La promenade au hasard",
  "colonnes": 5,
  "lignes": 5,
- "explication": "On se promène au hasard. On ne casse un mur que pour entrer dans une case pas encore visitée.",
+ "explication": "On se promène au hasard. On ne casse un mur que pour entrer dans une case pas encore visitée : c'est la garantie.",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -15,194 +15,61 @@
      "next": {
       "block": {
        "type": "aller",
-       "inputs": {
-        "CASE": {
-         "block": {
-          "type": "case_depart",
-          "id": "b3"
-         }
-        }
+       "fields": {
+        "LIEU": "depart"
        },
        "next": {
         "block": {
          "type": "marquer",
-         "inputs": {
-          "CASE": {
-           "block": {
-            "type": "case_courante",
-            "id": "b5"
-           }
-          }
-         },
          "next": {
           "block": {
            "type": "tant_que",
+           "fields": {
+            "SUJET": "grille",
+            "COND": "reste-non-visitees"
+           },
            "inputs": {
-            "COND": {
-             "block": {
-              "type": "non",
-              "inputs": {
-               "A": {
-                "block": {
-                 "type": "toutes_visitees",
-                 "id": "b8"
-                }
-               }
-              },
-              "id": "b7"
-             }
-            },
             "FAIRE": {
              "block": {
-              "type": "retenir",
+              "type": "aller",
               "fields": {
-               "VAR": {
-                "id": "boite-suivante",
-                "name": "suivante",
-                "type": ""
-               }
-              },
-              "inputs": {
-               "VAL": {
-                "block": {
-                 "type": "hasard_dans",
-                 "inputs": {
-                  "LISTE": {
-                   "block": {
-                    "type": "voisins",
-                    "fields": {
-                     "SORTE": "tous"
-                    },
-                    "inputs": {
-                     "CASE": {
-                      "block": {
-                       "type": "case_courante",
-                       "id": "b12"
-                      }
-                     }
-                    },
-                    "id": "b11"
-                   }
-                  }
-                 },
-                 "id": "b10"
-                }
-               }
+               "LIEU": "voisin"
               },
               "next": {
                "block": {
                 "type": "si",
+                "fields": {
+                 "SUJET": "case",
+                 "COND": "pas-visitee"
+                },
                 "inputs": {
-                 "COND": {
-                  "block": {
-                   "type": "non",
-                   "inputs": {
-                    "A": {
-                     "block": {
-                      "type": "est_visitee",
-                      "inputs": {
-                       "CASE": {
-                        "block": {
-                         "type": "boite",
-                         "fields": {
-                          "VAR": {
-                           "id": "boite-suivante",
-                           "name": "suivante",
-                           "type": ""
-                          }
-                         },
-                         "id": "b16"
-                        }
-                       }
-                      },
-                      "id": "b15"
-                     }
-                    }
-                   },
-                   "id": "b14"
-                  }
-                 },
                  "ALORS": {
                   "block": {
                    "type": "casser",
-                   "inputs": {
-                    "A": {
-                     "block": {
-                      "type": "case_courante",
-                      "id": "b18"
-                     }
-                    },
-                    "B": {
-                     "block": {
-                      "type": "boite",
-                      "fields": {
-                       "VAR": {
-                        "id": "boite-suivante",
-                        "name": "suivante",
-                        "type": ""
-                       }
-                      },
-                      "id": "b19"
-                     }
-                    }
+                   "fields": {
+                    "MUR": "avant"
                    },
                    "next": {
                     "block": {
                      "type": "marquer",
-                     "inputs": {
-                      "CASE": {
-                       "block": {
-                        "type": "boite",
-                        "fields": {
-                         "VAR": {
-                          "id": "boite-suivante",
-                          "name": "suivante",
-                          "type": ""
-                         }
-                        },
-                        "id": "b21"
-                       }
-                      }
-                     },
-                     "id": "b20"
+                     "id": "b8"
                     }
                    },
-                   "id": "b17"
+                   "id": "b7"
                   }
                  }
                 },
-                "next": {
-                 "block": {
-                  "type": "aller",
-                  "inputs": {
-                   "CASE": {
-                    "block": {
-                     "type": "boite",
-                     "fields": {
-                      "VAR": {
-                       "id": "boite-suivante",
-                       "name": "suivante",
-                       "type": ""
-                      }
-                     },
-                     "id": "b23"
-                    }
-                   }
-                  },
-                  "id": "b22"
-                 }
-                },
-                "id": "b13"
+                "id": "b6"
                }
               },
-              "id": "b9"
+              "id": "b5"
              }
             }
            },
-           "id": "b6"
+           "id": "b4"
           }
          },
-         "id": "b4"
+         "id": "b3"
         }
        },
        "id": "b2"
@@ -211,12 +78,6 @@
      "id": "b1"
     }
    ]
-  },
-  "variables": [
-   {
-    "name": "suivante",
-    "id": "boite-suivante"
-   }
-  ]
+  }
  }
 }

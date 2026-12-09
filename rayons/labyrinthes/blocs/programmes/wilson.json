@@ -3,7 +3,7 @@
  "titre": "Le promeneur qui efface ses boucles",
  "colonnes": 6,
  "lignes": 6,
- "explication": "Le labyrinthe commence en A1. Le promeneur part de la première case pas encore visitée (en lisant) et note son chemin dans la pile. S'il recoupe son chemin, il efface la boucle. Quand il touche le labyrinthe, on casse les murs tout le long du chemin.",
+ "explication": "Le labyrinthe commence en A1. Le promeneur part de la première case pas encore visitée (en lisant) et note son chemin dans la pile. S'il recoupe son chemin, il efface la boucle. Quand il touche le labyrinthe, il revient le long du chemin en cassant les murs.",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -14,349 +14,131 @@
      "y": 20,
      "next": {
       "block": {
-       "type": "marquer",
-       "inputs": {
-        "CASE": {
-         "block": {
-          "type": "case_depart",
-          "id": "b3"
-         }
-        }
+       "type": "aller",
+       "fields": {
+        "LIEU": "depart"
        },
        "next": {
         "block": {
-         "type": "tant_que",
-         "inputs": {
-          "COND": {
-           "block": {
-            "type": "non",
-            "inputs": {
-             "A": {
-              "block": {
-               "type": "toutes_visitees",
-               "id": "b6"
-              }
-             }
-            },
-            "id": "b5"
-           }
-          },
-          "FAIRE": {
-           "block": {
-            "type": "pour_chaque",
-            "inputs": {
-             "LISTE": {
-              "block": {
-               "type": "cases",
-               "fields": {
-                "SORTE": "non-visitees"
-               },
-               "id": "b8"
-              }
-             },
-             "FAIRE": {
-              "block": {
-               "type": "aller",
-               "inputs": {
-                "CASE": {
-                 "block": {
-                  "type": "cette_case",
-                  "id": "b10"
-                 }
-                }
-               },
-               "next": {
-                "block": {
-                 "type": "sortir",
-                 "id": "b11"
-                }
-               },
-               "id": "b9"
-              }
-             }
-            },
-            "next": {
+         "type": "marquer",
+         "next": {
+          "block": {
+           "type": "tant_que",
+           "fields": {
+            "SUJET": "grille",
+            "COND": "reste-non-visitees"
+           },
+           "inputs": {
+            "FAIRE": {
              "block": {
-              "type": "empiler",
-              "inputs": {
-               "CASE": {
-                "block": {
-                 "type": "case_courante",
-                 "id": "b13"
-                }
-               }
+              "type": "aller",
+              "fields": {
+               "LIEU": "premiere-non-visitee"
               },
               "next": {
                "block": {
-                "type": "tant_que",
-                "inputs": {
-                 "COND": {
-                  "block": {
-                   "type": "non",
-                   "inputs": {
-                    "A": {
-                     "block": {
-                      "type": "est_visitee",
-                      "inputs": {
-                       "CASE": {
-                        "block": {
-                         "type": "case_courante",
-                         "id": "b17"
-                        }
-                       }
-                      },
-                      "id": "b16"
-                     }
-                    }
-                   },
-                   "id": "b15"
-                  }
-                 },
-                 "FAIRE": {
-                  "block": {
-                   "type": "aller",
-                   "inputs": {
-                    "CASE": {
-                     "block": {
-                      "type": "hasard_dans",
-                      "inputs": {
-                       "LISTE": {
-                        "block": {
-                         "type": "voisins",
-                         "fields": {
-                          "SORTE": "tous"
-                         },
-                         "inputs": {
-                          "CASE": {
-                           "block": {
-                            "type": "case_courante",
-                            "id": "b21"
-                           }
-                          }
-                         },
-                         "id": "b20"
-                        }
-                       }
-                      },
-                      "id": "b19"
-                     }
-                    }
-                   },
-                   "next": {
-                    "block": {
-                     "type": "si_sinon",
-                     "inputs": {
-                      "COND": {
-                       "block": {
-                        "type": "dans_liste",
-                        "inputs": {
-                         "CASE": {
-                          "block": {
-                           "type": "case_courante",
-                           "id": "b24"
-                          }
-                         },
-                         "LISTE": {
-                          "block": {
-                           "type": "la_pile",
-                           "id": "b25"
-                          }
-                         }
-                        },
-                        "id": "b23"
-                       }
-                      },
-                      "ALORS": {
-                       "block": {
-                        "type": "tant_que",
-                        "inputs": {
-                         "COND": {
-                          "block": {
-                           "type": "non",
-                           "inputs": {
-                            "A": {
-                             "block": {
-                              "type": "meme_case",
-                              "inputs": {
-                               "A": {
-                                "block": {
-                                 "type": "haut_pile",
-                                 "id": "b29"
-                                }
-                               },
-                               "B": {
-                                "block": {
-                                 "type": "case_courante",
-                                 "id": "b30"
-                                }
-                               }
-                              },
-                              "id": "b28"
-                             }
-                            }
-                           },
-                           "id": "b27"
-                          }
-                         },
-                         "FAIRE": {
-                          "block": {
-                           "type": "depiler",
-                           "id": "b31"
-                          }
-                         }
-                        },
-                        "id": "b26"
-                       }
-                      },
-                      "SINON": {
-                       "block": {
-                        "type": "empiler",
-                        "inputs": {
-                         "CASE": {
-                          "block": {
-                           "type": "case_courante",
-                           "id": "b33"
-                          }
-                         }
-                        },
-                        "id": "b32"
-                       }
-                      }
-                     },
-                     "id": "b22"
-                    }
-                   },
-                   "id": "b18"
-                  }
-                 }
-                },
+                "type": "empiler",
                 "next": {
                  "block": {
                   "type": "tant_que",
+                  "fields": {
+                   "SUJET": "case",
+                   "COND": "pas-visitee"
+                  },
                   "inputs": {
-                   "COND": {
-                    "block": {
-                     "type": "comparer",
-                     "fields": {
-                      "OP": ">"
-                     },
-                     "inputs": {
-                      "A": {
-                       "block": {
-                        "type": "combien",
-                        "inputs": {
-                         "LISTE": {
-                          "block": {
-                           "type": "la_pile",
-                           "id": "b37"
-                          }
-                         }
-                        },
-                        "id": "b36"
-                       }
-                      },
-                      "B": {
-                       "block": {
-                        "type": "nombre",
-                        "fields": {
-                         "N": 1
-                        },
-                        "id": "b38"
-                       }
-                      }
-                     },
-                     "id": "b35"
-                    }
-                   },
                    "FAIRE": {
                     "block": {
-                     "type": "retenir",
+                     "type": "aller",
                      "fields": {
-                      "VAR": {
-                       "id": "boite-bout",
-                       "name": "bout",
-                       "type": ""
-                      }
-                     },
-                     "inputs": {
-                      "VAL": {
-                       "block": {
-                        "type": "haut_pile",
-                        "id": "b40"
-                       }
-                      }
+                      "LIEU": "voisin"
                      },
                      "next": {
                       "block": {
-                       "type": "depiler",
-                       "next": {
-                        "block": {
-                         "type": "casser",
-                         "inputs": {
-                          "A": {
-                           "block": {
-                            "type": "boite",
-                            "fields": {
-                             "VAR": {
-                              "id": "boite-bout",
-                              "name": "bout",
-                              "type": ""
-                             }
-                            },
-                            "id": "b43"
+                       "type": "si_sinon",
+                       "fields": {
+                        "SUJET": "case",
+                        "COND": "dans-pile"
+                       },
+                       "inputs": {
+                        "ALORS": {
+                         "block": {
+                          "type": "tant_que",
+                          "fields": {
+                           "SUJET": "case",
+                           "COND": "pas-haut-pile"
+                          },
+                          "inputs": {
+                           "FAIRE": {
+                            "block": {
+                             "type": "depiler",
+                             "id": "b11"
+                            }
                            }
                           },
-                          "B": {
-                           "block": {
-                            "type": "haut_pile",
-                            "id": "b44"
-                           }
-                          }
-                         },
-                         "next": {
-                          "block": {
-                           "type": "marquer",
-                           "inputs": {
-                            "CASE": {
-                             "block": {
-                              "type": "haut_pile",
-                              "id": "b46"
-                             }
-                            }
-                           },
-                           "id": "b45"
-                          }
-                         },
-                         "id": "b42"
+                          "id": "b10"
+                         }
+                        },
+                        "SINON": {
+                         "block": {
+                          "type": "empiler",
+                          "id": "b12"
+                         }
                         }
                        },
-                       "id": "b41"
+                       "id": "b9"
                       }
                      },
-                     "id": "b39"
+                     "id": "b8"
                     }
                    }
                   },
                   "next": {
                    "block": {
                     "type": "depiler",
-                    "id": "b47"
+                    "next": {
+                     "block": {
+                      "type": "tant_que",
+                      "fields": {
+                       "SUJET": "pile",
+                       "COND": "pile-pas-vide"
+                      },
+                      "inputs": {
+                       "FAIRE": {
+                        "block": {
+                         "type": "avancer",
+                         "fields": {
+                          "LIEU": "haut-pile"
+                         },
+                         "next": {
+                          "block": {
+                           "type": "depiler",
+                           "id": "b16"
+                          }
+                         },
+                         "id": "b15"
+                        }
+                       }
+                      },
+                      "id": "b14"
+                     }
+                    },
+                    "id": "b13"
                    }
                   },
-                  "id": "b34"
+                  "id": "b7"
                  }
                 },
-                "id": "b14"
+                "id": "b6"
                }
               },
-              "id": "b12"
+              "id": "b5"
              }
-            },
-            "id": "b7"
-           }
+            }
+           },
+           "id": "b4"
           }
          },
-         "id": "b4"
+         "id": "b3"
         }
        },
        "id": "b2"
@@ -365,12 +147,6 @@
      "id": "b1"
     }
    ]
-  },
-  "variables": [
-   {
-    "name": "bout",
-    "id": "boite-bout"
-   }
-  ]
+  }
  }
 }

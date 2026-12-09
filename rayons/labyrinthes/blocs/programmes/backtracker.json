@@ -15,170 +15,73 @@
      "next": {
       "block": {
        "type": "aller",
-       "inputs": {
-        "CASE": {
-         "block": {
-          "type": "case_depart",
-          "id": "b3"
-         }
-        }
+       "fields": {
+        "LIEU": "depart"
        },
        "next": {
         "block": {
          "type": "marquer",
-         "inputs": {
-          "CASE": {
-           "block": {
-            "type": "case_courante",
-            "id": "b5"
-           }
-          }
-         },
          "next": {
           "block": {
            "type": "empiler",
-           "inputs": {
-            "CASE": {
-             "block": {
-              "type": "case_courante",
-              "id": "b7"
-             }
-            }
-           },
            "next": {
             "block": {
              "type": "tant_que",
+             "fields": {
+              "SUJET": "pile",
+              "COND": "pile-pas-vide"
+             },
              "inputs": {
-              "COND": {
-               "block": {
-                "type": "non",
-                "inputs": {
-                 "A": {
-                  "block": {
-                   "type": "est_vide",
-                   "inputs": {
-                    "LISTE": {
-                     "block": {
-                      "type": "la_pile",
-                      "id": "b11"
-                     }
-                    }
-                   },
-                   "id": "b10"
-                  }
-                 }
-                },
-                "id": "b9"
-               }
-              },
               "FAIRE": {
                "block": {
                 "type": "aller",
-                "inputs": {
-                 "CASE": {
-                  "block": {
-                   "type": "haut_pile",
-                   "id": "b13"
-                  }
-                 }
+                "fields": {
+                 "LIEU": "haut-pile"
                 },
                 "next": {
                  "block": {
                   "type": "si_sinon",
+                  "fields": {
+                   "SUJET": "case",
+                   "COND": "voisins-non-visites"
+                  },
                   "inputs": {
-                   "COND": {
-                    "block": {
-                     "type": "est_vide",
-                     "inputs": {
-                      "LISTE": {
-                       "block": {
-                        "type": "voisins",
-                        "fields": {
-                         "SORTE": "non-visites"
-                        },
-                        "inputs": {
-                         "CASE": {
-                          "block": {
-                           "type": "case_courante",
-                           "id": "b17"
-                          }
-                         }
-                        },
-                        "id": "b16"
-                       }
-                      }
-                     },
-                     "id": "b15"
-                    }
-                   },
                    "ALORS": {
                     "block": {
-                     "type": "depiler",
-                     "id": "b18"
-                    }
-                   },
-                   "SINON": {
-                    "block": {
                      "type": "avancer",
-                     "inputs": {
-                      "CASE": {
-                       "block": {
-                        "type": "hasard_dans",
-                        "inputs": {
-                         "LISTE": {
-                          "block": {
-                           "type": "voisins",
-                           "fields": {
-                            "SORTE": "non-visites"
-                           },
-                           "inputs": {
-                            "CASE": {
-                             "block": {
-                              "type": "case_courante",
-                              "id": "b22"
-                             }
-                            }
-                           },
-                           "id": "b21"
-                          }
-                         }
-                        },
-                        "id": "b20"
-                       }
-                      }
+                     "fields": {
+                      "LIEU": "voisin-non-visite"
                      },
                      "next": {
                       "block": {
                        "type": "empiler",
-                       "inputs": {
-                        "CASE": {
-                         "block": {
-                          "type": "case_courante",
-                          "id": "b24"
-                         }
-                        }
-                       },
-                       "id": "b23"
+                       "id": "b9"
                       }
                      },
-                     "id": "b19"
+                     "id": "b8"
+                    }
+                   },
+                   "SINON": {
+                    "block": {
+                     "type": "depiler",
+                     "id": "b10"
                     }
                    }
                   },
-                  "id": "b14"
+                  "id": "b7"
                  }
                 },
-                "id": "b12"
+                "id": "b6"
                }
               }
              },
-             "id": "b8"
+             "id": "b5"
             }
            },
-           "id": "b6"
+           "id": "b4"
           }
          },
-         "id": "b4"
+         "id": "b3"
         }
        },
        "id": "b2"
@@ -187,7 +90,6 @@
      "id": "b1"
     }
    ]
-  },
-  "variables": []
+  }
  }
 }

@@ -3,7 +3,7 @@
  "titre": "Les familles qui fusionnent",
  "colonnes": 6,
  "lignes": 6,
- "explication": "Chaque case a sa couleur (sa famille). On tire un mur au hasard (une case au hasard et un de ses voisins). Deux couleurs différentes : on casse, les familles fusionnent. Même couleur : on garde le mur (sinon boucle). Fini quand il ne reste qu'une couleur.",
+ "explication": "Chaque case a sa couleur (sa famille). On tire un mur au hasard : une case au hasard, puis un de ses voisins. Deux couleurs différentes : on casse, les familles fusionnent. Même couleur : on garde le mur (sinon boucle). Fini quand il ne reste qu'une couleur.",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -15,214 +15,78 @@
      "next": {
       "block": {
        "type": "pour_chaque",
+       "fields": {
+        "SORTE": "toutes"
+       },
        "inputs": {
-        "LISTE": {
-         "block": {
-          "type": "cases",
-          "fields": {
-           "SORTE": "toutes"
-          },
-          "id": "b3"
-         }
-        },
         "FAIRE": {
          "block": {
-          "type": "colorier_nouvelle",
-          "inputs": {
-           "CASE": {
-            "block": {
-             "type": "cette_case",
-             "id": "b5"
-            }
-           }
+          "type": "colorier",
+          "fields": {
+           "COMME": "nouvelle"
           },
-          "id": "b4"
+          "id": "b3"
          }
         }
        },
        "next": {
         "block": {
          "type": "tant_que",
+         "fields": {
+          "SUJET": "grille",
+          "COND": "plusieurs-couleurs"
+         },
          "inputs": {
-          "COND": {
-           "block": {
-            "type": "comparer",
-            "fields": {
-             "OP": ">"
-            },
-            "inputs": {
-             "A": {
-              "block": {
-               "type": "nb_couleurs",
-               "id": "b8"
-              }
-             },
-             "B": {
-              "block": {
-               "type": "nombre",
-               "fields": {
-                "N": 1
-               },
-               "id": "b9"
-              }
-             }
-            },
-            "id": "b7"
-           }
-          },
           "FAIRE": {
            "block": {
             "type": "aller",
-            "inputs": {
-             "CASE": {
-              "block": {
-               "type": "case_hasard",
-               "id": "b11"
-              }
-             }
+            "fields": {
+             "LIEU": "hasard"
             },
             "next": {
              "block": {
-              "type": "retenir",
+              "type": "aller",
               "fields": {
-               "VAR": {
-                "id": "boite-voisine",
-                "name": "voisine",
-                "type": ""
-               }
-              },
-              "inputs": {
-               "VAL": {
-                "block": {
-                 "type": "hasard_dans",
-                 "inputs": {
-                  "LISTE": {
-                   "block": {
-                    "type": "voisins",
-                    "fields": {
-                     "SORTE": "tous"
-                    },
-                    "inputs": {
-                     "CASE": {
-                      "block": {
-                       "type": "case_courante",
-                       "id": "b15"
-                      }
-                     }
-                    },
-                    "id": "b14"
-                   }
-                  }
-                 },
-                 "id": "b13"
-                }
-               }
+               "LIEU": "voisin"
               },
               "next": {
                "block": {
                 "type": "si",
+                "fields": {
+                 "SUJET": "case",
+                 "COND": "autre-couleur-avant"
+                },
                 "inputs": {
-                 "COND": {
-                  "block": {
-                   "type": "non",
-                   "inputs": {
-                    "A": {
-                     "block": {
-                      "type": "meme_couleur",
-                      "inputs": {
-                       "A": {
-                        "block": {
-                         "type": "case_courante",
-                         "id": "b19"
-                        }
-                       },
-                       "B": {
-                        "block": {
-                         "type": "boite",
-                         "fields": {
-                          "VAR": {
-                           "id": "boite-voisine",
-                           "name": "voisine",
-                           "type": ""
-                          }
-                         },
-                         "id": "b20"
-                        }
-                       }
-                      },
-                      "id": "b18"
-                     }
-                    }
-                   },
-                   "id": "b17"
-                  }
-                 },
                  "ALORS": {
                   "block": {
                    "type": "casser",
-                   "inputs": {
-                    "A": {
-                     "block": {
-                      "type": "case_courante",
-                      "id": "b22"
-                     }
-                    },
-                    "B": {
-                     "block": {
-                      "type": "boite",
-                      "fields": {
-                       "VAR": {
-                        "id": "boite-voisine",
-                        "name": "voisine",
-                        "type": ""
-                       }
-                      },
-                      "id": "b23"
-                     }
-                    }
+                   "fields": {
+                    "MUR": "avant"
                    },
                    "next": {
                     "block": {
                      "type": "repeindre",
-                     "inputs": {
-                      "CASE": {
-                       "block": {
-                        "type": "boite",
-                        "fields": {
-                         "VAR": {
-                          "id": "boite-voisine",
-                          "name": "voisine",
-                          "type": ""
-                         }
-                        },
-                        "id": "b25"
-                       }
-                      },
-                      "MODELE": {
-                       "block": {
-                        "type": "case_courante",
-                        "id": "b26"
-                       }
-                      }
+                     "fields": {
+                      "MODELE": "avant"
                      },
-                     "id": "b24"
+                     "id": "b9"
                     }
                    },
-                   "id": "b21"
+                   "id": "b8"
                   }
                  }
                 },
-                "id": "b16"
+                "id": "b7"
                }
               },
-              "id": "b12"
+              "id": "b6"
              }
             },
-            "id": "b10"
+            "id": "b5"
            }
           }
          },
-         "id": "b6"
+         "id": "b4"
         }
        },
        "id": "b2"
@@ -231,12 +95,6 @@
      "id": "b1"
     }
    ]
-  },
-  "variables": [
-   {
-    "name": "voisine",
-    "id": "boite-voisine"
-   }
-  ]
+  }
  }
 }

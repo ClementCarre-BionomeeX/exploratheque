@@ -3,7 +3,7 @@
  "titre": "La tache qui pousse",
  "colonnes": 6,
  "lignes": 6,
- "explication": "La tache part de la case de départ. La liste « à visiter » garde le bord de la tache. On prend au hasard une case de la liste, on casse un seul mur entre elle et la tache, et ses voisins pas visités entrent dans la liste.",
+ "explication": "La tache part de la case de départ. La liste « à visiter » garde le bord de la tache. Le pion va dans une case de la liste prise au hasard, casse un seul mur vers la tache, et ses voisins pas visités entrent dans la liste.",
  "blocs": {
   "blocks": {
    "languageVersion": 0,
@@ -15,258 +15,73 @@
      "next": {
       "block": {
        "type": "aller",
-       "inputs": {
-        "CASE": {
-         "block": {
-          "type": "case_depart",
-          "id": "b3"
-         }
-        }
+       "fields": {
+        "LIEU": "depart"
        },
        "next": {
         "block": {
          "type": "marquer",
-         "inputs": {
-          "CASE": {
-           "block": {
-            "type": "case_courante",
-            "id": "b5"
-           }
-          }
-         },
          "next": {
           "block": {
-           "type": "pour_chaque",
-           "inputs": {
-            "LISTE": {
-             "block": {
-              "type": "voisins",
-              "fields": {
-               "SORTE": "non-visites"
-              },
-              "inputs": {
-               "CASE": {
-                "block": {
-                 "type": "case_courante",
-                 "id": "b8"
-                }
-               }
-              },
-              "id": "b7"
-             }
-            },
-            "FAIRE": {
-             "block": {
-              "type": "ajouter",
-              "inputs": {
-               "CASE": {
-                "block": {
-                 "type": "cette_case",
-                 "id": "b10"
-                }
-               }
-              },
-              "id": "b9"
-             }
-            }
+           "type": "ajouter",
+           "fields": {
+            "QUOI": "voisins-non-visites"
            },
            "next": {
             "block": {
              "type": "tant_que",
+             "fields": {
+              "SUJET": "liste",
+              "COND": "liste-pas-vide"
+             },
              "inputs": {
-              "COND": {
-               "block": {
-                "type": "non",
-                "inputs": {
-                 "A": {
-                  "block": {
-                   "type": "est_vide",
-                   "inputs": {
-                    "LISTE": {
-                     "block": {
-                      "type": "la_liste",
-                      "id": "b14"
-                     }
-                    }
-                   },
-                   "id": "b13"
-                  }
-                 }
-                },
-                "id": "b12"
-               }
-              },
               "FAIRE": {
                "block": {
-                "type": "retenir",
+                "type": "aller",
                 "fields": {
-                 "VAR": {
-                  "id": "boite-suivante",
-                  "name": "suivante",
-                  "type": ""
-                 }
-                },
-                "inputs": {
-                 "VAL": {
-                  "block": {
-                   "type": "hasard_dans",
-                   "inputs": {
-                    "LISTE": {
-                     "block": {
-                      "type": "la_liste",
-                      "id": "b17"
-                     }
-                    }
-                   },
-                   "id": "b16"
-                  }
-                 }
+                 "LIEU": "liste"
                 },
                 "next": {
                  "block": {
                   "type": "retirer",
-                  "inputs": {
-                   "CASE": {
-                    "block": {
-                     "type": "boite",
-                     "fields": {
-                      "VAR": {
-                       "id": "boite-suivante",
-                       "name": "suivante",
-                       "type": ""
-                      }
-                     },
-                     "id": "b19"
-                    }
-                   }
-                  },
                   "next": {
                    "block": {
-                    "type": "aller",
-                    "inputs": {
-                     "CASE": {
-                      "block": {
-                       "type": "boite",
-                       "fields": {
-                        "VAR": {
-                         "id": "boite-suivante",
-                         "name": "suivante",
-                         "type": ""
-                        }
-                       },
-                       "id": "b21"
-                      }
-                     }
+                    "type": "casser",
+                    "fields": {
+                     "MUR": "voisin-visite"
                     },
                     "next": {
                      "block": {
-                      "type": "casser",
-                      "inputs": {
-                       "A": {
-                        "block": {
-                         "type": "case_courante",
-                         "id": "b23"
-                        }
-                       },
-                       "B": {
-                        "block": {
-                         "type": "hasard_dans",
-                         "inputs": {
-                          "LISTE": {
-                           "block": {
-                            "type": "voisins",
-                            "fields": {
-                             "SORTE": "visites"
-                            },
-                            "inputs": {
-                             "CASE": {
-                              "block": {
-                               "type": "case_courante",
-                               "id": "b26"
-                              }
-                             }
-                            },
-                            "id": "b25"
-                           }
-                          }
-                         },
-                         "id": "b24"
-                        }
-                       }
-                      },
+                      "type": "marquer",
                       "next": {
                        "block": {
-                        "type": "marquer",
-                        "inputs": {
-                         "CASE": {
-                          "block": {
-                           "type": "case_courante",
-                           "id": "b28"
-                          }
-                         }
+                        "type": "ajouter",
+                        "fields": {
+                         "QUOI": "voisins-non-visites"
                         },
-                        "next": {
-                         "block": {
-                          "type": "pour_chaque",
-                          "inputs": {
-                           "LISTE": {
-                            "block": {
-                             "type": "voisins",
-                             "fields": {
-                              "SORTE": "non-visites"
-                             },
-                             "inputs": {
-                              "CASE": {
-                               "block": {
-                                "type": "case_courante",
-                                "id": "b31"
-                               }
-                              }
-                             },
-                             "id": "b30"
-                            }
-                           },
-                           "FAIRE": {
-                            "block": {
-                             "type": "ajouter",
-                             "inputs": {
-                              "CASE": {
-                               "block": {
-                                "type": "cette_case",
-                                "id": "b33"
-                               }
-                              }
-                             },
-                             "id": "b32"
-                            }
-                           }
-                          },
-                          "id": "b29"
-                         }
-                        },
-                        "id": "b27"
+                        "id": "b10"
                        }
                       },
-                      "id": "b22"
+                      "id": "b9"
                      }
                     },
-                    "id": "b20"
+                    "id": "b8"
                    }
                   },
-                  "id": "b18"
+                  "id": "b7"
                  }
                 },
-                "id": "b15"
+                "id": "b6"
                }
               }
              },
-             "id": "b11"
+             "id": "b5"
             }
            },
-           "id": "b6"
+           "id": "b4"
           }
          },
-         "id": "b4"
+         "id": "b3"
         }
        },
        "id": "b2"
@@ -275,12 +90,6 @@
      "id": "b1"
     }
    ]
-  },
-  "variables": [
-   {
-    "name": "suivante",
-    "id": "boite-suivante"
-   }
-  ]
+  }
  }
 }
