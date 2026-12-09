@@ -2,7 +2,9 @@
 // Chaque étape a son texte, affiché dans la bulle de la page de gauche (livre.dire).
 //
 //   const f = creerFilm({ methode, colonnes, lignes, livre, etabli: {…cfg de creerEtabli…},
-//                         decor: {…} ou (image) => ({…}), intro: 'html', fin: (plateau) => 'html' });
+//                         decor: {…} ou (image) => ({…}), intro: 'html', fin: (plateau) => 'html',
+//                         bilan: (plateau) => 'html' (remplace « N passages pour C cases »), autre: false (sans hasard : pas de « 🎲 Un autre ») });
+//   Une étape de dé « discret: true » (graine d'un labyrinthe de départ) n'affiche pas son résultat.
 //   zone.append(f.el);  f.reprendre();  // à l'entrée de la page : redit le texte de l'étape courante
 //   f.aller(k), f.suivant(), f.precedent(), f.nouveau(), f.images, f.k
 
@@ -33,17 +35,19 @@ export function creerFilm(cfg) {
   const btnSuiv = el('button', { class: 'principal', onclick: () => f.suivant() }, 'Étape ▶');
   const btnAuto = el('button', { onclick: () => f.auto() }, '⏵ Tout seul');
   const btnNouveau = el('button', { class: 'petit', onclick: () => f.nouveau() }, '🎲 Un autre');
-  etabli.barre.append(btnDebut, btnPrec, compte, btnSuiv, btnAuto, btnNouveau);
+  etabli.barre.append(btnDebut, btnPrec, compte, btnSuiv, btnAuto);
+  if (cfg.autre !== false) etabli.barre.append(btnNouveau);
   etabli.el.classList.add('film');
 
   function texteImage(i) {
     const im = film.images[i];
     if (!im.etape) return cfg.intro || 'Voici la grille de départ. Appuie sur <b>Étape ▶</b>.';
     let t = im.etape.texte || '';
-    if (im.etape.type === 'de') t += `<br>🎲 Résultat : <b class="tirage">${nomTirage(im.etape.de, im.valeur, im.plateau.lab)}</b>`;
+    if (im.etape.type === 'de' && !im.etape.discret) t += `<br>🎲 Résultat : <b class="tirage">${nomTirage(im.etape.de, im.valeur, im.plateau.lab)}</b>`;
     if (i === film.images.length - 1) {
       const a = analyser(im.plateau.lab);
-      t += `<br><b>C'est fini !</b> ${a.passages} passages pour ${a.cases} cases : ${a.cases} − 1 = ${a.cible}. ${cfg.fin ? cfg.fin(im.plateau) : ''}`;
+      const bilan = cfg.bilan ? cfg.bilan(im.plateau) : `${a.passages} passages pour ${a.cases} cases : ${a.cases} − 1 = ${a.cible}.`;
+      t += `<br><b>C'est fini !</b> ${bilan} ${cfg.fin ? cfg.fin(im.plateau) : ''}`;
     }
     return t;
   }

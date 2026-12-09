@@ -132,3 +132,6 @@
 @media (orientation: portrait) and (max-width: 1100px), (max-width: 760px) {
   .atelier .lab-plateau { max-width: max(360px, calc(100cqh - 300px)); }
 }
+
+/* ---------- Calque : un labyrinthe modèle dessiné en grand par-dessus (fractal, doublé) ---------- */
+.lab-svg .calque { stroke: var(--erreur); stroke-width: 9; stroke-linecap: round; opacity: .42; fill: none; pointer-events: none; }

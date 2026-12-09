@@ -8,11 +8,16 @@
 //     familles: true,     // bouton « colorier les familles » automatiquement
 //     compteur: true, taille: true (choisir la taille), sauvegarde: 'atelier' (clé livre.garder),
 //     titre: 'Atelier libre', surChangement(plateau) {…},
+//     grille: (colonnes, lignes) => Plateau,   // grille de départ (et de « Tout effacer ») : vide par défaut
+//     texteEffacer: '🎲 Un autre',             // nom du bouton « Tout effacer »
+//     tailles: [[4, 4], [8, 8]],               // les tailles proposées (avec taille: true)
+//     juger: (plateau) => ({ parfait, message, ton, decor: { cases, murs } }),  // juge propre au livre (sinon jugerLibre)
+//     decor: (plateau) => ({ … }),             // décor ajouté (entrée, sortie…)
 //   });
 //   zone.append(a.el);  a.plateau, a.valider(), a.charger(plateau)
 
 import { el, hasard } from '../../../commun/outils.js';
-import { Plateau, nomCase, DIRECTION } from './modele.js';
+import { Plateau, Labyrinthe, nomCase, DIRECTION } from './modele.js';
 import { creerEtabli } from './etabli.js';
 import { jugerLibre } from './juge.js';
 import { NB_COULEURS } from './dessin.js';
@@ -32,7 +37,9 @@ const AIDE_OUTILS = {
 };
 
 export function serialiser(p) {
-  return { c: p.lab.colonnes, l: p.lab.lignes, passages: [...p.lab.passages], courante: p.courante, visitees: [...p.visitees], couleurs: p.couleurs, numeros: p.numeros, pile: p.pile, liste: p.liste };
+  const d = { c: p.lab.colonnes, l: p.lab.lignes, passages: [...p.lab.passages], courante: p.courante, visitees: [...p.visitees], couleurs: p.couleurs, numeros: p.numeros, pile: p.pile, liste: p.liste };
+  if (p.calque) d.calque = { c: p.calque.lab.colonnes, l: p.calque.lab.lignes, passages: [...p.calque.lab.passages], facteur: p.calque.facteur };
+  return d;
 }
 export function deserialiser(d) {
   const p = new Plateau(d.c, d.l);
@@ -40,6 +47,7 @@ export function deserialiser(d) {
   if (d.couleurs && d.couleurs.length === p.n) p.couleurs = d.couleurs;
   if (d.numeros && d.numeros.length === p.n) p.numeros = d.numeros;
   p.pile = d.pile || []; p.liste = d.liste || [];
+  if (d.calque) { const L = new Labyrinthe(d.calque.c, d.calque.l); L.passages = new Set(d.calque.passages); p.calque = { lab: L, facteur: d.calque.facteur }; }
   return p;
 }
 
@@ -50,7 +58,8 @@ export function creerAtelier(cfg) {
   let plateau = null;
   const sauve = cfg.sauvegarde && livre ? livre.lire(cfg.sauvegarde, null) : null;
   try { plateau = sauve ? deserialiser(sauve) : null; } catch { plateau = null; }
-  if (!plateau) plateau = new Plateau(cfg.colonnes || 5, cfg.lignes || 5);
+  const neuve = (c, l) => (cfg.grille ? cfg.grille(c, l) : new Plateau(c, l));
+  if (!plateau) plateau = neuve(cfg.colonnes || 5, cfg.lignes || 5);
   let historique = [];
   let outil = outils[0];
   let couleur = 0;
@@ -144,17 +153,17 @@ export function creerAtelier(cfg) {
   const btnFamilles = cfg.familles ? el('button', { 'aria-pressed': 'false', onclick: () => { familles = !familles; btnFamilles.setAttribute('aria-pressed', String(familles)); montrer(false); } }, '🎨 Familles') : null;
   let confirmer = null;
   const btnEffacer = el('button', { class: 'petit', onclick: () => {
-    if (!confirmer) { btnEffacer.textContent = 'Sûr ? Touche encore'; confirmer = setTimeout(() => { confirmer = null; btnEffacer.textContent = '🧹 Tout effacer'; }, 3000); return; }
-    clearTimeout(confirmer); confirmer = null; btnEffacer.textContent = '🧹 Tout effacer';
-    changer(() => { plateau = new Plateau(plateau.lab.colonnes, plateau.lab.lignes); prochainNumero = 1; majNumero(); });
-  } }, '🧹 Tout effacer');
+    if (!confirmer) { btnEffacer.textContent = 'Sûr ? Touche encore'; confirmer = setTimeout(() => { confirmer = null; btnEffacer.textContent = cfg.texteEffacer || '🧹 Tout effacer'; }, 3000); return; }
+    clearTimeout(confirmer); confirmer = null; btnEffacer.textContent = cfg.texteEffacer || '🧹 Tout effacer';
+    changer(() => { plateau = neuve(plateau.lab.colonnes, plateau.lab.lignes); prochainNumero = 1; majNumero(); });
+  } }, cfg.texteEffacer || '🧹 Tout effacer');
   const choixTaille = cfg.taille ? el('select', { 'aria-label': 'Taille de la grille', onchange: (e) => {
     const [c, l] = e.target.value.split('x').map(Number);
-    changer(() => { plateau = new Plateau(c, l); prochainNumero = 1; majNumero(); });
-  } }, ...[[3, 3], [4, 4], [5, 5], [6, 6], [7, 7], [8, 8], [10, 10], [12, 12], [8, 5], [12, 8]].map(([c, l]) =>
+    changer(() => { plateau = neuve(c, l); prochainNumero = 1; majNumero(); });
+  } }, ...(cfg.tailles || [[3, 3], [4, 4], [5, 5], [6, 6], [7, 7], [8, 8], [10, 10], [12, 12], [8, 5], [12, 8]]).map(([c, l]) =>
     el('option', { value: `${c}x${l}`, selected: c === plateau.lab.colonnes && l === plateau.lab.lignes }, `${c} × ${l}`))) : null;
   const btnValider = el('button', { class: 'vert valider', onclick: () => a.valider() }, '✔ Valide mon labyrinthe');
-  etabli.barre.append(btnAnnuler, btnFamilles, choixTaille, btnEffacer, btnValider);
+  etabli.barre.append(...[btnAnnuler, btnFamilles, choixTaille, btnEffacer, btnValider].filter(Boolean));
   // les dés en bande sous le plateau (le côté garde la pile, la liste et le compteur)
   if (Object.keys(etabli.des).length) {
     etabli.el.insertBefore(el('div', { class: 'atelier-des' }, ...Object.values(etabli.des).map((w) => w.el)), etabli.barre);
@@ -173,9 +182,10 @@ export function creerAtelier(cfg) {
     const decor = {
       cible: outil === 'murs' ? 'murs' : 'cases',
       familles, fil: outils.includes('pile'), rangListe: false,
+      ...(cfg.decor ? cfg.decor(plateau) : {}),
       ...(tirage || {}),
     };
-    if (verif) { decor.cases = { ...(decor.cases || {}), ...verif.cases }; }
+    if (verif) { decor.cases = { ...(decor.cases || {}), ...verif.cases }; if (verif.murs) decor.murs = verif.murs; }
     etabli.montrer(plateau, decor);
     btnAnnuler.disabled = !historique.length;
     etabli.info(messageDe || (plateau.courante !== null && plateau.courante !== undefined ? `Case courante : <b>${nom(plateau.courante)}</b>` : ''));
@@ -187,7 +197,7 @@ export function creerAtelier(cfg) {
     el: etabli.el, etabli,
     get plateau() { return plateau; },
     valider() {
-      const v = jugerLibre(plateau.lab, cfg.depart || 0);
+      const v = cfg.juger ? cfg.juger(plateau) : jugerLibre(plateau.lab, cfg.depart || 0);
       verif = v.decor;
       tirage = null;
       montrer(false);
