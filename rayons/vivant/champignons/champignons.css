@@ -74,3 +74,4 @@
 .ch-glissiere { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
 .ch-glissiere input[type="range"] { flex: 1 1 200px; }
 svg.ch-toile { max-height: 40vh; }
+canvas.ch-toile:not(.sol) { max-width: min(100%, 80vh); margin: 0 auto; }
