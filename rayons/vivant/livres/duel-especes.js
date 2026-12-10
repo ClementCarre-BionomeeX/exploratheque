@@ -2,6 +2,7 @@
 import { el, melanger } from '../../../commun/outils.js';
 import { chargerEspeces, PLANCHES, adresseFiche, adresseImage, longueur, masse } from '../commun/especes.js';
 import { NOEUDS, ancetreCommun } from '../commun/arbre.js';
+import { vigRangee } from '../commun/vignettes-especes.js';
 
 const ESPECES = await chargerEspeces();
 const HUMAIN = ESPECES.find((e) => e.id === 'humain');
@@ -141,7 +142,7 @@ export default {
       texte: `<p>En 📏, le <b>séquoia</b> (un arbre !) bat même la <b>baleine bleue</b>… mais l'<b>armillaire</b>, un champignon dont la colonie couvre des kilomètres carrés, bat tout le monde. Une <b>bactérie</b> gagne presque toujours en 🔬.</p>
 <p>Pour 🌊, les champions viennent des abysses : le poisson-limace des Mariannes descend à plus de 8 000 m.</p>
 <p>Les champignons perdent souvent en 🧬 face aux animaux… mais ils battent les plantes et les bactéries !</p>
-<p>Les insectes n'ont pas de profondeur : en 🌊, ils perdent. Choisis bien.</p>`,
+<p>Les insectes n'ont pas de profondeur : en 🌊, ils perdent. Choisis bien.</p>${vigRangee('sequoia', 'baleine-bleue', 'armillaria-ostoyae', 'poisson-limace-des-mariannes')}`,
       entree(app) { app.montrerPlanche(false); },
     },
     {

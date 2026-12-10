@@ -46,7 +46,7 @@ for (const e of especesJson) {
   }
   if (e.profondeur_m) vrai(`espèce ${e.id} : profondeur min ≤ max`, e.profondeur_m.min <= e.profondeur_m.max);
 }
-vrai('crédits : une ligne par photo', readFileSync(join(AB, 'images', 'CREDITS.md'), 'utf8').split('\n').filter((l) => l.startsWith('| ') && l.includes('.jpg')).length
+vrai('crédits : une ligne par photo', readFileSync(join(AB, 'images', 'CREDITS.md'), 'utf8').split('\n').filter((l) => l.startsWith('| ') && l.includes('.jpg') && !l.startsWith('| vignette-')).length
   === especesJson.filter((e) => e.photo && e.photo.fichier).length + lire('photos-livres.json').length);
 
 // ---------- 2. Les calculs ----------
@@ -159,7 +159,8 @@ function enDur(texte) {
     if (prof) { if (s[i] === '{') prof++; else if (s[i] === '}') prof--; continue; }
     out += s[i];
   }
-  return out.replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ');
+  return out.replace(/<figure class="vignette[\s\S]*?<\/figure>/g, ' ') // vignettes : crédits des photos, pas des faits
+    .replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ');
 }
 const stub = { lire: (k, d) => d, garder() {}, signaler() {}, reussir() {}, zoneTexte: { append() {} } };
 for (const id of ['descente', 'couleurs-abysses', 'bioluminescence', 'neige-marine', 'sources-chaudes', 'chute-de-baleine', 'fabrique-abysses']) {

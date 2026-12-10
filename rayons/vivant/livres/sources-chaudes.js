@@ -2,7 +2,8 @@
 // la « marmite sous pression » (pourquoi l'eau à 400 °C ne bout pas), et qui nourrit qui sans lumière.
 import { el } from '../../../commun/outils.js';
 import { F, ebullition, pressionBar, PRESSION_CRITIQUE_BAR, TEMPERATURE_CRITIQUE, nb } from '../abysses/abysses-calculs.js';
-import { carteEspece, choix, photoLivre, photoEspece, sources } from '../abysses/abysses-ui.js';
+import { carteEspece, choix, photoLivre, photoEspece, sources, vig } from '../abysses/abysses-ui.js';
+import { commentLire } from '../../../commun/lire-graphique.js';
 
 const ELEMENT = (z, nom) => `<a href="livre.html?l=atomes/element&z=${z}&cle=atomes/element-${z}">${nom}</a>`;
 export const DISTANCE_MAX = 5; // m, largeur du schéma
@@ -40,7 +41,9 @@ function monter(zone, livre) {
       <path d="M60 300 L90 120 L130 120 L160 300 Z" fill="#3b2e26" stroke="#6b5040"/>
       <path d="M95 125 C 70 60, 140 40, 110 0 L 150 0 C 170 50, 120 70, 125 125 Z" fill="url(#fumee)"/>
       <rect x="0" y="300" width="600" height="40" fill="#2a1f18"/>
-      <text x="8" y="330" fill="#fff8" font-size="13">schéma (pas à l'échelle)</text>`;
+      <text x="8" y="330" fill="#fff8" font-size="13">schéma (pas à l'échelle)</text>
+      ${[0, 0.25, 0.5, 1, 2, 3, 4, 5].map((d) => `<line x1="${xDe(d)}" y1="300" x2="${xDe(d)}" y2="308" stroke="#fff"/><text x="${xDe(d)}" y="322" fill="#fff" font-size="11" text-anchor="middle">${String(d).replace('.', ',')} m</text>`).join('')}
+      <text x="590" y="336" fill="#fffc" font-size="11" text-anchor="end">distance à la fumée (mètres) →</text>`;
     // les habitants, placés là où la température du schéma leur convient
     HABITANTS.forEach((h, i) => {
       let d = 0; while (d < DISTANCE_MAX && temperatureSchema(d) > (h.min + h.max) / 2) d += 0.01;
@@ -68,7 +71,13 @@ function monter(zone, livre) {
       poser(Math.pow(Math.max(0, x - 140) / 440, 2) * DISTANCE_MAX);
     });
     app.poser = poser;
-    corps.replaceChildren(el('div', { class: 'aby-source' }, svg),
+    corps.replaceChildren(commentLire('sources-thermo', 'le schéma du thermomètre', [
+      'À gauche, la cheminée (le fumeur noir) crache de l\'eau très chaude. Vers la droite, on <b>s\'éloigne</b> de la fumée.',
+      'Les graduations en bas donnent la <b>distance à la fumée, en mètres</b>. Attention : elles ne sont pas régulières ! Le premier mètre est étiré pour mieux voir, car c\'est là que la température change le plus vite.',
+      'Le <b>trait jaune</b> est le thermomètre : l\'étiquette jaune dit la température à cet endroit, en degrés (°C). Touche le dessin ou glisse le curseur pour le déplacer.',
+      'Les ronds bleus montrent où chaque animal trouverait sa température préférée sur ce schéma.',
+      'Seuls les deux bouts sont mesurés (l\'eau qui sort, l\'eau froide autour) : la forme de la courbe entre les deux est dessinée « à peu près ».']),
+      el('div', { class: 'aby-source' }, svg),
       el('label', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'Distance à la fumée (touche le dessin ou glisse)'), cur),
       lecture, el('div', { class: 'etiquette' }, 'Qui peut vivre à cette température ?'), qui,
       el('p', { class: 'aby-note' }, `Schéma : on sait seulement que l'eau sort à ${F('fumeur_400')} °C et retombe à ${F('fumeur_froid_min')}-${F('fumeur_froid_max')} °C en quelques mètres. Entre les deux, la courbe est dessinée « à peu près ».`),
@@ -149,7 +158,7 @@ export default {
         <li>Le <b>ver géant</b> vit dans une eau de ${F('riftia_temp_min')} à ${F('riftia_temp_max')} °C.</li>
         <li>L'<b>escargot à pied écailleux</b> : de ${F('escargot_temp_min')} à ${F('escargot_temp_max')} °C.</li></ul>
         <div class="encadre defi">Trouve un endroit où le ver de Pompéi est bien, mais pas le ver géant.</div>
-        <div data-quand="defiPompei" class="cache"><p>✔ Bravo : entre ${F('riftia_temp_max')} et ${F('pompei_ideal_max')} °C, seul le ver de Pompéi est à son aise.</p></div>`,
+        <div data-quand="defiPompei" class="cache"><p>✔ Bravo : entre ${F('riftia_temp_max')} et ${F('pompei_ideal_max')} °C, seul le ver de Pompéi est à son aise.</p></div>${vig('ver-de-pompei', 'ver-geant-des-sources', 'escargot-a-pied-ecailleux')}`,
       entree(app) { app.onglet('thermo'); },
       quand: { temperature(d, livre) { if (d.ici.includes('ver-de-pompei') && !d.ici.includes('ver-geant-des-sources')) livre.signaler('defiPompei'); } },
     },
@@ -177,7 +186,7 @@ export default {
       texte: () => `<ul><li>Le <b>ver géant</b> (Riftia) n'a <b>ni bouche ni intestin</b> une fois adulte : des bactéries vivent dans son corps et le nourrissent. Il peut mesurer 3 m de long et grandir d'environ un mètre et demi (${String(F('riftia_croissance')).replace('.', ',')} pieds) en moins de deux ans.</li>
         <li>Le <b>ver de Pompéi</b> porte sur le dos une toison de bactéries.</li>
         <li>L'<b>escargot à pied écailleux</b> a une coquille dont la couche extérieure est en sulfure de ${ELEMENT(26, 'fer')} : du fer et du ${ELEMENT(16, 'soufre')} pris dans l'eau des sources.</li>
-        <li>Le <b>crabe yéti</b> a des pattes couvertes de longs poils blonds.</li></ul>`,
+        <li>Le <b>crabe yéti</b> a des pattes couvertes de longs poils blonds.</li></ul>${vig('ver-de-pompei', 'crabe-yeti')}`,
       entree(app, livre) { app.onglet('chaine'); livre.zoneTexte.append(el('div', { class: 'aby-grille2' }, photoEspece('ver-geant-des-sources', { classe: 'moyenne' }), photoEspece('escargot-a-pied-ecailleux', { classe: 'moyenne' }))); },
     },
     {

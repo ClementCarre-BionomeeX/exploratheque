@@ -1,8 +1,9 @@
 // Livre « Des milliards de spores » : combien de spores, le voyage dans le vent, la simulation « chaque spore a une
 // toute petite chance de germer » (événements rares × nombres énormes), et la vraie expérience de la sporée (avec un adulte).
 import { el, nombre } from '../../../commun/outils.js';
-import { preparer, photo, RAPPEL, bouton, svg } from '../champignons/champignons.js';
+import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
 import { attendus, tirerGermes } from '../champignons/modeles.js';
+import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
 
 // Curseurs du jeu : nombre de spores et chance de germer (RÉGLAGES DU JEU, pas des mesures)
 const NOMBRES = [10, 100, 1000, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 4.65e9, 1e10, 1e11, 1e12, 5e12];
@@ -109,7 +110,12 @@ export default {
         ctx.fillStyle = '#2b2620'; ctx.font = '14px system-ui, sans-serif'; ctx.fillText('schéma : chaque point = beaucoup de spores', 10, 20);
         if (toile.isConnected) app.vent = requestAnimationFrame(tour);
       };
-      app.scene.append(toile, el('div', { class: 'ch-glissiere' }, el('span', {}, '💨 Force du vent :'), reglage, nomForce));
+      app.scene.append(commentLire('sporee-vent', 'ce schéma du vent', [
+        'C\'est un <b>schéma</b>, pas à l\'échelle : le champignon est à gauche, le ciel en haut, le sol en bas.',
+        'Chaque petit point marron représente <b>beaucoup</b> de spores à la fois (on ne pourrait pas en dessiner des milliards).',
+        'Le vent souffle vers la <b>droite</b>. Le curseur règle sa force, de « pas de vent » à « tempête ».',
+        'Les spores qui sortent du cadre à droite sont parties <b>très loin</b> ; celles qui touchent le sol sont retombées près du champignon.']),
+        toile, el('div', { class: 'ch-glissiere' }, el('span', {}, '💨 Force du vent :'), reglage, nomForce));
       app.vent = requestAnimationFrame(tour);
     };
 
@@ -123,13 +129,21 @@ export default {
       const rN = el('input', { type: 'range', min: 0, max: NOMBRES.length - 1, step: 1, value: J.n, 'aria-label': 'Nombre de spores' });
       const rC = el('input', { type: 'range', min: 0, max: CHANCES.length - 1, step: 1, value: J.c, 'aria-label': 'Chance de germer' });
       const histo = el('div', {});
+      const lecture = zoneLecture('Lâche les spores, puis touche un essai pour le lire en phrase.');
+      const lire = commentLire('sporee-chance', 'ce jeu', [
+        'Le pré vert montre les <b>nouveaux champignons</b> qui ont poussé après un lâcher (au plus 300 dessinés ; s\'il y en a plus, le nombre est écrit en bas).',
+        'Les deux curseurs ne vont pas de 1 en 1 : à chaque cran, le nombre de spores est <b>multiplié par 10</b> (10, 100, 1 000…), et la chance est <b>divisée par 10</b> (1 sur 10, 1 sur 100…). Le nombre exact est écrit à côté.',
+        'La boîte « En moyenne » fait le calcul : nombre de spores × chance.',
+        'Chaque pastille de « Tes essais » est un lâcher : le nombre de champignons obtenus cette fois-là (verte s\'il y en a au moins un). Touche-la pour la lire. Les 12 derniers essais sont gardés.']);
       const maj = () => {
         const n = NOMBRES[J.n]; const c = CHANCES[J.c];
         lNombre.textContent = `${enMots(n)} spores`;
         lChance.textContent = chanceEnMots(c);
         const m = attendus(n, c);
         lAttendu.innerHTML = `En moyenne : ${enMots(n)} × (${chanceEnMots(c)}) = <b>${m < 0.01 ? 'presque 0' : nombre(m, m < 10 ? 2 : 0)}</b> nouveau(x) champignon(s).`;
-        histo.innerHTML = J.essais.length ? `Tes essais : ${J.essais.slice(-12).map((k) => `<span class="pastille ${k > 0 ? 'bon' : ''}">${nombre(k)}</span>`).join('')}` : '';
+        const debut = Math.max(0, J.essais.length - 12);
+        histo.replaceChildren(...(J.essais.length ? [el('span', {}, 'Tes essais : '), ...J.essais.slice(debut).map((k, i) => lisible(el('span', { class: `pastille ${k > 0 ? 'bon' : ''}` }, nombre(k)),
+          `Essai n° ${debut + i + 1} : ${enMots(n)} spores lâchées, et <b>${nombre(k)}</b> nouveau(x) champignon(s). La moyenne attendue était ${m < 0.01 ? 'presque 0' : nombre(m, m < 10 ? 2 : 0)} : ${k === 0 ? 'rien cette fois, c\'est le hasard.' : 'le hasard fait un peu plus ou un peu moins à chaque essai.'}`, lecture))] : []));
       };
       rN.addEventListener('input', () => { J.n = Number(rN.value); J.essais = []; maj(); });
       rC.addEventListener('input', () => { J.c = Number(rC.value); J.essais = []; maj(); });
@@ -147,10 +161,10 @@ export default {
         J.essais.push(k); dessinerChamp(k); maj();
         livre.signaler('lancer', { k, n: NOMBRES[J.n], c: CHANCES[J.c], essais: J.essais.length });
       };
-      app.scene.append(champ,
+      app.scene.append(lire, champ,
         el('div', { class: 'ch-glissiere' }, el('span', {}, '🌬️ Spores lâchées :'), rN, lNombre),
         el('div', { class: 'ch-glissiere' }, el('span', {}, '🎲 Chance de germer (réglage du jeu) :'), rC, lChance),
-        lAttendu, histo);
+        lAttendu, histo, lecture);
       app.outils.append(bouton('🎲 Lâcher les spores !', lancer, { classe: 'vert' }));
       app.regler = (n, c) => { J.n = NOMBRES.indexOf(n); J.c = CHANCES.indexOf(c); J.essais = []; rN.value = J.n; rC.value = J.c; maj(); dessinerChamp(0); };
       app.lancer = lancer;
@@ -190,7 +204,7 @@ export default {
   pages: [
     {
       chapitre: 'Combien', titre: 'Une usine à spores',
-      texte: `<p>Sous le chapeau d'un champignon, il y a des <span class="mot" data-def="Les fines lames sous le chapeau, comme les pages d'un livre.">lamelles</span>. Sur ces lamelles, des millions de petites cellules en forme de massue, les <span class="mot" data-def="Mot savant : la cellule qui fabrique les spores chez les champignons à lamelles. Au pluriel : des basides.">basides</span>, fabriquent les spores.</p>
+      texte: `${vig('champignon-de-paris')}<p>Sous le chapeau d'un champignon, il y a des <span class="mot" data-def="Les fines lames sous le chapeau, comme les pages d'un livre.">lamelles</span>. Sur ces lamelles, des millions de petites cellules en forme de massue, les <span class="mot" data-def="Mot savant : la cellule qui fabrique les spores chez les champignons à lamelles. Au pluriel : des basides.">basides</span>, fabriquent les spores.</p>
         <p>Chaque baside porte en général <b>4 spores</b>. Et il y a des <b>millions</b> de basides sous un chapeau : certains champignons à lamelles libèrent des <b>milliards</b> de spores !</p>
         <p>Une spore est minuscule : de <b>3 à 20 micromètres</b> (millièmes de millimètre). Il faut un microscope pour en voir une seule.</p>
         <p>Petit clin d'œil : le champignon de Paris porte en général <b>2 spores</b> par baside, d'où son nom latin <i>bisporus</i> (« deux spores »).</p>
@@ -251,7 +265,7 @@ export default {
     },
     {
       chapitre: 'L\'expérience', titre: 'Fais ta sporée (avec un adulte)',
-      texte: `<p>Tu peux voir des milliards de spores <b>en vrai</b>, en toute sécurité, avec un <b>adulte</b> : c'est la <span class="mot" data-def="L'empreinte laissée par les spores qui tombent d'un chapeau posé sur du papier.">sporée</span>.</p>
+      texte: `${vig({ id: 'champignon-de-paris', note: 'acheté au magasin, jamais cueilli' })}<p>Tu peux voir des milliards de spores <b>en vrai</b>, en toute sécurité, avec un <b>adulte</b> : c'est la <span class="mot" data-def="L'empreinte laissée par les spores qui tombent d'un chapeau posé sur du papier.">sporée</span>.</p>
         <p>On utilise un <b>champignon de Paris acheté au magasin</b> (bien ouvert, avec des lamelles brunes) : pas un champignon cueilli dehors.</p>
         <p>On pose le chapeau à plat sur du papier, sous un bol, pendant quelques heures (souvent toute une nuit). Suis les étapes dans l'appli.</p>
         <div class="encadre attention">Gants (ou mains lavées avant et après), jamais à la bouche, et on jette le chapeau à la fin.</div>

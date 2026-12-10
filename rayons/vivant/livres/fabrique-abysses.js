@@ -5,7 +5,7 @@ import { el, echapper } from '../../../commun/outils.js';
 import { nb } from '../abysses/abysses-calculs.js';
 import { TRAITS, evaluer, meilleursEtages, ressemblants, chevauche } from '../abysses/fabrique-calculs.js';
 import { REGLES, FAITS } from '../abysses/donnees.js';
-import { choix, photoEspece, texteProfondeur } from '../abysses/abysses-ui.js';
+import { choix, photoEspece, texteProfondeur, vig } from '../abysses/abysses-ui.js';
 
 export const DEPART = { couleur: 'vif', yeux: 'petits', lumieres: 'aucune', bouche: 'filtre', corps: 'muscle', taille: 'moyenne' };
 
@@ -163,7 +163,7 @@ export default {
       texte: `<p>Le juge a été vérifié avec de <b>vrais animaux</b> : pour chacun, avec seulement ce qu'on sait de lui, le meilleur étage selon les règles tombe bien là où on le trouve vraiment.</p>
         <button class="montre" data-action="regler" data-animal='{"couleur":"noir","yeux":"enormes","lumieres":"aucune","bouche":"filtre","corps":"gelatineux","taille":"moyenne"}'>Montre-moi un animal comme le calmar vampire</button>
         <button class="montre" data-action="regler" data-animal='{"couleur":"noir","yeux":"petits","lumieres":"leurre","bouche":"machoires","corps":"gelatineux","taille":"petite"}'>Montre-moi un animal comme la baudroie</button>
-        <p>Mais attention : nos règles sont <b>simplifiées</b>. Les vrais animaux ont mille autres astuces (l'odorat, les migrations, la lampe rouge du poisson-dragon…). Le juge te dit « pourquoi », pas « c'est sûr ».</p>`,
+        <p>Mais attention : nos règles sont <b>simplifiées</b>. Les vrais animaux ont mille autres astuces (l'odorat, les migrations, la lampe rouge du poisson-dragon…). Le juge te dit « pourquoi », pas « c'est sûr ».</p>${vig('calmar-vampire', 'baudroie-abyssale', 'dragon-a-machoire-libre')}`,
     },
   ],
 };

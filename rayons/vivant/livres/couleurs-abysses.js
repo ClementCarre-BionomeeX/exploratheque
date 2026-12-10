@@ -3,6 +3,7 @@
 import { el } from '../../../commun/outils.js';
 import { F, COULEURS, lumiere, coefficients, profondeurOuReste, nb } from '../abysses/abysses-calculs.js';
 import { choix, photoEspece, sources } from '../abysses/abysses-ui.js';
+import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
 
 // Ce que renvoie chaque couleur d'animal, pour chaque couleur de lumière (schéma simple, de 0 à 1)
 export const REFLETS = {
@@ -77,13 +78,20 @@ function monter(zone, livre) {
   const spectre = el('div', { class: 'aby-spectre' });
   const grille = el('div', { class: 'aby-bande-prof' });
   const bilan = el('p', {});
+  const lecture = zoneLecture('Touche une case pour lire ce que l\'œil reçoit de l\'animal.');
+  const lire = commentLire('couleurs-cases', 'la rangée de cases', [
+    'Chaque case montre le <b>même animal</b>, à un endroit différent.',
+    'Avec ☀️ le Soleil : le nombre en haut de la case est la <b>profondeur</b> en mètres. Les cases ne sont pas espacées pareil : 0, 5, 10, 25, 50, 100, 200, 400 et 700 m. La couleur du fond montre la lumière qui reste.',
+    'Avec 🔦 une lampe : le nombre est la <b>distance</b> entre la lampe et l\'animal, en mètres.',
+    'Le poisson est dessiné avec la couleur que l\'œil reçoit vraiment (un peu éclaircie pour l\'écran). Noir = on ne le voit plus : « 🙈 caché ».',
+    `Règle du calcul : l\'animal est caché quand l\'œil reçoit de lui moins de ${SEUIL_CACHE * 100} sur 100 de ce que renvoie un animal blanc en plein soleil (ou collé à la lampe).`]);
   const ligneYeux = el('div', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'Qui regarde ?'), cYeux);
   zone.append(el('div', { class: 'aby-labo' },
     el('div', { class: 'titre-appli' }, 'Le labo des couleurs'),
     el('div', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'D\'où vient la lumière ?'), cSource),
     el('div', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'Couleur de la lumière'), cLum, spectre),
     el('div', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'Couleur de l\'animal'), cAni),
-    ligneYeux, grille, bilan,
+    ligneYeux, lire, grille, lecture, bilan,
     el('p', { class: 'aby-note' }, `Calcul : absorption de l'eau pure (Pope et Fry, 1997). Un animal est « caché » quand l'œil reçoit de lui moins de ${SEUIL_CACHE * 100} % de ce que renvoie un animal blanc en plein soleil (ou collé à la lampe) : il paraît alors noir, comme l'eau autour. Les reflets des couleurs d'animaux et les yeux sont un schéma simple.`),
     sources('couleurs_absorbees', 'rouge_invisible', 'poissons_sombres', 'yeux_bleu')));
 
@@ -97,10 +105,13 @@ function monter(zone, livre) {
     grille.replaceChildren(...res.map((r) => {
       const fond = etat.source === 'soleil' ? `hsl(205, 70%, ${Math.max(2, 45 * Math.pow(Math.max(r.blanc / r.ref, 1e-9), 0.4))}%)` : '#03080f';
       const cache = r.rapport < SEUIL_CACHE;
-      return el('div', { class: 'aby-case', style: { background: fond } },
+      const ou = etat.source === 'soleil' ? `À ${nb(r.x)} m de profondeur` : `À ${nb(r.x, 1)} m de la lampe`;
+      const sur100 = r.rapport * 100;
+      const phrase = `${ou}, l'œil reçoit de l'animal ${etat.animal} environ <b>${sur100 >= 1 ? nb(sur100, 0) : sur100 >= 0.1 ? nb(sur100, 1) : 'moins de 0,1'} sur 100</b> de ce que renverrait un animal blanc en plein soleil${etat.source === 'lampe' ? ' (ou collé à la lampe)' : ''}. ${cache ? `C'est moins de ${SEUIL_CACHE * 100} sur 100 : il paraît noir, il est <b>caché</b>.` : `C'est au moins ${SEUIL_CACHE * 100} sur 100 : il est <b>visible</b>.`}`;
+      return lisible(el('div', { class: 'aby-case', style: { background: fond } },
         el('div', {}, etat.source === 'soleil' ? `${nb(r.x)} m` : `à ${nb(r.x, 1)} m`),
         el('div', { html: poisson(cache ? '#050505' : versEcran(r.rgb, r.rapport)) }),
-        el('div', { class: 'vu' }, cache ? '🙈 caché' : '👁 visible'));
+        el('div', { class: 'vu' }, cache ? '🙈 caché' : '👁 visible')), phrase, lecture);
     }));
     const premier = res.find((r) => r.rapport < SEUIL_CACHE);
     bilan.innerHTML = etat.source === 'soleil'

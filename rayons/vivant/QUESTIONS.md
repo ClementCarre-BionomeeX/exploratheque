@@ -77,3 +77,25 @@
 8. **Champignons comestibles** (morille, marasme des Oréades) : aucune fiche ne dit « comestible » ; elles portent toutes l'avertissement « On ne goûte jamais un champignon cueilli… » et signalent leurs sosies toxiques.
 9. **Bousier (Scarabaeus satyrus)** et **Riftia** : la source ne donne pas la taille (bousier) ni la profondeur (Riftia). Choix : laissées vides (« la source ne le dit pas ») plutôt que prises ailleurs sans source.
 10. **package.json** dans `rayons/vivant/commun/` (`"type": "module"`) : sert seulement à ce que `node` lise les modules sans avertissement (construire.mjs, tests). Sans effet sur le site.
+
+## Photos (vignettes à côté des noms, 10/12/2026)
+
+Relevé complet : `rayons/vivant/PHOTOS-A-FAIRE.md`.
+
+- **P1 — Amphipode de Challenger** (réponse à A7) : une photo libre de *Hirondellea gigas* existe (Daiju Azuma, CC BY-SA 2.5). Mais notre source dit seulement « a live amphipod » à 10 900 m, sans l'espèce. *Choix appliqué :* vignette « Un amphipode des grandes fosses (*Hirondellea gigas*) » avec la note « notre source ne dit pas l'espèce de celui remonté de 10 900 m ». Dans « Quand une baleine tombe », la même photo sert d'exemple d'amphipode, légendée comme telle.
+- **P2 — Palourdes, patelles, escargots des carcasses de baleine** : pas de photo libre d'une espèce de carcasse trouvée rapidement. *Choix appliqué :* une seule vignette, des moules des grands fonds (*Bathymodiolus childressi*), légendée « photo prise près d'une source froide, pas sur une baleine ».
+- **P3 — Requin dormeur, myxine** : espèces du Pacifique (*Somniosus pacificus*, *Eptatretus stoutii*), légendées « une espèce de … » ; la source des carcasses ne dit pas lesquelles.
+- **P4 — Arbres sans espèce** (bouleau et douglas du « Wood Wide Web », chêne et hêtre de Windsor) : photo d'une espèce du bon genre, légende « genre *Betula* / *Quercus* / *Fagus* ».
+- **P5 — Sosies de l'amanite phalloïde** (oronge, volvaire, agaric, vesse-de-loup) : montrés pour expliquer le danger, avec « pas pour reconnaître » et le rappel « On ne goûte jamais ». À retirer si on préfère ne montrer aucun champignon comestible à côté de la phalloïde.
+- **P6 — Champignon du rond de Belfort** : espèce non tranchée par les sources (voir Champignons) → pas de photo.
+- **P7 — Minotaure** : monstre de légende ; vase grec du Louvre (domaine public), légendé « œuvre d'art, pas une photo ».
+- **P8 — Atelier de chimie** (`gros-livres/atelier-chimie`, fourmis, vache, levure…) : appli copiée depuis son propre dépôt (`~/atelier-chimie`). *Choix appliqué :* non modifiée ici, pour ne pas la désynchroniser ; à faire dans son dépôt si on le souhaite.
+- **P9 — Atomes** : fiches fabriquées à partir des données ; les photos (vache, coraux, laminaires, chauve-souris) sont posées par numéro d'élément dans `rayons/atomes/livres/element.js` (`PHOTOS_VIVANT`). Les oiseaux des fientes de phosphore n'ont pas de photo (une seule vignette par phrase).
+- **P10 — Ver à soie** : la photo principale de Wikipédia montre les papillons adultes ; la légende le dit (« le “ver” est leur chenille »).
+- **P11 — Tests « chaque nombre est sourcé »** (`vivant-abysses-check.mjs`, `vivant-champignons-check.mjs`) : ils ignorent maintenant le contenu des `<figure class="vignette">` (les années ou versions de licence des crédits ne sont pas des faits) ; le compte des lignes de CREDITS.md des abysses ne compte pas les lignes `vignette-…`.
+
+## Lire les graphiques (10/12/2026)
+
+- **G1 — Boîte « 📖 Comment lire… »** (`commun/lire-graphique.js`) : ouverte la première fois, puis repliée (souvenir dans le navigateur, page correcte sans). *Choix appliqué :* posée avant chaque graphique, schéma à l'échelle ou jauge des planches Abysses, Champignons et Tout le vivant ; toucher une barre / une case / une étape / une pastille écrit sa valeur en phrase.
+- **G2 — Zoom des tailles** : les objets trop petits, trop grands ou en trop (6 au plus) n'étaient pas dessinés sans le dire. *Choix appliqué :* une ligne sous le cadre donne leur nombre.
+- **G3 — Thermomètre des sources chaudes** : l'axe des distances (étiré au début) n'avait pas de graduations. *Choix appliqué :* graduations 0 à 5 m + « distance à la fumée (mètres) », et la boîte dit qu'elles ne sont pas régulières.

@@ -5,6 +5,8 @@
 import { el, echapper, auHasard, melanger } from '../../../commun/outils.js';
 import { chargerEspeces, adresseFiche, PLANCHES, le, du } from '../commun/especes.js';
 import { ARBRE, NOEUDS, ancetreCommun } from '../commun/arbre.js';
+import { vigRangee } from '../commun/vignettes-especes.js';
+import { commentLire } from '../../../commun/lire-graphique.js';
 import { dessinerArbre } from '../commun/dessin-arbre.js';
 import { ATELIER, REFERENCE, CARACTERES, GROUPES_REF, juger, especesDe } from '../commun/caracteres.js';
 
@@ -61,7 +63,12 @@ function construire(zone, livre) {
   let choisies = [];
   const arbre = dessinerArbre(arbreComplet(), { clicFeuille: (n) => app.toucher(n.id), largeur: Math.max(560, (zone.clientWidth || 700) - 40), largeurFeuille: 215, marge: 64 });
   conteneur.append(arbre.racine);
-  vue.append(question, info, conteneur);
+  vue.append(commentLire('arbre-du-vivant', 'l\'arbre', [
+    'On lit l\'arbre de <b>gauche à droite</b> : à gauche le tronc (« Le vivant », l\'ancêtre de tous), à droite les feuilles : les espèces d\'aujourd\'hui.',
+    'Chaque <b>fourche</b> (un rond où une branche se sépare en deux ou plus) est un <b>ancêtre commun</b> : toutes les espèces au bout de ces branches descendent de lui.',
+    'La longueur des traits ne mesure pas le temps : seul compte <b>où les branches se rejoignent</b>.',
+    'Deux espèces dont les branches se rejoignent près des feuilles (à droite) sont de proches cousines ; si elles ne se rejoignent qu\'au tronc (à gauche), elles sont cousines très éloignées.',
+    'Les branches grises en italique (« pas de fiche ») sont des groupes pour lesquels nous n\'avons pas encore de fiche.']), question, info, conteneur);
 
   // ----- Atelier -----
   const atelier = el('div', { class: 'vv-atelier cache' });
@@ -237,7 +244,7 @@ export default {
       texte: `<p>Le goliath, la baudroie, l'amanite, le chêne, une bactérie… et toi : <b>tous les êtres vivants sont cousins</b>.</p>
 <p>Ils descendent tous d'ancêtres communs, très très anciens. Les scientifiques dessinent ces cousinages comme un <b>arbre</b> : chaque fourche est un <span class="mot" data-def="Un être vivant disparu depuis longtemps, dont descendent plusieurs groupes d'aujourd'hui.">ancêtre commun</span>, et les branches qui en partent sont ses descendants.</p>
 <p>À droite, l'arbre de toutes nos fiches. Les branches grises n'ont pas encore de fiche.</p>
-<div class="encadre retiens">Plus deux êtres se rejoignent <b>près des feuilles</b>, plus ils sont proches cousins. S'ils se rejoignent près du tronc, ils sont cousins très éloignés.</div>`,
+<div class="encadre retiens">Plus deux êtres se rejoignent <b>près des feuilles</b>, plus ils sont proches cousins. S'ils se rejoignent près du tronc, ils sont cousins très éloignés.</div>${vigRangee('goliath', 'baudroie-abyssale', 'amanite-tue-mouches', 'chene', 'bacterie-coli')}`,
       entree(app) { app.mode('arbre'); app.q = null; app.montrerPaire([]); },
     },
     {
@@ -245,7 +252,7 @@ export default {
       texte: `<p>Touche deux espèces dans l'arbre : les traits rouges remontent jusqu'à leur <b>ancêtre commun le plus proche</b> (le point jaune).</p>
 <p>Essaie : <button class="montre" data-action="paire" data-ids="goliath,scarabee-hercule">le goliath et le scarabée hercule</button></p>
 <p>Puis : <button class="montre" data-action="paire" data-ids="goliath,baudroie-abyssale">le goliath et la baudroie</button></p>
-<p data-quand="paire" class="cache">Tu vois ? Les deux scarabées se rejoignent tout près des feuilles. Le goliath et la baudroie, eux, doivent remonter jusqu'aux <b>animaux</b>.</p>`,
+<p data-quand="paire" class="cache">Tu vois ? Les deux scarabées se rejoignent tout près des feuilles. Le goliath et la baudroie, eux, doivent remonter jusqu'aux <b>animaux</b>.</p>${vigRangee('goliath', 'scarabee-hercule', 'baudroie-abyssale')}`,
       entree(app) { app.mode('arbre'); app.q = null; },
     },
     {
@@ -255,7 +262,7 @@ export default {
 <li>les <b>archées</b> : sans noyau elles aussi, mais d'une autre famille (on l'a découvert grâce à l'ADN) ;</li>
 <li>les <b>eucaryotes</b> : des cellules <b>avec un noyau</b>. Les plantes, les champignons, les animaux… et toi !</li></ul>
 <p><button class="montre" data-action="paire" data-ids="bacterie-coli,humain">Une bactérie et l'humain</button></p>
-${lien('Source : « Three-domain system »', 'en', 'Three-domain system')}`,
+${lien('Source : « Three-domain system »', 'en', 'Three-domain system')}${vigRangee('bacterie-coli', 'archee', 'humain')}`,
       entree(app) { app.mode('arbre'); app.q = null; },
     },
     {
@@ -265,7 +272,7 @@ ${lien('Source : « Three-domain system »', 'en', 'Three-domain system')}`,
 <button class="montre" data-action="question" data-q="amanite">Poser la question</button>
 <div data-quand="reponse" class="cache"><div class="encadre retiens">Les champignons sont <b>plus proches des animaux que des plantes</b>. Les deux forment un groupe, les <span class="mot" data-def="Opisthocontes : « queue à l'arrière ». Leurs cellules qui nagent (comme les spermatozoïdes des animaux ou les spores nageuses de certains champignons) ont une seule queue, à l'arrière.">opisthocontes</span>, montré surtout en comparant leur ADN.</div>
 <p>Comme nous, les champignons ne fabriquent pas leur nourriture avec la lumière : ils doivent la trouver autour d'eux. Leur paroi contient de la <b>chitine</b>, la même matière que la carapace des insectes.</p>
-${lien('Source : « Opisthokont »', 'en', 'Opisthokont')} · ${lien('« Fungus »', 'en', 'Fungus')}</div>`,
+${lien('Source : « Opisthokont »', 'en', 'Opisthokont')} · ${lien('« Fungus »', 'en', 'Fungus')}</div>${vigRangee('amanite-tue-mouches', 'chene', 'goliath')}`,
       entree(app) { app.mode('cousins'); app.poser(QUESTIONS.amanite); },
     },
     {
@@ -274,7 +281,7 @@ ${lien('Source : « Opisthokont »', 'en', 'Opisthokont')} · ${lien('« Fungus 
 <p><b>Qui est le plus proche cousin de la baudroie : le requin lutin ou toi (l'humain) ?</b></p>
 <button class="montre" data-action="question" data-q="baudroie">Poser la question</button>
 <div data-quand="reponse" class="cache"><div class="encadre retiens">La baudroie est plus proche de <b>toi</b> que du requin ! La baudroie et toi avez un squelette en <b>vrai os</b>. Le squelette du requin est en <span class="mot" data-def="La matière souple de ton nez et de tes oreilles.">cartilage</span>. Les scientifiques appellent ce groupe les <span class="mot" data-def="Ostéichthyens : « poissons à os ». Ce groupe contient les poissons osseux… et tous les animaux à quatre pattes, nous compris, qui en descendent.">ostéichthyens</span>.</div>
-${lien('Source : « Osteichthyes »', 'en', 'Osteichthyes')}</div>`,
+${lien('Source : « Osteichthyes »', 'en', 'Osteichthyes')}</div>${vigRangee('baudroie-abyssale', 'requin-lutin', 'humain')}`,
       entree(app) { app.mode('cousins'); app.poser(QUESTIONS.baudroie); },
     },
     {
@@ -283,7 +290,7 @@ ${lien('Source : « Osteichthyes »', 'en', 'Osteichthyes')}</div>`,
 <p><b>Qui est le plus proche cousin du calmar : la baudroie ou le goliath ?</b></p>
 <button class="montre" data-action="question" data-q="calmar">Poser la question</button>
 <div data-quand="reponse" class="cache"><p>Le calmar est plus proche du <b>goliath</b> : ils font partie des <span class="mot" data-def="Protostomiens : « bouche d'abord ».">protostomiens</span>. On les a d'abord réunis parce que chez beaucoup d'entre eux, le premier trou qui se creuse dans l'<span class="mot" data-def="Le tout petit être qui se forme dans l'œuf, au tout début.">embryon</span> devient la <b>bouche</b>. Chez la baudroie et chez toi, ce premier trou devient l'autre bout (l'anus) ! On sait aujourd'hui que ce n'est pas vrai chez tous les protostomiens : c'est surtout l'ADN qui confirme ce groupe.</p>
-${lien('Source : « Protostome »', 'en', 'Protostome')}</div>`,
+${lien('Source : « Protostome »', 'en', 'Protostome')}</div>${vigRangee('calmar-geant', 'baudroie-abyssale', 'goliath')}`,
       entree(app) { app.mode('cousins'); app.poser(QUESTIONS.calmar); },
     },
     {
@@ -307,7 +314,7 @@ ${LIENS_SOURCES}`,
       texte: `<p>À droite, un tableau : une ligne par espèce, une colonne par caractère. Un ✔ veut dire « il l'a ».</p>
 <p>Cherche les colonnes qui rassemblent <b>peu</b> d'espèces : ce sont les cousins les plus proches. Par exemple « 🦀 squelette dehors et pattes articulées » : seuls le goliath et l'isopode l'ont.</p>
 <p><button class="montre" data-action="regrouper" data-ids="goliath,isopode-geant">Regrouper le goliath et l'isopode</button></p>
-<p>Ensuite, cherche la colonne qui ajoute <b>une</b> espèce à ce groupe… et ainsi de suite, des feuilles vers le tronc.</p>`,
+<p>Ensuite, cherche la colonne qui ajoute <b>une</b> espèce à ce groupe… et ainsi de suite, des feuilles vers le tronc.</p>${vigRangee('goliath', 'isopode-geant')}`,
       entree(app) { app.mode('atelier'); },
     },
     {

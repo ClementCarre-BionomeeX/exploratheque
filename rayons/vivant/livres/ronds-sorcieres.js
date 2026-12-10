@@ -1,8 +1,9 @@
 // Livre « Les ronds de sorcières » : le mycélium avance vers l'extérieur chaque année ; l'enfant mesure le rayon
 // d'un rond sur un schéma à l'échelle et en estime l'âge (rayon ÷ vitesse de 5 à 40 cm par an) ; les records.
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';
-import { preparer, photo, RAPPEL, bouton, svg } from '../champignons/champignons.js';
+import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
 import { ageRond } from '../champignons/modeles.js';
+import { commentLire } from '../../../commun/lire-graphique.js';
 
 const VITESSE_MIN = 5; // cm par an (source : Wikipédia fr, « Rond de sorcière »)
 const VITESSE_MAX = 40;
@@ -65,7 +66,12 @@ export default {
         livre.signaler('annees', a);
       };
       curseur.addEventListener('input', maj);
-      app.scene.append(zoneDessin, el('div', { class: 'ch-glissiere' }, el('span', {}, '⏳ Années :'), curseur, etiquette),
+      app.scene.append(commentLire('ronds-echelle', 'ce dessin à l\'échelle', [
+        'C\'est une prairie <b>vue d\'en haut</b>, comme depuis un drone. Les petits ronds clairs sont les champignons ; l\'anneau vert foncé, l\'herbe plus verte au bord du mycélium.',
+        'En bas à gauche, la <b>barre d\'échelle</b> noire : sa longueur sur le dessin correspond à la longueur écrite au-dessus (par exemple 5 m dans la vraie prairie).',
+        'Pour mesurer, compte combien de fois la barre tient dans le rayon (du centre jusqu\'à l\'anneau), puis multiplie par sa longueur.',
+        'Le curseur « Années » fait vieillir le rond : il grandit chaque année de la même longueur (une vitesse choisie pour le jeu, écrite dessous).']),
+        zoneDessin, el('div', { class: 'ch-glissiere' }, el('span', {}, '⏳ Années :'), curseur, etiquette),
         el('small', {}, `Dans ce schéma, le bord avance de ${vitesseCm} cm par an (une vitesse choisie au milieu de la fourchette ${VITESSE_MIN} à ${VITESSE_MAX} cm par an).`));
       app.regler = (a) => { curseur.value = a; maj(); };
       maj();
@@ -155,7 +161,7 @@ export default {
     },
     {
       chapitre: 'Le rond', titre: 'Pourquoi un anneau, et pas un disque ?',
-      texte: `<p>Le mycélium mange ce qu'il trouve dans le sol. Il avance vers l'extérieur ; quand le <b>centre</b> est épuisé, il y meurt. Il ne reste qu'un <b>anneau</b> vivant, qui s'agrandit chaque année.</p>
+      texte: `${vig('catathelasma')}<p>Le mycélium mange ce qu'il trouve dans le sol. Il avance vers l'extérieur ; quand le <b>centre</b> est épuisé, il y meurt. Il ne reste qu'un <b>anneau</b> vivant, qui s'agrandit chaque année.</p>
         <ul><li>Au bord vivant, l'herbe est souvent <b>plus verte</b> : le mycélium y libère des éléments nutritifs.</li>
         <li>À l'intérieur, l'herbe peut <b>sécher</b>.</li></ul>
         <p>Le rayon grandit en moyenne de <b>5 à 40 cm par an</b>. Le record : <i>Catathelasma imperiale</i>, dont le rayon grandit d'<b>1 mètre</b> par an !</p>
@@ -186,7 +192,7 @@ export default {
     },
     {
       chapitre: 'Records', titre: 'Des ronds géants et très vieux',
-      texte: `<p>Près de <b>Belfort</b>, en France, on a repéré un rond d'environ <b>600 mètres</b> de diamètre (donc environ <b>300 mètres</b> de rayon) ! Il aurait <b>plus de 700 ans</b>.</p>
+      texte: `${vig('lapin')}<p>Près de <b>Belfort</b>, en France, on a repéré un rond d'environ <b>600 mètres</b> de diamètre (donc environ <b>300 mètres</b> de rayon) ! Il aurait <b>plus de 700 ans</b>.</p>
         <p>Dans les immenses prairies d'Amérique du Nord, certains dépassent <b>1 kilomètre</b> de diamètre.</p>
         <p>Petit secret des lapins : vers <b>6 mètres</b> de diamètre, un second rond peut naître à l'intérieur du premier, car les crottes de lapins ont de nouveau enrichi le centre.</p>
         <button class="montre" data-action="belfort">Montre-moi le calcul pour Belfort</button>

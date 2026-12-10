@@ -1,4 +1,6 @@
 // Sortir du labyrinthe, livre 7 : la course des chercheurs (tous côte à côte, statistiques, selon la fabrication).
+import { vignette } from '../../../commun/vignette.js';
+import { VIGNETTES } from '../vignettes.js';
 import { creerCourse } from '../chemins/course.js';
 import { lien } from '../chemins/vue.js';
 
@@ -31,7 +33,7 @@ export default {
           <li>Les autres restent sur la ligne : boucher les culs-de-sac, l'onde, A*… il leur faut <b>voir tout le labyrinthe</b> d'en haut.</li>
         </ul>
         <p>Appuie sur <b>▶ Départ !</b> et regarde le brouillard se dissiper derrière chaque souris.</p>
-        <div class="encadre">Une vraie souris dans un vrai labyrinthe, un robot aspirateur, un explorateur dans une grotte : ce sont des chercheurs à l'aveugle. Un GPS, lui, a la carte.</div>`,
+        ${vignette(VIGNETTES.souris)}<div class="encadre">Une vraie souris dans un vrai labyrinthe, un robot aspirateur, un explorateur dans une grotte : ce sont des chercheurs à l'aveugle. Un GPS, lui, a la carte.</div>`,
       entree(app) { app.course.montrerPartie('course'); app.course.regler({ aveugle: true }); },
       sortie(app) { app.course.arreter(); app.course.regler({ aveugle: false }); },
     },

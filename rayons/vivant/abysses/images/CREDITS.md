@@ -29,3 +29,21 @@ Toutes viennent de Wikimedia Commons, réduites à 800 px de large au plus (JPEG
 | chute-baleine.jpg | chute de baleine | Craig Smith NOAA | Public domain | https://commons.wikimedia.org/wiki/File:Whalefall_hires.jpg |
 | neige.jpg | neige marine | NOAA National Ocean Service | Public domain | https://commons.wikimedia.org/wiki/File:Marine_snow.jpg |
 | trieste.jpg | Trieste (1960) | auteur inconnu | Public domain | https://commons.wikimedia.org/wiki/File:Bathyscaphe_Trieste.jpg |
+
+<!-- vignettes : début (écrit par rayons/vivant/telecharger-vignettes.py) -->
+
+## Vignettes (petites photos à côté des noms)
+
+Réduites à 600 px au plus (JPEG qualité 76) par `rayons/vivant/telecharger-vignettes.py`.
+
+| Fichier | Être vivant | Identification | Auteur | Licence | Source |
+|---|---|---|---|---|---|
+| vignette-hirondellea.jpg | Un amphipode des grandes fosses (Hirondellea gigas) | notre source ne dit pas l'espèce de celui remonté de 10 900 m | Daiju Azuma | CC BY-SA 2.5 | <https://commons.wikimedia.org/wiki/File:Hirondellea_gigas.jpg> |
+| vignette-myxine.jpg | Myxine du Pacifique (Eptatretus stoutii) | une espèce de myxine parmi d'autres | Linda Snook, National Oceanic and Atmospheric Administration (NOAA) / Cordell Bank National Marine Sanctuary (CBNMS) | Public domain | <https://commons.wikimedia.org/wiki/File:Eptatretus_stoutii.jpg> |
+| vignette-requin-dormeur.jpg | Requin dormeur du Pacifique (Somniosus pacificus) | une espèce de requin dormeur | National Oceanic and Atmospheric Administration | Public domain | <https://commons.wikimedia.org/wiki/File:Pacific_sleeper_shark.png> |
+| vignette-baleine-grise.jpg | Baleine grise (Eschrichtius robustus) | espèce exacte | Merrill Gosho, NOAA | Public domain | <https://commons.wikimedia.org/wiki/File:Eschrichtius_robustus_01-cropped.jpg> |
+| vignette-moules-profondes.jpg | Moules des grands fonds (Bathymodiolus childressi) | photo prise près d'une source froide, pas sur une baleine | Gulf of Mexico 2002, National Oceanic and Atmospheric Administration / Ocean Exploration and Research (NOAA/OER) | Public domain | <https://commons.wikimedia.org/wiki/File:Bathymodiolus_childressi.jpg> |
+| vignette-diatomees.jpg | Algues microscopiques (diatomées) (Bacillariophyta) | au microscope | Prof. Gordon T. Taylor, Stony Brook University | Public domain | <https://commons.wikimedia.org/wiki/File:Diatoms_through_the_microscope.jpg> |
+| vignette-copepode.jpg | Copépode, un petit crustacé du plancton (Copepoda) | groupe : copépodes | Andrei Savitsky | CC BY-SA 4.0 | <https://commons.wikimedia.org/wiki/File:%D0%92%D0%B5%D1%81%D0%BB%D0%BE%D0%BD%D0%BE%D0%B3%D0%B8%D0%B5_%D1%80%D0%B0%D0%BA%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%BD%D1%8B%D0%B5_%D1%80%D0%B0%D0%B7%D0%BD%D1%8B%D1%85_%D0%B2%D0%B8%D0%B4%D0%BE%D0%B2.jpg> |
+
+<!-- vignettes : fin -->

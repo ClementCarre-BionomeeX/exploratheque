@@ -1,7 +1,7 @@
 // Livre « Ni plante ni animal » : pourquoi les champignons forment un règne à part (chitine, pas de photosynthèse,
 // digestion à l'extérieur), et pourquoi ils sont plus proches des animaux que des plantes (opisthocontes).
 import { el } from '../../../commun/outils.js';
-import { preparer, photo, RAPPEL, bouton, svg } from '../champignons/champignons.js';
+import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
 
 // Le tableau des caractères : seules les cases données par nos sources sont remplies ('—' = la source ne dit rien ici)
 const CARACTERES = [
@@ -132,7 +132,7 @@ export default {
         <li><b>Il digère dehors.</b> On le voit à la page suivante.</li></ol>
         <p>Dans l'appli, remplis la colonne 🍄 (touche « ? » pour choisir oui ou non), puis vérifie.</p>
         <div data-quand="verifie" class="cache"><p>Compte les points communs : le champignon ressemble <b>plus à l'animal</b> qu'à la plante !</p></div>
-        ${RAPPEL}`,
+        ${vig('hanneton', 'crabe')}${RAPPEL}`,
       entree(app) { app.montrerTableau(false); },
     },
     {

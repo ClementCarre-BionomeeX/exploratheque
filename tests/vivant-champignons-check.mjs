@@ -36,7 +36,8 @@ function texteBrut(fichier) {
 /** Les nombres d'un texte : « 4,65 » → 4.65 ; « 1 000 » → 1000 ; « 9,1 » → 9.1 */
 export function nombres(t) {
   const sortie = [];
-  const propre = t.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/[  ]/g, ' ');
+  const propre = t.replace(/<figure class="vignette[\s\S]*?<\/figure>/g, ' ') // vignettes : crédits des photos, pas des faits
+    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/[  ]/g, ' ');
   for (const m of propre.matchAll(/\d{1,3}(?: \d{3})+(?:,\d+)?|\d+(?:[,.]\d+)?/g)) {
     sortie.push(Number(m[0].replace(/ /g, '').replace(',', '.')));
   }

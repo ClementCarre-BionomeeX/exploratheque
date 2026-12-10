@@ -1,4 +1,6 @@
 // Le fil d'Ariane (backtracker) : avancer au hasard vers une case pas encore visitée, reculer quand on est coincé.
+import { vignette } from '../../../commun/vignette.js';
+import { VIGNETTES } from '../vignettes.js';
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode from '../boite/methodes/backtracker.js';
 import { analyser, nomCase } from '../boite/modele.js';
@@ -46,7 +48,7 @@ export default livreMethode({
     // ---------------- Comprendre ----------------
     {
       chapitre: 'Comprendre', titre: 'Le fil d\'Ariane',
-      texte: `<p>Dans la légende, Thésée entre dans le labyrinthe du Minotaure en déroulant le fil que lui a donné Ariane. Pour ressortir, il n'a qu'à le suivre à l'envers.</p>
+      texte: `${vignette(VIGNETTES.minotaure)}<p>Dans la légende, Thésée entre dans le labyrinthe du Minotaure en déroulant le fil que lui a donné Ariane. Pour ressortir, il n'a qu'à le suivre à l'envers.</p>
         <p>Pour <b>fabriquer</b> un labyrinthe, on fait pareil :</p>
         <ol class="etapes-algo">
           <li>On part d'une case, on la marque « visitée ».</li>

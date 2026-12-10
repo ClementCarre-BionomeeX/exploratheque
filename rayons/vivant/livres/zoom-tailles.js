@@ -2,6 +2,12 @@
 import { el, nombre, echapper } from '../../../commun/outils.js';
 import { chargerEspeces, PLANCHES, adresseFiche, adresseImage, longueur, lienSource, joli } from '../commun/especes.js';
 import { REPERES, tailleEnfant } from '../commun/dessins.js';
+import { VIGNETTES } from '../commun/vignettes.js';
+import { vig, vigRangee } from '../commun/vignettes-especes.js';
+import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
+
+// Repères vivants qui ont une vraie photo (vignette) : la spore d'amanite
+const PHOTO_REPERE = { spore: 'spores-amanite' };
 
 const ESPECES = await chargerEspeces();
 const Z_MIN = -5; const Z_MAX = 4; // largeur de la scène : de 10 µm (10⁻⁵ m) à 10 km (10⁴ m)
@@ -14,7 +20,7 @@ export function objetsZoom() {
     if (e.taille_m) liste.push({ id: e.id, nom: e.nomFr, taille: e.taille_m, debout: debout(e.tailleMesure), mesure: e.tailleMesure, image: e.photo ? adresseImage(e.photo.fichier) : null, icone: PLANCHES[e.planche].icone, espece: e, source: e.valeurs?.taille_m });
     else if (e.surface_km2) liste.push({ id: e.id, nom: `${e.nomFr} (colonie)`, taille: Math.sqrt(e.surface_km2) * 1000, colonie: true, surface: e.surface_km2, image: e.photo ? adresseImage(e.photo.fichier) : null, icone: '🍄', espece: e, source: e.valeurs?.surface_km2 });
   }
-  for (const r of REPERES) if (r.zoom) liste.push({ id: r.id, nom: r.nom, taille: r.taille_m, debout: !!r.debout, mesure: r.mesure, icone: r.icone, repere: r, source: r.source });
+  for (const r of REPERES) if (r.zoom) liste.push({ id: r.id, nom: r.nom, taille: r.taille_m, debout: !!r.debout, mesure: r.mesure, icone: r.icone, repere: r, source: r.source, image: VIGNETTES[PHOTO_REPERE[r.id]]?.fichier || null });
   liste.push({ id: 'toi', nom: 'toi', taille: tailleEnfant(), debout: true, icone: '🧒', mesure: 'ta taille (à régler dans une fiche)' });
   return liste.sort((a, b) => a.taille - b.taille);
 }
@@ -32,7 +38,15 @@ function construire(zone, livre) {
   const moins = el('button', { title: 'Voir 10 fois plus grand (dézoomer)', onclick: () => app.regler(app.z + 1, true) }, '➖ ×10');
   const plus = el('button', { title: 'Voir 10 fois plus petit (zoomer)', onclick: () => app.regler(app.z - 1, true) }, '➕ ÷10');
   const liste = el('ul', { class: 'vv-zoom-liste' });
-  zone.append(el('div', { class: 'carte-appli' }, echelle, scene,
+  const lecture = zoneLecture('Touche une barre pour lire la taille de l\'objet en phrase.');
+  const caches = el('p', { class: 'etiquette' });
+  zone.append(commentLire('zoom-tailles', 'le zoom des tailles', [
+    'Chaque objet est une <b>barre couchée</b> : sa longueur à l\'écran est sa vraie taille, réduite (ou agrandie) pour tenir dans le cadre. Le nom et la taille sont écrits à côté.',
+    'En haut, « <b>Toute la largeur</b> » dit combien mesure la largeur du cadre à cette échelle.',
+    'La <b>règle noire</b> en bas a une longueur ronde (10 µm, 1 mm, 1 m…) : pose-la dans ta tête sur une barre pour comparer.',
+    'Les boutons ➕ et ➖ (ou le curseur) changent l\'échelle d\'un coup : à chaque appui, tout devient <b>10 fois plus grand ou 10 fois plus petit</b>. Le curseur n\'avance donc pas « de 1 en 1 » mais « de ×10 en ×10 » : on appelle ça une échelle <b>logarithmique</b>.',
+    'Ce qui est trop petit (moins de 2 % de la largeur) ou trop grand pour le cadre n\'est pas dessiné : la ligne sous le cadre dit combien d\'objets sont cachés ainsi. Zoome ou dézoome pour les voir.']),
+    el('div', { class: 'carte-appli' }, echelle, scene, caches, lecture,
     el('div', { class: 'vv-zoom-commandes' }, plus, curseur, moins),
     el('div', { class: 'etiquette' }, 'Ce qu\'on voit à cette échelle :'), liste));
 
@@ -41,6 +55,11 @@ function construire(zone, livre) {
     const f = el('div', { class: 'forme', style: o.image ? { backgroundImage: `url("${o.image}")` } : { background: o.repere?.couleur || '#b07a48' } });
     const n = el('div', { class: 'vv-zoom-objet', title: `${o.nom} : ${longueur(o.taille)}` }, f, el('div', { class: 'etiq' }, `${o.icone} ${o.nom}`));
     if (!o.image) f.append(el('span', { style: { fontSize: '1.4em' } }, ''));
+    lisible(n, () => {
+      const L = 10 ** app.z;
+      const pc = o.taille / L * 100;
+      return `${o.icone} ${o.espece ? `<b>${o.nom}</b>` : o.nom} : <b>${o.colonie ? `${String(o.surface).replace('.', ',')} km², comme un carré de ${longueur(o.taille)} de côté` : longueur(o.taille)}</b>${o.mesure ? ` (${o.mesure})` : ''}. Toute la largeur du cadre vaut ${longueur(L)} : sa barre en remplit environ ${pc >= 10 ? nombre(Math.round(pc)) : String(Math.round(pc * 10) / 10).replace('.', ',')} %.`;
+    }, lecture);
     formes.set(o.id, { n, f, o });
   }
   scene.append(regle);
@@ -68,6 +87,9 @@ function construire(zone, livre) {
       let choisis = visibles;
       if (visibles.length > 6) choisis = Array.from({ length: 6 }, (_, i) => visibles[Math.round(i * (visibles.length - 1) / 5)]);
       const ids = new Set(choisis.map((o) => o.id));
+      const petits = OBJETS.filter((o) => o.taille * ppm < W * 0.02).length, grands = OBJETS.filter((o) => o.taille * ppm > W * 0.9).length;
+      const enTrop = visibles.length - choisis.length;
+      caches.textContent = `Pas dessinés à cette échelle : ${petits} trop petits, ${grands} trop grands${enTrop > 0 ? `, et ${enTrop} de plus qui auraient tenu (on en montre 6 au plus, pour que ce soit lisible)` : ''}.`;
       // une ligne par objet, du plus petit (en haut) au plus grand ; longueur de la barre = taille à l'échelle
       const ligneH = Math.min(46, (Hs + 10) / Math.max(1, choisis.length));
       for (const { n, f, o } of formes.values()) {
@@ -114,7 +136,7 @@ export default {
       entree(app) { app.regler(-4, true); },
     },
     page(-6, 'Les plus petits : bactéries', '<p>Ici, une <b>bactérie</b>, un seul être vivant fait d\'une cellule. Il faut un microscope pour la voir.</p>'),
-    page(-5, 'Spores et levures', '<p>À cette échelle : les <b>spores</b> de champignons (leurs « graines » minuscules) et la <b>levure</b>, un champignon d\'une seule cellule.</p>'),
+    page(-5, 'Spores et levures', vig('spores-amanite') + '<p>À cette échelle : les <b>spores</b> de champignons (leurs « graines » minuscules) et la <b>levure</b>, un champignon d\'une seule cellule.</p>'),
     page(-4, 'L\'épaisseur d\'un cheveu', '<p>Dix fois plus grand : l\'épaisseur d\'un cheveu et les plus petits grains de sable.</p>'),
     page(-3, 'Les petites bêtes', '<p>Des millimètres : la coccinelle, le bombardier, les fourmis…</p>'),
     page(-2, 'Les scarabées', '<p>Des centimètres : les scarabées, les petits poissons des abysses, une pièce de monnaie.</p>'),
@@ -138,7 +160,7 @@ ${a ? `<ul>${ligneObjet(a)}</ul>` : ''}
       texte: () => (CALMAR && SPORE ? `<p>Combien de spores d'amanite (${longueur(SPORE.taille)}) faudrait-il mettre en file pour faire la longueur du calmar géant (${longueur(CALMAR.taille)}) ?</p>
 <p>On divise : ${longueur(CALMAR.taille)} ÷ ${longueur(SPORE.taille)} = <b>${nombre(Math.round(CALMAR.taille / SPORE.taille))}</b> spores !</p>
 <p>Sur l'échelle, ça fait ${joli(Math.log10(CALMAR.taille / SPORE.taille))} pas de ×10 environ. C'est pour ça qu'on a besoin d'un zoom spécial.</p>
-<button class="montre" data-action="aller" data-z="-4">La spore</button> <button class="montre" data-action="aller" data-z="1.3">Le calmar</button>` : '<p>Données manquantes.</p>'),
+<button class="montre" data-action="aller" data-z="-4">La spore</button> <button class="montre" data-action="aller" data-z="1.3">Le calmar</button>${vigRangee('spores-amanite', 'calmar-geant')}` : '<p>Données manquantes.</p>'),
       entree(app) { app.regler(1.3, true); },
     },
   ],

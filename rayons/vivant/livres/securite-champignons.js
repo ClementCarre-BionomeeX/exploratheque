@@ -1,7 +1,7 @@
 // Livre « On ne goûte jamais » : pourquoi personne ne peut reconnaître d'un coup d'œil un champignon mortel,
 // l'amanite phalloïde, les fausses astuces, les bons gestes et les numéros d'urgence.
 import { el } from '../../../commun/outils.js';
-import { preparer, photo, RAPPEL, bouton, svg } from '../champignons/champignons.js';
+import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
 
 const MYTHES = [
   { idee: 'Un champignon vénéneux fait noircir une cuillère en argent.', pourquoi: 'Aucun poison de champignon connu ne réagit avec l\'argent. On a essayé aussi l\'oignon et le persil : ça ne marche pas non plus.' },
@@ -169,7 +169,7 @@ export default {
         <li>le meilleur indice, la <span class="mot" data-def="Le « sac » blanc à la base du pied des amanites, reste de l'enveloppe qui entourait le jeune champignon.">volve</span>, peut être cachée sous les feuilles mortes.</li></ul>
         <button class="montre" data-action="couleurs">Montre-moi les couleurs possibles</button>
         <p>C'est pour cela qu'il n'y a pas de jeu « devine s'il est mortel » dans ce livre : ce serait faire croire qu'on peut le deviner.</p>
-        ${RAPPEL}`,
+        <p class="ch-note">Quelques champignons que l'on peut confondre avec elle (photos pour comprendre le danger, <b>pas pour reconnaître</b>) :</p>${vigRangee({ id: 'oronge', note: "sosie possible de l'amanite phalloïde" }, { id: 'volvaire', note: "sosie possible de l'amanite phalloïde" }, { id: 'agaric', note: "jeune, sosie possible de la forme blanche" }, { id: 'vesse-de-loup', note: "une amanite jeune peut lui ressembler" })}${RAPPEL}`,
       entree(app) { app.montrer('couleurs'); },
       actions: { couleurs(app) { app.montrer('couleurs'); } },
     },

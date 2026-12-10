@@ -4,7 +4,8 @@
 import { el } from '../../../commun/outils.js';
 import { F, ZONES, zoneA, pressionAtm, kgParCm2, temperatureTexte, COULEURS, lumiere, lumiereTotale, profondeurOuReste, espece, nb } from '../abysses/abysses-calculs.js';
 import { ESPECES } from '../abysses/donnees.js';
-import { carteEspece, sources } from '../abysses/abysses-ui.js';
+import { carteEspece, sources, vig } from '../abysses/abysses-ui.js';
+import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
 
 // --- échelle : 0-1 000 m en grand, puis plus serré (c'est écrit sur la colonne) ---
 const PX1 = 2.2, PX2 = 0.32, CASSURE = 1000, HAUT = 480; // HAUT : un bout de ciel, pour que 0 m puisse venir sous le trait jaune
@@ -55,7 +56,16 @@ function monter(zone, livre) {
   const curseur = el('div', { class: 'aby-curseur' }, el('span', {}, '0 m'));
   const colonne = el('div', { class: 'aby-colonne', tabindex: '0', 'aria-label': 'Colonne d\'eau : fais défiler pour descendre' }, curseur, eau);
   const tableau = el('div', { class: 'aby-tableau' });
-  zone.append(el('div', { class: 'aby-descente' }, colonne, tableau));
+  zone.append(commentLire('descente-colonne', 'la colonne d\'eau', [
+    'La colonne est un morceau d\'océan <b>vu de côté</b> : la surface en haut, le fond de Challenger tout en bas (presque 11 km).',
+    'Le <b>trait jaune</b> est ta profondeur ; elle est écrite dans l\'étiquette jaune. Fais défiler la colonne pour descendre.',
+    'À gauche, les <b>graduations</b> donnent la profondeur en <b>mètres</b> (m). Les lignes « ▼ » marquent le début de chaque étage.',
+    'Attention, <b>l\'échelle change</b> : de 0 à 1 000 m, la colonne est étirée pour bien voir la lumière ; après 1 000 m, elle est <b>7 fois plus serrée</b> (c\'est écrit sur la colonne). Un même bout de colonne vaut donc plus de mètres en bas qu\'en haut.',
+    'Chaque <b>trait bleu vertical</b> est un animal : le haut du trait est la profondeur la moins grande où on l\'a vu, le bas la plus grande. Touche son nom pour lire sa carte.',
+    'Les étiquettes blanches sont des <b>records</b> et des repères : touche-les pour y aller.',
+    'À droite, le tableau dit ce qu\'il y a <b>au trait jaune</b> : touche une barre de couleur pour lire sa valeur en phrase.']),
+    el('div', { class: 'aby-descente' }, colonne, tableau));
+  const lecture = zoneLecture('Touche une barre de couleur pour lire ce qu\'il reste de cette lumière.');
 
   // fond dégradé
   const stops = [];
@@ -116,10 +126,17 @@ function monter(zone, livre) {
       el('div', { class: 'aby-mesure' }, el('span', { class: 'etiquette' }, 'Zone'), el('b', {}, zz.nom), ` — ${zz.surnom}`),
       el('div', { class: 'aby-mesure' }, el('span', { class: 'etiquette' }, 'Lumière du Soleil qui reste (eau pure, calcul)'),
         noir ? el('div', {}, '⚫ Plus aucune lumière du Soleil : seulement les lumières des animaux. (Dans une eau parfaitement pure, il resterait une miette de violet ; la vraie mer, plus trouble, a tout avalé.)') : null,
+        noir ? null : el('div', { class: 'aby-note' }, 'Barre pleine = 100 % : toute la lumière de cette couleur qui entre dans la mer. Barre à moitié = 50 %.'),
         noir ? null : el('div', { class: 'aby-barres' }, ...COULEURS.flatMap((c) => {
           const p = lumiere(c.nom, z);
-          return [el('span', {}, c.nom), el('div', { class: 'aby-barre' }, el('i', { style: { width: `${Math.max(p * 100, p > 0 ? 0.5 : 0)}%`, background: c.ecran } })), el('span', {}, p >= 0.001 ? `${nb(p * 100, p < 0.1 ? 1 : 0)} %` : '0 %')];
-        }))),
+          const pc = p >= 0.001 ? `${nb(p * 100, p < 0.1 ? 1 : 0)} %` : '0 %';
+          const phrase = p >= 0.001
+            ? `À ${nb(z)} m, il reste <b>${pc}</b> du ${c.nom} du Soleil (eau parfaitement pure) : sur 100 grains de lumière ${c.nom} qui entrent dans la mer, environ ${nb(p * 100, p < 0.1 ? 1 : 0)} arrivent jusqu'ici.`
+            : `À ${nb(z)} m, il ne reste <b>presque plus rien</b> du ${c.nom} (moins de 0,1 %) : la barre est vide.`;
+          return [el('span', {}, c.nom), lisible(el('div', { class: 'aby-barre' }, el('i', { style: { width: `${Math.max(p * 100, p > 0 ? 0.5 : 0)}%`, background: c.ecran } })), phrase, lecture), el('span', {}, pc)];
+        })),
+        noir ? null : el('div', { class: 'aby-note' }, 'Une barre presque vide mais pas tout à fait (un petit trait) veut dire : un tout petit peu, moins de 1 %.'),
+        noir ? null : lecture),
       el('div', { class: 'aby-mesure' }, el('span', { class: 'etiquette' }, 'Température'), temperatureTexte(z)),
       el('div', { class: 'aby-mesure' }, el('span', { class: 'etiquette' }, 'Pression'),
         `${nb(atm, atm < 10 ? 1 : 0)} fois celle de l'air. Sur un carré de 1 cm de côté (à peu près l'ongle de ton petit doigt) : ${kg < 1000 ? `${nb(kg, kg < 10 ? 1 : 0)} kg` : `${nb(kg / 1000, 2)} tonnes, plus qu'un bébé cachalot (${F('bebe_cachalot')} tonne)`}.`),
@@ -203,7 +220,7 @@ export default {
       texte: () => `<p>Les traits bleus sur la colonne montrent <b>de quelle profondeur à quelle profondeur</b> on a trouvé chaque animal. Touche un nom pour voir sa carte et sa photo, puis sa <b>fiche</b>.</p>
         <button class="montre" data-action="voir" data-id="poissons-lanternes">Montre-moi les poissons-lanternes</button>
         <button class="montre" data-action="voir" data-id="baudroie-abyssale">Montre-moi la baudroie</button>
-        <div data-quand="bete" class="cache"><p>Certains font de grands voyages : les poissons-lanternes passent la journée entre 300 et ${nb(espece('poissons-lanternes').profondeur_m.max)} m, et remontent la nuit pour manger près de la surface.</p></div>`,
+        <div data-quand="bete" class="cache"><p>Certains font de grands voyages : les poissons-lanternes passent la journée entre 300 et ${nb(espece('poissons-lanternes').profondeur_m.max)} m, et remontent la nuit pour manger près de la surface.</p></div>${vig('poissons-lanternes', 'baudroie-abyssale')}`,
     },
     {
       chapitre: 'Qui vit où ?', titre: 'Les plongeurs qui respirent de l\'air',
@@ -211,7 +228,7 @@ export default {
         <li>le <b>cachalot</b> jusqu'à ${nb(espece('cachalot').profondeur_m.max)} m, pour chasser le calmar géant ;</li>
         <li>la <b>baleine à bec de Cuvier</b>, record des mammifères : ${nb(espece('baleine-a-bec-de-cuvier').profondeur_m.max)} m, et une plongée de 222 minutes !</li></ul>
         <button class="montre" data-action="voir" data-id="baleine-a-bec-de-cuvier">Montre-moi la baleine à bec</button>
-        <p>Leur truc : des côtes souples. Les poumons s'aplatissent sous la pression au lieu d'éclater.</p>`,
+        <p>Leur truc : des côtes souples. Les poumons s'aplatissent sous la pression au lieu d'éclater.</p>${vig('cachalot', 'baleine-a-bec-de-cuvier', 'calmar-geant')}`,
     },
     {
       chapitre: 'Records', titre: 'Jusqu\'au fond',
@@ -219,7 +236,7 @@ export default {
         <button class="montre" data-action="aller" data-z="${F('trieste_profondeur')}">Montre-moi le Trieste</button>
         <p>Les poissons, eux, ne descendent pas jusque-là. Le record filmé : un <b>poisson-limace</b> à ${nb(F('record_poisson'))} m. Vers ${nb(8000)} à ${nb(8500)} m, la pression serait trop forte pour tout poisson.</p>
         <button class="montre" data-action="voir" data-id="poisson-limace-des-mariannes">Montre-moi le poisson-limace des Mariannes</button>
-        <p>Mais tout au fond, il y a encore de la vie : on a remonté <b>vivant</b> un petit crustacé (un amphipode) de ${nb(F('challenger_amphipode'))} m.</p>`,
+        <p>Mais tout au fond, il y a encore de la vie : on a remonté <b>vivant</b> un petit crustacé (un amphipode) de ${nb(F('challenger_amphipode'))} m.</p>${vig('poisson-limace-des-mariannes', 'hirondellea')}`,
       entree(app) { app.aller(F('trieste_profondeur'), false); },
     },
     {

@@ -1,0 +1,47 @@
+{
+  "_lisezmoi": "Liste des petites photos (vignettes) posées à côté des noms d'êtres vivants dans les textes et les applis. Chaque entrée : dossier (où vont l'image et vignettes.js), id, source ('File:…' sur Commons, ou 'wp:<langue>:<article>' = image principale de l'article Wikipédia), nom affiché, nom latin, note d'identification honnête (genre, famille, autre espèce…). Rangées par dossier. Script : rayons/vivant/telecharger-vignettes.py",
+  "vignettes": [
+    {"dossier": "rayons/vivant/abysses", "id": "hirondellea", "source": "File:Hirondellea gigas.jpg", "nom": "Un amphipode des grandes fosses", "latin": "Hirondellea gigas", "note": "notre source ne dit pas l'espèce de celui remonté de 10 900 m"},
+    {"dossier": "rayons/vivant/abysses", "id": "myxine", "source": "File:Eptatretus stoutii.jpg", "nom": "Myxine du Pacifique", "latin": "Eptatretus stoutii", "note": "une espèce de myxine parmi d'autres"},
+    {"dossier": "rayons/vivant/abysses", "id": "requin-dormeur", "source": "File:Pacific sleeper shark.png", "nom": "Requin dormeur du Pacifique", "latin": "Somniosus pacificus", "note": "une espèce de requin dormeur"},
+    {"dossier": "rayons/vivant/abysses", "id": "baleine-grise", "source": "File:Eschrichtius robustus 01-cropped.jpg", "nom": "Baleine grise", "latin": "Eschrichtius robustus", "note": ""},
+    {"dossier": "rayons/vivant/abysses", "id": "moules-profondes", "source": "File:Bathymodiolus childressi.jpg", "nom": "Moules des grands fonds", "latin": "Bathymodiolus childressi", "note": "photo prise près d'une source froide, pas sur une baleine"},
+    {"dossier": "rayons/vivant/abysses", "id": "diatomees", "source": "File:Diatoms through the microscope.jpg", "nom": "Algues microscopiques (diatomées)", "latin": "Bacillariophyta", "note": "au microscope"},
+    {"dossier": "rayons/vivant/abysses", "id": "copepode", "source": "wp:en:Copepod", "nom": "Copépode, un petit crustacé du plancton", "latin": "Copepoda", "note": "groupe : copépodes"},
+
+    {"dossier": "rayons/vivant/champignons", "id": "champignon-de-paris", "source": "wp:en:Agaricus bisporus", "nom": "Champignon de Paris", "latin": "Agaricus bisporus", "note": ""},
+    {"dossier": "rayons/vivant/champignons", "id": "bouleau", "source": "wp:en:Betula pendula", "nom": "Un bouleau", "latin": "Betula pendula", "note": "genre Betula ; l'espèce de l'étude n'est pas dite ici"},
+    {"dossier": "rayons/vivant/champignons", "id": "douglas", "source": "wp:en:Pseudotsuga menziesii", "nom": "Douglas", "latin": "Pseudotsuga menziesii", "note": ""},
+    {"dossier": "rayons/vivant/champignons", "id": "taupe", "source": "wp:en:European mole", "nom": "Taupe d'Europe", "latin": "Talpa europaea", "note": ""},
+    {"dossier": "rayons/vivant/champignons", "id": "ver-de-terre", "source": "wp:en:Lumbricus terrestris", "nom": "Ver de terre", "latin": "Lumbricus terrestris", "note": "une espèce de ver de terre parmi d'autres"},
+    {"dossier": "rayons/vivant/champignons", "id": "cloporte", "source": "wp:en:Oniscus asellus", "nom": "Cloporte", "latin": "Oniscus asellus", "note": "une espèce de cloporte parmi d'autres"},
+    {"dossier": "rayons/vivant/champignons", "id": "cypres-chauve", "source": "wp:en:Taxodium distichum", "nom": "Cyprès chauve", "latin": "Taxodium distichum", "note": ""},
+    {"dossier": "rayons/vivant/champignons", "id": "chene", "source": "wp:en:Quercus robur", "nom": "Un chêne", "latin": "Quercus robur", "note": "genre Quercus ; l'espèce du chêne de Windsor n'est pas dite"},
+    {"dossier": "rayons/vivant/champignons", "id": "hetre", "source": "wp:en:Fagus sylvatica", "nom": "Un hêtre", "latin": "Fagus sylvatica", "note": "genre Fagus"},
+    {"dossier": "rayons/vivant/champignons", "id": "lucane", "source": "wp:en:Lucanus cervus", "nom": "Lucane cerf-volant, un scarabée", "latin": "Lucanus cervus", "note": ""},
+    {"dossier": "rayons/vivant/champignons", "id": "lapin", "source": "wp:en:European rabbit", "nom": "Lapin de garenne", "latin": "Oryctolagus cuniculus", "note": ""},
+    {"dossier": "rayons/vivant/champignons", "id": "catathelasma", "source": "wp:en:Catathelasma imperiale", "nom": "Catathelasma imperiale", "latin": "Catathelasma imperiale", "note": ""},
+    {"dossier": "rayons/vivant/champignons", "id": "fourmi-charpentiere", "source": "File:Carpenter ant(Camponotus sp) 8395.jpg", "nom": "Une fourmi charpentière", "latin": "Camponotus", "note": "genre Camponotus ; pas forcément une espèce visée par le champignon"},
+    {"dossier": "rayons/vivant/champignons", "id": "ver-a-soie", "source": "wp:en:Bombyx mori", "nom": "Ver à soie", "latin": "Bombyx mori", "note": "ici les papillons adultes ; le « ver » est leur chenille"},
+    {"dossier": "rayons/vivant/champignons", "id": "puceron", "source": "wp:en:Aphid", "nom": "Un puceron", "latin": "Aphidoidea", "note": "groupe des pucerons"},
+    {"dossier": "rayons/vivant/champignons", "id": "thrips", "source": "wp:en:Thrips", "nom": "Un thrips", "latin": "Thysanoptera", "note": "groupe des thrips"},
+    {"dossier": "rayons/vivant/champignons", "id": "termite", "source": "wp:en:Termite", "nom": "Des termites", "latin": "Isoptera", "note": "groupe des termites"},
+    {"dossier": "rayons/vivant/champignons", "id": "oronge", "source": "wp:en:Amanita caesarea", "nom": "Oronge (amanite des Césars)", "latin": "Amanita caesarea", "note": ""},
+    {"dossier": "rayons/vivant/champignons", "id": "volvaire", "source": "wp:en:Volvariella", "nom": "Une volvaire", "latin": "Volvariella", "note": "genre Volvariella"},
+    {"dossier": "rayons/vivant/champignons", "id": "agaric", "source": "wp:en:Agaricus campestris", "nom": "Un agaric", "latin": "Agaricus campestris", "note": "genre Agaricus"},
+    {"dossier": "rayons/vivant/champignons", "id": "vesse-de-loup", "source": "wp:en:Lycoperdon perlatum", "nom": "Une vesse-de-loup", "latin": "Lycoperdon perlatum", "note": "une espèce de vesse-de-loup parmi d'autres"},
+    {"dossier": "rayons/vivant/champignons", "id": "hanneton", "source": "wp:en:Common cockchafer", "nom": "Hanneton, un scarabée", "latin": "Melolontha melolontha", "note": ""},
+    {"dossier": "rayons/vivant/champignons", "id": "crabe", "source": "wp:en:Cancer pagurus", "nom": "Tourteau, un crustacé", "latin": "Cancer pagurus", "note": ""},
+
+    {"dossier": "rayons/vivant/commun", "id": "archee", "source": "wp:en:Halobacterium salinarum", "nom": "Une archée", "latin": "Halobacterium salinarum", "note": "au microscope"},
+    {"dossier": "rayons/vivant/commun", "id": "spores-amanite", "source": "File:Amanita muscaria spores.jpg", "nom": "Spores d'amanite tue-mouches", "latin": "Amanita muscaria", "note": "au microscope"},
+
+    {"dossier": "rayons/labyrinthes", "id": "souris", "source": "wp:en:House mouse", "nom": "Souris domestique", "latin": "Mus musculus", "note": ""},
+    {"dossier": "rayons/labyrinthes", "id": "minotaure", "source": "File:Kylix Theseus Minotauros Louvre F83.jpg", "nom": "Thésée et le Minotaure", "latin": "", "note": "œuvre d'art, pas une photo : le Minotaure est un monstre de légende"},
+
+    {"dossier": "rayons/atomes", "id": "vache", "source": "wp:en:Cattle", "nom": "Une vache", "latin": "Bos taurus", "note": ""},
+    {"dossier": "rayons/atomes", "id": "corail", "source": "wp:en:Coral", "nom": "Des coraux", "latin": "Anthozoa", "note": "plusieurs espèces"},
+    {"dossier": "rayons/atomes", "id": "algues", "source": "wp:en:Kelp", "nom": "Des algues brunes (laminaires)", "latin": "Laminariales", "note": "une famille d'algues parmi d'autres"},
+    {"dossier": "rayons/atomes", "id": "chauve-souris", "source": "wp:en:Bat", "nom": "Une chauve-souris", "latin": "Chiroptera", "note": "une espèce parmi d'autres"}
+  ]
+}

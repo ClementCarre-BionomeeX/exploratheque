@@ -2,7 +2,7 @@
 // et la chimie de la lumière vivante.
 import { el, hasardGraine } from '../../../commun/outils.js';
 import { F, lumiereTotale, nb } from '../abysses/abysses-calculs.js';
-import { choix, photoEspece, sources } from '../abysses/abysses-ui.js';
+import { choix, photoEspece, sources, vig } from '../abysses/abysses-ui.js';
 
 const L = 600, H = 380; // taille logique du dessin
 // Jeu « ombre » : profondeurs proposées et tolérance du prédateur (règle du jeu)
@@ -187,7 +187,7 @@ export default {
   pages: [
     {
       chapitre: 'Des lumières', titre: 'Trois animaux sur quatre',
-      texte: () => `<p>Des chercheurs ont filmé la mer au large de la Californie pendant <b>${F('biolum_annees')} ans</b>, avec des robots sous-marins, de la surface jusqu'à ${nb(F('biolum_profondeur_etude'))} m. Ils ont regardé plus de ${nb(F('biolum_observations'))} animaux.</p>
+      texte: () => `${vig('meduse-atolla')}<p>Des chercheurs ont filmé la mer au large de la Californie pendant <b>${F('biolum_annees')} ans</b>, avec des robots sous-marins, de la surface jusqu'à ${nb(F('biolum_profondeur_etude'))} m. Ils ont regardé plus de ${nb(F('biolum_observations'))} animaux.</p>
         <p>Résultat : <b>${F('biolum_part')} %</b> des animaux observés savent faire de la lumière ! Presque trois sur quatre. Chez les méduses et leurs cousins, c'est plus de ${F('biolum_cnidaires')} %. Et cette part est à peu près <b>la même à toutes les profondeurs</b>.</p>
         <p>Plus de ${F('biolum_poissons')} % des poissons des profondeurs brillent. Et la lumière vivante est apparue <b>au moins ${F('biolum_fois')} fois</b> chez des êtres vivants différents : c'est une invention que la vie a refaite encore et encore.</p>
         <p class="aby-note">Mot savant : la <i>bioluminescence</i> (« lumière du vivant »).</p>`,
@@ -195,7 +195,7 @@ export default {
     },
     {
       chapitre: 'Des lumières', titre: 'La chimie de la lumière vivante',
-      texte: () => `<p>Comment un animal fait-il de la lumière sans pile ni ampoule ? Avec une <b>réaction chimique</b> :</p>
+      texte: () => `${vig('baudroie-abyssale')}<p>Comment un animal fait-il de la lumière sans pile ni ampoule ? Avec une <b>réaction chimique</b> :</p>
         <div class="equation">luciférine + oxygène → lumière<br><small>(aidée par la luciférase)</small></div>
         <ul><li>La <span class="mot" data-def="Du latin lucifer, « qui porte la lumière ». Une molécule qui brille quand elle se combine avec l'oxygène.">luciférine</span> est le « carburant ».</li>
         <li>L'<b>oxygène</b> est le même que celui qu'on respire.</li>

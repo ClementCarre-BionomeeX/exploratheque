@@ -1,8 +1,9 @@
 // Livre « Les recycleurs de la forêt » : simulation accélérée d'une souche, d'une branche et de la litière qui se
 // décomposent au fil des années, avec ou sans champignons et bactéries ; ce qui arriverait sans eux.
 import { el, nombre } from '../../../commun/outils.js';
-import { preparer, photo, RAPPEL, bouton } from '../champignons/champignons.js';
+import { preparer, photo, RAPPEL, bouton, vig, vigRangee } from '../champignons/champignons.js';
 import { masseRestante, demiVieChaleur } from '../champignons/modeles.js';
+import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
 
 // RÉGLAGES DU JEU (pas des mesures) : demi-vies en années, choisies dans les ordres de grandeur des sources
 // (litière : quelques mois à plusieurs années ; grosses pièces de bois : plusieurs siècles).
@@ -33,6 +34,13 @@ export default {
     const compteur = el('div', { class: 'ch-compteur' });
     const jauges = el('div', {});
     const reglages = el('div', { class: 'rangee' });
+    const lecture = zoneLecture('Touche une ligne pour lire ce qui reste en phrase.');
+    const lire = commentLire('decomposeurs-jauges', 'le dessin et les barres', [
+      'Le dessin est un coin de forêt <b>vu de côté</b> : une souche, une branche, des aiguilles de pin et la couche de feuilles mortes (la litière). Ce n\'est pas à l\'échelle.',
+      'Le compteur « Année » dit combien d\'années ont passé depuis le début. ▶ fait avancer le temps en accéléré.',
+      'Sous le dessin, chaque <b>barre</b> montre ce qui reste d\'un objet : barre pleine = <b>100 %</b>, l\'objet entier comme au début ; barre à moitié = la moitié a été mangée. Le pourcentage est écrit à droite.',
+      'Pour les feuilles, on compte plutôt l\'<b>épaisseur de la litière</b>, en « couches » : 1 couche = les feuilles tombées en un automne.',
+      'Les vitesses sont des <b>réglages du jeu</b> choisis dans les ordres de grandeur des sources, pas des mesures exactes.']);
 
     /** Épaisseur de la litière (en « couches » d'une année de feuilles) : chaque automne une couche tombe, puis fond */
     S.litiere = (annees) => {
@@ -77,12 +85,16 @@ export default {
       compteur.textContent = `Année ${nombre(S.annee, 1)}`;
       jauges.replaceChildren(...OBJETS.filter((o) => S.objets.includes(o.id)).map((o) => {
         const r = o.id === 'feuilles' ? null : S.reste(o);
-        return el('div', { class: 'rangee', style: { gap: '.4em', margin: '.15em 0' } },
+        const an = nombre(S.annee, 1);
+        const phrase = o.id === 'feuilles'
+          ? `Année ${an} : la litière fait environ <b>${nombre(lit, 1)} couche(s)</b> de feuilles d'un automne${S.automnes ? ' (une nouvelle couche tombe chaque automne, et les anciennes fondent)' : ''}.`
+          : `Année ${an} : il reste <b>${Math.round(r * 100)} %</b> ${{ aiguilles: 'des aiguilles de pin', branche: 'de la branche', souche: 'de la souche' }[o.id]}${r >= 0.995 ? ' : presque rien n\'a encore été mangé' : r <= 0.005 ? ' : presque tout a disparu' : `, donc ${100 - Math.round(r * 100)} % ont été mangés`}.`;
+        return lisible(el('div', { class: 'rangee', style: { gap: '.4em', margin: '.15em 0' } },
           el('span', { style: { minWidth: '190px' } }, `${o.emoji} ${o.nom}`),
           o.id === 'feuilles'
             ? el('span', { class: 'pastille' }, `litière : ${nombre(lit, 1)} couche(s) d'une année`)
             : el('div', { class: 'ch-jauge', style: { flex: '1', minWidth: '120px' } }, el('span', { style: { width: `${Math.round(r * 100)}%`, background: '#8a5a33' } })),
-          o.id === 'feuilles' ? null : el('small', {}, `reste ${Math.round(r * 100)} %`));
+          o.id === 'feuilles' ? null : el('small', {}, `reste ${Math.round(r * 100)} %`)), phrase, lecture);
       }));
     }
 
@@ -116,7 +128,7 @@ export default {
       S.stop();
       Object.assign(S, { annee: 0, champignons: true, bacteries: true, chaleur: 0, automnes: true, objets: OBJETS.map((o) => o.id) }, reglage);
       app.vider(); app.titre('Un coin de forêt, en accéléré');
-      app.scene.append(toile, compteur, jauges, reglages);
+      app.scene.append(lire, toile, compteur, jauges, lecture, reglages);
       app.outils.append(bouton('▶ 10 ans', () => S.jouer(S.annee + 10, 0.05), { classe: 'vert' }), bouton('⏩ 100 ans', () => S.jouer(S.annee + 100, 0.4), { classe: 'vert' }),
         bouton('⏹ Pause', () => S.stop()), bouton('↺ Année 0', () => { S.stop(); S.annee = 0; dessiner(); }));
       majReglages(); dessiner();
@@ -130,7 +142,7 @@ export default {
       texte: `<p>Chaque automne, les arbres perdent des tonnes de feuilles. Des branches tombent, des arbres meurent. Où passe tout ce bois et toutes ces feuilles ?</p>
         <p>Ils sont <b>mangés</b> par des êtres vivants : des petites bêtes (vers de terre, cloportes…), des <b>bactéries</b>… et surtout des <b>champignons</b>, qui sont les principaux <span class="mot" data-def="Un être vivant qui se nourrit de matière morte et la défait en petits morceaux.">décomposeurs</span>.</p>
         <p>En décomposant, ils rendent à la nature du gaz carbonique, de l'eau, des éléments nutritifs (que les plantes réutilisent) et de l'<span class="mot" data-def="La terre sombre et riche qui se forme quand les feuilles et le bois se décomposent.">humus</span>.</p>
-        ${RAPPEL}`,
+        ${vig('ver-de-terre', 'cloporte')}${RAPPEL}`,
       entree(app) {
         app.sim.stop(); app.vider(); app.titre('Du bois mangé par des champignons');
         app.scene.append(el('div', { class: 'ch-photos' }, photo('bois-pourri', 'Du bois attaqué par un champignon (pourriture brune) : il se casse en petits cubes.'), photo('ganoderme', 'Un ganoderme : un champignon qui vit dans le bois des arbres vivants et morts.')));
@@ -138,7 +150,7 @@ export default {
     },
     {
       chapitre: 'Recycler', titre: 'Combien de temps pour disparaître ?',
-      texte: `<p>Tout ne disparaît pas à la même vitesse :</p>
+      texte: `${vig('cypres-chauve')}<p>Tout ne disparaît pas à la même vitesse :</p>
         <ul><li>la <b>litière</b> (les feuilles mortes) devient de l'humus en <b>quelques mois</b> (sous les feuillus) à <b>plusieurs années</b> (sous les résineux) ;</li>
         <li>dans une étude, des feuilles se sont décomposées <b>6,2 à 10,9 fois</b> plus vite que du bois ;</li>
         <li>les <b>grosses pièces de bois mort</b> mettent <b>plusieurs siècles</b> ; du bois de cyprès chauve a mis jusqu'à <b>300 ans</b> à perdre la moitié de sa masse.</li></ul>
@@ -155,7 +167,7 @@ export default {
         <p>La chaleur compte : une grande étude a trouvé qu'avec <b>10 °C</b> de plus, le bois se décompose environ <b>2,6 fois</b> plus vite. Dans une forêt tropicale sèche, la litière a perdu la moitié de sa masse en environ <b>3 mois</b>.</p>
         <p>À Windsor (en Angleterre), un tronc de chêne mort est resté debout plus de <b>55 ans</b>, alors qu'un hêtre voisin est tombé après <b>15 ans</b>.</p>
         <button class="montre" data-action="chaud">Montre-moi 100 ans avec 10 °C de plus</button>
-        ${RAPPEL}`,
+        ${vig('chene', 'hetre')}${RAPPEL}`,
       entree(app) { app.sim.installer(); },
       sortie(app) { app.sim.stop(); },
       actions: { chaud(app) { app.sim.installer({ chaleur: 10 }); app.sim.jouer(100, 0.4); } },
@@ -190,7 +202,7 @@ export default {
     },
     {
       chapitre: 'Sans eux ?', titre: 'Le bois mort, plein de vie',
-      texte: `<p>Un arbre mort n'est pas un déchet : c'est une maison et un garde-manger.</p>
+      texte: `${vig('lucane')}<p>Un arbre mort n'est pas un déchet : c'est une maison et un garde-manger.</p>
         <ul><li>En France, le bois mort abrite près de <b>25 %</b> de la biodiversité des forêts (champignons, insectes, bactéries…).</li>
         <li>Dans une forêt tempérée en bonne santé, le bois mort peut faire jusqu'à <b>30 %</b> de tout le bois.</li>
         <li>Certains champignons y restent très longtemps : l'armillaire peut rester vivante <b>50 ans</b> dans une souche.</li></ul>

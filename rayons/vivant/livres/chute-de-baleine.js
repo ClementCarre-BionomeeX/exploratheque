@@ -2,7 +2,8 @@
 // Durées : les plus longues observées pour chaque étape (Wikipédia « Whale fall »), mises bout à bout.
 import { el } from '../../../commun/outils.js';
 import { F, nb } from '../abysses/abysses-calculs.js';
-import { carteEspece, photoLivre, photoEspece, sources } from '../abysses/abysses-ui.js';
+import { carteEspece, photoLivre, photoEspece, sources, vig, vigRangee } from '../abysses/abysses-ui.js';
+import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
 
 const AN = 365.25;
 /** Les étapes, mises bout à bout avec leurs durées maximales (en jours) */
@@ -58,13 +59,20 @@ function monter(zone, livre) {
   const cur = el('input', { type: 'range', min: 0, max: 1000, value: Math.round(posDe(etat.t) * 1000), style: { width: '100%' }, oninput: () => poser(tDe(cur.value / 1000)) });
   const lecture = el('div', { class: 'aby-thermo' });
   const qui = el('div', {});
-  zone.append(el('div', { class: 'titre-appli' }, 'Une baleine au fond'), dessin, lecture, cur, frise, qui,
+  const lu = zoneLecture('Touche une étape de la frise pour lire quand elle commence et quand elle finit.');
+  const lire = commentLire('baleine-frise', 'la frise du temps', [
+    'La frise se lit de <b>gauche à droite</b> : à gauche, le jour où la baleine touche le fond ; à droite, 150 ans plus tard.',
+    'Les repères en dessous (1 jour, 1 mois, 1 an, 10 ans, 100 ans) ne sont <b>pas espacés régulièrement</b> : d\'un repère au suivant, le temps est à peu près <b>multiplié par 10</b> (1 mois, c\'est environ 30 jours). C\'est pour faire tenir dans la même frise une étape de quelques mois et une étape de 50 ans.',
+    'Chaque bande de couleur est une <b>étape</b>, avec sa durée la plus longue observée. Touche-la pour lire ses dates.',
+    'Le <b>trait rouge</b> est le moment choisi avec le curseur ; le dessin au-dessus montre la carcasse à ce moment-là.']);
+  zone.append(el('div', { class: 'titre-appli' }, 'Une baleine au fond'), dessin, lecture, lire, cur, frise, lu, qui,
     el('p', { class: 'aby-note' }, 'Frise : chaque étape avec sa durée la plus longue observée, mises bout à bout. Souvent, ça va plus vite. L\'échelle du temps se resserre vers la droite (chaque trait = 10 fois plus long).'),
     sources('baleine_etape1_max', 'baleine_etape2_max', 'baleine_etape3_min', 'baleine_recif'));
   const E = etapes();
   for (const e of E) {
     const a = posDe(e.debut) * 100, b = Math.min(100, posDe(e.fin) * 100);
-    frise.append(el('div', { class: 'etape', style: { left: `${a}%`, width: `${b - a}%`, top: `${(e.n % 2) * 26}px`, background: e.couleur }, title: e.nom }, `${e.n}. ${e.nom}`));
+    const phrase = `Étape ${e.n}, <b>${e.nom}</b> : elle commence ${e.debut < 1 ? 'dès que la baleine touche le fond' : `environ ${texteDuree(e.debut)} après la chute`} et ${e.fin === Infinity ? 'on ne sait pas quand elle finit (la frise s\'arrête à 150 ans)' : `peut durer jusqu'à ${texteDuree(e.fin)} après la chute`}.`;
+    frise.append(lisible(el('div', { class: 'etape', style: { left: `${a}%`, width: `${b - a}%`, top: `${(e.n % 2) * 26}px`, background: e.couleur }, title: e.nom }, `${e.n}. ${e.nom}`), phrase, lu));
   }
   const marque = el('div', { class: 'curseur-frise' });
   frise.append(marque);
@@ -79,7 +87,9 @@ function monter(zone, livre) {
     marque.style.left = `${posDe(etat.t) * 100}%`;
     lecture.textContent = `⏱ ${texteDuree(etat.t)} après la chute`;
     qui.replaceChildren(el('div', { class: 'aby-chaine' }, el('span', {}, 'Qui est là ?'), ...e.qui.map((q) => el('b', {}, q))),
-      ...(e.n === 2 ? [carteEspece('osedax', { faits: 2 })] : []));
+      ...(e.n === 2 ? [carteEspece('osedax', { faits: 2 })] : []),
+      ...(e.n === 1 ? [el('div', { html: vigRangee('myxine', 'requin-dormeur', { id: 'hirondellea', nom: 'Un amphipode', note: "ici un amphipode des grandes fosses (Hirondellea gigas) : il en existe beaucoup d'espèces" }) })] : []),
+      ...(e.n === 3 ? [el('div', { html: vigRangee('moules-profondes') })] : []));
     livre.signaler('temps', { t: etat.t, etape: e.n });
   }
   const app = { etat, poser, annees: (a) => poser(a * AN) };
@@ -106,12 +116,12 @@ export default {
         <p>Cette étape dure de quelques mois jusqu'à <b>${String(F('baleine_etape1_max')).replace('.', ',')} an</b>.</p>
         <div class="encadre defi">Une femelle cachalot pèse environ ${F('cachalot_femelle')} tonnes. À ${F('baleine_mange_min')} kg par jour, combien de jours pour tout manger ? Et à ${F('baleine_mange_max')} kg par jour ?</div>
         <div data-quand="etape2" class="cache"><p>Réponse : ${nb(F('cachalot_femelle') * 1000)} ÷ ${F('baleine_mange_min')} = ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_min')))} jours, et ${nb(F('cachalot_femelle') * 1000)} ÷ ${F('baleine_mange_max')} = ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_max')))} jours : entre ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_max')) / 30.44)} et ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_min')) / 30.44)} mois environ (un peu moins, car les os ne sont pas mangés par eux). Ça colle avec la durée de l'étape 1 !</p></div>
-        <button class="montre" data-action="aller" data-ans="0.3">Montre-moi après 4 mois</button>`,
+        <button class="montre" data-action="aller" data-ans="0.3">Montre-moi après 4 mois</button>${vig('myxine', 'requin-dormeur', { id: 'hirondellea', nom: 'Un amphipode', note: "ici un amphipode des grandes fosses (Hirondellea gigas) : il en existe beaucoup d'espèces" })}`,
       quand: { temps(d, livre) { if (d.etape >= 2) livre.signaler('etape2'); } },
     },
     {
       chapitre: 'Les étapes', titre: 'Étape 2 : les opportunistes',
-      texte: () => `<p>La chair est partie, mais les os et la vase autour sont pleins de restes. Arrivent les <b>opportunistes</b> : des vers, des crustacés… et un ver incroyable, l'<b>Osedax</b>, le « mangeur d'os ».</p>
+      texte: () => `${vig('baleine-grise')}<p>La chair est partie, mais les os et la vase autour sont pleins de restes. Arrivent les <b>opportunistes</b> : des vers, des crustacés… et un ver incroyable, l'<b>Osedax</b>, le « mangeur d'os ».</p>
         <p>Il n'a ni bouche ni intestin ! Ses « racines » percent l'os avec de l'<b>acide</b>, et des bactéries digèrent pour lui. Il a été découvert en 2002 sur une baleine grise, à ${nb(2893)} m.</p>
         <p>Cette étape peut durer jusqu'à <b>${String(F('baleine_etape2_max')).replace('.', ',')} ans</b>.</p>
         <button class="montre" data-action="aller" data-ans="3">Montre-moi après 3 ans</button>`,
@@ -119,7 +129,7 @@ export default {
     },
     {
       chapitre: 'Les étapes', titre: 'Étape 3 : les bactéries du soufre',
-      texte: () => `<p>Les os d'une baleine sont pleins de <b>graisse</b> : ${F('baleine_lipides_min')} à ${F('baleine_lipides_max')} % du poids de l'animal. Des bactéries la mangent lentement, sans oxygène, et rejettent du <b>sulfure d'hydrogène</b>, le même gaz qu'aux <a href="livre.html?l=vivant/sources-chaudes">sources chaudes</a>.</p>
+      texte: () => `${vig('moules-profondes')}<p>Les os d'une baleine sont pleins de <b>graisse</b> : ${F('baleine_lipides_min')} à ${F('baleine_lipides_max')} % du poids de l'animal. Des bactéries la mangent lentement, sans oxygène, et rejettent du <b>sulfure d'hydrogène</b>, le même gaz qu'aux <a href="livre.html?l=vivant/sources-chaudes">sources chaudes</a>.</p>
         <p>D'autres bactéries s'en servent pour fabriquer leur nourriture (la chimiosynthèse). Elles forment des tapis blancs, que broutent des moules, des palourdes, des patelles et des escargots.</p>
         <p>Cette étape est la plus longue : de <b>${F('baleine_etape3_min')} à peut-être ${F('baleine_etape3_max')} ans</b> !</p>
         <button class="montre" data-action="aller" data-ans="30">Montre-moi après 30 ans</button>`,
