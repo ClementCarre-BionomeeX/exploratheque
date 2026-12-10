@@ -27,7 +27,7 @@ function tableau(app, livre) {
 // ---------- Une course de chute ----------
 /** Deux (ou trois) objets lâchés ensemble de h mètres ; animation au ralenti ×(ralenti) */
 function course(app, objets, h, { ralenti = 3, quand } = {}) {
-  const W = 120 * objets.length + 40, Hpx = 300, haut = 30, bas = 270;
+  const W = 120 * objets.length + 40, Hpx = 300, haut = 46, bas = 270;
   const S = s('svg', { class: 'dessin-sci graphe-sci course-sci', viewBox: `0 0 ${W} ${Hpx}`, role: 'img', 'aria-label': 'des objets lâchés en même temps tombent jusqu\'au sol' });
   S.append(s('line', { x1: 10, x2: W - 10, y1: bas + 12, y2: bas + 12, class: 'sol-sci' }), s('text', { x: 12, y: 16, class: 'grad', texte: `lâchés de ${nombre(h, 1)} m (au ralenti)` }));
   const durees = objets.map((o) => C.chuteAvecAir(C.OBJETS[o], h));

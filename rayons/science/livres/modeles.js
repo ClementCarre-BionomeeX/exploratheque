@@ -191,7 +191,7 @@ function scarabees(app, livre) {
       G.couche.append(z);
       if (g <= etat.vus) G.couche.append(s('circle', { cx: G.X(g), cy: G.Y(compte[g]), r: 5, class: 'point-marron' }));
       const dbl = C.modeleDouble(g);
-      if (dbl > 1400 && g <= etat.vus && g % 2 === 0) G.couche.append(s('text', { x: G.X(g), y: G.Y(1400) + 12 + (g % 4 ? 12 : 0), 'text-anchor': 'middle', class: 'etiquette-sci rouge', texte: `▲${nombre(dbl, 0)}` }));
+      if (dbl > 1400 && g <= etat.vus && [10, 13, 16, 20].includes(g)) G.couche.append(s('text', { x: G.X(g), y: G.Y(1400) + 12 + (g % 2 || g === N ? 14 : 0), 'text-anchor': g === N ? 'end' : 'middle', class: 'etiquette-sci rouge', texte: `▲ ×2 dit ${nombre(dbl, 0)}` }));
     }
   }
   function toucher(g) {
