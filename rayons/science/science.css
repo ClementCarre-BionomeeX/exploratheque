@@ -1,2 +1,48 @@
 /* Styles du rayon Faire de la science */
 :root { --rayon-science: #3d4f7a; }
+
+/* ===== Planche METHODE (rayons/science/methode) : début ===== */
+.sci-source { font-size: .78em; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.sci-sources { font-size: .85em; color: var(--encre-douce); }
+.sci-photo { margin: .5em 0; }
+.sci-photo img { display: block; width: 100%; max-width: 420px; border-radius: 8px; box-shadow: var(--ombre); }
+.sci-photo figcaption { font-size: .8rem; color: var(--encre-douce); margin-top: .2em; }
+.sci-photo .credit { display: block; font-size: .72rem; }
+
+/* --- La machine mystère --- */
+.mt-app { max-width: 760px; margin: 0 auto; }
+.mt-oui { color: var(--bon); }
+.mt-non { color: var(--erreur); }
+.mt-nb { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mt-trio { display: inline-flex; gap: 2px; vertical-align: middle; }
+.mt-piece { display: inline-block; vertical-align: middle; }
+.mt-machine { background: linear-gradient(#3d4f7a, #2c3b5e); color: #fff; border-color: #1f2a44; }
+.mt-machine .titre-appli { color: #ffe9a8; }
+.mt-machine .mt-oui { color: #8fe3a8; }
+.mt-machine .mt-non { color: #ffb0a6; }
+.mt-exemple { font-size: .95rem; opacity: .95; }
+.mt-ecran { margin-top: .5em; min-height: 3em; border-radius: 10px; padding: .45em .7em; font-size: 1.35rem; font-weight: 800; background: #1a2338; border: 3px solid #56688f; display: flex; align-items: center; flex-wrap: wrap; gap: .3em; }
+.mt-ecran.attend { font-size: 1rem; font-weight: 600; color: #cfd8ea; }
+.mt-ecran.oui { border-color: #4fc27a; }
+.mt-ecran.non { border-color: #ff7b6b; }
+.mt-surprise { font-size: .9rem; background: #ffe9a8; color: #5e3a1f; border-radius: 6px; padding: 0 .4em; }
+.mt-entree { display: flex; flex-wrap: wrap; align-items: center; gap: .4em; margin: .3em 0 .5em; }
+.mt-champ { width: 5.2em; font-size: 1.4rem; font-weight: 800; text-align: center; min-height: 48px; }
+.mt-tiret { font-size: 1.4rem; font-weight: 800; color: var(--encre-douce); }
+.mt-slot { display: flex; flex-direction: column; align-items: center; gap: .2em; padding: .3em; border: 2px dashed var(--trait); border-radius: 10px; }
+.mt-case-piece { height: 48px; display: flex; align-items: center; }
+.mt-tester { flex: 1 1 14em; }
+.mt-compteurs { margin-top: .4em; font-size: .95rem; }
+.mt-historique { margin: .2em 0 0; padding-left: 2em; max-height: 18em; overflow: auto; }
+.mt-historique li { margin: .15em 0; }
+.mt-historique li.cherche-non { background: #efe3fa; border-radius: 6px; }
+.mt-liste-idees { list-style: none; margin: .3em 0 0; padding: 0; }
+.mt-liste-idees li { padding: .15em .3em; }
+.mt-liste-idees li.morte { color: var(--encre-douce); }
+.mt-choix { display: flex; flex-wrap: wrap; gap: .4em; margin-top: .4em; }
+.mt-choix .etiquette { flex-basis: 100%; }
+.mt-verdict { margin-top: .4em; border-radius: 8px; }
+.mt-verdict.bon { background: var(--bon-doux); padding: .4em .6em; }
+.mt-verdict.erreur { background: var(--attention-doux); padding: .4em .6em; }
+.mt-fait { font-weight: 800; color: var(--bon); }
+/* ===== Planche METHODE : fin ===== */
