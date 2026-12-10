@@ -226,7 +226,7 @@
   ]
  },
  {
-  "id": "limace-des-mariannes",
+  "id": "poisson-limace-des-mariannes",
   "nomFr": "Poisson-limace des Mariannes",
   "nomLatin": "Pseudoliparis swirei",
   "groupe": "poisson osseux (liparidé)",
@@ -242,23 +242,23 @@
   "mange": "De minuscules crustacés.",
   "valeurs": {
    "taille_m": {
-    "brut": "limace-des-mariannes.en",
+    "brut": "poisson-limace-des-mariannes.en",
     "citation": "reaches up to 28.8 cm (11.3 in) in standard length and 160 g (0.35 lb) in weight"
    },
    "poids_kg": {
-    "brut": "limace-des-mariannes.en",
+    "brut": "poisson-limace-des-mariannes.en",
     "citation": "reaches up to 28.8 cm (11.3 in) in standard length and 160 g (0.35 lb) in weight"
    },
    "profondeur_m": {
-    "brut": "limace-des-mariannes.en",
+    "brut": "poisson-limace-des-mariannes.en",
     "citation": "It is known from a depth range of 6,198–8,076 m"
    },
    "mange": {
-    "brut": "limace-des-mariannes.en",
+    "brut": "poisson-limace-des-mariannes.en",
     "citation": "feeding on tiny crustaceans"
    },
    "habitat": {
-    "brut": "limace-des-mariannes.en",
+    "brut": "poisson-limace-des-mariannes.en",
     "citation": "found at hadal depths in the Mariana Trench in the western Pacific Ocean"
    }
   },
@@ -266,21 +266,21 @@
    {
     "texte": "Un a été attrapé à 7 966 m de profondeur : c'est peut-être le record du poisson pêché le plus profond sur le fond de la mer.",
     "source": {
-     "brut": "limace-des-mariannes.en",
+     "brut": "poisson-limace-des-mariannes.en",
      "citation": "including a capture at 7,966 m (26,135 ft), which is possibly the record for a fish caught on the seafloor"
     }
    },
    {
     "texte": "Il est pâle, mou, et ressemble à un têtard. C'est pourtant le grand chasseur de son coin de fosse.",
     "source": {
-     "brut": "limace-des-mariannes.en",
+     "brut": "poisson-limace-des-mariannes.en",
      "citation": "It is apparently the top predator along certain stretches of the Mariana Trench"
     }
    },
    {
     "texte": "Ses œufs sont gros pour un si petit poisson : presque 1 cm.",
     "source": {
-     "brut": "limace-des-mariannes.en",
+     "brut": "poisson-limace-des-mariannes.en",
      "citation": "lay relatively large eggs that are almost 1 cm (0.4 in) in diameter"
     }
    }
@@ -419,7 +419,7 @@
   ]
  },
  {
-  "id": "riftia",
+  "id": "ver-geant-des-sources",
   "nomFr": "Ver géant des sources chaudes",
   "nomLatin": "Riftia pachyptila",
   "groupe": "annélide (ver tubicole)",
@@ -432,15 +432,15 @@
   "mange": "Rien ! L'adulte n'a ni bouche ni intestin : des bactéries qui vivent dans son corps fabriquent sa nourriture avec les produits chimiques de la source.",
   "valeurs": {
    "taille_m": {
-    "brut": "riftia.en",
+    "brut": "ver-geant-des-sources.en",
     "citation": "Riftia worms can reach a length of 3 m (9 ft 10 in)"
    },
    "habitat": {
-    "brut": "riftia.en",
+    "brut": "ver-geant-des-sources.en",
     "citation": "found clustered together in large colonies around deep-sea hydrothermal vents in the East Pacific Rise and the Galapagos Rift"
    },
    "mange": {
-    "brut": "riftia.en",
+    "brut": "ver-geant-des-sources.en",
     "citation": "Adult Riftia do not eat and have no mouth, digestive system or anus."
    }
   },
@@ -448,21 +448,21 @@
    {
     "texte": "Son panache rouge en haut du tube est rouge à cause de l'hémoglobine, la même chose qui rend notre sang rouge.",
     "source": {
-     "brut": "riftia.en",
+     "brut": "ver-geant-des-sources.en",
      "citation": "The plume is highly vascularised, and its red colour is due to the presence of hemoglobin."
     }
    },
    {
     "texte": "C'est l'invertébré marin qui grandit le plus vite : 1,5 m en moins de deux ans.",
     "source": {
-     "brut": "riftia.en",
+     "brut": "ver-geant-des-sources.en",
      "citation": "increase in length to 4.9 ft (1.5 m) in less than two years"
     }
    },
    {
     "texte": "On l'a rencontré pour la première fois en 1977, près des îles Galápagos.",
     "source": {
-     "brut": "riftia.en",
+     "brut": "ver-geant-des-sources.en",
      "citation": "pachyptila was first encountered in 1977 during an expedition to the hydrothermal vents on the floor of the Galápagos Rift."
     }
    }
@@ -475,7 +475,7 @@
   ]
  },
  {
-  "id": "dumbo",
+  "id": "pieuvre-dumbo",
   "nomFr": "Pieuvre Dumbo",
   "nomLatin": "Grimpoteuthis",
   "groupe": "mollusque céphalopode (pieuvre)",
@@ -491,19 +491,19 @@
   "mange": "De petites proies attrapées dans la toile entre ses bras (on ne l'a jamais vue manger : on le suppose d'après ses cousines).",
   "valeurs": {
    "taille_m": {
-    "brut": "dumbo.fr",
+    "brut": "pieuvre-dumbo.fr",
     "citation": "Les plus grosses espèces dépassent 20 cm."
    },
    "profondeur_m": {
-    "brut": "dumbo.en",
+    "brut": "pieuvre-dumbo.en",
     "citation": "living in the cold, abyssal depths ranging from 1,000–7,000 metres"
    },
    "mange": {
-    "brut": "dumbo.en",
+    "brut": "pieuvre-dumbo.en",
     "citation": "Feeding behavior has not been directly observed in Grimpoteuthis"
    },
    "habitat": {
-    "brut": "dumbo.en",
+    "brut": "pieuvre-dumbo.en",
     "citation": "Species of Grimpoteuthis are assumed to have a worldwide distribution"
    }
   },
@@ -511,21 +511,21 @@
    {
     "texte": "Elle nage en battant des deux nageoires au-dessus de sa tête, comme les oreilles de l'éléphant Dumbo.",
     "source": {
-     "brut": "dumbo.en",
+     "brut": "pieuvre-dumbo.en",
      "citation": "uses fin propulsion for movement"
     }
    },
    {
     "texte": "Ce sont les pieuvres qui vivent le plus profond : on en a vu à 6 957 m dans la fosse de Java en 2020.",
     "source": {
-     "brut": "dumbo.en",
+     "brut": "pieuvre-dumbo.en",
      "citation": "In 2020, Grimpoteuthis was spotted 6,957 metres (22,825 ft) deep in the Java Trench"
     }
    },
    {
     "texte": "Les bébés sortent de l'œuf déjà capables de se débrouiller seuls.",
     "source": {
-     "brut": "dumbo.en",
+     "brut": "pieuvre-dumbo.en",
      "citation": "Grimpoteuthis hatchlings emerge as \"fully competent\" juveniles"
     }
    }
@@ -1522,7 +1522,7 @@
   ]
  },
  {
-  "id": "armillaire",
+  "id": "armillaria-ostoyae",
   "nomFr": "Armillaire obscure",
   "nomLatin": "Armillaria ostoyae",
   "genre": "f",
@@ -1537,15 +1537,15 @@
   "mange": "Elle attaque le bois des arbres vivants (c'est un parasite) et continue sur le bois mort.",
   "valeurs": {
    "surface_km2": {
-    "brut": "armillaire.en",
+    "brut": "armillaria-ostoyae.en",
     "citation": "spanning an area of 3.5 square miles (2,200 acres; 9.1 km2)"
    },
    "mange": {
-    "brut": "armillaire.en",
+    "brut": "armillaria-ostoyae.en",
     "citation": "The mycelium invades the sapwood of trees"
    },
    "habitat": {
-    "brut": "armillaire.fr",
+    "brut": "armillaria-ostoyae.fr",
     "citation": "l'espèce est hautement pathogène chez un certain nombre de résineux à valeur commerciale"
    }
   },
@@ -1553,28 +1553,28 @@
    {
     "texte": "Une seule armillaire, en Oregon, s'étend sous la terre sur 9,1 km² : c'est peut-être le plus grand être vivant du monde !",
     "source": {
-     "brut": "armillaire.en",
+     "brut": "armillaria-ostoyae.en",
      "citation": "is one of the largest organisms on Earth, if not the largest living organism on Earth, by mass, area, and volume; it covers 3.5 square miles (2,200 acres; 9.1 km2)"
     }
    },
    {
     "texte": "Ce géant aurait environ 8 000 ans.",
     "source": {
-     "brut": "armillaire.en",
+     "brut": "armillaria-ostoyae.en",
      "citation": "This organism is estimated to be some 8,000 years old"
     }
    },
    {
     "texte": "Sous l'écorce, elle file comme des lacets noirs, les « rhizomorphes », pour passer d'un arbre à l'autre.",
     "source": {
-     "brut": "armillaire.en",
+     "brut": "armillaria-ostoyae.en",
      "citation": "in the form of black mycelial cord (rhizomorphs)"
     }
    },
    {
     "texte": "Une autre, dans le Michigan, a grandi depuis 2 500 ans à partir de spores venues du Canada.",
     "source": {
-     "brut": "armillaire.en",
+     "brut": "armillaria-ostoyae.en",
      "citation": "scientists determined that a 2,500-year old specimen of Armillaria ostoyae in northern Michigan, United States originated from spores of a parent fungus in Ontario, Canada"
     }
    }
@@ -1591,7 +1591,7 @@
   ]
  },
  {
-  "id": "ophiocordyceps",
+  "id": "ophiocordyceps-unilateralis",
   "nomFr": "Champignon des fourmis zombies",
   "nomLatin": "Ophiocordyceps unilateralis",
   "groupe": "champignon (ascomycète)",
@@ -1603,11 +1603,11 @@
   "mange": "Il pousse à l'intérieur d'une fourmi vivante et s'en nourrit : c'est un parasite.",
   "valeurs": {
    "habitat": {
-    "brut": "ophiocordyceps.en",
+    "brut": "ophiocordyceps-unilateralis.en",
     "citation": "Zombie ants, infected by the Ophiocordyceps unilateralis fungus, are predominantly found in tropical rainforests."
    },
    "mange": {
-    "brut": "ophiocordyceps.fr",
+    "brut": "ophiocordyceps-unilateralis.fr",
     "citation": "Ophiocordyceps unilateralis est un champignon entomopathogène parasitant les fourmis"
    }
   },
@@ -1615,28 +1615,28 @@
    {
     "texte": "La fourmi infectée quitte son nid, grimpe et mord la grosse nervure sous une feuille. Elle ne lâche plus : c'est la « morsure de la mort ».",
     "source": {
-     "brut": "ophiocordyceps.en",
+     "brut": "ophiocordyceps-unilateralis.en",
      "citation": "they then use their mandibles to attach themselves to a major vein on the underside of a leaf"
     }
    },
    {
     "texte": "Les fourmis se fixent en général à 26 cm au-dessus du sol, là où l'air est chaud et très humide : parfait pour le champignon.",
     "source": {
-     "brut": "ophiocordyceps.en",
+     "brut": "ophiocordyceps-unilateralis.en",
      "citation": "The ants generally clamp to a leaf's vein at a height of 26 cm above the forest floor"
     }
    },
    {
     "texte": "Ensuite, le champignon sort de la tête de la fourmi et lâche ses spores sur les fourmis qui passent dessous.",
     "source": {
-     "brut": "ophiocordyceps.fr",
+     "brut": "ophiocordyceps-unilateralis.fr",
      "citation": "quand les fructifications du champignon sortent de la tête de la fourmi en la faisant éclater"
     }
    },
    {
     "texte": "Une feuille fossile vieille de 48 millions d'années porte déjà des marques de morsures pareilles.",
     "source": {
-     "brut": "ophiocordyceps.en",
+     "brut": "ophiocordyceps-unilateralis.en",
      "citation": "A search of plant-fossil databases revealed similar marks on a fossil leaf from the Messel Pit, which is 48 million years old."
     }
    }
@@ -1834,7 +1834,7 @@
   ]
  },
  {
-  "id": "faux-mousseron",
+  "id": "marasme-des-oreades",
   "nomFr": "Marasme des Oréades",
   "nomLatin": "Marasmius oreades",
   "groupe": "champignon (basidiomycète, à lamelles)",
@@ -1848,15 +1848,15 @@
   "mange": "Il pousse dans l'herbe (espèce « graminicole ») en décomposant la matière morte du sol.",
   "valeurs": {
    "taille_m": {
-    "brut": "faux-mousseron.fr",
+    "brut": "marasme-des-oreades.fr",
     "citation": "Son chapeau mesure de 2 à 6 cm"
    },
    "habitat": {
-    "brut": "faux-mousseron.fr",
+    "brut": "marasme-des-oreades.fr",
     "citation": "dans les clairières, prairies, voire pelouses, et au bord des chemins"
    },
    "mange": {
-    "brut": "faux-mousseron.fr",
+    "brut": "marasme-des-oreades.fr",
     "citation": "Cette espèce graminicole pousse dans les mêmes milieux que Marasmius oreades"
    }
   },
@@ -1864,28 +1864,28 @@
    {
     "texte": "Il pousse presque toujours en cercle : les fameux « ronds de sorcières » dans l'herbe.",
     "source": {
-     "brut": "faux-mousseron.fr",
+     "brut": "marasme-des-oreades.fr",
      "citation": "Espèce commune poussant presque exclusivement en rond de sorcière"
     }
    },
    {
     "texte": "Complètement séché, il peut « revivre » quand il est mouillé, grâce à un sucre spécial, le tréhalose, et refaire des spores.",
     "source": {
-     "brut": "faux-mousseron.en",
+     "brut": "marasme-des-oreades.en",
      "citation": "When exposed to water after being completely dried out, the trehalose is digested as the cells completely revive"
     }
    },
    {
     "texte": "Son pied est si coriace qu'on peut le tordre sans le casser.",
     "source": {
-     "brut": "faux-mousseron.fr",
+     "brut": "marasme-des-oreades.fr",
      "citation": "elle est caractérisée par son pied résistant à la torsion"
     }
    },
    {
     "texte": "Il ressemble à des champignons toxiques (clitocybes, inocybes) : en Allemagne, plus de 20 intoxications ont été rapportées à cause d'une confusion.",
     "source": {
-     "brut": "faux-mousseron.fr",
+     "brut": "marasme-des-oreades.fr",
      "citation": "En Allemagne, plus de 20 cas d'intoxications ont été rapportés en lien avec cette confusion."
     }
    }

@@ -125,7 +125,7 @@ export default {
     {
       chapitre: 'Géant', titre: 'Bonus : le champignon géant',
       texte: () => {
-        const a = objet('armillaire');
+        const a = objet('armillaria-ostoyae');
         return `<p>Le plus grand être vivant n'est ni une baleine ni un arbre : c'est peut-être un <b>champignon</b>, l'armillaire, qui s'étend sous la terre d'une forêt de l'Oregon.</p>
 ${a ? `<ul>${ligneObjet(a)}</ul>` : ''}
 <p>On ne voit presque rien de lui : seulement quelques champignons en surface. Le reste est un réseau de filaments sous le sol.</p>

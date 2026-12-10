@@ -2,12 +2,13 @@
 // Gauche : l'espèce racontée en petites étapes. Droite : la fiche (photo, taille comparée, profondeur, faits sourcés).
 import { el, echapper } from '../../../commun/outils.js';
 import {
-  chargerEspeces, adresseFiche, adresseLivre, longueur, masse, profondeurTexte, lienSource, photo, placeDansArbre, pastille, le,
+  chargerEspeces, adresseFiche, adresseLivre, longueur, masse, profondeurTexte, lienSource, photo, placeDansArbre, pastille, le, Le, du,
 } from '../commun/especes.js';
 import { comparaison, REPERES_TAILLE, jaugeProfondeur, tailleEnfant } from '../commun/dessins.js';
 
 const ESPECES = await chargerEspeces();
 const idDemande = new URLSearchParams(location.search).get('id');
+const INCONNU = !ESPECES.some((x) => x.id === idDemande);
 const I = Math.max(0, ESPECES.findIndex((x) => x.id === idDemande));
 const E = ESPECES[I];
 const PREC = ESPECES[(I - 1 + ESPECES.length) % ESPECES.length];
@@ -16,7 +17,6 @@ const COUSINS = ESPECES.filter((x) => x.branche === E.branche && x.id !== E.id);
 const ARBRE = placeDansArbre(E);
 const ADRESSE_ARBRE = adresseLivre('vivant/arbre-du-vivant');
 const ADRESSE_GALERIE = adresseLivre('vivant/fiches-especes');
-const Le = (e) => { const t = le(e); return t.charAt(0).toUpperCase() + t.slice(1); };
 const v = (cle) => (E.valeurs && E.valeurs[cle]) || null;
 const src = (cle) => (v(cle) ? ` <small class="vv-source">(source : ${lienSource(v(cle), { court: true })})</small>` : '');
 const RANGS = [['regne', 'règne'], ['embranchement', 'embranchement'], ['classe', 'classe'], ['ordre', 'ordre'], ['famille', 'famille']];
@@ -64,14 +64,14 @@ function construire(zone, livre) {
   const sTaille = section('taille', '📏 Sa taille comparée',
     E.taille_m ? [boutonsRepere, boiteComparaison,
       el('p', { class: 'etiquette' }, 'Ta taille : ', ta, ' cm (mesure-toi contre un mur avec un adulte !)'),
-      el('p', { class: 'vv-petit', html: `Taille de ${echapper(le(E))} : ${longueur(E.taille_m)}${E.tailleMesure ? `, ${echapper(E.tailleMesure)}` : ''}.${src('taille_m')}` })]
+      el('p', { class: 'vv-petit', html: `Taille ${echapper(du(E))} : ${longueur(E.taille_m)}${E.tailleMesure ? `, ${echapper(E.tailleMesure)}` : ''}.${src('taille_m')}` })]
       : E.surface_km2 ? el('p', { html: `On ne la mesure pas en longueur : sous la terre, sa colonie couvre <b>${String(E.surface_km2).replace('.', ',')} km²</b>, autant qu'un carré d'environ ${longueur(Math.sqrt(E.surface_km2) * 1000)} de côté.${src('surface_km2')}` })
         : el('p', {}, 'Notre source ne donne pas sa taille : on ne la dessine pas plutôt que d\'inventer.'));
 
   // Où il vit
   const sHabitat = section('habitat', '🧭 Où vit-il ?',
     el('p', { html: `${echapper(E.habitat || 'La source ne le dit pas.')}${src('habitat')}` }),
-    E.profondeur_m ? el('div', {}, jaugeProfondeur([E]), el('p', { class: 'vv-petit', html: `On l'a trouvé ${profondeurTexte(E.profondeur_m)}.${src('profondeur_m')}` })) : null);
+    E.profondeur_m ? el('div', {}, jaugeProfondeur([E]), el('p', { class: 'vv-petit', html: `Profondeur : ${profondeurTexte(E.profondeur_m)}.${src('profondeur_m')}` })) : null);
 
   const sMange = section('mange', '🍽️ Ce qu\'il mange', el('p', { html: `${echapper(E.mange || 'La source ne le dit pas.')}${src('mange')}` }));
 
@@ -117,7 +117,7 @@ function sourcesDistinctes() {
 }
 
 const nbFaits = E.faits.length;
-export default {
+const LIVRE = {
   titre: E.nomFr,
   sousTitre: E.nomLatin,
   monter: construire,
@@ -128,7 +128,7 @@ export default {
   pages: [
     {
       chapitre: 'Qui ?', titre: `${E.nomFr}`,
-      texte: () => `<p>${echapper(Le(E))} s'appelle aussi <i>${echapper(E.nomLatin)}</i> : c'est son <span class="mot" data-def="Un nom en latin, le même dans toutes les langues du monde. Le premier mot est le genre (la petite famille), le second l'espèce.">nom scientifique</span>.</p>
+      texte: () => `<p>Le nom scientifique ${echapper(du(E))} est <i>${echapper(E.nomLatin)}</i>. C'est son <span class="mot" data-def="Un nom en latin, le même dans toutes les langues du monde. Le premier mot est le genre (la petite famille), le second l'espèce.">nom en latin</span>, le même partout dans le monde.</p>
 <p>C'est un être vivant du groupe : <b>${echapper(E.groupe)}</b>.</p>
 ${E.danger ? `<div class="encadre attention">⚠️ ${echapper(E.danger)}</div>` : ''}
 <p>Cette fiche le raconte en petites étapes. À droite, tout est rassemblé, avec la <b>source</b> de chaque chiffre.</p>
@@ -137,18 +137,18 @@ ${E.danger ? `<div class="encadre attention">⚠️ ${echapper(E.danger)}</div>`
     },
     {
       chapitre: 'Taille', titre: 'Grand ou petit ?',
-      texte: () => (E.taille_m ? `<p>${echapper(Le(E))} mesure jusqu'à <b>${longueur(E.taille_m)}</b>${E.tailleMesure ? ` (${echapper(E.tailleMesure)})` : ''}.</p>
+      texte: () => (E.taille_m ? `<p>Taille ${echapper(du(E))} : jusqu'à <b>${longueur(E.taille_m)}</b>${E.tailleMesure ? ` (${echapper(E.tailleMesure)})` : ''}.</p>
 <p>Un chiffre seul, c'est difficile à imaginer. Alors on le compare avec des choses connues, dessinées <b>à la même échelle</b> :</p>
 <p>${REPERES_TAILLE().map((r) => `<button class="montre" data-action="comparer" data-repere="${r.id}">${r.icone} ${r.nom}</button>`).join(' ')}</p>
 ${E.poids_kg ? `<p>Son poids : <b>${masse(E.poids_kg)}</b>.</p>` : ''}`
         : E.surface_km2 ? `<p>${echapper(Le(E))} ne se mesure pas avec une règle : sa colonie s'étend sous la terre sur <b>${String(E.surface_km2).replace('.', ',')} km²</b>.</p><p>Pour comparer, ouvre le livre <a href="livre.html?l=vivant/zoom-tailles">De la spore au calmar géant</a>.</p>`
-        : `<p>Notre source ne donne pas la taille de ${echapper(le(E))}. Plutôt que d'inventer, on préfère dire : <b>on ne sait pas</b> (dans nos sources).</p>`),
+        : `<p>Notre source ne donne pas la taille ${echapper(du(E))}. Plutôt que d'inventer, on préfère dire : <b>on ne sait pas</b> (dans nos sources).</p>`),
       entree(app) { app.montrer('taille'); },
     },
     {
       chapitre: 'Où ?', titre: 'Où vit-il ?',
       texte: () => `<p>${echapper(E.habitat || 'Notre source ne dit pas où il vit.')}</p>
-${E.profondeur_m ? `<p>On l'a trouvé <b>${profondeurTexte(E.profondeur_m)}</b>. La jauge à droite montre cette profondeur, de la surface jusqu'au fond des fosses les plus profondes.</p>` : ''}
+${E.profondeur_m ? `<p>Où on le rencontre : <b>${profondeurTexte(E.profondeur_m)}</b>. La jauge à droite montre cette profondeur, de la surface jusqu'au fond des fosses les plus profondes.</p>` : ''}
 <button class="montre" data-action="voir" data-carte="habitat">Montre-moi</button>`,
       entree(app) { app.montrer('habitat'); },
     },
@@ -169,7 +169,7 @@ ${E.profondeur_m ? `<p>On l'a trouvé <b>${profondeurTexte(E.profondeur_m)}</b>.
     {
       chapitre: 'Arbre', titre: 'Sa place dans l\'arbre',
       texte: () => `<p>Tous les êtres vivants sont cousins : ils descendent d'ancêtres communs. Les scientifiques rangent ces cousinages dans un <b>arbre</b>.</p>
-<p>Le chemin de ${echapper(le(E))} dans l'arbre : ${ARBRE.map((n) => `<b>${echapper(n.nom)}</b>`).join(' › ')}.</p>
+<p>Le chemin ${echapper(du(E))} dans l'arbre : ${ARBRE.map((n) => `<b>${echapper(n.nom)}</b>`).join(' › ')}.</p>
 ${COUSINS.length ? `<p>Dans nos fiches, ${COUSINS.length > 1 ? `${COUSINS.length} espèces sont` : 'une espèce est'} sur la même branche.</p>` : ''}
 <button class="montre" data-action="voir" data-carte="arbre">Montre-moi</button>
 <p><a href="${ADRESSE_ARBRE}">Ouvrir le livre de l'arbre du vivant</a></p>`,
@@ -179,9 +179,24 @@ ${COUSINS.length ? `<p>Dans nos fiches, ${COUSINS.length > 1 ? `${COUSINS.length
       chapitre: 'Arbre', titre: 'Et après ?',
       texte: () => `<p>Fiche suivante : <a href="${adresseFiche(SUIV.id)}">${echapper(SUIV.nomFr)}</a>. Fiche précédente : <a href="${adresseFiche(PREC.id)}">${echapper(PREC.nomFr)}</a>.</p>
 <p><a href="${ADRESSE_GALERIE}">📇 Toutes les fiches</a> (avec des filtres et une recherche).</p>
-${E.liens.length ? `<p>D'autres livres parlent de ${echapper(le(E))} :</p><ul>${E.liens.map((l) => `<li><a href="${l.l.startsWith('gros-livres/') ? `${l.l}/` : adresseLivre(l.l)}">${echapper(l.titre)}</a></li>`).join('')}</ul>` : ''}
+${E.liens.length ? `<p>D'autres livres en parlent :</p><ul>${E.liens.map((l) => `<li><a href="${l.l.startsWith('gros-livres/') ? `${l.l}/` : adresseLivre(l.l)}">${echapper(l.titre)}</a></li>`).join('')}</ul>` : ''}
 <button class="montre" data-action="voir" data-carte="liens">Montre-moi</button>`,
       entree(app) { app.montrer('liens'); },
     },
   ],
 };
+
+// Adresse avec un id inconnu : on le dit gentiment au lieu d'afficher une autre espèce
+const LIVRE_INCONNU = {
+  titre: 'Fiche introuvable',
+  monter(zone) {
+    zone.append(el('div', { class: 'carte-appli' },
+      el('h3', { class: 'titre-appli' }, '🔎 Cette fiche n\'existe pas (encore)'),
+      el('p', {}, idDemande ? `Aucune espèce ne s'appelle « ${idDemande} » dans nos fiches.` : 'L\'adresse ne dit pas quelle espèce ouvrir.'),
+      el('a', { class: 'bouton', href: ADRESSE_GALERIE }, '📇 Voir toutes les fiches')));
+    return {};
+  },
+  pages: [{ titre: 'Fiche introuvable', texte: `<p>Cette fiche n'existe pas (encore). Peut-être qu'elle sera écrite plus tard !</p><p><a href="${ADRESSE_GALERIE}">📇 Toutes les fiches</a></p>` }],
+};
+
+export default INCONNU ? LIVRE_INCONNU : LIVRE;
