@@ -3590,6 +3590,14 @@
    "url": "https://commons.wikimedia.org/wiki/File:Titanus_giganteus_MHNT.jpg"
   },
   "tailleMesure": "longueur",
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia en : Titan beetle",
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1387175813",
+    "citation": "at over 170 mm (6.7 in) in length",
+    "brut": "../insectes/donnees/brut/wikipedia-en-titan-beetle.txt"
+   }
+  },
   "origine": "insectes/donnees/especes-insectes.json"
  },
  {

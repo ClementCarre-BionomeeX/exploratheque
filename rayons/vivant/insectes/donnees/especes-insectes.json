@@ -47,7 +47,15 @@
    "licence": "CC BY-SA 4.0",
    "url": "https://commons.wikimedia.org/wiki/File:Goliathus_goliatus_vol.jpg"
   },
-  "tailleMesure": "longueur"
+  "tailleMesure": "longueur",
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia en : Goliathus",
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1368224257",
+    "citation": "Goliath beetles measure from 6-11 centimeters",
+    "brut": "insectes/donnees/brut/wikipedia-en-goliathus.txt"
+   }
+  }
  },
  {
   "id": "scarabee-hercule",
@@ -97,7 +105,15 @@
    "licence": "CC BY-SA 4.0",
    "url": "https://commons.wikimedia.org/wiki/File:Dynastes_hercules_ecuatorianus_MHNT.jpg"
   },
-  "tailleMesure": "longueur"
+  "tailleMesure": "longueur",
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia en : Hercules beetle",
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1387269100",
+    "citation": "Male Hercules beetles may reach up to 173 mm (7 in) in length (including the horn)",
+    "brut": "insectes/donnees/brut/wikipedia-en-hercules-beetle.txt"
+   }
+  }
  },
  {
   "id": "titan",
@@ -142,7 +158,15 @@
    "licence": "CC BY-SA 4.0",
    "url": "https://commons.wikimedia.org/wiki/File:Titanus_giganteus_MHNT.jpg"
   },
-  "tailleMesure": "longueur"
+  "tailleMesure": "longueur",
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia en : Titan beetle",
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1387175813",
+    "citation": "at over 170 mm (6.7 in) in length",
+    "brut": "insectes/donnees/brut/wikipedia-en-titan-beetle.txt"
+   }
+  }
  },
  {
   "id": "lucane-cerf-volant",
@@ -200,7 +224,15 @@
    "licence": "CC BY-SA 3.0",
    "url": "https://commons.wikimedia.org/wiki/File:Lucanus_cervus.jpg"
   },
-  "tailleMesure": "longueur"
+  "tailleMesure": "longueur",
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia en : Lucanus cervus",
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1388768111",
+    "citation": "Males grow up to 7.5 centimetres (3.0 in) in length",
+    "brut": "insectes/donnees/brut/wikipedia-en-lucanus-cervus.txt"
+   }
+  }
  },
  {
   "id": "hanneton",
@@ -298,7 +330,15 @@
    "licence": "CC BY-SA 3.0",
    "url": "https://commons.wikimedia.org/wiki/File:7-Spotted-Ladybug-Coccinella-septempunctata-sq1.jpg"
   },
-  "tailleMesure": "longueur"
+  "tailleMesure": "longueur",
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia en : Coccinella septempunctata",
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1387267295",
+    "citation": "It has a body length of 6.5–7.8 mm",
+    "brut": "insectes/donnees/brut/wikipedia-en-coccinella-septempunctata.txt"
+   }
+  }
  },
  {
   "id": "onthophage",
@@ -486,7 +526,15 @@
    "licence": "CC BY-SA 3.0",
    "url": "https://commons.wikimedia.org/wiki/File:Cetonia-aurata.jpg"
   },
-  "tailleMesure": "longueur"
+  "tailleMesure": "longueur",
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia en : Cetonia aurata",
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1387266807",
+    "citation": "is a beetle, 20 millimetres (3⁄4 in) long",
+    "brut": "insectes/donnees/brut/wikipedia-en-cetonia-aurata.txt"
+   }
+  }
  },
  {
   "id": "chrysina-gloriosa",
@@ -536,7 +584,15 @@
    "licence": "Copyrighted free use",
    "url": "https://commons.wikimedia.org/wiki/File:Chrysina_gloriosa_overhead.jpeg"
   },
-  "tailleMesure": "longueur"
+  "tailleMesure": "longueur",
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia en : Chrysina gloriosa",
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1374830749",
+    "citation": "The adult beetles are 20 to 30 millimetres",
+    "brut": "insectes/donnees/brut/wikipedia-en-chrysina-gloriosa.txt"
+   }
+  }
  },
  {
   "id": "chrysina-resplendens",
@@ -687,6 +743,14 @@
    "licence": "CC BY 4.0",
    "url": "https://commons.wikimedia.org/wiki/File:Meganeura_monyi_MNHN_R51142_1.jpg"
   },
-  "tailleMesure": "envergure"
+  "tailleMesure": "envergure",
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia en : Meganeura",
+    "url": "https://en.wikipedia.org/w/index.php?oldid=1387292517",
+    "citation": "a wingspan around 65–75 cm",
+    "brut": "insectes/donnees/brut/wikipedia-en-meganeura.txt"
+   }
+  }
  }
 ]

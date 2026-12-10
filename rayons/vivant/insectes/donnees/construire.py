@@ -63,6 +63,10 @@ TITRES = {'cle-determination': 'Qui es-tu, petite bête ?', 'scarabee-loupe': 'L
           'pas-de-geant': 'Pourquoi pas de scarabée géant ?', 'couleurs-insectes': 'Des couleurs sans peinture',
           'bousier-etoiles': 'Le bousier et la Voie lactée', 'bombardier': 'Le scarabée bombardier'}
 
+# le fait d'où vient taille_m de chaque espèce (source de la valeur dans la fiche)
+TAILLE_FAIT = {'goliath': 'goliathAdulte', 'scarabee-hercule': 'herculeLongueur', 'titan': 'titanLongueur', 'lucane-cerf-volant': 'lucaneMale',
+               'coccinelle': 'coccinelleLongueur', 'cetoine-doree': 'cetoineLongueur', 'chrysina-gloriosa': 'chrysinaLongueur', 'meganeura': 'meganeuraEnvergure'}
+
 def especes(faits, photos):
     V = lambda k: faits[k]['v']
     E = [
@@ -121,6 +125,7 @@ def especes(faits, photos):
              'liens': [{'l': f'vivant/{l}', 'titre': TITRES[l]} for l in livres],
              'photo': {'fichier': f"insectes/images/{p['fichier']}", 'auteur': p['auteur'], 'licence': p['licence'], 'url': p['url']} if p else None}
         if mesure: e['tailleMesure'] = mesure
+        if taille is not None and id_ in TAILLE_FAIT: e['valeurs'] = {'taille_m': source(TAILLE_FAIT[id_])}
         sortie.append(e)
     return sortie
 
