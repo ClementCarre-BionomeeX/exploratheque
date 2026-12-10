@@ -291,3 +291,11 @@
 .ab-comparaison { border-collapse: collapse; margin: 4px 0; font-size: .88em; }
 .ab-comparaison th, .ab-comparaison td { padding: 2px 5px; white-space: nowrap; border-bottom: 1px solid var(--trait); text-align: right; }
 .ab-comparaison th:first-child, .ab-comparaison thead th { text-align: left; }
+
+/* ---------- Lire les statistiques de la course (revue « enfant de 10 ans », 10/12) ---------- */
+.cc-ligne:not(.cc-regle) { cursor: pointer; }
+.cc-regle .cc-graduations { position: relative; height: 1.2em; font-size: .72rem; font-weight: 800; color: var(--encre-douce); }
+.cc-regle .cc-graduations span { position: absolute; top: 0; transform: translateX(-50%); }
+.cc-regle .cc-graduations span::before { content: ""; position: absolute; left: 50%; top: -.35em; height: .3em; border-left: 1px solid var(--encre-douce); }
+.cc-regle small { margin-top: 0; }
+.ab-lire { font-size: .92em; }

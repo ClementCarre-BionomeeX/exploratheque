@@ -41,9 +41,13 @@ export default {
         <p>Pour savoir qui est vraiment le meilleur, on fait courir tout le monde sur <b>200 labyrinthes</b>, et on fait la <b>moyenne</b> des cases regardées.</p>
         <p>Appuie sur <b>🎲 Lancer 200 fois</b>. La sorte et la taille sont celles choisies dans la course (page d'avant).</p>
         <button class="montre" data-action="stats">Montre-moi : lance 200 fois</button>
+        <p><b>Comment lire le résultat</b> :</p>
         <ul>
-          <li>La barre : la moyenne des cases regardées (plus c'est court, mieux c'est).</li>
-          <li>À droite : combien de fois le chercheur a trouvé <b>le plus court</b> chemin.</li>
+          <li>une ligne par chercheur ;</li>
+          <li>la barre : combien de cases il a regardées en moyenne. La barre <b>entière</b>, jusqu'au bout, ce serait <b>toutes</b> les cases du labyrinthe (la règle dessous compte les cases). Plus c'est court, mieux c'est ;</li>
+          <li>le nombre en gras : cette moyenne (elle peut avoir une virgule : on a partagé le total des 200 courses en 200) ;</li>
+          <li>dessous, en petit : combien de fois sur 200 il a trouvé <b>le plus court</b> chemin ;</li>
+          <li>touche une ligne : une phrase la lit pour toi.</li>
         </ul>
         <div class="encadre defi">Essaie avec un labyrinthe <b>tressé</b> : qui trouve toujours le plus court ? Et le glouton ?</div>`,
       entree(app) { app.course.montrerPartie('stats'); },
@@ -57,7 +61,8 @@ export default {
           <li>${lien('backtracker', 'Le fil d\'Ariane')} fait des couloirs longs et tortueux, avec peu de culs-de-sac : le chemin est <b>très long</b>, et tout le monde doit regarder beaucoup de cases.</li>
           <li>${lien('prim', 'La tache qui pousse')} et ${lien('kruskal', 'les familles')} font plein de petits culs-de-sac et des chemins plus directs.</li>
         </ul>
-        <p>Appuie sur <b>🏭 Comparer les fabrications</b> : pour chaque fabrication, 40 labyrinthes. La case verte est le meilleur de la ligne.</p>
+        <p>Appuie sur <b>🏭 Comparer les fabrications</b> : pour chaque fabrication, 40 labyrinthes.</p>
+        <p><b>Comment lire le tableau</b> : une <b>ligne</b> par fabrication, une <b>colonne</b> par chercheur (son icône en haut). Dans chaque case, le nombre moyen de cases regardées sur 100 : petit = bon. La case verte est le meilleur de la ligne.</p>
         <button class="montre" data-action="fab">Montre-moi le tableau</button>`,
       entree(app) { app.course.montrerPartie('fabriques'); },
       actions: { fab(app) { app.course.lancerFabriques(); } },
