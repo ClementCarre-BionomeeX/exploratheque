@@ -40,7 +40,7 @@ for f in lire('faits.json'):
     else:
         r = RES[f['resume']]
         texte = r['abstractText']
-        source = f"{r['authorString']} ({r['pubYear']}), « {r['title']} », {r['journalTitle']}, {r['url']}"
+        source = f"{r['authorString']} ({r['pubYear']}), « {r['title'].rstrip('.')} »" + (f", {r['journalTitle']}" if r.get('journalTitle') else '') + f", {r['url']}"
     if f['citation'] not in texte:
         erreurs.append(f'{f["id"]} : citation introuvable : {f["citation"][:80]}')
     v = f['valeur']

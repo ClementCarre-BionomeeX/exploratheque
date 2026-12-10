@@ -79,7 +79,7 @@ function monter(zone, livre) {
     marque.style.left = `${posDe(etat.t) * 100}%`;
     lecture.textContent = `⏱ ${texteDuree(etat.t)} après la chute`;
     qui.replaceChildren(el('div', { class: 'aby-chaine' }, el('span', {}, 'Qui est là ?'), ...e.qui.map((q) => el('b', {}, q))),
-      e.n === 2 ? carteEspece('osedax', { faits: 2 }) : null);
+      ...(e.n === 2 ? [carteEspece('osedax', { faits: 2 })] : []));
     livre.signaler('temps', { t: etat.t, etape: e.n });
   }
   const app = { etat, poser, annees: (a) => poser(a * AN) };

@@ -39,7 +39,8 @@
 .aby-ligne-zone { position: absolute; left: 0; right: 0; border-top: 2px dashed #ffffff66; color: #fff; font-size: .8em; padding: 2px 6px; text-shadow: 0 1px 2px #000; }
 .aby-graduation { position: absolute; left: 0; width: 46px; border-top: 1px solid #ffffff88; color: #ffffffcc; font-size: .7em; padding-left: 3px; text-shadow: 0 1px 2px #000; }
 .aby-echelle-change { position: absolute; left: 0; right: 0; height: 18px; background: repeating-linear-gradient(45deg, #ffffff22 0 6px, transparent 6px 12px); color: #fff; font-size: .72em; text-align: center; }
-.aby-record { position: absolute; left: 50px; right: 47%; border-top: 2px solid var(--attention); color: #ffe2b0; font-size: .78em; padding: 1px 4px; text-shadow: 0 1px 2px #000; pointer-events: auto; cursor: pointer; }
+.aby-record > span { display: block; background: #0008; border-radius: 4px; padding: 0 3px; }
+.aby-record { position: absolute; left: 50px; right: 32%; border-top: 2px solid var(--attention); color: #ffe2b0; font-size: .78em; padding: 1px 4px; text-shadow: 0 1px 2px #000; pointer-events: auto; cursor: pointer; }
 .aby-bete { position: absolute; width: 8px; border-radius: 4px; background: #7fe7ffaa; pointer-events: auto; cursor: pointer; }
 .aby-bete.actif { background: #ffe066; box-shadow: 0 0 6px #ffe066; }
 .aby-nom-bete { position: absolute; right: 4px; max-width: 29%; min-height: 30px; padding: 0 .4em; font-size: .72em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #ffffffe8; box-shadow: none; border-width: 1.5px; }

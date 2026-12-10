@@ -78,9 +78,9 @@ function monter(zone, livre) {
   let basRecord = 0;
   for (const r of reperes().sort((a, b) => a.z - b.z)) {
     const y = yDe(r.z), yTexte = Math.max(y, basRecord + 2);
-    basRecord = yTexte + 34;
-    eau.append(el('div', { class: 'aby-record', style: { top: `${y}px` }, onclick: () => app.aller(r.z) },
-      el('span', { style: { position: 'relative', top: `${yTexte - y}px` } }, r.texte)));
+    const etiquette = el('span', { style: { position: 'relative', top: `${yTexte - y}px` } }, r.texte);
+    eau.append(el('div', { class: 'aby-record', style: { top: `${y}px` }, onclick: () => app.aller(r.z) }, etiquette));
+    basRecord = yTexte + (etiquette.offsetHeight || 34) + 2; // hauteur réelle (le texte peut tenir sur plusieurs lignes)
   }
   // les animaux : un trait par animal (en couloirs), et les noms dans une colonne à droite, sans chevauchement
   const couloirs = [];

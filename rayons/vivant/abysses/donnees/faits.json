@@ -126,6 +126,13 @@
   "citation": "{{Convert|10928|m|ft|abbr=on}} of seawater depth was"
  },
  {
+  "id": "challenger_mesure_annee",
+  "valeur": 2019,
+  "unite": null,
+  "article": "Challenger Deep",
+  "citation": "Between 28 April and 4 May 2019, the ''Limiting Factor'' completed four dives to the bottom of Challenger Deep"
+ },
+ {
   "id": "challenger_temperature",
   "valeur": 2.6,
   "unite": "°C",
@@ -786,5 +793,26 @@
   "unite": null,
   "article": "Whale fall",
   "citation": "Another common crustacean inhabitant of whale falls is [[Amphipoda|amphipods]], which often show up in relatively high concentrations"
+ },
+ {
+  "id": "martin_annee",
+  "valeur": 1987,
+  "unite": null,
+  "article": "Martin curve",
+  "citation": "At this time of their 1987 publication, Martin et al. emphasized"
+ },
+ {
+  "id": "trieste_equipage",
+  "valeur": null,
+  "unite": null,
+  "article": "Trieste (bathyscaphe)",
+  "citation": "The vessel was piloted by Swiss oceanographer [[Jacques Piccard]] and [[United States Navy|US Navy]] lieutenant [[Don Walsh]]"
+ },
+ {
+  "id": "osedax_annee",
+  "valeur": 2002,
+  "unite": null,
+  "article": "Osedax",
+  "citation": "2002. The worms were found living on the bones of a decaying [[gray whale]]"
  }
 ]
