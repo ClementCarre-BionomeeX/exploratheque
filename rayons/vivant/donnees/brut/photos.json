@@ -26,15 +26,6 @@
   "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Colossal_squid_in_Te_Papa.jpg/960px-Colossal_squid_in_Te_Papa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "fichier": "commun/images/calmar-colossal.jpg"
  },
- "limace-des-mariannes": {
-  "fichierCommons": "Pseudoliparis swirei.png",
-  "url": "https://commons.wikimedia.org/wiki/File:Pseudoliparis_swirei.png",
-  "auteur": "Gerringer M. E., Linley T. D., Jamieson A. J., Goetze E., Drazen J. C.",
-  "licence": "CC BY 3.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
-  "vignette": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Pseudoliparis_swirei.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-  "fichier": "commun/images/limace-des-mariannes.jpg"
- },
  "poisson-ogre": {
   "fichierCommons": "Anoplogaster cornuta iceland.jpg",
   "url": "https://commons.wikimedia.org/wiki/File:Anoplogaster_cornuta_iceland.jpg",
@@ -52,24 +43,6 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
   "vignette": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Alvinella_pompejana_%2810.1007-s12526-024-01408-w%29_Figure_3_%28cropped%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
   "fichier": "commun/images/ver-de-pompei.jpg"
- },
- "riftia": {
-  "fichierCommons": "Nur04505.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Nur04505.jpg",
-  "auteur": "C. Van Dover (OAR/National Undersea Research Program (NURP); College of William &amp; Mary)",
-  "licence": "Public domain",
-  "licenceUrl": null,
-  "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Nur04505.jpg/960px-Nur04505.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "fichier": "commun/images/riftia.jpg"
- },
- "dumbo": {
-  "fichierCommons": "Dumbo-hires (cropped).jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Dumbo-hires_(cropped).jpg",
-  "auteur": "NOAA Okeanos Explorer",
-  "licence": "Public domain",
-  "licenceUrl": null,
-  "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Dumbo-hires_%28cropped%29.jpg/960px-Dumbo-hires_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "fichier": "commun/images/dumbo.jpg"
  },
  "requin-lutin": {
   "fichierCommons": "Goblin shark snout.jpg",
@@ -215,24 +188,6 @@
   "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Amanita_phalloides_1.JPG/960px-Amanita_phalloides_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "fichier": "commun/images/amanite-phalloide.jpg"
  },
- "armillaire": {
-  "fichierCommons": "Armillaria ostoyae.jpg",
-  "url": "https://commons.wikimedia.org/wiki/File:Armillaria_ostoyae.jpg",
-  "auteur": "W.J.Pilsak (Walter J. Pilsak, Waldsassen) at de.wikipedia",
-  "licence": "CC BY-SA 3.0",
-  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-  "vignette": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Armillaria_ostoyae.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-  "fichier": "commun/images/armillaire.jpg"
- },
- "ophiocordyceps": {
-  "fichierCommons": "Ophiocordyceps unilateralis.png",
-  "url": "https://commons.wikimedia.org/wiki/File:Ophiocordyceps_unilateralis.png",
-  "auteur": "David P. Hughes, Maj-Britt Pontoppidan",
-  "licence": "CC BY 2.5",
-  "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
-  "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Ophiocordyceps_unilateralis.png/960px-Ophiocordyceps_unilateralis.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "fichier": "commun/images/ophiocordyceps.jpg"
- },
  "levure": {
   "fichierCommons": "S cerevisiae under DIC microscopy.jpg",
   "url": "https://commons.wikimedia.org/wiki/File:S_cerevisiae_under_DIC_microscopy.jpg",
@@ -259,15 +214,6 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Morchella-vulgaris-0586.jpg/960px-Morchella-vulgaris-0586.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "fichier": "commun/images/morille.jpg"
- },
- "faux-mousseron": {
-  "fichierCommons": "Marasmius oreades garden 050829B.JPG",
-  "url": "https://commons.wikimedia.org/wiki/File:Marasmius_oreades_garden_050829B.JPG",
-  "auteur": "Strobilomyces",
-  "licence": "CC BY-SA 3.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-  "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Marasmius_oreades_garden_050829B.JPG/960px-Marasmius_oreades_garden_050829B.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "fichier": "commun/images/faux-mousseron.jpg"
  },
  "humain": {
   "fichierCommons": "Akha cropped hires.JPG",
@@ -331,5 +277,59 @@
   "licenceUrl": null,
   "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Bluefin-big.jpg/960px-Bluefin-big.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "fichier": "commun/images/thon-rouge.jpg"
+ },
+ "pieuvre-dumbo": {
+  "fichierCommons": "Dumbo-hires (cropped).jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Dumbo-hires_(cropped).jpg",
+  "auteur": "NOAA Okeanos Explorer",
+  "licence": "Public domain",
+  "licenceUrl": null,
+  "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Dumbo-hires_%28cropped%29.jpg/960px-Dumbo-hires_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "fichier": "commun/images/pieuvre-dumbo.jpg"
+ },
+ "poisson-limace-des-mariannes": {
+  "fichierCommons": "Pseudoliparis swirei.png",
+  "url": "https://commons.wikimedia.org/wiki/File:Pseudoliparis_swirei.png",
+  "auteur": "Gerringer M. E., Linley T. D., Jamieson A. J., Goetze E., Drazen J. C.",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "vignette": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Pseudoliparis_swirei.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "fichier": "commun/images/poisson-limace-des-mariannes.jpg"
+ },
+ "ver-geant-des-sources": {
+  "fichierCommons": "Nur04505.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Nur04505.jpg",
+  "auteur": "C. Van Dover (OAR/National Undersea Research Program (NURP); College of William &amp; Mary)",
+  "licence": "Public domain",
+  "licenceUrl": null,
+  "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Nur04505.jpg/960px-Nur04505.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "fichier": "commun/images/ver-geant-des-sources.jpg"
+ },
+ "armillaria-ostoyae": {
+  "fichierCommons": "Armillaria ostoyae.jpg",
+  "url": "https://commons.wikimedia.org/wiki/File:Armillaria_ostoyae.jpg",
+  "auteur": "W.J.Pilsak (Walter J. Pilsak, Waldsassen) at de.wikipedia",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "vignette": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Armillaria_ostoyae.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "fichier": "commun/images/armillaria-ostoyae.jpg"
+ },
+ "ophiocordyceps-unilateralis": {
+  "fichierCommons": "Ophiocordyceps unilateralis.png",
+  "url": "https://commons.wikimedia.org/wiki/File:Ophiocordyceps_unilateralis.png",
+  "auteur": "David P. Hughes, Maj-Britt Pontoppidan",
+  "licence": "CC BY 2.5",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
+  "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Ophiocordyceps_unilateralis.png/960px-Ophiocordyceps_unilateralis.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "fichier": "commun/images/ophiocordyceps-unilateralis.jpg"
+ },
+ "marasme-des-oreades": {
+  "fichierCommons": "Marasmius oreades garden 050829B.JPG",
+  "url": "https://commons.wikimedia.org/wiki/File:Marasmius_oreades_garden_050829B.JPG",
+  "auteur": "Strobilomyces",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "vignette": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Marasmius_oreades_garden_050829B.JPG/960px-Marasmius_oreades_garden_050829B.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "fichier": "commun/images/marasme-des-oreades.jpg"
  }
 }

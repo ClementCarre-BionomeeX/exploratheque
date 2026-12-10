@@ -3,7 +3,7 @@
 // 2. « Qui est le plus proche cousin de qui ? » (surprises : champignons plus proches des animaux que des plantes ; baudroie plus proche de nous que du requin).
 // 3. Fabriquer : à partir d'un tableau de caractères partagés, l'enfant regroupe les espèces ; l'appli compare avec l'arbre des scientifiques et explique chaque différence.
 import { el, echapper, auHasard, melanger } from '../../../commun/outils.js';
-import { chargerEspeces, adresseFiche, PLANCHES, le } from '../commun/especes.js';
+import { chargerEspeces, adresseFiche, PLANCHES, le, du } from '../commun/especes.js';
 import { ARBRE, NOEUDS, ancetreCommun } from '../commun/arbre.js';
 import { dessinerArbre } from '../commun/dessin-arbre.js';
 import { ATELIER, REFERENCE, CARACTERES, GROUPES_REF, juger, especesDe } from '../commun/caracteres.js';
@@ -12,6 +12,7 @@ const ESPECES = await chargerEspeces();
 const PAR_ID = new Map(ESPECES.map((e) => [e.id, e]));
 const nomDe = (id) => PAR_ID.get(id)?.nomFr || id;
 const leDe = (id) => (PAR_ID.get(id) ? le(PAR_ID.get(id)) : id);
+const duDe = (id) => (PAR_ID.get(id) ? du(PAR_ID.get(id)) : `de ${id}`);
 const WP = (langue, titre) => `https://${langue}.wikipedia.org/wiki/${encodeURIComponent(titre.replace(/ /g, '_'))}`;
 const lien = (texte, langue, titre) => `<a href="${WP(langue, titre)}" target="_blank" rel="noopener">${texte}</a>`;
 
@@ -129,7 +130,7 @@ function construire(zone, livre) {
       const [x, y] = Math.random() < 0.5 ? [q.a, q.b] : [q.b, q.a];
       question.classList.remove('cache');
       question.replaceChildren(
-        el('div', { html: `Qui est le plus proche cousin de <b>${echapper(leDe(q.cible))}</b> ${PLANCHES[c.planche].icone} ?` }),
+        el('div', { html: `Qui est le plus proche cousin <b>${echapper(duDe(q.cible))}</b> ${PLANCHES[c.planche].icone} ?` }),
         el('div', { class: 'vv-choix' }, ...[x, y].map((id) => el('button', { onclick: () => app.repondre(id) }, nomDe(id)))),
         el('div', { class: 'vv-petit' }, 'Tu peux aussi toucher ta réponse dans l\'arbre.'));
       arbre.choisir([q.cible]); arbre.surligner([], null);
