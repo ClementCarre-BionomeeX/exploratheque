@@ -289,18 +289,19 @@ function sceneConfiance(app, livre) {
 function sceneDetecteur(app, livre) {
   app.vider();
   app.titre('🚨 Le détecteur d\'arguments');
+  let montre = false; // « Montre-moi » donne les réponses : ce n'est alors pas une réussite
   app.corps.append(el('div', { class: 'hi-consigne', html: `Range chaque phrase : un <b>bon</b> argument (il donne une vraie raison de croire) ou un <b>mauvais</b> argument (il en a l'air, mais ce n'est pas une raison). Défi : au moins ${ARGUMENTS_REUSSITE} sur ${ARGUMENTS.length}.` }));
   const t = trier(app.corps, {
     cartes: ARGUMENTS,
     bacs: [{ id: 'bon', t: '✅ Bon argument' }, { id: 'mauvais', t: '🚨 Mauvais argument' }],
     quandFini: (j, tot) => {
       const ok = j >= ARGUMENTS_REUSSITE;
-      app.info(`${j} sur ${tot}. ${ok ? '🏆 Détecteur réglé !' : 'Relis les explications, puis recommence avec le bouton de la page.'}`, ok ? 'bon' : 'attention');
-      if (ok) livre.reussir('detecteur');
+      app.info(montre ? 'Voici les réponses, avec leurs explications. Recommence le tri toi-même pour relever le défi !' : `${j} sur ${tot}. ${ok ? '🏆 Détecteur réglé !' : 'Relis les explications, puis recommence avec le bouton de la page.'}`, ok && !montre ? 'bon' : 'attention');
+      if (ok && !montre) livre.reussir('detecteur');
       livre.signaler('detecteur', j);
     },
   });
-  app.auto = () => { for (const c of ARGUMENTS) { if (c.id in t.place) continue; app.corps.querySelector(`[data-carte="${c.id}"]`).click(); app.corps.querySelector(`[data-bac="${c.bac}"]`).click(); } };
+  app.auto = () => { montre = true; for (const c of ARGUMENTS) { if (c.id in t.place) continue; app.corps.querySelector(`[data-carte="${c.id}"]`).click(); app.corps.querySelector(`[data-bac="${c.bac}"]`).click(); } };
 }
 
 export const QUESTIONS_A_POSER = [

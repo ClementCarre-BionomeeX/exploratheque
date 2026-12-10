@@ -687,7 +687,7 @@ function sceneFrise(app, livre) {
   const ordre = [...CARTES_FRISE].sort((a, b) => a.annee - b.annee);
   const posees = el('ol', { class: 'hi-frise-posee' });
   const tas = el('div', { class: 'hi-tas' });
-  let k = 0, erreurs = 0;
+  let k = 0, erreurs = 0, montre = false; // « Montre-moi » donne la solution : ce n'est alors pas une réussite
   for (const c of melanger(CARTES_FRISE)) {
     const h = HISTOIRES.find((x) => x.id === c.id);
     tas.append(el('button', { class: 'hi-carte', 'data-frise': c.id, onclick: (e) => {
@@ -697,8 +697,8 @@ function sceneFrise(app, livre) {
         posees.append(el('li', {}, el('b', {}, String(c.annee)), ` ${h.icone} ${c.t}`));
         k++;
         if (k === ordre.length) {
-          app.info(erreurs === 0 ? '🏆 Parfait, sans une seule erreur !' : `🏆 Frise complète ! (${erreurs} essai${erreurs > 1 ? 's' : ''} raté${erreurs > 1 ? 's' : ''} en route)`, 'bon');
-          livre.reussir('frise');
+          app.info(montre ? 'Voici l\'ordre. À toi de le refaire sans aide : reviens sur cette page plus tard !' : erreurs === 0 ? '🏆 Parfait, sans une seule erreur !' : `🏆 Frise complète ! (${erreurs} essai${erreurs > 1 ? 's' : ''} raté${erreurs > 1 ? 's' : ''} en route)`, 'bon');
+          if (!montre) livre.reussir('frise');
           livre.signaler('frise', erreurs);
         } else app.info('✓ Oui ! Quelle est la suivante ?');
       } else {
@@ -710,7 +710,7 @@ function sceneFrise(app, livre) {
     } }, `${h.icone} ${c.t}`));
   }
   app.corps.append(tas, posees);
-  app.auto = () => { for (const c of ordre) { const b = tas.querySelector(`[data-frise="${c.id}"]`); if (b) b.click(); } };
+  app.auto = () => { montre = true; for (const c of ordre) { const b = tas.querySelector(`[data-frise="${c.id}"]`); if (b) b.click(); } };
 }
 
 // ---------------------------------------------------------------------------------------------
