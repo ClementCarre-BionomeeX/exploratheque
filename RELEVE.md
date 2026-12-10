@@ -34,3 +34,9 @@ tests/verif.cjs (une page), probas-check.mjs, probas-pages.cjs, atelier-blocs.cj
 lab-juge.cjs, lab-juge-2.cjs, lab-pages.cjs, lab-bizarres.cjs, blocs-laby.cjs, atomes-fiches.cjs.
 - [ ] « en même temps » (atelier à blocs labyrinthes) : on ne voit pas les étapes de l'intérieur du bloc (tout arrive d'un coup). Clément 10/12 : garder tel quel pour l'instant, à revoir plus tard (idée : montrer chaque case « penser » sur la photo figée, puis l'éclair commun ; attention aux si).
 - [ ] Revue de TOUS les graphiques du site pour un enfant de 10 ans qui ne connaît pas les histogrammes (Clément 10/12, à propos de compter-insectes) : axes nommés avec unités, « comment lire ce graphique » avant de le montrer, construction progressive (1 → 10 → 500), toucher une barre pour lire sa valeur, rien de caché (cas impossibles montrés). Insectes : fait par l'agent photos/métamorphose. Reste : dés, cartes, villes, abysses, champignons, atomes, labyrinthes (course).
+
+## 10/12
+- [x] Rayon Vivant (abysses, insectes, champignons, tout le vivant : 28 livres, 57 fiches espèces ; données rayons/vivant/donnees/construire.mjs)
+- [x] Sortir du labyrinthe (7 livres) ; pion souris dans l'atelier à blocs (mode « 🐭 Sortir ») ; cases filtrées + Kruskal en différence ; animation « en même temps »
+- [x] Images agrandies au toucher (commun/zoom-image.js), photos partout, revue des graphiques (REVUE-GRAPHIQUES.md, rayons/graphiques/lecture.js)
+- Questions ouvertes : QUESTIONS.md de chaque rayon, REVUE-GRAPHIQUES.md Q1-Q7.
