@@ -27,6 +27,7 @@
 
 import { el } from './outils.js';
 import { progressionLivre, majLivre } from './progression.js';
+import './zoom-image.js';
 
 export async function ouvrirLivre() {
   const params = new URLSearchParams(location.search);

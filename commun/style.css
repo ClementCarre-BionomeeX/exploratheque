@@ -232,3 +232,17 @@ body.livre { display: flex; flex-direction: column; height: 100vh; height: 100dv
 .clignote { animation: clignote .9s ease-in-out 3; }
 @keyframes clignote { 50% { box-shadow: 0 0 0 6px rgba(47,109,181,.45); } }
 .erreur-chargement { padding: 2em; color: var(--erreur); }
+
+/* ---------- Image agrandie (commun/zoom-image.js) ---------- */
+img:not([data-pas-zoom]) { cursor: zoom-in; }
+button img, a img, .blocklyDiv img { cursor: inherit; }
+.zoom-image {
+  position: fixed; inset: 0; z-index: 100; background: rgba(20, 14, 8, .86);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5em;
+  padding: 16px; cursor: zoom-out; color: #fff3dc; text-align: center;
+}
+.zoom-image-photo { max-width: 94vw; max-height: 80vh; object-fit: contain; border-radius: 8px; box-shadow: var(--ombre-forte); background: #fff; }
+.zoom-image-legende { font-family: var(--police-titre); font-weight: 800; font-size: 1.2rem; }
+.zoom-image-credit { font-size: .9rem; opacity: .9; max-width: 60em; }
+.zoom-image-credit a { color: #ffd98a; }
+.zoom-image-aide { font-size: .85rem; opacity: .7; }
