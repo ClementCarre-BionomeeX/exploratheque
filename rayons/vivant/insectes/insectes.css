@@ -47,12 +47,13 @@
 .question-ins .q { font-size: 1.15em; margin-bottom: .3em; }
 .question-ins .aide { font-size: .9em; color: var(--encre-douce); margin-top: .3em; }
 .duo-ins { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: .7em; align-items: start; }
-@media (max-width: 900px) { .duo-ins { grid-template-columns: 1fr; } }
+.duo-loupe { grid-template-columns: 3fr 2fr; }
+@media (max-width: 900px) { .duo-ins, .duo-loupe { grid-template-columns: 1fr; } }
 .choix-questions { display: flex; flex-wrap: wrap; gap: .35em; }
 .choix-questions button { font-size: .92em; text-align: left; }
 
 /* ---------- Schéma du scarabée ---------- */
-.schema-scarabee { display: block; width: 100%; max-height: calc(100dvh - 250px); min-height: 260px; }
+.schema-scarabee { display: block; width: 100%; max-height: min(calc(100dvh - 250px), 62vh); min-height: 260px; }
 .schema-scarabee .partie { cursor: pointer; transition: filter .2s; }
 .schema-scarabee .partie:hover, .schema-scarabee .partie.choisie { filter: drop-shadow(0 0 4px #ffd24a) brightness(1.15); }
 .schema-scarabee .etiq { font: 700 13px var(--police-texte); fill: var(--encre); pointer-events: none; }

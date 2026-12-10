@@ -1257,5 +1257,34 @@
   "cite": "The chemical reaction produces heat and pressure, and some beetles exploit the latter to push out the chemicals onto the skin",
   "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
   "court": "Wikipédia en : Bombardier beetle"
+ },
+ "cleDichotomique": {
+  "v": 2,
+  "u": "choix à chaque embranchement",
+  "src": "wikipedia-en-dichotomous-key.txt",
+  "cite": "If the entire key consists of exactly two choices at each branching point, the key is called dichotomous",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1378947039",
+  "court": "Wikipédia en : Single-access key"
+ },
+ "cleArbre": {
+  "v": null,
+  "src": "wikipedia-en-dichotomous-key.txt",
+  "cite": "Single access keys are closely related to decision trees and binary search trees",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1378947039",
+  "court": "Wikipédia en : Single-access key"
+ },
+ "myriapodes": {
+  "v": null,
+  "src": "wikipedia-en-myriapoda.txt",
+  "cite": "Millipedes differ from the other groups in having their body segments fused into pairs, giving the appearance that each segment bears two pairs of legs, while the other three groups have a single pair of legs on each body segment",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1390368123",
+  "court": "Wikipédia en : Myriapoda"
+ },
+ "odonates": {
+  "v": null,
+  "src": "wikipedia-en-odonata.txt",
+  "cite": "two pairs of long, transparent wings that move independently, and elongated abdomens",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1390479740",
+  "court": "Wikipédia en : Odonata"
  }
 }

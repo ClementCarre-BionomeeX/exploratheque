@@ -124,6 +124,20 @@ def especes(faits, photos):
         sortie.append(e)
     return sortie
 
+def tableSources(F):
+    """Réécrit le tableau « Fichiers de brut/ » à la fin de SOURCES.md (qui utilise quel fichier)."""
+    C = json.load(open(os.path.join(ICI, 'cle.json')))
+    usage = {}
+    for k, f in F.items(): usage.setdefault(f['src'], []).append(k)
+    for k, q in C['questions'].items(): usage.setdefault(q['src'], []).append(f'clé:{k}')
+    lignes = []
+    for fic in sorted(os.listdir(os.path.join(ICI, 'brut'))):
+        t = open(os.path.join(ICI, 'brut', fic)).read().split('\n')
+        lignes.append(f"| `{fic}` | {t[0].replace('Source : ', '')} {t[1] if t[1].startswith('http') else ''} | {', '.join(usage.get(fic, ['(non cité)']))} |")
+    chemin = os.path.join(ICI, 'SOURCES.md'); txt = open(chemin).read()
+    debut = txt.index('## Fichiers de `brut/`')
+    open(chemin, 'w').write(txt[:debut] + '## Fichiers de `brut/`\n\n| Fichier | Source | Faits qui l\'utilisent |\n|---|---|---|\n' + '\n'.join(lignes) + '\n')
+
 if __name__ == '__main__':
     main()
     F = json.load(open(os.path.join(ICI, 'faits.json')))
@@ -131,3 +145,4 @@ if __name__ == '__main__':
     E = especes(F, P)
     json.dump(E, open(os.path.join(ICI, 'especes-insectes.json'), 'w'), ensure_ascii=False, indent=1)
     print(f'{len(E)} espèces écrites dans especes-insectes.json')
+    tableSources(F)

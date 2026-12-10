@@ -23,7 +23,7 @@ function monter(zone) { return appliSimple(zone); }
 // ---------- Les espèces : 100 cases ----------
 function cent(app) {
   app.vider(); app.titre('Sur 100 espèces d\'animaux connues…');
-  const S = svg('svg', { class: 'graphe-ins', viewBox: '0 0 420 300' });
+  const S = svg('svg', { class: 'graphe-ins', viewBox: '0 0 470 300' });
   const part = v('partAnimaux');
   for (let i = 0; i < 100; i++) {
     const x = 10 + (i % 10) * 28, y = 10 + Math.floor(i / 10) * 28;
@@ -49,7 +49,7 @@ function prairie(app, livre, o = {}) {
   app.corps.append(S, info, boutons);
   const dessiner = (montrerTout, surligne = new Set()) => {
     S.replaceChildren();
-    for (let i = 0; i < 40; i++) S.append(svg('path', { d: `M${(i * 37) % 600},340 q4,-20 ${(i % 3) * 4 - 4},-34`, stroke: '#9cbf7a', 'stroke-width': 2, fill: 'none' }));
+    for (let i = 0; i < 160; i++) { const gx = (i * 37) % 600, gy = 30 + ((i * 53) % 310); S.append(svg('path', { d: `M${gx},${gy} q3,-10 ${(i % 3) * 3 - 3},-18 M${gx + 4},${gy} q-2,-8 2,-14`, stroke: '#9cbf7a', 'stroke-width': 1.6, fill: 'none' })); }
     pos.forEach((p, i) => {
       const visible = montrerTout || surligne.has(i);
       if (!visible) return;

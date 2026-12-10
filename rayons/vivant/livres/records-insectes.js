@@ -52,7 +52,7 @@ const GEANTS = [
 ];
 function geants(app) {
   app.vider(); app.titre('Les géants, côte à côte <span class="schema-ins">à l\'échelle</span>');
-  const W = 640, ligne = 38, H = GEANTS.length * ligne + 50, x0 = 220, k = (W - x0 - 20) / 260; // 260 mm de large
+  const W = 640, ligne = 38, H = GEANTS.length * ligne + 50, x0 = 220, k = (W - x0 - 70) / 250; // 250 mm de large, place pour l'étiquette
   const S = svg('svg', { class: 'graphe-ins', viewBox: `0 0 ${W} ${H}` });
   GEANTS.forEach((g, i) => {
     const y = 18 + i * ligne, l = g.mm() * k;

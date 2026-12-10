@@ -59,8 +59,8 @@ function jeu(app, livre, cle) {
   clearInterval(app.minuteur);
   const ciel = CIELS[cle];
   app.vider(); app.titre(`Roule ta boule tout droit : ${ciel.nom}`);
-  const sCiel = svg('svg', { viewBox: '0 0 300 300', class: 'canevas-ins', style: 'max-width:300px' });
-  const sArene = svg('svg', { viewBox: '0 0 300 300', class: 'canevas-ins', style: 'max-width:300px' });
+  const sCiel = svg('svg', { viewBox: '0 0 300 300', class: 'canevas-ins', style: 'max-width:340px' });
+  const sArene = svg('svg', { viewBox: '0 0 300 300', class: 'canevas-ins', style: 'max-width:340px' });
   const etat = { cap: 0, x: 0, y: 0, chemin: [[0, 0]], l: 0, tourne: 0, fini: false, h: hasardGraine(Date.now() % 1e6) };
   const legende = el('div', { class: 'etiquette' }, 'Le ciel au-dessus du bousier. La flèche orange montre où il pousse sa boule. Garde les repères du ciel au même endroit !');
   const cache = el('div', { class: 'question-ins' }, 'Vu d\'en haut : caché pendant la course (le bousier ne le voit pas non plus !)');

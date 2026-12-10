@@ -83,7 +83,7 @@ function glande(app, livre, { ralenti = 2000 } = {}) {
     // valve d'entrée
     const ouverte = phase < 0.3;
     S.append(svg('rect', { x: 240, y: ouverte ? 112 : 126, width: 14, height: ouverte ? 56 : 28, fill: ouverte ? '#9ad0a0' : '#c0392b' }));
-    S.append(svg('text', { x: 247, y: 196, 'text-anchor': 'middle', style: 'font-size:11px', texte: ouverte ? 'valve ouverte' : 'valve fermée' }));
+    S.append(svg('text', { x: 247, y: 222, 'text-anchor': 'middle', style: 'font-size:11px', texte: ouverte ? 'valve ouverte' : 'valve fermée' }));
     // vestibule (paroi épaisse) avec enzymes
     const chaud = Math.max(0, Math.min(1, (etat.temp - 25) / 75));
     S.append(svg('rect', { x: 256, y: 90, width: 150, height: 100, rx: 20, fill: `rgb(${255},${240 - chaud * 150},${200 - chaud * 180})`, stroke: '#5a3a12', 'stroke-width': 7 }));

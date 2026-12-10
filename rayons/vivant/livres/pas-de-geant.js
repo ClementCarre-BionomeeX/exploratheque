@@ -13,9 +13,9 @@ export function agrandir(k) {
   };
 }
 
-function reglageK(app, livre, k0, quand) {
+function reglageK(app, livre, k0, quand, max = 25) {
   const sortie = el('b');
-  const r = el('input', { type: 'range', min: 1, max: 25, step: 1, value: k0 });
+  const r = el('input', { type: 'range', min: 1, max, step: 1, value: k0 });
   const maj = () => { const k = Number(r.value); sortie.textContent = `× ${k}`; quand(k); livre.signaler('k', k); if (k >= 10) livre.signaler('k10', k); };
   r.addEventListener('input', maj);
   app.corps.append(el('div', { class: 'reglage-ins' }, el('label', {}, 'Agrandir : ', sortie), r));
@@ -40,10 +40,9 @@ function cube(app, livre, k0 = 2) {
       if (j === k - 1) S.append(svg('path', { d: `M${x0 + i * c},${y0 - k * c} l${d},${-d} l${c},0 l${-d},${d} Z`, fill: '#f3d9a0', stroke: '#7a5a22' }));
       if (i === k - 1) S.append(svg('path', { d: `M${x0 + k * c},${y0 - (j + 1) * c} l${d},${-d} l0,${c} l${-d},${d} Z`, fill: '#c9a060', stroke: '#7a5a22' }));
     }
-    S.append(svg('text', { x: 10, y: 20, texte: k > 5 ? '(dessin limité à × 6)' : '' }));
-    const kk = Number(app.curseurK.r.value);
+        const kk = Number(app.curseurK.r.value);
     res.innerHTML = `<div class="grands-chiffres"><div>côté<b>× ${kk}</b></div><div>surface d'une face<b>× ${nombre(kk ** 2)}</b>(${kk} × ${kk})</div><div>volume, poids<b>× ${nombre(kk ** 3)}</b>(${kk} × ${kk} × ${kk})</div></div>`;
-  });
+  }, 6);
 }
 
 // ---------- Le lucane agrandi ----------
@@ -57,7 +56,7 @@ function lucaneGeant(app, livre, k0 = 1, { oxygene = false } = {}) {
     const a = agrandir(k);
     S.replaceChildren();
     // le lucane dessiné de profil, ses pattes plient quand la charge augmente (schéma)
-    const echelle = 0.6 + Math.log(k) * 0.55, plie = Math.min(1, (a.charge - 1) / 12);
+    const echelle = 0.55 + Math.log(k) * 0.33, plie = Math.min(1, (a.charge - 1) / 12);
     const g = svg('g', { transform: `translate(300,${150 - plie * 30}) scale(${echelle})` });
     const yP = 20 + plie * 0; // pattes
     for (const x of [-40, 0, 40]) g.append(svg('path', { d: `M${x},10 L${x - 15 - plie * 25},${30 + 10 - plie * 22} L${x - 20 - plie * 40},${60 - plie * 40}`, stroke: '#3b240c', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }));
@@ -88,14 +87,14 @@ function oxygene(app) {
   const S = svg('svg', { class: 'graphe-ins', viewBox: '0 0 600 170' });
   const barre = (y, val, val2, texte, coul) => {
     S.append(svg('text', { x: 10, y: y + 18, texte }));
-    S.append(svg('rect', { x: 200, y, width: val * 12, height: 26, fill: coul }));
-    if (val2) S.append(svg('rect', { x: 200 + val * 12, y, width: (val2 - val) * 12, height: 26, fill: coul, opacity: 0.45 }));
-    S.append(svg('text', { x: 206 + (val2 || val) * 12, y: y + 18, texte: `${nombre(val, 2)}${val2 ? ` à ${nombre(val2)}` : ''} %` }));
+    S.append(svg('rect', { x: 200, y, width: val * 10, height: 26, fill: coul }));
+    if (val2) S.append(svg('rect', { x: 200 + val * 10, y, width: (val2 - val) * 10, height: 26, fill: coul, opacity: 0.45 }));
+    S.append(svg('text', { x: 206 + (val2 || val) * 10, y: y + 18, texte: `${nombre(val, 2)}${val2 ? ` à ${nombre(val2)}` : ''} %` }));
   };
   barre(30, auj, null, 'aujourd\'hui', '#5a9ad0');
   barre(80, a, b, 'Carbonifère (au plus haut)', '#2a6fb0');
   S.append(svg('text', { x: 10, y: 150, texte: 'part d\'oxygène dans l\'air' }));
-  app.corps.append(S, el('div', { class: 'galerie-ins' }, photo('meganeura', 'Meganeura (reconstitution ou fossile)')));
+  app.corps.append(S, el('div', { class: 'galerie-ins' }, photo('meganeura', 'Un fossile de <i>Meganeura monyi</i>')));
 }
 
 export default {

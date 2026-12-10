@@ -43,8 +43,8 @@ function schema(surClic) {
   }
   // ailes membraneuses (cachées au repos)
   const aile = (cote) => svg('g', { class: 'aile', transform: cote < 0 ? 'translate(400,0) scale(-1,1)' : '' },
-    svg('path', { d: 'M185,205 C120,190 40,215 8,265 C30,300 90,330 175,300 Z', fill: 'rgba(210,225,240,.75)', stroke: '#7a8aa0', 'stroke-width': 1.5 }),
-    svg('path', { d: 'M185,210 L20,262 M180,225 L60,300 M178,245 L120,318', stroke: '#6a5a40', 'stroke-width': 2, fill: 'none' }));
+    svg('path', { d: 'M185,205 C120,160 30,170 4,215 C10,300 90,350 178,300 Z', fill: 'rgba(190,215,240,.9)', stroke: '#4a6a90', 'stroke-width': 2 }),
+    svg('path', { d: 'M185,208 L12,212 M182,222 L30,290 M180,245 L110,330', stroke: '#5a4a30', 'stroke-width': 2.5, fill: 'none' }));
   const gAiles = partie('ailes', aile(1), aile(-1));
   gAiles.style.transformOrigin = '200px 205px'; gAiles.style.transition = 'transform .9s ease, opacity .9s';
   // abdomen (visible quand les élytres s'ouvrent)
@@ -97,7 +97,7 @@ function schema(surClic) {
   S.append(gPattes, gAiles, gAbdo, gElytres, gEcusson, gPronotum, gTete, gYeux, gMandibules, gAntennes, gEtiq);
   const choisir = (nom) => { for (const g of S.querySelectorAll('.partie')) g.classList.toggle('choisie', g.dataset.partie === nom); };
   const ouvrir = (oui) => {
-    for (const g of S.querySelectorAll('.elytre')) g.style.transform = oui ? 'rotate(-38deg) translate(-10px,-6px)' : '';
+    for (const g of S.querySelectorAll('.elytre')) g.style.transform = oui ? 'rotate(38deg) translate(-6px,-4px)' : '';
     gAiles.style.transform = oui ? 'scale(1)' : 'scale(.15,.35)';
     gAiles.style.opacity = oui ? '1' : '0';
     gEtiq.style.opacity = oui ? '0' : '1';
@@ -115,7 +115,7 @@ function monter(zone) {
     app.sch = schema((nom) => montrerPartie(app, livre, nom));
     app.ouvert = false; app.ev = false;
     app.fiche.innerHTML = 'Touche une partie du scarabée pour savoir comment elle s\'appelle.';
-    app.corps.append(el('div', { class: 'duo-ins' }, app.sch.S, el('div', {}, app.fiche, el('div', { class: 'rangee', style: { marginTop: '.5em' } },
+    app.corps.append(el('div', { class: 'duo-ins duo-loupe' }, app.sch.S, el('div', {}, app.fiche, el('div', { class: 'rangee', style: { marginTop: '.5em' } },
       el('button', { onclick: () => { app.ouvert = !app.ouvert; app.sch.ouvrir(app.ouvert); livre.signaler(app.ouvert ? 'ouvert' : 'ferme'); } }, '🪲 Ouvrir / fermer les élytres'),
       el('button', { onclick: () => { app.ev = !app.ev; app.sch.eventail(app.ev); livre.signaler('eventail'); } }, '🌬️ Ouvrir les lamelles')),
     app.photos = el('div', { class: 'galerie-ins', style: { marginTop: '.5em' } }))));

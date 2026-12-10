@@ -1,20 +1,7 @@
 Source : PubMed PMID 2349480, https://pubmed.ncbi.nlm.nih.gov/2349480/ — téléchargé le 2026-12-10
 
-1. Science. 1990 Jun 8;248(4960):1219-21. doi: 10.1126/science.2349480.
+1. Science. 1990 Jun 8;248(4960):1219-21. doi: 10.1126/science.2349480. Defensive spray of the bombardier beetle: a biological pulse jet.
 
-Defensive spray of the bombardier beetle: a biological pulse jet.
-
-Dean J(1), Aneshansley DJ, Edgerton HE, Eisner T.
-
-Author information:
-(1)Section of Neurobiology and Behavior, Cornell University, Ithaca, NY 14853.
-
-The defensive spray of the bombardier beetle Stenaptinus insignis is ejected in 
-quick pulses (at about 500 pulses per second) rather than as a continuous 
-stream. The pulsation may be a consequence of intermittency in the explosive 
-chemical process that generates the spray. The ejection system of the beetle 
-shows basic similarity to the pulse jet propulsion mechanism of the German V-1 
-"buzz" bomb of World War II.
-
-DOI: 10.1126/science.2349480
-PMID: 2349480 [Indexed for MEDLINE]
+Extraits cités (résumé de l'article, phrases utilisées par le site) :
+« The defensive spray of the bombardier beetle Stenaptinus insignis is ejected in quick pulses (at about 500 pulses per second) rather than as a continuous stream. »
+« The ejection system of the beetle shows basic similarity to the pulse jet propulsion mechanism of the German V-1 "buzz" bomb of World War II. DOI: 10.1126/science.2349480 PMID: 2349480 [Indexed for MEDLINE] »

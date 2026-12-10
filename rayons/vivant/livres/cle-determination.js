@@ -173,7 +173,7 @@ export default {
       texte: `<p>Tu trouves une petite bête sous une pierre. Comment savoir ce que c'est ?</p>
         <p>Les naturalistes utilisent une <b><span class="mot" data-def="Une suite de questions à deux réponses (oui ou non). Chaque réponse t'envoie vers une autre question, jusqu'au nom de la bête.">clé de détermination</span></b>. C'est une suite de questions auxquelles on répond par <b>oui</b> ou par <b>non</b>, en regardant bien la bête.</p>
         <p>Chaque réponse t'envoie vers une nouvelle question… jusqu'à arriver au nom du groupe de la bête.</p>
-        <p>Les savants l'appellent une clé <span class="mot" data-def="Du grec « dikha », en deux, et « tomê », coupure : on coupe chaque fois en deux.">dichotomique</span> : à chaque question, on coupe en <b>deux</b>.</p>
+        <p>Les savants l'appellent une clé <span class="mot" data-def="Du grec « dikha », en deux, et « tomê », coupure : on coupe chaque fois en deux.">dichotomique</span> : à chaque question, exactement <b>deux</b> choix ${src('cleDichotomique')}.</p>
         <button class="montre" data-action="voir">Montre-moi la clé du livre</button>
         <div data-quand="vue" class="cache"><p>Dessinée, la clé ressemble à un <b>arbre à l'envers</b> : la première question en haut, les noms des bêtes en bas, au bout des branches.</p></div>`,
       entree(app) { app.vider(); app.titre('La clé du livre'); app.corps.append(app.dessin); grandeCle(app); app.info(''); },
@@ -185,7 +185,7 @@ export default {
         <ul><li>Un <b>insecte</b> a toujours <b>6 pattes</b>, accrochées au milieu du corps (le <span class="mot" data-def="La partie du milieu du corps d'un insecte, entre la tête et l'abdomen. Les pattes et les ailes y sont accrochées.">thorax</span>). ${src('sixPattes')}</li>
         <li>Une <b>araignée</b> en a <b>8</b> : ce n'est <b>pas</b> un insecte, c'est un <span class="mot" data-def="Le groupe des araignées, scorpions et acariens.">arachnide</span>.</li>
         <li>Le <b>cloporte</b> en a <b>14</b> : c'est un cousin des crevettes !</li>
-        <li>Le <b>mille-pattes</b> en a beaucoup plus.</li></ul>
+        <li>Le <b>mille-pattes</b> en a beaucoup plus : une ou deux paires sur chaque anneau ${src('myriapodes')}.</li></ul>
         <p>Ensuite, chez les insectes, on regarde surtout les <b>ailes</b> et la <b>bouche</b>.</p>
         <button class="montre" data-action="mystere">Montre-moi une bête mystère</button>
         <p>Réponds aux questions en regardant la photo. Le chemin s'allume sur l'arbre.</p>`,
@@ -208,7 +208,7 @@ export default {
     },
     {
       chapitre: 'Comprendre', titre: 'Pourquoi un arbre ?',
-      texte: `<p>Une clé de détermination est un <b>arbre</b>, comme l'arbre des <a href="livre.html?l=labyrinthes/secret">labyrinthes parfaits</a> ou l'<a href="livre.html?l=vivant/arbre-du-vivant">arbre du vivant</a> :</p>
+      texte: `<p>Une clé de détermination est un <b>arbre</b> ${src('cleArbre')}, comme l'arbre des <a href="livre.html?l=labyrinthes/secret">labyrinthes parfaits</a> ou l'<a href="livre.html?l=vivant/arbre-du-vivant">arbre du vivant</a> :</p>
         <ul><li>chaque question est un <b>embranchement</b> à deux branches ;</li>
         <li>il n'y a jamais de boucle : on ne revient jamais à une question déjà posée ;</li>
         <li>chaque bête est au bout d'<b>un seul chemin</b>.</li></ul>

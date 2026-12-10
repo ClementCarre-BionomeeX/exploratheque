@@ -9,23 +9,56 @@ UA = {'User-Agent': 'Exploratheque-educatif/1.0 (static educational site)'}
 
 # (langue, titre de page)
 PAGES = [
-    ('en', 'Beetle'), ('en', 'Onthophagus taurus'), ('en', 'Goliathus'), ('en', 'Goliathus goliatus'),
-    ('en', 'Titan beetle'), ('en', 'Hercules beetle'), ('en', 'Melolontha melolontha'), ('en', 'Lucanus cervus'),
-    ('en', 'Coccinella septempunctata'), ('en', 'Coccinellidae'), ('en', 'Scarabaeidae'), ('en', 'Lucanidae'),
-    ('en', 'Ground beetle'), ('en', 'Longhorn beetle'), ('en', 'Weevil'), ('en', 'Dung beetle'),
-    ('en', 'Bombardier beetle'), ('en', 'Meganeura'), ('en', 'Carboniferous'), ('en', 'Insect'),
-    ('en', 'Respiratory system of insects'), ('en', 'Mark and recapture'), ('en', 'Cetonia aurata'),
-    ('en', 'Chrysina gloriosa'), ('en', 'Chrysina resplendens'), ('en', 'Structural coloration'),
-    ('en', 'Thin-film interference'), ('en', 'Holometabolism'), ('en', 'Hemimetabolism'), ('en', 'Tiger beetle'),
-    ('en', 'Froghopper'), ('en', 'Elateridae'), ('en', 'Square–cube law'), ('en', 'Arthropod'),
-    ('en', 'Arachnid'), ('en', 'Myriapoda'), ('en', 'Woodlouse'), ('en', 'Lepidoptera'), ('en', 'Fly'),
-    ('en', 'Hymenoptera'), ('en', 'Hemiptera'), ('en', 'Orthoptera'), ('en', 'Odonata'), ('en', 'Elytron'),
-    ('en', 'Insect wing'), ('en', 'Antenna (biology)'), ('en', 'Rosalia alpina'), ('en', 'Curculio nucum'),
-    ('en', 'Carabus'), ('en', 'Scarabaeus sacer'), ('en', 'Brachinus crepitans'), ('en', 'Renault Clio'),
-    ('en', 'Hydroquinone'), ('en', 'Hydrogen peroxide'), ('en', 'Dynastes hercules'), ('en', 'Animal'),
-    ('en', 'Insect flight'), ('en', 'Cockchafer'), ('en', 'Dichotomous key'), ('en', 'Polarizer'),
-    ('en', 'Circular polarization'), ('en', 'Atmosphere of Earth'), ('en', 'Desert locust'),
-    ('en', 'Scarabaeus satyrus'), ('en', 'Milky Way'), ('en', 'Diffusion'), ('en', 'Refractive index'), ('en', "Fick's laws of diffusion"), ('en', 'Polarized 3D system'), ('en', 'Goliath beetle'), ('en', 'Flea'), ('fr', 'Hanneton commun'), ('fr', 'Lucane cerf-volant'), ('fr', 'Coccinelle à sept points'), ('fr', 'Coléoptère'),
+    ('en', 'Beetle'),
+    ('en', 'Onthophagus taurus'),
+    ('en', 'Goliathus'),
+    ('en', 'Titan beetle'),
+    ('en', 'Hercules beetle'),
+    ('en', 'Melolontha melolontha'),
+    ('en', 'Lucanus cervus'),
+    ('en', 'Coccinella septempunctata'),
+    ('en', 'Coccinellidae'),
+    ('en', 'Scarabaeidae'),
+    ('en', 'Lucanidae'),
+    ('en', 'Ground beetle'),
+    ('en', 'Longhorn beetle'),
+    ('en', 'Weevil'),
+    ('en', 'Dung beetle'),
+    ('en', 'Bombardier beetle'),
+    ('en', 'Meganeura'),
+    ('en', 'Carboniferous'),
+    ('en', 'Insect'),
+    ('en', 'Respiratory system of insects'),
+    ('en', 'Mark and recapture'),
+    ('en', 'Cetonia aurata'),
+    ('en', 'Chrysina gloriosa'),
+    ('en', 'Structural coloration'),
+    ('en', 'Thin-film interference'),
+    ('en', 'Holometabolism'),
+    ('en', 'Hemimetabolism'),
+    ('en', 'Tiger beetle'),
+    ('en', 'Square–cube law'),
+    ('en', 'Arachnid'),
+    ('en', 'Myriapoda'),
+    ('en', 'Woodlouse'),
+    ('en', 'Lepidoptera'),
+    ('en', 'Fly'),
+    ('en', 'Hymenoptera'),
+    ('en', 'Hemiptera'),
+    ('en', 'Orthoptera'),
+    ('en', 'Odonata'),
+    ('en', 'Hydroquinone'),
+    ('en', 'Hydrogen peroxide'),
+    ('en', 'Insect flight'),
+    ('en', 'Dichotomous key'),
+    ('en', 'Atmosphere of Earth'),
+    ('en', 'Desert locust'),
+    ('en', 'Scarabaeus satyrus'),
+    ('en', 'Milky Way'),
+    ('en', 'Refractive index'),
+    ('en', "Fick's laws of diffusion"),
+    ('en', 'Polarized 3D system'),
+    ('en', 'Flea'),
 ]
 
 def get(url, essais=6):
@@ -60,11 +93,22 @@ PUBMED = {
     'brady-2010-chrysina': '20302426',        # Brady & Cummings 2010, Am Nat : Chrysina gloriosa et lumière polarisée circulaire
 }
 
+def extrait(nom, t):
+    """Les résumés d'articles ne sont pas sous licence libre : on ne garde que la référence (1re ligne : revue et date,
+    puis le titre) et les phrases citées dans faits.json (citation courte, droit de citation)."""
+    import re
+    cites = [f['cite'] for f in json.load(open(os.path.join(ICI, 'faits.json'))).values() if f['src'] == f'pubmed-{nom}.txt']
+    plat = re.sub(r'\s+', ' ', t)
+    blocs = [b.strip() for b in t.split('\n\n') if b.strip()]
+    ref = ' '.join(blocs[:2]).replace('\n', ' ')
+    phrases = [p for p in re.split(r'(?<=[a-z0-9)][.;])\s+', plat) if any(re.sub(r'\s+', ' ', c) in p or p in c for c in cites)]
+    return ref + '\n\nExtraits cités (résumé de l\'article, phrases utilisées par le site) :\n' + '\n'.join(f'« {p} »' for p in phrases) + '\n'
+
 def pubmed(nom, pmid):
     q = urllib.parse.urlencode({'db': 'pubmed', 'id': pmid, 'rettype': 'abstract', 'retmode': 'text'})
     t = get(f'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?{q}').decode()
     with open(os.path.join(BRUT, f'pubmed-{nom}.txt'), 'w') as f:
-        f.write(f'Source : PubMed PMID {pmid}, https://pubmed.ncbi.nlm.nih.gov/{pmid}/ — téléchargé le {time.strftime("%Y-%m-%d")}\n\n' + t)
+        f.write(f'Source : PubMed PMID {pmid}, https://pubmed.ncbi.nlm.nih.gov/{pmid}/ — téléchargé le {time.strftime("%Y-%m-%d")}\n\n' + extrait(nom, t))
 
 # Extraits de wikitexte (tableaux que le texte brut de Wikipédia n'inclut pas) : (langue, titre, début, longueur)
 WIKITEXTE = [('fr', 'Renault Clio V', 'Masse à vide', 400)]
