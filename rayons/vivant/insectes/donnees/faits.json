@@ -1,0 +1,1261 @@
+{
+ "elytres": {
+  "v": null,
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "Their front pair of wings are hardened into wing-cases, elytra, distinguishing them from most other insects",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "sixPattes": {
+  "v": 6,
+  "u": "pattes",
+  "src": "wikipedia-en-arachnid.txt",
+  "cite": "Almost all adult arachnids have eight legs, unlike adult insects which all have six legs",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1390536585",
+  "court": "Wikipédia en : Arachnid"
+ },
+ "especesColeopteres": {
+  "v": 400000,
+  "u": "espèces décrites",
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "The Coleoptera, with about 400,000 described species, is the largest of all orders",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "partArthropodes": {
+  "v": 40,
+  "u": "%",
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "constituting almost 40% of described arthropods",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "partAnimaux": {
+  "v": 25,
+  "u": "%",
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "25% of all known animal species",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "especesInsectes": {
+  "v": 1000000,
+  "u": "espèces décrites (plus de)",
+  "src": "wikipedia-en-insect.txt",
+  "cite": "more than a million described species",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386579024",
+  "court": "Wikipédia en : Insect"
+ },
+ "identification": {
+  "v": null,
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "relies on attributes including the shape of the antennae, the tarsal formulae and shapes of these small segments on the legs, the mouthparts, and the ventral plates",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "especesLucanides": {
+  "v": 1200,
+  "u": "espèces",
+  "src": "wikipedia-en-lucanidae.txt",
+  "cite": "It has about 1,200 species of beetles in four subfamilies",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1365839587",
+  "court": "Wikipédia en : Stag beetle"
+ },
+ "especesScarabeides": {
+  "v": 35000,
+  "u": "espèces (plus de)",
+  "src": "wikipedia-en-scarabaeidae.txt",
+  "cite": "consists of over 35,000 species of beetles worldwide",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387832474",
+  "court": "Wikipédia en : Scarabaeidae"
+ },
+ "especesCharancons": {
+  "v": 97000,
+  "u": "espèces",
+  "src": "wikipedia-en-weevil.txt",
+  "cite": "Approximately 97,000 species of weevils are known",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389498211",
+  "court": "Wikipédia en : Weevil"
+ },
+ "especesCerambycides": {
+  "v": 35000,
+  "u": "espèces (plus de)",
+  "src": "wikipedia-en-longhorn-beetle.txt",
+  "cite": "with over 35,000 species described",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1382971237",
+  "court": "Wikipédia en : Longhorn beetle"
+ },
+ "especesCoccinelles": {
+  "v": 6000,
+  "u": "espèces (plus de)",
+  "src": "wikipedia-en-coccinellidae.txt",
+  "cite": "The more than 6,000 described species have a global distribution",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388848449",
+  "court": "Wikipédia en : Coccinellidae"
+ },
+ "especesCarabides": {
+  "v": 40000,
+  "u": "espèces (plus de)",
+  "src": "wikipedia-en-ground-beetle.txt",
+  "cite": "with more than 40,000 species worldwide",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1381071782",
+  "court": "Wikipédia en : Ground beetle"
+ },
+ "lamellesHanneton": {
+  "v": [
+   7,
+   6
+  ],
+  "u": "lamelles (mâle, femelle)",
+  "src": "wikipedia-en-melolontha-melolontha.txt",
+  "cite": "Male cockchafers have seven flattened leaflike extensions on their antennae, whereas females have only six",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387345444",
+  "court": "Wikipédia en : Cockchafer"
+ },
+ "antennesSegments": {
+  "v": 11,
+  "u": "articles (au plus, en général)",
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "The antennae usually have 11 or fewer segments",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "ailesPliees": {
+  "v": null,
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "Beetles' flight wings are crossed with veins and are folded after landing, often along these veins, and stored below the elytra",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "forceBousier": {
+  "v": 1141,
+  "u": "fois sa propre masse",
+  "src": "wikipedia-en-onthophagus-taurus.txt",
+  "cite": "Onthophagus taurus has been measured pulling a weight of 1141 times its own body mass",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1372115886",
+  "court": "Wikipédia en : Onthophagus taurus"
+ },
+ "goliathLarve": {
+  "v": 100,
+  "u": "g (plus de)",
+  "src": "wikipedia-en-goliathus.txt",
+  "cite": "reaching weights in excess of 100 grams",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1368224257",
+  "court": "Wikipédia en : Goliathus"
+ },
+ "goliathLarveLongueur": {
+  "v": 250,
+  "u": "mm",
+  "src": "wikipedia-en-goliathus.txt",
+  "cite": "They are capable of growing up to 250 millimetres",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1368224257",
+  "court": "Wikipédia en : Goliathus"
+ },
+ "goliathAdulte": {
+  "v": [
+   6,
+   11
+  ],
+  "u": "cm",
+  "src": "wikipedia-en-goliathus.txt",
+  "cite": "Goliath beetles measure from 6-11 centimeters",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1368224257",
+  "court": "Wikipédia en : Goliathus"
+ },
+ "titanLongueur": {
+  "v": 170,
+  "u": "mm (plus de)",
+  "src": "wikipedia-en-titan-beetle.txt",
+  "cite": "at over 170 mm (6.7 in) in length",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387175813",
+  "court": "Wikipédia en : Titan beetle"
+ },
+ "herculeLongueur": {
+  "v": 173,
+  "u": "mm (corne comprise)",
+  "src": "wikipedia-en-hercules-beetle.txt",
+  "cite": "Male Hercules beetles may reach up to 173 mm (7 in) in length (including the horn)",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387269100",
+  "court": "Wikipédia en : Hercules beetle"
+ },
+ "herculeCorps": {
+  "v": [
+   50,
+   85
+  ],
+  "u": "mm (sans la corne)",
+  "src": "wikipedia-en-hercules-beetle.txt",
+  "cite": "Adult body sizes (not including the thoracic horn) vary between 50 and 85 mm",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387269100",
+  "court": "Wikipédia en : Hercules beetle"
+ },
+ "cicindeleVitesse": {
+  "v": 9,
+  "u": "km/h",
+  "src": "wikipedia-en-tiger-beetle.txt",
+  "cite": "can run at a speed of 9 km/h",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388562112",
+  "court": "Wikipédia en : Tiger beetle"
+ },
+ "cicindeleLongueurs": {
+  "v": 125,
+  "u": "longueurs de corps par seconde",
+  "src": "wikipedia-en-tiger-beetle.txt",
+  "cite": "or about 125 body lengths per second",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388562112",
+  "court": "Wikipédia en : Tiger beetle"
+ },
+ "hannetonLarve": {
+  "v": [
+   3,
+   4
+  ],
+  "u": "ans",
+  "src": "wikipedia-en-melolontha-melolontha.txt",
+  "cite": "The grub develops underground for three to four years",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387345444",
+  "court": "Wikipédia en : Cockchafer"
+ },
+ "hannetonAdulte": {
+  "v": [
+   5,
+   7
+  ],
+  "u": "semaines",
+  "src": "wikipedia-en-melolontha-melolontha.txt",
+  "cite": "lives for about five to seven weeks",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387345444",
+  "court": "Wikipédia en : Cockchafer"
+ },
+ "hannetonOeuf": {
+  "v": [
+   4,
+   6
+  ],
+  "u": "semaines",
+  "src": "wikipedia-en-melolontha-melolontha.txt",
+  "cite": "hatches four to six weeks after the egg is laid",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387345444",
+  "court": "Wikipédia en : Cockchafer"
+ },
+ "hannetonNymphe": {
+  "v": 6,
+  "u": "semaines",
+  "src": "wikipedia-en-melolontha-melolontha.txt",
+  "cite": "It then pupates in the summer, developing into an adult cockchafer over the following six weeks",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387345444",
+  "court": "Wikipédia en : Cockchafer"
+ },
+ "lucaneLarve": {
+  "v": [
+   3,
+   7
+  ],
+  "u": "ans",
+  "src": "wikipedia-en-lucanus-cervus.txt",
+  "cite": "can take from 3 to 7 years for them to pupate",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388768111",
+  "court": "Wikipédia en : Lucanus cervus"
+ },
+ "lucaneNymphe": {
+  "v": 3,
+  "u": "mois",
+  "src": "wikipedia-en-lucanus-cervus.txt",
+  "cite": "the pupae of the stag beetle live in the soil for about 3 months",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388768111",
+  "court": "Wikipédia en : Lucanus cervus"
+ },
+ "lucaneAdulte": {
+  "v": null,
+  "u": "quelques semaines",
+  "src": "wikipedia-en-lucanus-cervus.txt",
+  "cite": "the lifespan of the adults is only a few weeks",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388768111",
+  "court": "Wikipédia en : Lucanus cervus"
+ },
+ "coccinelleOeuf": {
+  "v": 4,
+  "u": "jours",
+  "src": "wikipedia-en-coccinella-septempunctata.txt",
+  "cite": "larvae hatch from the eggs after about four days",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387267295",
+  "court": "Wikipédia en : Coccinella septempunctata"
+ },
+ "coccinelleNymphe": {
+  "v": 8,
+  "u": "jours",
+  "src": "wikipedia-en-coccinella-septempunctata.txt",
+  "cite": "pupal stage lasts for about eight days",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387267295",
+  "court": "Wikipédia en : Coccinella septempunctata"
+ },
+ "coccinelleCycle": {
+  "v": 6,
+  "u": "semaines",
+  "src": "wikipedia-en-coccinella-septempunctata.txt",
+  "cite": "The cycle time from egg through to adult ladybird is about six weeks",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387267295",
+  "court": "Wikipédia en : Coccinella septempunctata"
+ },
+ "coccinelleMaturite": {
+  "v": [
+   10,
+   14
+  ],
+  "u": "jours",
+  "src": "wikipedia-en-coccinella-septempunctata.txt",
+  "cite": "which occurs ten to fourteen days after they emerge as adults",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387267295",
+  "court": "Wikipédia en : Coccinella septempunctata"
+ },
+ "meganeuraEnvergure": {
+  "v": [
+   65,
+   75
+  ],
+  "u": "cm",
+  "src": "wikipedia-en-meganeura.txt",
+  "cite": "a wingspan around 65–75 cm",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387292517",
+  "court": "Wikipédia en : Meganeura"
+ },
+ "meganeuraAile": {
+  "v": 32,
+  "u": "cm",
+  "src": "wikipedia-en-meganeura.txt",
+  "cite": "With single wing length reaching 32 centimetres",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387292517",
+  "court": "Wikipédia en : Meganeura"
+ },
+ "oxygeneCarbonifere": {
+  "v": [
+   25,
+   30
+  ],
+  "u": "%",
+  "src": "wikipedia-en-carboniferous.txt",
+  "cite": "all models show an overall increase in atmospheric oxygen levels from a low of between 15 and 20% at the beginning of the Carboniferous to highs of 25–30% during the Period",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1390476101",
+  "court": "Wikipédia en : Carboniferous"
+ },
+ "oxygeneDebat": {
+  "v": null,
+  "src": "wikipedia-en-meganeura.txt",
+  "cite": "hypotheses ranging from a correlation with the high oxygen content of the Late Carboniferous (though this is contradicted by the presence of giant meganisopterans in the Late Permian, after oxygen levels had dropped) to the absence of other big aerial predators",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387292517",
+  "court": "Wikipédia en : Meganeura"
+ },
+ "diffusionLimite": {
+  "v": null,
+  "src": "wikipedia-en-respiratory-system-of-insects.txt",
+  "cite": "the rate of gas diffusion is regarded as one of the main limiting factors (along with weight of the exoskeleton) that limits the size of insects",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1344030209",
+  "court": "Wikipédia en : Respiratory system of insects"
+ },
+ "bombardierTemperature": {
+  "v": 100,
+  "u": "°C (presque)",
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "raises the temperature of the mixture to near 100 °C, vaporizing about a fifth of it",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierCadence": {
+  "v": 500,
+  "u": "impulsions par seconde",
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "at a rate of about 500 pulses per second",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierImpulsions": {
+  "v": 70,
+  "u": "impulsions par jet",
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "occur in a series of about 70 pulses",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierJets": {
+  "v": 20,
+  "u": "jets",
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "release its chemical spray roughly 20 times",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierEnzymes": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "a thick walled vestibule which contains a mixture of catalases and peroxidases",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierReservoir": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "a thin-walled and compressible reservoir which contains an aqueous solution of hydroquinones and hydrogen peroxide",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "cetoineLongueur": {
+  "v": 20,
+  "u": "mm",
+  "src": "wikipedia-en-cetonia-aurata.txt",
+  "cite": "is a beetle, 20 millimetres (3⁄4 in) long",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387266807",
+  "court": "Wikipédia en : Cetonia aurata"
+ },
+ "cetoinePolarisee": {
+  "v": null,
+  "src": "wikipedia-en-cetonia-aurata.txt",
+  "cite": "When viewed through a right circular polariser, the beetle appears to be colorless",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387266807",
+  "court": "Wikipédia en : Cetonia aurata"
+ },
+ "cetoineLunettes3D": {
+  "v": null,
+  "src": "wikipedia-en-cetonia-aurata.txt",
+  "cite": "Color of Cetonia aurata through 3D movie glasses",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387266807",
+  "court": "Wikipédia en : Cetonia aurata"
+ },
+ "chrysinaLongueur": {
+  "v": [
+   20,
+   30
+  ],
+  "u": "mm",
+  "src": "wikipedia-en-chrysina-gloriosa.txt",
+  "cite": "The adult beetles are 20 to 30 millimetres",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1374830749",
+  "court": "Wikipédia en : Chrysina gloriosa"
+ },
+ "chrysinaCristal": {
+  "v": null,
+  "src": "wikipedia-en-chrysina-gloriosa.txt",
+  "cite": "These iridescent stripes on the cuticle of the elytra are a result of cholesteric liquid crystal organization of chitin molecules",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1374830749",
+  "court": "Wikipédia en : Chrysina gloriosa"
+ },
+ "couleurAngle": {
+  "v": null,
+  "src": "wikipedia-en-structural-coloration.txt",
+  "cite": "The thin film therefore selectively reflects just one wavelength – a pure colour – at any given angle, but other wavelengths – different colours – at different angles",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388627879",
+  "court": "Wikipédia en : Structural coloration"
+ },
+ "young1803": {
+  "v": 1803,
+  "u": "année",
+  "src": "wikipedia-en-structural-coloration.txt",
+  "cite": "Iridescence, as explained by Thomas Young in 1803",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388627879",
+  "court": "Wikipédia en : Structural coloration"
+ },
+ "bousierVoieLactee": {
+  "v": null,
+  "src": "wikipedia-en-dung-beetle.txt",
+  "cite": "making them the only insects known to orient themselves by the Milky Way",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387651270",
+  "court": "Wikipédia en : Dung beetle"
+ },
+ "bousierLune": {
+  "v": null,
+  "src": "wikipedia-en-dung-beetle.txt",
+  "cite": "navigates by polarization patterns in moonlight",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387651270",
+  "court": "Wikipédia en : Dung beetle"
+ },
+ "mandibulesHorizontales": {
+  "v": null,
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "Almost all beetles have mandibles that move in a horizontal plane",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "pronotum": {
+  "v": null,
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "the middle section is a hard plate called the pronotum, which is only the front part of the thorax; the back part of the thorax is concealed by the beetle's wings",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "tarses": {
+  "v": [
+   2,
+   5
+  ],
+  "u": "petits segments",
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "The multisegmented legs end in two to five small segments called tarsi",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "griffes": {
+  "v": null,
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "beetles have claws, usually one pair, on the end of the last tarsal segment of each leg",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "stigmates": {
+  "v": null,
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "made up of a series of rings, each with a hole for breathing and respiration, called a spiracle",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "ecusson": {
+  "v": null,
+  "src": "wikipedia-en-cetonia-aurata.txt",
+  "cite": "The scutellum is the small V-shaped area between the wing cases",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387266807",
+  "court": "Wikipédia en : Cetonia aurata"
+ },
+ "yeuxComposes": {
+  "v": null,
+  "src": "wikipedia-en-insect.txt",
+  "cite": "three pairs of jointed legs, compound eyes, and a pair of antennae",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386579024",
+  "court": "Wikipédia en : Insect"
+ },
+ "ailesMuscles": {
+  "v": null,
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "The unfolding and folding of the wings is operated by muscles attached to the wing base; as long as the tension on the radial and cubital veins remains, the wings remain straight",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "elytresVol": {
+  "v": null,
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "The elytra allow beetles to both fly and move through confined spaces, doing so by folding the delicate wings under the elytra while not flying, and folding their wings out just before takeoff",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "antennesOdeur": {
+  "v": null,
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "Beetle antennae are primarily organs of sensory perception and can detect motion, odor and chemical substances",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "lamellesOdeur": {
+  "v": null,
+  "src": "wikipedia-en-scarabaeidae.txt",
+  "cite": "when following a scent, such a beetle fans the lamellae out like leaves to sense odours",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387832474",
+  "court": "Wikipédia en : Scarabaeidae"
+ },
+ "mandibulesCerf": {
+  "v": null,
+  "src": "wikipedia-en-lucanidae.txt",
+  "cite": "the large and distinctive mandibles found on the males of most species, which resemble the antlers of stags",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1365839587",
+  "court": "Wikipédia en : Stag beetle"
+ },
+ "holometabole": {
+  "v": 4,
+  "u": "stades",
+  "src": "wikipedia-en-holometabolism.txt",
+  "cite": "Holometabolism, also called complete metamorphosis, is a form of insect development which includes four life stages: egg, larva, pupa, and imago (or adult)",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388257009",
+  "court": "Wikipédia en : Holometabolism"
+ },
+ "nympheImmobile": {
+  "v": null,
+  "src": "wikipedia-en-holometabolism.txt",
+  "cite": "The pupa is a quiescent, non-feeding developmental stage",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388257009",
+  "court": "Wikipédia en : Holometabolism"
+ },
+ "competition": {
+  "v": null,
+  "src": "wikipedia-en-holometabolism.txt",
+  "cite": "In some species, a holometabolous life cycle minimizes competition between larvae and adults by separating their ecological niches",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388257009",
+  "court": "Wikipédia en : Holometabolism"
+ },
+ "hemimetabole": {
+  "v": 3,
+  "u": "stades",
+  "src": "wikipedia-en-hemimetabolism.txt",
+  "cite": "includes three distinct stages: the egg, nymph, and the adult stage, or imago",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1360321665",
+  "court": "Wikipédia en : Hemimetabolism"
+ },
+ "pasDeNymphe": {
+  "v": null,
+  "src": "wikipedia-en-hemimetabolism.txt",
+  "cite": "These groups go through gradual changes; there is no pupal stage",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1360321665",
+  "court": "Wikipédia en : Hemimetabolism"
+ },
+ "larveRessemble": {
+  "v": null,
+  "src": "wikipedia-en-hemimetabolism.txt",
+  "cite": "The nymph often has a thin exoskeleton and resembles the adult stage but lacks wings and functional reproductive organs",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1360321665",
+  "court": "Wikipédia en : Hemimetabolism"
+ },
+ "criquetOeuf": {
+  "v": 2,
+  "u": "semaines (ou plus)",
+  "src": "wikipedia-en-desert-locust.txt",
+  "cite": "The incubation period before the eggs hatch may be two weeks, or much longer, depending on the temperature",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1390133650",
+  "court": "Wikipédia en : Desert locust"
+ },
+ "criquetMues": {
+  "v": 6,
+  "u": "stades de larve (au plus)",
+  "src": "wikipedia-en-desert-locust.txt",
+  "cite": "Solitary nymphs are greenish or pale beige and may go through six instars",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1390133650",
+  "court": "Wikipédia en : Desert locust"
+ },
+ "coleoHolometabole": {
+  "v": null,
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "Beetles are holometabolans, which means that they undergo complete metamorphosi",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "hannetonLarveTaille": {
+  "v": [
+   40,
+   46
+  ],
+  "u": "mm",
+  "src": "wikipedia-en-melolontha-melolontha.txt",
+  "cite": "reaching 40–46 mm",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387345444",
+  "court": "Wikipédia en : Cockchafer"
+ },
+ "clioMasse": {
+  "v": 1042,
+  "u": "kg (version la plus légère)",
+  "src": "wikipedia-fr-renault-clio-v-extrait.txt",
+  "cite": "Masse à vide <small>(kg)</small> | colspan=\"2\" | {{nb|1042}}",
+  "url": "https://fr.wikipedia.org/w/index.php?oldid=239817609",
+  "court": "Wikipédia fr : Renault Clio V"
+ },
+ "pucesHauteur": {
+  "v": 18,
+  "u": "cm",
+  "src": "wikipedia-en-flea.txt",
+  "cite": "a flea can jump vertically up to 18 centimetres (7 inches) and horizontally up to 33 cm (13 in)",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388943051",
+  "court": "Wikipédia en : Flea"
+ },
+ "pucesLongueur": {
+  "v": 33,
+  "u": "cm",
+  "src": "wikipedia-en-flea.txt",
+  "cite": "horizontally up to 33 cm (13 in)",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388943051",
+  "court": "Wikipédia en : Flea"
+ },
+ "pucesFois": {
+  "v": [
+   60,
+   110
+  ],
+  "u": "fois sa longueur (hauteur, distance)",
+  "src": "wikipedia-en-flea.txt",
+  "cite": "A flea can jump 60 times its length in height and 110 times its length in distance",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388943051",
+  "court": "Wikipédia en : Flea"
+ },
+ "cercopeRecord": {
+  "v": null,
+  "src": "wikipedia-en-flea.txt",
+  "cite": "making the flea one of the best jumpers of all known animals (relative to body size), second only to the froghopper",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388943051",
+  "court": "Wikipédia en : Flea"
+ },
+ "battementsAiles": {
+  "v": 1000,
+  "u": "battements par seconde (plus de)",
+  "src": "wikipedia-en-insect-flight.txt",
+  "cite": "In those with asynchronous flight muscles, wing beat frequency may exceed 1000 Hz",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386328780",
+  "court": "Wikipédia en : Insect flight"
+ },
+ "oxygeneAujourdhui": {
+  "v": 20.95,
+  "u": "%",
+  "src": "wikipedia-en-atmosphere-of-earth.txt",
+  "cite": "20.95% oxygen",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1390640257",
+  "court": "Wikipédia en : Atmosphere of Earth"
+ },
+ "saitoTransparent": {
+  "v": 2017,
+  "u": "année",
+  "src": "pubmed-saito-2017-ailes-coccinelle.txt",
+  "cite": "Proc Natl Acad Sci U S A. 2017 May 30",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/28507159/",
+  "court": "PubMed 28507159"
+ },
+ "saitoPliage": {
+  "v": null,
+  "fr": "les bords et le dessous des élytres, les mouvements de l'abdomen et des nervures de forme spéciale aident tous au pliage, et que le cadre de l'aile est élastique comme un mètre ruban en métal.",
+  "src": "pubmed-saito-2017-ailes-coccinelle.txt",
+  "cite": "the edge and ventral surface of the elytra, as well as characteristic shaped veins, play important roles in wing folding",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/28507159/",
+  "court": "PubMed 28507159"
+ },
+ "saitoRuban": {
+  "v": null,
+  "src": "pubmed-saito-2017-ailes-coccinelle.txt",
+  "cite": "the tape spring-like elastic frame plays an important role in the wing transformation mechanism",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/28507159/",
+  "court": "PubMed 28507159"
+ },
+ "deanPulsations": {
+  "v": 500,
+  "u": "impulsions par seconde",
+  "src": "pubmed-dean-1990-bombardier.txt",
+  "cite": "ejected in quick pulses (at about 500 pulses per second) rather than as a continuous stream",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/2349480/",
+  "court": "PubMed 2349480"
+ },
+ "deanV1": {
+  "v": 1,
+  "src": "pubmed-dean-1990-bombardier.txt",
+  "cite": "The ejection system of the beetle shows basic similarity to the pulse jet propulsion mechanism of the German V-1",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/2349480/",
+  "court": "PubMed 2349480"
+ },
+ "arndtRayonsX": {
+  "v": null,
+  "src": "pubmed-arndt-2015-bombardier.txt",
+  "cite": "direct observation of explosions inside living beetles using synchrotron x-ray imaging",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/25931557/",
+  "court": "PubMed 25931557"
+ },
+ "bradyNoir": {
+  "v": null,
+  "src": "pubmed-brady-2010-chrysina.txt",
+  "cite": "when viewed with right circularly polarizing filters, the beetles exhibit a stark black contrast",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20302426/",
+  "court": "PubMed 20302426"
+ },
+ "bradyRare": {
+  "v": null,
+  "src": "pubmed-brady-2010-chrysina.txt",
+  "cite": "Circularly polarized light is rare in the terrestrial environment, and cuticular reflections from scarab beetles are one of the few natural sources",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20302426/",
+  "court": "PubMed 20302426"
+ },
+ "bradyVoient": {
+  "v": null,
+  "src": "pubmed-brady-2010-chrysina.txt",
+  "cite": "These results demonstrate that C. gloriosa beetles respond differentially to circularly polarized light",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20302426/",
+  "court": "PubMed 20302426"
+ },
+ "lunettes3D": {
+  "v": null,
+  "src": "wikipedia-en-polarized-3d-system.txt",
+  "cite": "two images are projected superimposed onto the same screen through circular polarizing filters of opposite handedness",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1385296661",
+  "court": "Wikipédia en : Polarized 3D system"
+ },
+ "lunettes3Dbloque": {
+  "v": null,
+  "src": "wikipedia-en-polarized-3d-system.txt",
+  "cite": "Left-circularly polarized light is blocked by the right-handed analyzer, while right-circularly polarized light is blocked by the left-handed analyzer",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1385296661",
+  "court": "Wikipédia en : Polarized 3D system"
+ },
+ "dackeDroit": {
+  "v": null,
+  "src": "pubmed-dacke-2013-voie-lactee.txt",
+  "cite": "dung beetles transport their dung balls along straight paths under a starlit sky but lose this ability under overcast conditions",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/23352694/",
+  "court": "PubMed 23352694"
+ },
+ "dackePlanetarium": {
+  "v": null,
+  "src": "pubmed-dacke-2013-voie-lactee.txt",
+  "cite": "In a planetarium, the beetles orientate equally well when rolling under a full starlit sky as when only the Milky Way is present",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/23352694/",
+  "court": "PubMed 23352694"
+ },
+ "dackeIndices": {
+  "v": null,
+  "src": "pubmed-dacke-2013-voie-lactee.txt",
+  "cite": "African ball-rolling dung beetles exploit the sun, the moon, and the celestial polarization pattern to move along straight paths, away from the intense competition at the dung pile",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/23352694/",
+  "court": "PubMed 23352694"
+ },
+ "dackePremier": {
+  "v": null,
+  "src": "pubmed-dacke-2013-voie-lactee.txt",
+  "cite": "provides the first documented use of the Milky Way for orientation in the animal kingdom",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/23352694/",
+  "court": "PubMed 23352694"
+ },
+ "dackeEtoilesAutres": {
+  "v": null,
+  "src": "pubmed-dacke-2013-voie-lactee.txt",
+  "cite": "only birds, seals, and humans are known to use stars for orientation",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/23352694/",
+  "court": "PubMed 23352694"
+ },
+ "lucaneMale": {
+  "v": 7.5,
+  "u": "cm",
+  "src": "wikipedia-en-lucanus-cervus.txt",
+  "cite": "Males grow up to 7.5 centimetres (3.0 in) in length",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388768111",
+  "court": "Wikipédia en : Lucanus cervus"
+ },
+ "coccinelleLongueur": {
+  "v": [
+   6.5,
+   7.8
+  ],
+  "u": "mm",
+  "src": "wikipedia-en-coccinella-septempunctata.txt",
+  "cite": "It has a body length of 6.5–7.8 mm",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387267295",
+  "court": "Wikipédia en : Coccinella septempunctata"
+ },
+ "goliathAdulteMoitie": {
+  "v": null,
+  "src": "wikipedia-en-goliathus.txt",
+  "cite": "in the larval stage, though the adults are only about half this weight",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1368224257",
+  "court": "Wikipédia en : Goliathus"
+ },
+ "goliathAdulteMasse": {
+  "v": [
+   80,
+   100
+  ],
+  "u": "g (larve)",
+  "src": "wikipedia-en-goliathus.txt",
+  "cite": "can reach weights of up to 80–100 grams",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1368224257",
+  "court": "Wikipédia en : Goliathus"
+ },
+ "combatTunnels": {
+  "v": null,
+  "src": "wikipedia-en-onthophagus-taurus.txt",
+  "cite": "They often guard tunnel entrances containing females and engage in fights with male competitors, relying on their body size and horn length to secure mating opportunities",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1372115886",
+  "court": "Wikipédia en : Onthophagus taurus"
+ },
+ "thoraxOscille": {
+  "v": null,
+  "src": "wikipedia-en-insect-flight.txt",
+  "cite": "some (flies and some beetles) have achieved very high wingbeat frequencies through the evolution of an \"asynchronous\" nervous system, in which the thorax oscillates faster than the rate of nerve impulses",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386328780",
+  "court": "Wikipédia en : Insect flight"
+ },
+ "especesColeopteresTotal": {
+  "v": [
+   0.9,
+   2.1
+  ],
+  "u": "millions d'espèces en tout (estimation)",
+  "src": "wikipedia-en-beetle.txt",
+  "cite": "with estimates suggesting that there are between 0.9 and 2.1 million total species",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1389991330",
+  "court": "Wikipédia en : Beetle"
+ },
+ "petersen1896": {
+  "v": 1896,
+  "u": "année",
+  "src": "wikipedia-en-mark-and-recapture.txt",
+  "cite": "A mark-recapture method was first used for ecological study in 1896 by C.G. Johannes Petersen to estimate plaice, Pleuronectes platessa, populations",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1347469800",
+  "court": "Wikipédia en : Mark and recapture"
+ },
+ "tortues": {
+  "v": [
+   10,
+   15,
+   5
+  ],
+  "u": "tortues (marquées, reprises, reprises marquées)",
+  "src": "wikipedia-en-mark-and-recapture.txt",
+  "cite": "She captures 10 turtles on her first visit to the lake, and marks their backs with paint. A week later she returns to the lake and captures 15 turtles. Five of these 15 turtles have paint on their backs",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1347469800",
+  "court": "Wikipédia en : Mark and recapture"
+ },
+ "populationFermee": {
+  "v": null,
+  "src": "wikipedia-en-mark-and-recapture.txt",
+  "cite": "no individuals die, are born, or move into or out of the study area between vis",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1347469800",
+  "court": "Wikipédia en : Mark and recapture"
+ },
+ "memeChance": {
+  "v": null,
+  "src": "wikipedia-en-mark-and-recapture.txt",
+  "cite": "It is assumed that all individuals have the same probability of being captured in the second sample, regardless of whether they were previously captured in the first sample",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1347469800",
+  "court": "Wikipédia en : Mark and recapture"
+ },
+ "marquageSansMal": {
+  "v": null,
+  "src": "wikipedia-en-mark-and-recapture.txt",
+  "cite": "If the chosen identifier harms the organism, then its behavior might become irregular",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1347469800",
+  "court": "Wikipédia en : Mark and recapture"
+ },
+ "cubeDouble": {
+  "v": [
+   2,
+   24,
+   8
+  ],
+  "u": "côté ×2 : surface 24 m², volume 8 m³ (cube de 1 m)",
+  "src": "wikipedia-en-square-cube-law.txt",
+  "cite": "If the sides of the cube were multiplied by 2, its surface area would be multiplied by the square of 2 and become 24 m2. Its volume would be multiplied by the cube of 2 and become 8 m3",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1385017088",
+  "court": "Wikipédia en : Square–cube law"
+ },
+ "muscleCarre": {
+  "v": null,
+  "src": "wikipedia-en-square-cube-law.txt",
+  "cite": "If an animal were isometrically scaled up by a considerable amount, its relative muscular strength would be severely reduced, since the cross-section of its muscles would increase by the square of the scaling factor while its mass would increase by the cube of the scaling factor",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1385017088",
+  "court": "Wikipédia en : Square–cube law"
+ },
+ "effondrement": {
+  "v": null,
+  "src": "wikipedia-en-square-cube-law.txt",
+  "cite": "their sheer size would force them to collapse",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1385017088",
+  "court": "Wikipédia en : Square–cube law"
+ },
+ "diffusionCarre": {
+  "v": null,
+  "src": "wikipedia-en-ficks-laws-of-diffusion.txt",
+  "cite": "The square root of MSD, 2nDt, is often used as a characterization of how far the particle has moved after time t has elapsed",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1376065888",
+  "court": "Wikipédia en : Fick's laws of diffusion"
+ },
+ "tracheesDiffusion": {
+  "v": null,
+  "src": "wikipedia-en-respiratory-system-of-insects.txt",
+  "cite": "Small insects rely almost exclusively on passive diffusion and physical activity for the movement of gases within the tracheal system",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1344030209",
+  "court": "Wikipédia en : Respiratory system of insects"
+ },
+ "tracheesBout": {
+  "v": null,
+  "src": "wikipedia-en-respiratory-system-of-insects.txt",
+  "cite": "diffusion is still important for distributing oxygen to individual cells through the network of smaller tracheal tubes",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1344030209",
+  "court": "Wikipédia en : Respiratory system of insects"
+ },
+ "pasDeSang": {
+  "v": null,
+  "src": "wikipedia-en-titan-beetle.txt",
+  "cite": "gas exchange involves tracheal tubes delivering oxygen directly to tissues throughout the beetle's body, instead of having oxygen carried by blood",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387175813",
+  "court": "Wikipédia en : Titan beetle"
+ },
+ "meganeuraPerche": {
+  "v": null,
+  "src": "wikipedia-en-meganeura.txt",
+  "cite": "they may have spent much of their time perching to properly oxygenate their tissues, as insects’ largely passive respiratory system diffuses oxygen to their tissues with difficulty at large body sizes",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387292517",
+  "court": "Wikipédia en : Meganeura"
+ },
+ "carbonifereDates": {
+  "v": [
+   358.86,
+   298.9
+  ],
+  "u": "millions d'années",
+  "src": "wikipedia-en-carboniferous.txt",
+  "cite": "from the end of the Devonian Period 358.86 Ma (million years ago) to the beginning of the Permian Period, 298.9 Ma",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1390476101",
+  "court": "Wikipédia en : Carboniferous"
+ },
+ "meganeuraAge": {
+  "v": 300,
+  "u": "millions d'années",
+  "src": "wikipedia-en-meganeura.txt",
+  "cite": "from the Late Carboniferous (about 300 million years ago)",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387292517",
+  "court": "Wikipédia en : Meganeura"
+ },
+ "indiceEau": {
+  "v": [
+   4,
+   3
+  ],
+  "u": "à peu près 4 sur 3 (Newton)",
+  "src": "wikipedia-en-refractive-index.txt",
+  "cite": "or \"nearly 4 to 3\"; for water",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1390610557",
+  "court": "Wikipédia en : Refractive index"
+ },
+ "bulleSavon": {
+  "v": null,
+  "src": "wikipedia-en-thin-film-interference.txt",
+  "cite": "Thin-film interference explains the multiple colors seen in light reflected from soap bubbles and oil films on water and also many colors found in nature",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388792005",
+  "court": "Wikipédia en : Thin-film interference"
+ },
+ "conditionBulle": {
+  "v": null,
+  "src": "wikipedia-en-thin-film-interference.txt",
+  "cite": "The reflection that occurs at the upper boundary of the film (the air-film boundary) will introduce a 180° phase shift in the reflected wave because the refractive index of the air is less than the index of the film",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388792005",
+  "court": "Wikipédia en : Thin-film interference"
+ },
+ "elytresStructure": {
+  "v": null,
+  "src": "wikipedia-en-structural-coloration.txt",
+  "cite": "Structural coloration is responsible for the blues and greens of the feathers of many birds (the bee-eater, kingfisher and roller, for example), as well as many butterfly wings, beetle wing-cases (elytra)",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388627879",
+  "court": "Wikipédia en : Structural coloration"
+ },
+ "empilement": {
+  "v": null,
+  "src": "wikipedia-en-structural-coloration.txt",
+  "cite": "films can be stacked up to give strong iridescence",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388627879",
+  "court": "Wikipédia en : Structural coloration"
+ },
+ "spiraleScarabees": {
+  "v": null,
+  "src": "wikipedia-en-structural-coloration.txt",
+  "cite": "Spiral microstructures are also found in scarab beetles where they produce iridescent colours",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388627879",
+  "court": "Wikipédia en : Structural coloration"
+ },
+ "cetoineStructure": {
+  "v": null,
+  "src": "wikipedia-en-cetonia-aurata.txt",
+  "cite": "The metallic green coloration of the beetle is created structurally, by the reflection of mostly circularly-polarised light; like other scarabs, this is left circularly polarised",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387266807",
+  "court": "Wikipédia en : Cetonia aurata"
+ },
+ "bradyCommunication": {
+  "v": null,
+  "src": "pubmed-brady-2010-chrysina.txt",
+  "cite": "Circularly polarized sensitivity may allow C. gloriosa to perceive and communicate with conspecifics that remain cryptic to predators",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20302426/",
+  "court": "PubMed 20302426"
+ },
+ "bradyCamouflage": {
+  "v": null,
+  "src": "pubmed-brady-2010-chrysina.txt",
+  "cite": "are camouflaged in juniper foliage",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/20302426/",
+  "court": "PubMed 20302426"
+ },
+ "cetoineSaison": {
+  "v": null,
+  "src": "wikipedia-en-cetonia-aurata.txt",
+  "cite": "They can be found among roses on warm sunny days from May until June or July, and occasionally as late as September",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387266807",
+  "court": "Wikipédia en : Cetonia aurata"
+ },
+ "satyrusNuit": {
+  "v": null,
+  "src": "wikipedia-en-dung-beetle.txt",
+  "cite": "The nocturnal African dung beetle Scarabaeus satyrus is one of the few known invertebrate animals that navigate and orient themselves using the Milky Way",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387651270",
+  "court": "Wikipédia en : Dung beetle"
+ },
+ "satyrusEnigme": {
+  "v": null,
+  "src": "wikipedia-en-scarabaeus-satyrus.txt",
+  "cite": "It was their ability to stay on course on clear moonless nights that puzzled researchers",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1347224461",
+  "court": "Wikipédia en : Scarabaeus satyrus"
+ },
+ "khepri": {
+  "v": null,
+  "src": "wikipedia-en-dung-beetle.txt",
+  "cite": "the iconic dung-rolling behavior revered by Ancient Egyptians as the god Khepri rolling the sun across the sky",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387651270",
+  "court": "Wikipédia en : Dung beetle"
+ },
+ "bouseElephant": {
+  "v": [
+   13700,
+   3330
+  ],
+  "u": "bousiers (nuit, jour) sur 1 kg de bouse d'éléphant",
+  "src": "wikipedia-en-dung-beetle.txt",
+  "cite": "Research using 1 kg boluses of elephant dung found that a larger number exploit it during the night (13,700) than during the day (3,330)",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387651270",
+  "court": "Wikipédia en : Dung beetle"
+ },
+ "volBoule": {
+  "v": null,
+  "src": "wikipedia-en-dung-beetle.txt",
+  "cite": "Sometimes, dung beetles try to steal the dung ball from another beetle, so the dung beetles have to move rapidly away from a dung pile once they have rolled their ball to prevent it from being stolen",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1387651270",
+  "court": "Wikipédia en : Dung beetle"
+ },
+ "voieLactee": {
+  "v": [
+   100,
+   400
+  ],
+  "u": "milliards d'étoiles",
+  "src": "wikipedia-en-milky-way.txt",
+  "cite": "The galaxy is estimated to contain 100–400 billion stars",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388620181",
+  "court": "Wikipédia en : Milky Way"
+ },
+ "voieBande": {
+  "v": null,
+  "src": "wikipedia-en-milky-way.txt",
+  "cite": "a hazy band of light seen in the night sky formed by stars in other arms of the galaxy, which are so far away that they cannot be individually distinguished by the naked eye",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1388620181",
+  "court": "Wikipédia en : Milky Way"
+ },
+ "reactionCatalase": {
+  "v": [
+   2,
+   2,
+   2
+  ],
+  "u": "2 H2O2 → 2 H2O + O2",
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "2 H2O2(aq) → 2 H2O(l) + O2(g)",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "reactionPeroxydase": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "C6H4(OH)2(aq) → C6H4O2(aq) + H2(g)",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "reactionBilan": {
+  "v": [
+   6,
+   4,
+   2,
+   6,
+   4,
+   2,
+   2
+  ],
+  "u": "C6H4(OH)2 + H2O2 → C6H4O2 + 2 H2O",
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "C6H4(OH)2(aq) + H2O2(aq) → C6H4O2(aq) + 2H2O(l)",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierBruit": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "The boiling, foul-smelling liquid is expelled violently through an outlet valve, with a loud popping sound",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierValves": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "The resultant pressure buildup forces the entrance valves from the reactant storage chambers to close, thus protecting the beetle's internal organs",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierCinquieme": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "vaporizing about a fifth of it",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierRefroidit": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "the reintroduction of new reactants into the vestibule where enzymes are stored, reduces the temperature of the chamber, thereby protecting the peroxidases and catalases from thermal denaturation",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierPression": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "the system uses pressure instead of muscles to eject the spray at a constant velocity, saving the beetle energy",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierEvolution": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "biologists have shown that the system could have evolved from defenses found in other beetles in incremental steps by natural selection",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "carabesQuinones": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "Some beetles additionally store excess foul-smelling quinones, including hydroquinone, in small sacs below their skin as a natural deterrent against predators—all carabid beetles have this sort of arrangement",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "bombardierDirige": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "Some bombardier beetles can direct the spray in a wide range of directions",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "benzoquinoneIrritant": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "The main component of the beetle spray is 1,4-benzoquinone, an irritant to the eyes and the respiratory system of vertebrates",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "peroxydeDanger": {
+  "v": null,
+  "src": "wikipedia-en-hydrogen-peroxide.txt",
+  "cite": "Concentrated hydrogen peroxide, or \"high-test peroxide\", decomposes explosively when heated",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1390054494",
+  "court": "Wikipédia en : Hydrogen peroxide"
+ },
+ "hydroquinoneFormule": {
+  "v": [
+   6,
+   4,
+   2
+  ],
+  "u": "C6H4(OH)2",
+  "src": "wikipedia-en-hydroquinone.txt",
+  "cite": "having the chemical formula C6H4(OH)2",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1380123896",
+  "court": "Wikipédia en : Hydroquinone"
+ },
+ "quinonesCarapace": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "quinone chemicals are a precursor to sclerotin, a brownish substance produced by beetles and other insects to harden their exoskeleton",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "valveAbdomen": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "the muscles that prevent leakage from the reservoir additionally developed a valve permitting more controlled discharge of the poison and an elongated abdomen to permit better control over the direction of discharge",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ },
+ "etapeChaleur": {
+  "v": null,
+  "src": "wikipedia-en-bombardier-beetle.txt",
+  "cite": "The chemical reaction produces heat and pressure, and some beetles exploit the latter to push out the chemicals onto the skin",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1386180804",
+  "court": "Wikipédia en : Bombardier beetle"
+ }
+}

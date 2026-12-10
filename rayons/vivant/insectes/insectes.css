@@ -1,1 +1,82 @@
-/* Styles de la planche insectes */
+/* Styles de la planche insectes (rayon Vivant) */
+:root { --ins-chitine: #5a3a12; --ins-elytre: #7a4a1a; --ins-vert: #2a6a3a; --ins-nuit: #1a1a30; --ins-ciel: #2a2a50; }
+
+.appli-ins { display: flex; flex-direction: column; gap: .5em; }
+.appli-ins .titre-appli { margin: 0; }
+.info-ins { font-weight: 700; color: var(--bois-fonce); min-height: 1.4em; }
+.info-ins:empty { display: none; }
+.corps-ins { display: flex; flex-direction: column; gap: .6em; min-width: 0; }
+.pastille-ins { display: inline-block; padding: .05em .6em; border-radius: 999px; background: var(--papier-ombre); margin: 0 .25em .2em 0; font-weight: 800; }
+.pastille-ins.bon { background: var(--bon-doux); color: #1d5c39; }
+.pastille-ins.erreur { background: var(--erreur-doux); color: #8a2318; }
+.pastille-ins.attention { background: var(--attention-doux); color: #8a5200; }
+.source-ins { font-size: .78em; color: var(--encre-douce); text-decoration: none; white-space: nowrap; vertical-align: super; }
+.source-ins:hover { text-decoration: underline; }
+.schema-ins { font-size: .8em; font-weight: 800; color: var(--encre-douce); text-transform: uppercase; letter-spacing: .05em; }
+
+/* ---------- Photos avec crédit ---------- */
+.photo-ins { margin: 0; display: flex; flex-direction: column; background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); overflow: hidden; max-width: 100%; }
+.photo-ins img { display: block; width: 100%; height: auto; max-height: 300px; object-fit: contain; background: #f4efe2; }
+.photo-ins figcaption { padding: .25em .5em .35em; font-size: .9em; line-height: 1.3; }
+.photo-ins figcaption small { display: block; font-size: .72em; color: var(--encre-douce); }
+.photo-ins figcaption small a { color: inherit; }
+.photo-ins.petite img { max-height: 150px; }
+.texte .photo-ins { margin: .6em 0; }
+.texte .photo-ins img { max-height: 200px; }
+.galerie-ins { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5em; }
+.galerie-ins .photo-ins img { height: 130px; object-fit: cover; }
+
+/* ---------- Clé de détermination (arbres) ---------- */
+.arbre-defile { overflow: auto; max-width: 100%; max-height: calc(100dvh - 200px); border: 2px solid var(--trait); border-radius: var(--rayon); background: #fffdf7; }
+.arbre-ins { display: block; margin: 0 auto; height: auto; user-select: none; -webkit-user-select: none; }
+.arbre-ins .branche { stroke: #b9a57e; stroke-width: 3; fill: none; }
+.arbre-ins .branche.chemin { stroke: var(--accent); stroke-width: 5; }
+.arbre-ins .oui-non { font: 800 13px var(--police-texte); fill: var(--encre-douce); }
+.arbre-ins .noeud rect { fill: #fff8ea; stroke: var(--bois-fonce); stroke-width: 2; rx: 8; }
+.arbre-ins .noeud.chemin rect { fill: var(--accent-doux); stroke: var(--accent); stroke-width: 3; }
+.arbre-ins .noeud.ici rect { fill: #ffe9a8; stroke: var(--attention); stroke-width: 3; }
+.arbre-ins .noeud text { font: 700 13px var(--police-texte); fill: var(--encre); }
+.arbre-ins .feuille rect { fill: var(--bon-doux); stroke: var(--bon); stroke-width: 2; rx: 10; }
+.arbre-ins .feuille.chemin rect { fill: #bfe8cf; stroke-width: 4; }
+.arbre-ins .feuille.plein rect { fill: var(--attention-doux); stroke: var(--attention); }
+.arbre-ins .feuille.choisie rect { stroke: var(--accent); stroke-width: 5; }
+.arbre-ins .feuille text { font: 800 12px var(--police-texte); fill: var(--encre); }
+.arbre-ins .feuille { cursor: pointer; }
+.arbre-ins image { clip-path: inset(0 round 8px); }
+.question-ins { background: #fff; border: 2px solid var(--accent); border-radius: var(--rayon); padding: .6em .8em; }
+.question-ins .q { font-size: 1.15em; margin-bottom: .3em; }
+.question-ins .aide { font-size: .9em; color: var(--encre-douce); margin-top: .3em; }
+.duo-ins { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: .7em; align-items: start; }
+@media (max-width: 900px) { .duo-ins { grid-template-columns: 1fr; } }
+.choix-questions { display: flex; flex-wrap: wrap; gap: .35em; }
+.choix-questions button { font-size: .92em; text-align: left; }
+
+/* ---------- Schéma du scarabée ---------- */
+.schema-scarabee { display: block; width: 100%; max-height: calc(100dvh - 250px); min-height: 260px; }
+.schema-scarabee .partie { cursor: pointer; transition: filter .2s; }
+.schema-scarabee .partie:hover, .schema-scarabee .partie.choisie { filter: drop-shadow(0 0 4px #ffd24a) brightness(1.15); }
+.schema-scarabee .etiq { font: 700 13px var(--police-texte); fill: var(--encre); pointer-events: none; }
+.schema-scarabee .trait-etiq { stroke: var(--encre-douce); stroke-width: 1.2; }
+.fiche-partie { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .5em .8em; min-height: 4em; }
+.fiche-partie b.nom { font-family: var(--police-titre); font-size: 1.15em; color: var(--bois-fonce); }
+
+/* ---------- Frise de la métamorphose ---------- */
+.frise-ins { width: 100%; display: block; }
+.frise-ins .barre text { font: 700 12px var(--police-texte); }
+.stade-ins { display: inline-block; padding: .1em .6em; border-radius: 8px; font-weight: 800; color: #fff; }
+
+/* ---------- Graphes et simulations ---------- */
+.graphe-ins { width: 100%; display: block; background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); }
+.graphe-ins text { font: 600 12px var(--police-texte); fill: var(--encre); }
+.reglage-ins { display: flex; flex-wrap: wrap; gap: .4em .8em; align-items: center; }
+.reglage-ins label { font-weight: 700; }
+.reglage-ins input[type="range"] { flex: 1 1 200px; }
+.tableau-ins { border-collapse: collapse; width: 100%; background: #fff; font-size: .95em; }
+.tableau-ins th, .tableau-ins td { border: 1px solid var(--trait); padding: .25em .45em; text-align: left; }
+.tableau-ins th { background: var(--papier-ombre); }
+.tableau-ins td.nb { text-align: right; font-variant-numeric: tabular-nums; }
+.grands-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5em; }
+.grands-chiffres > div { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .4em .6em; text-align: center; }
+.grands-chiffres b { display: block; font-family: var(--police-titre); font-size: 1.6em; color: var(--bois-fonce); line-height: 1.1; }
+.canevas-ins { display: block; width: 100%; height: auto; border-radius: var(--rayon); touch-action: none; }
+.nuit-ins { background: var(--ins-nuit); color: #e8e6ff; }

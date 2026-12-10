@@ -1,0 +1,162 @@
+// Livre « Les records des insectes » : force du bousier, géants, sauts, course, ailes — tout calculé à partir des sources.
+import { el, nombre } from '../../../commun/outils.js';
+import { F, v, n, src, photo, appliSimple, svg } from '../insectes/insectes.js';
+
+/** Calculs du livre (vérifiés par tests/vivant-insectes-check.mjs) */
+export const calc = {
+  /** masse que tirerait un enfant de m kg s'il était aussi fort que le bousier */
+  tirer: (m) => m * v('forceBousier'),
+  /** combien de voitures (la Clio la plus légère) cela fait */
+  voitures: (m) => (m * v('forceBousier')) / v('clioMasse'),
+  /** sauter comme une puce : hauteur et longueur (m) pour une taille t (m) */
+  sautHaut: (t) => t * v('pucesFois')[0],
+  sautLong: (t) => t * v('pucesFois')[1],
+  /** courir comme une cicindèle : vitesse en km/h pour une taille t (m) */
+  course: (t) => t * v('cicindeleLongueurs') * 3.6,
+};
+
+function monter(zone) { return appliSimple(zone); }
+
+function reglage(texte, min, max, pas, valeur, quand) {
+  const sortie = el('b');
+  const r = el('input', { type: 'range', min, max, step: pas, value: valeur, oninput: () => { sortie.textContent = `${nombre(Number(r.value), 2)}`; quand(Number(r.value)); } });
+  sortie.textContent = nombre(valeur, 2);
+  return el('div', { class: 'reglage-ins' }, el('label', {}, texte, ' ', sortie), r);
+}
+
+// ---------- La force du bousier ----------
+function force(app, livre, m0 = 30) {
+  app.vider(); app.titre('Si tu étais aussi fort qu\'un bousier…');
+  const res = el('div'); const parking = el('div', { class: 'parking-ins', style: { fontSize: '26px', lineHeight: '1.15', wordBreak: 'break-all' } });
+  const maj = (m) => {
+    const kg = calc.tirer(m), nv = calc.voitures(m);
+    res.innerHTML = `<div class="grands-chiffres"><div>Tu pèses<b>${nombre(m)} kg</b></div><div>tu tirerais<b>${nombre(kg)} kg</b></div><div>soit environ<b>${nombre(nv, 0)} voitures</b></div></div>`;
+    parking.textContent = '🚗'.repeat(Math.round(nv));
+    livre.signaler('force', { m, kg, nv });
+  };
+  app.corps.append(reglage('Ton poids (kg) :', 15, 60, 1, m0, maj), res, parking,
+    el('div', { class: 'galerie-ins' }, photo('onthophage', '<i>Onthophagus taurus</i>, le bousier record', { classe: 'petite' })));
+  maj(m0);
+  app.info(`Une voiture = ${nombre(v('clioMasse'))} kg (la Renault Clio V la plus légère) ${src('clioMasse')}`);
+}
+
+// ---------- Les géants : silhouettes à l'échelle ----------
+const GEANTS = [
+  { nom: 'larve de goliath', mm: () => v('goliathLarveLongueur'), cle: 'goliathLarveLongueur', photo: 'goliath', couleur: '#e8d8b8' },
+  { nom: 'scarabée hercule (corne comprise)', mm: () => v('herculeLongueur'), cle: 'herculeLongueur', photo: 'hercule', couleur: '#6b5a2a' },
+  { nom: 'titan', mm: () => v('titanLongueur'), cle: 'titanLongueur', photo: 'titan', couleur: '#5a3a1a' },
+  { nom: 'goliath adulte (au plus)', mm: () => v('goliathAdulte')[1] * 10, cle: 'goliathAdulte', photo: 'goliath', couleur: '#3a2a1a' },
+  { nom: 'lucane mâle', mm: () => v('lucaneMale') * 10, cle: 'lucaneMale', photo: 'lucane', couleur: '#4a2a0a' },
+  { nom: 'cétoine dorée', mm: () => v('cetoineLongueur'), cle: 'cetoineLongueur', photo: 'cetoine', couleur: '#2a7a3a' },
+  { nom: 'coccinelle (au plus)', mm: () => v('coccinelleLongueur')[1], cle: 'coccinelleLongueur', photo: 'coccinelle', couleur: '#c0392b' },
+];
+function geants(app) {
+  app.vider(); app.titre('Les géants, côte à côte <span class="schema-ins">à l\'échelle</span>');
+  const W = 640, ligne = 38, H = GEANTS.length * ligne + 50, x0 = 220, k = (W - x0 - 20) / 260; // 260 mm de large
+  const S = svg('svg', { class: 'graphe-ins', viewBox: `0 0 ${W} ${H}` });
+  GEANTS.forEach((g, i) => {
+    const y = 18 + i * ligne, l = g.mm() * k;
+    S.append(svg('text', { x: 6, y: y + 16, texte: g.nom }));
+    S.append(svg('rect', { x: x0, y: y + 2, width: l, height: 22, rx: 11, fill: g.couleur }));
+    S.append(svg('text', { x: x0 + l + 6, y: y + 18, texte: `${nombre(g.mm() / 10, 1)} cm` }));
+  });
+  const yR = H - 26; // la règle
+  S.append(svg('line', { x1: x0, x2: x0 + 250 * k, y1: yR, y2: yR, stroke: '#333', 'stroke-width': 2 }));
+  for (let c = 0; c <= 25; c++) {
+    S.append(svg('line', { x1: x0 + c * 10 * k, x2: x0 + c * 10 * k, y1: yR, y2: yR - (c % 5 ? 5 : 10), stroke: '#333' }));
+    if (c % 5 === 0) S.append(svg('text', { x: x0 + c * 10 * k, y: yR + 16, 'text-anchor': 'middle', texte: `${c} cm` }));
+  }
+  app.corps.append(S, el('div', { class: 'galerie-ins' }, photo('titan', 'Titan (<i>Titanus giganteus</i>)', { classe: 'petite' }), photo('hercule', 'Scarabée hercule', { classe: 'petite' }), photo('goliath', 'Goliath', { classe: 'petite' })));
+}
+
+// ---------- Sauter et courir ----------
+function sauter(app, livre, t0 = 1.35) {
+  app.vider(); app.titre('Si tu sautais comme une puce…');
+  const res = el('div');
+  const maj = (t) => {
+    res.innerHTML = `<div class="grands-chiffres"><div>Ta taille<b>${nombre(t, 2)} m</b></div><div>en hauteur<b>${nombre(calc.sautHaut(t), 0)} m</b></div><div>en longueur<b>${nombre(calc.sautLong(t), 0)} m</b></div></div>
+      <p>${nombre(calc.sautHaut(t), 0)} m de haut, c'est un immeuble d'environ ${nombre(calc.sautHaut(t) / 3, 0)} étages (en comptant 3 m par étage).</p>`;
+    livre.signaler('saut', { t });
+  };
+  app.corps.append(reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj), res);
+  maj(t0);
+}
+function courir(app, livre, t0 = 1.35) {
+  app.vider(); app.titre('Si tu courais comme une cicindèle…');
+  const res = el('div');
+  const maj = (t) => {
+    const kmh = calc.course(t);
+    res.innerHTML = `<div class="grands-chiffres"><div>Ta taille<b>${nombre(t, 2)} m</b></div><div>${n('cicindeleLongueurs', 0)} fois ta taille par seconde<b>${nombre(t * v('cicindeleLongueurs'), 0)} m/s</b></div><div>soit<b>${nombre(kmh, 0)} km/h</b></div></div>`;
+    livre.signaler('course', { t });
+  };
+  app.corps.append(reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj), res, photo('cicindele', 'Une cicindèle', { classe: 'petite' }));
+  maj(t0);
+}
+
+export default {
+  titre: 'Les records des insectes',
+  sousTitre: 'force, taille, saut, course',
+  monter,
+  pages: [
+    {
+      chapitre: 'Force', titre: 'Le plus fort du monde',
+      texte: () => `<p>Le champion du monde de la force n'est ni l'éléphant ni le gorille : c'est un petit <b>bousier</b>, <i>Onthophagus taurus</i>.</p>
+        <p>On l'a vu tirer un poids de <b>${n('forceBousier', 0)} fois sa propre masse</b> ${src('forceBousier')} ! C'est l'animal le plus fort du monde <b>par rapport à sa taille</b>.</p>
+        <p>Et toi ? Choisis ton poids avec le curseur : combien tirerais-tu si tu étais aussi fort que lui ?</p>
+        <p>Le calcul : ton poids × ${n('forceBousier', 0)}. Pour 30 kg : 30 × ${n('forceBousier', 0)} = <b>${nombre(calc.tirer(30))} kg</b>, soit environ ${nombre(calc.voitures(30), 0)} voitures.</p>
+        <button class="montre" data-action="leger">Montre-moi pour 20 kg</button> <button class="montre" data-action="lourd">Montre-moi pour 50 kg</button>`,
+      entree(app, livre) { force(app, livre); },
+      actions: { leger(app, livre) { force(app, livre, 20); }, lourd(app, livre) { force(app, livre, 50); } },
+    },
+    {
+      chapitre: 'Force', titre: 'Attention au piège',
+      texte: () => `<p>Ce calcul est amusant… mais un vrai bousier de ta taille <b>ne pourrait pas</b> tirer autant !</p>
+        <p>Quand un animal devient plus grand, son poids grandit beaucoup plus vite que la force de ses muscles. Les petits animaux sont donc toujours « super forts » par rapport à leur poids.</p>
+        <p>C'est toute l'histoire du livre <a href="livre.html?l=vivant/pas-de-geant">Pourquoi pas de scarabée géant ?</a></p>
+        <div class="encadre">À quoi lui sert cette force ? Les femelles creusent des tunnels sous les bouses. Les mâles gardent l'entrée de ces tunnels et se battent contre les autres mâles : leur taille et la longueur de leurs cornes comptent ${src('combatTunnels')}.</div>`,
+      entree(app, livre) { force(app, livre); },
+    },
+    {
+      chapitre: 'Taille', titre: 'Les géants',
+      texte: () => `<p>Les plus grands coléoptères vivent dans les forêts tropicales :</p>
+        <ul><li>le <b>titan</b> d'Amazonie dépasse <b>${n('titanLongueur', 0)} mm</b> ${src('titanLongueur')} : un des plus grands insectes connus ;</li>
+        <li>le <b>scarabée hercule</b> atteint ${n('herculeLongueur', 0)} mm, mais en comptant sa grande corne ${src('herculeLongueur')} : son corps seul fait ${n('herculeCorps', 0)} mm ${src('herculeCorps')} ;</li>
+        <li>les <b>goliaths</b> d'Afrique mesurent ${n('goliathAdulte', 0)} cm ${src('goliathAdulte')}.</li></ul>
+        <p>Chez nous, le géant, c'est le lucane : le mâle atteint ${n('lucaneMale')} cm ${src('lucaneMale')}.</p>
+        <button class="montre" data-action="geants">Montre-moi les géants à l'échelle</button>`,
+      entree(app) { geants(app); },
+      actions: { geants(app) { geants(app); } },
+    },
+    {
+      chapitre: 'Taille', titre: 'Le bébé plus gros que ses parents',
+      texte: () => `<p>Regarde la première barre : la <b>larve</b> du goliath peut mesurer <b>${n('goliathLarveLongueur', 0)} mm</b> ${src('goliathLarveLongueur')}, plus long que le titan !</p>
+        <p>Et elle peut peser plus de <b>${n('goliathLarve', 0)} grammes</b> ${src('goliathLarve')}. Les adultes ne pèsent qu'environ <b>la moitié</b> ${src('goliathAdulteMoitie')}.</p>
+        <p>Comment est-ce possible ? Pendant la métamorphose, la nymphe ne mange rien : l'adulte est construit avec les réserves de la larve, et une partie est « dépensée » pendant la transformation.</p>
+        <p>Voir aussi le livre <a href="livre.html?l=vivant/metamorphose">La métamorphose</a>.</p>`,
+      entree(app) { geants(app); },
+    },
+    {
+      chapitre: 'Bondir', titre: 'Sauter comme une puce',
+      texte: () => `<p>La puce n'est pas un coléoptère, mais c'est une championne du saut : elle saute jusqu'à ${n('pucesHauteur', 0)} cm de haut et ${n('pucesLongueur', 0)} cm de long ${src('pucesHauteur')}.</p>
+        <p>Par rapport à sa taille : <b>${F.pucesFois.v[0]} fois</b> sa longueur en hauteur et <b>${F.pucesFois.v[1]} fois</b> en longueur ${src('pucesFois')}. Seul le <b>cercope</b> (un petit insecte sauteur) fait encore mieux ${src('cercopeRecord')}.</p>
+        <p>Choisis ta taille : jusqu'où sauterais-tu ?</p>
+        <button class="montre" data-action="adulte">Montre-moi pour un adulte de 1,80 m</button>`,
+      entree(app, livre) { sauter(app, livre); },
+      actions: { adulte(app, livre) { sauter(app, livre, 1.8); } },
+    },
+    {
+      chapitre: 'Bondir', titre: 'Courir comme une cicindèle',
+      texte: () => `<p>Les <b>cicindèles</b> sont des coléoptères chasseurs. La plus rapide court à ${n('cicindeleVitesse', 0)} km/h ${src('cicindeleVitesse')}. Ça paraît lent… mais c'est environ <b>${n('cicindeleLongueurs', 0)} fois la longueur de son corps chaque seconde</b> ${src('cicindeleLongueurs')} !</p>
+        <p>Si tu courais ${n('cicindeleLongueurs', 0)} fois ta taille par seconde, à quelle vitesse irais-tu ?</p>
+        <p>Le calcul : taille × ${n('cicindeleLongueurs', 0)} = des mètres par seconde ; × 3,6 = des km/h (car 1 m/s = 3,6 km/h).</p>`,
+      entree(app, livre) { courir(app, livre); },
+    },
+    {
+      chapitre: 'Bondir', titre: 'Battre des ailes',
+      texte: () => `<p>Certains petits insectes battent des ailes <b>plus de ${n('battementsAiles', 0)} fois par seconde</b> ${src('battementsAiles')} ! C'est ce battement très rapide qui fait le bourdonnement.</p>
+        <p>Chez ces insectes (des mouches, certains coléoptères), le thorax vibre plus vite que les ordres envoyés par les nerfs ${src('thoraxOscille')} : les muscles font osciller le thorax comme un ressort.</p>
+        <p>Un autre record de vitesse : le <a href="livre.html?l=vivant/bombardier">scarabée bombardier</a> tire ${n('bombardierCadence', 0)} petites explosions par seconde.</p>`,
+      entree(app) { app.vider(); app.titre('Les records'); app.corps.append(el('div', { class: 'grands-chiffres', html: `<div>force<b>× ${n('forceBousier', 0)}</b>son poids</div><div>titan<b>${n('titanLongueur', 0)} mm</b></div><div>puce<b>× ${F.pucesFois.v[1]}</b>sa longueur</div><div>cicindèle<b>${n('cicindeleLongueurs', 0)}</b>longueurs/s</div><div>ailes<b>${n('battementsAiles', 0)}</b>battements/s et plus</div>` })); },
+    },
+  ],
+};

@@ -1,0 +1,53 @@
+Source : PubMed PMID 28507159, https://pubmed.ncbi.nlm.nih.gov/28507159/ — téléchargé le 2026-12-10
+
+1. Proc Natl Acad Sci U S A. 2017 May 30;114(22):5624-5628. doi: 
+10.1073/pnas.1620612114. Epub 2017 May 15.
+
+Investigation of hindwing folding in ladybird beetles by artificial elytron 
+transplantation and microcomputed tomography.
+
+Saito K(1), Nomura S(2), Yamamoto S(3), Niiyama R(4), Okabe Y(5).
+
+Author information:
+(1)Institute of Industrial Science, The University of Tokyo, 4-6-1 Komaba, 
+Tokyo, 153-8505 Japan; saito-k@iis.u-tokyo.ac.jp.
+(2)National Museum of Nature and Science, 4-1-1 Amakubo, Tsukuba-shi, Ibaraki 
+305-0005 Japan.
+(3)Graduate School of Bioresource and Bioenvironmental Sciences, Kyushu 
+University, 6-10-1 Hakozaki, Fukuoka, 812-8581 Japan.
+(4)Graduate School of Information Science and Technology, The University of 
+Tokyo, 7-3-1 Hongo, Tokyo, 113-8654 Japan.
+(5)Institute of Industrial Science, The University of Tokyo, 4-6-1 Komaba, 
+Tokyo, 153-8505 Japan.
+
+Erratum in
+    Proc Natl Acad Sci U S A. 2017 Jul 3;114(27):E5482. doi: 
+10.1073/pnas.1709196114.. Niyama, Ryuma [corrected to Niiyama, Ryuma].
+
+Ladybird beetles are high-mobility insects and explore broad areas by switching 
+between walking and flying. Their excellent wing transformation systems enabling 
+this lifestyle are expected to provide large potential for engineering 
+applications. However, the mechanism behind the folding of their hindwings 
+remains unclear. The reason is that ladybird beetles close the elytra ahead of 
+wing folding, preventing the observation of detailed processes occurring under 
+the elytra. In the present study, artificial transparent elytra were 
+transplanted on living ladybird beetles, thereby enabling us to observe the 
+detailed wing-folding processes. The result revealed that in addition to the 
+abdominal movements mentioned in previous studies, the edge and ventral surface 
+of the elytra, as well as characteristic shaped veins, play important roles in 
+wing folding. The structures of the wing frames enabling this folding process 
+and detailed 3D shape of the hindwing were investigated using microcomputed 
+tomography. The results showed that the tape spring-like elastic frame plays an 
+important role in the wing transformation mechanism. Compared with other 
+beetles, hindwings in ladybird beetles are characterized by two seemingly 
+incompatible properties: (i) the wing rigidity with relatively thick veins and 
+(ii) the compactness in stored shapes with complex crease patterns. The detailed 
+wing-folding process revealed in this study is expected to facilitate 
+understanding of the naturally optimized system in this excellent deployable 
+structure.
+
+DOI: 10.1073/pnas.1620612114
+PMCID: PMC5465895
+PMID: 28507159 [Indexed for MEDLINE]
+
+Conflict of interest statement: The authors declare no conflict of interest.

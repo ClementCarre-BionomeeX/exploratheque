@@ -1,0 +1,79 @@
+Source : Wikipédia (en), « Tiger beetle », révision 1388562112 du 2026-11-28T20:21:44Z
+https://en.wikipedia.org/w/index.php?oldid=1388562112
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-10
+
+Tiger beetles or the Cicindelidae are a family of beetles known for their aggressive predatory habits and running speed. The fastest known species of tiger beetle, Rivacindela hudsoni, can run at a speed of 9 km/h (5.6 mph; 2.5 m/s), or about 125 body lengths per second. As of 2005, about 2,600 species and subspecies were known, with the richest diversity in the Oriental (Indo-Malayan) region, followed by the Neotropics. While historically treated as a subfamily of ground beetles (Carabidae) under the name Cicindelinae, several studies since 2020 indicated that they should be treated as a family, the Cicindelidae, a sister group to Carabidae, within the Adephaga.
+
+
+== Taxonomy ==
+In the mid 19th century, Carolus Linnaeus, a Swedish biologist and physician known as the father of modern taxonomy, formally named the first tiger beetle species. Later, field naturalist Thomas Say became the first American to analyze tiger beetles in the field during a period when it was dangerous to conduct field work in America. After decent amounts of data collection, beetle specialists then began to publish articles about tiger beetle taxonomy that was disseminated for other researchers specializing in the research area.
+Tiger beetles had been treated either as a family Cicindelidae or as the subfamily Cicindelinae of the Carabidae (ground beetles). However, since 2020, there has been growing evidence for the treatment as a separate family that is sister to the Carabidae. Many genera are the result of the splitting of the large genus Cicindela, and many were described by the German entomologist Walther Horn.
+
+
+== Description ==
+Well-known genera include Cicindela, Tetracha, Omus, Amblycheila and Manticora. Cicindela has a cosmopolitan distribution.
+Many tiger beetles have large bulging eyes, long slender legs and large curved mandibles. Both Cicindela and Tetracha are often brightly colored, while the other genera mentioned are usually uniform black in color. Tiger beetles in the genus Manticora, which live primarily in the dry regions of southern Africa, are the largest in size.
+While members of the genus Cicindela are usually diurnal and may be out on the hottest days, Tetracha, Omus, Amblycheila and Manticora are all nocturnal. All tiger beetles are predatory, both as adults and as larvae. They prey on nearly anything they can catch, including other beetles, hoppers, ants and caterpillars.
+
+
+== Appearance ==
+
+Several physical distinctions regarding the tiger beetle include their elongated jaws with teeth on the inner side, general long body shape ranging from 5mm to 4 cm, and thin legs used for running across a variety of surfaces. While many have dulled-black coloration, some species are brightly colored in shades of blue, red, green, purple, and yellow. Most adults have clear wings right on top of their abdomen that generally only permit short-distance flight ranges.
+While it remains unclear why the tiger beetles' wing sizes have reduced, they also go through various physical changes such as rounding of parts of their wing covers (elytra) and shoulder areas (humeri), reducing the middle and lower parts of their body (metasternum, metatergum, and met-episternum), as well as adjusting the positioning of the leg joints (mesocoxae and metacoxae). Since the species only relies on running as their escape mechanism, significant adaptations in their body shape and running behavior can be anticipated.
+The hard cuticle that covers the majority of its body is both a crucial survival trait but also a useful marker for researchers to identify them. Their outer layer includes micro engravings of pits and ridges as well as alternating layers of translucent wax and melanin to reflect color and give rise to their dullish pigmentation. Furthermore, the distribution of micro hairlike strands helps with precise sensation and insulation under hot climates. Internally, tiger beetles have a simpler network of internal organs.
+The larvae of tiger beetles live in cylindrical burrows as much as a meter deep. The grubs have a large head with a pair of formidable mandibles. They have six simple eyes (stemmata) on each side of the head. Two pairs are much larger than the others, and seem to be used for range estimation. The largest have about 5000 retinal cells. There is a prominent hump on the top of their fifth abdominal segment with two pairs of reverse pointing hooks to anchor them in their burrow with their head filling the entrance and flush with the surface.
+
+The larvae wait for prey to come close enough, attempt to grab and pull them down  their shaft. The hump and hooks prevent struggling prey from pulling them out of their shaft.
+
+The fast-moving adults run down their prey and are extremely fast on the wing, their reaction times being of the same order as that of common houseflies. Some tiger beetles in the tropics are arboreal, but most run on the surface of the ground. They live along sea and lake shores, on sand dunes, around playa lakebeds and on clay banks or woodland paths, being particularly fond of sandy surfaces.
+
+Tiger beetles are considered a good indicator species and have been used in ecological studies on biodiversity. Several species of wingless parasitic wasps in the genus Methocha (family Thynnidae) lay their eggs on larvae of various Cicindela species, such as Cicindela dorsalis.
+
+
+== Geographic range ==
+Tiger beetles are distributed based on limitations in resources and desiccation. Tracing fossil data about the species, it's evident that they were alive from about 250 million years ago and are now found throughout regions worldwide with exception to Antarctica. However, they cannot fly far.
+There has been an association found between body-size and habitat preferences in a research paper investigating tiger beetles in Sri Lanka. Upon further investigation, tiger beetles that have a larger bodies and bigger mandibles tend to show preference for coastal areas and reservoir settings that are also characterized by heavy winds, elevated soil pH, and low soil moisture. They tend to be in open areas that are more barren. On the other hand, tiger beetles with smaller bodies and smaller mandibles live in river areas that usually have low wind speeds, low soil pH, and high soil moisture. These smaller species also like urban environments, probably due to the fact they are similar to the characteristics of usual habitats they occupy.
+In addition, the areas they occupy also dictate the type of predators they attract. Larger tiger beetles tend to prey on insects, while smaller tiger beetles must avoid common insect and reptile predators like lizards, flies, and spiders. These correlations are likely due to the fact that body size can have a significant effect on the amount of energy an organism needs to acquire and consumes, as well as potential for them to experience predation and parasitism.
+
+
+== Adaptations ==
+Tiger beetles have an unusual form of pursuit in which they alternately sprint toward their prey, then stop and visually reorient.  This may be because the beetle runs too fast for its visual system to accurately process images. To avoid obstacles while running they hold their antennae rigidly and directly in front of them to mechanically sense their environment. Many tiger beetles hunt in flat sandy areas, and their eyes have flat-world adaptations, such as high-acuity perception streaks corresponding to the horizon. A tiger beetle uses the elevation of its potential prey in its visual field to determine how far away it is. As visual hunters, tiger beetles tend to hunt in open, relatively flat habitats, such as sand bars, woodland paths, and barren ground scrubland. In this sense, beetles might be expected to use elevation as a distance cue in their visual pursuit of prey. A few species of Cicindela are able to hunt without using their eyes and several are crepuscular.
+Several species are known to be sensitive to ultrasound and produce ultrasound in response to bats, and are thought to be Batesian mimics, imitating the sounds of toxic moths that are avoided by bats.
+
+
+== Fossil record ==
+The oldest fossil tiger beetle yet found, Cretotetracha grandis, comes from the Yixian Formation in Inner Mongolia, China, and dates to the early Cretaceous Period, 125 million years ago. Most fossils found are grey or yellow silty mudstone. Traits that identify Cretotetracha as Cicindelinae include long mandibles shaped like sickles, simple teeth arranged along the mandible's inner surface, antennae that attach to the head between the base of the mandibles and the eye. The left mandible is approximately 3.3 mm and the right mandible is approximately 4.2 mm long. A long body form roughly around 8.1 mm where the combined eyes and head are wider than the thorax, and long running legs.  Previously known Mesozoic fossils of tiger beetles have been described from the Crato Formation, about 113 million years ago and Oxycheilopsis cretacicus from the Santana Formation, 112 million years ago, both in Brazil.
+
+
+== Gallery ==
+
+
+== Genera ==
+
+
+== Citations ==
+
+
+== General and cited references ==
+Acorn, John (2001). Tiger Beetles of Alberta: Killers on the Clay, Stalkers on the Sand. University of Alberta Press.
+Pearson, David L.; Cassola, F. (June 2005). "A Quantitative Analysis of Species Descriptions of Tiger Beetles (Coleoptera Cicindelidae), from 1758 to 2004, and Notes about Related Developments in Biodiversity Studies". The Coleopterists Bulletin. 59 (2).
+Pearson, David L.; Knisley, C. Barry; Kazilek, Charles J. (2005). A Field Guide to the Tiger Beetles of the United States and Canada. Oxford University Press.
+Pearson, David L.; Vogler, Alfried P. (2001). Tiger Beetles: The Evolution, Ecology, and Diversity of the Cicindelids. Cornell University Press.
+Schüle, Peter (2010). "Further new country records of African Tiger Beetles with some taxonomical note (Coleoptera, Cicindelidae)". Entomologia Africana 15 (2).
+Werner, Karl (1991, 1992, 1993 & 1995). The Beetles of the World, volume 13 Archived 2010-08-05 at the Wayback Machine, volume 15 Archived 2010-08-05 at the Wayback Machine, volume 18 Archived 2010-10-06 at the Wayback Machine, and 20 volume 20, Sciences Nat, Venette.
+Werner, Karl (2000). The Tiger Beetles of Africa. Taita Publishers.
+
+
+== External links ==
+
+Cicindela Online
+https://web.archive.org/web/20060831202838/http://homepage3.nifty.com/trechinae/cicinw.htm (in Japanese)
+Planet's Coolest Critters—Tiger Beetles
+Tiger Beetles of the U.S.A.
+Tiger Beetles of Papua Indonesia
+Tiger beetles of Florida on the UF / IFAS Featured Creatures Web site
+Moravec J. (2010): Tiger Beetles of the Madagascan Region (Madagascar, Seychelles, Comoros, Mascarenes, and other islands) Taxonomic revision of the 17 genera occurring in the region (Coleoptera: Cicindelidae) (430 pp.)
+Siuslaw Hairy-Necked Tiger Beetle Archived 2020-06-29 at the Wayback Machine—Video produced by Oregon Field Guide
+Štrunc V. (2020): Tiger Beetles of the World - Illustrated guide to the genera, 338 species
+Štrunc V. (2023): Tiger Beetles of the Africa - Illustrated guide to the genera, 43 genera / 36 subgenera and 300 species
+Štrunc V. (2024): Tiger Beetles of the Orient - Illustrated guide to the genera, 39 genera  and 270 species

@@ -1,0 +1,25 @@
+Source : Wikipédia (fr), « Renault Clio V », révision 239817609 du 2026-09-26T02:21:03Z
+https://fr.wikipedia.org/w/index.php?oldid=239817609
+Licence : CC BY-SA 4.0 — extrait du wikitexte téléchargé le 2026-12-10
+
+Masse à vide <small>(kg)</small>
+| colspan="2" | {{nb|1042}}
+| {{nb|1090}}
+| {{nb|1112}}
+| {{nb|1082}}
+| {{nb|1115}}
+| {{nb|1253}}
+| {{nb|1158}}
+| {{nb|1211}}
+| {{nb|1238}}
+|1273
+| {{nb|1189}}
+| colspan="2" |{{nb|1173}}
+|-
+! style="text-align:left;" | Norme environnementale
+| Euro 6d Full
+| colspan="3" | Euro 6d Temp
+| colspan="3" |Euro 6d Full
+|Euro 6d Temp
+| colspan="3" | Euro 6d Full
+| colspan=

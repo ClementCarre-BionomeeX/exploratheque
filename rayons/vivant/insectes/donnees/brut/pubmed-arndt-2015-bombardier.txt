@@ -1,0 +1,35 @@
+Source : PubMed PMID 25931557, https://pubmed.ncbi.nlm.nih.gov/25931557/ — téléchargé le 2026-12-10
+
+1. Science. 2015 May 1;348(6234):563-7. doi: 10.1126/science.1261166. Epub 2015
+Apr  30.
+
+Biomechanics. Mechanistic origins of bombardier beetle (Brachinini) 
+explosion-induced defensive spray pulsation.
+
+Arndt EM(1), Moore W(2), Lee WK(3), Ortiz C(4).
+
+Author information:
+(1)Department of Materials Science and Engineering, Massachusetts Institute of 
+Technology (MIT), Cambridge, MA 02139-4307, USA.
+(2)Department of Entomology, The University of Arizona, Tucson, AZ 85721-0036, 
+USA.
+(3)National Synchrotron Light Source II, Brookhaven National Laboratory, Upton, 
+NY 11973-5000, USA.
+(4)Department of Materials Science and Engineering, Massachusetts Institute of 
+Technology (MIT), Cambridge, MA 02139-4307, USA. cortiz@mit.edu.
+
+Bombardier beetles (Brachinini) use a rapid series of discrete explosions inside 
+their pygidial gland reaction chambers to produce a hot, pulsed, quinone-based 
+defensive spray. The mechanism of brachinines' spray pulsation was explored 
+using anatomical studies and direct observation of explosions inside living 
+beetles using synchrotron x-ray imaging. Quantification of the dynamics of vapor 
+inside the reaction chamber indicates that spray pulsation is controlled by 
+specialized, contiguous cuticular structures located at the junction between the 
+reservoir (reactant) and reaction chambers. Kinematics models suggest passive 
+mediation of spray pulsation by mechanical feedback from the explosion, causing 
+displacement of these structures.
+
+Copyright © 2015, American Association for the Advancement of Science.
+
+DOI: 10.1126/science.1261166
+PMID: 25931557 [Indexed for MEDLINE]
