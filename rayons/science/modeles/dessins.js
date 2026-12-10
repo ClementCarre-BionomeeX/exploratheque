@@ -74,7 +74,7 @@ export function graphe({ largeur = 560, hauteur = 320, x, y, aide = [], titreAid
   }
   fond.append(s('line', { x1: g, x2: g, y1: h - 4, y2: hauteur - b, class: 'axe' }),
     s('text', { x: (g + largeur - d) / 2, y: hauteur - 8, 'text-anchor': 'middle', class: 'titre-axe', texte: `${x.titre} →` }),
-    y.titre.trim() ? s('text', { x: 13, y: (h + hauteur - b) / 2, transform: `rotate(-90 13 ${(h + hauteur - b) / 2})`, 'text-anchor': 'middle', class: 'titre-axe', texte: `${y.titre} →` }) : null);
+    ...(y.titre.trim() ? [s('text', { x: 13, y: (h + hauteur - b) / 2, transform: `rotate(-90 13 ${(h + hauteur - b) / 2})`, 'text-anchor': 'middle', class: 'titre-axe', texte: `${y.titre} →` })] : []));
   const couche = s('g');
   S.append(fond, couche);
   const phrase = phraseLecture();

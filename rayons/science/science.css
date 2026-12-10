@@ -68,4 +68,69 @@
 .figure-sci small { display: block; color: var(--encre-douce); font-size: .8em; }
 .texte .figure-sci img { max-height: 200px; }
 @media (max-width: 700px) { .chrono-sci { grid-template-columns: 1fr; } .chute-sci { max-height: 220px; } }
+/* modèles */
+.carte-exemple { display: flex; gap: .7em; align-items: flex-start; }
+.carte-exemple p { margin: .2em 0 0; }
+.icone-sci { font-size: 2.2rem; line-height: 1; }
+.citation-sci { margin: .6em 0; padding: .5em .9em; border-left: 5px solid var(--bois-clair); background: #fffaf0; font-style: italic; border-radius: 0 10px 10px 0; }
+.citation-sci small { display: block; font-style: normal; color: var(--encre-douce); margin-top: .2em; }
+.pendule-haut { display: grid; grid-template-columns: minmax(120px, 200px) 1fr; gap: .6em; align-items: center; }
+.pendule-sci { max-height: 210px; }
+.pendule-commandes { display: flex; flex-direction: column; gap: .4em; }
+.support-sci { fill: #5e3a1f; }
+.fil-sci { stroke: #4a4036; stroke-width: 2; }
+.masse-sci { fill: #c9a227; stroke: #6b5410; stroke-width: 2; }
+.point-sien { fill: var(--erreur); stroke: #7a2018; }
+.point-noir { fill: #2b2620; cursor: pointer; }
+.point-vrai { fill: var(--bon); stroke: #1d5c39; stroke-width: 2; cursor: pointer; }
+.point-marron { fill: #8a5a33; stroke: #3b240c; }
+.graphe-sci circle { cursor: pointer; }
+.courbe-orange, .courbe-bleue, .courbe-verte, .courbe-violette, .courbe-rouge { fill: none; stroke-width: 3; }
+.courbe-orange { stroke: var(--attention); }
+.courbe-bleue { stroke: var(--accent); }
+.courbe-verte { stroke: var(--bon); stroke-dasharray: 8 4; }
+.courbe-violette { stroke: var(--violet); }
+.courbe-rouge { stroke: var(--erreur); }
+.repere-sci { stroke: var(--encre-douce); stroke-dasharray: 3 4; }
+.etiquette-sci.violet { fill: var(--violet); } .etiquette-sci.rouge { fill: var(--erreur); }
+.zone-gen { fill: transparent; cursor: pointer; }
+.zone-gen.choisie { fill: var(--accent-doux); }
+.carte-colline { max-width: 560px; border-radius: 10px; }
+.fond-carte { fill: #f7f3e6; } .fond-terrain { fill: #dcecc6; }
+.quadrillage { stroke: #ddd3bb; stroke-width: 1; }
+.courbe-niveau { fill: #c8b48a; fill-opacity: .25; stroke: #8a6a3a; stroke-width: 1; }
+.chemin-droit { stroke: var(--attention); stroke-width: 4; fill: none; stroke-dasharray: 10 5; }
+.chemin-tour { stroke: var(--accent); stroke-width: 4; fill: none; }
+.village { fill: #b8432f; stroke: #5e1f14; stroke-width: 2; }
+.frise-modeles { display: flex; gap: .4em; flex-wrap: wrap; }
+.modele-btn { display: flex; flex-direction: column; align-items: center; padding: .25em .4em; min-width: 82px; }
+.modele-btn small { font-weight: 600; color: var(--encre-douce); }
+.fiche-modele h4 { margin: 0; font-size: 1.2rem; color: var(--bois-fonce); }
+.fiche-haut { display: flex; gap: .8em; align-items: center; }
+.fiche-modele p { margin: .35em 0; }
+.atome-mini { display: block; }
+.boule-dalton { fill: #a58a6a; stroke: #5e4a32; stroke-width: 2; }
+.reflet { fill: #fff; opacity: .18; }
+.pate-thomson { fill: #f6c3c9; stroke: #c27a84; stroke-width: 1.5; }
+.vide-atome { fill: #f4f7ff; stroke: #9aa7c8; stroke-width: 1; stroke-dasharray: 3 3; }
+.noyau { fill: var(--erreur); stroke: #7a2018; }
+.electron { fill: #3b8fd9; stroke: #1d4c85; }
+.orbite { fill: none; stroke: #9aa7c8; stroke-width: 1.5; }
+.orbite.arrivee { stroke: #3b49e0; stroke-width: 2.5; }
+.bohr-trace { stroke-dasharray: 4 4; }
+.point-nuage { fill: #3b49e0; opacity: .55; }
+.deux-sci { display: grid; grid-template-columns: 1fr 1fr; gap: .7em; align-items: start; }
+.centre { text-align: center; } .centre svg { margin: 0 auto; }
+.tir-sci { max-width: 560px; border-radius: 10px; }
+.fond-tir { fill: #10131c; }
+.tir-sci .etiquette-sci { fill: #e8e8f0; stroke: none; }
+.canon { fill: #6a7080; stroke: #c0c4d0; }
+.trace-tir { stroke: #ffd24a; stroke-width: 1; fill: none; opacity: .45; }
+.trace-retour { stroke: #ff5a4a; stroke-width: 2.5; fill: none; }
+.tir-sci .pate-thomson { fill-opacity: .35; }
+.tir-sci .vide-atome { fill: #1c2233; stroke: #4a5570; }
+.bohr-sci { max-width: 300px; }
+.saut-sci { stroke-width: 5; stroke-linecap: round; }
+.spectre-sci { max-width: 560px; }
+@media (max-width: 700px) { .deux-sci, .pendule-haut { grid-template-columns: 1fr; } }
 /* ===== Planche MODELES — fin ===== */

@@ -21,7 +21,7 @@ function crayon(app, livre) {
   app.vider(); app.titre('Cinq enfants mesurent le même crayon');
   const lectures = [];
   const h = hasardGraine(7);
-  const S = s('svg', { class: 'dessin-sci', viewBox: '0 0 560 150', role: 'img', 'aria-label': 'un crayon posé sur une règle graduée en centimètres' });
+  const S = s('svg', { class: 'dessin-sci graphe-sci', viewBox: '0 0 560 150', role: 'img', 'aria-label': 'un crayon posé sur une règle graduée en centimètres' });
   const echelle = 34; // pixels par centimètre
   S.append(s('rect', { x: 10, y: 70, width: 540, height: 46, rx: 4, class: 'regle-sci' }));
   for (let mm = 0; mm <= 155; mm++) {
@@ -51,7 +51,7 @@ function crayon(app, livre) {
 function chrono(app, livre) {
   app.vider(); app.titre('Chronomètre la balle qui tombe de 2 mètres');
   const H = 300, haut = 24, bas = 280;
-  const S = s('svg', { class: 'dessin-sci chute-sci', viewBox: `0 0 220 ${H}`, role: 'img', 'aria-label': 'une balle lâchée en haut tombe jusqu\'au sol' });
+  const S = s('svg', { class: 'dessin-sci graphe-sci chute-sci', viewBox: `0 0 220 ${H}`, role: 'img', 'aria-label': 'une balle lâchée en haut tombe jusqu\'au sol' });
   S.append(s('line', { x1: 20, x2: 200, y1: bas + 10, y2: bas + 10, class: 'sol-sci' }),
     s('line', { x1: 30, x2: 30, y1: haut, y2: bas + 10, class: 'mesure-sci' }), s('text', { x: 36, y: (haut + bas) / 2, class: 'grad', texte: '2 m' }),
     s('rect', { x: 120, y: haut - 18, width: 60, height: 8, class: 'main-sci' }));
