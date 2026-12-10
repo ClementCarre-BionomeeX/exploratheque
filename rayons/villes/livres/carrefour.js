@@ -112,7 +112,7 @@ export default {
         <div data-quand="carre" class="cache encadre retiens">Bravo ! Les deux carrefours font des angles de 120°, et le réseau ressemble à un « H » couché aux pattes écartées.</div>
         <button class="montre" data-action="meilleur">Montre-moi le meilleur</button>
         <div class="encadre">Et la croix, avec un seul carrefour au centre du carré ? Elle fait 4 demi-diagonales : ${km(4 * dist(CARRE[0], { x: 5, y: 4 }))} km. Moins bien que deux carrefours !</div>`,
-      entree(app, livre) { app.reinit(); app.titre('Deux carrefours'); app.page = pageCarrefours(app, livre, CARRE, [{ x: 3.5, y: 4 }, { x: 6.5, y: 4 }], { reseau: reseau4, signalMeilleur: 'carre' }); },
+      entree(app, livre) { app.reinit(); app.titre('Deux carrefours'); app.page = pageCarrefours(app, livre, CARRE, [{ x: 4, y: 2 }, { x: 6, y: 6 }], { reseau: reseau4, signalMeilleur: 'carre' }); },
       actions: { meilleur(app) { glisserVers(app, app.page, deuxCarrefours(CARRE, [[0, 3], [1, 2]]).carrefours); } },
     },
     {

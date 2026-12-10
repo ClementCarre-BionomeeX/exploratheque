@@ -49,7 +49,7 @@ export function creerCarte({ largeur = 10, hauteur = 7, gestes }) {
     for (let x = 0; x <= L; x++) g.append(s('line', { x1: x, y1: 0, x2: x, y2: H }));
     for (let y = 0; y <= H; y++) g.append(s('line', { x1: 0, y1: y, x2: L, y2: y }));
     fond.append(s('rect', { class: 'terre', x: -marge * 0.6, y: -marge * 0.6, width: L + marge * 1.2, height: H + marge * 1.2, rx: 0.3 }), g,
-      s('g', { class: 'echelle' }, s('line', { x1: 0, y1: H + 0.45, x2: 1, y2: H + 0.45 }), s('text', { x: 1.15, y: H + 0.55 }, '1 km')));
+      s('g', { class: 'echelle' }, s('line', { x1: 0, y1: H + 0.55, x2: 1, y2: H + 0.55 }), s('text', { x: 1.15, y: H + 0.65 }, '1 km')));
   };
   carte.taille(largeur, hauteur);
 
@@ -65,6 +65,7 @@ export function creerCarte({ largeur = 10, hauteur = 7, gestes }) {
     const fils = sc.fils || [];
     const parCle = new Map();
     fils.forEach((f, k) => { const c = f.a < f.b ? `${f.a}-${f.b}` : `${f.b}-${f.a}`; if (!parCle.has(c)) parCle.set(c, []); parCle.get(c).push(k); });
+    const placees = []; // étiquettes déjà posées (pour ne pas les superposer)
     const gFils = s('g', { class: 'fils' }); const gEtiq = s('g', { class: 'etiquettes' });
     fils.forEach((f, k) => {
       const p = V[f.a]; const q = V[f.b];
@@ -84,9 +85,22 @@ export function creerCarte({ largeur = 10, hauteur = 7, gestes }) {
       }
       gFils.append(g);
       const etiq = f.etiquette ?? (sc.longueurs !== false && f.longueur !== false ? km(f.l ?? L) : null);
-      const t = f.fleche && !rang ? 0.36 : 0.5;
-      const ex = rang ? cx : p.x + (q.x - p.x) * t; const ey = rang ? cy : p.y + (q.y - p.y) * t;
-      if (etiq !== null && etiq !== '') gEtiq.append(s('text', { class: `longueur ${f.ton || ''}`, x: ex, y: ey + 0.11 }, etiq));
+      if (etiq !== null && etiq !== '') {
+        // on cherche sur le fil une place où l'étiquette ne cache ni une autre étiquette ni une ville
+        const largeurEtiq = 0.2 + 0.19 * String(etiq).length;
+        const libre = (x, y) => !placees.some((o) => Math.abs(o.x - x) < (o.l + largeurEtiq) / 2 + 0.05 && Math.abs(o.y - y) < 0.42)
+          && !V.some((v) => !v.cache && Math.abs(v.x - x) < largeurEtiq / 2 + 0.3 && Math.abs(v.y - y) < 0.5);
+        const essais = rang ? [null] : (f.fleche ? [0.36, 0.3, 0.44, 0.24, 0.6, 0.7] : [0.5, 0.38, 0.62, 0.28, 0.72, 0.2, 0.8]);
+        let ex = cx; let ey = cy;
+        for (const t of essais) {
+          if (t === null) break;
+          const x = p.x + (q.x - p.x) * t; const y = p.y + (q.y - p.y) * t;
+          if (t === essais[0]) { ex = x; ey = y; }
+          if (libre(x, y)) { ex = x; ey = y; break; }
+        }
+        placees.push({ x: ex, y: ey, l: largeurEtiq });
+        gEtiq.append(s('text', { class: `longueur ${f.ton || ''}`, x: ex, y: ey + 0.11 }, etiq));
+      }
     });
     contenu.append(gFils);
     // angles au carrefour
@@ -113,7 +127,11 @@ export function creerCarte({ largeur = 10, hauteur = 7, gestes }) {
       const b = (sc.badges || {})[i];
       if (b !== undefined && b !== null && b !== '') {
         const t = String(b); const w = 0.2 + 0.19 * t.length;
-        g.append(s('g', { class: `badge ${(sc.badgeTons || {})[i] || ''}`, transform: 'translate(0.28 -0.52)' },
+        // le badge va en haut à droite de la ville ; s'il dépasserait du cadre, on le met à gauche (ou en dessous)
+        const versGauche = v.x + 0.28 + w > carte.largeur + marge - 0.05;
+        const versBas = v.y - 0.72 < -marge + 0.05;
+        const bx = versGauche ? -0.28 - w : 0.28; const by = versBas ? 0.52 : -0.52;
+        g.append(s('g', { class: `badge ${(sc.badgeTons || {})[i] || ''}`, transform: `translate(${bx} ${by})` },
           s('rect', { x: 0, y: -0.2, width: w, height: 0.4, rx: 0.12 }), s('text', { x: w / 2, y: 0.1 }, t)));
       }
       gVilles.append(g);

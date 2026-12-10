@@ -1,7 +1,7 @@
 // Atelier des villes : ta propre carte (placer, déplacer, relier) et toutes les méthodes du rayon, pas à pas.
 import { creerAppli } from '../carte.js';
 import { villesAuHasard, SEPT } from '../donnees.js';
-import { km, total, kruskal, echangeQuiRaccourcit, meilleurTour, reseauSolideBrut, verdictEuler, impairs } from '../geo.js';
+import { km, kmComparables, total, kruskal, echangeQuiRaccourcit, meilleurTour, reseauSolideBrut, verdictEuler, impairs } from '../geo.js';
 import { analyser, sceneReseau, modeRelier, modeSaboteur, filmKruskal, filmPrim, filmDijkstra, filmVoisin, filmSolide, sceneTour, pastille, pluriel, nomFil, N } from '../jeu.js';
 
 const MAX_VILLES = 12;
@@ -85,7 +85,8 @@ function monterAtelier(app, livre) {
       const sc = sceneReseau(etat.villes, etat.fils, { couleurs: false });
       sc.fils = sc.fils.map((f, k) => (k === e.enlever ? { ...f, ton: 'erreur', tirets: true } : f)); sc.fils.push({ ...e.ajouter, ton: 'choix' });
       app.carte.dessiner(sc);
-      livre.dire(`Ton réseau : ${km(a.total)} km ; le plus court : <b>${km(min)} km</b>. Échange : ajoute ${nomFil(e.ajouter, etat.villes)} (bleu), enlève ${nomFil(etat.fils[e.enlever], etat.villes)} (rouge).`, 'attention');
+      const fc = kmComparables([a.total, min]);
+      livre.dire(`Ton réseau : ${fc.texte(a.total)} km ; le plus court : <b>${fc.texte(min)} km</b>.${fc.precis ? ' <i>(avec un chiffre de plus : au dixième, ils s\'écrivaient pareil)</i>' : ''} Échange : ajoute ${nomFil(e.ajouter, etat.villes)} (bleu), enlève ${nomFil(etat.fils[e.enlever], etat.villes)} (rouge).`, 'attention');
     } },
     { classe: 'petit', texte: '👪 Familles (Kruskal)', action: () => { if (assez(2)) film(filmKruskal(etat.villes).images, 'Les familles qui fusionnent'); } },
     { classe: 'petit', texte: '🟠 Tache (Prim)', action: () => { if (assez(2)) film(filmPrim(etat.villes, 0).images, 'La tache qui pousse'); } },
@@ -102,7 +103,7 @@ function monterAtelier(app, livre) {
       if (!assez(3)) return;
       const f = filmSolide(etat.villes);
       film(f.images, 'Un réseau qui résiste à une panne');
-      if (etat.villes.length <= 7) { const b = reseauSolideBrut(etat.villes); livre.dire(`Méthode simple : ${km(f.total)} km. Le vrai meilleur (en essayant tout) : <b>${km(b.total)} km</b>.${f.total > b.total + 1e-6 ? ' La méthode simple n\'est pas parfaite ici !' : ' Ici, la méthode simple a trouvé le meilleur.'}`); }
+      if (etat.villes.length <= 7) { const b = reseauSolideBrut(etat.villes); const fc2 = kmComparables([f.total, b.total]); livre.dire(`Méthode simple : ${fc2.texte(f.total)} km. Le vrai meilleur (en essayant tout) : <b>${fc2.texte(b.total)} km</b>.${f.total > b.total + 1e-6 ? ' La méthode simple n\'est pas parfaite ici !' : ' Ici, la méthode simple a trouvé le meilleur.'}`); }
       else livre.dire(`Méthode simple : ${km(f.total)} km. (Trop de villes pour essayer tous les réseaux : 7 au plus.)`);
     } },
     { classe: 'petit', texte: '✏ Sans lever le crayon ?', action: () => {

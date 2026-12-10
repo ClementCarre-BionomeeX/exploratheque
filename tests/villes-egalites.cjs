@@ -1,0 +1,42 @@
+// Aucun message de refus ne doit comparer deux nombres écrits pareil (« G a 9,6… mais F a seulement 9,6 »).
+// Joue la page « À toi » du chemin le plus court en touchant toutes les villes à chaque étape,
+// et vérifie chaque message « Pas encore ».
+// usage : node tests/villes-egalites.cjs http://127.0.0.1:8790
+const { chromium } = require('playwright');
+(async () => {
+  const base = process.argv[2];
+  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
+  const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  let fautes = 0; let refus = 0; let precis = 0;
+  for (const sens of ['montant', 'descendant']) {
+  await p.goto(`${base}/livre.html?l=villes/chemin-court`, { waitUntil: 'networkidle' });
+  const n = await p.evaluate(() => window.livre.pages.length);
+  let page = -1;
+  for (let i = 0; i < n; i++) if (await p.evaluate((i) => window.livre.pages[i].chapitre, i) === 'À toi') { page = i; break; }
+  await p.evaluate((i) => window.livre.allerA(i), page);
+  await p.waitForTimeout(300);
+  for (let tour = 0; tour < 30; tour++) {
+    const villes = await p.$$('.appli .ville');
+    let avance = false;
+    for (let k = 0; k < villes.length && !avance; k++) {
+      const vs = await p.$$('.appli .ville');
+      await vs[sens === 'montant' ? k : vs.length - 1 - k].click().catch(() => {});
+      await p.waitForTimeout(40);
+      const msg = (await p.textContent('.bulle')) || '';
+      if (msg.startsWith('Pas encore')) {
+        refus++;
+        const m = /a ([\d ,]+) au crayon, mais .* a seulement ([\d ,]+)\./.exec(msg);
+        if (m && m[1].trim() === m[2].trim()) { fautes++; console.log(`  ✘ ${msg}`); }
+        if (/chiffre de plus/.test(msg)) precis++;
+      }
+      if (/Bien vu|Toutes les villes/.test(msg)) avance = true;
+    }
+    if (/Toutes les villes/.test((await p.textContent('.bulle')) || '')) break;
+    if (!avance) break;
+  }
+  }
+  console.log(`${refus} refus vérifiés (${precis} avec un chiffre de plus), ${fautes} faute(s)`, errs.length ? errs : '');
+  await b.close();
+  process.exit(fautes || errs.length ? 1 : 0);
+})();

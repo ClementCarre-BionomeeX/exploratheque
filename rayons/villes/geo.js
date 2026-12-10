@@ -26,6 +26,18 @@ export function km(x) {
   const r = Math.round(x * 10) / 10;
   return r.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
+/** Écrit des longueurs à comparer : au dixième, sauf si deux longueurs DIFFÉRENTES s'écriraient pareil
+ *  (fausse égalité due à l'arrondi) : alors on ajoute des chiffres jusqu'à les distinguer.
+ *  Renvoie { texte(x), precis } — precis = true si on a dû regarder de plus près. */
+export function kmComparables(valeurs) {
+  const vals = valeurs.filter((x) => Number.isFinite(x));
+  for (let d = 1; d <= 4; d++) {
+    const f = (x) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const ok = vals.every((a) => vals.every((b) => Math.abs(a - b) < 1e-9 || f(a) !== f(b)));
+    if (ok) return { texte: f, precis: d > 1, chiffres: d };
+  }
+  return { texte: km, precis: false, chiffres: 1 };
+}
 /** Clé d'un fil, sans ordre : « 2-5 » */
 export const cle = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
 

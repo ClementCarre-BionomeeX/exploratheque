@@ -2,7 +2,7 @@
 import { hasardGraine } from '../../../commun/outils.js';
 import { creerAppli } from '../carte.js';
 import { MST, MESURE, villesAuHasard } from '../donnees.js';
-import { km, dist, total, kruskal, prim, echangeQuiRaccourcit, longueur, EPS } from '../geo.js';
+import { km, kmComparables, dist, total, kruskal, prim, echangeQuiRaccourcit, longueur, EPS } from '../geo.js';
 import { analyser, sceneReseau, modeRelier, pastille, pluriel, nomFil, filmKruskal, filmPrim } from '../jeu.js';
 
 /** La règle : on touche deux points de la grille, elle mesure */
@@ -58,7 +58,8 @@ function pageReseau(app, livre, V, cleMemoire) {
       }
       indice = e; rel.oublier(); dessiner(null);
       const f = etat.fils[e.enlever];
-      livre.dire(`Ton réseau fait <b>${km(a.total)} km</b>. Le plus court fait <b>${km(minimum.fils.reduce((s, x) => s + x.l, 0))} km</b>. Un échange pour raccourcir : ajoute le fil bleu <b>${nomFil(e.ajouter, V)}</b> (${km(longueur(V, e.ajouter))} km), ça fait une boucle ; enlève le fil rouge <b>${nomFil(f, V)}</b> (${km(longueur(V, f))} km). Tu gagnes ${km(e.gain)} km.`, 'attention');
+      const mini = minimum.fils.reduce((s, x) => s + x.l, 0); const fc = kmComparables([a.total, mini]);
+      livre.dire(`Ton réseau fait <b>${fc.texte(a.total)} km</b>. Le plus court fait <b>${fc.texte(mini)} km</b>.${fc.precis ? ' <i>(Au dixième près, les deux s\'écrivaient pareil : on regarde avec un chiffre de plus.)</i>' : ''} Un échange pour raccourcir : ajoute le fil bleu <b>${nomFil(e.ajouter, V)}</b> (${km(longueur(V, e.ajouter))} km), ça fait une boucle ; enlève le fil rouge <b>${nomFil(f, V)}</b> (${km(longueur(V, f))} km). Tu gagnes ${km(e.gain)} km.`, 'attention');
       livre.signaler('echange');
     } },
     { texte: '⇄ Faire l\'échange', id: 'echange', action: () => {

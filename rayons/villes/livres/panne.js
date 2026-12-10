@@ -2,7 +2,7 @@
 // le défi du réseau solide le moins cher (méthode simple contre vrai minimum).
 import { creerAppli } from '../carte.js';
 import { PANNE, PANNE_PETIT } from '../donnees.js';
-import { km, total, kruskal, filsIndispensables, villesFragiles, cheminDansReseau, reseauSolideBrut, reseauSolideSimple } from '../geo.js';
+import { km, kmComparables, total, kruskal, filsIndispensables, villesFragiles, cheminDansReseau, reseauSolideBrut, reseauSolideSimple } from '../geo.js';
 import { modeSaboteur, modeRelier, scenePointsFaibles, filmSolide, pastille, pluriel, nomFil, N } from '../jeu.js';
 
 const arbre = (V) => kruskal(V).fils.map(({ a, b }) => ({ a, b }));
@@ -49,7 +49,7 @@ function pageDefi(app, livre, V, { panne = 'fil', memoire }) {
       const t = total(V, etat.fils);
       const best = reseauSolideBrut(V, { panne });
       if (t <= best.total + 1e-6) { livre.dire(`J'ai essayé toutes les coupures : ton réseau résiste à tout ! Et avec <b>${km(t)} km</b>, c'est le moins cher possible : j'ai essayé <b>tous</b> les réseaux.`, 'bon'); livre.reussir(memoire); livre.signaler('parfait'); }
-      else livre.dire(`J'ai essayé toutes les coupures : ton réseau résiste à tout, bravo ! Il fait <b>${km(t)} km</b>. En essayant tous les réseaux possibles, j'ai trouvé un réseau solide de <b>${km(best.total)} km</b>. Tu peux faire mieux !`, 'attention');
+      else { const fc = kmComparables([t, best.total]); livre.dire(`J'ai essayé toutes les coupures : ton réseau résiste à tout, bravo ! Il fait <b>${fc.texte(t)} km</b>. En essayant tous les réseaux possibles, j'ai trouvé un réseau solide de <b>${fc.texte(best.total)} km</b>. Tu peux faire mieux !`, 'attention'); }
       livre.signaler('solide');
     } },
     { texte: '💡 Le meilleur', action: () => {

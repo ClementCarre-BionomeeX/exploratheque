@@ -1,7 +1,7 @@
 // Livre « Le chemin le plus court » : sur un réseau de routes, l'onde d'encre (Dijkstra).
 import { creerAppli } from '../carte.js';
 import { ROUTES_VILLES as V, ROUTES } from '../donnees.js';
-import { km, cle, dijkstra, longueurChemin, compterChemins, EPS } from '../geo.js';
+import { km, kmComparables, cle, dijkstra, longueurChemin, compterChemins, EPS } from '../geo.js';
 import { filmDijkstra, pastille, pluriel, N } from '../jeu.js';
 
 const DEPART = 0; const ARRIVEE = 8;
@@ -47,7 +47,9 @@ function pageOnde(app, livre) {
   const dessiner = () => {
     const e = etatAvant();
     const badges = {}; const badgeTons = {}; const tons = {};
-    e.dist.forEach((d, i) => { if (d < Infinity) { badges[i] = km(d); badgeTons[i] = e.fini[i] ? 'encre' : 'crayon'; if (e.fini[i]) tons[i] = 'encre'; } });
+    // les nombres au crayon qu'on doit comparer : s'ils s'écrivent pareil sans être égaux, on regarde de plus près
+    const fmt = kmComparables(e.dist.filter((d, j) => d < Infinity && !e.fini[j]));
+    e.dist.forEach((d, i) => { if (d < Infinity) { badges[i] = e.fini[i] ? km(d) : fmt.texte(d); badgeTons[i] = e.fini[i] ? 'encre' : 'crayon'; if (e.fini[i]) tons[i] = 'encre'; } });
     const encre = new Set(e.prec.filter((p, i) => p && e.fini[i]).map((p) => p.route));
     app.carte.dessiner({ villes: V, badges, badgeTons, tons, fils: ROUTES.map((r, j) => ({ ...r, ton: encre.has(j) ? 'encre' : 'route' })) });
     app.info(pastille(`${pluriel(k, 'ville')} à l'encre sur ${V.length}`, k === V.length ? 'bon' : ''));
@@ -60,7 +62,9 @@ function pageOnde(app, livre) {
     const min = Math.min(...e.dist.filter((d, j) => !e.fini[j]));
     if (e.dist[i] > min + EPS) {
       const j = e.dist.findIndex((d, x) => !e.fini[x] && Math.abs(d - min) < EPS);
-      livre.dire(`Pas encore : ${N(i, V)} a ${km(e.dist[i])} au crayon, mais <b>${N(j, V)}</b> a seulement ${km(min)}. L'onde arrive d'abord à la ville la plus proche.`, 'attention');
+      const f = kmComparables(e.dist.filter((d, x) => d < Infinity && !e.fini[x]));
+      livre.dire(`Pas encore : ${N(i, V)} a ${f.texte(e.dist[i])} au crayon, mais <b>${N(j, V)}</b> a seulement ${f.texte(min)}. L'onde arrive d'abord à la ville la plus proche.`
+        + (f.precis ? ' <i>Au dixième près, les deux nombres s\'écrivaient pareil : on a regardé de plus près, avec un chiffre de plus.</i>' : ''), 'attention');
       return;
     }
     // à égalité, on accepte n'importe quelle ville la plus proche : on rejoue le calcul dans cet ordre
