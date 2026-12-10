@@ -428,7 +428,7 @@ export default {
       chapitre: 'Comprendre', titre: 'Un modèle, c\'est quoi ?',
       texte: `<p>Un ${MODELE}, c'est une <b>recette simplifiée</b> qui imite un morceau du monde, pour <b>prédire</b> ce qui va se passer.</p>
         <p>Simplifiée, ça veut dire qu'elle <b>oublie</b> des choses exprès. Une carte qui n'oublierait rien serait aussi grande que le pays ! L'écrivain Lewis Carroll a imaginé une telle carte, « un kilomètre pour un kilomètre » : impossible de s'en servir ${src('carroll')}.</p>
-        <p>Le statisticien George Box l'a dit en une phrase, dans un livre de ${F.boxLong.v} : <b>« Tous les modèles sont faux, mais certains sont utiles. »</b> ${src('boxLong')} (il avait déjà écrit « tous les modèles sont faux » en ${F.box.v[0]} ${src('box')}).</p>
+        <p>Le statisticien George Box l'a dit en une phrase, dans un livre de ${F.boxLivre.v} ${src('boxLivre')} : <b>« Tous les modèles sont faux, mais certains sont utiles. »</b> ${src('boxLong')} (il avait déjà écrit « tous les modèles sont faux » en ${F.box.v} ${src('box')}).</p>
         <p>Faux, parce qu'ils oublient des choses. Utiles, s'ils prédisent bien ce qu'on veut savoir. Dans ce livre, on va <b>fabriquer</b> des modèles et les <b>tester</b>.</p>`,
       entree(app) { exemples(app); },
     },

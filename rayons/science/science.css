@@ -133,4 +133,32 @@
 .saut-sci { stroke-width: 5; stroke-linecap: round; }
 .spectre-sci { max-width: 560px; }
 @media (max-width: 700px) { .deux-sci, .pendule-haut { grid-template-columns: 1fr; } }
+/* intuitions */
+.cerveau-sci { background: #fde9f1; border-color: var(--rose); }
+.liste-paris { list-style: none; padding: 0; margin: 0; }
+.liste-paris li { padding: .3em 0; border-bottom: 1px dashed var(--trait); font-weight: 700; }
+.liste-paris small { font-weight: 600; color: var(--encre-douce); }
+.course-sci { max-width: 380px; margin: 0 auto; }
+.boule-fer { fill: #6a7080; stroke: #2c3038; stroke-width: 2; }
+.boule-bois { fill: #d8a86a; stroke: #7a5220; stroke-width: 2; }
+.boulette { fill: #f4f4f0; stroke: #888; stroke-width: 1.5; }
+.feuille { fill: #ffffff; stroke: #888; }
+.livre-objet { fill: #2f6db5; stroke: #1d4c85; stroke-width: 1.5; }
+.pierre { fill: #a39887; stroke: #5b5146; stroke-width: 2; }
+.corde { fill: none; stroke: #8a5a33; stroke-width: 4; }
+.raisons-sci { display: flex; flex-direction: column; gap: .4em; }
+.raisons-sci .fin { background: var(--attention-doux); border-color: var(--attention); }
+.rond-gobelet { fill: #f2d0a8; } .rond-table { fill: #c9a06a; } .rond-terre { fill: #6aa8d8; }
+.ficelle-collee { fill: none; stroke: #b8432f; stroke-width: 3; }
+.ficelle-ecartee { fill: none; stroke: #2e8b57; stroke-width: 3; stroke-dasharray: 8 4; }
+.grille-jetons { max-width: 520px; }
+.jeton-normal { fill: #8a6a4a; }
+.jeton-dore { fill: #f2c200; stroke: #8a6a00; stroke-width: .8; }
+.bipe { stroke: #e8322a; stroke-width: 1.8; }
+.efface { opacity: .12; }
+.trait-top { stroke: var(--attention); fill: var(--attention); stroke-width: 2.5; cursor: pointer; }
+.trait-bas { stroke: var(--accent); fill: var(--accent); stroke-width: 2.5; cursor: pointer; }
+.trait-autre { stroke: #c8bca8; fill: #c8bca8; stroke-width: 1.5; cursor: pointer; }
+.moy-top { fill: var(--attention); stroke: #fff; stroke-width: 2; }
+.moy-bas { fill: var(--accent); stroke: #fff; stroke-width: 2; }
 /* ===== Planche MODELES — fin ===== */

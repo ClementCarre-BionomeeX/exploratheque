@@ -1,0 +1,37 @@
+# Sources de la planche « Mesurer et modéliser » (rayon Faire de la science)
+
+Tout texte vient de Wikipédia, téléchargé le 2026-12-10 par `telecharger.py` (texte brut avec numéro de révision ; extrait de wikitexte pour la formule du pendule). Pour tout refaire : `python3 telecharger.py && python3 images.py`.
+Chaque fait utilisé par les livres est dans `../faits.js` avec sa phrase exacte (`cite`) ; `tests/science-modeles-check.mjs` vérifie que la phrase est dans le fichier brut, que la valeur est dans la phrase et que l'adresse est la bonne révision.
+Les images viennent de Wikimedia Commons (`images.py`, crédits dans `../images/CREDITS.md`).
+
+| Fichier de `brut/` | Source | Ce qu'on en tire |
+|---|---|---|
+| `wikipedia-en-all-models-are-wrong.txt` | Wikipédia (en), « All models are wrong », révision 1387594851 du 2026-11-24T18:55:32Z, <https://en.wikipedia.org/w/index.php?oldid=1387594851> | citation de George Box (1976, forme longue 1987) |
+| `wikipedia-en-atomic-orbital.txt` | Wikipédia (en), « Atomic orbital », révision 1389666450 du 2026-12-05T00:35:31Z, <https://en.wikipedia.org/w/index.php?oldid=1389666450> | équation de Schrödinger 1926 |
+| `wikipedia-en-atomic-theory.txt` | Wikipédia (en), « History of atomic theory », révision 1384877641 du 2026-11-10T15:36:12Z, <https://en.wikipedia.org/w/index.php?oldid=1384877641> | Dalton 1808, atomos, Thomson (électron, modèle 1904, « pudding » pas de lui), Larmor, Schrödinger (probabilités) |
+| `wikipedia-en-balmer-series.txt` | Wikipédia (en), « Balmer series », révision 1341026519 du 2026-03-01T01:33:39Z, <https://en.wikipedia.org/w/index.php?oldid=1341026519> | 410, 434, 486, 656 nm ; formule de Balmer (1885), B = 364,50682 nm |
+| `wikipedia-en-base-rate-fallacy.txt` | Wikipédia (en), « Base rate fallacy », révision 1389274478 du 2026-12-02T20:09:18Z, <https://en.wikipedia.org/w/index.php?oldid=1389274478> | oubli du taux de base |
+| `wikipedia-en-bohr-model.txt` | Wikipédia (en), « Bohr model », révision 1388794711 du 2026-11-30T03:34:52Z, <https://en.wikipedia.org/w/index.php?oldid=1388794711> | Bohr 1913, barreaux, raies de l'hydrogène, échec pour l'hélium, encore enseigné |
+| `wikipedia-en-earth.txt` | Wikipédia (en), « Earth », révision 1390103546 du 2026-12-07T14:29:56Z, <https://en.wikipedia.org/w/index.php?oldid=1390103546> | tour de la Terre ≈ 40 000 km |
+| `wikipedia-en-fully-automatic-time.txt` | Wikipédia (en), « Fully automatic time », révision 1389378481 du 2026-12-03T09:31:55Z, <https://en.wikipedia.org/w/index.php?oldid=1389378481> | +0,24 s pour les temps à la main (100 m), temps à la main au dixième |
+| `wikipedia-en-galileos-leaning-tower-of-pisa-experiment.txt` | Wikipédia (en), « Galileo's Leaning Tower of Pisa experiment », révision 1390502331 du 2026-12-09T17:28:25Z, <https://en.wikipedia.org/w/index.php?oldid=1390502331> | Pise = sans doute une expérience de pensée (Viviani 1654), Benedetti, Stevin (30 pieds), pierres 8 et 4, Apollo 15 (1971) |
+| `wikipedia-en-john-dalton.txt` | Wikipédia (en), « John Dalton », révision 1383861554 du 2026-11-05T05:56:44Z, <https://en.wikipedia.org/w/index.php?oldid=1383861554> | lu pour vérifier, rien de chiffré n'en est tiré |
+| `wikipedia-en-law-of-large-numbers.txt` | Wikipédia (en), « Law of large numbers », révision 1381282046 du 2026-10-21T08:15:56Z, <https://en.wikipedia.org/w/index.php?oldid=1381282046> | lu pour vérifier, rien de chiffré n'en est tiré |
+| `wikipedia-en-logistic-function.txt` | Wikipédia (en), « Logistic function », révision 1385413298 du 2026-11-13T04:55:55Z, <https://en.wikipedia.org/w/index.php?oldid=1385413298> | Verhulst 1838 |
+| `wikipedia-en-map-territory-relation.txt` | Wikipédia (en), « Map–territory relation », révision 1386950688 du 2026-11-21T17:33:54Z, <https://en.wikipedia.org/w/index.php?oldid=1386950688> | Lewis Carroll 1893 (carte « un mile pour un mile »), Korzybski 1931 |
+| `wikipedia-en-mental-chronometry.txt` | Wikipédia (en), « Mental chronometry », révision 1384664687 du 2026-11-09T12:30:52Z, <https://en.wikipedia.org/w/index.php?oldid=1384664687> | temps de réaction « environ 200 ms », limite 100-200 ms, courbe qui penche à droite, Bessel 1820 |
+| `wikipedia-en-naismiths-rule.txt` | Wikipédia (en), « Naismith's rule », révision 1388495099 du 2026-11-28T12:06:55Z, <https://en.wikipedia.org/w/index.php?oldid=1388495099> | règle de Naismith (1892) : 1 h / 5 km + 1 h / 600 m de montée |
+| `wikipedia-en-overfitting.txt` | Wikipédia (en), « Overfitting », révision 1390338012 du 2026-12-08T22:53:09Z, <https://en.wikipedia.org/w/index.php?oldid=1390338012> | surapprentissage (« memorize ») |
+| `wikipedia-en-pendulum-extrait.txt` | Wikipédia (en), « Pendulum », révision 1390221798 du 2026-12-08T03:50:23Z, <https://en.wikipedia.org/w/index.php?oldid=1390221798> | formule T ≈ 2π√(L/g) (wikitexte) |
+| `wikipedia-en-pendulum.txt` | Wikipédia (en), « Pendulum », révision 1390221798 du 2026-12-08T03:50:23Z, <https://en.wikipedia.org/w/index.php?oldid=1390221798> | Galilée (1602, racine de la longueur), Huygens 1656, 23° → 1 % plus lent |
+| `wikipedia-en-plum-pudding-model.txt` | Wikipédia (en), « Plum pudding model », révision 1389746937 du 2026-12-05T11:36:12Z, <https://en.wikipedia.org/w/index.php?oldid=1389746937> | lu pour vérifier, rien de chiffré n'en est tiré |
+| `wikipedia-en-regression-toward-the-mean.txt` | Wikipédia (en), « Regression toward the mean », révision 1368360447 du 2026-08-08T16:22:25Z, <https://en.wikipedia.org/w/index.php?oldid=1368360447> | Galton, deuxième saison moins bonne |
+| `wikipedia-en-rutherford-model.txt` | Wikipédia (en), « Rutherford model », révision 1388308264 du 2026-11-27T14:33:21Z, <https://en.wikipedia.org/w/index.php?oldid=1388308264> | lu pour vérifier, rien de chiffré n'en est tiré |
+| `wikipedia-en-rutherford-scattering-experiments.txt` | Wikipédia (en), « Rutherford scattering experiments », révision 1387631348 du 2026-11-24T22:28:13Z, <https://en.wikipedia.org/w/index.php?oldid=1387631348> | Geiger et Marsden 1909, plus de 90°, noyau 10 000 fois plus petit, 1911, citation de Rutherford |
+| `wikipedia-en-significant-figures.txt` | Wikipédia (en), « Significant figures », révision 1388998515 du 2026-12-01T07:34:12Z, <https://en.wikipedia.org/w/index.php?oldid=1388998515> | lu pour vérifier, rien de chiffré n'en est tiré |
+| `wikipedia-en-standard-gravity.txt` | Wikipédia (en), « Standard gravity », révision 1381605911 du 2026-10-23T17:03:28Z, <https://en.wikipedia.org/w/index.php?oldid=1381605911> | g = 9,80665 m/s² |
+| `wikipedia-fr-temps-de-reaction.txt` | Wikipédia (fr), « Temps de réponse (psychologie) », révision 237155674 du 2026-06-18T15:09:56Z, <https://fr.wikipedia.org/w/index.php?oldid=237155674> | lu pour vérifier, rien de chiffré n'en est tiré |
+
+## Réglages des simulations (pas des mesures)
+
+Inventés pour les jeux et dits comme tels : hauteur de chute 2 m ; temps de réaction simulé (au moins 0,13 s, le plus souvent ~0,2 s, penché à droite) quand l'enfant n'a pas joué au feu vert ; crayon de 14,23 cm ; haricot 2 cm + 1,5 cm par jour ; nourriture pour 1 000 scarabées ; boules de 10 cm (fer 4,1 kg, bois 0,31 kg), livre, feuille A4 de 5 g, densité de l'air 1,2 kg/m³ et coefficients de forme ; chemin de 4 km avec 400 m de montée contre 6 km à plat ; détecteur 9 sur 10 / 1 sur 10 ; tournoi = adresse 4 à 8 + deux dés ; noyau dessiné 100 fois plus petit que l'atome (en vrai : au moins 10 000 fois).

@@ -40,8 +40,9 @@ export const F = {
   chronoMain: { v: 0.24, src: 'wikipedia-en-fully-automatic-time.txt', cite: 'Many track and field statisticians use a conversion factor estimate of 0.24 seconds added to any hand-timed mark in the 100 m or 200 m event' },
   chronoDixieme: { v: null, src: 'wikipedia-en-fully-automatic-time.txt', cite: 'By rule, they are only accurate to a tenth (.1) of a second' },
   // ---- Modèles ----
-  box: { v: [1976, 1987], src: 'wikipedia-en-all-models-are-wrong.txt', cite: 'The phrase "all models are wrong" was attributed to George Box who used the phrase in a 1976 paper' },
-  boxLong: { v: 1987, src: 'wikipedia-en-all-models-are-wrong.txt', cite: 'Essentially, all models are wrong, but some are useful.' },
+  box: { v: 1976, src: 'wikipedia-en-all-models-are-wrong.txt', cite: 'The phrase "all models are wrong" was attributed to George Box who used the phrase in a 1976 paper' },
+  boxLivre: { v: 1987, src: 'wikipedia-en-all-models-are-wrong.txt', cite: 'The longer form appears on in a 1987 book by Box and Norman Draper' },
+  boxLong: { v: null, src: 'wikipedia-en-all-models-are-wrong.txt', cite: 'Essentially, all models are wrong, but some are useful.' },
   g: { v: 9.80665, src: 'wikipedia-en-standard-gravity.txt', cite: 'It is a constant defined by ISO standard 80000 as 9.80665 m/s2' },
   penduleGalilee: { v: null, src: 'wikipedia-en-pendulum.txt', cite: 'He also found that the period is independent of the mass of the bob, and proportional to the square root of the length of the pendulum.' },
   penduleGalileeAn: { v: 1602, src: 'wikipedia-en-pendulum.txt', cite: 'Italian scientist Galileo Galilei was the first to study the properties of pendulums, beginning around 1602.' },
@@ -52,7 +53,7 @@ export const F = {
   verhulst: { v: 1838, src: 'wikipedia-en-logistic-function.txt', cite: 'A typical application of the logistic equation is a common model of population growth (see also population dynamics), originally due to Pierre-François Verhulst in 1838' },
   carroll: { v: 1893, src: 'wikipedia-en-map-territory-relation.txt', cite: 'Lewis Carroll, in Sylvie and Bruno Concluded (1893), describes a fictional map with a scale of "a mile to the mile", which proves impractical.' },
   korzybski: { v: 1931, src: 'wikipedia-en-map-territory-relation.txt', cite: 'The phrase "a map is not the territory" was first introduced by Alfred Korzybski in his 1931 paper' },
-  naismith: { v: [5, 600, 1892], src: 'wikipedia-en-naismiths-rule.txt', cite: 'Allow one hour for every 3 miles (5 km) forward, plus an additional hour for every 2,000 feet (600 m) of ascent.' },
+  naismith: { v: [5, 600], src: 'wikipedia-en-naismiths-rule.txt', cite: 'Allow one hour for every 3 miles (5 km) forward, plus an additional hour for every 2,000 feet (600 m) of ascent.' },
   naismithAn: { v: 1892, src: 'wikipedia-en-naismiths-rule.txt', cite: 'This rule of thumb was devised by William W. Naismith, a Scottish mountaineer, in 1892' },
   // ---- Les modèles de l'atome ----
   daltonAn: { v: 1808, src: 'wikipedia-en-atomic-theory.txt', cite: "Dalton's own version appeared in 1808 under the title A New System of Chemical Philosophy" },
@@ -82,7 +83,7 @@ export const F = {
   // ---- Intuitions ----
   pise: { v: null, src: 'wikipedia-en-galileos-leaning-tower-of-pisa-experiment.txt', cite: 'most historians consider it to have been a thought experiment rather than a physical test' },
   viviani: { v: [1654, 1717], src: 'wikipedia-en-galileos-leaning-tower-of-pisa-experiment.txt', cite: "according to a biography by Galileo's pupil Vincenzo Viviani, composed in 1654 and published in 1717" },
-  benedetti: { v: null, src: 'wikipedia-en-galileos-leaning-tower-of-pisa-experiment.txt', cite: 'mathematician Giambattista Benedetti questioned why two balls, one made of iron and one of wood, would fall at the same speed' },
+  benedetti: { v: 1564, src: 'wikipedia-en-galileos-leaning-tower-of-pisa-experiment.txt', cite: 'mathematician Giambattista Benedetti questioned why two balls, one made of iron and one of wood, would fall at the same speed. All of this preceded the 1564 birth of Galileo Galilei.' },
   stevin: { v: [10, 30], src: 'wikipedia-en-galileos-leaning-tower-of-pisa-experiment.txt', cite: 'two balls of lead, the one ten times bigger and heavier than the other, and let them drop together from 30 feet high' },
   salviati: { v: [8, 4], src: 'wikipedia-en-galileos-leaning-tower-of-pisa-experiment.txt', cite: 'if a large stone moves with a speed of, say, eight while a smaller moves with a speed of four, then when they are united, the system will move with a speed less than eight' },
   apollo15: { v: [15, 1971], src: 'wikipedia-en-galileos-leaning-tower-of-pisa-experiment.txt', cite: 'Astronaut David Scott performed a version of the experiment on the Moon during the Apollo 15 mission in 1971, dropping a feather and a hammer from his hands.' },

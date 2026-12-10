@@ -158,7 +158,7 @@ function paquets(app, livre) {
 // ---------- Page 5 : la mesure bizarre ----------
 function bizarre(app, livre) {
   app.vider(); app.titre('Douze mesures… et une bizarre ?');
-  // une série fixe : la graine 4 donne une étourderie (vérifié par le test)
+  // une série fixe : la graine 204 donne une seule étourderie, bien visible (vérifié par le test)
   const serie = C.serieChute(12, SERIE_BIZARRE.graine, { distraction: SERIE_BIZARRE.distraction });
   const zone = el('div', { class: 'mesures-sci' });
   const info = el('div', { class: 'q-sci' }, 'Une de ces mesures ne ressemble pas aux autres. Touche-la.');
@@ -174,7 +174,7 @@ function bizarre(app, livre) {
   app.corps.append(zone, info);
   app.bizarre = { serie, choisir: (i) => choisir(i, zone.children[i]) };
 }
-export const SERIE_BIZARRE = { graine: 4, distraction: 0.1 };
+export const SERIE_BIZARRE = { graine: 204, distraction: 0.1 };
 
 // ---------- Page 6 : le jeu du feu vert ----------
 const AIDE_REACTION = ['Un rond = un de tes essais.', 'En bas : ton temps de réaction, en secondes (0,20 s = 200 millisecondes).', 'Une colonne = une petite case de temps (25 millisecondes de large). Les essais s\'empilent dans la colonne de leur temps.', 'Le trait bleu : ta moyenne. Le trait orange : la valeur des livres de science, environ 0,2 s.', 'Touche une colonne pour lire combien d\'essais elle contient.'];
