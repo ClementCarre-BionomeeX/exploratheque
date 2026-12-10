@@ -78,7 +78,7 @@ function sauter(app, livre, t0 = 1.35) {
       <p>${nombre(calc.sautHaut(t), 0)} m de haut, c'est un immeuble d'environ ${nombre(calc.sautHaut(t) / 3, 0)} étages (en comptant 3 m par étage).</p>`;
     livre.signaler('saut', { t });
   };
-  app.corps.append(reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj), res);
+  app.corps.append(reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj), res, photo('puce', 'Une puce de l\'homme (<i>Pulex irritans</i>), très agrandie', { classe: 'petite' }));
   maj(t0);
 }
 function courir(app, livre, t0 = 1.35) {

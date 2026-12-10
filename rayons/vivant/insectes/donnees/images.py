@@ -21,6 +21,23 @@ PHOTOS = {
     'araignee': 'Araneus diadematus', 'cloporte': 'Oniscus asellus', 'mille-pattes': 'Lithobius forficatus', 'cicindele': 'Tiger beetle',
 }
 
+# Les stades (livre « La métamorphose ») et quelques ajouts : fichier Commons choisi à la main, sujet vérifié
+# dans la description et les catégories du fichier. Quand ce n'est pas l'espèce exacte, le sujet le dit.
+PHOTOS.update({
+    'hanneton-oeuf': ('File:Egg.Oryctes nasicornis.jpg', 'Oryctes nasicornis, œuf (autre scarabéidé : pas de photo libre d\'œuf de hanneton)'),
+    'hanneton-larve': ('File:Melolontha melolontha 08.JPG', 'Melolontha melolontha, larve'),
+    'hanneton-nymphe': ('File:Melolontha melolontha 02.JPG', 'Melolontha melolontha, nymphe'),
+    'lucane-oeuf': ('File:Lucanus cervus akbesianus Ei.JPG', 'Lucanus cervus akbesianus (sous-espèce), œuf'),
+    'lucane-larve': ('File:Lucanus cervus larva.JPG', 'Lucanus cervus, larve'),
+    'lucane-nymphe': ('File:Lucanus cervus male pupa.jpg', 'Lucanus cervus, nymphe mâle'),
+    'coccinelle-oeuf': ('File:Coccinella septempunctata ova.jpg', 'Coccinella septempunctata, œufs'),
+    'coccinelle-larve': ('File:Coccinella septempunctata - lifecycle A - 03 - mature larva.jpg', 'Coccinella septempunctata, larve'),
+    'coccinelle-nymphe': ('File:Coccinella septempunctata - lifecycle A - 07 - pupa.jpg', 'Coccinella septempunctata, nymphe'),
+    'criquet-oeuf': ('File:Egg pod after dissection (2387939583).jpg', 'Chorthippus brunneus, œufs (autre criquet : pas de photo sûre d\'œufs de criquet pèlerin)'),
+    'criquet-larve': ('File:Desert locust solitary hopper1.jpg', 'Schistocerca gregaria, larve'),
+    'puce': ('File:Pulex irritans human flea.jpg', 'Pulex irritans'),
+})
+
 def get(url, essais=6):
     for k in range(essais):
         try:
@@ -47,6 +64,7 @@ if __name__ == '__main__':
     sortie = os.path.join(ICI, 'photos.json')
     infos = json.load(open(sortie)) if os.path.exists(sortie) else {}
     for nom, source in PHOTOS.items():
+        source, sujet = source if isinstance(source, tuple) else (source, source)
         local = os.path.join(IMAGES, f'{nom}.jpg')
         if nom in infos and os.path.exists(local): continue
         fichier = fichierDe(source)
@@ -61,9 +79,9 @@ if __name__ == '__main__':
         subprocess.run(['convert', brut, '-auto-orient', '-resize', '640x640>', '-strip', '-quality', '75', local], check=True)
         os.remove(brut)
         infos[nom] = {'fichier': f'{nom}.jpg', 'commons': fichier, 'auteur': nettoyer(m.get('Artist', {}).get('value'))[:160],
-                      'licence': licence, 'url': ii['descriptionurl'], 'sujet': source}
+                      'licence': licence, 'url': ii['descriptionurl'], 'sujet': sujet}
         print(nom, '←', fichier, '|', licence)
-        time.sleep(1.5)
+        time.sleep(4)
     json.dump(infos, open(sortie, 'w'), ensure_ascii=False, indent=1)
     with open(os.path.join(IMAGES, 'CREDITS.md'), 'w') as f:
         f.write('# Crédits des photos (planche Insectes)\n\nToutes viennent de Wikimedia Commons, réduites à 640 px. '

@@ -5,6 +5,7 @@ import { F, v, n, src, photo, appliSimple, svg } from '../insectes/insectes.js';
 const J = { jour: 1, semaine: 7, mois: 30, an: 365 }; // un mois compté 30 jours, une année 365 jours
 const COUL = { oeuf: '#d9c48a', larve: '#e8d8b8', nymphe: '#b98a4a', adulte: '#5a3a12', inconnu: '#cfc8bb' };
 const NOMS = { oeuf: 'œuf', larve: 'larve', nymphe: 'nymphe', adulte: 'adulte' };
+const ETAPES = ['oeuf', 'larve', 'nymphe', 'adulte'];
 const plage = (cle, u) => { const x = v(cle); return (Array.isArray(x) ? x : [x, x]).map((k) => k * J[u]); };
 
 /** Les espèces : pour chaque stade, une durée [min, max] en jours, ou null si nos sources ne la donnent pas */
@@ -18,6 +19,27 @@ export const VIES = {
   },
 };
 
+/** Les vraies photos de chaque stade (Wikimedia Commons, voir insectes/images/CREDITS.md) : [photo, précision].
+ *  Quand la photo n'est pas l'espèce exacte, la précision le dit (jamais une autre espèce présentée comme la bonne). */
+export const PHOTOS_STADES = {
+  hanneton: {
+    oeuf: ['hanneton-oeuf', '<b>pas un hanneton</b> : œuf d\'un cousin, l\'oryctès (<i>Oryctes nasicornis</i>) ; pas de photo libre d\'œuf de hanneton'],
+    larve: ['hanneton-larve', 'le « ver blanc »'], nymphe: ['hanneton-nymphe'], adulte: ['hanneton', 'une femelle'],
+  },
+  lucane: {
+    oeuf: ['lucane-oeuf', 'photo : œuf d\'une sous-espèce du lucane, <i>Lucanus cervus akbesianus</i>'],
+    larve: ['lucane-larve'], nymphe: ['lucane-nymphe', 'nymphe d\'un mâle : on voit déjà les grandes mandibules'], adulte: ['lucane', 'un mâle'],
+  },
+  coccinelle: {
+    oeuf: ['coccinelle-oeuf'], larve: ['coccinelle-larve', 'grise et orange, elle mange des pucerons'], nymphe: ['coccinelle-nymphe', 'accrochée à une feuille'], adulte: ['coccinelle'],
+  },
+  criquet: {
+    oeuf: ['criquet-oeuf', '<b>pas le criquet pèlerin</b> : œufs d\'un autre criquet (<i>Chorthippus brunneus</i>), coque ouverte'],
+    larve: ['criquet-larve', 'larve du criquet pèlerin : pas encore d\'ailes'], adulte: ['criquet', 'criquet pèlerin adulte, qui pond dans le sable'],
+  },
+};
+const NOMS_ESPECES = { criquet: 'Criquet pèlerin' };
+
 /** Écrit une durée en jours de façon lisible */
 export function duree(j) {
   if (j >= 365) return `${nombre(j / 365, 1)} an${j >= 730 ? 's' : ''}`;
@@ -26,6 +48,41 @@ export function duree(j) {
   return `${nombre(j, 0)} jour${j > 1 ? 's' : ''}`;
 }
 const dureePlage = (p) => (p[0] === p[1] ? `≈ ${duree(p[0])}` : `${duree(p[0])} à ${duree(p[1])}`);
+
+/** Une rangée de cartes : une par stade, avec la vraie photo, le nom du stade et sa durée (données sourcées) */
+export function cartesStades(id, actif = null) {
+  const stades = PHOTOS_STADES[id];
+  const vie = VIES[id];
+  return el('div', { class: 'stades-photos', 'data-espece': id }, ...Object.entries(stades).map(([st, [nom, precision]]) => {
+    let d = '';
+    if (vie) d = vie.stades[st] ? dureePlage(vie.stades[st]) : 'durée : ? (pas de chiffre dans nos sources)';
+    return el('div', { class: `carte-stade${st === actif ? ' allumee' : ''}`, 'data-stade': st },
+      el('div', { class: 'carte-stade-nom', style: { background: COUL[st], color: st === 'adulte' || st === 'nymphe' ? '#fff' : '#2b2620' } }, NOMS[st]),
+      photo(nom, [d && `<b>${d}</b>`, precision].filter(Boolean).join('<br>'), { classe: 'petite' }));
+  }));
+}
+
+/** Met à jour les cartes sous la frise : l'espèce choisie, le stade allumé, et la case choisie sur la frise */
+function majCartes(app) {
+  if (!app.zoneCartes) return;
+  if (app.cartesDe !== app.choix) {
+    app.cartesDe = app.choix;
+    app.zoneCartes.replaceChildren(
+      el('p', { class: 'etiquette', html: `Les vrais stades : <b>${VIES[app.choix]?.nom || NOMS_ESPECES[app.choix]}</b>${app.ids?.length > 1 ? ' (touche une case de la frise pour choisir l\'espèce)' : ' (touche une case de la frise)'}` }),
+      cartesStades(app.choix, app.actif));
+  }
+  app.zoneCartes.querySelectorAll('.carte-stade').forEach((c) => c.classList.toggle('allumee', c.dataset.stade === app.actif));
+  app.zoneFrise?.querySelectorAll('.case-stade').forEach((r) => r.classList.toggle('choisie', r.dataset.espece === app.choix && r.dataset.stade === app.actif));
+}
+
+/** Toucher une case de la frise : choisir l'espèce et allumer la carte de ce stade */
+function choisirCase(app, id, st) {
+  clearInterval(app.minuteur);
+  app.choix = id; app.actif = st;
+  majCartes(app);
+  const p = VIES[id].stades[st];
+  app.info(`${VIES[id].nom} : <b>${NOMS[st]}</b> — ${p ? dureePlage(p) : 'durée inconnue (pas de chiffre dans nos sources)'}`);
+}
 
 /** Part de la vie passée en larve (au plus court et au plus long), quand tout est connu */
 export function partLarve(id) {
@@ -49,15 +106,17 @@ function frise(app, ids, { zoom = false, curseur = null } = {}) {
     for (const st of ['oeuf', 'larve', 'nymphe', 'adulte']) {
       const p = VIES[id].stades[st];
       if (!p) { // durée inconnue : une petite case grise « ? »
-        g.append(svg('rect', { x, y: y + 6, width: 26, height: 26, fill: COUL.inconnu, stroke: '#888', 'stroke-dasharray': '3 2' }));
-        g.append(svg('text', { x: x + 13, y: y + 24, 'text-anchor': 'middle', texte: '?' }));
+        g.append(svg('rect', { x, y: y + 6, width: 26, height: 26, fill: COUL.inconnu, stroke: '#888', 'stroke-dasharray': '3 2', class: 'case-stade', 'data-espece': id, 'data-stade': st, onclick: () => choisirCase(app, id, st) }));
+        g.append(svg('text', { x: x + 13, y: y + 24, 'text-anchor': 'middle', 'pointer-events': 'none', texte: '?' }));
         g.append(svg('text', { x: x + 13, y: y + 48, 'text-anchor': 'middle', style: 'font-size:10px', texte: NOMS[st] }));
         x += 28; continue;
       }
       const w0 = Math.max(p[0] * echelle, 1.5), w1 = Math.max(p[1] * echelle, 1.5);
-      g.append(svg('rect', { x, y: y + 6, width: w0, height: 26, fill: COUL[st], stroke: '#3b240c', 'stroke-width': 1 }));
-      if (w1 > w0 + 0.5) g.append(svg('rect', { x: x + w0, y: y + 6, width: w1 - w0, height: 26, fill: COUL[st], opacity: 0.45, stroke: '#3b240c', 'stroke-dasharray': '4 3' }));
-      if (w1 > 34) g.append(svg('text', { x: x + w1 / 2, y: y + 24, 'text-anchor': 'middle', fill: st === 'adulte' ? '#fff' : '#2b2620', texte: NOMS[st] }));
+      // une case transparente par-dessus, assez large pour le doigt, pour choisir ce stade
+      const toucher = { class: 'case-stade', 'data-espece': id, 'data-stade': st, onclick: () => choisirCase(app, id, st) };
+      g.append(svg('rect', { x, y: y + 6, width: w0, height: 26, fill: COUL[st], stroke: '#3b240c', 'stroke-width': 1, ...toucher }));
+      if (w1 > w0 + 0.5) g.append(svg('rect', { x: x + w0, y: y + 6, width: w1 - w0, height: 26, fill: COUL[st], opacity: 0.45, stroke: '#3b240c', 'stroke-dasharray': '4 3', ...toucher }));
+      if (w1 > 34) g.append(svg('text', { x: x + w1 / 2, y: y + 24, 'text-anchor': 'middle', 'pointer-events': 'none', fill: st === 'adulte' ? '#fff' : '#2b2620', texte: NOMS[st] }));
       x += w1;
     }
     S.append(g);
@@ -105,9 +164,24 @@ function montrerFrise(app, ids, o = {}) {
     el('span', { class: 'etiquette' }, 'partie hachurée : la durée varie ; « ? » : nos sources ne donnent pas de chiffre'));
   app.corps.append(legende);
   if (ids.length > 1) app.corps.append(el('div', { class: 'rangee' },
-    el('button', { onclick: () => { app.zoom = !app.zoom; app.zoneFrise.replaceChildren(frise(app, ids, { zoom: app.zoom })); } }, '🔍 Même échelle / zoom'),
+    el('button', { onclick: () => { app.zoom = !app.zoom; app.zoneFrise.replaceChildren(frise(app, ids, { zoom: app.zoom })); majCartes(app); } }, '🔍 Même échelle / zoom'),
     el('button', { class: 'principal', onclick: () => temps(app) }, '▶ Faire passer le temps')));
-  app.corps.append(el('div', { class: 'galerie-ins' }, ...ids.map((id) => photo(VIES[id].photo, VIES[id].nom, { classe: 'petite' }))));
+  app.choix = ids[0]; app.actif = null; app.cartesDe = null;
+  app.zoneCartes = el('div', { class: 'zone-cartes' });
+  app.corps.append(app.zoneCartes);
+  majCartes(app);
+}
+
+/** Le stade atteint au jour t (durées courtes) ; null si on ne peut pas savoir (durée inconnue) ou si la vie est finie */
+export function stadeAu(id, t, pourquoi = false) {
+  let a = 0;
+  for (const st of ETAPES) {
+    const p = VIES[id].stades[st];
+    if (!p) return pourquoi ? '?' : null;
+    a += p[0];
+    if (t < a) return pourquoi ? NOMS[st] : st;
+  }
+  return pourquoi ? 'fini' : null;
 }
 
 function temps(app) {
@@ -118,10 +192,11 @@ function temps(app) {
   app.minuteur = setInterval(() => {
     t = Math.min(maxT, t + maxT / 120);
     app.zoneFrise.replaceChildren(frise(app, app.ids, { curseur: t }));
+    app.actif = stadeAu(app.choix, t);
+    majCartes(app);
     const etat = app.ids.map((id) => {
-      let a = 0;
-      for (const st of ['oeuf', 'larve', 'nymphe', 'adulte']) { const p = VIES[id].stades[st]; if (!p) return `${VIES[id].nom} : ?`; a += p[0]; if (t < a) return `${VIES[id].nom} : <b>${NOMS[st]}</b>`; }
-      return `${VIES[id].nom} : fini`;
+      const st = stadeAu(id, t);
+      return `${VIES[id].nom} : ${st ? `<b>${NOMS[st]}</b>` : stadeAu(id, t, true)}`;
     });
     app.info(`Jour ${nombre(t, 0)} (${duree(Math.max(t, 1))}) — ${etat.join(' · ')}`);
     if (t >= maxT) clearInterval(app.minuteur);
@@ -141,12 +216,21 @@ export default {
         <li>l'<b>adulte</b> (les savants disent l'<span class="mot" data-def="L'insecte adulte, dans sa forme finale. Du latin « imago », image.">imago</span>).</li></ol>
         <p>Ce grand changement s'appelle une <b><span class="mot" data-def="Du grec « meta », changement, et « morphê », forme : changer de forme.">métamorphose complète</span></b>. Tous les coléoptères la font ${src('coleoHolometabole')}, comme les papillons, les mouches et les abeilles.</p>
         <button class="montre" data-action="cycle">Montre-moi les quatre stades</button>`,
-      entree(app) { app.vider(); app.titre('Les quatre stades <span class="schema-ins">schéma</span>'); app.corps.append(cycle(null)); app.info(''); },
+      entree(app) {
+        app.vider(); app.titre('Les quatre stades <span class="schema-ins">schéma</span> et en photos');
+        app.zoneCycle = el('div'); app.zoneCycle.append(cycle(null));
+        app.ids = ['hanneton']; app.zoneFrise = null; app.choix = 'hanneton'; app.actif = null; app.cartesDe = null;
+        app.zoneCartes = el('div', { class: 'zone-cartes' });
+        app.corps.append(app.zoneCycle, app.zoneCartes); majCartes(app); app.info('');
+      },
       sortie(app) { clearInterval(app.minuteur); },
       actions: {
         cycle(app) {
           clearInterval(app.minuteur); let i = 0;
-          app.minuteur = setInterval(() => { app.corps.replaceChildren(cycle(i % 4)); app.info(`Stade ${i % 4 + 1} sur 4`); if (++i >= 8) clearInterval(app.minuteur); }, 700);
+          app.minuteur = setInterval(() => {
+            app.zoneCycle.replaceChildren(cycle(i % 4)); app.actif = ETAPES[i % 4]; majCartes(app);
+            app.info(`Stade ${i % 4 + 1} sur 4 : ${NOMS[ETAPES[i % 4]]}`); if (++i >= 8) clearInterval(app.minuteur);
+          }, 700);
         },
       },
     },
@@ -200,7 +284,7 @@ export default {
       sortie(app) { clearInterval(app.minuteur); },
       actions: {
         temps(app) { temps(app); },
-        zoom(app) { clearInterval(app.minuteur); app.zoom = true; app.zoneFrise.replaceChildren(frise(app, app.ids, { zoom: true })); app.info(''); },
+        zoom(app) { clearInterval(app.minuteur); app.zoom = true; app.zoneFrise.replaceChildren(frise(app, app.ids, { zoom: true })); majCartes(app); app.info(''); },
       },
     },
     {
@@ -208,7 +292,7 @@ export default {
       texte: `<p>Pourquoi ne pas naître directement en scarabée ?</p>
         <p>Une idée des scientifiques : la larve et l'adulte ne mangent pas la même chose et ne vivent pas au même endroit, donc ils ne se disputent pas la nourriture ${src('competition')}.</p>
         <p>Le ver blanc du hanneton mange des racines sous terre ; le hanneton adulte mange des feuilles d'arbres. La larve de lucane mange du bois mort ; l'adulte boit de la sève et du jus de fruits.</p>`,
-      entree(app) { clearInterval(app.minuteur); app.vider(); app.titre('Larve et adulte'); app.corps.append(el('div', { class: 'galerie-ins' }, photo('hanneton', 'Hanneton adulte : mange des feuilles'), photo('lucane', 'Lucane adulte'))); },
+      entree(app) { clearInterval(app.minuteur); app.vider(); app.titre('Larve et adulte'); app.corps.append(el('div', { class: 'galerie-ins' }, photo('hanneton-larve', 'Larve de hanneton : mange des racines'), photo('hanneton', 'Hanneton adulte : mange des feuilles'), photo('lucane-larve', 'Larve de lucane : mange du bois mort'), photo('lucane', 'Lucane adulte : boit de la sève'))); },
     },
     {
       chapitre: 'Comparer', titre: 'La métamorphose incomplète',
@@ -216,13 +300,17 @@ export default {
         <p>Sa larve ressemble déjà à un petit adulte, mais sans ailes ${src('larveRessemble')}. Elle grandit en changeant de peau plusieurs fois (le criquet pèlerin a jusqu'à ${n('criquetMues', 0)} stades de larve ${src('criquetMues')}), et les ailes poussent petit à petit.</p>
         <p>Les savants disent : métamorphose <span class="mot" data-def="« Holo » = entier : métamorphose complète, avec une nymphe (coléoptères, papillons, mouches, abeilles).">holométabole</span> (complète) ou <span class="mot" data-def="« Hémi » = à moitié : métamorphose incomplète, sans nymphe (criquets, punaises, libellules).">hémimétabole</span> (incomplète).</p>
         <button class="montre" data-action="comparer">Montre-moi les deux</button>`,
-      entree(app) { clearInterval(app.minuteur); app.vider(); app.titre('Complète ou incomplète'); app.corps.append(el('div', { class: 'galerie-ins' }, photo('criquet', 'Un criquet (métamorphose incomplète)'), photo('coccinelle', 'Une coccinelle (métamorphose complète)'))); },
+      entree(app) {
+        clearInterval(app.minuteur); app.vider(); app.titre('Complète ou incomplète');
+        app.corps.append(el('p', { class: 'etiquette', html: '<b>Incomplète</b> : le criquet pèlerin (3 stades, pas de nymphe)' }), cartesStades('criquet'),
+          el('p', { class: 'etiquette', html: '<b>Complète</b> : la coccinelle à sept points (4 stades)' }), cartesStades('coccinelle'));
+      },
       actions: {
         comparer(app) {
           clearInterval(app.minuteur); app.vider(); app.titre('Complète ou incomplète <span class="schema-ins">schéma</span>');
           app.corps.append(el('p', { html: '<b>Complète (coléoptère)</b> : œuf → larve → nymphe → adulte' }), cycle(null),
             el('p', { html: '<b>Incomplète (criquet)</b> : œuf → larve (un petit adulte sans ailes, qui mue plusieurs fois) → adulte. Pas de nymphe.' }),
-            photo('criquet', 'Criquet adulte', { classe: 'petite' }));
+            cartesStades('criquet'));
         },
       },
     },

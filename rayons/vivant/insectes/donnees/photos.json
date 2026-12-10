@@ -222,5 +222,101 @@
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:Brown_Centipede,_Berlin,_Berlin,_Germany_imported_from_iNaturalist_photo_179402948.jpg",
   "sujet": "Lithobius forficatus"
+ },
+ "hanneton-oeuf": {
+  "fichier": "hanneton-oeuf.jpg",
+  "commons": "File:Egg.Oryctes nasicornis.jpg",
+  "auteur": "Alfried h.",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Egg.Oryctes_nasicornis.jpg",
+  "sujet": "Oryctes nasicornis, œuf (autre scarabéidé : pas de photo libre d'œuf de hanneton)"
+ },
+ "hanneton-larve": {
+  "fichier": "hanneton-larve.jpg",
+  "commons": "File:Melolontha melolontha 08.JPG",
+  "auteur": "AfroBrazilian",
+  "licence": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Melolontha_melolontha_08.JPG",
+  "sujet": "Melolontha melolontha, larve"
+ },
+ "hanneton-nymphe": {
+  "fichier": "hanneton-nymphe.jpg",
+  "commons": "File:Melolontha melolontha 02.JPG",
+  "auteur": "Sanja565658",
+  "licence": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Melolontha_melolontha_02.JPG",
+  "sujet": "Melolontha melolontha, nymphe"
+ },
+ "lucane-oeuf": {
+  "fichier": "lucane-oeuf.jpg",
+  "commons": "File:Lucanus cervus akbesianus Ei.JPG",
+  "auteur": "Bugman95",
+  "licence": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lucanus_cervus_akbesianus_Ei.JPG",
+  "sujet": "Lucanus cervus akbesianus (sous-espèce), œuf"
+ },
+ "lucane-larve": {
+  "fichier": "lucane-larve.jpg",
+  "commons": "File:Lucanus cervus larva.JPG",
+  "auteur": "Anaxibia",
+  "licence": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lucanus_cervus_larva.JPG",
+  "sujet": "Lucanus cervus, larve"
+ },
+ "lucane-nymphe": {
+  "fichier": "lucane-nymphe.jpg",
+  "commons": "File:Lucanus cervus male pupa.jpg",
+  "auteur": "Mariafremlin",
+  "licence": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Lucanus_cervus_male_pupa.jpg",
+  "sujet": "Lucanus cervus, nymphe mâle"
+ },
+ "coccinelle-oeuf": {
+  "fichier": "coccinelle-oeuf.jpg",
+  "commons": "File:Coccinella septempunctata ova.jpg",
+  "auteur": "Gilles San Martin from Namur, Belgium",
+  "licence": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Coccinella_septempunctata_ova.jpg",
+  "sujet": "Coccinella septempunctata, œufs"
+ },
+ "coccinelle-larve": {
+  "fichier": "coccinelle-larve.jpg",
+  "commons": "File:Coccinella septempunctata - lifecycle A - 03 - mature larva.jpg",
+  "auteur": "entomart",
+  "licence": "Attribution",
+  "url": "https://commons.wikimedia.org/wiki/File:Coccinella_septempunctata_-_lifecycle_A_-_03_-_mature_larva.jpg",
+  "sujet": "Coccinella septempunctata, larve"
+ },
+ "coccinelle-nymphe": {
+  "fichier": "coccinelle-nymphe.jpg",
+  "commons": "File:Coccinella septempunctata - lifecycle A - 07 - pupa.jpg",
+  "auteur": "entomart",
+  "licence": "Attribution",
+  "url": "https://commons.wikimedia.org/wiki/File:Coccinella_septempunctata_-_lifecycle_A_-_07_-_pupa.jpg",
+  "sujet": "Coccinella septempunctata, nymphe"
+ },
+ "criquet-oeuf": {
+  "fichier": "criquet-oeuf.jpg",
+  "commons": "File:Egg pod after dissection (2387939583).jpg",
+  "auteur": "Gilles San Martin from Namur, Belgium",
+  "licence": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Egg_pod_after_dissection_(2387939583).jpg",
+  "sujet": "Chorthippus brunneus, œufs (autre criquet : pas de photo sûre d'œufs de criquet pèlerin)"
+ },
+ "criquet-larve": {
+  "fichier": "criquet-larve.jpg",
+  "commons": "File:Desert locust solitary hopper1.jpg",
+  "auteur": "ChriKo",
+  "licence": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Desert_locust_solitary_hopper1.jpg",
+  "sujet": "Schistocerca gregaria, larve"
+ },
+ "puce": {
+  "fichier": "puce.jpg",
+  "commons": "File:Pulex irritans human flea.jpg",
+  "auteur": "David Linstead",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Pulex_irritans_human_flea.jpg",
+  "sujet": "Pulex irritans"
  }
 }

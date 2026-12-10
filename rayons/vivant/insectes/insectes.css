@@ -81,3 +81,17 @@
 .grands-chiffres b { display: block; font-family: var(--police-titre); font-size: 1.6em; color: var(--bois-fonce); line-height: 1.1; }
 .canevas-ins { display: block; width: 100%; height: auto; border-radius: var(--rayon); touch-action: none; }
 .nuit-ins { background: var(--ins-nuit); color: #e8e6ff; }
+
+/* ---------- Métamorphose : les vrais stades en photos sous la frise ---------- */
+.frise-ins .case-stade { cursor: pointer; }
+.frise-ins .case-stade:hover { filter: brightness(1.08); }
+.frise-ins .case-stade.choisie { stroke: var(--erreur); stroke-width: 3; stroke-dasharray: none; }
+.zone-cartes .etiquette { margin: 0 0 .2em; }
+.stades-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: .45em; }
+.carte-stade { display: flex; flex-direction: column; border: 3px solid transparent; border-radius: var(--rayon); transition: transform .2s, box-shadow .2s, border-color .2s; }
+.carte-stade-nom { text-align: center; font-weight: 800; padding: .1em .3em; border-radius: calc(var(--rayon) - 3px) calc(var(--rayon) - 3px) 0 0; }
+.carte-stade .photo-ins { flex: 1; border-top: 0; border-radius: 0 0 var(--rayon) var(--rayon); }
+.carte-stade .photo-ins img { height: 105px; max-height: none; object-fit: cover; }
+.carte-stade .photo-ins figcaption { font-size: .78em; }
+.carte-stade.allumee { border-color: var(--erreur); box-shadow: 0 0 0 3px var(--erreur-doux), 0 4px 12px var(--ombre); transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .carte-stade { transition: none; } .carte-stade.allumee { transform: none; } }
