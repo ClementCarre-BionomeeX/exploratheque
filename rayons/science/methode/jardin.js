@@ -96,7 +96,7 @@ export function defauts(r) {
     if (r.repartition === 'moi') d.push({ cle: 'hasard', texte: 'Tu as <b>choisi toi-même</b> : sans le vouloir, on choisit souvent les plus belles, ou celles qui sont du bon côté. Seul le hasard ne triche pas.' });
     if (r.eauEnPlus) d.push({ cle: 'une', texte: 'Les plantes avec engrais ont aussi <b>plus d\'eau</b> : deux choses changent en même temps. Si elles poussent plus, est-ce l\'engrais ou l\'eau ?' });
   }
-  if (!r.aveugle) d.push({ cle: 'aveugle', texte: 'Celui qui mesure <b>sait</b> quelles plantes ont l\'engrais. Sans le vouloir, il peut lire la règle un peu plus haut pour elles (page « En aveugle » : l'histoire du cheval Hans).' });
+  if (!r.aveugle) d.push({ cle: 'aveugle', texte: 'Celui qui mesure <b>sait</b> quelles plantes ont l\'engrais. Sans le vouloir, il peut lire la règle un peu plus haut pour elles (page « En aveugle » : l\'histoire du cheval Hans).' });
   if (r.n < ASSEZ) d.push({ cle: 'nombre', texte: `Seulement <b>${r.n} plantes</b> : avec si peu, le hasard (une plante un peu plus forte) peut tout changer.` });
   return d;
 }

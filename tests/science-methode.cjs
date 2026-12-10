@@ -10,15 +10,15 @@ const A_EVITER = ['Supprimer', 'Imprimer', 'Recommencer', 'supprimer'];
 async function parcours(p, base) {
   const e = [];
   // --- La machine mystère : tester, annoncer une fausse règle puis la bonne ---
-  await p.goto(`${base}/livre.html?l=science/boite-noire#p3`, { waitUntil: 'networkidle' });
+  await p.goto(`${base}/livre.html?l=science/boite-noire#p3`, { waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
   await p.evaluate(() => { localStorage.clear(); });
-  await p.reload({ waitUntil: 'networkidle' });
+  await p.reload({ waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
   await p.evaluate(() => window.livre.app.charger('wason'));
   const champs = await p.$$('.mt-champ');
   for (const [i, v] of ['10', '12', '14'].entries()) await champs[i].fill(v);
   await p.click('.mt-tester.vert');
   if (!/OUI/.test(await p.textContent('.mt-ecran'))) e.push('machine : 10-12-14 devrait dire OUI');
-  await p.click('text=💡 Je connais la règle !');
+  await p.click('.appli button:has-text("Je connais la règle")');
   await p.click('.mt-idee[data-idee=plus2]');
   if (!/Ce n'est pas ça/.test(await p.textContent('.mt-verdict'))) e.push('machine : « +2 » aurait dû être refusée');
   await p.click('.mt-idee[data-idee=monte]');
@@ -32,14 +32,14 @@ async function parcours(p, base) {
   if (!(await p.$('.mt-historique li'))) e.push('machine à formes : le test n\'apparaît pas');
 
   // --- Une expérience honnête : le défi du tricheur, puis une mission ---
-  await p.goto(`${base}/livre.html?l=science/bonne-experience#p8`, { waitUntil: 'networkidle' });
+  await p.goto(`${base}/livre.html?l=science/bonne-experience#p8`, { waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
   await p.click('.je-choix button[data-v=fenetre]');
   await p.click('text=plus d\'eau pour celles avec engrais');
   await p.click('text=👀 sait lesquelles ont l\'engrais');
-  await p.click('text=🔁 Refaire 100 fois la même expérience');
+  await p.click('.appli button:has-text("Refaire 100 fois")');
   await p.waitForTimeout(200);
   if (!(await p.evaluate(() => window.livre.reussites().tricheur))) e.push(`défi du tricheur non réussi : ${await p.textContent('.bulle')}`);
-  await p.goto(`${base}/livre.html?l=science/bonne-experience#p9`, { waitUntil: 'networkidle' });
+  await p.evaluate(() => window.livre.allerA(8));
   await p.evaluate(() => { const a = window.livre.app; a.reglerTout({}); a.lancer(21); });
   await p.click('.texte button[data-r=rien]');
   if (!/bonne façon|✔/.test(await p.textContent('.bulle'))) e.push(`mission SuperPousse : conclusion « rien » refusée : ${await p.textContent('.bulle')}`);
@@ -50,17 +50,17 @@ async function parcours(p, base) {
   if (!r || r.pots.filter((x) => x.traite).map((x) => x.i).join() !== '0,1,2') e.push('choisir soi-même : les pots touchés ne reçoivent pas l\'engrais');
 
   // --- Ensemble ne veut pas dire « à cause de » : la cause cachée et le hasard ---
-  await p.goto(`${base}/livre.html?l=science/cause-ou-hasard#p6`, { waitUntil: 'networkidle' });
+  await p.goto(`${base}/livre.html?l=science/cause-ou-hasard#p6`, { waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
   await p.click('.texte button[data-r=age]');
   if (!(await p.evaluate(() => window.livre.reussites().pieds))) e.push('pieds : « l\'âge » non accepté');
   await p.click('.mt-pt >> nth=3');
   if (!/ans/.test(await p.textContent('.lecture-phrase'))) e.push('pieds : toucher un point n\'écrit pas sa phrase');
-  await p.goto(`${base}/livre.html?l=science/cause-ou-hasard#p7`, { waitUntil: 'networkidle' });
+  await p.evaluate(() => window.livre.allerA(6));
   await p.click('.cc-reglages button[data-cle=n-500]');
   if (!(await p.evaluate(() => window.livre.reussites().hasard))) e.push('hasard : 500 courbes devraient donner une paire 9 sur 9');
 
   // --- Le carnet : créer, remplir, vérifier, imprimer ---
-  await p.goto(`${base}/livre.html?l=science/carnet#p11`, { waitUntil: 'networkidle' });
+  await p.goto(`${base}/livre.html?l=science/carnet#p11`, { waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
   await p.evaluate(() => { const a = window.livre.app; a.creer('balle'); });
   const remplir = async (cle, v) => { await p.fill(`[data-cle=${cle}]`, v); };
   await remplir('jePense', 'la balle en caoutchouc'); await remplir('parceQue', 'elle est dure'); await remplir('prediction', 'elle remontera le plus haut');
@@ -69,11 +69,11 @@ async function parcours(p, base) {
   const cases = await p.$$('.cn-tableau tbody input');
   const vals = ['tennis', '50', '52', '51', 'ping-pong', '40', '42', '41'];
   for (let i = 0; i < vals.length; i++) await cases[i].fill(vals[i]);
-  await p.click('text=✔ Vérifier mon carnet');
+  await p.click('.appli button:has-text("Vérifier mon carnet")');
   if (!(await p.evaluate(() => window.livre.reussites().carnet))) e.push(`carnet : vérification incomplète : ${await p.textContent('.cn-verif')}`);
   if (!(await p.$('.cn-graphe svg'))) e.push('carnet : pas de graphique');
   await p.waitForTimeout(400);
-  await p.reload({ waitUntil: 'networkidle' });
+  await p.reload({ waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
   const garde = await p.evaluate(() => window.livre.app.exp() && window.livre.app.exp().jePense);
   if (garde !== 'la balle en caoutchouc') e.push('carnet : l\'expérience n\'est pas gardée après rechargement');
   await p.emulateMedia({ media: 'print' });
@@ -86,7 +86,8 @@ async function parcours(p, base) {
 
 (async () => {
   const [base, w, h, dossier] = process.argv.slice(2);
-  const tailles = w ? [[+w, +h]] : [[1280, 800], [1024, 768], [800, 1200]];
+  // PARCOURS_SEUL=1 : seulement les parcours précis (plus rapide)
+  const tailles = process.env.PARCOURS_SEUL ? [] : w ? [[+w, +h]] : [[1280, 800], [1024, 768], [800, 1200]];
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
   let total = 0;
   const toucher = async (x) => { try { if (await x.isVisible()) await x.click({ timeout: 800 }); } catch (e) { /* caché ou recouvert : on passe */ } };
@@ -98,9 +99,9 @@ async function parcours(p, base) {
         p.on('console', (m) => { if (/favicon/.test(m.location().url || '')) return; if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
         p.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
         p.on('requestfailed', (r) => errs.push('requête ratée: ' + r.url()));
-        await p.goto(`${base}/livre.html?l=science/${id}#p1`, { waitUntil: 'networkidle' });
+        await p.goto(`${base}/livre.html?l=science/${id}#p1`, { waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
         await p.evaluate(() => localStorage.clear());
-        await p.reload({ waitUntil: 'networkidle' });
+        await p.reload({ waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
         const n = await p.evaluate(() => window.livre.pages.length);
         for (let i = 0; i < n; i++) {
           await p.evaluate((k) => window.livre.allerA(k), i);
