@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
   const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  let fautes = 0; let refus = 0; let precis = 0;
+  let fautes = 0; let refus = 0; let precis = 0; let egalites = 0; const fins = [];
   for (const sens of ['montant', 'descendant']) {
   await p.goto(`${base}/livre.html?l=villes/chemin-court`, { waitUntil: 'networkidle' });
   const n = await p.evaluate(() => window.livre.pages.length);
@@ -30,13 +30,16 @@ const { chromium } = require('playwright');
         if (m && m[1].trim() === m[2].trim()) { fautes++; console.log(`  ✘ ${msg}`); }
         if (/chiffre de plus/.test(msg)) precis++;
       }
+      if (/À égalité/.test(msg)) egalites++;
       if (/Bien vu|Toutes les villes/.test(msg)) avance = true;
     }
-    if (/Toutes les villes/.test((await p.textContent('.bulle')) || '')) break;
+    { const fin = (await p.textContent('.bulle')) || ''; if (/Toutes les villes/.test(fin)) { fins.push(fin); break; } }
     if (!avance) break;
   }
   }
-  console.log(`${refus} refus vérifiés (${precis} avec un chiffre de plus), ${fautes} faute(s)`, errs.length ? errs : '');
+  if (fins.length !== 2 || fins[0] !== fins[1]) { fautes++; console.log('  ✘ les deux ordres ne donnent pas la même distance finale', fins); }
+  if (!egalites) { fautes++; console.log('  ✘ aucune égalité acceptée (G/F à 9,6 devrait l\'être)'); }
+  console.log(`${refus} refus vérifiés, ${egalites} égalité(s) acceptée(s), même distance finale dans les deux ordres : ${fins[0] === fins[1]} — ${fautes} faute(s)`, errs.length ? errs : '');
   await b.close();
   process.exit(fautes || errs.length ? 1 : 0);
 })();

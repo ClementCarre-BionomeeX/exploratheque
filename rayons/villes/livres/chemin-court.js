@@ -1,7 +1,7 @@
 // Livre « Le chemin le plus court » : sur un réseau de routes, l'onde d'encre (Dijkstra).
 import { creerAppli } from '../carte.js';
 import { ROUTES_VILLES as V, ROUTES } from '../donnees.js';
-import { km, kmComparables, cle, dijkstra, longueurChemin, compterChemins, EPS } from '../geo.js';
+import { km, cle, dijkstra, longueurChemin, compterChemins, EPS } from '../geo.js';
 import { filmDijkstra, pastille, pluriel, N } from '../jeu.js';
 
 const DEPART = 0; const ARRIVEE = 8;
@@ -47,9 +47,7 @@ function pageOnde(app, livre) {
   const dessiner = () => {
     const e = etatAvant();
     const badges = {}; const badgeTons = {}; const tons = {};
-    // les nombres au crayon qu'on doit comparer : s'ils s'écrivent pareil sans être égaux, on regarde de plus près
-    const fmt = kmComparables(e.dist.filter((d, j) => d < Infinity && !e.fini[j]));
-    e.dist.forEach((d, i) => { if (d < Infinity) { badges[i] = e.fini[i] ? km(d) : fmt.texte(d); badgeTons[i] = e.fini[i] ? 'encre' : 'crayon'; if (e.fini[i]) tons[i] = 'encre'; } });
+    e.dist.forEach((d, i) => { if (d < Infinity) { badges[i] = km(d); badgeTons[i] = e.fini[i] ? 'encre' : 'crayon'; if (e.fini[i]) tons[i] = 'encre'; } });
     const encre = new Set(e.prec.filter((p, i) => p && e.fini[i]).map((p) => p.route));
     app.carte.dessiner({ villes: V, badges, badgeTons, tons, fils: ROUTES.map((r, j) => ({ ...r, ton: encre.has(j) ? 'encre' : 'route' })) });
     app.info(pastille(`${pluriel(k, 'ville')} à l'encre sur ${V.length}`, k === V.length ? 'bon' : ''));
@@ -60,18 +58,20 @@ function pageOnde(app, livre) {
     if (e.fini[i]) { livre.dire(`${N(i, V)} est déjà à l'encre : son nombre ne change plus.`, 'attention'); return; }
     if (e.dist[i] === Infinity) { livre.dire(`${N(i, V)} n'a pas encore de nombre au crayon : l'onde ne l'a pas encore touchée.`, 'attention'); return; }
     const min = Math.min(...e.dist.filter((d, j) => !e.fini[j]));
-    if (e.dist[i] > min + EPS) {
+    // On compare les nombres ÉCRITS (au dixième) : deux villes qui affichent le même nombre sont à égalité,
+    // on peut prendre l'une ou l'autre. C'est sans risque : toutes les routes font plus de 0,1 km, donc passer
+    // par l'une ne peut jamais raccourcir le chemin vers l'autre.
+    if (km(e.dist[i]) !== km(min)) {
       const j = e.dist.findIndex((d, x) => !e.fini[x] && Math.abs(d - min) < EPS);
-      const f = kmComparables(e.dist.filter((d, x) => d < Infinity && !e.fini[x]));
-      livre.dire(`Pas encore : ${N(i, V)} a ${f.texte(e.dist[i])} au crayon, mais <b>${N(j, V)}</b> a seulement ${f.texte(min)}. L'onde arrive d'abord à la ville la plus proche.`
-        + (f.precis ? ' <i>Au dixième près, les deux nombres s\'écrivaient pareil : on a regardé de plus près, avec un chiffre de plus.</i>' : ''), 'attention');
+      livre.dire(`Pas encore : ${N(i, V)} a ${km(e.dist[i])} au crayon, mais <b>${N(j, V)}</b> a seulement ${km(min)}. L'onde arrive d'abord à la ville la plus proche.`, 'attention');
       return;
     }
+    const egales = e.dist.filter((d, x) => !e.fini[x] && km(d) === km(min)).length;
     // à égalité, on accepte n'importe quelle ville la plus proche : on rejoue le calcul dans cet ordre
     if (res.etapes[k].ville !== i) Object.assign(res, rejouer([...res.etapes.slice(0, k).map((x) => x.ville), i]));
     k++;
     const e2 = res.etapes[k - 1];
-    livre.dire(`Bien vu ! <b>${N(i, V)}</b> passe à l'encre : ${km(e2.dist[i])} km.` + (e2.maj.length ? ` On met à jour au crayon : ${e2.maj.map((w) => `${N(w, V)} (${km(e2.dist[w])})`).join(', ')}.` : ''), 'bon');
+    livre.dire((egales > 1 ? `À égalité (${km(min)}), tu pouvais prendre l'une ou l'autre. ` : '') + `Bien vu ! <b>${N(i, V)}</b> passe à l'encre : ${km(e2.dist[i])} km.` + (e2.maj.length ? ` On met à jour au crayon : ${e2.maj.map((w) => `${N(w, V)} (${km(e2.dist[w])})`).join(', ')}.` : ''), 'bon');
     dessiner();
     if (k === V.length) { livre.dire(`Toutes les villes sont à l'encre. ${N(ARRIVEE, V)} est à <b>${km(e2.dist[ARRIVEE])} km</b> de ${N(DEPART, V)}.`, 'bon'); livre.reussir('onde'); livre.signaler('fini'); }
   };
