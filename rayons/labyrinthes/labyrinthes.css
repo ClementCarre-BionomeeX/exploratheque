@@ -299,3 +299,33 @@
 .cc-regle .cc-graduations span::before { content: ""; position: absolute; left: 50%; top: -.35em; height: .3em; border-left: 1px solid var(--encre-douce); }
 .cc-regle small { margin-top: 0; }
 .ab-lire { font-size: .92em; }
+
+/* ---------- Atelier à blocs : les deux modes (🔨 Fabriquer / 🐭 Sortir) ---------- */
+.ab-deux-modes { display: flex; flex-direction: column; gap: 6px; height: calc(100cqh - 24px); min-height: 520px; }
+.ab-deux-modes > .atelier-blocs { height: auto; flex: 1 1 auto; min-height: 0; }
+.ab-deux-modes > .atelier-blocs.cache { display: none; }
+.ab-modes { gap: 6px; flex-wrap: wrap; }
+.ab-mode { min-height: 38px; padding: 0 .8em; font-size: .95em; }
+.ab-mode[aria-pressed="true"] { background: var(--bois-fonce, #6b4a2b); color: #fff; }
+.as-reglages { gap: 6px; flex-wrap: wrap; }
+.as-reglages select { min-height: 40px; font-size: .92em; max-width: 12em; }
+.as-compteurs .compteur-corps { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); column-gap: 14px; }
+.as-voir[aria-pressed="true"] { outline: 3px solid var(--bon); }
+.lab-svg .as-souris { pointer-events: none; }
+.lab-svg .as-corps { fill: #fff; stroke: #2f6db5; stroke-width: 2.5; }
+.lab-svg .as-museau { fill: #2f6db5; }
+.lab-svg .as-tete { font-size: 14px; text-anchor: middle; }
+.atelier-souris[data-verdict="sortie"] .lab-svg { outline: 4px solid var(--bon); outline-offset: 2px; border-radius: 4px; }
+.atelier-souris[data-verdict="rond"] .lab-svg { outline: 4px solid var(--attention, #e08a00); outline-offset: 2px; border-radius: 4px; }
+.as-compteurs .compteur-ligne { display: flex; justify-content: space-between; gap: 8px; }
+.ch-blocs { margin-left: 6px; }
+@container (max-width: 900px) {
+  .atelier-souris .ab-corps { grid-template-rows: minmax(190px, 1fr) auto; }
+  .atelier-souris .ab-blocs { min-height: 190px; }
+  .atelier-souris .ab-etabli .lab-plateau { width: clamp(150px, 31cqh, 300px); }
+  .atelier-souris .as-reglages select, .atelier-souris .as-reglages button { min-height: 38px; }
+  .atelier-souris .as-reglages select { max-width: 10em; font-size: .85em; }
+  .as-compteurs { font-size: .9em; }
+  .as-compteurs .compteur-ligne span { white-space: nowrap; }
+}
+.as-compteurs b { white-space: nowrap; }

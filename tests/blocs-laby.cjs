@@ -658,6 +658,146 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
         await ctx.close();
       }
     }
+
+    // 9. Le mode « 🐭 Sortir » : la souris, ses programmes tout prêts, le brouillard, le juge, les défis
+    {
+      console.log('Mode Sortir : la souris');
+      const { p, ctx } = await ouvrir(b, `${URL_ATELIER}&mode=sortir`, erreurs);
+      await p.waitForFunction(() => window.livre.app.souris && window.livre.app.souris.espace);
+      const etat = () => p.evaluate(() => ({
+        mode: document.querySelector('.ab-deux-modes').dataset.mode,
+        fabVisible: !document.querySelector('.atelier-blocs:not(.atelier-souris)').classList.contains('cache'),
+        sourisVisible: !document.querySelector('.atelier-souris').classList.contains('cache'),
+        page: window.livre.pages[window.livre.page].chapitre,
+      }));
+      let e = await etat();
+      ok(e.mode === 'sortir' && e.sourisVisible && !e.fabVisible && e.page === 'La souris', `&mode=sortir ouvre la souris, sur le chapitre « La souris » (${JSON.stringify(e)})`);
+      const types = await p.evaluate(() => [...new Set(window.livre.app.souris.espace.getFlyout().getWorkspace().getTopBlocks(false).map((x) => x.type))]);
+      ok(types.every((t) => t.startsWith('s_') || ['quand_lancer', 'repeter', 'sortir', 'arreter'].includes(t)) && types.includes('s_avancer') && types.includes('s_craie') && types.includes('s_compteur'), `la réserve ne montre que les blocs de la souris (${types.join(', ')})`);
+      const trous = await p.evaluate(() => window.livre.app.souris.espace.getFlyout().getWorkspace().getAllBlocks(false).flatMap((x) => x.inputList.filter((i) => i.type === 1)).length);
+      ok(trous === 0, 'blocs de la souris : aucun petit trou rond');
+      await capture(p, 'souris-depart');
+      // le bouton de mode
+      await p.click('.ab-mode[data-mode="fabriquer"]');
+      e = await etat();
+      ok(e.mode === 'fabriquer' && e.fabVisible && !e.sourisVisible, 'le bouton « 🔨 Fabriquer » revient à l\'atelier d\'avant');
+      await p.click('.ab-mode[data-mode="sortir"]');
+      e = await etat();
+      ok(e.mode === 'sortir' && e.sourisVisible && !e.fabVisible, 'le bouton « 🐭 Sortir » ramène la souris');
+
+      // les programmes tout prêts, sans écran, sur beaucoup de labyrinthes
+      const r = await p.evaluate(async () => {
+        const { SOURIS, programmeSouris } = await import('./rayons/labyrinthes/blocs/programmes/souris.js');
+        const { sceneSouris, lancerSouris, sceneIle } = await import('./rayons/labyrinthes/blocs/interprete-souris.js');
+        const { FABRIQUES } = await import('./rayons/labyrinthes/chemins/labyrinthes.js');
+        const L = await import('./rayons/labyrinthes/livres/atelier-blocs.js');
+        const res = {};
+        for (const s of SOURIS) {
+          const json = programmeSouris(s.id); const x = { parfaits: 0, sortisP: 0, tresses: 0, sortisT: 0, rondsT: 0 };
+          for (const F of FABRIQUES) for (const t of [4, 7, 10]) for (let g = 1; g <= 4; g++) for (const depart of ['coin', 'milieu']) {
+            x.parfaits++; if (lancerSouris(json, sceneSouris({ fabrique: F.id, colonnes: t, lignes: t, graine: g, depart })).fin === 'sortie') x.sortisP++;
+          }
+          for (const reg of L.ESSAIS_TRESSES) {
+            const f = lancerSouris(json, sceneSouris({ ...reg, colonnes: reg.taille, lignes: reg.taille })).fin;
+            x.tresses++; if (f === 'sortie') x.sortisT++; if (f === 'rond') x.rondsT++;
+          }
+          const ile = sceneIle(7, programmeSouris('main-droite'));
+          x.ile = lancerSouris(json, sceneSouris({ ...ile, colonnes: 7, lignes: 7 })).fin;
+          x.premier = lancerSouris(json, sceneSouris({ sorte: 'parfait', fabrique: 'backtracker', colonnes: 7, lignes: 7, graine: 1, depart: 'coin' })).fin;
+          res[s.id] = x;
+        }
+        return res;
+      });
+      for (const id of ['main-droite', 'main-gauche', 'main-courte', 'pledge', 'tremaux']) {
+        ok(r[id].sortisP === r[id].parfaits, `${id} sort de tous les labyrinthes parfaits essayés (${r[id].sortisP}/${r[id].parfaits})`);
+      }
+      for (const id of ['main-droite', 'main-gauche', 'main-courte']) ok(r[id].rondsT > 0 && r[id].ile !== 'sortie', `${id} tourne en rond dans des labyrinthes tressés (${r[id].rondsT}/${r[id].tresses}, île : ${r[id].ile})`);
+      ok(r['main-droite'].ile === 'rond', 'la main droite tourne en rond autour de l\'île du livre');
+      for (const id of ['pledge', 'tremaux']) ok(r[id].sortisT === r[id].tresses && r[id].ile === 'sortie', `${id} sort de tous les labyrinthes tressés du défi (${r[id].sortisT}/${r[id].tresses}) et de l'île`);
+      ok(r['tout-droit'].premier === 'rond', 'la souris « tout droit » tourne en rond sur le labyrinthe du Montre-moi');
+
+      // le brouillard et « 👁 Tout voir »
+      const voiles = () => p.evaluate(() => document.querySelectorAll('.atelier-souris .lab-svg .voile').length);
+      await p.evaluate(async () => { const { programmeSouris } = await import('./rayons/labyrinthes/blocs/programmes/souris.js'); window.livre.app.souris.charger(programmeSouris('main-droite'), { sorte: 'parfait', fabrique: 'backtracker', taille: 7, depart: 'coin', graine: 1 }); });
+      ok(await voiles() === 48, `au départ, tout est sous le brouillard sauf la case de la souris (${await voiles()} cases cachées sur 49)`);
+      ok(await p.evaluate(() => !!document.querySelector('.atelier-souris .as-souris[data-regard="est"]')), 'la souris est dessinée, elle regarde vers l\'est');
+      await p.click('.as-voir');
+      ok(await voiles() === 0, '« 👁 Tout voir » enlève le brouillard');
+      await p.click('.as-voir');
+      for (let k = 0; k < 40; k++) await p.click('.atelier-souris .ab-pas');
+      const v2 = await voiles();
+      const pas = await p.evaluate(() => window.livre.app.souris.souris.pas);
+      ok(v2 < 48 && v2 === 49 - (await p.evaluate(() => window.livre.app.souris.souris.vues.size)) && pas > 0, `après 40 pas à pas, le brouillard a reculé (${v2} cases cachées, ${pas} pas)`);
+      const cpt = await p.textContent('.as-compteurs');
+      ok(/Cases visitées/.test(cpt) && /Pas/.test(cpt) && /Virages/.test(cpt), 'les compteurs : cases visitées, pas, virages');
+      const v = await p.evaluate(() => window.livre.app.souris.jusquAuBout());
+      ok(v && v.fin === 'sortie' && /souris est sortie/.test(await p.textContent('.bulle')), `le juge : « la souris est sortie » (${v && v.pas} pas)`);
+      await capture(p, 'souris-sortie');
+
+      // Montre-moi : l'île (tourne en rond), Pledge et Trémaux (sortent)
+      const page = (t) => p.evaluate((t) => window.livre.allerA(window.livre.pages.findIndex((x) => x.titre.startsWith(t))), t);
+      await p.evaluate(() => window.livre.app.souris.vitesse(6));
+      await page('Le piège de l');
+      await p.click('.texte button[data-action="sourisIle"]');
+      await p.evaluate(() => window.livre.app.souris.vitesse(6));
+      await p.waitForSelector('.atelier-souris[data-verdict="rond"]', { timeout: 30000 });
+      ok(/tourne en rond/.test(await p.textContent('.bulle')) && /île/.test(await p.textContent('.bulle')), 'Montre-moi l\'île : « la souris tourne en rond », avec l\'explication de l\'île');
+      await capture(p, 'souris-ile');
+      await page('Pledge');
+      await p.click('.texte button[data-action="sourisPledge"]');
+      await p.evaluate(() => window.livre.app.souris.vitesse(6));
+      await p.waitForSelector('.atelier-souris[data-verdict="sortie"]', { timeout: 30000 });
+      ok(true, 'Montre-moi Pledge : la souris sort de l\'île');
+      await page('Trémaux');
+      await p.click('.texte button[data-action="sourisTremaux"]');
+      await p.evaluate(() => window.livre.app.souris.vitesse(6));
+      await p.waitForSelector('.atelier-souris[data-verdict="sortie"]', { timeout: 30000 });
+      ok(await p.evaluate(() => document.querySelectorAll('.atelier-souris .lab-svg .craie').length) > 3, 'Montre-moi Trémaux : sortie, avec des traits de craie dessinés');
+      await capture(p, 'souris-tremaux');
+
+      // les défis
+      const reussites = () => p.evaluate(() => window.livre.reussites());
+      const mettre = (id) => p.evaluate(async (id) => { const { programmeSouris } = await import('./rayons/labyrinthes/blocs/programmes/souris.js'); window.livre.app.souris.charger(programmeSouris(id)); }, id);
+      await page('Défi souris 1');
+      await mettre('main-droite');
+      await p.click('.texte button[data-action="verifierSourisCourt"]');
+      ok(/7 blocs/.test(await p.textContent('.bulle')) && !(await reussites())['defi-souris-court'], 'défi souris 1 : la main droite en 7 blocs est refusée');
+      await mettre('tout-droit');
+      await p.click('.texte button[data-action="verifierSourisCourt"]');
+      ok(/Pas encore/.test(await p.textContent('.bulle')) && !(await reussites())['defi-souris-court'], 'défi souris 1 : « tout droit » (3 blocs) est refusé : elle tourne en rond');
+      await capture(p, 'souris-defi1-rate');
+      await mettre('main-courte');
+      await p.click('.texte button[data-action="verifierSourisCourt"]');
+      ok((await reussites())['defi-souris-court'] === true, 'défi souris 1 : la main droite en 5 blocs réussit');
+      await page('Défi souris 2');
+      await p.click('.texte button[data-action="chargerMainDroite"]');
+      await p.click('.texte button[data-action="verifierSourisTresse"]');
+      ok(/tourne en rond/.test(await p.textContent('.bulle')) && !(await reussites())['defi-souris-tresse'], 'défi souris 2 : la main droite est refusée (elle tourne en rond)');
+      await capture(p, 'souris-defi2-rate');
+      await mettre('pledge');
+      await p.click('.texte button[data-action="verifierSourisTresse"]');
+      ok((await reussites())['defi-souris-tresse'] === true, 'défi souris 2 : Pledge réussit');
+      await mettre('tremaux');
+      await p.click('.texte button[data-action="verifierSourisTresse"]');
+      ok(/Bravo/.test(await p.textContent('.bulle')), 'défi souris 2 : Trémaux réussit aussi');
+      await ctx.close();
+    }
+
+    // 10. Le lien « 🐭 Écrire ma méthode en blocs » des livres « Sortir du labyrinthe »
+    {
+      console.log('Lien depuis la planche Sortir');
+      const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+      const p = await ctx.newPage();
+      p.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
+      await p.goto(`${base}/livre.html?l=labyrinthes/main-sur-le-mur`, { waitUntil: 'networkidle' });
+      const href = await p.getAttribute('.ch-blocs', 'href');
+      ok(/atelier-blocs&mode=sortir&souris=main-droite/.test(href || ''), `main sur le mur : le bouton « 🐭 Écrire ma méthode en blocs » (${href})`);
+      await p.click('.ch-blocs');
+      await p.waitForFunction(() => window.livre && window.livre.app && window.livre.app.souris && window.livre.app.souris.espace);
+      const n = await p.evaluate(() => window.livre.app.souris.espace.getAllBlocks(false).length);
+      ok(n >= 7 && /main droite/.test(await p.textContent('.bulle')), `il ouvre l'atelier en mode Sortir avec la main droite (${n} blocs)`);
+      await ctx.close();
+    }
   } finally { await b.close(); }
   ok(!erreurs.length, `aucune erreur console${erreurs.length ? ` : ${erreurs.join(' | ')}` : ''}`);
   console.log(echecs ? `${echecs} échec(s)` : 'tout est bon');

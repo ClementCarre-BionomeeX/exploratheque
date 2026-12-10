@@ -159,6 +159,15 @@ export function livreChemins(cfg) {
       app.etabli.el.classList.add('ch-etabli');
       app.lecteur = creerLecteur({ livre, montrer: (im) => app.montrer(im) });
       zone.append(app.etabli.el);
+      // « 🐭 Écrire ma méthode en blocs » : l'atelier à blocs, mode Sortir (avec le programme de ce livre s'il en a un)
+      const prog = { 'main-sur-le-mur': 'main-droite', tremaux: 'tremaux' }[livre && livre.id];
+      const haut = app.etabli.el.querySelector('.etabli-haut');
+      if (haut) {
+        haut.append(el('a', {
+          class: 'bouton voir-blocs ch-blocs', href: `livre.html?l=labyrinthes/atelier-blocs&mode=sortir${prog ? `&souris=${prog}` : ''}`,
+          title: 'Écrire ta propre méthode pour sortir, avec des blocs, et l\'essayer sur des labyrinthes',
+        }, '🐭 Écrire ma méthode en blocs'));
+      }
 
       app.panneaux = ({ compteurs = false, pile = false, liste = false } = {}) => {
         app.compteurs.el.classList.toggle('cache', !compteurs);

@@ -14,6 +14,7 @@
 
 import { BLOCS, FAMILLES, CONDITIONS, LIEUX_HASARD } from './definitions.js';
 import { el } from '../../../commun/outils.js';
+import { BLOCS_SOURIS, FAMILLES_SOURIS, CONDITIONS_SOURIS, AVEC_CONDITION_SOURIS } from './definitions-souris.js';
 
 const BASE = new URL('../../../vendor/blockly/', import.meta.url).href;
 let chargement = null;
@@ -99,6 +100,27 @@ function definirBlocs(B) {
       montrer(bloc.getFieldValue('LIEU'));
     });
   }
+  // La même règle pour les conditions de la souris (mode « 🐭 Sortir ») : « si [devant ▾] [il y a un passage ▾] »
+  if (!B.Extensions.isRegistered('condition_souris')) {
+    B.Extensions.register('condition_souris', function conditionSouris() {
+      const bloc = this;
+      const ancien = bloc.getField('COND');
+      const entree = ancien.getParentInput();
+      entree.removeField('COND');
+      const champ = new B.FieldDropdown(function options() { return CONDITIONS_SOURIS[bloc.sujet || 'devant'].options; });
+      entree.appendField(champ, 'COND');
+      bloc.getField('SUJET').setValidator((v) => {
+        if (!CONDITIONS_SOURIS[v]) return null;
+        bloc.sujet = v;
+        const opts = CONDITIONS_SOURIS[v].options;
+        const c = bloc.getField('COND');
+        if (c) c.generatedOptions = null;
+        if (c && !opts.some((o) => o[1] === c.getValue())) c.setValue(opts[0][1]);
+        return v;
+      });
+    });
+  }
+  B.common.defineBlocksWithJsonArray(BLOCS_SOURIS.map((b) => (AVEC_CONDITION_SOURIS.has(b.type) ? { ...b, extensions: ['condition_souris'] } : b)));
   const avecCondition = new Set(['tant_que', 'si', 'si_sinon']);
   const avecFiltre = new Set(['aller']);
   B.common.defineBlocksWithJsonArray(BLOCS.map((b) => (avecCondition.has(b.type) ? { ...b, extensions: ['condition_vivante'] }
@@ -110,13 +132,18 @@ export const RESERVE = {
   kind: 'flyoutToolbox',
   contents: FAMILLES.flatMap((f) => [{ kind: 'label', text: f.nom, 'web-class': 'ab-titre-famille' }, ...f.blocs, { kind: 'sep', gap: 30 }]),
 };
+/** La réserve du mode « 🐭 Sortir » : seulement les blocs de la souris */
+export const RESERVE_SOURIS = {
+  kind: 'flyoutToolbox',
+  contents: FAMILLES_SOURIS.flatMap((f) => [{ kind: 'label', text: f.nom, 'web-class': 'ab-titre-famille' }, ...f.blocs, { kind: 'sep', gap: 30 }]),
+};
 
 /** Zoom de départ des blocs (plus gros qu'avant : 0,9 → 1,1) et zoom fixe de la réserve */
 export const ECHELLE = 1.1;
 // La réserve prend au plus 45 % de la largeur : son zoom s'adapte (entre 0,62 et 0,82)
 const RESERVE_MIN = 0.62; const RESERVE_MAX = 0.82; const RESERVE_PART = 0.45;
 
-export function creerEspace(div, { surChangement, dire } = {}) {
+export function creerEspace(div, { surChangement, dire, reserve: boite = RESERVE } = {}) {
   const B = window.Blockly;
   const theme = B.Theme.defineTheme('exploratheque-labyrinthes', {
     base: B.Themes.Classic,
@@ -133,7 +160,7 @@ export function creerEspace(div, { surChangement, dire } = {}) {
   const scene = el('div', { class: 'ab-scene' });
   div.append(barre, scene);
   const ws = B.inject(scene, {
-    toolbox: RESERVE, renderer: 'zelos', theme, media: `${BASE}media/`, sounds: false, trashcan: true,
+    toolbox: boite, renderer: 'zelos', theme, media: `${BASE}media/`, sounds: false, trashcan: true,
     zoom: { controls: false, startScale: ECHELLE, maxScale: 2, minScale: 0.4, pinch: true, wheel: false },
     move: { scrollbars: true, drag: true, wheel: true },
   });
@@ -151,7 +178,7 @@ export function creerEspace(div, { surChangement, dire } = {}) {
     remplirReserve();
   };
   // Les menus des blocs de la réserve ne s'ouvrent pas : toucher n'importe où sur un bloc le pose
-  const remplirReserve = () => { ws.updateToolbox(RESERVE); for (const b of reserve.getWorkspace().getAllBlocks(false)) b.setEditable(false); };
+  const remplirReserve = () => { ws.updateToolbox(boite); for (const b of reserve.getWorkspace().getAllBlocks(false)) b.setEditable(false); };
   if (reserve) { reserve.getFlyoutScale = () => echelleReserve; remplirReserve(); ajusterReserve(); }
   if (surChangement) {
     ws.addChangeListener((e) => {
@@ -199,11 +226,11 @@ function visible(ws, id) {
   while (b) { if (b.isCollapsed()) montre = b; b = b.getParent(); }
   return montre ? montre.id : null;
 }
-let allume = null;
+// (chaque espace garde son bloc allumé : il peut y en avoir deux dans la page, Fabriquer et Sortir)
 export function allumer(ws, id) {
   const v = visible(ws, id);
-  if (v === allume) return;
-  allume = v;
+  if (ws.ab && v === ws.ab.allume) return;
+  if (ws.ab) ws.ab.allume = v;
   ws.highlightBlock(v || null);
 }
 

@@ -10,6 +10,11 @@ import { estAJour, migrer } from '../blocs/migrer.js';
 import { analyser, nomCase } from '../boite/modele.js';
 import { SOURCES } from '../blocs/programmes/sources.js';
 import { comparerFamilles, texteComparaison, FOIS } from '../blocs/comparer.js';
+import { el } from '../../../commun/outils.js';
+import { creerAtelierSouris } from '../blocs/atelier-souris.js';
+import { SOURIS, programmeSouris } from '../blocs/programmes/souris.js';
+import { sceneSouris, lancerSouris, verdictSouris, compterSouris, sceneIle } from '../blocs/interprete-souris.js';
+import { programme as programmeVide } from '../blocs/ecrire.js';
 
 const {
   pourChaque, pourChaqueEnsemble, aller, casser, repeter, marquer, avancer, tantQue, siSinon, colorier, empiler, depiler,
@@ -81,6 +86,7 @@ const PETITS = {
   ]) },
 };
 function chargerPetit(app, livre, cle, lire = true) {
+  if (app.passer) app.passer('fabriquer');
   const p = PETITS[cle];
   app.atelier.charger(p.prog(), { colonnes: p.taille[0], lignes: p.taille[1] });
   if (lire) { app.atelier.vitesse(p.vitesseFixe || Math.min(Number(livre.lire('vitesse', 3)) || 3, p.vitesse || 4)); app.atelier.lecture(); }
@@ -163,14 +169,201 @@ const verifier = (cle) => (app, livre) => verifierDefi(app, livre, cle);
 const montre = (action, texte = 'Montre-moi', extra = '') => `<button class="montre" data-action="${action}"${extra}>${texte}</button>`;
 const reussi = (livre, cle) => (livre.reussites()[`defi-${cle}`] ? '<p class="encadre">✅ Défi déjà réussi !</p>' : '');
 
+// ===========================================================================
+// Le mode « 🐭 Sortir » : la souris cherche le fromage (blocs/atelier-souris.js, blocs/interprete-souris.js)
+// ===========================================================================
+
+/** Un programme de départ : le chapeau et une boucle vide « tant que je ne suis pas sur le fromage » */
+const departSouris = () => programmeVide([{ type: 's_tant_que', fields: { SUJET: 'moi', COND: 'pas-fromage' } }]);
+
+/** Passe d'un mode à l'autre (l'atelier de la souris est fabriqué la première fois qu'on en a besoin) */
+async function passerMode(app, livre, cadre, mode) {
+  if (mode === 'sortir' && !app.souris) {
+    if (!app.fabriqueSouris) {
+      app.fabriqueSouris = (async () => {
+        const s = await creerAtelierSouris({ livre, sauvegarde: 'programme-souris' });
+        cadre.append(s.el);
+        s.demarrerEspace();
+        const sauve = livre.lire('programme-souris', null);
+        if (sauve && sauve.json && chapeaux(sauve.json).length) s.charger(sauve.json, sauve.reglages || null);
+        else s.charger(departSouris());
+        app.souris = s;
+      })();
+    }
+    await app.fabriqueSouris;
+  }
+  if (mode === app.mode && (mode === 'fabriquer' || app.souris)) { majModes(app, cadre); return; }
+  app.mode = mode;
+  if (mode === 'sortir') app.atelier.quitter(); else if (app.souris) app.souris.quitter();
+  majModes(app, cadre);
+  requestAnimationFrame(() => { if (mode === 'sortir') app.souris.ajuster(); else app.atelier.ajuster(); });
+}
+function majModes(app, cadre) {
+  cadre.dataset.mode = app.mode;
+  app.atelier.el.classList.toggle('cache', app.mode !== 'fabriquer');
+  if (app.souris) app.souris.el.classList.toggle('cache', app.mode !== 'sortir');
+  for (const b of cadre.querySelectorAll('.ab-mode')) b.setAttribute('aria-pressed', String(b.dataset.mode === app.mode));
+}
+
+/** Charge un programme de la souris, règle le labyrinthe, et lance (Montre-moi) */
+async function montrerSouris(app, livre, id, reglages = null, vitesse = 4) {
+  await app.passer('sortir');
+  const s = SOURIS.find((x) => x.id === id);
+  app.souris.charger(programmeSouris(id), reglages);
+  app.souris.vitesse(Math.max(vitesse, Number(livre.lire('vitesse', 3)) || 3));
+  livre.dire(`<b>${s.titre}</b> : ${s.explication}`);
+  app.souris.lecture();
+}
+const ILE = () => sceneIle(7, programmeSouris('main-droite'));
+
+// ---------- Les défis de la souris ----------
+export const DEFI_COURT = 5;
+/** Les labyrinthes PARFAITS du défi 1 : plusieurs fabrications, tailles, départs */
+export const ESSAIS_PARFAITS = [
+  ['backtracker', 6, 3, 'coin'], ['arbre-binaire', 7, 5, 'coin'], ['prim', 8, 8, 'milieu'], ['kruskal', 7, 11, 'coin'],
+  ['wilson', 6, 2, 'milieu'], ['division', 9, 4, 'coin'], ['eller', 8, 6, 'milieu'], ['aldous-broder', 5, 9, 'coin'],
+].map(([fabrique, taille, graine, depart]) => ({ sorte: 'parfait', fabrique, taille, graine, depart }));
+/** Les labyrinthes TRESSÉS du défi 2 (départ au milieu : la main sur le mur s'y fait souvent piéger) */
+export const ESSAIS_TRESSES = [[7, 1], [7, 2], [7, 3], [8, 4], [8, 5], [8, 6], [9, 7], [9, 8]]
+  .map(([taille, graine]) => ({ sorte: 'tresse', fabrique: 'backtracker', taille, graine, depart: 'milieu' }));
+
+/** Essaie un programme de la souris sur des labyrinthes : le premier raté { r, S, reglage }, ou null */
+export function essayerSouris(json, essais) {
+  for (const reglage of essais) {
+    const S = sceneSouris({ ...reglage, colonnes: reglage.taille, lignes: reglage.taille });
+    const r = lancerSouris(json, S);
+    if (r.fin !== 'sortie') return { r, S, reglage };
+  }
+  return null;
+}
+
+async function verifierSouris(app, livre, cle) {
+  await app.passer('sortir');
+  const json = app.souris.lire();
+  if (!chapeaux(json).length) { livre.dire('Il manque le bloc <b>🏁 Quand je lance le programme</b>.', 'attention'); return false; }
+  const n = compterSouris(json);
+  if (cle === 'souris-court' && n > DEFI_COURT) {
+    livre.dire(`Ton programme a <b>${n} blocs</b> (sans compter 🏁). Il en faut ${DEFI_COURT} au plus. Un bloc en C (tant que, si, répéter) compte pour un, et les blocs qu'il contient comptent aussi.`, 'erreur');
+    return false;
+  }
+  const essais = cle === 'souris-court' ? ESSAIS_PARFAITS : ESSAIS_TRESSES;
+  const rate = essayerSouris(json, essais);
+  if (rate) {
+    app.souris.regler(rate.reglage);
+    app.souris.montrer(rate.S, rate.r.souris, `Là où la souris s'est arrêtée (${rate.r.pas} pas)`);
+    const v = verdictSouris(rate.r, rate.S);
+    livre.dire(`Pas encore ! J'ai essayé ton programme sur ${essais.length} labyrinthes ${cle === 'souris-court' ? 'parfaits' : 'tressés'}. Sur celui-ci (${rate.S.lab.colonnes} × ${rate.S.lab.lignes}, la souris est dessinée là où elle s'est arrêtée) :<br>${v.texte}`, 'erreur');
+    return false;
+  }
+  const bravo = cle === 'souris-court'
+    ? `Bravo ! Avec seulement <b>${n} bloc${n > 1 ? 's' : ''}</b>, ta souris sort des ${essais.length} labyrinthes parfaits que j'ai essayés.`
+    : `Bravo ! Ta souris sort des ${essais.length} labyrinthes tressés, même ceux où la main sur le mur tourne autour d'une île.`;
+  livre.dire(bravo, 'bon');
+  livre.reussir(`defi-${cle}`);
+  livre.signaler(`defi-${cle}`);
+  return true;
+}
+
+const PAGES_SOURIS = [
+  {
+    souris: true, chapitre: 'La souris', titre: 'Le pion souris',
+    texte: `<p>Jusqu'ici, tu <b>fabriquais</b> des labyrinthes. Maintenant, change de mode avec le bouton <b>🐭 Sortir du labyrinthe</b>, en haut : le labyrinthe est déjà fait, la souris part de la maison 🏠, et c'est à <b>toi</b> d'écrire sa méthode pour trouver le fromage 🧀.</p>
+      <p>La souris ne voit pas le labyrinthe d'en haut : seulement les murs autour d'elle. Tout ce qui n'a pas été vu est sous le <b>brouillard</b> (le bouton <b>👁 Tout voir</b> l'enlève, pour toi seulement : la souris, elle, ne voit toujours rien). Son petit museau montre où elle <b>regarde</b>.</p>
+      <ul>
+        <li><b>🐭 avancer d'une case</b>, <b>tourner</b> <i>à droite, à gauche, demi-tour</i> ;</li>
+        <li><b>si</b> … / <b>tant que</b> … avec deux menus : d'abord <i>à droite, devant, à gauche, derrière</i> (toujours par rapport à la souris !), puis <i>il y a un passage</i>, <i>il y a un mur</i>… ;</li>
+        <li><b>tant que je ne suis pas sur le fromage</b> : la boucle de presque toutes les méthodes.</li>
+      </ul>
+      <p>Quand la souris arrive sur le fromage, le programme s'arrête tout seul. Le <b>juge</b> dit alors si elle est sortie, en combien de <b>pas</b>, avec combien de <b>cases visitées</b> et de <b>virages</b> (comme dans la course des chercheurs).</p>
+      <p>${montre('sourisToutDroit', 'Montre-moi une souris pas très maligne')} Elle va tout droit, et tourne à droite devant un mur… Le juge s'aperçoit vite qu'elle <b>tourne en rond</b> : elle revient exactement dans la même situation (même case, même regard, même endroit du programme), alors tout recommencerait pareil, pour toujours.</p>`,
+    actions: { sourisToutDroit: (app, livre) => montrerSouris(app, livre, 'tout-droit', { sorte: 'parfait', fabrique: 'backtracker', taille: 7, depart: 'coin', graine: 1 }) },
+  },
+  {
+    souris: true, chapitre: 'La souris', titre: 'La main sur le mur, en blocs',
+    texte: `<p>La méthode la plus célèbre : garder la main droite <b>posée sur le mur</b>, sans jamais la lever. En blocs :</p>
+      <ul>
+        <li><b>si à droite il y a un passage</b> : je tourne à droite et j'avance (je suis le mur) ;</li>
+        <li><b>sinon, si devant il y a un passage</b> : j'avance ;</li>
+        <li><b>sinon</b> : je tourne à gauche, et je regarde encore.</li>
+      </ul>
+      <p>${montre('sourisDroite', 'Montre-moi la main droite')} ${montre('sourisGauche', 'Et la main gauche')}</p>
+      <p>Dans un labyrinthe <b>parfait</b>, ça marche à tous les coups : tous les murs se tiennent entre eux et touchent le bord, la main finit donc par longer <b>tous</b> les couloirs (voir <a href="livre.html?l=labyrinthes/main-sur-le-mur">le livre de la main sur le mur</a>).</p>
+      <p>${montre('sourisCourte', 'Montre-moi la main droite en 5 blocs')} La même méthode, écrite autrement : « tourner à droite, puis tant qu'il y a un mur devant, tourner à gauche, et avancer ». Compare les deux programmes : font-ils exactement les mêmes pas ?</p>`,
+    actions: {
+      sourisDroite: (app, livre) => montrerSouris(app, livre, 'main-droite', { sorte: 'parfait', taille: 7, depart: 'coin' }),
+      sourisGauche: (app, livre) => montrerSouris(app, livre, 'main-gauche', { sorte: 'parfait', taille: 7, depart: 'coin' }),
+      sourisCourte: (app, livre) => montrerSouris(app, livre, 'main-courte', { sorte: 'parfait', taille: 7, depart: 'coin' }),
+    },
+  },
+  {
+    souris: true, chapitre: 'La souris', titre: 'Le piège de l\'île',
+    texte: `<p>Un labyrinthe <b>tressé</b> a des boucles. Certains murs ne touchent plus le bord : ils forment une <b>île</b>, au milieu.</p>
+      <p>${montre('sourisIle', 'Montre-moi la main droite près d\'une île')} La souris part du milieu, la main droite sur le mur… qui est le mur d'une île. Elle en fait le tour, revient au même endroit, en regardant du même côté : elle va tourner autour <b>pour toujours</b>. Le juge l'arrête et dit : « la souris tourne en rond ».</p>
+      <p class="encadre">Pour s'en sortir, il faut se souvenir de quelque chose : <b>combien on a tourné</b> (le compteur de virages, page suivante) ou <b>où on est déjà passé</b> (la craie).</p>`,
+    actions: { sourisIle: (app, livre) => montrerSouris(app, livre, 'main-droite', ILE(), 5) },
+  },
+  {
+    souris: true, chapitre: 'La souris', titre: 'Pledge : compter ses virages',
+    texte: `<p>La méthode de <b>Pledge</b> ajoute un <b>compteur de virages</b>, un nombre que la souris garde dans sa tête : <b>+1</b> quand elle tourne à droite, <b>−1</b> à gauche (blocs violets).</p>
+      <ol>
+        <li>Compteur à <b>0</b> : elle va <b>tout droit</b>, dans la direction de son départ (son <i>cap</i>).</li>
+        <li>Un mur ? Elle tourne à gauche (−1) et suit le mur de la main droite, en comptant.</li>
+        <li>Quand le compteur revient à <b>0</b>, elle regarde de nouveau vers son cap : elle lâche le mur et repart tout droit.</li>
+      </ol>
+      <p>${montre('sourisPledge', 'Montre-moi Pledge sur l\'île')} Le même labyrinthe que la page d'avant. Autour d'une île, après un tour complet, le compteur vaudrait <b>−4</b>, pas 0 : elle ne lâche pas le mur au mauvais moment, et finit par s'échapper. Regarde le compteur, sous le labyrinthe.</p>`,
+    actions: { sourisPledge: (app, livre) => montrerSouris(app, livre, 'pledge', ILE(), 5) },
+  },
+  {
+    souris: true, chapitre: 'La souris', titre: 'Trémaux : la craie',
+    texte: `<p>Trémaux donne à la souris une <b>craie</b> (blocs verts) : elle trace un trait sur chaque couloir où elle entre, et elle peut lire les traits du couloir devant elle.</p>
+      <ul>
+        <li>elle prend d'abord un couloir <b>sans trait</b> ;</li>
+        <li>si ce couloir mène à une case <b>déjà vue</b>, elle y va et revient aussitôt : deux traits, ce couloir est fini ;</li>
+        <li>plus de couloir neuf ? elle reprend un couloir à <b>un</b> trait, <b>jamais</b> un couloir à deux traits.</li>
+      </ul>
+      <p>${montre('sourisTremaux', 'Montre-moi Trémaux sur l\'île')} Les traits sont dessinés en travers des couloirs (rouges quand il y en a deux). À la fin, les couloirs à <b>un seul</b> trait forment le chemin du retour (voir <a href="livre.html?l=labyrinthes/tremaux">le livre de Trémaux</a>).</p>
+      <p class="encadre">Dans le programme, « chercher un couloir sans trait » se fait en tournant : <b>répéter 4 fois</b> : si devant le couloir a 0 trait, <b>sortir de la boucle</b> ; sinon tourner à gauche.</p>`,
+    actions: { sourisTremaux: (app, livre) => montrerSouris(app, livre, 'tremaux', ILE(), 5) },
+  },
+  {
+    souris: true, chapitre: 'La souris', titre: `Défi souris 1 : ${DEFI_COURT} blocs au plus`,
+    texte: (livre) => `<p>Écris un programme de <b>${DEFI_COURT} blocs au plus</b> (sans compter 🏁) qui fait sortir la souris de <b>tous</b> les labyrinthes <b>parfaits</b>.</p>
+      <p>Je vais l'essayer sur ${ESSAIS_PARFAITS.length} labyrinthes parfaits, fabriqués de plusieurs façons, de plusieurs tailles, avec la maison dans le coin ou au milieu.</p>
+      <p class="encadre">Indice : une boucle « tant que » peut en contenir une autre. Et quand on tourne à gauche, on peut regarder encore…</p>
+      ${montre('verifierSourisCourt', '✔ Vérifie mon programme')}
+      ${reussi(livre, 'souris-court')}`,
+    actions: { verifierSourisCourt: (app, livre) => verifierSouris(app, livre, 'souris-court') },
+  },
+  {
+    souris: true, chapitre: 'La souris', titre: 'Défi souris 2 : le labyrinthe tressé',
+    texte: (livre) => `<p>Fais sortir la souris de <b>labyrinthes tressés</b>, la maison 🏠 au milieu. Attention aux <b>îles</b> : la main sur le mur ne suffit plus !</p>
+      <p>Je vais l'essayer sur ${ESSAIS_TRESSES.length} labyrinthes tressés. Pour t'entraîner, choisis <b>Tressé</b> et <b>🏠 au milieu</b> dans les menus au-dessus du programme, puis <b>🎲 Un autre</b>.</p>
+      <p class="encadre">Indice : le compteur de virages (Pledge) ou la craie (Trémaux). Tu peux écrire le tien de mémoire, ou partir de la main droite et l'améliorer : ${montre('chargerMainDroite', 'mettre la main droite dans l\'atelier')}</p>
+      ${montre('verifierSourisTresse', '✔ Vérifie mon programme')}
+      ${reussi(livre, 'souris-tresse')}`,
+    actions: {
+      chargerMainDroite: async (app) => { await app.passer('sortir'); app.souris.charger(programmeSouris('main-droite'), { sorte: 'tresse', depart: 'milieu', taille: 7 }); },
+      verifierSourisTresse: (app, livre) => verifierSouris(app, livre, 'souris-tresse'),
+    },
+  },
+];
+
 export default {
   titre: 'Atelier à blocs',
   sousTitre: 'programme tes propres méthodes',
   async monter(zone, livre) {
     const atelier = await creerAtelierBlocs({ livre, sauvegarde: 'programme' });
-    zone.append(atelier.el);
+    // Deux modes : « 🔨 Fabriquer » (l'atelier d'avant) et « 🐭 Sortir » (la souris), choisis en haut ou par &mode=sortir
+    const btnFabriquer = el('button', { class: 'ab-mode', 'data-mode': 'fabriquer', 'aria-pressed': 'true' }, '🔨 Fabriquer un labyrinthe');
+    const btnSortir = el('button', { class: 'ab-mode', 'data-mode': 'sortir', 'aria-pressed': 'false' }, '🐭 Sortir du labyrinthe');
+    const cadre = el('div', { class: 'ab-deux-modes', 'data-mode': 'fabriquer' },
+      el('div', { class: 'ab-modes rangee', role: 'group', 'aria-label': 'Mode de l\'atelier' }, btnFabriquer, btnSortir), atelier.el);
+    zone.append(cadre);
     atelier.demarrerEspace();
-    const app = { atelier, annonce: null };
+    const app = { atelier, annonce: null, souris: null, mode: 'fabriquer' };
+    app.passer = (mode) => passerMode(app, livre, cadre, mode);
+    btnFabriquer.onclick = () => app.passer('fabriquer');
+    btnSortir.onclick = () => app.passer('sortir');
     const id = livre.params.get('programme');
     let sauve = livre.lire('programme', null);
     let traduit = null;
@@ -197,11 +390,21 @@ export default {
         non: '🧩 Les blocs ont changé : ce sont maintenant des lignes toutes prêtes, avec des menus ▾, bien plus faciles à poser. Ton ancien programme utilisait des blocs qui n\'existent plus, et je n\'ai pas su le traduire. Désolé ! Tu peux le refaire avec les nouveaux blocs (les méthodes sont dans « Les méthodes en blocs »).',
       }[traduit];
     }
+    if (livre.params.get('mode') === 'sortir' || livre.params.get('souris')) {
+      // le livre s'ouvre sur la première page de « La souris » (sauf si l'adresse dit déjà quelle page)
+      const k = livre.pages.findIndex((pg) => pg.souris);
+      if (k >= 0 && !/^#p\d+$/.test(location.hash)) history.replaceState(null, '', `${location.pathname}${location.search}#p${k + 1}`);
+      await app.passer('sortir');
+      const s = SOURIS.find((x) => x.id === livre.params.get('souris'));
+      if (s) { app.souris.charger(programmeSouris(s.id)); app.annonce = `Voici <b>${s.titre}</b> écrite en blocs. ${s.explication}<br>Appuie sur <b>▶ Lecture</b> pour regarder la souris.`; }
+      else if (!app.annonce) app.annonce = '🐭 <b>Mode Sortir</b> : écris ta méthode pour faire sortir la souris du labyrinthe ! La page <b>« La souris »</b> explique les blocs.';
+    }
     return app;
   },
   actions: {
     couloirs: (app, livre) => chargerPetit(app, livre, 'couloirs'),
     methode: async (app, livre, d) => {
+      app.passer('fabriquer');
       const p = await lireProgramme(d.id);
       if (!p) return;
       app.atelier.charger(p.blocs, { colonnes: p.colonnes, lignes: p.lignes });
@@ -386,10 +589,11 @@ export default {
         verifierBoucles: verifier('boucles'),
       },
     },
+    ...PAGES_SOURIS,
   ].map((pg) => ({
     ...pg,
-    entree(app, livre) { annoncer(app, livre); },
-    sortie(app) { app.atelier.quitter(); },
+    async entree(app, livre) { if (pg.souris && app.passer) await app.passer('sortir'); annoncer(app, livre); },
+    sortie(app) { app.atelier.quitter(); if (app.souris) app.souris.quitter(); },
   })),
 };
 
