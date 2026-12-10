@@ -12,7 +12,7 @@
 //   - gros boutons ＋ et − pour le zoom, et un bouton « Replier » (ou toucher deux fois un bloc en C)
 //     pour ranger un morceau du programme sur une seule ligne.
 
-import { BLOCS, FAMILLES, CONDITIONS } from './definitions.js';
+import { BLOCS, FAMILLES, CONDITIONS, LIEUX_HASARD } from './definitions.js';
 import { el } from '../../../commun/outils.js';
 
 const BASE = new URL('../../../vendor/blockly/', import.meta.url).href;
@@ -82,8 +82,27 @@ function definirBlocs(B) {
       });
     });
   }
+  // « aller en » : la ligne du filtre (↳ …) n'existe que pour un lieu tiré au hasard 🎲
+  if (!B.Extensions.isRegistered('filtre_vivant')) {
+    B.Extensions.register('filtre_vivant', function filtreVivant() {
+      const bloc = this;
+      const montrer = (lieu) => {
+        const f = bloc.getField('FILTRE');
+        const ligne = f && f.getParentInput();
+        if (!ligne) return;
+        const voir = LIEUX_HASARD.has(lieu);
+        if (ligne.isVisible() === voir) return;
+        ligne.setVisible(voir);
+        if (bloc.rendered && bloc.queueRender) bloc.queueRender();
+      };
+      bloc.getField('LIEU').setValidator((v) => { montrer(v); return v; });
+      montrer(bloc.getFieldValue('LIEU'));
+    });
+  }
   const avecCondition = new Set(['tant_que', 'si', 'si_sinon']);
-  B.common.defineBlocksWithJsonArray(BLOCS.map((b) => (avecCondition.has(b.type) ? { ...b, extensions: ['condition_vivante'] } : b)));
+  const avecFiltre = new Set(['aller']);
+  B.common.defineBlocksWithJsonArray(BLOCS.map((b) => (avecCondition.has(b.type) ? { ...b, extensions: ['condition_vivante'] }
+    : avecFiltre.has(b.type) ? { ...b, extensions: ['filtre_vivant'] } : b)));
 }
 
 /** La réserve : toujours ouverte, un titre par famille puis ses blocs tout prêts */

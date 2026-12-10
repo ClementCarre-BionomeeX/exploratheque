@@ -34,6 +34,14 @@ export const PROGRAMMES = [
     "titre": "Les familles qui fusionnent"
   },
   {
+    "id": "kruskal-filtre",
+    "titre": "Les familles qui fusionnent, plus vite"
+  },
+  {
+    "id": "kruskal-exact",
+    "titre": "Les familles qui fusionnent, exactement"
+  },
+  {
     "id": "wilson",
     "titre": "Le promeneur qui efface ses boucles"
   },

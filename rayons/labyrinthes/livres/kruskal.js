@@ -3,9 +3,34 @@
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode, { mursATirer } from '../boite/methodes/familles.js';
 import { analyser, nomCase } from '../boite/modele.js';
+import { lireProgramme } from '../blocs/programmes/index.js';
+import { comparerFamilles, texteComparaison, filmFamilles, VERSIONS_FAMILLES, FOIS } from '../blocs/comparer.js';
 
 const decor = () => ({ pion: false, visitees: false });
 const nbFamilles = (p) => new Set(p.couleurs).size;
+
+// « Aller plus vite ? » : les trois versions en blocs, avec LE MÊME hasard (graine), sur une grille 6 × 4
+const GRAINE_VITE = 11;
+async function montrerVersion(app, livre, id) {
+  const v = VERSIONS_FAMILLES.find((x) => x.id === id);
+  const prog = await lireProgramme(id);
+  const images = filmFamilles(prog.blocs, 6, 4, GRAINE_VITE);
+  app.demo.titre(v.nom);
+  animerDemo(app, images, (im) => {
+    app.demo.montrer(im.plateau, decor());
+    app.demo.info(`${nbFamilles(im.plateau)} famille${nbFamilles(im.plateau) > 1 ? 's' : ''} · 🎲 tirages : <b>${im.tirages}</b> — utiles : <b>${im.utiles}</b>`);
+    if (im.fin) livre.dire(`<b>${v.nom}</b> (${v.detail}) : <b>${im.tirages}</b> tirage${im.tirages > 1 ? 's' : ''}, dont <b>${im.utiles}</b> utile${im.utiles > 1 ? 's' : ''}.`);
+  }, 260);
+}
+async function lancer200(app, livre) {
+  if (app.compare) return;
+  app.compare = true;
+  try {
+    const r = await comparerFamilles({ fois: FOIS, colonnes: 8, lignes: 8, surProgres: (f, t) => livre.dire(`Je fabrique ${FOIS} labyrinthes 8 × 8 avec chaque version… ${Math.round((100 * f) / t)} %`) });
+    livre.dire(texteComparaison(r, 8, 8, FOIS), 'bon');
+    livre.signaler('compare', r);
+  } finally { app.compare = false; }
+}
 
 export default livreMethode({
   titre: 'Les familles qui fusionnent',
@@ -141,6 +166,25 @@ export default livreMethode({
         <div class="encadre retiens">Ne casser qu'entre <b>deux familles différentes</b> (pas de boucle) + continuer jusqu'à <b>une seule famille</b> (tout est relié) = labyrinthe <b>parfait</b>, à chaque fois.</div>
         <div class="encadre">Remarque : cette méthode ne se promène pas ! Elle casse des murs <b>n'importe où</b> dans la grille, et des petits morceaux de labyrinthe poussent partout à la fois avant de se rejoindre.</div>`,
       entree(app) { app.demo.titre('Un autre labyrinthe des familles'); app.demo.montrer(app.exemple(8, 6, 4).plateau, decor()); },
+    },
+    // ---------------- Aller plus vite ? ----------------
+    {
+      chapitre: 'Aller plus vite ?', titre: 'Aller plus vite ?',
+      texte: `<p>À la fin, les familles sont grandes : le dé tombe souvent sur un mur <b>dans</b> une famille, et on le garde. Beaucoup de tirages pour rien ! Dans l'<a href="livre.html?l=labyrinthes/atelier-blocs">atelier à blocs</a>, on peut écrire trois versions et compter les <b>tirages 🎲</b> et ceux qui sont <b>utiles</b> (un mur cassé) :</p>
+        <ul>
+          <li><b>naïf</b> : une case au hasard, puis un de ses voisins ; ${'<button class="montre" data-action="naif">Montre-moi</button>'}</li>
+          <li><b>filtré</b> : seulement une case qui a un voisin d'une autre couleur, puis un voisin d'une autre couleur : chaque tirage casse un mur ; ${'<button class="montre" data-action="filtre">Montre-moi</button>'}</li>
+          <li><b>exact</b> : un mur au hasard parmi <b>tous</b> ceux qui séparent deux couleurs. ${'<button class="montre" data-action="exact">Montre-moi</button>'}</li>
+        </ul>
+        <p>Les trois font <b>toujours</b> un labyrinthe parfait (on ne casse qu'entre deux familles). Mais Kruskal, c'est : <b>chaque mur entre deux familles a la même chance</b>. Seul l'exact fait ça ! Tirer d'abord une case avantage les murs des cases qui en ont peu (au bord, ou presque entourées par leur famille). Les labyrinthes n'ont donc pas tout à fait la même allure.</p>
+        <p><button class="montre" data-action="compter">Lancer ${FOIS} fois</button> et compter les culs-de-sac et les passages le long du bord.</p>`,
+      entree(app) { app.demo.titre('Trois versions, le même hasard'); app.demo.montrer(app.depart(6, 4), decor()); },
+      actions: {
+        naif: (app, livre) => montrerVersion(app, livre, 'kruskal'),
+        filtre: (app, livre) => montrerVersion(app, livre, 'kruskal-filtre'),
+        exact: (app, livre) => montrerVersion(app, livre, 'kruskal-exact'),
+        compter: (app, livre) => lancer200(app, livre),
+      },
     },
   ],
 });

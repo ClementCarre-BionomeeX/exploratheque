@@ -1,0 +1,90 @@
+{
+ "id": "kruskal-filtre",
+ "titre": "Les familles qui fusionnent, plus vite",
+ "colonnes": 6,
+ "lignes": 6,
+ "explication": "Comme les familles qui fusionnent, mais on ne tire plus à l'aveugle : une case au hasard <b>qui a un voisin d'une autre couleur</b>, puis un de ses voisins <b>d'une autre couleur</b>. Chaque tirage casse un mur : plus besoin du « si ». Toujours parfait… mais ce n'est plus tout à fait la méthode de Kruskal (voir « Aller plus vite ? »).",
+ "blocs": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "quand_lancer",
+     "x": 20,
+     "y": 20,
+     "next": {
+      "block": {
+       "type": "pour_chaque",
+       "fields": {
+        "SORTE": "toutes"
+       },
+       "inputs": {
+        "FAIRE": {
+         "block": {
+          "type": "colorier",
+          "fields": {
+           "COMME": "nouvelle"
+          },
+          "id": "b3"
+         }
+        }
+       },
+       "next": {
+        "block": {
+         "type": "tant_que",
+         "fields": {
+          "SUJET": "grille",
+          "COND": "plusieurs-couleurs"
+         },
+         "inputs": {
+          "FAIRE": {
+           "block": {
+            "type": "aller",
+            "fields": {
+             "LIEU": "hasard",
+             "FILTRE": "voisin-autre-couleur"
+            },
+            "next": {
+             "block": {
+              "type": "aller",
+              "fields": {
+               "LIEU": "voisin",
+               "FILTRE": "autre-couleur"
+              },
+              "next": {
+               "block": {
+                "type": "casser",
+                "fields": {
+                 "MUR": "avant"
+                },
+                "next": {
+                 "block": {
+                  "type": "repeindre",
+                  "fields": {
+                   "MODELE": "avant"
+                  },
+                  "id": "b8"
+                 }
+                },
+                "id": "b7"
+               }
+              },
+              "id": "b6"
+             }
+            },
+            "id": "b5"
+           }
+          }
+         },
+         "id": "b4"
+        }
+       },
+       "id": "b2"
+      }
+     },
+     "id": "b1"
+    }
+   ]
+  }
+ }
+}

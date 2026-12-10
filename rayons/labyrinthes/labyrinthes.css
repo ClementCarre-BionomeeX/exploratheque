@@ -57,6 +57,13 @@
 .lab-svg .mur-surb.surb-erreur { stroke: var(--erreur); fill: none; }
 .lab-svg .mur-surb.surb-attention { stroke: var(--attention); fill: none; }
 .lab-svg .mur-surb.attendu { stroke-dasharray: 6 6; }
+/* Fantômes (« en même temps », atelier à blocs) : ce que les cases ont noté, pas encore fait */
+.lab-svg .fantome-couleur { opacity: .5; stroke: var(--encre-douce); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.lab-svg .fantome-marque { fill: var(--encre-douce); opacity: .45; }
+.lab-svg .fantome-mur { stroke-width: 7; stroke-linecap: round; stroke-dasharray: 5 5; fill: none; }
+.lab-svg .fantome-casse { stroke: var(--bon); }
+.lab-svg .fantome-pose { stroke: var(--attention); }
+.lab-svg .pion-fantome { opacity: .4; stroke-width: 2; }
 .lab-svg .touche-mur, .lab-svg .touche-case { fill: transparent; cursor: pointer; }
 .lab-svg .touche-mur:hover { fill: rgba(47, 109, 181, .12); }
 .lab-svg .touche-case:hover { fill: rgba(47, 109, 181, .1); }
@@ -278,3 +285,9 @@
 .cc-fab td.meilleur { background: var(--bon-doux); font-weight: 800; }
 .cc-legende { font-size: .8em; color: var(--encre-douce); }
 @container (max-width: 560px) { .cc-ligne { grid-template-columns: 7.5em 1fr 3em; } .cc-ligne small { padding-left: 0; } }
+/* « ⏭ tout le bloc » (sous-étapes « en même temps ») et le compteur de tirages 🎲 */
+.ab-tout-bloc[hidden] { display: none; }
+.ab-tirages { color: var(--encre); white-space: nowrap; }
+.ab-comparaison { border-collapse: collapse; margin: 4px 0; font-size: .88em; }
+.ab-comparaison th, .ab-comparaison td { padding: 2px 5px; white-space: nowrap; border-bottom: 1px solid var(--trait); text-align: right; }
+.ab-comparaison th:first-child, .ab-comparaison thead th { text-align: left; }
