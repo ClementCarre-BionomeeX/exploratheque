@@ -191,7 +191,10 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
         const ws = window.livre.app.atelier.espace;
         const dernier = ws.getAllBlocks(true).find((x) => x.type === 'marquer');
         const r = dernier.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect();
-        return { x: r.left + 30, y: r.bottom + 14 };
+        // Viser franchement SOUS le dernier bloc : pendant le glisser, Blockly fait défiler le programme
+        // d'environ 25 px vers le bas ; à +14 px, le bas de « marquer » et le haut de « marquer » étaient
+        // presque à égale distance, et le bloc s'accrochait une fois sur deux entre « aller » et « marquer ».
+        return { x: r.left + 30, y: r.bottom + 40 };
       });
       await p.mouse.move(depart.x, depart.y);
       await p.mouse.down();
