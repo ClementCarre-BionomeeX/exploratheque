@@ -1,0 +1,274 @@
+// Livre « Des milliards de spores » : combien de spores, le voyage dans le vent, la simulation « chaque spore a une
+// toute petite chance de germer » (événements rares × nombres énormes), et la vraie expérience de la sporée (avec un adulte).
+import { el, nombre } from '../../../commun/outils.js';
+import { preparer, photo, RAPPEL, bouton, svg } from '../champignons/champignons.js';
+import { attendus, tirerGermes } from '../champignons/modeles.js';
+
+// Curseurs du jeu : nombre de spores et chance de germer (RÉGLAGES DU JEU, pas des mesures)
+const NOMBRES = [10, 100, 1000, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 4.65e9, 1e10, 1e11, 1e12, 5e12];
+const CHANCES = [1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-9];
+
+/** Écrit un grand nombre en mots : 4 650 000 000 → « 4,65 milliards » */
+function enMots(x) {
+  const paliers = [[1e12, 'mille milliards'], [1e9, 'milliard'], [1e6, 'million'], [1e3, 'mille']];
+  for (const [v, mot] of paliers) {
+    if (x >= v) {
+      const k = x / v;
+      if (mot === 'mille') return nombre(x);
+      if (mot === 'mille milliards') return `${nombre(k, 2)} mille milliards`;
+      return `${nombre(k, 2)} ${mot}${k >= 2 ? 's' : ''}`;
+    }
+  }
+  return nombre(x);
+}
+const chanceEnMots = (p) => `1 chance sur ${enMots(Math.round(1 / p))}`;
+
+/** Schéma d'un chapeau coupé : lamelles, basides et leurs 4 spores */
+function schemaUsine() {
+  const s = svg('svg', { viewBox: '0 0 520 260', class: 'ch-toile', role: 'img', 'aria-label': 'Schéma : chapeau coupé, lamelles, baside portant 4 spores' });
+  s.append(svg('text', { x: 8, y: 18, 'font-size': 13, fill: '#6b6052' }, 'schéma (pas à l\'échelle)'));
+  // chapeau en coupe
+  s.append(svg('path', { d: 'M20 120 Q130 20 240 120 Z', fill: '#c99a6b', stroke: '#6b4a2e', 'stroke-width': 2 }));
+  for (let i = 0; i < 14; i++) { const x = 34 + i * 14.5; s.append(svg('line', { x1: x, y1: 120, x2: x + 3, y2: 98 - Math.sin((i / 13) * Math.PI) * 30, stroke: '#7a5232', 'stroke-width': 3 })); }
+  s.append(svg('rect', { x: 120, y: 120, width: 20, height: 110, fill: '#e8d9bd', stroke: '#6b4a2e' }));
+  s.append(svg('text', { x: 130, y: 250, 'text-anchor': 'middle', 'font-size': 14, fill: '#2b2620' }, 'le chapeau coupé'));
+  // loupe
+  s.append(svg('circle', { cx: 175, cy: 110, r: 14, fill: 'none', stroke: '#2f6db5', 'stroke-width': 3 }), svg('line', { x1: 189, y1: 110, x2: 290, y2: 70, stroke: '#2f6db5', 'stroke-dasharray': '6 4', 'stroke-width': 2 }));
+  // zoom : une lamelle avec des basides
+  s.append(svg('rect', { x: 290, y: 30, width: 220, height: 200, rx: 14, fill: '#fff8ea', stroke: '#2f6db5', 'stroke-width': 2 }));
+  s.append(svg('rect', { x: 300, y: 190, width: 200, height: 22, fill: '#c99a6b' }));
+  for (let i = 0; i < 4; i++) {
+    const x = 325 + i * 50;
+    s.append(svg('path', { d: `M${x - 9} 190 Q${x - 11} 150 ${x} 140 Q${x + 11} 150 ${x + 9} 190 Z`, fill: '#e9cfa6', stroke: '#7a5232' }));
+    for (let k = 0; k < 4; k++) { const a = -Math.PI / 2 + (k - 1.5) * 0.45; s.append(svg('line', { x1: x, y1: 142, x2: x + Math.cos(a) * 16, y2: 142 + Math.sin(a) * 16, stroke: '#7a5232', 'stroke-width': 1.5 }), svg('ellipse', { cx: x + Math.cos(a) * 21, cy: 142 + Math.sin(a) * 21, rx: 4, ry: 5.5, fill: '#5a3a22' })); }
+  }
+  s.append(svg('text', { x: 400, y: 62, 'text-anchor': 'middle', 'font-size': 14, fill: '#2b2620' }, 'des basides,'), svg('text', { x: 400, y: 80, 'text-anchor': 'middle', 'font-size': 14, fill: '#2b2620' }, 'chacune avec 4 spores'));
+  return s;
+}
+
+export default {
+  titre: 'Des milliards de spores',
+  sousTitre: 'des événements très rares, mais des nombres énormes',
+  async monter(zone, livre) {
+    const app = await preparer(zone);
+    app.jeu = { n: 9, c: 5, essais: [] }; // indices dans NOMBRES, CHANCES
+    app.vent = null;
+    app.stopVent = () => { if (app.vent) cancelAnimationFrame(app.vent); app.vent = null; };
+
+    app.montrerUsine = () => {
+      app.vider(); app.titre('Une usine à spores');
+      app.scene.append(schemaUsine(), el('div', { class: 'ch-photos' },
+        photo('sporee', 'Une sporée : la poudre de spores tombée d\'un chapeau sur du papier.'),
+        photo('vesse-geante', 'Une vesse-de-loup géante : environ 5 000 milliards de spores à l\'intérieur.')));
+    };
+
+    app.montrerCompte = (quoi = 'ganoderme') => {
+      app.vider(); app.titre('Si tu comptais une spore par seconde…');
+      const n = quoi === 'vesse' ? 5e12 : 4.65e9;
+      const secondesParAn = 365.25 * 24 * 3600;
+      const ans = n / secondesParAn;
+      app.scene.append(
+        el('div', { class: 'ch-carte' },
+          el('div', { class: 'ch-compteur' }, `${enMots(n)} de spores`),
+          el('p', { html: quoi === 'vesse' ? 'dans une vesse-de-loup géante' : 'en 24 heures, sur un carré de 10 cm × 10 cm de ganoderme' }),
+          el('p', { html: `En comptant <b>une spore par seconde</b>, jour et nuit, sans jamais dormir, il te faudrait environ <b>${nombre(ans)} ans</b>.` }),
+          el('small', {}, `(calcul : ${enMots(n)} ÷ ${nombre(secondesParAn)} secondes dans une année)`)),
+        photo(quoi === 'vesse' ? 'vesse-geante' : 'ganoderme', quoi === 'vesse' ? 'Vesse-de-loup géante (Calvatia gigantea).' : 'Ganoderme aplani (Ganoderma applanatum), un champignon qui pousse sur le bois.'));
+      app.outils.append(bouton('🍄 Ganoderme', () => app.montrerCompte('ganoderme'), { classe: quoi === 'ganoderme' ? 'actif' : '' }), bouton('⚪ Vesse-de-loup géante', () => app.montrerCompte('vesse'), { classe: quoi === 'vesse' ? 'actif' : '' }));
+    };
+
+    app.montrerVent = (forceInitiale = 2) => {
+      app.vider(); app.titre('Le voyage des spores (schéma)');
+      app.stopVent();
+      const W = 600; const H = 300;
+      const toile = el('canvas', { class: 'ch-toile', width: W, height: H, style: { background: 'linear-gradient(#bfe0f5, #eaf6fd 70%, #7fb069 70%)' } });
+      const ctx = toile.getContext('2d');
+      let force = forceInitiale;
+      const reglage = el('input', { type: 'range', min: 0, max: 5, step: 1, value: force, 'aria-label': 'Force du vent' });
+      const nomForce = el('b', {});
+      const nommer = () => { nomForce.textContent = ['pas de vent', 'brise', 'petit vent', 'vent', 'grand vent', 'tempête'][force]; };
+      reglage.addEventListener('input', () => { force = Number(reglage.value); nommer(); });
+      nommer();
+      const spores = [];
+      let loin = 0;
+      const tour = () => {
+        for (let i = 0; i < 3; i++) spores.push({ x: 70, y: 196, vx: 0.2 + Math.random() * 0.4, vy: -0.3 - Math.random() * 0.6 });
+        ctx.clearRect(0, 0, W, H);
+        // champignon
+        ctx.fillStyle = '#e8d9bd'; ctx.fillRect(64, 196, 12, 14); ctx.fillStyle = '#b5652f'; ctx.beginPath(); ctx.ellipse(70, 196, 26, 12, 0, Math.PI, 2 * Math.PI); ctx.fill();
+        ctx.fillStyle = 'rgba(70,40,20,.75)';
+        for (const s of spores) {
+          s.vx += (force * 0.06 - s.vx * 0.02) + (Math.random() - 0.5) * 0.05 * (1 + force);
+          s.vy += (Math.random() - 0.52) * 0.08 * (1 + force) + 0.004;
+          s.x += s.vx; s.y += s.vy;
+          if (s.y > 208) { s.y = 208; s.vx *= 0.3; }
+          ctx.fillRect(s.x, s.y, 2, 2);
+          if (s.x > loin) loin = s.x;
+        }
+        for (let i = spores.length - 1; i >= 0; i--) if (spores[i].x > W + 5 || spores[i].y < -5 || spores.length > 900) spores.splice(i, 1);
+        ctx.fillStyle = '#2b2620'; ctx.font = '14px system-ui, sans-serif'; ctx.fillText('schéma : chaque point = beaucoup de spores', 10, 20);
+        if (toile.isConnected) app.vent = requestAnimationFrame(tour);
+      };
+      app.scene.append(toile, el('div', { class: 'ch-glissiere' }, el('span', {}, '💨 Force du vent :'), reglage, nomForce));
+      app.vent = requestAnimationFrame(tour);
+    };
+
+    app.montrerJeu = () => {
+      app.stopVent();
+      app.vider(); app.titre('Chaque spore tente sa chance');
+      const J = app.jeu;
+      const champ = el('canvas', { class: 'ch-toile', width: 600, height: 220, style: { background: '#7fb069' } });
+      const ctx = champ.getContext('2d');
+      const lNombre = el('b', {}); const lChance = el('b', {}); const lAttendu = el('div', { class: 'ch-carte' });
+      const rN = el('input', { type: 'range', min: 0, max: NOMBRES.length - 1, step: 1, value: J.n, 'aria-label': 'Nombre de spores' });
+      const rC = el('input', { type: 'range', min: 0, max: CHANCES.length - 1, step: 1, value: J.c, 'aria-label': 'Chance de germer' });
+      const histo = el('div', {});
+      const maj = () => {
+        const n = NOMBRES[J.n]; const c = CHANCES[J.c];
+        lNombre.textContent = `${enMots(n)} spores`;
+        lChance.textContent = chanceEnMots(c);
+        const m = attendus(n, c);
+        lAttendu.innerHTML = `En moyenne : ${enMots(n)} × (${chanceEnMots(c)}) = <b>${m < 0.01 ? 'presque 0' : nombre(m, m < 10 ? 2 : 0)}</b> nouveau(x) champignon(s).`;
+        histo.innerHTML = J.essais.length ? `Tes essais : ${J.essais.slice(-12).map((k) => `<span class="pastille ${k > 0 ? 'bon' : ''}">${nombre(k)}</span>`).join('')}` : '';
+      };
+      rN.addEventListener('input', () => { J.n = Number(rN.value); J.essais = []; maj(); });
+      rC.addEventListener('input', () => { J.c = Number(rC.value); J.essais = []; maj(); });
+      const dessinerChamp = (k) => {
+        ctx.clearRect(0, 0, 600, 220);
+        ctx.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 400; i++) ctx.fillRect((i * 137) % 600, (i * 71) % 220, 1, 4);
+        const montres = Math.min(k, 300);
+        ctx.font = '18px system-ui, "Noto Color Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
+        for (let i = 0; i < montres; i++) ctx.fillText('🍄', 12 + Math.random() * 576, 12 + Math.random() * 196);
+        ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, 190, 600, 30); ctx.fillStyle = '#fff'; ctx.font = '15px system-ui, sans-serif';
+        ctx.fillText(k > 300 ? `${nombre(k)} nouveaux champignons (on en dessine 300)` : `${nombre(k)} nouveau(x) champignon(s)`, 300, 205);
+      };
+      const lancer = () => {
+        const k = tirerGermes(NOMBRES[J.n], CHANCES[J.c]);
+        J.essais.push(k); dessinerChamp(k); maj();
+        livre.signaler('lancer', { k, n: NOMBRES[J.n], c: CHANCES[J.c], essais: J.essais.length });
+      };
+      app.scene.append(champ,
+        el('div', { class: 'ch-glissiere' }, el('span', {}, '🌬️ Spores lâchées :'), rN, lNombre),
+        el('div', { class: 'ch-glissiere' }, el('span', {}, '🎲 Chance de germer (réglage du jeu) :'), rC, lChance),
+        lAttendu, histo);
+      app.outils.append(bouton('🎲 Lâcher les spores !', lancer, { classe: 'vert' }));
+      app.regler = (n, c) => { J.n = NOMBRES.indexOf(n); J.c = CHANCES.indexOf(c); J.essais = []; rN.value = J.n; rC.value = J.c; maj(); dessinerChamp(0); };
+      app.lancer = lancer;
+      maj(); dessinerChamp(0);
+    };
+
+    app.montrerExperience = (etape = 0) => {
+      app.stopVent();
+      app.vider(); app.titre('L\'expérience de la sporée');
+      const etapes = [
+        '🧑‍🤝‍🧑 Avec un adulte. Prends un champignon de Paris acheté au magasin, bien ouvert, aux lamelles brunes (pas un champignon cueilli dehors).',
+        '🧤 Mets des gants (ou lave-toi les mains avant et après). On ne goûte jamais, on ne le met pas à la bouche.',
+        '✂️ L\'adulte coupe le pied au ras du chapeau.',
+        '📄 Pose le chapeau, lamelles en dessous, sur une feuille moitié blanche, moitié noire.',
+        '🥣 Recouvre-le d\'un bol (pour éviter les courants d\'air) et attends quelques heures, ou toute une nuit.',
+        '🔍 Soulève doucement le bol et le chapeau : observe la sporée ! Puis jette le chapeau et lave-toi les mains.',
+      ];
+      const liste = el('ol', { class: 'ch-etapes' }, ...etapes.map((t, i) => el('li', { class: i === etape ? 'ici' : '' }, t)));
+      // schéma de la sporée qui se forme
+      const s = svg('svg', { viewBox: '0 0 300 170', class: 'ch-toile', role: 'img', 'aria-label': 'Schéma de la sporée qui apparaît sur le papier' });
+      s.append(svg('rect', { x: 20, y: 20, width: 130, height: 130, fill: '#fff', stroke: '#ccc' }), svg('rect', { x: 150, y: 20, width: 130, height: 130, fill: '#222' }));
+      const fin = etape >= 5;
+      const dessinSporee = () => {
+        const g = svg('g', {});
+        for (let i = 0; i < 48; i++) { const a = (i / 48) * 2 * Math.PI; g.append(svg('line', { x1: 150 + Math.cos(a) * 14, y1: 85 + Math.sin(a) * 14, x2: 150 + Math.cos(a) * 58, y2: 85 + Math.sin(a) * 58, stroke: '#4a2a18', 'stroke-width': 2.2, opacity: 0.85 })); }
+        return g;
+      };
+      if (fin) s.append(dessinSporee());
+      else if (etape >= 3) s.append(svg('circle', { cx: 150, cy: 85, r: 62, fill: '#c9a27a', stroke: '#7a5232', 'stroke-width': 2 }));
+      if (etape === 4) s.append(svg('path', { d: 'M70 150 Q150 -30 230 150 Z', fill: 'rgba(200,220,240,.55)', stroke: '#6b8aa8', 'stroke-width': 2 }));
+      s.append(svg('text', { x: 150, y: 166, 'text-anchor': 'middle', 'font-size': 12, fill: '#6b6052' }, 'schéma'));
+      app.scene.append(s, liste);
+      app.outils.append(bouton('◀ Étape', () => app.montrerExperience(Math.max(0, etape - 1))), bouton('Étape suivante ▶', () => { app.montrerExperience(Math.min(5, etape + 1)); if (etape + 1 >= 5) livre.signaler('sporeeFinie'); }, { classe: 'principal' }));
+    };
+    return app;
+  },
+  pages: [
+    {
+      chapitre: 'Combien', titre: 'Une usine à spores',
+      texte: `<p>Sous le chapeau d'un champignon, il y a des <span class="mot" data-def="Les fines lames sous le chapeau, comme les pages d'un livre.">lamelles</span>. Sur ces lamelles, des millions de petites cellules en forme de massue, les <span class="mot" data-def="Mot savant : la cellule qui fabrique les spores chez les champignons à lamelles. Au pluriel : des basides.">basides</span>, fabriquent les spores.</p>
+        <p>Chaque baside porte en général <b>4 spores</b>. Et il y a des <b>millions</b> de basides sous un chapeau : certains champignons à lamelles libèrent des <b>milliards</b> de spores !</p>
+        <p>Une spore est minuscule : de <b>3 à 20 micromètres</b> (millièmes de millimètre). Il faut un microscope pour en voir une seule.</p>
+        <p>Petit clin d'œil : le champignon de Paris porte en général <b>2 spores</b> par baside, d'où son nom latin <i>bisporus</i> (« deux spores »).</p>
+        ${RAPPEL}`,
+      entree(app) { app.montrerUsine(); },
+    },
+    {
+      chapitre: 'Combien', titre: 'Des milliards de milliards',
+      texte: `<p>Des scientifiques ont compté (en échantillons, puis en calculant) :</p>
+        <ul><li>un <b>ganoderme</b> (un champignon dur qui pousse sur les arbres) peut lâcher <b>4,65 milliards</b> de spores en <b>24 heures</b>… sur un petit carré de <b>10 cm sur 10 cm</b> de son dessous !</li>
+        <li>une <b>vesse-de-loup géante</b> fabrique environ <b>5 000 milliards</b> de spores.</li></ul>
+        <button class="montre" data-action="ganoderme">Montre-moi combien de temps pour les compter</button>
+        <button class="montre" data-action="vesse">Et pour la vesse-de-loup ?</button>
+        ${RAPPEL}`,
+      entree(app) { app.montrerCompte('ganoderme'); },
+      actions: { ganoderme(app) { app.montrerCompte('ganoderme'); }, vesse(app) { app.montrerCompte('vesse'); } },
+    },
+    {
+      chapitre: 'Le voyage', titre: 'Le voyage dans le vent',
+      texte: `<p>Une spore est si légère qu'elle flotte dans l'air. Le <b>vent</b> est le moyen de voyage le plus courant des spores.</p>
+        <ul><li>Les spores partent surtout quand l'air est <b>humide</b>, la nuit ou avant l'aube.</li>
+        <li>Le vent peut porter des spores à travers un continent, et même <b>d'un continent à l'autre</b> : c'est comme cela que certaines maladies des plantes voyagent.</li>
+        <li>On a trouvé dans l'air environ <b>40 000</b> sortes de champignons !</li></ul>
+        <button class="montre" data-action="tempete">Montre-moi avec un grand vent</button>
+        <p>Dans le schéma, la plupart des spores retombent près du champignon ; quelques-unes, emportées très haut, partent très loin.</p>
+        ${RAPPEL}`,
+      entree(app) { app.montrerVent(2); },
+      sortie(app) { app.stopVent(); },
+      actions: { tempete(app) { app.montrerVent(4); } },
+    },
+    {
+      chapitre: 'La chance', titre: 'Une toute petite chance',
+      texte: `<p>Pourquoi fabriquer autant de spores ? Parce que presque toutes <b>échouent</b> : elles tombent sur une pierre, sur une route, dans l'eau, il fait trop sec, ou une autre bestiole les mange.</p>
+        <p>Imaginons que chaque spore a <b>1 chance sur 1 million</b> de devenir un nouveau champignon. C'est un <b>réglage du jeu</b> : personne ne connaît la vraie valeur, elle change selon l'espèce et l'endroit.</p>
+        <p>C'est comme lancer un <a href="livre.html?l=probabilites/attendre-le-6">dé</a> géant à un million de faces pour <b>chaque</b> spore !</p>
+        <button class="montre" data-action="peu">Montre-moi avec 1 000 spores</button>
+        <div data-quand="lancer" class="cache"><p>Avec seulement 1 000 spores et 1 chance sur 1 million, il ne se passe presque jamais rien. Essaie de lancer plusieurs fois !</p></div>
+        ${RAPPEL}`,
+      entree(app) { app.montrerJeu(); app.regler(1000, 1e-6); },
+      actions: { peu(app) { app.regler(1000, 1e-6); app.lancer(); } },
+    },
+    {
+      chapitre: 'La chance', titre: 'Rare × énorme = presque sûr',
+      texte: `<p>Maintenant, garde la même chance (1 sur 1 million)… mais lâche les <b>4,65 milliards</b> de spores du ganoderme en <b>24 heures</b>.</p>
+        <button class="montre" data-action="beaucoup">Montre-moi avec 4,65 milliards de spores</button>
+        <div data-quand="lancer" class="cache"><p>Des milliers de nouveaux champignons ! Pour savoir combien en moyenne, on <b>multiplie</b> : nombre de spores × chance.</p>
+        <div class="encadre retiens">Un événement <b>très rare</b>, répété un <b>nombre énorme</b> de fois, arrive presque sûrement… et même souvent. C'est le secret des champignons (et de bien d'autres êtres vivants).</div></div>
+        <div class="encadre defi">Règle les deux curseurs pour obtenir <b>environ 1</b> nouveau champignon en moyenne. Plusieurs réglages marchent !</div>
+        ${RAPPEL}`,
+      entree(app) { app.montrerJeu(); app.regler(4.65e9, 1e-6); },
+      actions: { beaucoup(app) { app.regler(4.65e9, 1e-6); app.lancer(); } },
+      quand: {
+        lancer(d, livre) {
+          const m = d.n * d.c;
+          if (m >= 0.5 && m <= 2) { livre.reussir('un-en-moyenne'); livre.dire(`Bravo : ${nombre(d.n)} spores × 1 chance sur ${nombre(Math.round(1 / d.c))} ≈ ${nombre(m, 2)} champignon en moyenne. Parfois 0, parfois 2 : c'est le hasard !`, 'bon'); }
+        },
+      },
+    },
+    {
+      chapitre: 'L\'expérience', titre: 'Fais ta sporée (avec un adulte)',
+      texte: `<p>Tu peux voir des milliards de spores <b>en vrai</b>, en toute sécurité, avec un <b>adulte</b> : c'est la <span class="mot" data-def="L'empreinte laissée par les spores qui tombent d'un chapeau posé sur du papier.">sporée</span>.</p>
+        <p>On utilise un <b>champignon de Paris acheté au magasin</b> (bien ouvert, avec des lamelles brunes) : pas un champignon cueilli dehors.</p>
+        <p>On pose le chapeau à plat sur du papier, sous un bol, pendant quelques heures (souvent toute une nuit). Suis les étapes dans l'appli.</p>
+        <div class="encadre attention">Gants (ou mains lavées avant et après), jamais à la bouche, et on jette le chapeau à la fin.</div>
+        ${RAPPEL}`,
+      entree(app) { app.montrerExperience(0); },
+    },
+    {
+      chapitre: 'L\'expérience', titre: 'Qu\'observer ?',
+      texte: `<p>Quand tu soulèves le chapeau :</p>
+        <ul><li><b>La couleur</b> : la sporée du champignon de Paris est <b>brun foncé</b> (elle se voit mieux sur la partie blanche). Les sporées peuvent être blanches, roses, brunes, brun-violet ou noires ; les blanches sont les plus nombreuses. Celle de l'amanite phalloïde est blanche.</li>
+        <li><b>Le dessin</b> : des traits qui partent du centre, comme les rayons d'une roue. Chaque trait est l'ombre d'une lamelle !</li>
+        <li><b>La quantité</b> : cette poudre, ce sont des <b>milliards</b> de spores. Chacune est invisible, mais ensemble elles font une tache.</li></ul>
+        <div class="encadre attention">Les spécialistes utilisent la couleur de la sporée comme un indice parmi beaucoup d'autres. Mais même la sporée ne suffit pas à reconnaître un champignon : elle ne dit jamais s'il se mange.</div>
+        <button class="montre" data-action="resultat">Montre-moi le résultat</button>
+        ${RAPPEL}`,
+      entree(app) { app.montrerExperience(5); },
+      actions: { resultat(app) { app.montrerExperience(5); } },
+    },
+  ],
+};

@@ -1,0 +1,79 @@
+{
+ "amanite-phalloide": {
+  "fichier": "amanite-phalloide.jpg",
+  "auteur": "Archenzo",
+  "licence": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Amanita_phalloides_1.JPG",
+  "article": "Amanita phalloides"
+ },
+ "rond-sorciere": {
+  "fichier": "rond-sorciere.jpg",
+  "auteur": "User:Mrs skippy",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Fairy_ring_on_a_suburban_lawn_100_1851.jpg",
+  "article": "Fairy ring"
+ },
+ "fourmi-zombie": {
+  "fichier": "fourmi-zombie.jpg",
+  "auteur": "David P. Hughes, Maj-Britt Pontoppidan",
+  "licence": "CC BY 2.5",
+  "url": "https://commons.wikimedia.org/wiki/File:Ophiocordyceps_unilateralis.png",
+  "article": "Ophiocordyceps unilateralis"
+ },
+ "mycelium": {
+  "fichier": "mycelium.jpg",
+  "auteur": "The original uploader was Lex vB at Dutch Wikipedia.",
+  "licence": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Mushroom%27s_roots_(myc%C3%A9lium).jpg",
+  "article": "Mycelium"
+ },
+ "sporee": {
+  "fichier": "sporee.jpg",
+  "auteur": "Marshman at English Wikipedia / Eric Guinther",
+  "licence": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Spore_print.jpg",
+  "article": "Spore print"
+ },
+ "armillaire": {
+  "fichier": "armillaire.jpg",
+  "auteur": "W.J.Pilsak (Walter J. Pilsak, Waldsassen) at de.wikipedia",
+  "licence": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Armillaria_ostoyae.jpg",
+  "article": "Armillaria ostoyae"
+ },
+ "marasme": {
+  "fichier": "marasme.jpg",
+  "auteur": "Alan Rockefeller",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Michigan_Marasmius_oreades.jpg",
+  "article": "Marasmius oreades"
+ },
+ "vesse-geante": {
+  "fichier": "vesse-geante.jpg",
+  "auteur": "The original uploader was Sulfur at English Wikipedia.",
+  "licence": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Giant_Puffball.jpg",
+  "article": "Calvatia gigantea"
+ },
+ "ganoderme": {
+  "fichier": "ganoderme.jpg",
+  "auteur": "George Chernilevsky",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Ganoderma_applanatum_2010_G1.jpg",
+  "article": "Ganoderma applanatum"
+ },
+ "beauveria": {
+  "fichier": "beauveria.jpg",
+  "auteur": "Stefan Jaronski",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Beauveria.jpg",
+  "article": "Beauveria bassiana"
+ },
+ "bois-pourri": {
+  "fichier": "bois-pourri.jpg",
+  "auteur": "Mätes II.",
+  "licence": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Braunfaeule_Holz_FI20070208.jpg",
+  "article": "Wood-decay fungus"
+ }
+}

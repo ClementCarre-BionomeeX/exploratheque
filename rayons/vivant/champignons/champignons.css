@@ -1,1 +1,77 @@
-/* Styles de la planche champignons */
+/* Styles de la planche champignons (préfixe ch-) */
+:root {
+  --ch-terre: #5a3a22;
+  --ch-terre-claire: #8a6142;
+  --ch-sol: #6b4a2e;
+  --ch-mycelium: #f4ecd8;
+  --ch-sucre: #e8b923;
+  --ch-eau: #3a8fd6;
+  --ch-herbe: #5c9a3c;
+  --ch-herbe-fonce: #2f6a22;
+  --ch-danger: #b3261e;
+}
+.ch-appli { display: flex; flex-direction: column; gap: .5em; }
+.ch-securite {
+  display: flex; gap: .5em; align-items: flex-start; background: var(--erreur-doux); border: 2px solid var(--ch-danger);
+  border-radius: 10px; padding: .35em .6em; font-size: .9em; line-height: 1.35;
+}
+.ch-securite .ch-main { font-size: 1.4em; line-height: 1; }
+.ch-rappel { background: var(--erreur-doux); border-left: 5px solid var(--ch-danger); border-radius: 8px; padding: .3em .6em; margin: .6em 0; font-size: .92em; }
+.ch-scene { position: relative; }
+.ch-outils { margin: .2em 0; }
+.ch-outils:empty { display: none; }
+.ch-info { min-height: 1.4em; }
+.ch-appli .pastille { display: inline-block; padding: .1em .55em; margin: .1em .2em .1em 0; border-radius: 999px; background: var(--papier-ombre); font-weight: 700; font-size: .92em; }
+.ch-appli .pastille.bon { background: var(--bon-doux); color: #1d5c39; }
+.ch-appli .pastille.attention { background: var(--attention-doux); color: #8a5000; }
+.ch-appli .pastille.erreur { background: var(--erreur-doux); color: var(--ch-danger); }
+.ch-photo { margin: .4em 0; max-width: 520px; }
+.ch-photo img { max-width: 100%; max-height: 44vh; width: auto; height: auto; border-radius: 10px; display: block; box-shadow: var(--ombre); }
+.ch-photo figcaption { font-size: .9em; color: var(--encre-douce); margin-top: .25em; }
+.ch-credit { display: block; font-size: .8em; opacity: .85; }
+.ch-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6em; }
+.ch-photos .ch-photo { max-width: none; }
+.ch-carte { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .5em .7em; }
+.ch-grille-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .5em; }
+.ch-mythe { text-align: left; min-height: 84px; display: flex; flex-direction: column; gap: .2em; align-items: flex-start; font-weight: 600; }
+.ch-mythe .ch-verdict { font-weight: 800; color: var(--ch-danger); }
+.ch-mythe.retourne { background: var(--erreur-doux); border-color: var(--ch-danger); box-shadow: 0 2px 0 var(--ch-danger); }
+.ch-mythe small { font-weight: 600; color: var(--encre); }
+.ch-gestes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .5em; }
+.ch-geste { background: #fff; border: 2px solid var(--bon); border-radius: 12px; padding: .5em .7em; }
+.ch-geste b { display: block; font-family: var(--police-titre); font-size: 1.1em; color: #1d5c39; }
+.ch-numeros { display: flex; flex-wrap: wrap; gap: .6em; }
+.ch-numero { flex: 1 1 160px; text-align: center; border-radius: 14px; padding: .4em .6em; background: #fff; border: 3px solid var(--ch-danger); }
+.ch-numero .ch-gros { font-family: var(--police-titre); font-size: 2.6rem; font-weight: 800; color: var(--ch-danger); line-height: 1.05; display: block; }
+.ch-situation { display: flex; flex-direction: column; gap: .4em; }
+.ch-choix { display: flex; flex-direction: column; gap: .35em; }
+.ch-choix button { text-align: left; }
+.ch-choix button.bon { background: var(--bon-doux); border-color: var(--bon); box-shadow: 0 2px 0 var(--bon); }
+.ch-choix button.faux { background: var(--erreur-doux); border-color: var(--ch-danger); box-shadow: 0 2px 0 var(--ch-danger); }
+
+/* ---- Toiles (canvas / svg) ---- */
+.ch-toile { width: 100%; display: block; border-radius: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ch-toile.sol { background: var(--ch-sol); }
+.ch-legende { display: flex; flex-wrap: wrap; gap: .3em .9em; font-size: .88em; color: var(--encre-douce); margin: .2em 0; }
+.ch-legende i { display: inline-block; width: .9em; height: .9em; border-radius: 50%; vertical-align: -.1em; margin-right: .25em; }
+.ch-modes button { min-width: 44px; }
+.ch-jauge { height: 18px; border-radius: 9px; background: var(--papier-ombre); overflow: hidden; border: 1px solid var(--trait); }
+.ch-jauge > span { display: block; height: 100%; background: var(--bon); transition: width .3s; }
+.ch-compteur { font-family: var(--police-titre); font-size: 1.5rem; font-weight: 800; color: var(--ch-terre); }
+.ch-etapes { counter-reset: etape; list-style: none; padding: 0; margin: 0; display: grid; gap: .4em; }
+.ch-etapes li { counter-increment: etape; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .4em .6em .4em 2.6em; position: relative; }
+.ch-etapes li::before { content: counter(etape); position: absolute; left: .5em; top: .35em; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--ch-terre); color: #fff; font-weight: 800; text-align: center; line-height: 1.6em; }
+.ch-etapes li.ici { border-color: var(--accent); background: var(--accent-doux); }
+.ch-arbre text { font-family: var(--police-texte); font-weight: 700; }
+.ch-arbre .case-vide { fill: #fff; stroke: var(--accent); stroke-dasharray: 5 4; stroke-width: 2.5; cursor: pointer; }
+.ch-arbre .case-vide:hover { fill: var(--accent-doux); }
+.ch-tableau { border-collapse: collapse; width: 100%; font-size: .93em; background: #fff; }
+.ch-tableau th, .ch-tableau td { border: 1px solid var(--trait); padding: .3em .45em; text-align: center; }
+.ch-tableau th:first-child, .ch-tableau td:first-child { text-align: left; }
+.ch-tableau td.oui { background: var(--bon-doux); }
+.ch-tableau td.non { background: #f4efe4; color: var(--encre-douce); }
+.ch-tableau button { min-height: 34px; padding: .05em .5em; }
+.ch-glissiere { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
+.ch-glissiere input[type="range"] { flex: 1 1 200px; }
+svg.ch-toile { max-height: 40vh; }
+canvas.ch-toile:not(.sol) { max-width: min(100%, 80vh); margin: 0 auto; }
