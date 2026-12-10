@@ -78,3 +78,8 @@ Un même module peut servir à plusieurs livres : `livre.html?l=atomes/element&z
 - Gros boutons (au moins 40 px de haut), tout se fait au doigt (pas de survol obligatoire, pas de clic droit).
 - Tester chaque livre : `python3 -m http.server` à la racine, puis
   `node tests/verif.cjs "http://127.0.0.1:PORT/livre.html?l=rayon/id" capture.png 1280 800` → doit dire « aucune erreur ».
+
+## Exemples adaptés à un enfant de 10 ans (règle de Clément, 10/12)
+Pas d'exemples morbides ni anxiogènes : ni morts, ni noyades, ni accidents, ni maladies graves mis en avant.
+Préférer des exemples gais et concrets (glaces et coups de soleil, grands pieds et lecture, scarabées dorés…).
+Une histoire vraie qui touche à la maladie (Semmelweis, l'ulcère) se raconte sobrement, sans chiffres de décès en avant.
