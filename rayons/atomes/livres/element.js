@@ -130,7 +130,7 @@ function thermometre(e, livre) {
   });
   // graduations
   for (const c of PALIERS) {
-    racine.append(svg('line', { x1: x(c + 273.15), x2: x(c + 273.15), y1: yB + hB + 24, y2: yB + hB + 30, stroke: '#8a7d6a', 'stroke-width': 1.5 }));
+    racine.append(svg('line', { x1: x(c + 273.15), x2: x(c + 273.15), y1: H - 20, y2: H - 14, stroke: '#8a7d6a', 'stroke-width': 1.5 }));
     racine.append(svg('text', { x: x(c + 273.15), y: H - 2, 'text-anchor': c === PALIERS[0] ? 'start' : c === PALIERS[PALIERS.length - 1] ? 'end' : 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#6b6052' }, `${nombre(Math.round(c))} °C`));
   }
   // curseur

@@ -93,6 +93,7 @@ export default {
           <li>Pas de barre bleue sous 3 et au-dessus de 18 : avec 3D6, c'est <b>impossible</b> (au moins 1 + 1 + 1 = 3, au plus 6 + 6 + 6 = 18).</li>
           <li>👆 Touche une colonne : une phrase compare les deux chances.</li>
         </ol>
+        <p class="proba-note">Plus bas, « Simuler » lance vraiment les dés : la barre pleine compte nos lancers, le contour pointillé montre la chance exacte. Rappel complet sous chaque graphique, dans « ❓ Comment lire ce graphique ».</p>
         <p>Regarde : le D20 est <b style="color:${COULEURS_SERIES[0]}">tout plat</b>, 3D6 fait une <b style="color:${COULEURS_SERIES[1]}">bosse</b> au milieu. Pas du tout pareil !</p>
         <button class="montre" data-action="voir">Montre-moi D20 contre 3D6</button>`,
       entree(app) { app.montrer('d20-3d6'); },
