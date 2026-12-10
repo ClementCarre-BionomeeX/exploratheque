@@ -1,0 +1,58 @@
+{
+ "id": "kruskal-exact",
+ "titre": "Les familles qui fusionnent, exactement",
+ "colonnes": 6,
+ "lignes": 6,
+ "explication": "Kruskal exactement : on tire un mur au hasard parmi <b>tous</b> les murs qui séparent deux couleurs différentes (chacun a la même chance), on le casse, et les deux familles fusionnent. Un seul bloc fait tout le travail.",
+ "blocs": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "quand_lancer",
+     "x": 20,
+     "y": 20,
+     "next": {
+      "block": {
+       "type": "pour_chaque",
+       "fields": {
+        "SORTE": "toutes"
+       },
+       "inputs": {
+        "FAIRE": {
+         "block": {
+          "type": "colorier",
+          "fields": {
+           "COMME": "nouvelle"
+          },
+          "id": "b3"
+         }
+        }
+       },
+       "next": {
+        "block": {
+         "type": "tant_que",
+         "fields": {
+          "SUJET": "grille",
+          "COND": "plusieurs-couleurs"
+         },
+         "inputs": {
+          "FAIRE": {
+           "block": {
+            "type": "casser_familles",
+            "id": "b5"
+           }
+          }
+         },
+         "id": "b4"
+        }
+       },
+       "id": "b2"
+      }
+     },
+     "id": "b1"
+    }
+   ]
+  }
+ }
+}

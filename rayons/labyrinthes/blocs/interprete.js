@@ -9,6 +9,13 @@
 //     action  la dernière action du vocabulaire commun (pour les surbrillances), ou null ;
 //             { type: 'ensemble', murs, cases, toutes } après une boucle « en même temps » (tout d'un coup)
 //     arret   (rarement) un message : le programme s'arrête gentiment ici (bloc impossible « en même temps »)
+//     ok      pour si / tant que / répéter : la condition était vraie (on entre dans l'intérieur)
+//     sous    true : une SOUS-ÉTAPE d'une boucle « en même temps » (seulement pour regarder : rien ne change,
+//             elle ne compte pas comme une étape) ; sousEtape / sousEtapes = k / combien ;
+//             action = { type: 'ensemble-sous', cases, pions, fantomes } (voir toutesEnsemble)
+//   compteur (facultatif) : { tirages, utiles } que l'interprète fait avancer. Un tirage = un choix 🎲 d'une case
+//   (ou d'un mur). Il est UTILE s'il mène à un mur cassé : quand un mur casse, le dernier tirage tombé sur
+//   chacune de ses deux cases depuis le mur cassé d'avant (ou le tirage du mur) devient utile.
 //   Les actions passent par appliquerBase : le même vocabulaire que les méthodes et le juge.
 //
 //   lancer(json, colonnes, lignes, graine) : tout d'un coup, sans écran (tests, défis) ; voir plus bas.
@@ -20,7 +27,7 @@
 
 import { Plateau, appliquerBase, decrireBase, nomCase, DIRECTIONS } from '../boite/modele.js';
 import { hasardGraine } from '../../../commun/outils.js';
-import { INSTRUCTIONS, texteCondition } from './definitions.js';
+import { INSTRUCTIONS, texteCondition, texteFiltre, LIEUX_HASARD, BLOCS } from './definitions.js';
 
 /** Au-delà, on arrête : le programme tourne en rond (rien ne change sur le plateau) */
 export const MAX_SANS_CHANGEMENT = 4000;
@@ -60,7 +67,30 @@ const champ = (b, nom) => (b.fields ? b.fields[nom] : undefined);
 const DIRS = ['nord', 'est', 'sud', 'ouest'];
 const DE_LA = { nord: 'du nord', est: 'de l\'est', sud: 'du sud', ouest: 'de l\'ouest' };
 
-export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
+/** Le bloc en mots, avec ses menus (« casser le mur de l'est », « si « la case courante est au bord du nord » ») */
+export function libelle(b) {
+  const cond = champ(b, 'COND');
+  if (b.type === 'si' || b.type === 'si_sinon') return `si « ${texteCondition(cond)} »`;
+  if (b.type === 'tant_que') return `tant que « ${texteCondition(cond)} »`;
+  if (b.type === 'repeter') return `répéter ${champ(b, 'N')} fois`;
+  const def = BLOCS.find((d) => d.type === b.type);
+  if (!def) return b.type;
+  const morceaux = [];
+  for (let k = 0; def[`message${k}`] !== undefined; k++) {
+    const args = def[`args${k}`] || [];
+    morceaux.push(def[`message${k}`].replace(/%(\d)/g, (_, i) => {
+      const a = args[Number(i) - 1];
+      if (!a || a.type !== 'field_dropdown') return '';
+      const v = champ(b, a.name);
+      if (a.name === 'FILTRE') return LIEUX_HASARD.has(champ(b, 'LIEU')) && v && v !== 'tout' ? texteFiltre(v) : '';
+      const o = a.options.find((x) => x[1] === v) || a.options[0];
+      return o[0];
+    }).replace('↳', ''));
+  }
+  return morceaux.map((x) => x.trim()).filter(Boolean).join(' ');
+}
+
+export function* executer(json, plateau, { aleatoire = Math.random, compteur = null } = {}) {
   // p et lab changent seulement pendant une boucle « en même temps » : chaque case travaille sur sa copie de la photo
   let p = plateau;
   let lab = p.lab;
@@ -72,6 +102,9 @@ export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
   let tirages = [];        // les hasards tirés pendant le bloc en cours (pour le texte)
   let change = false;
   let action = null;
+  const cpt = compteur || { tirages: 0, utiles: 0 };
+  let recents = [];        // les tirages depuis le dernier mur cassé : { c, utile }
+  let sansCompter = false; // (le « tout d'un coup » d'une boucle en même temps : déjà compté case par case)
 
   function estCase(c) { return Number.isInteger(c) && c >= 0 && c < lab.n; }
   const ici = () => (estCase(p.courante) ? p.courante : null);
@@ -79,13 +112,21 @@ export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
   function faire(a) {
     const photo = () => JSON.stringify([p.courante, a.type === 'casser' || a.type === 'fermer' ? lab.ouvert(a.a, a.b) : null, p.visitees.size, p.pile.length, p.liste.length, a.type === 'colorier' ? p.couleurs[a.c] : null]);
     const x = photo();
+    const fermeAvant = a.type === 'casser' && !lab.ouvert(a.a, a.b);
     appliquerBase(p, a);
     if (x !== photo()) change = true;
+    if (fermeAvant && lab.ouvert(a.a, a.b) && !sansCompter) utiles(a.a, a.b);
     action = a;
   }
-  function evt(b, texte) {
+  function noterTirage(c) { const t = { c, utile: false }; cpt.tirages++; recents.push(t); return t; }
+  function rendreUtile(t) { if (t && !t.utile) { t.utile = true; cpt.utiles++; } }
+  function utiles(a, z) {
+    for (const x of [a, z]) { for (let k = recents.length - 1; k >= 0; k--) if (recents[k].c === x && !recents[k].utile) { rendreUtile(recents[k]); break; } }
+    recents = [];
+  }
+  function evt(b, texte, extra = null) {
     const t = tirages.length ? `${texte}<br>🎲 ${tirages.join(' ; ')}` : texte;
-    const e = { id: b.id, texte: t, change, action };
+    const e = { id: b.id, texte: t, change, action, ...(extra || {}) };
     tirages = []; change = false; action = null;
     return e;
   }
@@ -105,25 +146,39 @@ export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
     return v;
   }
   function tirer(liste, quoi) {
-    if (!liste.length) { tirages.push(`${quoi} : il n'y en a aucun, donc <i>rien</i>`); return null; }
+    if (!liste.length) { noterTirage(null); tirages.push(`${quoi} : il n'y en a aucun, donc <i>rien</i>`); return null; }
     const c = hasard(liste);
+    noterTirage(c);
     tirages.push(liste.length > 1 ? `${quoi} : tiré au hasard parmi ${liste.length} → ${nom(c)}` : `${quoi} : un seul possible → ${nom(c)}`);
     return c;
   }
   const toutes = () => Array.from({ length: lab.n }, (_, i) => i);
-  function lieu(v) {
+  /** Le filtre d'un tirage (deuxième menu) : la case x va-t-elle bien ? (lu sur le plateau, donc sur la photo « en même temps ») */
+  function accepte(x, f) {
+    switch (f) {
+      case 'voisin-autre-couleur': return lab.voisins(x).some((y) => !memeCouleur(x, y.c));
+      case 'autre-couleur': return !memeCouleur(x, ici());
+      case 'non-visitee': return !p.visitees.has(x);
+      case 'visitee': return p.visitees.has(x);
+      case 'voisin-non-visite': return lab.voisins(x).some((y) => !p.visitees.has(y.c));
+      default: return true;
+    }
+  }
+  function lieu(v, filtre = 'tout') {
     const c = ici();
     if (DIRS.includes(v)) return c === null ? null : lab.voisin(c, v);
+    const f = filtre && filtre !== 'tout' ? filtre : null;
+    const tirerF = (liste, quoi) => (f ? tirer(liste.filter((x) => accepte(x, f)), `${quoi} ${texteFiltre(f)}`) : tirer(liste, quoi));
     switch (v) {
       case 'depart': return 0;
-      case 'hasard': return tirer(toutes(), 'une case au hasard');
-      case 'voisin': return tirer(voisinsDe(c, 'tous'), 'un voisin');
-      case 'voisin-non-visite': return tirer(voisinsDe(c, 'non-visites'), 'un voisin non visité');
-      case 'voisin-visite': return tirer(voisinsDe(c, 'visites'), 'un voisin visité');
-      case 'visitee': return tirer(toutes().filter((x) => p.visitees.has(x)), 'une case visitée');
+      case 'hasard': return tirerF(toutes(), 'une case au hasard');
+      case 'voisin': return tirerF(voisinsDe(c, 'tous'), 'un voisin');
+      case 'voisin-non-visite': return tirerF(voisinsDe(c, 'non-visites'), 'un voisin non visité');
+      case 'voisin-visite': return tirerF(voisinsDe(c, 'visites'), 'un voisin visité');
+      case 'visitee': return tirerF(toutes().filter((x) => p.visitees.has(x)), 'une case visitée');
       case 'premiere-non-visitee': { const k = toutes().find((x) => !p.visitees.has(x)); return k === undefined ? null : k; }
       case 'haut-pile': return p.pile.length ? p.pile[p.pile.length - 1] : null;
-      case 'liste': return tirer(p.liste.slice(), 'une case de la liste');
+      case 'liste': return tirerF(p.liste.slice(), 'une case de la liste');
       case 'avant': return estCase(avant) ? avant : null;
       default: return null;
     }
@@ -225,7 +280,7 @@ export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
     if (ensemble && INTERDITS_ENSEMBLE[b.type]) throw new Interdit(b, INTERDITS_ENSEMBLE[b.type]);
     switch (b.type) {
       case 'aller': {
-        const c = lieu(champ(b, 'LIEU'));
+        const c = lieu(champ(b, 'LIEU'), champ(b, 'FILTRE'));
         if (c === null) { yield evt(b, rien('aller')); break; }
         deplacer(c);
         yield evt(b, `aller en ${nom(c)}`); break;
@@ -244,8 +299,25 @@ export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
         let cible; let texte;
         if (DIRS.includes(v)) { cible = c === null ? null : lab.voisin(c, v); texte = DE_LA[v]; }
         else if (v === 'avant') { cible = estCase(avant) ? avant : null; texte = 'vers la case d\'avant'; }
+        else if (v === 'voisin-autre-couleur') { cible = tirer(voisinsDe(c, 'tous').filter((x) => !memeCouleur(c, x)), 'un voisin d\'une autre couleur'); texte = 'vers un voisin d\'une autre couleur'; }
         else { cible = tirer(voisinsDe(c, v === 'voisin-visite' ? 'visites' : 'tous'), v === 'voisin-visite' ? 'un voisin visité' : 'un voisin'); texte = 'vers un voisin'; }
         yield evt(b, murVers(b, cible, type, texte)); break;
+      }
+      case 'casser_familles': {
+        // Kruskal exact : chaque mur entre deux couleurs différentes a la même chance
+        const murs = lab.murs().filter(([x, z]) => !lab.ouvert(x, z) && !memeCouleur(x, z));
+        const t = noterTirage(null);
+        if (!murs.length) { tirages.push('un mur entre deux familles différentes : il n\'y en a aucun, donc <i>rien</i>'); yield evt(b, 'casser un mur entre deux familles différentes : il n\'y en a plus, rien à faire.'); break; }
+        const [x, z] = hasard(murs);
+        tirages.push(murs.length > 1 ? `un mur entre deux familles différentes : tiré au hasard parmi ${murs.length} → ${nom(x)} | ${nom(z)}` : `un mur entre deux familles différentes : un seul possible → ${nom(x)} | ${nom(z)}`);
+        faire({ type: 'casser', a: x, b: z });
+        rendreUtile(t);
+        const ancienne = p.couleurs[z]; const nouvelle = p.couleurs[x];
+        const qui = ancienne === null ? [z] : toutes().filter((i) => p.couleurs[i] === ancienne);
+        for (const i of qui) faire({ type: 'colorier', c: i, couleur: nouvelle });
+        action = { type: 'casser', a: x, b: z };
+        yield evt(b, `casser le mur entre ${nom(x)} et ${nom(z)} : toute la famille de ${nom(z)} (${qui.length} case${qui.length > 1 ? 's' : ''}) prend la couleur de ${nom(x)}`);
+        break;
       }
       case 'marquer': { const c = ici(); if (c === null) { yield evt(b, rien('marquer')); break; } faire({ type: 'marquer', c }); yield evt(b, `marquer ${nom(c)}`); break; }
       case 'colorier': {
@@ -323,17 +395,17 @@ export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
       case 'repeter': {
         const n = Math.max(0, Math.floor(Number(champ(b, 'N'))) || 0);
         for (let k = 1; k <= n; k++) {
-          yield evt(b, `répéter : tour ${k} sur ${n}`);
+          yield evt(b, `répéter : tour ${k} sur ${n}`, { ok: true });
           if (!(yield* boucle(sous(b, 'FAIRE')))) break;
         }
-        if (!n) yield evt(b, 'répéter 0 fois : rien à faire');
+        if (!n) yield evt(b, 'répéter 0 fois : rien à faire', { ok: false });
         break;
       }
       case 'tant_que': {
         const cond = champ(b, 'COND');
         for (;;) {
           const ok = vrai(cond);
-          yield evt(b, ok ? `tant que : « ${texteCondition(cond)} », c'est <b>vrai</b>, on fait l'intérieur` : `tant que : « ${texteCondition(cond)} », c'est <b>faux</b>, la boucle s'arrête`);
+          yield evt(b, ok ? `tant que : « ${texteCondition(cond)} », c'est <b>vrai</b>, on fait l'intérieur` : `tant que : « ${texteCondition(cond)} », c'est <b>faux</b>, la boucle s'arrête`, { ok });
           if (!ok) break;
           if (!(yield* boucle(sous(b, 'FAIRE')))) break;
         }
@@ -341,13 +413,13 @@ export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
       }
       case 'si': {
         const cond = champ(b, 'COND'); const ok = vrai(cond);
-        yield evt(b, ok ? `si « ${texteCondition(cond)} » : c'est <b>vrai</b>, on fait l'intérieur` : `si « ${texteCondition(cond)} » : c'est <b>faux</b>, on passe`);
+        yield evt(b, ok ? `si « ${texteCondition(cond)} » : c'est <b>vrai</b>, on fait l'intérieur` : `si « ${texteCondition(cond)} » : c'est <b>faux</b>, on passe`, { ok });
         if (ok) yield* suite(sous(b, 'ALORS'));
         break;
       }
       case 'si_sinon': {
         const cond = champ(b, 'COND'); const ok = vrai(cond);
-        yield evt(b, ok ? `si « ${texteCondition(cond)} » : c'est <b>vrai</b>, on fait le premier morceau` : `si « ${texteCondition(cond)} » : c'est <b>faux</b>, on fait le morceau « sinon »`);
+        yield evt(b, ok ? `si « ${texteCondition(cond)} » : c'est <b>vrai</b>, on fait le premier morceau` : `si « ${texteCondition(cond)} » : c'est <b>faux</b>, on fait le morceau « sinon »`, { ok });
         yield* suite(sous(b, ok ? 'ALORS' : 'SINON'));
         break;
       }
@@ -380,6 +452,72 @@ export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
   // 3. On rassemble ce que chaque case a changé (murs, marques, couleurs) et on l'applique D'UN SEUL COUP :
   //    une seule étape. Deux cases qui veulent la même chose différemment : la dernière en lisant gagne (la bulle le dit).
   // La pile, la liste, déplacer le pion, sortir ou arrêter : arrêt gentil (voir INTERDITS_ENSEMBLE).
+  // Pour REGARDER ce qui se passe dedans (sans rien changer au résultat) : avant le « tout d'un coup », des
+  // SOUS-ÉTAPES rejouent les cases ENSEMBLE, bloc par bloc (« au pas ») : chaque bloc de l'intérieur s'allume une
+  // fois pour toutes les cases qui le font ; à un « si », les cases du oui (vert) et du sinon (orange) se séparent ;
+  // ce que chaque case veut changer apparaît en fantôme (pointillés, couleurs pâles) sur la photo, qui ne bouge pas.
+  // Les sous-étapes sont calculées APRÈS que toutes les cases ont travaillé (mêmes dés, même résultat) : comme chaque
+  // case ne regarde que la photo, l'ordre dans lequel on les regarde ne change rien.
+  const instantane = (q) => ({ passages: new Set(q.lab.passages), visitees: new Set(q.visitees), couleurs: q.couleurs.slice() });
+  function difference(x, y) {
+    const d = { murs: [], marques: [], couleurs: [] };
+    for (const k of y.passages) if (!x.passages.has(k)) d.murs.push([k, true]);
+    for (const k of x.passages) if (!y.passages.has(k)) d.murs.push([k, false]);
+    for (const v of y.visitees) if (!x.visitees.has(v)) d.marques.push(v);
+    for (let i = 0; i < y.couleurs.length; i++) if (y.couleurs[i] !== x.couleurs[i]) d.couleurs.push([i, y.couleurs[i]]);
+    return d;
+  }
+  /** Les sous-étapes « au pas » d'une boucle en même temps, à partir de ce que chaque case a fait (traces) */
+  function sousEtapes(b, corps, l, traces) {
+    const pos = new Map(l.map((c) => [c, 0]));
+    const prochain = (c) => traces.get(c)[pos.get(c)];
+    const fant = { murs: new Map(), marques: new Set(), couleurs: new Map() };
+    const liste = [];
+    const consommer = (c) => {
+      const e = prochain(c); pos.set(c, pos.get(c) + 1);
+      for (const [k, v] of e.d.murs) fant.murs.set(k, v);
+      for (const x of e.d.marques) fant.marques.add(x);
+      for (const [x, v] of e.d.couleurs) fant.couleurs.set(x, v);
+      return e;
+    };
+    const s = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+    const pousser = (x, cases, pions, texte) => liste.push({
+      id: x.id, texte, cases, pions,
+      fantomes: { murs: [...fant.murs].map(([k, v]) => { const [a, z] = k.split('-').map(Number); return { a, b: z, casse: v }; }), marques: [...fant.marques], couleurs: Object.fromEntries(fant.couleurs) },
+    });
+    const tons = (oui, non) => Object.fromEntries([...oui.map((c) => [c, 'bon']), ...non.map((c) => [c, 'attention'])]);
+    pousser(b, Object.fromEntries(l.map((c) => [c, 'choix'])), l.slice(), `📸 On prend une <b>photo</b> du plateau. Les ${l.length} cases vont faire l'intérieur <b>toutes ensemble</b>, bloc par bloc, chacune sur la photo (un pion pâle dans chaque case).`);
+    function rejouer(chaine, cellules) {
+      for (let x = chaine; x; x = x.next ? x.next.block : null) {
+        if (x.enabled === false) continue;
+        const ici = cellules.filter((c) => { const e = prochain(c); return e && e.id === x.id; });
+        if (!ici.length) continue;
+        if (x.type === 'si' || x.type === 'si_sinon') {
+          const oui = []; const non = [];
+          for (const c of ici) (consommer(c).ok ? oui : non).push(c);
+          pousser(x, tons(oui, non), ici, `${libelle(x)} : <b>vrai</b> pour ${s(oui.length, 'case')} (en vert), <b>faux</b> pour ${s(non.length, 'case')} (en orange).${x.type === 'si_sinon' ? ' Les vertes font le premier morceau, puis les orange le morceau « sinon ».' : ''}`);
+          rejouer(sous(x, 'ALORS'), oui);
+          if (x.type === 'si_sinon') rejouer(sous(x, 'SINON'), non);
+        } else if (x.type === 'tant_que' || x.type === 'repeter') {
+          let actifs = ici; let tour = 0;
+          while (actifs.length) {
+            tour++;
+            const oui = []; const non = [];
+            for (const c of actifs) (consommer(c).ok ? oui : non).push(c);
+            pousser(x, tons(oui, non), actifs, `${libelle(x)}, tour ${tour} : on continue pour ${s(oui.length, 'case')} (en vert)${non.length ? `, ${s(non.length, 'case')} (en orange) ${non.length > 1 ? 'ont' : 'a'} fini` : ''}.`);
+            rejouer(sous(x, 'FAIRE'), oui);
+            actifs = oui.filter((c) => { const e = prochain(c); return e && e.id === x.id; });
+          }
+        } else {
+          for (const c of ici) consommer(c);
+          pousser(x, Object.fromEntries(ici.map((c) => [c, 'choix'])), ici, `« ${libelle(x)} » : ${ici.length > 1 ? `les ${ici.length} cases allumées le font en même temps, chacune sur la photo. Ce qu'elles veulent changer` : 'une seule case le fait, sur la photo. Ce qu\'elle veut changer'} est noté en <b>pointillés</b> : rien n'est encore vraiment changé.`);
+        }
+      }
+    }
+    rejouer(corps, l);
+    return liste;
+  }
+
   function* toutesEnsemble(b, l) {
     const reel = p; const photo = p.copie(); const avantPhoto = avant;
     const voulu = new Map(); // clé → { v, c } : ce qui sera changé, et par quelle case
@@ -391,17 +529,22 @@ export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
       voulu.set(cle, { v, c });
     };
     let des = 0;
+    const traces = new Map(); // case → ce qu'elle a fait, bloc par bloc : [{ id, ok, d }]
     const tirer0 = aleatoire;
     aleatoire = () => { des++; return tirer0(); };
     try {
       for (const c of l) {
         const q = photo.copie(); q.courante = c;
         p = q; lab = q.lab; avant = avantPhoto; ensemble++;
+        const trace = []; traces.set(c, trace);
         try {
           const g = suite(corps);
-          let n = 0;
+          let n = 0; let avantBloc = instantane(q);
           for (let r = g.next(); !r.done; r = g.next()) {
             if (++n > MAX_SANS_CHANGEMENT) throw new Interdit(b, `dans la case ${nom(c)}, l'intérieur ne finit pas (une boucle « tant que » attend quelque chose qui n'arrive jamais ?)`);
+            const apres = instantane(q);
+            trace.push({ id: r.value.id, ok: r.value.ok, d: difference(avantBloc, apres) });
+            avantBloc = apres;
           }
         } finally { ensemble--; }
         // ce que cette case a changé, par rapport à la photo
@@ -420,8 +563,16 @@ export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
       yield { id: e.b.id, texte: message, change: false, action: null, arret: message };
       throw new Arret();
     }
-    p = reel; lab = reel.lab; aleatoire = tirer0; tirages = [];
+    p = reel; lab = reel.lab; aleatoire = tirer0; tirages = []; avant = avantPhoto;
+    // les sous-étapes, pour regarder (rien ne change sur le plateau)
+    const vues = sousEtapes(b, corps, l, traces);
+    for (let k = 0; k < vues.length; k++) {
+      const v = vues[k];
+      yield { id: v.id, texte: `<b>En même temps</b>, sous-étape ${k + 1}/${vues.length} : ${v.texte}`, change: false, sous: true, sousEtape: k + 1, sousEtapes: vues.length,
+        action: { type: 'ensemble-sous', cases: v.cases, pions: v.pions, fantomes: v.fantomes } };
+    }
     // tout d'un seul coup
+    sansCompter = true;
     const murs = []; const cases = {}; let casses = 0; let poses = 0; let marques = 0; let colories = 0;
     for (const [cle, { v }] of voulu) {
       const genre = cle[0]; const reste = cle.slice(1);
@@ -438,6 +589,7 @@ export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
         cases[x] = conflits.has(cle) ? 'erreur' : 'choix';
       }
     }
+    sansCompter = false;
     const derniere = l[l.length - 1];
     avant = avantPhoto; p.courante = derniere;
     action = { type: 'ensemble', murs, cases, toutes: l.slice() };
@@ -477,23 +629,25 @@ export function versOuest(lab, action) {
 
 /**
  * Tout le programme d'un coup, sans écran.
- * Renvoie { plateau, fin: 'fini' | 'tourne-en-rond' | 'trop-long' | 'sans-depart' | 'arret', etapes, ouest: [[de, vers], …], message? }
+ * Renvoie { plateau, fin: 'fini' | 'tourne-en-rond' | 'trop-long' | 'sans-depart' | 'arret', etapes, ouest: [[de, vers], …], message?, compteur: { tirages, utiles } }
  * ('arret' : un bloc interdit dans une boucle « en même temps » ; message = l'explication)
  */
 export function lancer(json, colonnes, lignes, graine = 1, { max = MAX_ETAPES, maxSansChangement = MAX_SANS_CHANGEMENT } = {}) {
   const p = plateauDepart(colonnes, lignes);
   if (!chapeaux(json).length) return { plateau: p, fin: 'sans-depart', etapes: 0, ouest: [] };
-  const gen = executer(json, p, { aleatoire: hasardGraine(graine) });
+  const compteur = { tirages: 0, utiles: 0 };
+  const gen = executer(json, p, { aleatoire: hasardGraine(graine), compteur });
   let etapes = 0; let calme = 0; const ouest = [];
   for (;;) {
     const r = gen.next();
-    if (r.done) return { plateau: p, fin: 'fini', etapes, ouest };
+    if (r.done) return { plateau: p, fin: 'fini', etapes, ouest, compteur };
+    if (r.value.sous) continue; // les sous-étapes « en même temps » servent seulement à regarder
     etapes++;
-    if (r.value.arret) return { plateau: p, fin: 'arret', message: r.value.arret, etapes, ouest };
+    if (r.value.arret) return { plateau: p, fin: 'arret', message: r.value.arret, etapes, ouest, compteur };
     calme = r.value.change ? 0 : calme + 1;
     if (versOuest(p.lab, r.value.action)) ouest.push([r.value.action.depuis, r.value.action.c]);
-    if (calme > maxSansChangement) return { plateau: p, fin: 'tourne-en-rond', etapes, ouest };
-    if (etapes > max) return { plateau: p, fin: 'trop-long', etapes, ouest };
+    if (calme > maxSansChangement) return { plateau: p, fin: 'tourne-en-rond', etapes, ouest, compteur };
+    if (etapes > max) return { plateau: p, fin: 'trop-long', etapes, ouest, compteur };
   }
 }
 

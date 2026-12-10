@@ -9,6 +9,7 @@ import { lancer, compterInstructions, chapeaux } from '../blocs/interprete.js';
 import { estAJour, migrer } from '../blocs/migrer.js';
 import { analyser, nomCase } from '../boite/modele.js';
 import { SOURCES } from '../blocs/programmes/sources.js';
+import { comparerFamilles, texteComparaison, FOIS } from '../blocs/comparer.js';
 
 const {
   pourChaque, pourChaqueEnsemble, aller, casser, repeter, marquer, avancer, tantQue, siSinon, colorier, empiler, depiler,
@@ -65,6 +66,10 @@ const PETITS = {
   grandirUnParUn: { titre: 'Grandir depuis A1, case par case', taille: [5, 5], prog: () => grandir(pourChaque) },
   grandirEnsemble: { titre: 'Grandir depuis A1, en même temps', taille: [5, 5], vitesse: 2, prog: () => grandir(pourChaqueEnsemble) },
   serpentinEnsemble: { titre: 'Le serpentin, en même temps', taille: [5, 5], vitesse: 2, prog: () => enMemeTemps('sidewinder') },
+  // « Aller plus vite » : les familles qui fusionnent en trois versions (vitesse rapide imposée : il y a beaucoup de tirages)
+  familleNaif: { titre: 'Les familles, hasard naïf', taille: [6, 6], vitesseFixe: 5, prog: () => programme(SOURCES.find((x) => x.id === 'kruskal').instructions()) },
+  familleFiltre: { titre: 'Les familles, hasard filtré', taille: [6, 6], vitesseFixe: 5, prog: () => programme(SOURCES.find((x) => x.id === 'kruskal-filtre').instructions()) },
+  familleExact: { titre: 'Les familles, Kruskal exact', taille: [6, 6], vitesseFixe: 5, prog: () => programme(SOURCES.find((x) => x.id === 'kruskal-exact').instructions()) },
   // Défi 3 : la promenade au hasard… qui casse même quand la case est déjà visitée
   boucles: { titre: 'Programme à réparer', taille: [5, 5], prog: () => programme([
     aller('depart'), marquer(),
@@ -78,7 +83,21 @@ const PETITS = {
 function chargerPetit(app, livre, cle, lire = true) {
   const p = PETITS[cle];
   app.atelier.charger(p.prog(), { colonnes: p.taille[0], lignes: p.taille[1] });
-  if (lire) { app.atelier.vitesse(Math.min(Number(livre.lire('vitesse', 3)) || 3, p.vitesse || 4)); app.atelier.lecture(); }
+  if (lire) { app.atelier.vitesse(p.vitesseFixe || Math.min(Number(livre.lire('vitesse', 3)) || 3, p.vitesse || 4)); app.atelier.lecture(); }
+}
+
+// ---------- « Lancer 200 fois » : les trois versions des familles, mesurées ----------
+async function lancer200(app, livre, bouton) {
+  if (app.compare) return;
+  app.compare = true;
+  if (bouton) bouton.disabled = true;
+  const c = 8; const l = 8;
+  try {
+    livre.dire(`Je fabrique ${FOIS} labyrinthes ${c} × ${l} avec chaque version…`);
+    const r = await comparerFamilles({ fois: FOIS, colonnes: c, lignes: l, surProgres: (f, t) => livre.dire(`Je fabrique ${FOIS} labyrinthes ${c} × ${l} avec chaque version… ${Math.round((100 * f) / t)} %`) });
+    livre.dire(texteComparaison(r, c, l, FOIS), 'bon');
+    livre.signaler('compare', r);
+  } finally { app.compare = false; if (bouton) bouton.disabled = false; }
 }
 
 // ---------- Les vérifications des défis ----------
@@ -286,7 +305,9 @@ export default {
           <li>chaque case regarde <b>cette photo</b> (jamais ce que les autres sont en train de faire), avec le pion chez elle, et fait l'intérieur : elle <b>note</b> ce qu'elle veut changer (casser un mur, marquer, colorier) ; si l'intérieur a un 🎲, chaque case lance le sien ;</li>
           <li>puis <b>tous les changements arrivent d'un seul coup</b> : un éclair sur le plateau, et toute la boucle ne compte que pour <b>une seule étape</b>.</li>
         </ol>
-        <p>${montre('arbreEnsemble', 'Montre-moi l\'arbre binaire, tout d\'un coup')} Ce sont <b>exactement les mêmes blocs</b> que l'arbre binaire, avec la case cochée : tout le labyrinthe apparaît en un éclair. Avec ⏭ Pas à pas, deux appuis suffisent (🏁, puis la boucle) ! ${montre('arbreUnParUn', 'Compare : case par case')}</p>
+        <p>${montre('arbreEnsemble', 'Montre-moi l\'arbre binaire, tout d\'un coup')} Ce sont <b>exactement les mêmes blocs</b> que l'arbre binaire, avec la case cochée : tout le labyrinthe apparaît en un éclair. ${montre('arbreUnParUn', 'Compare : case par case')}</p>
+        <p><b>Regarder dedans</b> : avant l'éclair, les cases avancent <b>au pas, toutes ensemble</b>, bloc par bloc (ce sont des <i>sous-étapes</i>, pour regarder). Chaque bloc de l'intérieur s'allume <b>une seule fois</b> pour toutes les cases qui le font, avec un pion pâle dans chacune. À un <b>si</b>, les cases se séparent : en <b>vert</b> celles pour qui c'est vrai, en <b>orange</b> les autres. Ce que chaque case veut changer est dessiné en <b>pointillés</b> sur la photo : rien n'est encore fait, et personne ne regarde les pointillés des autres. Puis l'éclair fait tout. Avec ⏭ Pas à pas, tu vois chaque sous-étape ; le bouton <b>⏭ tout le bloc</b> saute directement à l'éclair.</p>
+        <p class="encadre">On pourrait aussi regarder les cases une par une, dans n'importe quel ordre : comme chacune ne regarde que la <b>même photo</b>, l'ordre ne change rien au résultat.</p>
         <div class="encadre"><b>Pourquoi est-il quand même parfait ?</b> Dans l'arbre binaire, chaque case ne décide que pour <b>ses</b> murs à elle : celui du nord ou celui de l'est (c'est « chaque case a sa flèche », dans <a href="livre.html?l=labyrinthes/arbre-binaire">le livre de l'arbre binaire</a>). Elle n'a besoin de savoir ni ce que les autres ont cassé, ni dans quel ordre. Le résultat est donc le même, qu'on le fasse une case après l'autre ou toutes ensemble. Avec le même hasard, c'est même <b>exactement</b> le même labyrinthe.</div>
         <p>Les ordinateurs savent faire ça : une carte graphique a des milliers de petits calculateurs qui travaillent <b>en même temps</b>, chacun sur son petit bout d'image.</p>`,
       actions: {
@@ -306,6 +327,34 @@ export default {
         grandirEnsemble: (app, livre) => chargerPetit(app, livre, 'grandirEnsemble'),
         serpentinEnsemble: (app, livre) => chargerPetit(app, livre, 'serpentinEnsemble'),
       },
+    },
+    {
+      chapitre: 'Aller plus vite', titre: 'Les familles, en différence',
+      texte: `<p>Dans <b>les familles qui fusionnent</b>, on tire une case au hasard, puis un de ses voisins. Même couleur ? On garde le mur : ce <b>tirage</b> 🎲 n'a servi à rien. À la fin, les familles sont grandes et presque tous les tirages tombent dans une même famille.</p>
+        <p>Regarde le compteur sous le plateau : <b>🎲 tirages</b> (les cases tirées au sort) et <b>utiles</b> (celles qui ont mené à un mur cassé).</p>
+        <p>${montre('familleNaif', 'Montre-moi le hasard naïf')} Vers la fin, le compteur des tirages s'emballe, celui des utiles avance à peine.</p>
+        <p>Les blocs <b>aller en … 🎲</b> ont une deuxième ligne <b>↳</b> : parmi quelles cases on tire. Avec <b>↳ qui a un voisin d'une autre couleur</b>, puis <b>aller en un voisin 🎲 ↳ d'une autre couleur que la case courante</b>, chaque tirage casse un mur : plus besoin du « si » !</p>
+        <p>${montre('familleFiltre', 'Montre-moi le hasard filtré')}</p>
+        <p>Et le bloc <b>casser un mur au hasard 🎲 entre deux familles différentes</b> fait tout d'un coup : il tire directement un mur parmi ceux qui séparent deux couleurs.</p>
+        <p>${montre('familleExact', 'Montre-moi Kruskal exact')}</p>
+        <div class="encadre">Les trois font <b>toujours</b> un labyrinthe parfait : chaque mur cassé sépare deux familles différentes, qui fusionnent. Mais… font-elles <b>les mêmes</b> labyrinthes ? Page suivante !</div>`,
+      actions: {
+        familleNaif: (app, livre) => chargerPetit(app, livre, 'familleNaif'),
+        familleFiltre: (app, livre) => chargerPetit(app, livre, 'familleFiltre'),
+        familleExact: (app, livre) => chargerPetit(app, livre, 'familleExact'),
+      },
+    },
+    {
+      chapitre: 'Aller plus vite', titre: 'Plus vite… mais pas pareil',
+      texte: `<p>La méthode de <b>Kruskal</b>, la vraie, dit : <b>chaque mur entre deux familles différentes a la même chance</b> d'être choisi. Seul le bloc <b>casser un mur au hasard entre deux familles différentes</b> fait exactement ça.</p>
+        <ul>
+          <li><b>Le hasard naïf</b> tire d'abord une case. Une case du <b>bord</b> n'a que 3 voisins (2 dans un coin) au lieu de 4 : quand on la tire, chacun de ses murs a plus de chances de sortir. Les murs du bord sont un peu avantagés.</li>
+          <li><b>Le hasard filtré</b> change les chances autrement : une case qui n'a plus qu'<b>un seul</b> mur vers une autre couleur donne <b>ce</b> mur à chaque fois qu'on la tire, alors qu'une case qui en a quatre partage sa chance en quatre.</li>
+        </ul>
+        <p>Un mur avantagé est cassé plus tôt, et ça change un peu la forme des labyrinthes. Pas sur un seul : il faut en fabriquer beaucoup et compter.</p>
+        <p>${montre('lancer200', `Lancer ${FOIS} fois`)} Je fabrique ${FOIS} labyrinthes avec chaque version, et je compte les <b>culs-de-sac</b> et les <b>passages le long du bord</b>.</p>
+        <div class="encadre">Plus rapide n'est donc pas « pareil, en mieux » : le filtre change les chances. Les trois versions donnent des labyrinthes parfaits, mais pas tout à fait le même genre de labyrinthes.</div>`,
+      actions: { lancer200: (app, livre) => lancer200(app, livre, document.querySelector('.texte button[data-action="lancer200"]')) },
     },
     {
       chapitre: 'Défis', titre: 'Défi 1 : jamais vers l\'ouest',

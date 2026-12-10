@@ -19,6 +19,9 @@
 //   cible       'murs' (on touche les murs), 'cases' (on touche les cases) ou null
 //   mursCasses  montrer les murs cassés en pointillés très clairs (false)
 //   zones       [{ x, y, l, h }] rectangles de cases teintés en bleu clair (ex. la salle à couper de la division)
+//   fantomes    { murs: [{ a, b, casse }], marques: [i], couleurs: { i: couleur } } : des changements NOTÉS mais pas encore
+//               faits (boucle « en même temps » de l'atelier à blocs) : murs en pointillés, couleurs pâles, petits ronds gris
+//   pions       [i] des pions pâles (les cases qui travaillent en même temps)
 //   calque      { lab, facteur } un autre labyrinthe dessiné par-dessus, agrandi (sinon plateau.calque) :
 //               ses murs fermés en rouge transparent (le petit modèle du fractal, le labyrinthe doublé…) ; false pour le cacher
 
@@ -74,6 +77,16 @@ function svg(p, decor) {
   }
   // Zones (rectangles de cases teintés)
   for (const z of decor.zones || []) o.push(`<rect class="zone" x="${z.x * T}" y="${z.y * T}" width="${z.l * T}" height="${z.h * T}"/>`);
+  // Fantômes : couleurs et marques notées, pas encore faites
+  const fantomes = decor.fantomes || null;
+  if (fantomes) {
+    for (const [i, coul] of Object.entries(fantomes.couleurs || {})) {
+      if (coul === null || coul === undefined) continue;
+      const c = Number(i);
+      o.push(`<rect class="fantome-couleur" x="${lab.x(c) * T + 7}" y="${lab.y(c) * T + 7}" width="${T - 14}" height="${T - 14}" rx="4" style="fill:var(--fam-${((coul % NB_COULEURS) + NB_COULEURS) % NB_COULEURS})"/>`);
+    }
+    for (const c of fantomes.marques || []) o.push(`<circle class="fantome-marque" cx="${cx(c)}" cy="${cy(c)}" r="${T * 0.12}"/>`);
+  }
   // Fil de la pile
   if (decor.fil && p.pile.length > 1) {
     o.push(`<polyline class="fil" points="${p.pile.map((c) => `${cx(c)},${cy(c)}`).join(' ')}"/>`);
@@ -102,6 +115,8 @@ function svg(p, decor) {
   }
   // Murs en surbrillance
   for (const m of decor.murs || []) o.push(ligneMur(lab, m.a, m.b, `mur-surb surb-${m.ton || 'attention'}${m.attendu ? ' attendu' : ''}`));
+  // Fantômes : murs notés (cassés : vert pointillé ; posés : orange pointillé)
+  if (fantomes) for (const m of fantomes.murs || []) o.push(ligneMur(lab, m.a, m.b, `fantome-mur ${m.casse ? 'fantome-casse' : 'fantome-pose'}`));
   // Flèches
   for (const [a, b] of decor.fleches || []) {
     const ax = cx(a); const ay = cy(a); const bx = cx(b); const by = cy(b);
@@ -119,6 +134,7 @@ function svg(p, decor) {
   if (decor.pion !== false && p.courante !== null && p.courante !== undefined) {
     o.push(`<circle class="pion" cx="${cx(p.courante)}" cy="${cy(p.courante)}" r="${T * 0.24}"/>`);
   }
+  for (const c of decor.pions || []) o.push(`<circle class="pion pion-fantome" cx="${cx(c)}" cy="${cy(c)}" r="${T * 0.2}"/>`);
   // Zones à toucher (au-dessus de tout)
   if (decor.cible === 'murs') {
     for (const [a, b] of lab.murs()) o.push(`<polygon class="touche-mur" data-mur="${a}-${b}" points="${losange(lab, a, b)}"/>`);

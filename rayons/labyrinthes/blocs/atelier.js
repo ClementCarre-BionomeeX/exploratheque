@@ -7,6 +7,8 @@
 //   a.lecture(), a.pas(), a.pause(), a.recommencer(), a.vitesse(k)   (k de 1 à 6)
 //   a.taille(c, l), a.graine = 12 (hasard fixé, sinon un nouveau à chaque lancement)
 //   a.montrer(plateau, decor)                       // montrer un plateau (vérifications des défis)
+//   a.compteur                                      // { tirages, utiles } : les tirages 🎲 et ceux qui ont mené à un mur cassé
+//   a.toutLeBloc()                                  // dans une boucle « en même temps » : saute les sous-étapes, jusqu'au « tout d'un coup »
 // À la fin : le même juge que l'atelier libre (jugerLibre) ; livre.signaler('programme-fini', verdict).
 
 import { el } from '../../../commun/outils.js';
@@ -31,6 +33,7 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
   let etapes = 0; let calme = 0;
   let minuteur = null; let image = null;
   let dernier = null;      // dernier évènement (pour les surbrillances)
+  let compte = { tirages: 0, utiles: 0 }; // les tirages 🎲 du lancement en cours
   let vitesse = Number(livre?.lire('vitesse', 3)) || 3;
   let precedent = null;    // le programme d'avant (« ↩ »)
   let charge = false;      // on est en train de charger : ignorer les changements
@@ -42,6 +45,7 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
   // ----- Les commandes -----
   const btnLecture = el('button', { class: 'vert ab-lecture', onclick: () => (etat === 'lecture' ? a.pause() : a.lecture()) }, '▶ Lecture');
   const btnPas = el('button', { class: 'principal ab-pas', onclick: () => a.pas() }, '⏭ Pas à pas');
+  const btnBloc = el('button', { class: 'principal ab-tout-bloc', hidden: true, title: 'Sauter les sous-étapes : tout change d\'un seul coup', onclick: () => a.toutLeBloc() }, '⏭ tout le bloc');
   const btnZero = el('button', { class: 'ab-zero', title: 'Remettre le plateau à zéro', onclick: () => a.recommencer() }, '⏹ Recommencer');
   const curseur = el('input', { type: 'range', min: 1, max: 6, step: 1, value: vitesse, 'aria-label': 'Vitesse', class: 'ab-vitesse',
     oninput: (e) => a.vitesse(Number(e.target.value)) });
@@ -50,7 +54,7 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
     ...TAILLES.map(([c, l]) => el('option', { value: `${c}x${l}` }, `Grille ${c} × ${l}`)));
   const btnAvant = el('button', { class: 'petit ab-avant', disabled: true, title: 'Remettre le programme qu\'il y avait avant', onclick: () => { if (precedent) a.charger(precedent.json, precedent.taille, { garderAvant: false }); } }, '↩ Programme d\'avant');
   const commandes = el('div', { class: 'ab-commandes' },
-    el('div', { class: 'rangee' }, btnLecture, btnPas, btnZero),
+    el('div', { class: 'rangee' }, btnLecture, btnPas, btnBloc, btnZero),
     el('label', { class: 'ab-reglage' }, '🐢', curseur, '🚀', nomVitesse),
     el('div', { class: 'rangee' }, choixTaille, btnAvant));
   const zoneBlocs = el('div', { class: 'ab-blocs' });
@@ -66,12 +70,19 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
     choixTaille.value = `${colonnes}x${lignes}`;
     if (!choixTaille.value) { choixTaille.append(el('option', { value: `${colonnes}x${lignes}` }, `Grille ${colonnes} × ${lignes}`)); choixTaille.value = `${colonnes}x${lignes}`; }
     btnAvant.disabled = !precedent;
+    btnBloc.hidden = !(dernier && dernier.sous && gen);
   }
+  const enSous = () => !!(dernier && dernier.sous);
+  /** « 🎲 tirages : 12 — utiles : 7 » (rien tant qu'aucun dé n'a choisi de case) */
+  const texteCompteur = () => (compte.tirages ? `<span class="ab-tirages">🎲 tirages : <b>${compte.tirages}</b> — utiles : <b>${compte.utiles}</b></span>` : '');
 
   function decorCourant() {
     const d = { pion: true, fil: plateau.pile.length > 1, cible: null };
     const ac = dernier && dernier.action;
-    if (ac && ac.type === 'ensemble') {
+    if (ac && ac.type === 'ensemble-sous') {
+      // une sous-étape « en même temps » : les cases qui font ce bloc, leurs pions pâles, et les fantômes de ce qu'elles veulent changer
+      d.cases = { ...ac.cases }; d.pions = ac.pions; d.fantomes = ac.fantomes; d.pion = false;
+    } else if (ac && ac.type === 'ensemble') {
       // « en même temps » : tout ce qui vient de changer s'allume d'un coup
       d.murs = ac.murs; d.cases = { ...ac.cases };
     } else if (ac) {
@@ -84,14 +95,18 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
   function afficher(parler = true) {
     etabli.montrer(plateau, decorCourant());
     const ici = Number.isInteger(plateau.courante) ? ` · case courante <b>${nomCase(plateau.lab, plateau.courante)}</b>` : '';
-    etabli.info(`Étape ${etapes}${ici}`);
+    const sous = enSous() ? ` · <b>en même temps</b>, sous-étape ${dernier.sousEtape}/${dernier.sousEtapes}` : ici;
+    const cpt = texteCompteur();
+    etabli.info(`${enSous() ? `Étape ${etapes + 1}` : `Étape ${etapes}`}${sous}${cpt ? `<br>${cpt}` : ''}`);
     if (ws) allumer(ws, dernier ? dernier.id : null);
-    if (parler && livre && dernier) livre.dire(`<b>Étape ${etapes}</b> : ${dernier.texte}`);
+    btnBloc.hidden = !(enSous() && gen);
+    if (parler && livre && dernier) livre.dire(enSous() ? `<b>Étape ${etapes + 1}</b>, ${dernier.texte.replace('<b>En même temps</b>, sous', 'en même temps, sous')}` : `<b>Étape ${etapes}</b> : ${dernier.texte}`);
   }
 
   function nouveauPlateau() {
     plateau = plateauDepart(colonnes, lignes);
     gen = null; etapes = 0; calme = 0; dernier = null;
+    compte = { tirages: 0, utiles: 0 };
   }
 
   function demarrer() {
@@ -102,7 +117,7 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
     }
     nouveauPlateau();
     const graine = a.graine || (Math.floor(Math.random() * 1e9) + 1);
-    gen = executer(json, plateau, { aleatoire: hasardGraine(graine) });
+    gen = executer(json, plateau, { aleatoire: hasardGraine(graine), compteur: compte });
     etat = 'pause';
     return true;
   }
@@ -117,6 +132,8 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
       return false;
     }
     if (r.done) { finir(); return false; }
+    // une sous-étape « en même temps » : seulement pour regarder, elle ne compte pas comme une étape
+    if (r.value.sous) { dernier = r.value; return true; }
     etapes++;
     dernier = r.value;
     if (dernier.arret) { arreter(dernier.arret); if (ws) allumer(ws, dernier.id); return false; }
@@ -148,12 +165,13 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
     plateau.courante = Number.isInteger(plateau.courante) ? plateau.courante : null;
     const v = jugerLibre(plateau.lab, 0);
     etabli.montrer(plateau, { pion: false, cible: null, ...v.decor });
-    etabli.info(`Fini en ${etapes} étapes`);
+    const cpt = texteCompteur();
+    etabli.info(`Fini en ${etapes} étapes${cpt ? `<br>${cpt}` : ''}`);
     if (ws) allumer(ws, null);
     racine.dataset.verdict = v.parfait ? 'parfait' : 'imparfait';
     if (livre) {
       livre.dire(`🏁 Le programme est fini (${etapes} étapes).<br>${v.message}`, v.ton);
-      livre.signaler('programme-fini', { parfait: v.parfait, analyse: v.analyse, etapes });
+      livre.signaler('programme-fini', { parfait: v.parfait, analyse: v.analyse, etapes, compteur: { ...compte } });
     }
     a.verdict = v;
     majBoutons();
@@ -201,6 +219,9 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
     get plateau() { return plateau; },
     get etat() { return etat; },
     get etapes() { return etapes; },
+    get compteur() { return { ...compte }; },
+    /** dans une sous-étape « en même temps » ? { k, n } ou null */
+    get sousEtape() { return enSous() ? { k: dernier.sousEtape, n: dernier.sousEtapes } : null; },
     get colonnes() { return colonnes; },
     get lignes() { return lignes; },
     /** À appeler quand l'atelier est dans la page */
@@ -240,6 +261,17 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
       if (etat === 'lecture') return;
       if (etat === 'fini' || !gen) { if (!demarrer()) return; }
       if (unPas()) afficher();
+      majBoutons();
+    },
+    /** Dans une boucle « en même temps » : sauter les sous-étapes, jusqu'au « tout d'un seul coup » */
+    toutLeBloc() {
+      if (!gen || !enSous()) return;
+      const lisait = etat === 'lecture';
+      if (lisait) stopper();
+      let encore = true;
+      while (encore && enSous()) encore = unPas();
+      if (encore) afficher();
+      if (lisait && encore) { etat = 'lecture'; majBoutons(); boucleLecture(); return; }
       majBoutons();
     },
     /** Tout le programme d'un coup (tests) */

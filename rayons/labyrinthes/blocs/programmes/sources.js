@@ -8,7 +8,7 @@ import { X } from '../ecrire.js';
 
 const {
   pourChaque, pourChaqueEnsemble, marquer, siSinon, si, tantQue, aller, avancer, casser, empiler, depiler, ajouter, retirer, vider,
-  colorier, repeindre, sortir, salleGrille, sallePrendre, salleCouper, salleMoities,
+  colorier, repeindre, casserFamilles, sortir, salleGrille, sallePrendre, salleCouper, salleMoities,
 } = X;
 
 export const SOURCES = [
@@ -124,6 +124,27 @@ export const SOURCES = [
         aller('voisin'),
         si('autre-couleur-avant', [casser('avant'), repeindre('avant')]),
       ]),
+    ],
+  },
+  {
+    id: 'kruskal-filtre', titre: 'Les familles qui fusionnent, plus vite', colonnes: 6, lignes: 6,
+    explication: 'Comme les familles qui fusionnent, mais on ne tire plus à l\'aveugle : une case au hasard <b>qui a un voisin d\'une autre couleur</b>, puis un de ses voisins <b>d\'une autre couleur</b>. Chaque tirage casse un mur : plus besoin du « si ». Toujours parfait… mais ce n\'est plus tout à fait la méthode de Kruskal (voir « Aller plus vite ? »).',
+    instructions: () => [
+      pourChaque('toutes', [colorier('nouvelle')]),
+      tantQue('plusieurs-couleurs', [
+        aller('hasard', 'voisin-autre-couleur'),
+        aller('voisin', 'autre-couleur'),
+        casser('avant'),
+        repeindre('avant'),
+      ]),
+    ],
+  },
+  {
+    id: 'kruskal-exact', titre: 'Les familles qui fusionnent, exactement', colonnes: 6, lignes: 6,
+    explication: 'Kruskal exactement : on tire un mur au hasard parmi <b>tous</b> les murs qui séparent deux couleurs différentes (chacun a la même chance), on le casse, et les deux familles fusionnent. Un seul bloc fait tout le travail.',
+    instructions: () => [
+      pourChaque('toutes', [colorier('nouvelle')]),
+      tantQue('plusieurs-couleurs', [casserFamilles()]),
     ],
   },
   {

@@ -31,10 +31,28 @@ export const LIEUX = [
   ['une case de la liste 🎲', 'liste'],
   ['la case d\'avant', 'avant'],
 ];
+/** Les lieux tirés au hasard (🎲) : eux seuls ont le deuxième menu, le FILTRE */
+export const LIEUX_HASARD = new Set(['voisin-non-visite', 'voisin-visite', 'voisin', 'hasard', 'visitee', 'liste']);
+/**
+ * Le filtre d'un tirage (deuxième menu de « aller en », sur la ligne du dessous) :
+ * on ne tire qu'entre les cases qui vont bien. Pour les lieux sans hasard (nord, case d'avant…), la ligne est cachée.
+ * « Autre couleur » : pas la même couleur (une case pas coloriée n'a la couleur de personne), comme la condition
+ * « n'a pas la couleur de la case d'avant ».
+ */
+export const FILTRES = [
+  ['n\'importe laquelle', 'tout'],
+  ['qui a un voisin d\'une autre couleur', 'voisin-autre-couleur'],
+  ['d\'une autre couleur que la case courante', 'autre-couleur'],
+  ['qui n\'est pas visitée', 'non-visitee'],
+  ['qui est visitée', 'visitee'],
+  ['qui a un voisin non visité', 'voisin-non-visite'],
+];
+export const texteFiltre = (f) => (FILTRES.find((x) => x[1] === f) || FILTRES[0])[0];
 /** Les murs de la case courante qu'on peut casser */
 export const MURS_CASSER = [
   ['du nord ↑', 'nord'], ['de l\'est →', 'est'], ['du sud ↓', 'sud'], ['de l\'ouest ←', 'ouest'],
   ['vers la case d\'avant', 'avant'], ['vers un voisin visité 🎲', 'voisin-visite'], ['vers un voisin 🎲', 'voisin'],
+  ['vers un voisin d\'une autre couleur 🎲', 'voisin-autre-couleur'],
 ];
 export const MURS_POSER = [['du nord ↑', 'nord'], ['de l\'est →', 'est'], ['du sud ↓', 'sud'], ['de l\'ouest ←', 'ouest'], ['vers la case d\'avant', 'avant']];
 export const COLORIAGES = [
@@ -125,14 +143,18 @@ export const BLOCS = [
     tooltip: 'Le programme s\'arrête tout de suite.' },
 
   // ---------- Le pion ----------
-  { type: 'aller', message0: 'aller en %1', args0: [dd('LIEU', LIEUX)], ...instr('pion'),
-    tooltip: 'Le pion saute dans cette case, sans rien casser : elle devient la case courante.' },
+  // (le filtre du tirage 🎲 sur une deuxième ligne, cachée quand le lieu n'est pas tiré au hasard : espace.js)
+  { type: 'aller', message0: 'aller en %1 %2', args0: [dd('LIEU', LIEUX), { type: 'input_dummy', name: 'LIGNE1' }],
+    message1: '↳ %1', args1: [dd('FILTRE', FILTRES)], ...instr('pion'), inputsInline: false,
+    tooltip: 'Le pion saute dans cette case, sans rien casser : elle devient la case courante. Pour un tirage 🎲, la ligne du dessous dit parmi quelles cases on tire (par exemple : seulement celles qui ont un voisin d\'une autre couleur).' },
   { type: 'avancer', message0: 'avancer 🔨 vers %1', args0: [dd('LIEU', LIEUX)], ...instr('pion'),
     tooltip: 'Avancer en cassant le mur (🔨) : casse le mur entre la case courante et cette case (qui doit être juste à côté), y va, et la marque. Trois choses en un bloc !' },
 
   // ---------- Les murs ----------
   { type: 'casser', message0: 'casser le mur %1', args0: [dd('MUR', MURS_CASSER)], ...instr('murs'),
     tooltip: 'Casse un mur de la case courante. Au bord, il n\'y a rien à casser.' },
+  { type: 'casser_familles', message0: 'casser un mur au hasard 🎲 %1', args0: [{ type: 'input_dummy' }], message1: 'entre deux familles différentes', ...instr('murs'), inputsInline: false,
+    tooltip: 'Tire au hasard un mur parmi TOUS les murs qui séparent deux couleurs différentes (chacun a la même chance), le casse, et repeint toute la famille de la deuxième case comme la première : les deux familles fusionnent. C\'est exactement la méthode de Kruskal.' },
   { type: 'poser', message0: 'poser le mur %1', args0: [dd('MUR', MURS_POSER)], ...instr('murs'),
     tooltip: 'Remet un mur de la case courante.' },
 
@@ -184,13 +206,15 @@ export const FAMILLES = [
   ] },
   { nom: '🚶 Le pion', couleur: COULEURS.pion, blocs: [
     bloc('aller', { LIEU: 'depart' }),
-    bloc('aller', { LIEU: 'hasard' }),
+    bloc('aller', { LIEU: 'hasard', FILTRE: 'tout' }),
+    bloc('aller', { LIEU: 'hasard', FILTRE: 'voisin-autre-couleur' }),
     bloc('avancer', { LIEU: 'voisin-non-visite' }),
     bloc('avancer', { LIEU: 'est' }),
   ] },
   { nom: '🧱 Les murs', couleur: COULEURS.murs, blocs: [
     bloc('casser', { MUR: 'est' }),
     bloc('casser', { MUR: 'avant' }),
+    bloc('casser_familles'),
     bloc('poser', { MUR: 'est' }),
   ] },
   { nom: '🎨 Marques et couleurs', couleur: COULEURS.marques, blocs: [
