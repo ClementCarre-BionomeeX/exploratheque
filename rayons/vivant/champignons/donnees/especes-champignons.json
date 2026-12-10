@@ -1,0 +1,561 @@
+[
+ {
+  "id": "amanite-phalloide",
+  "nomFr": "Amanite phalloïde",
+  "nomLatin": "Amanita phalloides",
+  "groupe": "champignon à lamelles (basidiomycète)",
+  "branche": "champignons",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Basidiomycota",
+   "ordre": "Agaricales",
+   "famille": "Amanitaceae"
+  },
+  "taille_m": 0.15,
+  "tailleMesure": "diamètre du chapeau",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "danger": "MORTELLE. Cause la majorité des empoisonnements mortels par les champignons. On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.",
+  "toxique": true,
+  "mortel": true,
+  "faits": [
+   {
+    "texte": "L'amanite phalloïde cause la majorité des empoisonnements mortels par les champignons dans le monde.",
+    "source": {
+     "nom": "Wikipédia, « Amanite phalloïde » (révision 236878000)",
+     "url": "https://fr.wikipedia.org/wiki/Amanite_phallo%C3%AFde",
+     "citation": "est responsable de la majorité des empoisonnements mortels causés par des champignons à travers le monde",
+     "brut": "champignons/donnees/brut/wikipedia-fr-amanite-phalloide.json"
+    },
+    "chiffre": "phalloide_majorite"
+   },
+   {
+    "texte": "En Europe du Nord, le syndrome phalloïdien cause 90 à 95 % des morts dues aux champignons.",
+    "source": {
+     "nom": "Wikipédia, « Intoxication par les champignons » (révision 235403828)",
+     "url": "https://fr.wikipedia.org/wiki/Intoxication_par_les_champignons",
+     "citation": "90 à 95 % des décès dus à une intoxication par les champignons",
+     "brut": "champignons/donnees/brut/wikipedia-fr-mycetisme.json"
+    },
+    "chiffre": "phalloide_europe_nord"
+   },
+   {
+    "texte": "Environ 30 grammes, la moitié d'un chapeau, peuvent tuer un adulte.",
+    "source": {
+     "nom": "Wikipédia, « Amanita phalloides » (révision 1389960934)",
+     "url": "https://en.wikipedia.org/wiki/Amanita_phalloides",
+     "citation": "30 grams (1.1 ounces), or half a cap, of this mushroom is estimated to be enough to kill a human",
+     "brut": "champignons/donnees/brut/wikipedia-en-amanita-phalloides.json"
+    },
+    "chiffre": "phalloide_dose"
+   },
+   {
+    "texte": "Ni la cuisson, ni la congélation, ni le séchage ne détruisent son poison.",
+    "source": {
+     "nom": "Wikipédia, « Amanite phalloïde » (révision 236878000)",
+     "url": "https://fr.wikipedia.org/wiki/Amanite_phallo%C3%AFde",
+     "citation": "la toxicité n'est pas réduite par la cuisson, la congélation ou le séchage",
+     "brut": "champignons/donnees/brut/wikipedia-fr-amanite-phalloide.json"
+    },
+    "chiffre": "phalloide_cuisson"
+   },
+   {
+    "texte": "Les premiers signes arrivent en général 6 à 12 heures après le repas.",
+    "source": {
+     "nom": "Wikipédia, « Amanita phalloides » (révision 1389960934)",
+     "url": "https://en.wikipedia.org/wiki/Amanita_phalloides",
+     "citation": "Symptoms of death cap mushroom toxicity usually occur 6 to 12 hours after ingestion",
+     "brut": "champignons/donnees/brut/wikipedia-en-amanita-phalloides.json"
+    },
+    "chiffre": "phalloide_delai"
+   },
+   {
+    "texte": "Chapeau vert pâle, jaune-vert, vert olive, bronze, ou (une forme) blanc.",
+    "source": {
+     "nom": "Wikipédia, « Amanita phalloides » (révision 1389960934)",
+     "url": "https://en.wikipedia.org/wiki/Amanita_phalloides",
+     "citation": "The color of the cap can be pale-green, yellowish-green, olive-green, bronze, or (in one form) white",
+     "brut": "champignons/donnees/brut/wikipedia-en-amanita-phalloides.json"
+    },
+    "chiffre": "phalloide_couleurs"
+   },
+   {
+    "texte": "Elle ressemble à plusieurs champignons comestibles, comme l'oronge (amanite des Césars) et la volvaire.",
+    "source": {
+     "nom": "Wikipédia, « Amanita phalloides » (révision 1389960934)",
+     "url": "https://en.wikipedia.org/wiki/Amanita_phalloides",
+     "citation": "The death cap resembles several edible species (most notably Caesar's mushroom and the straw mushroom)",
+     "brut": "champignons/donnees/brut/wikipedia-en-amanita-phalloides.json"
+    },
+    "chiffre": "phalloide_sosies"
+   },
+   {
+    "texte": "Sa volve (le « sac » à la base du pied) peut être cachée sous les feuilles mortes.",
+    "source": {
+     "nom": "Wikipédia, « Amanita phalloides » (révision 1389960934)",
+     "url": "https://en.wikipedia.org/wiki/Amanita_phalloides",
+     "citation": "As the volva, which may be hidden by leaf litter, is a distinctive and diagnostic feature",
+     "brut": "champignons/donnees/brut/wikipedia-en-amanita-phalloides.json"
+    },
+    "chiffre": "phalloide_volve"
+   }
+  ],
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia, « Amanita phalloides » (révision 1389960934)",
+    "url": "https://en.wikipedia.org/wiki/Amanita_phalloides",
+    "citation": "usually with a pileus (cap) from 5 to 15 cm across",
+    "brut": "champignons/donnees/brut/wikipedia-en-amanita-phalloides.json"
+   }
+  },
+  "liens": [
+   {
+    "l": "vivant/securite-champignons",
+    "titre": "On ne goûte jamais"
+   }
+  ],
+  "photo": {
+   "fichier": "champignons/images/amanite-phalloide.jpg",
+   "auteur": "Archenzo",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Amanita_phalloides_1.JPG"
+  },
+  "planche": "champignons"
+ },
+ {
+  "id": "armillaria-ostoyae",
+  "nomFr": "Armillaria ostoyae",
+  "nomLatin": "Armillaria ostoyae",
+  "groupe": "champignon à lamelles (basidiomycète)",
+  "branche": "champignons",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Basidiomycota",
+   "ordre": "Agaricales",
+   "famille": "Physalacriaceae"
+  },
+  "taille_m": null,
+  "profondeur_m": null,
+  "poids_kg": null,
+  "danger": "Parasite des arbres. On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.",
+  "toxique": null,
+  "mortel": null,
+  "faits": [
+   {
+    "texte": "Dans l'Oregon, une armillaire couvre 9,1 km².",
+    "source": {
+     "nom": "Wikipédia, « Armillaria ostoyae » (révision 1384612767)",
+     "url": "https://en.wikipedia.org/wiki/Armillaria_ostoyae",
+     "citation": "spanning an area of 3.5 square miles (2,200 acres; 9.1 km2)",
+     "brut": "champignons/donnees/brut/wikipedia-en-armillaria-ostoyae.json"
+    },
+    "chiffre": "armillaire_oregon"
+   },
+   {
+    "texte": "Elle aurait environ 8 000 ans.",
+    "source": {
+     "nom": "Wikipédia, « Armillaria ostoyae » (révision 1384612767)",
+     "url": "https://en.wikipedia.org/wiki/Armillaria_ostoyae",
+     "citation": "This organism is estimated to be some 8,000 years old",
+     "brut": "champignons/donnees/brut/wikipedia-en-armillaria-ostoyae.json"
+    },
+    "chiffre": "armillaire_age"
+   },
+   {
+    "texte": "Elle pourrait peser jusqu'à 35 000 tonnes.",
+    "source": {
+     "nom": "Wikipédia, « Armillaria ostoyae » (révision 1384612767)",
+     "url": "https://en.wikipedia.org/wiki/Armillaria_ostoyae",
+     "citation": "may weigh as much as 35,000 tons",
+     "brut": "champignons/donnees/brut/wikipedia-en-armillaria-ostoyae.json"
+    },
+    "chiffre": "armillaire_masse"
+   },
+   {
+    "texte": "Elle se trouve dans la forêt nationale de Malheur.",
+    "source": {
+     "nom": "Wikipédia, « Armillaria ostoyae » (révision 1384612767)",
+     "url": "https://en.wikipedia.org/wiki/Armillaria_ostoyae",
+     "citation": "in northeastern Oregon's Malheur National Forest",
+     "brut": "champignons/donnees/brut/wikipedia-en-armillaria-ostoyae.json"
+    },
+    "chiffre": "armillaire_lieu"
+   },
+   {
+    "texte": "L'armillaire peut rester vivante 50 ans dans une souche.",
+    "source": {
+     "nom": "Wikipédia, « Armillaria ostoyae » (révision 1384612767)",
+     "url": "https://en.wikipedia.org/wiki/Armillaria_ostoyae",
+     "citation": "Armillaria can remain viable in stumps for 50 years",
+     "brut": "champignons/donnees/brut/wikipedia-en-armillaria-ostoyae.json"
+    },
+    "chiffre": "armillaire_souche"
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/mycelium",
+    "titre": "Le réseau sous la forêt"
+   },
+   {
+    "l": "vivant/decomposeurs",
+    "titre": "Les recycleurs de la forêt"
+   }
+  ],
+  "photo": {
+   "fichier": "champignons/images/armillaire.jpg",
+   "auteur": "W.J.Pilsak (Walter J. Pilsak, Waldsassen) at de.wikipedia",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Armillaria_ostoyae.jpg"
+  },
+  "planche": "champignons"
+ },
+ {
+  "id": "marasme-des-oreades",
+  "nomFr": "Marasme des Oréades",
+  "nomLatin": "Marasmius oreades",
+  "groupe": "champignon à lamelles (basidiomycète)",
+  "branche": "champignons",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Basidiomycota",
+   "ordre": "Agaricales",
+   "famille": "Marasmiaceae"
+  },
+  "taille_m": null,
+  "profondeur_m": null,
+  "poids_kg": null,
+  "danger": "Ressemble à des espèces toxiques. On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.",
+  "toxique": null,
+  "mortel": null,
+  "faits": [
+   {
+    "texte": "Au bord vivant, l'herbe est plus verte ; à l'intérieur, elle peut sécher.",
+    "source": {
+     "nom": "Wikipédia, « Marasmius oreades » (révision 1389485885)",
+     "url": "https://en.wikipedia.org/wiki/Marasmius_oreades",
+     "citation": "The living mycelium at the edge of the ring stimulates grass growth, making it greener, while the dried-out mycelium inside the ring inhibits growth",
+     "brut": "champignons/donnees/brut/wikipedia-en-marasmius-oreades.json"
+    },
+    "chiffre": "rond_herbe"
+   },
+   {
+    "texte": "Le marasme des Oréades ressemble à des espèces toxiques.",
+    "source": {
+     "nom": "Wikipédia, « Marasmius oreades » (révision 1389485885)",
+     "url": "https://en.wikipedia.org/wiki/Marasmius_oreades",
+     "citation": "It also resembles some toxic species",
+     "brut": "champignons/donnees/brut/wikipedia-en-marasmius-oreades.json"
+    },
+    "chiffre": "marasme_sosies"
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/ronds-sorcieres",
+    "titre": "Les ronds de sorcières"
+   }
+  ],
+  "photo": {
+   "fichier": "champignons/images/marasme.jpg",
+   "auteur": "Alan Rockefeller",
+   "licence": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Michigan_Marasmius_oreades.jpg"
+  },
+  "planche": "champignons"
+ },
+ {
+  "id": "vesse-de-loup-geante",
+  "nomFr": "Vesse-de-loup géante",
+  "nomLatin": "Calvatia gigantea",
+  "groupe": "champignon (basidiomycète)",
+  "branche": "champignons",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Basidiomycota",
+   "ordre": "Agaricales",
+   "famille": "Lycoperdaceae"
+  },
+  "taille_m": 0.8,
+  "tailleMesure": "diamètre",
+  "profondeur_m": null,
+  "poids_kg": 23,
+  "danger": "Une jeune amanite mortelle peut lui ressembler. On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.",
+  "toxique": null,
+  "mortel": null,
+  "faits": [
+   {
+    "texte": "Une vesse-de-loup géante fabrique environ 5 000 milliards de spores.",
+    "source": {
+     "nom": "Wikipédia, « Basidiospore » (révision 1360617000)",
+     "url": "https://en.wikipedia.org/wiki/Basidiospore",
+     "citation": "The puffball fungus Calvatia gigantea has been calculated to produce about five trillion basidiospores",
+     "brut": "champignons/donnees/brut/wikipedia-en-basidiospore.json"
+    },
+    "chiffre": "vesse_spores"
+   },
+   {
+    "texte": "La vesse-de-loup géante peut atteindre 80 cm de diamètre ; une de plus de 23 kg a été pesée au Canada.",
+    "source": {
+     "nom": "Wikipédia, « Calvatia gigantea » (révision 1387520250)",
+     "url": "https://en.wikipedia.org/wiki/Calvatia_gigantea",
+     "citation": "It can grow to 80 cm diameter and weigh several kilograms. A specimen weighing over 23 kg (51 lb) was recorded in Thunder Bay, Ontario, Canada",
+     "brut": "champignons/donnees/brut/wikipedia-en-calvatia-gigantea.json"
+    },
+    "chiffre": "vesse_taille"
+   },
+   {
+    "texte": "Une jeune amanite encore enfermée dans son voile peut ressembler à une vesse-de-loup ; certaines sont mortelles.",
+    "source": {
+     "nom": "Wikipédia, « Calvatia gigantea » (révision 1387520250)",
+     "url": "https://en.wikipedia.org/wiki/Calvatia_gigantea",
+     "citation": "Immature gilled species, including various Amanita species, can look similar to puffballs while still contained within their universal veil. Many such species are poisonous, or even deadly",
+     "brut": "champignons/donnees/brut/wikipedia-en-calvatia-gigantea.json"
+    },
+    "chiffre": "vesse_sosies"
+   }
+  ],
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia, « Calvatia gigantea » (révision 1387520250)",
+    "url": "https://en.wikipedia.org/wiki/Calvatia_gigantea",
+    "citation": "It can grow to 80 cm diameter and weigh several kilograms. A specimen weighing over 23 kg (51 lb) was recorded in Thunder Bay, Ontario, Canada",
+    "brut": "champignons/donnees/brut/wikipedia-en-calvatia-gigantea.json"
+   },
+   "poids_kg": {
+    "nom": "Wikipédia, « Calvatia gigantea » (révision 1387520250)",
+    "url": "https://en.wikipedia.org/wiki/Calvatia_gigantea",
+    "citation": "It can grow to 80 cm diameter and weigh several kilograms. A specimen weighing over 23 kg (51 lb) was recorded in Thunder Bay, Ontario, Canada",
+    "brut": "champignons/donnees/brut/wikipedia-en-calvatia-gigantea.json"
+   }
+  },
+  "liens": [
+   {
+    "l": "vivant/sporee",
+    "titre": "Des milliards de spores"
+   }
+  ],
+  "photo": {
+   "fichier": "champignons/images/vesse-geante.jpg",
+   "auteur": "The original uploader was Sulfur at English Wikipedia.",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Giant_Puffball.jpg"
+  },
+  "planche": "champignons"
+ },
+ {
+  "id": "polypore-aplani",
+  "nomFr": "Polypore aplani",
+  "nomLatin": "Ganoderma applanatum",
+  "groupe": "polypore (basidiomycète)",
+  "branche": "champignons",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Basidiomycota",
+   "ordre": "Polyporales",
+   "famille": "Ganodermataceae"
+  },
+  "taille_m": 0.75,
+  "tailleMesure": "largeur",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "danger": "On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.",
+  "toxique": null,
+  "mortel": null,
+  "faits": [
+   {
+    "texte": "4,65 milliards de spores en 24 heures, sur un carré de 10 cm sur 10 cm de ganoderme.",
+    "source": {
+     "nom": "Wikipédia, « Ganoderma applanatum » (révision 1370027557)",
+     "url": "https://en.wikipedia.org/wiki/Ganoderma_applanatum",
+     "citation": "as many as 4.65 billion spores can be dispersed from a 10 cm (4 in) by 10 cm section of the conk within 24 hours",
+     "brut": "champignons/donnees/brut/wikipedia-en-ganoderma-applanatum.json"
+    },
+    "chiffre": "ganoderme_spores"
+   },
+   {
+    "texte": "Le ganoderme aplani vit dans le bois des arbres vivants et morts.",
+    "source": {
+     "nom": "Wikipédia, « Ganoderma applanatum » (révision 1370027557)",
+     "url": "https://en.wikipedia.org/wiki/Ganoderma_applanatum",
+     "citation": "grows as a mycelium within the wood of living and dead trees",
+     "brut": "champignons/donnees/brut/wikipedia-en-ganoderma-applanatum.json"
+    },
+    "chiffre": "ganoderme_bois"
+   }
+  ],
+  "valeurs": {
+   "taille_m": {
+    "nom": "Wikipédia, « Ganoderma applanatum » (révision 1370027557)",
+    "url": "https://en.wikipedia.org/wiki/Ganoderma_applanatum",
+    "citation": "exceptionally it may grow up to 75 centimetres (30 in) across",
+    "brut": "champignons/donnees/brut/wikipedia-en-ganoderma-applanatum.json"
+   }
+  },
+  "liens": [
+   {
+    "l": "vivant/sporee",
+    "titre": "Des milliards de spores"
+   },
+   {
+    "l": "vivant/decomposeurs",
+    "titre": "Les recycleurs de la forêt"
+   }
+  ],
+  "photo": {
+   "fichier": "champignons/images/ganoderme.jpg",
+   "auteur": "George Chernilevsky",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Ganoderma_applanatum_2010_G1.jpg"
+  },
+  "planche": "champignons"
+ },
+ {
+  "id": "ophiocordyceps-unilateralis",
+  "nomFr": "Ophiocordyceps unilateralis",
+  "nomLatin": "Ophiocordyceps unilateralis",
+  "groupe": "champignon parasite d'insectes (ascomycète)",
+  "branche": "champignons",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Ascomycota",
+   "ordre": "Hypocreales",
+   "famille": "Ophiocordycipitaceae"
+  },
+  "taille_m": null,
+  "profondeur_m": null,
+  "poids_kg": null,
+  "danger": "On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.",
+  "toxique": null,
+  "mortel": null,
+  "faits": [
+   {
+    "texte": "Les fourmis s'accrochent à une nervure, à environ 26 cm au-dessus du sol, du côté nord de la plante.",
+    "source": {
+     "nom": "Wikipédia, « Ophiocordyceps unilateralis » (révision 1386303375)",
+     "url": "https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+     "citation": "The ants generally clamp to a leaf's vein at a height of 26 cm above the forest floor, on the northern side of the plant, in an environment with 94–95% humidity and temperatures between 20 and 30 °C",
+     "brut": "champignons/donnees/brut/wikipedia-en-ophiocordyceps-unilateralis.json"
+    },
+    "chiffre": "ophio_hauteur"
+   },
+   {
+    "texte": "En Thaïlande, les morsures ont lieu ensemble, vers midi au soleil.",
+    "source": {
+     "nom": "Wikipédia, « Ophiocordyceps unilateralis » (révision 1386303375)",
+     "url": "https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+     "citation": "A study led in Thailand revealed that there is a synchronization of this manipulated biting behavior at solar noon",
+     "brut": "champignons/donnees/brut/wikipedia-en-ophiocordyceps-unilateralis.json"
+    },
+    "chiffre": "ophio_midi"
+   },
+   {
+    "texte": "Tout le processus prend 4 à 10 jours.",
+    "source": {
+     "nom": "Wikipédia, « Ophiocordyceps unilateralis » (révision 1386303375)",
+     "url": "https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+     "citation": "The process, leading up to mortality, takes 4–10 days",
+     "brut": "champignons/donnees/brut/wikipedia-en-ophiocordyceps-unilateralis.json"
+    },
+    "chiffre": "ophio_duree"
+   },
+   {
+    "texte": "Des marques de morsure semblables sur une feuille fossile de 48 millions d'années (Messel).",
+    "source": {
+     "nom": "Wikipédia, « Ophiocordyceps unilateralis » (révision 1386303375)",
+     "url": "https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+     "citation": "A search of plant-fossil databases revealed similar marks on a fossil leaf from the Messel Pit, which is 48 million years old",
+     "brut": "champignons/donnees/brut/wikipedia-en-ophiocordyceps-unilateralis.json"
+    },
+    "chiffre": "ophio_fossile"
+   },
+   {
+    "texte": "Le champignon zombie est lui-même attaqué par d'autres champignons, ce qui limite son effet.",
+    "source": {
+     "nom": "Wikipédia, « Ophiocordyceps unilateralis » (révision 1386303375)",
+     "url": "https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+     "citation": "O. unilateralis is, in turn, also susceptible to fungal infection itself, an occurrence that can limit its impact on ant populations",
+     "brut": "champignons/donnees/brut/wikipedia-en-ophiocordyceps-unilateralis.json"
+    },
+    "chiffre": "ophio_parasite"
+   },
+   {
+    "texte": "Découvert par le naturaliste Alfred Russel Wallace en 1859.",
+    "source": {
+     "nom": "Wikipédia, « Ophiocordyceps unilateralis » (révision 1386303375)",
+     "url": "https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+     "citation": "discovered by the British naturalist Alfred Russel Wallace in 1859",
+     "brut": "champignons/donnees/brut/wikipedia-en-ophiocordyceps-unilateralis.json"
+    },
+    "chiffre": "ophio_wallace"
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/champignons-zombies",
+    "titre": "Les champignons zombies"
+   }
+  ],
+  "photo": {
+   "fichier": "champignons/images/fourmi-zombie.jpg",
+   "auteur": "David P. Hughes, Maj-Britt Pontoppidan",
+   "licence": "CC BY 2.5",
+   "url": "https://commons.wikimedia.org/wiki/File:Ophiocordyceps_unilateralis.png"
+  },
+  "planche": "champignons"
+ },
+ {
+  "id": "beauveria-bassiana",
+  "nomFr": "Beauveria bassiana",
+  "nomLatin": "Beauveria bassiana",
+  "groupe": "champignon parasite d'insectes (ascomycète)",
+  "branche": "champignons",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Ascomycota",
+   "ordre": "Hypocreales",
+   "famille": "Cordycipitaceae"
+  },
+  "taille_m": null,
+  "profondeur_m": null,
+  "poids_kg": null,
+  "danger": "On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.",
+  "toxique": null,
+  "mortel": null,
+  "faits": [
+   {
+    "texte": "Beauveria bassiana sert d'insecticide naturel contre des pucerons, des thrips, des termites…",
+    "source": {
+     "nom": "Wikipédia, « Beauveria bassiana » (révision 1380655159)",
+     "url": "https://en.wikipedia.org/wiki/Beauveria_bassiana",
+     "citation": "It is used as a biological insecticide to control a number of pests, including termites, thrips, whiteflies, aphids, and various beetles",
+     "brut": "champignons/donnees/brut/wikipedia-en-beauveria-bassiana.json"
+    },
+    "chiffre": "beauveria"
+   },
+   {
+    "texte": "Découvert en 1835 par Agostino Bassi chez des vers à soie.",
+    "source": {
+     "nom": "Wikipédia, « Beauveria bassiana » (révision 1380655159)",
+     "url": "https://en.wikipedia.org/wiki/Beauveria_bassiana",
+     "citation": "who discovered it in 1835 in silkworms (Bombyx mori)",
+     "brut": "champignons/donnees/brut/wikipedia-en-beauveria-bassiana.json"
+    },
+    "chiffre": "beauveria_1835"
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/champignons-zombies",
+    "titre": "Les champignons zombies"
+   }
+  ],
+  "photo": {
+   "fichier": "champignons/images/beauveria.jpg",
+   "auteur": "Stefan Jaronski",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Beauveria.jpg"
+  },
+  "planche": "champignons"
+ }
+]
