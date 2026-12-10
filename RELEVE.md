@@ -32,3 +32,4 @@ Site : https://clementcarre-bionomeex.github.io/exploratheque/ (dépôt public C
 ## Tests (tous à lancer avec un serveur à la racine, ex. python3 -m http.server 8790)
 tests/verif.cjs (une page), probas-check.mjs, probas-pages.cjs, atelier-blocs.cjs, cartes-check.mjs, cartes-parcours.cjs, cartes-tirage-commun.cjs,
 lab-juge.cjs, lab-juge-2.cjs, lab-pages.cjs, lab-bizarres.cjs, blocs-laby.cjs, atomes-fiches.cjs.
+- [ ] « en même temps » (atelier à blocs labyrinthes) : on ne voit pas les étapes de l'intérieur du bloc (tout arrive d'un coup). Clément 10/12 : garder tel quel pour l'instant, à revoir plus tard (idée : montrer chaque case « penser » sur la photo figée, puis l'éclair commun ; attention aux si).
