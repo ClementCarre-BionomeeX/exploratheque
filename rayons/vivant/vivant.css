@@ -1,0 +1,6 @@
+/* Styles du rayon Vivant. Chaque planche ajoute les siens dans son dossier (abysses/, insectes/, champignons/) et les importe ici. */
+@import url("commun/commun.css");
+@import url("abysses/abysses.css");
+@import url("insectes/insectes.css");
+@import url("champignons/champignons.css");
+:root { --rayon-vivant: #2f6a5a; }
