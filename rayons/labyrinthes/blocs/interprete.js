@@ -6,7 +6,9 @@
 //     id      le bloc qui vient d'être fait (pour l'allumer dans l'espace de travail)
 //     texte   ce qu'il a fait, en français (pour la bulle)
 //     change  true si le plateau a changé (sert à repérer un programme qui tourne en rond)
-//     action  la dernière action du vocabulaire commun (pour les surbrillances), ou null
+//     action  la dernière action du vocabulaire commun (pour les surbrillances), ou null ;
+//             { type: 'ensemble', murs, cases, toutes } après une boucle « en même temps » (tout d'un coup)
+//     arret   (rarement) un message : le programme s'arrête gentiment ici (bloc impossible « en même temps »)
 //   Les actions passent par appliquerBase : le même vocabulaire que les méthodes et le juge.
 //
 //   lancer(json, colonnes, lignes, graine) : tout d'un coup, sans écran (tests, défis) ; voir plus bas.
@@ -27,6 +29,25 @@ export const MAX_ETAPES = 300000;
 
 class Sortir { }
 class Arret { }
+/** Un bloc qui n'a pas de sens dans une boucle « en même temps » (la pile, la liste, déplacer le pion…) */
+class Interdit { constructor(b, message) { this.b = b; this.message = message; } }
+
+/** La case est-elle cochée ? (Blockly garde « TRUE » / « FALSE ») */
+export const estCoche = (v) => v === true || v === 'TRUE';
+
+const PARTAGE_PILE = 'la pile, chacun la veut à son tour : on ne peut pas tous s\'en servir en même temps';
+const PARTAGE_LISTE = 'la liste, chacune la veut à son tour : on ne peut pas toutes s\'en servir en même temps';
+const PION = 'chaque case garde le pion chez elle pendant tout l\'intérieur : on ne peut pas l\'envoyer ailleurs (il serait à plusieurs endroits à la fois !)';
+/** Pourquoi un bloc ne peut pas être fait par toutes les cases à la fois */
+export const INTERDITS_ENSEMBLE = {
+  empiler: PARTAGE_PILE, depiler: PARTAGE_PILE,
+  salle_grille: PARTAGE_PILE, salle_prendre: PARTAGE_PILE, salle_couper: 'couper une salle, c\'est le travail d\'une seule salle à la fois (et les salles sont rangées sur la pile, qu\'on ne peut pas partager)', salle_moities: PARTAGE_PILE,
+  ajouter: PARTAGE_LISTE, retirer: PARTAGE_LISTE, vider: PARTAGE_LISTE,
+  aller: PION, avancer: `« avancer » déplace le pion, et ${PION}. Pour casser un mur, prends plutôt « casser le mur »`,
+  pour_chaque: `une boucle « pour chaque case » promène le pion, et ${PION}`,
+  sortir: 'quand toutes les cases travaillent en même temps, il n\'y a pas de « première » qui pourrait arrêter la boucle pour les autres',
+  arreter: 'quand toutes les cases travaillent en même temps, aucune ne peut arrêter le programme toute seule',
+};
 
 /** Les blocs « Quand je lance » d'un programme */
 export function chapeaux(json) {
@@ -39,8 +60,11 @@ const champ = (b, nom) => (b.fields ? b.fields[nom] : undefined);
 const DIRS = ['nord', 'est', 'sud', 'ouest'];
 const DE_LA = { nord: 'du nord', est: 'de l\'est', sud: 'du sud', ouest: 'de l\'ouest' };
 
-export function* executer(json, p, { aleatoire = Math.random } = {}) {
-  const lab = p.lab;
+export function* executer(json, plateau, { aleatoire = Math.random } = {}) {
+  // p et lab changent seulement pendant une boucle « en même temps » : chaque case travaille sur sa copie de la photo
+  let p = plateau;
+  let lab = p.lab;
+  let ensemble = 0;        // > 0 : on est dans une boucle « pour chaque case … en même temps »
   const nom = (c) => (estCase(c) ? `<b>${nomCase(lab, c)}</b>` : '<i>rien</i>');
   let avant = null;        // la case d'avant
   let salle = null;        // { x0, y0, x1, y1 } : la salle prise sur la pile
@@ -198,6 +222,7 @@ export function* executer(json, p, { aleatoire = Math.random } = {}) {
   }
 
   function* instruction(b) {
+    if (ensemble && INTERDITS_ENSEMBLE[b.type]) throw new Interdit(b, INTERDITS_ENSEMBLE[b.type]);
     switch (b.type) {
       case 'aller': {
         const c = lieu(champ(b, 'LIEU'));
@@ -333,6 +358,7 @@ export function* executer(json, p, { aleatoire = Math.random } = {}) {
             : s === 'ligne' ? (c === null ? [] : Array.from({ length: lab.colonnes }, (_, x) => lab.index(x, lab.y(c))))
               : s === 'liste' ? p.liste.slice() : toutes();
         if (!l.length) { yield evt(b, 'pour chaque case : il n\'y en a aucune, rien à faire'); break; }
+        if (estCoche(champ(b, 'ENSEMBLE'))) { yield* toutesEnsemble(b, l); break; }
         for (let k = 0; k < l.length; k++) {
           deplacer(l[k]);
           yield evt(b, `pour chaque case : tour ${k + 1} sur ${l.length}, le pion va en ${nom(l[k])}`);
@@ -344,6 +370,87 @@ export function* executer(json, p, { aleatoire = Math.random } = {}) {
       case 'arreter': yield evt(b, 'arrêter le programme'); throw new Arret();
       default: yield evt(b, `(bloc inconnu : ${b.type})`);
     }
+  }
+
+
+  // ---------- « pour chaque case … en même temps » ----------
+  // 1. On prend une PHOTO du plateau. 2. Chaque case de la liste (en lisant) reçoit sa copie de la photo,
+  //    le pion chez elle, et fait l'intérieur dessus : elle voit ses propres changements, jamais ceux des autres.
+  //    Les dés sont tirés case par case, dans l'ordre de lecture (comme sans la case cochée).
+  // 3. On rassemble ce que chaque case a changé (murs, marques, couleurs) et on l'applique D'UN SEUL COUP :
+  //    une seule étape. Deux cases qui veulent la même chose différemment : la dernière en lisant gagne (la bulle le dit).
+  // La pile, la liste, déplacer le pion, sortir ou arrêter : arrêt gentil (voir INTERDITS_ENSEMBLE).
+  function* toutesEnsemble(b, l) {
+    const reel = p; const photo = p.copie(); const avantPhoto = avant;
+    const voulu = new Map(); // clé → { v, c } : ce qui sera changé, et par quelle case
+    const conflits = new Map(); // clé → nombre de cases en désaccord
+    const corps = sous(b, 'FAIRE');
+    const noter = (cle, v, c) => {
+      const d = voulu.get(cle);
+      if (d && d.v !== v) conflits.set(cle, (conflits.get(cle) || 1) + 1);
+      voulu.set(cle, { v, c });
+    };
+    let des = 0;
+    const tirer0 = aleatoire;
+    aleatoire = () => { des++; return tirer0(); };
+    try {
+      for (const c of l) {
+        const q = photo.copie(); q.courante = c;
+        p = q; lab = q.lab; avant = avantPhoto; ensemble++;
+        try {
+          const g = suite(corps);
+          let n = 0;
+          for (let r = g.next(); !r.done; r = g.next()) {
+            if (++n > MAX_SANS_CHANGEMENT) throw new Interdit(b, `dans la case ${nom(c)}, l'intérieur ne finit pas (une boucle « tant que » attend quelque chose qui n'arrive jamais ?)`);
+          }
+        } finally { ensemble--; }
+        // ce que cette case a changé, par rapport à la photo
+        for (const k of q.lab.passages) if (!photo.lab.passages.has(k)) noter(`m${k}`, true, c);
+        for (const k of photo.lab.passages) if (!q.lab.passages.has(k)) noter(`m${k}`, false, c);
+        for (const x of q.visitees) if (!photo.visitees.has(x)) noter(`v${x}`, true, c);
+        for (let x = 0; x < q.n; x++) {
+          if (q.couleurs[x] !== photo.couleurs[x]) noter(`c${x}`, q.couleurs[x], c);
+          if (q.numeros[x] !== photo.numeros[x]) noter(`n${x}`, q.numeros[x], c);
+        }
+      }
+    } catch (e) {
+      p = reel; lab = reel.lab; avant = avantPhoto; aleatoire = tirer0; tirages = [];
+      if (!(e instanceof Interdit)) throw e;
+      const message = `🛑 <b>J'ai arrêté ton programme</b>, gentiment : dans une boucle <b>« pour chaque case … en même temps »</b>, toutes les cases travaillent à la fois. Or ${e.message}.<br>Décoche <b>en même temps</b>, ou enlève ce bloc (il est allumé) de la boucle.`;
+      yield { id: e.b.id, texte: message, change: false, action: null, arret: message };
+      throw new Arret();
+    }
+    p = reel; lab = reel.lab; aleatoire = tirer0; tirages = [];
+    // tout d'un seul coup
+    const murs = []; const cases = {}; let casses = 0; let poses = 0; let marques = 0; let colories = 0;
+    for (const [cle, { v }] of voulu) {
+      const genre = cle[0]; const reste = cle.slice(1);
+      if (genre === 'm') {
+        const [a, z] = reste.split('-').map(Number);
+        faire({ type: v ? 'casser' : 'fermer', a, b: z });
+        murs.push({ a, b: z, ton: conflits.has(cle) ? 'erreur' : v ? 'bon' : 'attention' });
+        if (v) casses++; else poses++;
+      } else {
+        const x = Number(reste);
+        if (genre === 'v') { faire({ type: 'marquer', c: x }); marques++; }
+        if (genre === 'c') { faire({ type: 'colorier', c: x, couleur: v }); colories++; }
+        if (genre === 'n') faire({ type: 'numeroter', c: x, n: v });
+        cases[x] = conflits.has(cle) ? 'erreur' : 'choix';
+      }
+    }
+    const derniere = l[l.length - 1];
+    avant = avantPhoto; p.courante = derniere;
+    action = { type: 'ensemble', murs, cases, toutes: l.slice() };
+    const s = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+    const fait = [casses && `${s(casses, 'mur')} cassé${casses > 1 ? 's' : ''}`, poses && `${s(poses, 'mur')} posé${poses > 1 ? 's' : ''}`,
+      marques && `${s(marques, 'case')} marquée${marques > 1 ? 's' : ''}`, colories && `${s(colories, 'case')} coloriée${colories > 1 ? 's' : ''}`].filter(Boolean);
+    let texte = `pour chaque case, <b>en même temps</b> : les ${l.length} cases regardent la <b>même photo</b> du plateau, chacune décide pour elle, puis <b>tout change d'un seul coup</b> : ${fait.length ? fait.join(', ') : 'rien n\'a changé'}.`;
+    if (des) texte += `<br>🎲 ${s(des, 'tirage')} au hasard (chaque case a tiré les siens).`;
+    if (conflits.size) {
+      const qui = [...conflits.keys()].map((k) => (k[0] === 'm' ? `le mur ${k.slice(1).split('-').map((x) => nom(Number(x))).join('–')}` : nom(Number(k.slice(1)))));
+      texte += `<br>⚠️ Désaccord : plusieurs cases voulaient changer ${qui.slice(0, 4).join(', ')}${qui.length > 4 ? '…' : ''} différemment. On applique dans l'ordre de lecture : <b>la dernière case gagne</b> (en rouge).`;
+    }
+    yield evt(b, texte);
   }
 
   const h = chapeaux(json);
@@ -370,7 +477,8 @@ export function versOuest(lab, action) {
 
 /**
  * Tout le programme d'un coup, sans écran.
- * Renvoie { plateau, fin: 'fini' | 'tourne-en-rond' | 'trop-long' | 'sans-depart', etapes, ouest: [[de, vers], …] }
+ * Renvoie { plateau, fin: 'fini' | 'tourne-en-rond' | 'trop-long' | 'sans-depart' | 'arret', etapes, ouest: [[de, vers], …], message? }
+ * ('arret' : un bloc interdit dans une boucle « en même temps » ; message = l'explication)
  */
 export function lancer(json, colonnes, lignes, graine = 1, { max = MAX_ETAPES, maxSansChangement = MAX_SANS_CHANGEMENT } = {}) {
   const p = plateauDepart(colonnes, lignes);
@@ -381,6 +489,7 @@ export function lancer(json, colonnes, lignes, graine = 1, { max = MAX_ETAPES, m
     const r = gen.next();
     if (r.done) return { plateau: p, fin: 'fini', etapes, ouest };
     etapes++;
+    if (r.value.arret) return { plateau: p, fin: 'arret', message: r.value.arret, etapes, ouest };
     calme = r.value.change ? 0 : calme + 1;
     if (versOuest(p.lab, r.value.action)) ouest.push([r.value.action.depuis, r.value.action.c]);
     if (calme > maxSansChangement) return { plateau: p, fin: 'tourne-en-rond', etapes, ouest };

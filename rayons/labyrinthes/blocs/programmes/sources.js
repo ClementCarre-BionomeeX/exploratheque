@@ -7,7 +7,7 @@
 import { X } from '../ecrire.js';
 
 const {
-  pourChaque, marquer, siSinon, si, tantQue, aller, avancer, casser, empiler, depiler, ajouter, retirer, vider,
+  pourChaque, pourChaqueEnsemble, marquer, siSinon, si, tantQue, aller, avancer, casser, empiler, depiler, ajouter, retirer, vider,
   colorier, repeindre, sortir, salleGrille, sallePrendre, salleCouper, salleMoities,
 } = X;
 
@@ -17,6 +17,20 @@ export const SOURCES = [
     explication: 'Le pion passe dans chaque case, en lisant. Chaque case casse le mur du nord ou celui de l\'est : la pièce choisit. Au bord, pas le choix.',
     instructions: () => [
       pourChaque('toutes', [
+        marquer(),
+        siSinon('bord-nord', [casser('est')], [
+          siSinon('bord-est', [casser('nord')], [
+            siSinon('pile', [casser('nord')], [casser('est')]),
+          ]),
+        ]),
+      ]),
+    ],
+  },
+  {
+    id: 'arbre-binaire-ensemble', titre: 'L\'arbre binaire, tout d\'un coup', colonnes: 6, lignes: 6,
+    explication: 'Les mêmes blocs que l\'arbre binaire, mais la case « en même temps » est cochée : toutes les cases regardent la même photo, chacune décide pour son mur du nord ou de l\'est, et tout le labyrinthe apparaît en une seule étape. Il est quand même parfait : personne n\'a besoin de savoir ce que les autres ont fait.',
+    instructions: () => [
+      pourChaqueEnsemble('toutes', [
         marquer(),
         siSinon('bord-nord', [casser('est')], [
           siSinon('bord-est', [casser('nord')], [

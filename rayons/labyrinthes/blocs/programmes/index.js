@@ -6,6 +6,10 @@ export const PROGRAMMES = [
     "titre": "L'arbre binaire"
   },
   {
+    "id": "arbre-binaire-ensemble",
+    "titre": "L'arbre binaire, tout d'un coup"
+  },
+  {
     "id": "sidewinder",
     "titre": "Le serpentin"
   },

@@ -189,6 +189,10 @@
 .ab-etabli .etabli-cote { flex: 0 0 auto; flex-direction: row; flex-wrap: wrap; min-width: 0; }
 .ab-etabli .etabli-cote > * { flex: 1 1 110px; }
 .ab-etabli .etabli-barre:empty { display: none; }
+/* « pour chaque case … en même temps » : tout change d'un coup → un éclair sur le plateau */
+.ab-etabli.ab-eclair .lab-svg { animation: ab-eclair 0.8s ease-out; }
+@keyframes ab-eclair { 0% { filter: brightness(1.6) drop-shadow(0 0 10px #ffd84a); } 100% { filter: none; } }
+@media (prefers-reduced-motion: reduce) { .ab-etabli.ab-eclair .lab-svg { animation: none; outline: 3px solid #ffd84a; } }
 .atelier-blocs[data-verdict="parfait"] .lab-svg { outline: 4px solid var(--bon); outline-offset: 2px; border-radius: 4px; }
 .ab-liste-methodes { display: flex; flex-wrap: wrap; gap: 4px; }
 /* Blockly : la réserve toujours ouverte (un titre par famille), gros boutons pour les doigts */
