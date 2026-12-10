@@ -21,10 +21,10 @@
 .ch-outils { margin: .2em 0; }
 .ch-outils:empty { display: none; }
 .ch-info { min-height: 1.4em; }
-.ch-info .pastille { display: inline-block; padding: .1em .55em; margin: .1em .2em .1em 0; border-radius: 999px; background: var(--papier-ombre); font-weight: 700; font-size: .92em; }
-.ch-info .pastille.bon { background: var(--bon-doux); color: #1d5c39; }
-.ch-info .pastille.attention { background: var(--attention-doux); color: #8a5000; }
-.ch-info .pastille.erreur { background: var(--erreur-doux); color: var(--ch-danger); }
+.ch-appli .pastille { display: inline-block; padding: .1em .55em; margin: .1em .2em .1em 0; border-radius: 999px; background: var(--papier-ombre); font-weight: 700; font-size: .92em; }
+.ch-appli .pastille.bon { background: var(--bon-doux); color: #1d5c39; }
+.ch-appli .pastille.attention { background: var(--attention-doux); color: #8a5000; }
+.ch-appli .pastille.erreur { background: var(--erreur-doux); color: var(--ch-danger); }
 .ch-photo { margin: .4em 0; max-width: 520px; }
 .ch-photo img { max-width: 100%; max-height: 44vh; width: auto; height: auto; border-radius: 10px; display: block; box-shadow: var(--ombre); }
 .ch-photo figcaption { font-size: .9em; color: var(--encre-douce); margin-top: .25em; }
@@ -73,3 +73,4 @@
 .ch-tableau button { min-height: 34px; padding: .05em .5em; }
 .ch-glissiere { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
 .ch-glissiere input[type="range"] { flex: 1 1 200px; }
+svg.ch-toile { max-height: 40vh; }
