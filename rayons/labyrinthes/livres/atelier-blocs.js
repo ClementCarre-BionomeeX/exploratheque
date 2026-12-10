@@ -8,10 +8,24 @@ import { PROGRAMMES, lireProgramme, programmeExiste } from '../blocs/programmes/
 import { lancer, compterInstructions, chapeaux } from '../blocs/interprete.js';
 import { estAJour, migrer } from '../blocs/migrer.js';
 import { analyser, nomCase } from '../boite/modele.js';
+import { SOURCES } from '../blocs/programmes/sources.js';
 
 const {
-  pourChaque, aller, casser, repeter, marquer, avancer, tantQue, siSinon, colorier, empiler, depiler,
+  pourChaque, pourChaqueEnsemble, aller, casser, repeter, marquer, avancer, tantQue, siSinon, colorier, empiler, depiler,
 } = X;
+
+/** Les blocs d'un programme officiel, avec la case « en même temps » cochée sur le premier « pour chaque » */
+function enMemeTemps(id) {
+  const l = SOURCES.find((x) => x.id === id).instructions();
+  const pc = l.find((b) => b.type === 'pour_chaque');
+  pc.fields.ENSEMBLE = 'TRUE';
+  return programme(l);
+}
+/** Grandir depuis A1 : chaque case pas encore visitée s'accroche à un voisin déjà visité */
+const grandir = (pour) => programme([
+  aller('depart'), marquer(),
+  pour('non-visitees', [casser('voisin-visite'), marquer()]),
+]);
 
 // ---------- Les petits programmes des « Montre-moi » ----------
 const PETITS = {
@@ -45,6 +59,12 @@ const PETITS = {
   rond: { titre: 'Un programme qui tourne en rond', taille: [5, 5], prog: () => programme([
     tantQue('reste-non-visitees', [aller('depart')]),
   ]) },
+  // « Tout d'un seul coup » : la case « en même temps »
+  arbreEnsemble: { titre: 'L\'arbre binaire, tout d\'un coup', taille: [6, 6], vitesse: 2, prog: () => programme(SOURCES.find((x) => x.id === 'arbre-binaire-ensemble').instructions()) },
+  arbreUnParUn: { titre: 'L\'arbre binaire, case par case', taille: [6, 6], prog: () => programme(SOURCES.find((x) => x.id === 'arbre-binaire').instructions()) },
+  grandirUnParUn: { titre: 'Grandir depuis A1, case par case', taille: [5, 5], prog: () => grandir(pourChaque) },
+  grandirEnsemble: { titre: 'Grandir depuis A1, en même temps', taille: [5, 5], vitesse: 2, prog: () => grandir(pourChaqueEnsemble) },
+  serpentinEnsemble: { titre: 'Le serpentin, en même temps', taille: [5, 5], vitesse: 2, prog: () => enMemeTemps('sidewinder') },
   // Défi 3 : la promenade au hasard… qui casse même quand la case est déjà visitée
   boucles: { titre: 'Programme à réparer', taille: [5, 5], prog: () => programme([
     aller('depart'), marquer(),
@@ -58,7 +78,7 @@ const PETITS = {
 function chargerPetit(app, livre, cle, lire = true) {
   const p = PETITS[cle];
   app.atelier.charger(p.prog(), { colonnes: p.taille[0], lignes: p.taille[1] });
-  if (lire) { app.atelier.vitesse(Math.min(Number(livre.lire('vitesse', 3)) || 3, 4)); app.atelier.lecture(); }
+  if (lire) { app.atelier.vitesse(Math.min(Number(livre.lire('vitesse', 3)) || 3, p.vitesse || 4)); app.atelier.lecture(); }
 }
 
 // ---------- Les vérifications des défis ----------
@@ -225,7 +245,7 @@ export default {
           <li><b>répéter 10 fois</b> : un nombre de tours connu d'avance ;</li>
           <li><b>tant que</b> … : on refait tant que c'est vrai ;</li>
           <li><b>si</b> … <b>sinon</b> … : l'un ou l'autre ;</li>
-          <li><b>pour chaque case</b> … : le pion va dans chaque case, l'une après l'autre, et fait les lignes à chaque fois.</li>
+          <li><b>pour chaque case</b> … : le pion va dans chaque case, l'une après l'autre, et fait les lignes à chaque fois. (Sa petite case <b>en même temps ☐</b> : on la découvre plus loin, page « Tout d'un seul coup ».)</li>
         </ul>
         <p>La condition se choisit avec <b>deux menus</b> : d'abord de quoi on parle (<i>la case courante</i>, <i>la pile</i>, <i>la pièce</i>…), puis ce qu'on en dit (<i>a des voisins non visités</i>, <i>n'est pas vide</i>, <i>dit pile</i>…).</p>
         <p>${montre('coince')} Le serpent continue <b>tant que</b> la case courante a des voisins non visités.</p>
@@ -256,6 +276,36 @@ export default {
         <div class="ab-liste-methodes">${PROGRAMMES.map((p) => montre('methode', p.titre, ` data-id="${p.id}"`)).join(' ')}</div>
         <p class="encadre">Ligne par ligne (Eller) et la division sont les plus longs : Eller utilise des couleurs (les familles), la division des <b>salles</b> rangées sur la pile. La division commence par casser <b>tous</b> les murs, puis elle <b>pose</b> des murs. Replie les blocs en C pour t'y retrouver !</p>
         <p>Dans chaque livre de méthode, le bouton <b>🧩 Voir en blocs</b> ouvre directement son programme ici.</p>`,
+    },
+    {
+      chapitre: 'Tout d\'un coup', titre: 'Tout d\'un seul coup',
+      texte: `<p>Le bloc <b>pour chaque case</b> a une petite case à cocher : <b>en même temps ☐</b>. Touche-la pour la cocher ✔.</p>
+        <p>Cochée, les cases ne travaillent plus l'une après l'autre, mais <b>toutes à la fois</b>, comme une classe entière qui répond en même temps :</p>
+        <ol>
+          <li>on prend une <b>photo</b> du plateau, juste avant la boucle ;</li>
+          <li>chaque case regarde <b>cette photo</b> (jamais ce que les autres sont en train de faire), avec le pion chez elle, et fait l'intérieur : elle <b>note</b> ce qu'elle veut changer (casser un mur, marquer, colorier) ; si l'intérieur a un 🎲, chaque case lance le sien ;</li>
+          <li>puis <b>tous les changements arrivent d'un seul coup</b> : un éclair sur le plateau, et toute la boucle ne compte que pour <b>une seule étape</b>.</li>
+        </ol>
+        <p>${montre('arbreEnsemble', 'Montre-moi l\'arbre binaire, tout d\'un coup')} Ce sont <b>exactement les mêmes blocs</b> que l'arbre binaire, avec la case cochée : tout le labyrinthe apparaît en un éclair. Avec ⏭ Pas à pas, deux appuis suffisent (🏁, puis la boucle) ! ${montre('arbreUnParUn', 'Compare : case par case')}</p>
+        <div class="encadre"><b>Pourquoi est-il quand même parfait ?</b> Dans l'arbre binaire, chaque case ne décide que pour <b>ses</b> murs à elle : celui du nord ou celui de l'est (c'est « chaque case a sa flèche », dans <a href="livre.html?l=labyrinthes/arbre-binaire">le livre de l'arbre binaire</a>). Elle n'a besoin de savoir ni ce que les autres ont cassé, ni dans quel ordre. Le résultat est donc le même, qu'on le fasse une case après l'autre ou toutes ensemble. Avec le même hasard, c'est même <b>exactement</b> le même labyrinthe.</div>
+        <p>Les ordinateurs savent faire ça : une carte graphique a des milliers de petits calculateurs qui travaillent <b>en même temps</b>, chacun sur son petit bout d'image.</p>`,
+      actions: {
+        arbreEnsemble: (app, livre) => chargerPetit(app, livre, 'arbreEnsemble'),
+        arbreUnParUn: (app, livre) => chargerPetit(app, livre, 'arbreUnParUn'),
+      },
+    },
+    {
+      chapitre: 'Tout d\'un coup', titre: 'Quand on ne peut pas tout faire d\'un coup',
+      texte: `<p>Toutes les méthodes ne marchent pas « en même temps ». Ce programme fait grandir le labyrinthe depuis A1 : <b>pour chaque case non visitée</b>, on casse le mur vers un voisin <b>visité</b> 🎲, puis on la marque.</p>
+        <p>${montre('grandirUnParUn', 'Montre-moi case par case')} Case par case, il est parfait : quand vient son tour, chaque case a déjà un voisin visité (au nord ou à l'ouest), qui vient d'être fait juste avant.</p>
+        <p>${montre('grandirEnsemble', 'Montre-moi en même temps')} Cochée, c'est la catastrophe : sur la <b>photo</b>, seule A1 est visitée ! Seules B1 et A2 voient un voisin visité. Les autres ne voient <i>rien</i> à casser… et le juge montre en violet toutes les cases qu'on ne peut pas atteindre.</p>
+        <p>Et certains blocs n'ont pas de sens quand tout le monde travaille à la fois : <b>la pile et la liste</b> (chacun la veut à son tour : on ne peut pas tous s'en servir en même temps), <b>déplacer le pion</b> ailleurs (il serait à plusieurs endroits à la fois !), <b>sortir de la boucle</b>. Si tu en mets un, je m'arrête gentiment et je te dis pourquoi. ${montre('serpentinEnsemble', 'Montre-moi le serpentin en même temps')}</p>
+        <div class="encadre">La règle : on peut tout faire d'un coup quand chaque case peut décider <b>toute seule</b>, sans attendre les autres. Le fil d'Ariane, la promenade, la tache qui pousse, Wilson… ont chacun besoin de ce que l'étape <b>d'avant</b> a fait : ils restent une étape après l'autre.</div>`,
+      actions: {
+        grandirUnParUn: (app, livre) => chargerPetit(app, livre, 'grandirUnParUn'),
+        grandirEnsemble: (app, livre) => chargerPetit(app, livre, 'grandirEnsemble'),
+        serpentinEnsemble: (app, livre) => chargerPetit(app, livre, 'serpentinEnsemble'),
+      },
     },
     {
       chapitre: 'Défis', titre: 'Défi 1 : jamais vers l\'ouest',

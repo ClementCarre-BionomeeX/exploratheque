@@ -7,7 +7,8 @@
 
 import { BLOCS, TYPES, sujetDe } from './definitions.js';
 
-const CHAMPS = new Map(BLOCS.map((b) => [b.type, [...(b.args0 || []), ...(b.args1 || [])].filter((a) => a.type && a.type.startsWith('field_')).map((a) => a.name)]));
+// (une case à cocher peut manquer : un programme gardé avant elle la lit décochée)
+const CHAMPS = new Map(BLOCS.map((b) => [b.type, [...(b.args0 || []), ...(b.args1 || []), ...(b.args2 || [])].filter((a) => a.type && a.type.startsWith('field_') && a.type !== 'field_checkbox').map((a) => a.name)]));
 const CORPS = new Set(['FAIRE', 'ALORS', 'SINON']);
 
 /** Le programme n'utilise-t-il que les nouveaux blocs ? */

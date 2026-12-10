@@ -114,8 +114,11 @@ export const BLOCS = [
     tooltip: 'Fait l\'intérieur seulement si c\'est vrai.' },
   { type: 'si_sinon', message0: 'si %1 %2', args0: COND, message1: '%1', args1: [S('ALORS')], message2: 'sinon %1', args2: [S('SINON')], ...instr('controle'),
     tooltip: 'Si c\'est vrai : le premier morceau. Sinon : le deuxième.' },
-  { type: 'pour_chaque', message0: 'pour chaque case %1', args0: [dd('SORTE', PARCOURS)], message1: '%1', args1: [S('FAIRE')], ...instr('controle'),
-    tooltip: 'Le pion va dans chaque case de la liste, dans l\'ordre (en lisant), et l\'intérieur est fait à chaque fois.' },
+  // (la case à cocher sur une deuxième ligne : la réserve reste étroite)
+  { type: 'pour_chaque', message0: 'pour chaque case %1 %2', args0: [dd('SORTE', PARCOURS), { type: 'input_dummy' }],
+    message1: 'en même temps %1', args1: [{ type: 'field_checkbox', name: 'ENSEMBLE', checked: false }],
+    message2: '%1', args2: [S('FAIRE')], ...instr('controle'), inputsInline: false,
+    tooltip: 'Le pion va dans chaque case, dans l\'ordre (en lisant), et l\'intérieur est fait à chaque fois. Coche « en même temps » : toutes les cases regardent la même photo du plateau, et tout change d\'un seul coup (pas de pile, de liste, ni de pion qui part ailleurs).' },
   { type: 'sortir', message0: 'sortir de la boucle', previousStatement: null, colour: COULEURS.controle,
     tooltip: 'Arrête la boucle (répéter, tant que, pour chaque…) dans laquelle on est, et continue après elle.' },
   { type: 'arreter', message0: '🛑 arrêter le programme', previousStatement: null, colour: COULEURS.controle,

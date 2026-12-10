@@ -71,7 +71,10 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
   function decorCourant() {
     const d = { pion: true, fil: plateau.pile.length > 1, cible: null };
     const ac = dernier && dernier.action;
-    if (ac) {
+    if (ac && ac.type === 'ensemble') {
+      // « en même temps » : tout ce qui vient de changer s'allume d'un coup
+      d.murs = ac.murs; d.cases = { ...ac.cases };
+    } else if (ac) {
       if ((ac.type === 'casser' || ac.type === 'fermer') && 'a' in ac) d.murs = [{ a: ac.a, b: ac.b, ton: ac.type === 'casser' ? 'bon' : 'attention' }];
       else if (ac.type === 'avancer') d.murs = [{ a: ac.a, b: ac.b, ton: 'bon' }];
       else if (Number.isInteger(ac.c)) d.cases = { [ac.c]: 'choix' };
@@ -116,6 +119,8 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
     if (r.done) { finir(); return false; }
     etapes++;
     dernier = r.value;
+    if (dernier.arret) { arreter(dernier.arret); if (ws) allumer(ws, dernier.id); return false; }
+    if (dernier.action && dernier.action.type === 'ensemble') eclair();
     calme = dernier.change ? 0 : calme + 1;
     if (calme > MAX_SANS_CHANGEMENT) {
       arreter(`🛑 <b>J'ai arrêté ton programme</b> : depuis ${MAX_SANS_CHANGEMENT} étapes, il tourne en rond sans rien changer sur le plateau. Ce n'est pas grave, ça arrive à tous les programmeurs !<br>Regarde le bloc allumé : est-ce qu'une boucle « tant que » attend quelque chose qui n'arrive jamais ?`);
@@ -152,6 +157,16 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
     }
     a.verdict = v;
     majBoutons();
+  }
+
+  /** Un éclair sur le plateau : une boucle « en même temps » vient de tout changer d'un seul coup */
+  function eclair() {
+    const x = etabli.el;
+    x.classList.remove('ab-eclair');
+    void x.offsetWidth; // pour relancer l'animation
+    x.classList.add('ab-eclair');
+    clearTimeout(eclair.t);
+    eclair.t = setTimeout(() => x.classList.remove('ab-eclair'), 900);
   }
 
   function stopper() {

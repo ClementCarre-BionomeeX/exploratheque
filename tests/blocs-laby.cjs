@@ -11,6 +11,8 @@ let echecs = 0;
 const ok = (cond, msg) => { console.log(`${cond ? '  ✔' : '  ✘'} ${msg}`); if (!cond) echecs++; };
 const URL_ATELIER = `${base}/livre.html?l=labyrinthes/atelier-blocs`;
 const METHODES = ['arbre-binaire', 'sidewinder', 'aldous-broder', 'backtracker', 'chasse-et-tue', 'prim', 'kruskal', 'wilson', 'eller', 'division'];
+// les programmes officiels : les 10 méthodes + l'arbre binaire « en même temps »
+const PROGS = ['arbre-binaire', 'arbre-binaire-ensemble', ...METHODES.slice(1)];
 
 async function ouvrir(b, adresse, erreurs, { taille = [1280, 800], avant = null } = {}) {
   const ctx = await b.newContext({ viewport: { width: taille[0], height: taille[1] } });
@@ -112,7 +114,7 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
         a.graine = null;
         return res;
       });
-      ok(r.length === 20 && r.map((x) => x.id).filter((x, i, t) => t.indexOf(x) === i).join() === METHODES.join(), `les 10 programmes sont là (${r.length / 2})`);
+      ok(r.length === 2 * PROGS.length && r.map((x) => x.id).filter((x, i, t) => t.indexOf(x) === i).join() === PROGS.join(), `les ${PROGS.length} programmes sont là (${r.length / 2})`);
       for (const x of r) ok(x.parfait, `${x.id} (hasard ${x.g}) : parfait`);
       ok(r.every((x) => x.trous === 0), 'aucun petit trou rond (entrée de valeur) dans les blocs');
       await ctx.close();
@@ -322,6 +324,138 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
       await p.goto(`${base}/livre.html?l=labyrinthes/secret`, { waitUntil: 'networkidle' });
       ok(!(await p.$('a.voir-blocs')), 'secret (pas de programme) : pas de bouton');
       await ctx.close();
+    }
+
+    // 7. « pour chaque case … en même temps » : la case à cocher, les pages « Tout d'un seul coup »
+    {
+      console.log('En même temps');
+      // Calculs sans écran : l'arbre binaire en même temps est parfait, en 2 étapes, et pareil que case par case
+      {
+        const { p, ctx } = await ouvrir(b, URL_ATELIER, erreurs);
+        const r = await p.evaluate(async () => {
+          const { lireProgramme } = await import('./rayons/labyrinthes/blocs/programmes/index.js');
+          const { lancer } = await import('./rayons/labyrinthes/blocs/interprete.js');
+          const { analyser } = await import('./rayons/labyrinthes/boite/modele.js');
+          const ens = (await lireProgramme('arbre-binaire-ensemble')).blocs; const seq = (await lireProgramme('arbre-binaire')).blocs;
+          let essais = 0; let parfaits = 0; let deuxEtapes = 0; let pareils = 0;
+          for (const [c, l] of [[6, 6], [3, 3], [7, 4], [2, 6], [8, 8], [12, 8], [1, 5], [5, 1], [10, 10]]) {
+            for (let g = 1; g <= 25; g++) {
+              const a = lancer(ens, c, l, g * 97 + c); const z = lancer(seq, c, l, g * 97 + c);
+              essais++;
+              if (a.fin === 'fini' && analyser(a.plateau.lab).parfait) parfaits++;
+              if (a.etapes === 2) deuxEtapes++;
+              if ([...a.plateau.lab.passages].sort().join() === [...z.plateau.lab.passages].sort().join()) pareils++;
+            }
+          }
+          return { essais, parfaits, deuxEtapes, pareils };
+        });
+        ok(r.parfaits === r.essais, `arbre binaire en même temps : parfait ${r.parfaits}/${r.essais} (9 tailles × 25 hasards)`);
+        ok(r.deuxEtapes === r.essais, `arbre binaire en même temps : 2 étapes seulement (🏁 + la boucle) ${r.deuxEtapes}/${r.essais}`);
+        ok(r.pareils === r.essais, `même hasard → exactement le même labyrinthe que case par case (${r.pareils}/${r.essais})`);
+
+        // Pas à pas dans l'atelier : 2 appuis, tous les murs d'un coup, éclair, case cochée dans l'espace
+        await p.evaluate(async () => {
+          const { lireProgramme } = await import('./rayons/labyrinthes/blocs/programmes/index.js');
+          const prog = await lireProgramme('arbre-binaire-ensemble'); window.livre.app.atelier.charger(prog.blocs, { colonnes: 6, lignes: 6 });
+        });
+        const coche = await p.evaluate(() => window.livre.app.atelier.espace.getAllBlocks(false).find((x) => x.type === 'pour_chaque').getFieldValue('ENSEMBLE'));
+        ok(coche === 'TRUE', `la case « en même temps » est cochée dans l'espace (${coche})`);
+        await p.click('.ab-pas');
+        const m1 = await p.evaluate(() => window.livre.app.atelier.plateau.lab.passages.size);
+        await p.click('.ab-pas');
+        const pas = await p.evaluate(() => ({ murs: window.livre.app.atelier.plateau.lab.passages.size, eclair: document.querySelector('.ab-etabli').classList.contains('ab-eclair'), etapes: window.livre.app.atelier.etapes, bulle: document.querySelector('.bulle').textContent }));
+        ok(m1 === 0 && pas.murs === 35 && pas.etapes === 2, `pas à pas : rien après 🏁, puis les 35 murs d'un seul coup à l'étape 2 (${m1} → ${pas.murs})`);
+        ok(pas.eclair && /même photo/.test(pas.bulle), 'un éclair sur le plateau, et la bulle parle de la photo');
+        await capture(p, 'ensemble-pas');
+        await p.click('.ab-pas');
+        ok(await p.evaluate(() => document.querySelector('.atelier-blocs').dataset.verdict) === 'parfait', 'au troisième appui : fini, le juge dit parfait');
+        // décocher redonne la boucle case par case
+        const unParUn = await p.evaluate(() => {
+          const a = window.livre.app.atelier; a.espace.getAllBlocks(false).find((x) => x.type === 'pour_chaque').setFieldValue('FALSE', 'ENSEMBLE');
+          const j = a.lire(); a.graine = 9; a.jusquAuBout(); const n = a.etapes; a.graine = null;
+          return { n, champ: JSON.stringify(j).includes('"ENSEMBLE":"FALSE"') || JSON.stringify(j).includes('"ENSEMBLE":false') };
+        });
+        ok(unParUn.n > 36 && unParUn.champ, `décochée : de nouveau case par case (${unParUn.n} étapes)`);
+        await p.waitForTimeout(300); // Blockly prévient du changement un peu plus tard (plateau remis à zéro)
+        // la pile dans une boucle cochée : arrêt gentil, le bloc fautif allumé
+        await charger(p, '[X.pourChaqueEnsemble("toutes", [X.marquer(), X.empiler()])]', [4, 4]);
+        await p.evaluate(() => { window.livre.app.atelier.vitesse(6); window.livre.app.atelier.lecture(); });
+        await p.waitForSelector('.atelier-blocs[data-verdict="arret"]', { timeout: 20000 });
+        const arret = await p.evaluate(() => ({ bulle: document.querySelector('.bulle').textContent, allume: window.livre.app.atelier.espace.getAllBlocks(false).find((x) => x.type === 'empiler').getSvgRoot().classList.contains('blocklyHighlighted'), marques: window.livre.app.atelier.plateau.visitees.size }));
+        ok(/la pile, chacun la veut à son tour : on ne peut pas tous s'en servir en même temps/.test(arret.bulle), 'la pile dans une boucle cochée : arrêt gentil, avec la raison');
+        ok(arret.allume && arret.marques === 0, `le bloc « poser sur la pile » est allumé, et rien n'a été appliqué (${arret.marques} marque)`);
+        await capture(p, 'ensemble-pile');
+        // les autres blocs impossibles
+        const autres = await p.evaluate(async () => {
+          const { X, programme } = await import('./rayons/labyrinthes/blocs/ecrire.js');
+          const { lancer } = await import('./rayons/labyrinthes/blocs/interprete.js');
+          const r = {};
+          for (const [k, bloc] of Object.entries({ aller: X.aller('est'), avancer: X.avancer('est'), ajouter: X.ajouter(), sortir: X.sortir(), pourChaque: X.pourChaque('toutes', [X.marquer()]) })) {
+            r[k] = lancer(programme([X.pourChaqueEnsemble('toutes', [bloc])]), 4, 4, 1).fin;
+          }
+          r.permis = lancer(programme([X.pourChaqueEnsemble('toutes', [X.colorier('nouvelle'), X.si('pile', [X.casser('est')])])]), 4, 4, 1).fin;
+          return r;
+        });
+        ok(Object.entries(autres).every(([k, v]) => (k === 'permis' ? v === 'fini' : v === 'arret')), `aller, avancer, la liste, sortir, une boucle dans la boucle : arrêt gentil ; colorier et casser : permis (${JSON.stringify(autres)})`);
+        // désaccord : deux cases colorient la même case différemment → la dernière gagne, la bulle le dit
+        await charger(p, '[X.pourChaqueEnsemble("toutes", [X.colorier("nouvelle")])]', [3, 3]);
+        await p.evaluate(() => { const a = window.livre.app.atelier; a.pas(); a.pas(); });
+        ok(!/Désaccord/.test(await p.textContent('.bulle')), 'sans désaccord, la bulle n\'en parle pas');
+        const desaccord = await p.evaluate(async () => {
+          const { X, programme } = await import('./rayons/labyrinthes/blocs/ecrire.js');
+          const { executer, plateauDepart } = await import('./rayons/labyrinthes/blocs/interprete.js');
+          // la ligne 1 = une seule famille ; puis, en même temps, chaque case de la ligne 1 repeint sa famille comme la case au sud
+          const j = programme([
+            X.pourChaque('toutes', [X.siSinon('bord-ouest', [X.colorier('nouvelle')], [X.siSinon('bord-nord', [X.colorier('ouest')], [X.colorier('nouvelle')])])]),
+            X.pourChaqueEnsemble('toutes', [X.si('bord-nord', [X.repeindre('sud')])]),
+          ]);
+          const p = plateauDepart(3, 3); const textes = [];
+          for (const e of executer(j, p, { aleatoire: () => 0.5 })) textes.push(e.texte);
+          return { derniere: textes[textes.length - 1], ligne1: p.couleurs.slice(0, 3), c2: p.couleurs[5] };
+        });
+        ok(/Désaccord/.test(desaccord.derniere) && /la dernière case gagne/.test(desaccord.derniere) && desaccord.ligne1.every((x) => x === desaccord.c2),
+          `désaccord (A1, B1, C1 repeignent la ligne de trois couleurs différentes) : la dernière en lisant gagne, et la bulle le dit (${desaccord.ligne1.join(',')})`);
+        await ctx.close();
+      }
+      // Un programme gardé avant la case à cocher : chargé tel quel, case décochée, pas de traduction
+      {
+        const garde = { blocks: { languageVersion: 0, blocks: [{ type: 'quand_lancer', x: 20, y: 20, next: { block: { type: 'pour_chaque', fields: { SORTE: 'toutes' }, inputs: { FAIRE: { block: { type: 'casser', fields: { MUR: 'est' } } } } } } }] } };
+        const avant = `localStorage.setItem('exploratheque.progression.v1', JSON.stringify({ 'labyrinthes/atelier-blocs': { donnees: { programme: { v: 2, json: ${JSON.stringify(garde)}, colonnes: 5, lignes: 5 } } } }));`;
+        const { p, ctx } = await ouvrir(b, URL_ATELIER, erreurs, { avant });
+        const r = await p.evaluate(() => ({ coche: window.livre.app.atelier.espace.getAllBlocks(false).find((x) => x.type === 'pour_chaque').getFieldValue('ENSEMBLE'), bulle: document.querySelector('.bulle').textContent }));
+        ok(r.coche === 'FALSE' && !/traduit|changé/.test(r.bulle), `un programme gardé avant la case à cocher se charge tel quel, décoché (${r.coche})`);
+        await ctx.close();
+      }
+      // Les pages du livre et leurs « Montre-moi », à trois tailles
+      for (const taille of [[1280, 800], [1024, 768], [800, 1200]]) {
+        const { p, ctx } = await ouvrir(b, URL_ATELIER, erreurs, { taille });
+        const nom = taille.join('x');
+        const page = (titre) => p.evaluate((t) => window.livre.allerA(window.livre.pages.findIndex((x) => x.titre.startsWith(t))), titre);
+        const verdict = async () => { await p.waitForSelector('.atelier-blocs[data-etat="fini"]', { timeout: 30000 }); return p.evaluate(() => ({ v: document.querySelector('.atelier-blocs').dataset.verdict, etapes: window.livre.app.atelier.etapes, bulle: document.querySelector('.bulle').textContent, a: window.livre.app.atelier.verdict && window.livre.app.atelier.verdict.analyse })); };
+        await page('Tout d\'un seul coup');
+        await p.click('.texte button[data-action="arbreEnsemble"]');
+        let v = await verdict();
+        ok(v.v === 'parfait' && v.etapes === 2, `${nom} « Montre-moi l'arbre binaire, tout d'un coup » : parfait en ${v.etapes} étapes`);
+        await capture(p, `ensemble-arbre-${nom}`);
+        await p.click('.texte button[data-action="arbreUnParUn"]');
+        await p.evaluate(() => window.livre.app.atelier.vitesse(6));
+        v = await verdict();
+        ok(v.v === 'parfait' && v.etapes > 36, `${nom} « Compare : case par case » : parfait en ${v.etapes} étapes`);
+        await page('Quand on ne peut pas');
+        await p.click('.texte button[data-action="grandirUnParUn"]');
+        await p.evaluate(() => window.livre.app.atelier.vitesse(6));
+        v = await verdict();
+        ok(v.v === 'parfait', `${nom} grandir depuis A1, case par case : parfait`);
+        await p.click('.texte button[data-action="grandirEnsemble"]');
+        v = await verdict();
+        ok(v.v === 'imparfait' && v.a && !v.a.relie && v.a.nonAtteintes.length === 22, `${nom} grandir depuis A1, en même temps : seules B1 et A2 s'accrochent, ${v.a && v.a.nonAtteintes.length} cases pas atteintes (violet)`);
+        await capture(p, `ensemble-grandir-${nom}`);
+        await p.click('.texte button[data-action="serpentinEnsemble"]');
+        await p.waitForSelector('.atelier-blocs[data-verdict="arret"]', { timeout: 20000 });
+        ok(/la liste, chacune la veut à son tour/.test(await p.textContent('.bulle')), `${nom} le serpentin en même temps : arrêt gentil (la liste)`);
+        await capture(p, `ensemble-serpentin-${nom}`);
+        await ctx.close();
+      }
     }
   } finally { await b.close(); }
   ok(!erreurs.length, `aucune erreur console${erreurs.length ? ` : ${erreurs.join(' | ')}` : ''}`);

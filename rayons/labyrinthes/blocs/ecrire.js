@@ -39,6 +39,8 @@ export const X = {
   si: (c, alors) => bloc('si', { champs: cond(c), corps: { ALORS: alors } }),
   siSinon: (c, alors, sinon) => bloc('si_sinon', { champs: cond(c), corps: { ALORS: alors, SINON: sinon } }),
   pourChaque: (sorte, corps) => bloc('pour_chaque', { champs: { SORTE: sorte }, corps: { FAIRE: corps } }),
+  // la même, case « en même temps » cochée : toutes les cases à la fois, sur la même photo du plateau
+  pourChaqueEnsemble: (sorte, corps) => bloc('pour_chaque', { champs: { SORTE: sorte, ENSEMBLE: 'TRUE' }, corps: { FAIRE: corps } }),
   sortir: () => bloc('sortir'),
   arreter: () => bloc('arreter'),
   // le pion
