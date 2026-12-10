@@ -2,6 +2,7 @@
 // à une hauteur et une heure précises (raconté sans détails effrayants), les autres champignons d'insectes, l'équilibre naturel.
 import { el } from '../../../commun/outils.js';
 import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
+import { commentLire } from '../../../commun/lire-graphique.js';
 
 // Ce qu'ont observé les scientifiques (voir donnees/chiffres.js : ophio_hauteur, ophio_midi)
 const OBSERVE = { hauteur: 26, cote: 'nord', heure: 12 };
@@ -73,7 +74,12 @@ export default {
         zoneDessin.replaceChildren(scene({ ...J, montrerObserve: J.revele }));
       };
       rH.addEventListener('input', maj); rT.addEventListener('input', maj);
-      app.scene.append(zoneDessin,
+      app.scene.append(commentLire('zombies-regle', 'ce schéma', [
+        'C\'est un <b>schéma</b> du sous-bois vu de côté : le sol en bas, une petite plante au milieu, le soleil (ou la lune) selon l\'heure.',
+        'La <b>règle blanche</b> à gauche est graduée en centimètres (cm) à partir du sol : un grand trait tous les 10 cm.',
+        'La fourmi 🐜 est placée à la <b>hauteur</b> que tu choisis avec le curseur, du côté nord ou sud de la plante.',
+        'Après « Comparer », un <b>trait rouge en pointillés</b> montre la hauteur moyenne observée par les scientifiques.']),
+        zoneDessin,
         el('div', { class: 'ch-glissiere' }, el('span', {}, '📏 Hauteur :'), rH, lH),
         el('div', { class: 'ch-glissiere' }, el('span', {}, '🕒 Heure :'), rT, lT),
         el('div', { class: 'rangee' }, bNord, bSud));

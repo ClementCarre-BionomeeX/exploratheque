@@ -3,6 +3,7 @@
 import { el, nombre } from '../../../commun/outils.js';
 import { preparer, photo, RAPPEL, bouton, vig, vigRangee } from '../champignons/champignons.js';
 import { masseRestante, demiVieChaleur } from '../champignons/modeles.js';
+import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
 
 // RÉGLAGES DU JEU (pas des mesures) : demi-vies en années, choisies dans les ordres de grandeur des sources
 // (litière : quelques mois à plusieurs années ; grosses pièces de bois : plusieurs siècles).
@@ -33,6 +34,13 @@ export default {
     const compteur = el('div', { class: 'ch-compteur' });
     const jauges = el('div', {});
     const reglages = el('div', { class: 'rangee' });
+    const lecture = zoneLecture('Touche une ligne pour lire ce qui reste en phrase.');
+    const lire = commentLire('decomposeurs-jauges', 'le dessin et les barres', [
+      'Le dessin est un coin de forêt <b>vu de côté</b> : une souche, une branche, des aiguilles de pin et la couche de feuilles mortes (la litière). Ce n\'est pas à l\'échelle.',
+      'Le compteur « Année » dit combien d\'années ont passé depuis le début. ▶ fait avancer le temps en accéléré.',
+      'Sous le dessin, chaque <b>barre</b> montre ce qui reste d\'un objet : barre pleine = <b>100 %</b>, l\'objet entier comme au début ; barre à moitié = la moitié a été mangée. Le pourcentage est écrit à droite.',
+      'Pour les feuilles, on compte plutôt l\'<b>épaisseur de la litière</b>, en « couches » : 1 couche = les feuilles tombées en un automne.',
+      'Les vitesses sont des <b>réglages du jeu</b> choisis dans les ordres de grandeur des sources, pas des mesures exactes.']);
 
     /** Épaisseur de la litière (en « couches » d'une année de feuilles) : chaque automne une couche tombe, puis fond */
     S.litiere = (annees) => {
@@ -77,12 +85,16 @@ export default {
       compteur.textContent = `Année ${nombre(S.annee, 1)}`;
       jauges.replaceChildren(...OBJETS.filter((o) => S.objets.includes(o.id)).map((o) => {
         const r = o.id === 'feuilles' ? null : S.reste(o);
-        return el('div', { class: 'rangee', style: { gap: '.4em', margin: '.15em 0' } },
+        const an = nombre(S.annee, 1);
+        const phrase = o.id === 'feuilles'
+          ? `Année ${an} : la litière fait environ <b>${nombre(lit, 1)} couche(s)</b> de feuilles d'un automne${S.automnes ? ' (une nouvelle couche tombe chaque automne, et les anciennes fondent)' : ''}.`
+          : `Année ${an} : il reste <b>${Math.round(r * 100)} %</b> ${{ aiguilles: 'des aiguilles de pin', branche: 'de la branche', souche: 'de la souche' }[o.id]}${r >= 0.995 ? ' : presque rien n\'a encore été mangé' : r <= 0.005 ? ' : presque tout a disparu' : `, donc ${100 - Math.round(r * 100)} % ont été mangés`}.`;
+        return lisible(el('div', { class: 'rangee', style: { gap: '.4em', margin: '.15em 0' } },
           el('span', { style: { minWidth: '190px' } }, `${o.emoji} ${o.nom}`),
           o.id === 'feuilles'
             ? el('span', { class: 'pastille' }, `litière : ${nombre(lit, 1)} couche(s) d'une année`)
             : el('div', { class: 'ch-jauge', style: { flex: '1', minWidth: '120px' } }, el('span', { style: { width: `${Math.round(r * 100)}%`, background: '#8a5a33' } })),
-          o.id === 'feuilles' ? null : el('small', {}, `reste ${Math.round(r * 100)} %`));
+          o.id === 'feuilles' ? null : el('small', {}, `reste ${Math.round(r * 100)} %`)), phrase, lecture);
       }));
     }
 
@@ -116,7 +128,7 @@ export default {
       S.stop();
       Object.assign(S, { annee: 0, champignons: true, bacteries: true, chaleur: 0, automnes: true, objets: OBJETS.map((o) => o.id) }, reglage);
       app.vider(); app.titre('Un coin de forêt, en accéléré');
-      app.scene.append(toile, compteur, jauges, reglages);
+      app.scene.append(lire, toile, compteur, jauges, lecture, reglages);
       app.outils.append(bouton('▶ 10 ans', () => S.jouer(S.annee + 10, 0.05), { classe: 'vert' }), bouton('⏩ 100 ans', () => S.jouer(S.annee + 100, 0.4), { classe: 'vert' }),
         bouton('⏹ Pause', () => S.stop()), bouton('↺ Année 0', () => { S.stop(); S.annee = 0; dessiner(); }));
       majReglages(); dessiner();

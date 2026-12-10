@@ -113,3 +113,4 @@
 .aby-verdict.dur { border-color: var(--attention); background: var(--attention-doux); }
 .aby-verdict.mort { border-color: var(--erreur); background: var(--erreur-doux); }
 .aby-verdict ul { margin: .2em 0 0; padding-left: 1.1em; font-size: .86em; }
+.aby-niveau.aby-entete { font-size: .75em; color: var(--encre-douce); font-weight: 700; }

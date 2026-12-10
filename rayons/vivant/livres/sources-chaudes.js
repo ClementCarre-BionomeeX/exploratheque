@@ -3,6 +3,7 @@
 import { el } from '../../../commun/outils.js';
 import { F, ebullition, pressionBar, PRESSION_CRITIQUE_BAR, TEMPERATURE_CRITIQUE, nb } from '../abysses/abysses-calculs.js';
 import { carteEspece, choix, photoLivre, photoEspece, sources, vig } from '../abysses/abysses-ui.js';
+import { commentLire } from '../../../commun/lire-graphique.js';
 
 const ELEMENT = (z, nom) => `<a href="livre.html?l=atomes/element&z=${z}&cle=atomes/element-${z}">${nom}</a>`;
 export const DISTANCE_MAX = 5; // m, largeur du schéma
@@ -40,7 +41,9 @@ function monter(zone, livre) {
       <path d="M60 300 L90 120 L130 120 L160 300 Z" fill="#3b2e26" stroke="#6b5040"/>
       <path d="M95 125 C 70 60, 140 40, 110 0 L 150 0 C 170 50, 120 70, 125 125 Z" fill="url(#fumee)"/>
       <rect x="0" y="300" width="600" height="40" fill="#2a1f18"/>
-      <text x="8" y="330" fill="#fff8" font-size="13">schéma (pas à l'échelle)</text>`;
+      <text x="8" y="330" fill="#fff8" font-size="13">schéma (pas à l'échelle)</text>
+      ${[0, 0.25, 0.5, 1, 2, 3, 4, 5].map((d) => `<line x1="${xDe(d)}" y1="300" x2="${xDe(d)}" y2="308" stroke="#fff"/><text x="${xDe(d)}" y="322" fill="#fff" font-size="11" text-anchor="middle">${String(d).replace('.', ',')} m</text>`).join('')}
+      <text x="590" y="336" fill="#fffc" font-size="11" text-anchor="end">distance à la fumée (mètres) →</text>`;
     // les habitants, placés là où la température du schéma leur convient
     HABITANTS.forEach((h, i) => {
       let d = 0; while (d < DISTANCE_MAX && temperatureSchema(d) > (h.min + h.max) / 2) d += 0.01;
@@ -68,7 +71,13 @@ function monter(zone, livre) {
       poser(Math.pow(Math.max(0, x - 140) / 440, 2) * DISTANCE_MAX);
     });
     app.poser = poser;
-    corps.replaceChildren(el('div', { class: 'aby-source' }, svg),
+    corps.replaceChildren(commentLire('sources-thermo', 'le schéma du thermomètre', [
+      'À gauche, la cheminée (le fumeur noir) crache de l\'eau très chaude. Vers la droite, on <b>s\'éloigne</b> de la fumée.',
+      'Les graduations en bas donnent la <b>distance à la fumée, en mètres</b>. Attention : elles ne sont pas régulières ! Le premier mètre est étiré pour mieux voir, car c\'est là que la température change le plus vite.',
+      'Le <b>trait jaune</b> est le thermomètre : l\'étiquette jaune dit la température à cet endroit, en degrés (°C). Touche le dessin ou glisse le curseur pour le déplacer.',
+      'Les ronds bleus montrent où chaque animal trouverait sa température préférée sur ce schéma.',
+      'Seuls les deux bouts sont mesurés (l\'eau qui sort, l\'eau froide autour) : la forme de la courbe entre les deux est dessinée « à peu près ».']),
+      el('div', { class: 'aby-source' }, svg),
       el('label', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'Distance à la fumée (touche le dessin ou glisse)'), cur),
       lecture, el('div', { class: 'etiquette' }, 'Qui peut vivre à cette température ?'), qui,
       el('p', { class: 'aby-note' }, `Schéma : on sait seulement que l'eau sort à ${F('fumeur_400')} °C et retombe à ${F('fumeur_froid_min')}-${F('fumeur_froid_max')} °C en quelques mètres. Entre les deux, la courbe est dessinée « à peu près ».`),

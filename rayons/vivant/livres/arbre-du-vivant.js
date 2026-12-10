@@ -6,6 +6,7 @@ import { el, echapper, auHasard, melanger } from '../../../commun/outils.js';
 import { chargerEspeces, adresseFiche, PLANCHES, le, du } from '../commun/especes.js';
 import { ARBRE, NOEUDS, ancetreCommun } from '../commun/arbre.js';
 import { vigRangee } from '../commun/vignettes-especes.js';
+import { commentLire } from '../../../commun/lire-graphique.js';
 import { dessinerArbre } from '../commun/dessin-arbre.js';
 import { ATELIER, REFERENCE, CARACTERES, GROUPES_REF, juger, especesDe } from '../commun/caracteres.js';
 
@@ -62,7 +63,12 @@ function construire(zone, livre) {
   let choisies = [];
   const arbre = dessinerArbre(arbreComplet(), { clicFeuille: (n) => app.toucher(n.id), largeur: Math.max(560, (zone.clientWidth || 700) - 40), largeurFeuille: 215, marge: 64 });
   conteneur.append(arbre.racine);
-  vue.append(question, info, conteneur);
+  vue.append(commentLire('arbre-du-vivant', 'l\'arbre', [
+    'On lit l\'arbre de <b>gauche à droite</b> : à gauche le tronc (« Le vivant », l\'ancêtre de tous), à droite les feuilles : les espèces d\'aujourd\'hui.',
+    'Chaque <b>fourche</b> (un rond où une branche se sépare en deux ou plus) est un <b>ancêtre commun</b> : toutes les espèces au bout de ces branches descendent de lui.',
+    'La longueur des traits ne mesure pas le temps : seul compte <b>où les branches se rejoignent</b>.',
+    'Deux espèces dont les branches se rejoignent près des feuilles (à droite) sont de proches cousines ; si elles ne se rejoignent qu\'au tronc (à gauche), elles sont cousines très éloignées.',
+    'Les branches grises en italique (« pas de fiche ») sont des groupes pour lesquels nous n\'avons pas encore de fiche.']), question, info, conteneur);
 
   // ----- Atelier -----
   const atelier = el('div', { class: 'vv-atelier cache' });

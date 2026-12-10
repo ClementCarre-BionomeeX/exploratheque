@@ -3,6 +3,7 @@
 import { el, hasardGraine } from '../../../commun/outils.js';
 import { F, neige, profondeurFlocon, nb, zoneA } from '../abysses/abysses-calculs.js';
 import { carteEspece, photoLivre, sources, vig } from '../abysses/abysses-ui.js';
+import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
 
 export const NIVEAUX = [0, 100, 200, 500, 1000, 2000, 4000, 6000];
 const W = 260, H = 520;
@@ -25,14 +26,26 @@ function monter(zone, livre) {
   const curZ = el('input', { type: 'range', min: 0, max: 6000, step: 50, value: etat.z, oninput: () => { etat.z = Number(curZ.value); maj(); } });
   const curE = el('input', { type: 'range', min: F('neige_export_min'), max: F('neige_export_max'), step: 1, value: etat.export, oninput: () => { etat.export = Number(curE.value); maj(); } });
   const lireZ = el('b', {}), lireE = el('b', {}), resultat = el('p', {}), chaine = el('div', {});
+  const lecture = zoneLecture('Touche une barre pour lire combien de grammes arrivent à cette profondeur.');
+  const lireBarres = commentLire('neige-barres', 'les barres des grammes', [
+    'On part de <b>100 g</b> de nourriture fabriqués par les algues en surface.',
+    'Chaque ligne est une <b>profondeur</b>, écrite à gauche en mètres (m). Les profondeurs ne sont pas espacées pareil : 0, 100, 200, 500, 1 000, 2 000, 4 000 et 6 000 m.',
+    'La barre bleue montre combien de ces 100 g <b>arrivent</b> à cette profondeur : barre pleine = 100 g, barre à moitié = 50 g. Le nombre exact est écrit à droite, en grammes (g).',
+    'En dessous de 1 g, la barre serait presque invisible : on dessine quand même un <b>petit trait</b> pour qu\'on la voie. Lis alors le nombre à droite (par exemple 0,45 g).',
+    'La ligne surlignée en jaune est la profondeur choisie avec le curseur.']);
+  const lireNeige = commentLire('neige-flocons', 'le dessin de la neige', [
+    'C\'est la mer <b>vue de côté</b> : la surface en haut, le fond (vers 4 000 m) en bas, en marron.',
+    'Les lignes fines donnent la profondeur en mètres. Attention : de 0 à 1 000 m, le dessin est étiré ; plus bas, il est <b>plus serré</b>.',
+    'Chaque point blanc est un <b>flocon</b>. Un point jaune qui clignote : un flocon mangé en route.',
+    'En bas, le compteur dit combien de flocons sur 100 sont <b>arrivés au fond</b>.']);
   const bLacher = el('button', { class: 'principal', onclick: () => app.lacher() }, '❄ Lâcher 100 flocons');
   zone.append(el('div', { class: 'titre-appli' }, 'Il neige dans la mer'),
     el('div', { class: 'aby-neige' },
-      el('div', {}, canvas, el('div', { class: 'rangee', style: { marginTop: '.4em' } }, bLacher)),
+      el('div', {}, lireNeige, canvas, el('div', { class: 'rangee', style: { marginTop: '.4em' } }, bLacher)),
       el('div', {},
         el('div', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'Profondeur regardée : ', lireZ), curZ),
         el('div', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'Part qui quitte la surface : ', lireE, ' (selon les endroits, entre ', `${F('neige_export_min')} et ${F('neige_export_max')} %`, ')'), curE),
-        resultat, niveaux, chaine)),
+        resultat, lireBarres, el('div', { class: 'aby-niveau aby-entete' }, el('span', {}, 'profondeur'), el('span', {}, 'grammes qui arrivent (sur 100 g)'), el('span', {}, '')), niveaux, lecture, chaine)),
     sources('neige_sortie_surface', 'neige_export_min', 'martin_b', 'neige_fond', 'neige_semaines'));
 
   function maj() {
@@ -42,10 +55,11 @@ function monter(zone, livre) {
     resultat.innerHTML = `Sur <b>100 g</b> de nourriture fabriqués en surface, il en arrive environ <b>${nb(g, g < 1 ? 2 : 1)} g</b> à ${nb(etat.z)} m (${zoneA(etat.z).surnom}).`;
     niveaux.replaceChildren(...NIVEAUX.map((z) => {
       const v = neige(z, 100, etat.export);
-      return el('div', { class: `aby-niveau ${Math.abs(z - etat.z) < 1 ? 'ici' : ''}` },
+      const phrase = `Sur 100 g fabriqués en surface, environ <b>${nb(v, v < 1 ? 2 : 1)} g</b> arrivent à ${nb(z)} m${z === 0 ? ' (en surface, rien n\'est encore parti : tout est là)' : ''}. ${v < 1 ? 'C\'est moins d\'un gramme : la barre est juste un petit trait.' : `La barre remplit ${nb(v, 0)} % de sa place.`}`;
+      return lisible(el('div', { class: `aby-niveau ${Math.abs(z - etat.z) < 1 ? 'ici' : ''}` },
         el('span', {}, `${nb(z)} m`),
         el('div', { class: 'aby-barre' }, el('i', { style: { width: `${Math.max(v, 0.6)}%`, background: 'var(--accent)' } })),
-        el('span', {}, `${nb(v, v < 1 ? 2 : 1)} g`));
+        el('span', {}, `${nb(v, v < 1 ? 2 : 1)} g`)), phrase, lecture);
     }));
     const c = CHAINES.find((x) => etat.z < x.max);
     chaine.replaceChildren(el('h4', {}, `Qui mange ici ? ${c.titre}`),

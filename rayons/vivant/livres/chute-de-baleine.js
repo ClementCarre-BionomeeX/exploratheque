@@ -3,6 +3,7 @@
 import { el } from '../../../commun/outils.js';
 import { F, nb } from '../abysses/abysses-calculs.js';
 import { carteEspece, photoLivre, photoEspece, sources, vig, vigRangee } from '../abysses/abysses-ui.js';
+import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
 
 const AN = 365.25;
 /** Les étapes, mises bout à bout avec leurs durées maximales (en jours) */
@@ -58,13 +59,20 @@ function monter(zone, livre) {
   const cur = el('input', { type: 'range', min: 0, max: 1000, value: Math.round(posDe(etat.t) * 1000), style: { width: '100%' }, oninput: () => poser(tDe(cur.value / 1000)) });
   const lecture = el('div', { class: 'aby-thermo' });
   const qui = el('div', {});
-  zone.append(el('div', { class: 'titre-appli' }, 'Une baleine au fond'), dessin, lecture, cur, frise, qui,
+  const lu = zoneLecture('Touche une étape de la frise pour lire quand elle commence et quand elle finit.');
+  const lire = commentLire('baleine-frise', 'la frise du temps', [
+    'La frise se lit de <b>gauche à droite</b> : à gauche, le jour où la baleine touche le fond ; à droite, 150 ans plus tard.',
+    'Les repères en dessous (1 jour, 1 mois, 1 an, 10 ans, 100 ans) ne sont <b>pas espacés régulièrement</b> : d\'un repère au suivant, le temps est à peu près <b>multiplié par 10</b> (1 mois, c\'est environ 30 jours). C\'est pour faire tenir dans la même frise une étape de quelques mois et une étape de 50 ans.',
+    'Chaque bande de couleur est une <b>étape</b>, avec sa durée la plus longue observée. Touche-la pour lire ses dates.',
+    'Le <b>trait rouge</b> est le moment choisi avec le curseur ; le dessin au-dessus montre la carcasse à ce moment-là.']);
+  zone.append(el('div', { class: 'titre-appli' }, 'Une baleine au fond'), dessin, lecture, lire, cur, frise, lu, qui,
     el('p', { class: 'aby-note' }, 'Frise : chaque étape avec sa durée la plus longue observée, mises bout à bout. Souvent, ça va plus vite. L\'échelle du temps se resserre vers la droite (chaque trait = 10 fois plus long).'),
     sources('baleine_etape1_max', 'baleine_etape2_max', 'baleine_etape3_min', 'baleine_recif'));
   const E = etapes();
   for (const e of E) {
     const a = posDe(e.debut) * 100, b = Math.min(100, posDe(e.fin) * 100);
-    frise.append(el('div', { class: 'etape', style: { left: `${a}%`, width: `${b - a}%`, top: `${(e.n % 2) * 26}px`, background: e.couleur }, title: e.nom }, `${e.n}. ${e.nom}`));
+    const phrase = `Étape ${e.n}, <b>${e.nom}</b> : elle commence ${e.debut < 1 ? 'dès que la baleine touche le fond' : `environ ${texteDuree(e.debut)} après la chute`} et ${e.fin === Infinity ? 'on ne sait pas quand elle finit (la frise s\'arrête à 150 ans)' : `peut durer jusqu'à ${texteDuree(e.fin)} après la chute`}.`;
+    frise.append(lisible(el('div', { class: 'etape', style: { left: `${a}%`, width: `${b - a}%`, top: `${(e.n % 2) * 26}px`, background: e.couleur }, title: e.nom }, `${e.n}. ${e.nom}`), phrase, lu));
   }
   const marque = el('div', { class: 'curseur-frise' });
   frise.append(marque);

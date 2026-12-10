@@ -3,6 +3,7 @@
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';
 import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
 import { ageRond } from '../champignons/modeles.js';
+import { commentLire } from '../../../commun/lire-graphique.js';
 
 const VITESSE_MIN = 5; // cm par an (source : Wikipédia fr, « Rond de sorcière »)
 const VITESSE_MAX = 40;
@@ -65,7 +66,12 @@ export default {
         livre.signaler('annees', a);
       };
       curseur.addEventListener('input', maj);
-      app.scene.append(zoneDessin, el('div', { class: 'ch-glissiere' }, el('span', {}, '⏳ Années :'), curseur, etiquette),
+      app.scene.append(commentLire('ronds-echelle', 'ce dessin à l\'échelle', [
+        'C\'est une prairie <b>vue d\'en haut</b>, comme depuis un drone. Les petits ronds clairs sont les champignons ; l\'anneau vert foncé, l\'herbe plus verte au bord du mycélium.',
+        'En bas à gauche, la <b>barre d\'échelle</b> noire : sa longueur sur le dessin correspond à la longueur écrite au-dessus (par exemple 5 m dans la vraie prairie).',
+        'Pour mesurer, compte combien de fois la barre tient dans le rayon (du centre jusqu\'à l\'anneau), puis multiplie par sa longueur.',
+        'Le curseur « Années » fait vieillir le rond : il grandit chaque année de la même longueur (une vitesse choisie pour le jeu, écrite dessous).']),
+        zoneDessin, el('div', { class: 'ch-glissiere' }, el('span', {}, '⏳ Années :'), curseur, etiquette),
         el('small', {}, `Dans ce schéma, le bord avance de ${vitesseCm} cm par an (une vitesse choisie au milieu de la fourchette ${VITESSE_MIN} à ${VITESSE_MAX} cm par an).`));
       app.regler = (a) => { curseur.value = a; maj(); };
       maj();
