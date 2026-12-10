@@ -38,8 +38,12 @@ export function demiVieChaleur(demiVie, deltaT) { return demiVie / Math.pow(2.6,
 
 // ---------- Réseau ----------
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-/** Longueur du plus court réseau de lignes droites qui relie tous les points (arbre couvrant minimal, algorithme de Prim) */
-export function longueurArbreCouvrant(pts) {
+/** Sur une grille où l'on peut aller en diagonale, aller de a à b coûte max(|dx|, |dy|) pas */
+const distGrille = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+/** Longueur du plus court réseau de lignes droites qui relie tous les points (arbre couvrant minimal, algorithme de Prim).
+ *  metrique : 'euclide' (à vol d'oiseau) ou 'chebyshev' (en pas sur la grille du jeu) */
+export function longueurArbreCouvrant(pts, metrique = 'euclide') {
+  const d = metrique === 'chebyshev' ? distGrille : dist;
   if (pts.length < 2) return 0;
   const dans = new Array(pts.length).fill(false); const best = new Array(pts.length).fill(Infinity);
   best[0] = 0; let total = 0;
@@ -47,7 +51,7 @@ export function longueurArbreCouvrant(pts) {
     let i = -1;
     for (let j = 0; j < pts.length; j++) if (!dans[j] && (i < 0 || best[j] < best[i])) i = j;
     dans[i] = true; total += best[i];
-    for (let j = 0; j < pts.length; j++) if (!dans[j]) best[j] = Math.min(best[j], dist(pts[i], pts[j]));
+    for (let j = 0; j < pts.length; j++) if (!dans[j]) best[j] = Math.min(best[j], d(pts[i], pts[j]));
   }
   return total;
 }
@@ -105,13 +109,13 @@ export function longueurCases(cases) { return cases.size; }
 /** Mycélium qui pousse tout seul : des pointes avancent, tournent un peu, se ramifient, et se soudent
  *  (anastomose) quand elles touchent un autre filament. Elles sentent la nourriture et les racines proches.
  *  Renvoie un objet avec pas() ; `cases` = Map "x,y" → {age, depuis} */
-export function creerMycelium({ largeur, hauteur, depart, cibles = [], graine = 1, branchement = 0.06 }) {
+export function creerMycelium({ largeur, hauteur, depart, cibles = [], graine = 1, branchement = 0.04, maxPointes = 70 }) {
   const h = hasardGraine(graine);
   const cases = new Map();
   const cle = (x, y) => `${x},${y}`;
   cases.set(cle(depart.x, depart.y), { age: 0 });
   const pointes = [];
-  for (let k = 0; k < 6; k++) pointes.push({ x: depart.x, y: depart.y, a: (k / 6) * 2 * Math.PI + h() * 0.5, fx: depart.x, fy: depart.y });
+  for (let k = 0; k < 4; k++) pointes.push({ x: depart.x, y: depart.y, a: (k / 4) * 2 * Math.PI + h() * 0.5, fx: depart.x, fy: depart.y });
   const etat = { cases, pointes, soudures: 0, temps: 0, atteintes: new Set() };
   etat.pas = () => {
     etat.temps++;
@@ -139,7 +143,7 @@ export function creerMycelium({ largeur, hauteur, depart, cibles = [], graine = 
       if (!cases.has(k)) cases.set(k, { age: etat.temps, depuis: cle(p.x, p.y) });
       p.origine = cle(p.x, p.y); p.x = x; p.y = y;
       for (const c of cibles) if (!etat.atteintes.has(c.id) && Math.hypot(c.x - x, c.y - y) <= 1.5) etat.atteintes.add(c.id);
-      if (h() < branchement && pointes.length + nouvelles.length < 160) nouvelles.push({ x, y, fx: p.fx, fy: p.fy, a: p.a + (h() < 0.5 ? 1 : -1) * (0.6 + h() * 0.6), origine: k });
+      if (h() < branchement && pointes.filter((q) => !q.morte).length + nouvelles.length < maxPointes) nouvelles.push({ x, y, fx: p.fx, fy: p.fy, a: p.a + (h() < 0.5 ? 1 : -1) * (0.6 + h() * 0.6), origine: k });
     }
     pointes.push(...nouvelles);
     return etat;
