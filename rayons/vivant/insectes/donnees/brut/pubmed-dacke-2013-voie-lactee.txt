@@ -1,0 +1,10 @@
+Source : PubMed PMID 23352694, https://pubmed.ncbi.nlm.nih.gov/23352694/ — téléchargé le 2026-12-10
+
+1. Curr Biol. 2013 Feb 18;23(4):298-300. doi: 10.1016/j.cub.2012.12.034. Epub 2013  Jan 24. Dung beetles use the Milky Way for orientation.
+
+Extraits cités (résumé de l'article, phrases utilisées par le site) :
+« Nonetheless, only birds, seals, and humans are known to use stars for orientation. »
+« African ball-rolling dung beetles exploit the sun, the moon, and the celestial polarization pattern to move along straight paths, away from the intense competition at the dung pile. »
+« Here, we show that dung beetles transport their dung balls along straight paths under a starlit sky but lose this ability under overcast conditions. »
+« In a planetarium, the beetles orientate equally well when rolling under a full starlit sky as when only the Milky Way is present. »
+« This finding represents the first convincing demonstration for the use of the starry sky for orientation in insects and provides the first documented use of the Milky Way for orientation in the animal kingdom. »
