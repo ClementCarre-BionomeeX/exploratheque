@@ -4,6 +4,7 @@
 //   Une ligne par face du dé A, une colonne par face du dé B ;
 //   chaque case montre ce que donne la règle pour ces deux faces.
 //
+//   (aide « ❓ Comment lire cette grille » sous la grille ; aideNoms: ['dé rouge', 'dé bleu'], aideCouleurs: 'phrase')
 //   const g = creerGrille(zone, { deA: 6, deB: 6, regle: 'somme', titre,
 //                                  etiquette(v), couleur(v) → css, surClic({a, b, valeur}) });
 //   g.changer({ deA, deB, regle })   change les dés ou la règle
@@ -14,13 +15,15 @@
 import { el } from '../../../commun/outils.js';
 import { faces, nomDe, regleDe } from './des.js';
 import { couleurValeur } from './ui.js';
+import { aideLecture, changerAide } from '../../graphiques/lecture.js';
 
 export function creerGrille(zone, options) {
   const o = { deA: 6, deB: 6, regle: 'somme', ...options };
   let cellules = [];
   let surligne = null;
   const racine = el('div', { class: 'grille-des' });
-  zone.append(racine);
+  const aide = aideLecture([], { titre: 'Comment lire cette grille' });
+  zone.append(racine, aide);
 
   function construire() {
     const fa = faces(o.deA), fb = faces(o.deB);
@@ -49,6 +52,14 @@ export function creerGrille(zone, options) {
       tableau.append(ligne);
     });
     racine.replaceChildren(o.titre ? el('div', { class: 'etiquette grille-titre' }, o.titre) : '', tableau);
+    const [nomA, nomB] = o.aideNoms || [`1er dé (${nomDe(o.deA)})`, `2e dé (${nomDe(o.deB)})`];
+    changerAide(aide, [
+      `<b>Chaque ligne</b> est une face du <b style="color:#8f2f2a">${nomA}</b> : son nombre est écrit à gauche, sur fond rose.`,
+      `<b>Chaque colonne</b> est une face du <b style="color:#1d4c85">${nomB}</b> : son nombre est écrit en haut, sur fond bleu.`,
+      `La <b>case</b> où une ligne croise une colonne montre ce que donnent ces deux faces ensemble${o.regle === 'somme' ? ' (ici, leur somme)' : ''}.`,
+      `Il y a ${fa.length} × ${fb.length} = <b>${fa.length * fb.length} cases</b>, et elles ont <b>toutes la même chance</b> : compter des cases, c'est compter des chances.`,
+      o.aideCouleurs || 'Les couleurs des cases aident seulement l\'œil : même couleur = même résultat.',
+    ]);
     appliquerSurlignage();
   }
 
@@ -73,6 +84,7 @@ export function creerGrille(zone, options) {
     surligner(test) { surligne = test; appliquerSurlignage(); },
     compter(test) { return cellules.filter((c) => test(c.v)).length; },
     get total() { return cellules.length; },
+    aide,
   };
   construire();
   return api;

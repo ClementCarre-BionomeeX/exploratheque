@@ -1,5 +1,6 @@
 // Livre : « Faire au moins… » (curseur, escalier des chances, simulation)
-import { el, pourcent } from '../../../commun/outils.js';
+import { el, pourcent, nombre } from '../../../commun/outils.js';
+import { poserAxe, titreAxe, aideLecture, phraseLecture } from '../../graphiques/lecture.js';
 import { calculer, nomDes } from '../moteur/des.js';
 import { creerSimulation, partObservee } from '../moteur/simulation.js';
 import { choixDe, choixBoutons, texteChance } from '../moteur/ui.js';
@@ -28,6 +29,16 @@ export default {
     const valeurSeuil = el('b', { class: 'proba-gros' });
     const resultat = el('div', { class: 'proba-resultat' });
     const escalier = el('div', { class: 'escalier' });
+    const lecture = phraseLecture();
+    const aide = aideLecture([
+      '<b>Une marche par nombre à atteindre</b>, écrit dessous. La marche « 4 » veut dire « au moins 4 ».',
+      'Une marche ne compte pas un seul résultat : elle compte <b>tous les résultats à partir de son nombre</b>. « Au moins 4 » sur un D6 : le 4, le 5 et le 6.',
+      'Elle est faite de <b>petits morceaux empilés</b>, un par résultat qui réussit. Chaque morceau a la hauteur de la chance de ce résultat (les colonnes vertes du graphique du bas).',
+      '<b>La hauteur se lit à gauche</b> : la chance de réussir, en %. Tout en haut, <b>100 %</b> = réussi à tous les coups.',
+      'Vers la droite, il faut un nombre plus grand : il reste moins de résultats à empiler, donc <b>l\'escalier descend</b>.',
+      'La dernière marche, marquée <b style="color:var(--erreur)">×</b>, est vide : ce nombre est plus grand que tout ce que les dés peuvent faire, c\'est <b>impossible</b>.',
+      '<b>Touche une marche</b> : elle devient verte et une phrase explique son calcul.',
+    ], { titre: 'Comment lire l\'escalier' });
     const zoneSim = el('div');
     racine.append(
       el('div', { class: 'carte-appli proba-reglages' }, choixNb, choixA, choixB),
@@ -35,11 +46,14 @@ export default {
         el('div', { class: 'curseur-seuil' }, el('span', {}, 'Au moins'), valeurSeuil, curseur),
         resultat,
         el('div', { class: 'etiquette' }, 'L\'escalier : la chance de faire « au moins » chaque nombre (touche une marche)'),
-        escalier),
+        titreAxe('chance de réussir, en % (100 % = à tous les coups)', 'y'),
+        escalier,
+        titreAxe('le nombre à atteindre : « au moins … »', 'x'),
+        lecture, aide),
       zoneSim);
 
     app.sim = creerSimulation(zoneSim, {
-      source: D6.source(), titre: 'Vérifier avec des lancers', pari: false,
+      source: D6.source(), titre: 'Vérifier avec des lancers', pari: false, axeX: 'résultat du lancer (en vert : ceux qui réussissent)',
       bilan: (sim) => {
         if (!app.res) return '';
         const c = sim.courses()[0];
@@ -65,16 +79,35 @@ export default {
       const f = app.res.auMoins(app.seuil);
       const n = app.res.compteSi((v) => v >= app.seuil);
       resultat.innerHTML = `Avec <b>${nomDes(des)}</b> : <b>${n}</b> cas sur ${app.res.total} → <span class="proba-gros">${texteChance(f)}</span>`;
-      escalier.replaceChildren(...app.res.valeurs.map((v) => {
+      // Chaque marche = les chances de tous les résultats à partir de son nombre, empilées (un morceau par résultat)
+      const vals = app.res.valeurs;
+      const marches = [...vals, max + 1];
+      escalier.replaceChildren(...marches.map((v) => {
         const g = app.res.auMoins(v);
-        return el('div', { class: `marche${v === app.seuil ? ' ici' : ''}`, title: `au moins ${v}`, onclick: () => app.regler({ seuil: v }) },
-          el('i', { style: { height: `${(g.n / g.d) * 100}%` } }),
-          el('span', {}, app.res.valeurs.length > 24 && v % 2 ? '' : String(v)));
+        const p = Number(g.n) / Number(g.d);
+        const dedans = vals.filter((w) => w >= v);
+        const morceaux = dedans.map((w) => el('b', { style: { flexGrow: String(app.res.compte(w)) }, title: `${w}` }));
+        return el('div', { class: `marche${v === app.seuil ? ' ici' : ''}${p === 0 ? ' col-impossible' : ''}`, title: `au moins ${v}`, 'data-v': String(v),
+          onclick: () => { if (p === 0) { lecture.innerHTML = phraseMarche(v); } else app.regler({ seuil: v }); } },
+          el('i', { style: { height: `${p * 100}%` } }, ...morceaux),
+          el('span', {}, marches.length > 24 && v % 2 && v !== max + 1 ? '' : String(v)));
       }));
+      poserAxe(escalier, { max: 100, format: (x) => `${x} %` });
+      lecture.innerHTML = phraseMarche(app.seuil);
       if (change) app.sim.changerSource(app.res.source());
       app.sim.surligner((v) => v >= app.seuil);
       livre.signaler('seuil', { seuil: app.seuil, f });
     };
+    /** La phrase de lecture d'une marche : quels résultats on empile, et le total */
+    function phraseMarche(v) {
+      const vals = app.res.valeurs;
+      const dedans = vals.filter((w) => w >= v);
+      if (!dedans.length) return `<b>Au moins ${v}</b> : aucun résultat n'atteint ${v} (le plus grand possible est ${vals[vals.length - 1]}). C'est <b>impossible</b> : 0 %, la marche est vide.`;
+      const liste = dedans.length > 8 ? `${dedans[0]}, ${dedans[1]}, … jusqu'à ${dedans[dedans.length - 1]}` : dedans.join(', ').replace(/, (\d+)$/, ' ou $1');
+      const n = app.res.compteSi((w) => w >= v);
+      const somme = dedans.length > 1 && dedans.length <= 8 ? ` : ${dedans.map((w) => app.res.compte(w)).join(' + ')} = ${nombre(n)}` : '';
+      return `<b>Au moins ${v}</b> : on réussit avec ${liste}. On empile leurs cas${somme} → <b>${nombre(n)}</b> cas sur ${nombre(app.res.total)}, ${texteChance(app.res.auMoins(v))}.`;
+    }
     app.regler({});
     return app;
   },
@@ -92,13 +125,21 @@ export default {
         <p><b>Au moins 5</b> veut dire : <b>5, ou plus que 5</b>. Sur un dé à 6 faces, ça marche avec le 5 et avec le 6.</p>
         <p>Ça fait 2 faces sur 6. La chance de faire au moins 5 est donc ${am(D6, 5)}.</p>
         <button class="montre" data-action="d6s5">Montre-moi au moins 5 sur un D6</button>
-        <p>Dans l'appli, les colonnes qui réussissent sont en <b style="color:var(--bon)">vert</b>.</p>`,
+        <p>Dans l'appli, en bas, le graphique « Vérifier avec des lancers » a <b>une colonne par face</b> (écrite dessous). Les colonnes qui réussissent sont en <b style="color:var(--bon)">vert</b>. Tu ne connais pas ce genre de graphique ? Ouvre « ❓ Comment lire ce graphique » sous ses colonnes.</p>`,
       entree(app) { app.regler({ nb: 1, a: 6, seuil: 5 }); },
       actions: { d6s5(app) { app.regler({ nb: 1, a: 6, seuil: 5 }); } },
     },
     {
       titre: 'L\'escalier des chances',
       texte: `
+        <p>Dans l'appli, l'<b>escalier</b> est un graphique d'un genre nouveau. Lisons-le pas à pas :</p>
+        <ol>
+          <li><button class="montre" data-action="s6">Au moins 6</button> : seul le 6 réussit. La marche « 6 » a <b>un seul morceau</b>, haut comme la chance du 6.</li>
+          <li><button class="montre" data-action="s5">Au moins 5</button> : le 5 <b>et</b> le 6 réussissent. La marche « 5 » <b>empile deux morceaux</b> : elle est deux fois plus haute.</li>
+          <li><button class="montre" data-action="s4">Au moins 4</button> : trois morceaux (4, 5, 6). Chaque marche compte <b>tous les résultats à partir de son nombre</b>.</li>
+          <li>La hauteur se lit sur la <b>règle de gauche</b>, en % : tout en haut, 100 % veut dire « à tous les coups ».</li>
+        </ol>
+        <p>Dans le graphique du bas, les colonnes <b style="color:var(--bon)">vertes</b> sont les morceaux qu'on empile.</p>
         <p>Fais glisser le <b>curseur</b> « Au moins » de 6 jusqu'à 1 et regarde la chance changer.</p>
         <ul>
           <li>Au moins 6 : une seule face, ${am(D6, 6)}.</li>
@@ -107,9 +148,9 @@ export default {
         </ul>
         <p>Chaque fois qu'on descend d'un cran, on ajoute une face, donc 1/6 de chance en plus. Ça dessine un <b>escalier</b> bien régulier.</p>
         <button class="montre" data-action="s6">Au moins 6</button> <button class="montre" data-action="s1">Au moins 1</button>
-        <div class="encadre attention">Et « au moins 7 » sur un D6 ? Aucune face ne marche : c'est <b>impossible</b>, sa chance est 0.</div>`,
+        <div class="encadre attention">Et « au moins 7 » sur un D6 ? Aucune face ne marche : c'est <b>impossible</b>, sa chance est 0. C'est la dernière marche, vide, marquée <b style="color:var(--erreur)">×</b>.</div>`,
       entree(app) { app.regler({ nb: 1, a: 6, seuil: 6 }); },
-      actions: { s6(app) { app.regler({ seuil: 6 }); }, s1(app) { app.regler({ seuil: 1 }); } },
+      actions: { s6(app) { app.regler({ seuil: 6 }); }, s5(app) { app.regler({ seuil: 5 }); }, s4(app) { app.regler({ seuil: 4 }); }, s1(app) { app.regler({ seuil: 1 }); } },
       quand: { seuil({ seuil, f }, livre) { livre.dire(`Au moins ${seuil} : ${texteChance(f)}`); } },
     },
     {

@@ -38,13 +38,13 @@ export default {
       el('div', { class: 'proba-deux-col' }, zoneSim, el('div', {}, zoneGrille, zoneCmp)));
 
     app.grille = creerGrille(zoneGrille, {
-      deA: 6, deB: 6, regle: 'plusGrand', titre: 'Tous les cas : on écrit le dé gardé',
+      deA: 6, deB: 6, regle: 'plusGrand', titre: 'Tous les cas : on écrit le dé gardé', aideCouleurs: 'Dans chaque case, on a écrit le dé qu\'on <b>garde</b>, pas la somme. Même couleur = même nombre gardé.',
       surClic: ({ valeur }) => { app.choisir(valeur); livre.signaler('case', valeur); },
     });
-    app.cmp = creerComparateur(zoneCmp, { series: [], surClic: (v) => { app.choisir(v); livre.signaler('case', v); } });
+    app.cmp = creerComparateur(zoneCmp, { series: [], axeX: 'le dé gardé', surClic: (v) => { app.choisir(v); livre.signaler('case', v); } });
     zoneCmp.append(tableau);
     app.sim = creerSimulation(zoneSim, {
-      source: AV6.source(), titre: 'Lancer', pari: 'Ton pari : quel nombre sortira le plus souvent ?',
+      source: AV6.source(), titre: 'Lancer', pari: 'Ton pari : quel nombre sortira le plus souvent ?', axeX: 'le dé gardé',
       surLancer: (i) => { if (i.dernier.valeurs.length === 2) app.grille.allumer(i.dernier.valeurs); livre.signaler('lancer', i); },
       surPari: (v) => livre.signaler('pari', v),
     });
@@ -86,6 +86,7 @@ export default {
         <p>Nouvelle règle : on lance <b>deux dés pareils</b>, mais on n'additionne pas. On <b>garde seulement le plus grand</b> des deux.</p>
         <p>Exemple : 2 et 5 → on garde 5. Et 4 et 4 → on garde 4.</p>
         <p>Dans certains jeux, ça s'appelle avoir l'<span class="mot" data-def="Une aide : on lance deux dés au lieu d'un et on garde le meilleur.">avantage</span>.</p>
+        <p>Le graphique « Lancer » a <b>une colonne par nombre gardé</b> (de 1 à 6, écrit dessous). À chaque lancer, la barre de ce nombre monte d'un cran ; la règle de gauche dit <b>combien de fois</b> il est sorti. Le contour pointillé montre où la barre devrait arriver. (Rappel complet : « ❓ Comment lire ce graphique », sous les colonnes.)</p>
         <div class="encadre">🎯 Avec deux D6, quel nombre sortira le plus souvent quand on garde le meilleur ? Touche une colonne du graphique pour parier, puis lance.</div>
         <p data-quand="pari" class="cache"><button class="montre" data-action="lancer100">Lancer 100 fois</button></p>`,
       entree(app) { app.regler({ de: 6, mode: 'avantage' }); app.sim.mettreCourses(1); },
@@ -138,7 +139,7 @@ export default {
           <li>Moyenne : ${moy(DV20)}.</li>
         </ul>
         <button class="montre" data-action="pire">Montre-moi le pire de deux D20</button>
-        <p>Dans le comparateur « les trois côte à côte », les trois formes : <b style="color:#8a7f70">un dé</b> est tout plat, le <b style="color:#2e8b57">meilleur de 2</b> monte vers la droite, le <b style="color:#c0392b">pire de 2</b> descend.</p>`,
+        <p>Le comparateur « les trois côte à côte » a, dans chaque colonne, <b>trois barres</b> : une par façon de jouer (la couleur est dans les pastilles du haut). Leur hauteur est la chance <b>exacte</b> en %, lue sur la règle de gauche. Les trois formes : <b style="color:#8a7f70">un dé</b> est tout plat, le <b style="color:#2e8b57">meilleur de 2</b> monte vers la droite, le <b style="color:#c0392b">pire de 2</b> descend.</p>`,
       entree(app) { app.regler({ de: 20, mode: 'desavantage' }); },
       actions: { pire(app) { app.regler({ de: 20, mode: 'desavantage' }); app.choisir(null, (v) => v >= 11, 'au moins 11'); } },
     },

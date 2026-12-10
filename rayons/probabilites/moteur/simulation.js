@@ -15,13 +15,21 @@
 //     titre, unite: ['lancer', 'lancers', 'Premier lancer'], courses: 1 | 4, pari: true | false | 'texte de la question',
 //     boutons: [1, 10, 100, 10000], surligner: (v) => bool,
 //     moyenne: nombre exact | null,  courbe: bool,  bilan(sim) → html,
+//     axeX: 'somme des deux dés'  (nom de l'axe du bas, en mots),  sujet(v) → 'Le 7 est sorti' (phrase de lecture),
+//     aide: [étapes en plus pour « Comment lire »],  nomCourbe: 'parties' (axe du bas de la courbe),
 //     surLancer(info), surPari(v),
 //   });
+//
+//   Pour qu'un enfant sache lire le graphique (voir rayons/graphiques/lecture.js) :
+//   axe vertical gradué « combien de fois », nom de l'axe du bas, légende dans le cadre,
+//   dépliant « ❓ Comment lire ce graphique », phrase de lecture quand on touche une colonne,
+//   et les valeurs impossibles entre deux possibles montrées (colonne vide marquée ×).
 //   sim.lancer(n) → Promise   sim.ajouter(tirage)   sim.remettre()   sim.changerSource(source)   sim.mettreCourses(1 | 4)
 //   sim.parier(v)   sim.surligner(fn)   sim.etat()
 // =====================================================================
 import { el, nombre, pourcent } from '../../../commun/outils.js';
-import { dessinDe } from './ui.js';
+import { dessinDe, texteChance } from './ui.js';
+import { poserAxe, titreAxe, aideLecture, changerAide, phraseLecture, dessinEchelleX10 } from '../../graphiques/lecture.js';
 
 /** L'écart en mots, à partir de la moitié de la somme des écarts de chaque colonne (entre 0 et 1). */
 export function ecartEnMots(ecart, lancers) {
@@ -36,12 +44,14 @@ const COULEURS_COURSES = ['var(--accent)', 'var(--rose)', 'var(--bon)', 'var(--v
 const NOMS_COURSES = ['Course bleue', 'Course rose', 'Course verte', 'Course violette'];
 
 export function creerSimulation(zone, options) {
-  const o = { courses: 1, pari: true, boutons: [1, 10, 100, 10000], courbe: false, moyenne: null, unite: ['lancer', 'lancers', 'Premier lancer'], ...options };
+  const o = { courses: 1, pari: true, boutons: [1, 10, 100, 10000], courbe: false, moyenne: null, unite: ['lancer', 'lancers', 'Premier lancer'], axeX: 'résultat', aide: [], ...options };
   let source = o.source;
   let surligner = o.surligner || null;
   let pari = null;
   let courses = [];
   let occupe = false;
+  let lue = null; // colonne touchée : sa phrase de lecture reste à jour
+  let colonnesVues = [];
 
   const racine = el('div', { class: 'simulation' });
   const entete = el('div', { class: 'sim-entete' });
@@ -54,7 +64,9 @@ export function creerSimulation(zone, options) {
   const zoneMoyenne = el('div', { class: 'sim-moyenne' });
   const zoneCourbe = el('div', { class: 'sim-courbe' });
   const zoneBilan = el('div', { class: 'sim-bilan' });
-  racine.append(entete, zoneQuestion, zoneBoutons, zoneCourses, zoneMessage, zoneMoyenne, zoneCourbe, zoneBilan);
+  const zoneLecture = phraseLecture();
+  const aide = aideLecture([]);
+  racine.append(entete, zoneQuestion, zoneBoutons, zoneCourses, zoneLecture, zoneMessage, aide, zoneMoyenne, zoneCourbe, zoneBilan);
   zone.append(racine);
 
   for (const n of o.boutons) {
@@ -64,6 +76,34 @@ export function creerSimulation(zone, options) {
 
   const colonneDe = (valeur) => (source.ranger ? source.ranger(valeur) : valeur);
   const etiquette = (v) => (source.etiquette ? source.etiquette(v) : String(v));
+  const probaDe = (v) => source.proba(v) || 0;
+
+  /** Les colonnes du graphique : les valeurs possibles, et les trous impossibles entre elles (ex. dé 2, 4, 9). */
+  function colonnes() {
+    const v = source.valeurs;
+    const entiers = v.every((x) => Number.isInteger(x));
+    const etendue = entiers && v.length ? v[v.length - 1] - v[0] + 1 : 0;
+    if (source.ranger || !entiers || etendue <= v.length || etendue > 150) return v.slice();
+    return Array.from({ length: etendue }, (_, i) => v[0] + i);
+  }
+
+  /** Les étapes de « Comment lire ce graphique » (calculées pour la source du moment) */
+  function etapesAide() {
+    const u = o.unite;
+    const cols = colonnesVues;
+    const trous = cols.filter((v) => probaDe(v) === 0);
+    const premier = etiquette(cols[0]), dernier = etiquette(cols[cols.length - 1]);
+    const etapes = [
+      `<b>Une colonne = un résultat possible</b> (${o.axeX}). Son nom est écrit dessous : de <b>${premier}</b> à <b>${dernier}</b>.${source.ranger ? '' : ' Aucun autre résultat ne peut sortir, c\'est pour ça qu\'il n\'y a pas d\'autres colonnes.'}`,
+      `<b>La barre pleine compte.</b> À chaque ${u[0]}, la barre de la colonne qui sort monte d'un cran. Essaie <b>×1</b> : une seule barre apparaît.`,
+      `<b>La hauteur se lit à gauche</b> : « combien de fois » ce résultat est sorti. Les traits pointillés aident à lire.`,
+      `<b>Le contour pointillé</b> montre où la barre <i>devrait</i> arriver si le hasard était parfaitement juste : c'est la chance exacte, calculée. Un contour tout plat, collé en bas, veut dire « très rare », pas « impossible ».`,
+      `Lance <b>×10</b>, puis <b>×10 000</b> : plus on lance, plus les barres remplissent leurs contours.`,
+      '<b>Touche une colonne</b> : une phrase te dit ses nombres.',
+    ];
+    if (trous.length) etapes.splice(1, 0, `Une colonne marquée <b style="color:var(--erreur)">×</b> est <b>impossible</b> (${trous.map(etiquette).join(', ')}) : sa barre restera toujours vide.`);
+    return [...etapes, ...o.aide];
+  }
 
   function nouvelleCourse(i) {
     return { i, comptes: new Map(), lancers: 0, somme: 0, dernier: null, points: [], noeuds: null };
@@ -80,7 +120,9 @@ export function creerSimulation(zone, options) {
     btnCourses.textContent = courses.length === 4 ? '1 seule course' : '4 courses';
     zoneCourses.className = `sim-courses n${courses.length}`;
     racine.classList.toggle('quatre', courses.length > 1);
+    colonnesVues = colonnes();
     zoneCourses.replaceChildren(...courses.map(construireCourse));
+    changerAide(aide, etapesAide(), o.courbe && o.moyenne !== null && o.moyenne !== undefined ? aideCourbe() : '');
     dessiner();
   }
 
@@ -88,20 +130,20 @@ export function creerSimulation(zone, options) {
     entete.replaceChildren(
       o.titre ? el('div', { class: 'titre-appli' }, o.titre) : '',
       el('div', { class: 'sim-legende' },
-        el('span', { class: 'leg-exact' }, 'contour = chance exacte'),
-        el('span', { class: 'leg-obs' }, 'barre = nos lancers')));
+        el('span', { class: 'leg-exact' }, 'contour pointillé = chance exacte'),
+        el('span', { class: 'leg-obs' }, `barre pleine = nos ${o.unite[1]}`)));
   }
 
   function construireCourse(c) {
     const colonnes = new Map();
-    const nb = source.valeurs.length;
+    const nb = colonnesVues.length;
     const graphe = el('div', { class: `sim-graphe${nb > 40 ? ' dense' : ''}` });
     const pasEtiquette = nb > 60 ? 10 : nb > 30 ? 5 : nb > 14 ? 2 : 1;
-    source.valeurs.forEach((v, k) => {
+    colonnesVues.forEach((v, k) => {
       const exact = el('div', { class: 'sim-exact' });
       const obs = el('div', { class: 'sim-obs' });
       const montre = k === nb - 1 || (k % pasEtiquette === 0 && nb - 1 - k >= pasEtiquette) ? etiquette(v) : '';
-      const col = el('div', { class: 'sim-col', 'data-v': String(v), title: etiquette(v), onclick: () => o.pari && parier(v) },
+      const col = el('div', { class: `sim-col${probaDe(v) === 0 ? ' col-impossible' : ''}`, 'data-v': String(v), title: etiquette(v), onclick: () => { lire(v); if (o.pari && (pari === null || !courses[0].lancers)) parier(v); } },
         el('div', { class: 'sim-barres' }, exact, obs), el('div', { class: 'sim-etiq' }, montre));
       colonnes.set(v, { col, exact, obs });
       graphe.append(col);
@@ -109,41 +151,49 @@ export function creerSimulation(zone, options) {
     const compteur = el('div', { class: 'sim-compteur' });
     const ecart = el('div', { class: 'sim-ecart' });
     const tirage = el('div', { class: 'sim-tirage' });
-    c.noeuds = { colonnes, compteur, ecart, tirage };
+    const titreY = el('div', { class: 'axe-titre axe-titre-y' });
+    c.noeuds = { colonnes, compteur, ecart, tirage, graphe, titreY };
     return el('div', { class: 'sim-course', style: { '--couleur-course': COULEURS_COURSES[c.i] } },
       courses.length > 1 ? el('div', { class: 'sim-nom-course' }, NOMS_COURSES[c.i]) : null,
       el('div', { class: 'rangee sim-infos' }, compteur, ecart),
-      graphe, tirage);
+      titreY, graphe, titreAxe(o.axeX, 'x'), tirage);
   }
 
   function ecartDe(c) {
     if (!c.lancers) return 0;
     let s = 0;
-    for (const v of source.valeurs) s += Math.abs((c.comptes.get(v) || 0) / c.lancers - source.proba(v));
+    for (const v of colonnesVues) s += Math.abs((c.comptes.get(v) || 0) / c.lancers - probaDe(v));
     return s / 2;
   }
   function enTete(c) {
     if (!c.lancers) return [];
     const m = Math.max(...c.comptes.values());
-    return source.valeurs.filter((v) => c.comptes.get(v) === m);
+    return colonnesVues.filter((v) => c.comptes.get(v) === m);
   }
 
   function dessiner() {
-    const maxExact = Math.max(...source.valeurs.map((v) => source.proba(v)));
+    const maxExact = Math.max(...colonnesVues.map(probaDe));
     for (const c of courses) {
       const n = c.noeuds;
       let maxObs = 0;
-      for (const v of source.valeurs) if (c.lancers) maxObs = Math.max(maxObs, (c.comptes.get(v) || 0) / c.lancers);
+      for (const v of colonnesVues) if (c.lancers) maxObs = Math.max(maxObs, (c.comptes.get(v) || 0) / c.lancers);
       const echelle = Math.max(maxExact * 1.15, maxObs);
+      // Axe vertical en « combien de fois » : sur nos lancers, ou (avant le 1er lancer) sur 100 lancers imaginaires
+      const sur = c.lancers || 100;
+      poserAxe(n.graphe, { max: echelle * sur, cibles: courses.length > 1 ? 3 : 4, format: (x) => nombre(x) });
+      n.titreY.textContent = c.lancers
+        ? `↑ combien de fois, sur ${nombre(c.lancers)} ${c.lancers > 1 ? o.unite[1] : o.unite[0]}`
+        : `↑ combien de fois sur 100 ${o.unite[1]} (ce qu'on attend)`;
       const tete = new Set(enTete(c));
-      for (const v of source.valeurs) {
+      for (const v of colonnesVues) {
         const { col, exact, obs } = n.colonnes.get(v);
-        exact.style.height = `${(source.proba(v) / echelle) * 100}%`;
+        exact.style.height = probaDe(v) > 0 ? `max(2px, ${(probaDe(v) / echelle) * 100}%)` : '0';
         obs.style.height = c.lancers ? `${((c.comptes.get(v) || 0) / c.lancers / echelle) * 100}%` : '0';
         col.classList.toggle('surligne', !!(surligner && surligner(v)));
         col.classList.toggle('pari', pari === v);
         col.classList.toggle('dernier', c.dernier !== null && colonneDe(c.dernier.valeur) === v);
         col.classList.toggle('en-tete', c.lancers >= 10 && tete.has(v));
+        col.classList.toggle('lue', lue === v);
       }
       n.compteur.innerHTML = `<b>${nombre(c.lancers)}</b> ${c.lancers > 1 ? o.unite[1] : o.unite[0]}`;
       const e = ecartEnMots(ecartDe(c), c.lancers);
@@ -152,9 +202,36 @@ export function creerSimulation(zone, options) {
       n.tirage.replaceChildren(...(c.dernier ? dessinTirage(c.dernier) : []));
     }
     dessinerMoyenne();
+    zoneLecture.innerHTML = lue === null ? '' : phrase(lue);
     if (o.bilan) zoneBilan.innerHTML = o.bilan(api) || '';
     const q = zoneQuestion.querySelector('.sim-pari');
     if (q) q.textContent = pari === null ? 'touche une colonne' : etiquette(pari);
+  }
+
+  /** La phrase de lecture d'une colonne : ce qui est sorti, et ce qu'on attendait */
+  function phrase(v) {
+    const u = o.unite;
+    const nom = `<b>${etiquette(v)}</b>`;
+    const sujet = o.sujet ? o.sujet(v) : `${nom} est sorti`;
+    const p = probaDe(v);
+    if (p === 0) return `${nom} est <b>impossible</b> : aucune façon de l'obtenir. Sa colonne restera vide, même après un million de ${u[1]}.`;
+    const exact = source.chance ? texteChance(source.chance(v)) : pourcent(p);
+    if (courses.length > 1) {
+      const c = courses[0];
+      if (!c.lancers) return `${nom} : chance exacte ${exact}. Lance pour remplir les barres des 4 courses.`;
+      return `${sujet}, sur ${nombre(c.lancers)} ${c.lancers > 1 ? u[1] : u[0]} : ${courses.map((x, i) => `<span class="pastille-course" style="--couleur-course:${COULEURS_COURSES[i]}">${nombre(x.comptes.get(v) || 0)}</span>`).join(' ')} fois. On en attendait environ <b>${nombre(p * c.lancers, p * c.lancers < 10 ? 1 : 0)}</b> (chance exacte ${exact}).`;
+    }
+    const c = courses[0];
+    if (!c.lancers) return `${nom} : pas encore de ${u[0]}, la barre est vide. Le contour pointillé montre sa chance exacte : ${exact}, environ <b>${nombre(p * 100, 1)}</b> fois sur 100 ${u[1]}.`;
+    const k = c.comptes.get(v) || 0;
+    return `${sujet} <b>${nombre(k)}</b> fois sur ${nombre(c.lancers)} ${c.lancers > 1 ? u[1] : u[0]} (${pourcent(k / c.lancers)}). Le contour pointillé : on en attendait environ <b>${nombre(p * c.lancers, p * c.lancers < 10 ? 1 : 0)}</b> (chance exacte ${exact}).`;
+  }
+  function lire(v) { lue = v; dessiner(); }
+
+  function aideCourbe() {
+    return `<p><b>La courbe du bas</b> montre la moyenne de nos ${o.unite[1]}, au fur et à mesure. De gauche à droite : de plus en plus de ${o.unite[1]}. Le trait pointillé est la moyenne exacte.</p>
+      <p><b>Attention, la règle du bas est spéciale</b> : 1, 10, 100, 1 000, 10 000 sont espacés pareil. Chaque pas <b>multiplie par 10</b>. Sur une règle ordinaire, tout le début (de 1 à 100 ${o.unite[1]}) serait tassé dans un tout petit coin à gauche, et on ne verrait pas les grands bonds du début.</p>
+      ${dessinEchelleX10()}`;
   }
 
   function dessinTirage(t) {
@@ -183,17 +260,18 @@ export function creerSimulation(zone, options) {
     const X = (n) => g + (Math.log10(n) / lmax) * (L - g - d);
     const Y = (y) => h + (H - h - b) * (0.5 - (y - o.moyenne) / (2 * ecartMax));
     let s = `<svg viewBox="0 0 ${L} ${H}" class="courbe-svg" role="img" aria-label="La moyenne des lancers au fil des lancers">`;
+    s += `<text x="2" y="${h + 2}" class="courbe-txt">↑ moyenne</text>`;
     s += `<line x1="${g}" x2="${L - d}" y1="${Y(o.moyenne)}" y2="${Y(o.moyenne)}" class="courbe-exacte"/>`;
     s += `<text x="${g - 4}" y="${Y(o.moyenne) + 4}" text-anchor="end" class="courbe-txt">${nombre(o.moyenne, 1)}</text>`;
     for (let k = 0; k <= lmax + 1e-9; k++) {
-      s += `<text x="${X(10 ** k)}" y="${H - 6}" text-anchor="middle" class="courbe-txt">${nombre(10 ** k)}</text>`;
+      s += `<text x="${X(10 ** k) > L - 30 ? L - 2 : X(10 ** k)}" y="${H - 6}" text-anchor="${X(10 ** k) > L - 30 ? 'end' : 'middle'}" class="courbe-txt">${nombre(10 ** k)}</text>`;
     }
     courses.forEach((c, i) => {
       if (c.points.length < 1) return;
       const pts = c.points.map(([n, y]) => `${X(n).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');
       s += `<polyline points="${pts}" fill="none" stroke="${COULEURS_COURSES[i]}" stroke-width="2.5"/>`;
     });
-    return `${s}</svg><div class="etiquette">La moyenne au fil du temps (à droite : beaucoup de ${o.unite[1]}). Le trait pointillé est la moyenne exacte.</div>`;
+    return `${s}</svg><div class="axe-titre axe-titre-x">nombre de ${o.unite[1]} (chaque pas : ×10)</div><div class="etiquette">La moyenne au fil du temps (à droite : beaucoup de ${o.unite[1]}). Le trait pointillé est la moyenne exacte. Comment lire la règle du bas ? Ouvre « ❓ Comment lire ce graphique ».</div>`;
   }
 
   function unLancer(c) {
@@ -264,12 +342,15 @@ export function creerSimulation(zone, options) {
   }
 
   function remettre() {
+    lue = null;
     courses = Array.from({ length: courses.length || o.courses }, (_, i) => nouvelleCourse(i));
     zoneMessage.innerHTML = '';
     construire();
   }
   function mettreCourses(k) { courses = Array.from({ length: k }, (_, i) => nouvelleCourse(i)); zoneMessage.innerHTML = ''; construire(); }
   function changerSource(s, autres = {}) { source = s; Object.assign(o, autres); if (pari !== null && !s.valeurs.includes(pari)) pari = null; remettre(); }
+  /** Écrit la phrase de lecture d'une colonne (comme si on l'avait touchée), ou l'efface (null) */
+  function lireColonne(v) { lue = v; dessiner(); }
   function parier(v) {
     pari = v;
     dessiner();
@@ -289,7 +370,7 @@ export function creerSimulation(zone, options) {
   }
 
   const api = {
-    racine, lancer, ajouter, remettre, changerSource, mettreCourses, parier,
+    racine, lancer, ajouter, remettre, changerSource, mettreCourses, parier, lireColonne, aide,
     surligner(fn) { surligner = fn; dessiner(); },
     reglerMoyenne(m) { o.moyenne = m; dessiner(); },
     etat: () => info(0),
