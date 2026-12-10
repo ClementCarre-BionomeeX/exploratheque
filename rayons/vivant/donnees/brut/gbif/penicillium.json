@@ -1,0 +1,23 @@
+{
+ "usageKey": 5489392,
+ "scientificName": "Penicillium rubens Biourge",
+ "canonicalName": "Penicillium rubens",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Fungi",
+ "phylum": "Ascomycota",
+ "order": "Eurotiales",
+ "family": "Aspergillaceae",
+ "genus": "Penicillium",
+ "species": "Penicillium rubens",
+ "kingdomKey": 5,
+ "phylumKey": 95,
+ "classKey": 178,
+ "orderKey": 1040,
+ "familyKey": 3563703,
+ "genusKey": 7635114,
+ "speciesKey": 5489392,
+ "class": "Eurotiomycetes"
+}

@@ -1,0 +1,96 @@
+// Les fiches des espèces : la galerie de toutes les fiches, avec filtres (planches) et recherche.
+import { el, nombre } from '../../../commun/outils.js';
+import { chargerEspeces, PLANCHES, adresseFiche, photo, longueur, simplifier } from '../commun/especes.js';
+
+const ESPECES = await chargerEspeces();
+const compter = (p) => ESPECES.filter((e) => e.planche === p).length;
+const TRIS = {
+  nom: { nom: 'nom', f: (a, b) => a.nomFr.localeCompare(b.nomFr, 'fr') },
+  taille: { nom: 'taille', f: (a, b) => (b.taille_m ?? -1) - (a.taille_m ?? -1) },
+  profondeur: { nom: 'profondeur', f: (a, b) => (b.profondeur_m?.max ?? -1) - (a.profondeur_m?.max ?? -1) },
+};
+
+export default {
+  titre: 'Les fiches des espèces',
+  sousTitre: `${ESPECES.length} êtres vivants, chacun avec ses sources`,
+
+  monter(zone, livre) {
+    const etat = { planche: livre.lire('planche', 'toutes'), texte: '', tri: 'nom' };
+    const recherche = el('input', { type: 'search', placeholder: '🔎 Chercher (nom, nom latin, groupe…)', 'aria-label': 'Chercher une espèce' });
+    const boutons = el('div', { class: 'rangee' });
+    const tri = el('select', { 'aria-label': 'Trier' }, ...Object.entries(TRIS).map(([k, t]) => el('option', { value: k }, `trier par ${t.nom}`)));
+    const compte = el('div', { class: 'vv-compte' });
+    const grille = el('div', { class: 'vv-galerie' });
+    const choix = [['toutes', '🌍 Toutes', ESPECES.length], ...Object.entries(PLANCHES).map(([k, p]) => [k, `${p.icone} ${p.nom}`, compter(k)])];
+    for (const [k, nom, n] of choix) boutons.append(el('button', { class: 'petit', 'data-planche': k, onclick: () => app.filtrer(k) }, `${nom} (${n})`));
+    zone.append(el('div', { class: 'vv-filtres' }, boutons), el('div', { class: 'vv-filtres' }, recherche, tri), compte, grille);
+
+    const cartes = new Map(ESPECES.map((e) => [e.id, el('a', { class: 'vv-carte-espece', href: adresseFiche(e.id), 'data-id': e.id },
+      photo(e, { petite: true }),
+      el('div', { class: 'txt' }, el('b', {}, e.nomFr), el('i', {}, e.nomLatin),
+        el('div', { class: 'vv-mini' }, `${PLANCHES[e.planche].icone} ${e.groupe}`),
+        el('div', { class: 'vv-mini' }, [e.taille_m ? `📏 ${longueur(e.taille_m)}` : null, e.profondeur_m ? `🌊 ${nombre(e.profondeur_m.max)} m` : null, e.danger ? '⚠️ dangereux' : null].filter(Boolean).join(' · '))))]));
+
+    const app = {
+      visibles: [],
+      filtrer(p) { etat.planche = p; livre.garder('planche', p); app.dessiner(); },
+      chercher(t) { etat.texte = t; recherche.value = t; app.dessiner(); },
+      trier(t) { etat.tri = t; tri.value = t; app.dessiner(); },
+      dessiner() {
+        for (const b of boutons.children) b.setAttribute('aria-pressed', String(b.dataset.planche === etat.planche));
+        const q = simplifier(etat.texte.trim());
+        app.visibles = ESPECES.filter((e) => (etat.planche === 'toutes' || e.planche === etat.planche)
+          && (!q || simplifier(`${e.nomFr} ${e.nomLatin} ${e.groupe} ${e.habitat || ''}`).includes(q))).sort(TRIS[etat.tri].f);
+        grille.replaceChildren(...app.visibles.map((e) => cartes.get(e.id)));
+        compte.textContent = app.visibles.length ? `${app.visibles.length} fiche${app.visibles.length > 1 ? 's' : ''}` : 'Aucune fiche ne correspond. Essaie un autre mot !';
+        livre.signaler('filtre', { n: app.visibles.length, planche: etat.planche, texte: etat.texte });
+      },
+    };
+    recherche.addEventListener('input', () => { etat.texte = recherche.value; app.dessiner(); });
+    tri.addEventListener('change', () => app.trier(tri.value));
+    app.dessiner();
+    return app;
+  },
+
+  actions: {
+    filtrer(app, livre, d) { app.chercher(''); app.filtrer(d.planche); },
+    chercher(app, livre, d) { app.filtrer('toutes'); app.chercher(d.texte); },
+    trier(app, livre, d) { app.trier(d.tri); },
+  },
+
+  pages: [
+    {
+      chapitre: 'Les fiches', titre: 'Une fiche par être vivant',
+      texte: `<p>Voici toutes les <b>fiches</b> du rayon : ${ESPECES.length} êtres vivants, des abysses aux scarabées en passant par les champignons.</p>
+<p>Chaque fiche donne : une <b>photo</b> (avec le nom de son auteur), les <b>noms</b>, la <b>taille</b> comparée avec des choses connues, l'endroit où il vit, ce qu'il mange, des faits étonnants… et la <b>source</b> de chaque chiffre.</p>
+<p>Touche une carte à droite pour ouvrir sa fiche. Dans la fiche, les flèches ◀ ▶ passent à la suivante.</p>
+<button class="montre" data-action="filtrer" data-planche="toutes">Montre-moi toutes les fiches</button>`,
+    },
+    {
+      chapitre: 'Les fiches', titre: 'Les quatre familles de fiches',
+      texte: `<p>Les fiches sont rangées comme les planches du rayon :</p>
+<ul>
+<li><button class="montre" data-action="filtrer" data-planche="abysses">🌊 Abysses</button> les animaux des grandes profondeurs (${compter('abysses')}) ;</li>
+<li><button class="montre" data-action="filtrer" data-planche="insectes">🪲 Insectes</button> surtout des scarabées (${compter('insectes')}) ;</li>
+<li><button class="montre" data-action="filtrer" data-planche="champignons">🍄 Champignons</button> (${compter('champignons')}) ;</li>
+<li><button class="montre" data-action="filtrer" data-planche="reperes">📏 Repères</button> des êtres connus pour comparer : l'humain, la baleine bleue, le chêne, une bactérie… (${compter('reperes')}).</li>
+</ul>
+<div class="encadre attention">🍄 Les champignons sont là pour être <b>regardés</b>. On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.</div>`,
+    },
+    {
+      chapitre: 'Chercher', titre: 'Chercher une espèce',
+      texte: `<p>Tu peux écrire dans la case 🔎 : un nom français, un nom latin, ou un groupe.</p>
+<p>Essaie : <button class="montre" data-action="chercher" data-texte="calmar">calmar</button> <button class="montre" data-action="chercher" data-texte="scarabée">scarabée</button> <button class="montre" data-action="chercher" data-texte="Amanita">Amanita</button></p>
+<p>Pas besoin des accents : « cetoine » trouve « cétoine ».</p>
+<p data-quand="filtre" class="cache">Le nombre de fiches trouvées s'affiche au-dessus des cartes.</p>`,
+    },
+    {
+      chapitre: 'Chercher', titre: 'Les records',
+      texte: `<p>On peut aussi <b>trier</b> les fiches :</p>
+<p><button class="montre" data-action="trier" data-tri="taille">Les plus grands d'abord</button></p>
+<p><button class="montre" data-action="trier" data-tri="profondeur">Les plus profonds d'abord</button></p>
+<p>Quand une source ne donne pas un chiffre, l'espèce passe à la fin : on ne l'invente pas.</p>
+<p>Pour comparer vraiment les tailles, ouvre le livre <a href="livre.html?l=vivant/zoom-tailles">De la spore au calmar géant</a>.</p>`,
+    },
+  ],
+};

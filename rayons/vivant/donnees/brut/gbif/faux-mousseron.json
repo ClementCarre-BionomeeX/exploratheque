@@ -1,0 +1,23 @@
+{
+ "usageKey": 2537250,
+ "scientificName": "Marasmius oreades (Bolton) Fr.",
+ "canonicalName": "Marasmius oreades",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Fungi",
+ "phylum": "Basidiomycota",
+ "order": "Agaricales",
+ "family": "Marasmiaceae",
+ "genus": "Marasmius",
+ "species": "Marasmius oreades",
+ "kingdomKey": 5,
+ "phylumKey": 34,
+ "classKey": 186,
+ "orderKey": 1499,
+ "familyKey": 4179,
+ "genusKey": 2526678,
+ "speciesKey": 2537250,
+ "class": "Agaricomycetes"
+}

@@ -1,0 +1,21 @@
+{
+ "usageKey": 2324365,
+ "scientificName": "Alvinella pompejana Desbruyères & Laubier, 1980",
+ "canonicalName": "Alvinella pompejana",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Annelida",
+ "family": "Alvinellidae",
+ "genus": "Alvinella",
+ "species": "Alvinella pompejana",
+ "kingdomKey": 1,
+ "phylumKey": 42,
+ "classKey": 256,
+ "familyKey": 3596,
+ "genusKey": 2324363,
+ "speciesKey": 2324365,
+ "class": "Polychaeta"
+}

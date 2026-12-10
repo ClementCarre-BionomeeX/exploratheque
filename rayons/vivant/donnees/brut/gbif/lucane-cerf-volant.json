@@ -1,0 +1,23 @@
+{
+ "usageKey": 5743122,
+ "scientificName": "Lucanus cervus (Linnaeus, 1758)",
+ "canonicalName": "Lucanus cervus",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Arthropoda",
+ "order": "Coleoptera",
+ "family": "Lucanidae",
+ "genus": "Lucanus",
+ "species": "Lucanus cervus",
+ "kingdomKey": 1,
+ "phylumKey": 54,
+ "classKey": 216,
+ "orderKey": 1470,
+ "familyKey": 3263244,
+ "genusKey": 3263258,
+ "speciesKey": 5743122,
+ "class": "Insecta"
+}

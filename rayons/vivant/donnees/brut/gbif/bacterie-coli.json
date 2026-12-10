@@ -1,0 +1,23 @@
+{
+ "usageKey": 6110934,
+ "scientificName": "Escherichia coli (Migula, 1895) Castellani & Chalmers, 1919",
+ "canonicalName": "Escherichia coli",
+ "rank": "SPECIES",
+ "status": "DOUBTFUL",
+ "confidence": 97,
+ "matchType": "EXACT",
+ "kingdom": "Bacteria",
+ "phylum": "Proteobacteria",
+ "order": "Enterobacterales",
+ "family": "Enterobacteriaceae",
+ "genus": "Escherichia",
+ "species": "Escherichia coli",
+ "kingdomKey": 3,
+ "phylumKey": 111,
+ "classKey": 362,
+ "orderKey": 10801383,
+ "familyKey": 4899,
+ "genusKey": 3221780,
+ "speciesKey": 6110934,
+ "class": "Gammaproteobacteria"
+}

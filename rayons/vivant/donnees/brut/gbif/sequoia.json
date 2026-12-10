@@ -1,0 +1,23 @@
+{
+ "usageKey": 2683909,
+ "scientificName": "Sequoia sempervirens (D.Don) Endl.",
+ "canonicalName": "Sequoia sempervirens",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Plantae",
+ "phylum": "Tracheophyta",
+ "order": "Pinales",
+ "family": "Cupressaceae",
+ "genus": "Sequoia",
+ "species": "Sequoia sempervirens",
+ "kingdomKey": 6,
+ "phylumKey": 7707728,
+ "classKey": 194,
+ "orderKey": 640,
+ "familyKey": 8144,
+ "genusKey": 2683908,
+ "speciesKey": 2683909,
+ "class": "Pinopsida"
+}

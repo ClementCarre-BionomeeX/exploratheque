@@ -1,0 +1,21 @@
+{
+ "usageKey": 9627685,
+ "scientificName": "Pseudoliparis swirei Gerringer & Linley, 2017",
+ "canonicalName": "Pseudoliparis swirei",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Chordata",
+ "order": "Scorpaeniformes",
+ "family": "Liparidae",
+ "genus": "Pseudoliparis",
+ "species": "Pseudoliparis swirei",
+ "kingdomKey": 1,
+ "phylumKey": 44,
+ "orderKey": 590,
+ "familyKey": 8627,
+ "genusKey": 2336412,
+ "speciesKey": 9627685
+}

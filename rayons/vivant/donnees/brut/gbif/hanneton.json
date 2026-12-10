@@ -1,0 +1,23 @@
+{
+ "usageKey": 4990995,
+ "scientificName": "Melolontha melolontha (Linnaeus, 1758)",
+ "canonicalName": "Melolontha melolontha",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Arthropoda",
+ "order": "Coleoptera",
+ "family": "Scarabaeidae",
+ "genus": "Melolontha",
+ "species": "Melolontha melolontha",
+ "kingdomKey": 1,
+ "phylumKey": 54,
+ "classKey": 216,
+ "orderKey": 1470,
+ "familyKey": 5840,
+ "genusKey": 4990942,
+ "speciesKey": 4990995,
+ "class": "Insecta"
+}

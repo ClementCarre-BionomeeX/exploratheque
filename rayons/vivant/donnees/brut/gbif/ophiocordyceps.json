@@ -1,0 +1,23 @@
+{
+ "usageKey": 3450915,
+ "scientificName": "Ophiocordyceps unilateralis (Tul. & C.Tul.) Petch",
+ "canonicalName": "Ophiocordyceps unilateralis",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Fungi",
+ "phylum": "Ascomycota",
+ "order": "Hypocreales",
+ "family": "Ophiocordycipitaceae",
+ "genus": "Ophiocordyceps",
+ "species": "Ophiocordyceps unilateralis",
+ "kingdomKey": 5,
+ "phylumKey": 95,
+ "classKey": 320,
+ "orderKey": 1290,
+ "familyKey": 8421,
+ "genusKey": 2560546,
+ "speciesKey": 3450915,
+ "class": "Sordariomycetes"
+}

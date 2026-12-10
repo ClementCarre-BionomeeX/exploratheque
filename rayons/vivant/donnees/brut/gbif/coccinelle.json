@@ -1,0 +1,23 @@
+{
+ "usageKey": 4990191,
+ "scientificName": "Coccinella septempunctata Linnaeus, 1758",
+ "canonicalName": "Coccinella septempunctata",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Arthropoda",
+ "order": "Coleoptera",
+ "family": "Coccinellidae",
+ "genus": "Coccinella",
+ "species": "Coccinella septempunctata",
+ "kingdomKey": 1,
+ "phylumKey": 54,
+ "classKey": 216,
+ "orderKey": 1470,
+ "familyKey": 7782,
+ "genusKey": 1043502,
+ "speciesKey": 4990191,
+ "class": "Insecta"
+}

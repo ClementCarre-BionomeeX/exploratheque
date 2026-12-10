@@ -1,0 +1,3703 @@
+[
+ {
+  "planche": "abysses",
+  "id": "baudroie-abyssale",
+  "nomFr": "Baudroie abyssale",
+  "nomLatin": "Melanocetus johnsonii",
+  "groupe": "poisson osseux (poisson-lanterne des abysses)",
+  "taille_m": 0.153,
+  "tailleMesure": "longueur (femelle)",
+  "profondeur_m": {
+   "min": 200,
+   "max": 2000
+  },
+  "poids_kg": null,
+  "habitat": "Dans toutes les mers tempérées et tropicales, dans le noir complet.",
+  "mange": "Presque tout ce qui passe : sa grande bouche et son ventre qui s'étire avalent des proies plus grosses qu'elle.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/baudroie-abyssale.en.txt",
+    "citation": "Females have been found to grow up to 153 mm, while males grow only between 15.5 and 28 mm.",
+    "nom": "Wikipédia (en), « Humpback anglerfish »",
+    "url": "https://en.wikipedia.org/wiki/Humpback_anglerfish",
+    "revision": 1390416659
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/baudroie-abyssale.fr.txt",
+    "citation": "à des profondeurs allant de 200 m jusqu'à 2 000 m",
+    "nom": "Wikipédia (fr), « Melanocetus johnsonii »",
+    "url": "https://fr.wikipedia.org/wiki/Melanocetus_johnsonii",
+    "revision": 241626409
+   },
+   "mange": {
+    "brut": "brut/wikipedia/baudroie-abyssale.en.txt",
+    "citation": "large stomachs that make them capable of eating nearly everything they encounter",
+    "nom": "Wikipédia (en), « Humpback anglerfish »",
+    "url": "https://en.wikipedia.org/wiki/Humpback_anglerfish",
+    "revision": 1390416659
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/baudroie-abyssale.fr.txt",
+    "citation": "se rencontre dans tous les océans des régions tempérées à tropicales",
+    "nom": "Wikipédia (fr), « Melanocetus johnsonii »",
+    "url": "https://fr.wikipedia.org/wiki/Melanocetus_johnsonii",
+    "revision": 241626409
+   }
+  },
+  "faits": [
+   {
+    "texte": "La femelle porte au-dessus de la tête une « canne à pêche » terminée par une boule qui brille : la lumière vient de bactéries qui vivent dedans. Les petites proies s'approchent… et se font avaler.",
+    "source": {
+     "brut": "brut/wikipedia/baudroie-abyssale.en.txt",
+     "citation": "Females use the bulbous esca as a bioluminescent lure to attract prey. The bioluminescence of M. johnsonii is caused by symbiont Enterovibrio escacola bacteria on the esca.",
+     "nom": "Wikipédia (en), « Humpback anglerfish »",
+     "url": "https://en.wikipedia.org/wiki/Humpback_anglerfish",
+     "revision": 1390416659
+    }
+   },
+   {
+    "texte": "Le mâle est minuscule : 15,5 à 28 mm, alors que la femelle atteint 153 mm. Il retrouve la femelle dans le noir grâce à son odorat.",
+    "source": {
+     "brut": "brut/wikipedia/baudroie-abyssale.en.txt",
+     "citation": "Females have been found to grow up to 153 mm, while males grow only between 15.5 and 28 mm.",
+     "nom": "Wikipédia (en), « Humpback anglerfish »",
+     "url": "https://en.wikipedia.org/wiki/Humpback_anglerfish",
+     "revision": 1390416659
+    }
+   },
+   {
+    "texte": "Le premier a été trouvé près de l'île de Madère le 24 décembre 1863.",
+    "source": {
+     "brut": "brut/wikipedia/baudroie-abyssale.en.txt",
+     "citation": "near Madeira, an archipelago off the coast of northwestern Africa, on December 24, 1863",
+     "nom": "Wikipédia (en), « Humpback anglerfish »",
+     "url": "https://en.wikipedia.org/wiki/Humpback_anglerfish",
+     "revision": 1390416659
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/bioluminescence",
+    "titre": "Les lumières des abysses"
+   },
+   {
+    "l": "vivant/descente",
+    "titre": "La grande descente"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Chordata",
+   "classe": null,
+   "ordre": "Lophiiformes",
+   "famille": "Melanocetidae",
+   "gbif": "https://www.gbif.org/species/2414318"
+  },
+  "branche": "poissons-osseux",
+  "photo": {
+   "fichier": "commun/images/baudroie-abyssale.jpg",
+   "auteur": "auteur non indiqué sur Commons",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Humpback_anglerfish.png"
+  }
+ },
+ {
+  "planche": "abysses",
+  "id": "calmar-colossal",
+  "nomFr": "Calmar colossal",
+  "nomLatin": "Mesonychoteuthis hamiltoni",
+  "groupe": "mollusque céphalopode (calmar)",
+  "taille_m": 4.2,
+  "tailleMesure": "longueur sans les deux longs tentacules",
+  "profondeur_m": {
+   "min": 0,
+   "max": 2200
+  },
+  "poids_kg": 495,
+  "habitat": "L'océan Austral, autour de l'Antarctique. Les jeunes près de la surface, les adultes très profond.",
+  "mange": "Des poissons (poissons-lanternes, légines) : il chasse à l'affût.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/calmar-colossal.en.txt",
+    "citation": "The maximum total length is ~4.2 metres (14 ft).",
+    "nom": "Wikipédia (en), « Colossal squid »",
+    "url": "https://en.wikipedia.org/wiki/Colossal_squid",
+    "revision": 1390245056
+   },
+   "poids_kg": {
+    "brut": "brut/wikipedia/calmar-colossal.en.txt",
+    "citation": "The species is confirmed to have a mass of at least 495 kilograms",
+    "nom": "Wikipédia (en), « Colossal squid »",
+    "url": "https://en.wikipedia.org/wiki/Colossal_squid",
+    "revision": 1390245056
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/calmar-colossal.fr.txt",
+    "citation": "les calmars adultes vivent au moins jusqu'à une profondeur de 2 200 mètres",
+    "nom": "Wikipédia (fr), « Calmar colossal »",
+    "url": "https://fr.wikipedia.org/wiki/Calmar_colossal",
+    "revision": 241043887
+   },
+   "mange": {
+    "brut": "brut/wikipedia/calmar-colossal.en.txt",
+    "citation": "colossal squid are thought to feed primarily on small fish, such as lanternfish and deep-sea smelt",
+    "nom": "Wikipédia (en), « Colossal squid »",
+    "url": "https://en.wikipedia.org/wiki/Colossal_squid",
+    "revision": 1390245056
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/calmar-colossal.fr.txt",
+    "citation": "ce qui en fait principalement un habitant de l’océan Austral",
+    "nom": "Wikipédia (fr), « Calmar colossal »",
+    "url": "https://fr.wikipedia.org/wiki/Calmar_colossal",
+    "revision": 241043887
+   }
+  },
+  "faits": [
+   {
+    "texte": "C'est l'invertébré (animal sans os) le plus lourd du monde : au moins 495 kg.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-colossal.en.txt",
+     "citation": "as it is the heaviest living invertebrate species, reaching weights up to 495 kg",
+     "nom": "Wikipédia (en), « Colossal squid »",
+     "url": "https://en.wikipedia.org/wiki/Colossal_squid",
+     "revision": 1390245056
+    }
+   },
+   {
+    "texte": "Il a les plus grands yeux connus du règne animal : 27 à 30 cm de diamètre.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-colossal.en.txt",
+     "citation": "The colossal squid also has the largest eyes documented in the animal kingdom, with a diameter of 27–30 cm (11–12 in).",
+     "nom": "Wikipédia (en), « Colossal squid »",
+     "url": "https://en.wikipedia.org/wiki/Colossal_squid",
+     "revision": 1390245056
+    }
+   },
+   {
+    "texte": "Il est plus court que le calmar géant, mais bien plus lourd : son corps est plus massif.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-geant.en.txt",
+     "citation": "This makes it longer than the colossal squid at an estimated 4.2 m (14 ft), but substantially lighter",
+     "nom": "Wikipédia (en), « Giant squid »",
+     "url": "https://en.wikipedia.org/wiki/Giant_squid",
+     "revision": 1390220254
+    }
+   },
+   {
+    "texte": "Il vit au ralenti : un adulte de 500 kg n'aurait besoin que d'environ 30 g de nourriture par jour.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-colossal.en.txt",
+     "citation": "needing only around 30 grams (1 oz) of prey daily for an adult with a mass of 500 kilograms",
+     "nom": "Wikipédia (en), « Colossal squid »",
+     "url": "https://en.wikipedia.org/wiki/Colossal_squid",
+     "revision": 1390245056
+    }
+   },
+   {
+    "texte": "On l'a découvert en 1925 grâce à deux tentacules trouvés… dans l'estomac d'un cachalot.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-colossal.fr.txt",
+     "citation": "En 1925, l'espèce est découverte grâce à deux tentacules trouvés dans l'estomac d'un cachalot.",
+     "nom": "Wikipédia (fr), « Calmar colossal »",
+     "url": "https://fr.wikipedia.org/wiki/Calmar_colossal",
+     "revision": 241043887
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/descente",
+    "titre": "La grande descente"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Mollusca",
+   "classe": "Cephalopoda",
+   "ordre": "Oegopsida",
+   "famille": "Cranchiidae",
+   "gbif": "https://www.gbif.org/species/2289991"
+  },
+  "branche": "cephalopodes",
+  "photo": {
+   "fichier": "commun/images/calmar-colossal.jpg",
+   "auteur": "Scotted400",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Colossal_squid_in_Te_Papa.jpg"
+  }
+ },
+ {
+  "planche": "abysses",
+  "id": "calmar-geant",
+  "nomFr": "Calmar géant",
+  "nomLatin": "Architeuthis dux",
+  "groupe": "mollusque céphalopode (calmar)",
+  "taille_m": 13,
+  "tailleMesure": "longueur avec les deux longs tentacules (femelle)",
+  "profondeur_m": {
+   "min": 300,
+   "max": 1000
+  },
+  "poids_kg": 275,
+  "habitat": "Les grandes profondeurs de tous les océans ; il ne remonte presque jamais à la surface.",
+  "mange": "Des proies qu'il attrape avec les ventouses à dents de ses bras et tentacules (on le connaît surtout par les animaux trouvés morts).",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/calmar-geant.fr.txt",
+    "citation": "est estimée à 13 m pour les femelles et 10 m pour les mâles",
+    "nom": "Wikipédia (fr), « Calmar géant »",
+    "url": "https://fr.wikipedia.org/wiki/Calmar_g%C3%A9ant",
+    "revision": 240411457
+   },
+   "poids_kg": {
+    "brut": "brut/wikipedia/calmar-geant.fr.txt",
+    "citation": "Le poids maximum est estimé à 275 kg pour les femelles et 150 kg pour les mâles.",
+    "nom": "Wikipédia (fr), « Calmar géant »",
+    "url": "https://fr.wikipedia.org/wiki/Calmar_g%C3%A9ant",
+    "revision": 240411457
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/calmar-geant.en.txt",
+    "citation": "possibly 300–1,000 m (980–3,280 ft)",
+    "nom": "Wikipédia (en), « Giant squid »",
+    "url": "https://en.wikipedia.org/wiki/Giant_squid",
+    "revision": 1390220254
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/calmar-geant.en.txt",
+    "citation": "The giant squid is widespread, occurring in all of the world's oceans.",
+    "nom": "Wikipédia (en), « Giant squid »",
+    "url": "https://en.wikipedia.org/wiki/Giant_squid",
+    "revision": 1390220254
+   },
+   "mange": {
+    "brut": "brut/wikipedia/calmar-geant.en.txt",
+    "citation": "The perforation of these teeth and the suction of the cups serve to attach the squid to its prey.",
+    "nom": "Wikipédia (en), « Giant squid »",
+    "url": "https://en.wikipedia.org/wiki/Giant_squid",
+    "revision": 1390220254
+   }
+  },
+  "faits": [
+   {
+    "texte": "Ses yeux mesurent au moins 27 cm : ce sont parmi les plus grands yeux de tous les animaux vivants, comme une assiette.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-geant.en.txt",
+     "citation": "up to at least 27 cm (11 in) in diameter",
+     "nom": "Wikipédia (en), « Giant squid »",
+     "url": "https://en.wikipedia.org/wiki/Giant_squid",
+     "revision": 1390220254
+    }
+   },
+   {
+    "texte": "Ses deux longs tentacules pour attraper la nourriture mesurent à eux seuls 10 m.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-geant.en.txt",
+     "citation": "the feeding tentacles of the giant squid, concealed in life, are 10 m (33 ft)",
+     "nom": "Wikipédia (en), « Giant squid »",
+     "url": "https://en.wikipedia.org/wiki/Giant_squid",
+     "revision": 1390220254
+    }
+   },
+   {
+    "texte": "On raconte des calmars de 20 m ou plus, mais aucun n'a jamais été mesuré par des scientifiques : on les avait sans doute étirés comme des élastiques.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-geant.en.txt",
+     "citation": "Claims of specimens measuring 20 m (66 ft) or more have not been scientifically documented.",
+     "nom": "Wikipédia (en), « Giant squid »",
+     "url": "https://en.wikipedia.org/wiki/Giant_squid",
+     "revision": 1390220254
+    }
+   },
+   {
+    "texte": "Son grand ennemi est le cachalot : on retrouve des becs de calmars géants dans l'estomac des cachalots.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-geant.fr.txt",
+     "citation": "Selon l'étude de 130 spécimens et de becs trouvés dans l'estomac de grands cachalots",
+     "nom": "Wikipédia (fr), « Calmar géant »",
+     "url": "https://fr.wikipedia.org/wiki/Calmar_g%C3%A9ant",
+     "revision": 240411457
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/descente",
+    "titre": "La grande descente"
+   },
+   {
+    "l": "vivant/zoom-tailles",
+    "titre": "De la spore au calmar géant"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Mollusca",
+   "classe": "Cephalopoda",
+   "ordre": "Oegopsida",
+   "famille": "Architeuthidae",
+   "gbif": "https://www.gbif.org/species/2290184"
+  },
+  "branche": "cephalopodes",
+  "photo": {
+   "fichier": "commun/images/calmar-geant.jpg",
+   "auteur": "Stefan Kühn",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Riesenkalmar.jpg"
+  }
+ },
+ {
+  "planche": "abysses",
+  "id": "isopode-geant",
+  "nomFr": "Isopode géant",
+  "nomLatin": "Bathynomus giganteus",
+  "groupe": "crustacé (cousin du cloporte)",
+  "taille_m": 0.5,
+  "tailleMesure": "longueur (plus grand confirmé)",
+  "profondeur_m": {
+   "min": 170,
+   "max": 2140
+  },
+  "poids_kg": 1.7,
+  "habitat": "Le fond froid de l'Atlantique ouest, du golfe du Mexique et de la mer des Caraïbes.",
+  "mange": "Les restes d'animaux morts tombés sur le fond : c'est un éboueur des abysses.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/isopode-geant.fr.txt",
+    "citation": "Les plus grands exemplaires peuvent atteindre jusqu'à 50 cm pour 1,7 kg",
+    "nom": "Wikipédia (fr), « Bathynome géant »",
+    "url": "https://fr.wikipedia.org/wiki/Bathynome_g%C3%A9ant",
+    "revision": 242064423
+   },
+   "poids_kg": {
+    "brut": "brut/wikipedia/isopode-geant.fr.txt",
+    "citation": "Les plus grands exemplaires peuvent atteindre jusqu'à 50 cm pour 1,7 kg",
+    "nom": "Wikipédia (fr), « Bathynome géant »",
+    "url": "https://fr.wikipedia.org/wiki/Bathynome_g%C3%A9ant",
+    "revision": 242064423
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/isopode-geant.fr.txt",
+    "citation": "Sa répartition pélagique s'étend entre -170 et -2 140 m",
+    "nom": "Wikipédia (fr), « Bathynome géant »",
+    "url": "https://fr.wikipedia.org/wiki/Bathynome_g%C3%A9ant",
+    "revision": 242064423
+   },
+   "mange": {
+    "brut": "brut/wikipedia/isopode-geant.en.txt",
+    "citation": "They feed on the remains of dead marine organisms that sink to the ocean floor",
+    "nom": "Wikipédia (en), « Bathynomus giganteus »",
+    "url": "https://en.wikipedia.org/wiki/Bathynomus_giganteus",
+    "revision": 1332943666
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/isopode-geant.en.txt",
+    "citation": "abundant in cold waters with a depth of 310–2140 m in the West-Atlantic, including the Gulf of Mexico and the Caribbean",
+    "nom": "Wikipédia (en), « Bathynomus giganteus »",
+    "url": "https://en.wikipedia.org/wiki/Bathynomus_giganteus",
+    "revision": 1332943666
+   }
+  },
+  "faits": [
+   {
+    "texte": "C'est un cousin du cloporte de nos jardins… mais les autres isopodes mesurent à peine 2 cm. C'est le « gigantisme des abysses ».",
+    "source": {
+     "brut": "brut/wikipedia/isopode-geant.fr.txt",
+     "citation": "alors que les autres isopodes mesurent à peine 2 cm : c'est un exemple de gigantisme abyssal",
+     "nom": "Wikipédia (fr), « Bathynome géant »",
+     "url": "https://fr.wikipedia.org/wiki/Bathynome_g%C3%A9ant",
+     "revision": 242064423
+    }
+   },
+   {
+    "texte": "Il peut rester des années sans manger : une étude de 2026 explique comment il tient cinq ans.",
+    "source": {
+     "brut": "brut/wikipedia/isopode-geant.fr.txt",
+     "citation": "En 2026, une étude explique comment cette espèce peut rester cinq ans sans nourriture.",
+     "nom": "Wikipédia (fr), « Bathynome géant »",
+     "url": "https://fr.wikipedia.org/wiki/Bathynome_g%C3%A9ant",
+     "revision": 242064423
+    }
+   },
+   {
+    "texte": "Chacun de ses deux yeux est fait d'environ 3 500 petits yeux collés ensemble.",
+    "source": {
+     "brut": "brut/wikipedia/isopode-geant.fr.txt",
+     "citation": "chacun étant composé d'environ 3 500 ommatidies",
+     "nom": "Wikipédia (fr), « Bathynome géant »",
+     "url": "https://fr.wikipedia.org/wiki/Bathynome_g%C3%A9ant",
+     "revision": 242064423
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/chute-de-baleine",
+    "titre": "Quand une baleine tombe"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Malacostraca",
+   "ordre": "Isopoda",
+   "famille": "Cirolanidae",
+   "gbif": "https://www.gbif.org/species/5177166"
+  },
+  "branche": "crustaces",
+  "photo": {
+   "fichier": "commun/images/isopode-geant.jpg",
+   "auteur": "NOAA",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Giant_isopod.jpg"
+  }
+ },
+ {
+  "planche": "abysses",
+  "id": "dumbo",
+  "nomFr": "Pieuvre Dumbo",
+  "nomLatin": "Grimpoteuthis",
+  "groupe": "mollusque céphalopode (pieuvre)",
+  "taille_m": 0.2,
+  "tailleMesure": "longueur (plus grandes espèces)",
+  "profondeur_m": {
+   "min": 1000,
+   "max": 7000
+  },
+  "poids_kg": null,
+  "habitat": "Les grands fonds froids, sans doute dans tous les océans.",
+  "mange": "De petites proies attrapées dans la toile entre ses bras (on ne l'a jamais vue manger : on le suppose d'après ses cousines).",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/dumbo.fr.txt",
+    "citation": "Les plus grosses espèces dépassent 20 cm.",
+    "nom": "Wikipédia (fr), « Grimpoteuthis »",
+    "url": "https://fr.wikipedia.org/wiki/Grimpoteuthis",
+    "revision": 239466285
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/dumbo.en.txt",
+    "citation": "living in the cold, abyssal depths ranging from 1,000–7,000 metres",
+    "nom": "Wikipédia (en), « Grimpoteuthis »",
+    "url": "https://en.wikipedia.org/wiki/Grimpoteuthis",
+    "revision": 1367973498
+   },
+   "mange": {
+    "brut": "brut/wikipedia/dumbo.en.txt",
+    "citation": "Feeding behavior has not been directly observed in Grimpoteuthis",
+    "nom": "Wikipédia (en), « Grimpoteuthis »",
+    "url": "https://en.wikipedia.org/wiki/Grimpoteuthis",
+    "revision": 1367973498
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/dumbo.en.txt",
+    "citation": "Species of Grimpoteuthis are assumed to have a worldwide distribution",
+    "nom": "Wikipédia (en), « Grimpoteuthis »",
+    "url": "https://en.wikipedia.org/wiki/Grimpoteuthis",
+    "revision": 1367973498
+   }
+  },
+  "faits": [
+   {
+    "texte": "Elle nage en battant des deux nageoires au-dessus de sa tête, comme les oreilles de l'éléphant Dumbo.",
+    "source": {
+     "brut": "brut/wikipedia/dumbo.en.txt",
+     "citation": "uses fin propulsion for movement",
+     "nom": "Wikipédia (en), « Grimpoteuthis »",
+     "url": "https://en.wikipedia.org/wiki/Grimpoteuthis",
+     "revision": 1367973498
+    }
+   },
+   {
+    "texte": "Ce sont les pieuvres qui vivent le plus profond : on en a vu à 6 957 m dans la fosse de Java en 2020.",
+    "source": {
+     "brut": "brut/wikipedia/dumbo.en.txt",
+     "citation": "In 2020, Grimpoteuthis was spotted 6,957 metres (22,825 ft) deep in the Java Trench",
+     "nom": "Wikipédia (en), « Grimpoteuthis »",
+     "url": "https://en.wikipedia.org/wiki/Grimpoteuthis",
+     "revision": 1367973498
+    }
+   },
+   {
+    "texte": "Les bébés sortent de l'œuf déjà capables de se débrouiller seuls.",
+    "source": {
+     "brut": "brut/wikipedia/dumbo.en.txt",
+     "citation": "Grimpoteuthis hatchlings emerge as \"fully competent\" juveniles",
+     "nom": "Wikipédia (en), « Grimpoteuthis »",
+     "url": "https://en.wikipedia.org/wiki/Grimpoteuthis",
+     "revision": 1367973498
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/descente",
+    "titre": "La grande descente"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Mollusca",
+   "classe": "Cephalopoda",
+   "ordre": "Octopoda",
+   "famille": "Opisthoteuthidae",
+   "gbif": "https://www.gbif.org/species/2289261"
+  },
+  "branche": "cephalopodes",
+  "photo": {
+   "fichier": "commun/images/dumbo.jpg",
+   "auteur": "NOAA Okeanos Explorer",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Dumbo-hires_(cropped).jpg"
+  }
+ },
+ {
+  "planche": "abysses",
+  "id": "limace-des-mariannes",
+  "nomFr": "Poisson-limace des Mariannes",
+  "nomLatin": "Pseudoliparis swirei",
+  "groupe": "poisson osseux (liparidé)",
+  "taille_m": 0.288,
+  "tailleMesure": "longueur",
+  "profondeur_m": {
+   "min": 6198,
+   "max": 8076
+  },
+  "poids_kg": 0.16,
+  "habitat": "La fosse des Mariannes, dans l'ouest de l'océan Pacifique.",
+  "mange": "De minuscules crustacés.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/limace-des-mariannes.en.txt",
+    "citation": "reaches up to 28.8 cm (11.3 in) in standard length and 160 g (0.35 lb) in weight",
+    "nom": "Wikipédia (en), « Pseudoliparis swirei »",
+    "url": "https://en.wikipedia.org/wiki/Pseudoliparis_swirei",
+    "revision": 1371076483
+   },
+   "poids_kg": {
+    "brut": "brut/wikipedia/limace-des-mariannes.en.txt",
+    "citation": "reaches up to 28.8 cm (11.3 in) in standard length and 160 g (0.35 lb) in weight",
+    "nom": "Wikipédia (en), « Pseudoliparis swirei »",
+    "url": "https://en.wikipedia.org/wiki/Pseudoliparis_swirei",
+    "revision": 1371076483
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/limace-des-mariannes.en.txt",
+    "citation": "It is known from a depth range of 6,198–8,076 m",
+    "nom": "Wikipédia (en), « Pseudoliparis swirei »",
+    "url": "https://en.wikipedia.org/wiki/Pseudoliparis_swirei",
+    "revision": 1371076483
+   },
+   "mange": {
+    "brut": "brut/wikipedia/limace-des-mariannes.en.txt",
+    "citation": "feeding on tiny crustaceans",
+    "nom": "Wikipédia (en), « Pseudoliparis swirei »",
+    "url": "https://en.wikipedia.org/wiki/Pseudoliparis_swirei",
+    "revision": 1371076483
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/limace-des-mariannes.en.txt",
+    "citation": "found at hadal depths in the Mariana Trench in the western Pacific Ocean",
+    "nom": "Wikipédia (en), « Pseudoliparis swirei »",
+    "url": "https://en.wikipedia.org/wiki/Pseudoliparis_swirei",
+    "revision": 1371076483
+   }
+  },
+  "faits": [
+   {
+    "texte": "Un a été attrapé à 7 966 m de profondeur : c'est peut-être le record du poisson pêché le plus profond sur le fond de la mer.",
+    "source": {
+     "brut": "brut/wikipedia/limace-des-mariannes.en.txt",
+     "citation": "including a capture at 7,966 m (26,135 ft), which is possibly the record for a fish caught on the seafloor",
+     "nom": "Wikipédia (en), « Pseudoliparis swirei »",
+     "url": "https://en.wikipedia.org/wiki/Pseudoliparis_swirei",
+     "revision": 1371076483
+    }
+   },
+   {
+    "texte": "Il est pâle, mou, et ressemble à un têtard. C'est pourtant le grand chasseur de son coin de fosse.",
+    "source": {
+     "brut": "brut/wikipedia/limace-des-mariannes.en.txt",
+     "citation": "It is apparently the top predator along certain stretches of the Mariana Trench",
+     "nom": "Wikipédia (en), « Pseudoliparis swirei »",
+     "url": "https://en.wikipedia.org/wiki/Pseudoliparis_swirei",
+     "revision": 1371076483
+    }
+   },
+   {
+    "texte": "Ses œufs sont gros pour un si petit poisson : presque 1 cm.",
+    "source": {
+     "brut": "brut/wikipedia/limace-des-mariannes.en.txt",
+     "citation": "lay relatively large eggs that are almost 1 cm (0.4 in) in diameter",
+     "nom": "Wikipédia (en), « Pseudoliparis swirei »",
+     "url": "https://en.wikipedia.org/wiki/Pseudoliparis_swirei",
+     "revision": 1371076483
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/descente",
+    "titre": "La grande descente"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Chordata",
+   "classe": null,
+   "ordre": "Scorpaeniformes",
+   "famille": "Liparidae",
+   "gbif": "https://www.gbif.org/species/9627685"
+  },
+  "branche": "poissons-osseux",
+  "photo": {
+   "fichier": "commun/images/limace-des-mariannes.jpg",
+   "auteur": "Gerringer M. E., Linley T. D., Jamieson A. J., Goetze E., Drazen J. C.",
+   "licence": "CC BY 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Pseudoliparis_swirei.png"
+  }
+ },
+ {
+  "planche": "abysses",
+  "id": "poisson-ogre",
+  "nomFr": "Poisson-ogre",
+  "nomLatin": "Anoplogaster cornuta",
+  "groupe": "poisson osseux",
+  "taille_m": 0.18,
+  "tailleMesure": "longueur",
+  "profondeur_m": {
+   "min": 2,
+   "max": 5000
+  },
+  "poids_kg": null,
+  "habitat": "Les mers tempérées et tropicales du monde entier ; les jeunes près de la surface, les adultes très profond.",
+  "mange": "D'autres poissons, des crustacés et des calmars.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/poisson-ogre.en.txt",
+    "citation": "This species grows to a total length of about 18 cm (7 in).",
+    "nom": "Wikipédia (en), « Anoplogaster cornuta »",
+    "url": "https://en.wikipedia.org/wiki/Anoplogaster_cornuta",
+    "revision": 1233782505
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/poisson-ogre.en.txt",
+    "citation": "It is found at depths of from 2 to 5,000 metres",
+    "nom": "Wikipédia (en), « Anoplogaster cornuta »",
+    "url": "https://en.wikipedia.org/wiki/Anoplogaster_cornuta",
+    "revision": 1233782505
+   },
+   "mange": {
+    "brut": "brut/wikipedia/poisson-ogre.en.txt",
+    "citation": "The common fangtooth is a predator and feeds on other fish, crustaceans and cephalopods.",
+    "nom": "Wikipédia (en), « Anoplogaster cornuta »",
+    "url": "https://en.wikipedia.org/wiki/Anoplogaster_cornuta",
+    "revision": 1233782505
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/poisson-ogre.en.txt",
+    "citation": "found in temperate and tropical oceans worldwide",
+    "nom": "Wikipédia (en), « Anoplogaster cornuta »",
+    "url": "https://en.wikipedia.org/wiki/Anoplogaster_cornuta",
+    "revision": 1233782505
+   }
+  },
+  "faits": [
+   {
+    "texte": "Par rapport à sa taille, il a les plus grandes dents du monde : il ne peut même pas fermer complètement la bouche.",
+    "source": {
+     "brut": "brut/wikipedia/poisson-ogre.fr.txt",
+     "citation": "Proportionnellement parlant, c'est l'animal qui possède les plus grandes dents au monde, il ne peut même pas fermer complètement sa mâchoire.",
+     "nom": "Wikipédia (fr), « Anoplogaster cornuta »",
+     "url": "https://fr.wikipedia.org/wiki/Anoplogaster_cornuta",
+     "revision": 207912352
+    }
+   },
+   {
+    "texte": "Ses deux plus grands crocs du bas rentrent dans deux trous creusés de chaque côté de son cerveau quand il ferme la bouche.",
+    "source": {
+     "brut": "brut/wikipedia/poisson-ogre.fr.txt",
+     "citation": "le poisson-ogre a une cavité de chaque côté du cerveau pour accueillir les dents quand la bouche est fermée",
+     "nom": "Wikipédia (fr), « Anoplogaster cornuta »",
+     "url": "https://fr.wikipedia.org/wiki/Anoplogaster_cornuta",
+     "revision": 207912352
+    }
+   },
+   {
+    "texte": "Malgré son nom, il est petit et sans danger pour nous.",
+    "source": {
+     "brut": "brut/wikipedia/poisson-ogre.fr.txt",
+     "citation": "sans danger pour les humains",
+     "nom": "Wikipédia (fr), « Anoplogaster cornuta »",
+     "url": "https://fr.wikipedia.org/wiki/Anoplogaster_cornuta",
+     "revision": 207912352
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/couleurs-abysses",
+    "titre": "Rouge dans le noir"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Chordata",
+   "classe": null,
+   "ordre": "Beryciformes",
+   "famille": "Anoplogastridae",
+   "gbif": "https://www.gbif.org/species/2356711"
+  },
+  "branche": "poissons-osseux",
+  "photo": {
+   "fichier": "commun/images/poisson-ogre.jpg",
+   "auteur": "Brian Suda from Reykjavík, Ísland",
+   "licence": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Anoplogaster_cornuta_iceland.jpg"
+  }
+ },
+ {
+  "planche": "abysses",
+  "id": "requin-lutin",
+  "nomFr": "Requin lutin",
+  "nomLatin": "Mitsukurina owstoni",
+  "groupe": "poisson cartilagineux (requin)",
+  "taille_m": 6,
+  "tailleMesure": "longueur (plus grand connu ; d'habitude 3 à 4 m)",
+  "profondeur_m": {
+   "min": 30,
+   "max": 1300
+  },
+  "poids_kg": null,
+  "habitat": "Les pentes, canyons et monts sous-marins du monde entier.",
+  "mange": "Des poissons, des calmars et des crustacés, et même des baudroies abyssales.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/requin-lutin.fr.txt",
+    "citation": "mais il peut parfois atteindre environ 6 mètres",
+    "nom": "Wikipédia (fr), « Requin-lutin »",
+    "url": "https://fr.wikipedia.org/wiki/Requin-lutin",
+    "revision": 240684426
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/requin-lutin.fr.txt",
+    "citation": "entre 30 et 1 300 m de profondeur",
+    "nom": "Wikipédia (fr), « Requin-lutin »",
+    "url": "https://fr.wikipedia.org/wiki/Requin-lutin",
+    "revision": 240684426
+   },
+   "mange": {
+    "brut": "brut/wikipedia/requin-lutin.fr.txt",
+    "citation": "Cette espèce chasse des poissons téléostéens, des céphalopodes et des crustacés",
+    "nom": "Wikipédia (fr), « Requin-lutin »",
+    "url": "https://fr.wikipedia.org/wiki/Requin-lutin",
+    "revision": 240684426
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/requin-lutin.fr.txt",
+    "citation": "Il vit sur le talus continental, les canyons sous-marins et les monts sous-marins du monde entier",
+    "nom": "Wikipédia (fr), « Requin-lutin »",
+    "url": "https://fr.wikipedia.org/wiki/Requin-lutin",
+    "revision": 240684426
+   }
+  },
+  "faits": [
+   {
+    "texte": "Pour mordre, il lance sa mâchoire en avant, comme un tiroir qui sort de sa bouche : aucun autre requin ne la projette aussi loin.",
+    "source": {
+     "brut": "brut/wikipedia/requin-lutin.fr.txt",
+     "citation": "la protubérance la plus impressionnante parmi toutes les espèces de requins actuellement connues",
+     "nom": "Wikipédia (fr), « Requin-lutin »",
+     "url": "https://fr.wikipedia.org/wiki/Requin-lutin",
+     "revision": 240684426
+    }
+   },
+   {
+    "texte": "Sa famille existe depuis environ 125 millions d'années : on l'appelle parfois « fossile vivant ».",
+    "source": {
+     "brut": "brut/wikipedia/requin-lutin.en.txt",
+     "citation": "a lineage some 125 million years old",
+     "nom": "Wikipédia (en), « Goblin shark »",
+     "url": "https://en.wikipedia.org/wiki/Goblin_shark",
+     "revision": 1389078979
+    }
+   },
+   {
+    "texte": "En 2024, une vidéo a montré un adulte nageant à 2 000 m : il descend peut-être plus bas qu'on ne le croyait.",
+    "source": {
+     "brut": "brut/wikipedia/requin-lutin.en.txt",
+     "citation": "footage captured in 2024 suggests that their range could be deeper than previously thought, with a confirmed sighting of an adult swimming at 2,000 m",
+     "nom": "Wikipédia (en), « Goblin shark »",
+     "url": "https://en.wikipedia.org/wiki/Goblin_shark",
+     "revision": 1389078979
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/descente",
+    "titre": "La grande descente"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Chordata",
+   "classe": "Elasmobranchii",
+   "ordre": "Lamniformes",
+   "famille": "Mitsukurinidae",
+   "gbif": "https://www.gbif.org/species/2420637"
+  },
+  "branche": "poissons-cartilagineux",
+  "photo": {
+   "fichier": "commun/images/requin-lutin.jpg",
+   "auteur": "Hungarian Snow",
+   "licence": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Goblin_shark_snout.jpg"
+  }
+ },
+ {
+  "planche": "abysses",
+  "id": "calmar-vampire",
+  "nomFr": "Vampire des abysses",
+  "nomLatin": "Vampyroteuthis infernalis",
+  "groupe": "mollusque céphalopode",
+  "taille_m": 0.3,
+  "tailleMesure": "longueur",
+  "profondeur_m": {
+   "min": 600,
+   "max": 900
+  },
+  "poids_kg": null,
+  "habitat": "Les mers tempérées et tropicales, dans les eaux sombres très pauvres en oxygène.",
+  "mange": "Des débris qui tombent (morceaux de cadavres, crottes) collés avec son mucus — pas de sang !",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/calmar-vampire.fr.txt",
+    "citation": "le vampire des abysses n'atteint que 30 cm de longueur à l'âge adulte",
+    "nom": "Wikipédia (fr), « Vampire des abysses »",
+    "url": "https://fr.wikipedia.org/wiki/Vampire_des_abysses",
+    "revision": 228059346
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/calmar-vampire.fr.txt",
+    "citation": "entre 600 et 900 mètres de profondeur, voire plus",
+    "nom": "Wikipédia (fr), « Vampire des abysses »",
+    "url": "https://fr.wikipedia.org/wiki/Vampire_des_abysses",
+    "revision": 228059346
+   },
+   "mange": {
+    "brut": "brut/wikipedia/calmar-vampire.en.txt",
+    "citation": "it feeds on detritus, not blood",
+    "nom": "Wikipédia (en), « Vampire squid »",
+    "url": "https://en.wikipedia.org/wiki/Vampire_squid",
+    "revision": 1390592716
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/calmar-vampire.en.txt",
+    "citation": "found throughout temperate and tropical oceans in extreme deep sea conditions",
+    "nom": "Wikipédia (en), « Vampire squid »",
+    "url": "https://en.wikipedia.org/wiki/Vampire_squid",
+    "revision": 1390592716
+   }
+  },
+  "faits": [
+   {
+    "texte": "Son corps est couvert de petits organes qui font de la lumière ; il peut lancer des éclairs pour éblouir ses ennemis.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-vampire.fr.txt",
+     "citation": "capables de produire des flashs de lumière toutes les fractions de seconde pendant plusieurs minutes pour désorienter les prédateurs",
+     "nom": "Wikipédia (fr), « Vampire des abysses »",
+     "url": "https://fr.wikipedia.org/wiki/Vampire_des_abysses",
+     "revision": 228059346
+    }
+   },
+   {
+    "texte": "Il vit là où l'eau a si peu d'oxygène que presque aucun autre grand animal ne peut y respirer.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-vampire.en.txt",
+     "citation": "to thrive in the parts of the ocean with the lowest concentrations of oxygen",
+     "nom": "Wikipédia (en), « Vampire squid »",
+     "url": "https://en.wikipedia.org/wiki/Vampire_squid",
+     "revision": 1390592716
+    }
+   },
+   {
+    "texte": "Son nom veut dire « calmar vampire de l'enfer », à cause de sa couleur sombre et de sa cape — pas de ce qu'il mange.",
+    "source": {
+     "brut": "brut/wikipedia/calmar-vampire.en.txt",
+     "citation": "The name Vampyroteuthis was reportedly inspired by its dark colour and cloaklike webbing, rather than its habits",
+     "nom": "Wikipédia (en), « Vampire squid »",
+     "url": "https://en.wikipedia.org/wiki/Vampire_squid",
+     "revision": 1390592716
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/bioluminescence",
+    "titre": "Les lumières des abysses"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Mollusca",
+   "classe": "Cephalopoda",
+   "ordre": "Vampyromorpha",
+   "famille": "Vampyroteuthidae",
+   "gbif": "https://www.gbif.org/species/2290924"
+  },
+  "branche": "cephalopodes",
+  "photo": {
+   "fichier": "commun/images/calmar-vampire.jpg",
+   "auteur": "Carl Chun",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Vampyroteuthis_infernalis.jpg"
+  }
+ },
+ {
+  "planche": "abysses",
+  "id": "ver-de-pompei",
+  "nomFr": "Ver de Pompéi",
+  "nomLatin": "Alvinella pompejana",
+  "groupe": "annélide (ver à soies)",
+  "taille_m": 0.13,
+  "tailleMesure": "longueur",
+  "profondeur_m": {
+   "min": 2500,
+   "max": 2500
+  },
+  "poids_kg": null,
+  "habitat": "Dans des tubes collés aux cheminées des sources chaudes du fond du Pacifique (dorsale du Pacifique Est), vers 2 500 m de profondeur.",
+  "mange": "Des bactéries qu'il cultive lui-même.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/ver-de-pompei.en.txt",
+    "citation": "but can reach up to 13 cm (5.1 in)",
+    "nom": "Wikipédia (en), « Alvinella pompejana »",
+    "url": "https://en.wikipedia.org/wiki/Alvinella_pompejana",
+    "revision": 1387001433
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/ver-de-pompei.en.txt",
+    "citation": "at a depth of around 2,500 metres (8,200 ft)",
+    "nom": "Wikipédia (en), « Alvinella pompejana »",
+    "url": "https://en.wikipedia.org/wiki/Alvinella_pompejana",
+    "revision": 1387001433
+   },
+   "mange": {
+    "brut": "brut/wikipedia/ver-de-pompei.en.txt",
+    "citation": "Alvinella worms live in tubes and cultivate the chemosynthetic bacteria that they feed on.",
+    "nom": "Wikipédia (en), « Alvinella pompejana »",
+    "url": "https://en.wikipedia.org/wiki/Alvinella_pompejana",
+    "revision": 1387001433
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/ver-de-pompei.en.txt",
+    "citation": "Pompeii worms are endemic of the East Pacific Rise",
+    "nom": "Wikipédia (en), « Alvinella pompejana »",
+    "url": "https://en.wikipedia.org/wiki/Alvinella_pompejana",
+    "revision": 1387001433
+   }
+  },
+  "faits": [
+   {
+    "texte": "C'est l'un des animaux qui supportent le plus de chaleur sur Terre : sa queue peut toucher de l'eau à 80 °C.",
+    "source": {
+     "brut": "brut/wikipedia/ver-de-pompei.fr.txt",
+     "citation": "Sa queue peut être en contact avec des températures atteignant 80 °C.",
+     "nom": "Wikipédia (fr), « Ver de Pompéi »",
+     "url": "https://fr.wikipedia.org/wiki/Ver_de_Pomp%C3%A9i",
+     "revision": 237016044
+    }
+   },
+   {
+    "texte": "Son dos est couvert de longs poils gris : ce sont en fait des colonies de bactéries qui vivent avec lui.",
+    "source": {
+     "brut": "brut/wikipedia/ver-de-pompei.fr.txt",
+     "citation": "porte dorsalement de long filaments gris-cendré à bleutés qui sont des colonies de bactéries filamenteuses vivant en symbiose avec le ver",
+     "nom": "Wikipédia (fr), « Ver de Pompéi »",
+     "url": "https://fr.wikipedia.org/wiki/Ver_de_Pomp%C3%A9i",
+     "revision": 237016044
+    }
+   },
+   {
+    "texte": "Son nom de genre vient d'Alvin, le petit sous-marin qui a découvert les sources chaudes à la fin des années 1970.",
+    "source": {
+     "brut": "brut/wikipedia/ver-de-pompei.en.txt",
+     "citation": "DSV Alvin, the three-person submersible vehicle used during the discovery of hydrothermal vents and their fauna during the late 1970s",
+     "nom": "Wikipédia (en), « Alvinella pompejana »",
+     "url": "https://en.wikipedia.org/wiki/Alvinella_pompejana",
+     "revision": 1387001433
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/sources-chaudes",
+    "titre": "La vie sans soleil"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Annelida",
+   "classe": "Polychaeta",
+   "ordre": null,
+   "famille": "Alvinellidae",
+   "gbif": "https://www.gbif.org/species/2324365"
+  },
+  "branche": "annelides",
+  "photo": {
+   "fichier": "commun/images/ver-de-pompei.jpg",
+   "auteur": "Chen, C., Jamieson, J.W. & Tunnicliffe, V. (2024)",
+   "licence": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Alvinella_pompejana_(10.1007-s12526-024-01408-w)_Figure_3_(cropped).png"
+  }
+ },
+ {
+  "planche": "abysses",
+  "id": "riftia",
+  "nomFr": "Ver géant des sources chaudes",
+  "nomLatin": "Riftia pachyptila",
+  "groupe": "annélide (ver tubicole)",
+  "taille_m": 3,
+  "tailleMesure": "longueur",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "En grandes colonies autour des sources chaudes du fond du Pacifique (dorsale du Pacifique Est, rift des Galápagos).",
+  "mange": "Rien ! L'adulte n'a ni bouche ni intestin : des bactéries qui vivent dans son corps fabriquent sa nourriture avec les produits chimiques de la source.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/riftia.en.txt",
+    "citation": "Riftia worms can reach a length of 3 m (9 ft 10 in)",
+    "nom": "Wikipédia (en), « Riftia »",
+    "url": "https://en.wikipedia.org/wiki/Riftia",
+    "revision": 1388490485
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/riftia.en.txt",
+    "citation": "found clustered together in large colonies around deep-sea hydrothermal vents in the East Pacific Rise and the Galapagos Rift",
+    "nom": "Wikipédia (en), « Riftia »",
+    "url": "https://en.wikipedia.org/wiki/Riftia",
+    "revision": 1388490485
+   },
+   "mange": {
+    "brut": "brut/wikipedia/riftia.en.txt",
+    "citation": "Adult Riftia do not eat and have no mouth, digestive system or anus.",
+    "nom": "Wikipédia (en), « Riftia »",
+    "url": "https://en.wikipedia.org/wiki/Riftia",
+    "revision": 1388490485
+   }
+  },
+  "faits": [
+   {
+    "texte": "Son panache rouge en haut du tube est rouge à cause de l'hémoglobine, la même chose qui rend notre sang rouge.",
+    "source": {
+     "brut": "brut/wikipedia/riftia.en.txt",
+     "citation": "The plume is highly vascularised, and its red colour is due to the presence of hemoglobin.",
+     "nom": "Wikipédia (en), « Riftia »",
+     "url": "https://en.wikipedia.org/wiki/Riftia",
+     "revision": 1388490485
+    }
+   },
+   {
+    "texte": "C'est l'invertébré marin qui grandit le plus vite : 1,5 m en moins de deux ans.",
+    "source": {
+     "brut": "brut/wikipedia/riftia.en.txt",
+     "citation": "increase in length to 4.9 ft (1.5 m) in less than two years",
+     "nom": "Wikipédia (en), « Riftia »",
+     "url": "https://en.wikipedia.org/wiki/Riftia",
+     "revision": 1388490485
+    }
+   },
+   {
+    "texte": "On l'a rencontré pour la première fois en 1977, près des îles Galápagos.",
+    "source": {
+     "brut": "brut/wikipedia/riftia.en.txt",
+     "citation": "pachyptila was first encountered in 1977 during an expedition to the hydrothermal vents on the floor of the Galápagos Rift.",
+     "nom": "Wikipédia (en), « Riftia »",
+     "url": "https://en.wikipedia.org/wiki/Riftia",
+     "revision": 1388490485
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/sources-chaudes",
+    "titre": "La vie sans soleil"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Annelida",
+   "classe": "Polychaeta",
+   "ordre": "Sabellida",
+   "famille": "Siboglinidae",
+   "gbif": "https://www.gbif.org/species/2329590"
+  },
+  "branche": "annelides",
+  "photo": {
+   "fichier": "commun/images/riftia.jpg",
+   "auteur": "C. Van Dover (OAR/National Undersea Research Program (NURP); College of William & Mary)",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Nur04505.jpg"
+  }
+ },
+ {
+  "planche": "insectes",
+  "id": "scarabee-bombardier",
+  "nomFr": "Bombardier commun",
+  "nomLatin": "Brachinus crepitans",
+  "groupe": "insecte coléoptère (carabe)",
+  "taille_m": 0.0102,
+  "tailleMesure": "longueur",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Les terres sèches et ensoleillées d'Europe, sous les pierres.",
+  "mange": "On ne connaît pas bien sa vie : on pense que la larve vit sur les nymphes d'autres coléoptères.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/scarabee-bombardier.en.txt",
+    "citation": "Brachinus crepitans can reach a length of 7–10.2 millimetres",
+    "nom": "Wikipédia (en), « Brachinus crepitans »",
+    "url": "https://en.wikipedia.org/wiki/Brachinus_crepitans",
+    "revision": 1387265615
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/scarabee-bombardier.en.txt",
+    "citation": "The species can be found in dry and sunny areas, and usually under stones.",
+    "nom": "Wikipédia (en), « Brachinus crepitans »",
+    "url": "https://en.wikipedia.org/wiki/Brachinus_crepitans",
+    "revision": 1387265615
+   },
+   "mange": {
+    "brut": "brut/wikipedia/scarabee-bombardier.en.txt",
+    "citation": "the larvae are thought to be external parasites that feed on the pupae of other beetle species",
+    "nom": "Wikipédia (en), « Brachinus crepitans »",
+    "url": "https://en.wikipedia.org/wiki/Brachinus_crepitans",
+    "revision": 1387265615
+   }
+  },
+  "faits": [
+   {
+    "texte": "Quand on l'embête, il tire par l'arrière un liquide brûlant qui explose : deux produits stockés séparément se mélangent dans une « chambre de tir ».",
+    "source": {
+     "brut": "brut/wikipedia/scarabee-bombardier.en.txt",
+     "citation": "when two the contents mix with enzymes in a \"firing chamber\", the liquid explodes, and harms the attackers",
+     "nom": "Wikipédia (en), « Brachinus crepitans »",
+     "url": "https://en.wikipedia.org/wiki/Brachinus_crepitans",
+     "revision": 1387265615
+    }
+   },
+   {
+    "texte": "Les deux produits sont l'eau oxygénée (peroxyde d'hydrogène) et l'hydroquinone.",
+    "source": {
+     "brut": "brut/wikipedia/scarabee-bombardier.fr.txt",
+     "citation": "Ce liquide est composé d'hydroquinone et de peroxyde d'hydrogène.",
+     "nom": "Wikipédia (fr), « Brachinus crepitans »",
+     "url": "https://fr.wikipedia.org/wiki/Brachinus_crepitans",
+     "revision": 239133203
+    }
+   },
+   {
+    "texte": "Son nom latin « crepitans » veut dire « qui crépite », à cause du petit bruit de son explosion.",
+    "source": {
+     "brut": "brut/wikipedia/scarabee-bombardier.en.txt",
+     "citation": "The name of the species derived from a Latin word which means crackle because it makes crackling noise.",
+     "nom": "Wikipédia (en), « Brachinus crepitans »",
+     "url": "https://en.wikipedia.org/wiki/Brachinus_crepitans",
+     "revision": 1387265615
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/bombardier",
+    "titre": "Le scarabée bombardier"
+   },
+   {
+    "l": "gros-livres/atelier-chimie",
+    "titre": "L'atelier de chimie"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Insecta",
+   "ordre": "Coleoptera",
+   "famille": "Carabidae",
+   "gbif": "https://www.gbif.org/species/4474861"
+  },
+  "branche": "insectes",
+  "photo": {
+   "fichier": "commun/images/scarabee-bombardier.jpg",
+   "auteur": "URSchmidt",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Brachinus_crepitans_(Linnaeus,_1758).png"
+  }
+ },
+ {
+  "planche": "insectes",
+  "id": "bousier",
+  "nomFr": "Bousier de la Voie lactée",
+  "nomLatin": "Scarabaeus satyrus",
+  "groupe": "insecte coléoptère (scarabée bousier)",
+  "taille_m": null,
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Afrique.",
+  "mange": "De la bouse : il en roule une boule, l'enterre, et sa larve mange la bouse.",
+  "valeurs": {
+   "mange": {
+    "brut": "brut/wikipedia/bousier.fr.txt",
+    "citation": "Ces coléoptères roulent une boule de bouse sur une certaine distance depuis l'endroit où ils l'ont déposée, puis l'enfouissent en creusant une chambre souterraine.",
+    "nom": "Wikipédia (fr), « Scarabaeus satyrus »",
+    "url": "https://fr.wikipedia.org/wiki/Scarabaeus_satyrus",
+    "revision": 231679733
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/bousier.fr.txt",
+    "citation": "Scarabaeus satyrus est une espèce africaine de bousiers.",
+    "nom": "Wikipédia (fr), « Scarabaeus satyrus »",
+    "url": "https://fr.wikipedia.org/wiki/Scarabaeus_satyrus",
+    "revision": 231679733
+   }
+  },
+  "faits": [
+   {
+    "texte": "La nuit, il roule sa boule bien droit en se guidant sur la lueur de la Voie lactée !",
+    "source": {
+     "brut": "brut/wikipedia/bousier.fr.txt",
+     "citation": "Cette espèce s'oriente la nuit à l'aide de la lueur de la Voie lactée.",
+     "nom": "Wikipédia (fr), « Scarabaeus satyrus »",
+     "url": "https://fr.wikipedia.org/wiki/Scarabaeus_satyrus",
+     "revision": 231679733
+    }
+   },
+   {
+    "texte": "C'est le premier insecte connu qui se dirige grâce à la Voie lactée ; avant, on ne connaissait que des humains, des oiseaux et des phoques.",
+    "source": {
+     "brut": "brut/wikipedia/bousier.fr.txt",
+     "citation": "mais il s'agirait du premier insecte connu pour faire de même",
+     "nom": "Wikipédia (fr), « Scarabaeus satyrus »",
+     "url": "https://fr.wikipedia.org/wiki/Scarabaeus_satyrus",
+     "revision": 231679733
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/bousier-etoiles",
+    "titre": "Le bousier et la Voie lactée"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Insecta",
+   "ordre": "Coleoptera",
+   "famille": "Scarabaeidae",
+   "gbif": "https://www.gbif.org/species/7442953"
+  },
+  "branche": "insectes",
+  "photo": {
+   "fichier": "commun/images/bousier.jpg",
+   "auteur": "Udo Schmidt from Deutschland",
+   "licence": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Scarabaeus_satyrus_(Boheman,_1860)_(3847992837)_(2).jpg"
+  }
+ },
+ {
+  "planche": "insectes",
+  "id": "cetoine-doree",
+  "nomFr": "Cétoine dorée",
+  "nomLatin": "Cetonia aurata",
+  "groupe": "insecte coléoptère (scarabée, cétoine)",
+  "taille_m": 0.02,
+  "tailleMesure": "longueur",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Commune en Europe : prairies fleuries, haies, jardins (la larve aime le compost).",
+  "mange": "Du pollen, du nectar et des fleurs, surtout les roses ; la larve mange du bois très pourri ou du compost.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/cetoine-doree.fr.txt",
+    "citation": "Les adultes mesurent entre 14 et 20 mm.",
+    "nom": "Wikipédia (fr), « Cétoine dorée »",
+    "url": "https://fr.wikipedia.org/wiki/C%C3%A9toine_dor%C3%A9e",
+    "revision": 240648245
+   },
+   "mange": {
+    "brut": "brut/wikipedia/cetoine-doree.en.txt",
+    "citation": "They feed on pollen, nectar, and flowers, especially roses.",
+    "nom": "Wikipédia (en), « Cetonia aurata »",
+    "url": "https://en.wikipedia.org/wiki/Cetonia_aurata",
+    "revision": 1387266807
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/cetoine-doree.fr.txt",
+    "citation": "Elle est commune en Europe.",
+    "nom": "Wikipédia (fr), « Cétoine dorée »",
+    "url": "https://fr.wikipedia.org/wiki/C%C3%A9toine_dor%C3%A9e",
+    "revision": 240648245
+   }
+  },
+  "faits": [
+   {
+    "texte": "Son vert brillant n'est pas une peinture : c'est la forme minuscule de sa carapace qui renvoie la lumière (une « couleur structurale »).",
+    "source": {
+     "brut": "brut/wikipedia/cetoine-doree.en.txt",
+     "citation": "The metallic green coloration of the beetle is created structurally",
+     "nom": "Wikipédia (en), « Cetonia aurata »",
+     "url": "https://en.wikipedia.org/wiki/Cetonia_aurata",
+     "revision": 1387266807
+    }
+   },
+   {
+    "texte": "Regardée à travers un filtre spécial (polariseur circulaire droit), elle paraît sans couleur !",
+    "source": {
+     "brut": "brut/wikipedia/cetoine-doree.en.txt",
+     "citation": "When viewed through a right circular polariser, the beetle appears to be colorless.",
+     "nom": "Wikipédia (en), « Cetonia aurata »",
+     "url": "https://en.wikipedia.org/wiki/Cetonia_aurata",
+     "revision": 1387266807
+    }
+   },
+   {
+    "texte": "Sa larve met deux à trois ans à grandir, car le bois pourri n'est pas très nourrissant.",
+    "source": {
+     "brut": "brut/wikipedia/cetoine-doree.fr.txt",
+     "citation": "le développement larvaire s'étale généralement sur deux à trois années",
+     "nom": "Wikipédia (fr), « Cétoine dorée »",
+     "url": "https://fr.wikipedia.org/wiki/C%C3%A9toine_dor%C3%A9e",
+     "revision": 240648245
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/couleurs-insectes",
+    "titre": "Des couleurs sans peinture"
+   },
+   {
+    "l": "vivant/metamorphose",
+    "titre": "La métamorphose"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Insecta",
+   "ordre": "Coleoptera",
+   "famille": "Scarabaeidae",
+   "gbif": "https://www.gbif.org/species/1077829"
+  },
+  "branche": "insectes",
+  "photo": {
+   "fichier": "commun/images/cetoine-doree.jpg",
+   "auteur": "Chrumps",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Cetonia-aurata.jpg"
+  }
+ },
+ {
+  "planche": "insectes",
+  "id": "coccinelle",
+  "nomFr": "Coccinelle à sept points",
+  "nomLatin": "Coccinella septempunctata",
+  "groupe": "insecte coléoptère (coccinelle)",
+  "taille_m": 0.008,
+  "tailleMesure": "longueur",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Courante en Europe et dans toute l'Eurasie : prairies, champs, parcs, jardins, forêts… surtout là où il y a des pucerons.",
+  "mange": "Surtout des pucerons : jusqu'à 100 par jour.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/coccinelle.fr.txt",
+    "citation": "La longueur totale du corps va de 5,5 à 8 millimètres.",
+    "nom": "Wikipédia (fr), « Coccinella septempunctata »",
+    "url": "https://fr.wikipedia.org/wiki/Coccinella_septempunctata",
+    "revision": 240424831
+   },
+   "mange": {
+    "brut": "brut/wikipedia/coccinelle.fr.txt",
+    "citation": "mais surtout les pucerons qui représentent 60 % de sa nourriture : elle peut en manger jusqu’à 100 par jour",
+    "nom": "Wikipédia (fr), « Coccinella septempunctata »",
+    "url": "https://fr.wikipedia.org/wiki/Coccinella_septempunctata",
+    "revision": 240424831
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/coccinelle.fr.txt",
+    "citation": "les biotopes principaux sont les prairies, les champs, la steppe pontique-caspienne, les parcs, les jardins",
+    "nom": "Wikipédia (fr), « Coccinella septempunctata »",
+    "url": "https://fr.wikipedia.org/wiki/Coccinella_septempunctata",
+    "revision": 240424831
+   }
+  },
+  "faits": [
+   {
+    "texte": "Une coccinelle peut manger jusqu'à 100 pucerons par jour : les jardiniers l'adorent.",
+    "source": {
+     "brut": "brut/wikipedia/coccinelle.fr.txt",
+     "citation": "elle peut en manger jusqu’à 100 par jour",
+     "nom": "Wikipédia (fr), « Coccinella septempunctata »",
+     "url": "https://fr.wikipedia.org/wiki/Coccinella_septempunctata",
+     "revision": 240424831
+    }
+   },
+   {
+    "texte": "La femelle pond environ 400 œufs jaunes, chacun d'environ 1,3 mm, près des pucerons.",
+    "source": {
+     "brut": "brut/wikipedia/coccinelle.fr.txt",
+     "citation": "la femelle pond environ 400 œufs jaunes d'environ 1,3 mm de long",
+     "nom": "Wikipédia (fr), « Coccinella septempunctata »",
+     "url": "https://fr.wikipedia.org/wiki/Coccinella_septempunctata",
+     "revision": 240424831
+    }
+   },
+   {
+    "texte": "Ses couleurs vives préviennent : elle fabrique des produits toxiques qui dégoûtent les oiseaux.",
+    "source": {
+     "brut": "brut/wikipedia/coccinelle.fr.txt",
+     "citation": "Les coccinelles à sept points synthétisent des alcaloïdes toxiques",
+     "nom": "Wikipédia (fr), « Coccinella septempunctata »",
+     "url": "https://fr.wikipedia.org/wiki/Coccinella_septempunctata",
+     "revision": 240424831
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/cle-determination",
+    "titre": "Qui es-tu, petite bête ?"
+   },
+   {
+    "l": "vivant/compter-insectes",
+    "titre": "Compter ce qu'on ne peut pas compter"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Insecta",
+   "ordre": "Coleoptera",
+   "famille": "Coccinellidae",
+   "gbif": "https://www.gbif.org/species/4990191"
+  },
+  "branche": "insectes",
+  "photo": {
+   "fichier": "commun/images/coccinelle.jpg",
+   "auteur": "auteur non indiqué sur Commons",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:BIEDRONA.JPG"
+  }
+ },
+ {
+  "planche": "insectes",
+  "id": "fourmi-rousse",
+  "nomFr": "Fourmi rousse des bois",
+  "nomLatin": "Formica rufa",
+  "genre": "f",
+  "groupe": "insecte hyménoptère (fourmi)",
+  "taille_m": 0.009,
+  "tailleMesure": "longueur d'une ouvrière (la plus grande)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Les forêts d'Eurasie, de la Scandinavie à l'Espagne et de la Grande-Bretagne au lac Baïkal.",
+  "mange": "Surtout le miellat sucré des pucerons ; elle chasse aussi des insectes et des araignées.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/fourmi-rousse.en.txt",
+    "citation": "Workers are polymorphic, measuring 4.5–9 mm in length.",
+    "nom": "Wikipédia (en), « Formica rufa »",
+    "url": "https://en.wikipedia.org/wiki/Formica_rufa",
+    "revision": 1387508561
+   },
+   "mange": {
+    "brut": "brut/wikipedia/fourmi-rousse.en.txt",
+    "citation": "These ants' primary diet is aphid honeydew, but they also prey on invertebrates such as insects and arachnids",
+    "nom": "Wikipédia (en), « Formica rufa »",
+    "url": "https://en.wikipedia.org/wiki/Formica_rufa",
+    "revision": 1387508561
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/fourmi-rousse.en.txt",
+    "citation": "with a recorded distribution stretching from the middle of Scandinavia to northern Iberia and Anatolia, and from Great Britain to Lake Baikal",
+    "nom": "Wikipédia (en), « Formica rufa »",
+    "url": "https://en.wikipedia.org/wiki/Formica_rufa",
+    "revision": 1387508561
+   }
+  },
+  "faits": [
+   {
+    "texte": "Son nid en forme de dôme, fait d'aiguilles de pin et de brindilles, peut dépasser un mètre de haut.",
+    "source": {
+     "brut": "brut/wikipedia/fourmi-rousse.fr.txt",
+     "citation": "Les nids formés par Formica rufa peuvent atteindre plus d'un mètre et sont appelés « dômes ».",
+     "nom": "Wikipédia (fr), « Formica rufa »",
+     "url": "https://fr.wikipedia.org/wiki/Formica_rufa",
+     "revision": 240419291
+    }
+   },
+   {
+    "texte": "Ses chemins de récolte peuvent s'étendre sur 100 m : énorme pour une fourmi de moins de 1 cm !",
+    "source": {
+     "brut": "brut/wikipedia/fourmi-rousse.en.txt",
+     "citation": "Foraging trails may extend 100 m (330 ft).",
+     "nom": "Wikipédia (en), « Formica rufa »",
+     "url": "https://en.wikipedia.org/wiki/Formica_rufa",
+     "revision": 1387508561
+    }
+   },
+   {
+    "texte": "Plusieurs nids et plusieurs reines peuvent former une « supercolonie ».",
+    "source": {
+     "brut": "brut/wikipedia/fourmi-rousse.fr.txt",
+     "citation": "Les Formica rufa peuvent créer des supercolonies constituées de plusieurs nids et de plusieurs reines",
+     "nom": "Wikipédia (fr), « Formica rufa »",
+     "url": "https://fr.wikipedia.org/wiki/Formica_rufa",
+     "revision": 240419291
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/compter-insectes",
+    "titre": "Compter ce qu'on ne peut pas compter"
+   },
+   {
+    "l": "vivant/champignons-zombies",
+    "titre": "Les champignons zombies"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Insecta",
+   "ordre": "Hymenoptera",
+   "famille": "Formicidae",
+   "gbif": "https://www.gbif.org/species/1315132"
+  },
+  "branche": "insectes",
+  "photo": {
+   "fichier": "commun/images/fourmi-rousse.jpg",
+   "auteur": "Richard Bartz, Munich Makro Freak",
+   "licence": "CC BY-SA 2.5",
+   "url": "https://commons.wikimedia.org/wiki/File:A_Formica_rufa_sideview.jpg"
+  }
+ },
+ {
+  "planche": "insectes",
+  "id": "goliath",
+  "nomFr": "Goliath",
+  "nomLatin": "Goliathus goliatus",
+  "groupe": "insecte coléoptère (scarabée, cétoine)",
+  "taille_m": 0.11,
+  "tailleMesure": "longueur (mâle)",
+  "profondeur_m": null,
+  "poids_kg": 0.1,
+  "habitat": "La cime des arbres des forêts d'Afrique équatoriale.",
+  "mange": "Des fruits et la sève des arbres (l'adulte) ; la larve vit dans la terre.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/goliath.en.txt",
+    "citation": "males having a body length of 50–110 millimetres",
+    "nom": "Wikipédia (en), « Goliathus goliatus »",
+    "url": "https://en.wikipedia.org/wiki/Goliathus_goliatus",
+    "revision": 1387268892
+   },
+   "poids_kg": {
+    "brut": "brut/wikipedia/goliath.fr.txt",
+    "citation": "C'est également l'insecte le plus lourd du monde, le mâle pouvant peser jusqu'à 100 g.",
+    "nom": "Wikipédia (fr), « Goliathus goliatus »",
+    "url": "https://fr.wikipedia.org/wiki/Goliathus_goliatus",
+    "revision": 240419370
+   },
+   "mange": {
+    "brut": "brut/wikipedia/goliath.en.txt",
+    "citation": "These beetles feed primarily on tree sap and fruits.",
+    "nom": "Wikipédia (en), « Goliathus goliatus »",
+    "url": "https://en.wikipedia.org/wiki/Goliathus_goliatus",
+    "revision": 1387268892
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/goliath.fr.txt",
+    "citation": "Goliathus goliatus est principalement présent dans la canopée des forêts équatoriales et dans la savane sub-équatoriale.",
+    "nom": "Wikipédia (fr), « Goliathus goliatus »",
+    "url": "https://fr.wikipedia.org/wiki/Goliathus_goliatus",
+    "revision": 240419370
+   }
+  },
+  "faits": [
+   {
+    "texte": "C'est l'un des insectes les plus lourds du monde : un mâle peut peser jusqu'à 100 g, autant qu'une tablette de chocolat.",
+    "source": {
+     "brut": "brut/wikipedia/goliath.fr.txt",
+     "citation": "le mâle pouvant peser jusqu'à 100 g",
+     "nom": "Wikipédia (fr), « Goliathus goliatus »",
+     "url": "https://fr.wikipedia.org/wiki/Goliathus_goliatus",
+     "revision": 240419370
+    }
+   },
+   {
+    "texte": "Sa larve est encore plus grosse que l'adulte : jusqu'à 13 cm de long.",
+    "source": {
+     "brut": "brut/wikipedia/goliath.fr.txt",
+     "citation": "peuvent mesurer jusqu'à 13 cm de long et peser plus de 100g",
+     "nom": "Wikipédia (fr), « Goliathus goliatus »",
+     "url": "https://fr.wikipedia.org/wiki/Goliathus_goliatus",
+     "revision": 240419370
+    }
+   },
+   {
+    "texte": "Le mâle a sur la tête une corne en forme de Y : il s'en sert comme d'un levier pour se battre avec les autres mâles.",
+    "source": {
+     "brut": "brut/wikipedia/goliath.en.txt",
+     "citation": "with a black Y-shaped horn in males, used as a pry bar in battles with other males",
+     "nom": "Wikipédia (en), « Goliathus goliatus »",
+     "url": "https://en.wikipedia.org/wiki/Goliathus_goliatus",
+     "revision": 1387268892
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/records-insectes",
+    "titre": "Les records des insectes"
+   },
+   {
+    "l": "vivant/pas-de-geant",
+    "titre": "Pourquoi pas de scarabée géant ?"
+   },
+   {
+    "l": "vivant/scarabee-loupe",
+    "titre": "Le scarabée à la loupe"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Insecta",
+   "ordre": "Coleoptera",
+   "famille": "Scarabaeidae",
+   "gbif": "https://www.gbif.org/species/1076779"
+  },
+  "branche": "insectes",
+  "photo": {
+   "fichier": "commun/images/goliath.jpg",
+   "auteur": "Didier Descouens",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Goliathus_goliatus_vol.jpg"
+  }
+ },
+ {
+  "planche": "insectes",
+  "id": "hanneton",
+  "nomFr": "Hanneton commun",
+  "nomLatin": "Melolontha melolontha",
+  "groupe": "insecte coléoptère (scarabée, hanneton)",
+  "taille_m": 0.03,
+  "tailleMesure": "longueur",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Les champs et prairies de toute l'Europe.",
+  "mange": "Des feuilles (adulte) ; la larve, le « ver blanc », mange des racines.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/hanneton.en.txt",
+    "citation": "The adult cockchafer reaches 25 to 30 mm (1.0 to 1.2 in) in length.",
+    "nom": "Wikipédia (en), « Cockchafer »",
+    "url": "https://en.wikipedia.org/wiki/Cockchafer",
+    "revision": 1387345444
+   },
+   "mange": {
+    "brut": "brut/wikipedia/hanneton.en.txt",
+    "citation": "The adults and larvae feed on plants",
+    "nom": "Wikipédia (en), « Cockchafer »",
+    "url": "https://en.wikipedia.org/wiki/Cockchafer",
+    "revision": 1387345444
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/hanneton.en.txt",
+    "citation": "The cockchafer is widespread across Europe",
+    "nom": "Wikipédia (en), « Cockchafer »",
+    "url": "https://en.wikipedia.org/wiki/Cockchafer",
+    "revision": 1387345444
+   }
+  },
+  "faits": [
+   {
+    "texte": "Sa larve vit 3 à 4 ans sous terre et grandit jusqu'à 40 à 46 mm, plus long que l'adulte.",
+    "source": {
+     "brut": "brut/wikipedia/hanneton.en.txt",
+     "citation": "reaching 40–46 mm (1.6–1.8 in) in its final year of development",
+     "nom": "Wikipédia (en), « Cockchafer »",
+     "url": "https://en.wikipedia.org/wiki/Cockchafer",
+     "revision": 1387345444
+    }
+   },
+   {
+    "texte": "Les mâles retrouvent les femelles à l'odeur : quand elles mangent, les feuilles abîmées libèrent un parfum.",
+    "source": {
+     "brut": "brut/wikipedia/hanneton.en.txt",
+     "citation": "When cockchafers feed, they cause leaves to release green leaf volatiles, which the males can detect",
+     "nom": "Wikipédia (en), « Cockchafer »",
+     "url": "https://en.wikipedia.org/wiki/Cockchafer",
+     "revision": 1387345444
+    }
+   },
+   {
+    "texte": "Il ne s'éloigne en général pas de plus de 2 à 3 km de l'endroit où il est sorti de terre.",
+    "source": {
+     "brut": "brut/wikipedia/hanneton.en.txt",
+     "citation": "It typically disperses no more than 2 to 3 km",
+     "nom": "Wikipédia (en), « Cockchafer »",
+     "url": "https://en.wikipedia.org/wiki/Cockchafer",
+     "revision": 1387345444
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/metamorphose",
+    "titre": "La métamorphose"
+   },
+   {
+    "l": "vivant/cle-determination",
+    "titre": "Qui es-tu, petite bête ?"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Insecta",
+   "ordre": "Coleoptera",
+   "famille": "Scarabaeidae",
+   "gbif": "https://www.gbif.org/species/4990995"
+  },
+  "branche": "insectes",
+  "photo": {
+   "fichier": "commun/images/hanneton.jpg",
+   "auteur": "auteur non indiqué sur Commons",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Maybug.jpg"
+  }
+ },
+ {
+  "planche": "insectes",
+  "id": "lucane-cerf-volant",
+  "nomFr": "Lucane cerf-volant",
+  "nomLatin": "Lucanus cervus",
+  "groupe": "insecte coléoptère (lucane)",
+  "taille_m": 0.075,
+  "tailleMesure": "longueur (mâle, avec les mandibules)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Les vieilles forêts d'Europe, autour des chênes.",
+  "mange": "L'adulte lèche la sève qui coule des arbres blessés ; la larve mange du bois mort pendant des années.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/lucane-cerf-volant.en.txt",
+    "citation": "Males grow up to 7.5 centimetres (3.0 in) in length",
+    "nom": "Wikipédia (en), « Lucanus cervus »",
+    "url": "https://en.wikipedia.org/wiki/Lucanus_cervus",
+    "revision": 1388768111
+   },
+   "mange": {
+    "brut": "brut/wikipedia/lucane-cerf-volant.fr.txt",
+    "citation": "Les mâles et les femelles se retrouvent sur des chênes malades, dont ils lèchent les plaies pour se nourrir.",
+    "nom": "Wikipédia (fr), « Lucanus cervus »",
+    "url": "https://fr.wikipedia.org/wiki/Lucanus_cervus",
+    "revision": 241299819
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/lucane-cerf-volant.fr.txt",
+    "citation": "vivant en Europe",
+    "nom": "Wikipédia (fr), « Lucanus cervus »",
+    "url": "https://fr.wikipedia.org/wiki/Lucanus_cervus",
+    "revision": 241299819
+   }
+  },
+  "faits": [
+   {
+    "texte": "C'est le plus grand coléoptère d'Europe.",
+    "source": {
+     "brut": "brut/wikipedia/lucane-cerf-volant.fr.txt",
+     "citation": "C'est le plus grand coléoptère d'Europe.",
+     "nom": "Wikipédia (fr), « Lucanus cervus »",
+     "url": "https://fr.wikipedia.org/wiki/Lucanus_cervus",
+     "revision": 241299819
+    }
+   },
+   {
+    "texte": "Les « bois » du mâle, comme ceux d'un cerf, sont ses mandibules : elles font peur mais sont trop faibles pour nous faire mal.",
+    "source": {
+     "brut": "brut/wikipedia/lucane-cerf-volant.en.txt",
+     "citation": "Although the male's mandibles seem threatening, they are too weak to be harmful.",
+     "nom": "Wikipédia (en), « Lucanus cervus »",
+     "url": "https://en.wikipedia.org/wiki/Lucanus_cervus",
+     "revision": 1388768111
+    }
+   },
+   {
+    "texte": "Il passe 3 à 7 ans en larve sous la terre, puis ne vit que quelques semaines en adulte.",
+    "source": {
+     "brut": "brut/wikipedia/lucane-cerf-volant.en.txt",
+     "citation": "can take from 3 to 7 years for them to pupate, but the lifespan of the adults is only a few weeks",
+     "nom": "Wikipédia (en), « Lucanus cervus »",
+     "url": "https://en.wikipedia.org/wiki/Lucanus_cervus",
+     "revision": 1388768111
+    }
+   },
+   {
+    "texte": "Il devient rare, car on enlève les vieux arbres et le bois mort dont il a besoin.",
+    "source": {
+     "brut": "brut/wikipedia/lucane-cerf-volant.fr.txt",
+     "citation": "La gestion forestière, en éliminant les vieux arbres et le bois mort, élimine à la fois son habitat et sa nourriture.",
+     "nom": "Wikipédia (fr), « Lucanus cervus »",
+     "url": "https://fr.wikipedia.org/wiki/Lucanus_cervus",
+     "revision": 241299819
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/metamorphose",
+    "titre": "La métamorphose"
+   },
+   {
+    "l": "vivant/cle-determination",
+    "titre": "Qui es-tu, petite bête ?"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Insecta",
+   "ordre": "Coleoptera",
+   "famille": "Lucanidae",
+   "gbif": "https://www.gbif.org/species/5743122"
+  },
+  "branche": "insectes",
+  "photo": {
+   "fichier": "commun/images/lucane-cerf-volant.jpg",
+   "auteur": "Orchi",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Lucanus_cervus_male_Saarland_22.jpg"
+  }
+ },
+ {
+  "planche": "insectes",
+  "id": "meganeura",
+  "nomFr": "Méganeura (fossile)",
+  "nomLatin": "Meganeura monyi",
+  "genre": "f",
+  "groupe": "insecte (cousine géante des libellules, disparue)",
+  "taille_m": 0.75,
+  "tailleMesure": "envergure (ailes ouvertes)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Il y a environ 300 millions d'années (Carbonifère), dans les forêts marécageuses ; on a trouvé ses fossiles à Commentry, en France.",
+  "mange": "D'autres insectes, chassés en vol.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/meganeura.en.txt",
+    "citation": "a wingspan around 65–75 cm (2.13–2.46 ft)",
+    "nom": "Wikipédia (en), « Meganeura »",
+    "url": "https://en.wikipedia.org/wiki/Meganeura",
+    "revision": 1387292517
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/meganeura.en.txt",
+    "citation": "Fossils of Meganeura were first discovered in Late Carboniferous (Stephanian) Coal Measures of Commentry, France, in 1880.",
+    "nom": "Wikipédia (en), « Meganeura »",
+    "url": "https://en.wikipedia.org/wiki/Meganeura",
+    "revision": 1387292517
+   },
+   "mange": {
+    "brut": "brut/wikipedia/meganeura.en.txt",
+    "citation": "were predatory, with their diet mainly consisting of other insects",
+    "nom": "Wikipédia (en), « Meganeura »",
+    "url": "https://en.wikipedia.org/wiki/Meganeura",
+    "revision": 1387292517
+   }
+  },
+  "faits": [
+   {
+    "texte": "Elle a disparu depuis très longtemps : elle vivait il y a environ 300 millions d'années, bien avant les dinosaures.",
+    "source": {
+     "brut": "brut/wikipedia/meganeura.en.txt",
+     "citation": "is a genus of extinct insects from the Late Carboniferous (about 300 million years ago)",
+     "nom": "Wikipédia (en), « Meganeura »",
+     "url": "https://en.wikipedia.org/wiki/Meganeura",
+     "revision": 1387292517
+    }
+   },
+   {
+    "texte": "Une seule aile mesurait jusqu'à 32 cm, plus qu'une règle d'école.",
+    "source": {
+     "brut": "brut/wikipedia/meganeura.en.txt",
+     "citation": "With single wing length reaching 32 centimetres (13 in)",
+     "nom": "Wikipédia (en), « Meganeura »",
+     "url": "https://en.wikipedia.org/wiki/Meganeura",
+     "revision": 1387292517
+    }
+   },
+   {
+    "texte": "Ses premiers fossiles ont été découverts en France, dans les mines de charbon de Commentry (Allier), en 1880.",
+    "source": {
+     "brut": "brut/wikipedia/meganeura.fr.txt",
+     "citation": "Des fossiles de Meganeura monyi ont été découverts dans les mines de charbon de Commentry, dans l'Allier, en 1880.",
+     "nom": "Wikipédia (fr), « Meganeura »",
+     "url": "https://fr.wikipedia.org/wiki/Meganeura",
+     "revision": 239356138
+    }
+   },
+   {
+    "texte": "Pourquoi si grande ? Une idée : l'air contenait plus d'oxygène à l'époque. Mais les scientifiques en discutent encore.",
+    "source": {
+     "brut": "brut/wikipedia/meganeura.en.txt",
+     "citation": "Much debate exists regarding how Meganeura attained such a large body size, with hypotheses ranging from a correlation with the high oxygen content of the Late Carboniferous",
+     "nom": "Wikipédia (en), « Meganeura »",
+     "url": "https://en.wikipedia.org/wiki/Meganeura",
+     "revision": 1387292517
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/pas-de-geant",
+    "titre": "Pourquoi pas de scarabée géant ?"
+   },
+   {
+    "l": "vivant/records-insectes",
+    "titre": "Les records des insectes"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Insecta",
+   "ordre": "Meganisoptera",
+   "famille": "Meganeuridae",
+   "gbif": "https://www.gbif.org/species/8596724"
+  },
+  "branche": "insectes",
+  "photo": {
+   "fichier": "commun/images/meganeura.jpg",
+   "auteur": "Ghedo",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Meganeura_monyi_type.jpg"
+  }
+ },
+ {
+  "planche": "insectes",
+  "id": "chrysina-gloriosa",
+  "nomFr": "Scarabée glorieux",
+  "nomLatin": "Chrysina gloriosa",
+  "groupe": "insecte coléoptère (scarabée)",
+  "taille_m": 0.03,
+  "tailleMesure": "longueur",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Le sud des États-Unis (Arizona, Nouveau-Mexique, Texas) et le nord du Mexique.",
+  "mange": "Des feuilles de genévrier (adulte) ; la larve mange du bois pourri de platane.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/chrysina-gloriosa.en.txt",
+    "citation": "The adult beetles are 20 to 30 millimetres (0.8–1.2 in) long",
+    "nom": "Wikipédia (en), « Chrysina gloriosa »",
+    "url": "https://en.wikipedia.org/wiki/Chrysina_gloriosa",
+    "revision": 1374830749
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/chrysina-gloriosa.en.txt",
+    "citation": "It is found only in southern United States (southeastern Arizona, southern New Mexico and southwestern Texas) and northern Mexico (Chihuahua and Sonora).",
+    "nom": "Wikipédia (en), « Chrysina gloriosa »",
+    "url": "https://en.wikipedia.org/wiki/Chrysina_gloriosa",
+    "revision": 1374830749
+   },
+   "mange": {
+    "brut": "brut/wikipedia/chrysina-gloriosa.en.txt",
+    "citation": "eat juniper leaves and the larvae feed on decaying wood from Arizona sycamore",
+    "nom": "Wikipédia (en), « Chrysina gloriosa »",
+    "url": "https://en.wikipedia.org/wiki/Chrysina_gloriosa",
+    "revision": 1374830749
+   }
+  },
+  "faits": [
+   {
+    "texte": "Il est vert vif avec des rayures argentées : le vert vient de petites bosses en forme de pointes, l'argent de couches plates, toutes microscopiques.",
+    "source": {
+     "brut": "brut/wikipedia/chrysina-gloriosa.en.txt",
+     "citation": "with green reflected from cusp-like structures and silver reflected from flat layers parallel to the surface of the elytra",
+     "nom": "Wikipédia (en), « Chrysina gloriosa »",
+     "url": "https://en.wikipedia.org/wiki/Chrysina_gloriosa",
+     "revision": 1374830749
+    }
+   },
+   {
+    "texte": "On trouve très rarement des individus rouges ou violets.",
+    "source": {
+     "brut": "brut/wikipedia/chrysina-gloriosa.en.txt",
+     "citation": "red and purple color forms occur but are very rare",
+     "nom": "Wikipédia (en), « Chrysina gloriosa »",
+     "url": "https://en.wikipedia.org/wiki/Chrysina_gloriosa",
+     "revision": 1374830749
+    }
+   },
+   {
+    "texte": "En passant de fleur en fleur, il transporte un peu de pollen sans le faire exprès.",
+    "source": {
+     "brut": "brut/wikipedia/chrysina-gloriosa.en.txt",
+     "citation": "can act as incidental pollinators",
+     "nom": "Wikipédia (en), « Chrysina gloriosa »",
+     "url": "https://en.wikipedia.org/wiki/Chrysina_gloriosa",
+     "revision": 1374830749
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/couleurs-insectes",
+    "titre": "Des couleurs sans peinture"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Insecta",
+   "ordre": "Coleoptera",
+   "famille": "Scarabaeidae",
+   "gbif": "https://www.gbif.org/species/5989985"
+  },
+  "branche": "insectes",
+  "photo": {
+   "fichier": "commun/images/chrysina-gloriosa.jpg",
+   "auteur": "Poul Beckmann",
+   "licence": "Copyrighted free use",
+   "url": "https://commons.wikimedia.org/wiki/File:Chrysina_gloriosa_overhead.jpeg"
+  }
+ },
+ {
+  "planche": "insectes",
+  "id": "scarabee-hercule",
+  "nomFr": "Scarabée hercule",
+  "nomLatin": "Dynastes hercules",
+  "groupe": "insecte coléoptère (scarabée rhinocéros)",
+  "taille_m": 0.173,
+  "tailleMesure": "longueur avec la corne (mâle)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Les forêts tropicales du sud du Mexique, d'Amérique centrale, d'Amérique du Sud et des Petites Antilles.",
+  "mange": "Des fruits frais ou pourris et de la sève (adulte) ; la larve mange du bois pourri.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/scarabee-hercule.en.txt",
+    "citation": "Male Hercules beetles may reach up to 173 mm (7 in) in length (including the horn)",
+    "nom": "Wikipédia (en), « Hercules beetle »",
+    "url": "https://en.wikipedia.org/wiki/Hercules_beetle",
+    "revision": 1387269100
+   },
+   "mange": {
+    "brut": "brut/wikipedia/scarabee-hercule.en.txt",
+    "citation": "The adult Hercules beetle feeds on fresh and rotting fruit, along with tree sap.",
+    "nom": "Wikipédia (en), « Hercules beetle »",
+    "url": "https://en.wikipedia.org/wiki/Hercules_beetle",
+    "revision": 1387269100
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/scarabee-hercule.en.txt",
+    "citation": "native to the tropical forests of southern Mexico, Central America, South America, and the Lesser Antilles",
+    "nom": "Wikipédia (en), « Hercules beetle »",
+    "url": "https://en.wikipedia.org/wiki/Hercules_beetle",
+    "revision": 1387269100
+   }
+  },
+  "faits": [
+   {
+    "texte": "C'est le plus long scarabée du monde quand on compte sa corne : jusqu'à 173 mm.",
+    "source": {
+     "brut": "brut/wikipedia/scarabee-hercule.en.txt",
+     "citation": "Male Hercules beetles may reach up to 173 mm (7 in) in length (including the horn), making them the longest species of beetle in the world",
+     "nom": "Wikipédia (en), « Hercules beetle »",
+     "url": "https://en.wikipedia.org/wiki/Hercules_beetle",
+     "revision": 1387269100
+    }
+   },
+   {
+    "texte": "Sa larve vit deux ans dans le bois pourri et peut peser plus de 100 g.",
+    "source": {
+     "brut": "brut/wikipedia/scarabee-hercule.en.txt",
+     "citation": "The larvae can grow up to 11 cm (4.5 in) in length and weigh more than 100 grams.",
+     "nom": "Wikipédia (en), « Hercules beetle »",
+     "url": "https://en.wikipedia.org/wiki/Hercules_beetle",
+     "revision": 1387269100
+    }
+   },
+   {
+    "texte": "Pour faire peur, il « souffle » : il frotte son ventre contre ses ailes dures pour faire un bruit.",
+    "source": {
+     "brut": "brut/wikipedia/scarabee-hercule.en.txt",
+     "citation": "hercules beetles are capable of creating a 'huffing' sound",
+     "nom": "Wikipédia (en), « Hercules beetle »",
+     "url": "https://en.wikipedia.org/wiki/Hercules_beetle",
+     "revision": 1387269100
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/records-insectes",
+    "titre": "Les records des insectes"
+   },
+   {
+    "l": "vivant/metamorphose",
+    "titre": "La métamorphose"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Arthropoda",
+   "classe": "Insecta",
+   "ordre": "Coleoptera",
+   "famille": "Scarabaeidae",
+   "gbif": "https://www.gbif.org/species/1074504"
+  },
+  "branche": "insectes",
+  "photo": {
+   "fichier": "commun/images/scarabee-hercule.jpg",
+   "auteur": "Didier Descouens",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Dynastes_hercules_ecuatorianus_MHNT.jpg"
+  }
+ },
+ {
+  "planche": "champignons",
+  "id": "amanite-phalloide",
+  "nomFr": "Amanite phalloïde",
+  "nomLatin": "Amanita phalloides",
+  "genre": "f",
+  "groupe": "champignon (basidiomycète, à lamelles)",
+  "taille_m": 0.15,
+  "tailleMesure": "diamètre du chapeau (le plus grand)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "danger": "MORTELLE. C'est le champignon qui cause la plupart des morts par empoisonnement. On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche, et on se lave les mains.",
+  "habitat": "Les forêts, sous les chênes, les châtaigniers ou les pins.",
+  "mange": "Elle vit en échange avec les racines de plusieurs espèces d'arbres (symbiose).",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/amanite-phalloide.fr.txt",
+    "citation": "avec un chapeau de 5 à 15 cm",
+    "nom": "Wikipédia (fr), « Amanite phalloïde »",
+    "url": "https://fr.wikipedia.org/wiki/Amanite_phallo%C3%AFde",
+    "revision": 236878000
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/amanite-phalloide.en.txt",
+    "citation": "In some cases, the death cap has been introduced to new regions with the cultivation of non-native species of oak, chestnut, and pine.",
+    "nom": "Wikipédia (en), « Amanita phalloides »",
+    "url": "https://en.wikipedia.org/wiki/Amanita_phalloides",
+    "revision": 1389960934
+   },
+   "mange": {
+    "brut": "brut/wikipedia/amanite-phalloide.en.txt",
+    "citation": "It is ectomycorrhizally associated with several tree species and is symbiotic with them.",
+    "nom": "Wikipédia (en), « Amanita phalloides »",
+    "url": "https://en.wikipedia.org/wiki/Amanita_phalloides",
+    "revision": 1389960934
+   }
+  },
+  "faits": [
+   {
+    "texte": "Un demi-chapeau (environ 30 g) suffit à tuer un adulte.",
+    "source": {
+     "brut": "brut/wikipedia/amanite-phalloide.en.txt",
+     "citation": "30 grams (1.1 ounces), or half a cap, of this mushroom is estimated to be enough to kill a human",
+     "nom": "Wikipédia (en), « Amanita phalloides »",
+     "url": "https://en.wikipedia.org/wiki/Amanita_phalloides",
+     "revision": 1389960934
+    }
+   },
+   {
+    "texte": "La cuisson, la congélation et le séchage ne font PAS partir son poison.",
+    "source": {
+     "brut": "brut/wikipedia/amanite-phalloide.fr.txt",
+     "citation": "De plus, la toxicité n'est pas réduite par la cuisson, la congélation ou le séchage.",
+     "nom": "Wikipédia (fr), « Amanite phalloïde »",
+     "url": "https://fr.wikipedia.org/wiki/Amanite_phallo%C3%AFde",
+     "revision": 236878000
+    }
+   },
+   {
+    "texte": "Elle ressemble à des champignons qu'on mange : c'est pour ça que seuls des spécialistes, avec des tests, peuvent dire ce qui se mange. Jamais à l'œil, jamais avec une appli.",
+    "source": {
+     "brut": "brut/wikipedia/amanite-phalloide.en.txt",
+     "citation": "The death cap resembles several edible species (most notably Caesar's mushroom and the straw mushroom) commonly consumed by humans, increasing the risk of accidental poisoning.",
+     "nom": "Wikipédia (en), « Amanita phalloides »",
+     "url": "https://en.wikipedia.org/wiki/Amanita_phalloides",
+     "revision": 1389960934
+    }
+   },
+   {
+    "texte": "Son poison principal, l'alpha-amanitine, abîme le foie et les reins.",
+    "source": {
+     "brut": "brut/wikipedia/amanite-phalloide.fr.txt",
+     "citation": "Le principal constituant toxique est l'alpha-Amanitine, qui endommage le foie et les reins, souvent de manière fatale.",
+     "nom": "Wikipédia (fr), « Amanite phalloïde »",
+     "url": "https://fr.wikipedia.org/wiki/Amanite_phallo%C3%AFde",
+     "revision": 236878000
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/securite-champignons",
+    "titre": "On ne goûte jamais"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Basidiomycota",
+   "classe": "Agaricomycetes",
+   "ordre": "Agaricales",
+   "famille": "Amanitaceae",
+   "gbif": "https://www.gbif.org/species/5240325"
+  },
+  "branche": "champignons",
+  "photo": {
+   "fichier": "commun/images/amanite-phalloide.jpg",
+   "auteur": "Archenzo",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Amanita_phalloides_1.JPG"
+  }
+ },
+ {
+  "planche": "champignons",
+  "id": "amanite-tue-mouches",
+  "nomFr": "Amanite tue-mouches",
+  "nomLatin": "Amanita muscaria",
+  "genre": "f",
+  "groupe": "champignon (basidiomycète, à lamelles)",
+  "taille_m": 0.3,
+  "tailleMesure": "diamètre du chapeau (le plus grand)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "danger": "Toxique. On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.",
+  "habitat": "Les forêts, et sous les bouleaux dans les prairies.",
+  "mange": "Elle vit en échange avec les racines des arbres : elle leur donne de l'eau et des sels minéraux, ils lui donnent du sucre.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/amanite-tue-mouches.en.txt",
+    "citation": "The bright red cap ranges from 5–30 centimetres (2–12 inches) in diameter.",
+    "nom": "Wikipédia (en), « Amanita muscaria »",
+    "url": "https://en.wikipedia.org/wiki/Amanita_muscaria",
+    "revision": 1389957694
+   },
+   "mange": {
+    "brut": "brut/wikipedia/amanite-tue-mouches.fr.txt",
+    "citation": "C'est un champignon ectomycorhizien, il vit en association symbiotique avec une grande variété d'arbres dont les pins, les épicéas, les sapins, les bouleaux et les cèdres.",
+    "nom": "Wikipédia (fr), « Amanite tue-mouches »",
+    "url": "https://fr.wikipedia.org/wiki/Amanite_tue-mouches",
+    "revision": 242061493
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/amanite-tue-mouches.fr.txt",
+    "citation": "se rencontre principalement en milieu forestier et sous les bouleaux en prairie",
+    "nom": "Wikipédia (fr), « Amanite tue-mouches »",
+    "url": "https://fr.wikipedia.org/wiki/Amanite_tue-mouches",
+    "revision": 242061493
+   }
+  },
+  "faits": [
+   {
+    "texte": "Son nom vient d'une vieille habitude : on l'écrasait dans du lait pour tuer les mouches. On l'a écrit avant l'an 1256 !",
+    "source": {
+     "brut": "brut/wikipedia/amanite-tue-mouches.en.txt",
+     "citation": "some time before 1256, commenting, \"it is called the fly mushroom because it is powdered in milk to kill flies\"",
+     "nom": "Wikipédia (en), « Amanita muscaria »",
+     "url": "https://en.wikipedia.org/wiki/Amanita_muscaria",
+     "revision": 1389957694
+    }
+   },
+   {
+    "texte": "Ses spores mesurent environ 10 × 8 µm : il en faudrait une centaine à la file pour faire 1 mm.",
+    "source": {
+     "brut": "brut/wikipedia/amanite-tue-mouches.fr.txt",
+     "citation": "Les spores mesurent 10 x 8 µm",
+     "nom": "Wikipédia (fr), « Amanite tue-mouches »",
+     "url": "https://fr.wikipedia.org/wiki/Amanite_tue-mouches",
+     "revision": 242061493
+    }
+   },
+   {
+    "texte": "Les points blancs sur le chapeau rouge sont des restes de l'enveloppe qui entourait le jeune champignon ; la pluie peut les enlever.",
+    "source": {
+     "brut": "brut/wikipedia/amanite-tue-mouches.en.txt",
+     "citation": "typically featuring a bright red cap covered with white warts",
+     "nom": "Wikipédia (en), « Amanita muscaria »",
+     "url": "https://en.wikipedia.org/wiki/Amanita_muscaria",
+     "revision": 1389957694
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/securite-champignons",
+    "titre": "On ne goûte jamais"
+   },
+   {
+    "l": "vivant/mycelium",
+    "titre": "Le réseau sous la forêt"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Basidiomycota",
+   "classe": "Agaricomycetes",
+   "ordre": "Agaricales",
+   "famille": "Amanitaceae",
+   "gbif": "https://www.gbif.org/species/8168319"
+  },
+  "branche": "champignons",
+  "photo": {
+   "fichier": "commun/images/amanite-tue-mouches.jpg",
+   "auteur": "Onderwijsgek",
+   "licence": "CC BY-SA 3.0 nl",
+   "url": "https://commons.wikimedia.org/wiki/File:Amanita_muscaria_3_vliegenzwammen_op_rij.jpg"
+  }
+ },
+ {
+  "planche": "champignons",
+  "id": "armillaire",
+  "nomFr": "Armillaire obscure",
+  "nomLatin": "Armillaria ostoyae",
+  "genre": "f",
+  "groupe": "champignon (basidiomycète, à lamelles)",
+  "taille_m": null,
+  "surface_km2": 9.1,
+  "tailleMesure": "surface de la plus grande colonie connue (sous la terre)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Les forêts de résineux (douglas, sapins…) ; la plus grande colonie connue est dans la forêt nationale de Malheur, en Oregon (États-Unis).",
+  "mange": "Elle attaque le bois des arbres vivants (c'est un parasite) et continue sur le bois mort.",
+  "valeurs": {
+   "surface_km2": {
+    "brut": "brut/wikipedia/armillaire.en.txt",
+    "citation": "spanning an area of 3.5 square miles (2,200 acres; 9.1 km2)",
+    "nom": "Wikipédia (en), « Armillaria ostoyae »",
+    "url": "https://en.wikipedia.org/wiki/Armillaria_ostoyae",
+    "revision": 1384612767
+   },
+   "mange": {
+    "brut": "brut/wikipedia/armillaire.en.txt",
+    "citation": "The mycelium invades the sapwood of trees",
+    "nom": "Wikipédia (en), « Armillaria ostoyae »",
+    "url": "https://en.wikipedia.org/wiki/Armillaria_ostoyae",
+    "revision": 1384612767
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/armillaire.fr.txt",
+    "citation": "l'espèce est hautement pathogène chez un certain nombre de résineux à valeur commerciale",
+    "nom": "Wikipédia (fr), « Armillaria solidipes »",
+    "url": "https://fr.wikipedia.org/wiki/Armillaria_solidipes",
+    "revision": 235273261
+   }
+  },
+  "faits": [
+   {
+    "texte": "Une seule armillaire, en Oregon, s'étend sous la terre sur 9,1 km² : c'est peut-être le plus grand être vivant du monde !",
+    "source": {
+     "brut": "brut/wikipedia/armillaire.en.txt",
+     "citation": "is one of the largest organisms on Earth, if not the largest living organism on Earth, by mass, area, and volume; it covers 3.5 square miles (2,200 acres; 9.1 km2)",
+     "nom": "Wikipédia (en), « Armillaria ostoyae »",
+     "url": "https://en.wikipedia.org/wiki/Armillaria_ostoyae",
+     "revision": 1384612767
+    }
+   },
+   {
+    "texte": "Ce géant aurait environ 8 000 ans.",
+    "source": {
+     "brut": "brut/wikipedia/armillaire.en.txt",
+     "citation": "This organism is estimated to be some 8,000 years old",
+     "nom": "Wikipédia (en), « Armillaria ostoyae »",
+     "url": "https://en.wikipedia.org/wiki/Armillaria_ostoyae",
+     "revision": 1384612767
+    }
+   },
+   {
+    "texte": "Sous l'écorce, elle file comme des lacets noirs, les « rhizomorphes », pour passer d'un arbre à l'autre.",
+    "source": {
+     "brut": "brut/wikipedia/armillaire.en.txt",
+     "citation": "in the form of black mycelial cord (rhizomorphs)",
+     "nom": "Wikipédia (en), « Armillaria ostoyae »",
+     "url": "https://en.wikipedia.org/wiki/Armillaria_ostoyae",
+     "revision": 1384612767
+    }
+   },
+   {
+    "texte": "Une autre, dans le Michigan, a grandi depuis 2 500 ans à partir de spores venues du Canada.",
+    "source": {
+     "brut": "brut/wikipedia/armillaire.en.txt",
+     "citation": "scientists determined that a 2,500-year old specimen of Armillaria ostoyae in northern Michigan, United States originated from spores of a parent fungus in Ontario, Canada",
+     "nom": "Wikipédia (en), « Armillaria ostoyae »",
+     "url": "https://en.wikipedia.org/wiki/Armillaria_ostoyae",
+     "revision": 1384612767
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/mycelium",
+    "titre": "Le réseau sous la forêt"
+   },
+   {
+    "l": "vivant/zoom-tailles",
+    "titre": "De la spore au calmar géant"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Basidiomycota",
+   "classe": "Agaricomycetes",
+   "ordre": "Agaricales",
+   "famille": "Physalacriaceae",
+   "gbif": "https://www.gbif.org/species/2536899"
+  },
+  "branche": "champignons",
+  "photo": {
+   "fichier": "commun/images/armillaire.jpg",
+   "auteur": "W.J.Pilsak (Walter J. Pilsak, Waldsassen) at de.wikipedia",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Armillaria_ostoyae.jpg"
+  }
+ },
+ {
+  "planche": "champignons",
+  "id": "ophiocordyceps",
+  "nomFr": "Champignon des fourmis zombies",
+  "nomLatin": "Ophiocordyceps unilateralis",
+  "groupe": "champignon (ascomycète)",
+  "taille_m": null,
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Les forêts tropicales humides.",
+  "mange": "Il pousse à l'intérieur d'une fourmi vivante et s'en nourrit : c'est un parasite.",
+  "valeurs": {
+   "habitat": {
+    "brut": "brut/wikipedia/ophiocordyceps.en.txt",
+    "citation": "Zombie ants, infected by the Ophiocordyceps unilateralis fungus, are predominantly found in tropical rainforests.",
+    "nom": "Wikipédia (en), « Ophiocordyceps unilateralis »",
+    "url": "https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+    "revision": 1386303375
+   },
+   "mange": {
+    "brut": "brut/wikipedia/ophiocordyceps.fr.txt",
+    "citation": "Ophiocordyceps unilateralis est un champignon entomopathogène parasitant les fourmis",
+    "nom": "Wikipédia (fr), « Ophiocordyceps unilateralis »",
+    "url": "https://fr.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+    "revision": 239979023
+   }
+  },
+  "faits": [
+   {
+    "texte": "La fourmi infectée quitte son nid, grimpe et mord la grosse nervure sous une feuille. Elle ne lâche plus : c'est la « morsure de la mort ».",
+    "source": {
+     "brut": "brut/wikipedia/ophiocordyceps.en.txt",
+     "citation": "they then use their mandibles to attach themselves to a major vein on the underside of a leaf",
+     "nom": "Wikipédia (en), « Ophiocordyceps unilateralis »",
+     "url": "https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+     "revision": 1386303375
+    }
+   },
+   {
+    "texte": "Les fourmis se fixent en général à 26 cm au-dessus du sol, là où l'air est chaud et très humide : parfait pour le champignon.",
+    "source": {
+     "brut": "brut/wikipedia/ophiocordyceps.en.txt",
+     "citation": "The ants generally clamp to a leaf's vein at a height of 26 cm above the forest floor",
+     "nom": "Wikipédia (en), « Ophiocordyceps unilateralis »",
+     "url": "https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+     "revision": 1386303375
+    }
+   },
+   {
+    "texte": "Ensuite, le champignon sort de la tête de la fourmi et lâche ses spores sur les fourmis qui passent dessous.",
+    "source": {
+     "brut": "brut/wikipedia/ophiocordyceps.fr.txt",
+     "citation": "quand les fructifications du champignon sortent de la tête de la fourmi en la faisant éclater",
+     "nom": "Wikipédia (fr), « Ophiocordyceps unilateralis »",
+     "url": "https://fr.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+     "revision": 239979023
+    }
+   },
+   {
+    "texte": "Une feuille fossile vieille de 48 millions d'années porte déjà des marques de morsures pareilles.",
+    "source": {
+     "brut": "brut/wikipedia/ophiocordyceps.en.txt",
+     "citation": "A search of plant-fossil databases revealed similar marks on a fossil leaf from the Messel Pit, which is 48 million years old.",
+     "nom": "Wikipédia (en), « Ophiocordyceps unilateralis »",
+     "url": "https://en.wikipedia.org/wiki/Ophiocordyceps_unilateralis",
+     "revision": 1386303375
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/champignons-zombies",
+    "titre": "Les champignons zombies"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Ascomycota",
+   "classe": "Sordariomycetes",
+   "ordre": "Hypocreales",
+   "famille": "Ophiocordycipitaceae",
+   "gbif": "https://www.gbif.org/species/3450915"
+  },
+  "branche": "champignons",
+  "photo": {
+   "fichier": "commun/images/ophiocordyceps.jpg",
+   "auteur": "David P. Hughes, Maj-Britt Pontoppidan",
+   "licence": "CC BY 2.5",
+   "url": "https://commons.wikimedia.org/wiki/File:Ophiocordyceps_unilateralis.png"
+  }
+ },
+ {
+  "planche": "champignons",
+  "id": "levure",
+  "nomFr": "Levure de boulanger",
+  "nomLatin": "Saccharomyces cerevisiae",
+  "genre": "f",
+  "groupe": "champignon (ascomycète) d'une seule cellule",
+  "taille_m": 0.00001,
+  "tailleMesure": "diamètre d'une cellule (le plus grand)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Les humains l'élèvent depuis l'Antiquité pour faire le pain, la bière, le vin…",
+  "mange": "Du sucre, qu'elle transforme (c'est la fermentation) en gaz carbonique et en alcool.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/levure.en.txt",
+    "citation": "cerevisiae cells are round to ovoid, 5–10 μm in diameter.",
+    "nom": "Wikipédia (en), « Saccharomyces cerevisiae »",
+    "url": "https://en.wikipedia.org/wiki/Saccharomyces_cerevisiae",
+    "revision": 1384753745
+   },
+   "mange": {
+    "brut": "brut/wikipedia/levure.fr.txt",
+    "citation": "la production de CO2 et/ou l’acidification du milieu",
+    "nom": "Wikipédia (fr), « Saccharomyces cerevisiae »",
+    "url": "https://fr.wikipedia.org/wiki/Saccharomyces_cerevisiae",
+    "revision": 238899491
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/levure.fr.txt",
+    "citation": "l’utilisaient pour la fabrication de boissons fermentées, du pain",
+    "nom": "Wikipédia (fr), « Saccharomyces cerevisiae »",
+    "url": "https://fr.wikipedia.org/wiki/Saccharomyces_cerevisiae",
+    "revision": 238899491
+   }
+  },
+  "faits": [
+   {
+    "texte": "C'est un champignon fait d'une seule cellule, ronde, de 5 à 10 µm : il en faudrait au moins 100 en file pour faire 1 mm.",
+    "source": {
+     "brut": "brut/wikipedia/levure.en.txt",
+     "citation": "cerevisiae cells are round to ovoid, 5–10 μm in diameter.",
+     "nom": "Wikipédia (en), « Saccharomyces cerevisiae »",
+     "url": "https://en.wikipedia.org/wiki/Saccharomyces_cerevisiae",
+     "revision": 1384753745
+    }
+   },
+   {
+    "texte": "Elle se multiplie en « bourgeonnant » : une petite cellule fille pousse sur la cellule mère.",
+    "source": {
+     "brut": "brut/wikipedia/levure.fr.txt",
+     "citation": "la cellule mère bourgeonne une cellule fille plus petite",
+     "nom": "Wikipédia (fr), « Saccharomyces cerevisiae »",
+     "url": "https://fr.wikipedia.org/wiki/Saccharomyces_cerevisiae",
+     "revision": 238899491
+    }
+   },
+   {
+    "texte": "Son nom veut dire « champignon du sucre de la cervoise » (la cervoise est une vieille bière gauloise).",
+    "source": {
+     "brut": "brut/wikipedia/levure.fr.txt",
+     "citation": "Saccharomyces cerevisiae est construit sur les racines grecques σάκχαρις, saccharo (sucre), μύκης, myces (champignon) et le mot latin cerevisia -ae, cervoise",
+     "nom": "Wikipédia (fr), « Saccharomyces cerevisiae »",
+     "url": "https://fr.wikipedia.org/wiki/Saccharomyces_cerevisiae",
+     "revision": 238899491
+    }
+   },
+   {
+    "texte": "Ses 16 chromosomes portent de 5 800 à 6 572 gènes ; beaucoup ressemblent aux nôtres, c'est pourquoi les chercheurs l'étudient.",
+    "source": {
+     "brut": "brut/wikipedia/levure.fr.txt",
+     "citation": "Son génome nucléaire, composé de 16 chromosomes linéaires, fait 12 millions de paires de bases et contient de 5 800 à 6 572 gènes.",
+     "nom": "Wikipédia (fr), « Saccharomyces cerevisiae »",
+     "url": "https://fr.wikipedia.org/wiki/Saccharomyces_cerevisiae",
+     "revision": 238899491
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/ni-plante-ni-animal",
+    "titre": "Ni plante ni animal"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Ascomycota",
+   "classe": "Saccharomycetes",
+   "ordre": "Saccharomycetales",
+   "famille": "Saccharomycetaceae",
+   "gbif": "https://www.gbif.org/species/7440012"
+  },
+  "branche": "champignons",
+  "photo": {
+   "fichier": "commun/images/levure.jpg",
+   "auteur": "Masur",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:S_cerevisiae_under_DIC_microscopy.jpg"
+  }
+ },
+ {
+  "planche": "champignons",
+  "id": "faux-mousseron",
+  "nomFr": "Marasme des Oréades",
+  "nomLatin": "Marasmius oreades",
+  "groupe": "champignon (basidiomycète, à lamelles)",
+  "taille_m": 0.06,
+  "tailleMesure": "diamètre du chapeau (le plus grand)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "danger": "Il ressemble à des champignons toxiques. On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.",
+  "habitat": "Les prairies, pelouses et bords de chemins, du printemps à l'automne.",
+  "mange": "Il pousse dans l'herbe (espèce « graminicole ») en décomposant la matière morte du sol.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/faux-mousseron.fr.txt",
+    "citation": "Son chapeau mesure de 2 à 6 cm",
+    "nom": "Wikipédia (fr), « Marasme des Oréades »",
+    "url": "https://fr.wikipedia.org/wiki/Marasme_des_Or%C3%A9ades",
+    "revision": 240260388
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/faux-mousseron.fr.txt",
+    "citation": "dans les clairières, prairies, voire pelouses, et au bord des chemins",
+    "nom": "Wikipédia (fr), « Marasme des Oréades »",
+    "url": "https://fr.wikipedia.org/wiki/Marasme_des_Or%C3%A9ades",
+    "revision": 240260388
+   },
+   "mange": {
+    "brut": "brut/wikipedia/faux-mousseron.fr.txt",
+    "citation": "Cette espèce graminicole pousse dans les mêmes milieux que Marasmius oreades",
+    "nom": "Wikipédia (fr), « Marasme des Oréades »",
+    "url": "https://fr.wikipedia.org/wiki/Marasme_des_Or%C3%A9ades",
+    "revision": 240260388
+   }
+  },
+  "faits": [
+   {
+    "texte": "Il pousse presque toujours en cercle : les fameux « ronds de sorcières » dans l'herbe.",
+    "source": {
+     "brut": "brut/wikipedia/faux-mousseron.fr.txt",
+     "citation": "Espèce commune poussant presque exclusivement en rond de sorcière",
+     "nom": "Wikipédia (fr), « Marasme des Oréades »",
+     "url": "https://fr.wikipedia.org/wiki/Marasme_des_Or%C3%A9ades",
+     "revision": 240260388
+    }
+   },
+   {
+    "texte": "Complètement séché, il peut « revivre » quand il est mouillé, grâce à un sucre spécial, le tréhalose, et refaire des spores.",
+    "source": {
+     "brut": "brut/wikipedia/faux-mousseron.en.txt",
+     "citation": "When exposed to water after being completely dried out, the trehalose is digested as the cells completely revive",
+     "nom": "Wikipédia (en), « Marasmius oreades »",
+     "url": "https://en.wikipedia.org/wiki/Marasmius_oreades",
+     "revision": 1389485885
+    }
+   },
+   {
+    "texte": "Son pied est si coriace qu'on peut le tordre sans le casser.",
+    "source": {
+     "brut": "brut/wikipedia/faux-mousseron.fr.txt",
+     "citation": "elle est caractérisée par son pied résistant à la torsion",
+     "nom": "Wikipédia (fr), « Marasme des Oréades »",
+     "url": "https://fr.wikipedia.org/wiki/Marasme_des_Or%C3%A9ades",
+     "revision": 240260388
+    }
+   },
+   {
+    "texte": "Il ressemble à des champignons toxiques (clitocybes, inocybes) : en Allemagne, plus de 20 intoxications ont été rapportées à cause d'une confusion.",
+    "source": {
+     "brut": "brut/wikipedia/faux-mousseron.fr.txt",
+     "citation": "En Allemagne, plus de 20 cas d'intoxications ont été rapportés en lien avec cette confusion.",
+     "nom": "Wikipédia (fr), « Marasme des Oréades »",
+     "url": "https://fr.wikipedia.org/wiki/Marasme_des_Or%C3%A9ades",
+     "revision": 240260388
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/ronds-sorcieres",
+    "titre": "Les ronds de sorcières"
+   },
+   {
+    "l": "vivant/securite-champignons",
+    "titre": "On ne goûte jamais"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Basidiomycota",
+   "classe": "Agaricomycetes",
+   "ordre": "Agaricales",
+   "famille": "Marasmiaceae",
+   "gbif": "https://www.gbif.org/species/2537250"
+  },
+  "branche": "champignons",
+  "photo": {
+   "fichier": "commun/images/faux-mousseron.jpg",
+   "auteur": "Strobilomyces",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Marasmius_oreades_garden_050829B.JPG"
+  }
+ },
+ {
+  "planche": "champignons",
+  "id": "morille",
+  "nomFr": "Morille commune",
+  "nomLatin": "Morchella esculenta",
+  "genre": "f",
+  "groupe": "champignon (ascomycète)",
+  "taille_m": 0.1,
+  "tailleMesure": "hauteur du chapeau (la plus grande)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "danger": "Il ressemble à des champignons toxiques. On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.",
+  "habitat": "Au début du printemps, dans les forêts, les vergers, les jardins, et parfois là où il y a eu un incendie.",
+  "mange": "Elle vit à la fois de matière morte et en échange avec des plantes, surtout le frêne et le lierre (« saprosymbiotique »).",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/morille.en.txt",
+    "citation": "typically about 2–7 centimetres (1–3 inches) broad by 2–10 cm (1–4 in) tall",
+    "nom": "Wikipédia (en), « Morchella esculenta »",
+    "url": "https://en.wikipedia.org/wiki/Morchella_esculenta",
+    "revision": 1354852482
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/morille.en.txt",
+    "citation": "The mushroom is usually found in early spring, in forests, orchards, yards, gardens and sometimes in recently burned areas.",
+    "nom": "Wikipédia (en), « Morchella esculenta »",
+    "url": "https://en.wikipedia.org/wiki/Morchella_esculenta",
+    "revision": 1354852482
+   },
+   "mange": {
+    "brut": "brut/wikipedia/morille.fr.txt",
+    "citation": "C'est une espèce saprosymbiotique, printanière, calcicole, s'associant principalement avec le Frêne élevé et le Lierre",
+    "nom": "Wikipédia (fr), « Morchella vulgaris »",
+    "url": "https://fr.wikipedia.org/wiki/Morchella_vulgaris",
+    "revision": 234363746
+   }
+  },
+  "faits": [
+   {
+    "texte": "Son chapeau est creusé d'alvéoles comme une éponge, et il est creux à l'intérieur, comme le pied.",
+    "source": {
+     "brut": "brut/wikipedia/morille.en.txt",
+     "citation": "are fused to the stem at its lower margin, forming a continuous hollow",
+     "nom": "Wikipédia (en), « Morchella esculenta »",
+     "url": "https://en.wikipedia.org/wiki/Morchella_esculenta",
+     "revision": 1354852482
+    }
+   },
+   {
+    "texte": "Les morilles poussent souvent après un incendie : la cendre mélangée à l'eau les déclenche.",
+    "source": {
+     "brut": "brut/wikipedia/morille.en.txt",
+     "citation": "Morels are known to appear after fires and the alkaline conditions produced by wood ash mixed with water initiate fruit body formation for most species of morels.",
+     "nom": "Wikipédia (en), « Morchella esculenta »",
+     "url": "https://en.wikipedia.org/wiki/Morchella_esculenta",
+     "revision": 1354852482
+    }
+   },
+   {
+    "texte": "Attention : la gyromitre, très toxique, lui ressemble. Seul un spécialiste peut les distinguer.",
+    "source": {
+     "brut": "brut/wikipedia/morille.en.txt",
+     "citation": "The poisonous Gyromitra esculenta is similar in appearance.",
+     "nom": "Wikipédia (en), « Morchella esculenta »",
+     "url": "https://en.wikipedia.org/wiki/Morchella_esculenta",
+     "revision": 1354852482
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/securite-champignons",
+    "titre": "On ne goûte jamais"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Ascomycota",
+   "classe": "Pezizomycetes",
+   "ordre": "Pezizales",
+   "famille": "Morchellaceae",
+   "gbif": "https://www.gbif.org/species/2594602"
+  },
+  "branche": "champignons",
+  "photo": {
+   "fichier": "commun/images/morille.jpg",
+   "auteur": "Mars 2002",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Morchella-vulgaris-0586.jpg"
+  }
+ },
+ {
+  "planche": "champignons",
+  "id": "penicillium",
+  "nomFr": "Pénicillium de Fleming",
+  "nomLatin": "Penicillium rubens",
+  "groupe": "champignon (ascomycète, moisissure)",
+  "taille_m": 0.000004,
+  "tailleMesure": "longueur d'une spore (conidie)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Partout : c'est la moisissure bleu-vert du pain ou des fruits moisis, et de certains fromages.",
+  "mange": "Il digère ce sur quoi il pousse (pain, fruits…).",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/penicillium.en.txt",
+    "citation": "The conidia are smooth-walled, ellipsoidal in shape, measuring 2.5-4.0 μm long, and are blue or bluish-green in colour.",
+    "nom": "Wikipédia (en), « Penicillium rubens »",
+    "url": "https://en.wikipedia.org/wiki/Penicillium_rubens",
+    "revision": 1373656981
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/penicillium.fr.txt",
+    "citation": "Penicillium est connu pour être la moisissure bleu-vert que l'on retrouve sur le pain ou les fruits moisis ainsi que sur certains fromages.",
+    "nom": "Wikipédia (fr), « Penicillium notatum »",
+    "url": "https://fr.wikipedia.org/wiki/Penicillium_notatum",
+    "revision": 239167847
+   },
+   "mange": {
+    "brut": "brut/wikipedia/penicillium.fr.txt",
+    "citation": "la moisissure bleu-vert que l'on retrouve sur le pain ou les fruits moisis",
+    "nom": "Wikipédia (fr), « Penicillium notatum »",
+    "url": "https://fr.wikipedia.org/wiki/Penicillium_notatum",
+    "revision": 239167847
+   }
+  },
+  "faits": [
+   {
+    "texte": "C'est la première espèce connue qui fabrique la pénicilline, le premier antibiotique (un médicament qui tue les bactéries).",
+    "source": {
+     "brut": "brut/wikipedia/penicillium.en.txt",
+     "citation": "was the first species known to produce the antibiotic penicillin",
+     "nom": "Wikipédia (en), « Penicillium rubens »",
+     "url": "https://en.wikipedia.org/wiki/Penicillium_rubens",
+     "revision": 1373656981
+    }
+   },
+   {
+    "texte": "Le 3 septembre 1928, Alexander Fleming revient de vacances et trouve une moisissure qui a tué les bactéries de ses boîtes.",
+    "source": {
+     "brut": "brut/wikipedia/penicillium.fr.txt",
+     "citation": "Le 3 septembre 1928, le docteur Fleming, alors âgé de 47 ans, revient de vacances et retrouve son laboratoire du Saint-Mary's Hospital à Londres.",
+     "nom": "Wikipédia (fr), « Penicillium notatum »",
+     "url": "https://fr.wikipedia.org/wiki/Penicillium_notatum",
+     "revision": 239167847
+    }
+   },
+   {
+    "texte": "Fleming a reçu le prix Nobel en 1945, avec Ernst Chain et Howard Florey qui ont réussi à en faire un médicament.",
+    "source": {
+     "brut": "brut/wikipedia/penicillium.en.txt",
+     "citation": "Fleming shared the 1945 Nobel Prize in Physiology or Medicine with Ernst Boris Chain and Howard Florey",
+     "nom": "Wikipédia (en), « Penicillium rubens »",
+     "url": "https://en.wikipedia.org/wiki/Penicillium_rubens",
+     "revision": 1373656981
+    }
+   },
+   {
+    "texte": "Ses spores mesurent 2,5 à 4 µm et sont bleu-vert : c'est la couleur des moisissures sur une orange oubliée.",
+    "source": {
+     "brut": "brut/wikipedia/penicillium.en.txt",
+     "citation": "measuring 2.5-4.0 μm long, and are blue or bluish-green in colour",
+     "nom": "Wikipédia (en), « Penicillium rubens »",
+     "url": "https://en.wikipedia.org/wiki/Penicillium_rubens",
+     "revision": 1373656981
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/decomposeurs",
+    "titre": "Les recycleurs de la forêt"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Fungi",
+   "embranchement": "Ascomycota",
+   "classe": "Eurotiomycetes",
+   "ordre": "Eurotiales",
+   "famille": "Aspergillaceae",
+   "gbif": "https://www.gbif.org/species/5489392"
+  },
+  "branche": "champignons",
+  "photo": {
+   "fichier": "commun/images/penicillium.jpg",
+   "auteur": "Crulina 98",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Penicillium_notatum.jpg"
+  }
+ },
+ {
+  "planche": "reperes",
+  "id": "bacterie-coli",
+  "nomFr": "Bactérie Escherichia coli",
+  "nomLatin": "Escherichia coli",
+  "genre": "f",
+  "groupe": "bactérie (une seule cellule, sans noyau)",
+  "taille_m": 0.000002,
+  "tailleMesure": "longueur d'une cellule",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Dans l'intestin des animaux à sang chaud… dont le tien !",
+  "mange": "Les restes de nourriture de l'intestin ; certaines fabriquent de la vitamine K utile pour nous.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/bacterie-coli.en.txt",
+    "citation": "are about 2.0 μm long and 0.25–1.0 μm in diameter",
+    "nom": "Wikipédia (en), « Escherichia coli »",
+    "url": "https://en.wikipedia.org/wiki/Escherichia_coli",
+    "revision": 1384970955
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/bacterie-coli.fr.txt",
+    "citation": "est une bactérie intestinale des organismes à sang chaud",
+    "nom": "Wikipédia (fr), « Escherichia coli »",
+    "url": "https://fr.wikipedia.org/wiki/Escherichia_coli",
+    "revision": 241480443
+   },
+   "mange": {
+    "brut": "brut/wikipedia/bacterie-coli.fr.txt",
+    "citation": "produisant de la vitamine K",
+    "nom": "Wikipédia (fr), « Escherichia coli »",
+    "url": "https://fr.wikipedia.org/wiki/Escherichia_coli",
+    "revision": 241480443
+   }
+  },
+  "faits": [
+   {
+    "texte": "Dans de bonnes conditions, elle se divise en deux toutes les vingt minutes !",
+    "source": {
+     "brut": "brut/wikipedia/bacterie-coli.fr.txt",
+     "citation": "division cellulaire toutes les vingt minutes à 37 °C dans un milieu riche",
+     "nom": "Wikipédia (fr), « Escherichia coli »",
+     "url": "https://fr.wikipedia.org/wiki/Escherichia_coli",
+     "revision": 241480443
+    }
+   },
+   {
+    "texte": "La plupart sont inoffensives, et même utiles : elles empêchent de mauvaises bactéries de s'installer.",
+    "source": {
+     "brut": "brut/wikipedia/bacterie-coli.fr.txt",
+     "citation": "La plupart des souches sont inoffensives, voire bénéfiques pour l'être humain",
+     "nom": "Wikipédia (fr), « Escherichia coli »",
+     "url": "https://fr.wikipedia.org/wiki/Escherichia_coli",
+     "revision": 241480443
+    }
+   },
+   {
+    "texte": "C'est sans doute l'être vivant le plus étudié par les scientifiques.",
+    "source": {
+     "brut": "brut/wikipedia/bacterie-coli.fr.txt",
+     "citation": "est sans doute l’organisme vivant le plus étudié à ce jour",
+     "nom": "Wikipédia (fr), « Escherichia coli »",
+     "url": "https://fr.wikipedia.org/wiki/Escherichia_coli",
+     "revision": 241480443
+    }
+   },
+   {
+    "texte": "Elle a été observée pour la première fois en 1885 par Theodor Escherich, d'où son nom.",
+    "source": {
+     "brut": "brut/wikipedia/bacterie-coli.fr.txt",
+     "citation": "ont été observées pour la première fois dans des fèces de nourrissons en 1885 par l’allemand Theodore Escherich",
+     "nom": "Wikipédia (fr), « Escherichia coli »",
+     "url": "https://fr.wikipedia.org/wiki/Escherichia_coli",
+     "revision": 241480443
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/arbre-du-vivant",
+    "titre": "L'arbre du vivant"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Bacteria",
+   "embranchement": "Proteobacteria",
+   "classe": "Gammaproteobacteria",
+   "ordre": "Enterobacterales",
+   "famille": "Enterobacteriaceae",
+   "gbif": "https://www.gbif.org/species/6110934"
+  },
+  "branche": "bacteries",
+  "photo": {
+   "fichier": "commun/images/bacterie-coli.jpg",
+   "auteur": "NIAID",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:E._coli_Bacteria_(7316101966).jpg"
+  }
+ },
+ {
+  "planche": "reperes",
+  "id": "baleine-bleue",
+  "nomFr": "Baleine bleue",
+  "nomLatin": "Balaenoptera musculus",
+  "genre": "f",
+  "groupe": "mammifère marin (cétacé)",
+  "taille_m": 33.5,
+  "tailleMesure": "longueur (la plus longue mesurée)",
+  "profondeur_m": null,
+  "poids_kg": 190000,
+  "habitat": "Presque tous les océans : l'été dans les eaux froides riches en krill, l'hiver dans les eaux plus chaudes.",
+  "mange": "Surtout du krill, de petits crustacés, qu'elle filtre par tonnes.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/baleine-bleue.fr.txt",
+    "citation": "Le spécimen confirmé le plus long mesurait 33,5 m de long et le plus lourd pesait 190 tonnes.",
+    "nom": "Wikipédia (fr), « Baleine bleue »",
+    "url": "https://fr.wikipedia.org/wiki/Baleine_bleue",
+    "revision": 242039047
+   },
+   "poids_kg": {
+    "brut": "brut/wikipedia/baleine-bleue.fr.txt",
+    "citation": "Le spécimen confirmé le plus long mesurait 33,5 m de long et le plus lourd pesait 190 tonnes.",
+    "nom": "Wikipédia (fr), « Baleine bleue »",
+    "url": "https://fr.wikipedia.org/wiki/Baleine_bleue",
+    "revision": 242039047
+   },
+   "mange": {
+    "brut": "brut/wikipedia/baleine-bleue.fr.txt",
+    "citation": "la baleine bleue se nourrit essentiellement d’un petit crustacé, le krill",
+    "nom": "Wikipédia (fr), « Baleine bleue »",
+    "url": "https://fr.wikipedia.org/wiki/Baleine_bleue",
+    "revision": 242039047
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/baleine-bleue.fr.txt",
+    "citation": "Les baleines bleues étaient abondantes dans presque tous les océans",
+    "nom": "Wikipédia (fr), « Baleine bleue »",
+    "url": "https://fr.wikipedia.org/wiki/Baleine_bleue",
+    "revision": 242039047
+   }
+  },
+  "faits": [
+   {
+    "texte": "C'est le plus gros animal qui ait jamais vécu sur Terre, plus gros que les plus grands dinosaures connus.",
+    "source": {
+     "brut": "brut/wikipedia/baleine-bleue.fr.txt",
+     "citation": "La baleine bleue est considérée comme le plus gros animal ayant jamais vécu sur notre planète.",
+     "nom": "Wikipédia (fr), « Baleine bleue »",
+     "url": "https://fr.wikipedia.org/wiki/Baleine_bleue",
+     "revision": 242039047
+    }
+   },
+   {
+    "texte": "Son cœur pèse 181 kg (pour une baleine de 23 m).",
+    "source": {
+     "brut": "brut/wikipedia/baleine-bleue.fr.txt",
+     "citation": "Son cœur pèse 181 kg (pour une baleine de 23 mètres)",
+     "nom": "Wikipédia (fr), « Baleine bleue »",
+     "url": "https://fr.wikipedia.org/wiki/Baleine_bleue",
+     "revision": 242039047
+    }
+   },
+   {
+    "texte": "Le jet d'eau de son souffle monte en général à 9 m, parfois jusqu'à 12 m.",
+    "source": {
+     "brut": "brut/wikipedia/baleine-bleue.fr.txt",
+     "citation": "atteint généralement 9 mètres, mais peut aller jusqu’à 12 mètres",
+     "nom": "Wikipédia (fr), « Baleine bleue »",
+     "url": "https://fr.wikipedia.org/wiki/Baleine_bleue",
+     "revision": 242039047
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/chute-de-baleine",
+    "titre": "Quand une baleine tombe"
+   },
+   {
+    "l": "vivant/zoom-tailles",
+    "titre": "De la spore au calmar géant"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Chordata",
+   "classe": "Mammalia",
+   "ordre": "Cetacea",
+   "famille": "Balaenopteridae",
+   "gbif": "https://www.gbif.org/species/2440735"
+  },
+  "branche": "mammiferes",
+  "photo": {
+   "fichier": "commun/images/baleine-bleue.jpg",
+   "auteur": "NOAA Photo Library",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Anim1755_-_Flickr_-_NOAA_Photo_Library.jpg"
+  }
+ },
+ {
+  "planche": "reperes",
+  "id": "chene",
+  "nomFr": "Chêne pédonculé",
+  "nomLatin": "Quercus robur",
+  "groupe": "plante (arbre à fleurs)",
+  "taille_m": 40,
+  "tailleMesure": "hauteur (les plus grands)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Les plaines et collines d'Europe, jusqu'à 1 300 m d'altitude.",
+  "mange": "Comme les plantes, il fabrique sa nourriture avec la lumière : ses cellules ont de la chlorophylle (photosynthèse).",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/chene.fr.txt",
+    "citation": "C'est un grand arbre de 25 à 35 mètres de haut qui peut dépasser pour certains sujets les 40 mètres.",
+    "nom": "Wikipédia (fr), « Chêne pédonculé »",
+    "url": "https://fr.wikipedia.org/wiki/Ch%C3%AAne_p%C3%A9doncul%C3%A9",
+    "revision": 241668855
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/chene.fr.txt",
+    "citation": "il ne monte pas au-delà de 1300 m d'altitude",
+    "nom": "Wikipédia (fr), « Chêne pédonculé »",
+    "url": "https://fr.wikipedia.org/wiki/Ch%C3%AAne_p%C3%A9doncul%C3%A9",
+    "revision": 241668855
+   },
+   "mange": {
+    "brut": "brut/wikipedia/_en.Eukaryote.txt",
+    "citation": "contain chlorophyll and produce organic compounds (such as glucose) through photosynthesis",
+    "nom": "Wikipédia (en), « Eukaryote »",
+    "url": "https://en.wikipedia.org/wiki/Eukaryote",
+    "revision": 1390202890
+   }
+  },
+  "faits": [
+   {
+    "texte": "Il vit facilement 500 ans, et certains auraient plus de 1 000 ans.",
+    "source": {
+     "brut": "brut/wikipedia/chene.en.txt",
+     "citation": "English oaks can live to very old ages, often growing for over 500 years, with some specimens believed to be over 1,000 years old.",
+     "nom": "Wikipédia (en), « Quercus robur »",
+     "url": "https://en.wikipedia.org/wiki/Quercus_robur",
+     "revision": 1387404264
+    }
+   },
+   {
+    "texte": "Il nourrit beaucoup d'autres êtres vivants : insectes qui mangent ses feuilles, animaux qui mangent ses glands, champignons.",
+    "source": {
+     "brut": "brut/wikipedia/chene.en.txt",
+     "citation": "supporting a diversity of herbivorous insects, acorn eating mammals and birds, and fungi",
+     "nom": "Wikipédia (en), « Quercus robur »",
+     "url": "https://en.wikipedia.org/wiki/Quercus_robur",
+     "revision": 1387404264
+    }
+   },
+   {
+    "texte": "Il ne fait des glands que tous les deux ou trois ans, et seulement à partir de 60 ans.",
+    "source": {
+     "brut": "brut/wikipedia/chene.fr.txt",
+     "citation": "La fructification a lieu tous les deux ou trois ans, à partir de 60 ans.",
+     "nom": "Wikipédia (fr), « Chêne pédonculé »",
+     "url": "https://fr.wikipedia.org/wiki/Ch%C3%AAne_p%C3%A9doncul%C3%A9",
+     "revision": 241668855
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/mycelium",
+    "titre": "Le réseau sous la forêt"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Plantae",
+   "embranchement": "Tracheophyta",
+   "classe": "Magnoliopsida",
+   "ordre": "Fagales",
+   "famille": "Fagaceae",
+   "gbif": "https://www.gbif.org/species/2878688"
+  },
+  "branche": "plantes",
+  "photo": {
+   "fichier": "commun/images/chene.jpg",
+   "auteur": "Algirdas at Lithuanian Wikipedia",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Paprastasis_azuolas.JPG"
+  }
+ },
+ {
+  "planche": "reperes",
+  "id": "humain",
+  "nomFr": "Humain",
+  "nomLatin": "Homo sapiens",
+  "groupe": "mammifère (primate)",
+  "taille_m": 1.71,
+  "tailleMesure": "hauteur moyenne d'un homme adulte dans le monde (femmes : 159 cm)",
+  "profondeur_m": null,
+  "poids_kg": 77,
+  "habitat": "Sous toutes les latitudes, sur tous les continents sauf l'Antarctique.",
+  "mange": "De tout (omnivore), comme les chimpanzés.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/humain.en.txt",
+    "citation": "the worldwide average height for an adult human male is about 171 cm (5 ft 7 in), while the worldwide average height for adult human females is about 159 cm",
+    "nom": "Wikipédia (en), « Human »",
+    "url": "https://en.wikipedia.org/wiki/Human",
+    "revision": 1390456252
+   },
+   "poids_kg": {
+    "brut": "brut/wikipedia/humain.en.txt",
+    "citation": "The average mass of an adult human is 59 kg (130 lb) for females and 77 kg (170 lb) for males.",
+    "nom": "Wikipédia (en), « Human »",
+    "url": "https://en.wikipedia.org/wiki/Human",
+    "revision": 1390456252
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/humain.fr.txt",
+    "citation": "Homo sapiens prospère sous toutes les latitudes et sur tous les continents, à l'exception de l'Antarctique",
+    "nom": "Wikipédia (fr), « Homo sapiens »",
+    "url": "https://fr.wikipedia.org/wiki/Homo_sapiens",
+    "revision": 241836022
+   },
+   "mange": {
+    "brut": "brut/wikipedia/humain.fr.txt",
+    "citation": "Hominini (omnivores), au même titre que les chimpanzés et bonobos",
+    "nom": "Wikipédia (fr), « Homo sapiens »",
+    "url": "https://fr.wikipedia.org/wiki/Homo_sapiens",
+    "revision": 241836022
+   }
+  },
+  "faits": [
+   {
+    "texte": "Notre espèce est apparue en Afrique il y a environ 300 000 ans.",
+    "source": {
+     "brut": "brut/wikipedia/humain.en.txt",
+     "citation": "Homo sapiens emerged around 300,000 years ago and migrated out of Africa",
+     "nom": "Wikipédia (en), « Human »",
+     "url": "https://en.wikipedia.org/wiki/Human",
+     "revision": 1390456252
+    }
+   },
+   {
+    "texte": "Notre ADN ne diffère que de 1,2 % de celui des chimpanzés, nos plus proches cousins.",
+    "source": {
+     "brut": "brut/wikipedia/humain.fr.txt",
+     "citation": "ne diffère que de 1,2 % de celui des chimpanzés",
+     "nom": "Wikipédia (fr), « Homo sapiens »",
+     "url": "https://fr.wikipedia.org/wiki/Homo_sapiens",
+     "revision": 241836022
+    }
+   },
+   {
+    "texte": "À la naissance, un bébé mesure 47 à 53 cm et pèse 3 à 4 kg.",
+    "source": {
+     "brut": "brut/wikipedia/humain.en.txt",
+     "citation": "infants are typically 3–4 kg (7–9 lb) in weight and 47–53 cm (19–21 in) in height at birth",
+     "nom": "Wikipédia (en), « Human »",
+     "url": "https://en.wikipedia.org/wiki/Human",
+     "revision": 1390456252
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/arbre-du-vivant",
+    "titre": "L'arbre du vivant"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Chordata",
+   "classe": "Mammalia",
+   "ordre": "Primates",
+   "famille": "Hominidae",
+   "gbif": "https://www.gbif.org/species/2436436"
+  },
+  "branche": "mammiferes",
+  "photo": {
+   "fichier": "commun/images/humain.jpg",
+   "auteur": "Weltenbummler84",
+   "licence": "CC BY-SA 2.0 de",
+   "url": "https://commons.wikimedia.org/wiki/File:Akha_cropped_hires.JPG"
+  }
+ },
+ {
+  "planche": "reperes",
+  "id": "pieuvre",
+  "nomFr": "Pieuvre commune",
+  "nomLatin": "Octopus vulgaris",
+  "genre": "f",
+  "groupe": "mollusque céphalopode (pieuvre)",
+  "taille_m": 1.25,
+  "tailleMesure": "manteau (25 cm) + bras (1 m)",
+  "profondeur_m": {
+   "min": 0,
+   "max": 200
+  },
+  "poids_kg": 9,
+  "habitat": "Les fonds rocheux des côtes de l'Atlantique et de la Méditerranée, souvent à moins de 200 m.",
+  "mange": "Surtout des crabes, des homards et des coquillages, mais presque tout ce qu'elle attrape.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/pieuvre.en.txt",
+    "citation": "Octopus vulgaris grows to 25 cm (10 inches) in mantle length with arms up to 1 m (3.3 feet) long.",
+    "nom": "Wikipédia (en), « Common octopus »",
+    "url": "https://en.wikipedia.org/wiki/Common_octopus",
+    "revision": 1390088139
+   },
+   "poids_kg": {
+    "brut": "brut/wikipedia/pieuvre.en.txt",
+    "citation": "may weigh up to 9 kg",
+    "nom": "Wikipédia (en), « Common octopus »",
+    "url": "https://en.wikipedia.org/wiki/Common_octopus",
+    "revision": 1390088139
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/pieuvre.en.txt",
+    "citation": "often no deeper than 200 m",
+    "nom": "Wikipédia (en), « Common octopus »",
+    "url": "https://en.wikipedia.org/wiki/Common_octopus",
+    "revision": 1390088139
+   },
+   "mange": {
+    "brut": "brut/wikipedia/pieuvre.en.txt",
+    "citation": "Crabs, lobsters, and bivalve mollusks (such as cockles) are preferred, although the octopus eats almost anything it can catch.",
+    "nom": "Wikipédia (en), « Common octopus »",
+    "url": "https://en.wikipedia.org/wiki/Common_octopus",
+    "revision": 1390088139
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/pieuvre.en.txt",
+    "citation": "They prefer the floor of relatively shallow, rocky, coastal waters, often no deeper than 200 m",
+    "nom": "Wikipédia (en), « Common octopus »",
+    "url": "https://en.wikipedia.org/wiki/Common_octopus",
+    "revision": 1390088139
+   }
+  },
+  "faits": [
+   {
+    "texte": "Elle a trois cœurs : un pour le corps, et un près de chaque branchie.",
+    "source": {
+     "brut": "brut/wikipedia/pieuvre.en.txt",
+     "citation": "The octopus has three hearts",
+     "nom": "Wikipédia (en), « Common octopus »",
+     "url": "https://en.wikipedia.org/wiki/Common_octopus",
+     "revision": 1390088139
+    }
+   },
+   {
+    "texte": "Elle a environ 500 millions de neurones, presque autant qu'un chien.",
+    "source": {
+     "brut": "brut/wikipedia/pieuvre.en.txt",
+     "citation": "An individual has about 500 million neurons in its body, almost comparable to dogs.",
+     "nom": "Wikipédia (en), « Common octopus »",
+     "url": "https://en.wikipedia.org/wiki/Common_octopus",
+     "revision": 1390088139
+    }
+   },
+   {
+    "texte": "Elle sait dévisser un pot pour prendre la nourriture dedans.",
+    "source": {
+     "brut": "brut/wikipedia/pieuvre.fr.txt",
+     "citation": "La pieuvre commune est assez intelligente pour apprendre à dévisser un pot contenant de la nourriture",
+     "nom": "Wikipédia (fr), « Pieuvre commune »",
+     "url": "https://fr.wikipedia.org/wiki/Pieuvre_commune",
+     "revision": 241841183
+    }
+   },
+   {
+    "texte": "Elle ne vit que 1 à 2 ans.",
+    "source": {
+     "brut": "brut/wikipedia/pieuvre.en.txt",
+     "citation": "It lives for 1–2 years",
+     "nom": "Wikipédia (en), « Common octopus »",
+     "url": "https://en.wikipedia.org/wiki/Common_octopus",
+     "revision": 1390088139
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/arbre-du-vivant",
+    "titre": "L'arbre du vivant"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Mollusca",
+   "classe": "Cephalopoda",
+   "ordre": "Octopoda",
+   "famille": "Octopodidae",
+   "gbif": "https://www.gbif.org/species/2289671"
+  },
+  "branche": "cephalopodes",
+  "photo": {
+   "fichier": "commun/images/pieuvre.jpg",
+   "auteur": "Comingio Merculiano (1845-1915) in Jatta Giuseppe (1860-1903)",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Octopus_vulgaris_Merculiano.jpg"
+  }
+ },
+ {
+  "planche": "reperes",
+  "id": "sequoia",
+  "nomFr": "Séquoia à feuilles d'if",
+  "nomLatin": "Sequoia sempervirens",
+  "groupe": "plante (conifère)",
+  "taille_m": 116,
+  "tailleMesure": "hauteur du plus grand (Hyperion)",
+  "profondeur_m": null,
+  "poids_kg": null,
+  "habitat": "Une bande étroite le long de la côte Pacifique des États-Unis (Californie, sud de l'Oregon).",
+  "mange": "Comme les plantes, il fabrique sa nourriture avec la lumière (photosynthèse).",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/sequoia.fr.txt",
+    "citation": "Le spécimen le plus haut, Hyperion, mesure 116 mètres.",
+    "nom": "Wikipédia (fr), « Sequoia sempervirens »",
+    "url": "https://fr.wikipedia.org/wiki/Sequoia_sempervirens",
+    "revision": 241296728
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/sequoia.fr.txt",
+    "citation": "L'habitat naturel actuel de Sequoia sempervirens est une bande étroite de 750 km de long et 75 km de large le long de la côte Pacifique des États-Unis",
+    "nom": "Wikipédia (fr), « Sequoia sempervirens »",
+    "url": "https://fr.wikipedia.org/wiki/Sequoia_sempervirens",
+    "revision": 241296728
+   },
+   "mange": {
+    "brut": "brut/wikipedia/_en.Eukaryote.txt",
+    "citation": "contain chlorophyll and produce organic compounds (such as glucose) through photosynthesis",
+    "nom": "Wikipédia (en), « Eukaryote »",
+    "url": "https://en.wikipedia.org/wiki/Eukaryote",
+    "revision": 1390202890
+   }
+  },
+  "faits": [
+   {
+    "texte": "C'est l'espèce d'arbre la plus haute du monde. Le record, Hyperion, mesure 116 m.",
+    "source": {
+     "brut": "brut/wikipedia/sequoia.fr.txt",
+     "citation": "Le spécimen le plus haut, Hyperion, mesure 116 mètres.",
+     "nom": "Wikipédia (fr), « Sequoia sempervirens »",
+     "url": "https://fr.wikipedia.org/wiki/Sequoia_sempervirens",
+     "revision": 241296728
+    }
+   },
+   {
+    "texte": "Hyperion a été découvert en 2006 dans le parc national de Redwood.",
+    "source": {
+     "brut": "brut/wikipedia/sequoia.fr.txt",
+     "citation": "Il a été découvert à l'été 2006 par Chris Atkins et Michael Taylor dans le parc national de Redwood.",
+     "nom": "Wikipédia (fr), « Sequoia sempervirens »",
+     "url": "https://fr.wikipedia.org/wiki/Sequoia_sempervirens",
+     "revision": 241296728
+    }
+   },
+   {
+    "texte": "Certains vivent environ 2 000 ans.",
+    "source": {
+     "brut": "brut/wikipedia/sequoia.en.txt",
+     "citation": "has reached ages of about 2,000 years",
+     "nom": "Wikipédia (en), « Sequoia sempervirens »",
+     "url": "https://en.wikipedia.org/wiki/Sequoia_sempervirens",
+     "revision": 1389898585
+    }
+   },
+   {
+    "texte": "Son écorce peut faire 35 cm d'épaisseur.",
+    "source": {
+     "brut": "brut/wikipedia/sequoia.en.txt",
+     "citation": "The bark can be very thick, up to 35 cm",
+     "nom": "Wikipédia (en), « Sequoia sempervirens »",
+     "url": "https://en.wikipedia.org/wiki/Sequoia_sempervirens",
+     "revision": 1389898585
+    }
+   }
+  ],
+  "liens": [
+   {
+    "l": "vivant/zoom-tailles",
+    "titre": "De la spore au calmar géant"
+   }
+  ],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Plantae",
+   "embranchement": "Tracheophyta",
+   "classe": "Pinopsida",
+   "ordre": "Pinales",
+   "famille": "Cupressaceae",
+   "gbif": "https://www.gbif.org/species/2683909"
+  },
+  "branche": "plantes",
+  "photo": {
+   "fichier": "commun/images/sequoia.jpg",
+   "auteur": "Allie_Caulfield from Germany",
+   "licence": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Sequoia_sempervirens_Big_Basin_Redwoods_State_Park_9.jpg"
+  }
+ },
+ {
+  "planche": "reperes",
+  "id": "thon-rouge",
+  "nomFr": "Thon rouge de l'Atlantique",
+  "nomLatin": "Thunnus thynnus",
+  "groupe": "poisson osseux",
+  "taille_m": 4.58,
+  "tailleMesure": "longueur (la plus grande connue)",
+  "profondeur_m": {
+   "min": 0,
+   "max": 1000
+  },
+  "poids_kg": 684,
+  "habitat": "L'océan Atlantique et la Méditerranée, entre la surface et 500 à 1 000 m de profondeur.",
+  "mange": "Des bancs de maquereaux, de harengs et de sardines.",
+  "valeurs": {
+   "taille_m": {
+    "brut": "brut/wikipedia/thon-rouge.fr.txt",
+    "citation": "Longueur maximale : 458 cm ; longueur moyenne : 200 cm ; poids maximal publié : 684,0 kg",
+    "nom": "Wikipédia (fr), « Thunnus thynnus »",
+    "url": "https://fr.wikipedia.org/wiki/Thunnus_thynnus",
+    "revision": 241276227
+   },
+   "poids_kg": {
+    "brut": "brut/wikipedia/thon-rouge.fr.txt",
+    "citation": "poids maximal publié : 684,0 kg",
+    "nom": "Wikipédia (fr), « Thunnus thynnus »",
+    "url": "https://fr.wikipedia.org/wiki/Thunnus_thynnus",
+    "revision": 241276227
+   },
+   "profondeur_m": {
+    "brut": "brut/wikipedia/thon-rouge.fr.txt",
+    "citation": "entre la surface de l'eau et jusqu'à 500 à 1 000 m de profondeur",
+    "nom": "Wikipédia (fr), « Thunnus thynnus »",
+    "url": "https://fr.wikipedia.org/wiki/Thunnus_thynnus",
+    "revision": 241276227
+   },
+   "mange": {
+    "brut": "brut/wikipedia/thon-rouge.fr.txt",
+    "citation": "suivant ou recherchant les bancs de maquereaux, harengs et sardines",
+    "nom": "Wikipédia (fr), « Thunnus thynnus »",
+    "url": "https://fr.wikipedia.org/wiki/Thunnus_thynnus",
+    "revision": 241276227
+   },
+   "habitat": {
+    "brut": "brut/wikipedia/thon-rouge.fr.txt",
+    "citation": "entre la surface de l'eau et jusqu'à 500 à 1 000 m de profondeur",
+    "nom": "Wikipédia (fr), « Thunnus thynnus »",
+    "url": "https://fr.wikipedia.org/wiki/Thunnus_thynnus",
+    "revision": 241276227
+   }
+  },
+  "faits": [
+   {
+    "texte": "Il peut faire des pointes à 70 km/h et parcourir plus de 200 km par jour.",
+    "source": {
+     "brut": "brut/wikipedia/thon-rouge.fr.txt",
+     "citation": "Il se déplace rapidement et sur de longues distances (plus de 200 km par jour) à une allure comprise entre 6 et 20 km/h et peut atteindre des pointes de vitesse jusqu'à 70 km/h.",
+     "nom": "Wikipédia (fr), « Thunnus thynnus »",
+     "url": "https://fr.wikipedia.org/wiki/Thunnus_thynnus",
+     "revision": 241276227
+    }
+   },
+   {
+    "texte": "Il a le sang chaud : grâce à ça, il peut chasser dans des eaux très froides.",
+    "source": {
+     "brut": "brut/wikipedia/thon-rouge.fr.txt",
+     "citation": "Grâce à son sang chaud, il est capable de chasser dans des eaux très froides.",
+     "nom": "Wikipédia (fr), « Thunnus thynnus »",
+     "url": "https://fr.wikipedia.org/wiki/Thunnus_thynnus",
+     "revision": 241276227
+    }
+   },
+   {
+    "texte": "Il peut vivre de 20 à 40 ans.",
+    "source": {
+     "brut": "brut/wikipedia/thon-rouge.fr.txt",
+     "citation": "Cette espèce de thon rouge vit longtemps (de 20 à 40 ans)",
+     "nom": "Wikipédia (fr), « Thunnus thynnus »",
+     "url": "https://fr.wikipedia.org/wiki/Thunnus_thynnus",
+     "revision": 241276227
+    }
+   }
+  ],
+  "liens": [],
+  "origine": "donnees/especes-commun.json",
+  "classification": {
+   "regne": "Animalia",
+   "embranchement": "Chordata",
+   "classe": null,
+   "ordre": "Perciformes",
+   "famille": "Scombridae",
+   "gbif": "https://www.gbif.org/species/2373980"
+  },
+  "branche": "poissons-osseux",
+  "photo": {
+   "fichier": "commun/images/thon-rouge.jpg",
+   "auteur": "Unknown authorUnknown author",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Bluefin-big.jpg"
+  }
+ }
+]

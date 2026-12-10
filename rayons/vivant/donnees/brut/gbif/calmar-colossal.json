@@ -1,0 +1,23 @@
+{
+ "usageKey": 2289991,
+ "scientificName": "Mesonychoteuthis hamiltoni G.C.Robson, 1925",
+ "canonicalName": "Mesonychoteuthis hamiltoni",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Mollusca",
+ "order": "Oegopsida",
+ "family": "Cranchiidae",
+ "genus": "Mesonychoteuthis",
+ "species": "Mesonychoteuthis hamiltoni",
+ "kingdomKey": 1,
+ "phylumKey": 52,
+ "classKey": 136,
+ "orderKey": 8403901,
+ "familyKey": 6826,
+ "genusKey": 2289990,
+ "speciesKey": 2289991,
+ "class": "Cephalopoda"
+}

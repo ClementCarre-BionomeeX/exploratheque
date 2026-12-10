@@ -1,0 +1,11 @@
+[
+ {"id":"globule","nom":"un globule rouge","icone":"🩸","taille_m":0.0000082,"zoom":true,"couleur":"#c0392b","mesure":"diamètre (le plus grand)","source":{"brut":"_en.Red_blood_cell","citation":"A typical human red blood cell has a disk diameter of approximately 6.2–8.2 μm"}},
+ {"id":"spore","nom":"une spore d'amanite","icone":"🍄","taille_m":0.00001,"zoom":true,"couleur":"#c2477f","mesure":"longueur","source":{"brut":"amanite-tue-mouches.fr","citation":"Les spores mesurent 10 x 8 µm"}},
+ {"id":"sable","nom":"le plus petit grain de sable","icone":"⏳","taille_m":0.0000625,"zoom":true,"couleur":"#e0c070","mesure":"diamètre (plus petit, c'est du limon)","source":{"brut":"_en.Sand","citation":"sand particles range in diameter from 0.0625 mm"}},
+ {"id":"cheveu","nom":"l'épaisseur d'un cheveu","icone":"💇","taille_m":0.0001,"zoom":true,"couleur":"#5e3a1f","mesure":"diamètre, souvent 70 à 100 µm","source":{"brut":"_en.Human_hair","citation":"tend to have hair with a diameter of 70–100 μm"}},
+ {"id":"piece","nom":"une pièce de 1 €","icone":"🪙","taille_m":0.02325,"zoom":true,"couleur":"#c8a640","mesure":"diamètre","source":{"brut":"_en.1_euro_coin","citation":"The coin has a diameter of 23.25 mm"}},
+ {"id":"bus","nom":"un grand bus","icone":"🚌","taille_m":13.5,"zoom":true,"couleur":"#d07a00","mesure":"longueur maximale permise en Europe (un essieu arrière)","source":{"brut":"_en.Bus","citation":"Maximum Length: Single rear axle 13.5 meters"}},
+ {"id":"tour-eiffel","nom":"la tour Eiffel","icone":"🗼","taille_m":330,"zoom":true,"debout":true,"couleur":"#8a5a33","mesure":"hauteur","source":{"brut":"_en.Eiffel_Tower","citation":"The tower is 330 metres (1,083 ft) tall"}},
+ {"id":"mariannes","nom":"le fond de la fosse des Mariannes","icone":"⬇️","taille_m":10935,"source":{"brut":"_en.Challenger_Deep","citation":"with a 2021 study revising the value to 10,935 ± 6 m"}},
+ {"id":"sans-lumiere","nom":"le début du noir complet","icone":"🌑","taille_m":800,"mesure":"selon la définition, entre 200 et 800 m : moins de 1 % de la lumière du Soleil","source":{"brut":"_en.Aphotic_zone","citation":"the aphotic zone of the ocean begins between depths of about 200 m (660 ft) to 800 m (2,600 ft) and extends to the ocean floor"}}
+]

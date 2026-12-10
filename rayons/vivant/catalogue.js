@@ -7,11 +7,11 @@ export default {
   description: 'Les abysses, les scarabées et les champignons : la vie là où on ne l\'attend pas.',
   planches: [
     { titre: '🌳 Tout le vivant', livres: [
-      { id: 'arbre-du-vivant', titre: 'L\'arbre du vivant', couleur: '#2f6a5a', gros: true, icone: '🌳', bientot: true },
-      { id: 'fiches-especes', titre: 'Les fiches des espèces', couleur: '#3a7a5a', icone: '📇', bientot: true },
-      { id: 'duel-especes', titre: 'Le duel des espèces', couleur: '#2a5a4a', bientot: true },
-      { id: 'qui-suis-je-vivant', titre: 'Qui suis-je ? (vivant)', couleur: '#3a6a4a', bientot: true },
-      { id: 'zoom-tailles', titre: 'De la spore au calmar géant', couleur: '#24584a', bientot: true },
+      { id: 'arbre-du-vivant', titre: 'L\'arbre du vivant', couleur: '#2f6a5a', gros: true, icone: '🌳' },
+      { id: 'fiches-especes', titre: 'Les fiches des espèces', couleur: '#3a7a5a', icone: '📇' },
+      { id: 'duel-especes', titre: 'Le duel des espèces', couleur: '#2a5a4a' },
+      { id: 'qui-suis-je-vivant', titre: 'Qui suis-je ? (vivant)', couleur: '#3a6a4a' },
+      { id: 'zoom-tailles', titre: 'De la spore au calmar géant', couleur: '#24584a' },
     ] },
     { titre: '🌊 Les abysses', livres: [
       { id: 'descente', titre: 'La grande descente', couleur: '#0f3a5f', icone: '🌊', bientot: true },
