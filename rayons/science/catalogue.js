@@ -6,10 +6,10 @@ export default {
   description: 'Deviner, tester, se tromper, recommencer : la méthode qui a tout découvert.',
   planches: [
     { titre: '🔍 La méthode', livres: [
-      { id: 'boite-noire', titre: 'La machine mystère', couleur: '#3d4f7a', icone: '🔍', bientot: true },
-      { id: 'bonne-experience', titre: 'Une expérience honnête', couleur: '#46598a', bientot: true },
-      { id: 'cause-ou-hasard', titre: 'Ensemble ne veut pas dire « à cause de »', couleur: '#33456a', bientot: true },
-      { id: 'carnet', titre: 'Mon carnet d\'expériences', couleur: '#2c3b5e', gros: true, icone: '📓', bientot: true },
+      { id: 'boite-noire', titre: 'La machine mystère', couleur: '#3d4f7a', icone: '🔍' },
+      { id: 'bonne-experience', titre: 'Une expérience honnête', couleur: '#46598a' },
+      { id: 'cause-ou-hasard', titre: 'Ensemble ne veut pas dire « à cause de »', couleur: '#33456a' },
+      { id: 'carnet', titre: 'Mon carnet d\'expériences', couleur: '#2c3b5e', gros: true, icone: '📓' },
     ] },
     { titre: '📏 Mesurer et modéliser', livres: [
       { id: 'mesurer', titre: 'Mesurer, c\'est se tromper un peu', couleur: '#4a6a7a' },
