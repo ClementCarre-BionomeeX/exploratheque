@@ -47,6 +47,13 @@ export function chargerBlockly() {
 function sansAvertissement(B) {
   // Aimant plus fort : un bloc s'accroche même posé un peu à côté (doigts d'enfant, tablette).
   if (B.config) { B.config.snapRadius = 56; B.config.connectingSnapRadius = 64; }
+  // Blockly 12 fait défiler l'espace quand un bloc reçoit le « focus » (au clic) : le bloc bouge sous le doigt
+  // entre l'appui et le relâché, et le menu touché ne s'ouvre pas (retour du 10/12). On coupe ce défilement
+  // automatique ; nos propres appels passent par voirZone().
+  if (B.WorkspaceSvg && !B.WorkspaceSvg.prototype.voirZone) {
+    B.WorkspaceSvg.prototype.voirZone = B.WorkspaceSvg.prototype.scrollBoundsIntoView;
+    B.WorkspaceSvg.prototype.scrollBoundsIntoView = function sansDefilementAuto() {};
+  }
   // Dans la réserve (toujours ouverte), toucher un menu ou un bouton d'un bloc doit POSER le bloc,
   // pas ouvrir le menu : les champs n'y sont pas cliquables.
   if (B.Field && B.Field.prototype.isClickableInFlyout) B.Field.prototype.isClickableInFlyout = function nonCliquable() { return false; };
@@ -408,6 +415,28 @@ function chercherPlace(selection, prog, nouveau) {
   return null;
 }
 
+
+// Si on touche le MENU d'un bloc de la réserve, on retient lequel : une fois le bloc posé dans le programme,
+// ce menu s'ouvre tout seul (retour du 10/12 : « pourquoi je ne peux pas changer les conditions ? »).
+let champTouche = null;
+document.addEventListener('pointerdown', (ev) => {
+  const t = ev.target;
+  champTouche = t && t.closest && t.closest('.blocklyFlyout') ? t : null;
+}, true);
+function nomDuChampTouche(modele) {
+  if (!champTouche) return null;
+  for (const input of modele.inputList) for (const f of input.fieldRow) {
+    const r = f.getSvgRoot && f.getSvgRoot();
+    if (f.name && r && r.contains(champTouche) && typeof f.showEditor === 'function' && f.isClickable && f.EDITABLE !== false) return f.name;
+  }
+  return null;
+}
+function ouvrirChamp(bloc, nom) {
+  if (!nom || !bloc || bloc.isDisposed()) return;
+  const f = bloc.getField(nom);
+  if (f && f.isClickable()) { try { f.showEditor(); } catch { /* rien */ } }
+}
+
 function toucherPourPoser(ws) {
   const B = window.Blockly;
   const reserve = ws.getFlyout && ws.getFlyout();
@@ -423,6 +452,7 @@ function toucherPourPoser(ws) {
     if (e.type !== B.Events.CLICK || e.targetType !== 'block' || !e.blockId) return;
     const modele = reserve.getWorkspace().getBlockById(e.blockId);
     if (!modele) return;
+    const champ = nomDuChampTouche(modele);
     const etat = B.serialization.blocks.save(modele.getRootBlock(), { addCoordinates: false, saveIds: false });
     B.Events.setGroup(true);
     const nouveau = B.serialization.blocks.append(etat, ws);
@@ -441,5 +471,6 @@ function toucherPourPoser(ws) {
     if (sel) sel.select();
     nouveau.getSvgRoot().classList.add('clignote-bloc');
     setTimeout(() => nouveau.getSvgRoot()?.classList.remove('clignote-bloc'), 900);
+    setTimeout(() => ouvrirChamp(nouveau, champ), 80);
   });
 }

@@ -64,7 +64,7 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
   const ws = window.livre.app.atelier.espace;
   const b = ws.getAllBlocks(true).find((x) => x.type === filtre.type && (filtre.n === undefined || x.id === ws.getAllBlocks(true).filter((y) => y.type === filtre.type)[filtre.n].id));
   // (le programme peut dépasser du bas de l'espace : on fait d'abord venir le bloc à l'écran)
-  if (ws.scrollBoundsIntoView) ws.scrollBoundsIntoView(b.getBoundingRectangle(), 30);
+  (ws.voirZone || ws.scrollBoundsIntoView).call(ws, b.getBoundingRectangle(), 30);
   const r = b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect();
   return { x: r.left + 12, y: r.top + 12, id: b.id };
 }, filtre);

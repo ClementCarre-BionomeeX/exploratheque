@@ -48,6 +48,15 @@ const VERS_LA_CARTE = ['getAllVariables', 'getVariableById', 'getVariable', 'get
 function sansAvertissement(B) {
   // Aimant plus fort : un bloc s'accroche même posé un peu à côté (doigts d'enfant, tablette).
   if (B.config) { B.config.snapRadius = 56; B.config.connectingSnapRadius = 64; }
+  // Blockly 12 fait défiler l'espace quand un bloc reçoit le « focus » (au clic) : le bloc bouge sous le doigt
+  // entre l'appui et le relâché, et le menu touché ne s'ouvre pas (retour du 10/12). On coupe ce défilement
+  // automatique ; nos propres appels passent par voirZone().
+  if (B.WorkspaceSvg && !B.WorkspaceSvg.prototype.voirZone) {
+    B.WorkspaceSvg.prototype.voirZone = B.WorkspaceSvg.prototype.scrollBoundsIntoView;
+    B.WorkspaceSvg.prototype.scrollBoundsIntoView = function sansDefilementAuto() {};
+  }
+  // Dans la réserve, toucher un menu d'un bloc POSE le bloc dans le programme (et ce menu s'y ouvre ensuite)
+  if (B.Field && B.Field.prototype.isClickableInFlyout) B.Field.prototype.isClickableInFlyout = function nonCliquable() { return false; };
   for (const C of [B.Workspace, B.WorkspaceSvg]) {
     if (!C || !C.prototype) continue;
     for (const m of VERS_LA_CARTE) {
@@ -178,7 +187,7 @@ export function creerEspace(div, { surChangement, dire, reserve: boite = RESERVE
     remplirReserve();
   };
   // Les menus des blocs de la réserve ne s'ouvrent pas : toucher n'importe où sur un bloc le pose
-  const remplirReserve = () => { ws.updateToolbox(boite); for (const b of reserve.getWorkspace().getAllBlocks(false)) b.setEditable(false); };
+  const remplirReserve = () => { ws.updateToolbox(boite); }; // les menus de la réserve ne s'ouvrent pas (isClickableInFlyout) : toucher pose le bloc
   if (reserve) { reserve.getFlyoutScale = () => echelleReserve; remplirReserve(); ajusterReserve(); }
   if (surChangement) {
     ws.addChangeListener((e) => {
@@ -261,8 +270,35 @@ function placer(ws, nouveau, selection) {
   return false;
 }
 
+
+// Si on touche le MENU d'un bloc de la réserve, on retient lequel : une fois le bloc posé dans le programme,
+// ce menu s'ouvre tout seul (retour du 10/12 : « pourquoi je ne peux pas changer les conditions ? »).
+let champTouche = null;
+document.addEventListener('pointerdown', (ev) => {
+  const t = ev.target;
+  champTouche = t && t.closest && t.closest('.blocklyFlyout') ? t : null;
+}, true);
+function nomDuChampTouche(modele) {
+  if (!champTouche) return null;
+  for (const input of modele.inputList) for (const f of input.fieldRow) {
+    const r = f.getSvgRoot && f.getSvgRoot();
+    if (f.name && r && r.contains(champTouche) && typeof f.showEditor === 'function' && f.isClickable && f.EDITABLE !== false) return f.name;
+  }
+  return null;
+}
+function ouvrirChamp(bloc, nom) {
+  if (!nom || !bloc || bloc.isDisposed()) return;
+  const f = bloc.getField(nom);
+  if (f && f.isClickable()) { try { f.showEditor(); } catch { /* rien */ } }
+}
+
 function toucherPourPoser(ws) {
   const B = window.Blockly;
+  // Un bloc du programme doit toujours être modifiable (les anciennes réserves copiaient « editable: false »,
+  // et on ne pouvait plus changer ses menus : retour du 10/12)
+  const rendreModifiable = () => { for (const b of ws.getAllBlocks(false)) if (!b.isEditable() && !b.isShadow()) b.setEditable(true); };
+  ws.addChangeListener((e) => { if (e.type === B.Events.BLOCK_CREATE || e.type === B.Events.FINISHED_LOADING) rendreModifiable(); });
+  rendreModifiable();
   const reserve = ws.getFlyout && ws.getFlyout();
   if (!reserve) return;
   ws.addChangeListener((e) => {
@@ -276,11 +312,13 @@ function toucherPourPoser(ws) {
     if (e.type !== B.Events.CLICK || e.targetType !== 'block' || !e.blockId) return;
     const modele = reserve.getWorkspace().getBlockById(e.blockId);
     if (!modele) return;
+    const champ = nomDuChampTouche(modele);
     const nouveau = poserCopie(ws, modele.getRootBlock());
     // Blockly sélectionne le bloc de la réserve après nous : on rend la sélection au bloc posé
     setTimeout(() => {
       if (modele.unselect && !modele.isDisposed()) modele.unselect();
       if (nouveau && !nouveau.isDisposed()) { nouveau.select(); ws.ab.selection = nouveau; majReplier(ws); }
+      setTimeout(() => ouvrirChamp(nouveau, champ), 60);
     }, 0);
   });
 }
@@ -305,7 +343,7 @@ export function poserCopie(ws, modele) {
   nouveau.select();
   ws.ab.selection = nouveau;
   const r = nouveau.getBoundingRectangle();
-  if (ws.scrollBoundsIntoView) ws.scrollBoundsIntoView(r, 40);
+  if (ws.voirZone) ws.voirZone(r, 40);
   const svg = nouveau.getSvgRoot();
   svg.classList.add('ab-clignote');
   setTimeout(() => svg.classList.remove('ab-clignote'), 900);
