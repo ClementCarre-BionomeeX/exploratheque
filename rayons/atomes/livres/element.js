@@ -4,6 +4,7 @@ import { el, nombre, echapper } from '../../../commun/outils.js';
 import {
   chargerElements, FAMILLES_PLURIEL, adresseFiche, ADRESSE_TABLEAU, ADRESSE_LEGO, inconnu, degres, enC, joli, fois, ORIGINES, FAMILLES,
 } from '../atomes.js';
+import { aideLecture } from '../../graphiques/lecture.js';
 
 const ELEMENTS = await chargerElements();
 const z = Math.min(118, Math.max(1, Number(new URLSearchParams(location.search).get('z')) || 1));
@@ -129,7 +130,8 @@ function thermometre(e, livre) {
   });
   // graduations
   for (const c of PALIERS) {
-    racine.append(svg('text', { x: x(c + 273.15), y: H - 2, 'text-anchor': 'middle', 'font-size': 10, fill: '#8a7d6a' }, `${nombre(Math.round(c))}°`));
+    racine.append(svg('line', { x1: x(c + 273.15), x2: x(c + 273.15), y1: yB + hB + 24, y2: yB + hB + 30, stroke: '#8a7d6a', 'stroke-width': 1.5 }));
+    racine.append(svg('text', { x: x(c + 273.15), y: H - 2, 'text-anchor': c === PALIERS[0] ? 'start' : c === PALIERS[PALIERS.length - 1] ? 'end' : 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#6b6052' }, `${nombre(Math.round(c))} °C`));
   }
   // curseur
   const curseur = svg('g', {});
@@ -142,8 +144,23 @@ function thermometre(e, livre) {
   const kDe = (v) => Math.max(KMIN, depuisPosition(v / 1000));
   const vDe = (k) => Math.round(position(k) * 1000);
   let dernier = null;
+  // Toucher le thermomètre y pose le curseur (et la phrase dit l'état à cette température)
+  racine.addEventListener('click', (ev) => {
+    const r = racine.getBoundingClientRect();
+    const vx = ((ev.clientX - r.left) / r.width) * L;
+    api.regler(Math.max(KMIN, depuisPosition(Math.max(0, Math.min(1, (vx - g) / (d - g))))));
+  });
+  const aide = aideLecture([
+    'De gauche à droite, la <b>température</b> monte : tout à gauche le froid le plus froid possible (−273 °C), tout à droite plus chaud que la surface du Soleil.',
+    'La bande est coloriée selon ce que devient l\'élément : <b style="color:#8d7a5f">solide</b> (marron), <b style="color:#3a86d4">liquide</b> (bleu), <b style="color:#5b8fb0">gaz</b> (bleu très clair). Les traits noirs marquent où il fond et où il bout.',
+    'En haut, des <b>repères</b> de la vie de tous les jours : congélateur, ta maison (20 °C), l\'eau qui bout, le four, la lave…',
+    '<b>Attention, cette règle est étirée par morceaux</b> : entre deux graduations du bas, il y a toujours la même largeur, mais pas le même nombre de degrés. De 0 °C à 100 °C : 100 degrés. De 3 000 °C à 6 000 °C : 3 000 degrés dans la même largeur !',
+    'Pourquoi ? Sur une règle ordinaire, tout ce qui se passe entre le congélateur et le four serait tassé dans un tout petit coin. Regarde le dessin :',
+    'Fais glisser 🌡️, ou <b>touche le thermomètre</b> : la phrase à côté dit ce que devient l\'élément à cette température.',
+  ], { titre: 'Comment lire ce thermomètre', apres: dessinRegleEtiree() });
   const api = {
-    racine: el('div', { class: 'at-thermo' }, racine, el('div', { class: 'curseur' }, el('span', {}, '🌡️'), reglette, etatTexte)),
+    racine: el('div', { class: 'at-thermo' }, racine, el('div', { class: 'curseur' }, el('span', {}, '🌡️'), reglette, etatTexte),
+      el('p', { class: 'etiquette at-etiree' }, '⚠️ Règle étirée par morceaux : chaque morceau entre deux graduations a la même largeur, pas le même nombre de degrés.'), aide),
     regler(k, prevenir = true) {
       reglette.value = vDe(k);
       curseur.setAttribute('transform', `translate(${x(k)},${yB - 14})`);
@@ -156,6 +173,28 @@ function thermometre(e, livre) {
   api.regler(293.15, false);
   dernier = etatA(e, 293.15);
   return api;
+}
+
+/** Petit dessin : la règle ordinaire (où 0 °C et 100 °C sont presque collés) contre la règle étirée du thermomètre */
+function dessinRegleEtiree() {
+  const L = 320, g = 10, d = 10, n = PALIERS.length - 1;
+  const lin = (c) => g + ((c - PALIERS[0]) / (PALIERS[n] - PALIERS[0])) * (L - g - d);
+  const eti = (i) => g + (i / n) * (L - g - d);
+  let s = `<svg viewBox="0 0 ${L} 118" class="at-regle-etiree" role="img" aria-label="Règle ordinaire et règle étirée">`;
+  s += '<text x="10" y="12" class="t">Règle ordinaire : chaque degré a la même place</text>';
+  s += `<rect x="${g}" y="20" width="${L - g - d}" height="12" class="fond"/>`;
+  s += `<rect x="${lin(0)}" y="20" width="${lin(250) - lin(0)}" height="12" class="vie"/>`;
+  s += `<text x="${lin(0)}" y="46" class="n">0 °C … four (250 °C) : tout petit !</text>`;
+  s += `<text x="${L - d}" y="46" text-anchor="end" class="n">6 000 °C</text>`;
+  s += '<text x="10" y="68" class="t">Règle étirée (celle du thermomètre) : des morceaux égaux</text>';
+  for (let i = 0; i < n; i++) {
+    const ecart = PALIERS[i + 1] - PALIERS[i];
+    s += `<rect x="${eti(i)}" y="76" width="${eti(i + 1) - eti(i)}" height="12" class="${i % 2 ? 'm2' : 'm1'}"/>`;
+    s += `<text x="${(eti(i) + eti(i + 1)) / 2}" y="101" text-anchor="middle" class="n">${nombre(Math.round(ecart))}°</text>`;
+  }
+  s += `<rect x="${eti(2)}" y="76" width="${eti(3) + (eti(4) - eti(3)) * 0.75 - eti(2)}" height="12" class="vie"/>`;
+  s += `<text x="${L / 2}" y="116" text-anchor="middle" class="n">sous chaque morceau : combien de degrés il contient</text>`;
+  return `${s}</svg>`;
 }
 
 function densite(e) {
@@ -200,23 +239,45 @@ function densite(e) {
 function barres(e) {
   const piste = (r) => Math.max(1, Math.min(100, ((Math.log10(Math.max(r, 1e-12)) + 12) / 12.05) * 100));
   const grille = el('div', { class: 'at-barres' });
+  const phrase = el('p', { class: 'lecture-phrase', 'aria-live': 'polite' });
+  let quoi = 'l\'électricité';
   const rangee = (nom, r, ref, moi) => {
-    grille.append(el('span', { class: moi ? 'moi' : '' }, nom),
-      el('div', { class: 'piste' }, el('div', { class: `remplie${ref ? ' ref' : ''}`, style: { width: `${piste(r)}%` } })));
+    const sujet = nom === e.nom ? Le(e) : nom === 'cuivre' ? 'Le cuivre' : 'L\'argent';
+    const quoiIci = quoi;
+    const dire = () => { phrase.innerHTML = nom === 'cuivre' ? `Le <b>cuivre</b> est l'étalon : sa barre va jusqu'au bout (« comme le cuivre »).` : `${sujet} conduit ${quoiIci} <b>${fois(r)}</b> le cuivre. Sa barre s'arrête à ${crans(r)}.`; };
+    grille.append(el('span', { class: moi ? 'moi' : '', onclick: dire }, nom),
+      el('div', { class: 'piste', onclick: dire, title: 'Touche pour lire' }, el('div', { class: `remplie${ref ? ' ref' : ''}`, style: { width: `${piste(r)}%` } })));
   };
+  const crans = (r) => {
+    const k = Math.round(-Math.log10(Math.max(r, 1e-12)));
+    return k <= 0 ? 'tout au bout, comme le cuivre ou plus loin' : `environ <b>${k} cran${k > 1 ? 's' : ''}</b> avant le bout (${k} fois « 10 fois moins »)`;
+  };
+  const axe = () => grille.append(el('span'), el('div', { class: 'at-axe-barres', 'aria-hidden': 'true' },
+    ...[[1e-12, '÷ 1 000 milliards'], [1e-6, '÷ 1 million'], [1, 'cuivre']].map(([v, t]) => el('span', { style: { left: `${piste(v)}%` } }, t))));
   const boite = el('div', {}, grille);
   // électricité
   grille.append(el('b', { style: { gridColumn: '1 / -1' } }, '⚡ Électricité'));
   rangee('argent', ARGENT.conductiviteVsCuivre, true, e.z === 47);
   rangee('cuivre', 1, true, e.z === 29);
+  quoi = 'l\'électricité';
   if (e.conductiviteVsCuivre !== null) { if (![29, 47].includes(e.z)) rangee(e.nom, e.conductiviteVsCuivre, false, true); } else grille.append(el('span', { class: 'moi' }, e.nom), el('span', { html: inc(e) }));
   // chaleur
+  axe();
   grille.append(el('b', { style: { gridColumn: '1 / -1' } }, '🔥 Chaleur'));
+  quoi = 'la chaleur';
   const th = (v) => v / CUIVRE.conductiviteThermique;
   rangee('argent', th(ARGENT.conductiviteThermique), true, e.z === 47);
   rangee('cuivre', 1, true, e.z === 29);
   if (e.conductiviteThermique !== null) { if (![29, 47].includes(e.z)) rangee(e.nom, th(e.conductiviteThermique), false, true); } else grille.append(el('span', { class: 'moi' }, e.nom), el('span', { html: inc(e) }));
-  boite.append(el('p', { class: 'etiquette' }, 'Chaque cran de la barre = 10 fois plus. Le cuivre sert dans les fils électriques et les casseroles.'));
+  axe();
+  boite.append(el('p', { class: 'etiquette' }, 'Chaque cran de la barre = 10 fois plus. Le cuivre sert dans les fils électriques et les casseroles.'), phrase,
+    aideLecture([
+      'Chaque barre dit si un élément <b>laisse bien passer</b> l\'électricité (ou la chaleur). On le compare au <b>cuivre</b>, le métal des fils électriques : sa barre va jusqu\'au bout.',
+      'La barre est coupée en <b>crans</b> (les petits traits blancs). <b>Attention, ce n\'est pas une règle ordinaire</b> : chaque cran vers la gauche veut dire <b>10 fois moins</b>. Un cran : 10 fois moins que le cuivre. Deux crans : 100 fois moins. Trois crans : 1 000 fois moins… Sous les barres, « ÷ 1 million » veut dire « un million de fois moins que le cuivre ».',
+      'Pourquoi ? Certains éléments conduisent des <b>milliards</b> de fois moins bien que le cuivre. Sur une règle ordinaire, leur barre serait si fine qu\'on ne la verrait pas du tout : on croirait « zéro ».',
+      'Les barres marron sont les deux <b>repères</b> (argent et cuivre) ; la barre orange est l\'élément de la fiche.',
+      '<b>Touche une barre</b> : une phrase dit combien de fois plus ou moins que le cuivre.',
+    ], { titre: 'Comment lire ces barres' }));
   return boite;
 }
 

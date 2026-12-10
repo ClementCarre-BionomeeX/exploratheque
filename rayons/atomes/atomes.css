@@ -142,3 +142,22 @@
   .at-grande-case { width: 92px; height: 100px; }
   .at-grande-case b { font-size: 2.3em; }
 }
+
+/* ---------- Lire les graphiques des fiches (revue « enfant de 10 ans », 10/12) ---------- */
+.at-thermo svg { cursor: pointer; }
+.at-etiree { margin: .2em 0; }
+.at-regle-etiree { width: 100%; max-width: 380px; height: auto; display: block; }
+.at-regle-etiree .t { font-size: 11px; font-weight: 800; fill: var(--encre); font-family: var(--police-texte); }
+.at-regle-etiree .n { font-size: 10px; font-weight: 700; fill: var(--encre-douce); font-family: var(--police-texte); }
+.at-regle-etiree .fond { fill: #e8e1d0; }
+.at-regle-etiree .vie { fill: var(--attention); opacity: .85; }
+.at-regle-etiree .m1 { fill: #c9b48c; }
+.at-regle-etiree .m2 { fill: #b59c70; }
+.at-barres .piste, .at-barres > span { cursor: pointer; }
+.at-axe-barres { position: relative; height: 1.3em; font-size: .7rem; font-weight: 700; color: var(--encre-douce); margin-top: -.2em; }
+.at-axe-barres span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.at-axe-barres span:first-child { transform: none; }
+.at-axe-barres span:last-child { transform: translateX(-100%); }
+.at-leg-texte { flex: 1 1 100%; color: var(--encre-douce); }
+.at-leg-log { color: #8a5200; }
+.at-leg-prevu { display: inline-flex !important; align-items: center; justify-content: center; font-style: normal; font-weight: 800; background: #fff !important; border: 1px solid var(--trait); }
