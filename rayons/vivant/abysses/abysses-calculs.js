@@ -62,12 +62,19 @@ export function profondeurOuReste(nom, p) {
 /** Grammes qui arrivent à la profondeur z quand 100 g sont fabriqués en surface.
  *  - 10 % quittent la couche de surface (vers 100 m) ;
  *  - ensuite courbe de Martin : F(z) = F(100) × (z / 100)^(−b), b = 0,86. */
-export function neige(z, depart = 100) {
+export function neige(z, depart = 100, exportPct = F('neige_sortie_surface')) {
   const ref = F('martin_reference');
-  const a100 = depart * F('neige_sortie_surface') / 100;
+  const a100 = depart * exportPct / 100;
   if (z <= 0) return depart;
   if (z < ref) return depart - (depart - a100) * (z / ref); // dans la couche de surface : on ne sait pas la forme exacte, on trace droit
   return a100 * Math.pow(z / ref, -F('martin_b'));
+}
+
+/** Profondeur où « meurt » un flocon tiré au hasard (u entre 0 et 1) : la part qui survit jusqu'à z vaut neige(z)/100 */
+export function profondeurFlocon(u, exportPct = F('neige_sortie_surface')) {
+  const e = exportPct / 100, ref = F('martin_reference');
+  if (u > e) return ref * (1 - u) / (1 - e);
+  return ref * Math.pow(u / e, -1 / F('martin_b'));
 }
 
 // ---------- L'eau qui bout ----------

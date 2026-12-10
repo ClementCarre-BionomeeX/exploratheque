@@ -371,6 +371,20 @@
   "citation": "the trap flux at a fixed 100-m reference depth"
  },
  {
+  "id": "lanternes_mangent",
+  "valeur": null,
+  "unite": null,
+  "article": "Lanternfish",
+  "citation": "because they are following the diel vertical migrations of [[zooplankton]], upon which they feed"
+ },
+ {
+  "id": "neige_composition",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep sea",
+  "citation": "The sinking organic material is composed of algal particulates, [[detritus]], and other forms of biological waste, which is collectively referred to as [[marine snow]]"
+ },
+ {
   "id": "neige_semaines",
   "valeur": null,
   "unite": null,
@@ -758,5 +772,19 @@
   "unite": null,
   "article": "Pelagic zone",
   "citation": "Some mesopelagic creatures rise to the epipelagic zone at night to feed"
+ },
+ {
+  "id": "cachalot_femelle",
+  "valeur": 15,
+  "unite": "t",
+  "article": "Sperm whale",
+  "citation": "! Female\n| {{convert|11|m|ft}} || {{convert|15|t|short ton}}"
+ },
+ {
+  "id": "baleine_crustaces",
+  "valeur": null,
+  "unite": null,
+  "article": "Whale fall",
+  "citation": "Another common crustacean inhabitant of whale falls is [[Amphipoda|amphipods]], which often show up in relatively high concentrations"
  }
 ]

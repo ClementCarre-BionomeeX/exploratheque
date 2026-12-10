@@ -459,7 +459,13 @@
     "citation": "the largest confirmed was ca. 50 cm"
    }
   ],
-  "photo": null
+  "photo": {
+   "commons": "Bathynomus_giganteus_NOAA.jpg",
+   "fichier": "rayons/vivant/abysses/images/isopode-geant.jpg",
+   "auteur": "Expedition to the Deep Slope 2006, NOAA-OE",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Bathynomus_giganteus_NOAA.jpg"
+  }
  },
  {
   "id": "crabe-yeti",

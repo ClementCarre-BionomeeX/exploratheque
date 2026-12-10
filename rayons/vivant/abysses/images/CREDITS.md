@@ -16,6 +16,7 @@ Toutes viennent de Wikimedia Commons, réduites à 800 px de large au plus (JPEG
 | meduse-atolla.jpg | Atolla wyvillei | NOAA Ocean Explorer from USA | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Atolla_wyvillei_(Operation_Deep_Scope_2004).jpg |
 | pieuvre-dumbo.jpg | Grimpoteuthis (genre) | NOAA Okeanos Explorer | Public domain | https://commons.wikimedia.org/wiki/File:Dumbo-hires_(cropped).jpg |
 | concombre-de-mer-nageur.jpg | Enypniastes eximia | Image courtesy of Expedition to the Deep Slope 2007. | Public domain | https://commons.wikimedia.org/wiki/File:Enypniastes_sp.jpg |
+| isopode-geant.jpg | Bathynomus giganteus | Expedition to the Deep Slope 2006, NOAA-OE | Public domain | https://commons.wikimedia.org/wiki/File:Bathynomus_giganteus_NOAA.jpg |
 | crabe-yeti.jpg | Kiwa hirsuta | Andrew Thurber, Oregon State University | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Yeti_crab.jpg |
 | escargot-a-pied-ecailleux.jpg | Chrysomallon squamiferum | Chong Chen, Katsuyuki Uematsu, Katrin Linse & Julia D. Sigwart | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Chrysomallon_squamiferum_9.png |
 | ver-geant-des-sources.jpg | Riftia pachyptila | Ifremer, Campagne HOT - Vers géants (Riftia pachyptila) | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Campagne_HOT_-_Vers_g%C3%A9ants_(Riftia_pachyptila)_(Ifremer_00530-64223_-_52381).jpg |

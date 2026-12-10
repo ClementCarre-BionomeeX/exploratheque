@@ -73,7 +73,7 @@ E = [
  dict(id='isopode-geant', nomFr='Isopode géant', nomLatin='Bathynomus giganteus', groupe='crustacé', taille_m=0.5, profondeur_m={'min': 310, 'max': 2140}, poids_kg=None,
       faits=[f('Cousin géant des cloportes, il vit sur le fond, de 310 à 2 140 m dans l\'Atlantique Ouest.', 'Bathynomus giganteus', 'depth of 310–2140 m in the West-Atlantic'),
              f('Il mesure en général de 19 à 36 cm ; le plus grand mesuré avec certitude faisait environ 50 cm.', 'Bathynomus giganteus', 'the largest confirmed was ca. 50 cm')],
-      photo=None),
+      photo={'commons': 'Bathynomus_giganteus_NOAA.jpg'}),
  dict(id='crabe-yeti', nomFr='Crabe yéti', nomLatin='Kiwa hirsuta', groupe='crustacé', taille_m=0.15, profondeur_m={'min': 2200, 'max': 2200}, poids_kg=None,
       faits=[f('Découvert en 2005 sur des sources chaudes, à 2 200 m, au sud de l\'île de Pâques.', 'Kiwa hirsuta', 'at a depth of {{convert|2200|m}}, living on [[hydrothermal vent]]s'),
              f('Il mesure environ 15 cm et ses pattes sont couvertes de longs poils blonds.', 'Kiwa hirsuta', 'approximately {{convert|15|cm|abbr=on}} long')],

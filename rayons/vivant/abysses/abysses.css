@@ -94,7 +94,8 @@
 
 /* ---------- Chute de baleine ---------- */
 .aby-baleine svg { width: 100%; height: auto; display: block; border-radius: 12px; background: var(--aby-nuit); }
-.aby-frise { position: relative; height: 54px; margin: .4em 0; }
+.aby-frise { position: relative; height: 50px; margin: .4em 1.2em 1.8em; }
+.aby-frise > div:not(.etape):not(.curseur-frise) { white-space: nowrap; }
 .aby-frise .etape { position: absolute; height: 22px; border-radius: 6px; font-size: .72em; color: #fff; padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .aby-frise .curseur-frise { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--erreur); }
 
