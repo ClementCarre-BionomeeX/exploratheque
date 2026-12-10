@@ -40,3 +40,5 @@ lab-juge.cjs, lab-juge-2.cjs, lab-pages.cjs, lab-bizarres.cjs, blocs-laby.cjs, a
 - [x] Sortir du labyrinthe (7 livres) ; pion souris dans l'atelier à blocs (mode « 🐭 Sortir ») ; cases filtrées + Kruskal en différence ; animation « en même temps »
 - [x] Images agrandies au toucher (commun/zoom-image.js), photos partout, revue des graphiques (REVUE-GRAPHIQUES.md, rayons/graphiques/lecture.js)
 - Questions ouvertes : QUESTIONS.md de chaque rayon, REVUE-GRAPHIQUES.md Q1-Q7.
+- [x] Rayon « Faire de la science » (10/12) : méthode (4), mesurer et modéliser (3, dont les modèles de l'atome), changer d'avis (2) ; règle « pas d'exemples morbides » dans ECRIRE-UN-LIVRE.md
+- [x] Ateliers à blocs : menus des blocs posés réparés (tests/menus-blocs.cjs) ; Villes : étiquettes et égalités (tests/etiquettes.cjs, villes-egalites.cjs)
