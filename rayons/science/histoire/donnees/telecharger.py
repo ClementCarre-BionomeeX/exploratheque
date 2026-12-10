@@ -9,26 +9,37 @@ BRUT = os.path.join(ICI, 'brut')
 UA = {'User-Agent': 'Exploratheque-educatif/1.0 (static educational site)'}
 
 PAGES = [
-    # Les pierres tombées du ciel (météorites, L'Aigle 1803)
-    ('en', "L'Aigle (meteorite)"), ('fr', "Météorite de L'Aigle"), ('en', 'Jean-Baptiste Biot'), ('en', 'Ernst Chladni'), ('en', 'Meteorite'),
-    # Wegener et la dérive des continents
-    ('en', 'Alfred Wegener'), ('en', 'Continental drift'), ('en', 'Plate tectonics'), ('fr', 'Dérive des continents'),
-    # Pluton
-    ('en', 'Pluto'), ('en', 'IAU definition of planet'), ('fr', 'Pluton (planète naine)'), ('en', 'Eris (dwarf planet)'),
-    # Phlogistique, éther, âge de la Terre
-    ('en', 'Phlogiston theory'), ('en', 'Antoine Lavoisier'), ('en', 'Luminiferous aether'), ('en', 'Michelson–Morley experiment'),
-    ('en', 'Age of Earth'),
-    # Pasteur et la génération spontanée
-    ('en', 'Spontaneous generation'), ('en', 'Louis Pasteur'), ('fr', 'Génération spontanée'), ('en', 'Francesco Redi'),
-    # Neptune
-    ('en', 'Discovery of Neptune'), ('en', 'Urbain Le Verrier'), ('en', 'Johann Gottfried Galle'), ('fr', 'Découverte de Neptune'),
-    # Ulcères et Helicobacter pylori
-    ('en', 'Barry Marshall'), ('en', 'Robin Warren'), ('en', 'Helicobacter pylori'), ('en', 'Peptic ulcer disease'),
-    # Comment être sûr ?
-    ('en', 'Reproducibility'), ('en', 'Replication crisis'), ('en', 'Scholarly peer review'), ('en', 'Falsifiability'),
-    ('en', 'Eddington experiment'), ('en', 'Spherical Earth'), ('en', 'Eratosthenes'), ('en', 'Argument from authority'),
-    ('en', 'Appeal to nature'), ('en', 'Anecdotal evidence'), ('en', 'Scientific method'), ('fr', 'Évaluation par les pairs'),
-    ('en', 'Weather forecasting'), ('en', 'Cold fusion'),
+    ('en', "L'Aigle (meteorite)"),
+    ('en', 'Ernst Chladni'),
+    ('en', 'Alfred Wegener'),
+    ('en', 'Continental drift'),
+    ('en', 'Plate tectonics'),
+    ('en', 'Pluto'),
+    ('en', 'IAU definition of planet'),
+    ('en', 'Eris (dwarf planet)'),
+    ('en', 'Phlogiston theory'),
+    ('en', 'Antoine Lavoisier'),
+    ('en', 'Spontaneous generation'),
+    ('en', 'Louis Pasteur'),
+    ('fr', 'Génération spontanée'),
+    ('en', 'Francesco Redi'),
+    ('en', 'Discovery of Neptune'),
+    ('en', 'Urbain Le Verrier'),
+    ('en', 'Johann Gottfried Galle'),
+    ('en', 'Barry Marshall'),
+    ('en', 'Helicobacter pylori'),
+    ('en', 'Replication crisis'),
+    ('en', 'Scholarly peer review'),
+    ('en', 'Falsifiability'),
+    ('en', 'Eddington experiment'),
+    ('en', 'Spherical Earth'),
+    ('en', 'Eratosthenes'),
+    ('en', 'Argument from authority'),
+    ('en', 'Appeal to nature'),
+    ('en', 'Anecdotal evidence'),
+    ('fr', 'Évaluation par les pairs'),
+    ('en', 'Weather forecasting'),
+    ('en', 'Cold fusion'),
 ]
 
 def get(url, essais=6):

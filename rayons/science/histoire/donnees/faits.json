@@ -885,6 +885,40 @@
   "url": "https://en.wikipedia.org/w/index.php?oldid=1372869403",
   "court": "Wikipédia en : Eddington experiment"
  },
+ "newton083": {
+  "v": 0.83,
+  "src": "wikipedia-en-eddington-experiment.txt",
+  "cite": "Einstein had incorrectly calculated that the amount of light deflection was the same as the Newtonian value, that is 0.83 seconds of arc",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1372869403",
+  "court": "Wikipédia en : Eddington experiment"
+ },
+ "meteoChance": {
+  "v": [
+   1912,
+   1914
+  ],
+  "src": "wikipedia-en-eddington-experiment.txt",
+  "cite": "It is fortunate for Einstein that the weather precluded results by Perrine in 1912 and Perrine, Freundlich, and Campbell in 1914",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1372869403",
+  "court": "Wikipédia en : Eddington experiment"
+ },
+ "einstein1915": {
+  "v": [
+   1915,
+   1.75
+  ],
+  "src": "wikipedia-en-eddington-experiment.txt",
+  "cite": "Einstein corrected his prediction in his 1915 paper on General Relativity to 1.75 seconds of arc for a star on the limb",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1372869403",
+  "court": "Wikipédia en : Eddington experiment"
+ },
+ "auDessus": {
+  "v": null,
+  "src": "wikipedia-en-eddington-experiment.txt",
+  "cite": "the smaller one had the clearest images and was deemed the most trustworthy and had an estimated deflection slightly above the Einsteinian prediction",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1372869403",
+  "court": "Wikipédia en : Eddington experiment"
+ },
  "flou": {
   "v": null,
   "src": "wikipedia-en-eddington-experiment.txt",

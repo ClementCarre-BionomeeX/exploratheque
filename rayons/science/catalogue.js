@@ -17,8 +17,8 @@ export default {
       { id: 'intuitions', titre: 'Quand l\'intuition se trompe', couleur: '#556a8a', bientot: true },
     ] },
     { titre: '🔄 Changer d\'avis', livres: [
-      { id: 'remise-en-question', titre: 'Les savants qui avaient tort', couleur: '#5a4a7a', bientot: true },
-      { id: 'etre-sur', titre: 'Comment être sûr ?', couleur: '#4a3f6a', bientot: true },
+      { id: 'remise-en-question', titre: 'Les savants qui avaient tort', couleur: '#5a4a7a' },
+      { id: 'etre-sur', titre: 'Comment être sûr ?', couleur: '#4a3f6a' },
     ] },
   ],
 };

@@ -141,3 +141,31 @@
 .hi-gelee { fill: #f6e7b0; stroke: #b9a56a; stroke-width: 3; }
 .hi-colonie { fill: #d9a441; stroke: #9a6d1c; }
 @media (max-width: 560px) { .hi-tete .hi-portrait { width: 90px; flex-basis: 90px; } }
+/* Histoire — livre « Comment être sûr ? » */
+.hi-graphe-labos { display: flex; flex-direction: column; gap: .2em; }
+.hi-barres-labos { gap: 3%; padding: 0 2%; }
+.hi-barres-labos .hi-barre { background: #8a7bb3; border-color: #4f2f7a; }
+.hi-barres-labos .hi-barre.premier { background: var(--erreur); border-color: #7d2219; }
+.hi-barres-labos .hi-barre.grand { background: #3f2a6b; }
+.hi-trait-attendu { position: absolute; left: 0; right: 0; height: 0; border-top: 3px dashed var(--bon); z-index: 2; pointer-events: none; }
+.hi-etiquettes-labos { gap: 3%; padding: 0 2%; }
+.hi-etiquettes-labos span { display: flex; flex-direction: column; font-size: .75rem; line-height: 1.15; }
+.hi-etiquettes-labos small { font-weight: 600; color: var(--encre-douce); }
+.hi-regle-arc { width: 100%; height: auto; max-height: 200px; display: block; }
+.hi-marque-newton { fill: var(--accent); }
+.hi-marque-einstein { fill: var(--violet); }
+.hi-mesure { stroke: #fff; stroke-width: 2; }
+.hi-mesure.m1919 { fill: var(--attention); }
+.hi-mesure.m1922 { fill: var(--bon); }
+.hi-mesure.mradio { fill: var(--erreur); }
+.hi-article { display: flex; flex-direction: column; gap: .35em; background: #fffdf4; border: 2px solid var(--trait); border-radius: 10px; padding: .6em; font-family: Georgia, serif; }
+.hi-phrase { text-align: left; font-weight: 400; background: transparent; box-shadow: none; border: 2px dashed transparent; }
+.hi-phrase:hover:not(:disabled) { border-color: var(--trait); background: #fff; }
+.hi-phrase.juste { background: var(--attention-doux); border: 2px solid var(--attention); }
+.hi-phrase.rien { background: var(--papier); color: var(--encre-douce); }
+.hi-confiance { display: flex; flex-direction: column; gap: .2em; padding: .4em .6em; border-radius: 10px; background: var(--papier); }
+.hi-curseur { display: flex; align-items: center; gap: .4em; flex-wrap: wrap; font-size: .9rem; }
+.hi-curseur > b { min-width: 3.2em; text-align: right; }
+.hi-piste { position: relative; flex: 1 1 160px; display: flex; align-items: center; min-height: 32px; }
+.hi-piste input { width: 100%; min-width: 0; position: relative; z-index: 1; margin: 0; }
+.hi-zone { position: absolute; top: 4px; bottom: 4px; background: var(--bon-doux); border: 2px solid var(--bon); border-radius: 6px; }
