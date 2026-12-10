@@ -20,7 +20,7 @@ function verdict(a) {
   if (a.tout) {
     const r = a.longueur / a.reference;
     if (r <= 1) morceaux.push(`<span class="pastille bon">aussi court ou plus court que le meilleur réseau de lignes droites (${a.reference} cases) !</span>`);
-    else if (r <= 1.25) morceaux.push(`<span class="pastille bon">presque aussi court que le meilleur réseau de lignes droites (${a.reference} cases)</span>`);
+    else if (r <= 1.12) morceaux.push(`<span class="pastille bon">presque aussi court que le meilleur réseau de lignes droites (${a.reference} cases)</span>`);
     else morceaux.push(`<span class="pastille attention">tout est relié, mais le meilleur réseau de lignes droites fait ${a.reference} cases : tu peux raccourcir</span>`);
   }
   return morceaux.join(' ');
@@ -47,7 +47,6 @@ export default {
         app.R.installer({ ...DEFI, terre: true });
         app.R.pousser({ avecCibles: true, graine: 4, vitesse: 400, branchement: 0.1, maxPointes: 140 });
         app.R.outils({ modes: [], terre: true });
-        app.zone.append();
       },
       actions: { terre(app, livre) { app.R.installer({ ...DEFI, terre: false }); app.R.pousser({ graine: 4, vitesse: 400, branchement: 0.1, maxPointes: 140 }); app.R.outils({ modes: [], terre: true }); livre.signaler('terre'); } },
     },
@@ -124,7 +123,7 @@ export default {
           livre.garder('defi', [...app.R.cases].map((c) => { const [x, y] = c.split(',').map(Number); return { x, y }; }));
           if (a.tout) {
             livre.signaler('toutRelie');
-            if (a.longueur <= a.reference * 1.25) { livre.reussir('defi'); livre.dire('Bravo, champignon économe ! Ton réseau relie tout et il est presque aussi court que possible.', 'bon'); }
+            if (a.longueur <= a.reference * 1.12) { livre.reussir('defi'); livre.dire('Bravo, champignon économe ! Ton réseau relie tout et il est presque aussi court que possible.', 'bon'); }
           }
         },
       },

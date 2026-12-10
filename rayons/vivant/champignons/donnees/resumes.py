@@ -5,7 +5,9 @@ import json, os, sys, time, urllib.parse, urllib.request, urllib.error, datetime
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 FICHIER = os.path.join(ICI, 'brut', 'resumes.json')
-ARTICLES = []  # rempli par les requêtes gardées dans resumes.json
+# Requêtes utilisées (2026-12-10) : TITLE:"Aerial dispersal of pathogens on the global and continental scales",
+# DOI:10.1186/s13021-019-0136-6, TITLE:"Trends of litter decomposition and soil organic matter stocks across forested swamp",
+# TITLE:"litter decomposition" AND ABSTRACT:"half-life" (gardé : 10.1016/j.foreco.2020.118636). Seuls les résumés cités sont gardés.
 
 def chercher(requete, n=5):
     url = 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + urllib.parse.urlencode(
