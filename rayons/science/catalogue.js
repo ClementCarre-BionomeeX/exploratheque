@@ -12,9 +12,9 @@ export default {
       { id: 'carnet', titre: 'Mon carnet d\'expériences', couleur: '#2c3b5e', gros: true, icone: '📓', bientot: true },
     ] },
     { titre: '📏 Mesurer et modéliser', livres: [
-      { id: 'mesurer', titre: 'Mesurer, c\'est se tromper un peu', couleur: '#4a6a7a', bientot: true },
-      { id: 'modeles', titre: 'Tous les modèles sont faux…', couleur: '#3f5f6f', bientot: true },
-      { id: 'intuitions', titre: 'Quand l\'intuition se trompe', couleur: '#556a8a', bientot: true },
+      { id: 'mesurer', titre: 'Mesurer, c\'est se tromper un peu', couleur: '#4a6a7a' },
+      { id: 'modeles', titre: 'Tous les modèles sont faux…', couleur: '#3f5f6f' },
+      { id: 'intuitions', titre: 'Quand l\'intuition se trompe', couleur: '#556a8a' },
     ] },
     { titre: '🔄 Changer d\'avis', livres: [
       { id: 'remise-en-question', titre: 'Les savants qui avaient tort', couleur: '#5a4a7a', bientot: true },
