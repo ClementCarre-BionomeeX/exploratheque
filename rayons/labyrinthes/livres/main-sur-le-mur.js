@@ -150,7 +150,7 @@ export default livreChemins({
       chapitre: 'Le Pledge', titre: 'Un cap et un compteur',
       texte: `<p>Une souris part du <b>milieu</b> d'un labyrinthe tressé. La sortie est sur le bord. Avec la main droite, elle peut tomber sur un îlot et en faire le tour pour toujours.</p>
         <button class="montre" data-action="main">Montre-moi la main droite</button>
-        <p>Le <b>Pledge</b> (du nom de John Pledge, qui l'a trouvé à 12 ans !) ajoute deux choses :</p>
+        <p>Le <b>Pledge</b> (du nom de Jon Pledge, un Anglais d'Exeter) ajoute deux choses :</p>
         <ol class="etapes-algo">
           <li>Un <b>cap</b> : une direction choisie au départ (ici l'est). On marche <b>tout droit</b> vers le cap.</li>
           <li>Au premier mur, on tourne à <b>gauche</b> et on suit le mur de la <b>main droite</b>, en comptant les virages : <b>+1</b> à droite, <b>−1</b> à gauche.</li>
