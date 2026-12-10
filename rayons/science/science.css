@@ -318,3 +318,172 @@
   .cn-fiche h2, .cn-fiche-graphe { break-inside: avoid; }
 }
 /* ===== Planche METHODE : fin ===== */
+
+/* ======================================================================
+   Planche HISTOIRE (livres remise-en-question, etre-sur) — classes hi-*
+   ====================================================================== */
+.hi-appli { display: flex; flex-direction: column; gap: .6em; }
+.hi-titre { margin: 0; color: var(--bois-fonce); }
+.hi-corps { display: flex; flex-direction: column; gap: .7em; min-width: 0; }
+.hi-info { font-weight: 700; color: var(--bois-fonce); min-height: 1.4em; }
+.hi-info:empty { display: none; }
+.hi-info.bon { color: var(--bon); }
+.hi-info.attention { color: var(--attention); }
+.hi-source { font-size: .78em; font-weight: 700; color: var(--encre-douce); text-decoration: none; white-space: nowrap; }
+.hi-source:hover { text-decoration: underline; }
+.hi-consigne { background: var(--papier); border-radius: 10px; padding: .4em .7em; }
+.hi-legende { font-size: .85rem; color: var(--encre-douce); }
+.hi-lecture { min-height: 1.4em; padding: .3em .6em; border-radius: 8px; background: var(--papier); }
+.hi-lecture:empty { display: none; }
+.hi-photo { margin: 0; max-width: 220px; }
+.hi-photo img { width: 100%; height: auto; border-radius: 8px; display: block; box-shadow: var(--ombre); }
+.hi-photo figcaption { font-size: .8rem; line-height: 1.25; margin-top: .2em; }
+.hi-photo figcaption span { display: block; font-weight: 700; }
+.hi-photo small { color: var(--encre-douce); }
+.texte .hi-photo { float: right; width: 34%; max-width: 180px; margin: 0 0 .4em .7em; }
+.hi-tete { display: flex; gap: .8em; align-items: flex-start; }
+.hi-tete .hi-portrait { width: 120px; flex: 0 0 120px; }
+.hi-question-grande { font-family: var(--police-titre); font-size: 1.35rem; font-weight: 800; color: var(--bois-fonce); align-self: center; }
+/* cartes indices */
+.hi-indices { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .5em; }
+.hi-indice { text-align: left; display: flex; flex-direction: column; gap: .2em; min-height: 64px; background: #f3ead3; }
+.hi-indice-titre { font-family: var(--police-titre); }
+.hi-indice-texte { display: none; font-weight: 400; font-size: .95rem; }
+.hi-indice.retournee { background: #fffdf4; border-color: var(--violet); box-shadow: 0 2px 0 var(--violet); }
+.hi-indice.retournee .hi-indice-texte { display: block; }
+.hi-indice:not(.retournee)::after { content: "❓ touche pour lire"; font-size: .8rem; color: var(--encre-douce); font-weight: 600; }
+/* questions */
+.hi-question { display: flex; flex-direction: column; gap: .4em; }
+.hi-options { display: flex; flex-wrap: wrap; gap: .4em; }
+.hi-option { text-align: left; flex: 1 1 210px; }
+.hi-option.choisie, .hi-carte.choisie, .hi-astre.choisie, button.choisie { background: var(--accent-doux); border-color: var(--accent); box-shadow: 0 2px 0 var(--accent); }
+.hi-option.juste, .hi-carte.juste, .hi-astre.juste { background: var(--bon-doux); border-color: var(--bon); box-shadow: 0 2px 0 var(--bon); }
+.hi-option.fausse, .hi-carte.fausse, .hi-astre.fausse { background: var(--erreur-doux); border-color: var(--erreur); box-shadow: 0 2px 0 var(--erreur); }
+.hi-pourquoi { min-height: 1.2em; }
+.hi-pourquoi:empty { display: none; }
+.hi-verdict { padding: .5em .8em; border-radius: 10px; background: var(--papier); border-left: 6px solid var(--trait); }
+.hi-verdict.juste { border-color: var(--bon); background: var(--bon-doux); }
+.hi-verdict.fausse { border-color: var(--violet); background: #efe3fa; }
+.hi-atelier { display: flex; flex-direction: column; gap: .6em; border: 2px dashed var(--trait); border-radius: 12px; padding: .6em; }
+.hi-raisons { border-top: 2px solid var(--trait); padding-top: .5em; }
+.hi-bilan { font-weight: 700; }
+/* tri */
+.hi-tas { display: flex; flex-wrap: wrap; gap: .4em; }
+.hi-carte { text-align: left; flex: 1 1 200px; font-weight: 600; }
+.hi-carte:disabled { opacity: 1; }
+.hi-bacs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .4em; }
+.hi-bac { display: flex; flex-direction: column; align-items: stretch; text-align: left; min-height: 80px; background: var(--papier); border-style: dashed; }
+.hi-bac-contenu { font-weight: 400; font-size: .85rem; display: flex; flex-direction: column; gap: .15em; margin-top: .2em; }
+.hi-rangee.juste { color: var(--bon); }
+.hi-rangee.fausse { color: var(--erreur); }
+.secoue { animation: hi-secoue .35s; }
+@keyframes hi-secoue { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+/* frises */
+.hi-frise { background: var(--papier); border-radius: 10px; padding: .4em .7em; }
+.hi-frise-titre { font-weight: 800; }
+.hi-frise-liste { list-style: none; margin: .2em 0 0; padding: 0 0 0 1.1em; border-left: 3px solid var(--bois-clair); }
+.hi-frise-liste li { position: relative; margin: .25em 0; }
+.hi-frise-liste li::before { content: ""; position: absolute; left: -1.55em; top: .45em; width: .7em; height: .7em; border-radius: 50%; background: var(--bois); }
+.hi-frise-liste b { margin-right: .4em; }
+.hi-frise-posee { list-style: none; padding: 0 0 0 1.1em; margin: 0; border-left: 4px solid var(--violet); min-height: 2em; }
+.hi-frise-posee li { margin: .3em 0; padding: .3em .5em; background: #efe3fa; border-radius: 8px; }
+/* sommaire */
+.hi-sommaire { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .5em; }
+.hi-fiche-histoire { position: relative; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: .1em; min-height: 96px; }
+.hi-fiche-histoire small { font-weight: 600; color: var(--encre-douce); }
+.hi-fiche-histoire.faite { background: var(--bon-doux); border-color: var(--bon); }
+.hi-icone { font-size: 1.6rem; line-height: 1; }
+.hi-fait { position: absolute; top: .2em; right: .4em; color: var(--bon); font-size: 1.3rem; }
+.hi-sommaire.brille .hi-fiche-histoire { animation: hi-brille 1s; }
+@keyframes hi-brille { 50% { box-shadow: 0 0 0 4px var(--accent-doux); } }
+.hi-raisons-liste { display: flex; flex-direction: column; gap: .4em; }
+.hi-raison { text-align: left; display: flex; flex-direction: column; }
+.hi-raison span { display: none; font-weight: 400; }
+.hi-raison.ouverte span { display: block; }
+/* dessins */
+.hi-carte-svg, .hi-rayures, .hi-balance, .hi-ballons, .hi-courbes { width: 100%; height: auto; display: block; max-height: 340px; }
+.hi-mer { fill: #cfe3f3; }
+.hi-continent { stroke: #5e4a2a; stroke-width: 2; }
+.hi-afrique { fill: #d9b77a; }
+.hi-amerique { fill: #a9c77f; }
+.hi-fossile { font-size: 20px; }
+.hi-nom-continent { font: 800 16px var(--police-texte); fill: #3b2f1d; }
+.hi-reglage { display: flex; align-items: center; gap: .5em; flex-wrap: wrap; font-weight: 700; }
+.hi-reglage input { flex: 1 1 140px; }
+.hi-bande-normale { fill: #4a5d7a; }
+.hi-bande-inverse { fill: #e6eef7; }
+.hi-dorsale { stroke: var(--erreur); stroke-width: 3; }
+.hi-petit-texte { font: 700 11px var(--police-texte); fill: var(--encre); }
+.hi-trait { stroke: var(--bois-fonce); stroke-width: 2; fill: none; }
+.hi-trait-epais { stroke: var(--bois-fonce); stroke-width: 5; fill: none; stroke-linecap: round; }
+.hi-pivot { fill: var(--bois-fonce); }
+.hi-balance g { transition: transform .9s ease; }
+.hi-metal { fill: #8f9aa3; stroke: #4d565d; }
+.hi-metal-neuf { fill: #c9d2d8; stroke: #4d565d; }
+.hi-bocal { fill: rgba(200, 230, 255, .45); stroke: #5a7a95; stroke-width: 2; }
+.hi-col { stroke: #7a9ab5; stroke-width: 7; fill: none; stroke-linecap: round; }
+.hi-verre { fill: rgba(220, 240, 255, .6); stroke: #7a9ab5; stroke-width: 3; }
+.hi-bouillon { fill: #f1d48a; transition: fill 1s; }
+.hi-bouillon.trouble { fill: #a79a6a; }
+.hi-poussiere { fill: #6b5a40; animation: hi-tombe 1.2s forwards; }
+@keyframes hi-tombe { from { transform: translateY(0); } to { transform: translateY(var(--fin)); } }
+.hi-ballons [data-ballon="penche"] { transition: transform 1s; transform-origin: 300px 140px; }
+.hi-ballons [data-ballon="penche"].penche { transform: rotate(-25deg); }
+.hi-paris-ballons { display: flex; flex-direction: column; gap: .3em; }
+.hi-ligne-ballon { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; }
+.hi-astres { display: flex; flex-wrap: wrap; gap: .4em; }
+.hi-fiche { min-height: 1.4em; }
+.hi-graphe-vote { display: flex; flex-direction: column; gap: .2em; }
+.hi-barres { display: flex; align-items: flex-end; gap: 12%; height: 160px; padding: 0 6%; border-bottom: 2px solid var(--encre-douce); }
+.hi-barre { flex: 1; height: var(--h); min-height: 2px; padding: 0; border-radius: 6px 6px 0 0; background: var(--violet); border-color: #4f2f7a; box-shadow: none; position: relative; z-index: 1; display: flex; justify-content: center; align-items: flex-start; }
+.hi-barre span { color: #fff; font-weight: 800; font-size: .85rem; margin-top: .2em; }
+.hi-barre.toi { outline: 4px solid var(--attention); outline-offset: 2px; }
+.hi-etiquettes { display: flex; gap: 12%; padding: 0 6%; margin-left: var(--marge-axe, 2.9em); }
+.hi-etiquettes span { flex: 1; text-align: center; font-size: .85rem; font-weight: 700; }
+.hi-courbe-obs { fill: none; stroke: #222; stroke-width: 3; }
+.hi-courbe-calc { fill: none; stroke: var(--attention); stroke-width: 3; stroke-dasharray: 6 4; }
+.hi-c-obs { color: #222; }
+.hi-c-calc { color: var(--attention); }
+.hi-axe { stroke: var(--encre-douce); stroke-width: 1.5; }
+.hi-ciel-boite { display: flex; gap: .8em; align-items: center; flex-wrap: wrap; }
+.hi-ciel-boite > div { flex: 1 1 200px; display: flex; flex-direction: column; gap: .4em; }
+.hi-ciel { width: 170px; height: 170px; background: #1d2440; border-radius: 12px; flex: 0 0 auto; }
+.hi-orbite { fill: none; stroke: #5d6a99; stroke-dasharray: 3 3; }
+.hi-soleil { fill: #ffd34d; }
+.hi-uranus { fill: #8fe0e8; }
+.hi-cachee { fill: #5d8cff; stroke: #fff; stroke-width: 1.5; }
+.hi-ciel .hi-petit-texte { fill: #fff; }
+.hi-petri-boite { display: flex; gap: .8em; align-items: center; flex-wrap: wrap; }
+.hi-petri-boite > div { flex: 1 1 200px; display: flex; flex-direction: column; gap: .4em; }
+.hi-petri { width: 160px; height: 160px; flex: 0 0 auto; }
+.hi-gelee { fill: #f6e7b0; stroke: #b9a56a; stroke-width: 3; }
+.hi-colonie { fill: #d9a441; stroke: #9a6d1c; }
+@media (max-width: 560px) { .hi-tete .hi-portrait { width: 90px; flex-basis: 90px; } }
+/* Histoire — livre « Comment être sûr ? » */
+.hi-graphe-labos { display: flex; flex-direction: column; gap: .2em; }
+.hi-barres-labos { gap: 3%; padding: 0 2%; }
+.hi-barres-labos .hi-barre { background: #8a7bb3; border-color: #4f2f7a; }
+.hi-barres-labos .hi-barre.premier { background: var(--erreur); border-color: #7d2219; }
+.hi-barres-labos .hi-barre.grand { background: #3f2a6b; }
+.hi-trait-attendu { position: absolute; left: 0; right: 0; height: 0; border-top: 3px dashed var(--bon); z-index: 2; pointer-events: none; }
+.hi-etiquettes-labos { gap: 3%; padding: 0 2%; }
+.hi-etiquettes-labos span { display: flex; flex-direction: column; font-size: .75rem; line-height: 1.15; }
+.hi-etiquettes-labos small { font-weight: 600; color: var(--encre-douce); }
+.hi-regle-arc { width: 100%; height: auto; max-height: 200px; display: block; }
+.hi-marque-newton { fill: var(--accent); }
+.hi-marque-einstein { fill: var(--violet); }
+.hi-mesure { stroke: #fff; stroke-width: 2; }
+.hi-mesure.m1919 { fill: var(--attention); }
+.hi-mesure.m1922 { fill: var(--bon); }
+.hi-mesure.mradio { fill: var(--erreur); }
+.hi-article { display: flex; flex-direction: column; gap: .35em; background: #fffdf4; border: 2px solid var(--trait); border-radius: 10px; padding: .6em; font-family: Georgia, serif; }
+.hi-phrase { text-align: left; font-weight: 400; background: transparent; box-shadow: none; border: 2px dashed transparent; }
+.hi-phrase:hover:not(:disabled) { border-color: var(--trait); background: #fff; }
+.hi-phrase.juste { background: var(--attention-doux); border: 2px solid var(--attention); }
+.hi-phrase.rien { background: var(--papier); color: var(--encre-douce); }
+.hi-confiance { display: flex; flex-direction: column; gap: .2em; padding: .4em .6em; border-radius: 10px; background: var(--papier); }
+.hi-curseur { display: flex; align-items: center; gap: .4em; flex-wrap: wrap; font-size: .9rem; }
+.hi-curseur > b { min-width: 3.2em; text-align: right; }
+.hi-piste { position: relative; flex: 1 1 160px; display: flex; align-items: center; min-height: 32px; }
+.hi-piste input { width: 100%; min-width: 0; position: relative; z-index: 1; margin: 0; }
+.hi-zone { position: absolute; top: 4px; bottom: 4px; background: var(--bon-doux); border: 2px solid var(--bon); border-radius: 6px; }
