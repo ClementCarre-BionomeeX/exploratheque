@@ -193,3 +193,25 @@
 @media (max-width: 1100px) {
   .rayon-cartes .duo { grid-template-columns: 1fr; }
 }
+
+/* ---------- Lire la jauge du simulateur (revue « enfant de 10 ans », 10/12) ---------- */
+.simulateur .legende-jauge { display: flex; flex-wrap: wrap; gap: .2em 1em; font-size: .85em; color: var(--encre-douce); font-weight: 700; }
+.simulateur .legende-jauge i { display: inline-block; width: 1.1em; height: .7em; border-radius: 3px; vertical-align: middle; margin-right: .25em; }
+.simulateur .legende-jauge i.simu { background: var(--violet); }
+.simulateur .legende-jauge i.exact { width: 3px; height: 1.1em; background: var(--bon); }
+.simulateur .serie { cursor: pointer; }
+.simulateur .regle-jauge { position: relative; height: 1.1em; margin: -.1em .9em .15em; font-size: .7rem; font-weight: 800; color: var(--encre-douce); }
+.simulateur .regle-jauge span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.simulateur .regle-jauge span::before { content: ""; position: absolute; left: 50%; top: -.35em; height: .3em; border-left: 1px solid var(--encre-douce); }
+.simulateur .barre-sim { margin-left: .9em; margin-right: .9em; }
+.simulateur .loupe-jauge { margin: .3em 0; padding: .3em .6em; border-radius: 8px; background: var(--attention-doux); border-left: 5px solid var(--attention); font-size: .92em; }
+.simulateur .barre-sim .rempli.deborde { border-radius: 8px 0 0 8px; box-shadow: 4px 0 0 var(--attention); }
+.rayon-cartes .courbe .grad { stroke: var(--trait); stroke-dasharray: 2 3; stroke-width: 1; }
+.rayon-cartes .courbe .titre-axe { font-weight: 800; font-size: 11px; }
+.rayon-cartes .courbe .repere-n { stroke: var(--erreur); stroke-dasharray: 3 3; stroke-width: 1.2; }
+.rayon-cartes .courbe .bulle-point { font-weight: 800; fill: var(--erreur); font-size: 12px; }
+.rayon-cartes .courbe { cursor: pointer; }
+.rayon-cartes .legende-calendrier { font-size: .85em; color: var(--encre-douce); margin-top: .3em; }
+.rayon-cartes .legende-calendrier i { display: inline-block; width: .8em; height: .8em; border-radius: 2px; vertical-align: middle; background: var(--trait); }
+.rayon-cartes .legende-calendrier i.n1 { background: var(--accent); }
+.rayon-cartes .legende-calendrier i.n2 { background: var(--erreur); }

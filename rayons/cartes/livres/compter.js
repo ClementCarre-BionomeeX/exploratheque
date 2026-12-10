@@ -32,8 +32,7 @@ export default {
     app.vue = vues(zone, {
       grille: panneau('Le paquet de 52 cartes', el('div', { class: 'rangee' }, app.consigne, app.boutonSuite), app.grille.element, app.fraction.element),
       pari: panneau('Parie d\'abord', app.pari.element),
-      sim: panneau(null, app.sim.element,
-        el('div', { class: 'legende-sim', html: '<i class="simu"></i> ce que donne la simulation &nbsp; <i class="exact"></i> ce que donne le calcul' })),
+      sim: panneau(null, app.sim.element),
     });
     app.dire = (t) => { app.consigne.innerHTML = t; };
     app.remettre = () => {
@@ -217,6 +216,11 @@ export default {
       chapitre: 'Simuler', titre: 'La simulation vérifie',
       texte: `<p>Le calcul dit : un cœur sort dans 25 % des tirages, une figure dans environ 23,1 %.</p>
 <p>Vérifions en tirant des cartes ! À droite, l'ordinateur tire une carte au hasard (et la remet dans le paquet) autant de fois que tu veux.</p>
+<p><b>Comment lire les jauges</b> (une par ligne) :</p>
+<ul><li>une jauge est comme une règle couchée : <b>0 %</b> tout à gauche (jamais), <b>100 %</b> tout à droite (à chaque fois), <b>50 %</b> au milieu (une fois sur deux) ;</li>
+<li>la partie <b style="color:var(--violet)">violette</b> montre quelle part de nos tirages a réussi (✔) ;</li>
+<li>le <b style="color:var(--bon)">trait vert</b> est la chance <b>calculée</b> : c'est là que le violet devrait arriver ;</li>
+<li>touche une jauge : une phrase te dit ses nombres.</li></ul>
 <ol><li>Touche d'abord <b>× 1</b> plusieurs fois : regarde les cartes sortir.</li>
 <li>Puis <b>× 10</b> : avec si peu de tirages, le résultat est souvent <b>très loin</b> du calcul. Parfois, les figures battent même les cœurs !</li>
 <li>Enfin <b>× 10 000</b> : là, la simulation est <b>presque collée</b> au calcul.</li></ol>

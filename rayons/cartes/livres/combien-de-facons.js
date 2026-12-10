@@ -46,8 +46,7 @@ export default {
       machine: panneau('La machine à factorielles', el('div', { class: 'consigne' }, 'Nombre de cartes à ranger :'), app.curseur, app.sortieMachine),
       paires: panneau('Les paires d\'as', app.paires),
       pari: panneau('Parie d\'abord', app.pari.element),
-      sim: panneau(null, app.sim.element,
-        el('div', { class: 'legende-sim', html: '<i class="simu"></i> ce que donne la simulation &nbsp; <i class="exact"></i> ce que donne le calcul' })),
+      sim: panneau(null, app.sim.element),
     });
 
     app.arreter = () => { if (app.timer) clearInterval(app.timer); app.timer = null; };
@@ -225,6 +224,8 @@ export default {
 <ul><li>avec <b>3 cartes</b> : 1 rangement sur 3 ! = 6, donc ${simple(1, 6)} ;</li>
 <li>avec <b>4 cartes</b> : ${simple(1, 24)} ;</li>
 <li>avec <b>52 cartes</b> : 1 sur 52 ! … presque zéro.</li></ul>
+<p class="rappel-jauge">Rappel : chaque ligne a une <b>jauge</b> de 0 % (à gauche) à 100 % (à droite). Le <b style="color:var(--violet)">violet</b> = la part de nos essais réussis, le <b style="color:var(--bon)">trait vert</b> = le calcul. Touche une jauge pour lire ses nombres.</p>
+<p>Pour 52 cartes, le trait vert est collé tout à gauche, à 0 % : la chance n'est pas tout à fait zéro, mais elle est si petite qu'aucune règle ne pourrait la montrer.</p>
 <p>Lance la simulation. Avec 3 ou 4 cartes, l'ordre de départ revient régulièrement. Avec 52 cartes… jamais. Même en appuyant cent fois sur × 10 000 !</p>`,
       entree(app) {
         app.vue.montrer('sim');

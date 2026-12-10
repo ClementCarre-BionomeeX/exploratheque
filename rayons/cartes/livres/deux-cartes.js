@@ -62,8 +62,7 @@ export default {
       table: panneau('Deux cartes sur la table', app.modeTable, app.table, app.consigne, app.grille.element, app.fraction.element),
       arbre: panneau('L\'arbre des chances', app.choixEvt, app.modeArbre, app.etapes, app.arbre.element),
       pari: panneau('Parie d\'abord', app.pari.element),
-      sim: panneau(null, app.sim.element,
-        el('div', { class: 'legende-sim', html: '<i class="simu"></i> ce que donne la simulation &nbsp; <i class="exact"></i> ce que donne le calcul' })),
+      sim: panneau(null, app.sim.element),
     });
 
     app.dire = (t) => { app.consigne.innerHTML = t; };
@@ -285,7 +284,8 @@ export default {
       chapitre: 'Simuler', titre: 'Simuler un événement rare',
       texte: `<p>Deux as, c'est <b>rare</b> : moins de 1 fois sur 100. Avec 100 tirages, on en voit 0, 1, peut-être 2… La simulation est alors souvent <b>très loin</b>.</p>
 <p>Pour les événements rares, il faut <b>beaucoup</b> d'essais. Appuie plusieurs fois sur <b>× 10 000</b> : les essais s'ajoutent.</p>
-<p>Le calcul : sans remise ${simple(1, 221)} ≈ 0,45 %, avec remise ${simple(1, 169)} ≈ 0,59 %.</p>
+<p>Le calcul : sans remise ${simple(1, 221)} ≈ 0,45 %, avec remise ${simple(1, 169)} ≈ 0,59 %.</p><p class="rappel-jauge">Rappel : chaque ligne a une <b>jauge</b> de 0 % (à gauche) à 100 % (à droite). Le <b style="color:var(--violet)">violet</b> = la part de nos essais réussis, le <b style="color:var(--bon)">trait vert</b> = le calcul. Touche une jauge pour lire ses nombres.</p>
+<p>🔍 Ces chances sont si petites que l'appli met une <b>loupe</b> : les jauges vont seulement de 0 à 2 %. Regarde les nombres écrits sous la jauge.</p>
 <p data-quand="beaucoup" class="cache">Avec plus de 50 000 essais, les deux lignes se rapprochent de leur calcul, et on voit que Tom (avec remise) gagne bien plus souvent que Léa.</p>`,
       entree(app, livre) {
         app.vue.montrer('sim');

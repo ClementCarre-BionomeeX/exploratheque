@@ -16,7 +16,6 @@ function dateDuJour(j) {
   return `${j + 1 === 1 ? '1er' : j + 1} ${MOIS_LONGS[m]}`;
 }
 const MONTY = mot('Monty Hall', 'Le présentateur d\'un jeu télévisé américain des années 1960-1970. Ce casse-tête porte son nom : même de grands mathématiciens se sont trompés dessus !');
-const LEGENDE = el('div', { class: 'legende-sim', html: '<i class="simu"></i> ce que donne la simulation &nbsp; <i class="exact"></i> ce que donne le calcul' });
 
 /** Un tirage dans le sac des trois cartes : quelle carte, quelle face en dessus */
 function tirageRV() { const i = hasard(3), f = hasard(2); return { i, f, dessus: RECTO_VERSO[i].faces[f], dessous: RECTO_VERSO[i].faces[1 - f] }; }
@@ -163,15 +162,26 @@ export default {
     app.anMaj = () => {
       const n = app.anN, p = chanceAnniversaire(n);
       app.anTexte.innerHTML = `Avec <b>${n}</b> personnes : chance qu'au moins deux aient le même anniversaire ≈ <b>${pourcent(p)}</b>`;
-      // la courbe de 1 à 70 personnes
-      const L = 340, H = 150, x = (k) => 30 + (k - 1) * (L - 40) / 69, y = (q) => H - 20 - q * (H - 30);
+      // la courbe de 1 à 70 personnes : axes nommés, graduations, le point du curseur avec sa valeur ; toucher la courbe choisit un nombre
+      const L = 360, H = 190, G = 40, B = 34, x = (k) => G + (k - 1) * (L - G - 12) / 69, y = (q) => H - B - q * (H - B - 22);
       const pts = Array.from({ length: 70 }, (_, i) => `${x(i + 1).toFixed(1)},${y(chanceAnniversaire(i + 1)).toFixed(1)}`).join(' ');
+      const gy = [0, 0.25, 0.5, 0.75, 1].map((q) => `<line class="${q === 0.5 ? 'moitie' : 'grad'}" x1="${G}" y1="${y(q)}" x2="${L - 12}" y2="${y(q)}"/><text x="${G - 4}" y="${y(q) + 4}" text-anchor="end">${q * 100} %</text>`).join('');
+      const gx = [1, 10, 20, 30, 40, 50, 60, 70].map((k) => `<line class="axe" x1="${x(k)}" y1="${y(0)}" x2="${x(k)}" y2="${y(0) + 4}"/><text x="${x(k)}" y="${y(0) + 15}" text-anchor="middle">${k}</text>`).join('');
+      const bulle = `${n} personnes : ${pourcent(p)}`;
+      const bx = Math.min(Math.max(x(n), G + 60), L - 70);
       app.anCourbe.innerHTML = `<svg viewBox="0 0 ${L} ${H}" role="img" aria-label="chance selon le nombre de personnes">
-<line class="axe" x1="30" y1="${y(0)}" x2="${L - 10}" y2="${y(0)}"/><line class="axe" x1="30" y1="${y(0)}" x2="30" y2="${y(1)}"/>
-<line class="moitie" x1="30" y1="${y(0.5)}" x2="${L - 10}" y2="${y(0.5)}"/>
-<text x="2" y="${y(1) + 4}">100 %</text><text x="6" y="${y(0.5) + 4}">50 %</text><text x="14" y="${y(0) + 4}">0</text>
-<text x="${x(23) - 6}" y="${H - 4}">23</text><text x="${x(70) - 10}" y="${H - 4}">70</text><text x="${x(1)}" y="${H - 4}">1</text>
-<polyline class="ligne" points="${pts}"/><circle class="point" cx="${x(n)}" cy="${y(p)}" r="5"/></svg>`;
+<text x="4" y="12" class="titre-axe">↑ chance qu'au moins deux personnes aient le même anniversaire</text>
+${gy}<line class="axe" x1="${G}" y1="${y(0)}" x2="${L - 12}" y2="${y(0)}"/><line class="axe" x1="${G}" y1="${y(0)}" x2="${G}" y2="${y(1)}"/>${gx}
+<text x="${(G + L) / 2}" y="${H - 3}" text-anchor="middle" class="titre-axe">nombre de personnes dans la classe →</text>
+<line class="repere-n" x1="${x(n)}" y1="${y(0)}" x2="${x(n)}" y2="${y(p)}"/><line class="repere-n" x1="${G}" y1="${y(p)}" x2="${x(n)}" y2="${y(p)}"/>
+<polyline class="ligne" points="${pts}"/><circle class="point" cx="${x(n)}" cy="${y(p)}" r="5"/>
+<text x="${bx}" y="${Math.max(y(p) - 10, 30)}" text-anchor="middle" class="bulle-point">${bulle}</text></svg>`;
+      app.anCourbe.onclick = (e) => {
+        const r = app.anCourbe.querySelector('svg').getBoundingClientRect();
+        const vx = ((e.clientX - r.left) / r.width) * L;
+        const k = Math.max(2, Math.min(70, Math.round(1 + ((vx - G) * 69) / (L - G - 12))));
+        app.anCurseur.value = k; app.anN = k; app.anMaj(); livre.signaler('personnes', k);
+      };
       jours.forEach((d) => { d.className = 'jour'; });
       app.anMessage.innerHTML = '';
     };
@@ -182,9 +192,10 @@ export default {
       rv: panneau('Trois cartes recto-verso', app.rvCartes, app.rvTable, app.rvMessage),
       gl: panneau('Le gros lot', app.glChoixN, app.glTable, app.glMessage, app.glBoutons, app.glScores),
       an: panneau('Les anniversaires', el('div', { class: 'consigne' }, 'Nombre de personnes :'), app.anCurseur, app.anTexte, app.anCourbe,
-        el('div', { class: 'rangee' }, el('button', { class: 'principal', 'data-essai': '', onclick: () => app.anTirer() }, 'Tire des anniversaires au hasard')), app.anMessage, app.anCalendrier),
+        el('div', { class: 'rangee' }, el('button', { class: 'principal', 'data-essai': '', onclick: () => app.anTirer() }, 'Tire des anniversaires au hasard')), app.anMessage, app.anCalendrier,
+        el('div', { class: 'legende-calendrier', html: 'Le calendrier : une colonne par mois, une petite case par jour. <i></i> personne une petite case par jour. <i class="n1"></i>nbsp; <i class="n1"></i> un anniversaire ce jour-là &nbsp; <i class="n2"></i> deux personnes ou plus nées le même jour' })),
       pari: panneau('Parie d\'abord', app.pari.element),
-      sim: panneau(null, app.sim.element, LEGENDE),
+      sim: panneau(null, app.sim.element),
     });
     /** Pose le pari d'un piège, sauf s'il est déjà posé (on garde alors le pari de l'enfant) */
     app.assurerPari = (cle) => { if (app.pariCourant !== cle) { app.pariCourant = cle; app.pari.definir(...PARIS[cle]); } };
@@ -234,7 +245,7 @@ export default {
       texte: `<p>La simulation tire une carte au hasard, puis un côté au hasard.</p>
 <ul><li>Si le côté du dessus est <b>blanc</b>, on <b>jette</b> le tirage (on ne s'intéresse qu'aux fois où on voit du rouge).</li>
 <li>Sinon, on regarde si l'autre côté est rouge.</li></ul>
-<p>Deux lignes, deux calculs : le bon (${brute(2, 3)}) et celui de l'intuition (${brute(1, 2)}). Lance <b>× 10 000</b> et regarde lequel colle.</p>
+<p>Deux lignes, deux calculs : le bon (${brute(2, 3)}) et celui de l'intuition (${brute(1, 2)}). Lance <b>× 10 000</b> et regarde lequel colle.</p><p class="rappel-jauge">Rappel : chaque ligne a une <b>jauge</b> de 0 % (à gauche) à 100 % (à droite). Le <b style="color:var(--violet)">violet</b> = la part de nos essais réussis, le <b style="color:var(--bon)">trait vert</b> = le calcul. Touche une jauge pour lire ses nombres.</p>
 <p data-quand="beaucoup" class="cache">Verdict : la simulation colle à ${brute(2, 3)}. L'intuition « une chance sur deux » est démasquée !</p>`,
       entree(app, livre) {
         app.vue.montrer('sim');
@@ -323,6 +334,7 @@ export default {
     {
       chapitre: 'Anniversaires', titre: 'Essaie et simule',
       texte: `<p>Fais glisser le curseur pour changer le nombre de personnes : la courbe montre la chance d'avoir au moins un anniversaire en commun.</p>
+<p><b>Comment lire la courbe</b> : de gauche à droite, le <b>nombre de personnes</b> (écrit en bas, de 1 à 70). La <b>hauteur</b> de la courbe, c'est la chance, lue à gauche : 0 % en bas (jamais), 100 % en haut (à coup sûr). Le trait orange pointillé marque 50 % (une fois sur deux). Le point rouge est ton nombre de personnes ; tu peux aussi <b>toucher la courbe</b> pour le choisir.</p>
 <p>Touche « Tire des anniversaires » : chaque point du calendrier est un anniversaire. Les jours où deux personnes (ou plus) sont nées sont en rouge.</p>
 <div class="encadre defi"><ol><li>À partir de combien de personnes dépasse-t-on 50 % ?</li><li>Et 99 % ?</li></ol></div>
 <p data-quand="cinquante" class="cache">✔ 50 % : dès <b>23 personnes</b>.</p>

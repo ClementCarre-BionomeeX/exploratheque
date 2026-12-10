@@ -244,14 +244,23 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
   const boutons = el('div', { class: 'rangee boutons-sim' },
     ...[1, 10, 100, 10000].map((n) => el('button', { class: n === 1 ? 'principal' : '', onclick: () => s.lancer(n) }, `× ${nombre(n)}`)),
     el('button', { class: 'petit', onclick: () => s.reinit() }, '↺ Recommencer'));
-  racine.append(el('div', { class: 'titre-sim' }, titre), legende, boutons, lignes, dessin, lecture, aide);
+  const loupe = el('div', { class: 'loupe-jauge cache' });
+  racine.append(el('div', { class: 'titre-sim' }, titre), legende, loupe, boutons, lignes, dessin, lecture, aide);
+  // Échelle de la jauge : 100 % d'habitude ; une « loupe » (0 à 2 %, 0 à 5 %…) quand tout est minuscule
+  s.echelle = 1;
+  function choisirEchelle() {
+    const m = Math.max(0, ...s.series.map((o) => o.exact || 0));
+    s.echelle = mode !== 'chance' || m >= 0.1 || m <= 0 ? 1 : [0.01, 0.02, 0.05, 0.1, 0.2].find((e) => e >= 2 * m) || 1;
+    loupe.classList.toggle('cache', s.echelle === 1);
+    loupe.innerHTML = `🔍 <b>Loupe</b> : ici, la jauge va seulement de 0 à <b>${pourcent(s.echelle, 0)}</b> (et pas jusqu'à 100 %). Les chances sont si petites que, sur une jauge entière, on ne verrait presque rien.`;
+  }
   const sansBalises = (h) => String(h).replace(/<[^>]*>/g, '');
   function phrase(o) {
     const nom = `« ${sansBalises(o.nom)} »`;
     const calc = o.exactHTML || pourcent(o.exact, 2);
-    if (!o.essais) return `${nom} : pas encore d'essai, la jauge est vide. Le trait vert est à ${pourcent(o.exact)} : c'est la chance calculée (${calc}).`;
+    if (!o.essais) return `${nom} : pas encore d'essai, la jauge est vide. Le trait vert est à ${pourcent(o.exact, 2)} : c'est la chance calculée (${calc}).`;
     const attendu = o.exact * o.essais;
-    return `${nom} : <b>${nombre(o.ok)}</b> réussite${o.ok > 1 ? 's' : ''} sur ${nombre(o.essais)} essai${o.essais > 1 ? 's' : ''}, soit <b>${pourcent(o.ok / o.essais)}</b> (le bout du violet). `
+    return `${nom} : <b>${nombre(o.ok)}</b> réussite${o.ok > 1 ? 's' : ''} sur ${nombre(o.essais)} essai${o.essais > 1 ? 's' : ''}, soit <b>${pourcent(o.ok / o.essais, 2)}</b> (le bout du violet). `
       + `Le calcul dit ${calc} : on en attendait environ <b>${nombre(attendu, attendu < 10 ? 1 : 0)}</b> (le trait vert).`;
   }
   function relire() { lecture.innerHTML = lue && s.series.includes(lue) ? phrase(lue) : ''; }
@@ -279,8 +288,8 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
     if (mode === 'chance') {
       o.el.innerHTML = `<div class="nom-serie">${o.nom}</div>`
         + `<div class="barre-sim" role="img" aria-label="simulé ${pourcent(sim)}, calculé ${pourcent(o.exact)}">`
-        + `<span class="rempli" style="width:${(sim * 100).toFixed(2)}%"></span><span class="repere" style="left:${(o.exact * 100).toFixed(2)}%"></span></div>`
-        + '<div class="regle-jauge" aria-hidden="true"><span style="left:0">0 %</span><span style="left:25%">25 %</span><span style="left:50%">50 %</span><span style="left:75%">75 %</span><span style="left:100%">100 %</span></div>'
+        + `<span class="rempli${sim > s.echelle ? ' deborde' : ''}" style="width:${(Math.min(1, sim / s.echelle) * 100).toFixed(2)}%"></span><span class="repere" style="left:${(Math.min(1, o.exact / s.echelle) * 100).toFixed(2)}%"></span></div>`
+        + `<div class="regle-jauge" aria-hidden="true">${[0, 0.25, 0.5, 0.75, 1].map((k) => `<span style="left:${k * 100}%">${nombre(k * s.echelle * 100, 2)} %</span>`).join('')}</div>`
         + `<div class="chiffres"><span><b>${nombre(o.ok)}</b> réussite${o.ok > 1 ? 's' : ''} sur <b>${nombre(o.essais)}</b> essai${o.essais > 1 ? 's' : ''}`
         + `${o.jetes ? ` <small>(+ ${nombre(o.jetes)} ${jetes})</small>` : ''}</span>`
         + `<span>simulé : <b>${o.essais ? pourcent(sim, 2) : '—'}</b></span><span>calculé : <b>${o.exactHTML || pourcent(o.exact, 2)}</b></span>`
@@ -299,6 +308,7 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
   s.definir = (nouvelles) => {
     lue = null;
     s.series = nouvelles.map(ligneSerie);
+    choisirEchelle();
     lignes.replaceChildren(...s.series.map((o) => o.el));
     s.reinit();
   };
