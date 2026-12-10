@@ -73,7 +73,7 @@ const LIBRES = {
   sporee: [1, 2, 3, 4, 10, 100, 1000, 1000000, 1000000000],
   'ni-plante-ni-animal': [1, 2, 3],
   decomposeurs: [1, 2, 3, 6, 10, 60, 100],
-  'ronds-sorcieres': [1, 2, 3, 10],
+  'ronds-sorcieres': [1, 2, 3, 10, 30],
   'champignons-zombies': [1, 2, 3],
 };
 for (const [id, libres] of Object.entries(LIBRES)) {
