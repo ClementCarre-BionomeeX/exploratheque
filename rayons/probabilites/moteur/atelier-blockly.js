@@ -54,6 +54,12 @@ function sansAvertissement(B) {
     B.WorkspaceSvg.prototype.voirZone = B.WorkspaceSvg.prototype.scrollBoundsIntoView;
     B.WorkspaceSvg.prototype.scrollBoundsIntoView = function sansDefilementAuto() {};
   }
+  // Un bloc du PROGRAMME est toujours modifiable : même si une ancienne sauvegarde ou une copie de la réserve
+  // dit « editable: false » (cause des menus qui ne s'ouvraient pas, 10/12), on l'ignore hors de la réserve.
+  if (B.Block && !B.Block.prototype.setEditableOrigine) {
+    B.Block.prototype.setEditableOrigine = B.Block.prototype.setEditable;
+    B.Block.prototype.setEditable = function toujoursModifiable(v) { return this.setEditableOrigine(this.isInFlyout ? v : true); };
+  }
   // Dans la réserve (toujours ouverte), toucher un menu ou un bouton d'un bloc doit POSER le bloc,
   // pas ouvrir le menu : les champs n'y sont pas cliquables.
   if (B.Field && B.Field.prototype.isClickableInFlyout) B.Field.prototype.isClickableInFlyout = function nonCliquable() { return false; };
