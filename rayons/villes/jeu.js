@@ -255,6 +255,7 @@ export function scenePointsFaibles(V, fils, { villes = true } = {}) {
   return {
     villes: V, tons: Object.fromEntries(fragiles.map((i) => [i, 'attention'])),
     fils: fils.map((f, k) => ({ ...f, ton: ind.has(k) ? 'attention' : 'bon' })),
+    legende: `<span><i class="trait-legende attention"></i> fil <b>indispensable</b> : coupé, il casse le pays en deux</span> <span><i class="trait-legende bon"></i> fil <b>remplaçable</b> : coupé, le message fait le tour par une boucle</span>${villes ? ' <span><i class="pastille-legende fragile"></i> ville <b>fragile</b> : en panne, elle coupe des villes</span>' : ''}`,
     ind: [...ind], fragiles,
   };
 }
