@@ -1,0 +1,106 @@
+{
+ "wegener": {
+  "fichier": "wegener.jpg",
+  "commons": "File:Alfred_Wegener_ca.1924-30.jpg",
+  "auteur": "auteur inconnu",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Alfred_Wegener_ca.1924-30.jpg",
+  "sujet": "Alfred Wegener"
+ },
+ "pasteur": {
+  "fichier": "pasteur.jpg",
+  "commons": "File:Louis_Pasteur,_foto_av_Paul_Nadar,_Crisco_edit.jpg",
+  "auteur": "Paul Nadar",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Louis_Pasteur,_foto_av_Paul_Nadar,_Crisco_edit.jpg",
+  "sujet": "Louis Pasteur"
+ },
+ "le-verrier": {
+  "fichier": "le-verrier.jpg",
+  "commons": "File:Le_Verrier_colored.jpg",
+  "auteur": "auteur inconnu",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Le_Verrier_colored.jpg",
+  "sujet": "Urbain Le Verrier"
+ },
+ "galle": {
+  "fichier": "galle.jpg",
+  "commons": "File:JohannGalle.jpg",
+  "auteur": "Olga Radomsky",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:JohannGalle.jpg",
+  "sujet": "Johann Gottfried Galle"
+ },
+ "biot": {
+  "fichier": "biot.jpg",
+  "commons": "File:Jean_baptiste_biot.jpg",
+  "auteur": "Auguste Lemoine (?)",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Jean_baptiste_biot.jpg",
+  "sujet": "Jean-Baptiste Biot"
+ },
+ "chladni": {
+  "fichier": "chladni.jpg",
+  "commons": "File:Echladni.jpg",
+  "auteur": "Ludwig Albert von Montmorillon",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Echladni.jpg",
+  "sujet": "Ernst Chladni"
+ },
+ "marshall": {
+  "fichier": "marshall.jpg",
+  "commons": "File:Barry_J_Marshall.jpg",
+  "auteur": "WikiEdtingProfile2021",
+  "licence": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Barry_J_Marshall.jpg",
+  "sujet": "Barry Marshall"
+ },
+ "warren": {
+  "fichier": "warren.jpg",
+  "commons": "File:Robin_Warren.jpg",
+  "auteur": "A friend of Akshay Sharma",
+  "licence": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Robin_Warren.jpg",
+  "sujet": "Robin Warren"
+ },
+ "lavoisier": {
+  "fichier": "lavoisier.jpg",
+  "commons": "File:David_-_Portrait_of_Monsieur_Lavoisier_(cropped)2.jpg",
+  "auteur": "Jacques-Louis David",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:David_-_Portrait_of_Monsieur_Lavoisier_(cropped)2.jpg",
+  "sujet": "Antoine Lavoisier"
+ },
+ "pluton": {
+  "fichier": "pluton.jpg",
+  "commons": "File:Pluto_in_True_Color_-_High-Res.png",
+  "auteur": "NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/Alex Parker",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Pluto_in_True_Color_-_High-Res.png",
+  "sujet": "Pluton photographiée par la sonde New Horizons"
+ },
+ "aigle": {
+  "fichier": "aigle.jpg",
+  "commons": "File:Meteorite_L'Aigle_MNHN_Minéralogie.jpg",
+  "auteur": "Marie-Lan Taÿ Pamart",
+  "licence": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Meteorite_L%27Aigle_MNHN_Min%C3%A9ralogie.jpg",
+  "sujet": "Un morceau de la météorite de L'Aigle"
+ },
+ "redi": {
+  "fichier": "redi.jpg",
+  "commons": "File:Francesco_Redi,_founder_of_experimental_biology.jpg",
+  "auteur": "Jacob Ferdinand Voet",
+  "licence": "Public domain",
+  "url": "https://commons.wikimedia.org/wiki/File:Francesco_Redi,_founder_of_experimental_biology.jpg",
+  "sujet": "Francesco Redi"
+ },
+ "helicobacter": {
+  "fichier": "helicobacter.jpg",
+  "commons": "File:EMpylori.jpg",
+  "auteur": "Yutaka Tsutsumi, M.D. Professor Department of Pathology Fujita Health University School of Medicine",
+  "licence": "Copyrighted free use",
+  "url": "https://commons.wikimedia.org/wiki/File:EMpylori.jpg",
+  "sujet": "Helicobacter pylori vue au microscope"
+ }
+}

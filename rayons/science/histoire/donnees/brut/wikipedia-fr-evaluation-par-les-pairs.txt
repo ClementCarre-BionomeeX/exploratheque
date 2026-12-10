@@ -1,0 +1,96 @@
+Source : Wikipédia (fr), « Évaluation par les pairs », révision 241671734 du 2026-11-25T15:27:38Z
+https://fr.wikipedia.org/w/index.php?oldid=241671734
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-10
+
+Dans les disciplines scientifiques, l'évaluation par les pairs (ou peer review selon l'expression anglophone couramment utilisée) est l'activité collective des chercheurs qui critiquent les travaux d'autres chercheurs (leurs « pairs »). Depuis 2023 environ, des IA (en particulier l'IA générative) sont utilisées pour rédiger des articles, mais aussi lors de l'évaluation par des pairs, par des évaluateurs, ou de manière autonome, ce qui inquiète de nombreux chercheurs.
+
+
+== Présentation ==
+L'évaluation par les pairs est un principe fondamental de la recherche scientifique, que ce soit pour les sciences dites « exactes » ou les sciences humaines et sociales. Elle est utilisée aussi bien pour ce qui concerne la publication d'articles dans des revues que pour le recrutement et l'avancement des enseignants-chercheurs et le financement de leurs projets de recherche. Dans cet article cependant, seul le premier volet est abordé.
+
+
+== Objet ==
+Cette évaluation peut porter sur :
+
+une recherche précise soumise pour publication dans une revue scientifique (ou destinée à être présentée à une conférence). L'avis du comité de lecture est essentiel dans la décision d'accepter ou non la publication (ou la présentation) ;
+un projet de recherche proposé à un financement par une institution publique (comme le CNRS) ou privée (comme une fondation). Il s'agit alors de financer ou non le projet, et si oui à quel montant ;
+l'ensemble des travaux d'un chercheur, notamment lors du recrutement à un poste, mais aussi dans le cadre d'une procédure de contrôle (généralement périodique) ;
+l'ensemble des travaux d'un groupe de chercheurs ou d'un établissement entier, dans le cadre d'une procédure de contrôle (généralement périodique).
+
+
+== Comités de lecture ==
+Les comités de lecture font partie intégrante de la démarche scientifique. Le parcours normal d'un nouveau résultat depuis sa découverte jusqu'à sa reconnaissance par la communauté scientifique passe en effet par la publication des travaux qui ont permis d'y aboutir dans des revues scientifiques où ils seront soumis à la critique des chercheurs travaillant dans le même domaine. Traditionnellement, la diffusion des travaux scientifiques se fait essentiellement au travers de conférences et de comptes rendus écrits qui, afin d'être acceptés, doivent d'abord faire l'objet d'une critique attentive par un nombre restreint d'experts nommés par l'organisateur de la conférence ou le comité éditorial de la revue scientifique. La même évaluation a lieu en ce qui concerne les revues scientifiques des sciences humaines et sociales. Néanmoins, une part plus importante du travail en ces domaines échappe aux revues, étant donné que celui-ci peut utiliser d'autres supports, en particulier les livres.
+Certaines revues scientifiques ont poussé le système du comité de lecture jusqu'à inviter un très grand nombre voire l'ensemble des chercheurs du domaine à critiquer les articles qu'elles publient : c'est le commentaire ouvert aux pairs (anglais : open peer review). Seules les critiques jugées les plus intéressantes sont finalement publiées avec l'article original ainsi que, souvent, une réponse des auteurs à leurs critiques. C'est, par exemple, le cas de la revue Behavioral and Brain Sciences.
+L'apparition des systèmes de publications en libre accès a légèrement changé la donne en matière de diffusion scientifique. En effet, selon l'une des modalités associées à ce système, les auteurs peuvent déposer dans un répertoire en libre accès leurs prépublications, c'est-à-dire les manuscrits des articles qu'ils soumettent à des revues. Ceux-ci deviennent donc disponibles, du moins dans leur forme initiale, longtemps avant leur éventuelle publication. Un exemple de ce type de répertoire est arXiv, qui héberge des prépublications en physique, mathématiques et informatique, notamment. Précisons cependant qu'il existe quelques règles restreignant légèrement le dépôt dans arXiv : un article doit être soumis depuis une adresse électronique hébergée par une institution scientifique et un auteur publiant pour la première fois peut devoir faire endosser sa soumission par une personne ayant déjà soumis avec succès un article.
+
+
+== Fonctionnement ==
+Dans le cas d'une publication dans une revue scientifique, le manuscrit proposé par un ou plusieurs chercheurs est reçu par le directeur de la revue, ou rédacteur en chef. Ce dernier est généralement un chercheur réputé dans son domaine, qui assume bénévolement cette fonction. Ses tâches consistent principalement à choisir, en collaboration avec le comité éditorial, les membres du comité de lecture, et à assurer la communication entre les relecteurs et les auteurs de l'article.
+À la réception du manuscrit, le directeur décide, après une lecture rapide, si l'article est potentiellement publiable dans la revue. La pertinence de la question évoquée et l'intérêt des résultats pour les lecteurs de la revue sont évalués, en fonction des critères de publication propres à la revue. La proportion de manuscrits refusés dès cette première phase est très variable selon les revues ; ce pourcentage s'élève à 90 % pour des revues multidisciplinaires comme Nature ou Science selon leurs dires.
+Dans le cas où le directeur décide de poursuivre le processus, il contacte plusieurs (le plus souvent deux) spécialistes dont le profil correspond aux thèmes et aux techniques abordés dans l'article. Ces spécialistes disposent alors de quelques semaines pour lire le manuscrit de manière approfondie et rédiger un rapport livrant leur impression générale sur l'article, ainsi que leurs commentaires précis sur d'éventuelles erreurs ou imprécisions.
+Le directeur prend alors connaissance des rapports des membres du comité de lecture, et fait part aux auteurs de sa décision de publier ou non l'article. L'éditeur suit fréquemment l'avis des relecteurs, mais sa décision reste indépendante. En cas de doute, par exemple si les rapports sont manifestement contradictoires, le directeur peut faire appel à une troisième, voire une quatrième évaluation. Dans tous les cas, il transmet aux auteurs une lettre d'explications sur sa décision, ainsi qu'une copie des rapports. Outre l'acceptation et le rejet sans conditions, la décision peut être plus nuancée (acceptation sous réserve de corrections, ou invitation à soumettre une nouvelle version).
+Traditionnellement, les rapports sont anonymes, seul le nom du directeur étant connu des auteurs. De son côté, le nom des auteurs peut être connu ou non des relecteurs ; on parle alors d'évaluation à simple ou double insu, respectivement. Cependant, de plus en plus de revues encouragent une gestion transparente du processus, et autorisent, voire imposent, la divulgation des noms des membres du comité de lecture. Quelques-unes vont même jusqu'à rendre publics les rapports des relecteurs, anonymes ou non.
+
+
+== Critiques ==
+Une des critiques les plus courantes au sujet du processus d'évaluation par les pairs est qu'il est lent, et qu'il faut généralement plusieurs mois, voire plusieurs années, dans certains domaines, pour qu'un article finisse par être publié. En fait, une grande partie des communications, dans certains domaines comme l'astronomie et l'économie, se font avant l'évaluation par les pairs, au moyen de prépublications soumises sur des répertoires tels qu'arXiv. Certaines initiatives se développent pour organiser la revue par les pairs des prépublications, dans de multiples domaines, tels que Peer Community in.
+D'autres critiques portent sur l'aptitude réelle de l'évaluation par les pairs à garantir la qualité des articles. Un cas emblématique est celui du modèle de Tai, où l'auteure comme les relecteurs n'ont pas remarqué que les travaux prétendument originaux décrits dans l'article reproduisaient la méthode des trapèzes connue de tous les mathématiciens depuis l'époque babylonienne.
+Le chercheur Mario Biagioli a suggéré que l'évaluation des livres et articles encourageait la prudence et l'autocensure, à la manière de ce qui se passait au début de l'Europe moderne. Il montre comment le mécanisme de l'évaluation par les pairs est issu des rouages de la censure des livres, et comment il a rapidement été intégré à la production de la valeur académique, et se demande si cette méthode n'est pas aujourd'hui revenue à l'exercice d'une censure.
+D'autres efforts visant à réformer l’édition scientifique ont notamment porté sur l'idée de fonder les décisions et choix de publication uniquement sur la qualité technique d’un article et moins sur la notoriété de l'auteur ou du sujet, un projet notamment porté par la mégarevue PLOS One. Une alternative est le modèle « publier, réviser, curer » où la plupart des articles sont préimprimés et seuls les meilleurs sont évalués et publiés dans des revues (ex. : bioRxiv).
+En novembre 2026, une étude pilote a conclu qu'une évaluation scientifique séparant explicitement la qualité méthodologique (rigueur expérimentale, analyses, solidité des conclusions) de l'impact scientifique (importance et nouveauté) est jugée préférable à l'examen par les pairs traditionnel par une large majorité des auteurs et évaluateurs participants. Elle propose un modèle de publication dit Discovery Stack, indépendant des revues scientifiques, où les articles recevraient des scores standardisés de qualité et d'impact sans décision binaire d'acceptation ou de rejet, afin de réduire la dépendance au prestige des revues et au facteur d'impact. Les résultats suggèrent que la réputation des revues est davantage corrélée à l'impact perçu des articles qu'à leur qualité méthodologique réelle, ce qui, selon les auteurs, renforce l'intérêt d'évaluer ces deux dimensions/ séparément.
+
+
+== Formations dédiées ? ==
+Selon une évaluation récente, faite par Raj Kumar Pan de l'université Aalto de Finlande, le nombre d’articles scientifiques augmente de 4 % par an, et le nombre total de citations croît de 5,6 % par an, doit un doublement tous les 12 ans. Cette hausse exponentielle (probablement dopée par l'IAg) fait que la capacité de relecture de la communauté scientifique est dépassée.
+De nombreuses revues scientifiques prennent des mesures pour limiter le nombre d'article qu'elles reçoivent mensuellement, mais l'afflux reste important. Une tendance est que plutôt que de passer au crible de grands volumes de nouveaux articles, les chercheurs-évaluateurs optent pour des articles d’âge moyen qui ont déjà gagné une plus grande visibilité et plus de citations, au risque de ne pas publier des découvertes importantes.
+Selon Chiaranunt et Fan (2026), ce contexte rend la formation à l'évaluation par des pairs de plus en plus urgente et importante, mais cette compétence scientifique particulière est rarement enseignée de façon formelle dans les universités. Ce savoir s'acquiert souvent "sur le tas", via le mentorat et/ou l'expérience.
+En 2026, des initiatives, basées sur les prépublications, telles que PREreview, Preprint Club ou le club de lecture Bakar ImmunoX Initiative  de l'Université de Californie à San Francisco, permettent aux jeunes chercheurs de s'exercer à analyser, discuter et noter des manuscrits avant leur publication. 
+Cet exercice a aussi un intérêt pédagogique, car évaluer des prépublications, collaborativement avec d'autres pairs, peut aider à comprendre ce qu'est un bon article, et contribuer à former de futurs évaluateurs compétents, et parfois à identifier des travaux d'une qualité permettant une publication dans des revues scientifiques de premier plan.
+
+
+== Défaillances ==
+Le système est quelquefois contourné d'une façon qui nuit à l'intégrité scientifique. Ainsi en 2012, un chercheur sud-coréen, Moon Hyung-in, est accusé d'avoir publié un certain nombre d'articles en en rédigeant lui-même les critiques. Il soumettait ses manuscrits à des journaux qui acceptaient les experts suggérés par l'auteur ; il utilisait de faux noms et des adresses mail qu'il contrôlait pour proposer des critiques. 
+Un autre cas spectaculaire de truquage de l'examen par les pairs est révélé en mai 2013 par Ali Nayfeh, alors rédacteur en chef du Journal of Vibration and Control. L'enquête dévoile 130 faux reviewers. Finalement, 60 articles ont été trouvés comme présentant des preuves de falsification de l'examen par les pairs, d'implication dans le réseau de citation ou les deux. Peter Chen, ingénieur à l'époque à l'Université nationale d'éducation de Pingtung (NPUE) à Taïwan, était coauteur de pratiquement tous les articles en question.
+En 2022, la revue d'Elsevier rétracte une cinquantaine d'articles parce qu'ils ont tous été acceptés sur « l'avis positif d'un rapport d'examinateur illégitime ». 
+L'article sur la bactérie prétendument extraterrestre GFAJ-1 publié par Science en 2010 et rétracté en 2025 avait été évalué par des chercheurs majoritairement incompétents, selon l'enquête du journaliste scientifique de USA Today Dan Vergano qui a réussi à obtenir, à la suite d'une demande en vertu de la loi américaine d'accès à l'information, les documents clés concernant le processus éditorial.
+
+
+== Arrivée de relectures par l'IA ? ==
+En novembre 2024, James Zou s'inquiète de voir ChatGPT rapidement transformer la nature de l'« évaluation par les pairs » ; il note que dans les principaux médias d’informatique, jusqu’à 17 % des revues par les pairs sont déjà rédigées par l’intelligence artificielle. Si ces outils offrent une rapidité et une efficacité inédites, ils posent la question de la validité intellectuelle du travail (l'IA peut-elle vraiment vérifier la rigueur des travaux courants, et reconnaître les découvertes exceptionnelles), et du risque de réduire la relecture à un simple processus logistique. Zou estime qu'il est urgent de produire des directives claires pour cadrer ce type de démarches, « avant que les choses ne dégénèrent », pour éviter que l’amélioration de l’efficacité ne se fasse au détriment de la qualité scientifique. Dans un article publié dans la revue Nature, Helen Pearson rejoint les craintes de Zou, et se demande si l'IA peut réellement examiner la littérature scientifique et bien comprendre ce qu'elle signifie.
+En 2025, OpenRxiv, l'organisation à but non lucratif qui gère les dépôts bioRxiv et medRxiv, a annoncé en 2025 intégrer un agent de relecture basé sur l’intelligence artificielle. Cet IA agentique a été développé par la start-up q.e.d Science, basée à Tel Aviv. Il produit en moins de trente minutes un retour sur les manuscrits biomédicaux. il évalue leur originalité, d'éventuelles lacunes logiques, et il propose des pistes de correction.
+Peu après, un outil de détection (Pangram) a révélé que de nombreuses évaluations par les pairs soumises à la conférence ICLR 2026 avaient en fait été générées par une intelligence artificielle. Près de 75 800 rapports et 19 490 études ont été scannés par cet outil, qui a estimé que 21 % des relectures critiques étaient entièrement produites par des LLM, et que plus de la moitié présentaient des signes d’usage d’IA. 
+Ce travail a confirmé les soupçons de chercheurs ayant trouvé des incohérences ou retours vagues dans les analyses de leurs travaux. Les organisateurs de la conférence ICLR 2026 ont annoncé qu’ils recourraient désormais à des outils automatisés pour vérifier le respect des règles concernant l'usage de l'IA. 
+Cette affaire illustre les inquiétudes croissantes sur l’impact des modèles de langage dans le processus d’évaluation scientifique.
+Dans la revue Nature (2025), Giorgio F. Gilestro (neurobiologiste à l'Imperial College London) note que cette expérience a suscité un intérêt car le retour est bien plus rapide qu'avec les relecteurs habituels, et l'IA est a priori relativement neutre (sans conflits d'intérêts, a priori), mais elle inquiète aussi quant à la validité intellectuelle du processus. Les LLM peuvent certes vérifier les statistiques, détecter un plagiat et vérifier les sources et citations, libérant ainsi du temps pour les évaluations humaines des découvertes majeures, et une étude de 2024 a montré qu'ils pouvaient prédire ce que dirait un évaluateur humain moyen lors d'une relecture ; mais sont ils capables de remplir d'autres fonctions, essentielles, de l’évaluation par les pairs.
+
+
+== Notes et références ==
+
+
+=== Notes ===
+
+
+=== Références ===
+
+
+== Voir aussi ==
+
+
+=== Bibliographie ===
+Marcel Fournier, Yves Gingras, Creutzer Mathurin, « L'évaluation par les pairs et la définition légitime de la recherche », Actes de la recherche en sciences sociales, 74, 1988, p. 47-54. (En ligne)
+
+
+=== Articles connexes ===
+Bonnes pratiques de laboratoire
+Faculty of 1000
+Junk science
+Méthode scientifique
+Objectivité
+Recherche empirique
+Revue scientifique
+
+
+=== Liens externes ===
+« Peut-on réinventer le système de publication scientifique ? », La Science, CQFD, France Culture, 25 novembre 2026.
+(en) « Déclaration sur les bonnes pratiques en matière d'évaluation des chercheurs et des programmes de recherche par trois académies nationales - Académie des sciences, Leopoldina et Royal Society », sur Académie des sciences (consulté le 11 janvier 2018)
+ Portail des sciences   Portail de la recherche scientifique
