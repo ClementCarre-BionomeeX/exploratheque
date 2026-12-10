@@ -17,7 +17,7 @@ function labo(app, livre, o = {}) {
   const etat = { d: o.d ?? 300, theta: o.theta ?? 0, couches: o.couches ?? 1 };
   app.vider(); app.titre(o.titre || 'Le labo de la couche mince <span class="schema-ins">simulation</span>');
   const pastille = el('div', { style: { height: '90px', borderRadius: '12px', border: '2px solid var(--trait)' } });
-  const S = svg('svg', { class: 'graphe-ins', viewBox: '0 0 600 190' });
+  const S = svg('svg', { class: 'graphe-ins', viewBox: '0 0 600 200' });
   const bulle = svg('svg', { class: 'graphe-ins', viewBox: '0 0 600 120' });
   const texte = el('div', { class: 'etiquette' });
   const dessiner = () => {
@@ -31,7 +31,8 @@ function labo(app, livre, o = {}) {
     }
     S.append(svg('line', { x1: 20, x2: 585, y1: 160, y2: 160, stroke: '#555' }));
     for (let l = 400; l <= 700; l += 100) S.append(svg('text', { x: 20 + (l - 380) * 1.65, y: 178, 'text-anchor': 'middle', texte: `${l} nm` }));
-    S.append(svg('text', { x: 20, y: 14, texte: 'part de chaque couleur de la lumière renvoyée' }));
+    S.append(svg('text', { x: 20, y: 14, texte: '↑ part de chaque couleur de la lumière renvoyée' }));
+    S.append(svg('text', { x: 300, y: 196, 'text-anchor': 'middle', style: 'font-weight: 800', texte: 'couleur de la lumière → (longueur d\'onde, en nm)' }));
     // la bulle : l'épaisseur augmente de gauche à droite autour de la valeur choisie
     bulle.replaceChildren();
     for (let i = 0; i < 120; i++) {
@@ -45,7 +46,9 @@ function labo(app, livre, o = {}) {
   const cD = curseur('Épaisseur :', 50, 700, 5, etat.d, 'nm', (x) => { etat.d = x; dessiner(); });
   const cA = curseur('Angle de vue :', 0, 75, 1, etat.theta, '°', (x) => { etat.theta = x; dessiner(); });
   const cN = curseur('Couches empilées :', 1, 12, 1, etat.couches, '', (x) => { etat.couches = x; dessiner(); });
-  app.corps.append(pastille, cD.noeud, cA.noeud, ...(o.couchesVisibles ? [cN.noeud] : []), S, bulle, texte);
+  app.corps.append(pastille, cD.noeud, cA.noeud, ...(o.couchesVisibles ? [cN.noeud] : []), S,
+    el('div', { class: 'etiquette', html: '<b>Comment lire :</b> en bas, les couleurs de l\'arc-en-ciel, du violet (à gauche) au rouge (à droite). Plus une colonne est haute, plus la couche renvoie cette couleur : la couche prend la couleur des colonnes les plus hautes (le grand rectangle en haut).' }),
+    bulle, texte);
   app.labo = { etat, cD, cA, cN, regler(k, x) { const c = { d: cD, theta: cA, couches: cN }[k]; c.r.value = x; c.maj(); } };
   dessiner();
   app.info(`Indice de la couche : ${nombre(N_EAU, 2)} (l'eau : « à peu près 4 sur 3 » ${src('indiceEau')}). 1 nm = 1 millionième de millimètre.`);

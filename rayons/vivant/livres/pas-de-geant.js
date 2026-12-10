@@ -93,8 +93,11 @@ function oxygene(app) {
   };
   barre(30, auj, null, 'aujourd\'hui', '#5a9ad0');
   barre(80, a, b, 'Carbonifère (au plus haut)', '#2a6fb0');
-  S.append(svg('text', { x: 10, y: 150, texte: 'part d\'oxygène dans l\'air' }));
-  app.corps.append(S, el('div', { class: 'galerie-ins' }, photo('meganeura', 'Un fossile de <i>Meganeura monyi</i>'), photo('libellule', 'Une libellule d\'aujourd\'hui, pour comparer')));
+  for (let t = 0; t <= 30; t += 10) S.append(svg('line', { x1: 200 + t * 10, x2: 200 + t * 10, y1: 118, y2: 124, stroke: '#333' }), svg('text', { x: 200 + t * 10, y: 138, 'text-anchor': 'middle', texte: `${t} %` }));
+  S.append(svg('line', { x1: 200, x2: 520, y1: 118, y2: 118, stroke: '#333' }));
+  S.append(svg('text', { x: 10, y: 160, style: 'font-weight: 800', texte: 'part d\'oxygène dans l\'air (en %) →' }));
+  app.corps.append(S, el('div', { class: 'etiquette', html: '<b>Comment lire :</b> plus la barre est longue, plus l\'air contient d\'oxygène (sur 100 bulles d\'air, combien sont de l\'oxygène). La partie claire : la valeur a changé au cours du Carbonifère.' }),
+    el('div', { class: 'galerie-ins' }, photo('meganeura', 'Un fossile de <i>Meganeura monyi</i>'), photo('libellule', 'Une libellule d\'aujourd\'hui, pour comparer')));
 }
 
 export default {

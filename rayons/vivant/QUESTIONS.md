@@ -11,6 +11,20 @@
 
 # Questions du rayon Vivant (choix appliqués, à revoir)
 
+### Photos des stades et des bêtes nommées (2026-12-10)
+
+- **Œuf de hanneton** : pas de photo libre identifiée sur Commons. *Choix appliqué :* œuf d'*Oryctes nasicornis* (même famille, scarabéidés), dit « pas un hanneton » sous la photo.
+- **Œuf de lucane** : la seule photo est celle de la sous-espèce *Lucanus cervus akbesianus* ; c'est écrit sous la photo.
+- **Œufs du criquet pèlerin** : la photo de 1930 (Palestine) dit « probablement » *Schistocerca gregaria* : refusée. *Choix appliqué :* œufs de *Chorthippus brunneus* (autre criquet), dit sous la photo.
+- **Larve de goliath** (records, « Le bébé plus gros que ses parents ») : aucune photo libre trouvée ; une ligne le dit sous les géants.
+- **Cicindèle du record de vitesse** : l'espèce exacte n'est pas dans notre citation ; photo de *Cicindela chinensis* avec « pas forcément l'espèce du record ».
+- **Cercope** : la source dit « the froghopper » sans espèce ; photo du cercope des prés (*Philaenus spumarius*), présenté comme « un cercope ».
+- **Tortues de l'exemple de Lincoln-Petersen** : la source ne donne pas l'espèce ; photo d'*Emys orbicularis* avec « l'exemple ne dit pas quelle espèce ».
+- **Bêtes citées en passant, sans photo** (choix appliqué : pas de photo, ce ne sont que des comparaisons) : les crevettes (« cousin des crevettes », clé), les oiseaux (compter, bousier), les phoques et les humains (bousier, Voie lactée).
+- **Lucane et « Faire passer le temps »** : la durée de l'œuf du lucane est inconnue, donc on ne peut pas dire à quel stade il est ; aucune carte ne s'allume pour lui (l'info dit « ? »). Toucher une case de la frise allume quand même la carte.
+- **Saut de la puce dessiné** : hauteur record et longueur record sont deux sauts différents ; le schéma les met sur un seul arc (c'est écrit dessus).
+- **Graphique des 500 prairies** : axe des estimations borné à 450 (avec 40 et 40, une réponse au-delà est très rare et serait posée au bord). La « formule maligne » de Chapman est montrée en bonus, avec la source qui dit qu'elle est moins biaisée.
+
 ## Planche Champignons
 
 - **Ordre des livres sur l'étagère** : la mission veut « On ne goûte jamais » en premier ; je n'ai le droit de toucher qu'au

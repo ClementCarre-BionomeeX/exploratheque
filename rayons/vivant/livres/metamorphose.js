@@ -162,6 +162,7 @@ function montrerFrise(app, ids, o = {}) {
   app.zoneFrise.append(frise(app, ids, { zoom: app.zoom }));
   const legende = el('div', { class: 'rangee' }, ...['oeuf', 'larve', 'nymphe', 'adulte'].map((s) => el('span', { class: 'stade-ins', style: { background: COUL[s], color: s === 'adulte' || s === 'nymphe' ? '#fff' : '#2b2620' } }, NOMS[s])),
     el('span', { class: 'etiquette' }, 'partie hachurée : la durée varie ; « ? » : nos sources ne donnent pas de chiffre'));
+  app.corps.append(el('div', { class: 'etiquette', html: '<b>Comment lire :</b> chaque ligne est la vie d\'une espèce, de l\'œuf (à gauche) à la fin de l\'adulte (à droite). Plus une case est longue, plus ce stade dure : lis la durée sur l\'échelle du bas.' }));
   app.corps.append(legende);
   if (ids.length > 1) app.corps.append(el('div', { class: 'rangee' },
     el('button', { onclick: () => { app.zoom = !app.zoom; app.zoneFrise.replaceChildren(frise(app, ids, { zoom: app.zoom })); majCartes(app); } }, '🔍 Même échelle / zoom'),

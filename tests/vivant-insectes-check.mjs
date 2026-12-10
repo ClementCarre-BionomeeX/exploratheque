@@ -89,6 +89,20 @@ egal('tortues : 10 × 15 ÷ 5', Cp.petersen(...v('tortues')), 30);
   vrai('500 prairies : gros filets, médiane proche du vrai', Math.abs(grand.mediane - 200) < 15);
   const e = Cp.experience(50, 50, 10); egal('tout marqué → estimation exacte', e.estimation, 50);
 }
+// le graphique des 500 prairies et la formule de Chapman
+{
+  egal('10 × 10 ÷ 3 ≈ 33', Math.round(Cp.petersen(10, 10, 3)), 33);
+  egal('réponses possibles avec 10 et 10', Cp.reponsesPossibles(10, 10).map((x) => Math.round(x.estimation)).join(), '100,50,33,25,20');
+  egal('80 × 80 ÷ 32', Cp.petersen(80, 80, 32), 200); egal('80 × 80 ÷ 33 ≈ 194', Math.round(Cp.petersen(80, 80, 33)), 194);
+  egal('Chapman tortues = 28,3 (source)', Math.round(Cp.chapman(...v('tortues')) * 10) / 10, 28.3);
+  egal('Chapman tortues tronqué = fait chapmanTortues', Math.floor(Cp.chapman(...v('tortues'))), v('chapmanTortues'));
+  const p10 = Cp.serie(200, 10, 10, 500, 10010), p80 = Cp.serie(200, 80, 80, 500, 80080);
+  vrai('10 et 10 : aucune réponse ne peut atteindre 200', Math.max(...p10.est) <= 100);
+  egal('10 et 10 : jamais à moins de 20 % (simple)', p10.dans20, 0); egal('10 et 10 : jamais à moins de 20 % (Chapman)', p10.chapman.dans20, 0);
+  vrai('10 et 10 : souvent aucun marqué repris', p10.zero > 200);
+  vrai('80 et 80 : la plupart à moins de 20 %', p80.dans20 > 0.6 && p80.chapman.dans20 > 0.6);
+  egal('tous les « 0 repris » comptés', p10.zero + p10.est.length, 500);
+}
 egal('un quart : 4 × 400 000', 4 * v('especesColeopteres'), 1600000);
 const G = await L('pas-de-geant');
 { const a = G.agrandir(10); egal('× 10 : poids', a.poids, 1000); egal('× 10 : force', a.force, 100); egal('× 10 : charge', a.charge, 10); }
@@ -137,7 +151,8 @@ const EXPLIQUES = {
   'scarabee-loupe': { 2017: 'année de l\'article de Saito (fait saitoTransparent)' },
   metamorphose: Object.fromEntries(M.partLarve('hanneton').map((p) => [Math.round(p * 100), 'part de la vie en larve, calculée par partLarve'])),
   'records-insectes': { 30: 'exemple de calcul choisi', 34230: '30 × 1141', 33: 'voitures pour 30 kg (34230 ÷ 1042)', 20: 'bouton « 20 kg »', 50: 'bouton « 50 kg »', '1,80': 'bouton « adulte de 1,80 m »', '3,6': '1 m/s = 3,6 km/h' },
-  'compter-insectes': { 1600000: '4 × 400 000', 500: 'nombre de simulations', 200: 'prairie de la simulation', 80: 'bouton 80', 30: '10 × 3 tortues', 20: '« moins de 20 % »', 1: '' },
+  'compter-insectes': { 1600000: '4 × 400 000', 500: 'nombre de simulations', 200: 'prairie de la simulation', 80: 'bouton 80', 30: '10 × 3 tortues', 20: '« moins de 20 % »', 1: '',
+    100: '10 × 10 ÷ 1', 50: '10 × 10 ÷ 2', 33: '10 × 10 ÷ 3', 25: '10 × 10 ÷ 4', 32: 'exemple 80 × 80 ÷ 32', 194: '80 × 80 ÷ 33', 16: '15 + 1 (Chapman)', '28,3': 'Chapman tortues 11 × 16 ÷ 6 − 1' },
   'pas-de-geant': { 1000: '10 × 10 × 10', 100: '10 × 10', 20: 'curseur × 20', 400: '20 × 20', '1,5': '7,5 cm × 20', 27: '3 × 3 × 3', 9: '3 × 3', 359: 'arrondi de 358,86 (fait carbonifereDates)', 299: 'arrondi de 298,9 (fait carbonifereDates)' },
   'couleurs-insectes': { 250: 'bouton « 250 nm »', 450: 'bouton « 450 nm »', 60: 'bouton « 60° »', 10: 'bouton « 10 couches »' },
   'bousier-etoiles': { 80: 'objectif du jeu (80 %)', 12: 'bousiers simulés par ciel' },

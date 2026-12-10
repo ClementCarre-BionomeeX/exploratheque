@@ -101,3 +101,8 @@
 .texte .vignettes-ins .photo-ins { margin: 0; width: 132px; }
 .texte .vignettes-ins .photo-ins img { height: 84px; max-height: none; object-fit: cover; }
 .vignettes-ins figcaption { font-size: .78em; }
+
+/* ---------- Le graphique des 500 prairies : des carrés qui tombent et s'empilent ---------- */
+.histo-ins .colonne-ins { cursor: pointer; }
+.histo-ins .colonne-ins:hover rect:not([fill="transparent"]) { filter: brightness(1.15); }
+.histo-ins .tombe-ins { transition: transform .6s cubic-bezier(.45, 0, .9, .6); }

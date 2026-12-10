@@ -1286,5 +1286,27 @@
   "cite": "two pairs of long, transparent wings that move independently, and elongated abdomens",
   "url": "https://en.wikipedia.org/w/index.php?oldid=1390479740",
   "court": "Wikipédia en : Odonata"
+ },
+ "petersenBiais": {
+  "v": null,
+  "src": "wikipedia-en-mark-and-recapture.txt",
+  "cite": "The Lincoln–Petersen estimator is asymptotically unbiased as sample size approaches infinity, but is biased at small sample sizes.",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1347469800",
+  "court": "Wikipédia en : Mark and recapture"
+ },
+ "chapman": {
+  "v": null,
+  "src": "wikipedia-en-mark-and-recapture.txt",
+  "cite": "An alternative less biased estimator of population size is given by the Chapman estimator",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1347469800",
+  "court": "Wikipédia en : Mark and recapture"
+ },
+ "chapmanTortues": {
+  "v": 28,
+  "u": "tortues (estimation de Chapman, tronquée)",
+  "src": "wikipedia-en-mark-and-recapture.txt",
+  "cite": "Thus, the Chapman method estimates 28 turtles in the lake.",
+  "url": "https://en.wikipedia.org/w/index.php?oldid=1347469800",
+  "court": "Wikipédia en : Mark and recapture"
  }
 }

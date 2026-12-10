@@ -105,7 +105,8 @@ function experience(app, livre, cles = ['etoiles', 'voie', 'nuages']) {
     dessinerArene(S, runs.map((r) => ({ chemin: r.chemin })));
     grille.append(el('div', {}, S, el('p', { html: `<b>${CIELS[c].nom}</b><br>rectitude moyenne : ${nombre(res[c] * 100, 0)} %` })));
   }
-  app.corps.append(grille, el('div', { class: 'galerie-ins' }, photo('bousier-satyrus', '<i>Scarabaeus satyrus</i> (spécimen de collection)', { classe: 'petite' })));
+  app.corps.append(grille, el('div', { class: 'etiquette', html: '<b>Comment lire :</b> chaque rond est le sol vu d\'en haut ; chaque trait est le chemin d\'un bousier parti du centre. Des traits droits : les bousiers vont tout droit. Des gribouillis : ils sont perdus. La <b>rectitude</b> le dit en chiffres : 100 % = parfaitement droit.' }),
+    el('div', { class: 'galerie-ins' }, photo('bousier-satyrus', '<i>Scarabaeus satyrus</i> (spécimen de collection)', { classe: 'petite' })));
   livre.signaler('experience', res);
   app.experience = res;
 }

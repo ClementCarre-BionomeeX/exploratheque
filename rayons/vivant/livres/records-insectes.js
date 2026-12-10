@@ -66,7 +66,8 @@ function geants(app) {
     S.append(svg('line', { x1: x0 + c * 10 * k, x2: x0 + c * 10 * k, y1: yR, y2: yR - (c % 5 ? 5 : 10), stroke: '#333' }));
     if (c % 5 === 0) S.append(svg('text', { x: x0 + c * 10 * k, y: yR + 16, 'text-anchor': 'middle', texte: `${c} cm` }));
   }
-  app.corps.append(S, el('div', { class: 'galerie-ins' }, photo('titan', 'Titan (<i>Titanus giganteus</i>)', { classe: 'petite' }), photo('hercule', 'Scarabée hercule', { classe: 'petite' }), photo('goliath', 'Goliath', { classe: 'petite' }),
+  app.corps.append(S, el('div', { class: 'etiquette', html: '<b>Comment lire :</b> chaque barre a la longueur de la bête, à l\'échelle (toutes à la même échelle). Lis la longueur sur la règle en dessous, en centimètres.' }),
+    el('div', { class: 'galerie-ins' }, photo('titan', 'Titan (<i>Titanus giganteus</i>)', { classe: 'petite' }), photo('hercule', 'Scarabée hercule', { classe: 'petite' }), photo('goliath', 'Goliath', { classe: 'petite' }),
     photo('lucane', 'Lucane cerf-volant', { classe: 'petite' }), photo('cetoine', 'Cétoine dorée', { classe: 'petite' }), photo('coccinelle', 'Coccinelle à sept points', { classe: 'petite' })),
     el('p', { class: 'etiquette' }, 'Pas de photo de larve de goliath : nous n\'en avons pas trouvé sous licence libre sur Wikimedia Commons.'));
 }
