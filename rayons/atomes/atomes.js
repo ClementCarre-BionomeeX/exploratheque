@@ -115,8 +115,8 @@ export function texteValeur(prop, e) {
   return prop.prevu && prop.prevu(e) ? `${t} (prévu, jamais mesuré)` : t;
 }
 
-/** Légende d'une propriété */
-export function legende(prop) {
+/** Légende d'une propriété (elements : pour dire « ou moins / ou plus » quand des valeurs dépassent les bouts) */
+export function legende(prop, elements = null) {
   const boite = el('div', { class: 'at-legende' });
   const pastille = (fond, texte) => el('span', { class: 'at-leg' }, el('i', { style: { background: fond } }), texte);
   if (prop.categories) for (const [nom, c] of Object.entries(prop.categories)) boite.append(pastille(c, nom));
@@ -126,8 +126,17 @@ export function legende(prop) {
     const valeurs = Array.from({ length: n }, (_, i) => (prop.log
       ? 10 ** (Math.log10(prop.min) + (i / (n - 1)) * (Math.log10(prop.max) - Math.log10(prop.min)))
       : prop.min + (i / (n - 1)) * (prop.max - prop.min)));
-    boite.append(el('span', { class: 'at-degrade' }, ...valeurs.map((v) => el('span', { style: { background: couleur({ ...prop, valeur: () => v }, {}) } }, prop.format(v)))));
+    const connues = (elements || []).map((e) => prop.valeur(e)).filter((v) => v !== null && v !== undefined);
+    const dessous = connues.some((v) => v < prop.min), dessus = connues.some((v) => v > prop.max);
+    boite.append(el('span', { class: 'at-leg-texte' }, 'Couleur claire = petite valeur, couleur foncée = grande valeur.'));
+    if (prop.log) {
+      const pas = (prop.max / prop.min) ** (1 / (n - 1));
+      boite.append(el('span', { class: 'at-leg-texte at-leg-log', html: `⚠️ Règle étirée : chaque couleur vaut environ <b>${joli(pas)} fois plus</b> que celle d'avant (pas « un peu plus »). Sinon, presque tout le tableau aurait la même couleur.` }));
+    }
+    boite.append(el('span', { class: 'at-degrade' }, ...valeurs.map((v, i) => el('span', { style: { background: couleur({ ...prop, valeur: () => v }, {}) } },
+      prop.format(v), i === 0 && dessous ? ' ou moins' : i === n - 1 && dessus ? ' ou plus' : ''))));
   }
+  if (prop.prevu) boite.append(el('span', { class: 'at-leg' }, el('i', { class: 'at-leg-prevu' }, '?'), 'valeur prévue par le calcul, jamais mesurée'));
   boite.append(pastille('repeating-linear-gradient(45deg,#ddd 0 4px,#f6f6f6 4px 8px)', 'pas de valeur connue'));
   return boite;
 }

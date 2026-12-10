@@ -1,0 +1,27 @@
+/* Lire un graphique (rayons/graphiques/lecture.js) : axes gradués, aide « Comment lire », phrase de lecture */
+.avec-axe { position: relative; margin-left: var(--marge-axe, 2.9em); }
+.axe-grad { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgba(107, 96, 82, .32); pointer-events: none; z-index: 0; }
+.axe-grad.zero { border-top: 0; }
+.axe-grad > span { position: absolute; right: 100%; margin-right: .4em; transform: translateY(-50%); font-size: .72rem; font-weight: 800; color: var(--encre-douce); white-space: nowrap; line-height: 1; }
+.axe-titre { font-size: .8rem; font-weight: 800; color: var(--encre-douce); line-height: 1.2; }
+.axe-titre-y { margin: .25em 0 .3em; }
+.axe-titre-x { text-align: center; margin: -.2em 0 .2em; }
+.aide-lire { margin: .3em 0; background: #fffdf4; border: 2px solid var(--trait); border-radius: 10px; padding: 0 .6em; font-size: .93rem; }
+.aide-lire[open] { padding-bottom: .4em; border-color: var(--bois-clair); }
+.aide-lire summary { cursor: pointer; font-weight: 800; color: var(--bois-fonce); min-height: 40px; display: flex; align-items: center; list-style: none; }
+.aide-lire summary::-webkit-details-marker { display: none; }
+.aide-lire summary::after { content: "▸"; margin-left: .4em; }
+.aide-lire[open] summary::after { content: "▾"; }
+.aide-lire ol { margin: 0 0 .2em; padding-left: 1.4em; }
+.aide-lire li { margin: .15em 0; }
+.aide-apres { margin-top: .3em; }
+.lecture-phrase { min-height: 1.4em; margin: .25em 0; padding: .2em .55em; border-radius: 8px; background: var(--papier); font-size: .95rem; }
+.lecture-phrase:empty { background: transparent; }
+.echelle-x10-boite { max-width: 360px; margin: .3em 0; }
+.echelle-x10 { width: 100%; height: auto; display: block; }
+.echelle-x10 .ex-regle { stroke: var(--encre-douce); stroke-width: 2; }
+.echelle-x10 .ex-trait { stroke: var(--bois-fonce); stroke-width: 2; }
+.echelle-x10 .ex-titre { font-size: 11px; font-weight: 800; fill: var(--encre); font-family: var(--police-texte); }
+.echelle-x10 .ex-nb { font-size: 11px; font-weight: 700; fill: var(--encre-douce); font-family: var(--police-texte); }
+/* Une colonne impossible : jamais de barre, un petit « × » au pied */
+.col-impossible::after { content: "×"; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); font-weight: 800; color: var(--erreur); font-size: .85rem; line-height: 1; opacity: .8; }

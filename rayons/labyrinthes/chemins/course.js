@@ -9,6 +9,7 @@ import { creerDessin } from '../boite/dessin.js';
 import { CHERCHEURS, cheminPar } from './chercheurs.js';
 import { scene, FABRIQUES } from './labyrinthes.js';
 import { plateauEtDecor } from './vue.js';
+import { aideLecture, phraseLecture } from '../../graphiques/lecture.js';
 
 const TAILLES = [6, 10, 14];
 
@@ -68,15 +69,32 @@ export function creerCourse({ livre }) {
   const tableStats = el('div', { class: 'cc-stats' });
   const btnStats = el('button', { class: 'principal', onclick: () => lancerStats() }, '🎲 Lancer 200 fois');
   const infoStats = el('div', { class: 'cc-info' });
+  const lectureStats = phraseLecture();
+  const aideStats = aideLecture([
+    '<b>Une ligne par chercheur</b> (son icône et son nom à gauche).',
+    'La <b>barre</b> montre combien de cases il a <b>regardées</b>, en moyenne, sur les 200 labyrinthes. La barre entière (jusqu\'au bout) = <b>toutes</b> les cases du labyrinthe ; la règle en dessous compte les cases.',
+    '<b>Plus la barre est courte, mieux c\'est</b> : le chercheur a trouvé le fromage en fouillant moins.',
+    'Le nombre en gras = cette moyenne. Une moyenne peut avoir une virgule (par exemple 37,5) : c\'est normal, on a partagé le total des 200 courses en 200.',
+    'Dessous, en petit : combien de fois sur 200 il a trouvé <b>le plus court</b> chemin (et s\'il n\'a pas toujours trouvé la sortie).',
+    'Barres <b style="color:var(--accent)">bleues</b> : chercheurs qui ont la carte 🗺️. Barres <b style="color:var(--rose)">roses</b> : souris qui marchent à l\'aveugle 🐭.',
+    '<b>Touche une ligne</b> : une phrase la lit pour toi.',
+  ], { titre: 'Comment lire ces barres' });
   const partieStats = el('div', { class: 'cc-partie cache' },
-    el('div', { class: 'cc-reglages rangee' }, btnStats, infoStats), tableStats);
+    el('div', { class: 'cc-reglages rangee' }, btnStats, infoStats), tableStats, lectureStats, aideStats);
 
   // ---- Selon la fabrication ----
   const tableFab = el('div', { class: 'cc-stats cc-fab' });
   const btnFab = el('button', { class: 'principal', onclick: () => lancerFabriques() }, '🏭 Comparer les fabrications');
   const infoFab = el('div', { class: 'cc-info' });
+  const aideFab = aideLecture([
+    '<b>Une ligne par fabrication</b> (la méthode qui a construit les labyrinthes, à gauche).',
+    '<b>Une colonne par chercheur</b> : son icône est en haut (les noms sont écrits sous le tableau).',
+    'Dans chaque case : combien de cases ce chercheur a regardées, <b>en moyenne</b>, sur 40 labyrinthes de cette fabrication (sur 100 cases en tout).',
+    'Petit nombre = bon. La case <b style="color:var(--bon)">verte</b> est le meilleur chercheur de la ligne.',
+    'Lis une <b>colonne</b> de haut en bas pour voir si un chercheur est à l\'aise partout, ou seulement avec certaines fabrications.',
+  ], { titre: 'Comment lire ce tableau' });
   const partieFab = el('div', { class: 'cc-partie cache' },
-    el('div', { class: 'cc-reglages rangee' }, btnFab, infoFab), tableFab);
+    el('div', { class: 'cc-reglages rangee' }, btnFab, infoFab), tableFab, aideFab);
 
   const racine = el('div', { class: 'course' }, partieCourse, partieStats, partieFab);
 
@@ -139,12 +157,23 @@ export function creerCourse({ livre }) {
     if (livre) livre.signaler('arrivee');
   }
 
-  function barres(lignes, max) {
-    return lignes.map((l) => el('div', { class: `cc-ligne vue-${l.vue}` },
+  // Barres à l'échelle de TOUT le labyrinthe (barre entière = toutes les cases), avec une règle en cases dessous
+  function barres(lignes, totalCases) {
+    const phrase = (l) => `${l.icone} <b>${l.nom}</b> a regardé en moyenne <b>${arrondi(l.moyenne)}</b> cases sur ${totalCases} (${Math.round((100 * l.moyenne) / totalCases)} % du labyrinthe)`
+      + `${l.moyennePas !== null && l.moyennePas !== undefined ? `, en faisant ${arrondi(l.moyennePas)} pas` : ''}. `
+      + `Il a trouvé le plus court chemin ${l.court === l.n ? '<b>à chaque fois</b>' : `<b>${l.court}</b> fois sur ${l.n}`}${l.trouve < l.n ? `, et la sortie seulement ${l.trouve} fois sur ${l.n}` : ''}.`;
+    const pas = totalCases <= 40 ? 10 : totalCases <= 120 ? 25 : 50;
+    const traits = [];
+    for (let v = 0; v <= totalCases; v += pas) traits.push(v);
+    if (traits[traits.length - 1] !== totalCases) traits.push(totalCases);
+    const regle = el('div', { class: 'cc-ligne cc-regle', 'aria-hidden': 'true' }, el('span'),
+      el('span', { class: 'cc-graduations' }, ...traits.map((v) => el('span', { style: { left: `${(100 * v) / totalCases}%` } }, String(v)))),
+      el('span', {}, ''), el('small', {}, `cases regardées (sur ${totalCases})`));
+    return [...lignes.map((l) => el('div', { class: `cc-ligne vue-${l.vue}`, title: 'Touche pour lire', onclick: () => { lectureStats.innerHTML = phrase(l); } },
       el('span', { class: 'cc-qui' }, `${l.icone} ${l.nom}`),
-      el('span', { class: 'cc-barre' }, el('i', { style: `width:${Math.max(2, (100 * l.moyenne) / max)}%` })),
+      el('span', { class: 'cc-barre' }, el('i', { style: `width:${Math.max(1, (100 * l.moyenne) / totalCases)}%` })),
       el('b', {}, arrondi(l.moyenne)),
-      el('small', {}, l.court === l.n ? 'toujours le plus court' : `${l.trouve < l.n ? `trouve ${l.trouve}/${l.n}, ` : ''}plus court ${l.court}/${l.n}`)));
+      el('small', {}, l.court === l.n ? 'toujours le plus court' : `${l.trouve < l.n ? `trouve ${l.trouve}/${l.n}, ` : ''}plus court ${l.court}/${l.n}`))), regle];
   }
 
   async function lancerStats() {
@@ -152,8 +181,8 @@ export function creerCourse({ livre }) {
     btnStats.disabled = true;
     const n = 200;
     const st = await statistiques({ sorte, fabrique, taille, n, progres: (a, b) => { infoStats.textContent = `${a} / ${b}…`; } });
-    const max = Math.max(...st.map((x) => x.moyenne));
-    tableStats.replaceChildren(el('div', { class: 'cc-titre' }, `Moyenne des cases regardées, sur ${n} labyrinthes ${nomSorte()} ${taille} × ${taille}`), ...barres(st, max));
+    lectureStats.innerHTML = '';
+    tableStats.replaceChildren(el('div', { class: 'cc-titre' }, `Moyenne des cases regardées, sur ${n} labyrinthes ${nomSorte()} ${taille} × ${taille}`), ...barres(st, taille * taille));
     infoStats.textContent = `${n} labyrinthes`;
     btnStats.disabled = false;
     const meilleur = st.slice().sort((a, b) => a.moyenne - b.moyenne)[0];

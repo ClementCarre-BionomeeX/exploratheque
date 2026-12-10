@@ -51,12 +51,16 @@ export function texteComparaison(r, colonnes, lignes, fois = FOIS) {
   const ex = r['kruskal-exact']; const fi = r['kruskal-filtre']; const na = r.kruskal;
   const dire = (x, y, cle, mot) => {
     const e = ecart(x[cle], y[cle]);
-    if (Math.abs(e) < 3) return `pour les ${mot}, la différence est <b>trop petite</b> pour être sûre (le hasard pourrait la faire)`;
-    return `${un(x[cle].moyenne)} ${mot} contre ${un(y[cle].moyenne)} : <b>${e > 0 ? 'plus' : 'moins'}</b>, et l'écart est bien trop grand pour être un coup du hasard`;
+    const tremble = Math.hypot(x[cle].erreur, y[cle].erreur);
+    const diff = Math.abs(x[cle].moyenne - y[cle].moyenne);
+    if (Math.abs(e) < 3) return `pour les ${mot}, la différence (${un(diff)}) est <b>trop petite</b> pour être sûre : le hasard tremble déjà d'environ ${un(tremble)}, il pourrait la faire`;
+    return `${un(x[cle].moyenne)} ${mot} contre ${un(y[cle].moyenne)} : <b>${e > 0 ? 'plus' : 'moins'}</b>. L'écart (${un(diff)}) fait environ <b>${Math.round(Math.abs(e))} fois</b> le tremblement du hasard (${un(tremble)}) : bien trop grand pour être un coup du hasard`;
   };
   return `<p><b>${fois} labyrinthes ${colonnes} × ${lignes} par version</b> (les mêmes dés pour les trois) :</p>
     <table class="ab-comparaison"><thead><tr><th></th><th>🎲 tirages</th><th>utiles</th><th>culs-de-sac</th><th>bord</th></tr></thead><tbody>${lignesT}</tbody></table>
     <p>(la moyenne pour un labyrinthe ; « bord » = les passages le long du bord). Parfaits : <b>${parfaits} sur ${total}</b>.</p>
+    <p class="ab-lire"><b>Comment lire ce tableau</b> : une <b>ligne</b> par version. Chaque <b>colonne</b> est une mesure, en moyenne pour <b>un</b> labyrinthe : 🎲 tirages = combien de fois on a tiré au hasard ; utiles = les tirages qui ont vraiment cassé un mur ; culs-de-sac = les cases à une seule porte ; bord = les passages qui longent le bord.</p>
+    <p class="ab-lire"><b>Le tremblement du hasard</b> : refais 200 labyrinthes avec la même version, la moyenne bouge un peu. On calcule de combien elle bouge d'habitude. Si deux versions sont écartées de plus de <b>3 fois</b> ce tremblement, la différence est vraie : le hasard ne la ferait presque jamais.</p>
     <p>Filtré, comparé à Kruskal exact : ${dire(fi, ex, 'bord', 'passages le long du bord')} ; ${dire(fi, ex, 'culs', 'culs-de-sac')}.</p>
     <p>Naïf, comparé à Kruskal exact : ${dire(na, ex, 'bord', 'passages le long du bord')}.</p>`;
 }

@@ -27,11 +27,12 @@ export default {
 
     app.res = R66;
     app.grille = creerGrille(zoneGrille, {
-      deA: 6, deB: 6, regle: 'somme', titre: 'Toutes les façons de tomber : une case = un cas',
+      deA: 6, deB: 6, regle: 'somme', titre: 'Toutes les façons de tomber : une case = un cas', aideNoms: ['dé rouge', 'dé bleu'],
       surClic: ({ valeur }) => { app.choisir(valeur); livre.signaler('case', valeur); },
     });
     app.sim = creerSimulation(zoneSim, {
-      source: R66.source(), titre: 'Lancer les deux dés',
+      source: R66.source(), titre: 'Lancer les deux dés', axeX: 'somme des deux dés',
+      sujet: (v) => `La somme <b>${v}</b> est sortie`,
       pari: 'Ton pari : quelle somme sortira le plus souvent ?',
       surLancer: (i) => { app.grille.allumer(i.dernier.valeurs); livre.signaler('lancer', i); },
       surPari: (v) => livre.signaler('pari', v),
@@ -63,6 +64,9 @@ export default {
   actions: {
     lancer1(app) { app.sim.lancer(1); },
     lancer10000(app) { app.sim.lancer(10000); },
+    zero(app) { app.sim.remettre(); },
+    lancer10(app) { app.sim.lancer(10); },
+    lancer1000(app) { app.sim.lancer(1000); },
   },
 
   pages: [
@@ -73,13 +77,37 @@ export default {
         <p>On lance <b>deux dés à 6 faces</b> (un rouge et un bleu) et on <b>additionne</b> les deux nombres.</p>
         <p>La plus petite somme possible est <b>2</b> (1 + 1). La plus grande est <b>12</b> (6 + 6). Entre les deux, toutes les sommes sont possibles.</p>
         <p>Mais est-ce que toutes les sommes sortent <b>aussi souvent</b> ? Avant de chercher, fais un pari !</p>
-        <div class="encadre">🎯 Dans l'appli, <b>touche une colonne</b> du graphique : c'est ton pari pour « la somme qui sortira le plus souvent ».</div>
+        <p>Dans l'appli, en bas à droite, il y a un <b>graphique</b> avec <b>une colonne pour chaque somme possible</b> : 2, 3, 4… jusqu'à 12 (le numéro est écrit sous la colonne). Page suivante, on apprend à le lire.</p>
+        <div class="encadre">🎯 <b>Touche une colonne</b> du graphique : c'est ton pari pour « la somme qui sortira le plus souvent ».</div>
         <p data-quand="pari" class="cache">C'est noté ! Lance une fois les dés pour voir.</p>
         <button class="montre" data-action="lancer1">Lancer une fois</button>`,
       entree(app) { app.choisirDes(6, 6); app.sim.mettreCourses(1); },
       quand: {
         lancer(i, livre) {
           if (i.lancers === 1) livre.dire(`Les dés font <b>${i.dernier.valeurs.join(' + ')} = ${i.dernier.valeur}</b>. Un seul lancer ne dit pas grand-chose… Passe à la page suivante pour comprendre.`);
+        },
+      },
+    },
+    {
+      titre: 'Comment lire le graphique',
+      texte: `
+        <p>Ce graphique s'appelle un <span class="mot" data-def="Un graphique avec des barres côte à côte : chaque barre compte combien de fois quelque chose est arrivé.">diagramme en barres</span>. On va le remplir petit à petit.</p>
+        <ol>
+          <li>On vide tout : <button class="montre" data-action="zero">Remettre à zéro</button><br>Il n'y a encore <b>aucune barre pleine</b>. Les <b>contours pointillés</b>, eux, sont déjà là : on verra pourquoi à l'étape 4.</li>
+          <li>On lance <b>une fois</b> : <button class="montre" data-action="lancer1">Lancer une fois</button><br>Une <b>barre bleue</b> apparaît dans la colonne de la somme sortie. Sa hauteur vaut <b>1</b> : lis le nombre à gauche du graphique.</li>
+          <li>On lance <b>10 fois</b> : <button class="montre" data-action="lancer10">Lancer 10 fois</button><br>Chaque lancer fait monter <b>d'un cran</b> la barre de sa somme. Une barre haute = une somme sortie <b>souvent</b>. La règle à gauche s'appelle « <b>combien de fois</b> ».</li>
+          <li>Le <b>contour pointillé</b> de chaque colonne montre où la barre <b>devrait</b> arriver si le hasard était parfaitement juste. On le calcule (pages suivantes) : c'est la <b>chance exacte</b>.</li>
+          <li>On lance <b>1 000 fois</b> : <button class="montre" data-action="lancer1000">Lancer 1 000 fois</button><br>La règle de gauche change de nombres (elle va beaucoup plus haut), et les barres remplissent presque leurs contours.</li>
+          <li>👆 <b>Touche une colonne</b> : sous le graphique, une phrase te dit combien de fois elle est sortie, et combien on en attendait.</li>
+        </ol>
+        <p>Les colonnes vont de 2 à 12. Pas de colonne 1 ni 13 : avec deux dés, c'est <b>impossible</b> (le plus petit est 1 + 1 = 2, le plus grand 6 + 6 = 12).</p>
+        <p class="proba-note">Tu as oublié ? Le bouton « ❓ Comment lire ce graphique », sous le graphique, redit tout ça.</p>`,
+      entree(app) { app.choisirDes(6, 6); app.sim.mettreCourses(1); app.choisir(null); },
+      quand: {
+        lancer(i, livre) {
+          if (i.lancers === 1) livre.dire(`${i.dernier.valeurs.join(' + ')} = <b>${i.dernier.valeur}</b> : la colonne ${i.dernier.valeur} a maintenant une barre de hauteur <b>1</b>. Toutes les autres sont vides.`);
+          else if (i.lancers <= 20) livre.dire(`${i.lancers} lancers. En tête : <b>${i.enTete[0].join(', ')}</b>. Touche une colonne pour lire sa hauteur.`);
+          else livre.dire(`${i.lancers.toLocaleString('fr-FR')} lancers : regarde, les barres collent presque aux contours.`, 'bon');
         },
       },
     },

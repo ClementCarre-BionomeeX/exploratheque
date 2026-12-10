@@ -51,6 +51,9 @@ export default {
     app.sim = creerSimulation(zoneSim, {
       source: sourceAttente(6), titre: 'Beaucoup de parties', pari: 'Ton pari : combien de lancers faudra-t-il le plus souvent ?',
       moyenne: 6, courbe: true, unite: ['partie', 'parties', 'Première partie'], boutons: [1, 10, 100, 10000],
+      axeX: 'nombre de lancers qu\'il a fallu pour faire le plus grand nombre',
+      sujet: (k) => (k < 3 * app.de ? `Finir <b>pile au ${k === 1 ? '1er' : `${k}e`} lancer</b> est arrivé` : `Attendre <b>${3 * app.de} lancers ou plus</b> est arrivé`),
+      aide: ['La <b>dernière colonne</b> (avec un « + ») regroupe toutes les parties <b>plus longues</b> : 18+ veut dire « 18 lancers ou plus » avec un D6. Sans elle, il faudrait des colonnes à l\'infini, car une partie peut durer très longtemps (c\'est très rare, mais possible).'],
       surLancer: (i) => livre.signaler('partie', i),
       surPari: (v) => livre.signaler('pari', v),
     });
@@ -115,7 +118,8 @@ export default {
     {
       titre: 'Jouer quelques parties',
       texte: `
-        <p>Appuie sur <b>« Lancer le dé »</b> jusqu'à ce que le 6 sorte. Chaque partie terminée s'ajoute au graphique du bas : une barre de plus dans la colonne « nombre de lancers ».</p>
+        <p>Appuie sur <b>« Lancer le dé »</b> jusqu'à ce que le 6 sorte. Chaque partie terminée s'ajoute au graphique du bas.</p>
+        <p>Comment lire ce graphique : <b>une colonne par longueur de partie</b>. La colonne « 3 », c'est « les parties finies au 3e lancer ». Quand une partie finit en 3 lancers, la barre de la colonne 3 monte d'un cran : la règle de gauche dit <b>combien de parties</b> ont fini comme ça. La dernière colonne, « 18+ », range toutes les parties de 18 lancers ou plus.</p>
         <p>Joue 4 ou 5 parties. Est-ce que ça prend toujours le même nombre de lancers ?</p>
         <p data-quand="fini" class="cache">Tu vois : une partie peut finir en 1 lancer, une autre en 12 ! On ne peut <b>pas</b> prévoir une partie.</p>`,
       entree(app) { app.nouvellePartie(); },
@@ -151,6 +155,8 @@ export default {
       texte: (livre) => `
         <p>Jouons <b>10 000 parties</b> d'un coup. Sous le graphique, la <span class="mot" data-def="On additionne les nombres de lancers de toutes les parties, et on divise par le nombre de parties.">moyenne</span> des parties, et une <b>courbe</b> qui montre comment elle bouge.</p>
         <button class="montre" data-action="lancer10000">Jouer 10 000 parties</button>
+        <p>Comment lire la courbe : chaque point dit « après tant de parties, la moyenne vaut tant ». La hauteur = la moyenne ; de gauche à droite = de plus en plus de parties.</p>
+        <div class="encadre attention">La règle du bas de la courbe est <b>spéciale</b> : 1, 10, 100, 1 000, 10 000 sont espacés pareil. Chaque pas vers la droite <b>multiplie par 10</b> le nombre de parties. Sur une règle ordinaire, les 100 premières parties seraient tassées dans un coin minuscule à gauche. Le dessin dans « ❓ Comment lire ce graphique » compare les deux règles.</div>
         <p>Au début, la courbe fait des bonds (une partie de 15 lancers la fait sauter). Puis elle se calme et se colle au trait pointillé : <b>6</b>.</p>
         <p data-quand="partie" class="cache">${livre.lire('pariMoyenne', null) ? `Ton pari était « environ ${livre.lire('pariMoyenne')} » : ${livre.lire('pariMoyenne') === '6' ? 'bravo, c\'est ça !' : 'la bonne réponse est 6.'}` : 'La bonne réponse est 6.'}</p>
         <p>Essaie les <b>4 courses</b> : quatre courbes partent n'importe où, mais finissent toutes près de 6.</p>

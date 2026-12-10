@@ -68,7 +68,9 @@ export default {
       surClic: ({ a, b, valeur }) => livre.dire(`Ton ${a} contre son ${b} : ${valeur > 0 ? 'tu gagnes' : valeur < 0 ? 'l\'ordinateur gagne' : 'égalité'}.`),
     });
     app.sim = creerSimulation(zoneSim, {
-      source: duel(ROUGE, VERT).source(), titre: 'Duels', pari: 'Ton pari : qui gagnera le plus de duels ?',
+      source: duel(ROUGE, VERT).source(), titre: 'Duels', pari: 'Ton pari : qui gagnera le plus de duels ?', axeX: 'qui gagne le duel', unite: ['duel', 'duels', 'Premier duel'],
+      sujet: (v) => (v > 0 ? 'Tu as gagné' : v < 0 ? 'L\'ordinateur a gagné' : 'Il y a eu égalité'),
+      aide: ['Ici, il n\'y a que <b>trois colonnes</b> : l\'ordinateur gagne, égalité, tu gagnes. Avec ces dés, deux dés n\'ont jamais le même nombre : l\'<b>égalité est impossible</b>, sa colonne reste vide (×).'],
       surLancer: (i) => { app.grille.allumer(i.dernier.valeurs); livre.signaler('duel', i); },
       surPari: (v) => livre.signaler('pari', v),
     });
@@ -88,14 +90,15 @@ export default {
       const g = app.res.chance(1), p = app.res.chance(-1);
       resume.innerHTML = `<span>Toi : <b style="color:${app.de.couleur}">${app.de.nom}</b> — Ordi : <b style="color:${app.adv.couleur}">${app.adv.nom}</b></span>
         <span>Tu gagnes ${tc(g)} des duels, l'ordi ${tc(p)}.</span>`;
-      app.grille.changer({ deA: app.de.faces, deB: app.adv.faces, nomA: 'toi', nomB: 'ordi', titre: `Les 36 duels possibles : ${app.de.nom} (lignes) contre ${app.adv.nom} (colonnes). ✔ = tu gagnes.` });
+      app.grille.changer({ deA: app.de.faces, deB: app.adv.faces, nomA: 'toi', nomB: 'ordi', aideNoms: [`dé ${app.de.nom} (toi)`, `dé ${app.adv.nom} (ordi)`],
+        aideCouleurs: 'Dans chaque case : <b>✔</b> (vert) = ton dé est plus grand, tu gagnes ; <b>✘</b> (rose) = l\'ordinateur gagne ; <b>=</b> = égalité.', titre: `Les 36 duels possibles : ${app.de.nom} (lignes) contre ${app.adv.nom} (colonnes). ✔ = tu gagnes.` });
       app.sim.changerSource({
         ...app.res.source(),
         etiquette: (v) => (v > 0 ? `Toi (${app.de.nom})` : v < 0 ? `Ordi (${app.adv.nom})` : 'égalité'),
         afficherTirage: (t) => el('span', { class: 'sim-des' }, dessinDe(t.valeurs[0], app.de.faces), ' contre ', dessinDe(t.valeurs[1], app.adv.faces),
           el('span', { class: 'sim-egal' }, t.valeur > 0 ? ' → tu gagnes' : t.valeur < 0 ? ' → l\'ordi gagne' : ' → égalité')),
       }, { titre: `Duels : ${app.de.nom} contre ${app.adv.nom}` });
-      zoneCercle.innerHTML = `<div class="titre-appli">Qui bat qui ?</div>${cercle(jeu)}`;
+      zoneCercle.innerHTML = `<div class="titre-appli">Qui bat qui ?</div>${cercle(jeu)}<p class="proba-note">Comment lire : une <b>flèche</b> va du dé gagnant vers le dé qu'il bat le plus souvent. « bat 5/9 » veut dire qu'il gagne <b>5 duels sur 9</b>, en moyenne.</p>`;
     };
     app.regler();
     return app;
@@ -134,6 +137,7 @@ export default {
           <li>Ton 4 ne bat que les 3 du Vert (4 cases).</li>
           <li>Ton 2 ne bat rien.</li>
         </ul>
+        <p>Le graphique « Duels » a seulement <b>trois colonnes</b> : « l'ordi gagne », « égalité » et « tu gagnes ». Chaque duel joué fait monter d'un cran la barre du gagnant ; la règle de gauche dit <b>combien de duels</b> chacun a gagnés. La colonne « égalité » reste vide (×) : ces dés n'ont jamais de nombre en commun, l'égalité est impossible.</p>
         <p>Total : 16 cases pour toi, 20 pour l'ordinateur. Il gagne ${tc(duel(VERT, ROUGE).chance(1))} des duels.</p>
         <button class="montre" data-action="rouge">Montre-moi Rouge contre Vert</button>`,
       entree(app) { app.regler({ jeu: 'rond', toi: 0 }); },

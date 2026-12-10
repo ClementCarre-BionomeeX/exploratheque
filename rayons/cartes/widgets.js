@@ -7,6 +7,7 @@
 //   panneau, carteMini — petits morceaux d'affichage
 
 import { el, nombre, pourcent, simplifier } from '../../commun/outils.js';
+import { aideLecture, phraseLecture } from '../graphiques/lecture.js';
 import { PAQUET, FAMILLES, VALEURS, carteParId, brute, simple, phraseChance, ecartEnMots } from './jeu.js';
 
 /** Un encadré d'appli avec un titre */
@@ -228,15 +229,46 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
   const lignes = el('div', { class: 'series' });
   const dessin = el('div', { class: 'dernier-tirage' });
   const s = { element: racine, series: [], total: 0, mode, quandLot, tirer };
+  // Pour lire la jauge : légende dans le cadre, règle 0 % → 100 %, aide « Comment lire », phrase quand on touche une jauge
+  const lecture = phraseLecture();
+  let lue = null;
+  const legende = mode === 'chance' ? el('div', { class: 'legende-jauge', html: '<span><i class="simu"></i> violet = nos essais (la simulation)</span> <span><i class="exact"></i> trait vert = le calcul</span>' }) : null;
+  const aide = mode === 'chance' ? aideLecture([
+    'Chaque ligne a une <b>jauge</b>, comme une règle couchée : tout à gauche <b>0 %</b> (jamais), tout à droite <b>100 %</b> (à chaque fois), au milieu <b>50 %</b> (une fois sur deux).',
+    'La partie <b style="color:var(--violet)">violette</b> grandit avec les essais réussis (✔) : elle montre <b>quelle part</b> de nos essais a réussi.',
+    'Le <b style="color:var(--bon)">trait vert</b> ne bouge pas : c\'est la chance <b>calculée</b> en comptant les cartes. C\'est là que le violet devrait arriver si le hasard était parfaitement juste.',
+    'Avec <b>× 1</b> ou <b>× 10</b>, le violet saute partout. Avec <b>× 10 000</b>, il s\'arrête presque pile sur le trait vert.',
+    '<b>Touche une jauge</b> : une phrase te dit ses nombres.',
+  ]) : null;
 
   const boutons = el('div', { class: 'rangee boutons-sim' },
     ...[1, 10, 100, 10000].map((n) => el('button', { class: n === 1 ? 'principal' : '', onclick: () => s.lancer(n) }, `× ${nombre(n)}`)),
     el('button', { class: 'petit', onclick: () => s.reinit() }, '↺ Recommencer'));
-  racine.append(el('div', { class: 'titre-sim' }, titre), boutons, lignes, dessin);
+  const loupe = el('div', { class: 'loupe-jauge cache' });
+  racine.append(el('div', { class: 'titre-sim' }, titre), legende, loupe, boutons, lignes, dessin, lecture, aide);
+  // Échelle de la jauge : 100 % d'habitude ; une « loupe » (0 à 2 %, 0 à 5 %…) quand tout est minuscule
+  s.echelle = 1;
+  function choisirEchelle() {
+    const m = Math.max(0, ...s.series.map((o) => o.exact || 0));
+    s.echelle = mode !== 'chance' || m >= 0.1 || m <= 0 ? 1 : [0.01, 0.02, 0.05, 0.1, 0.2].find((e) => e >= 2 * m) || 1;
+    loupe.classList.toggle('cache', s.echelle === 1);
+    loupe.innerHTML = `🔍 <b>Loupe</b> : ici, la jauge va seulement de 0 à <b>${pourcent(s.echelle, 0)}</b> (et pas jusqu'à 100 %). Les chances sont si petites que, sur une jauge entière, on ne verrait presque rien.`;
+  }
+  const sansBalises = (h) => String(h).replace(/<[^>]*>/g, '');
+  function phrase(o) {
+    const nom = `« ${sansBalises(o.nom)} »`;
+    const calc = o.exactHTML || pourcent(o.exact, 2);
+    if (!o.essais) return `${nom} : pas encore d'essai, la jauge est vide. Le trait vert est à ${pourcent(o.exact, 2)} : c'est la chance calculée (${calc}).`;
+    const attendu = o.exact * o.essais;
+    return `${nom} : <b>${nombre(o.ok)}</b> réussite${o.ok > 1 ? 's' : ''} sur ${nombre(o.essais)} essai${o.essais > 1 ? 's' : ''}, soit <b>${pourcent(o.ok / o.essais, 2)}</b> (le bout du violet). `
+      + `Le calcul dit ${calc} : on en attendait environ <b>${nombre(attendu, attendu < 10 ? 1 : 0)}</b> (le trait vert).`;
+  }
+  function relire() { lecture.innerHTML = lue && s.series.includes(lue) ? phrase(lue) : ''; }
 
   function ligneSerie(serie) {
     const o = { ...serie, essais: 0, ok: 0, somme: 0, jetes: 0, derniers: [] };
     o.el = el('div', { class: 'serie' });
+    if (mode === 'chance') o.el.addEventListener('click', () => { lue = o; relire(); });
     return o;
   }
 
@@ -256,7 +288,8 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
     if (mode === 'chance') {
       o.el.innerHTML = `<div class="nom-serie">${o.nom}</div>`
         + `<div class="barre-sim" role="img" aria-label="simulé ${pourcent(sim)}, calculé ${pourcent(o.exact)}">`
-        + `<span class="rempli" style="width:${(sim * 100).toFixed(2)}%"></span><span class="repere" style="left:${(o.exact * 100).toFixed(2)}%"></span></div>`
+        + `<span class="rempli${sim > s.echelle ? ' deborde' : ''}" style="width:${(Math.min(1, sim / s.echelle) * 100).toFixed(2)}%"></span><span class="repere" style="left:${(Math.min(1, o.exact / s.echelle) * 100).toFixed(2)}%"></span></div>`
+        + `<div class="regle-jauge" aria-hidden="true">${[0, 0.25, 0.5, 0.75, 1].map((k) => `<span style="left:${k * 100}%">${nombre(k * s.echelle * 100, 2)} %</span>`).join('')}</div>`
         + `<div class="chiffres"><span><b>${nombre(o.ok)}</b> réussite${o.ok > 1 ? 's' : ''} sur <b>${nombre(o.essais)}</b> essai${o.essais > 1 ? 's' : ''}`
         + `${o.jetes ? ` <small>(+ ${nombre(o.jetes)} ${jetes})</small>` : ''}</span>`
         + `<span>simulé : <b>${o.essais ? pourcent(sim, 2) : '—'}</b></span><span>calculé : <b>${o.exactHTML || pourcent(o.exact, 2)}</b></span>`
@@ -273,7 +306,9 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
   }
 
   s.definir = (nouvelles) => {
+    lue = null;
     s.series = nouvelles.map(ligneSerie);
+    choisirEchelle();
     lignes.replaceChildren(...s.series.map((o) => o.el));
     s.reinit();
   };
@@ -281,6 +316,7 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
     for (const o of s.series) { o.essais = 0; o.ok = 0; o.somme = 0; o.carres = 0; o.jetes = 0; o.derniers = []; dessinerSerie(o); }
     s.total = 0;
     dessin.replaceChildren();
+    relire();
   };
   function noter(o, r) {
     if (r === null || r === undefined) { o.jetes++; o.derniers.push(null); return false; }
@@ -300,6 +336,7 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
       dernier = { t, verdicts };
     }
     for (const o of s.series) { o.derniers = o.derniers.slice(-10); dessinerSerie(o); }
+    relire();
     s.total += n;
     if (dernier && n <= 10) {
       const d = Array.isArray(dernier.t) ? dernier.t : [dernier.t];
@@ -335,6 +372,7 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
       o.derniers = o.derniers.slice(-10);
       dessinerSerie(o);
     }
+    relire();
     s.total += n;
     if (dernierDessin && n <= 10) {
       const { d, r } = dernierDessin;
@@ -345,6 +383,7 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
     } else if (n > 10) dessin.replaceChildren(el('span', { class: 'etiquette' }, `${nombre(n)} tirages d'un coup : trop vite pour les montrer !`));
     if (s.quandLot) s.quandLot(s, n);
   };
+  s.aide = aide;
   s.definir(series);
   return s;
 }

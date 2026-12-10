@@ -35,7 +35,7 @@ export default {
         app.propriete = p;
         livre.garder('propriete', p.id);
         t.colorier(p);
-        zoneLegende.replaceChildren(legende(p));
+        zoneLegende.replaceChildren(legende(p, ELEMENTS));
         for (const b of selecteur.children) b.classList.toggle('actif', b.dataset.prop === p.id);
         if (app.choisi) app.choisir(app.choisi);
         livre.signaler('propriete', p);
@@ -119,6 +119,8 @@ export default {
     {
       chapitre: 'Explorer', titre: 'Colorier le tableau',
       texte: `<p>Choisis une propriété au-dessus du tableau : chaque case prend une couleur selon sa valeur.</p>
+<p><b>Comment lire les couleurs</b> : sous le tableau, la <b>légende</b> dit ce que veut dire chaque couleur. Pour une température ou un poids, les couleurs vont du <b>clair</b> (petite valeur) au <b>foncé</b> (grande valeur). Les cases <b>hachurées</b> : personne ne connaît la valeur. Une case avec un <b>?</b> : la valeur est seulement prévue par le calcul. Touche une case pour lire sa valeur exacte.</p>
+<p>Pour l'électricité, la chaleur et la quantité dans la croûte terrestre, la légende est <b>étirée</b> : chaque couleur vaut beaucoup de fois plus que la précédente. La légende le dit.</p>
 <p>Essaie <b>Solide, liquide ou gaz à 20 °C</b> : combien de liquides trouves-tu ?</p>
 <button class="montre" data-action="etat">Montre-moi</button>
 <div data-quand="liquides" class="cache encadre retiens">Seulement deux liquides à 20 °C : le <b>brome</b> et le <b>mercure</b>.</div>`,

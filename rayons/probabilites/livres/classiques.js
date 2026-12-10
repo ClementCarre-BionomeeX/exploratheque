@@ -85,7 +85,16 @@ export default {
         <p>Dans les jeux, il y a deux façons célèbres de tirer un nombre autour de 10 :</p>
         <ul><li>lancer <b>un D20</b> (de 1 à 20) ;</li><li>lancer <b>trois D6</b> et les additionner, qu'on écrit <b>3D6</b> (de 3 à 18).</li></ul>
         <p>Les deux ont <b>la même moyenne</b> : ${moy('d20')} pour le D20 et ${moy('3d6')} pour 3D6. Alors, c'est pareil ?</p>
-        <p>Regarde le comparateur : le D20 est <b style="color:${COULEURS_SERIES[0]}">tout plat</b>, 3D6 fait une <b style="color:${COULEURS_SERIES[1]}">bosse</b> au milieu. Pas du tout pareil !</p>
+        <p>Pour comparer, l'appli dessine un <b>comparateur</b>. Comment le lire :</p>
+        <ol>
+          <li>Sous le graphique, les nombres de 1 à 20 : <b>une colonne par résultat</b>.</li>
+          <li>Dans chaque colonne, <b>deux barres</b> : la <b style="color:${COULEURS_SERIES[0]}">rouge</b> pour le D20, la <b style="color:${COULEURS_SERIES[1]}">bleue</b> pour 3D6 (les pastilles du haut le rappellent).</li>
+          <li>La <b>hauteur</b> d'une barre = la chance de ce résultat, lue sur la règle de gauche en % (« 5 % » = 5 fois sur 100 lancers). Ce sont des chances <b>exactes</b>, calculées : on ne lance rien.</li>
+          <li>Pas de barre bleue sous 3 et au-dessus de 18 : avec 3D6, c'est <b>impossible</b> (au moins 1 + 1 + 1 = 3, au plus 6 + 6 + 6 = 18).</li>
+          <li>👆 Touche une colonne : une phrase compare les deux chances.</li>
+        </ol>
+        <p class="proba-note">Plus bas, « Simuler » lance vraiment les dés : la barre pleine compte nos lancers, le contour pointillé montre la chance exacte. Rappel complet sous chaque graphique, dans « ❓ Comment lire ce graphique ».</p>
+        <p>Regarde : le D20 est <b style="color:${COULEURS_SERIES[0]}">tout plat</b>, 3D6 fait une <b style="color:${COULEURS_SERIES[1]}">bosse</b> au milieu. Pas du tout pareil !</p>
         <button class="montre" data-action="voir">Montre-moi D20 contre 3D6</button>`,
       entree(app) { app.montrer('d20-3d6'); },
       actions: { voir(app) { app.montrer('d20-3d6'); } },
@@ -182,7 +191,7 @@ export default {
         <p>Il y a 10 × 10 = 100 cas, et chaque nombre de 1 à 100 correspond à <b>exactement un</b> cas. Chaque nombre a donc ${tc(R.d100.chance(42))} : c'est un dé <span class="mot" data-def="Juste : tous les résultats ont exactement la même chance.">équitable</span>.</p>
         <div class="encadre attention">Et si on additionnait <b>dix D10</b> ? Ça va aussi de 10 à 100… mais ce n'est pas du tout pareil !</div>
         <button class="montre" data-action="voir">Montre-moi les deux</button>
-        <p>10D10 fait une bosse très serrée autour de 55. Même le 55, le plus fréquent, n'a que ${tc(R['10d10'].chance(55))}. Et faire 100 demande dix 10 à la fois : ${tc(R['10d10'].chance(100))}. Une chance sur dix milliards !</p>
+        <p>10D10 fait une bosse très serrée autour de 55. Vers 10 et vers 100, ses barres sont si fines qu'on les voit à peine : ce n'est pas impossible, c'est <b>minuscule</b> (touche la colonne 100 pour lire sa chance). Même le 55, le plus fréquent, n'a que ${tc(R['10d10'].chance(55))}. Et faire 100 demande dix 10 à la fois : ${tc(R['10d10'].chance(100))}. Une chance sur dix milliards !</p>
         <p>Pour le calculer, le moteur avance dé par dé au lieu d'écrire les 10 milliards de cas un par un.</p>`,
       entree(app) { app.montrer('d100', { valeur: 55 }); },
       actions: { voir(app) { app.montrer('d100', { valeur: 55, simuler: '10d10' }); } },

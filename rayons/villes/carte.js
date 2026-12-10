@@ -5,6 +5,7 @@
 //   creerFilm : « Regarder pas à pas » (Étape ▶, ◀, recommencer, lecture), le texte de chaque étape
 //   s'affiche dans la bulle de la page de gauche, et l'étape de la liste du texte s'allume.
 import { el } from '../../commun/outils.js';
+import { aideLecture } from '../graphiques/lecture.js';
 import { km, nomVille, dist } from './geo.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -30,13 +31,15 @@ export const couleurFamille = (k) => COULEURS[k % COULEURS.length];
  *   choisie     ville entourée      deplacables [villes] (on peut les faire glisser)
  *   angles      [{centre, vers: [villes]}]      regle {de: {x,y}, a: {x,y}, carres?}
  *   fond        'riviere' (Königsberg)          grille true/false
+ *   legende     HTML d'une légende écrite sous la carte (sinon : une légende déduite des badges, s'il y en a)
  */
 export function creerCarte({ largeur = 10, hauteur = 7, gestes }) {
   const marge = 0.75;
   const svg = s('svg', { class: 'carte-svg', role: 'img', 'aria-label': 'Carte des villes' });
   const fond = s('g'); const contenu = s('g');
   svg.append(fond, contenu);
-  const carte = { el: el('div', { class: 'carte-villes' }, svg), largeur, hauteur, scene: null };
+  const legende = el('div', { class: 'legende-carte' });
+  const carte = { el: el('div', { class: 'carte-villes' }, svg, legende), largeur, hauteur, scene: null };
 
   carte.taille = (L, H) => {
     carte.largeur = L; carte.hauteur = H;
@@ -54,6 +57,7 @@ export function creerCarte({ largeur = 10, hauteur = 7, gestes }) {
   carte.dessiner = (sc) => {
     carte.scene = sc;
     const V = sc.villes || [];
+    legende.innerHTML = sc.legende ?? legendeBadges(sc);
     contenu.replaceChildren();
     if (sc.fond === 'riviere') contenu.append(riviere(carte.largeur, carte.hauteur));
     if (sc.zones) for (const z of sc.zones) contenu.append(s('circle', { class: `zone ${z.ton || ''}`, cx: V[z.ville].x, cy: V[z.ville].y, r: z.r }));
@@ -215,6 +219,15 @@ function riviere(L, H) {
  * app.titre(t), app.info(html), app.carte, app.cote(noeud|html|null), app.boutons([{texte, action, classe, titre}]),
  * app.film (voir creerFilm), app.gestes = {ville, fil, point, deplacer}, app.reinit() (à appeler en entrant sur une page).
  */
+/** Légende par défaut : seulement pour les badges, dont le sens ne se devine pas */
+function legendeBadges(sc) {
+  const tons = new Set(Object.values(sc.badgeTons || {}));
+  const m = [];
+  if (tons.has('crayon') || tons.has('encre')) m.push('<span><i class="pastille-legende crayon"></i> nombre au crayon = distance trouvée pour l\'instant (elle peut encore baisser)</span>', '<span><i class="pastille-legende encre"></i> à l\'encre = distance la plus courte, sûre</span>');
+  if (tons.has('pair') || tons.has('impair')) m.push('<span>le nombre sur une ville = combien de routes en partent</span>', '<span><i class="pastille-legende impair"></i> impair</span>', '<span><i class="pastille-legende pair"></i> pair</span>');
+  return m.join(' ');
+}
+
 export function creerAppli(zone, livre, { largeur = 10, hauteur = 7 } = {}) {
   const app = { livre, gestes: {}, minuteries: new Set() };
   const gestes = {
@@ -228,7 +241,14 @@ export function creerAppli(zone, livre, { largeur = 10, hauteur = 7 } = {}) {
   const cote = el('div', { class: 'cote-villes cache' });
   const boutons = el('div', { class: 'rangee outils-villes' });
   app.film = creerFilm(livre, app);
-  zone.append(el('div', { class: 'appli-villes' }, titre, info, el('div', { class: 'corps-villes' }, app.carte.el, cote), app.film.el, boutons));
+  const aide = aideLecture([
+    'Les <b>ronds</b> sont les villes : leur lettre est écrite dedans.',
+    'Les <b>traits</b> entre les villes sont les fils (ou les routes). Le <b>nombre</b> écrit sur un trait, c\'est sa longueur, en kilomètres (km).',
+    'Le <b>quadrillage</b> sert de règle : chaque carreau fait <b>1 km</b> de côté (le petit trait « 1 km » en bas le rappelle).',
+    'Quand les villes ont des <b>couleurs</b>, même couleur = même <b>famille</b> : ces villes sont reliées entre elles, même par un détour.',
+    'Les autres couleurs (fils orange, verts, en tirets…) sont expliquées sous la carte ou dans le texte de la page.',
+  ], { titre: 'Comment lire la carte' });
+  zone.append(el('div', { class: 'appli-villes' }, titre, info, el('div', { class: 'corps-villes' }, app.carte.el, cote), app.film.el, boutons, aide));
   app.titre = (t) => { titre.innerHTML = t || ''; };
   app.info = (h) => { info.innerHTML = h || ''; };
   app.cote = (n) => {

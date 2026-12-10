@@ -603,7 +603,7 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
       ok(st.zBordFiltre > 4, `filtré : nettement plus de passages le long du bord que Kruskal exact (écart ${st.zBordFiltre.toFixed(1)} erreurs)`);
       ok(st.zBordNaif > 4, `naïf aussi (une case du bord a moins de voisins) (écart ${st.zBordNaif.toFixed(1)} erreurs)`);
       ok(st.zCulsFiltre > 3, `filtré : plus de culs-de-sac que Kruskal exact (écart ${st.zCulsFiltre.toFixed(1)} erreurs)`);
-      ok(!/passages le long du bord, la différence est <b>trop petite/.test(st.texte) && /bien trop grand pour être un coup du hasard/.test(st.texte), 'le texte de « Lancer 200 fois » dit ce que les calculs montrent');
+      ok(!/passages le long du bord, la différence \([^)]*\) est <b>trop petite/.test(st.texte) && /bien trop grand pour être un coup du hasard/.test(st.texte), 'le texte de « Lancer 200 fois » dit ce que les calculs montrent');
       await ctx.close();
 
       // Les pages, à trois tailles

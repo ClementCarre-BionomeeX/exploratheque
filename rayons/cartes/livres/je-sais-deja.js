@@ -43,8 +43,7 @@ export default {
       jeu: panneau('Devine la carte', app.jeu),
       grille: panneau(null, app.consigne, app.grille.element, app.fraction.element),
       pari: panneau('Parie d\'abord', app.pari.element),
-      sim: panneau(null, app.sim.element,
-        el('div', { class: 'legende-sim', html: '<i class="simu"></i> ce que donne la simulation &nbsp; <i class="exact"></i> ce que donne le calcul' })),
+      sim: panneau(null, app.sim.element),
     });
     app.dire = (t) => { app.consigne.innerHTML = t; };
     app.poserIndices = (ids) => {
@@ -239,7 +238,7 @@ export default {
       texte: `<p>Comment simuler « on sait que c'est une figure » ? Avec une idée toute simple :</p>
 <ol><li>on tire une carte au hasard ;</li><li>si ce n'est <b>pas</b> une figure, on la <b>jette</b> : ce tirage ne compte pas ;</li><li>sinon, on regarde si c'est un roi (ou un cœur).</li></ol>
 <p>Les tirages jetés sont nombreux : environ 10 sur 13 ! Mais ceux qui restent sont exactement les situations où l'indice est vrai.</p>
-<p>Lance la simulation. Le calcul dit : roi ${simple(4, 12)}, cœur ${simple(3, 12)}.</p>
+<p>Lance la simulation. Le calcul dit : roi ${simple(4, 12)}, cœur ${simple(3, 12)}.</p><p class="rappel-jauge">Rappel : chaque ligne a une <b>jauge</b> de 0 % (à gauche) à 100 % (à droite). Le <b style="color:var(--violet)">violet</b> = la part des essais <b>gardés</b> qui ont réussi (les tirages jetés ne comptent pas), le <b style="color:var(--bon)">trait vert</b> = le calcul. Touche une jauge pour lire ses nombres.</p>
 <p data-quand="beaucoup" class="cache">La simulation confirme : <b>sachant que c'est une figure</b>, le roi sort plus souvent que le cœur.</p>`,
       entree(app, livre) {
         app.vue.montrer('sim');

@@ -72,6 +72,11 @@
 .sim-col.en-tete .sim-etiq { text-decoration: underline 3px var(--couleur-course, var(--accent)); text-underline-offset: 3px; }
 .sim-etiq { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font-size: .78em; font-weight: 800; white-space: nowrap; padding: 0 .15em; margin-top: 2px; }
 .sim-graphe { margin-bottom: 1.5em; }
+.sim-course .axe-titre-x { margin-top: -.25em; }
+.sim-courses.n4 .sim-graphe { --marge-axe: 2.4em; }
+.sim-courses.n4 .axe-titre { font-size: .7rem; }
+.sim-col.lue .sim-barres { outline: 3px solid var(--bois-fonce); outline-offset: -1px; border-radius: 3px; }
+.sim-col .sim-barres { z-index: 1; }
 .sim-courses.n4 .sim-etiq { font-size: .68em; }
 .sim-tirage { display: flex; flex-wrap: wrap; align-items: center; gap: .2em; min-height: 2.6em; }
 .sim-courses.n4 .sim-tirage { font-size: .8em; min-height: 2.2em; }
@@ -115,9 +120,13 @@
 /* ---------- Escalier « au moins » ---------- */
 .escalier { display: flex; align-items: flex-end; gap: 2px; height: 140px; border-bottom: 2px solid var(--encre-douce); margin-bottom: 1.5em; }
 .escalier .marche { flex: 1 1 0; min-width: 0; height: 100%; position: relative; cursor: pointer; }
-.escalier .marche i { position: absolute; bottom: 0; left: 5%; right: 5%; background: var(--trait); border-radius: 3px 3px 0 0; }
-.escalier .marche.oui i { background: var(--bon); }
-.escalier .marche.ici i { background: var(--bois-fonce); }
+.escalier .marche { z-index: 1; }
+.escalier .marche i { position: absolute; bottom: 0; left: 5%; right: 5%; border-radius: 3px 3px 0 0; display: flex; flex-direction: column-reverse; overflow: hidden; }
+.escalier .marche i b { display: block; flex: 1 1 0; min-height: 0; background: #c9b48c; border-top: 1px solid #fffaf0; }
+.escalier .marche i b:nth-child(even) { background: #b59c70; }
+.escalier .marche.ici i b { background: var(--bon); }
+.escalier .marche.ici i b:nth-child(even) { background: #3fa56c; }
+.escalier .marche.ici span { background: var(--bon); color: #fff; border-radius: 5px; padding: 0 .2em; }
 .escalier .marche span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font-size: .75em; font-weight: 800; margin-top: 2px; }
 .curseur-seuil { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
 .curseur-seuil input[type="range"] { flex: 1; min-width: 180px; height: 40px; }
@@ -225,3 +234,10 @@
 .atelier-zoom { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
 .atelier-zoom button { min-height: 44px; min-width: 44px; padding: .1em .7em; display: inline-flex; align-items: center; gap: .3em; font-size: .95em; }
 .atelier-zoom button b { font-size: 1.4em; line-height: 1; }
+
+/* ---------- Lecture des graphiques (revue « enfant de 10 ans », 10/12) ---------- */
+.cmp-phrase { white-space: nowrap; }
+.cmp-phrase .pastille { display: inline-block; width: .8em; height: .8em; border-radius: 3px; margin-right: .2em; vertical-align: -1px; }
+.comparateur .cmp-col { z-index: 1; }
+.comparateur { --marge-axe: 3.4em; }
+.escalier { --marge-axe: 3.4em; }

@@ -47,8 +47,7 @@ export default {
       choix: panneau('Les deux conditions', app.choixA, app.choixB, app.choixOp),
       grille: panneau(null, app.grille.element, app.comptes, app.fraction.element, app.quiz),
       pari: panneau('Parie d\'abord', app.pari.element),
-      sim: panneau(null, app.sim.element,
-        el('div', { class: 'legende-sim', html: '<i class="simu"></i> ce que donne la simulation &nbsp; <i class="exact"></i> ce que donne le calcul' })),
+      sim: panneau(null, app.sim.element),
     });
 
     app.ensembles = () => {
@@ -278,7 +277,7 @@ export default {
       texte: `<p>Deux calculs s'affrontent :</p>
 <ul><li>le bon : 22 cartes sur 52, environ <b>42,3 %</b> ;</li><li>le piégé : 25 cartes sur 52, environ <b>48,1 %</b>.</li></ul>
 <p>La simulation, elle, ne fait pas de calcul : elle tire vraiment des cartes et regarde si c'est un cœur ou une figure. Elle va nous dire qui a raison.</p>
-<p>Les deux lignes à droite tirent les mêmes sortes de cartes ; seul le trait vert (le calcul) change.</p>
+<p>Les deux lignes à droite tirent les mêmes sortes de cartes ; seul le trait vert (le calcul) change.</p><p class="rappel-jauge">Rappel : chaque ligne a une <b>jauge</b> de 0 % (à gauche) à 100 % (à droite). Le <b style="color:var(--violet)">violet</b> = la part de nos essais réussis, le <b style="color:var(--bon)">trait vert</b> = le calcul. Touche une jauge pour lire ses nombres.</p>
 <p>Lance <b>× 10 000</b> plusieurs fois.</p>
 <p data-quand="beaucoup" class="cache">Le bon calcul est <b>presque collé</b> à la simulation, le calcul piégé reste <b>loin</b>. Le double compte est démasqué !</p>`,
       entree(app, livre) {

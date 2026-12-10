@@ -209,6 +209,7 @@ export class Resultat {
     return {
       valeurs: this.valeurs,
       proba: (v) => this.proba(v),
+      chance: (v) => this.chance(v),
       tirer: (h) => this.tirer(h),
       des: this.des,
       ...options,
