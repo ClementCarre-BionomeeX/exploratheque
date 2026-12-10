@@ -1,2 +1,71 @@
 /* Styles du rayon Faire de la science */
 :root { --rayon-science: #3d4f7a; }
+
+/* ===== Planche MODELES (mesurer, modeles, intuitions) — début ===== */
+.corps-sci { display: flex; flex-direction: column; gap: .6em; }
+.source-sci { font-size: .78em; font-weight: 700; text-decoration: none; vertical-align: super; }
+.q-sci { background: var(--papier); border-radius: 10px; padding: .45em .7em; }
+.grands-sci { display: flex; flex-wrap: wrap; gap: .4em; }
+.grands-sci > div { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .25em .6em; font-size: .85em; color: var(--encre-douce); font-weight: 700; display: flex; flex-direction: column; }
+.grands-sci b { font-family: var(--police-titre); font-size: 1.35em; color: var(--encre); }
+.boite-graphe-sci { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .4em .5em; }
+.graphe-sci { width: 100%; height: auto; display: block; font-family: var(--police-texte); }
+.graphe-sci .axe { stroke: #4a4036; stroke-width: 1.5; }
+.graphe-sci .grille { stroke: #e7dcc4; stroke-width: 1; }
+.graphe-sci .grad { font-size: 11px; font-weight: 700; fill: var(--encre-douce); }
+.graphe-sci .titre-axe { font-size: 12px; font-weight: 800; fill: var(--encre); }
+.graphe-sci .zone-toucher { fill: transparent; cursor: pointer; }
+.graphe-sci .col-sci.choisie .zone-toucher { fill: var(--accent-doux); }
+.jeton-sci { fill: #b07a48; stroke: #5e3a1f; stroke-width: .8; }
+.col-sci.choisie .jeton-sci { fill: var(--accent); stroke: #1d4c85; }
+.tombe-sci { animation: tombe-sci .35s ease-in; }
+@keyframes tombe-sci { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tombe-sci { animation: none; } }
+.marque-sci { stroke-width: 2.5; stroke-dasharray: 6 4; }
+.marque-sci.bleu, .barre-sci { stroke: var(--accent); }
+.marque-sci.vert, .vrai-sci { stroke: var(--bon); }
+.marque-sci.orange { stroke: var(--attention); }
+.etiquette-sci { font-size: 11px; font-weight: 800; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.etiquette-sci.bleu { fill: var(--accent); } .etiquette-sci.vert { fill: var(--bon); } .etiquette-sci.orange { fill: var(--attention); }
+.barre-sci { stroke-width: 4; stroke-linecap: round; }
+.vrai-sci { stroke-width: 3; stroke-dasharray: 6 4; }
+.point-gris { fill: #a39887; stroke: #5b5146; }
+.point-bleu { fill: var(--accent); stroke: #1d4c85; stroke-width: 2; }
+.dessin-sci { width: 100%; height: auto; display: block; max-width: 560px; }
+.regle-sci { fill: #f6e7b8; stroke: #a58a3e; stroke-width: 1.5; }
+.trait-regle { stroke: #4a4036; stroke-width: 1; }
+.crayon-sci { fill: #f2b632; stroke: #8a5a00; stroke-width: 1.2; }
+.mine-sci { fill: #f6d9a8; stroke: #8a5a00; }
+.gomme-sci { fill: #e88aa0; stroke: #8a3a50; }
+.lectures-sci { display: flex; flex-wrap: wrap; gap: .4em; }
+.lecture-sci, .jeton-liste { background: #fff; border: 2px solid var(--trait); border-radius: 8px; padding: .15em .5em; }
+.chrono-sci { display: grid; grid-template-columns: minmax(120px, 200px) 1fr; gap: .8em; align-items: start; }
+.chute-sci { max-height: 330px; }
+.sol-sci { stroke: #5e3a1f; stroke-width: 4; }
+.mesure-sci { stroke: var(--encre-douce); stroke-dasharray: 4 3; }
+.main-sci { fill: #e0b896; }
+.balle-sci { fill: var(--erreur); stroke: #7a2018; stroke-width: 2; }
+.chrono-commandes { display: flex; flex-direction: column; gap: .5em; }
+.ecran-chrono { font-family: var(--police-code); font-size: 2rem; font-weight: 800; background: #1f2a1f; color: #9cf59c; border-radius: 10px; padding: .1em .5em; text-align: center; }
+.ecran-chrono.grand { font-size: 2.6rem; }
+.gros-top { min-height: 64px; font-size: 1.4rem; min-width: 9em; }
+.mesures-sci { display: flex; flex-wrap: wrap; gap: .4em; }
+.mesure-btn.barree { text-decoration: line-through; background: var(--erreur-doux); border-color: var(--erreur); }
+.mesure-btn.pas-celle { opacity: .55; }
+.feu-sci { min-height: 140px; font-size: 1.5rem; width: 100%; color: #fff; border-width: 3px; }
+.feu-sci.rouge { background: #c0392b; border-color: #7a2018; }
+.feu-sci.vert { background: #1e9e4a; border-color: #0d5a28; }
+.feu-sci.orange { background: var(--attention); border-color: #8a5200; }
+.feu-sci.attente { background: #5a6a7a; border-color: #2c3b4a; }
+.feu-sci:hover:not(:disabled) { filter: brightness(1.08); }
+.feu-sci.rouge:hover, .feu-sci.vert:hover { background-color: inherit; }
+.boite-pari-sci { background: #efe3fa; border: 2px solid var(--violet); border-radius: var(--rayon); padding: .5em .7em; display: flex; flex-direction: column; gap: .4em; }
+.boite-pari-sci .q-sci { background: transparent; padding: 0; font-weight: 700; }
+.pari-sci[aria-pressed="true"] { background: var(--violet); color: #fff; border-color: #4f2f80; opacity: 1; }
+.figure-sci { margin: .4em 0; background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .4em; }
+.figure-sci img { max-width: 100%; max-height: 260px; display: block; margin: 0 auto; cursor: zoom-in; }
+.figure-sci figcaption { font-size: .88em; margin-top: .3em; }
+.figure-sci small { display: block; color: var(--encre-douce); font-size: .8em; }
+.texte .figure-sci img { max-height: 200px; }
+@media (max-width: 700px) { .chrono-sci { grid-template-columns: 1fr; } .chute-sci { max-height: 220px; } }
+/* ===== Planche MODELES — fin ===== */

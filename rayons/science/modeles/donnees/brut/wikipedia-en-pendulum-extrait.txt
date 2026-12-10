@@ -1,0 +1,31 @@
+Source : Wikipédia (en), « Pendulum », révision 1390221798 du 2026-12-08T03:50:23Z
+https://en.wikipedia.org/w/index.php?oldid=1390221798
+Licence : CC BY-SA 4.0 — extrait du wikitexte téléchargé le 2026-12-10
+
+If the amplitude is limited to small swings,<ref group = Note>A "small" swing is one in which the angle {{mvar|θ}} is small enough that {{math|sin(''θ'')}} can be approximated by {{mvar|θ}} when {{mvar|θ}} is measured in radians</ref>  the [[Frequency|period]] {{mvar|T}} of a simple pendulum, the time taken for a complete cycle, is:<ref>{{cite book
+ |last       = Halliday |first = David
+ |author2    = Robert Resnick
+ |author3    = Jearl Walker
+ |title      = Fundamentals of Physics, 5th Ed
+ |publisher  = John Wiley & Sons.
+ |year       = 1997
+ |location   = New York
+ |page       = [https://archive.org/details/fundamentalsofp000davi/page/381 381]
+ |url        = https://archive.org/details/fundamentalsofp000davi/page/381
+ |url-access = registration
+ |isbn       = 978-0-471-14854-8
+}}</ref>
+{{NumBlk||<math display="block">
+  T \approx 2\pi \sqrt\frac{L}{g} \qquad \qquad \qquad
+  \theta_0 \ll 1\text{ radian}
+</math>|{{EquationRef|1}}}}
+where <math>L</math> is the length of the pendulum and <math>g</math> is the local [[Gravitational acceleration|acceleration of gravity]].
+
+For small swings the period of swing is approximately the same for different size swings: that is, ''the period is independent of amplitude''. This property, called [[isochronism]], is the reason pendulums are so useful for timekeeping.<ref>{{cite book
+ | last = Cooper | first = Herbert J.
+ | title = Scientific Instruments
+ | publisher = Hutchinson's
+ | year = 2007
+ | location = New York
+ | page = 162
+ | url = 

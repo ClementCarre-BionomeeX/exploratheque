@@ -1,0 +1,269 @@
+Source : Wikipédia (en), « Logistic function », révision 1385413298 du 2026-11-13T04:55:55Z
+https://en.wikipedia.org/w/index.php?oldid=1385413298
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-10
+
+A logistic function or logistic curve is a common S-shaped curve (sigmoid curve) with the equation
+f(x)=L1+e−k(x−x0)
+where
+
+L is the carrying capacity, the supremum of the values of the function;
+k is the logistic growth rate, the steepness of the curve; and
+x0 is the x value of the function's midpoint.
+The logistic function has domain the real numbers, the limit as x tends to −∞ is 0, and the limit as x tends to +∞ is L.
+
+The exponential function with negated argument (e−x) is used to define the standard logistic function where L=1,k=1,x0=0, which has the equation
+f(x)=11+e−x
+and is sometimes simply called the sigmoid function. It is also sometimes called the expit, being the inverse function of the logit. 
+The logistic function finds applications in a range of fields, including biology (especially ecology), biomathematics, chemistry, demography, economics, geoscience, mathematical psychology, probability, sociology, political science, linguistics, statistics, and artificial neural networks. There are various generalizations, depending on the field.
+
+
+== History ==
+
+The logistic function was introduced in a series of three papers by Pierre François Verhulst between 1838 and 1847, who devised it as a model of population growth by adjusting the exponential growth model, under the guidance of Adolphe Quetelet. Verhulst first devised the function in the mid 1830s, publishing a brief note in 1838, then presented an expanded analysis and named the function in 1844 (published 1845); the third paper adjusted the correction term in his model of Belgian population growth.
+The initial stage of growth is approximately exponential (geometric); then, as saturation begins, the growth slows to linear (arithmetic), and at maturity, growth approaches the limit with an exponentially decaying gap, like the initial stage in reverse.
+Verhulst did not explain the choice of the term "logistic" (French: logistique), but it is presumably in contrast to the logarithmic curve, and by analogy with arithmetic and geometric. His growth model is preceded by a discussion of arithmetic growth and geometric growth (whose curve he calls a logarithmic curve, instead of the modern term exponential curve), and thus "logistic growth" is presumably named by analogy, logistic being from Ancient Greek: λογιστικός, romanized: logistikós, a traditional division of Greek mathematics. 
+As a word derived from ancient Greek mathematical terms,
+the name of this function is unrelated to the military and management term logistics, which is instead from French: logis "lodgings", though some believe the Greek term also influenced logistics; see Logistics § Origin for details.
+
+
+== Mathematical properties ==
+The standard logistic function is the logistic function with parameters k=1, x0=0, L=1, which yields
+f(x)=11+e−x=exex+1=ex/2ex/2+e−x/2.
+In practice, due to the nature of the exponential function e−x, it is often sufficient to compute the standard logistic function for x over a small range of real numbers, such as a range contained in [−6, +6], as it quickly converges very close to its saturation values of 0 and 1.
+
+
+=== Symmetries ===
+The logistic function has the symmetry property that
+1−f(x)=f(−x).
+This reflects that the growth from 0 when x is small is symmetric with the decay of the gap to the limit (1) when x is large.
+Further, x↦f(x)−1/2 is an odd function.
+The sum of the logistic function and its reflection about the vertical axis, f(−x), is
+11+e−x+11+e−(−x)=exex+1+1ex+1=1.
+The logistic function is thus rotationally symmetrical about the point (0, 1/2).
+
+
+=== Inverse function ===
+The logistic function is the inverse of the natural logit function
+logit⁡p=log⁡p1−p for 0<p<1
+and so converts the logarithm of odds into a probability.  
+
+The conversion from the log-likelihood ratio of two alternatives also takes the form of a logistic curve.
+
+
+=== Hyperbolic tangent ===
+The logistic function is an offset and scaled hyperbolic tangent function:
+f(x)=12+12tanh⁡(x2),
+or
+tanh⁡(x)=2f(2x)−1.
+This follows from
+tanh⁡(x)=ex−e−xex+e−x=ex⋅(1−e−2x)ex⋅(1+e−2x)=f(2x)−e−2x1+e−2x=f(2x)−e−2x+1−11+e−2x=2f(2x)−1.
+The hyperbolic-tangent relationship leads to another form for the logistic function's derivative:
+ddxf(x)=14sech2(x2),
+which ties the logistic function into the logistic distribution.
+Geometrically, the hyperbolic tangent function is the hyperbolic angle on the unit hyperbola x2−y2=1, which factors as (x+y)(x−y)=1, and thus has asymptotes the lines through the origin with slope ⁠−1⁠ and with slope ⁠1⁠, and vertex at ⁠(1,0)⁠ corresponding to the range and midpoint (⁠1⁠) of tanh. Analogously, the logistic function can be viewed as the hyperbolic angle on the hyperbola xy−y2=1, which factors as y(x−y)=1, and thus has asymptotes the lines through the origin with slope ⁠0⁠ and with slope ⁠1⁠, and vertex at ⁠(2,1)⁠, corresponding to the range and midpoint (⁠1/2⁠) of the logistic function.
+Parametrically, hyperbolic cosine and hyperbolic sine give coordinates on the unit hyperbola: ((et+e−t)/2,(et−e−t)/2), with quotient the hyperbolic tangent. Similarly, (et/2+e−t/2,et/2) parametrizes the hyperbola xy−y2=1, with quotient the logistic function. These correspond to linear transformations (and rescaling the parametrization) of the hyperbola xy=1, with parametrization (e−t,et): the parametrization of the hyperbola for the logistic function corresponds to t/2 and the linear transformation (1101), while the parametrization of the unit hyperbola (for the hyperbolic tangent) corresponds to the linear transformation 12(11−11).
+
+
+=== Derivative ===
+
+The standard logistic function has an easily calculated derivative. The derivative is known as the density of the logistic distribution:
+f(x)=11+e−x=ex1+ex,
+ddxf(x)=ex⋅(1+ex)−ex⋅ex(1+ex)2=ex(1+ex)2=ex1+ex⋅11+ex=ex1+ex(1+ex−ex1+ex)=ex1+ex(1−ex1+ex)=f(x)(1−f(x))from which all higher derivatives can be derived algebraically. For example, f″=(1−2f)(1−f)f.
+The logistic distribution is a location–scale family, which corresponds to parameters of the logistic function. If ⁠L=1⁠ is fixed, then the midpoint ⁠x0⁠ is the location and the slope ⁠k⁠ is the scale.
+
+
+=== Integral ===
+Conversely, its antiderivative can be computed by the substitution u=1+ex, since
+f(x)=ex1+ex=u′u,
+so (dropping the constant of integration)
+∫ex1+exdx=∫1udu=ln⁡u=ln⁡(1+ex).
+In artificial neural networks, this is known as the softplus function and (with scaling) is a smooth approximation of the ramp function, just as the logistic function (with scaling) is a smooth approximation of the Heaviside step function.
+
+
+=== Taylor series ===
+The standard logistic function is analytic on the whole real line since f:ℝ→ℝ, f(x)=11+e−x=h(g(x)) where g:ℝ→ℝ, g(x)=1+e−x and h:(0,∞)→(0,∞), h(x)=1x  are analytic on their domains, and the composition of analytic functions is again analytic.
+A formula for the nth derivative of the standard logistic function is
+dnfdxn=∑i=1n(∑j=1n(−1)i+j(ij)jn)e−ix(1+e−x)i+1 
+therefore its Taylor series about the point a is
+f(x)=f(a)+∑n=1∞∑i=1n(∑j=1n(−1)i+j(ij)jn)e−ia(1+e−a)i+1(x−a)nn!.
+
+
+=== Logistic differential equation ===
+The  unique standard logistic function is the solution of the simple first-order non-linear ordinary differential equation
+ddxf(x)=f(x)(1−f(x))
+with boundary condition f(0)=1/2. This equation is the continuous version of the logistic map. Note that the reciprocal logistic function is solution to a simple first-order linear ordinary differential equation.
+The qualitative behavior is easily understood in terms of the phase line: the derivative is 0 when the function is 1; and the derivative is positive for f between 0 and 1, and negative for f above 1 or less than 0 (though negative populations do not generally accord with a physical model). This yields an unstable equilibrium at 0 and a stable equilibrium at 1, and thus for any function value greater than 0 and less than 1, it grows to 1.
+The logistic equation is a special case of the Bernoulli differential equation and has the following solution:
+f(x)=exex+C.
+Choosing the constant of integration C=1 gives the other well known form of the definition of the logistic curve:
+f(x)=exex+1=11+e−x.
+More quantitatively, as can be seen from the analytical solution, the logistic curve shows early exponential growth for negative argument, which reaches to linear growth of slope 1/4 for an argument near 0, then approaches 1 with an exponentially decaying gap.
+The differential equation derived above is a special case of a general differential equation that only models the sigmoid function for x>0. In many modeling applications, the more general form 
+df(x)dx=kLf(x)(L−f(x)),f(0)=L1+ekx0 
+can be desirable. Its solution is the shifted and scaled sigmoid function Lσ(k(x−x0))=L1+e−k(x−x0).
+
+
+== Probabilistic interpretation ==
+
+When the capacity L=1, the value of the logistic function is in the range ⁠(0,1)⁠ and can be interpreted as a probability p. In more detail, p can be interpreted as the probability of one of two alternatives (the parameter of a Bernoulli distribution); the two alternatives are complementary, so the probability of the other alternative is q=1−p and p+q=1. The two alternatives are coded as 1 and 0, corresponding to the limiting values as x→±∞.
+In this interpretation the input x is the log-odds for the first alternative (relative to the second, measured in "logistic units" or logits), and so ⁠ex⁠ is the odds for the first alternative (relative to the second). Given odds for an event of O=O:1 (⁠O⁠ against 1), the probability is the ratio of "for" over "for plus against", O/(O+1). We see that the logistic function, ex/(ex+1)=1/(1+e−x)=p, is the probability of the first alternative.
+Conversely, x is the log-odds against the second alternative, ⁠−x⁠ is the log-odds for the second alternative, e−x is the odds for the second alternative, and e−x/(e−x+1)=1/(1+ex)=q=1−p is the probability of the second alternative.
+This can be framed more symmetrically in terms of two inputs, ⁠x0⁠ and ⁠x1⁠, which then generalizes naturally to more than two alternatives. Given two real number inputs, ⁠x0⁠ and ⁠x1⁠, interpreted as logits, their difference x1−x0 is the log-odds for option 1 (the log-odds against option 0), ex1−x0 is the odds,
+ex1−x0/(ex1−x0+1)=1/(1+e−(x1−x0))=ex1/(ex0+ex1) is the probability of option 1, and similarly ex0/(ex0+ex1) is the probability of option 0.
+This form immediately generalizes to more alternatives as the softmax function, which is a vector-valued function whose i-th coordinate is exi/∑i=0nexi.
+More subtly, the symmetric form emphasizes interpreting the input x as x1−x0 and thus relative to some reference point, implicitly to x0=0. Notably, the softmax function is invariant under adding a constant to all the logits xi, which corresponds to the difference xj−xi being the log-odds for option j against option i, but the individual logits xi not being log-odds on their own. Often one of the options is used as a reference ("pivot"), and its value fixed as 0, so the other logits are interpreted as odds versus this reference. This is generally done with the first alternative, hence the choice of numbering: x0=0, and then xi=xi−x0 is the log-odds for option i against option 0. Since e0=1, this yields the +1 term in many expressions for the logistic function and generalizations.
+
+
+== Generalizations ==
+In growth modeling, numerous generalizations exist, including the generalized logistic curve, the Gompertz function, the cumulative distribution function of the shifted Gompertz distribution, and the hyperbolastic function of type I.
+In statistics, where the logistic function is interpreted as the probability of one of two alternatives, the generalization to three or more alternatives is the softmax function, which is vector-valued, as it gives the probability of each alternative.
+
+
+== Applications ==
+
+
+=== In ecology: modeling population growth ===
+
+A typical application of the logistic equation is a common model of population growth (see also population dynamics), originally due to Pierre-François Verhulst in 1838, where the rate of reproduction is proportional to both the existing population and the amount of available resources, all else being equal. The Verhulst equation was published after Verhulst had read Thomas Malthus' An Essay on the Principle of Population, which describes the Malthusian growth model of simple (unconstrained) exponential growth. Verhulst derived his logistic equation to describe the self-limiting growth of a biological population. The equation was rediscovered in 1911 by A. G. McKendrick for the growth of bacteria in broth and experimentally tested using a technique for nonlinear parameter estimation. The equation is also sometimes called the Verhulst-Pearl equation following its rediscovery in 1920 by Raymond Pearl (1879–1940) and Lowell Reed (1888–1966) of the Johns Hopkins University. Another scientist, Alfred J. Lotka derived the equation again in 1925, calling it the law of population growth.
+Letting P represent population size (N is often used in ecology instead) and t represent time, this model is formalized by the differential equation:
+dPdt=rP(1−PK),
+where the constant r defines the growth rate and K is the carrying capacity.
+In the equation, the early, unimpeded growth rate is modeled by the first term +rP. The value of the rate r represents the proportional increase of the population P in one unit of time. Later, as the population grows, the modulus of the second term (which multiplied out is −rP2/K) becomes almost as large as the first, as some members of the population P interfere with each other by competing for some critical resource, such as food or living space. This antagonistic effect is called the bottleneck, and is modeled by the value of the parameter K. The competition diminishes the combined growth rate, until the value of P ceases to grow (this is called maturity of the population).
+The solution to the equation (with P0 being the initial population) is
+P(t)=KP0ertK+P0(ert−1)=K1+(K−P0P0)e−rt,
+where
+limt→∞P(t)=K,
+where K is the limiting value of P, the highest value that the population can reach given infinite time (or come close to reaching in finite time). The carrying capacity is asymptotically reached independently of the initial value P(0)>0, and also in the case that P(0)>K.
+In ecology, species are sometimes referred to as r-strategist or K-strategist depending upon the selective processes that have shaped their life history strategies.
+Choosing the variable dimensions so that n measures the population in units of carrying capacity, and τ measures time in units of 1/r, gives the dimensionless differential equation
+dndτ=n(1−n).
+
+
+==== Integral ====
+The antiderivative of the ecological form of the logistic function can be computed by the substitution u=K+P0(ert−1), since du=rP0ertdt
+∫KP0ertK+P0(ert−1)dt=∫Kr1udu=Krln⁡u+C=Krln⁡(K+P0(ert−1))+C
+
+
+==== Time-varying carrying capacity ====
+Since the environmental conditions influence the carrying capacity, as a consequence it can be time-varying, with K(t)>0, leading to the following mathematical model:
+dPdt=rP⋅(1−PK(t)).
+A particularly important case is that of carrying capacity that varies periodically with period T:
+K(t+T)=K(t).
+It can be shown that in such a case, independently from the initial value P(0)>0, P(t) will tend to a unique periodic solution P∗(t), whose period is T.
+A typical value of T is one year: In such case K(t) may reflect periodical variations of weather conditions.
+Another interesting generalization is to consider that the carrying capacity K(t) is a function of the population at an earlier time, capturing a delay in the way population modifies its environment. This leads to a logistic delay equation, which has a very rich behavior, with bistability in some parameter range, as well as a monotonic decay to zero, smooth exponential growth, punctuated unlimited growth (i.e., multiple S-shapes), punctuated growth or alternation to a stationary level, oscillatory approach to a stationary level, sustainable oscillations, finite-time singularities as well as finite-time death.
+
+
+=== In statistics and machine learning ===
+Logistic functions are used in several roles in statistics. For example, they are the cumulative distribution function of the logistic family of distributions, and they are, a bit simplified, used to model the chance a chess player has to beat their opponent in the Elo rating system. More specific examples now follow.
+
+
+==== Logistic regression ====
+
+Logistic functions are used in logistic regression to model how the probability p of an event may be affected by one or more explanatory variables: an example would be to have the model
+p=f(a+bx),
+where x is the explanatory variable, a and b are model parameters to be fitted, and f is the standard logistic function.
+Logistic regression and other log-linear models are also commonly used in machine learning. A generalisation of the logistic function to multiple inputs is the softmax activation function, used in multinomial logistic regression.
+Another application of the logistic function is in the Rasch model, used in item response theory. In particular, the Rasch model forms a basis for maximum likelihood estimation of the locations of objects or persons on a continuum, based on collections of categorical data, for example the abilities of persons on a continuum based on responses that have been categorized as correct and incorrect.
+
+
+==== Neural networks ====
+Logistic functions are often used in artificial neural networks to introduce nonlinearity in the model or to clamp signals to within a specified interval.  A popular neural net element computes a linear combination of its input signals, and applies a bounded logistic function as the activation function to the result; this model can be seen as a "smoothed" variant of the classical threshold neuron.
+A common choice for the activation or "squashing" functions, used to clip large magnitudes to keep the response of the neural network bounded, is
+g(h)=11+e−2βh,
+which is a logistic function.
+These relationships result in simplified implementations of artificial neural networks with artificial neurons. Practitioners caution that sigmoidal functions which are antisymmetric about the origin (e.g. the hyperbolic tangent) lead to faster convergence when training networks with backpropagation.
+The logistic function is itself the derivative of another proposed activation function, the softplus.
+
+
+=== In medicine: modeling of growth of tumors ===
+
+Another application of logistic curve is in medicine, where the logistic differential equation can be used to model the growth of tumors. This application can be considered an extension of the above-mentioned use in the framework of ecology (see also the Generalized logistic curve, allowing for more parameters). Denoting with X(t) the size of the tumor at time t, its dynamics are governed by
+X′=r(1−XK)X,
+which is of the type
+X′=F(X)X,F′(X)≤0,
+where F(X) is the proliferation rate of the tumor.
+If a course of chemotherapy is started with a log-kill effect, the equation may be revised to be
+X′=r(1−XK)X−c(t)X,
+where c(t) is the therapy-induced death rate. In the idealized case of very long therapy, c(t) can be modeled as a periodic function (of period T) or (in case of continuous infusion therapy) as a constant function, and one has that
+1T∫0Tc(t)dt>r→limt→+∞x(t)=0,
+i.e. if the average therapy-induced death rate is greater than the baseline proliferation rate, then there is the eradication of the disease. Of course, this is an oversimplified model of both the growth and the therapy. For example, it does not take into account the evolution of clonal resistance, or the side-effects of the therapy on the patient. These factors can result in the eventual failure of chemotherapy, or its discontinuation.
+
+
+=== In medicine: modeling of a pandemic ===
+
+A novel infectious pathogen to which a population has no immunity will generally spread exponentially in the early stages, while the supply of susceptible individuals is plentiful.  The SARS-CoV-2 virus that causes COVID-19 exhibited exponential growth early in the course of infection in several countries in early 2020. Factors including a lack of susceptible hosts (through the continued spread of infection until it passes the threshold for herd immunity) or reduction in the accessibility of potential hosts through physical distancing measures, may result in exponential-looking epidemic curves first linearizing (replicating the "logarithmic" to "logistic" transition first noted by Pierre-François Verhulst, as noted above) and then reaching a maximal limit.
+A logistic function, or related functions (e.g. the Gompertz function) are usually used in a descriptive or phenomenological manner because they fit well not only to the early exponential rise, but to the eventual levelling off of the pandemic as the population develops a herd immunity. This is in contrast to actual models of pandemics which attempt to formulate a description based on the dynamics of the pandemic (e.g. contact rates, incubation times, social distancing, etc.). Some simple models have been developed, however, which yield a logistic solution.
+
+
+==== Modeling early COVID-19 cases ====
+
+A generalized logistic function, also called the Richards growth curve, has been applied to model the early phase of the COVID-19 outbreak. The authors fit the generalized logistic function to the cumulative number of infected cases, here referred to as infection trajectory. There are different parameterizations of the generalized logistic function in the literature. One frequently used forms is
+f(t;θ1,θ2,θ3,ξ)=θ1[1+ξexp⁡(−θ2⋅(t−θ3))]1/ξ
+where θ1,θ2,θ3 are real numbers, and ξ is a positive real number. The flexibility of the curve f is due to the parameter ξ: (i) if ξ=1 then the curve reduces to the logistic function, and (ii) as ξ approaches zero, the curve converges to the Gompertz function. In epidemiological modeling, θ1, θ2, and θ3 represent the final epidemic size, infection rate, and lag phase, respectively. See the right panel for an example infection trajectory when (θ1,θ2,θ3) is set to (10000,0.2,40).
+
+One of the benefits of using a growth function such as the generalized logistic function in epidemiological modeling is its relatively easy application to the multilevel model framework, where information from different geographic regions can be pooled together.
+
+
+=== In chemistry: reaction models ===
+The concentration of reactants and products in autocatalytic reactions follow the logistic function.
+The degradation of Platinum group metal-free (PGM-free) oxygen reduction reaction (ORR) catalyst in fuel cell cathodes follows the logistic decay function, suggesting an autocatalytic degradation mechanism.
+
+
+=== In physics: Fermi–Dirac distribution ===
+The logistic function determines the statistical distribution of fermions over the energy states of a system in thermal equilibrium. In particular, it is the distribution of the probabilities that each possible energy level is occupied by a fermion, according to Fermi–Dirac statistics.
+
+
+=== In optics: mirage ===
+The logistic function also finds applications in optics, particularly in modelling phenomena such as mirages. Under certain conditions, such as the presence of a temperature or concentration gradient due to diffusion and balancing with gravity, logistic curve behaviours can emerge.
+A mirage, resulting from a temperature gradient that modifies the refractive index related to the density/concentration of the material over distance, can be modelled using a fluid with a refractive index gradient due to the concentration gradient. This mechanism can be equated to a limiting population growth model, where the concentrated region attempts to diffuse into the lower concentration region, while seeking equilibrium with gravity, thus yielding a logistic function curve.
+
+
+=== In material science: phase diagrams ===
+See Diffusion bonding.
+
+
+=== In linguistics: language change ===
+In linguistics, the logistic function can be used to model language change: an innovation that is at first marginal begins to spread more quickly with time, and then more slowly as it becomes more universally adopted.
+
+
+=== In agriculture: modeling crop response ===
+The logistic S-curve can be used for modeling the crop response to changes in growth factors. There are two types of response functions:  positive  and negative growth curves. For example, the crop yield may increase with increasing value of the growth factor up to a certain level (positive function), or it may decrease with increasing growth factor values (negative function owing to a negative growth factor), which situation requires an inverted S-curve.
+
+
+=== In economics and sociology: diffusion of innovations ===
+The logistic function can be used to illustrate the progress of the diffusion of an innovation through its life cycle.
+In The Laws of Imitation (1890), Gabriel Tarde describes the rise and spread of new ideas through imitative chains. In particular, Tarde identifies three main stages through which innovations spread: the first one corresponds to the difficult beginnings, during which the idea has to struggle within a hostile environment full of opposing habits and beliefs; the second one corresponds to the properly exponential take-off of the idea, with f(x)=2x; finally, the third stage is logarithmic, with f(x)=log⁡(x), and corresponds to the time when the impulse of the idea gradually slows down while, simultaneously new opponent ideas appear. The ensuing situation halts or stabilizes the progress of the innovation, which approaches an asymptote.
+In a sovereign state, the subnational units (constituent states or cities) may use loans to finance their projects. However, this funding source is usually subject to strict legal rules as well as to economy scarcity constraints, especially the resources the banks can lend (due to their equity or Basel limits). These restrictions, which represent a saturation level, along with an exponential rush in an economic competition for money, create a public finance diffusion of credit pleas and the aggregate national response is a sigmoid curve.
+Historically, when new products are introduced there is an intense amount of research and development which leads to dramatic improvements in quality and reductions in cost.  This leads to a period of rapid industry growth. Some of the more famous examples are: railroads, incandescent light bulbs, electrification, cars and air travel. Eventually, dramatic improvement and cost reduction opportunities are exhausted, the product or process are in widespread use with few remaining potential new customers, and markets become saturated.
+Logistic analysis was used in papers by several researchers at the International Institute of Applied Systems Analysis (IIASA). These papers deal with the diffusion of various innovations, infrastructures and energy source substitutions and the role of work in the economy as well as with the long economic cycle. Long economic cycles were investigated by Robert Ayres (1989). Cesare Marchetti published on long economic cycles and on diffusion of innovations. Arnulf Grübler's book (1990) gives a detailed account of the diffusion of infrastructures including canals, railroads, highways and airlines, showing that their diffusion followed logistic shaped curves.
+Carlota Perez used a logistic curve to illustrate the long (Kondratiev) business cycle with the following labels: beginning of a technological era as irruption, the ascent as frenzy, the rapid build out as synergy and the completion as maturity.
+
+
+=== Inflection Point Determination in Logistic Growth Regression ===
+Logistic growth regressions carry significant uncertainty when data is available only up to around the inflection point of the growth process. Under these conditions, estimating the height at which the inflection point will occur may have uncertainties comparable to the carrying capacity (K) of the system.
+A method to mitigate this uncertainty involves using the carrying capacity from a surrogate logistic growth process as a reference point. By incorporating this constraint, even if K is only an estimate within a factor of two, the regression is stabilized, which improves accuracy and reduces uncertainty in the prediction parameters. This approach can be applied in fields such as economics and biology, where analogous surrogate systems or populations are available to inform the analysis.
+
+
+=== Sequential analysis ===
+Link created an extension of Wald's theory of sequential analysis to a distribution-free accumulation of random variables until either a positive or negative bound is first equaled or exceeded. Link derives the probability of first equaling or exceeding the positive boundary as 1/(1+e−θA), the logistic function. This is the first proof that the logistic function may have a stochastic process as its basis. Link provides a century of examples of "logistic" experimental results and a newly derived relation between this probability and the time of absorption at the boundaries.
+
+
+== See also ==
+
+
+== Notes ==
+
+
+== References ==
+
+
+== External links ==
+
+L.J. Linacre, Why logistic ogive and not autocatalytic curve?, accessed 2009-09-12.
+https://web.archive.org/web/20060914155939/http://luna.cas.usf.edu/~mbrannic/files/regression/Logistic.html
+Weisstein, Eric W. "Sigmoid Function". MathWorld.
+Online experiments with JSXGraph
+Esses are everywhere.
+Seeing the s-curve in everything.
+Restricted Logarithmic Growth with Injection
