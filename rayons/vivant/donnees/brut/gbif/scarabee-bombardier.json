@@ -1,0 +1,23 @@
+{
+ "usageKey": 4474861,
+ "scientificName": "Brachinus crepitans (Linnaeus, 1758)",
+ "canonicalName": "Brachinus crepitans",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Arthropoda",
+ "order": "Coleoptera",
+ "family": "Carabidae",
+ "genus": "Brachinus",
+ "species": "Brachinus crepitans",
+ "kingdomKey": 1,
+ "phylumKey": 54,
+ "classKey": 216,
+ "orderKey": 1470,
+ "familyKey": 3792,
+ "genusKey": 1035293,
+ "speciesKey": 4474861,
+ "class": "Insecta"
+}

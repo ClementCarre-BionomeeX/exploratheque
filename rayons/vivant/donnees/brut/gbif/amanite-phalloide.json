@@ -1,0 +1,23 @@
+{
+ "usageKey": 5240325,
+ "scientificName": "Amanita phalloides (Vaill. ex Fr.) Link",
+ "canonicalName": "Amanita phalloides",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 97,
+ "matchType": "EXACT",
+ "kingdom": "Fungi",
+ "phylum": "Basidiomycota",
+ "order": "Agaricales",
+ "family": "Amanitaceae",
+ "genus": "Amanita",
+ "species": "Amanita phalloides",
+ "kingdomKey": 5,
+ "phylumKey": 34,
+ "classKey": 186,
+ "orderKey": 1499,
+ "familyKey": 4171,
+ "genusKey": 6005964,
+ "speciesKey": 5240325,
+ "class": "Agaricomycetes"
+}

@@ -1,0 +1,23 @@
+{
+ "usageKey": 1076779,
+ "scientificName": "Goliathus goliatus (Linnaeus, 1771)",
+ "canonicalName": "Goliathus goliatus",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Arthropoda",
+ "order": "Coleoptera",
+ "family": "Scarabaeidae",
+ "genus": "Goliathus",
+ "species": "Goliathus goliatus",
+ "kingdomKey": 1,
+ "phylumKey": 54,
+ "classKey": 216,
+ "orderKey": 1470,
+ "familyKey": 5840,
+ "genusKey": 1076778,
+ "speciesKey": 1076779,
+ "class": "Insecta"
+}

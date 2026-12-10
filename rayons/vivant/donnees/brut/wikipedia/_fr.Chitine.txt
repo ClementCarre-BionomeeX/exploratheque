@@ -1,0 +1,78 @@
+La chitine (prononciation : /ki.tin/) est une molécule de la famille des glucides et de formule (C8H13NO5)n. La chitine est un polysaccharide azoté issu de la polymérisation de N-acétylglucosamine, avec formation de liaisons osidiques du type β-1,4.
+La chitinisation est la formation de chitine.
+La chitine est le principal composant structurel de soutien des parois cellulaires des champignons, des exosquelettes d'arthropodes comme ceux des crustacés et des insectes, ou encore des becs de céphalopodes. La chitine est le polysaccharide aminé naturel le plus abondant. Sa production annuelle est comparable à celle de la cellulose. Avec une bonne biocompatibilité, biodégradabilité, non toxicité, activité antimicrobienne et faible immunogénicité, la chitine est un matériau de grande valeur pour les applications biomédicales.
+La chitine est un matériau résistant et souple (ou dur lorsqu'elle est associée à du carbonate de calcium). Elle est synthétisée par des glandes spéciales (glandes à chitines) de nombreuses espèces animales ou fongiques. Elle joue un rôle structural essentiel chez plusieurs taxons d'eucaryotes, notamment les champignons macroscopiques et levures, chez les mycorhizes et les lichens et chez les arthropodes. À ce titre, elle est considérée comme une des synapomorphies du groupe des Opisthochontes. Elle constitue notamment les cuticules externes des insectes et les carapaces des crustacés, ou encore dans la coquille de céphalopodes (Nautile par exemple) et de nombreux mollusques (c'est aussi un des composants de la nacre) et des pseudonacres qui constituent l'intérieur de certaines coquilles et les perles des huîtres perlières ou de la moule perlière d'eau douce. Chez les bivalves, elle est cependant présente en proportion très variable selon l'espèce. On la trouve aussi chez de nombreux micro-organismes, par exemple dans la cuticule qui protège les œufs de rotifères.
+
+
+== Étymologie ==
+La chitine a été découverte par le chimiste français Henri Braconnot (1780-1855), en 1811. Chitine vient du mot grec χιτών signifiant « tunique », par analogie entre la coquille des arthropodes et le vêtement. Le terme a été inventé par le chimiste français Auguste Odier.
+
+
+== Biochimie ==
+La chitine est blanche, souple, perméable à l'air et à l'eau.
+Ce n'est donc pas elle qui rend dure ni imperméable la cuticule des arthropodes, ni lui donne sa couleur.
+Historiquement, les scientifiques ont d'abord remarqué la présence de « substances amylacées » chez certains animaux puis ils ont constaté que la chitine semblait remplacer la cellulose (des végétaux) chez les champignons.
+La cellulose peut être découpée chimiquement en molécules de glucose par des réactifs spécifiques. La chitine peut de même être scindée en molécules de glucosamines avec des réactifs similaires car elle met en jeu le  même type de liaison que celui qui relie les groupes de glucoses dans la molécule de cellulose.
+Certains biologistes, dans les années 1930, en ont déduit qu'il devait exister une sorte de parallélisme physico-chimique entre ces deux molécules, voire pour leurs rôles fonctionnel dans les organismes.
+
+
+== Biosynthèse et rôle biologique ==
+La chitine est très commune dans le monde animal. C'est l'un des constituants de la cuticule des insectes, des araignées et des crustacés, elle a ainsi un rôle protecteur. Associée à du carbonate de calcium, elle  devient rigide et forme alors l'exosquelette des Crustacés.
+La chitine retrouvée dans la cuticule des Arthropodes est la chitine alpha dans laquelle les chaînes de chitine sont reliées de manière antiparallèle par des liaisons hydrogène. Chez les Brachiopodes, les Céphalopodes et les Annélides, on retrouve de la chitine bêta dans laquelle les chaînes de chitine sont cette fois reliées de manière parallèle par les liaisons hydrogène. La chitine gamma est plus rare, on la retrouve chez les Brachiopodes.
+Chez les champignons, la chitine est un constituant essentiel de la paroi latérale qui entoure et protège les cellules fongiques vis-à-vis de l'environnement. La chitine participerait notamment à la rigidité de la paroi fongique. Le polymère de chitine d'origine biologique est synthétisé avec la participation d'un enzyme dit « chitine synthase » (CHS), lequel peut être utilisé comme marqueur biologique de la biomasse fongique. Chez la levure du boulanger (Saccharomyces cerevisiae), plusieurs activités CHS synthétisent de la chitine à des localisations intracellulaires différentes et à des étapes particulières du bourgeonnement de ce champignon unicellulaire.
+La chitine est synthétisée par divers animaux unicellulaires ou métazoaires, surtout dans les groupes zoologiques de la lignée des Cœlomates Spiralia et principalement en milieu marin. Les crustacés marins semblent en être la première source.
+
+
+=== Productivité marine ===
+Dans les années 1980, des scientifiques ont cherché à estimer et comparer la quantité de chitine produite par le plancton de la baie de Calvi, en Corse, le krill  de l'arctique et de l'antarctique, une population de langoustes des côtes de l'Afrique du Sud, et « les communautés benthiques infralittorales à algues photophiles des côtes rocheuses de la Corse » ; curieusement pour chacune de ces situations écologiquement et géographiquement très différentes, la quantité a été estimée à peu près identique : environ 1 g de chitine par an et par mètre carré de substrat rocheux ou de surface d'océan.
+Si l'on extrapole ces chiffres, les crustacés produiraient à eux-seuls environ 2,3 milliards de tonnes de chitine par an dans les océans.
+
+
+== Écologie, cycle ==
+Notamment en mer, elle joue un rôle dans les cycles biogéochimiques du carbone et de l'azote.
+La chitine des champignons est facilement dégradée, mais la chitine polymérisée et associée à certains minéraux et métaux constitue un polymère très résistant, par exemple dans les coquilles de bivalves.
+Certaines enzymes (chitinases) du tractus digestif de certains prédateurs la digèrent (oiseaux et mammifères par exemple). Ces enzymes peuvent aussi être produites par la flore intestinale de l'hôte, par exemple par la flore intestinale bactérienne de l'escargot Helix pomatia qui peut ainsi digérer les champignons.
+Le fait de détecter de la chitine dans un organisme ne signifie pas toujours qu'il l'ait produite lui-même ; elle peut provenir de sa nourriture ou d'une flore intestinale (endoflore) qui en sécrète.
+La chitine des cadavres d'insectes ou crustacés est plus ou moins rapidement dégradée dans les écosystèmes, par des communautés de microorganismes et de bactéries.
+Les observations faites au microscope électronique montrent que certains polluants (métaux lourds tels que cadmium, cuivre, chrome, zinc et plomb) peuvent interférer avec la biosynthèse de la chitine et dégrader la nacre de bivalves (phénomène étudié chez l’anodonte du cygne de la famille des unionidae). Ceci pourrait laisser penser que certaines parasitoses affectant les huîtres et leurs coquilles pourraient être facilitées par une contamination des coquilles par certains métaux lourds (contamination effectivement constatée).
+
+
+== Utilisation ==
+En raison de ses qualités, cette molécule intéresse les industriels ; pour des usages actuels et attendus dans le futur. Cependant des recherches des années 2000 signalent également de possibles effets allergène qui pourraient avoir un impact négatif sur son usage dans les secteurs alimentaire, cosmétique et pharmaceutique.
+Ce composé organique étant généralement bien supporté par les tissus biologiques, il est utilisé en cosmétique et pour soigner des brûlures car il a des propriétés cicatrisantes.
+Il peut se présenter sous la forme d'une peau artificielle qui agit comme un tissu qui est appliqué sur la plaie et n'a pas besoin d'être renouvelé car il est biodégradé jusqu'à la formation d'un nouvel épiderme. Il peut être appliqué pour les pansements cornéens.
+En chirurgie, il est utilisé pour les fils chirurgicaux en raison de sa résistance et de sa flexibilité.
+La chitine est également utilisée comme adsorbant pour capter certains éléments (le cadmium en solution dans l'eau par exemple, plus ou moins bien selon le pH) ou filtrer les eaux usées : elle forme des chaînes ionisables qui permettent de fixer les éléments métalliques ou organiques en suspension (voir chitosan).
+Elle est aussi insérée dans l'alimentation industrielle en tant qu'auxiliaire technologique (notamment comme « agents de clarification/adjuvants de filtration » pour la « fabrication de jus » de fruit, ou comme « agents floculants »).
+La chitine peut être filée ou moulée, pure ou modifiée.
+La molécule de chitine est aussi utilisée dans les laboratoires comme support de culture cellulaire car elle confère au milieu des propriétés similaires à celles rencontrées in vivo.
+Le processus de biosynthèse de cette macromolécule par les insectes est la cible de certains pesticides chimiques dits inhibiteurs de la synthèse de la chitine, comme le flucycloxuron (andalin) ou le triflumuron (alsystine) notamment utilisés contre le moustique Culex pipiens ou le diflubenzuron, non sans risques d'effets secondaires sur des espèces non-cibles (crustacés aquatiques par exemple).
+Comme le collagène et la cellulose, la chitine pourrait intéresser le secteur des nanotechnologies et ceux qui cherchent à créer des membranes polymères piézoélectriques souples pour un usage biomédical car c'est un matériau légèrement piézoélectrique. Mais le collagène serait selon Camille Thevenot (2017) plus intéressant pour cela.
+
+
+== Quantités disponibles ==
+La chitine serait le second polymère le plus synthétisé dans le monde vivant derrière la cellulose.
+Sa production annuelle mondiale par les crustacés marins est estimée à 2,3 Gt (~1 g an−1 m−2) dont :
+
+90 % est imputée au zooplancton et au krill ;
+2 Mt/an aux grands décapodes (crabes et langoustes).
+On estime que 75 000 t/an de chitine pourraient être fournies par les captures de crustacés à l’échelle mondiale.
+
+
+== Notes et références ==
+
+
+== Voir aussi ==
+
+
+=== Bibliographie ===
+Jeanloz R. et Forchielli E. (1950), Recherches sur l'acide hyaluronique et les substances apparentées III. La détermination de la structure de la chitine par oxydation avec l'ion periodate, Helvetica Chimica Acta, 33(6), 1690-1697 (résumé).
+Bussers J.C. et Jeuniaux, C. (1974), Recherche de la chitine dans les productions métaplasmatiques de quelques ciliés, Protistologica, 10, 43-46.
+Jeuniaux C. (1964), Chitine libre et chitine masquée dans les structures squelettiques d'invertébrés, Archives internationales de physiologie.
+Quillet M. et Priou M.L. (1963), Sur la présence de la chitine dans les membranes de quelques Algues rouges : Céramiacées et Lomentariacées, Compt. Rend. Hebd. Séances Acad. Sci., 256, 2903-2905.
+
+
+=== Articles connexes ===
+Chitosane
+
+ Portail de la biologie   Portail de la chimie   Portail de l’entomologie

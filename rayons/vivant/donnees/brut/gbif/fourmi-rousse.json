@@ -1,0 +1,23 @@
+{
+ "usageKey": 1315132,
+ "scientificName": "Formica rufa Linnaeus, 1761",
+ "canonicalName": "Formica rufa",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Arthropoda",
+ "order": "Hymenoptera",
+ "family": "Formicidae",
+ "genus": "Formica",
+ "species": "Formica rufa",
+ "kingdomKey": 1,
+ "phylumKey": 54,
+ "classKey": 216,
+ "orderKey": 1457,
+ "familyKey": 4342,
+ "genusKey": 1314840,
+ "speciesKey": 1315132,
+ "class": "Insecta"
+}

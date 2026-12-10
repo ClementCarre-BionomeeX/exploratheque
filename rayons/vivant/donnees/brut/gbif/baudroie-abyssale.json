@@ -1,0 +1,21 @@
+{
+ "usageKey": 2414318,
+ "scientificName": "Melanocetus johnsonii Günther, 1864",
+ "canonicalName": "Melanocetus johnsonii",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Chordata",
+ "order": "Lophiiformes",
+ "family": "Melanocetidae",
+ "genus": "Melanocetus",
+ "species": "Melanocetus johnsonii",
+ "kingdomKey": 1,
+ "phylumKey": 44,
+ "orderKey": 1305,
+ "familyKey": 3877,
+ "genusKey": 2414302,
+ "speciesKey": 2414318
+}

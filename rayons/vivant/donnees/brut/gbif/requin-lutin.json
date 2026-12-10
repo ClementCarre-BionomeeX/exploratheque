@@ -1,0 +1,23 @@
+{
+ "usageKey": 2420637,
+ "scientificName": "Mitsukurina owstoni Jordan, 1898",
+ "canonicalName": "Mitsukurina owstoni",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Chordata",
+ "order": "Lamniformes",
+ "family": "Mitsukurinidae",
+ "genus": "Mitsukurina",
+ "species": "Mitsukurina owstoni",
+ "kingdomKey": 1,
+ "phylumKey": 44,
+ "classKey": 121,
+ "orderKey": 885,
+ "familyKey": 5886,
+ "genusKey": 2420636,
+ "speciesKey": 2420637,
+ "class": "Elasmobranchii"
+}

@@ -1,0 +1,23 @@
+{
+ "usageKey": 2329590,
+ "scientificName": "Riftia pachyptila Jones, 1981",
+ "canonicalName": "Riftia pachyptila",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Annelida",
+ "order": "Sabellida",
+ "family": "Siboglinidae",
+ "genus": "Riftia",
+ "species": "Riftia pachyptila",
+ "kingdomKey": 1,
+ "phylumKey": 42,
+ "classKey": 256,
+ "orderKey": 1080,
+ "familyKey": 5854277,
+ "genusKey": 2329589,
+ "speciesKey": 2329590,
+ "class": "Polychaeta"
+}

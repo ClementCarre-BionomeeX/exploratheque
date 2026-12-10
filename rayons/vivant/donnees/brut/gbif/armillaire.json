@@ -1,0 +1,23 @@
+{
+ "usageKey": 2536899,
+ "scientificName": "Armillaria ostoyae (Romagn.) Herink",
+ "canonicalName": "Armillaria ostoyae",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Fungi",
+ "phylum": "Basidiomycota",
+ "order": "Agaricales",
+ "family": "Physalacriaceae",
+ "genus": "Armillaria",
+ "species": "Armillaria ostoyae",
+ "kingdomKey": 5,
+ "phylumKey": 34,
+ "classKey": 186,
+ "orderKey": 1499,
+ "familyKey": 4182,
+ "genusKey": 2526021,
+ "speciesKey": 2536899,
+ "class": "Agaricomycetes"
+}

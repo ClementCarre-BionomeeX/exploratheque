@@ -1,0 +1,23 @@
+{
+ "usageKey": 1074504,
+ "scientificName": "Dynastes hercules (Linnaeus, 1758)",
+ "canonicalName": "Dynastes hercules",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Arthropoda",
+ "order": "Coleoptera",
+ "family": "Scarabaeidae",
+ "genus": "Dynastes",
+ "species": "Dynastes hercules",
+ "kingdomKey": 1,
+ "phylumKey": 54,
+ "classKey": 216,
+ "orderKey": 1470,
+ "familyKey": 5840,
+ "genusKey": 9555578,
+ "speciesKey": 1074504,
+ "class": "Insecta"
+}

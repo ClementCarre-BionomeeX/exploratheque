@@ -1,0 +1,23 @@
+{
+ "usageKey": 5177166,
+ "scientificName": "Bathynomus giganteus A.Milne-Edwards, 1879",
+ "canonicalName": "Bathynomus giganteus",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Arthropoda",
+ "order": "Isopoda",
+ "family": "Cirolanidae",
+ "genus": "Bathynomus",
+ "species": "Bathynomus giganteus",
+ "kingdomKey": 1,
+ "phylumKey": 54,
+ "classKey": 229,
+ "orderKey": 643,
+ "familyKey": 5347,
+ "genusKey": 2212977,
+ "speciesKey": 5177166,
+ "class": "Malacostraca"
+}

@@ -1,0 +1,158 @@
+Un arbre phylogénétique est un arbre schématique qui montre les relations de parenté entre des groupes d'êtres vivants. Chacun des nœuds de l'arbre représente l'ancêtre commun de ses descendants ; le nom qu'il porte est celui du clade formé des groupes frères qui lui appartiennent, non celui de l'ancêtre qui reste impossible à déterminer. L'arbre peut être enraciné ou pas, selon qu'on est parvenu à identifier l'ancêtre commun à toutes les feuilles. Charles Darwin fut un des premiers scientifiques à proposer une histoire des espèces représentée sous la forme d'un arbre.
+Les arbres phylogénétiques actuels prennent la forme de cladogrammes, schémas minimisant les transformations (principe de parcimonie) de telle façon que les synapomorphies soient significatives de liens phylogénétiques entre organismes, liens conçus sous la forme d'hypothèses testables.
+Les arbres phylogénétiques ne considèrent ni les transferts horizontaux ni les hybridations, et un nouveau modèle se développe en phylogénie, celui de graphe ou réseau phylogénétique qui permet de les prendre en compte, ainsi que les recombinaisons.
+
+
+== Historique ==
+Charles Darwin pensait que la phylogénie, c'est-à-dire l'étude de l'évolution des organismes vivants en vue d'établir leur parenté, pouvait être représentée sous la forme d'un arbre de vie, ou arbre évolutif. Le concept d'une organisation du monde et de ses habitants remonte à bien plus longtemps. Déjà dans la Scala naturæ ou la « grande chaîne de la vie », le monde est composé d'un grand nombre de liens hiérarchiques, des éléments les plus fondamentaux et basiques tels les minéraux et les végétaux jusqu'à la plus haute perfection, Dieu. Cette conception du monde est largement acceptée par la plupart des savants européens depuis l'époque de Lucrèce jusqu'aux révolutions scientifiques de Copernic (1473-1543) et de Darwin et l'ultime épanouissement de la Renaissance.
+
+
+=== Les premiers arbres phylogénétiques ===
+L'arbre est utilisé depuis l'Antiquité comme métaphore (par exemple l'arbre de Porphyre) mais jamais dans un sens généalogique. L'image de l'arbre de vie apparaît bien dans le dernier tiers du XVIIIe siècle, un des premiers connus étant l'arbre botanique d'Augustin Augier publié en 1801.
+Le premier arbre phylogénétique qui s'inscrit dans une dimension temporelle et phylogénétique apparaît en 1809 dans les « Additions » à la fin de la Philosophie Zoologique de Lamarck. Le naturaliste présente un « TABLEAU servant à montrer l'origine des différents animaux ». Son arbre de 1815 est encore plus explicite, s'intitulant « ordre présumé de la formation des animaux ». Mais les arbres de Lamarck sont encore tête en bas. Wallace et Darwin envisagent la notion de divergence sous forme d'arbre, respectivement suggéré en 1855 et dessiné en 1859, avec la tête en haut.
+
+
+=== L'arbre phylogénétique de Darwin ===
+
+Darwin popularise le concept d'un arbre de la vie, dans son ouvrage L'Origine des espèces, publié le 29 novembre 1859. Plus d'un siècle plus tard, les biologistes de l'évolution utilisent encore des diagrammes en forme d'arbre pour décrire l'évolution des espèces.
+Voici un extrait de l'ouvrage L'Origine des espèces, publié le 29 novembre 1859, dans lequel Darwin explique son point de vue sur l'arbre phylogénétique :
+
+« Les affinités de tous les êtres de la même classe ont parfois été représentées sous la forme d'un grand arbre. Je crois que cette comparaison est très juste. Les rameaux verts et bourgeonnants peuvent représenter les espèces existantes; les branches produites les années précédentes peuvent représenter la longue succession des espèces éteintes. À chaque période de croissance tous les rameaux ont essayé de pousser de tous côtés, de surpasser et de tuer les rameaux et les branches environnantes, de la même manière que les espèces et les groupes d'espèces ont de tout temps vaincu d'autres espèces dans la grande bataille de la vie. Les plus grosses branches se sont divisées en grosses branches, et celles-ci en branches de moins en moins grosses, qui n'étaient autrefois, quand l'arbre était jeune, que des petits rameaux bourgeonnants ; et cette relation entre les anciens bourgeons et les plus récents au moyen de branches ramifiées pourrait bien représenter la classification de toutes les espèces éteintes et vivantes en groupes subordonnés à d'autres groupes. Sur les nombreux rameaux qui florissaient alors que l'arbre n'était qu'un arbuste, seulement deux ou trois, maintenant transformés en grosses branches, survivent encore et portent les autres branches; ainsi chez les espèces qui vivaient lors des anciennes périodes géologiques, très peu ont laissé des descendants vivants et modifiés. Dès la première croissance de l'arbre, de nombreuses branches ont péri et sont tombées ; et ces branches tombées, de taille variable, peuvent représenter ces ordres, ces familles et ces genres tout entiers, qui n'ont plus de représentants vivants, et que nous ne connaissons qu'à l'état de fossile. De la même façon que nous voyons ici et là une branche menue et isolée, surgissant d'une bifurcation inférieure, et qui, par chance a été favorisée et est encore vivante au sommet de l'arbre, nous voyons occasionnellement un animal tel que l'ornithorynque ou le lépidosirène, qui par de petits détails, connecte grâce à ses affinités deux grandes branches de la vie, et qui apparemment a été sauvé d'une compétition fatale par le fait qu'il vivait dans un habitat protégé. Tout comme les bourgeons produisent par croissance de nouveaux bourgeons, et que ceux-ci, s'ils sont vigoureux, forment des branches et surpassent de tous côtés les branches plus faibles, je crois qu'il en est de même pour le grand « arbre de la vie », qui remplit l'écorce terrestre avec ses branches mortes et brisées, et couvre sa surface avec ses belles ramifications toujours actives. »
+
+— Darwin, 1872.
+
+
+=== Les arbres évolutifs de Haeckel ===
+
+Le naturaliste allemand Haeckel (1834-1919) et également le paléontologue français Albert Gaudry (1827-1908) sont, en 1866, les premiers artisans de la représentation classique de la filiation des espèces sous la forme d'un arbre, l'arbre phylogénétique suivant le croquis de Darwin, unique illustration figurant dans De l'Origine des espèces (1859).
+Tout au long de ses travaux scientifiques, Haeckel construisit différents types d'arbres généalogiques, les uns monophylétiques à racine unique, les autres polyphylétiques à racines multiples, qu'il appliquait à l'ensemble des organismes vivants, aux lignées végétales ou animales, aux groupes unicellulaires ou [[
+Organisme multicellulaire|pluricellulaire]]s, en suivant une graduation ordonnée des formes inférieures simples vers les formes supérieures complexes.
+Influencé par les travaux de Darwin sur l'évolution, Haeckel fut le premier savant à dresser, en 1866, un arbre généalogique ou phylogénétique du monde vivant avec trois règnes, les Animaux (Animalia), les Plantes (Plantae) et les Protistes (Protista), descendant d'une seule et même origine.
+Le naturaliste allemand plaçait dans le règne des Protistes tous les êtres vivants ne répondant pas aisément aux critères définissant alors, au XIXe siècle, les organismes animaux et végétaux.
+Dans ce règne, se trouvèrent ainsi réunis l'ensemble des algues et des champignons unicellulaires, les protozoaires, mais aussi les bactéries.
+En 1874, Haeckel a proposé, sous le nom d'« arbre généalogique de l’homme », une phylogénie du règne animal construite d’après les données de l’anatomie et de l’embryologie comparées. Le savant allemand distinguait les Protozoaires (Protozoa), les Métazoaires invertébrés (Metazoa evertebrata), les Vertébrés (Vertebrata) et plaçait les Mammifères (Mammalia) au sommet de son arbre phylogénétique.
+Dans la révision de son système naturel, en 1894, Haeckel suivait une quadripartition et rassemblait les organismes vivants en quatre règnes : I. Protophyta, II. Metaphyta, III. Protozoa, IV. Metazoa.
+Dans une version finale en 1904, Haeckel réduisait son système à deux règnes : Protista pour les organismes ne formant pas de tissus et Histonia pour les organismes possédant des tissus.
+
+
+=== L'arbre universel de Woese ===
+ 
+En 1977, des scientifiques dirigés par le microbiologiste américain Carl Woese (1928-2012) annoncent la découverte d'une nouvelle forme de vie qui bouleverse les fondements de la taxonomie biologique, alors basée sur la division dichotomique entre Procaryotes et Eucaryotes. En procédant à une analyse phylogénétique des séquences de l'ARN ribosomique 16S constituant la petite sous-unité des ribosomes chez les procaryotes (par comparaison avec l'ARN ribosomique 18S constituant la petite sous-unité des ribosomes chez les eucaryotes), Woese et Fox (1977) ont mis en évidence l'existence de trois lignées anciennes, qui auraient toutes bifurqué séparément d'hypothétiques progénotes peu après le début de la vie. Ils proposent de reconnaître comme des « règnes primaires » ou urkingdoms : les archéobactéries Archaebacteria, les eubactéries Eubacteria et les urcaryotes représentés par le composant cytoplasmique des cellules des actuels eucaryotes Eukaryota.
+Woese vulgarise, en 1981, un arbre phylogénétique représenté par trois grands troncs accolés, correspondant aux trois règnes primaires et dérivant à partir d'une souche commune, l'ancêtre universel (progénote). Il l'oppose à l'arbre conventionnel de la vie conçu par Margulis, à deux lignées ancestrales procaryote et eucaryote, la seconde descendant de la première par endosymbiose.
+En 1990, Woese et ses collègues proposent de retenir un système naturel des organismes à trois domaines : les bactéries Bacteria, les archées Archaea et les eucaryotes Eukaryota.
+Sur la base de cette approche, ils publient le premier « arbre universel de la vie », sous forme enracinée (dans la branche bactérienne) et montrant les trois domaines du monde vivant.
+
+
+=== L'arbre de la vie aujourd'hui ===
+Ce modèle possède toujours un certain intérêt dans le cas des formes de vie eucaryotes, des plantes multicellulaires et des animaux, quoiqu'il soit probablement une représentation simplifiée de l'évolution. Les biologistes modernes reconnaissent maintenant que les procaryotes et les bactéries ont la capacité de transférer des informations génétiques à des organismes étrangers. La recombinaison, la perte, la duplication et la création génétique sont quelques-uns des processus grâce auxquels les gènes peuvent être transmis entre les différentes espèces de bactéries, ce qui entraîne une variabilité qui n'est pas due à un transfert vertical. L'arbre de la vie n'est pas un moyen valide pour modéliser la vie à ce niveau. Quant aux organismes multicellulaires (plantes et animaux), de nombreux biologistes considèrent que les transferts horizontaux de gènes (qu'ils soient dus à des hybridations ou à des recombinaisons résultant notamment de l'action de virus) sont un facteur de l'évolution bien plus important qu'on ne le pensait il y a quelques années encore. Le biologiste Hervé Le Guyade résumera cette découverte par la formule « L'arbre du vivant cachait une forêt ».
+Le Dr Ford Doolittle a notamment continué les recherches sur les arbres phylogénétiques. Selon Doolittle (1999), de multiples transferts latéraux de gènes transforment l'arbre de la vie en une forme réticulée, ou « réseau » de la vie.
+Admettant la théorie de la fusion des génomes entre Bactéries et Archées (pour engendrer les Eucaryotes), d'autres biologistes comme Rivera et Lake (2004) tendent à remplacer l'image de l'arbre par une forme circulaire, ou « anneau » de la vie.
+Des chercheurs en biologie de l'évolution comme Puigbò, Wolf et Koonin (2009-2013) considèrent que l'arbre de la vie représente une tendance statistique centrale de la « forêt phylogénétique » de la vie constituée d'une multitude d'arbres de gènes.
+Le microbiologiste Raoult (2010) préfère quant à lui l'hypothèse post-darwinienne du « rhizome » de la vie. Avec son équipe de chercheurs, il met en lumière un possible « quatrième domaine de la vie » comprenant les grands virus nucléocytoplasmiques à ADN, comme Mimivirus, et émergeant, aux côtés des Bactéries, des Archées et des Eucaryotes, dans le rhizome de la vie.
+Le botaniste Selosse (2011) vulgarise l'image du réseau fluvial et en particulier du delta pour représenter l'évolution par fusion. Il considère que les arbres évolutifs « classiques » demeurent valables mais ne reflètent qu’une partie de la réalité biologique, à savoir la seule évolution par divergence, et prennent trop peu en compte l’importance de l'évolution par fusion et de ses différents mécanismes (l'endosymbiose, les transferts de gènes, l'hybridation).
+Cependant, à côté de ces théories alternatives, certains biologistes comme le Pr Thomas Cavalier-Smith soutiennent qu'un arbre plus classique (sans fusion, sans réseau, sans anneau, sans rhizome…) permet de rendre compte de l'évolution du vivant et de l'apparition des grands embranchements bactériens de manière satisfaisante. Selon cette dernière théorie, les eucaryotes sont un groupe-frère des archébactéries et tous deux sont des descendants des posibactéries (ou bactéries à Gram positif), elles-mêmes descendantes des négibactéries (ou bactéries à Gram négatif).
+Le microbiologiste Forterre (2013) considère les Virus comme des organismes à part entière, pouvant être introduits sous forme d'ensembles de lignées évolutives représentées par des lianes qui s’enroulent autour du tronc et des branches de l’arbre universel du vivant.
+Des chercheurs en bio-informatique évolutive, Nasir et Caetano-Anollés (2015), ont dressé un nouvel arbre de la vie où les Virus sont les descendants d'une lignée de protocellules distinctes du dernier ancêtre commun universel (DACU en français ou LUCA en anglais) et constituent une branche du vivant à part entière, aux côtés des Archées, des Bactéries et des Eucaryotes.
+
+
+== Définition et méthodes de construction ==
+Il existe plusieurs techniques de construction des arbres phylogénétiques, plus ou moins rapides et plus ou moins fiables.
+
+
+=== Méthodes ===
+On peut être amené à chercher à optimiser plusieurs critères dans l'arbre : la distance, la parcimonie, ou la vraisemblance.
+Pour les méthodes de distance, il s'agit tout d'abord de choisir le critère de distance entre les futures feuilles de l'arbre. Par exemple, si ces feuilles sont des séquences d'ADN, on peut choisir comme distance entre deux d'entre elles le nombre de nucléotides qui diffèrent. Pour déterminer cette valeur, on est amené à en effectuer un alignement. Puis on peut utiliser la méthode UPGMA ou celle du Neighbour joining pour en déduire l'arbre.
+Les méthodes de parcimonie, aujourd'hui majoritairement représentées par la cladistique, sont plus utilisées pour les études morphologiques. En ce qui concerne les approches moléculaires, la parcimonie consiste à trouver l'arbre qui minimise le nombre de mutations, délétions, ou insertions ponctuelles pour passer d'une séquence à l'autre. Cette méthode recherche donc le réseau le plus économique en substitutions. Ainsi, si les longueurs des rameaux sont proportionnelles aux nombres de substitutions survenues, le réseau ayant la longueur totale la plus courte sera sélectionné. Ce principe sous-entend que les phénomènes de convergence évolutive et de réversibilité (retour d'un caractère à l'état ancestral) soient relativement rares. Ainsi, l'arbre présentant le moins d'étapes évolutives est celui qui minimise l'existence de ces deux phénomènes.
+Cette méthode est divisée en trois étapes :
+
+A rechercher tous les arbres phylogénétiques possibles pour les différents taxons étudiés,
+B mesurer la longueur totale de chaque arbre,
+C sélectionner celui ou ceux qui présentent la longueur la plus petite.
+Les arbres fournis par cette méthode sont non polarisés, cependant l'utilisation de groupe externe (espèces externes aux groupes étudiés) permet dans un deuxième temps de polariser l'arbre.
+C'est une méthode très lente si l'on génère tous les arbres possibles pour en calculer la parcimonie.
+Enfin, les méthodes de vraisemblance sont plus probabilistes. En se fondant sur le taux de substitution pour chaque élément de base (nucléotide pour des séquences d'ADN) au cours du temps, on estime la vraisemblance de la position et de la longueur des branches de l'arbre.
+
+
+=== Racine ===
+Si l'on a obtenu un arbre non enraciné par une des méthodes ci-dessus, on peut tenter d'en trouver la racine par la méthode du groupe externe ou du point médian. Cette méthode (outgroup ou extragroupe) consiste à ajouter aux séquences traitées, avant le calcul de l'arbre, une très éloignée : le nœud-racine sera le père de cette séquence. Celle du point médian consiste à affecter à chaque nœud de l'arbre une séquence correspondant au consensus de ses fils, et choisir comme racine le nœud dont la séquence est la plus proche de la séquence consensus de toutes les feuilles.
+
+
+== Théorie des graphes ==
+
+De manière formelle, les arbres phylogénétiques peuvent être représentés et étudiés à l'aide d'objets mathématiques appelés des « graphes ». En théorie des graphes, une généalogie et une phylogénie sont mathématiquement le même objet.
+Par modélisation basée sur la théorie des graphes, les arbres de lignées, montrant des parentés, peuvent être englobés dans un ensemble plus large, les réseaux, représentant des organisations et des fonctionnements.
+
+
+== Arbre phylogénétique du vivant ==
+
+C'est un cas particulier d'arbre phylogénétique : celui des espèces vivantes.
+Des débats existent entre les systématiciens pour déterminer les critères de classification les plus pertinents. Cette classification, dont une synthèse a paru en français sous le titre Classification phylogénétique du vivant est susceptible d'être encore grandement modifiée dans les années à venir, selon toute vraisemblance. La tentative de mise au point des connaissances actuelles en matière de classification mise en place par Guillaume Lecointre et Hervé Le Guyader n'est pas à considérer, comme ils le disent eux-mêmes, comme un document définitif. La 3e édition (2006) de leur ouvrage présente déjà une évolution significative par rapport à la première parue en 2001.
+L'arbre qui en résulte dans leur ouvrage se trouve à l'article suivant : Classification phylogénétique du vivant (ex-Classification phylogénétique de Guillaume Lecointre et Hervé Le Guyader).
+De plus, un arbre général du vivant cellulaire (sans les virus, donc) se trouve dans une série d'articles à partir de l'article intitulé Vivant (classification phylogénétique). Il comporte une ramification développée jusqu'aux rangs immédiatement supérieurs aux genres, et a été actualisé. Les noms de taxons, sauf exception, y sont portés en latin, conformément aux conventions scientifiques internationales (et à la convention de nommage des taxons supérieurs au genre, dans cette Wikipédia). Il comporte les groupes éteints, qui augmentent parfois considérablement sa taille, y compris en largeur. C'est donc aussi pour une meilleure lisibilité qu'il a été découpé entre plusieurs articles, selon les taxons les plus « importants ».
+Cet arbre a été représenté sous la forme d'un « buisson sphérique » dans le film documentaire Espèces d'espèces.
+La représentation sous forme circulaire de l'arbre phylogénétique du vivant porte le nom de « graphique de Hillis ». Créée par un groupe de recherche en bio-informatique, associé avec le biologiste Hillis, la figure incorporant 3000 espèces paraît en 2003.
+Une méthodologie développée par Ciccarelli et al. (2006) permet de construire de manière automatisée des arbres phylogénétiques basés sur le génome : l'arbre phylogénétique du vivant, construit par une procédure enlevant tous les gènes supposés transmis horizontalement, est considéré par Dagan et Martin (2006) comme seulement « l’arbre de 1 % de la vie ».
+Une application pour smartphones (disponible depuis fin 2016 sur l'App Store d'Apple et depuis fin 2017 sur le Play Store d'Android) intègre plusieurs millions d'espèces et permet de visualiser (avec zooms) les niveaux hiérarchiques et les relations entre espèces. Elle offre des liens directs vers des images et des descriptions issues de Wikipédia.
+
+
+=== Exemples d'arbres phylogénétiques ===
+(Les arbres qui illustrent cette section sont des exemples datés. Comme toute science, la systématique corrige ou affine continuellement ses résultats.)
+Ainsi selon Lecointre et al., l'arbre de parenté et l'arbre à bulles (arbre évolutif commun du temps de la systématique évolutionniste (éclectique), mêlant la généalogie, c'est-à-dire des relations de descendance et la phylogénie, de relations de parenté entre classes traditionnelles) sont considérés comme n'étant pas des « phylogénies » vraies. Mais, sous forme circulaire, l'arbre de relations de parenté reste utilisé en 2017.
+
+
+== Notes et références ==
+(en) Cet article est partiellement ou en totalité issu de l’article de Wikipédia en anglais intitulé « Tree of life (science) » (voir la liste des auteurs).
+
+
+=== Notes ===
+
+
+=== Références ===
+
+
+== Voir aussi ==
+
+
+=== Bibliographie ===
+ : document utilisé comme source pour la rédaction de cet article.
+
+Damien Aubert, Classer le vivant : Les perspectives de la systématique évolutionniste moderne, Paris, Ellipses, 2017, 496 p. [détail de l’édition] (ISBN 978-2-340-01773-3, BNF 45296689) 
+(en) Pietsch, T.W., Trees of life : a visual history of evolution, Baltimore, MD, USA, Johns Hopkins University Press, 2012, xi, 358 (lire en ligne )
+Éric Tannier, Bastien Boussau et Vincent Daubin, « Quand les branches de l'arbre du vivant s'entremêlent », Pour la science, no 506,‎ décembre 2019, p. 56-65
+
+
+=== Articles connexes ===
+Alignement de séquences
+Arbre (théorie des graphes)
+Arbre généalogique
+Bio-informatique
+Chronobiologie (biochronologie)
+Cladistique
+Classification phylogénétique
+Dernier ancêtre commun universel (LUCA)
+Guide phylogénétique illustré du monde unicellulaire
+Guide phylogénétique illustré du monde animal
+Guide phylogénétique illustré du monde végétal
+Hiérarchie
+Histoire évolutive du vivant
+Horloge moléculaire
+Lignée (évolution)
+Phylogénie
+Scala naturæ (grande chaîne de la vie)
+Supports pour les arbres phylogénétiques
+Vivant (classification phylogénétique)
+
+
+=== Liens externes ===
+(fr) [audio] "Vivant, la fin d’un règne ?", La Méthode Scientifique, France Culture, 25 mars 2019
+(fr) « Fabriquer un arbre phylogénétique »(Archive.org • Wikiwix • Que faire ?)
+(fr) Construire un arbre phylogénétique et l'interpréter
+(en) Tree of Life Web Project
+(en) NCBI Taxonomy
+(en) Time tree, the timescale of life
+(en) Musée de paléontologie de l'Université de Californie, Berkeley
+(en) « Mikko's Phylogeny Archive »
+(en) Palaeos.com et (en) « Palaeos.org » [archive du 19 mars 2015], sur palaeos.org via Internet Archive
+(en) Angiosperm Phylogeny Website
+(en) Man and Mollusc
+ Portail de la biologie   Portail de l'origine et de l'évolution du vivant   Portail de l’histoire de la zoologie et de la botanique

@@ -1,0 +1,21 @@
+{
+ "usageKey": 2289261,
+ "scientificName": "Grimpoteuthis G.C.Robson, 1932",
+ "canonicalName": "Grimpoteuthis",
+ "rank": "GENUS",
+ "status": "ACCEPTED",
+ "confidence": 94,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Mollusca",
+ "order": "Octopoda",
+ "family": "Opisthoteuthidae",
+ "genus": "Grimpoteuthis",
+ "kingdomKey": 1,
+ "phylumKey": 52,
+ "classKey": 136,
+ "orderKey": 459,
+ "familyKey": 6833,
+ "genusKey": 2289261,
+ "class": "Cephalopoda"
+}

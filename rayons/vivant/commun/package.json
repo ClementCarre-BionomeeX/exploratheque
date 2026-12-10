@@ -1,0 +1,1 @@
+{ "type": "module", "private": true, "description": "Modules ES du rayon Vivant (pour que node les lise sans avertissement : construire.mjs, tests)" }

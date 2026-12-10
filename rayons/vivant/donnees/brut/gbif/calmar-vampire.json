@@ -1,0 +1,23 @@
+{
+ "usageKey": 2290924,
+ "scientificName": "Vampyroteuthis infernalis Chun, 1903",
+ "canonicalName": "Vampyroteuthis infernalis",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Mollusca",
+ "order": "Vampyromorpha",
+ "family": "Vampyroteuthidae",
+ "genus": "Vampyroteuthis",
+ "species": "Vampyroteuthis infernalis",
+ "kingdomKey": 1,
+ "phylumKey": 52,
+ "classKey": 136,
+ "orderKey": 7852764,
+ "familyKey": 2868,
+ "genusKey": 2290923,
+ "speciesKey": 2290924,
+ "class": "Cephalopoda"
+}

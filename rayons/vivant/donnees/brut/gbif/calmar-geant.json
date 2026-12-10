@@ -1,0 +1,23 @@
+{
+ "usageKey": 2290184,
+ "scientificName": "Architeuthis dux Steenstrup, 1857",
+ "canonicalName": "Architeuthis dux",
+ "rank": "SPECIES",
+ "status": "ACCEPTED",
+ "confidence": 99,
+ "matchType": "EXACT",
+ "kingdom": "Animalia",
+ "phylum": "Mollusca",
+ "order": "Oegopsida",
+ "family": "Architeuthidae",
+ "genus": "Architeuthis",
+ "species": "Architeuthis dux",
+ "kingdomKey": 1,
+ "phylumKey": 52,
+ "classKey": 136,
+ "orderKey": 8403901,
+ "familyKey": 3437,
+ "genusKey": 2290178,
+ "speciesKey": 2290184,
+ "class": "Cephalopoda"
+}

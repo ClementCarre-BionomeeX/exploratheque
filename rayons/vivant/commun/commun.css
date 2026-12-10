@@ -1,1 +1,128 @@
-/* Styles communs du rayon Vivant (arbre du vivant, fiches espèces, zoom) */
+/* Styles communs du rayon Vivant (arbre du vivant, fiches espèces, duel, quiz, zoom). Préfixe : vv- */
+.vv-nav-fiches { display: flex; gap: .5em; justify-content: space-between; flex-wrap: wrap; margin-bottom: .7em; }
+.vv-nav-fiches .bouton { font-size: .9em; min-height: 40px; }
+.vv-entete-fiche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1em; align-items: start; margin-bottom: .8em; }
+.vv-noms h2 { margin: 0; color: var(--bois-fonce); font-size: 1.8rem; }
+.vv-latin { font-style: italic; color: var(--encre-douce); margin-bottom: .4em; }
+.vv-groupe { color: var(--encre-douce); font-weight: 700; }
+.vv-pastille { display: inline-block; background: var(--c, #2f6a5a); color: #fff; border-radius: 99px; padding: .05em .7em; font-weight: 800; font-size: .9em; }
+.vv-danger { margin: .6em 0; padding: .5em .7em; border-radius: 10px; background: var(--erreur-doux); border: 2px solid var(--erreur); color: #7a1d12; font-weight: 800; }
+.vv-chiffres { display: grid; grid-template-columns: auto 1fr; gap: .2em .7em; margin: .6em 0 0; }
+.vv-chiffres dt { font-weight: 800; color: var(--bois-fonce); }
+.vv-chiffres dd { margin: 0; }
+.vv-photo { margin: 0; }
+.vv-photo img { width: 100%; max-height: 340px; object-fit: contain; background: #f3eee2; border-radius: 10px; display: block; }
+.vv-photo figcaption { font-size: .75em; color: var(--encre-douce); margin-top: .2em; line-height: 1.3; }
+.vv-photo figcaption a { color: inherit; }
+.vv-photo.petite img { max-height: none; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.vv-sans-photo .vv-vide { display: flex; align-items: center; justify-content: center; font-size: 3rem; aspect-ratio: 4 / 3; background: #f3eee2; border-radius: 10px; }
+.vv-section { scroll-margin-top: 10px; }
+.vv-source { color: var(--encre-douce); font-size: .8em; }
+.vv-petit { font-size: .92em; color: var(--encre-douce); }
+.vv-faits li { margin: .35em 0; }
+.vv-chemin { padding-left: 1.4em; margin: .3em 0; }
+.vv-chemin li { margin: .1em 0; }
+.vv-chemin li span { color: var(--encre-douce); font-size: .92em; }
+.vv-chemin li.ici b { background: var(--bon-doux); padding: 0 .3em; border-radius: 4px; }
+.vv-svg-comparaison, .vv-svg-jauge { width: 100%; height: auto; display: block; }
+.vv-svg-jauge { max-width: 600px; }
+.vv-rapport { font-size: 1.1em; margin: .2em 0; }
+.vv-reperes { margin-bottom: .4em; }
+
+/* ---------- Galerie ---------- */
+.vv-filtres { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; margin-bottom: .6em; }
+.vv-filtres input[type="search"] { font: inherit; padding: .3em .6em; border: 2px solid var(--trait); border-radius: 10px; min-height: 40px; flex: 1 1 12em; min-width: 0; }
+.vv-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .7em; }
+.vv-carte-espece { display: flex; flex-direction: column; text-decoration: none; color: var(--encre); background: #fff; border: 2px solid var(--trait); border-radius: 12px; overflow: hidden; box-shadow: var(--ombre); transition: transform .1s; }
+.vv-carte-espece:hover, .vv-carte-espece:focus-visible { transform: translateY(-3px); border-color: var(--rayon-vivant); }
+.vv-carte-espece .vv-photo img, .vv-carte-espece .vv-vide { border-radius: 0; }
+.vv-carte-espece .txt { padding: .3em .5em .5em; line-height: 1.2; }
+.vv-carte-espece b { display: block; font-family: var(--police-titre); font-size: 1.02rem; }
+.vv-carte-espece i { font-size: .82em; color: var(--encre-douce); }
+.vv-carte-espece .vv-mini { font-size: .8em; color: var(--encre-douce); margin-top: .15em; }
+.vv-compte { color: var(--encre-douce); font-weight: 700; margin: .2em 0 .5em; }
+
+/* ---------- Arbre ---------- */
+.vv-arbre-zone { overflow: auto; border: 2px solid var(--trait); border-radius: 12px; background: #fffef9; }
+.vv-arbre-svg { display: block; }
+.vv-arbre-svg .noeud circle { fill: #fff; stroke: #2f6a5a; stroke-width: 2.5; }
+.vv-arbre-svg .noeud text { font-family: var(--police-titre); font-weight: 700; fill: #2b2620; paint-order: stroke; stroke: #fffef9; stroke-width: 4px; stroke-linejoin: round; }
+.vv-arbre-svg .branche { fill: none; stroke: #8a5a33; stroke-width: 3; stroke-linecap: round; }
+.vv-arbre-svg .branche.chemin { stroke: #c0392b; stroke-width: 6; }
+.vv-arbre-svg .noeud.ancetre circle { fill: #ffd76a; stroke: #c0392b; stroke-width: 4; }
+.vv-arbre-svg .espece { cursor: pointer; }
+.vv-arbre-svg .espece rect { fill: #fff; stroke: var(--trait); stroke-width: 1.5; }
+.vv-arbre-svg .espece.choisie rect { fill: #ffe9a8; stroke: #c0392b; stroke-width: 3; }
+.vv-arbre-svg .espece text { font-size: 12.5px; fill: #2b2620; }
+.vv-arbre-svg .espece:hover rect { stroke: #2f6a5a; }
+.vv-question { font-size: 1.1em; }
+.vv-choix { display: flex; gap: .5em; flex-wrap: wrap; margin: .4em 0; }
+.vv-choix button { min-height: 48px; }
+.vv-matrice { border-collapse: collapse; font-size: .9em; margin: .3em 0; }
+.vv-matrice th, .vv-matrice td { border: 1px solid var(--trait); padding: .15em .35em; text-align: center; }
+.vv-matrice th.car { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 700; max-height: 11em; white-space: nowrap; font-size: .85em; }
+.vv-matrice th.car.piege { color: var(--attention); }
+.vv-matrice th.car.adn { color: var(--violet); }
+.vv-matrice td.oui { background: var(--bon-doux); font-weight: 800; color: var(--bon); }
+.vv-matrice td.nom { text-align: left; white-space: nowrap; font-weight: 700; }
+.vv-matrice-zone { overflow-x: auto; }
+.vv-etabli { display: flex; flex-wrap: wrap; gap: .5em; margin: .5em 0; }
+.vv-groupe-btn { border-radius: 14px; text-align: left; font-weight: 700; padding: .3em .6em; min-height: 44px; }
+.vv-groupe-btn small { display: block; font-weight: 600; color: var(--encre-douce); }
+.vv-groupe-btn.choisi { background: #ffe9a8; border-color: #c0392b; box-shadow: 0 2px 0 #c0392b; }
+.vv-verdict li { margin: .3em 0; }
+.vv-verdict li.bon::marker { content: "✅ "; }
+.vv-verdict li.faux::marker { content: "❌ "; }
+
+/* ---------- Duel (cartes) ---------- */
+.vv-duel .vv-table-jeu { display: flex; gap: 1em; flex-wrap: wrap; justify-content: center; }
+.vv-score { text-align: center; font-weight: 800; margin: .3em 0 .6em; }
+.vv-carte { width: 230px; background: #fff; border: 3px solid var(--c, #2f6a5a); border-radius: 14px; overflow: hidden; box-shadow: var(--ombre); break-inside: avoid; }
+.vv-carte .haut { background: var(--c, #2f6a5a); color: #fff; padding: .25em .5em; }
+.vv-carte .haut b { display: block; font-family: var(--police-titre); font-size: 1.1rem; line-height: 1.1; }
+.vv-carte .haut i { font-size: .8em; opacity: .9; }
+.vv-carte img, .vv-carte .vv-vide { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 0; }
+.vv-carte ul { list-style: none; margin: 0; padding: .2em .3em; }
+.vv-carte li > span, .vv-carte li > button { display: flex; justify-content: space-between; gap: .4em; width: 100%; padding: .2em .4em; }
+.vv-carte li > button { min-height: 40px; margin: 2px 0; box-shadow: none; border-width: 1.5px; font-size: .92em; }
+.vv-carte li b { white-space: nowrap; }
+.vv-carte li.gagne > * { background: var(--bon-doux); border-color: var(--bon); }
+.vv-carte li.perd > * { background: var(--erreur-doux); border-color: var(--erreur); }
+.vv-carte li.egal > * { background: var(--attention-doux); }
+.vv-carte .credit { font-size: .6em; color: var(--encre-douce); padding: 0 .5em .3em; line-height: 1.2; }
+.vv-dos { display: flex; align-items: center; justify-content: center; height: 330px; font-size: 4rem; background: repeating-linear-gradient(45deg, #2f6a5a, #2f6a5a 12px, #3a7a6a 12px, #3a7a6a 24px); }
+.vv-planche-cartes { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Qui suis-je ---------- */
+.vv-indices { padding-left: 1.4em; }
+.vv-indices li { margin: .3em 0; }
+.vv-photo-floue img { filter: blur(14px); transition: filter .6s; }
+.vv-photo-floue.nette img { filter: none; }
+
+/* ---------- Zoom ---------- */
+.vv-zoom-scene { position: relative; height: 330px; overflow: hidden; border: 2px solid var(--trait); border-radius: 12px; background: linear-gradient(#f6fbff, #e6f0ea); touch-action: none; }
+.vv-zoom-objet { position: absolute; left: 12px; display: flex; align-items: center; gap: 8px; transition: top .25s; max-width: calc(100% - 24px); }
+.vv-zoom-objet .forme { flex: none; border-radius: 6px; background-color: #2f6a5a; background-size: cover; background-position: center; border: 2px solid rgba(0, 0, 0, .3); transition: width .25s; }
+.vv-zoom-objet .etiq { font-size: 13px; font-weight: 700; white-space: nowrap; background: rgba(255, 255, 255, .9); padding: 0 .4em; border-radius: 4px; }
+.vv-zoom-objet.etiq-dedans .etiq { position: absolute; left: 8px; }
+.vv-zoom-regle { position: absolute; left: 12px; bottom: 10px; height: 18px; border: 3px solid #2b2620; border-top: 0; }
+.vv-zoom-regle span { position: absolute; left: 100%; margin-left: 8px; bottom: -4px; white-space: nowrap; font-weight: 800; }
+.vv-zoom-commandes { display: flex; gap: .5em; align-items: center; flex-wrap: wrap; margin: .5em 0; }
+.vv-zoom-commandes input[type="range"] { flex: 1 1 200px; }
+.vv-zoom-echelle { font-family: var(--police-titre); font-size: 1.3rem; font-weight: 800; color: var(--bois-fonce); }
+.vv-zoom-liste { columns: 2 14em; font-size: .92em; }
+.vv-zoom-liste li { break-inside: avoid; }
+
+@media (max-width: 700px) {
+  .vv-entete-fiche { grid-template-columns: 1fr; }
+}
+
+/* Impression des cartes du duel (seulement dans le rayon Vivant) */
+@media print {
+  body.rayon-vivant { background: #fff !important; height: auto; overflow: visible; display: block; }
+  body.rayon-vivant .barre-livre, body.rayon-vivant .page-gauche, body.rayon-vivant .vv-pas-imprime, body.rayon-vivant .vers-bibliotheque { display: none !important; }
+  body.rayon-vivant .double-page { display: block; box-shadow: none; margin: 0; overflow: visible; }
+  body.rayon-vivant .page-droite { overflow: visible; }
+  body.rayon-vivant .vv-carte { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.rayon-vivant .vv-planche-cartes { gap: 6px; }
+}
