@@ -27,6 +27,15 @@ export default {
       { id: 'tresse', titre: 'Le labyrinthe tressé', couleur: '#7a4a5a' },
       { id: 'unicursal', titre: 'Le labyrinthe à un seul chemin', couleur: '#8a5a3a' },
     ] },
+    { titre: 'Sortir du labyrinthe', livres: [
+      { id: 'un-seul-chemin', titre: 'Un seul chemin', couleur: '#2f5f7a', icone: '🧀' },
+      { id: 'main-sur-le-mur', titre: 'La main sur le mur', couleur: '#3a6a8a' },
+      { id: 'tremaux', titre: 'La craie de Trémaux', couleur: '#44607f' },
+      { id: 'culs-de-sac', titre: 'Boucher les culs-de-sac', couleur: '#4f6a6f' },
+      { id: 'profondeur-largeur', titre: 'Le fil et l\'onde', couleur: '#2f6f8f' },
+      { id: 'a-etoile', titre: 'A*, l\'onde avec une boussole', couleur: '#5a5a8f' },
+      { id: 'course', titre: 'La course des chercheurs', couleur: '#3f4f7a', gros: true, icone: '🏁' },
+    ] },
     { titre: 'Ateliers', livres: [
       { id: 'atelier-libre', titre: 'Atelier libre', couleur: '#2b4f3f', gros: true, icone: '🛠️' },
       { id: 'atelier-blocs', titre: 'Atelier à blocs', couleur: '#24483a', gros: true, icone: '🧩' },

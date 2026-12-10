@@ -234,3 +234,47 @@
 }
 /* le bloc en cours (pas à pas, lecture) : bien visible */
 .ab-blocs .blocklyHighlighted > .blocklyPath, .ab-blocs .blocklyHighlighted > .blocklyPathLight { stroke: #ffc400 !important; stroke-width: 6px !important; }
+
+/* ---------- Sortir du labyrinthe (chemins/) ---------- */
+.lab-svg .etiquette { font: 700 13px var(--police-texte); text-anchor: middle; pointer-events: none; }
+.lab-svg .voile { fill: #9d968c; pointer-events: none; }
+.lab-svg .craie { stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
+.lab-svg .craie-2, .lab-svg .craie-3 { stroke: var(--erreur); }
+.ch-etabli .etabli-cote > .cache { display: none; }
+.ch-etabli.sans-cote .etabli-cote { display: none; }
+.ch-liste .liste-case small { font-weight: 600; color: var(--encre-douce); }
+.ch-liste .liste-case.tete { background: var(--accent-doux); border-color: var(--accent); }
+.ch-lecteur { gap: .45em; flex-wrap: wrap; align-items: center; }
+.ch-lecteur .film-compte { font-weight: 800; color: var(--encre-douce); min-width: 4.5em; text-align: center; }
+
+/* ---------- La course des chercheurs (chemins/course.js) ---------- */
+.course { display: flex; flex-direction: column; gap: 8px; }
+.cc-partie { display: flex; flex-direction: column; gap: 8px; }
+.cc-reglages { gap: 6px; flex-wrap: wrap; align-items: center; }
+.cc-choix { min-height: 40px; font: inherit; font-weight: 700; border-radius: 10px; border: 2px solid var(--trait); padding: 0 .4em; max-width: 100%; }
+.cc-info { font-weight: 700; color: var(--encre-douce); }
+.cc-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cc-carte { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.cc-carte .lab-plateau { flex: none; min-width: 0; max-width: none; width: min(100%, max(110px, calc((100cqh - 250px) / 3 - 40px))); }
+.cc-nom { display: flex; justify-content: space-between; width: 100%; font-weight: 800; font-size: .9em; gap: 4px; }
+.cc-nom span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-compte, .cc-etat { font-size: .8em; text-align: center; min-height: 1.2em; }
+.cc-carte.arrive { border-color: var(--bon); }
+.cc-carte.rate { border-color: var(--erreur); }
+.cc-carte.gagnant { background: var(--bon-doux); box-shadow: 0 0 0 3px var(--bon); }
+.cc-carte.bloque { opacity: .75; }
+.cc-carte .lab-svg .etiquette { font-size: 18px; }
+.cc-stats { display: flex; flex-direction: column; gap: 4px; }
+.cc-titre { font-family: var(--police-titre); font-weight: 800; color: var(--bois-fonce); }
+.cc-ligne { display: grid; grid-template-columns: 9.5em 1fr 3.2em; gap: 2px 8px; align-items: center; }
+.cc-ligne small { grid-column: 1 / -1; color: var(--encre-douce); margin-top: -4px; padding-left: 9.8em; }
+.cc-barre { background: var(--papier); border-radius: 6px; height: 18px; overflow: hidden; border: 1px solid var(--trait); }
+.cc-barre i { display: block; height: 100%; background: var(--accent); }
+.cc-ligne.vue-souris .cc-barre i { background: var(--rose); }
+.cc-defile { overflow-x: auto; }
+.cc-fab table { border-collapse: collapse; font-size: .9em; }
+.cc-fab th, .cc-fab td { border: 1px solid var(--trait); padding: 3px 5px; text-align: center; }
+.cc-fab tbody th { text-align: left; white-space: nowrap; }
+.cc-fab td.meilleur { background: var(--bon-doux); font-weight: 800; }
+.cc-legende { font-size: .8em; color: var(--encre-douce); }
+@container (max-width: 560px) { .cc-ligne { grid-template-columns: 7.5em 1fr 3em; } .cc-ligne small { padding-left: 0; } }

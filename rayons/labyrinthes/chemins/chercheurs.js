@@ -103,9 +103,9 @@ export function pledge(lab, depart, sortie, { film = true, cap = 'est', naif = f
   const P = ORDRE.indexOf(cap);
   let c = depart; let r = P; let compteur = 0; let mode = 'droit';
   const trace = [c]; const vus = new Set([c]); const etats = new Set();
-  const nomCap = cap;
+  const versCap = cap === 'est' || cap === 'ouest' ? `vers l'${cap}` : `vers le ${cap}`;
   const im = (texte, plus = {}) => photo({ courante: c, regard: ORDRE[r], vus: [...vus], pile: trace.slice(), pas: trace.length - 1, compteur, mode, texte, ...plus });
-  im(`Mon cap : le <b>${nomCap}</b>. Compteur de virages : <b>0</b>. Je marche tout droit vers le ${nomCap}.`);
+  im(`Mon cap : <b>${versCap}</b>. Compteur de virages : <b>0</b>. Je marche tout droit ${versCap}.`);
   const limite = max || 40 * lab.n + 100;
   let trouve = false; let boucle = false;
   const signe = (n) => (n > 0 ? `+${n}` : `${n}`.replace('-', '−'));
@@ -118,7 +118,7 @@ export function pledge(lab, depart, sortie, { film = true, cap = 'est', naif = f
       const v = lab.voisin(c, ORDRE[r]);
       if (v !== null && lab.ouvert(c, v)) {
         c = v; trace.push(c); vus.add(c);
-        im(`Tout droit vers le ${nomCap} : <b>${nomCase(lab, c)}</b>.`);
+        im(`Tout droit ${versCap} : <b>${nomCase(lab, c)}</b>.`);
       } else {
         r = (r + 3) % 4; compteur = -1; mode = 'mur';
         im(`Un mur devant moi ! Je tourne à <b>gauche</b> et je pose la main droite sur le mur. Compteur : <b>−1</b>.`);
@@ -139,7 +139,7 @@ export function pledge(lab, depart, sortie, { film = true, cap = 'est', naif = f
     if (lache) {
       mode = 'droit';
       if (naif) compteur = 0;
-      t += naif ? ` Je regarde vers le ${nomCap} : je lâche le mur !` : ` Le compteur est revenu à <b>0</b> : je regarde vers le ${nomCap}, je lâche le mur !`;
+      t += naif ? ` Je regarde ${versCap} : je lâche le mur !` : ` Le compteur est revenu à <b>0</b> : je regarde ${versCap}, je lâche le mur !`;
     }
     im(t);
   }
