@@ -64,7 +64,7 @@ function equilibrer(app, livre, cle, depart) {
 }
 
 // ---------- La glande, en schéma animé ----------
-function glande(app, livre, { ralenti = 2000 } = {}) {
+function glande(app, livre, { ralenti = 200 } = {}) {
   clearInterval(app.minuteur);
   app.vider(); app.titre('La glande du bombardier <span class="schema-ins">schéma</span>');
   const S = svg('svg', { class: 'graphe-ins', viewBox: '0 0 600 280' });
@@ -172,11 +172,11 @@ export default {
         <p>Un tir compte environ ${n('bombardierImpulsions', 0)} impulsions ${src('bombardierImpulsions')}. Calcule sa durée : ${n('bombardierImpulsions', 0)} ÷ ${n('bombardierCadence', 0)} = <b>${nombre(v('bombardierImpulsions') / v('bombardierCadence'), 2)} seconde</b>. Plus court qu'un clin d'œil !</p>
         <p>À chaque impulsion : la valve s'ouvre, un peu de mélange entre, ça explose, la pression referme la valve, le jet sort… et on recommence.</p>
         <p>Ce rythme a deux avantages : c'est la pression, pas les muscles, qui pousse le jet, ce qui économise de l'énergie ${src('bombardierPression')} ; et le mélange frais qui entre refroidit la chambre, ce qui protège les enzymes de la chaleur ${src('bombardierRefroidit')}.</p>
-        <button class="montre" data-action="lent">Montre-moi au ralenti × 20 000</button>
+        <button class="montre" data-action="lent">Montre-moi encore plus lentement (× 2 000)</button>
         <p>En 2015, une autre équipe a même vu les explosions <b>à l'intérieur</b> de scarabées vivants, grâce à des rayons X très puissants ${src('arndtRayonsX')}.</p>`,
-      entree(app, livre) { glande(app, livre, { ralenti: 2000 }); },
+      entree(app, livre) { glande(app, livre, { ralenti: 200 }); },
       sortie(app) { clearInterval(app.minuteur); },
-      actions: { lent(app, livre) { glande(app, livre, { ralenti: 20000 }); } },
+      actions: { lent(app, livre) { glande(app, livre, { ralenti: 2000 }); } },
     },
     {
       chapitre: 'Le jet pulsé', titre: 'Comment est-ce apparu ?',

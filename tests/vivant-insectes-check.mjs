@@ -141,7 +141,7 @@ const EXPLIQUES = {
   'pas-de-geant': { 1000: '10 × 10 × 10', 100: '10 × 10', 20: 'curseur × 20', 400: '20 × 20', '1,5': '7,5 cm × 20', 27: '3 × 3 × 3', 9: '3 × 3', 359: 'arrondi de 358,86 (fait carbonifereDates)', 299: 'arrondi de 298,9 (fait carbonifereDates)' },
   'couleurs-insectes': { 250: 'bouton « 250 nm »', 450: 'bouton « 450 nm »', 60: 'bouton « 60° »', 10: 'bouton « 10 couches »' },
   'bousier-etoiles': { 80: 'objectif du jeu (80 %)', 12: 'bousiers simulés par ciel' },
-  bombardier: { 1990: 'année de l\'article de Dean (PubMed)', 2015: 'année de l\'article d\'Arndt (PubMed)', '0,14': '70 ÷ 500', 20000: 'bouton ralenti', 4: '', 8: '' },
+  bombardier: { 1990: 'année de l\'article de Dean (PubMed)', 2015: 'année de l\'article d\'Arndt (PubMed)', '0,14': '70 ÷ 500', 2000: 'bouton ralenti × 2 000', 4: '', 8: '' },
 };
 const valeursFaits = new Set();
 const ajouter = (x) => { if (typeof x !== 'number') return; for (const y of [x, x * 1000, x / 1000, x * 100, x / 100, x * 10, x / 10]) valeursFaits.add(Math.round(y * 1000) / 1000); };
