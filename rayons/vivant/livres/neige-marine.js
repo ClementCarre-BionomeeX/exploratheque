@@ -1,0 +1,170 @@
+// La neige marine : la nourriture qui tombe de la surface. De 100 g fabriqués en haut, combien arrivent en bas ?
+// Calcul : 10 % quittent la couche de surface (vers 100 m), puis la courbe de Martin (b = 0,86).
+import { el, hasardGraine } from '../../../commun/outils.js';
+import { F, neige, profondeurFlocon, nb, zoneA } from '../abysses/abysses-calculs.js';
+import { carteEspece, photoLivre, sources } from '../abysses/abysses-ui.js';
+
+export const NIVEAUX = [0, 100, 200, 500, 1000, 2000, 4000, 6000];
+const W = 260, H = 520;
+// échelle du dessin : 0-1 000 m sur 60 % de la hauteur, puis plus serré
+const yDe = (z, fond) => z <= 1000 ? 20 + z / 1000 * 0.6 * (H - 40) : 20 + 0.6 * (H - 40) + (z - 1000) / (fond - 1000) * 0.4 * (H - 40);
+
+/** Qui mange la neige, étage par étage (chaque maillon vient d'une source citée) */
+export const CHAINES = [
+  { max: 200, titre: 'Surface (zone du soleil)', maillons: ['algues microscopiques (font la nourriture avec le Soleil)', 'petit plancton animal', 'poissons-lanternes (la nuit)'], especes: ['poissons-lanternes'], faits: ['epi_vie', 'lanternes_mangent'] },
+  { max: 1000, titre: 'Zone du crépuscule', maillons: ['neige marine', 'calmar vampire', '…'], especes: ['calmar-vampire', 'poissons-lanternes'], faits: ['neige_mangee_1000'] },
+  { max: 4000, titre: 'Zone de minuit', maillons: ['neige marine', 'la plupart des animaux d\'ici', 'leurs chasseurs (baudroie…)'], especes: ['baudroie-abyssale'], faits: ['neige_bathy'] },
+  { max: 99999, titre: 'Le fond', maillons: ['ce qui tombe : neige, cadavres', 'charognards (isopode géant)', 'chasseurs à l\'affût (poisson tripode)'], especes: ['isopode-geant', 'poisson-tripode'], faits: ['isopode_charognard'] },
+];
+
+function monter(zone, livre) {
+  const etat = { z: 1000, export: F('neige_sortie_surface'), fond: 4000, flocons: [], arrives: 0, lances: 0 };
+  const canvas = el('canvas', { width: W, height: H, 'aria-label': 'La neige qui tombe' });
+  const ctx = canvas.getContext('2d');
+  const niveaux = el('div', {});
+  const curZ = el('input', { type: 'range', min: 0, max: 6000, step: 50, value: etat.z, oninput: () => { etat.z = Number(curZ.value); maj(); } });
+  const curE = el('input', { type: 'range', min: F('neige_export_min'), max: F('neige_export_max'), step: 1, value: etat.export, oninput: () => { etat.export = Number(curE.value); maj(); } });
+  const lireZ = el('b', {}), lireE = el('b', {}), resultat = el('p', {}), chaine = el('div', {});
+  const bLacher = el('button', { class: 'principal', onclick: () => app.lacher() }, '❄ Lâcher 100 flocons');
+  zone.append(el('div', { class: 'titre-appli' }, 'Il neige dans la mer'),
+    el('div', { class: 'aby-neige' },
+      el('div', {}, canvas, el('div', { class: 'rangee', style: { marginTop: '.4em' } }, bLacher)),
+      el('div', {},
+        el('div', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'Profondeur regardée : ', lireZ), curZ),
+        el('div', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'Part qui quitte la surface : ', lireE, ' (selon les endroits, entre ', `${F('neige_export_min')} et ${F('neige_export_max')} %`, ')'), curE),
+        resultat, niveaux, chaine)),
+    sources('neige_sortie_surface', 'neige_export_min', 'martin_b', 'neige_fond', 'neige_semaines'));
+
+  function maj() {
+    curZ.value = etat.z; curE.value = etat.export;
+    lireZ.textContent = `${nb(etat.z)} m`; lireE.textContent = `${etat.export} %`;
+    const g = neige(etat.z, 100, etat.export);
+    resultat.innerHTML = `Sur <b>100 g</b> de nourriture fabriqués en surface, il en arrive environ <b>${nb(g, g < 1 ? 2 : 1)} g</b> à ${nb(etat.z)} m (${zoneA(etat.z).surnom}).`;
+    niveaux.replaceChildren(...NIVEAUX.map((z) => {
+      const v = neige(z, 100, etat.export);
+      return el('div', { class: `aby-niveau ${Math.abs(z - etat.z) < 1 ? 'ici' : ''}` },
+        el('span', {}, `${nb(z)} m`),
+        el('div', { class: 'aby-barre' }, el('i', { style: { width: `${Math.max(v, 0.6)}%`, background: 'var(--accent)' } })),
+        el('span', {}, `${nb(v, v < 1 ? 2 : 1)} g`));
+    }));
+    const c = CHAINES.find((x) => etat.z < x.max);
+    chaine.replaceChildren(el('h4', {}, `Qui mange ici ? ${c.titre}`),
+      el('div', { class: 'aby-chaine' }, ...c.maillons.flatMap((m, i) => [i ? el('span', {}, '→') : null, el('b', {}, m)])),
+      ...c.especes.map((id) => carteEspece(id, { faits: 1 })));
+    livre.signaler('z', { z: etat.z, g, export: etat.export });
+  }
+
+  // ---- l'animation des flocons ----
+  const h = hasardGraine(3);
+  let anim = 0;
+  function image() {
+    ctx.fillStyle = '#041020'; ctx.fillRect(0, 0, W, H);
+    // dégradé de lumière en haut
+    const gr = ctx.createLinearGradient(0, 0, 0, yDe(1000, etat.fond));
+    gr.addColorStop(0, '#2b6fa8'); gr.addColorStop(1, 'rgba(4,16,32,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, yDe(1000, etat.fond));
+    ctx.fillStyle = '#5a4630'; ctx.fillRect(0, yDe(etat.fond, etat.fond), W, H);
+    ctx.font = '11px sans-serif';
+    for (const z of [0, 100, 200, 500, 1000, 2000, 3000, 4000]) {
+      const y = yDe(z, etat.fond);
+      ctx.strokeStyle = '#ffffff33'; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      ctx.fillStyle = '#ffffffaa'; ctx.fillText(`${nb(z)} m`, 4, y - 2);
+    }
+    let vivants = 0;
+    for (const f of etat.flocons) {
+      if (f.mort) continue;
+      f.z += f.v;
+      if (f.z >= f.fin) { f.mort = true; if (f.fin >= etat.fond) etat.arrives++; else f.mange = 8; }
+      vivants++;
+      ctx.fillStyle = '#ffffffdd'; ctx.beginPath(); ctx.arc(f.x, yDe(Math.min(f.z, etat.fond), etat.fond), 2.2, 0, 7); ctx.fill();
+    }
+    for (const f of etat.flocons) if (f.mange > 0) { f.mange--; ctx.fillStyle = '#ffcc66'; ctx.beginPath(); ctx.arc(f.x, yDe(f.fin, etat.fond), 4, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText(`Arrivés au fond : ${etat.arrives} sur ${etat.lances}`, 8, H - 8);
+    if (vivants) anim = requestAnimationFrame(image);
+    else { anim = 0; livre.signaler('fin', { arrives: etat.arrives, lances: etat.lances }); }
+  }
+  const app = {
+    etat,
+    regler(o) { Object.assign(etat, o); maj(); },
+    lacher(n = 100) {
+      etat.flocons = []; etat.arrives = 0; etat.lances = n;
+      for (let i = 0; i < n; i++) {
+        const fin = Math.min(etat.fond, profondeurFlocon(h(), etat.export));
+        etat.flocons.push({ x: 20 + h() * (W - 40), z: -h() * 400, v: 6 + h() * 4, fin });
+      }
+      if (!anim) anim = requestAnimationFrame(image);
+    },
+    arreter() { cancelAnimationFrame(anim); anim = 0; },
+  };
+  maj(); image();
+  return app;
+}
+
+const g = (z) => neige(z);
+export default {
+  titre: 'La neige marine',
+  sousTitre: 'la nourriture qui tombe du ciel… de la mer',
+  monter,
+  actions: {
+    regler(app, livre, d) { app.regler(JSON.parse(d.etat)); },
+    lacher(app) { app.lacher(); },
+  },
+  pages: [
+    {
+      chapitre: 'La neige', titre: 'Il neige dans la mer',
+      texte: `<p>Dans les profondeurs, pas de lumière, donc pas d'algues : personne ne peut fabriquer de nourriture avec le Soleil. Alors d'où vient la nourriture ?</p>
+        <p>Elle <b>tombe d'en haut</b> ! Des morceaux d'algues, des restes d'animaux morts, des crottes… tout ça descend lentement, comme de la neige. Les flocons se collent entre eux et peuvent atteindre plusieurs centimètres. Ils voyagent pendant des <b>semaines</b> avant d'arriver au fond.</p>
+        <p class="aby-note">Mot savant : la <i>neige marine</i> ; les débris s'appellent des <i>détritus</i>.</p>`,
+      entree(app, livre) { livre.zoneTexte.append(photoLivre('neige', { classe: 'moyenne' })); },
+    },
+    {
+      chapitre: 'La neige', titre: '100 g en surface…',
+      texte: () => `<p>Imagine que les algues de la surface fabriquent <b>100 g</b> de nourriture. Presque tout est mangé tout de suite, en haut. Seulement environ <b>${F('neige_sortie_surface')} %</b> quittent la couche de surface : il reste ${nb(g(F('martin_reference')))} g vers ${F('martin_reference')} m.</p>
+        <button class="montre" data-action="lacher">Montre-moi : lâche 100 flocons</button>
+        <div data-quand="fin" class="cache"><p>Tu as vu ? La plupart des flocons s'arrêtent (point orange) : quelqu'un les a mangés, ou des bactéries les ont dévorés en route.</p></div>`,
+      entree(app) { app.regler({ z: 100, export: F('neige_sortie_surface') }); },
+    },
+    {
+      chapitre: 'La neige', titre: 'La courbe de Martin',
+      texte: () => `<p>En 1987, l'océanographe John Martin a mesuré la neige qui tombe avec des <span class="mot" data-def="De grands entonnoirs accrochés à différentes profondeurs, qui récoltent ce qui tombe.">pièges à sédiments</span>. Sa règle, en mots simples :</p>
+        <div class="encadre"><b>Chaque fois que la profondeur est multipliée par 10, il ne reste qu'environ ${nb(Math.pow(10, -F('martin_b')) * 100)} % de la neige.</b></div>
+        <p>Entre ${F('martin_reference')} m et ${nb(F('zone_meso_max'))} m, environ ${F('martin_baisse_1000')} % de la neige disparaît. La plus grosse part est mangée dans le premier kilomètre.</p>
+        <button class="montre" data-action="regler" data-etat='{"z":1000}'>Montre-moi à 1 000 m</button>
+        <p class="aby-note">Pour les curieux : la formule est F(z) = F(100) × (z ÷ 100)<sup>−${String(F('martin_b')).replace('.', ',')}</sup>. Le nombre ${String(F('martin_b')).replace('.', ',')} est une moyenne : il change un peu d'un océan à l'autre.</p>`,
+    },
+    {
+      chapitre: 'La neige', titre: 'Ce qui arrive au fond',
+      texte: () => `<p>Au fond d'une plaine abyssale, vers ${nb(4000)} m, notre calcul donne environ <b>${nb(g(4000), 2)} g</b> sur les 100 g du départ : moins d'un demi-gramme !</p>
+        <p>Les océanographes disent la même chose : en moyenne, moins de ${String(F('neige_fond')).replace('.', ',')} % de ce qui est fabriqué en surface arrive au fond.</p>
+        <button class="montre" data-action="regler" data-etat='{"z":4000}'>Montre-moi à 4 000 m</button>
+        <div class="encadre defi">Lâche 100 flocons plusieurs fois et compte combien arrivent au fond. Pourquoi ce n'est pas toujours le même nombre ?</div>
+        <div data-quand="fin" class="cache"><p>C'est le <b>hasard</b> : chaque flocon a une petite chance d'arriver en bas. En moyenne, ça fait ${nb(g(4000), 1)} sur 100, mais un jour 0, un autre 2… Comme des dés !</p></div>`,
+    },
+    {
+      chapitre: 'Manger', titre: 'Qui mange la neige ?',
+      texte: `<p>Bouge la profondeur et regarde la <b>chaîne alimentaire</b> de chaque étage (en bas de l'appli) :</p>
+        <ul><li><b>En haut</b>, les algues fabriquent la nourriture ; le petit plancton les mange ; les poissons-lanternes remontent la nuit pour manger le plancton.</li>
+        <li><b>Dans le crépuscule</b>, beaucoup de neige est mangée. Le calmar vampire, malgré son nom, se nourrit de neige marine.</li>
+        <li><b>Dans la zone de minuit</b>, la plupart des animaux vivent de la neige qui tombe… ou mangent ceux qui en mangent.</li>
+        <li><b>Au fond</b>, les charognards comme l'isopode géant mangent les restes d'animaux morts qui tombent.</li></ul>
+        <button class="montre" data-action="regler" data-etat='{"z":600}'>Montre-moi le crépuscule</button>
+        <button class="montre" data-action="regler" data-etat='{"z":5000}'>Montre-moi le fond</button>`,
+    },
+    {
+      chapitre: 'Manger', titre: 'Ça dépend des endroits',
+      texte: () => `<p>Les ${F('neige_sortie_surface')} % qui quittent la surface sont une moyenne. Selon les endroits, c'est entre <b>${F('neige_export_min')} %</b> et <b>${F('neige_export_max')} %</b>.</p>
+        <p>Bouge le deuxième curseur : avec ${F('neige_export_max')} %, il arrive ${nb(neige(4000, 100, F('neige_export_max')), 1)} g à ${nb(4000)} m ; avec ${F('neige_export_min')} %, seulement ${nb(neige(4000, 100, F('neige_export_min')), 2)} g.</p>
+        <button class="montre" data-action="regler" data-etat='{"export":40,"z":4000}'>Montre-moi un endroit très riche</button>
+        <p>Voilà pourquoi la vie du fond est si différente d'un endroit à l'autre. Et pourquoi un gros repas qui tombe d'un coup, comme <a href="livre.html?l=vivant/chute-de-baleine">une baleine morte</a>, est une fête pour des dizaines d'années !</p>`,
+    },
+    {
+      chapitre: 'Manger', titre: 'Ce qu\'il faut retenir',
+      texte: () => `<div class="encadre retiens"><ul>
+        <li>Dans le noir, pas d'algues : la nourriture tombe d'en haut, c'est la neige marine.</li>
+        <li>Sur 100 g fabriqués en surface, environ ${nb(g(F('martin_reference')))} g quittent la surface, ${nb(g(1000), 1)} g arrivent à ${nb(1000)} m, et ${nb(g(4000), 2)} g au fond d'une plaine abyssale.</li>
+        <li>Plus on descend, plus la nourriture est rare : les animaux doivent économiser leur énergie.</li></ul></div>`,
+      sortie(app) { app.arreter(); },
+    },
+  ],
+};

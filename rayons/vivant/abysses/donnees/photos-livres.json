@@ -1,0 +1,50 @@
+[
+ {
+  "id": "fumeur-noir",
+  "nomFr": "Fumeur noir (source hydrothermale)",
+  "nomLatin": "source hydrothermale, Atlantique",
+  "photo": {
+   "commons": "Blacksmoker_in_Atlantic_Ocean.jpg",
+   "fichier": "rayons/vivant/abysses/images/fumeur-noir.jpg",
+   "auteur": "P. Rona / OAR/National Undersea Research Program (NURP); NOAA",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Blacksmoker_in_Atlantic_Ocean.jpg"
+  }
+ },
+ {
+  "id": "chute-baleine",
+  "nomFr": "Squelette de baleine au fond",
+  "nomLatin": "chute de baleine",
+  "photo": {
+   "commons": "Whalefall_hires.jpg",
+   "fichier": "rayons/vivant/abysses/images/chute-baleine.jpg",
+   "auteur": "Craig Smith NOAA",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Whalefall_hires.jpg"
+  }
+ },
+ {
+  "id": "neige",
+  "nomFr": "Neige marine",
+  "nomLatin": "neige marine",
+  "photo": {
+   "commons": "Marine_snow.jpg",
+   "fichier": "rayons/vivant/abysses/images/neige.jpg",
+   "auteur": "NOAA National Ocean Service",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Marine_snow.jpg"
+  }
+ },
+ {
+  "id": "trieste",
+  "nomFr": "Le bathyscaphe Trieste",
+  "nomLatin": "Trieste (1960)",
+  "photo": {
+   "commons": "Bathyscaphe_Trieste.jpg",
+   "fichier": "rayons/vivant/abysses/images/trieste.jpg",
+   "auteur": "auteur inconnu",
+   "licence": "Public domain",
+   "url": "https://commons.wikimedia.org/wiki/File:Bathyscaphe_Trieste.jpg"
+  }
+ }
+]

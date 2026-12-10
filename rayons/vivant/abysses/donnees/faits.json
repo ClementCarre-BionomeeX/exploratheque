@@ -1,0 +1,818 @@
+[
+ {
+  "id": "zone_epi_max",
+  "valeur": 200,
+  "unite": "m",
+  "article": "Pelagic zone",
+  "citation": "From the surface ([[sea level|MSL]]) down to around {{cvt|200|m|ft}}"
+ },
+ {
+  "id": "zone_meso_max",
+  "valeur": 1000,
+  "unite": "m",
+  "article": "Pelagic zone",
+  "citation": "From {{cvt|200|m|ft}} down to around {{cvt|1000|m|ft}}"
+ },
+ {
+  "id": "zone_bathy_max",
+  "valeur": 4000,
+  "unite": "m",
+  "article": "Pelagic zone",
+  "citation": "From {{cvt|1000|m|ft}} down to around {{cvt|4000|m|ft}}"
+ },
+ {
+  "id": "zone_hadal_min",
+  "valeur": 6000,
+  "unite": "m",
+  "article": "Hadal zone",
+  "citation": "describe the parts of the ocean deeper than {{Convert|6000|m|ft|abbr=on}}, leaving abyssal for the parts at {{Convert|4000-6000|m|ft|abbr=on}}"
+ },
+ {
+  "id": "epi_vie",
+  "valeur": 90,
+  "unite": "%",
+  "article": "Pelagic zone",
+  "citation": "about 90% marine life is concentrated in this zone"
+ },
+ {
+  "id": "meso_lumiere_1pc",
+  "valeur": 1,
+  "unite": "%",
+  "article": "Mesopelagic zone",
+  "citation": "begins at the depth where only 1% of incident light reaches and ends where there is no light"
+ },
+ {
+  "id": "bathy_noir",
+  "valeur": null,
+  "unite": null,
+  "article": "Pelagic zone",
+  "citation": "the environment is pitch black at this depth and contains no trace of sunlight"
+ },
+ {
+  "id": "abysso_transparents",
+  "valeur": null,
+  "unite": null,
+  "article": "Pelagic zone",
+  "citation": "Many species at these depths are transparent and eyeless."
+ },
+ {
+  "id": "couleurs_absorbees",
+  "valeur": null,
+  "unite": null,
+  "article": "Color of water",
+  "citation": "The red, orange, and yellow wavelengths of light are [[Absorption (electromagnetic radiation)|absorbed]] so the remaining light seen is composed of green, cyan, and blue wavelengths"
+ },
+ {
+  "id": "rouge_invisible",
+  "valeur": null,
+  "unite": null,
+  "article": "Bioluminescence",
+  "citation": "red-pigmented prey, which are normally invisible to other organisms in the deep ocean environment where red light has been filtered out by the water column"
+ },
+ {
+  "id": "poissons_sombres",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep-sea fish",
+  "citation": "many species are dark to blend in with their environment"
+ },
+ {
+  "id": "yeux_bleu",
+  "valeur": null,
+  "unite": null,
+  "article": "Malacosteus niger",
+  "citation": "Most deep-sea fish have a single visual pigment maximally sensitive at short wavelengths, approximately matching the spectrum of both downwelling sunlight and bioluminescence"
+ },
+ {
+  "id": "pression_10m",
+  "valeur": 10,
+  "unite": "m",
+  "article": "Deep sea",
+  "citation": "increases by about 1 [[atmosphere (unit)|atmosphere]] for every 10 meters of depth"
+ },
+ {
+  "id": "atm_kgf_cm2",
+  "valeur": 1.033,
+  "unite": "kgf/cm²",
+  "article": "Atmosphere (unit)",
+  "citation": "{{val|1.033}} [[Kilogram-force|kgf]]/cm<sup>2</sup>"
+ },
+ {
+  "id": "pression_corps",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep-sea fish",
+  "citation": "Deep-sea organisms have the same pressure within their bodies as is exerted on them from the outside, so they are not crushed by the extreme pressure"
+ },
+ {
+  "id": "challenger_profondeur",
+  "valeur": 10935,
+  "unite": "m",
+  "article": "Challenger Deep",
+  "citation": "{{cvt|10935|±|6|m|ft|0}}"
+ },
+ {
+  "id": "challenger_pression_mesuree",
+  "valeur": 1126.79,
+  "unite": "bar",
+  "article": "Challenger Deep",
+  "citation": "{{Convert|10928|m|ft|abbr=on}} of seawater depth was {{convert|1126.79|bar|MPa psi|abbr=on}}"
+ },
+ {
+  "id": "challenger_pression_profondeur",
+  "valeur": 10928,
+  "unite": "m",
+  "article": "Challenger Deep",
+  "citation": "{{Convert|10928|m|ft|abbr=on}} of seawater depth was"
+ },
+ {
+  "id": "challenger_mesure_annee",
+  "valeur": 2019,
+  "unite": null,
+  "article": "Challenger Deep",
+  "citation": "Between 28 April and 4 May 2019, the ''Limiting Factor'' completed four dives to the bottom of Challenger Deep"
+ },
+ {
+  "id": "challenger_temperature",
+  "valeur": 2.6,
+  "unite": "°C",
+  "article": "Challenger Deep",
+  "citation": "{{convert|2.6|°C|°F}}, 34.7‰ and {{convert|1113|bar|MPa psi|abbr=on}}, respectively at {{convert|10897|m|0|abbr=on}} depth"
+ },
+ {
+  "id": "challenger_temperature_profondeur",
+  "valeur": 10897,
+  "unite": "m",
+  "article": "Challenger Deep",
+  "citation": "respectively at {{convert|10897|m|0|abbr=on}} depth"
+ },
+ {
+  "id": "challenger_amphipode",
+  "valeur": 10900,
+  "unite": "m",
+  "article": "Challenger Deep",
+  "citation": "Yayanos recovered a live amphipod from about 10,900 meters depth"
+ },
+ {
+  "id": "trieste_profondeur",
+  "valeur": 10916,
+  "unite": "m",
+  "article": "Trieste (bathyscaphe)",
+  "citation": "They reached a depth of about {{convert|10916|m|ft|0}}"
+ },
+ {
+  "id": "trieste_annee",
+  "valeur": 1960,
+  "unite": null,
+  "article": "Challenger Deep",
+  "citation": "using the [[bathyscaphe]] ''[[Bathyscaphe Trieste|Trieste]]'' in January 1960"
+ },
+ {
+  "id": "everest",
+  "valeur": 8848,
+  "unite": "m",
+  "article": "Deep sea",
+  "citation": "If [[Mount Everest]] ({{cvt|8848|m|ft mi|disp=or}}) were submerged there, its peak would be more than {{cvt|2|km|mi}} beneath the surface"
+ },
+ {
+  "id": "temp_surface_tropiques",
+  "valeur": 20,
+  "unite": "°C",
+  "article": "Deep sea",
+  "citation": "the temperature of the [[epipelagic zone]] is usually above {{convert|20|°C|°F|abbr=on}}"
+ },
+ {
+  "id": "temp_1000m_min",
+  "valeur": 5,
+  "unite": "°C",
+  "article": "Deep sea",
+  "citation": "5–6&nbsp;°C at 1,000 meters"
+ },
+ {
+  "id": "temp_1000m_max",
+  "valeur": 6,
+  "unite": "°C",
+  "article": "Deep sea",
+  "citation": "5–6&nbsp;°C at 1,000 meters"
+ },
+ {
+  "id": "temp_bathy",
+  "valeur": 4,
+  "unite": "°C",
+  "article": "Bathypelagic zone",
+  "citation": "nearly constant temperature of approximately {{convert|4|C|F}}"
+ },
+ {
+  "id": "temp_abysses_min",
+  "valeur": 2,
+  "unite": "°C",
+  "article": "Abyssal zone",
+  "citation": "temperatures around {{cvt|2|-|3|C|F}}"
+ },
+ {
+  "id": "temp_abysses_max",
+  "valeur": 3,
+  "unite": "°C",
+  "article": "Abyssal zone",
+  "citation": "temperatures around {{cvt|2|-|3|C|F}}"
+ },
+ {
+  "id": "record_poisson",
+  "valeur": 8336,
+  "unite": "m",
+  "article": "Pseudoliparis belyaevi",
+  "citation": "New maximum depth record for bony fish: Teleostei, Scorpaeniformes, Liparidae (8336&nbsp;m, Izu-Ogasawara Trench)"
+ },
+ {
+  "id": "bebe_cachalot",
+  "valeur": 1,
+  "unite": "t",
+  "article": "Sperm whale",
+  "citation": "! Newborn\n| {{convert|4|m|ft}} || {{convert|1|t|short ton}}"
+ },
+ {
+  "id": "biolum_part",
+  "valeur": 76,
+  "unite": "%",
+  "resume": "10.1038/srep45750",
+  "citation": "76% of the observed individuals have bioluminescence capability"
+ },
+ {
+  "id": "biolum_profondeur_etude",
+  "valeur": 3900,
+  "unite": "m",
+  "resume": "10.1038/srep45750",
+  "citation": "from the surface down to 3,900 m depth"
+ },
+ {
+  "id": "biolum_observations",
+  "valeur": 350000,
+  "unite": null,
+  "resume": "10.1038/srep45750",
+  "citation": "More than 350,000 observations"
+ },
+ {
+  "id": "biolum_annees",
+  "valeur": 17,
+  "unite": "ans",
+  "resume": "10.1038/srep45750",
+  "citation": "17 years of video observations"
+ },
+ {
+  "id": "biolum_cnidaires",
+  "valeur": 97,
+  "unite": "%",
+  "resume": "10.1038/srep45750",
+  "citation": "More than 97% of Cnidarians were bioluminescent"
+ },
+ {
+  "id": "biolum_uniforme",
+  "valeur": null,
+  "unite": null,
+  "resume": "10.1038/srep45750",
+  "citation": "The percentage of bioluminescent animals is remarkably uniform over depth"
+ },
+ {
+  "id": "biolum_reaction",
+  "valeur": null,
+  "unite": null,
+  "article": "Bioluminescence",
+  "citation": "the reaction of a \"luciferin\" and oxygen is catalyzed by a luciferase to produce light"
+ },
+ {
+  "id": "biolum_fois",
+  "valeur": 94,
+  "unite": "fois",
+  "article": "Bioluminescence",
+  "citation": "Bioluminescence has evolved independently at least 94 times"
+ },
+ {
+  "id": "biolum_poissons",
+  "valeur": 50,
+  "unite": "%",
+  "article": "Deep-sea fish",
+  "citation": "More than 50% of deep-sea fish, as well as some species of shrimp and squid, are capable of bioluminescence"
+ },
+ {
+  "id": "biolum_energie",
+  "valeur": 1,
+  "unite": "%",
+  "article": "Deep-sea fish",
+  "citation": "The ability to produce light only requires 1% of the organism's energy"
+ },
+ {
+  "id": "contre_illumination",
+  "valeur": null,
+  "unite": null,
+  "article": "Counter-illumination",
+  "citation": "The [[bioluminescence]] is used to obscure the organism's silhouette produced by the down-welling light"
+ },
+ {
+  "id": "contre_illumination_trois",
+  "valeur": null,
+  "unite": null,
+  "article": "Counter-illumination",
+  "citation": "counter-illumination is one of three dominant methods of [[underwater camouflage]], the other two being transparency and silvering"
+ },
+ {
+  "id": "leurre",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep-sea fish",
+  "citation": "on the end of which is a bioluminescent piece of skin that wriggles like a worm to lure its prey"
+ },
+ {
+  "id": "neige_sortie_surface",
+  "valeur": 10,
+  "unite": "%",
+  "article": "Biological pump",
+  "citation": "roughly 10% leaves the surface mixed layer of the oceans, while less than 0.5% of eventually reaches the sea floor"
+ },
+ {
+  "id": "neige_fond",
+  "valeur": 0.5,
+  "unite": "%",
+  "article": "Biological pump",
+  "citation": "roughly 10% leaves the surface mixed layer of the oceans, while less than 0.5% of eventually reaches the sea floor"
+ },
+ {
+  "id": "neige_export_min",
+  "valeur": 1,
+  "unite": "%",
+  "article": "Biological pump",
+  "citation": "Between 1% and 40% of the primary production is exported out of the euphotic zone"
+ },
+ {
+  "id": "neige_export_max",
+  "valeur": 40,
+  "unite": "%",
+  "article": "Biological pump",
+  "citation": "Between 1% and 40% of the primary production is exported out of the euphotic zone"
+ },
+ {
+  "id": "neige_fond_1pc",
+  "valeur": 1,
+  "unite": "%",
+  "article": "Biological pump",
+  "citation": "only about 1% of the surface production reaches the sea floor"
+ },
+ {
+  "id": "martin_b",
+  "valeur": 0.86,
+  "unite": null,
+  "article": "Martin curve",
+  "citation": "An exponent ''b'' of 0.86 captured the average attenuation of POC flux, with approximately a 90% decline in POC flux between 100 m and 1,000 m in this dataset"
+ },
+ {
+  "id": "martin_baisse_1000",
+  "valeur": 90,
+  "unite": "%",
+  "article": "Martin curve",
+  "citation": "approximately a 90% decline in POC flux between 100 m and 1,000 m"
+ },
+ {
+  "id": "martin_reference",
+  "valeur": 100,
+  "unite": "m",
+  "article": "Martin curve",
+  "citation": "the trap flux at a fixed 100-m reference depth"
+ },
+ {
+  "id": "lanternes_mangent",
+  "valeur": null,
+  "unite": null,
+  "article": "Lanternfish",
+  "citation": "because they are following the diel vertical migrations of [[zooplankton]], upon which they feed"
+ },
+ {
+  "id": "neige_composition",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep sea",
+  "citation": "The sinking organic material is composed of algal particulates, [[detritus]], and other forms of biological waste, which is collectively referred to as [[marine snow]]"
+ },
+ {
+  "id": "neige_semaines",
+  "valeur": null,
+  "unite": null,
+  "article": "Marine snow",
+  "citation": "may reach several centimeters in diameter, traveling for weeks before reaching the ocean floor"
+ },
+ {
+  "id": "neige_mangee_1000",
+  "valeur": 1000,
+  "unite": "m",
+  "article": "Deep-sea fish",
+  "citation": "within the first {{convert|1,000|m|ft}} of their journey"
+ },
+ {
+  "id": "neige_bathy",
+  "valeur": null,
+  "unite": null,
+  "article": "Pelagic zone",
+  "citation": "Most creatures survive on [[detritus]] known as \"[[marine snow]]\" falling from the zones above"
+ },
+ {
+  "id": "isopode_charognard",
+  "valeur": null,
+  "unite": null,
+  "article": "Bathynomus giganteus",
+  "citation": "They feed on the remains of dead marine organisms that sink to the ocean"
+ },
+ {
+  "id": "sources_1977",
+  "valeur": 1977,
+  "unite": null,
+  "article": "Chemosynthesis",
+  "citation": "discovered by ''[[DSV Alvin|Alvin]]'', the world's first deep-sea submersible, in 1977 at the [[Galapagos Rift]]"
+ },
+ {
+  "id": "chimiosynthese",
+  "valeur": null,
+  "unite": null,
+  "article": "Chemosynthesis",
+  "citation": "using the [[oxidation]] of inorganic compounds (e.g., [[hydrogen]] gas, [[hydrogen sulfide]] or [[ferrous]] ions) as a source of energy, rather than sunlight"
+ },
+ {
+  "id": "chimiosynthese_soufre",
+  "valeur": null,
+  "unite": null,
+  "article": "Chemosynthesis",
+  "citation": "hydrogen sulfide chemosynthesis produces solid globules of [[sulfur]]"
+ },
+ {
+  "id": "fumeur_400",
+  "valeur": 400,
+  "unite": "°C",
+  "article": "Deep sea",
+  "citation": "may be as high as {{convert|400|°C|°F|abbr=on}}, being kept from boiling by the high [[hydrostatic pressure]]"
+ },
+ {
+  "id": "fumeur_froid_min",
+  "valeur": 2,
+  "unite": "°C",
+  "article": "Deep sea",
+  "citation": "The temperature may back down to {{convert|2|to|4|C|F}} within a few meters"
+ },
+ {
+  "id": "fumeur_froid_max",
+  "valeur": 4,
+  "unite": "°C",
+  "article": "Deep sea",
+  "citation": "The temperature may back down to {{convert|2|to|4|C|F}} within a few meters"
+ },
+ {
+  "id": "fumeur_464",
+  "valeur": 464,
+  "unite": "°C",
+  "article": "Hydrothermal vent",
+  "citation": "a brief injection of {{convert|464|C|F|abbr=on}} was well above supercritical conditions"
+ },
+ {
+  "id": "critique_eau_t",
+  "valeur": 375,
+  "unite": "°C",
+  "article": "Hydrothermal vent",
+  "citation": "of (pure) water is {{convert|375|C|F|abbr=on}} at a pressure of 218&nbsp;[[Atmosphere (unit)|atmospheres]]"
+ },
+ {
+  "id": "critique_eau_p",
+  "valeur": 218,
+  "unite": "atm",
+  "article": "Hydrothermal vent",
+  "citation": "of (pure) water is {{convert|375|C|F|abbr=on}} at a pressure of 218&nbsp;[[Atmosphere (unit)|atmospheres]]"
+ },
+ {
+  "id": "critique_mer_t",
+  "valeur": 407,
+  "unite": "°C",
+  "article": "Hydrothermal vent",
+  "citation": "The critical point of seawater (3.2 wt. % NaCl) is {{convert|407|C|F|abbr=on}} and 298.5&nbsp;bars"
+ },
+ {
+  "id": "critique_mer_p",
+  "valeur": 298.5,
+  "unite": "bar",
+  "article": "Hydrothermal vent",
+  "citation": "The critical point of seawater (3.2 wt. % NaCl) is {{convert|407|C|F|abbr=on}} and 298.5&nbsp;bars"
+ },
+ {
+  "id": "critique_mer_profondeur",
+  "valeur": 2960,
+  "unite": "m",
+  "article": "Hydrothermal vent",
+  "citation": "depth of ~{{convert|2960|m|ft|abbr=on}} below sea level"
+ },
+ {
+  "id": "fumeurs_profondeur_min",
+  "valeur": 2500,
+  "unite": "m",
+  "article": "Hydrothermal vent",
+  "citation": "{{cvt|2500 to 3000|m|ft|abbr=on}}"
+ },
+ {
+  "id": "fumeurs_profondeur_max",
+  "valeur": 3000,
+  "unite": "m",
+  "article": "Hydrothermal vent",
+  "citation": "{{cvt|2500 to 3000|m|ft|abbr=on}}"
+ },
+ {
+  "id": "cheminee_croissance",
+  "valeur": 30,
+  "unite": "cm/jour",
+  "article": "Hydrothermal vent",
+  "citation": "growths on the order of {{convert|30|cm|ft|abbr=on|0}} per day have been recorded"
+ },
+ {
+  "id": "godzilla",
+  "valeur": 40,
+  "unite": "m",
+  "article": "Hydrothermal vent",
+  "citation": "rose to {{cvt|40|m|ft|abbr=on}} before it fell over in 1996"
+ },
+ {
+  "id": "riftia_croissance",
+  "valeur": 4.9,
+  "unite": "ft",
+  "article": "Riftia pachyptila",
+  "citation": "increase in length to {{cvt|4.9|ft|abbr=in}} in less than two years"
+ },
+ {
+  "id": "pompei_ideal_min",
+  "valeur": 20,
+  "unite": "°C",
+  "article": "Pompeii worm",
+  "citation": "The ideal temperature for the worms is between {{convert|20|and|42|C|F}}"
+ },
+ {
+  "id": "pompei_ideal_max",
+  "valeur": 42,
+  "unite": "°C",
+  "article": "Pompeii worm",
+  "citation": "The ideal temperature for the worms is between {{convert|20|and|42|C|F}}"
+ },
+ {
+  "id": "pompei_mortel",
+  "valeur": 50,
+  "unite": "°C",
+  "article": "Pompeii worm",
+  "citation": "Temperatures between {{convert|50|and|55|C|F}} for more than 2 hours was fatal for the Pompeii worms"
+ },
+ {
+  "id": "pompei_tete",
+  "valeur": 22,
+  "unite": "°C",
+  "article": "Pompeii worm",
+  "citation": "{{convert|72|°F|°C|abbr=on|order=flip}}",
+  "verifNombre": false,
+  "note": "72 °F convertis en °C : (72 − 32) × 5 / 9 = 22,2 °C"
+ },
+ {
+  "id": "riftia_temp_min",
+  "valeur": 2,
+  "unite": "°C",
+  "article": "Riftia pachyptila",
+  "citation": "{{convert|2-30|C|F||abbr=out}}"
+ },
+ {
+  "id": "riftia_temp_max",
+  "valeur": 30,
+  "unite": "°C",
+  "article": "Riftia pachyptila",
+  "citation": "{{convert|2-30|C|F||abbr=out}}"
+ },
+ {
+  "id": "escargot_temp_min",
+  "valeur": 2,
+  "unite": "°C",
+  "article": "Chrysomallon squamiferum",
+  "citation": "with temperature of 2–10{{nbs}}°C"
+ },
+ {
+  "id": "escargot_temp_max",
+  "valeur": 10,
+  "unite": "°C",
+  "article": "Chrysomallon squamiferum",
+  "citation": "with temperature of 2–10{{nbs}}°C"
+ },
+ {
+  "id": "eau_bout_1atm",
+  "valeur": 100,
+  "unite": "°C",
+  "article": "Water (data page)",
+  "citation": "the boiling point of 100.0&nbsp;°C is at a pressure of 0.101325 MPa (1 [[Atmosphere (unit)|atm]])"
+ },
+ {
+  "id": "baleine_profondeur",
+  "valeur": 1000,
+  "unite": "m",
+  "article": "Whale fall",
+  "citation": "typically at a depth greater than {{convert|1000|m|ft"
+ },
+ {
+  "id": "baleine_etape1_max",
+  "valeur": 1.5,
+  "unite": "an",
+  "article": "Whale fall",
+  "citation": "This stage typically lasts months up to 1.5 years"
+ },
+ {
+  "id": "baleine_mange_min",
+  "valeur": 40,
+  "unite": "kg/jour",
+  "article": "Whale fall",
+  "citation": "Consumption can be at a rate of {{convert|40|-|60|kg|lb}} per day"
+ },
+ {
+  "id": "baleine_mange_max",
+  "valeur": 60,
+  "unite": "kg/jour",
+  "article": "Whale fall",
+  "citation": "Consumption can be at a rate of {{convert|40|-|60|kg|lb}} per day"
+ },
+ {
+  "id": "baleine_etape2_max",
+  "valeur": 4.5,
+  "unite": "an",
+  "article": "Whale fall",
+  "citation": "This stage can last months up to 4.5 years"
+ },
+ {
+  "id": "baleine_etape3_min",
+  "valeur": 50,
+  "unite": "an",
+  "article": "Whale fall",
+  "citation": "the final digestion stage can last between 50 and possibly 100 years"
+ },
+ {
+  "id": "baleine_etape3_max",
+  "valeur": 100,
+  "unite": "an",
+  "article": "Whale fall",
+  "citation": "the final digestion stage can last between 50 and possibly 100 years"
+ },
+ {
+  "id": "baleine_lipides_min",
+  "valeur": 4,
+  "unite": "%",
+  "article": "Whale fall",
+  "citation": "representing 4–6% of its body weight"
+ },
+ {
+  "id": "baleine_lipides_max",
+  "valeur": 6,
+  "unite": "%",
+  "article": "Whale fall",
+  "citation": "representing 4–6% of its body weight"
+ },
+ {
+  "id": "baleine_niveaux",
+  "valeur": 5,
+  "unite": null,
+  "article": "Whale fall",
+  "citation": "Adult whale carcasses can house up to five trophic levels",
+  "verifNombre": false,
+  "note": "« five » écrit en lettres"
+ },
+ {
+  "id": "baleine_recif",
+  "valeur": null,
+  "unite": null,
+  "article": "Whale fall",
+  "citation": "once the organic compounds have been exhausted and only minerals remain in the bones, which provide a hard substrate for suspension and filter feeders"
+ },
+ {
+  "id": "baleine_charognards",
+  "valeur": null,
+  "unite": null,
+  "article": "Whale fall",
+  "citation": "\"mobile scavengers\" such as [[hagfish]] and [[sleeper shark]]s actively consuming soft tissue from the carcass"
+ },
+ {
+  "id": "baleine_opportunistes",
+  "valeur": null,
+  "unite": null,
+  "article": "Whale fall",
+  "citation": "animals which colonize the bones and surrounding sediments that have been contaminated with organic matter from the carcass"
+ },
+ {
+  "id": "baleine_bacteries",
+  "valeur": null,
+  "unite": null,
+  "article": "Whale fall",
+  "citation": "The [[bacterial mat]]s provide nourishment for mussels, clams, limpets and sea snails"
+ },
+ {
+  "id": "baleine_dihydrogene_sulfure",
+  "valeur": null,
+  "unite": null,
+  "article": "Whale fall",
+  "citation": "they reduce dissolved sulfate ({{chem|SO|4|2-}}) and excrete [[hydrogen sulfide]]"
+ },
+ {
+  "id": "meso_muscles",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep-sea fish",
+  "citation": "muscular bodies, ossified bones, scales, well developed gills and central nervous systems, and large hearts and kidneys."
+ },
+ {
+  "id": "bathy_muscles",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep-sea fish",
+  "citation": "|poorly developed, flabby"
+ },
+ {
+  "id": "meso_yeux",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep-sea fish",
+  "citation": "|large and sensitive\n|small and may not function"
+ },
+ {
+  "id": "photophores_zones",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep-sea fish",
+  "citation": "|photophores\n|absent\n|common\n|common\n|usually absent"
+ },
+ {
+  "id": "bathy_taille",
+  "valeur": 25,
+  "unite": "cm",
+  "article": "Deep-sea fish",
+  "citation": "usually under 25&nbsp;cm"
+ },
+ {
+  "id": "gelatineux_profond",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep-sea fish",
+  "citation": "the deeper a fish lives, the more jelly-like its flesh and the more minimal its bone structure"
+ },
+ {
+  "id": "nourriture_rare",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep-sea fish",
+  "citation": "animals in the pelagic environment are sparse and food doesn't come along frequently"
+ },
+ {
+  "id": "grandes_bouches",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep-sea fish",
+  "citation": "Great sharp teeth, hinged jaws, disproportionately large mouths, and expandable bodies are a few of the characteristics that deep-sea fishes have for this purpose"
+ },
+ {
+  "id": "aveugles",
+  "valeur": null,
+  "unite": null,
+  "article": "Deep-sea fish",
+  "citation": "Many of these organisms are blind and rely on their other senses, such as sensitivities to changes in local pressure and smell"
+ },
+ {
+  "id": "migration_nuit",
+  "valeur": null,
+  "unite": null,
+  "article": "Pelagic zone",
+  "citation": "Some mesopelagic creatures rise to the epipelagic zone at night to feed"
+ },
+ {
+  "id": "cachalot_femelle",
+  "valeur": 15,
+  "unite": "t",
+  "article": "Sperm whale",
+  "citation": "! Female\n| {{convert|11|m|ft}} || {{convert|15|t|short ton}}"
+ },
+ {
+  "id": "baleine_crustaces",
+  "valeur": null,
+  "unite": null,
+  "article": "Whale fall",
+  "citation": "Another common crustacean inhabitant of whale falls is [[Amphipoda|amphipods]], which often show up in relatively high concentrations"
+ },
+ {
+  "id": "martin_annee",
+  "valeur": 1987,
+  "unite": null,
+  "article": "Martin curve",
+  "citation": "At this time of their 1987 publication, Martin et al. emphasized"
+ },
+ {
+  "id": "trieste_equipage",
+  "valeur": null,
+  "unite": null,
+  "article": "Trieste (bathyscaphe)",
+  "citation": "The vessel was piloted by Swiss oceanographer [[Jacques Piccard]] and [[United States Navy|US Navy]] lieutenant [[Don Walsh]]"
+ },
+ {
+  "id": "osedax_annee",
+  "valeur": 2002,
+  "unite": null,
+  "article": "Osedax",
+  "citation": "2002. The worms were found living on the bones of a decaying [[gray whale]]"
+ }
+]

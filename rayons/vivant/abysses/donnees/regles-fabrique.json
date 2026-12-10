@@ -1,0 +1,98 @@
+{
+ "explication": "Règles du livre « Fabrique ton animal des abysses ». Pour chaque choix, des points par étage (epi, meso, bathy, abysso, hadal) : +2 très utile, +1 utile, 0 sans effet, -1 gênant, -2 très gênant. Chaque règle dit pourquoi, et cite les faits (faits.json) d'où elle vient. On additionne les points de tous les choix : 5 ou plus = parfait, 2 à 4 = ça va, 0 ou 1 = difficile, moins de 0 = ne survit pas.",
+ "seuils": {"parfait": 5, "ok": 2, "dur": 0},
+ "traits": [
+  {"id": "couleur", "nom": "Couleur", "options": [
+   {"v": "rouge", "texte": "rouge", "couleur": "#c0302a"},
+   {"v": "noir", "texte": "noir", "couleur": "#151515"},
+   {"v": "argente", "texte": "argenté (miroir)", "couleur": "#c8d4dc"},
+   {"v": "transparent", "texte": "transparent", "couleur": "#bfe8ff55"},
+   {"v": "vif", "texte": "jaune vif", "couleur": "#ffd21a"}]},
+  {"id": "yeux", "nom": "Yeux", "options": [
+   {"v": "enormes", "texte": "énormes"}, {"v": "petits", "texte": "tout petits"}, {"v": "aucun", "texte": "pas d'yeux"}]},
+  {"id": "lumieres", "nom": "Lumières", "options": [
+   {"v": "aucune", "texte": "aucune"}, {"v": "leurre", "texte": "un leurre"}, {"v": "ventre", "texte": "sous le ventre"}, {"v": "flashs", "texte": "des flashs"}]},
+  {"id": "bouche", "nom": "Bouche", "options": [
+   {"v": "machoires", "texte": "énormes mâchoires"}, {"v": "filtre", "texte": "petite bouche qui filtre"}]},
+  {"id": "corps", "nom": "Corps", "options": [
+   {"v": "gelatineux", "texte": "gélatineux"}, {"v": "muscle", "texte": "musclé"}]},
+  {"id": "taille", "nom": "Taille", "options": [
+   {"v": "petite", "texte": "petite (moins de 25 cm)"}, {"v": "moyenne", "texte": "moyenne (25 cm à 1 m)"}, {"v": "grande", "texte": "grande (plus de 1 m)"}]}
+ ],
+ "regles": [
+  {"id": "couleur-rouge", "trait": "couleur", "valeur": "rouge", "faits": ["couleurs_absorbees", "rouge_invisible"],
+   "points": {"epi": 0, "meso": 2, "bathy": 1, "abysso": 1, "hadal": 1},
+   "pourquoi": {"epi": "Tout près de la surface, il reste du rouge : on te voit. Un peu plus bas, tu parais déjà noir.", "meso": "Il reste un peu de lumière, mais plus de rouge : tu parais noir, comme l'eau. Camouflage parfait !", "bathy": "Noir complet : ta couleur compte peu, mais les lampes bleues des chasseurs ne te font pas briller.", "abysso": "Noir complet : ta couleur compte peu, mais les lampes bleues des chasseurs ne te font pas briller.", "hadal": "Noir complet : ta couleur compte peu, mais les lampes bleues des chasseurs ne te font pas briller."}},
+  {"id": "couleur-noir", "trait": "couleur", "valeur": "noir", "faits": ["poissons_sombres", "bathy_noir"],
+   "points": {"epi": -1, "meso": 2, "bathy": 1, "abysso": 1, "hadal": 1},
+   "pourquoi": {"epi": "En plein jour, une forme noire se découpe dans l'eau bleue.", "meso": "Dans la pénombre, le noir se fond dans le décor : beaucoup de poissons des profondeurs sont sombres.", "bathy": "Dans le noir, tu es invisible, même dans la lueur d'une lampe.", "abysso": "Dans le noir, tu es invisible, même dans la lueur d'une lampe.", "hadal": "Dans le noir, tu es invisible, même dans la lueur d'une lampe."}},
+  {"id": "couleur-argente", "trait": "couleur", "valeur": "argente", "faits": ["contre_illumination_trois"],
+   "points": {"epi": 2, "meso": 1, "bathy": 0, "abysso": 0, "hadal": 0},
+   "pourquoi": {"epi": "Un corps miroir renvoie le bleu de l'eau autour : une des trois grandes façons de se cacher dans la mer.", "meso": "Il reste un peu de lumière à renvoyer : le miroir aide encore un peu.", "bathy": "Plus de lumière à refléter : le miroir ne sert plus à rien.", "abysso": "Plus de lumière à refléter : le miroir ne sert plus à rien.", "hadal": "Plus de lumière à refléter : le miroir ne sert plus à rien."}},
+  {"id": "couleur-transparent", "trait": "couleur", "valeur": "transparent", "faits": ["contre_illumination_trois", "abysso_transparents"],
+   "points": {"epi": 2, "meso": 1, "bathy": 0, "abysso": 1, "hadal": 1},
+   "pourquoi": {"epi": "Transparent, la lumière te traverse : c'est une des trois grandes façons de se cacher dans la mer.", "meso": "La transparence cache encore bien dans la pénombre.", "bathy": "Dans le noir, être transparent ne change pas grand-chose.", "abysso": "Beaucoup d'animaux des abysses sont transparents (et sans yeux).", "hadal": "Beaucoup d'animaux des grandes profondeurs sont transparents (et sans yeux)."}},
+  {"id": "couleur-vif", "trait": "couleur", "valeur": "vif", "faits": ["couleurs_absorbees"],
+   "points": {"epi": -2, "meso": -1, "bathy": 0, "abysso": 0, "hadal": 0},
+   "pourquoi": {"epi": "Jaune vif dans l'eau bleue éclairée : tous les chasseurs te voient !", "meso": "Il reste un peu de lumière (verte et bleue) : un jaune clair peut encore se voir.", "bathy": "Dans le noir complet, plus de lumière jaune : ta couleur ne compte plus.", "abysso": "Dans le noir complet, ta couleur ne compte plus.", "hadal": "Dans le noir complet, ta couleur ne compte plus."}},
+
+  {"id": "yeux-enormes", "trait": "yeux", "valeur": "enormes", "faits": ["meso_yeux", "nourriture_rare"],
+   "points": {"epi": 0, "meso": 2, "bathy": 0, "abysso": -1, "hadal": -1},
+   "pourquoi": {"epi": "En pleine lumière, de grands yeux ne sont pas nécessaires.", "meso": "Dans le crépuscule, les poissons ont de grands yeux très sensibles pour attraper la moindre lueur.", "bathy": "Plus de soleil, mais de grands yeux voient encore les lumières des animaux.", "abysso": "Dans le noir et avec si peu à manger, de gros yeux coûtent de l'énergie pour presque rien.", "hadal": "Dans le noir et avec si peu à manger, de gros yeux coûtent de l'énergie pour presque rien."}},
+  {"id": "yeux-petits", "trait": "yeux", "valeur": "petits", "faits": ["meso_yeux"],
+   "points": {"epi": -1, "meso": -1, "bathy": 1, "abysso": 1, "hadal": 1},
+   "pourquoi": {"epi": "Avec de petits yeux, tu vois mal les chasseurs qui, eux, te voient bien.", "meso": "Dans la pénombre, de petits yeux ratent les silhouettes.", "bathy": "Dans la zone de minuit, les poissons ont souvent de petits yeux : juste de quoi voir les lueurs.", "abysso": "Petits yeux : assez pour voir une lueur, sans gaspiller d'énergie.", "hadal": "Petits yeux : assez pour voir une lueur, sans gaspiller d'énergie."}},
+  {"id": "yeux-aucun", "trait": "yeux", "valeur": "aucun", "faits": ["aveugles", "abysso_transparents"],
+   "points": {"epi": -2, "meso": -2, "bathy": 0, "abysso": 1, "hadal": 1},
+   "pourquoi": {"epi": "Aveugle en pleine lumière, au milieu des chasseurs : très dangereux.", "meso": "Il reste de la lumière : sans yeux, tu ne vois pas venir le danger.", "bathy": "Beaucoup d'animaux du noir sont aveugles et sentent les vibrations et les odeurs.", "abysso": "Beaucoup d'animaux des abysses n'ont pas d'yeux : ils sentent les vibrations et les odeurs.", "hadal": "Beaucoup d'animaux des grandes profondeurs n'ont pas d'yeux."}},
+
+  {"id": "lumieres-aucune", "trait": "lumieres", "valeur": "aucune", "faits": ["photophores_zones"],
+   "points": {"epi": 0, "meso": -1, "bathy": 0, "abysso": 1, "hadal": 1},
+   "pourquoi": {"epi": "Près de la surface, les poissons n'ont pas de lumières : le Soleil suffit.", "meso": "Dans le crépuscule, les organes lumineux sont courants : sans eux, tu rates des ruses utiles.", "bathy": "Sans lumière, tu ne peux ni attirer ni éblouir, mais tu ne te fais pas remarquer.", "abysso": "Sur le fond des abysses, les poissons n'ont souvent pas d'organes lumineux.", "hadal": "Sur le fond, les organes lumineux sont rares : pas besoin."}},
+  {"id": "lumieres-leurre", "trait": "lumieres", "valeur": "leurre", "faits": ["leurre", "photophores_zones"],
+   "points": {"epi": -1, "meso": 1, "bathy": 2, "abysso": 0, "hadal": 0},
+   "pourquoi": {"epi": "En plein jour, un leurre lumineux ne se voit pas : il ne sert à rien.", "meso": "Dans la pénombre, un leurre commence à attirer les proies.", "bathy": "Dans le noir complet, un leurre qui brille attire les proies jusqu'à ta bouche, comme la baudroie.", "abysso": "Si peu de proies passent qu'un leurre attire rarement quelqu'un.", "hadal": "Si peu de proies passent qu'un leurre attire rarement quelqu'un."}},
+  {"id": "lumieres-ventre", "trait": "lumieres", "valeur": "ventre", "faits": ["contre_illumination", "bathy_noir"],
+   "points": {"epi": 1, "meso": 2, "bathy": -1, "abysso": -1, "hadal": -1},
+   "pourquoi": {"epi": "Un ventre lumineux efface ta silhouette vue d'en dessous, mais en plein jour il faudrait briller très fort.", "meso": "Ton ventre brille comme la lumière d'en haut : ta silhouette disparaît (contre-illumination).", "bathy": "Plus de lumière d'en haut : un ventre lumineux ne cache rien, il te fait remarquer !", "abysso": "Plus de lumière d'en haut : un ventre lumineux ne cache rien, il te fait remarquer !", "hadal": "Plus de lumière d'en haut : un ventre lumineux ne cache rien, il te fait remarquer !"}},
+  {"id": "lumieres-flashs", "trait": "lumieres", "valeur": "flashs", "faits": ["biolum_part", "photophores_zones"],
+   "points": {"epi": 0, "meso": 1, "bathy": 2, "abysso": 0, "hadal": 0},
+   "pourquoi": {"epi": "En plein jour, un flash ne se voit presque pas.", "meso": "Dans la pénombre, un flash surprend un chasseur.", "bathy": "Dans le noir, un flash éblouit le chasseur, ou appelle un plus gros que lui (comme la méduse Atolla).", "abysso": "Les animaux du fond brillent rarement : peu de chasseurs à éblouir.", "hadal": "Les animaux du fond brillent rarement : peu de chasseurs à éblouir."}},
+
+  {"id": "bouche-machoires", "trait": "bouche", "valeur": "machoires", "faits": ["grandes_bouches", "nourriture_rare"],
+   "points": {"epi": 0, "meso": 1, "bathy": 2, "abysso": 1, "hadal": 1},
+   "pourquoi": {"epi": "Près de la surface, il y a à manger de toutes les tailles.", "meso": "Les repas deviennent plus rares : mieux vaut ne rien laisser passer.", "bathy": "La nourriture est rare : il faut pouvoir avaler une proie aussi grosse que soi quand elle passe.", "abysso": "Repas très rares : une grande bouche ne rate aucune occasion.", "hadal": "Repas très rares : une grande bouche ne rate aucune occasion."}},
+  {"id": "bouche-filtre", "trait": "bouche", "valeur": "filtre", "faits": ["neige_sortie_surface", "martin_b", "neige_mangee_1000"],
+   "points": {"epi": 2, "meso": 1, "bathy": -1, "abysso": -2, "hadal": -2},
+   "pourquoi": {"epi": "En haut, l'eau est pleine de petit plancton : filtrer suffit.", "meso": "Il tombe encore beaucoup de neige marine à filtrer.", "bathy": "Sous 1 000 m, il ne reste qu'un gramme et demi de neige sur 100 : filtrer rapporte peu.", "abysso": "Moins d'un demi-gramme de neige sur 100 arrive si bas : on ne peut pas vivre de filtrage.", "hadal": "Presque plus de neige : on ne peut pas vivre de filtrage."}},
+
+  {"id": "corps-gelatineux", "trait": "corps", "valeur": "gelatineux", "faits": ["gelatineux_profond", "bathy_muscles", "nourriture_rare"],
+   "points": {"epi": 0, "meso": 0, "bathy": 2, "abysso": 2, "hadal": 2},
+   "pourquoi": {"epi": "Un corps mou va bien pour flotter, mais ne t'aide pas à fuir.", "meso": "Un corps mou flotte bien, mais les chasseurs d'ici sont rapides.", "bathy": "Plus on vit profond, plus la chair est molle et les os légers : ça économise de l'énergie quand la nourriture est rare.", "abysso": "Chair molle, os légers : on économise l'énergie, la nourriture est si rare.", "hadal": "Chair molle, os légers : on économise l'énergie, la nourriture est si rare."}},
+  {"id": "corps-muscle", "trait": "corps", "valeur": "muscle", "faits": ["meso_muscles", "bathy_muscles", "nourriture_rare"],
+   "points": {"epi": 1, "meso": 1, "bathy": -1, "abysso": -2, "hadal": -2},
+   "pourquoi": {"epi": "Des muscles pour fuir et chasser, là où il y a de quoi les nourrir.", "meso": "Les poissons du crépuscule sont musclés, avec de grands cœurs.", "bathy": "Les muscles coûtent cher en nourriture : ici, les poissons sont mous.", "abysso": "Trop peu de nourriture pour faire vivre de gros muscles.", "hadal": "Trop peu de nourriture pour faire vivre de gros muscles."}},
+
+  {"id": "taille-petite", "trait": "taille", "valeur": "petite", "faits": ["bathy_taille"],
+   "points": {"epi": 0, "meso": 1, "bathy": 1, "abysso": 0, "hadal": 0},
+   "pourquoi": {"epi": "Petit, tu sers souvent de repas, mais tu manges peu.", "meso": "Petit corps, petits besoins : les poissons-lanternes font la plupart moins de 15 cm.", "bathy": "Dans la zone de minuit, les poissons font presque tous moins de 25 cm.", "abysso": "Sur le fond, toutes les tailles existent.", "hadal": "Sur le fond, toutes les tailles existent."}},
+  {"id": "taille-moyenne", "trait": "taille", "valeur": "moyenne", "faits": ["bathy_taille"],
+   "points": {"epi": 0, "meso": 0, "bathy": 0, "abysso": 0, "hadal": 0},
+   "pourquoi": {"epi": "Taille moyenne : ni avantage ni gêne.", "meso": "Taille moyenne : ni avantage ni gêne.", "bathy": "Un peu grand pour la zone de minuit, mais ça passe.", "abysso": "Taille moyenne : ni avantage ni gêne.", "hadal": "Taille moyenne : ni avantage ni gêne."}},
+  {"id": "taille-grande", "trait": "taille", "valeur": "grande", "faits": ["bathy_taille", "nourriture_rare"],
+   "points": {"epi": 1, "meso": 0, "bathy": -2, "abysso": 0, "hadal": 0},
+   "pourquoi": {"epi": "Les grands animaux (thons, requins, baleines) trouvent assez à manger près de la surface.", "meso": "Grand, il te faut beaucoup de nourriture, et il y en a déjà moins.", "bathy": "Les poissons de la zone de minuit font en général moins de 25 cm : un grand corps y meurt de faim.", "abysso": "Sur le fond des abysses, les espèces de plus d'un mètre ne sont pas rares.", "hadal": "Sur le fond, les grandes espèces ne sont pas rares."}}
+ ],
+ "animauxReels": [
+  {"id": "poissons-lanternes", "traits": {"lumieres": "ventre", "yeux": "enormes", "taille": "petite"}, "preuves": "photophores du ventre (contre-illumination), grands yeux, la plupart moins de 15 cm"},
+  {"id": "calmar-vampire", "traits": {"couleur": "noir", "yeux": "enormes", "corps": "gelatineux", "bouche": "filtre", "taille": "moyenne"}, "preuves": "corps gélatineux noir à rougeâtre, les plus grands yeux du règne animal par rapport à sa taille, mange de la neige marine, 30 cm"},
+  {"id": "baudroie-abyssale", "traits": {"couleur": "noir", "lumieres": "leurre", "bouche": "machoires", "taille": "petite"}, "preuves": "« diable noir », leurre lumineux, dents capables d'avaler plus gros qu'elle, 153 mm"},
+  {"id": "grandgousier-pelican", "traits": {"yeux": "petits", "bouche": "machoires", "taille": "moyenne"}, "preuves": "yeux de 2,6 mm, bouche plus grande que le corps, 0,75 m"},
+  {"id": "poisson-a-tete-transparente", "traits": {"bouche": "filtre", "taille": "petite"}, "preuves": "toute petite bouche, 15 cm"},
+  {"id": "dragon-a-machoire-libre", "traits": {"couleur": "noir", "bouche": "machoires"}, "preuves": "niger = noir, une des plus grandes bouches de tous les poissons"},
+  {"id": "meduse-atolla", "traits": {"lumieres": "flashs", "corps": "gelatineux", "taille": "petite"}, "preuves": "éclairs bleus d'alarme, méduse, ombrelle de 20 à 174 mm"},
+  {"id": "poisson-tripode", "traits": {"yeux": "petits", "taille": "moyenne"}, "preuves": "vue très faible, 43,4 cm"},
+  {"id": "poisson-ogre", "traits": {"bouche": "machoires", "taille": "petite"}, "preuves": "grands crocs, 16 cm"},
+  {"id": "concombre-de-mer-nageur", "traits": {"lumieres": "flashs", "taille": "petite"}, "preuves": "il brille, 11 à 25 cm"}
+ ]
+}
