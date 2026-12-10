@@ -45,4 +45,45 @@
 .mt-verdict.bon { background: var(--bon-doux); padding: .4em .6em; }
 .mt-verdict.erreur { background: var(--attention-doux); padding: .4em .6em; }
 .mt-fait { font-weight: 800; color: var(--bon); }
+/* --- Une expérience honnête --- */
+.je-app { max-width: 820px; margin: 0 auto; }
+.je-choix { margin: .25em 0; gap: .3em; }
+.je-choix .etiquette { min-width: 9.5em; }
+.je-pub { font-style: italic; font-size: .9rem; color: var(--encre-douce); margin: 0 0 .3em; }
+.je-etagere { margin: .3em 0; }
+.je-svg { width: 100%; height: auto; display: block; }
+.je-fenetre { fill: #fff3b8; stroke: #d8b84a; stroke-width: 2; }
+.je-mur { fill: #e4e0d6; }
+.je-soleil-txt { font-size: 30px; }
+.je-mini { font-size: 12px; font-weight: 700; fill: var(--encre-douce); font-family: var(--police-texte); }
+.je-planche { fill: var(--bois); }
+.je-tige { stroke: #3f8a3a; stroke-width: 3; transition: all .8s; }
+.je-feuille { fill: #5bb04f; }
+.je-terre { fill: #b4683a; stroke: #6e3c1c; stroke-width: 1.5; }
+.je-pot.traite .je-terre { fill: #5a86c8; stroke: #1d4c85; }
+.je-num { font-size: 11px; font-weight: 800; fill: #fff; font-family: var(--police-texte); pointer-events: none; }
+.je-marque { font-size: 13px; font-weight: 800; fill: #1d4c85; font-family: var(--police-texte); }
+.je-pot { cursor: pointer; }
+.je-pot.touchable .je-terre { stroke-dasharray: 3 2; }
+.je-etagere.pousse .je-tige { animation: je-pousse 1s ease-out; transform-origin: bottom; transform-box: fill-box; }
+@keyframes je-pousse { from { transform: scaleY(.3); } }
+.je-nuage { position: relative; height: 220px; border-bottom: 2px solid var(--encre-douce); margin-top: .2em; }
+.je-point { position: absolute; width: 16px; height: 16px; min-height: 0; padding: 0; border-radius: 50%; transform: translate(-50%, 50%); background: #4a7d3f; border: 2px solid #fff; box-shadow: 0 0 0 1px #2e5a27; z-index: 2; }
+.je-point.soleil { background: #f0a020; box-shadow: 0 0 0 1px #9a5c00; }
+.je-point.ombre { background: #6a8bb8; box-shadow: 0 0 0 1px #2f4f7a; }
+.je-point:active:not(:disabled) { transform: translate(-50%, 50%); }
+.je-moy { position: absolute; height: 0; border-top: 4px solid var(--bois-fonce); z-index: 1; }
+.je-cols { display: flex; margin-left: var(--marge-axe, 2.9em); font-size: .82rem; font-weight: 700; color: var(--encre-douce); text-align: center; }
+.je-bilan { margin: .3em 0; }
+.je-juge { border-radius: 8px; padding: .4em .6em; margin-top: .4em; font-size: .93rem; }
+.je-juge.attention { background: var(--attention-doux); }
+.je-juge.bon { background: var(--bon-doux); }
+.je-juge ul { margin: .2em 0 0; padding-left: 1.2em; }
+.je-histo { position: relative; height: 170px; border-bottom: 2px solid var(--encre-douce); margin: .2em 0 1.6em; }
+.je-col { position: absolute; bottom: 0; height: 100%; cursor: pointer; }
+.je-col > i { position: absolute; bottom: 0; left: 8%; right: 8%; background: #5a86c8; border-radius: 3px 3px 0 0; }
+.je-col.zero > i { background: #2c3b5e; }
+.je-col > span { position: absolute; top: 100%; left: 0; right: 0; text-align: center; font-size: .72rem; font-weight: 800; color: var(--encre-douce); }
+.je-limite { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--violet); pointer-events: none; }
+.je-reponses button { flex: 1 1 12em; }
 /* ===== Planche METHODE : fin ===== */
