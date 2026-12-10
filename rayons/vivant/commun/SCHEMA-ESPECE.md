@@ -50,6 +50,21 @@ source ne dit rien : jamais de valeur de mémoire).
 Quand on ajoute `"citation": "…"` (des mots recopiés **tels quels** de la source téléchargée dans `donnees/brut/`),
 `construire.py` vérifie que la citation se trouve bien dans le fichier brut indiqué par `"brut": "<fichier>"`.
 
+### Où `construire.mjs` cherche le fichier brut
+
+`"brut"` peut être écrit depuis `rayons/vivant/donnees/brut/`, depuis le dossier du fichier d'espèces de la planche,
+depuis `rayons/vivant/` (`"insectes/donnees/brut/wikipedia-en-goliathus.txt"`) ou depuis la racine du site, avec ou sans
+extension. Un `.txt` est lu tel quel ; un `.json` est lu comme toutes ses chaînes de caractères mises bout à bout.
+Pour du wikitexte, la citation peut aussi être lue sans les notes `<ref>…</ref>`.
+Une `"citation"` peut être posée dans la source **ou** directement dans le fait (`{texte, source, citation}`) ; sans `"brut"`,
+elle est cherchée dans tous les fichiers de `<planche>/donnees/brut/`.
+Une citation introuvable mot pour mot est une **erreur** pour la liste de base ; pour une planche, le fait seul est retiré
+avec un avertissement « RETIRÉ » (l'espèce reste).
+
+### Le genre grammatical
+
+`genre` (`"f"`, `"pl"`) peut aussi être donné dans `rayons/vivant/donnees/genres.json` (sert à écrire « la baudroie », « du goliath »).
+
 ### La photo
 
 ```json
@@ -62,7 +77,7 @@ Quand on ajoute `"citation": "…"` (des mots recopiés **tels quels** de la sou
 ```
 
 `fichier` est le chemin **depuis `rayons/vivant/`** (par exemple `insectes/images/goliath.jpg` ou `commun/images/goliath.jpg`).
-Un simple nom de fichier (`"goliath.jpg"`) est cherché dans `rayons/vivant/<planche>/images/`.
+Un simple nom de fichier (`"goliath.jpg"`) est cherché dans `rayons/vivant/<planche>/images/` ; un chemin qui commence par `rayons/vivant/` est accepté aussi.
 La même ligne de crédit doit aussi être dans le `images/CREDITS.md` du dossier.
 
 ### Les feuilles de l'arbre (`branche`)

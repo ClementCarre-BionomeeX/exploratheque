@@ -20,49 +20,92 @@ const PLANCHES = ['abysses', 'insectes', 'champignons', 'reperes'];
 const erreurs = []; const avertissements = [];
 
 const lireJSON = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
-const normaliser = (t) => String(t).replace(/[  ]/g, ' ').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+const normaliser = (t) => String(t).replace(/&nbsp;/g, ' ').replace(/[  ]/g, ' ').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 const deEntites = (t) => String(t || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
 // ---------- Sources brutes ----------
+const RACINE = path.join(VIVANT, '..', '..');
 const cacheBrut = new Map();
-/** Une source « brut » : "wikipedia/<nom>" (sans extension) ou un chemin de fichier dans brut/ ; « calmar-geant.fr » = wikipedia/calmar-geant.fr */
-function brut(nom) {
-  if (cacheBrut.has(nom)) return cacheBrut.get(nom);
-  let fichier = path.join(BRUT, nom);
-  let meta = null;
-  if (!fs.existsSync(fichier)) {
-    const base = nom.includes('/') ? path.join(BRUT, nom) : path.join(BRUT, 'wikipedia', nom);
-    if (fs.existsSync(`${base}.txt`)) { fichier = `${base}.txt`; if (fs.existsSync(`${base}.json`)) meta = lireJSON(`${base}.json`); }
+/** Texte d'un fichier brut : .txt tel quel ; .json → toutes ses chaînes de caractères mises bout à bout */
+function texteDe(fichier) {
+  const brutTexte = fs.readFileSync(fichier, 'utf8');
+  if (!fichier.endsWith('.json')) return brutTexte;
+  const morceaux = [];
+  (function parcourir(x) {
+    if (typeof x === 'string') morceaux.push(x);
+    else if (Array.isArray(x)) x.forEach(parcourir);
+    else if (x && typeof x === 'object') Object.values(x).forEach(parcourir);
+  }(JSON.parse(brutTexte)));
+  return morceaux.join('\n');
+}
+/**
+ * Trouve un fichier brut. Accepte : « calmar-geant.fr » (= donnees/brut/wikipedia/calmar-geant.fr.txt), un chemin depuis donnees/brut/,
+ * depuis le dossier du fichier d'espèces de la planche, depuis rayons/vivant/ ou depuis la racine du site ; avec ou sans .txt/.json.
+ */
+function brut(nom, dossier = ICI) {
+  const cle = `${dossier}|${nom}`;
+  if (cacheBrut.has(cle)) return cacheBrut.get(cle);
+  const bases = [path.join(BRUT, nom), path.join(BRUT, 'wikipedia', nom), path.join(dossier, nom), path.join(dossier, 'brut', nom), path.join(VIVANT, nom), path.join(RACINE, nom)];
+  let fichier = null;
+  for (const b of bases) {
+    for (const c of [b, `${b}.txt`, `${b}.json`]) if (fs.existsSync(c) && fs.statSync(c).isFile()) { fichier = c; break; }
+    if (fichier) break;
   }
-  const r = fs.existsSync(fichier) ? { texte: normaliser(fs.readFileSync(fichier, 'utf8')), meta, fichier: path.relative(ICI, fichier) } : null;
-  cacheBrut.set(nom, r);
+  let r = null;
+  if (fichier) {
+    const metaF = fichier.replace(/\.txt$/, '.json');
+    const meta = fichier.endsWith('.txt') && fs.existsSync(metaF) ? lireJSON(metaF) : null;
+    const t = texteDe(fichier);
+    // wikitexte : on accepte aussi la citation lue sans les notes <ref>…</ref> (qui coupent les phrases)
+    const sansRefs = t.replace(/<ref[^>]*\/>/g, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, '');
+    r = { texte: `${normaliser(t)}\n${normaliser(sansRefs)}`, meta, fichier: path.relative(ICI, fichier) };
+  }
+  cacheBrut.set(cle, r);
   return r;
 }
-
-/** Transforme une source en { nom, url, citation?, brut? } et vérifie la citation */
-function source(s, ou) {
-  if (!s) return null;
-  if (typeof s === 'string') {
-    const url = (s.match(/https?:\/\/\S+/) || [null])[0];
-    return { nom: s.replace(/https?:\/\/\S+/, '').replace(/[\s,:–-]+$/, '').trim() || url, url };
-  }
-  const r = { ...s };
-  if (s.brut) {
-    const b = brut(s.brut);
-    if (!b) erreurs.push(`${ou} : fichier brut introuvable « ${s.brut} »`);
-    else {
-      if (s.citation && !b.texte.includes(normaliser(s.citation))) erreurs.push(`${ou} : citation absente de ${b.fichier} : « ${s.citation} »`);
-      if (b.meta) {
-        r.nom = r.nom || `Wikipédia (${b.meta.langue}), « ${b.meta.titre} »`;
-        r.url = r.url || b.meta.url;
-        r.revision = b.meta.revision;
-      }
-      r.brut = b.fichier;
+/** Tous les fichiers bruts d'une planche (pour une citation donnée sans fichier) */
+function brutsDe(dossier) {
+  const res = [];
+  (function lister(d) {
+    if (!fs.existsSync(d)) return;
+    for (const f of fs.readdirSync(d)) {
+      const c = path.join(d, f);
+      if (fs.statSync(c).isDirectory()) lister(c); else if (/\.(txt|json)$/.test(f)) res.push(path.relative(dossier, c));
     }
+  }(path.join(dossier, 'brut')));
+  return res;
+}
+
+/**
+ * Transforme une source en { nom, url, citation?, brut? } et vérifie la citation.
+ * ctx = { dossier: dossier du fichier d'espèces, base: true pour la liste de base }.
+ * Renvoie null si la citation est introuvable : erreur pour la liste de base, avertissement (fait retiré) pour une planche.
+ */
+function source(s, ou, ctx = { dossier: ICI, base: true }, citationAJoindre = null) {
+  if (!s) return null;
+  let r = typeof s === 'string' ? (() => { const url = (s.match(/https?:\/\/\S+/) || [null])[0]; return { nom: s.replace(/https?:\/\/\S+/, '').replace(/[\s,:–-]+$/, '').trim() || url, url }; })() : { ...s };
+  if (citationAJoindre && !r.citation) r.citation = citationAJoindre;
+  const echec = (msg) => { if (ctx.base) erreurs.push(`${ou} : ${msg}`); else retires.push(`${ou} : ${msg}`); return null; };
+  if (r.brut) {
+    const b = brut(r.brut, ctx.dossier);
+    if (!b) return echec(`fichier brut introuvable « ${r.brut} »`);
+    if (r.citation && !b.texte.includes(normaliser(r.citation))) return echec(`citation absente de ${b.fichier} : « ${r.citation} »`);
+    if (b.meta) {
+      r.nom = r.nom || `Wikipédia (${b.meta.langue}), « ${b.meta.titre} »`;
+      r.url = r.url || b.meta.url;
+      r.revision = b.meta.revision;
+    }
+    r.brut = b.fichier;
+  } else if (r.citation) {
+    // citation sans fichier : on la cherche mot pour mot dans les fichiers bruts de la planche
+    const trouve = brutsDe(ctx.dossier).find((f) => brut(f, ctx.dossier).texte.includes(normaliser(r.citation)));
+    if (!trouve) return echec(`citation introuvable dans les fichiers bruts de ${path.relative(VIVANT, ctx.dossier)} : « ${r.citation} »`);
+    r.brut = brut(trouve, ctx.dossier).fichier;
   }
   if (!r.nom) erreurs.push(`${ou} : source sans nom`);
   return r;
 }
+const retires = [];
 
 // ---------- Lecture des fichiers ----------
 const fichiers = [{ f: path.join(ICI, 'especes-commun.json'), planche: 'reperes', origine: 'donnees/especes-commun.json' }];
@@ -82,6 +125,9 @@ for (const { f, planche, origine } of fichiers) {
   if (!Array.isArray(liste)) { erreurs.push(`${origine} : il faut un tableau`); continue; }
   for (const x of liste) {
     if (!x || !/^[a-z0-9-]+$/.test(x.id || '')) { erreurs.push(`${origine} : id manquant ou invalide (${x && x.id})`); continue; }
+    const ctx = { dossier: path.dirname(f), base: origine === 'donnees/especes-commun.json' };
+    x.faits = (x.faits || []).map((y) => (y && typeof y === 'object' ? { ...y, _ctx: ctx } : y));
+    if (x.valeurs) x.valeurs = Object.fromEntries(Object.entries(x.valeurs).map(([k, v]) => [k, { v, ctx }]));
     const ancien = especes.get(x.id);
     if (!ancien) { especes.set(x.id, { planche, ...x, origine, origines: [origine] }); continue; }
     // fusion : la première valeur reste, on complète ; les faits et les liens s'ajoutent
@@ -97,6 +143,7 @@ for (const { f, planche, origine } of fichiers) {
 }
 
 // ---------- Contrôle et complément ----------
+const GENRES = lireJSON(path.join(ICI, 'genres.json'));
 const sortie = [];
 const PAR_ID_NOM = new Map([...especes.values()].map((e) => [e.id, e.nomFr]));
 for (const e of especes.values()) {
@@ -118,15 +165,23 @@ for (const e of especes.values()) {
     const m = lireJSON(g);
     e.classification = { regne: m.kingdom || null, embranchement: m.phylum || null, classe: m.class || null, ordre: m.order || null, famille: m.family || null, gbif: m.usageKey ? `https://www.gbif.org/species/${m.usageKey}` : null };
   }
+  if (!e.genre && GENRES[e.id]) e.genre = GENRES[e.id];
+  if (e.genre && !['f', 'pl', 'm'].includes(e.genre)) erreurs.push(`${ou} : genre « ${e.genre} » inconnu (f, pl ou m)`);
   if (!e.branche) e.branche = devinerBranche(e);
   if (!FEUILLES.includes(e.branche)) erreurs.push(`${ou} : branche inconnue « ${e.branche} »`);
   // sources
   e.faits = (e.faits || []).map((fait, i) => {
     if (!fait || !fait.texte) { erreurs.push(`${ou} : fait n° ${i + 1} sans texte`); return null; }
     if (!fait.source) erreurs.push(`${ou} : fait n° ${i + 1} sans source`);
-    return { texte: fait.texte, source: source(fait.source, `${ou} fait ${i + 1}`) };
+    const src = source(fait.source, `${ou} fait ${i + 1} (« ${fait.texte.slice(0, 40)}… »)`, fait._ctx, fait.citation);
+    return src ? { texte: fait.texte, source: src, origine: path.relative(VIVANT, path.join(fait._ctx.dossier, '')) || 'donnees' } : null;
   }).filter(Boolean);
-  if (e.valeurs) for (const [k, v] of Object.entries(e.valeurs)) e.valeurs[k] = source(v, `${ou} valeur ${k}`);
+  if (e.valeurs) {
+    for (const [k, { v, ctx }] of Object.entries(e.valeurs)) {
+      const src = source(v, `${ou} valeur ${k}`, ctx);
+      if (src) e.valeurs[k] = src; else delete e.valeurs[k];
+    }
+  }
   for (const k of ['taille_m', 'profondeur_m', 'poids_kg']) if (e[k] !== null && !(e.valeurs && e.valeurs[k])) avertissements.push(`${ou} : ${k} sans source dans « valeurs »`);
   // photo
   if (!e.photo && photos[e.id]) {
@@ -134,7 +189,7 @@ for (const e of especes.values()) {
     e.photo = { fichier: p.fichier, auteur: deEntites(p.auteur) || 'auteur non indiqué sur Commons', licence: p.licence, url: p.url };
   }
   if (e.photo) {
-    let f = e.photo.fichier || '';
+    let f = (e.photo.fichier || '').replace(/^\/?rayons\/vivant\//, '');
     if (f && !f.includes('/')) f = `${e.planche}/images/${f}`;
     e.photo = { ...e.photo, fichier: f, auteur: deEntites(e.photo.auteur) };
     if (!fs.existsSync(path.join(VIVANT, f))) { avertissements.push(`${ou} : photo absente (${f}) : fiche sans photo`); e.photo = null; }
@@ -157,6 +212,7 @@ const ordre = (e) => PLANCHES.indexOf(e.planche);
 sortie.sort((a, b) => ordre(a) - ordre(b) || a.nomFr.localeCompare(b.nomFr, 'fr'));
 
 for (const a of avertissements) console.warn('attention :', a);
+for (const a of retires) console.warn('RETIRÉ (citation introuvable dans un fichier brut) :', a);
 if (erreurs.length) {
   for (const x of erreurs) console.error('ERREUR :', x);
   console.error(`${erreurs.length} erreur(s) : especes.json n'est pas écrit.`);

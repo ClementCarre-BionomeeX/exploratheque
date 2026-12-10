@@ -1,0 +1,7 @@
+{
+ "_explication": "Genre grammatical des noms français (« f » féminin, « pl » pluriel ; absent = masculin singulier). S'applique quand le fichier d'espèces ne donne pas « genre ». Utilisé pour « la baudroie », « du goliath », « des poissons-lanternes ».",
+ "baudroie-abyssale": "f", "baleine-a-bec-de-cuvier": "f", "meduse-atolla": "f", "pieuvre-dumbo": "f", "poissons-lanternes": "pl",
+ "cetoine-doree": "f", "coccinelle": "f", "rosalie-des-alpes": "f", "fourmi-rousse": "f", "meganeura": "f",
+ "amanite-phalloide": "f", "amanite-tue-mouches": "f", "armillaria-ostoyae": "f", "levure": "f", "morille": "f", "vesse-de-loup-geante": "f",
+ "bacterie-coli": "f", "baleine-bleue": "f", "pieuvre": "f"
+}
