@@ -1,7 +1,7 @@
 {
   "_lisezmoi": "Liste des petites photos (vignettes) posées à côté des noms d'êtres vivants dans les textes et les applis. Chaque entrée : dossier (où vont l'image et vignettes.js), id, source ('File:…' sur Commons, ou 'wp:<langue>:<article>' = image principale de l'article Wikipédia), nom affiché, nom latin, note d'identification honnête (genre, famille, autre espèce…). Rangées par dossier. Script : rayons/vivant/telecharger-vignettes.py",
   "vignettes": [
-    {"dossier": "rayons/vivant/abysses", "id": "hirondellea", "source": "File:Hirondellea gigas.jpg", "nom": "Amphipode des fosses", "latin": "Hirondellea gigas", "note": ""},
+    {"dossier": "rayons/vivant/abysses", "id": "hirondellea", "source": "File:Hirondellea gigas.jpg", "nom": "Un amphipode des grandes fosses", "latin": "Hirondellea gigas", "note": "notre source ne dit pas l'espèce de celui remonté de 10 900 m"},
     {"dossier": "rayons/vivant/abysses", "id": "myxine", "source": "File:Eptatretus stoutii.jpg", "nom": "Myxine du Pacifique", "latin": "Eptatretus stoutii", "note": "une espèce de myxine parmi d'autres"},
     {"dossier": "rayons/vivant/abysses", "id": "requin-dormeur", "source": "File:Pacific sleeper shark.png", "nom": "Requin dormeur du Pacifique", "latin": "Somniosus pacificus", "note": "une espèce de requin dormeur"},
     {"dossier": "rayons/vivant/abysses", "id": "baleine-grise", "source": "File:Eschrichtius robustus 01-cropped.jpg", "nom": "Baleine grise", "latin": "Eschrichtius robustus", "note": ""},

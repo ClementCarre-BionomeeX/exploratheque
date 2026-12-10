@@ -4,7 +4,7 @@
 import { el } from '../../../commun/outils.js';
 import { F, ZONES, zoneA, pressionAtm, kgParCm2, temperatureTexte, COULEURS, lumiere, lumiereTotale, profondeurOuReste, espece, nb } from '../abysses/abysses-calculs.js';
 import { ESPECES } from '../abysses/donnees.js';
-import { carteEspece, sources } from '../abysses/abysses-ui.js';
+import { carteEspece, sources, vig } from '../abysses/abysses-ui.js';
 
 // --- échelle : 0-1 000 m en grand, puis plus serré (c'est écrit sur la colonne) ---
 const PX1 = 2.2, PX2 = 0.32, CASSURE = 1000, HAUT = 480; // HAUT : un bout de ciel, pour que 0 m puisse venir sous le trait jaune
@@ -203,7 +203,7 @@ export default {
       texte: () => `<p>Les traits bleus sur la colonne montrent <b>de quelle profondeur à quelle profondeur</b> on a trouvé chaque animal. Touche un nom pour voir sa carte et sa photo, puis sa <b>fiche</b>.</p>
         <button class="montre" data-action="voir" data-id="poissons-lanternes">Montre-moi les poissons-lanternes</button>
         <button class="montre" data-action="voir" data-id="baudroie-abyssale">Montre-moi la baudroie</button>
-        <div data-quand="bete" class="cache"><p>Certains font de grands voyages : les poissons-lanternes passent la journée entre 300 et ${nb(espece('poissons-lanternes').profondeur_m.max)} m, et remontent la nuit pour manger près de la surface.</p></div>`,
+        <div data-quand="bete" class="cache"><p>Certains font de grands voyages : les poissons-lanternes passent la journée entre 300 et ${nb(espece('poissons-lanternes').profondeur_m.max)} m, et remontent la nuit pour manger près de la surface.</p></div>${vig('poissons-lanternes', 'baudroie-abyssale')}`,
     },
     {
       chapitre: 'Qui vit où ?', titre: 'Les plongeurs qui respirent de l\'air',
@@ -211,7 +211,7 @@ export default {
         <li>le <b>cachalot</b> jusqu'à ${nb(espece('cachalot').profondeur_m.max)} m, pour chasser le calmar géant ;</li>
         <li>la <b>baleine à bec de Cuvier</b>, record des mammifères : ${nb(espece('baleine-a-bec-de-cuvier').profondeur_m.max)} m, et une plongée de 222 minutes !</li></ul>
         <button class="montre" data-action="voir" data-id="baleine-a-bec-de-cuvier">Montre-moi la baleine à bec</button>
-        <p>Leur truc : des côtes souples. Les poumons s'aplatissent sous la pression au lieu d'éclater.</p>`,
+        <p>Leur truc : des côtes souples. Les poumons s'aplatissent sous la pression au lieu d'éclater.</p>${vig('cachalot', 'baleine-a-bec-de-cuvier', 'calmar-geant')}`,
     },
     {
       chapitre: 'Records', titre: 'Jusqu\'au fond',
@@ -219,7 +219,7 @@ export default {
         <button class="montre" data-action="aller" data-z="${F('trieste_profondeur')}">Montre-moi le Trieste</button>
         <p>Les poissons, eux, ne descendent pas jusque-là. Le record filmé : un <b>poisson-limace</b> à ${nb(F('record_poisson'))} m. Vers ${nb(8000)} à ${nb(8500)} m, la pression serait trop forte pour tout poisson.</p>
         <button class="montre" data-action="voir" data-id="poisson-limace-des-mariannes">Montre-moi le poisson-limace des Mariannes</button>
-        <p>Mais tout au fond, il y a encore de la vie : on a remonté <b>vivant</b> un petit crustacé (un amphipode) de ${nb(F('challenger_amphipode'))} m.</p>`,
+        <p>Mais tout au fond, il y a encore de la vie : on a remonté <b>vivant</b> un petit crustacé (un amphipode) de ${nb(F('challenger_amphipode'))} m.</p>${vig('poisson-limace-des-mariannes', 'hirondellea')}`,
       entree(app) { app.aller(F('trieste_profondeur'), false); },
     },
     {

@@ -1,9 +1,20 @@
 // Fiche d'un élément : livre.html?l=atomes/element&z=26&cle=atomes/element-26
 // Gauche : l'élément raconté en petites étapes. Droite : la fiche illustrée.
 import { el, nombre, echapper } from '../../../commun/outils.js';
+import { vignettes } from '../../../commun/vignette.js';
+import { VIGNETTES } from '../vignettes.js';
 import {
   chargerElements, FAMILLES_PLURIEL, adresseFiche, ADRESSE_TABLEAU, ADRESSE_LEGO, inconnu, degres, enC, joli, fois, ORIGINES, FAMILLES,
 } from '../atomes.js';
+
+// Photos des êtres vivants nommés dans les textes des éléments (vignettes.js) : champ du texte → numéro → vignettes
+const PHOTOS_VIVANT = {
+  surprise: { 12: ['vache'], 20: ['corail'] },
+  ouTrouver: { 15: ['chauve-souris'], 53: ['algues'] },
+  recitDecouverte: { 35: ['algues'], 53: ['algues'] },
+};
+const photosVivant = (champ, z) => vignettes(...(PHOTOS_VIVANT[champ][z] || []).map((id) => VIGNETTES[id]));
+const cartePhotos = (champ, z) => (PHOTOS_VIVANT[champ][z] ? el('div', { html: photosVivant(champ, z) }) : null);
 
 const ELEMENTS = await chargerElements();
 const z = Math.min(118, Math.max(1, Number(new URLSearchParams(location.search).get('z')) || 1));
@@ -307,16 +318,16 @@ function construireFiche(zone, livre) {
     carte('nom', '📜 Son nom, sa découverte',
       ligne('Origine du nom', e.origineNom ? echapper(e.origineNom) : inc(e)),
       ligne('Découvert', [e.decouvreur ? echapper(e.decouvreur) : null, /^connu/i.test(e.decouvreur || '') || (e.decouvreur && e.decouverte === 'Antiquité') ? null : annee(e)].filter(Boolean).join(', ') || inc(e)),
-      e.recitDecouverte ? el('p', {}, e.recitDecouverte) : null),
+      e.recitDecouverte ? el('p', {}, e.recitDecouverte) : null, cartePhotos('recitDecouverte', e.z)),
     carte('densite', '⚖️ Lourd ou léger ?', dens.racine),
     carte('conduction', '⚡ Conduit-il ?', barres(e), el('p', { html: texteElec(e) }), el('p', { html: texteChaleur(e) })),
     carte('badges', '🧲 Aimant, radioactivité, danger', badges(e)),
     carte('origine', '✨ Où ses atomes sont nés', origines(e)),
-    carte('ou', '🔎 Où le trouver', ouTrouver(e)),
+    carte('ou', '🔎 Où le trouver', ouTrouver(e), cartePhotos('ouTrouver', e.z)),
     carte('usages', '🛠️ À quoi il sert', e.usages && e.usages.length
       ? el('ul', {}, ...e.usages.map((u) => el('li', {}, u)))
       : el('p', {}, 'Nos sources ne lui connaissent pas d\'usage en dehors de la recherche.')),
-    e.surprise ? el('section', { class: 'carte-appli at-surprise', 'data-carte': 'surprise' }, el('h3', { class: 'titre-appli' }, '😮 Le savais-tu ?'), el('p', {}, e.surprise)) : null,
+    e.surprise ? el('section', { class: 'carte-appli at-surprise', 'data-carte': 'surprise' }, el('h3', { class: 'titre-appli' }, '😮 Le savais-tu ?'), el('p', {}, e.surprise), cartePhotos('surprise', e.z)) : null,
     carte('lego', '🧱 Jouer avec ses atomes',
       el('p', {}, 'Dans l\'atelier de chimie, on assemble des atomes comme des Lego pour fabriquer des molécules.'),
       el('a', { class: 'bouton', href: ADRESSE_LEGO }, '⚗️ Ouvrir l\'atelier de chimie')),
@@ -414,7 +425,7 @@ ${E.densite === null ? `<p>${inc(E)}.</p>` : E.etat === 'gaz' ? '<button class="
     },
     {
       chapitre: 'Mon histoire', titre: 'Où me trouver',
-      texte: () => `<p>${E.ouTrouver ? echapper(E.ouTrouver) : `Où me trouver ? ${inc(E)}.`}</p>
+      texte: () => `<p>${E.ouTrouver ? echapper(E.ouTrouver) : `Où me trouver ? ${inc(E)}.`}</p>${photosVivant('ouTrouver', E.z)}
 <p>${E.corpsHumainKg !== null ? `Il y en a même un peu dans ton corps !` : ''}</p>
 <button class="montre" data-action="viser" data-carte="ou">Montre-moi les quantités</button>`,
       entree(app) { app.viser('ou'); },
@@ -422,7 +433,7 @@ ${E.densite === null ? `<p>${inc(E)}.</p>` : E.etat === 'gaz' ? '<button class="
     {
       chapitre: 'Mon histoire', titre: 'À quoi je sers',
       texte: () => `${E.usages && E.usages.length ? `<ul>${E.usages.map((u) => `<li>${echapper(u)}</li>`).join('')}</ul>` : '<p>On ne me fabrique que pour la recherche : je disparais trop vite pour servir à autre chose.</p>'}
-${E.surprise ? `<div class="encadre at-surprise"><b>Le savais-tu ?</b> ${echapper(E.surprise)}</div>` : ''}
+${E.surprise ? `<div class="encadre at-surprise"><b>Le savais-tu ?</b> ${echapper(E.surprise)}${photosVivant('surprise', E.z)}</div>` : ''}
 <p>${E.z < 118 ? `Prochain élément : <a href="${adresseFiche(E.z + 1)}">${ELEMENTS[E.z].nom} ▶</a>` : 'Je suis le dernier élément connu… pour l\'instant !'}</p>
 <p><a href="${ADRESSE_TABLEAU}">Retour au tableau</a></p>`,
       entree(app) { app.viser(E.surprise ? 'surprise' : 'usages'); },

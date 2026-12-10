@@ -2,7 +2,7 @@
 // (sucre contre eau et minéraux) ; le débat du « Wood Wide Web » ; l'activité « fabriquer » : construire au doigt
 // un réseau de filaments qui relie arbres et feuilles, jugé avec les vraies règles (tout relié, le plus court possible).
 import { el, nombre } from '../../../commun/outils.js';
-import { preparer, photo, RAPPEL } from '../champignons/champignons.js';
+import { preparer, photo, RAPPEL, vig, vigRangee } from '../champignons/champignons.js';
 import { creerReseau } from '../champignons/reseau.js';
 
 const DEFI = {
@@ -96,7 +96,7 @@ export default {
         <li>Mais beaucoup d'affirmations sur le Wood Wide Web (le partage entre arbres, les messages d'alerte) sont <b>critiquées</b> : les preuves sont faibles.</li>
         <li>Par exemple, on a mesuré du carbone qui passe d'un jeune bouleau à un jeune douglas voisin… mais on n'a pas prouvé que c'était par le réseau de champignons.</li></ul>
         <div class="encadre">Un bon scientifique dit aussi « on ne sait pas encore ». Dans les jeux de ce livre, le sucre va des arbres vers le champignon, et l'eau va du sol vers les arbres : c'est la partie qu'on connaît bien.</div>
-        ${RAPPEL}`,
+        ${vig('bouleau', 'douglas')}${RAPPEL}`,
       entree(app) {
         app.vider(); app.titre('Ce qu\'on sait, ce qu\'on discute');
         app.scene.append(photo('mycelium', 'Du mycélium blanc sous un champignon.'),
@@ -130,7 +130,7 @@ export default {
     },
     {
       chapitre: 'Fabriquer', titre: 'Ta forêt à toi',
-      texte: `<p>Maintenant, invente ta forêt : choisis 🌳 <b>Arbre</b> ou 🍂 <b>Feuilles</b> et touche le sol pour les poser. Puis construis le réseau avec ✏️ <b>Filament</b>.</p>
+      texte: `${vig('taupe')}<p>Maintenant, invente ta forêt : choisis 🌳 <b>Arbre</b> ou 🍂 <b>Feuilles</b> et touche le sol pour les poser. Puis construis le réseau avec ✏️ <b>Filament</b>.</p>
         <p>Ensuite, touche <b>▶ Laisser pousser</b> : un champignon « automatique » pousse tout seul, au hasard, en sentant la nourriture quand elle est assez près. Compare : le vrai champignon ne connaît pas la carte ! Il explore partout, et son réseau est bien plus long que le tien… mais il trouve aussi la nourriture qu'il ne connaissait pas.</p>
         <div data-quand="finPousse" class="cache"><p>Le champignon automatique a soudé ses filaments à plusieurs endroits : un <b>filet</b> avec des boucles, c'est plus long, mais si un filament est coupé (par une taupe, une bêche…), la nourriture passe encore par un autre chemin. Compare avec le livre <a href="livre.html?l=villes/panne">la panne</a> des villes !</p></div>
         ${RAPPEL}`,

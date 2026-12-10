@@ -3,9 +3,9 @@
 export const VIGNETTES = {
  "hirondellea": {
   "fichier": "rayons/vivant/abysses/images/vignette-hirondellea.jpg",
-  "nom": "Amphipode des fosses",
+  "nom": "Un amphipode des grandes fosses",
   "latin": "Hirondellea gigas",
-  "note": "",
+  "note": "notre source ne dit pas l'espèce de celui remonté de 10 900 m",
   "auteur": "Daiju Azuma",
   "licence": "CC BY-SA 2.5",
   "url": "https://commons.wikimedia.org/wiki/File:Hirondellea_gigas.jpg"

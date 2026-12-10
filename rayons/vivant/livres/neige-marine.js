@@ -2,7 +2,7 @@
 // Calcul : 10 % quittent la couche de surface (vers 100 m), puis la courbe de Martin (b = 0,86).
 import { el, hasardGraine } from '../../../commun/outils.js';
 import { F, neige, profondeurFlocon, nb, zoneA } from '../abysses/abysses-calculs.js';
-import { carteEspece, photoLivre, sources } from '../abysses/abysses-ui.js';
+import { carteEspece, photoLivre, sources, vig } from '../abysses/abysses-ui.js';
 
 export const NIVEAUX = [0, 100, 200, 500, 1000, 2000, 4000, 6000];
 const W = 260, H = 520;
@@ -120,7 +120,7 @@ export default {
     },
     {
       chapitre: 'La neige', titre: '100 g en surface…',
-      texte: () => `<p>Imagine que les algues de la surface fabriquent <b>100 g</b> de nourriture. Presque tout est mangé tout de suite, en haut. Seulement environ <b>${F('neige_sortie_surface')} %</b> quittent la couche de surface : il reste ${nb(g(F('martin_reference')))} g vers ${F('martin_reference')} m.</p>
+      texte: () => `${vig('diatomees')}<p>Imagine que les algues de la surface fabriquent <b>100 g</b> de nourriture. Presque tout est mangé tout de suite, en haut. Seulement environ <b>${F('neige_sortie_surface')} %</b> quittent la couche de surface : il reste ${nb(g(F('martin_reference')))} g vers ${F('martin_reference')} m.</p>
         <button class="montre" data-action="lacher">Montre-moi : lâche 100 flocons</button>
         <div data-quand="fin" class="cache"><p>Tu as vu ? La plupart des flocons s'arrêtent (point orange) : quelqu'un les a mangés, ou des bactéries les ont dévorés en route.</p></div>`,
       entree(app) { app.regler({ z: 100, export: F('neige_sortie_surface') }); },
@@ -149,7 +149,7 @@ export default {
         <li><b>Dans la zone de minuit</b>, la plupart des animaux vivent de la neige qui tombe… ou mangent ceux qui en mangent.</li>
         <li><b>Au fond</b>, les charognards comme l'isopode géant mangent les restes d'animaux morts qui tombent.</li></ul>
         <button class="montre" data-action="regler" data-etat='{"z":600}'>Montre-moi le crépuscule</button>
-        <button class="montre" data-action="regler" data-etat='{"z":5000}'>Montre-moi le fond</button>`,
+        <button class="montre" data-action="regler" data-etat='{"z":5000}'>Montre-moi le fond</button>${vig('diatomees', 'copepode', 'poissons-lanternes', 'calmar-vampire', 'isopode-geant')}`,
     },
     {
       chapitre: 'Manger', titre: 'Ça dépend des endroits',

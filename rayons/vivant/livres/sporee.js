@@ -1,7 +1,7 @@
 // Livre « Des milliards de spores » : combien de spores, le voyage dans le vent, la simulation « chaque spore a une
 // toute petite chance de germer » (événements rares × nombres énormes), et la vraie expérience de la sporée (avec un adulte).
 import { el, nombre } from '../../../commun/outils.js';
-import { preparer, photo, RAPPEL, bouton, svg } from '../champignons/champignons.js';
+import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
 import { attendus, tirerGermes } from '../champignons/modeles.js';
 
 // Curseurs du jeu : nombre de spores et chance de germer (RÉGLAGES DU JEU, pas des mesures)
@@ -190,7 +190,7 @@ export default {
   pages: [
     {
       chapitre: 'Combien', titre: 'Une usine à spores',
-      texte: `<p>Sous le chapeau d'un champignon, il y a des <span class="mot" data-def="Les fines lames sous le chapeau, comme les pages d'un livre.">lamelles</span>. Sur ces lamelles, des millions de petites cellules en forme de massue, les <span class="mot" data-def="Mot savant : la cellule qui fabrique les spores chez les champignons à lamelles. Au pluriel : des basides.">basides</span>, fabriquent les spores.</p>
+      texte: `${vig('champignon-de-paris')}<p>Sous le chapeau d'un champignon, il y a des <span class="mot" data-def="Les fines lames sous le chapeau, comme les pages d'un livre.">lamelles</span>. Sur ces lamelles, des millions de petites cellules en forme de massue, les <span class="mot" data-def="Mot savant : la cellule qui fabrique les spores chez les champignons à lamelles. Au pluriel : des basides.">basides</span>, fabriquent les spores.</p>
         <p>Chaque baside porte en général <b>4 spores</b>. Et il y a des <b>millions</b> de basides sous un chapeau : certains champignons à lamelles libèrent des <b>milliards</b> de spores !</p>
         <p>Une spore est minuscule : de <b>3 à 20 micromètres</b> (millièmes de millimètre). Il faut un microscope pour en voir une seule.</p>
         <p>Petit clin d'œil : le champignon de Paris porte en général <b>2 spores</b> par baside, d'où son nom latin <i>bisporus</i> (« deux spores »).</p>
@@ -251,7 +251,7 @@ export default {
     },
     {
       chapitre: 'L\'expérience', titre: 'Fais ta sporée (avec un adulte)',
-      texte: `<p>Tu peux voir des milliards de spores <b>en vrai</b>, en toute sécurité, avec un <b>adulte</b> : c'est la <span class="mot" data-def="L'empreinte laissée par les spores qui tombent d'un chapeau posé sur du papier.">sporée</span>.</p>
+      texte: `${vig({ id: 'champignon-de-paris', note: 'acheté au magasin, jamais cueilli' })}<p>Tu peux voir des milliards de spores <b>en vrai</b>, en toute sécurité, avec un <b>adulte</b> : c'est la <span class="mot" data-def="L'empreinte laissée par les spores qui tombent d'un chapeau posé sur du papier.">sporée</span>.</p>
         <p>On utilise un <b>champignon de Paris acheté au magasin</b> (bien ouvert, avec des lamelles brunes) : pas un champignon cueilli dehors.</p>
         <p>On pose le chapeau à plat sur du papier, sous un bol, pendant quelques heures (souvent toute une nuit). Suis les étapes dans l'appli.</p>
         <div class="encadre attention">Gants (ou mains lavées avant et après), jamais à la bouche, et on jette le chapeau à la fin.</div>

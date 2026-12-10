@@ -2,7 +2,7 @@
 // la « marmite sous pression » (pourquoi l'eau à 400 °C ne bout pas), et qui nourrit qui sans lumière.
 import { el } from '../../../commun/outils.js';
 import { F, ebullition, pressionBar, PRESSION_CRITIQUE_BAR, TEMPERATURE_CRITIQUE, nb } from '../abysses/abysses-calculs.js';
-import { carteEspece, choix, photoLivre, photoEspece, sources } from '../abysses/abysses-ui.js';
+import { carteEspece, choix, photoLivre, photoEspece, sources, vig } from '../abysses/abysses-ui.js';
 
 const ELEMENT = (z, nom) => `<a href="livre.html?l=atomes/element&z=${z}&cle=atomes/element-${z}">${nom}</a>`;
 export const DISTANCE_MAX = 5; // m, largeur du schéma
@@ -149,7 +149,7 @@ export default {
         <li>Le <b>ver géant</b> vit dans une eau de ${F('riftia_temp_min')} à ${F('riftia_temp_max')} °C.</li>
         <li>L'<b>escargot à pied écailleux</b> : de ${F('escargot_temp_min')} à ${F('escargot_temp_max')} °C.</li></ul>
         <div class="encadre defi">Trouve un endroit où le ver de Pompéi est bien, mais pas le ver géant.</div>
-        <div data-quand="defiPompei" class="cache"><p>✔ Bravo : entre ${F('riftia_temp_max')} et ${F('pompei_ideal_max')} °C, seul le ver de Pompéi est à son aise.</p></div>`,
+        <div data-quand="defiPompei" class="cache"><p>✔ Bravo : entre ${F('riftia_temp_max')} et ${F('pompei_ideal_max')} °C, seul le ver de Pompéi est à son aise.</p></div>${vig('ver-de-pompei', 'ver-geant-des-sources', 'escargot-a-pied-ecailleux')}`,
       entree(app) { app.onglet('thermo'); },
       quand: { temperature(d, livre) { if (d.ici.includes('ver-de-pompei') && !d.ici.includes('ver-geant-des-sources')) livre.signaler('defiPompei'); } },
     },
@@ -177,7 +177,7 @@ export default {
       texte: () => `<ul><li>Le <b>ver géant</b> (Riftia) n'a <b>ni bouche ni intestin</b> une fois adulte : des bactéries vivent dans son corps et le nourrissent. Il peut mesurer 3 m de long et grandir d'environ un mètre et demi (${String(F('riftia_croissance')).replace('.', ',')} pieds) en moins de deux ans.</li>
         <li>Le <b>ver de Pompéi</b> porte sur le dos une toison de bactéries.</li>
         <li>L'<b>escargot à pied écailleux</b> a une coquille dont la couche extérieure est en sulfure de ${ELEMENT(26, 'fer')} : du fer et du ${ELEMENT(16, 'soufre')} pris dans l'eau des sources.</li>
-        <li>Le <b>crabe yéti</b> a des pattes couvertes de longs poils blonds.</li></ul>`,
+        <li>Le <b>crabe yéti</b> a des pattes couvertes de longs poils blonds.</li></ul>${vig('ver-de-pompei', 'crabe-yeti')}`,
       entree(app, livre) { app.onglet('chaine'); livre.zoneTexte.append(el('div', { class: 'aby-grille2' }, photoEspece('ver-geant-des-sources', { classe: 'moyenne' }), photoEspece('escargot-a-pied-ecailleux', { classe: 'moyenne' }))); },
     },
     {

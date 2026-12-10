@@ -1,6 +1,8 @@
 // Outils partagés par les livres de la planche « Champignons ».
 // Règle de la planche : partout où l'on montre des champignons, on rappelle qu'on n'y goûte jamais.
 import { el } from '../../../commun/outils.js';
+import { vignette, vignettes } from '../../../commun/vignette.js';
+import { VIGNETTES } from './vignettes.js';
 
 export const SECURITE = 'On ne goûte jamais un champignon cueilli, on ne le touche pas avec la bouche.';
 
@@ -73,3 +75,9 @@ export function svg(balise, attributs = {}, ...enfants) {
   for (const e of enfants.flat()) if (e !== null && e !== undefined && e !== false) n.append(e instanceof Node ? e : document.createTextNode(String(e)));
   return n;
 }
+
+/** Vignettes (petites photos à côté des noms, champignons/vignettes.js) : un id → à droite du texte ; plusieurs → une rangée.
+ *  Un id peut être { id, nom, note } pour changer la légende. */
+const donneesVignette = (id) => (typeof id === 'object' ? (VIGNETTES[id.id] && { ...VIGNETTES[id.id], ...id }) : VIGNETTES[id]);
+export const vig = (...ids) => (ids.length === 1 ? vignette(donneesVignette(ids[0])) : vignettes(...ids.map(donneesVignette)));
+export const vigRangee = (...ids) => vignettes(...ids.map(donneesVignette));

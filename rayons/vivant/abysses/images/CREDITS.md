@@ -38,7 +38,7 @@ Réduites à 600 px au plus (JPEG qualité 76) par `rayons/vivant/telecharger-vi
 
 | Fichier | Être vivant | Identification | Auteur | Licence | Source |
 |---|---|---|---|---|---|
-| vignette-hirondellea.jpg | Amphipode des fosses (Hirondellea gigas) | espèce exacte | Daiju Azuma | CC BY-SA 2.5 | <https://commons.wikimedia.org/wiki/File:Hirondellea_gigas.jpg> |
+| vignette-hirondellea.jpg | Un amphipode des grandes fosses (Hirondellea gigas) | notre source ne dit pas l'espèce de celui remonté de 10 900 m | Daiju Azuma | CC BY-SA 2.5 | <https://commons.wikimedia.org/wiki/File:Hirondellea_gigas.jpg> |
 | vignette-myxine.jpg | Myxine du Pacifique (Eptatretus stoutii) | une espèce de myxine parmi d'autres | Linda Snook, National Oceanic and Atmospheric Administration (NOAA) / Cordell Bank National Marine Sanctuary (CBNMS) | Public domain | <https://commons.wikimedia.org/wiki/File:Eptatretus_stoutii.jpg> |
 | vignette-requin-dormeur.jpg | Requin dormeur du Pacifique (Somniosus pacificus) | une espèce de requin dormeur | National Oceanic and Atmospheric Administration | Public domain | <https://commons.wikimedia.org/wiki/File:Pacific_sleeper_shark.png> |
 | vignette-baleine-grise.jpg | Baleine grise (Eschrichtius robustus) | espèce exacte | Merrill Gosho, NOAA | Public domain | <https://commons.wikimedia.org/wiki/File:Eschrichtius_robustus_01-cropped.jpg> |

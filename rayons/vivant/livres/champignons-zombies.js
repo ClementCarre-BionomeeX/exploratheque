@@ -1,7 +1,7 @@
 // Livre « Les champignons zombies » : Ophiocordyceps unilateralis et les fourmis charpentières, la « morsure de la mort »
 // à une hauteur et une heure précises (raconté sans détails effrayants), les autres champignons d'insectes, l'équilibre naturel.
 import { el } from '../../../commun/outils.js';
-import { preparer, photo, RAPPEL, bouton, svg } from '../champignons/champignons.js';
+import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
 
 // Ce qu'ont observé les scientifiques (voir donnees/chiffres.js : ophio_hauteur, ophio_midi)
 const OBSERVE = { hauteur: 26, cote: 'nord', heure: 12 };
@@ -103,7 +103,7 @@ export default {
   pages: [
     {
       chapitre: 'L\'histoire', titre: 'Un champignon qui guide les fourmis',
-      texte: `<p>Dans les forêts tropicales humides vit un champignon étonnant : <i>Ophiocordyceps unilateralis</i>. Il a été découvert par le naturaliste Alfred Russel Wallace en <b>1859</b>.</p>
+      texte: `${vig('fourmi-charpentiere')}<p>Dans les forêts tropicales humides vit un champignon étonnant : <i>Ophiocordyceps unilateralis</i>. Il a été découvert par le naturaliste Alfred Russel Wallace en <b>1859</b>.</p>
         <p>C'est un <span class="mot" data-def="Un être vivant qui vit aux dépens d'un autre, en le mangeant de l'intérieur ou de l'extérieur.">parasite</span> : il vit aux dépens des <b>fourmis charpentières</b> (<i>Camponotus</i>), et chaque espèce de ce champignon vise une espèce de fourmi précise.</p>
         <p>On l'appelle parfois le « champignon des fourmis zombies ». Les scientifiques disent que ce mot est accrocheur… mais trompeur : la fourmi n'est pas un monstre de film, c'est le champignon qui change son comportement pour pouvoir se reproduire.</p>
         ${RAPPEL}`,
@@ -146,7 +146,7 @@ export default {
         <p>Il existe beaucoup d'autres champignons qui attaquent les insectes : ils touchent <b>19</b> des <b>30</b> grands groupes (ordres) d'insectes connus, et aident à garder les populations d'insectes en équilibre.</p>
         <p>L'un d'eux, <i>Beauveria bassiana</i>, découvert en <b>1835</b> par Agostino Bassi chez des vers à soie, sert aujourd'hui d'<b>insecticide naturel</b> contre des pucerons, des thrips, des termites…</p>
         <p>Pour découvrir les insectes eux-mêmes : <a href="livre.html?l=vivant/records-insectes">les records des insectes</a> et <a href="livre.html?l=vivant/cle-determination">qui es-tu, petite bête ?</a></p>
-        ${RAPPEL}`,
+        ${vig('ver-a-soie', 'puceron', 'thrips', 'termite')}${RAPPEL}`,
       entree(app) { app.vider(); app.titre('Des champignons d\'insectes'); app.scene.append(photo('beauveria', 'Des criquets recouverts de Beauveria bassiana, au laboratoire : ce champignon sert d\'insecticide naturel.')); },
     },
   ],

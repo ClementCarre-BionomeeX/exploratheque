@@ -2,6 +2,8 @@
 import { el } from '../../../commun/outils.js';
 import { espece, lienFiche, nb } from './abysses-calculs.js';
 import { PHOTOS_LIVRES, FAITS } from './donnees.js';
+import { VIGNETTES } from './vignettes.js';
+import { vignette, vignettes } from '../../../commun/vignette.js';
 
 /** Une photo avec sa ligne de crédit visible */
 export function photo(p, { classe = '' } = {}) {
@@ -55,3 +57,15 @@ export function choix(options, valeur, quandChange, { classe = '' } = {}) {
 
 /** Une étiquette de nombre (grande) */
 export const gros = (txt) => el('span', { class: 'grand-nombre' }, txt);
+
+/** Données d'une vignette : une espèce de la planche (sa photo) ou une vignette de vignettes.js */
+export function donneesVignette(id) {
+  if (typeof id === 'object') { const base = donneesVignette(id.id); return base && { ...base, ...id }; } // { id, nom, note } : même photo, autre légende
+  if (VIGNETTES[id]) return VIGNETTES[id];
+  const e = espece(id);
+  if (!e || !e.photo) return null;
+  return { fichier: e.photo.fichier, nom: e.nomFr, latin: e.nomLatin, note: '', auteur: e.photo.auteur, licence: e.photo.licence, url: e.photo.url };
+}
+/** HTML : une petite photo à droite du texte (un id) ou une rangée (plusieurs ids) */
+export const vig = (...ids) => (ids.length === 1 ? vignette(donneesVignette(ids[0])) : vignettes(...ids.map(donneesVignette)));
+export const vigRangee = (...ids) => vignettes(...ids.map(donneesVignette));
