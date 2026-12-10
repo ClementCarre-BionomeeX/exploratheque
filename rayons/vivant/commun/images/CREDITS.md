@@ -44,3 +44,16 @@ Chaque fiche affiche aussi l'auteur et la licence sous la photo.
 | `sequoia.jpg` | Séquoia à feuilles d'if | Allie_Caulfield from Germany | CC BY 2.0 | <https://commons.wikimedia.org/wiki/File:Sequoia_sempervirens_Big_Basin_Redwoods_State_Park_9.jpg> |
 | `thon-rouge.jpg` | Thon rouge de l'Atlantique | Unknown authorUnknown author | Public domain | <https://commons.wikimedia.org/wiki/File:Bluefin-big.jpg> |
 | `ver-de-pompei.jpg` | Ver de Pompéi | Chen, C., Jamieson, J.W. & Tunnicliffe, V. (2024) | CC BY 4.0 | <https://commons.wikimedia.org/wiki/File:Alvinella_pompejana_(10.1007-s12526-024-01408-w)_Figure_3_(cropped).png> |
+
+<!-- vignettes : début (écrit par rayons/vivant/telecharger-vignettes.py) -->
+
+## Vignettes (petites photos à côté des noms)
+
+Réduites à 600 px au plus (JPEG qualité 76) par `rayons/vivant/telecharger-vignettes.py`.
+
+| Fichier | Être vivant | Identification | Auteur | Licence | Source |
+|---|---|---|---|---|---|
+| vignette-archee.jpg | Une archée (Halobacterium salinarum) | au microscope | Helga Stan-Lotter and Sergiu Fendrihan. Photograph taken by Chris Frethem, University of Minnesota. | CC BY-SA 4.0 | <https://commons.wikimedia.org/wiki/File:Halobacterium_salinarum_NRC-1.png> |
+| vignette-spores-amanite.jpg | Spores d'amanite tue-mouches (Amanita muscaria) | au microscope | Madjack74 | CC BY 3.0 | <https://commons.wikimedia.org/wiki/File:Amanita_muscaria_spores.jpg> |
+
+<!-- vignettes : fin -->
