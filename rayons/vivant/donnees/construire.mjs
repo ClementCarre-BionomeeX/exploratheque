@@ -220,6 +220,11 @@ if (erreurs.length) {
 }
 fs.writeFileSync(path.join(ICI, 'especes.json'), `${JSON.stringify(sortie, null, 1)}\n`);
 // crédits des photos de la liste de base (commun/images/CREDITS.md)
+// la section « vignettes » (écrite par telecharger-vignettes.py) est gardée telle quelle
+const fichierCredits = path.join(VIVANT, 'commun', 'images', 'CREDITS.md');
+const ancien = fs.existsSync(fichierCredits) ? fs.readFileSync(fichierCredits, 'utf8') : '';
+const debutVignettes = ancien.indexOf('<!-- vignettes : début');
+const sectionVignettes = debutVignettes >= 0 ? `\n${ancien.slice(debutVignettes)}` : '';
 const lignes = Object.entries(photos).sort().map(([id, p]) => `| \`${path.basename(p.fichier)}\` | ${PAR_ID_NOM.get(id) || id} | ${(deEntites(p.auteur) || 'auteur non indiqué sur Commons').replace(/\|/g, '/')} | ${p.licence} | <${p.url}> |`);
 fs.writeFileSync(path.join(VIVANT, 'commun', 'images', 'CREDITS.md'), `# Crédits des photos (planche « Tout le vivant »)
 
@@ -231,6 +236,6 @@ Chaque fiche affiche aussi l'auteur et la licence sous la photo.
 | Fichier | Espèce | Auteur | Licence | Page Commons |
 |---|---|---|---|---|
 ${lignes.join('\n')}
-`);
+${sectionVignettes}`);
 fs.writeFileSync(path.join(ICI, 'reperes.json'), `${JSON.stringify(reperes, null, 1)}\n`);
 console.log(`especes.json : ${sortie.length} espèces (${fichiers.length} fichier(s) : ${fichiers.map((x) => x.origine).join(', ')})`);
