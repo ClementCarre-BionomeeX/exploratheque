@@ -21,6 +21,10 @@
 //   zones       [{ x, y, l, h }] rectangles de cases teintés en bleu clair (ex. la salle à couper de la division)
 //   calque      { lab, facteur } un autre labyrinthe dessiné par-dessus, agrandi (sinon plateau.calque) :
 //               ses murs fermés en rouge transparent (le petit modèle du fractal, le labyrinthe doublé…) ; false pour le cacher
+//   teintes     { i: 'couleur css' } remplit des cases d'une couleur choisie (distances, scores…)
+//   etiquettes  { i: 'texte' } petit texte dans le coin d'une case (🏠 départ, 🧀 sortie…)
+//   voile       [cases] cases cachées sous le brouillard (ce que la souris ne voit pas)
+//   traits      [{ a, b, n }] traits de craie en travers du passage entre a et b (n = 1 ou 2)
 
 import { el } from '../../../commun/outils.js';
 import { familles } from './modele.js';
@@ -66,6 +70,7 @@ function svg(p, decor) {
     let style = '';
     const coul = fam ? fam[i] : (decor.couleurs !== false ? p.couleurs[i] : null);
     if (coul !== null && coul !== undefined) style = `fill:var(--fam-${((coul % NB_COULEURS) + NB_COULEURS) % NB_COULEURS})`;
+    if (decor.teintes && decor.teintes[i]) style = `fill:${decor.teintes[i]}`;
     else if (decor.visitees !== false && p.visitees.has(i)) classe += ' visitee';
     o.push(`<rect class="${classe}" x="${x}" y="${y}" width="${T}" height="${T}"${style ? ` style="${style}"` : ''}/>`);
     const s = decor.cases && decor.cases[i];
@@ -100,6 +105,8 @@ function svg(p, decor) {
     }
     o.push(`<rect class="calque" x="0" y="0" width="${L.colonnes * F}" height="${L.lignes * F}" fill="none"/>`);
   }
+  // Traits de craie (en travers d'un passage ouvert)
+  for (const t of decor.traits || []) o.push(traitsCraie(lab, t.a, t.b, t.n));
   // Murs en surbrillance
   for (const m of decor.murs || []) o.push(ligneMur(lab, m.a, m.b, `mur-surb surb-${m.ton || 'attention'}${m.attendu ? ' attendu' : ''}`));
   // Flèches
@@ -114,10 +121,29 @@ function svg(p, decor) {
       o.push(`<text class="numero" x="${cx(i)}" y="${cy(i) + 6}">${p.numeros[i]}</text>`);
     }
   }
+  for (const [i, t] of Object.entries(decor.etiquettes || {})) {
+    o.push(`<text class="etiquette" x="${lab.x(+i) * T + T - 11}" y="${lab.y(+i) * T + 15}">${t}</text>`);
+  }
   if (decor.rangListe) p.liste.forEach((c, k) => o.push(`<text class="rang" x="${lab.x(c) * T + 9}" y="${lab.y(c) * T + 14}">${k + 1}</text>`));
   // Pion
   if (decor.pion !== false && p.courante !== null && p.courante !== undefined) {
     o.push(`<circle class="pion" cx="${cx(p.courante)}" cy="${cy(p.courante)}" r="${T * 0.24}"/>`);
+  }
+  // Brouillard : ce qui n'a pas encore été vu
+  if (decor.voile) {
+    const cachees = new Set(decor.voile);
+    for (const i of cachees) o.push(`<rect class="voile" x="${lab.x(i) * T - 1}" y="${lab.y(i) * T - 1}" width="${T + 2}" height="${T + 2}"/>`);
+    // les murs des cases visibles restent visibles (la souris voit les murs de sa case)
+    for (const [a, b] of lab.murs()) if (!lab.ouvert(a, b) && !(cachees.has(a) && cachees.has(b))) o.push(ligneMur(lab, a, b, 'mur'));
+    for (let i = 0; i < lab.n; i++) {
+      if (cachees.has(i)) continue;
+      const x = lab.x(i) * T; const y = lab.y(i) * T;
+      if (lab.x(i) === 0) o.push(`<line class="mur" x1="${x}" y1="${y}" x2="${x}" y2="${y + T}"/>`);
+      if (lab.x(i) === W - 1) o.push(`<line class="mur" x1="${x + T}" y1="${y}" x2="${x + T}" y2="${y + T}"/>`);
+      if (lab.y(i) === 0) o.push(`<line class="mur" x1="${x}" y1="${y}" x2="${x + T}" y2="${y}"/>`);
+      if (lab.y(i) === H - 1) o.push(`<line class="mur" x1="${x}" y1="${y + T}" x2="${x + T}" y2="${y + T}"/>`);
+    }
+    if (p.courante !== null && p.courante !== undefined && decor.pion !== false) o.push(`<circle class="pion" cx="${cx(p.courante)}" cy="${cy(p.courante)}" r="${T * 0.24}"/>`);
   }
   // Zones à toucher (au-dessus de tout)
   if (decor.cible === 'murs') {
@@ -126,6 +152,19 @@ function svg(p, decor) {
     for (let i = 0; i < lab.n; i++) o.push(`<rect class="touche-case" data-case="${i}" x="${lab.x(i) * T}" y="${lab.y(i) * T}" width="${T}" height="${T}"/>`);
   }
   o.push('</svg>');
+  return o.join('');
+}
+
+// Un ou deux traits de craie en travers du passage entre a et b (à cheval sur la porte)
+function traitsCraie(lab, a, b, n = 1) {
+  if (a > b) [a, b] = [b, a];
+  const x = lab.x(a); const y = lab.y(a); const o = [];
+  const ecarts = n >= 2 ? [-5, 5] : [0];
+  for (const e of ecarts) {
+    o.push(b === a + 1
+      ? `<line class="craie craie-${n}" x1="${(x + 1) * T - 9}" y1="${(y + 0.5) * T + e}" x2="${(x + 1) * T + 9}" y2="${(y + 0.5) * T + e}"/>`
+      : `<line class="craie craie-${n}" x1="${(x + 0.5) * T + e}" y1="${(y + 1) * T - 9}" x2="${(x + 0.5) * T + e}" y2="${(y + 1) * T + 9}"/>`);
+  }
   return o.join('');
 }
 
