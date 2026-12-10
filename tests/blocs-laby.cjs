@@ -11,8 +11,8 @@ let echecs = 0;
 const ok = (cond, msg) => { console.log(`${cond ? '  ✔' : '  ✘'} ${msg}`); if (!cond) echecs++; };
 const URL_ATELIER = `${base}/livre.html?l=labyrinthes/atelier-blocs`;
 const METHODES = ['arbre-binaire', 'sidewinder', 'aldous-broder', 'backtracker', 'chasse-et-tue', 'prim', 'kruskal', 'wilson', 'eller', 'division'];
-// les programmes officiels : les 10 méthodes + l'arbre binaire « en même temps »
-const PROGS = ['arbre-binaire', 'arbre-binaire-ensemble', ...METHODES.slice(1)];
+// les programmes officiels : les 10 méthodes + l'arbre binaire « en même temps » + les familles filtrées et exactes
+const PROGS = ['arbre-binaire', 'arbre-binaire-ensemble', ...METHODES.slice(1, 7), 'kruskal-filtre', 'kruskal-exact', ...METHODES.slice(7)];
 
 async function ouvrir(b, adresse, erreurs, { taille = [1280, 800], avant = null } = {}) {
   const ctx = await b.newContext({ viewport: { width: taille[0], height: taille[1] } });
@@ -63,6 +63,8 @@ async function centreReserve(p, type, champ) {
 const coinBloc = (p, filtre) => p.evaluate((filtre) => {
   const ws = window.livre.app.atelier.espace;
   const b = ws.getAllBlocks(true).find((x) => x.type === filtre.type && (filtre.n === undefined || x.id === ws.getAllBlocks(true).filter((y) => y.type === filtre.type)[filtre.n].id));
+  // (le programme peut dépasser du bas de l'espace : on fait d'abord venir le bloc à l'écran)
+  if (ws.scrollBoundsIntoView) ws.scrollBoundsIntoView(b.getBoundingRectangle(), 30);
   const r = b.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect();
   return { x: r.left + 12, y: r.top + 12, id: b.id };
 }, filtre);
@@ -191,7 +193,10 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
         const ws = window.livre.app.atelier.espace;
         const dernier = ws.getAllBlocks(true).find((x) => x.type === 'marquer');
         const r = dernier.getSvgRoot().querySelector('.blocklyPath').getBoundingClientRect();
-        return { x: r.left + 30, y: r.bottom + 14 };
+        // Viser franchement SOUS le dernier bloc : pendant le glisser, Blockly fait défiler le programme
+        // d'environ 25 px vers le bas ; à +14 px, le bas de « marquer » et le haut de « marquer » étaient
+        // presque à égale distance, et le bloc s'accrochait une fois sur deux entre « aller » et « marquer ».
+        return { x: r.left + 30, y: r.bottom + 40 };
       });
       await p.mouse.move(depart.x, depart.y);
       await p.mouse.down();
@@ -203,7 +208,17 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
       await capture(p, 'geste-glisser');
 
       // b. Toucher pour poser : rien de sélectionné → au bout du programme
-      const vide = await p.evaluate(() => { const r = document.querySelector('.ab-scene').getBoundingClientRect(); return { x: r.right - 40, y: r.top + 150 }; });
+      // (un point du fond de l'espace, sans bloc ni barre de défilement dessus : cherché, pas deviné)
+      const vide = await p.evaluate(() => {
+        const r = document.querySelector('.ab-scene').getBoundingClientRect();
+        for (let y = r.bottom - 30; y > r.top + 20; y -= 15) {
+          for (let x = r.right - 40; x > r.left + r.width / 2; x -= 15) {
+            const e = document.elementFromPoint(x, y);
+            if (e && e.classList.contains('blocklyMainBackground')) return { x, y };
+          }
+        }
+        return { x: r.right - 40, y: r.top + 150 };
+      });
       await p.mouse.click(vide.x, vide.y);
       const t1 = await centreReserve(p, 'empiler');
       await p.mouse.click(t1.x, t1.y);
@@ -362,13 +377,50 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
         ok(coche === 'TRUE', `la case « en même temps » est cochée dans l'espace (${coche})`);
         await p.click('.ab-pas');
         const m1 = await p.evaluate(() => window.livre.app.atelier.plateau.lab.passages.size);
+        // Les sous-étapes « au pas » : tout le monde ensemble, bloc par bloc, sur la photo qui ne bouge pas
+        const vue = () => p.evaluate(() => {
+          const a = window.livre.app.atelier; const ws = a.espace;
+          const allume = ws.getAllBlocks(false).filter((x) => x.getSvgRoot().classList.contains('blocklyHighlighted')).map((x) => x.type + (x.getField('COND') ? `:${x.getFieldValue('COND')}` : '') + (x.getField('MUR') ? `:${x.getFieldValue('MUR')}` : ''));
+          const q = (sel) => document.querySelectorAll(`.ab-etabli ${sel}`).length;
+          return { sous: a.sousEtape, etapes: a.etapes, murs: a.plateau.lab.passages.size, marques: a.plateau.visitees.size, allume, pions: q('.pion-fantome'), vert: q('.surb-bon'), orange: q('.surb-attention'), fCasse: q('.fantome-casse'), fMarque: q('.fantome-marque'), bouton: !document.querySelector('.ab-tout-bloc').hidden, bulle: document.querySelector('.bulle').textContent, info: document.querySelector('.ab-etabli .etabli-info').textContent };
+        });
         await p.click('.ab-pas');
-        const pas = await p.evaluate(() => ({ murs: window.livre.app.atelier.plateau.lab.passages.size, eclair: document.querySelector('.ab-etabli').classList.contains('ab-eclair'), etapes: window.livre.app.atelier.etapes, bulle: document.querySelector('.bulle').textContent }));
-        ok(m1 === 0 && pas.murs === 35 && pas.etapes === 2, `pas à pas : rien après 🏁, puis les 35 murs d'un seul coup à l'étape 2 (${m1} → ${pas.murs})`);
+        const s1 = await vue();
+        ok(m1 === 0 && s1.sous && s1.sous.k === 1 && s1.etapes === 1 && s1.murs === 0 && s1.pions === 36 && s1.bouton && /photo/.test(s1.bulle) && /sous-étape 1\//.test(s1.info),
+          `sous-étape 1 : la photo, 36 pions pâles, le bouton « ⏭ tout le bloc », toujours l'étape 1 compte (${JSON.stringify(s1.sous)}, ${s1.pions} pions)`);
+        await p.click('.ab-pas');
+        const s2 = await vue();
+        ok(s2.allume.join() === 'marquer' && s2.fMarque === 36 && s2.marques === 0, `sous-étape 2 : « marquer » s'allume une fois pour les 36 cases ; 36 marques en fantôme, aucune vraie (${s2.allume}, ${s2.fMarque} fantômes)`);
+        await p.click('.ab-pas');
+        const s3 = await vue();
+        ok(s3.allume.join() === 'si_sinon:bord-nord' && s3.vert === 6 && s3.orange === 30, `sous-étape 3 : au « si … au bord du nord », 6 cases en vert (oui), 30 en orange (sinon) (${s3.allume}, ${s3.vert}/${s3.orange})`);
+        await capture(p, 'ensemble-sous-si');
+        await p.click('.ab-pas');
+        const s4 = await vue();
+        ok(s4.allume.join() === 'casser:est' && s4.pions === 6 && s4.fCasse === 5 && s4.murs === 0, `sous-étape 4 : « casser le mur de l'est » pour les 6 cases du oui : 5 murs en pointillés (le coin n'a pas de mur à l'est), aucun vraiment cassé (${s4.fCasse})`);
+        await capture(p, 'ensemble-sous-casser');
+        // sauter à l'éclair
+        await p.click('.ab-tout-bloc');
+        const pas = await p.evaluate(() => ({ murs: window.livre.app.atelier.plateau.lab.passages.size, eclair: document.querySelector('.ab-etabli').classList.contains('ab-eclair'), etapes: window.livre.app.atelier.etapes, bulle: document.querySelector('.bulle').textContent, bouton: !document.querySelector('.ab-tout-bloc').hidden, sous: window.livre.app.atelier.sousEtape }));
+        ok(m1 === 0 && pas.murs === 35 && pas.etapes === 2 && !pas.bouton && !pas.sous, `« ⏭ tout le bloc » : les 35 murs d'un seul coup, à l'étape 2 (${m1} → ${pas.murs}), le bouton s'en va`);
         ok(pas.eclair && /même photo/.test(pas.bulle), 'un éclair sur le plateau, et la bulle parle de la photo');
         await capture(p, 'ensemble-pas');
         await p.click('.ab-pas');
-        ok(await p.evaluate(() => document.querySelector('.atelier-blocs').dataset.verdict) === 'parfait', 'au troisième appui : fini, le juge dit parfait');
+        ok(await p.evaluate(() => document.querySelector('.atelier-blocs').dataset.verdict) === 'parfait', 'l\'appui suivant : fini, le juge dit parfait');
+        // Regarder les sous-étapes ne change rien : l'atelier (qui les passe une à une) et lancer() (qui les saute) font le même labyrinthe
+        const memes = await p.evaluate(async () => {
+          const { lancer } = await import('./rayons/labyrinthes/blocs/interprete.js');
+          const a = window.livre.app.atelier; const json = a.lire(); let n = 0; let sous = 0;
+          for (const g of [1, 9, 33, 404]) {
+            a.recommencer(false); a.graine = g;
+            a.pas(); while (a.etat !== 'fini') { a.pas(); if (a.sousEtape) sous++; }
+            const z = lancer(json, 6, 6, g);
+            if ([...a.plateau.lab.passages].sort().join() === [...z.plateau.lab.passages].sort().join() && a.etapes === z.etapes) n++;
+          }
+          a.graine = null;
+          return { n, sous };
+        });
+        ok(memes.n === 4 && memes.sous > 30, `pas à pas avec toutes les sous-étapes (${memes.sous}) = exactement le même labyrinthe que lancer(), mêmes dés, même nombre d'étapes (${memes.n}/4)`);
         // décocher redonne la boucle case par case
         const unParUn = await p.evaluate(() => {
           const a = window.livre.app.atelier; a.espace.getAllBlocks(false).find((x) => x.type === 'pour_chaque').setFieldValue('FALSE', 'ENSEMBLE');
@@ -454,6 +506,155 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
         await p.waitForSelector('.atelier-blocs[data-verdict="arret"]', { timeout: 20000 });
         ok(/la liste, chacune la veut à son tour/.test(await p.textContent('.bulle')), `${nom} le serpentin en même temps : arrêt gentil (la liste)`);
         await capture(p, `ensemble-serpentin-${nom}`);
+        await ctx.close();
+      }
+    }
+
+    // 8. « Aller plus vite » : le filtre des tirages, les nouveaux choix, le compteur, les trois familles, la différence mesurée
+    {
+      console.log('Aller plus vite : filtre, compteur, familles naïf / filtré / exact');
+      const { p, ctx } = await ouvrir(b, URL_ATELIER, erreurs);
+      const r = await p.evaluate(async () => {
+        const { X, programme } = await import('./rayons/labyrinthes/blocs/ecrire.js');
+        const { executer, plateauDepart, lancer } = await import('./rayons/labyrinthes/blocs/interprete.js');
+        const { hasardGraine } = await import('./commun/outils.js');
+        const { estAJour } = await import('./rayons/labyrinthes/blocs/migrer.js');
+        const res = {};
+        // une grille 3 × 3 toute de la couleur 0, sauf C3 (couleur 1) : seules C2, B3 et C3 ont un voisin d'une autre couleur
+        const prep = (courante = 0) => { const q = plateauDepart(3, 3); q.couleurs = [0, 0, 0, 0, 0, 0, 0, 0, 1]; q.courante = courante; return q; };
+        // (graines mélangées : avec 1, 2, 3…, le premier tirage de hasardGraine est toujours tout petit)
+        const faire = (instr, q, g) => { const textes = []; for (const e of executer(programme(instr), q, { aleatoire: hasardGraine(Math.imul(g, 2654435761) >>> 0) })) textes.push(e.texte); return textes; };
+        let vues = new Set(); let texte = '';
+        for (let g = 1; g <= 30; g++) { const q = prep(); const t = faire([X.aller('hasard', 'voisin-autre-couleur')], q, g); vues.add(q.courante); texte = t[1]; }
+        res.filtreCase = [...vues].sort((x, y) => x - y).join();
+        res.texteFiltre = texte;
+        vues = new Set();
+        for (let g = 1; g <= 20; g++) { const q = prep(5); faire([X.aller('voisin', 'autre-couleur')], q, g); vues.add(q.courante); }
+        res.filtreVoisin = [...vues].join();
+        vues = new Set();
+        for (let g = 1; g <= 20; g++) { const q = prep(5); faire([X.casser('voisin-autre-couleur')], q, g); vues.add([...q.lab.passages].join()); }
+        res.casserAutre = [...vues].join(' / ');
+        // sans filtre (ancien programme) : n'importe quelle case
+        vues = new Set();
+        for (let g = 1; g <= 60; g++) { const q = prep(); faire([X.aller('hasard')], q, g); vues.add(q.courante); }
+        res.sansFiltre = vues.size;
+        // un mur au hasard entre deux familles différentes : colonne A = couleur 0, le reste couleur 1
+        vues = new Map(); let unies = 0;
+        for (let g = 1; g <= 90; g++) {
+          const q = plateauDepart(3, 3); q.couleurs = [0, 1, 1, 0, 1, 1, 0, 1, 1];
+          faire([X.casserFamilles()], q, g);
+          const k = [...q.lab.passages].join(); vues.set(k, (vues.get(k) || 0) + 1);
+          if (new Set(q.couleurs).size === 1 && q.couleurs[0] === 0) unies++;
+        }
+        res.exact = Object.fromEntries(vues); res.unies = unies;
+        // un vieux programme sans le deuxième menu est « à jour » (pas de traduction)
+        res.ancien = estAJour({ blocks: { blocks: [{ type: 'quand_lancer', next: { block: { type: 'aller', fields: { LIEU: 'hasard' } } } }] } });
+        // le compteur : exact = 1 tirage par mur, filtré = 2, naïf = beaucoup de tirages perdus
+        const { lireProgramme } = await import('./rayons/labyrinthes/blocs/programmes/index.js');
+        res.compteurs = {};
+        for (const id of ['kruskal', 'kruskal-filtre', 'kruskal-exact']) {
+          const json = (await lireProgramme(id)).blocs; const t = [];
+          for (const g of [1, 2, 3]) { const z = lancer(json, 6, 6, g); t.push([z.compteur.tirages, z.compteur.utiles]); }
+          res.compteurs[id] = t;
+        }
+        // parfaits, beaucoup de hasards et de tailles
+        res.parfaits = {};
+        const { analyser } = await import('./rayons/labyrinthes/boite/modele.js');
+        for (const id of ['kruskal', 'kruskal-filtre', 'kruskal-exact']) {
+          const json = (await lireProgramme(id)).blocs; let n = 0; let total = 0;
+          for (const [c, l] of [[6, 6], [3, 3], [7, 4], [2, 6], [8, 8], [12, 8], [1, 5], [5, 1], [10, 10]]) {
+            for (let g = 1; g <= 20; g++) { const z = lancer(json, c, l, g * 131 + c); total++; if (z.fin === 'fini' && analyser(z.plateau.lab).parfait) n++; }
+          }
+          res.parfaits[id] = `${n}/${total}`;
+        }
+        // le deuxième menu se cache quand le lieu n'est pas tiré au hasard
+        const ws = window.livre.app.atelier.espace;
+        const bl = window.Blockly.serialization.blocks.append({ type: 'aller', fields: { LIEU: 'depart' } }, ws);
+        const visible = () => bl.getField('FILTRE').getParentInput().isVisible();
+        res.cache = [visible()];
+        bl.setFieldValue('hasard', 'LIEU'); res.cache.push(visible(), bl.getFieldValue('FILTRE'));
+        bl.setFieldValue('est', 'LIEU'); res.cache.push(visible());
+        bl.dispose();
+        return res;
+      });
+      ok(r.filtreCase === '5,7,8' && /une case au hasard qui a un voisin d'une autre couleur : tiré au hasard parmi 3/.test(r.texteFiltre), `« aller en une case au hasard ↳ qui a un voisin d'une autre couleur » : seulement C2, B3, C3 (${r.filtreCase}) ; la bulle le dit`);
+      ok(r.filtreVoisin === '8', `« aller en un voisin ↳ d'une autre couleur que la case courante » depuis C2 : toujours C3 (${r.filtreVoisin})`);
+      ok(r.casserAutre === '5-8', `« casser le mur vers un voisin d'une autre couleur 🎲 » depuis C2 : toujours C2|C3 (${r.casserAutre})`);
+      ok(r.sansFiltre === 9 && r.ancien, `sans filtre (ou programme gardé avant le filtre) : toutes les cases (${r.sansFiltre}), et pas de traduction`);
+      ok(Object.keys(r.exact).sort().join() === '0-1,3-4,6-7' && Object.values(r.exact).every((n) => n >= 20) && r.unies === 90,
+        `« casser un mur au hasard entre deux familles différentes » : chacun des 3 murs possibles sort (${JSON.stringify(r.exact)}), et les familles fusionnent (${r.unies}/90)`);
+      ok(r.cache.join() === 'false,true,tout,false', `le deuxième menu ↳ est caché pour « la case de départ » ou « la case à l'est », montré pour « une case au hasard 🎲 » (${r.cache.join()})`);
+      const c = r.compteurs;
+      ok(c['kruskal-exact'].every(([t, u]) => t === 35 && u === 35), `compteur, Kruskal exact 6 × 6 : 35 tirages, 35 utiles (${JSON.stringify(c['kruskal-exact'])})`);
+      ok(c['kruskal-filtre'].every(([t, u]) => t === 70 && u === 70), `compteur, filtré : 70 tirages (case + voisin), tous utiles (${JSON.stringify(c['kruskal-filtre'])})`);
+      ok(c.kruskal.every(([t, u]) => u === 70 && t > 100), `compteur, naïf : 70 utiles, mais beaucoup plus de tirages (${JSON.stringify(c.kruskal)})`);
+      for (const [id, v] of Object.entries(r.parfaits)) { const [n, t] = v.split('/'); ok(n === t, `${id} : parfait ${v} (9 tailles × 20 hasards)`); }
+
+      // La différence mesurée (200 labyrinthes 8 × 8 par version, hasards fixés) : le filtre change les chances
+      const st = await p.evaluate(async () => {
+        const { comparerFamilles, ecart, texteComparaison } = await import('./rayons/labyrinthes/blocs/comparer.js');
+        const r = await comparerFamilles({ fois: 200, colonnes: 8, lignes: 8, graine: (k) => (k + 1) * 1009 + 7 });
+        const ex = r['kruskal-exact']; const fi = r['kruskal-filtre']; const na = r.kruskal;
+        return { r, zBordFiltre: ecart(fi.bord, ex.bord), zBordNaif: ecart(na.bord, ex.bord), zCulsFiltre: ecart(fi.culs, ex.culs), zCulsNaif: ecart(na.culs, ex.culs), texte: texteComparaison(r, 8, 8, 200) };
+      });
+      const m = (id, k) => st.r[id][k].moyenne.toFixed(2);
+      console.log(`    (8 × 8, 200 fois : passages au bord naïf ${m('kruskal', 'bord')}, filtré ${m('kruskal-filtre', 'bord')}, exact ${m('kruskal-exact', 'bord')} ; culs-de-sac naïf ${m('kruskal', 'culs')}, filtré ${m('kruskal-filtre', 'culs')}, exact ${m('kruskal-exact', 'culs')} ; écarts bord ${st.zBordFiltre.toFixed(1)} / ${st.zBordNaif.toFixed(1)}, culs ${st.zCulsFiltre.toFixed(1)} / ${st.zCulsNaif.toFixed(1)})`);
+      ok(['kruskal', 'kruskal-filtre', 'kruskal-exact'].every((id) => st.r[id].parfaits === 200), 'les 600 labyrinthes sont parfaits');
+      ok(st.zBordFiltre > 4, `filtré : nettement plus de passages le long du bord que Kruskal exact (écart ${st.zBordFiltre.toFixed(1)} erreurs)`);
+      ok(st.zBordNaif > 4, `naïf aussi (une case du bord a moins de voisins) (écart ${st.zBordNaif.toFixed(1)} erreurs)`);
+      ok(st.zCulsFiltre > 3, `filtré : plus de culs-de-sac que Kruskal exact (écart ${st.zCulsFiltre.toFixed(1)} erreurs)`);
+      ok(!/passages le long du bord, la différence est <b>trop petite/.test(st.texte) && /bien trop grand pour être un coup du hasard/.test(st.texte), 'le texte de « Lancer 200 fois » dit ce que les calculs montrent');
+      await ctx.close();
+
+      // Les pages, à trois tailles
+      for (const taille of [[1280, 800], [1024, 768], [800, 1200]]) {
+        const nom = taille.join('x');
+        const { p, ctx } = await ouvrir(b, URL_ATELIER, erreurs, { taille });
+        const page = (titre) => p.evaluate((t) => window.livre.allerA(window.livre.pages.findIndex((x) => x.titre.startsWith(t))), titre);
+        const ordre = await p.evaluate(() => window.livre.pages.map((x) => x.titre));
+        ok(ordre.indexOf('Plus vite… mais pas pareil') < ordre.findIndex((t) => t.startsWith('Défi 1')) && ordre.indexOf('Les familles, en différence') > 0, `${nom} : les pages « Aller plus vite » sont avant les défis`);
+        await page('Les familles, en différence');
+        for (const [action, attendu] of [['familleNaif', 'naif'], ['familleFiltre', 'filtre'], ['familleExact', 'exact']]) {
+          await p.click(`.texte button[data-action="${action}"]`);
+          await p.waitForTimeout(400);
+          if (action === 'familleNaif') await capture(p, `vite-naif-pendant-${nom}`);
+          await p.evaluate(() => window.livre.app.atelier.vitesse(6));
+          await p.waitForSelector('.atelier-blocs[data-etat="fini"]', { timeout: 30000 });
+          const v = await p.evaluate(() => ({ v: document.querySelector('.atelier-blocs').dataset.verdict, c: window.livre.app.atelier.compteur, info: document.querySelector('.ab-etabli .etabli-info').textContent }));
+          const bon = attendu === 'naif' ? v.c.tirages > v.c.utiles : attendu === 'filtre' ? v.c.tirages === v.c.utiles && v.c.utiles === 70 : v.c.tirages === 35 && v.c.utiles === 35;
+          ok(v.v === 'parfait' && bon && v.info.includes(`tirages : ${v.c.tirages} — utiles : ${v.c.utiles}`), `${nom} Montre-moi ${attendu} : parfait, compteur affiché « ${v.info.replace(/.*🎲/, '🎲')} »`);
+          await capture(p, `vite-${attendu}-${nom}`);
+        }
+        await page('Plus vite');
+        await p.click('.texte button[data-action="lancer200"]');
+        await p.waitForSelector('.bulle .ab-comparaison', { timeout: 60000 });
+        const t = await p.evaluate(() => ({ lignes: document.querySelectorAll('.bulle .ab-comparaison tbody tr').length, txt: document.querySelector('.bulle').textContent }));
+        ok(t.lignes === 3 && /Parfaits : 600 sur 600/.test(t.txt), `${nom} « Lancer 200 fois » : le tableau des trois versions (${t.lignes} lignes)`);
+        await capture(p, `vite-200-${nom}`);
+        await ctx.close();
+      }
+      // Le livre des familles : « Aller plus vite ? »
+      for (const taille of [[1280, 800], [1024, 768], [800, 1200]]) {
+        const nom = taille.join('x');
+        const ctx = await b.newContext({ viewport: { width: taille[0], height: taille[1] } });
+        const p = await ctx.newPage();
+        p.on('pageerror', (e) => erreurs.push(`pageerror: ${e.message}`));
+        p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') erreurs.push(`${m.type()}: ${m.text()}`); });
+        await p.goto(`${base}/livre.html?l=labyrinthes/kruskal`, { waitUntil: 'networkidle' });
+        await p.waitForFunction(() => window.livre && window.livre.app);
+        await p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => x.titre === 'Aller plus vite ?')));
+        for (const action of ['naif', 'filtre', 'exact']) {
+          await p.click(`.texte button[data-action="${action}"]`);
+          await p.waitForFunction(() => /tirages/.test(document.querySelector('.bulle') ? document.querySelector('.bulle').textContent : ''), null, { timeout: 30000 });
+          const info = await p.textContent('.vue:not(.cache) .etabli-info');
+          ok(/1 famille · 🎲 tirages : \d+ — utiles : \d+/.test(info), `${nom} livre des familles, « ${action} » : une famille à la fin, et le compteur (${info})`);
+          await capture(p, `kruskal-vite-${action}-${nom}`);
+          await p.evaluate(() => window.livre.taire());
+        }
+        await p.click('.texte button[data-action="compter"]');
+        await p.waitForSelector('.bulle .ab-comparaison', { timeout: 60000 });
+        ok(true, `${nom} livre des familles : « Lancer 200 fois » donne le tableau`);
+        await capture(p, `kruskal-vite-200-${nom}`);
         await ctx.close();
       }
     }

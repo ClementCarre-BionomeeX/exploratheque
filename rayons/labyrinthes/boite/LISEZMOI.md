@@ -102,6 +102,7 @@ export default livreMethode({
 | `blocs/espace.js` | charge Blockly (`vendor/blockly`) et crée l'espace : réserve toujours ouverte, toucher pour poser, boutons − + et Replier (ou double toucher) |
 | `blocs/migrer.js` | traduit les programmes gardés avec les anciens blocs (avant le 09/12), si possible |
 | `blocs/atelier.js` | `creerAtelierBlocs()` : espace + plateau + Lecture / Pas à pas / vitesse / taille, juge `jugerLibre` à la fin |
+| `blocs/comparer.js` | les familles en trois versions (naïf, filtré, exact) : `comparerFamilles()` (« Lancer 200 fois » : culs-de-sac, passages au bord, tirages), `texteComparaison()`, `filmFamilles()` |
 | `blocs/programmes/` | programmes officiels `<id>.json` (fabriqués depuis `sources.js` par `node rayons/labyrinthes/blocs/programmes/fabriquer.mjs`), `index.js` |
 
 **Nouveau livre méthode ?** Ajouter son programme dans `blocs/programmes/sources.js` avec l'**id du livre**, relancer `fabriquer.mjs` : le bouton « 🧩 Voir en blocs » apparaît tout seul dans le livre (`livreMethode`).

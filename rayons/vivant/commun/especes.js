@@ -60,12 +60,26 @@ export function profondeurTexte(p) {
 }
 
 const voyelle = /^[aeiouyéèêâîôûœhAEIOUYÉÈÊÂÎÔÛŒH]/;
-/** « le goliath », « l'amanite » (on reste au masculin quand on ne sait pas) */
+const minuscule = (e) => e.nomFr.charAt(0).toLowerCase() + e.nomFr.slice(1);
+/** genre : « f » (féminin), « pl » (pluriel), sinon masculin singulier (voir donnees/genres.json) */
+export const pluriel = (e) => e.genre === 'pl';
+/** « le goliath », « la baudroie », « l'amanite », « les poissons-lanternes » */
 export function le(e) {
-  const n = e.nomFr.charAt(0).toLowerCase() + e.nomFr.slice(1);
+  const n = minuscule(e);
+  if (pluriel(e)) return `les ${n}`;
   if (voyelle.test(n)) return `l'${n}`;
   return `${e.genre === 'f' ? 'la' : 'le'} ${n}`;
 }
+export const Le = (e) => { const t = le(e); return t.charAt(0).toUpperCase() + t.slice(1); };
+/** « du goliath », « de la baudroie », « de l'amanite », « des poissons-lanternes » */
+export function du(e) {
+  const n = minuscule(e);
+  if (pluriel(e)) return `des ${n}`;
+  if (voyelle.test(n)) return `de l'${n}`;
+  return e.genre === 'f' ? `de la ${n}` : `du ${n}`;
+}
+/** « est » ou « sont » */
+export const est = (e) => (pluriel(e) ? 'sont' : 'est');
 
 /** Lien vers une source { nom, url } */
 export function lienSource(s, { court = false } = {}) {

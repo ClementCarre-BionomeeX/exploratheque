@@ -14,7 +14,7 @@ node construire.mjs             # sans réseau : vérifie les citations, fusionn
 
 `construire.mjs` fusionne la liste de base (`especes-commun.json`) et **tous** les fichiers
 `rayons/vivant/<planche>/donnees/especes-<planche>.json` (schéma : `../commun/SCHEMA-ESPECE.md`).
-Le coordinateur relance seulement `node rayons/vivant/donnees/construire.mjs` après avoir réuni les branches.
+Les formats acceptés pour les sources des planches sont décrits dans `SCHEMA-ESPECE.md`. Le coordinateur relance seulement `node rayons/vivant/donnees/construire.mjs` après avoir réuni les branches.
 
 ## Comment une valeur est sourcée
 
@@ -53,3 +53,9 @@ La règle de 30 cm est une longueur par définition. « Ta taille » est mesuré
 L'arbre de l'atelier (`commun/caracteres.js`, 9 espèces) est vérifié par `tests/vivant-commun-check.mjs` :
 chaque groupe y est exactement l'ancêtre commun, dans `arbre.js`, des espèces qu'il contient.
 Les deux caractères « 🧬 » (opisthocontes, protostomiens) sont établis surtout par l'ADN (et l'embryon) : l'appli le dit.
+
+## Identifiants partagés avec les planches
+
+Six espèces de la liste de base portent l'identifiant choisi par la planche qui les décrit aussi, pour n'avoir qu'une fiche :
+`pieuvre-dumbo`, `poisson-limace-des-mariannes`, `ver-geant-des-sources` (Riftia), `armillaria-ostoyae`,
+`ophiocordyceps-unilateralis`, `marasme-des-oreades`. Les fichiers bruts et images portent ces mêmes noms.

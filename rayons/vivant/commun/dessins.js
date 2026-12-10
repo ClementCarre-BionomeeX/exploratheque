@@ -1,7 +1,7 @@
 // Dessins partagés du rayon Vivant : comparaison de tailles, jauge de profondeur.
 // Les repères (pièce, bus, fosse des Mariannes…) viennent de rayons/vivant/donnees/reperes.json (sourcés, vérifiés par construire.mjs).
 import { el, nombre } from '../../../commun/outils.js';
-import { longueur, joli, adresseImage, le } from './especes.js';
+import { longueur, joli, adresseImage, Le, est } from './especes.js';
 
 export const REPERES = await fetch(new URL('../donnees/reperes.json', import.meta.url)).then((r) => r.json());
 const R = Object.fromEntries(REPERES.map((r) => [r.id, r]));
@@ -32,12 +32,13 @@ export function REPERES_TAILLE() {
 }
 
 /** « 3,2 fois plus long », « 120 fois plus court », « presque pareil » */
-export function rapportTexte(a, b) {
+export function rapportTexte(a, b, e = {}) {
+  const accord = e.genre === 'f' ? 'e' : e.genre === 'pl' ? 's' : '';
   const r = a / b;
-  if (r > 0.9 && r < 1.1) return 'à peu près pareil que';
+  if (r > 0.9 && r < 1.1) return 'à peu près de la même taille que';
   const x = r >= 1 ? r : 1 / r;
   const t = x < 10 ? nombre(x, 1) : nombre(Math.round(x));
-  return r >= 1 ? `${t} fois plus grand que` : `${t} fois plus petit que`;
+  return r >= 1 ? `${t} fois plus grand${accord} que` : `${t} fois plus petit${accord} que`;
 }
 
 /** Deux barres à la même échelle : l'espèce et un repère */
@@ -66,7 +67,7 @@ export function comparaison(e, r) {
   ligne(92, r.taille, `${r.icone} ${r.nom}`, '#b07a48');
   // flèche du dessus et règle
   s.append(svg('text', { x: L / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 12, fill: '#6b6052' }, `même échelle : toute la largeur = ${longueur(max)}`));
-  const phrase = el('p', { class: 'vv-rapport', html: `<b>${le(e).replace(/^./, (c) => c.toUpperCase())}</b> est <b>${rapportTexte(e.taille_m, r.taille)}</b> ${r.nom}.` });
+  const phrase = el('p', { class: 'vv-rapport', html: `<b>${Le(e)}</b> ${est(e)} <b>${rapportTexte(e.taille_m, r.taille, e)}</b> ${r.nom}.` });
   return el('div', {}, s, phrase);
 }
 

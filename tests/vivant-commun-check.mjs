@@ -40,7 +40,7 @@ function valeurDans(v, ensemble, facteurs) { return facteurs.some((f) => [...ens
 for (const e of ESPECES) {
   const v = e.valeurs || {};
   vrai(`${e.id} : branche connue`, FEUILLES.includes(e.branche));
-  const base = e.origine.startsWith('donnees/'); // liste de base : tout doit être sourcé ; planches : on vérifie ce qui a une citation
+  const base = e.origine === 'donnees/especes-commun.json'; // liste de base : tout doit être sourcé ; planches : on vérifie ce qui a une citation
   if (e.taille_m) {
     vrai(`${e.id} : taille_m sourcée`, !base || !!v.taille_m);
     if (v.taille_m?.citation) vrai(`${e.id} : taille ${e.taille_m} m dans la citation « ${v.taille_m.citation} »`, valeurDans(e.taille_m, nombresCitation(v.taille_m.citation), [1, 100, 1000, 1e6])
@@ -56,6 +56,7 @@ for (const e of ESPECES) {
   }
   // chaque nombre d'un fait se retrouve dans sa citation (sauf les petits nombres écrits en lettres dans la source)
   for (const f of e.faits) {
+    if (f.origine !== 'donnees') { vrai(`${e.id} : fait de planche sourcé`, !!(f.source && f.source.nom)); continue; } // vérifiés par construire.mjs et par le test de la planche
     vrai(`${e.id} : fait sourcé (${f.texte.slice(0, 30)}…)`, !!(f.source && (f.source.url || (!base && f.source.nom))));
     if (!f.source?.citation) continue;
     const c = nombresCitation(f.source.citation);
@@ -64,8 +65,8 @@ for (const e of ESPECES) {
     }
   }
   // citation présente dans le brut (construire.mjs le vérifie aussi)
-  for (const s of [...Object.values(v), ...e.faits.map((f) => f.source)]) {
-    if (s?.brut && s.citation) vrai(`${e.id} : citation dans ${s.brut}`, normaliser(fs.readFileSync(path.join(VIVANT, 'donnees', s.brut), 'utf8')).includes(normaliser(s.citation)));
+  for (const s of [...Object.values(v), ...e.faits.filter((f) => f.origine === 'donnees').map((f) => f.source)]) {
+    if (s?.brut && s.citation && !s.brut.startsWith('..')) vrai(`${e.id} : citation dans ${s.brut}`, normaliser(fs.readFileSync(path.join(VIVANT, 'donnees', s.brut), 'utf8')).includes(normaliser(s.citation)));
   }
   if (e.photo) {
     vrai(`${e.id} : photo présente`, fs.existsSync(path.join(VIVANT, e.photo.fichier)));
@@ -138,7 +139,7 @@ egal('exemple : goliath et baudroie se rejoignent aux animaux', ancetreCommun(PA
 
 // ---------- 4. Nombres écrits dans les textes des livres ----------
 const duel = lire('rayons/vivant/livres/duel-especes.js');
-const limace = PAR_ID.get('limace-des-mariannes');
+const limace = PAR_ID.get('poisson-limace-des-mariannes');
 vrai('duel : « plus de 8 000 m » pour le poisson-limace', /plus de 8 000 m/.test(duel) && limace.profondeur_m.max > 8000);
 const records = [...ESPECES].filter((e) => e.taille_m).sort((a, b) => b.taille_m - a.taille_m);
 vrai('duel : les champions de taille cités existent', /séquoia/.test(duel) ? records[0].id === 'sequoia' : true);

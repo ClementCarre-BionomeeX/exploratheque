@@ -44,11 +44,13 @@ export const X = {
   sortir: () => bloc('sortir'),
   arreter: () => bloc('arreter'),
   // le pion
-  aller: (lieu) => bloc('aller', { champs: { LIEU: lieu } }),
+  // filtre (facultatif) : parmi quelles cases on tire, pour un lieu 🎲 (FILTRES : 'voisin-autre-couleur', 'autre-couleur'…)
+  aller: (lieu, filtre) => bloc('aller', { champs: { LIEU: lieu, ...(filtre ? { FILTRE: filtre } : {}) } }),
   avancer: (lieu) => bloc('avancer', { champs: { LIEU: lieu } }),
   // les murs
   casser: (mur) => bloc('casser', { champs: { MUR: mur } }),
   poser: (mur) => bloc('poser', { champs: { MUR: mur } }),
+  casserFamilles: () => bloc('casser_familles'),
   // marques et couleurs
   marquer: () => bloc('marquer'),
   colorier: (comme = 'nouvelle') => bloc('colorier', { champs: { COMME: comme } }),
