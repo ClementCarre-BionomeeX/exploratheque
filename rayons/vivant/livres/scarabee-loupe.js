@@ -1,6 +1,6 @@
 // Livre « Le scarabée à la loupe » : un schéma interactif d'un scarabée (vue de dessus), ses parties, ses ailes repliées.
 import { el } from '../../../commun/outils.js';
-import { F, n, src, photo, appliSimple, svg } from '../insectes/insectes.js';
+import { F, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
 
 // Les parties du schéma : nom, mot savant, explication (avec sa source)
 const PARTIES = {
@@ -170,6 +170,7 @@ export default {
     {
       chapitre: 'Les ailes', titre: 'Les élytres : des ailes devenues boucliers',
       texte: `<p>Un scarabée a <b>quatre ailes</b>, comme une abeille ou un papillon. Mais les deux de devant sont devenues des étuis durs : les <b>élytres</b> ${src('elytres')}.</p>
+        ${vignettes([['abeille', 'Une abeille : 4 ailes fines'], ['papillon', 'Un papillon (le paon-du-jour) : 4 ailes'], ['cetoine', 'Une cétoine : 2 élytres + 2 ailes']])}
         <p>Elles protègent les deux ailes de derrière, les <b>ailes membraneuses</b>, fines et fragiles, qui servent vraiment à voler.</p>
         <button class="montre" data-action="ouvrir">Montre-moi les élytres qui s'ouvrent</button>
         <div data-quand="ouvert" class="cache"><p>Les élytres se soulèvent et s'écartent, puis les ailes se déplient. En vol, la plupart des scarabées gardent les élytres ouvertes sur les côtés. Sous les élytres, on voit l'<b>abdomen</b> avec ses anneaux.</p></div>`,

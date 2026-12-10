@@ -1,6 +1,6 @@
 // Livre « Compter ce qu'on ne peut pas compter » : les espèces décrites, puis capture-marquage-recapture (Lincoln-Petersen).
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';
-import { F, v, n, src, photo, appliSimple, svg } from '../insectes/insectes.js';
+import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
 
 /** Estimation de Lincoln-Petersen : n marqués, K repris, k repris marqués → N ≈ n × K / k */
 export const petersen = (nM, K, k) => (k > 0 ? (nM * K) / k : Infinity);
@@ -167,6 +167,7 @@ export default {
         const [a, b, c] = F.tortues.v;
         return `<p>Le raisonnement : la deuxième fois, on attrape au hasard. La <b>part</b> de bêtes marquées dans notre filet doit donc être à peu près la même que dans toute la prairie.</p>
         <p>Un exemple vrai (avec des tortues) ${src('tortues')} : on marque <b>${a}</b> tortues. Plus tard, on en attrape <b>${b}</b>, dont <b>${c}</b> sont marquées.</p>
+        ${vignettes([['tortue', 'Une tortue d\'eau (<i>Emys orbicularis</i>) ; l\'exemple ne dit pas quelle espèce']])}
         <ul><li>Dans le filet : ${c} marquées sur ${b}, soit 1 sur ${b / c}.</li>
         <li>Donc dans le lac, les ${a} marquées sont aussi environ 1 tortue sur ${b / c}.</li>
         <li>Il y a donc environ ${a} × ${b / c} = <b>${petersen(a, b, c)} tortues</b>.</li></ul>

@@ -69,7 +69,8 @@ function jeu(app, livre, cle) {
   const gauche = el('button', { class: 'principal' }, '◀ tourner'); const droite = el('button', { class: 'principal' }, 'tourner ▶');
   const tenir = (b, s) => { b.addEventListener('pointerdown', () => { etat.tourne = s; }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, () => { etat.tourne = 0; }); };
   tenir(gauche, -1); tenir(droite, 1);
-  app.corps.append(el('div', { class: 'rangee' }, gauche, droite, el('button', { onclick: () => jeu(app, livre, cle) }, '🔄 Recommencer')));
+  app.corps.append(el('div', { class: 'rangee' }, gauche, droite, el('button', { onclick: () => jeu(app, livre, cle) }, '🔄 Recommencer')),
+    el('div', { class: 'galerie-ins' }, photo('bousier-satyrus', '<i>Scarabaeus satyrus</i>, le bousier des expériences (spécimen de collection)', { classe: 'petite' })));
   app.clavier = (e) => { if (e.key === 'ArrowLeft') etat.tourne = e.type === 'keydown' ? -1 : 0; if (e.key === 'ArrowRight') etat.tourne = e.type === 'keydown' ? 1 : 0; };
   const finir = () => {
     etat.fini = true; clearInterval(app.minuteur);
@@ -104,7 +105,7 @@ function experience(app, livre, cles = ['etoiles', 'voie', 'nuages']) {
     dessinerArene(S, runs.map((r) => ({ chemin: r.chemin })));
     grille.append(el('div', {}, S, el('p', { html: `<b>${CIELS[c].nom}</b><br>rectitude moyenne : ${nombre(res[c] * 100, 0)} %` })));
   }
-  app.corps.append(grille);
+  app.corps.append(grille, el('div', { class: 'galerie-ins' }, photo('bousier-satyrus', '<i>Scarabaeus satyrus</i> (spécimen de collection)', { classe: 'petite' })));
   livre.signaler('experience', res);
   app.experience = res;
 }
@@ -126,7 +127,7 @@ export default {
         <p>Pourquoi partir loin ? Parce qu'autour du tas, la compétition est terrible ${src('dackeIndices')} : d'autres bousiers essaient de voler les boules ${src('volBoule')}. Sur une bouse d'éléphant d'un kilo, on a compté ${nombre(v('bouseElephant')[0])} bousiers la nuit ${src('bouseElephant')} !</p>
         <p>Le meilleur moyen de s'éloigner vite : rouler <b>tout droit</b>. Un chemin qui tourne en rond fait perdre du temps… et risque de ramener au tas.</p>
         <p>Les anciens Égyptiens voyaient dans le scarabée qui roule sa boule le dieu Khépri qui roule le soleil dans le ciel ${src('khepri')}.</p>`,
-      entree(app) { clearInterval(app.minuteur); app.vider(); app.titre('Les bousiers'); app.corps.append(el('div', { class: 'galerie-ins' }, photo('bousier', 'Un bousier rouleur (<i>Scarabaeus</i>)'), photo('scarabee-sacre', 'Le scarabée sacré'))); },
+      entree(app) { clearInterval(app.minuteur); app.vider(); app.titre('Les bousiers'); app.corps.append(el('div', { class: 'galerie-ins' }, photo('bousier', 'Un bousier rouleur (<i>Scarabaeus</i>)'), photo('scarabee-sacre', 'Le scarabée sacré'), photo('elephant', 'Un éléphant : sa bouse nourrit des milliers de bousiers'))); },
     },
     {
       chapitre: 'Rouler', titre: 'Le jour : le soleil',

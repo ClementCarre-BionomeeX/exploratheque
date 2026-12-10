@@ -1,6 +1,6 @@
 // Livre « Pourquoi pas de scarabée géant ? » : loi du carré et du cube, respiration par diffusion, l'exception du Carbonifère.
 import { el, nombre } from '../../../commun/outils.js';
-import { F, v, n, src, photo, appliSimple, svg } from '../insectes/insectes.js';
+import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
 
 /** Agrandir de k fois : ce qui se passe (tout est relatif à la bête de départ) */
 export function agrandir(k) {
@@ -50,7 +50,7 @@ function lucaneGeant(app, livre, k0 = 1, { oxygene = false } = {}) {
   app.vider(); app.titre('Le lucane agrandi <span class="schema-ins">schéma</span>');
   const S = svg('svg', { class: 'graphe-ins', viewBox: '0 0 600 260' });
   const res = el('div');
-  app.corps.append(S, res);
+  app.corps.append(S, res, el('div', { class: 'galerie-ins' }, photo('lucane', 'Le vrai lucane cerf-volant mâle', { classe: 'petite' })));
   const L0 = v('lucaneMale'); // cm
   reglageK(app, livre, k0, (k) => {
     const a = agrandir(k);
@@ -94,7 +94,7 @@ function oxygene(app) {
   barre(30, auj, null, 'aujourd\'hui', '#5a9ad0');
   barre(80, a, b, 'Carbonifère (au plus haut)', '#2a6fb0');
   S.append(svg('text', { x: 10, y: 150, texte: 'part d\'oxygène dans l\'air' }));
-  app.corps.append(S, el('div', { class: 'galerie-ins' }, photo('meganeura', 'Un fossile de <i>Meganeura monyi</i>')));
+  app.corps.append(S, el('div', { class: 'galerie-ins' }, photo('meganeura', 'Un fossile de <i>Meganeura monyi</i>'), photo('libellule', 'Une libellule d\'aujourd\'hui, pour comparer')));
 }
 
 export default {
@@ -138,7 +138,8 @@ export default {
         <p>À × 20, notre lucane mesure 1,5 m. L'oxygène mettrait <b>400 fois</b> plus de temps à arriver au fond de ses trachées. Le milieu de son corps manquerait d'oxygène (la couleur rouge du schéma).</p>
         <p>Pour les savants, la vitesse de diffusion des gaz est une des principales limites à la taille des insectes, avec le poids de leur carapace ${src('diffusionLimite')}.</p>
         <button class="montre" data-action="vingt">Montre-moi le lucane × 20</button>
-        <div class="encadre retiens">Un scarabée géant s'écroulerait sous son poids et étoufferait. Le plus grand coléoptère vivant, le titan, dépasse à peine ${n('titanLongueur', 0)} mm ${src('titanLongueur')}.</div>`,
+        <div class="encadre retiens">Un scarabée géant s'écroulerait sous son poids et étoufferait. Le plus grand coléoptère vivant, le titan, dépasse à peine ${n('titanLongueur', 0)} mm ${src('titanLongueur')}.</div>
+        ${vignettes([['lucane', 'Le vrai lucane cerf-volant'], ['titan', 'Le titan (<i>Titanus giganteus</i>)']])}`,
       entree(app, livre) { lucaneGeant(app, livre, 5, { oxygene: true }); },
       actions: { vingt(app, livre) { lucaneGeant(app, livre, 20, { oxygene: true }); } },
     },

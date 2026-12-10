@@ -36,6 +36,10 @@ PHOTOS.update({
     'criquet-oeuf': ('File:Egg pod after dissection (2387939583).jpg', 'Chorthippus brunneus, œufs (autre criquet : pas de photo sûre d\'œufs de criquet pèlerin)'),
     'criquet-larve': ('File:Desert locust solitary hopper1.jpg', 'Schistocerca gregaria, larve'),
     'puce': ('File:Pulex irritans human flea.jpg', 'Pulex irritans'),
+    'bousier-satyrus': ('File:Scarabaeus satyrus (Boheman, 1860) (3847992837) (2).jpg', 'Scarabaeus satyrus (spécimen de collection)'),
+    # image principale de l'article Wikipédia (en) de l'espèce
+    'cercope': 'Philaenus spumarius', 'puceron': 'Aphis fabae', 'elephant': 'African bush elephant',
+    'gorille': 'Western gorilla', 'tortue': 'European pond turtle',
 })
 
 def get(url, essais=6):

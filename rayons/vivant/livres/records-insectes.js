@@ -1,6 +1,6 @@
 // Livre « Les records des insectes » : force du bousier, géants, sauts, course, ailes — tout calculé à partir des sources.
 import { el, nombre } from '../../../commun/outils.js';
-import { F, v, n, src, photo, appliSimple, svg } from '../insectes/insectes.js';
+import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
 
 /** Calculs du livre (vérifiés par tests/vivant-insectes-check.mjs) */
 export const calc = {
@@ -66,30 +66,91 @@ function geants(app) {
     S.append(svg('line', { x1: x0 + c * 10 * k, x2: x0 + c * 10 * k, y1: yR, y2: yR - (c % 5 ? 5 : 10), stroke: '#333' }));
     if (c % 5 === 0) S.append(svg('text', { x: x0 + c * 10 * k, y: yR + 16, 'text-anchor': 'middle', texte: `${c} cm` }));
   }
-  app.corps.append(S, el('div', { class: 'galerie-ins' }, photo('titan', 'Titan (<i>Titanus giganteus</i>)', { classe: 'petite' }), photo('hercule', 'Scarabée hercule', { classe: 'petite' }), photo('goliath', 'Goliath', { classe: 'petite' })));
+  app.corps.append(S, el('div', { class: 'galerie-ins' }, photo('titan', 'Titan (<i>Titanus giganteus</i>)', { classe: 'petite' }), photo('hercule', 'Scarabée hercule', { classe: 'petite' }), photo('goliath', 'Goliath', { classe: 'petite' }),
+    photo('lucane', 'Lucane cerf-volant', { classe: 'petite' }), photo('cetoine', 'Cétoine dorée', { classe: 'petite' }), photo('coccinelle', 'Coccinelle à sept points', { classe: 'petite' })),
+    el('p', { class: 'etiquette' }, 'Pas de photo de larve de goliath : nous n\'en avons pas trouvé sous licence libre sur Wikimedia Commons.'));
 }
 
 // ---------- Sauter et courir ----------
+/** Une personne de taille t (m) dessinée à l'échelle k (px par m), les pieds en (x, y) */
+function silhouette(x, y, t, k, couleur = 'var(--accent)') {
+  const h = t * k, tete = h * 0.13;
+  return svg('g', { class: 'silhouette-ins' },
+    svg('circle', { cx: x, cy: y - h + tete / 2, r: tete / 2, fill: couleur }),
+    svg('path', { d: `M${x},${y - h + tete} L${x},${y - h * 0.45} M${x - h * 0.12},${y} L${x},${y - h * 0.45} L${x + h * 0.12},${y} M${x - h * 0.16},${y - h * 0.7} L${x + h * 0.16},${y - h * 0.7}`, stroke: couleur, 'stroke-width': Math.max(h * 0.06, 0.6), fill: 'none', 'stroke-linecap': 'round' }));
+}
+/** Une étiquette reliée par un trait à un point minuscule (pour la silhouette à l'échelle) */
+function fleche(S, x, y, xt, yt, texte) {
+  S.append(svg('line', { x1: xt, y1: yt + 4, x2: x, y2: y, stroke: 'var(--erreur)', 'stroke-width': 1.5 }),
+    svg('circle', { cx: x, cy: y, r: 6, fill: 'none', stroke: 'var(--erreur)', 'stroke-width': 1.5 }),
+    svg('text', { x: xt, y: yt, 'text-anchor': 'middle', fill: 'var(--erreur)', style: 'font: 800 12px var(--police-texte)', texte }));
+}
+const ETAGE = 3; // m par étage, comme dans le texte
+
+/** Le saut dessiné à l'échelle : toi, l'immeuble de la même hauteur que le saut, et l'arc (hauteur et longueur) */
+export function dessinSaut(t) {
+  const H = calc.sautHaut(t), L = calc.sautLong(t);
+  const W = 640, HS = 330, marge = 30, sol = HS - 34;
+  const k = Math.min((W - 2 * marge) / (L * 1.08), (sol - 34) / H); // même échelle en hauteur et en longueur
+  const S = svg('svg', { class: 'graphe-ins', viewBox: `0 0 ${W} ${HS}`, role: 'img', 'aria-label': `saut de ${nombre(H, 0)} m de haut et ${nombre(L, 0)} m de long, à l'échelle` });
+  const x0 = marge, xm = x0 + (L * k) / 2;
+  // l'immeuble sous le sommet de l'arc, avec ses étages (3 m chacun)
+  const larg = 14 * k, etages = Math.floor(H / ETAGE);
+  S.append(svg('rect', { x: xm - larg / 2, y: sol - etages * ETAGE * k, width: larg, height: etages * ETAGE * k, fill: '#c9bfae', stroke: '#6b6052' }));
+  for (let e = 1; e < etages; e++) S.append(svg('line', { x1: xm - larg / 2, x2: xm + larg / 2, y1: sol - e * ETAGE * k, y2: sol - e * ETAGE * k, stroke: '#8a7f6e', 'stroke-width': 0.6 }));
+  S.append(svg('text', { x: xm + larg / 2 + 6, y: sol - etages * ETAGE * k / 2, style: 'font: 700 11px var(--police-texte)', texte: `${etages} étages` }));
+  // l'arc : une parabole de longueur L et de hauteur H (le point de contrôle à 2 H donne un sommet à H)
+  S.append(svg('path', { d: `M${x0},${sol} Q${xm},${sol - 2 * H * k} ${x0 + L * k},${sol}`, fill: 'none', stroke: 'var(--erreur)', 'stroke-width': 2.5, 'stroke-dasharray': '7 5' }));
+  S.append(svg('text', { x: xm - 8, y: sol - H * k - 6, 'text-anchor': 'end', style: 'font: 800 13px var(--police-texte)', texte: `${nombre(H, 0)} m de haut` }));
+  S.append(svg('line', { x1: x0, x2: x0 + L * k, y1: sol + 14, y2: sol + 14, stroke: '#333' }));
+  S.append(svg('text', { x: x0 + L * k / 2, y: sol + 28, 'text-anchor': 'middle', style: 'font: 800 13px var(--police-texte)', texte: `${nombre(L, 0)} m de long` }));
+  S.append(svg('line', { x1: 0, x2: W, y1: sol, y2: sol, stroke: '#6b6052', 'stroke-width': 2 }));
+  // toi, à la même échelle (tout petit !)
+  S.append(silhouette(x0, sol, t, k));
+  fleche(S, x0, sol - t * k / 2, x0 + 40, sol - 60, `toi (${nombre(t, 2)} m)`);
+  S.append(svg('text', { x: W - 6, y: 14, 'text-anchor': 'end', style: 'font: 700 11px var(--police-texte)', fill: '#6b6052', texte: 'schéma à l\'échelle : les deux records sur un seul saut' }));
+  return S;
+}
+
+/** La course dessinée à l'échelle : la distance parcourue en 1 seconde, et toi au départ */
+export function dessinCourse(t) {
+  const D = t * v('cicindeleLongueurs');
+  const W = 640, HS = 130, marge = 20, sol = 80;
+  const k = (W - 2 * marge - 40) / D;
+  const S = svg('svg', { class: 'graphe-ins', viewBox: `0 0 ${W} ${HS}`, role: 'img', 'aria-label': `${nombre(D, 0)} m en une seconde, à l'échelle` });
+  S.append(svg('rect', { x: marge, y: sol - 2, width: D * k, height: 8, fill: '#e8d8b8', stroke: '#8a6a3a' }));
+  for (let m = 0; m <= D; m += 10) S.append(svg('line', { x1: marge + m * k, x2: marge + m * k, y1: sol + 6, y2: sol + (m % 50 ? 11 : 16), stroke: '#333' }));
+  for (let m = 0; m <= D; m += 50) S.append(svg('text', { x: marge + m * k, y: sol + 30, 'text-anchor': 'middle', style: 'font: 600 11px var(--police-texte)', texte: `${m} m` }));
+  S.append(svg('text', { x: marge + D * k, y: sol - 14, 'text-anchor': 'middle', style: 'font: 800 13px var(--police-texte)', texte: `🏁 ${nombre(D, 0)} m` }));
+  S.append(silhouette(marge, sol - 2, t, k));
+  fleche(S, marge, sol - 2 - t * k / 2, marge + 70, sol - 40, `toi au départ (${nombre(t, 2)} m)`);
+  S.append(svg('text', { x: W - 6, y: HS - 6, 'text-anchor': 'end', style: 'font: 700 11px var(--police-texte)', fill: '#6b6052', texte: 'schéma à l\'échelle : ce que tu parcourrais en 1 seconde' }));
+  return S;
+}
+
 function sauter(app, livre, t0 = 1.35) {
   app.vider(); app.titre('Si tu sautais comme une puce…');
-  const res = el('div');
+  const res = el('div'), dessin = el('div');
   const maj = (t) => {
     res.innerHTML = `<div class="grands-chiffres"><div>Ta taille<b>${nombre(t, 2)} m</b></div><div>en hauteur<b>${nombre(calc.sautHaut(t), 0)} m</b></div><div>en longueur<b>${nombre(calc.sautLong(t), 0)} m</b></div></div>
       <p>${nombre(calc.sautHaut(t), 0)} m de haut, c'est un immeuble d'environ ${nombre(calc.sautHaut(t) / 3, 0)} étages (en comptant 3 m par étage).</p>`;
+    dessin.replaceChildren(dessinSaut(t));
     livre.signaler('saut', { t });
   };
-  app.corps.append(reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj), res, photo('puce', 'Une puce de l\'homme (<i>Pulex irritans</i>), très agrandie', { classe: 'petite' }));
+  app.corps.append(reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj), dessin, res, el('div', { class: 'galerie-ins' }, photo('puce', 'Une puce de l\'homme (<i>Pulex irritans</i>), très agrandie', { classe: 'petite' }),
+    photo('cercope', 'Un cercope (<i>Philaenus spumarius</i>), encore meilleur sauteur', { classe: 'petite' })));
   maj(t0);
 }
 function courir(app, livre, t0 = 1.35) {
   app.vider(); app.titre('Si tu courais comme une cicindèle…');
-  const res = el('div');
+  const res = el('div'), dessin = el('div');
   const maj = (t) => {
     const kmh = calc.course(t);
     res.innerHTML = `<div class="grands-chiffres"><div>Ta taille<b>${nombre(t, 2)} m</b></div><div>${n('cicindeleLongueurs', 0)} fois ta taille par seconde<b>${nombre(t * v('cicindeleLongueurs'), 0)} m/s</b></div><div>soit<b>${nombre(kmh, 0)} km/h</b></div></div>`;
+    dessin.replaceChildren(dessinCourse(t));
     livre.signaler('course', { t });
   };
-  app.corps.append(reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj), res, photo('cicindele', 'Une cicindèle', { classe: 'petite' }));
+  app.corps.append(reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj), dessin, res, photo('cicindele', 'Une cicindèle (<i>Cicindela chinensis</i>, pas forcément l\'espèce du record)', { classe: 'petite' }));
   maj(t0);
 }
 
@@ -101,6 +162,7 @@ export default {
     {
       chapitre: 'Force', titre: 'Le plus fort du monde',
       texte: () => `<p>Le champion du monde de la force n'est ni l'éléphant ni le gorille : c'est un petit <b>bousier</b>, <i>Onthophagus taurus</i>.</p>
+        ${vignettes([['elephant', 'Un éléphant de savane'], ['gorille', 'Un gorille'], ['onthophage', '<i>Onthophagus taurus</i>']])}
         <p>On l'a vu tirer un poids de <b>${n('forceBousier', 0)} fois sa propre masse</b> ${src('forceBousier')} ! C'est l'animal le plus fort du monde <b>par rapport à sa taille</b>.</p>
         <p>Et toi ? Choisis ton poids avec le curseur : combien tirerais-tu si tu étais aussi fort que lui ?</p>
         <p>Le calcul : ton poids × ${n('forceBousier', 0)}. Pour 30 kg : 30 × ${n('forceBousier', 0)} = <b>${nombre(calc.tirer(30))} kg</b>, soit environ ${nombre(calc.voitures(30), 0)} voitures.</p>
@@ -156,7 +218,9 @@ export default {
       texte: () => `<p>Certains petits insectes battent des ailes <b>plus de ${n('battementsAiles', 0)} fois par seconde</b> ${src('battementsAiles')} ! C'est ce battement très rapide qui fait le bourdonnement.</p>
         <p>Chez ces insectes (des mouches, certains coléoptères), le thorax vibre plus vite que les ordres envoyés par les nerfs ${src('thoraxOscille')} : les muscles font osciller le thorax comme un ressort.</p>
         <p>Un autre record de vitesse : le <a href="livre.html?l=vivant/bombardier">scarabée bombardier</a> tire ${n('bombardierCadence', 0)} petites explosions par seconde.</p>`,
-      entree(app) { app.vider(); app.titre('Les records'); app.corps.append(el('div', { class: 'grands-chiffres', html: `<div>force<b>× ${n('forceBousier', 0)}</b>son poids</div><div>titan<b>${n('titanLongueur', 0)} mm</b></div><div>puce<b>× ${F.pucesFois.v[1]}</b>sa longueur</div><div>cicindèle<b>${n('cicindeleLongueurs', 0)}</b>longueurs/s</div><div>ailes<b>${n('battementsAiles', 0)}</b>battements/s et plus</div>` })); },
+      entree(app) { app.vider(); app.titre('Les records'); app.corps.append(el('div', { class: 'grands-chiffres', html: `<div>force<b>× ${n('forceBousier', 0)}</b>son poids</div><div>titan<b>${n('titanLongueur', 0)} mm</b></div><div>puce<b>× ${F.pucesFois.v[1]}</b>sa longueur</div><div>cicindèle<b>${n('cicindeleLongueurs', 0)}</b>longueurs/s</div><div>ailes<b>${n('battementsAiles', 0)}</b>battements/s et plus</div>` }),
+        el('div', { class: 'galerie-ins' }, photo('onthophage', 'Le bousier <i>Onthophagus taurus</i>', { classe: 'petite' }), photo('titan', 'Le titan', { classe: 'petite' }), photo('puce', 'Une puce', { classe: 'petite' }),
+          photo('cicindele', 'Une cicindèle', { classe: 'petite' }), photo('mouche', 'Une mouche (un syrphe)', { classe: 'petite' }), photo('brachine', 'Un scarabée bombardier', { classe: 'petite' }))); },
     },
   ],
 };

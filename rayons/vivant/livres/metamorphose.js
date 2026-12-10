@@ -1,6 +1,6 @@
 // Livre « La métamorphose » : œuf → larve → nymphe → adulte, durées sourcées sur une frise animée.
 import { el, nombre } from '../../../commun/outils.js';
-import { F, v, n, src, photo, appliSimple, svg } from '../insectes/insectes.js';
+import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
 
 const J = { jour: 1, semaine: 7, mois: 30, an: 365 }; // un mois compté 30 jours, une année 365 jours
 const COUL = { oeuf: '#d9c48a', larve: '#e8d8b8', nymphe: '#b98a4a', adulte: '#5a3a12', inconnu: '#cfc8bb' };
@@ -215,6 +215,7 @@ export default {
         <li>la <b><span class="mot" data-def="Le stade entre la larve et l'adulte. La nymphe ne mange pas et bouge très peu : à l'intérieur, son corps se transforme complètement.">nymphe</span></b> : elle ne mange pas et ne bouge presque pas ${src('nympheImmobile')}, mais à l'intérieur, tout se transforme ;</li>
         <li>l'<b>adulte</b> (les savants disent l'<span class="mot" data-def="L'insecte adulte, dans sa forme finale. Du latin « imago », image.">imago</span>).</li></ol>
         <p>Ce grand changement s'appelle une <b><span class="mot" data-def="Du grec « meta », changement, et « morphê », forme : changer de forme.">métamorphose complète</span></b>. Tous les coléoptères la font ${src('coleoHolometabole')}, comme les papillons, les mouches et les abeilles.</p>
+        ${vignettes([['papillon', 'Un papillon'], ['mouche', 'Une mouche (un syrphe)'], ['abeille', 'Une abeille']])}
         <button class="montre" data-action="cycle">Montre-moi les quatre stades</button>`,
       entree(app) {
         app.vider(); app.titre('Les quatre stades <span class="schema-ins">schéma</span> et en photos');
@@ -264,6 +265,7 @@ export default {
         <li>la nymphe dure environ ${n('coccinelleNymphe', 0)} jours ${src('coccinelleNymphe')} ;</li>
         <li>il reste donc pour la larve : ${n('coccinelleCycle', 0)} × 7 − ${n('coccinelleOeuf', 0)} − ${n('coccinelleNymphe', 0)} = <b>${l} jours</b> environ.</li></ul>
         <p>Sa larve ne ressemble pas du tout à une coccinelle : elle est allongée, grise et orange, et mange des pucerons.</p>
+        ${vignettes([['coccinelle-larve', 'La larve de coccinelle'], ['puceron', 'Des pucerons (<i>Aphis fabae</i>)']])}
         <button class="montre" data-action="temps">Montre-moi le temps qui passe</button>`;
       },
       entree(app) { clearInterval(app.minuteur); montrerFrise(app, ['coccinelle'], { titre: 'La vie de la coccinelle' }); app.corps.append(el('button', { class: 'principal', onclick: () => temps(app) }, '▶ Faire passer le temps')); },
@@ -275,6 +277,7 @@ export default {
       texte: () => {
         const p = partLarve('hanneton');
         return `<p>Mettons les trois vies sur la <b>même échelle</b>. La coccinelle devient un tout petit trait !</p>
+        ${vignettes([['hanneton', 'Hanneton commun'], ['lucane', 'Lucane cerf-volant'], ['coccinelle', 'Coccinelle à sept points']])}
         <p>Pour le hanneton, on peut calculer la part de sa vie passée en larve : entre <b>${nombre(p[0] * 100, 0)} %</b> et <b>${nombre(p[1] * 100, 0)} %</b> (selon qu'on prend les durées courtes ou longues). Presque toute sa vie, le hanneton est un ver blanc sous terre !</p>
         <button class="montre" data-action="temps">Montre-moi le temps qui passe</button>
         <button class="montre" data-action="zoom">Montre-moi chaque vie zoomée</button>

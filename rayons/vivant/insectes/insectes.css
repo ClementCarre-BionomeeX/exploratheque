@@ -95,3 +95,9 @@
 .carte-stade .photo-ins figcaption { font-size: .78em; }
 .carte-stade.allumee { border-color: var(--erreur); box-shadow: 0 0 0 3px var(--erreur-doux), 0 4px 12px var(--ombre); transform: translateY(-3px); }
 @media (prefers-reduced-motion: reduce) { .carte-stade { transition: none; } .carte-stade.allumee { transform: none; } }
+
+/* ---------- Petites photos dans le texte : chaque bête nommée a sa photo ---------- */
+.vignettes-ins { display: flex; flex-wrap: wrap; gap: .4em; margin: .5em 0; }
+.texte .vignettes-ins .photo-ins { margin: 0; width: 132px; }
+.texte .vignettes-ins .photo-ins img { height: 84px; max-height: none; object-fit: cover; }
+.vignettes-ins figcaption { font-size: .78em; }

@@ -318,5 +318,53 @@
   "licence": "CC BY 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:Pulex_irritans_human_flea.jpg",
   "sujet": "Pulex irritans"
+ },
+ "bousier-satyrus": {
+  "fichier": "bousier-satyrus.jpg",
+  "commons": "File:Scarabaeus satyrus (Boheman, 1860) (3847992837) (2).jpg",
+  "auteur": "Udo Schmidt from Deutschland",
+  "licence": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Scarabaeus_satyrus_(Boheman,_1860)_(3847992837)_(2).jpg",
+  "sujet": "Scarabaeus satyrus (spécimen de collection)"
+ },
+ "cercope": {
+  "fichier": "cercope.jpg",
+  "commons": "File:(MHNT)_Philaenus_spumarius.jpg",
+  "auteur": "Didier Descouens",
+  "licence": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:(MHNT)_Philaenus_spumarius.jpg",
+  "sujet": "Philaenus spumarius"
+ },
+ "puceron": {
+  "fichier": "puceron.jpg",
+  "commons": "File:Aphids_May_2010-3.jpg",
+  "auteur": "Alvesgaspar",
+  "licence": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Aphids_May_2010-3.jpg",
+  "sujet": "Aphis fabae"
+ },
+ "elephant": {
+  "fichier": "elephant.jpg",
+  "commons": "File:178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg",
+  "auteur": "Giles Laurent",
+  "licence": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg",
+  "sujet": "African bush elephant"
+ },
+ "gorille": {
+  "fichier": "gorille.jpg",
+  "commons": "File:Male_gorilla_in_SF_zoo.jpg",
+  "auteur": "Brocken Inaglory",
+  "licence": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Male_gorilla_in_SF_zoo.jpg",
+  "sujet": "Western gorilla"
+ },
+ "tortue": {
+  "fichier": "tortue.jpg",
+  "commons": "File:Emys_orbicularis_by_Christian_Ursilva.jpg",
+  "auteur": "Christian Ursilva from København, Danmark",
+  "licence": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Emys_orbicularis_by_Christian_Ursilva.jpg",
+  "sujet": "European pond turtle"
  }
 }

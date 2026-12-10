@@ -1,6 +1,6 @@
 // Livre « Le scarabée bombardier » : la réaction (hydroquinone + eau oxygénée, enzymes), ~100 °C, ~500 impulsions par seconde.
 import { el, nombre } from '../../../commun/outils.js';
-import { F, v, n, src, photo, appliSimple, svg } from '../insectes/insectes.js';
+import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
 
 // ---------- Les molécules (atomes comptés) ----------
 export const MOLECULES = {
@@ -72,7 +72,7 @@ function glande(app, livre, { ralenti = 200 } = {}) {
   const etat = { t: 0, n: 0, temp: 25, ralenti };
   const reglage = el('div', { class: 'reglage-ins' }, el('label', {}, 'Ralenti : '),
     ...[[200, '× 200'], [2000, '× 2 000'], [20000, '× 20 000']].map(([r, t]) => el('button', { class: 'petit', 'aria-pressed': String(r === ralenti), onclick: () => glande(app, livre, { ralenti: r }) }, t)));
-  app.corps.append(S, reglage, info);
+  app.corps.append(S, reglage, info, el('div', { class: 'galerie-ins' }, photo('brachine', 'Le bombardier <i>Brachinus crepitans</i>', { classe: 'petite' })));
   const cadence = v('bombardierCadence'), total = v('bombardierImpulsions');
   const dessiner = (phase) => { // phase entre 0 et 1 dans une impulsion
     S.replaceChildren();
@@ -142,6 +142,7 @@ export default {
       chapitre: 'La chimie', titre: 'La catalase casse l\'eau oxygénée',
       texte: () => `<p>L'<b>eau oxygénée</b> (H<sub>2</sub>O<sub>2</sub>) est faite d'atomes d'<a href="livre.html?l=atomes/element&z=1&cle=atomes/element-1">hydrogène</a> et d'<a href="livre.html?l=atomes/element&z=8&cle=atomes/element-8">oxygène</a>.</p>
         <p>La catalase la casse en <b>eau</b> et en <b>dioxygène</b>, un gaz ${src('reactionCatalase')}.</p>
+        ${vignettes([['brachine', 'Le bombardier <i>Brachinus crepitans</i>']])}
         <p>Dans une réaction chimique, les atomes ne disparaissent jamais et n'apparaissent jamais : ils changent seulement de partenaires. Il doit donc y avoir <b>autant d'atomes de chaque sorte</b> avant et après.</p>
         <p><b>À toi :</b> règle les nombres devant chaque molécule pour que ça tombe juste.</p>
         <div data-quand="equilibre" class="cache encadre retiens">2 H<sub>2</sub>O<sub>2</sub> → 2 H<sub>2</sub>O + O<sub>2</sub> : 4 hydrogènes et 4 oxygènes de chaque côté.</div>
@@ -152,6 +153,7 @@ export default {
     {
       chapitre: 'La chimie', titre: 'La réaction complète',
       texte: () => `<p>Pendant ce temps, la peroxydase transforme l'<b>hydroquinone</b> en <b>benzoquinone</b>, le produit irritant ${src('reactionPeroxydase')}.</p>
+        ${vignettes([['brachine', 'Le bombardier <i>Brachinus crepitans</i>']])}
         <p>En tout, la réaction complète est ${src('reactionBilan')} :</p>
         <p style="text-align:center">C<sub>6</sub>H<sub>4</sub>(OH)<sub>2</sub> + H<sub>2</sub>O<sub>2</sub> → C<sub>6</sub>H<sub>4</sub>O<sub>2</sub> + ? H<sub>2</sub>O</p>
         <p>Combien de molécules d'eau ? Règle les nombres pour équilibrer.</p>

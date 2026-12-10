@@ -45,6 +45,19 @@ export function photo(nom, legende = '', { classe = '' } = {}) {
 /** La même chose en HTML (pour les textes de la page de gauche) */
 export function photoHTML(nom, legende = '') { return photo(nom, legende).outerHTML; }
 
+/** Une rangée de petites photos créditées pour la page de gauche : chaque bête nommée dans le texte a sa photo.
+ *  liste = [[nom de photo, légende], …] */
+export function vignettes(liste) {
+  // écrit en texte (pas avec le DOM) : les textes sont aussi lus par les tests dans Node
+  return `<div class="vignettes-ins">${liste.map(([nom, legende]) => {
+    const p = PHOTOS[nom];
+    if (!p) throw new Error(`Photo inconnue : ${nom}`);
+    const src = new URL(`./images/${p.fichier}`, import.meta.url).href;
+    return `<figure class="photo-ins"><img src="${src}" alt="${echapper(legende.replace(/<[^>]+>/g, ''))}" loading="lazy"><figcaption><span>${legende}</span>`
+      + `<small>Photo : <a href="${p.url}" target="_blank" rel="noopener">${echapper(p.auteur || 'Wikimedia Commons')}</a> (${echapper(p.licence)})</small></figcaption></figure>`;
+  }).join('')}</div>`;
+}
+
 /** Une appli simple : un titre, une zone, une ligne d'info. Les livres remplissent app.corps. */
 export function appliSimple(zone, classe = '') {
   zone.classList.add('appli-ins');

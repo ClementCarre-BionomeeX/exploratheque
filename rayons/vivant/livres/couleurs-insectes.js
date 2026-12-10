@@ -1,6 +1,6 @@
 // Livre « Des couleurs sans peinture » : couleurs structurelles (couche mince, empilement, angle) et lumière polarisée circulaire.
 import { el, nombre } from '../../../commun/outils.js';
-import { F, v, src, photo, appliSimple, svg } from '../insectes/insectes.js';
+import { F, v, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
 import { reflexion, couleurSpectre, css, pic } from '../insectes/optique.js';
 
 const N_EAU = v('indiceEau')[0] / v('indiceEau')[1]; // « à peu près 4 sur 3 »
@@ -96,6 +96,7 @@ export default {
     {
       chapitre: 'Couleurs', titre: 'La couleur change avec l\'angle',
       texte: `<p>Penche la tête en regardant une bulle ou une cétoine : la couleur <b>change</b> !</p>
+        ${vignettes([['cetoine', 'Une cétoine dorée']])}
         <p>Quand on regarde de biais, le trajet de la lumière dans la couche n'est plus le même, donc ce ne sont plus les mêmes couleurs qui s'additionnent ${src('couleurAngle')}.</p>
         <p>Ce changement de couleur avec l'angle s'appelle l'<b><span class="mot" data-def="Du grec « iris », l'arc-en-ciel : une surface dont la couleur change selon l'angle d'où on la regarde.">irisation</span></b>. Il a été expliqué par Thomas Young en ${F.young1803.v} ${src('young1803')}.</p>
         <button class="montre" data-action="biais">Montre-moi vu de biais (60°)</button>
@@ -106,6 +107,7 @@ export default {
     {
       chapitre: 'Couleurs', titre: 'Le secret de la cétoine : l\'empilement',
       texte: `<p>Une seule couche donne des couleurs pâles et « mélangées ». Pour une couleur <b>pure et brillante</b>, la nature <b>empile</b> beaucoup de couches identiques ${src('empilement')}.</p>
+        ${vignettes([['cetoine', 'La cétoine dorée : des couches empilées']])}
         <p>Chaque couche renvoie un peu de lumière. Pour la bonne couleur, tous les reflets sont en rythme et s'additionnent ; pour les autres, ils se mélangent et s'annulent.</p>
         <p>Augmente le nombre de couches : la bosse de la courbe devient <b>étroite</b>, la couleur devient pure.</p>
         <button class="montre" data-action="dix">Montre-moi 10 couches</button>`,
@@ -124,6 +126,7 @@ export default {
       chapitre: 'Lumière qui tourne', titre: 'L\'expérience des lunettes 3D',
       texte: `<p>Au cinéma 3D, on te prête des lunettes grises. Chaque verre ne laisse passer que la lumière qui tourne dans <b>un</b> sens : l'un bloque la lumière qui tourne à gauche, l'autre celle qui tourne à droite ${src('lunettes3Dbloque')}. Le film envoie deux images, une pour chaque œil ${src('lunettes3D')}.</p>
         <p>Regarde une cétoine à travers ces lunettes : avec un œil, elle brille ; avec l'autre, elle paraît <b>sans couleur</b> ${src('cetoinePolarisee')}. Une petite vidéo montre exactement ça ${src('cetoineLunettes3D')}. Pour <i>Chrysina gloriosa</i>, avec le mauvais filtre, elle devient presque <b>noire</b> ${src('bradyNoir')}.</p>
+        ${vignettes([['cetoine', 'Une cétoine dorée'], ['chrysina-gloriosa', '<i>Chrysina gloriosa</i>']])}
         <button class="montre" data-action="oeil1">Montre-moi avec un œil</button> <button class="montre" data-action="oeil2">Montre-moi avec l'autre œil</button>
         <div class="encadre attention"><b>À faire avec un adulte.</b> Garde une paire de lunettes du cinéma 3D. On trouve des cétoines sur les roses par les journées chaudes et ensoleillées, de mai à juin ou juillet ${src('cetoineSaison')}. Regarde-en une de près, en fermant un œil puis l'autre. Ne l'attrape pas : regarde-la là où elle est. Ça ne marche pas sur une photo ou un écran, seulement sur le vrai scarabée.</div>`,
       entree(app, livre) { lunettes(app, livre); },
@@ -131,7 +134,7 @@ export default {
     },
     {
       chapitre: 'Lumière qui tourne', titre: 'À quoi ça sert ?',
-      texte: `<p>Des chercheurs ont montré que <i>Chrysina gloriosa</i> <b>réagit</b> à la lumière qui tourne : elle ne vole pas de la même façon vers une lumière qui tourne et vers une lumière ordinaire ${src('bradyVoient')}.</p>
+      texte: `${vignettes([['chrysina-gloriosa', '<i>Chrysina gloriosa</i>'], ['chrysina-resplendens', '<i>Chrysina resplendens</i>']])}<p>Des chercheurs ont montré que <i>Chrysina gloriosa</i> <b>réagit</b> à la lumière qui tourne : elle ne vole pas de la même façon vers une lumière qui tourne et vers une lumière ordinaire ${src('bradyVoient')}.</p>
         <p>Pour nos yeux, ce scarabée est bien caché dans les feuilles des genévriers ${src('bradyCamouflage')}. Une idée des chercheurs : les <i>Chrysina</i> pourraient se reconnaître entre eux grâce à cette lumière, sans être vus par leurs prédateurs ${src('bradyCommunication')}. Comme un message secret !</p>
         <p>Ce n'est encore qu'une hypothèse : les scientifiques continuent de chercher.</p>`,
       entree(app, livre) { lunettes(app, livre, 'd'); },

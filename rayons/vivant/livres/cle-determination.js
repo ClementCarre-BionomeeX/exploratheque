@@ -1,6 +1,6 @@
 // Livre « Qui es-tu, petite bête ? » : suivre une clé de détermination, puis fabriquer la sienne (activité « fabriquer »).
 import { el, auHasard, nombre } from '../../../commun/outils.js';
-import { F, n, src, photo, appliSimple, svg } from '../insectes/insectes.js';
+import { F, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
 import { arbreDuLivre, suivre, feuille, feuilles, couper, finie, verifier, nbQuestions, profondeur, profondeurMin, dessinerArbre, COURT, estFeuille } from '../insectes/arbre.js';
 
 const C = await (await fetch(new URL('../insectes/donnees/cle.json', import.meta.url))).json();
@@ -186,6 +186,7 @@ export default {
         <li>Une <b>araignée</b> en a <b>8</b> : ce n'est <b>pas</b> un insecte, c'est un <span class="mot" data-def="Le groupe des araignées, scorpions et acariens.">arachnide</span>.</li>
         <li>Le <b>cloporte</b> en a <b>14</b> : c'est un cousin des crevettes !</li>
         <li>Le <b>mille-pattes</b> en a beaucoup plus : une ou deux paires sur chaque anneau ${src('myriapodes')}.</li></ul>
+        ${vignettes([['araignee', 'Une araignée : 8 pattes'], ['cloporte', 'Un cloporte : 14 pattes'], ['mille-pattes', 'Un mille-pattes (<i>Lithobius</i>)']])}
         <p>Ensuite, chez les insectes, on regarde surtout les <b>ailes</b> et la <b>bouche</b>.</p>
         <button class="montre" data-action="mystere">Montre-moi une bête mystère</button>
         <p>Réponds aux questions en regardant la photo. Le chemin s'allume sur l'arbre.</p>`,
