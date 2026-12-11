@@ -42,3 +42,12 @@ lab-juge.cjs, lab-juge-2.cjs, lab-pages.cjs, lab-bizarres.cjs, blocs-laby.cjs, a
 - Questions ouvertes : QUESTIONS.md de chaque rayon, REVUE-GRAPHIQUES.md Q1-Q7.
 - [x] Rayon « Faire de la science » (10/12) : méthode (4), mesurer et modéliser (3, dont les modèles de l'atome), changer d'avis (2) ; règle « pas d'exemples morbides » dans ECRIRE-UN-LIVRE.md
 - [x] Ateliers à blocs : menus des blocs posés réparés (tests/menus-blocs.cjs) ; Villes : étiquettes et égalités (tests/etiquettes.cjs, villes-egalites.cjs)
+
+## Arrêt du 11/12 au soir — chantiers en cours (branches locales, pas encore dans main)
+Chaque chantier est un dossier ~/exploratheque-<branche> (git worktree) avec ses commits ; l'état détaillé est dans le QUESTIONS.md du rayon (« État au 11/12 soir »).
+- atelier-machines : gros livre « L'atelier des machines mystères » (rayon science) — 5 mondes, 60+ règles, générateur, 2 joueurs, machine du jour.
+- robots-circuits : ⚡ électricité, composants, lire un schéma, labo des circuits (solveur de circuits).
+- robots-moteurs : ⚙️ électroaimant, moteur, vitesse/sens, actionneurs, engrenages + 🛠️ sécurité et fiches à fabriquer.
+- robots-cerveau : 👁️ capteurs, suiveur de ligne, ultrasons, capteurs de la tablette + 🤖 sentir-décider-agir, Braitenberg, roues/pattes, bras, atelier du robot.
+Reprise : relancer un agent par branche avec le brief ~/exploratheque/.git/brief-robots.md (ou brief-science.md pour les machines), « continue d'après ton État au 11/12 soir », puis fusionner dans main quand les tests passent.
+Serveur de test local : cd ~/exploratheque && python3 -m http.server 8790 --bind 127.0.0.1
