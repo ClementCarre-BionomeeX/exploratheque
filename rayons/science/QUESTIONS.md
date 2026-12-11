@@ -55,3 +55,19 @@
   sera publié. Lien interne vers l'enquête Neptune : `remise-en-question#p14` (à mettre à jour si l'ordre des pages change).
 - **Bouton « ↺ Recommencer le tri »** du détecteur d'arguments placé dans le texte (comme un « Montre-moi ») : c'est le seul
   moyen de refaire le défi sans quitter la page.
+
+## Atelier des machines (livre `atelier-machines`, planche MÉTHODE)
+
+- **A1 — Mondes** : nombres, formes et couleurs (« tuiles » : forme, couleur, taille, 1-3 dessins), mots, cartes à jouer (paquet de `rayons/cartes/jeu.js`), dés. Grilles non faites (pas demandées dans la direction validée).
+- **A2 — Briques** (`methode/briques.js`) : une ligne = sujet | ✔ / ne… pas | propriété | valeur ; jusqu'à 3 lignes reliées par ET / OU / SAUF SI, lues de gauche à droite (parenthèses affichées si liens mélangés). « chaque nombre n'est pas pair » = la négation porte sur chaque élément (aucun pair). Les codes de partage contiennent des numéros : on n'ajoute qu'en fin de liste.
+- **A3 — Bibliothèque** : 100 règles écrites en briques (nombres 27, tuiles 19, mots 22, cartes 17, dés 15 ; 🌱 27, 🌿 29, 🌶️ 25, 🔥 19), dont 13 « vicieuses mais justes ». Chaque règle a 5 autres idées qui marchent avec l'exemple et qu'un test peut tuer (vérifié sur tout l'espace des cas).
+- **A4 — Comparaison** : tous les cas pour dés (216), tuiles (157 464), cartes (132 600 triplets de cartes différentes) ; nombres : petits cas + grille de 42 valeurs au cube + 20 000 tirages fixes ; mots : la liste relue + toutes les suites de 1-2 lettres + 20 000 suites tirées (un contre-exemple peut donc être un « mot inventé »).
+- **A5 — Générateur** : rejette les règles à moins de 2 % ou plus de 98 % de OUI (sur un échantillon de 6 000 cas), les lignes qui seules sont (presque) toujours OUI/NON, et les règles qui disent pareil qu'un de leurs morceaux. Exemple de départ tiré parmi des essais « normaux » (nombres 0-20 surtout, vrais mots).
+- **A6 — Score du défi** : 100 − 8 par test + 5 par test pari NON + 30 si prouvée ; le chrono ne compte pas. Record par monde et niveau.
+- **A7 — Machine du jour** : graine = date, monde qui tourne chaque jour, niveau selon le jour (lundi 🌱 … week-end 🔥).
+- **A8 — Anti-spoiler** : la règle n'apparaît que trouvée ou après « 🏳 J'abandonne » ; le code de partage est en base64 (illisible d'un coup d'œil, pas secret). Les machines fabriquées n'ont pas de liste d'idées ni d'aide de vocabulaire (ce serait souffler). Le parcours ouvre la case suivante après une machine trouvée **ou abandonnée**.
+- **A9 — Lien partagé** : `livre.html?l=science/atelier-machines#m=CODE` ouvre la page « À deux » avec la machine cachée.
+
+### État au 11/12 soir
+- Fait : moteur de briques, bibliothèque, générateur, 6 modes (hasard, parcours, défi, du jour, fabrique, à deux), 13 pages, lien depuis « La machine mystère » (bouton dans l'appli + dernière page), tests `science-machines-check.mjs` (7 199 vérifications OK) et `science-machines.cjs` (3 tailles + parcours précis OK à 1280×800 / 1024×768 / 800×1200), `science-methode*` OK au dernier passage (parcours précis + check).
+- Reste : relire les captures à 800×1200 et sur téléphone ; repasser `science-methode.cjs` complet (3 tailles) après les dernières retouches CSS (coupé par l'arrêt de la machine) ; tuiles petites à 3 dessins un peu petites dans l'historique.

@@ -7,6 +7,7 @@ export default {
   planches: [
     { titre: '🔍 La méthode', livres: [
       { id: 'boite-noire', titre: 'La machine mystère', couleur: '#3d4f7a', icone: '🔍' },
+      { id: 'atelier-machines', titre: 'L\'atelier des machines mystères', couleur: '#4b3d7a', gros: true, icone: '🧪' },
       { id: 'bonne-experience', titre: 'Une expérience honnête', couleur: '#46598a' },
       { id: 'cause-ou-hasard', titre: 'Ensemble ne veut pas dire « à cause de »', couleur: '#33456a' },
       { id: 'carnet', titre: 'Mon carnet d\'expériences', couleur: '#2c3b5e', gros: true, icone: '📓' },

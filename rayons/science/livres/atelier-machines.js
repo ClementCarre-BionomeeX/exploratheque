@@ -1,0 +1,278 @@
+// Gros livre : « L'atelier des machines mystères » — cent machines à règle cachée dans cinq mondes, un générateur
+// sans fin, un défi en peu d'essais, la machine du jour, et une fabrique pour piéger quelqu'un (mode deux joueurs).
+// Suite de « La machine mystère » (boite-noire.js), même panneau de jeu (methode/machine-ui.js).
+import { monterAtelier, MODES } from '../methode/atelier-ui.js';
+import { BIBLIOTHEQUE, parMonde, SCORE } from '../methode/atelier-regles.js';
+import { MONDES, ORDRE_MONDES, NIVEAUX_ATELIER, lire, decoder } from '../methode/briques.js';
+
+const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
+const NB = BIBLIOTHEQUE.length;
+const parNiveau = (n) => BIBLIOTHEQUE.filter((e) => e.niv === n).length;
+const VICIEUSES = BIBLIOTHEQUE.filter((e) => e.vicieuse).length;
+
+/** Après chaque test : un mot sur les paris */
+function remarquePari(b, livre) {
+  if (b.n < 3) return;
+  if (b.chercheNon === 0) livre.dire(`${b.n} tests, et à chaque fois tu pariais <b>OUI</b>. Un test où tu es sûr d'avoir OUI peut-il tuer ton idée ? Essaie un essai où ton idée dit NON 🎯.`, 'attention');
+}
+
+/** Une page qui ouvre un mode de l'appli */
+const pageMode = (mode, titre, texte, extra = {}) => ({
+  chapitre: 'Essayer',
+  titre,
+  texte,
+  entree(app) { if (app.mode !== mode) app.choisirMode(mode); },
+  quand: { test(d, livre) { remarquePari(d.bilan, livre); }, ...(extra.quand || {}) },
+  actions: extra.actions,
+});
+
+/** Le tableau d'honneur, recalculé à chaque fois */
+function tableauHonneur(livre) {
+  const ets = livre.lire('etoiles', {});
+  const lignes = ORDRE_MONDES.map((m) => {
+    const cases = NIVEAUX_ATELIER.map((n) => {
+      const liste = BIBLIOTHEQUE.filter((e) => e.m === m && e.niv === n.n);
+      const t = liste.filter((e) => ets[e.id] && ets[e.id].trouve).length;
+      const p = liste.filter((e) => ets[e.id] && ets[e.id].prouvee).length;
+      return `<td><b>${t}</b>/${liste.length}${p ? `<br><small>${p} ⭐⭐</small>` : ''}</td>`;
+    }).join('');
+    return `<tr><th>${MONDES[m].icone} ${MONDES[m].nom}</th>${cases}</tr>`;
+  }).join('');
+  const recs = livre.lire('records', {});
+  const listeRecs = Object.entries(recs).map(([cle, r]) => { const [m, n] = cle.split('-'); return `<li>${MONDES[m].icone} ${MONDES[m].nom} ${NIVEAUX_ATELIER[n - 1].icone} : <b>${r.score}</b> points (${r.tests} test${r.tests > 1 ? 's' : ''}, ${r.chercheNon} 🎯)</li>`; }).join('');
+  const jours = Object.values(livre.lire('jour', {})).filter((x) => x.trouve).length;
+  const machines = livre.lire('machines', []).length;
+  const total = Object.values(ets).filter((x) => x.trouve).length;
+  const prouvees = Object.values(ets).filter((x) => x.prouvee).length;
+  return `
+    <p>Machines de la bibliothèque trouvées : <b>${total}</b> sur ${NB}, dont <b>${prouvees}</b> prouvées ⭐⭐.</p>
+    <table class="at-honneur"><thead><tr><th>Monde</th>${NIVEAUX_ATELIER.map((n) => `<th>${n.icone}<br><small>${n.nom}</small></th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table>
+    <p>🏆 Records du défi : ${listeRecs ? `</p><ul>${listeRecs}</ul>` : 'pas encore de record.</p>'}
+    <p>📅 Machines du jour trouvées : <b>${jours}</b> · 🛠 Machines fabriquées et gardées : <b>${machines}</b></p>`;
+}
+
+export default {
+  titre: 'L\'atelier des machines mystères',
+  sousTitre: `${NB} machines, une infinité d'inventées, et les tiennes`,
+
+  monter(zone, livre) {
+    const app = monterAtelier(zone, livre);
+    // une machine reçue par un lien « …#m=CODE » : on l'ouvre en mode deux joueurs, sur la page « À deux »
+    const recu = /^#m=([A-Za-z0-9_-]+)$/.exec(location.hash);
+    if (recu && decoder(recu[1])) {
+      app.ouvrirCode(recu[1]);
+      app.recue = true;
+      const page = this.pages.findIndex((p) => p.id === 'deux');
+      history.replaceState(null, '', `${location.pathname}${location.search}#p${page + 1}`);
+    }
+    return app;
+  },
+
+  pages: [
+    {
+      chapitre: 'Comprendre',
+      titre: 'Bienvenue dans l\'atelier',
+      texte: `
+        <p>Tu as aimé <a href="livre.html?l=science/boite-noire">la machine mystère</a> ? Ici, il y en a <b>${NB}</b>, rangées du plus facile au plus dur, dans <b>cinq mondes</b> : nombres, formes et couleurs, mots, cartes à jouer et dés. Et quand tu les auras toutes trouvées, l'ordinateur sait en <b>inventer</b> sans fin.</p>
+        <p>En haut de l'appli, six façons de jouer :</p>
+        <ul>${MODES.map((m) => `<li>${m.icone} <b>${m.nom}</b></li>`).join('')}</ul>
+        <p>Toutes marchent pareil : la machine cache une règle, tu fais des essais, et tu cherches la règle. Commence par une machine facile :</p>
+        <button class="montre" data-action="premiere">Montre-moi une machine 🌱 facile</button>
+        <p>Les niveaux : ${NIVEAUX_ATELIER.map((n) => `${n.icone} ${n.nom} (${parNiveau(n.n)} machines)`).join(', ')}.</p>`,
+      entree(app) { if (app.mode !== 'hasard') app.choisirMode('hasard'); },
+      actions: { premiere(app) { app.choisirMode('hasard'); app.monde = 'nombres'; app.niveau = 1; app.chargerBibliotheque('n-sept', { source: 'hasard' }); app.dessinerMode(); } },
+      quand: { test(d, livre) { remarquePari(d.bilan, livre); } },
+    },
+    {
+      titre: 'Les règles du jeu',
+      texte: `
+        <ol>
+          <li><b>Regarde l'exemple de départ</b> : la machine dit OUI. Imagine une règle (une ${mot('hypothèse', 'Une idée qu\'on propose et qu\'on va mettre à l\'épreuve. Elle peut être vraie ou fausse.')}).</li>
+          <li><b>Parie avant chaque test</b> : « je parie OUI » ou « je parie NON ». Si la machine te surprend 😮, ton idée a un problème : tant mieux, tu apprends quelque chose !</li>
+          <li><b>Regarde les idées encore possibles</b> 📋 : chaque idée qui se trompe sur un seul essai est tuée ✂, et l'appli te dit par quel essai.</li>
+          <li><b>Annonce la règle</b> : 💡 en la choisissant dans la liste, ou 🧱 en l'écrivant toi-même avec les briques (page 4).</li>
+        </ol>
+        <p>⭐ = tu as trouvé la règle. ⭐⭐ = tu l'as <b>prouvée</b> : quand tu l'as annoncée, tes tests avaient déjà tué toutes les autres idées de la liste.</p>
+        <p>Et si tu sèches complètement ? « 🏳 J'abandonne » montre la règle, avec tous tes tests. Seulement à ce moment-là : avant, la règle reste bien cachée, promis.</p>
+        <button class="montre" data-action="deuxTests">Montre-moi deux tests</button>
+        <div data-quand="demo" class="cache encadre">Le 1er test était un pari OUI, le 2e un pari NON 🎯. Regarde les compteurs sous les boutons, et la liste des idées : combien sont tombées ?</div>`,
+      actions: {
+        deuxTests(app, livre) {
+          app.choisirMode('hasard'); app.chargerBibliotheque('n-pairs', { source: 'hasard' });
+          app.panneau.poser([6, 8, 10]); app.panneau.tester(true, [6, 8, 10]);
+          app.panneau.poser([12, 8, 4]); app.panneau.tester(false, [12, 8, 4]);
+          livre.signaler('demo');
+        },
+      },
+      quand: { test(d, livre) { remarquePari(d.bilan, livre); } },
+    },
+    {
+      titre: 'L\'astuce du scientifique : cherche le NON',
+      texte: `
+        <p>Tu te souviens de la machine de Wason ? Les gens ne testaient que des essais qui <b>allaient dans le sens</b> de leur idée. Résultat : la machine disait OUI, OUI, OUI… et ils n'apprenaient rien.</p>
+        <p>Le truc des scientifiques, c'est de faire exprès des essais où <b>ton idée dit NON</b>. Imagine : tu penses que la règle de cette machine est « trois nombres pairs ». Un essai qui pourrait te donner tort : <b>1 – 3 – 6</b>, où ton idée dit NON.</p>
+        <button class="montre" data-action="chercheNon">Montre-moi 1 – 3 – 6</button>
+        <div data-quand="cherche" class="cache encadre">La machine a dit OUI : surprise ! L'idée « trois nombres pairs » est morte, avec d'autres. Un seul essai « dangereux » pour ton idée t'en a appris plus que dix essais sans danger.</div>
+        <div class="encadre retiens">Avant chaque test, demande-toi : « est-ce que ce test <b>pourrait</b> montrer que j'ai tort ? » Si la réponse est non, il ne t'apprendra presque rien.</div>
+        <p>Dans l'appli, les tests où tu pariais NON sont comptés 🎯, et ils rapportent des points dans le défi.</p>`,
+      actions: {
+        chercheNon(app, livre) {
+          app.choisirMode('hasard'); app.chargerBibliotheque('n-somme-paire', { source: 'hasard', voirIdees: true });
+          app.panneau.poser([1, 3, 6]); const t = app.panneau.tester(false, [1, 3, 6]);
+          livre.signaler('cherche'); livre.dire(`1 – 3 – 6 → OUI. Idées tuées d'un coup : ${t.elimine.length}.`, 'bon');
+        },
+      },
+      quand: { test(d, livre) { remarquePari(d.bilan, livre); } },
+    },
+    {
+      titre: 'Écrire une règle avec les briques',
+      texte: `
+        <p>Choisir dans une liste, c'est bien. Mais un vrai scientifique doit pouvoir <b>dire</b> sa règle. Ici, pas de clavier (la machine ne comprendrait pas les phrases tapées), mais des <b>briques</b> : chaque ligne se construit avec des menus.</p>
+        <p class="at-exemple-ligne"><span>le 1er nombre</span> <span>✔</span> <span>plus grand que…</span> <span>10</span></p>
+        <ul>
+          <li>Le <b>sujet</b> : de quoi on parle (le 1er nombre, chaque nombre, au moins un nombre, la somme des trois… ou « 📜 toute la suite » pour une phrase sur les trois ensemble, comme « les trois nombres montent »).</li>
+          <li>« ✔ » ou « ne… pas » : pour dire le contraire.</li>
+          <li>La <b>propriété</b>, et parfois une <b>valeur</b>.</li>
+        </ul>
+        <p>Tu peux mettre jusqu'à trois lignes, reliées par :</p>
+        <ul>
+          <li><b>ET</b> : les deux lignes doivent être vraies ;</li>
+          <li><b>OU</b> : au moins une des deux suffit ;</li>
+          <li><b>SAUF SI</b> : la 1re doit être vraie, mais pas la 2e.</li>
+        </ul>
+        <button class="montre" data-action="briques">Montre-moi les briques</button>
+        <p>Quand tu touches « 🔎 Comparer avec la machine », l'appli essaie ta règle et celle de la machine sur <b>tous</b> les cas possibles (ou, pour les nombres et les mots, sur des dizaines de milliers d'essais). Si elles ne sont pas d'accord une seule fois, elle te montre ce ${mot('contre-exemple', 'Un essai où ta règle et celle de la machine ne disent pas la même chose. Un seul suffit pour montrer qu\'une règle est fausse.')}.</p>
+        <div class="encadre">Bonus : deux phrases <b>différentes</b> peuvent être <b>la même règle</b>. « Au moins un nombre est pair » et « ce n'est pas vrai que chaque nombre est impair » disent OUI et NON exactement aux mêmes essais. L'appli les accepte toutes les deux !</div>`,
+      actions: {
+        briques(app) {
+          if (!app.machine || !app.machine.monde) app.chargerBibliotheque('n-sept', { source: 'hasard' });
+          app.panneau.ouvrirBriques();
+        },
+      },
+      quand: { regle(r, livre) { if (r.ecrite && !r.ok) livre.dire('Pas encore : regarde le contre-exemple, l\'appli l\'a testé pour toi.', 'attention'); } },
+    },
+    {
+      titre: 'Les cinq mondes',
+      texte: `
+        <ul class="at-mondes-liste">
+          <li>🔢 <b>Nombres</b> : trois nombres entiers. Pairs, impairs, ${mot('premiers', 'Un nombre premier est plus grand que 1 et ne se divise exactement que par 1 et par lui-même : 2, 3, 5, 7, 11, 13… 9 n\'est pas premier (9 = 3 × 3).')}, sommes, écarts… <button class="montre" data-action="monde" data-monde="nombres">Montre-moi</button></li>
+          <li>🔷 <b>Formes et couleurs</b> : trois tuiles. Chacune a une forme, une couleur, une taille (grande ou petite) et 1, 2 ou 3 dessins. <button class="montre" data-action="monde" data-monde="tuiles">Montre-moi</button></li>
+          <li>🔤 <b>Mots</b> : tu tapes un mot. Les accents ne comptent pas (é est un e), et les voyelles sont a, e, i, o, u, y. <button class="montre" data-action="monde" data-monde="mots">Montre-moi</button></li>
+          <li>🃏 <b>Cartes à jouer</b> : trois cartes d'un paquet de 52, comme dans le <a href="./#cartes">rayon des cartes</a>. L'as vaut 1, le valet 11, la dame 12, le roi 13. <button class="montre" data-action="monde" data-monde="cartes">Montre-moi</button></li>
+          <li>🎲 <b>Dés</b> : trois dés. Il n'y a que 216 lancers possibles : l'appli les connaît tous. <button class="montre" data-action="monde" data-monde="des">Montre-moi</button></li>
+        </ul>
+        <p>Dans chaque monde, il y a des machines « 😈 vicieuses mais justes » (${VICIEUSES} en tout) : leur exemple de départ est fait pour te tromper… mais la règle ne triche jamais.</p>`,
+      actions: {
+        monde(app, livre, d) {
+          app.choisirMode('hasard'); app.monde = d.monde; app.niveau = 1;
+          app.chargerBibliotheque(parMonde(d.monde)[0].id, { source: 'hasard' }); app.dessinerMode();
+        },
+      },
+      quand: { test(d, livre) { remarquePari(d.bilan, livre); } },
+    },
+    pageMode('hasard', 'Une machine au hasard', `
+      <p>Choisis un monde et un niveau, puis :</p>
+      <ul>
+        <li>🎲 <b>une machine de la bibliothèque</b> (celles que tu n'as pas encore trouvées d'abord) ;</li>
+        <li>∞ <b>une machine inventée</b> : l'ordinateur assemble des briques au hasard. Il jette les règles « bêtes » (toujours OUI, toujours NON) et celles qui disent exactement pareil qu'une règle plus simple.</li>
+      </ul>
+      <div class="encadre defi">À toi : trouve <b>et prouve</b> (⭐⭐) une machine 🌿 moyenne, dans le monde que tu veux.</div>
+      <div data-quand="gagne-hasard" class="cache encadre retiens">Défi réussi ! Une règle prouvée, c'est une règle dont toutes les rivales sont mortes.</div>`, {
+      quand: {
+        trouve(d, livre) {
+          if (d.niv.niveau >= 2 && d.r.prouvee && d.niv.idees.length) { livre.reussir('defi-hasard'); livre.signaler('gagne-hasard'); }
+        },
+      },
+    }),
+    pageMode('parcours', 'Le parcours', `
+      <p>Dans chaque monde, les machines de la bibliothèque sont rangées du 🌱 au 🔥. Une case s'ouvre quand tu as trouvé (ou abandonné 🏳) celle d'avant. Tes étoiles restent gardées.</p>
+      <p>Conseil : n'aie pas peur d'abandonner une machine 🔥. Regarder la règle et relire ses tests, c'est aussi apprendre… et la case suivante s'ouvre quand même.</p>
+      <div class="encadre defi">À toi : trouve 5 machines du parcours dans un même monde.</div>
+      <div data-quand="gagne-parcours" class="cache encadre retiens">Cinq machines dans un même monde : bravo, explorateur !</div>`, {
+      quand: {
+        trouve(d, livre) {
+          const ets = livre.lire('etoiles', {});
+          if (ORDRE_MONDES.some((m) => parMonde(m).filter((e) => ets[e.id] && ets[e.id].trouve).length >= 5)) { livre.reussir('defi-parcours'); livre.signaler('gagne-parcours'); }
+        },
+      },
+    }),
+    pageMode('defi', 'Le défi en peu d\'essais', `
+      <p>Un vrai scientifique ne fait pas mille expériences au hasard : il choisit celles qui apprennent le plus. Ici, chaque test <b>coûte</b> des points, et chaque test qui cherchait le NON 🎯 en <b>rapporte</b>.</p>
+      <p>Le score : tu pars de <b>${SCORE.depart}</b> points ; chaque test coûte <b>${SCORE.parTest}</b> points ; chaque test où tu pariais NON 🎯 en rend <b>${SCORE.parNon}</b> ; et si tu <b>prouves</b> la règle (⭐⭐), tu gagnes <b>${SCORE.preuve}</b> points de plus. Le chrono tourne pour le plaisir, il ne compte pas.</p>
+      <p>Les machines du défi sont inventées par l'ordinateur : impossible de les connaître par cœur ! Ton meilleur score est gardé pour chaque monde et chaque niveau.</p>
+      <div class="encadre defi">À toi : fais au moins 100 points à un défi.</div>
+      <div data-quand="defi" class="cache encadre">Regarde ta bulle de score sous le texte. Pour faire mieux : moins de tests, mais des tests plus « dangereux » pour tes idées.</div>`, {
+      quand: { defi(d, livre) { if (d.score >= 100) livre.reussir('defi-100'); } },
+    }),
+    pageMode('jour', 'La machine du jour', `
+      <p>Chaque jour, une nouvelle machine, la <b>même pour tout le monde</b> : l'ordinateur l'invente à partir de la date. Le lundi est 🌱 facile, et la difficulté monte jusqu'au week-end 🔥.</p>
+      <p>Idée de jeu : papa (ou un copain) cherche la machine du jour sur son téléphone, toi sur la tablette. Qui la prouve avec le moins de tests ?</p>`),
+    {
+      ...pageMode('fabrique', 'Fabrique ta machine', `
+        <p>À ton tour d'inventer une règle ! Dans l'onglet 🛠 :</p>
+        <ol>
+          <li>choisis un monde ;</li>
+          <li>construis ta règle secrète avec les briques ;</li>
+          <li>donne un exemple de départ qui dit OUI (🎲 l'appli peut t'en trouver un) ;</li>
+          <li>garde-la 💾, partage son code 🔗, ou touche « 👥 Faire deviner » et passe la tablette.</li>
+        </ol>
+        <p>L'appli te dit à combien d'essais sur 100 (tirés au hasard) ta machine dit OUI. Page suivante : comment faire une <b>bonne</b> machine.</p>
+        <div class="encadre defi">À toi : fabrique une machine et garde-la 💾.</div>`),
+    },
+    {
+      chapitre: 'Essayer',
+      titre: 'Une bonne machine',
+      texte: `
+        <p>Fabriquer une machine, c'est facile. Fabriquer une <b>bonne</b> machine, c'est un art. Quelques conseils :</p>
+        <ul>
+          <li><b>Ni toujours OUI, ni toujours NON.</b> Une machine qui dit OUI à tout n'a pas de mystère. Une machine qui ne dit presque jamais OUI est impossible à trouver : ce n'est pas un bon jeu, c'est une loterie.</li>
+          <li><b>Un exemple piégeux</b> : choisis un exemple qui fait penser à une autre règle. Pour « au moins un nombre est premier », l'exemple 2 – 4 – 6 fait croire à « trois nombres pairs »… alors que c'est le 2 qui compte !</li>
+          <li><b>Vicieuse mais juste</b> : ta règle doit pouvoir être trouvée en testant. Pas de règle qui change selon l'heure, pas de triche : la même entrée donne toujours la même réponse.</li>
+          <li><b>Simple à dire</b> : les meilleures règles tiennent en une ligne ou deux. Une règle de trois lignes, même ton papa risque de ne jamais la trouver !</li>
+        </ul>
+        <button class="montre" data-action="exemple">Montre-moi une machine vicieuse mais juste</button>
+        <div data-quand="vicieuse" class="cache encadre">Regarde : deux lignes reliées par OU, et un exemple où les trois dés sont pairs. Celui qui cherche pensera « trois dés pairs »… À lui de trouver le cas où des dés impairs disent aussi OUI !</div>`,
+      entree(app) { if (app.mode !== 'fabrique') app.choisirMode('fabrique'); },
+      actions: {
+        exemple(app, livre) {
+          Object.assign(app.fab, { monde: 'des', regle: lire('des', 'chaque pair ou chaque impair'), exemple: [2, 6, 4], nom: 'Tous pareils… ou presque', index: -1 });
+          app.choisirMode('fabrique', { garder: true });
+          livre.signaler('vicieuse');
+        },
+      },
+    },
+    {
+      id: 'deux',
+      ...pageMode('deux', 'À deux : piège papa !', `
+        <p>Le jeu se joue dans les deux sens :</p>
+        <ul>
+          <li><b>Toi, tu fabriques</b> une machine et papa cherche. Toi, tu ne dis rien : c'est la machine qui répond !</li>
+          <li><b>Papa fabrique</b> une machine pour toi, avec les mêmes briques (même pas besoin de savoir programmer).</li>
+        </ul>
+        <p>L'écran de celui qui cherche cache la règle. Il teste, il parie, puis il écrit la règle avec les briques : l'appli la compare à la machine sur tous les cas. S'il abandonne 🏳, la règle s'affiche avec <b>tout l'historique</b> de ses tests.</p>
+        <p>Papa est sur son téléphone ? Dans la fabrique, « 🔗 Code à partager » donne un lien : il ouvre la même machine, règle cachée, sur n'importe quel appareil.</p>
+        <button class="montre" data-action="exemple">Montre-moi une machine à deviner</button>
+        <div data-quand="trouve" class="cache encadre">Machine trouvée ! Regardez ensemble l'historique : qui a cherché le NON le plus souvent ?</div>`),
+      actions: {
+        exemple(app) {
+          app.faireDeviner({ regle: lire('nombres', 'e1 sup:#2 ou e2 egal:7'), exemple: [9, 7, 9], nom: 'La machine de papa' });
+        },
+      },
+    },
+    {
+      chapitre: 'À retenir',
+      titre: 'Le tableau d\'honneur',
+      texte: (livre) => `
+        ${tableauHonneur(livre)}
+        <div class="encadre retiens">
+          <ul>
+            <li>On ne trouve pas une règle en confirmant son idée, mais en essayant de la <b>tuer</b> : cherche le NON 🎯.</li>
+            <li>Une idée qui survit à des tests dangereux devient solide. Une idée qui n'a jamais couru de risque ne vaut pas grand-chose.</li>
+            <li>Deux phrases différentes peuvent dire la même règle : ce qui compte, c'est ce qu'elles répondent à chaque essai.</li>
+            <li>Un seul ${mot('contre-exemple', 'Un essai où l\'idée et la réalité ne sont pas d\'accord.')} suffit pour montrer qu'une règle est fausse ; mille exemples qui marchent ne prouvent pas qu'elle est vraie (sauf si on a essayé <b>tous</b> les cas, comme l'appli avec les 216 lancers de trois dés).</li>
+          </ul>
+        </div>`,
+      entree(app, livre) { livre.majTexte(); },
+    },
+  ],
+};
