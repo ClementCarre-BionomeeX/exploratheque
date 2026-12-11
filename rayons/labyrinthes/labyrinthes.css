@@ -329,3 +329,13 @@
   .as-compteurs .compteur-ligne span { white-space: nowrap; }
 }
 .as-compteurs b { white-space: nowrap; }
+
+/* ---------- La souris (boite/dessin.js : svgSouris) ---------- */
+.souris-dessin { pointer-events: none; }
+.souris-corps, .souris-tete { fill: #9a9aa2; stroke: #4a4a52; stroke-width: 1.2; }
+.souris-oreille { fill: #9a9aa2; stroke: #4a4a52; stroke-width: 1.2; }
+.souris-oreille-in { fill: #f2a7b8; }
+.souris-oeil { fill: #1d1d22; }
+.souris-nez { fill: #e86a8a; }
+.souris-queue { stroke: #c97f95; stroke-width: 2; stroke-linecap: round; }
+.souris-moustache { stroke: #4a4a52; stroke-width: .6; }

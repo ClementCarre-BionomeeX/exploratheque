@@ -13,6 +13,9 @@
 
 import { el } from '../../../commun/outils.js';
 import { Plateau, nomCase } from '../boite/modele.js';
+
+// le cap de la souris : déduit de son dernier pas (on le retient pour chaque scène)
+const derniersPas = new WeakMap();
 import { creerEtabli } from '../boite/etabli.js';
 import { creerPile } from '../boite/listes.js';
 
@@ -42,6 +45,14 @@ export function plateauEtDecor(S, im, o = {}) {
   p.pile = o.fil === false ? [] : (im.pile || []);
   p.liste = im.liste || [];
   const decor = { fil: o.fil !== false && !!im.pile, cases: {}, etiquettes: { [depart]: '🏠', [sortie]: '🧀' }, teintes: {}, mursCasses: false };
+  // le pion est une souris ; elle regarde là où elle vient d'aller (ou là où le chercheur regarde)
+  {
+    const avant = derniersPas.get(S) || { c: null, cap: 'est' };
+    let cap = im.regard || im.cap || avant.cap;
+    if (!im.regard && p.courante !== null && avant.c !== null && avant.c !== p.courante) { const d = lab.direction ? lab.direction(avant.c, p.courante) : null; if (d) cap = d; }
+    derniersPas.set(S, { c: p.courante, cap });
+    decor.souris = { cap };
+  }
   const valeur = (c) => {
     if (o.nombres === 'h') return im.scores && im.scores[c] ? im.scores[c].h : null;
     if (o.nombres === 'score') return im.scores && im.scores[c] ? im.scores[c].g + im.scores[c].h : null;

@@ -26,6 +26,7 @@
 //               ses murs fermés en rouge transparent (le petit modèle du fractal, le labyrinthe doublé…) ; false pour le cacher
 //   teintes     { i: 'couleur css' } remplit des cases d'une couleur choisie (distances, scores…)
 //   etiquettes  { i: 'texte' } petit texte dans le coin d'une case (🏠 départ, 🧀 sortie…)
+//   souris      { cap: 'nord'|'est'|'sud'|'ouest' } : le pion est une souris tournée vers son cap
 //   voile       [cases] cases cachées sous le brouillard (ce que la souris ne voit pas)
 //   traits      [{ a, b, n }] traits de craie en travers du passage entre a et b (n = 1 ou 2)
 
@@ -34,6 +35,22 @@ import { familles } from './modele.js';
 
 const T = 40; // taille d'une case
 export const NB_COULEURS = 24;
+const ANGLES = { nord: 0, est: 90, sud: 180, ouest: 270 };
+/** Une souris vue de dessus (corps, oreilles, yeux, museau rose, queue), tournée vers « cap » ('nord'…) :
+ *  le museau montre où elle regarde. cx, cy : centre ; t : taille de la case. */
+export function svgSouris(cx, cy, t, cap = 'est') {
+  const k = t / 40;
+  return `<g class="souris-dessin" data-regard="${cap}" transform="translate(${cx} ${cy}) rotate(${ANGLES[cap] ?? 90}) scale(${k})">`
+    + '<path class="souris-queue" d="M0 12 C 4 18, -6 20, -2 26 S 6 30, 2 34" fill="none"/>'
+    + '<ellipse class="souris-corps" cx="0" cy="3" rx="9" ry="12"/>'
+    + '<circle class="souris-oreille" cx="-7" cy="-8" r="5"/><circle class="souris-oreille" cx="7" cy="-8" r="5"/>'
+    + '<circle class="souris-oreille-in" cx="-7" cy="-8" r="2.6"/><circle class="souris-oreille-in" cx="7" cy="-8" r="2.6"/>'
+    + '<path class="souris-tete" d="M-7 -5 Q0 -22 7 -5 Z"/>'
+    + '<circle class="souris-oeil" cx="-3" cy="-9" r="1.4"/><circle class="souris-oeil" cx="3" cy="-9" r="1.4"/>'
+    + '<circle class="souris-nez" cx="0" cy="-17.5" r="1.8"/>'
+    + '<path class="souris-moustache" d="M-1 -16 L-9 -18 M-1 -15 L-9 -14 M1 -16 L9 -18 M1 -15 L9 -14" fill="none"/>'
+    + '</g>';
+}
 
 export function creerDessin({ surMur, surCase } = {}) {
   const boite = el('div', { class: 'lab-plateau' });
@@ -141,9 +158,10 @@ function svg(p, decor) {
   }
   if (decor.rangListe) p.liste.forEach((c, k) => o.push(`<text class="rang" x="${lab.x(c) * T + 9}" y="${lab.y(c) * T + 14}">${k + 1}</text>`));
   // Pion
-  if (decor.pion !== false && p.courante !== null && p.courante !== undefined) {
-    o.push(`<circle class="pion" cx="${cx(p.courante)}" cy="${cy(p.courante)}" r="${T * 0.24}"/>`);
-  }
+  const dessinePion = () => (decor.souris
+    ? svgSouris(cx(p.courante), cy(p.courante), T, decor.souris.cap || 'est')
+    : `<circle class="pion" cx="${cx(p.courante)}" cy="${cy(p.courante)}" r="${T * 0.24}"/>`);
+  if (decor.pion !== false && p.courante !== null && p.courante !== undefined && !decor.voile) o.push(dessinePion());
   // Brouillard : ce qui n'a pas encore été vu
   if (decor.voile) {
     const cachees = new Set(decor.voile);
@@ -158,7 +176,7 @@ function svg(p, decor) {
       if (lab.y(i) === 0) o.push(`<line class="mur" x1="${x}" y1="${y}" x2="${x + T}" y2="${y}"/>`);
       if (lab.y(i) === H - 1) o.push(`<line class="mur" x1="${x}" y1="${y + T}" x2="${x + T}" y2="${y + T}"/>`);
     }
-    if (p.courante !== null && p.courante !== undefined && decor.pion !== false) o.push(`<circle class="pion" cx="${cx(p.courante)}" cy="${cy(p.courante)}" r="${T * 0.24}"/>`);
+    if (p.courante !== null && p.courante !== undefined && decor.pion !== false) o.push(dessinePion());
   }
   for (const c of decor.pions || []) o.push(`<circle class="pion pion-fantome" cx="${cx(c)}" cy="${cy(c)}" r="${T * 0.2}"/>`);
   // Zones à toucher (au-dessus de tout)

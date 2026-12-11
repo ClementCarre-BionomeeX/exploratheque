@@ -62,7 +62,7 @@ export default livreChemins({
   pages: [
     {
       chapitre: 'Comprendre', titre: 'Trouver la sortie',
-      texte: `<p>Tu es dans un labyrinthe, en 🏠. Le fromage 🧀 est à la sortie, tout au fond. Comment trouver le chemin ?</p>
+      texte: `<p>Tu es une petite souris 🐭 dans un labyrinthe. Tu pars de ta maison 🏠 (la case de départ) et le fromage 🧀 est à la sortie, tout au fond. Comment trouver le chemin ? Sur le plateau, le museau de la souris montre où elle regarde.</p>
         <p>Il y a deux façons très différentes de chercher :</p>
         <ul>
           <li><b>Vue d'en haut</b> : on a la <b>carte</b> de tout le labyrinthe, comme sur un dessin. On peut réfléchir avant de bouger.</li>

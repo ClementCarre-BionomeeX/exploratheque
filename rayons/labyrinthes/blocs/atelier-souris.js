@@ -12,6 +12,7 @@
 import { el } from '../../../commun/outils.js';
 import { Plateau, nomCase } from '../boite/modele.js';
 import { creerEtabli } from '../boite/etabli.js';
+import { svgSouris } from '../boite/dessin.js';
 import { FABRIQUES } from '../chemins/labyrinthes.js';
 import { brouillard } from '../chemins/vue.js';
 import { chargerBlockly, creerEspace, lireEspace, chargerEspace, allumer, ajuster, RESERVE_SOURIS } from './espace.js';
@@ -84,14 +85,11 @@ export async function creerAtelierSouris({ livre, sauvegarde = 'programme-souris
     if (ac && ac.type === 'bosse') decor.cases[souris.c] = 'erreur';
     if (!voirTout && !extra.sansVoile) decor.voile = brouillard(scene.lab, { vus: [...souris.vues], courante: souris.c });
     etabli.montrer(p, decor);
-    // la souris : un rond avec un museau qui montre où elle regarde
+    // la souris (dessin commun de boite/dessin.js) : son museau montre où elle regarde
     const svg = etabli.dessin.el.querySelector('svg');
     if (svg) {
       const cx = (scene.lab.x(souris.c) + 0.5) * T; const cy = (scene.lab.y(souris.c) + 0.5) * T;
-      const angle = souris.r * 90; // nord = 0°, est = 90°…
-      svg.insertAdjacentHTML('beforeend', `<g class="as-souris" data-regard="${ORDRE[souris.r]}" transform="translate(${cx} ${cy})">`
-        + `<g transform="rotate(${angle})"><polygon class="as-museau" points="-7,-9 7,-9 0,-19"/></g>`
-        + `<circle class="as-corps" r="11"/><text class="as-tete" y="5">🐭</text></g>`);
+      svg.insertAdjacentHTML('beforeend', `<g class="as-souris" data-regard="${ORDRE[souris.r]}">${svgSouris(cx, cy, T, ORDRE[souris.r])}</g>`);
     }
     corpsCompteurs.innerHTML = [
       ['Cases visitées', `${souris.vues.size} / ${scene.lab.n}`, 'as-vues'], ['Pas', souris.pas, 'as-pas'], ['Virages', souris.virages, 'as-virages'],
