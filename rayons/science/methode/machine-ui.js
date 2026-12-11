@@ -115,12 +115,14 @@ export function monterMachine(zone, livre) {
     idees.classList.toggle('cache', !app.voirIdees);
     if (!app.voirIdees) return;
     const vivantes = ideesVivantes(app.niv, app.tests);
+    const uneMorte = vivantes.length < app.niv.idees.length;
     idees.replaceChildren(
       el('div', { class: 'etiquette' }, `Les idées de la liste encore possibles : ${vivantes.length} sur ${app.niv.idees.length}`),
+      uneMorte ? el('div', { class: 'mt-aide-idees' }, '✂ Une idée « meurt » dès qu\'elle se trompe sur un seul essai : elle avait prédit OUI et la machine a dit NON, ou l\'inverse.') : null,
       el('ul', { class: 'mt-liste-idees' }, ...app.niv.idees.map((id) => {
         const vivante = vivantes.includes(id);
         const tueur = vivante ? null : [{ t: app.niv.exemple, oui: true }, ...app.tests].find((e) => REGLES[id].f(e.t) !== e.oui);
-        return el('li', { class: vivante ? 'vivante' : 'morte', html: vivante ? `✅ ${REGLES[id].texte}` : `✂ <s>${REGLES[id].texte}</s> <small>(tuée par ${ecrire(app.niv, tueur.t)} → ${tueur.oui ? 'OUI' : 'NON'})</small>` });
+        return el('li', { class: vivante ? 'vivante' : 'morte', html: vivante ? `✅ ${REGLES[id].texte}` : `✂ <s>${REGLES[id].texte}</s> <small>(tuée par ${ecrire(app.niv, tueur.t)} : cette idée disait <b>${tueur.oui ? 'NON' : 'OUI'}</b>, la machine a dit <b>${tueur.oui ? 'OUI' : 'NON'}</b>)</small>` });
       })));
   }
   app.montrerIdees = (v) => { app.voirIdees = v; dessinerTests(); };
