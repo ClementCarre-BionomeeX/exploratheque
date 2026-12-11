@@ -1,0 +1,416 @@
+Source : Wikipédia (en), « Light-emitting diode », révision 1390967655 du 2026-12-11T18:25:02Z
+https://en.wikipedia.org/w/index.php?oldid=1390967655
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-11
+
+A light-emitting diode (LED) is an electronic component that uses a semiconductor to emit light when current flows through it. LEDs are transducers of electricity into light. Electrons in the semiconductor recombine with electron holes, thereby releasing energy in the form of photons. The color of the light (corresponding to the energy of the photons) is determined by the energy required for electrons to cross the band gap of the semiconductor. 
+White light can be obtained by using multiple, single color LEDs or a single color LED combined with or without a layer of light-converting phosphor.
+In 1962, the earliest practical LEDs emitted low-intensity infrared (IR) light used in remote-control circuits, such as those used with a wide variety of consumer electronics. The first visible-light LEDs were of low intensity and limited to red, gradually transitioning to other colors. In the 1970s, LEDs were low light output; often used as monochromatic indicator lamps, replaced small incandescent bulbs, and used in seven-segment displays. 
+In the 1980s, technical developments produced LEDs available in visible, ultraviolet (UV), and infrared wavelengths with high, low, or intermediate light output; allowing, when combined in enough quantity, white LEDs to be suitable for room, street, and outdoor lighting. LEDs have also given rise to new types of display backlights and sensors, while their high switching rates have uses in advanced communications technology. LEDs have been used in diverse applications such as aviation lighting, fairy lights, strip lights, automotive headlamps, billboards, stage lighting, general lighting, traffic signals, camera flashes, lighted wallpaper, horticultural grow lights, and medical devices.
+
+
+== Advantages and Disadvantages over incandescent light sources ==
+
+
+=== Advantages ===
+lower power consumption,
+reduced waste heat,
+longer lifetime,
+improved physical robustness
+smaller sizes
+faster switching.
+
+
+=== Disadvantages ===
+electrical limitations to low voltage and generally to DC (not AC) power,
+inability to provide steady illumination from a pulsing DC or an AC electrical supply source,
+lower maximum operating (< 300 °C) and storage temperatures. In 2026, phosphor-free nano-wire LEDs operate in temperatures up to 1,000 °C with degradation of only 17% of the original intensity.
+susceptibility to electrostatic discharge
+
+
+== History ==
+
+In 1906, electroluminescence from a solid-state diode was discovered, later published in February 1907 in Electrical World, by Henry Joseph Round of Marconi Labs by observing various carborundum (silicon carbide) crystals that would emit yellow, light green, orange, or blue light when a voltage was passed between the poles. In 1927, an indirect bandgap, green silicon carbide LED was created by Soviet inventor Oleg Losev.
+In 1962, commercially viable LEDs became available after Texas Instruments engineers patented efficient near-infrared emission from a diode based on gallium arsenides (GaAs).  In the 1970s, LEDs costing less than 5 cents were developed by Monsanto and Hewlett-Packard for widespread use.
+In the early 1990s, Shuji Nakamura, Hiroshi Amano and Isamu Akasaki developed bright and efficient blue light-emitting diodes, that along with phosphors brought white lighting and full-color LED backlit displays into practical use; leading to the 2014 Nobel Prize in Physics.
+
+
+== Physics of light production and emission ==
+
+In a light-emitting diode, the recombination of electrons and electron holes in a semiconductor produces light (infrared, visible or UV), a process called electroluminescence. The wavelength of the light depends on the energy band gap of the semiconductors used. Since these materials have a high index of refraction, design features of the devices, such as special optical coatings and die shape, are required to efficiently emit light.
+Unlike a laser, light emitted from an LED is not spectrally or spatially coherent, highly monochromatic (<2 nm bandwidth), of very high intensity (>10 W peak).[1] LEDs’ spectrum are sufficiently narrow (50 - 100 nm) that it appears monochromatic to the human eye as a pure (saturated) color.
+
+
+== Single-color LEDs ==
+
+By selection of different semiconductor materials, single-color LEDs can be made that emit light in a narrow band (50-100 nm) of wavelengths, from the near-infrared through the visible spectrum and into the ultraviolet (UV) range. LED operating voltage increases as the emitted wavelengths shorten (red to violet), due to the increasing band gap of the semiconductor needed to create such wavelengths.
+
+
+=== Blue ===
+Blue LEDs have an active region primarily consisting of one or more InGaN quantum wells sandwiched between thicker layers of GaN, called cladding layers. By varying the relative In/Ga fraction in the InGaN quantum wells, light emission can in theory be varied from violet to amber.
+
+
+=== Green ===
+Green LEDs manufactured from the InGaN/GaN system are far more efficient and brighter than green LEDs produced with non-nitride material systems, but direct-emitting practical devices still exhibit efficiency (<35% EQE) too low for high-brightness applications.
+
+
+=== Ultra-violet ===
+Aluminium gallium nitride (AlGaN) of varying Al/Ga fraction can be used to manufacture the cladding and quantum well layers for ultraviolet LEDs, but the efficiency (10% - 15% EQE) has not yet reached the level of efficiency and technological maturity of InGaN/GaN blue/green LEDs.
+
+
+==== Long (>320 nm) ====
+AlGaN cladding and unalloyed GaN is used to form the active quantum well layers of an LED emitting near-ultraviolet light with a peak wavelength centered around 365 nm. Near/Long-UV emitters at wavelengths around 360–395 nm are inexpensive and common; used in black light lamp replacements for inspection of anti-counterfeiting UV watermarks in documents and bank notes, and UV curing.
+2007 research shows that commercially available UVA LEDs (365 nm) are effective for disinfection and sterilization.
+
+
+==== Medium (280 to 320 nm) and short (200 to 280 nm) ====
+In 2026, substantially more expensive, shorter-wavelength UV diodes are commercially available for wavelengths down to 240 nm; many of which are fabricated at scale with an AlGaInN quantum well layer. 
+The photosensitivity of microorganisms approximately matches the absorption spectrum of DNA, with a peak at about 260 nm, allows UV emitting at 250–270 nm to be effective disinfection and sterilization devices for various applications: air ducting, water, surfaces. 
+UV-C (deep UV < 280 nm) wavelengths were obtained in laboratories using aluminium nitride (210 nm), boron nitride (215 nm) and diamond (235 nm) quantum well layers.
+
+
+== Colors and materials ==
+The following table of conventional LEDs shows the available colors with wavelength range, voltage drop and variety of inorganic semiconductor materials:
+
+
+== White LEDs ==
+White light-emitting diodes (WLED) are created by two primary ways:
+
+RGB system or package using individual, monochromatic LEDs (phosphor converting or phosphor-less) that emit three primary colors—red, green and blue.
+Single LEDs
+Phosphor converting a single monochromatic LED — blue or UV with a phosphor material that converts output into broad-spectrum white light, similar to how a fluorescent lamp produces white light.
+Phosphor-free LED using multiple layers of InGaN/GaN cladding and multiple, monochromatic quantum wells, each well with its own emission spectra, being explored since the 2020s and product releases in 2026.
+Each way in application needs to consider optimal color stability, color rendering capability, and luminous efficacy.
+LED's emission power decays exponentially with rising temperature,
+resulting in a substantial change in color stability, that may hinder high-temperature industrial use.
+'Whiteness' of LED light produced can be engineered to suit the human eye in various color temperatures. Separately because of metamerism, it is possible to have different emission spectra appear the same on a white surface, while that same light source when reflecting on the same colored object may appear of a different color; creating the issue of color rendition. LED phosphors do not emit wavelengths but rather reflect existing wavelengths, creating a phenomenon where a colored (orange, cyan, etc.) object could appear with a much darker or with shifted color. To achieve the best color rendition LEDs may use a phosphor mix, resulting in less efficiency.
+In fall 1996, the first white light-emitting diodes (LEDs) were offered for sale. Nichia made some of the first white LEDs which were based on blue LEDs with Ce:YAG phosphor (often grown using the Czochralski method). 
+
+
+=== RGB systems or package ===
+
+Most perceivable colors can be formed by mixing separate red, green, and blue sources to produce white light with an electronic control circuit, that could fail. RGB systems use multiple LEDs, each with their own emission pattern, separated spatially that may cause color balance to change depending on the angle of view; even if the RGB sources are in a single package. Modern RGB systems and RGB LEDs improve the angle of view variance by using smaller LED's, ensuring uniform bonding, using diffusion resins, binning LED's for color uniformity, or using lens diffusers. Nonetheless, this method has many applications because of the unlimited flexibility of using the electronic control circuit to mix different colors, and this mechanism also produces white light with high quantum efficiency.
+Monochromatic LEDs can combine to create white light by several methods: 
+
+dichromatic (RG)
+trichormatic (RGB)
+tetrachromatic (RGBW).
+The color method chosen may result in higher luminous efficacy with lower color rendering, presenting a trade-off between luminous efficacy and color rendering. For example, dichromatic white LEDs have the best luminous efficacy (>350 lm/W), but the lowest color rendering (67 CRI). Although tetrachromatic white LEDs have excellent color rendering (95+ CRI), they often have poor luminous efficacy (306 lm/W). Trichromatic white LEDs are in between, having both good luminous efficacy (336 lm/W) and fair color rendering (89 CRI).
+Dimming a white LED source to match the color characteristics of incandescent lamps is difficult because manufacturing variations, age, and temperature may change the actual color value output. To emulate the appearance of incandescent lamp dimming, LEDs may require a feedback system with a color sensor to actively monitor and control the color.
+Mixed white LEDs with dim-to-warm capabilities are offered using ordinary 2700K white LED bulbs that contain a small red LED that turns on when the bulb is dimmed; making the color warmer, emulating a dimmable incandescent light bulb.
+
+
+==== RGBW white LEDs ====
+
+There are RGBW LEDs that combine RGB units with a phosphor white LED on the market. Doing so retains the extremely tunable color of RGB LEDs, but allows color rendering and efficiency to be swiftly optimized by using the calibrated white LED for primary illumination when a color close to white is selected.
+"tunable white" LEDs are available that blend two extremes of color temperatures (commonly 2700K and 6500K) to produce intermediate values; allowing users to change the lighting to suit the current use of a multifunction room.  Simple, linear two-white blends, a straight line on the chromaticity diagram, will have a pink bias, becoming most severe in the middle. A small amount of green light, provided by another LED, could correct the problem. Some products are RGBWW, i.e. RGBW with tunable white.
+
+
+=== Single LEDs ===
+
+
+==== Phosphor method LEDs ====
+The color emission spectrum or color temperature of white phosphor-converted LEDs can be controlled by changing the concentration of several phosphors that form a phosphor blend used in an LED package. This method involves coating LEDs of one color (mostly blue LEDs made of InGaN) with phosphors that emit different colors when excited to form white light; the resultant LEDs are called phosphor-based or phosphor-converted white LEDs (pcLEDs). 
+A fraction of the blue light undergoes the Stokes shift, which transforms it from shorter wavelengths to longer. Depending on the original LED's color, various color phosphors are used. Using several phosphor layers of distinct colors broadens the emitted spectrum, effectively raising the color rendering index (CRI).
+Phosphor-based LEDs have efficiency losses due to heat loss from the Stokes shift and other phosphor-related issues. Their luminous efficacies compared to normal LEDs depend on the spectral distribution of the resultant light output and the original wavelength of the LED itself. For example, the luminous efficacy of a typical YAG yellow phosphor-based white LED ranges from 3 to 5 times the luminous efficacy of the original blue LED because of the human eye's greater sensitivity to yellow than to blue (as modeled in the luminosity function).
+Due to the simplicity of manufacturing, the phosphor method is still the most popular method for making high-intensity white LEDs. The design and production of a light source or light fixture using a monochrome emitter with phosphor conversion is simpler and cheaper than a complex RGB system requiring control circuits, and the majority of high-intensity white LEDs presently on the market are manufactured using phosphor light conversion.
+Some phosphor-based white LEDs encapsulate InGaN blue LEDs inside phosphor-coated epoxy. Alternatively, the InGaN blue LEDs LED might be paired with a remote phosphor, a preformed polycarbonate piece coated with the phosphor material. Remote phosphors provide more diffuse light, desirable for many applications and are more tolerant of variations in the LED emission spectrum. 
+
+
+==== Substrates ====
+Gallium-nitride-on-silicon (GaN-on-Si) substrates are being used to produce white LEDs using 200-mm silicon wafers, instead of the typical, relatively small (100- or 150-mm wafer) and costly, sapphire substrate. To avoid loss of light, substrates must be coupled with a mirror-like collector to reflect the light. In 2025 <5% of all GaN LEDs are made with GaN-on-Si, falling well short of 2013 predictions.
+
+
+===== Phosphors =====
+
+Among the challenges being faced to improve the efficiency of LED-based white light sources is the development of more efficient phosphors. As of 2010, the most efficient yellow phosphor remains the YAG phosphor, with less than 10% Stokes shift loss. Losses attributable to internal optical losses due to re-absorption in the LED chip and packaging itself can account for another 10% to 30% loss. 
+In the 2020, in the area of phosphor LED development, much effort is being spent on optimizing LEDs characteristics: higher efficiency, light output and operating temperatures. For instance, efficiency can be raised by adapting better package design or by using a more suitable type of phosphor. Process controls during the phosphor sintering process or process is frequently used to address the issue of varying phosphor thickness. A post-process conformal coating may also be implemented to improve LED characteristics
+
+
+====== YAG ======
+The yellow converting phosphor is made of rare earth containing, cerium-doped yttrium aluminium garnet (YAG) crystals suspended in the package or coated on the LED. The naturally yellow-colored YAG phosphor causes white LEDs to appear yellow when off. Intentionally designed spaces between the YAG crystals allow some blue light to pass through without color conversion to emulate sunlight spectrum.
+
+
+====== PFS ======
+Phosphors like rare earth free manganese(IV)-doped potassium fluorosilicate (PFS) add red light which may improve CRI and can be mixed with a conventional Ce:YAG phosphor. 
+In LEDs with PFS and Ce:YAG phosphors, some blue light passes through the phosphors; the Ce:YAG phosphor converts blue light to green and yellow (with some red) light, and the PFS phosphor converts blue light to red light. 
+
+
+====== ZnS:Cu, Al ======
+White LEDs can also be made by coating near-ultraviolet (NUV) LEDs with a mixture of rare earth europium-based phosphors emitting red and blue, plus copper- and aluminium-doped zinc sulfide (ZnS:Cu, Al) emitting green. This method is less efficient than blue LEDs with YAG:Ce phosphor, as the Stokes shift is larger, but can yield light with CRI > 90. Even with higher phosphor losses, due to the higher radiative output of ultraviolet LEDs over blue ones, both methods can offer comparable brightness. A concern is that UV light may leak from a malfunctioning light source and cause harm to human eyes or skin.
+
+
+==== Phosphor-free LEDs ====
+LEDs without phosphors, while offering a lower CRI (<90) than for general lighting (>90), eliminate the light intensity losses typical in a phosphor layer; enabling the highest brightness needed for displays; whether used for backlighting or direct illumination of the pixels.
+Homoepitaxially grown Zinc selenide (ZnSe), on ZnSe substrate, white LEDs have been developed lacking yellow phosphors found in conventional white LEDs. In ZnSe LEDs, the active region emits blue light, while the conductive ZnSe substrate emits yellow light, resulting in white light output. Researchers suggest these LEDs offer lower operating voltages and a wider range of color temperatures than conventional white LEDs.
+In 2017, phosphor-free, InGaN and GaN semiconductors with multiple quantum wells were fabricated with an 82 CRI.; by 2020, devices with 88 CRI were fabricated.
+
+
+== Organic light-emitting diodes (OLEDs) ==
+
+In an organic light-emitting diode (OLED), the electroluminescent material composing the emissive layer of the diode is an organic compound. The organic material is electrically conductive due to the delocalization of pi electrons caused by conjugation over all or part of the molecule, and the material therefore functions as an organic semiconductor. The organic materials can be small organic molecules in a crystalline phase, or polymers.
+OLEDs when comppared to LEDs can have the following advantages:
+
+thin, low-cost displays
+low driving voltage
+wide viewing angle
+high contrast
+high color gamut.
+printable and flexible displays.
+OLEDs are commonly used to make visual displays for portable electronic devices such as cellphones, digital cameras, lighting and televisions.
+
+
+== Types and form factors ==
+
+LEDs are made in different form factors for different applications:
+
+A single or a few LED junctions may be packed in one miniature device for use as an indicator or pilot lamp.
+An LED array may include controlling circuits within the same package, which may range from a simple resistor, blinking or color-changing control, or an addressable controller for RGB devices.
+Higher-powered white-emitting devices will be mounted on heat sinks and will be used for illumination. Alphanumeric displays in dot matrix or bar formats are widely available.
+Special packages permit connection of LEDs to optical fibers for high-speed data communication links.
+Surface-mount technology (SMT) packages to aid in machine assembly on circuit boards
+
+
+=== Miniature ===
+
+These are mostly single-die LEDs used as indicators, coming in various sizes from 1.8 mm to 10 mm, made with either through-hole and surface mount packages. Typical current ratings range from around 1 mA to above 20 mA.
+Common package shapes include round, with a domed or flat top, rectangular with a flat top (as used in bar-graph displays), and triangular or square with a flat top. The encapsulation may also be clear or tinted to improve contrast and viewing angle. Infrared devices may have a black tint to block visible light while passing infrared radiation, such as the Osram SFH 4546.
+5 V and 12 V LEDs are ordinary miniature LEDs that have a series resistor to limit drive current; enabling direct connection to a 5 V or 12 V supply.
+
+
+=== High-power ===
+
+High-power LEDs (HP-LEDs) or high-output LEDs (HO-LEDs) can be driven at currents from hundreds of mA to more than an ampere, compared with the tens of mA for other LEDs. Some can emit over a thousand lumens with power densities up to 300 W/cm2 achieved. Since overheating is destructive and lowers useful life, HP-LEDs must be mounted on a heat sink to allow for heat dissipation. If the heat from an HP-LED is not removed, the device may fail in seconds. One HP-LED can often replace an incandescent bulb in a flashlight, or be set in an array to form a powerful LED lamp.
+Some HP-LEDs in this category are the Nichia 19 series, Lumileds Rebel Led, Osram Opto Semiconductors Golden Dragon, and Cree X-lamp. As of September 2009, some HP-LEDs manufactured by Cree exceed 105 lm/W.
+Examples for Haitz's law—which predicts an exponential rise in light output and fall in cost of LEDs over time—are the CREE XP-G series LED, which achieved 105 lm/W in 2009 and the Nichia 19 series with a typical efficacy of 140 lm/W, released in 2010.
+
+
+=== AC-driven ===
+LEDs developed by Seoul Semiconductor can operate on AC power without a DC converter. For each half-cycle, part of the LED emits light and part is dark, and this is reversed during the next half-cycle. The efficiency of this type of HP-LED is typically 40 lm/W. A large number of LED elements in series may be able to operate directly from line voltage. 
+In 2009, Seoul Semiconductor released a high DC voltage LED, named 'Acrich MJT', capable of being driven from AC power with a simple controlling circuit. The low-power dissipation of these LEDs affords them more flexibility than the original AC LED design.
+
+
+=== Strip ===
+There are many types of LED Strips each with different codenames and LED types. Each one can vary in input power, LED spacing, color capability and more.
+
+
+=== Application-specific ===
+
+Flashing and Flickering
+Flashing LEDs can be used as attention-seeking indicators without requiring external electronics. Flashing LEDs resemble standard LEDs but contain an integrated voltage regulator and a multivibrator circuit that causes the LED to flash with a typical period of one to two seconds. In diffused lens LEDs, this circuit is visible as a small black dot. Most flashing LEDs emit light of one color, but more sophisticated devices can flash between multiple colors and even fade through a color sequence using RGB color mixing. Since early 2019, flashing SMD LEDs are available in the 0805 and other size formats.Since 2011, simple electronic circuits integrated into the LED package can produce a pseudo-random LED intensity pattern reminiscent of a flickering candle. Reverse engineering in 2024 suggests that some flickering LEDs, with automatic sleep and wake modes, might use an integrated 8-bit microcontroller to create the flickering. : Sometimes a flickering effect might happen due to an electric malfunction.
+Bi-color
+Bi-color LEDs contain two different LED emitters in one case. There are two types:
+two dies connected to the same two leads antiparallel to each other. Current flow in one direction emits one color, and current in the opposite direction emits the other color.
+two dies with separate leads for both dies and another lead for a common anode or cathode so that they can be controlled independently.  The most common bi-color combination is red/traditional green. Others include amber/traditional green, red/pure green, red/blue, and blue/pure green.
+RGB tri-color
+Tri-color (RGB) LEDs contain three different LED emitters consisting of one red, one green, and one blue. Similar to some white LEDs, by independently adjusting drive currents of each emitter, RGB LEDs are capable of producing a wide color gamut, but emitters or control may not be optimized for smooth color mixing. : Unlike dedicated-color LEDs, the emitters may not accurately produce pure wavelengths.: Each RGB tri-color emitter may be connected externally in multiple arrangements:
+six-lead with a separate lead for each anode and cathode for possible color mixing externally.
+four-lead with one common lead (anode or cathode) and an additional lead for each color with fixed color mixing but still retaining simple dimming capabilities.
+three-lead using two common leads (positive and negative) and third lead for single wire communication to a built-in electronic color mixing controller.
+two lead for simple decorative-multicolor with color mixing by varying the supply voltage.
+Alphanumeric
+Alphanumeric LEDs are available in seven-segment, starburst, and dot-matrix format. Seven-segment displays handle all numbers and a limited set of letters. Starburst displays can display all letters. Dot-matrix displays typically use 5×7 pixels per character. Seven-segment LED displays were in widespread use in the 1970s and 1980s, but rising use of liquid-crystal displays, with their lower power needs and greater display flexibility, has reduced the popularity of numeric and alphanumeric LED displays.
+Digital RGB
+Digital RGB addressable LEDs contain their own "smart" control electronics. In addition to power and ground, these provide connections for data-in, data-out, clock and sometimes a strobe signal. These are connected in a daisy chain, which allows individual LEDs in a long LED strip light to be easily controlled by a microcontroller. Data sent to the first LED of the chain can control the brightness and color of each LED independently of the others. They are used where a combination of maximum control and minimum visible electronics is needed, such as strings for Christmas and LED matrices. Some even have refresh rates in the kHz range, allowing for basic video applications. These devices are known by their part number (WS2812 being common) or a brand name such as NeoPixel.
+Filament
+An LED filament consists of multiple LED chips connected in series on a common longitudinal substrate that forms a thin rod reminiscent of a traditional incandescent filament. These are being used as a low-cost decorative alternative for traditional light bulbs that are being phased out in many countries. The filaments use a rather high voltage, allowing them to work efficiently with mains voltages. Often a simple rectifier and capacitive current limiting are employed to create a low-cost replacement for a traditional light bulb without the complexity of the low voltage, high current converter that single die LEDs need. Usually, they are packaged in bulb similar to the lamps they were designed to replace, and filled with inert gas at slightly lower than ambient pressure to remove heat efficiently and prevent corrosion.
+Corn cob lights
+Surface-mounted LEDs are frequently produced in chip on board (COB) arrays, allowing better heat dissipation than with a single LED of comparable luminous output. The LEDs can be arranged around a cylinder, and are called "corn cob lights" because of the rows of yellow LEDs.
+
+
+== Design and use considerations ==
+
+Efficiency: LEDs emit more lumens per watt than incandescent light bulbs. The efficiency of LED lighting fixtures is not affected by shape and size, unlike fluorescent light bulbs or tubes.
+Size: LEDs can be very small (smaller than 2 mm2) and are easily attached to printed circuit boards.
+
+
+=== Power sources ===
+
+LEDs must be supplied with a voltage above their threshold voltage to begin working and a current below their rating to prevent failure modes. The current in an LED or other diodes rises exponentially with the applied voltage (see Shockley diode equation), so a small change in voltage can cause a large change in current. Current through the LED must be regulated by an external circuit such as a constant current source to prevent damage. They thus require a current-regulated supply (usually just a series resistor for indicator LEDs).
+Efficiency droop: The efficiency of LEDs decreases with higher electric current beyond design limits. Heating increases with higher currents, which beyond design limits may compromise LED lifetime. These effects put practical limits on the current through an LED in high-power applications.
+
+
+=== Electrical polarity ===
+
+Unlike a traditional incandescent lamp, an LED will light only when voltage of sufficient value is applied in the forward direction of the diode. No current flows and no light is emitted if voltage is applied in the reverse direction. If the reverse voltage exceeds the breakdown voltage, which is typically about five volts, a large current flows and the LED will be damaged.
+By definition, the energy band gap of any diode is higher when reverse-biased than when forward-biased. Because the band gap energy determines the wavelength of the light emitted, the color cannot be the same when reverse-biased. The reverse breakdown voltage is sufficiently high that the emitted wavelength cannot be similar enough to still be visible. 
+It is not known if any Zener diode exists that could emit light or conduct only in reverse-bias mode.
+
+
+=== Appearance ===
+Color: LEDs can emit light of an intended color without using any additional color filters, as traditional lighting methods need. This is more efficient and can lower initial costs.
+Cool light: In contrast to most light sources, LEDs radiate very little heat in the form of IR that can cause damage to sensitive objects or fabrics. Wasted energy is dispersed as heat through the base of the LED.
+Color rendition: Most cool-white LEDs have spectra that differ significantly from a black body radiator like the sun or an incandescent light. The spike at 460 nm and dip at 500 nm can make the color of objects appear differently under cool-white LED illumination than sunlight or incandescent sources, due to metamerism, red surfaces being rendered particularly poorly by typical phosphor-based cool-white LEDs. The same is true with green surfaces. The quality of color rendition of an LED is measured by the Color Rendering Index (CRI).
+Dimming: LEDs can be dimmed either by pulse-width modulation or lowering the forward current. This pulse-width modulation is why LED lights, particularly headlights on cars, when viewed on camera or by some people, seem to flash or flicker. This is a type of stroboscopic effect.
+
+
+=== Light properties ===
+Switch-on time: LEDs light up extremely quickly. A typical red indicator LED achieves full brightness in under a microsecond. LEDs used in communications devices can have even faster response times.
+Focus: The solid package of the LED can be designed to focus its light. Incandescent and fluorescent sources often require an external reflector to collect light and direct it in a usable manner. For larger LED packages, total internal reflection (TIR) lenses are often used to the same effect. When large quantities of light are needed, many light sources such as LED chips are usually deployed, which are difficult to focus or collimate on the same target.
+Area light source: Single LEDs do not approximate a point source of light giving a spherical light distribution, but rather a lambertian distribution. So, LEDs are difficult to apply to uses needing a spherical light field. Different fields of light can be manipulated by the application of different optics or "lenses". LEDs cannot provide divergence below a few degrees.
+
+
+=== Reliability ===
+Shock resistance: LEDs, being solid-state components, are difficult to damage with external shock, unlike fluorescent and incandescent bulbs, which are fragile.
+Thermal runaway: Parallel strings of LEDs will not share current evenly due to the manufacturing tolerances in their forward voltage. Running two or more strings from a single current source may result in LED failure as the devices warm up. If forward voltage binning is not possible, a circuit may be required to ensure even distribution of current between parallel strands.
+Slow failure: LEDs mainly fail by dimming over time, rather than the abrupt failure of incandescent bulbs.
+Lifetime: One report estimates 35,000 to 50,000 hours of useful life for white LEDs, though time to complete failure may be shorter or longer. Fluorescent tubes typically are rated at about 10,000 to 25,000 hours, depending partly on the conditions of use, and incandescent light bulbs at 1,000 to 2,000 hours. Several DOE demonstrations have shown that reduced maintenance costs from this extended lifetime, rather than energy savings, is the primary factor in determining the payback period for an LED product.
+Cycling: LEDs are ideal for uses subject to frequent on-off cycling, unlike incandescent and fluorescent lamps that fail faster when cycled often, or high-intensity discharge lamps (HID lamps) that require a long time to warm up to full output and to cool down before they can be lighted again if they are being restarted.
+Temperature dependence: LED performance largely depends on the ambient temperature of the operating environment – or thermal management properties. Overdriving an LED in high ambient temperatures may result in overheating the LED package, eventually leading to device failure. An adequate heat sink is needed to maintain long life. This is especially important in automotive, medical, and military uses where devices must operate over a wide range of temperatures and require low failure rates.
+
+
+== Manufacturing ==
+LED manufacturing involves multiple steps, including epitaxy, chip processing, chip separation, and packaging.
+In a typical LED manufacturing process, encapsulation is performed after probing, dicing, die transfer from wafer to package, and wire bonding or flip chip mounting, perhaps using indium tin oxide, a transparent electrical conductor. In this case, the bond wire(s) are attached to the ITO film that has been deposited in the LEDs.
+Flip chip circuit on board (COB) is a technique that can be used to manufacture LEDs.
+
+
+== Applications ==
+
+LED use broadly falls into seven major categories:
+
+Visual signals where light source travels directly to the human eye, to convey a status indicator, message, or for entertainment.
+Lighting and illumination where light is reflected from objects to give a visual response of these objects
+Data communication and other signaling
+Sensors for measuring and interacting with processes involving no human vision
+Narrow-band light sensors where LEDs operate in a reverse-bias mode and respond to incident light, instead of emitting light
+Indoor cultivation
+Disinfection
+
+
+=== Visual signals for indicators and signs ===
+
+The low energy consumption, low maintenance and small size of LEDs have led to uses as status indicators and displays on a variety of equipment and installations. Large-area LED displays are used as stadium displays, dynamic decorative displays, and dynamic message signs on freeways. Thin, lightweight message displays are used at airports and railway stations, and as destination displays for trains, buses, trams, and ferries. 
+
+One-color light is well suited for traffic lights and signals, exit signs, emergency vehicle lighting, bicycle lights, ships' navigation lights, and LED-based Christmas lights.
+Because of their long life, fast switching times (< 0.1 ms) to full light output, and visibility in broad daylight due to their high output and directionality, LEDs are used in automotive lighting. The use in brake lighting improves safety due to a great reduction in the time needed to light fully, about 200 milliseconds faster than an incandescent bulb; giving drivers behind more time to react. In a dual intensity circuit where rear markers and brakes use the same LEDs, if the LEDs are not pulsed at a fast enough frequency, they can create a phantom array, where ghost images of the LED appear if the eyes quickly scan across the array. White LED headlamps are beginning to appear. Using LEDs has styling advantages because LEDs can form much thinner lights than incandescent lamps with parabolic reflectors.
+Due to the relative inexpensiveness of low-output LEDs, they are also used in many temporary, entertainment uses such as glowsticks and throwies. Artists have also used LEDs for LED art.
+
+
+=== Lighting and illumination ===
+
+In 2008 the US Department of Energy created the L Prize competition, to promote the development of high-efficiency and high-power LEDs which made LED use in lighting and illumination possible. The Philips Lighting North America LED bulb won the first competition on August 3, 2011, after successfully completing 18 months of intensive field, lab, and product testing.
+Efficient lighting forms one piece of sustainable architecture. As of 2011, some LED bulbs provide up to 150 lm/W and even inexpensive low-end models typically exceed 50 lm/W, allowing a 6-watt LED to perform output as much light as a standard 40-watt incandescent bulb. The lower heat output of LEDs also reduces demand on air conditioning systems. Worldwide, in 2019 over 50% of general lighting was provided by LEDs, displacing less efficient sources such as incandescent lamps and CFLs, reducing electrical energy consumption and its associated emissions. 
+Solar-powered LEDs are used as street lights and in architectural lighting.  In 2007, the Italian village of Torraca was the first place to convert its street lighting to LEDs.
+Since, 2013, cabin lighting on Airbus and Boeing jetliners uses LED lighting. LEDs are also being used in airport and heliport lighting. LED airport fixtures currently include medium-intensity runway lights, runway centerline lights, taxiway centerline and edge lights, guidance signs, and obstruction lighting.
+LEDs are also used as a light source for DLP projectors, and to backlight newer LCD televisions (referred to as LED TV), computer monitors (including laptop) and handheld device LCDs, succeeding older CCFL-backlit LCDs. RGB LEDs raise the color gamut by as much as 45%. Screens for TV and computer displays can be made thinner using LEDs for backlighting.
+LEDs are small, durable and need little power, so they are used in handheld devices such as flashlights. LED strobe lights or camera flashes operate at a safe, low voltage, instead of the 250+ volts commonly found in xenon flashlamp-based lighting. This is especially useful in cameras on mobile phones, where space is at a premium and bulky voltage-raising circuitry is undesirable.
+LEDs are used for infrared illumination in night vision uses including security cameras. A ring of LEDs around a video camera, aimed forward into a retroreflective background, allows chroma keying in video productions.
+
+LEDs are used in mining operations as cap lamps to provide light for miners. Research has been done to improve LEDs for mining, to reduce glare and to increase illumination, reducing risk of injury to the miners.
+LEDs are increasingly finding uses in medical and educational applications, for example as mood enhancement. NASA has even sponsored research for the use of LEDs to promote health for astronauts.
+The progressive miniaturization of low-voltage lighting technology, such as LEDs and OLEDs, suitable to incorporate into low-thickness materials has fostered experimentation in combining light sources and wall covering surfaces for interior walls in the form of LED wallpaper.
+UV LEDs provide illumination to cure glue and dye prints.
+
+
+==== Medical devices ====
+UV LEDs, with spectra range of 220 nm to 395 nm, provide illumination in various medical applications liquid chromatography, phototherapy (295 nm Vitamin D, 308 nm Excimer lamp or laser replacement), medical/ analytical instrumentation, and DNA absorption ttesting.
+
+
+==== Illumination for machine vision systems ====
+
+Machine vision systems often require bright and homogeneous illumination of which LEDS are well-suited, so features of interest are easier to process. LEDs are also beneficial for machine vision systems because they provide a compact, reliable source of light. LEDs can be turned on and off to suit the needs of the vision system, and the shape of the beam produced can be tailored to match the system's requirements.
+Barcode scanners are the most common example of machine vision applications, and many of those scanners use red LEDs instead of lasers for illumination. Optical computer mice use LEDs as a light source for the miniature camera within the mouse.
+
+
+=== Data communication and other signaling ===
+
+Light can be used to transmit data and analog signals. For example, lighting white LEDs can be used in systems assisting people to navigate in closed spaces while searching necessary rooms or objects.
+Assistive listening devices in many theaters and similar spaces use arrays of infrared LEDs to send sound to listeners' receivers. Light-emitting diodes (as well as semiconductor lasers) are used to send data over many types of fiber optic cable, from digital audio over TOSLINK cables to the very high bandwidth fiber links that form the Internet backbone. For some time, computers were commonly equipped with IrDA interfaces, which allowed them to send and receive data to nearby machines via infrared.
+LED devices can cycle on and off millions of times per second, well above human flicker fusion threshold, allowing visible light communication (VLC), with very high data bandwidth, as a complement to the increasingly competitive radio bandwidth. 
+Remote controls, such as for television sets, where infrared LEDs are often used communicate the remote signals to the television..
+
+
+=== Sensors ===
+
+
+==== Opto-isolators ====
+
+Opto-isolators use an LED combined with a photodiode or phototransistor to provide a signal path with electrical isolation between two circuits. This is especially useful in medical equipment where the signals from a low-voltage sensor circuit (usually battery-powered) in contact with a living organism must be electrically isolated from any possible electrical failure in a recording or monitoring device operating at potentially dangerous voltages. An opto-isolator also lets information be transferred between circuits that do not share a common ground potential.
+Many sensor systems rely on light as the signal source. LEDs are often ideal as a light source due to the requirements of the sensors. The Nintendo Wii's sensor bar uses infrared LEDs. Pulse oximeters use them for measuring oxygen saturation. Some flatbed scanners use arrays of RGB LEDs rather than the typical cold-cathode fluorescent lamp as the light source. Having independent control of three illuminated colors allows the scanner to calibrate itself for more accurate color balance, and there is no need for warm-up. Further, its sensors need only be monochromatic, since at any one time the page being scanned is only lit by one color of light.
+Since LEDs can also be used as photodiodes, they can be used for both photo emission and detection. This could be used, for example, in a touchscreen that registers reflected light from a finger or stylus. Many materials and biological systems are sensitive to, or dependent on, light. Grow lights use LEDs to increase photosynthesis in plants, and bacteria and viruses can be removed from water and other substances using UV LEDs for sterilization. LEDs of certain wavelengths have also been used for light therapy treatment of neonatal jaundice and acne.
+
+
+==== Biological detection ====
+The discovery of radiative recombination in aluminum gallium nitride (AlGaN) alloys by U.S. Army Research Laboratory (ARL) led to the conceptualization of UV light-emitting diodes (LEDs) to be incorporated in light-induced fluorescence sensors used for biological agent detection. In 2004, the Edgewood Chemical Biological Center (ECBC) initiated the effort to create a biological detector named TAC-BIO. The program capitalized on semiconductor UV optical sources (SUVOS) developed by the Defense Advanced Research Projects Agency (DARPA).
+UV-induced fluorescence is one of the most robust techniques used for rapid real-time detection of biological aerosols. The first UV sensors were lasers lacking in-field-use practicality. In order to address this, DARPA incorporated SUVOS technology to create a low-cost, small, lightweight, low-power device. The TAC-BIO detector's response time was one minute from when it sensed a biological agent. It was also demonstrated that the detector could be operated unattended indoors and outdoors for weeks at a time.
+Aerosolized biological particles fluoresce and scatter light under a UV light beam. Observed fluorescence is dependent on the applied wavelength and the biochemical fluorophores within the biological agent. UV-induced fluorescence offers a rapid, accurate, efficient and logistically practical way for biological agent detection. This is because the use of UV fluorescence is reagentless, or a process that does not require an added chemical to produce a reaction, with no consumables, or produces no chemical byproducts.
+Additionally, TAC-BIO can reliably discriminate between threat and non-threat aerosols. It was claimed to be sensitive enough to detect low concentrations, but not so sensitive that it would cause false positives. The particle-counting algorithm used in the device converted raw data into information by counting the photon pulses per unit of time from the fluorescence and scattering detectors, and comparing the value to a set threshold.
+The original TAC-BIO was introduced in 2010, while the second-generation TAC-BIO GEN II, was designed in 2015 to be more cost-efficient, as plastic parts were used. Its small, lightweight design allows it to be mounted to vehicles, robots, and unmanned aerial vehicles. The second-generation device could also be utilized as an environmental detector to monitor air quality in hospitals, airplanes, or even in households to detect fungus and mold.
+
+
+==== Voltage Reference ====
+LEDs have also been used as a medium-quality voltage reference in electronic circuits. The forward voltage drop (about 1.7 V for a red LED or 1.2V for an infrared) can be used instead of a Zener diode in low-voltage regulators. Red LEDs have the flattest I/V curve above the knee. Nitride-based LEDs have a fairly steep I/V curve and are useless for this purpose. Although LED forward voltage is far more current-dependent than a Zener diode, Zener diodes with breakdown voltages below 3 V are not widely available.
+
+
+=== Indoor cultivation ===
+
+The application of LEDs in horticulture has revolutionized plant cultivation by providing energy-efficient, customizable lighting solutions that optimize plant growth and development. LEDs offer precise control over light spectra, intensity, and photoperiods, enabling growers to tailor lighting conditions to the specific needs of different plant species and growth stages. This technology enhances photosynthesis, improves crop yields, and reduces energy costs compared to traditional lighting systems. Additionally, LEDs generate less heat, allowing closer placement to plants without risking thermal damage, and contribute to sustainable farming practices by lowering carbon footprints and extending growing seasons in controlled environments. Light spectrum affects growth, metabolite profile, and resistance against fungal phytopathogens of Solanum lycopersicum seedlings. LEDs can also be used in micropropagation.
+
+
+=== Disinfection ===
+UV LEDs, with spectra range of 220 nm to 395 nm, have other applications, such as water/air purification, surface disinfection, glue curing, high-performance liquid chromatography, UV curing dye printing, phototherapy (295 nm Vitamin D, 308 nm Excimer lamp or laser replacement), medical/ analytical instrumentation, and DNA absorption.
+
+
+== Research and development ==
+
+
+=== Key challenges ===
+LED research and development improvements can be binned into the following broad research categories:
+
+quantum dot phosphors
+current efficiency droop. Early suspicions were that the LED droop was caused by elevated temperatures. Scientists showed that temperature was not the root cause of efficiency droop. The mechanism causing efficiency droop was identified in 2007 as Auger recombination, which was taken with mixed reaction. A 2013 study conclusively identified Auger recombination as the cause.
+color shift. The process of down-conversion (the method by which materials convert more-energetic photons to different, less energetic colors) also needs improvement. For example, the red phosphors that are used today are thermally sensitive and need to be improved in that aspect so that they do not color shift and experience efficiency drop-off with elevated temperature.
+spectral width. Phosphors (red in particular) could benefit from a narrower spectral width to emit more lumens and become more efficient at converting photons.
+light distribution
+thermal management
+dimming
+power supply performance
+system reliability
+
+
+=== Potential technology ===
+A new family of LEDs are based on the semiconductors called perovskites. In 2018, less than four years after their discovery, the ability of perovskite LEDs (PLEDs) to produce light from electrons, with EQE >20%, already rivaled those of the best performing OLEDs. While retaining a similar planar structure and flat emissive layer to semiconductor LEDs, PLEDs have a subtly different manufacturing process as they can be processed from solution, a low-cost and low-tech method, which might allow perovskite-based devices that have large areas to be made with extremely low cost. Their efficiency has been improved by addressing the following primary losses:
+
+reducing non-radiative losses, in other words, elimination of recombination pathways that do not produce photons. Modifying the perovskite layer microstructure (compositional distribution) by enclosing crystals with MABr additive (where MA is CH3NH3) forms shells that passivates non-radiative defects that would otherwise be present in perovskite crystals, results in a reduction of non-radiative recombination by balancing charge carrier injection and decreasing non-radiative losses.
+solving outcoupling problem (prevalent for thin-film LEDs). Researchers targeted the outcoupling problem, which is that the optical physics of thin-film LEDs causes the majority of light generated by the semiconductor to be trapped in the device, by demonstrating solution-processed perovskites can spontaneously form submicrometre-scale crystal platelets, which can efficiently extract light from the device. These improved outcoupling perovskites are formed via the introduction of amino acid additives into the perovskite precursor solutions, while also passivating perovskite surface defects and reducing non-radiative recombination.
+
+
+== Health and safety ==
+Certain blue LEDs and cool-white LEDs can exceed safe limits of the so-called blue-light hazard as defined in eye safety specifications such as "ANSI/IESNA RP-27.1–05: Recommended Practice for Photobiological Safety for Lamp and Lamp Systems". One study showed no evidence of a risk in normal use at domestic illuminance, and that caution is only needed for particular occupational situations or for specific populations. In 2006, the International Electrotechnical Commission published IEC 62471 Photobiological safety of lamps and lamp systems, replacing the application of early laser-oriented standards for classification of LED sources.
+While LEDs have the advantage over fluorescent lamps, in that they do not contain mercury, they may contain other hazardous metals such as lead and arsenic.
+In 2016, the American Medical Association (AMA) issued a statement concerning the possible adverse influence of bluish street lighting on the sleep-wake cycle of city-dwellers. Critics in the industry claim exposure levels are not high enough to have a noticeable effect.
+
+
+== Environmental issues ==
+Light pollution: Because white LEDs emit more short-wavelength light than sources such as high-pressure sodium vapor lamps, the increased blue and green sensitivity of scotopic vision means that white LEDs used in outdoor lighting cause substantially more sky glow.
+Impact on wildlife: LEDs are much more attractive to insects than sodium-vapor lights, so much so that there has been speculative concern about the possibility of disruption to food webs. LED lighting near beaches, particularly intense blue and white colors, can disorient turtle hatchlings and make them wander inland instead. The use of "turtle-safe lighting" LEDs that emit only at narrow portions of the visible spectrum is encouraged by conservancy groups in order to reduce harm.
+Use in winter conditions: Since they do not give off much heat in comparison to incandescent lights, LED lights used for traffic control can have snow obscuring them, leading to accidents.
+
+
+== See also ==
+
+High-CRI LED lighting – LED lighting source
+Hiroshi Amano – Japanese electrical engineer (born 1960)
+Isamu Akasaki – Japanese materials scientist (1929–2021)
+LED Strip Light – Flexible strip of surface mounted light-emitting diodes
+LED tattoo – Theoretical body modification
+List of light sources – Devices and processes that produce light
+MicroLED – Emerging flat-panel display technology
+Perovskite light-emitting diode – Postulated lighting technology
+Shuji Nakamura – Japanese–American electrical engineer (born 1954)
+Superluminescent diode – Optoelectronics component
+
+
+== References ==
+
+
+== Further reading ==
+David L. Heiserman (1968). Light -Emitting Diodes (PDF). Electronics World.
+Shuji Nakamura; Gerhard Fasol; Stephen J Pearton (2000). The Blue Laser Diode: The Complete Story. Springer Verlag. ISBN 978-3-540-66505-2.
+
+
+== External links ==
+
+Building a do-it-yourself LED
+Color cycling LED in a single two pin package,
+Educational video on LEDs on YouTube
