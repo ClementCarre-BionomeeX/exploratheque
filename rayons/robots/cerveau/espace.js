@@ -228,7 +228,7 @@ function placer(ws, nouveau, selection) {
 // Si on touche le MENU d'un bloc de la réserve, on retient lequel : une fois le bloc posé dans le programme,
 // ce menu s'ouvre tout seul (retour du 10/12 : « pourquoi je ne peux pas changer les conditions ? »).
 let champTouche = null;
-document.addEventListener('pointerdown', (ev) => {
+if (typeof document !== 'undefined') document.addEventListener('pointerdown', (ev) => { // (node : pas de document, pour les tests)
   const t = ev.target;
   champTouche = t && t.closest && t.closest('.blocklyFlyout') ? t : null;
 }, true);

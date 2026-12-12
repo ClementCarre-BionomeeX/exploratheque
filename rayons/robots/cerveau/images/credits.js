@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Écrit par donnees/images.py : crédits des images (Wikimedia Commons)
 export default {
  "hc-sr04": {

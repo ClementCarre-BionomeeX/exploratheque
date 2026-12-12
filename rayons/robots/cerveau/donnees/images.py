@@ -60,4 +60,4 @@ with open(os.path.join(IMG, 'CREDITS.md'), 'w') as f:
     f.write('| Fichier | Image Commons | Auteur | Licence |\n|---|---|---|---|\n')
     for c in credits.values(): f.write(f"| `{c['fichier']}` | [{c['titre']}]({c['page']}) | {c['auteur']} | {c['licence']} |\n")
 with open(os.path.join(IMG, 'credits.js'), 'w') as f:
-    f.write('// Écrit par donnees/images.py : crédits des images (Wikimedia Commons)\nexport default ' + json.dumps(credits, ensure_ascii=False, indent=1) + ';\n')
+    f.write('// SPDX-License-Identifier: LGPL-3.0-or-later\n// Écrit par donnees/images.py : crédits des images (Wikimedia Commons)\nexport default ' + json.dumps(credits, ensure_ascii=False, indent=1) + ';\n')
