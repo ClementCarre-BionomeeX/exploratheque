@@ -1,0 +1,98 @@
+# https://creativecommons.org/share-your-work/cclicenses/
+# Téléchargé le 2026-12-12. Texte de la page (balises HTML retirées). Contenu CC BY 4.0 (Creative Commons).
+
+Sharing Openly, Sharing Globally
+Back to front: "Reading Lines 5513 (EMD GP30)" by Gary Todd, here cropped, is marked with CC0; "Chakrasamvara with His Consort Vajravarahi," here cropped, is in the public domain; "Ionized Carbon Atoms in Orion," here cropped, is in the public domain; "Misty Awakening" by Liza Chan, here cropped, is marked with CC0.
+ -->
+Established in 2002, the CC licenses make it possible for everyone around the world to share knowledge, creativity, and culture, legally and freely.
+Read our Guidance on CC Licensing in an AI ecosystem for an explanation of what CC licenses currently can and cannot do in relation to AI, and more information on the broader work we’re doing to address needs that fall outside the scope of copyright licensing.
+Licenses for the global public good
+CC licenses are a global digital public good and part of the essential infrastructure that makes sharing online possible. Today, there are tens of billions of CC-licensed works across the internet, spanning education, science, culture, and art, and more.
+CC licenses do more than function legally—they express values. The CC icons, now recognized around the world, represent openness, collaboration, and participation. For example, the CC logo is so ubiquitous it is part of the permanent design collection at The Museum of Modern Art in New York.
+Like the public infrastructure we rely on every day, such as roads and public schools, the legal and technical infrastructure behind CC licenses requires ongoing maintenance, updates, and support. Unlike most public infrastructure, however, CC licenses are not funded by taxes or user fees. As a public good, they depend on the support of the community that relies on them.
+Help support the CC licenses infrastructure.
+ Donate Today
+Used by leading platforms and institutions worldwide
+Why Use a CC License
+Without CC licenses, copyright offers only two extremes: “all rights reserved” or “no rights reserved.” That doesn’t reflect the many ways creators want their work to be shared.
+Creative Commons licenses offer a standardized, legally-sound way to grant permission in advance, so that creators can clearly communicate how their work may be used, without negotiating individual permissions every time. This enables access to knowledge by offering a “some rights reserved” option for content that would otherwise be closed off.
+Most creators share a basic belief: that knowledge and creativity grow through sharing, not locking it away.
+In the age of AI, much of how content is used by AI systems falls outside what our licenses can govern, because this use often sits outside what copyright, and therefore any CC license, was built to address. We’ve published Guidance on CC Licensing in an AI ecosystem to explain exactly what our licenses can and can’t do in this environment. That gap is also part of why we’re building CC Signals, a framework to give licensors more granular control over how their work is used by machines.
+Creators choose CC licenses for many reasons: 
+ Share their work widely while keeping credit
+Encourage remixing, collaboration, and learning
+Reach global audiences more easily
+Support open education, research, and culture
+Build visibility, reputation, and impact
+For the public, CC licenses:
+Eliminate legal uncertainty around reuse
+Make it easier to find openly usable content
+Enable lawful remixing, adaptation, and redistribution
+Support education, research, journalism, and creative work
+Reduce permission friction across borders
+More Than a Legal Tool
+CC licenses do more than function legally—they express values.
+The CC icons, now recognized around the world, represent openness, collaboration, and participation. For example, the CC logo is so ubiquitous it is part of the permanent design collection at The Museum of Modern Art in New York.
+attribution details here
+ -->
+The CC Licenses
+There are six different license types, listed from most to least permissive here:
+CC BY
+This license enables reusers to distribute, remix, adapt, and build upon the material in any medium or format, so long as attribution is given to the creator. The license allows for commercial use. CC BY includes the following elements:
+ BY
+ Credit must be given to you, the creator.
+CC BY-SA
+This license enables reusers to distribute, remix, adapt, and build upon the material in any medium or format, so long as attribution is given to the creator. The license allows for commercial use. If you remix, adapt, or build upon the material, you must license the modified material under the same or a compatible license. CC BY-SA includes the following elements:
+ BY
+ Credit must be given to you, the creator.
+ SA
+ Adaptations must be shared under the same terms.
+CC BY-ND
+This license enables reusers to copy and distribute the material in any medium or format in unadapted form only, and only so long as attribution is given to the creator. The license allows for commercial use. CC BY-ND includes the following elements:
+ BY
+ Credit must be given to you, the creator.
+ ND
+ No derivatives or adaptations of your work are permitted.
+CC BY-NC
+This license enables reusers to distribute, remix, adapt, and build upon the material in any medium or format for noncommercial purposes only, and only so long as attribution is given to the creator. CC BY-NC includes the following elements:
+ BY
+ Credit must be given to you, the creator.
+ NC
+ Only noncommercial use of your work is permitted.
+ Noncommercial means not primarily intended for or directed towards commercial advantage or monetary compensation.
+CC BY-NC-SA
+This license enables reusers to distribute, remix, adapt, and build upon the material in any medium or format for noncommercial purposes only if attribution is given to the creator. If you remix, adapt, or build upon the material, you must license the modified material under the same or a compatible license. CC BY-NC-SA includes the following elements:
+ BY
+ Credit must be given to you, the creator.
+ NC
+ Only noncommercial use of your work is permitted.
+ Noncommercial means not primarily intended for or directed towards commercial advantage or monetary compensation.
+ SA
+ Adaptations must be shared under the same terms.
+CC BY-NC-ND
+This license enables reusers to copy and distribute the material in any medium or format in unadapted form only, for noncommercial purposes only, and only if attribution is given to the creator. CC BY-NC-ND includes the following elements:
+ BY
+ Credit must be given to you, the creator.
+ NC
+ Only noncommercial use of your work is permitted.
+ Noncommercial means not primarily intended for or directed towards commercial advantage or monetary compensation.
+ ND
+ No derivatives or adaptations of your work are permitted.
+Multilingual Support
+The deeds and legal codes of the CC licenses are translated into over 45 languages.
+ Learn More About CC License Use
+“Arranged Diatoms on Microscope Slides in the California Academy of Sciences Diatom Collection” by california academy of sciences geology is licensed under CC BY-NC-ND 2.0.
+Creative Commons (CC) is an international nonprofit organization dedicated to helping build and sustain a thriving commons of shared knowledge and culture. Together with an extensive member network and multiple partners, we build capacity, we develop practical solutions, and we advocate for better open sharing of knowledge and culture that serves the public interest. As part of this work, we help overcome legal obstacles to the sharing of knowledge and creativity to address the world’s most pressing challenges.
+ “Kaleidoscope 2” by Sheila Sund is licensed under CC BY 2.0, remixed by Creative Commons licensed under CC BY 4.0.
+Creative Commons (CC) is an international nonprofit organization dedicated to helping build and sustain a thriving commons of shared knowledge and culture. Together with an extensive member network and multiple partners, we build capacity, we develop practical solutions, and we advocate for better open sharing of knowledge and culture that serves the public interest. As part of this work, we help overcome legal obstacles to the sharing of knowledge and creativity to address the world’s most pressing challenges.
+ “Arranged Diatoms on Microscope Slides in the California Academy of Sciences Diatom Collection” by california academy of sciences geology is licensed under CC BY-NC-ND 2.0.
+Creative Commons (CC) is an international nonprofit organization dedicated to helping build and sustain a thriving commons of shared knowledge and culture. Together with an extensive member network and multiple partners, we build capacity, we develop practical solutions, and we advocate for better open sharing of knowledge and culture that serves the public interest. As part of this work, we help overcome legal obstacles to the sharing of knowledge and creativity to address the world’s most pressing challenges.
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vestibulum eu maximus augue. Nulla ac velit sit amet nisi ultricies ultrices. Proin vel velit sed purus dictum eleifend vitae ut ipsum. Sed eu imperdiet ex. Nam leo erat, semper non aliquam eget, porta vitae arcu. Mauris sapien mi, vestibulum in arcu quis, molestie blandit ex. Curabitur ut faucibus ex, et lacinia ex. Quisque id mauris efficitur nibh tempor maximus. Aliquam semper sapien id mauris gravida tincidunt. Ut congue et dolor eget feugiat.
+In order to achieve our mission, we:
+Offer the CC Certificate, an in-depth course for people interested in becoming experts in creating and engaging with openly licensed works
+Run the CC Open Culture Program, to support the development of a thriving open culture ecosystem among cultural heritage institutions and their users
+Run the CC Open Education Program, to ensure publicly funded knowledge (educational resources, research and data) is open and freely available for everyone to learn, discover and contribute
+Run the Openly Licensed Preprint project to increase the adoption of CC-BY on preprints to facilitate greater dissemination and reuse of research.
+Lead the Open Climate Data project to facilitate the opening and sharing of climate datasets and data models as a step toward addressing climate change
+Learn more about CC through our mission and strategy and our collection of public reports and financials. For information about CC's funding agreements, please see our Contributions Policy. You can also view written disclosures for nonprofit organizations that solicit contributions required by certain states in the USA.
+ -->
