@@ -142,7 +142,7 @@ export default {
     {
       titre: 'Et après ?',
       texte: `<p>Tu sais allumer une LED. Pour la faire <b>clignoter</b> toute seule, il faut un petit cerveau électronique : voir <a href="livre.html?l=robots/aller-plus-loin">Pour aller plus loin</a>.</p>
-        <p>Les livres du rayon sur <b>l'électricité</b> (circuits, tension et courant, composants) expliquent tout ce qui se passe dans ta boucle.</p>
+        <p>Les livres de la planche « L'électricité » expliquent tout ce qui se passe dans ta boucle : <a href="livre.html?l=robots/circuit">Le circuit qui fait le tour</a>, <a href="livre.html?l=robots/tension-courant">Pousser et couler</a>, <a href="livre.html?l=robots/composants">La boîte des composants</a>, et tu peux essayer ton montage dans <a href="livre.html?l=robots/labo-circuits">Le labo des circuits</a>.</p>
         <p>Idée d'expérience pour ton carnet : avec 2 piles, essaie 100 Ω, 220 Ω et 470 Ω. Le modèle prédit ${nombre(C.courantLED(2 * V.pile, COULEURS.rouge.tension, 100), 0)} mA, ${nombre(C.courantLED(2 * V.pile, COULEURS.rouge.tension, 220), 1)} mA et ${nombre(C.courantLED(2 * V.pile, COULEURS.rouge.tension, 470), 1)} mA. Est-ce que la LED brille moins à chaque fois ?</p>`,
       entree: (app, livre) => banc(app, livre),
     },

@@ -124,7 +124,8 @@ export default {
       titre: 'Bricoler, c\'est génial',
       texte: `<p>Fabriquer un électroaimant, allumer une LED, faire tourner un moteur : c'est un des plus grands plaisirs de l'électricité !</p>
         <p>Comme en cuisine, il y a quelques règles. Elles ne sont pas là pour faire peur : elles expliquent <b>pourquoi</b>, et avec elles on bricole tranquille.</p>
-        <p>La première : <b>toujours avec un adulte</b>, qui lit la fiche avec toi.</p>`,
+        <p>La première : <b>toujours avec un adulte</b>, qui lit la fiche avec toi.</p>
+        <p class="etiquette">Pour comprendre ce qu'est l'électricité avant de bricoler : <a href="livre.html?l=robots/electricite">C'est quoi, l'électricité ?</a></p>`,
       entree: (app) => regles(app),
     },
     {
