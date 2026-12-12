@@ -18,7 +18,7 @@ export default {
       { id: 'mythes-familles', titre: 'Conte, fable, mythe, légende, épopée', couleur: '#8a5a1f', icone: '📜' },
       { id: 'voyage-heros', titre: 'Le voyage du héros', couleur: '#7a4e1a' },
       { id: 'contes-propp', titre: 'Les cartes des contes', couleur: '#6b4416' },
-      { id: 'genres', titre: 'Les genres et les grandes intrigues', couleur: '#5c3a12', bientot: true },
+      { id: 'genres', titre: 'Les genres et les grandes intrigues', couleur: '#5c3a12' },
       { id: 'mythes-pourquoi', titre: 'Pourquoi les mythes ?', couleur: '#4d300f', bientot: true },
     ] },
     { titre: '🎨 La bande dessinée', livres: [
