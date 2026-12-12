@@ -35,6 +35,17 @@ async function gestes(p, id) {
     for (let k = 0; k < 3; k++) { await p.click('.zone-point[data-point="1,1"]', { force: true }); await p.waitForTimeout(100); }
     if (!(await p.evaluate(() => 'va-et-vient' in window.livre.reussites()))) e.push('va-et-vient : basculer l\'inverseur 3 fois ne réussit pas');
   }
+  if (id === 'tension-courant') {
+    await p.evaluate(() => localStorage.clear());
+    await aller(4);
+    await p.fill('input[aria-label="ta prédiction en milliampères"]', '9');
+    await p.click('.appli button:has-text("Vérifier")');
+    if (!(await p.evaluate(() => 'ohm' in window.livre.reussites()))) e.push('loi d\'Ohm : 9 mA refusé');
+    await aller(1);
+    await p.click('.zone-point[data-point="0,1"]', { force: true }); await p.click('.zone-point[data-point="0,2"]', { force: true });
+    const v = await p.textContent('.multimetre b');
+    if (!/^4,[0-9]+ V$/.test(v)) e.push(`multimètre aux bornes de la pile plate : « ${v} »`);
+  }
   return e;
 }
 
