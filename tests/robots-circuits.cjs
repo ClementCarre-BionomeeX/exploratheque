@@ -46,6 +46,25 @@ async function gestes(p, id) {
     const v = await p.textContent('.multimetre b');
     if (!/^4,[0-9]+ V$/.test(v)) e.push(`multimètre aux bornes de la pile plate : « ${v} »`);
   }
+  if (id === 'composants') {
+    await p.evaluate(() => localStorage.clear());
+    await aller(0);
+    for (const c of await p.$$('.carte-elec')) await c.click();
+    if (!(await p.evaluate(() => 'fiches' in window.livre.reussites()))) e.push('fiches : les lire toutes ne réussit pas');
+    await aller(2);
+    for (let k = 0; k < 5; k++) { await p.evaluate(() => { window.livre.app.anneaux.bonne(); window.livre.app.anneaux.nouvelle(); }); }
+    if (!(await p.evaluate(() => 'anneaux' in window.livre.reussites()))) e.push('anneaux : 5 bonnes réponses ne donnent pas la médaille');
+    await aller(3);
+    await p.click('.texte button[data-action=brancher]'); await p.waitForTimeout(200);
+    if (!(await p.evaluate(() => window.livre.app.bac.trouver('led')[0].grillee))) e.push('LED sans résistance sur 9 V : ne grille pas');
+    await aller(4);
+    await p.click('.texte button[data-action=mesurer]');
+    const t = await p.textContent('.multimetre b');
+    if (!/^1[0-9](,[0-9])? mA$/.test(t)) e.push(`LED + 470 Ω sur 9 V : courant affiché « ${t} »`);
+    await aller(8);
+    for (let k = 0; k < 8; k++) await p.evaluate(() => window.livre.app.quiz.repondreJuste());
+    if (!(await p.evaluate(() => 'quiz' in window.livre.reussites()))) e.push('quiz : 8 bonnes réponses ne réussissent pas');
+  }
   return e;
 }
 
