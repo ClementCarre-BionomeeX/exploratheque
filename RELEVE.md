@@ -60,3 +60,6 @@ Serveur de test local : cd ~/exploratheque && python3 -m http.server 8790 --bind
 - [x] Licences LGPL-3.0 / CC BY-SA 4.0 (site + atelier-chimie), credits.html.
 - Fiches imprimées hors site : ~/Documents/fiches-animaux (ghora-bananho), copie dans hors-site/ (ignoré par git).
 - forme-des : livre « La forme des dés » (rayon dés) — Platon (4/6/8/12/20), faces identiques (tous les pairs, D10, D30), dés longs imprimés (~/Documents/des-longs).
+
+## 12/12 — fin de journée : tout est fusionné et en ligne
+Atelier des machines (blocs), rayon Robots (25 livres), rayon Créer et raconter (22 livres : droits, BD, histoire, mythes, méthodes), La forme des dés. Aucun chantier en cours. Questions ouvertes : QUESTIONS.md de chaque rayon.
