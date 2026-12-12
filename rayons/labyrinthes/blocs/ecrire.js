@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Écrire un programme à blocs en JavaScript court, et obtenir le JSON de Blockly.
 // Sert à fabriquer les programmes des méthodes (programmes/fabriquer.mjs) et les petits
 // programmes des « Montre-moi » du livre. Pas besoin de Blockly : c'est seulement des données.

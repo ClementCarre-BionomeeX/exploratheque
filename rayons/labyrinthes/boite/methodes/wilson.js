@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le promeneur qui efface ses boucles (Wilson) :
 // le labyrinthe commence avec une seule case (A1), marquée « visitée ».
 // Un promeneur part de la première case PAS encore dans le labyrinthe (en lisant la grille ligne par ligne)

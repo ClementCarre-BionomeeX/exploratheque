@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie les données, les calculs et les nombres écrits dans les livres de la planche « Les abysses ».
 // usage : node tests/vivant-abysses-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 //

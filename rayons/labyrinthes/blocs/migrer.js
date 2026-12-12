@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les programmes gardés avant la refonte du 09/12 utilisent les anciens blocs (des cases, listes et
 // conditions emboîtées dans de petits trous). On essaie de les traduire dans les nouveaux blocs-lignes.
 //

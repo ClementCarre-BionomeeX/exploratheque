@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le tableau des 118 éléments : comprendre sa forme, puis le colorier propriété par propriété.
 import { el } from '../../../commun/outils.js';
 import { chargerElements, tableauPeriodique, PROPRIETES, legende, texteValeur, adresseFiche } from '../atomes.js';

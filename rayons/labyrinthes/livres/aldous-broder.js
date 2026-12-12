@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La promenade au hasard (Aldous-Broder) : on se promène au hasard, on ne casse que pour entrer dans une case nouvelle.
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode from '../boite/methodes/aldous-broder.js';

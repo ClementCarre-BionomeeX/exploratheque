@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Outils partagés par les livres de la planche « Champignons ».
 // Règle de la planche : partout où l'on montre des champignons, on rappelle qu'on n'y goûte jamais.
 import { el } from '../../../commun/outils.js';

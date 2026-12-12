@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Petits outils communs aux « labyrinthes bizarres » (Hilbert, fractal, tressé, à un seul chemin).
 //
 //   labyrintheParfait(c, l, graine)   un labyrinthe parfait (fil d'Ariane), toujours le même pour une graine

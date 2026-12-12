@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie les faits, la clé, les calculs et chaque nombre écrit dans les livres de la planche Insectes (rayon Vivant).
 // usage : node tests/vivant-insectes-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 import { readFileSync, readdirSync } from 'node:fs';

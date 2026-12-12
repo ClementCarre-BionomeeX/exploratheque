@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Rayon Robots : l'électricité, les composants, les moteurs, les capteurs, et comment faire bouger un robot.
 export default {
   id: 'robots',

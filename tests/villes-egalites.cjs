@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Aucun message de refus ne doit comparer deux nombres écrits pareil (« G a 9,6… mais F a seulement 9,6 »).
 // Joue la page « À toi » du chemin le plus court en touchant toutes les villes à chaque étape,
 // et vérifie chaque message « Pas encore ».

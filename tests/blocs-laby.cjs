@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Atelier à blocs (rayon Labyrinthes) : programmes officiels, lecture, pas à pas, défis, « Voir en blocs »,
 // et les gestes à la tablette : glisser un bloc de la réserve, toucher pour poser, zoom − +, replier.
 // usage : node tests/blocs-laby.cjs http://127.0.0.1:8798 [dossier captures]

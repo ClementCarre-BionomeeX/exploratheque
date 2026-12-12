@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Parcourt toutes les pages des livres du rayon Labyrinthes, clique sur chaque « Montre-moi »,
 // et relève les erreurs console. Captures dans le dossier donné.
 // usage : node tests/lab-pages.cjs <base http://127.0.0.1:8792> <dossier captures> [ids séparés par des virgules]

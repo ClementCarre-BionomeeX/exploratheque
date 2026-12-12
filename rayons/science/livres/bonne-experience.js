@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre : « Une expérience honnête » — témoin, une seule chose qui change, tirage au sort, assez de plantes, aveugle, placebo.
 import { monterJardin, cm } from '../methode/jardin-ui.js';
 import { ENGRAIS, EFFETS, ASSEZ, repeter, tremblement, REGLAGES_HONNETES } from '../methode/jardin.js';

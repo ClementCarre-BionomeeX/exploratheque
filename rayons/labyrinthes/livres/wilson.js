@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le promeneur qui efface ses boucles (Wilson) : un promeneur au hasard cherche le labyrinthe,
 // efface ses boucles en chemin, et son chemin entre dans le labyrinthe par une seule porte.
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';

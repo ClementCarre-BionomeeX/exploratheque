@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les calculs du rayon Villes, sans rien dessiner (utilisables aussi par les tests sous Node).
 //
 // Une ville : { x, y } (en km, sur les points de la grille ; un carrefour peut être entre deux).

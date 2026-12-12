@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'interprète de l'atelier à blocs : fait tourner un programme (le JSON de Blockly) PAS À PAS
 // sur un Plateau (voir boite/modele.js). Il n'a pas besoin de Blockly : il lit seulement les données.
 //

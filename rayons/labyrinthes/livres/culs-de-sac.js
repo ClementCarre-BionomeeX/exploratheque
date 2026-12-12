@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Sortir du labyrinthe, livre 4 : boucher les culs-de-sac jusqu'à ce qu'il ne reste que le chemin.
 import { livreChemins, lien } from '../chemins/vue.js';
 import { scene } from '../chemins/labyrinthes.js';

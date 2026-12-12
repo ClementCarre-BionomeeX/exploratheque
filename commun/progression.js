@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Progression sauvegardée dans le navigateur (localStorage).
 // Rien ne part sur Internet : tout reste sur la tablette ou l'ordinateur.
 

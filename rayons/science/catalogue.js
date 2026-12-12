@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Rayon « Faire de la science » : comment on découvre, comment on se trompe, comment on se corrige.
 export default {
   id: 'science',

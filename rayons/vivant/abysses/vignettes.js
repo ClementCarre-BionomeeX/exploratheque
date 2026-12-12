@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // FICHIER FABRIQUÉ par rayons/vivant/telecharger-vignettes.py (liste : rayons/vivant/vignettes-liste.json) — ne pas modifier à la main.
 // Petites photos libres (Wikimedia Commons) à poser à côté des noms d'êtres vivants ; à afficher avec commun/vignette.js.
 export const VIGNETTES = {

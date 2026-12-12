@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Parcourt chaque page des livres de la planche Histoire (rayon « Faire de la science ») : clique chaque « Montre-moi »,
 // les boutons de l'appli, les cartes, et relève les erreurs de la console et les débordements en largeur.
 // Vérifie aussi que chaque « Montre-moi » fait réagir le texte (un bloc data-quand apparaît, ou l'appli change).

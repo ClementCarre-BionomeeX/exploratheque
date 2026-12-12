@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Parcourt chaque page des 7 livres de la planche « Champignons » (rayon Vivant), à 3 tailles d'écran :
 // clique chaque « Montre-moi », les boutons de l'appli, fait glisser le doigt sur les dessins (filaments, règle…),
 // vérifie qu'il y a un rappel de sécurité visible, et relève les erreurs de la console.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La courbe de Hilbert : un seul couloir qui passe par toutes les cases d'une grille 2ⁿ × 2ⁿ.
 //
 // Niveau 0 : une case. Niveau n : quatre copies du niveau n − 1 dans les quatre quarts,

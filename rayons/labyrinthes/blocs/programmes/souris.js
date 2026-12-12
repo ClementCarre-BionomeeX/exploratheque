@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les programmes tout prêts du mode « 🐭 Sortir » (la souris cherche le fromage), écrits en JavaScript court.
 // Ils sont fabriqués en JSON de Blockly au moment de les charger (programme() de ecrire.js) : pas de fichier .json.
 // Les tests (tests/blocs-laby.cjs, partie souris) vérifient ce que dit chaque explication :

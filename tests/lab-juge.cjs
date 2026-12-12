@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Prouve le juge de « À toi de jouer » (rayon Labyrinthes), en cliquant comme un enfant :
 //  (a) une partie juste est validée ;
 //  (b) une erreur défaite tout de suite (↶ Annuler, ou re-toucher le mur) n'est pas signalée ;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre 1 : compter les chances avec un paquet de 52 cartes.
 import { el, simplifier } from '../../../commun/outils.js';
 import { CONDITIONS as C, MOTS, mot, calcul, brute, simple, tirerUne, pourcent } from '../jeu.js';

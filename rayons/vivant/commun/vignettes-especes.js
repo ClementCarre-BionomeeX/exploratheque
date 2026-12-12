@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vignettes des espèces des fiches (photo de especes.json) et des vignettes de « Tout le vivant » (commun/vignettes.js),
 // à poser à côté des noms dans les textes. Un id inconnu ne donne rien (pas d'erreur).
 import { vignette, vignettes } from '../../../commun/vignette.js';

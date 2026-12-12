@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Sortir du labyrinthe, livre 2 : la main sur le mur (et le Pledge, qui ajoute un compteur de virages).
 import { livreChemins, lien } from '../chemins/vue.js';
 import { scene, tresse } from '../chemins/labyrinthes.js';

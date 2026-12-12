@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le secret des labyrinthes parfaits : deux règles (tout relié, pas de boucle) et le compteur magique.
 import { hasardGraine } from '../../../commun/outils.js';
 import { livreMethode } from '../boite/livre-methode.js';

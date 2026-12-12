@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie les sources, les calculs et chaque nombre écrit dans les livres de la planche Histoire (rayon « Faire de la science »).
 // usage : node tests/science-histoire-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 import { readFileSync, readdirSync, existsSync } from 'node:fs';

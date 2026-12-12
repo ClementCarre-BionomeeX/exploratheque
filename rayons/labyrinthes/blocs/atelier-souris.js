@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le mode « 🐭 Sortir » de l'atelier à blocs : un labyrinthe tout fait, la souris à l'entrée 🏠, le fromage 🧀
 // à la sortie, et un programme (en blocs de la souris) qui doit la faire sortir.
 //

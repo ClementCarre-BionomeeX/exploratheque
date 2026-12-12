@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le labyrinthe à un seul chemin (unicursal) : on DOUBLE un labyrinthe parfait.
 // Chaque case du modèle devient 4 petites cases (2 × 2). Chaque couloir du modèle devient deux voies,
 // une de chaque côté, comme si on marchait en touchant le mur de droite, puis celui de gauche au retour.

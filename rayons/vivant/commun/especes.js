@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les espèces du rayon Vivant (lues dans rayons/vivant/donnees/especes.json) et de petits outils d'affichage.
 import { el, nombre } from '../../../commun/outils.js';
 import { NOEUDS, chemin, ancetreCommun } from './arbre.js';

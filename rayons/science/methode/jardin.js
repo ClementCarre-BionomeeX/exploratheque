@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La simulation des plantes du livre « Une expérience honnête » (module pur, utilisé aussi par les tests).
 //
 // Chaque pot a une plante. En 4 semaines, elle grandit de :

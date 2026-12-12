@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie les chercheurs de sortie (rayon Labyrinthes, planche « Sortir du labyrinthe ») et les phrases des livres.
 // usage : node tests/lab-chemins-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 import * as C from '../rayons/labyrinthes/chemins/chercheurs.js';

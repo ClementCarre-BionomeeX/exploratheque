@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les arbres de décision (clés de détermination) : la clé du livre, les clés fabriquées par l'enfant, et le dessin.
 // Un nœud : { question, oui, non } ; une feuille : { animaux: [ids] } (clé de l'enfant) ou { groupe } (clé du livre).
 import { svg, PHOTOS } from './insectes.js';

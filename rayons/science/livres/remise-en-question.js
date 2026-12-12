@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Les savants qui avaient tort » : sept enquêtes historiques. Pour chacune, l'enfant reçoit les indices
 // qu'avaient les savants, parie, puis voit ce qui s'est passé (une petite expérience à faire) et dit
 // « qu'est-ce qui a fait changer d'avis ? ». Tous les faits viennent de rayons/science/histoire/donnees/faits.json.

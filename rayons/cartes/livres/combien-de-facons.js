@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre 5 : combien de façons de ranger des cartes ? Jusqu'à 52 ! (avec des BigInt).
 import { el, melanger, nombre } from '../../../commun/outils.js';
 import { PAQUET, MOTS, mot, brute, simple, calcul, factorielle, grandEntier } from '../jeu.js';

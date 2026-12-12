@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les « labyrinthes bizarres » : automate, hilbert, fractal, tresse, unicursal.
 //  (1) chaque page, chaque « Montre-moi », aux 3 tailles : aucune erreur console ;
 //  (2) les fabrications ont bien les propriétés annoncées, sur plusieurs tailles et graines ;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Quand l'intuition se trompe » : chaque casse-tête = parier → tester → expliquer → pourquoi notre cerveau se trompe.
 // Lourd et léger, l'expérience de pensée de Galilée, la feuille et le livre, la ficelle autour de la Terre,
 // les scarabées dorés (taux de base), les champions du premier tour (retour vers la moyenne).

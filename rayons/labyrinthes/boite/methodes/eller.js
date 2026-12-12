@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Ligne par ligne (Eller) : on fabrique le labyrinthe une ligne à la fois, avec des FAMILLES (couleurs).
 // Pour chaque ligne, de haut en bas :
 //   0. les cases sans couleur reçoivent chacune une couleur nouvelle (automatique en arrivant sur la ligne) ;

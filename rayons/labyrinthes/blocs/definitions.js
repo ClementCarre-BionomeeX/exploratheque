@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les blocs de l'atelier à blocs (labyrinthes) : leurs formes, en français, pour Blockly.
 // Données pures (pas besoin de Blockly pour lire ce fichier) : l'interprète s'en sert aussi.
 //

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Atelier libre : tous les outils de la boîte, pour inventer ses propres méthodes.
 import { creerAtelier } from '../boite/atelier.js';
 

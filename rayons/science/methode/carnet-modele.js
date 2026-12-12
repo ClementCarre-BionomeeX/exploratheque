@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le carnet d'expériences : le modèle d'une expérience, les six idées, la vérification, les données du graphique.
 // Module pur (sans page), utilisé aussi par les tests.
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La promenade au hasard (Aldous-Broder) : on se promène au hasard (dé des directions, on relance si c'est le bord).
 //   - si la case où l'on arrive n'est pas encore visitée : on casse le mur, on y entre, on la marque (geste « avancer ») ;
 //   - si elle est déjà visitée : on y va SANS casser de mur (geste « aller »).

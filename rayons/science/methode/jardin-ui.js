@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'appli de « Une expérience honnête » : les réglages, l'étagère de pots, les résultats, « refaire 100 fois », le juge.
 import { el, nombre } from '../../../commun/outils.js';
 import { poserAxe, titreAxe, aideLecture, phraseLecture } from '../../graphiques/lecture.js';

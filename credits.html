@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crédits et licences — L'Exploratheque</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
+  <link rel="stylesheet" href="commun/style.css">
+  <style>
+    .page-credits { max-width: 820px; margin: 0 auto; padding: 1.5em 16px 3em; background: var(--papier); min-height: 100vh; }
+    .page-credits h1 { color: var(--bois-fonce); }
+    .page-credits h2 { color: var(--bois-fonce); margin-top: 1.4em; }
+    .page-credits li { margin: .3em 0; }
+    .page-credits code { word-break: break-all; }
+  </style>
+</head>
+<body>
+  <main class="page-credits">
+    <p><a class="bouton" href="./">📚 Retour à la bibliothèque</a></p>
+    <h1>Crédits et licences</h1>
+    <p>L'Exploratheque est un site libre : tu peux le copier, l'étudier, le modifier et le partager, en respectant les licences ci-dessous. Le code source est sur
+      <a href="https://github.com/ClementCarre-BionomeeX/exploratheque">GitHub</a>.</p>
+
+    <h2>Le code</h2>
+    <p>Le code (fichiers JavaScript, CSS et HTML écrits pour ce site) est sous licence
+      <b>GNU LGPL version 3 ou plus récente</b> (<code>LGPL-3.0-or-later</code>) : voir les fichiers
+      <a href="LICENSE">LICENSE</a> (LGPL) et <a href="COPYING">COPYING</a> (GPL, à laquelle la LGPL renvoie).</p>
+
+    <h2>Les textes et les dessins</h2>
+    <p>Les textes des livres, les dessins, les schémas et les données mises en forme pour ce site sont sous licence
+      <b>Creative Commons Attribution – Partage dans les mêmes conditions 4.0</b> (<code>CC BY-SA 4.0</code>) : voir
+      <a href="LICENSE-CONTENU">LICENSE-CONTENU</a>. Tu peux les réutiliser en citant « L'Exploratheque » et en partageant sous la même licence.</p>
+
+    <h2>Les photos</h2>
+    <p>Les photos viennent de <a href="https://commons.wikimedia.org/">Wikimedia Commons</a> et gardent <b>leur propre licence</b>
+      (domaine public, CC BY, CC BY-SA…). L'auteur et la licence sont écrits sous chaque photo dans les livres, et rassemblés dans ces listes :</p>
+    <ul id="credits-photos"></ul>
+
+    <h2>Les sources des chiffres et des faits</h2>
+    <p>Les chiffres et les faits viennent de sources téléchargées et citées (PubChem, Wikipédia, Wikidata, GBIF, articles scientifiques…). Chaque rayon les liste :</p>
+    <ul id="sources"></ul>
+    <p>Les extraits de Wikipédia et de Wikidata sont sous licence CC BY-SA, comme les textes de ce site.</p>
+
+    <h2>Ce qui vient d'ailleurs</h2>
+    <ul>
+      <li><b>Blockly</b> (les blocs des ateliers), par Google et ses contributeurs — licence <code>Apache-2.0</code>, copié dans <code>vendor/blockly</code>.</li>
+      <li><b>Polices Baloo 2 et Nunito</b> — licence <code>SIL Open Font License 1.1</code>, copiées dans <code>vendor/polices</code>.</li>
+      <li><b>Playwright</b> (seulement pour les tests automatiques, pas dans le site) — licence <code>Apache-2.0</code>.</li>
+      <li><b>L'Atelier de chimie</b> (gros livre du rayon Atomes) — même licence (LGPL-3.0 et CC BY-SA 4.0), publiée aussi sur
+        <a href="https://github.com/ClementCarre-BionomeeX/atelier-chimie">son propre dépôt</a>.</li>
+    </ul>
+  </main>
+  <script type="module">
+    // Listes de crédits : liens vers les fichiers du dépôt (affichés joliment par GitHub)
+    const depot = 'https://github.com/ClementCarre-BionomeeX/exploratheque/blob/main/';
+    const photos = [
+      ['Labyrinthes', 'rayons/labyrinthes/images/CREDITS.md'],
+      ['Atomes', 'rayons/atomes/images/CREDITS.md'],
+      ['Le vivant : tout le vivant', 'rayons/vivant/commun/images/CREDITS.md'],
+      ['Le vivant : abysses', 'rayons/vivant/abysses/images/CREDITS.md'],
+      ['Le vivant : insectes', 'rayons/vivant/insectes/images/CREDITS.md'],
+      ['Le vivant : champignons', 'rayons/vivant/champignons/images/CREDITS.md'],
+      ['Faire de la science : la méthode', 'rayons/science/methode/images/CREDITS.md'],
+      ['Faire de la science : modèles', 'rayons/science/modeles/images/CREDITS.md'],
+      ['Faire de la science : changer d\'avis', 'rayons/science/histoire/images/CREDITS.md'],
+    ];
+    const sources = [
+      ['Atomes', 'rayons/atomes/donnees/SOURCES.md'],
+      ['Le vivant (fiches espèces)', 'rayons/vivant/donnees/SOURCES.md'],
+      ['Le vivant : abysses', 'rayons/vivant/abysses/donnees/SOURCES.md'],
+      ['Le vivant : insectes', 'rayons/vivant/insectes/donnees/SOURCES.md'],
+      ['Le vivant : champignons', 'rayons/vivant/champignons/donnees/SOURCES.md'],
+      ['Faire de la science : la méthode', 'rayons/science/methode/donnees/SOURCES.md'],
+      ['Faire de la science : modèles', 'rayons/science/modeles/donnees/SOURCES.md'],
+      ['Faire de la science : changer d\'avis', 'rayons/science/histoire/donnees/SOURCES.md'],
+    ];
+    const remplir = (id, l) => { document.getElementById(id).innerHTML = l.map(([n, p]) => `<li><a href="${depot}${p}">${n}</a></li>`).join(''); };
+    remplir('credits-photos', photos);
+    remplir('sources', sources);
+  </script>
+</body>
+</html>

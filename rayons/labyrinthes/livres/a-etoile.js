@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Sortir du labyrinthe, livre 6 : A*, l'onde avec une boussole. Et le glouton pressé.
 import { livreChemins, lien } from '../chemins/vue.js';
 import { scene } from '../chemins/labyrinthes.js';

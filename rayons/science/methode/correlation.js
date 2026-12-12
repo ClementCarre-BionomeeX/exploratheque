@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les données inventées du livre « Ensemble ne veut pas dire "à cause de" » (module pur, utilisé aussi par les tests).
 // Toutes ces données sont SIMULÉES (fabriquées avec du hasard), et le livre le dit : ce ne sont pas des mesures d'une vraie ville.
 import { hasardGraine } from '../../../commun/outils.js';

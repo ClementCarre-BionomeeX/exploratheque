@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Fabrique les programmes des méthodes (<id>.json) et la liste index.js depuis sources.js.
 // usage : node rayons/labyrinthes/blocs/programmes/fabriquer.mjs
 // Vérifie au passage que chaque programme fait un labyrinthe parfait (plusieurs hasards, plusieurs tailles).

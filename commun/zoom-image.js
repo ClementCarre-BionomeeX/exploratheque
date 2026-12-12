@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Agrandir une image : toucher une photo l'ouvre en grand (avec son crédit) ;
 // toucher à nouveau (l'image ou le fond) ou Échap la referme.
 // Marche sur toutes les pages : un seul écouteur sur le document.

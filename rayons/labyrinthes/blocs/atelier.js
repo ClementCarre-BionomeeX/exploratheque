@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'atelier à blocs : l'espace Blockly + le plateau + les commandes (Lecture, Pas à pas, vitesse, taille).
 //
 //   const a = await creerAtelierBlocs({ livre, sauvegarde: 'programme' });

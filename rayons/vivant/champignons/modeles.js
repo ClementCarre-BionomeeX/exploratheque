@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les calculs des jeux de la planche « Champignons » (sans dessin : testés par tests/vivant-champignons-check.mjs).
 import { hasardGraine } from '../../../commun/outils.js';
 export { hasardGraine };

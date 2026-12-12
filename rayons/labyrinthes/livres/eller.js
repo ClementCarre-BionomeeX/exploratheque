@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Ligne par ligne (Eller) : des familles de couleurs, une ligne à la fois ; jamais deux portes dans la même famille,
 // et chaque famille descend au moins une fois.
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';

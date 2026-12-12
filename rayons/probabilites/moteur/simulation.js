@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // =====================================================================
 //  Widget de simulation : « le résultat exact » contre « les vrais lancers »
 // =====================================================================

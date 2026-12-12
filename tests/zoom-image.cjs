@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie la fenêtre « image agrandie » : on touche une photo, elle s'ouvre avec son crédit ; on retouche, elle se ferme ; Échap aussi.
 // usage : node tests/zoom-image.cjs http://127.0.0.1:8790
 const { chromium } = require('playwright');

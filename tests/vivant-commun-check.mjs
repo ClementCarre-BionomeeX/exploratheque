@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Rayon Vivant, planche « Tout le vivant » : vérifie les données et les nombres écrits dans les livres.
 //   - especes.json : chaque chiffre (taille, profondeur, poids, surface) se retrouve dans sa citation, chaque nombre d'un fait aussi ;
 //     chaque citation est bien dans le fichier brut téléchargé ; chaque photo existe et a un crédit ;

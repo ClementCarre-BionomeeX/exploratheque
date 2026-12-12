@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Outils partagés de la planche Histoire (rayon « Faire de la science ») :
 // les faits sourcés (donnees/faits.json), les photos (donnees/photos.json), une photo créditée, une source cliquable,
 // une petite appli à cases (titre, corps, message), des cartes à trier, une frise.

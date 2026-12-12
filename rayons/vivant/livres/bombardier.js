@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Le scarabée bombardier » : la réaction (hydroquinone + eau oxygénée, enzymes), ~100 °C, ~500 impulsions par seconde.
 import { el, nombre } from '../../../commun/outils.js';
 import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';

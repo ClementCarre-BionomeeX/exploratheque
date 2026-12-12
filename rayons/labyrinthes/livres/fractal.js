@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le labyrinthe fractal : un petit labyrinthe parfait recopié dans chacune de ses propres cases,
 // avec une seule porte entre deux blocs là où il a un passage.
 import { hasardGraine } from '../../../commun/outils.js';

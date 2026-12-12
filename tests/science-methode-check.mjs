@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie la planche « La méthode » du rayon Faire de la science : les faits sourcés, les images créditées,
 // les machines à règle, les simulations (graines fixes) et chaque nombre écrit dans les textes des quatre livres.
 // usage : node tests/science-methode-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
