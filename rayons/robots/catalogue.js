@@ -12,7 +12,7 @@ export default {
       { id: 'tension-courant', titre: 'Pousser et couler : tension et courant', couleur: '#8a5a0a' },
       { id: 'composants', titre: 'La boîte des composants', couleur: '#7a5a1a' },
       { id: 'lire-schema', titre: 'Lire un schéma', couleur: '#6f501a' },
-      { id: 'labo-circuits', titre: 'Le labo des circuits', couleur: '#6a4a0a', gros: true, icone: '🔌', bientot: true },
+      { id: 'labo-circuits', titre: 'Le labo des circuits', couleur: '#6a4a0a', gros: true, icone: '🔌' },
     ] },
     { titre: '⚙️ Faire bouger', livres: [
       { id: 'electroaimant', titre: 'L\'aimant qu\'on allume', couleur: '#3a5a7a', bientot: true },

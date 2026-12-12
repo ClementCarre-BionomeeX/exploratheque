@@ -82,6 +82,25 @@ async function gestes(p, id) {
     });
     if (!(await p.evaluate(() => 'construire' in window.livre.reussites()))) e.push('construire : le circuit du schéma n\'est pas reconnu');
   }
+  if (id === 'labo-circuits') {
+    await p.evaluate(() => localStorage.clear());
+    await aller(1);
+    const reussi = (d) => p.evaluate((x) => x in window.livre.reussites(), d);
+    // la LED avec sa résistance (plan tout prêt du rayon)
+    await p.evaluate(async () => { const { PLANS } = await import('./rayons/robots/circuits/plans.js'); window.livre.app.labo.choisir('led'); const b = window.livre.app.bac; for (const x of PLANS.led) b.poser(x); });
+    if (!(await reussi('led'))) e.push('défi LED : LED + 470 Ω sur 9 V non reconnu');
+    // le va-et-vient : on pose le plan, puis on touche les inverseurs
+    await p.evaluate(async () => { const { PLANS } = await import('./rayons/robots/circuits/plans.js'); window.livre.app.labo.choisir('escalier'); const b = window.livre.app.bac; for (const x of PLANS.vaEtVient) b.poser(x); const [i, j] = b.trouver('inverseur'); b.toucherPiece(i.id); b.toucherPiece(j.id); b.toucherPiece(i.id); });
+    if (!(await reussi('escalier'))) e.push('défi va-et-vient : non reconnu');
+    // 3 V : deux piles rondes à la file, mesurées à vide
+    await p.evaluate(() => { window.livre.app.labo.choisir('trois-volts'); const b = window.livre.app.bac; b.poser({ type: 'pile', pile: 'aa', de: [1, 0], vers: [2, 0] }); b.poser({ type: 'pile', pile: 'aa', de: [2, 0], vers: [3, 0] }); b.mesurerV([1, 0], [3, 0]); });
+    if (!(await reussi('trois-volts'))) e.push('défi 3 V : la mesure de deux piles rondes n\'est pas reconnue');
+    // deux lampes en série ne doivent PAS réussir « deux lampes qui brillent fort »
+    await p.evaluate(async () => { const { PLANS } = await import('./rayons/robots/circuits/plans.js'); window.livre.app.labo.choisir('deux-fort'); const b = window.livre.app.bac; for (const x of PLANS.serie) b.poser(x); });
+    if (await reussi('deux-fort')) e.push('défi deux lampes fortes : réussi à tort avec deux lampes en série');
+    await p.evaluate(async () => { const { PLANS } = await import('./rayons/robots/circuits/plans.js'); window.livre.app.labo.choisir('deux-fort'); const b = window.livre.app.bac; for (const x of PLANS.parallele) b.poser(x); });
+    if (!(await reussi('deux-fort'))) e.push('défi deux lampes fortes : le parallèle n\'est pas reconnu');
+  }
   return e;
 }
 
