@@ -15,7 +15,7 @@ export default {
       { id: 'labo-circuits', titre: 'Le labo des circuits', couleur: '#6a4a0a', gros: true, icone: '🔌', bientot: true },
     ] },
     { titre: '⚙️ Faire bouger', livres: [
-      { id: 'electroaimant', titre: 'L\'aimant qu\'on allume', couleur: '#3a5a7a', bientot: true },
+      { id: 'electroaimant', titre: 'L\'aimant qu\'on allume', couleur: '#3a5a7a' },
       { id: 'moteur', titre: 'Comment tourne un moteur', couleur: '#2f4f6f', icone: '⚙️', bientot: true },
       { id: 'vitesse-sens', titre: 'Plus vite, moins vite, à l\'envers', couleur: '#36566f', bientot: true },
       { id: 'actionneurs', titre: 'Les muscles des robots', couleur: '#40607f', bientot: true },

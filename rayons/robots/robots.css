@@ -1,3 +1,58 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
 /* Styles du rayon Robots. Chaque planche ajoute sa section. */
 :root { --rayon-robots: #b07a12; }
+
+/* ===== Planches MOTEURS (Faire bouger, À fabriquer) — début ===== */
+.corps-rob { display: flex; flex-direction: column; gap: .6em; }
+.source-rob { font-size: .78em; font-weight: 700; text-decoration: none; vertical-align: super; }
+.q-rob { background: var(--papier); border-radius: 10px; padding: .45em .7em; }
+.grands-rob { display: flex; flex-wrap: wrap; gap: .4em; }
+.grands-rob > div { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .25em .6em; font-size: .85em; color: var(--encre-douce); font-weight: 700; display: flex; flex-direction: column; }
+.grands-rob b { font-family: var(--police-titre); font-size: 1.35em; color: var(--encre); }
+.figure-rob { margin: .2em 0; background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .4em; }
+.figure-rob img { max-width: 100%; max-height: 240px; display: block; margin: 0 auto; cursor: zoom-in; }
+.figure-rob figcaption { font-size: .88em; margin-top: .3em; }
+.figure-rob small { display: block; color: var(--encre-douce); font-size: .8em; }
+.figures-rob { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .5em; }
+.securite-rob { background: var(--attention-doux); border: 2px solid var(--attention); border-radius: 10px; padding: .45em .7em; margin: .5em 0; }
+.essai-rob { background: var(--bon-doux); border: 2px dashed var(--bon); border-radius: 10px; padding: .45em .7em; margin: .5em 0; }
+.dessin-rob { width: 100%; height: auto; display: block; max-width: 560px; margin: 0 auto; background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); touch-action: manipulation; }
+.marque-schema { font-size: 11px; font-style: italic; fill: #9a8f80; }
+.fil-rob { fill: none; stroke: #8a5a33; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.fil-rob.courant { stroke: #d07a00; stroke-dasharray: 8 6; animation: courant-rob .6s linear infinite; }
+.fil-rob.courant.envers { animation-direction: reverse; }
+@keyframes courant-rob { to { stroke-dashoffset: -14; } }
+@media (prefers-reduced-motion: reduce) { .fil-rob.courant { animation: none; } }
+.symbole-rob line.plus, .symbole-rob line.moins { stroke: var(--encre); stroke-width: 3; }
+.symbole-rob .signe { font-size: 13px; font-weight: 800; fill: var(--encre); }
+.symbole-rob .corps-symbole { fill: #fff; stroke: var(--encre); stroke-width: 2.5; }
+.symbole-rob .lettre-symbole { font-size: 17px; font-weight: 800; fill: var(--encre); }
+.etiq-symbole, .etiq-rob { font-size: 12px; font-weight: 800; fill: var(--encre); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.etiq-rob.petit { font-size: 10px; }
+.fer-rob { fill: #8d96a0; stroke: #4a525a; stroke-width: 1.5; }
+.bois-rob { fill: #c9955c; stroke: #7a5230; stroke-width: 1.5; }
+.plastique-rob { fill: #6fc2a0; stroke: #2e7a5a; stroke-width: 1.5; }
+.nord-rob { fill: #d0453a; } .sud-rob { fill: #3d6fb5; }
+.cuivre-rob { fill: none; stroke: #c27a2e; stroke-width: 3; }
+.etapes-rob { list-style: none; padding: 0; margin: 0; counter-reset: etape; display: flex; flex-direction: column; gap: .35em; }
+.etapes-rob li { display: flex; gap: .6em; align-items: flex-start; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .35em .5em; counter-increment: etape; }
+.etapes-rob li > div::before { content: counter(etape) ". "; font-weight: 800; }
+.etapes-rob li.fait { background: var(--bon-doux); border-color: var(--bon); }
+.coche-rob { min-width: 44px; min-height: 44px; font-size: 1.2em; padding: 0; color: transparent; }
+.coche-rob[aria-pressed="true"] { color: #fff; background: var(--bon); border-color: #1d5c39; }
+.carte-rob { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .5em .7em; }
+.cartes-rob { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .5em; }
+.cartes-rob .carte-rob b { display: block; font-family: var(--police-titre); font-size: 1.1em; }
+.icone-rob { font-size: 1.8em; line-height: 1; }
+.curseur-rob { display: grid; grid-template-columns: auto 1fr auto; gap: .5em; align-items: center; }
+.curseur-rob input[type=range] { width: 100%; min-height: 36px; }
+.table-rob { border-collapse: collapse; width: 100%; background: #fff; font-size: .92em; }
+.table-rob th, .table-rob td { border: 1px solid var(--trait); padding: .2em .4em; text-align: center; }
+.table-rob tr.vue td { background: var(--accent-doux); }
+.table-rob td.court-circuit { color: var(--erreur); font-weight: 800; }
+.table-rob td.avant, .table-rob td.arriere { color: var(--bon); font-weight: 800; }
+@media print {
+  body.rayon-robots .page-droite, body.rayon-robots .barre-livre, body.rayon-robots .nav-pages, body.rayon-robots .chapitres, body.rayon-robots .montre, body.rayon-robots .imprimer-rob { display: none !important; }
+  body.rayon-robots .double-page { display: block; }
+}
+/* ===== Planches MOTEURS — fin ===== */
