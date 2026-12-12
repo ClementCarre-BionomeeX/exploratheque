@@ -1,3 +1,7 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
 /* Styles du rayon Créer et raconter. Chaque planche ajoute sa section. */
 :root { --rayon-creer: #b0476f; }
+/* Bouton « 🔊 Lis-moi » (rayons/creer/lire.js) */
+.bouton-lire { float: right; margin: 0 0 .4em .6em; border-color: var(--rayon-creer); box-shadow: 0 2px 0 var(--rayon-creer); }
+/* Rayon pour les plus jeunes : texte plus grand */
+body.rayon-creer .texte { font-size: 1.12em; line-height: 1.55; }
