@@ -92,6 +92,21 @@ function petitPNG() {
     let s = await app();
     ok(s.types.filter((t) => t === 'trait').length === 1, 'le dessin au crayon n\'a pas fait de trait');
     ok(await p.evaluate(() => window.livre.app.doc.pages[0].elements[0].points.length > 5), 'le trait a trop peu de points');
+    // stylet + paume : le stylet dessine, la paume posée en même temps est ignorée, puis le doigt seul ne dessine plus
+    const paume = await p.evaluate(() => {
+      const a = window.livre.app, svg = a.feuille.querySelector('svg'), r = svg.getBoundingClientRect();
+      const nb = () => a.doc.pages[a.page].elements.length;
+      const ev = (type, id, sorte, x, y) => svg.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: sorte, clientX: r.x + x, clientY: r.y + y, isPrimary: sorte === 'pen', button: 0 }));
+      const n0 = nb();
+      ev('pointerdown', 11, 'pen', 60, 300); ev('pointerdown', 12, 'touch', 200, 400);
+      ev('pointermove', 11, 'pen', 90, 320); ev('pointermove', 12, 'touch', 230, 430); ev('pointermove', 11, 'pen', 120, 310);
+      ev('pointerup', 12, 'touch', 230, 430); ev('pointerup', 11, 'pen', 120, 310);
+      const n1 = nb();
+      ev('pointerdown', 13, 'touch', 60, 350); ev('pointermove', 13, 'touch', 100, 370); ev('pointerup', 13, 'touch', 100, 370);
+      return [n0, n1, nb(), a.doc.pages[a.page].elements.at(-1).points.length];
+    });
+    ok(paume[1] === paume[0] + 1 && paume[2] === paume[1] && paume[3] >= 3, `stylet et paume : ${paume.join(', ')}`);
+    await p.click('.bd-annuler');
     // règle : trait droit à deux points
     await outil('regle');
     [x, y] = await mm(20, 120); await p.mouse.move(x, y); await p.mouse.down(); [x, y] = await mm(90, 125); await p.mouse.move(x, y, { steps: 6 }); await p.mouse.up();
@@ -152,6 +167,7 @@ function petitPNG() {
     await outil('badge'); [x, y] = await mm(170, 280); await p.mouse.click(x, y);
     s = await app();
     for (const t of ['recitatif', 'onomatopee', 'autocollant', 'badge']) ok(s.types.includes(t), `${t} non posé`);
+    ok(await p.evaluate(() => { const e = window.livre.app.doc.pages[1].elements.find((k) => k.type === 'badge'); return /^<svg/.test(e.svg) && e.cle && e.auteur === window.livre.app.doc.auteur; }), 'le badge n\'a pas le dessin du livre des licences');
 
     // importer une image PNG locale
     const fichierPNG = path.join(os.tmpdir(), `bd-test-${process.pid}.png`);
@@ -242,6 +258,21 @@ function petitPNG() {
     await p.waitForFunction(() => window.livre && window.livre.app);
     ok(await p.evaluate(() => window.livre.app.doc.titre === 'Reçue par adresse' && window.livre.app.doc.pages[0].elements[0].texte === 'Il était une fois…'), 'BD par adresse non ouverte');
     ok((await app()).id !== idAvant, 'la BD reçue a écrasé une BD existante');
+
+    // un exemple des livres « Raconter une histoire » (s'ils sont là) : &exemple=<id>, ouvert une seule fois
+    const dossierEx = path.join(__dirname, '../rayons/creer/histoire/exemples');
+    const exemples = fs.existsSync(dossierEx) ? fs.readdirSync(dossierEx).filter((f) => f.endsWith('.json')) : [];
+    if (exemples.length) {
+      const idEx = exemples[0].replace(/\.json$/, '');
+      for (let fois = 0; fois < 2; fois++) {
+        await p.goto('about:blank');
+        await p.goto(`${base}/livre.html?l=creer/atelier-bd&exemple=${idEx}`, { waitUntil: 'networkidle' });
+        await p.waitForFunction(() => window.livre && window.livre.app);
+        ok(await p.evaluate((i) => window.livre.app.doc.source === `exemple:${i}` && !location.search.includes('exemple'), idEx), `exemple ${idEx} non ouvert`);
+      }
+      const n = await p.evaluate(async () => (await (await import('./rayons/creer/bd/stockage.js')).listeDocs()).filter((d) => d.source && d.source.startsWith('exemple:')).length);
+      ok(n === 1, `l'exemple ouvert deux fois a fait ${n} BD`);
+    }
 
     // Mes BD : les BD sont listées
     await p.click('.bd-mes');
