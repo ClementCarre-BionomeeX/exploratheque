@@ -24,6 +24,7 @@ export function appli(zone) {
     titre(t) { titre.textContent = t; },
     vider() {
       clearInterval(this.minuteur); clearTimeout(this.attente); cancelAnimationFrame(this.anim);
+      if (this.arret) { this.arret(); this.arret = null; }
       if (this.son) { try { this.son.stop(); } catch (e) { /* déjà arrêté */ } this.son = null; }
       corps.replaceChildren();
     },

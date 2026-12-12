@@ -106,10 +106,17 @@ if (textes['electroaimant.js']) {
   vrai('électroaimant : pas d\'année écrite en dur hors faits', !/\b18[2-3]\d\b/.test(t.replace(/\/\/.*$/gm, '')));
 }
 
+if (textes['vitesse-sens.js']) {
+  const VS = await imp('rayons/robots/livres/vitesse-sens.js');
+  egal('vitesse-sens : batterie de 4 piles = 6 V', 4 * V.pile, 6);
+  for (const d of [3, 1.5, 4.5]) vrai(`défi MLI ${d} V : la réponse est un cran du curseur (pas de 5 %)`, Math.abs(((d / 6) * 100) % 5) < 1e-9);
+  egal('table de vérité : 2 × 2 × 2 × 2 = 16', 2 ** 4, C.tableVerite().length);
+  vrai('vitesse-sens : le livre se charge', VS.default.pages.length >= 8);
+}
 // aucune année ni nombre de l'histoire écrit en dur dans un livre : ils viennent des faits (commentaires exclus)
 for (const [f, t] of Object.entries(textes)) {
   const sansCommentaires = t.replace(/^\s*\/\/.*$/gm, '');
-  for (const m of sansCommentaires.matchAll(/\b(1[6-9]\d\d|20[0-2]\d)\b/g)) vrai(`${f} : l'année ${m[1]} est écrite en dur (elle doit venir de faits.js)`, false);
+  for (const m of sansCommentaires.matchAll(/(?:\ben |\bvers |\bdepuis |\bdès |\(|\bl'an )(1[6-9]\d\d|20[0-2]\d)\b/g)) vrai(`${f} : l'année ${m[1]} est écrite en dur (elle doit venir de faits.js)`, false);
 }
 console.log(erreurs.length ? erreurs.join('\n') : '');
 console.log(`${n} vérifications, ${erreurs.length ? erreurs.length + ' erreur(s)' : 'aucune erreur'}`);

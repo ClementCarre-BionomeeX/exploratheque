@@ -17,7 +17,7 @@ export default {
     { titre: '⚙️ Faire bouger', livres: [
       { id: 'electroaimant', titre: 'L\'aimant qu\'on allume', couleur: '#3a5a7a' },
       { id: 'moteur', titre: 'Comment tourne un moteur', couleur: '#2f4f6f', icone: '⚙️' },
-      { id: 'vitesse-sens', titre: 'Plus vite, moins vite, à l\'envers', couleur: '#36566f', bientot: true },
+      { id: 'vitesse-sens', titre: 'Plus vite, moins vite, à l\'envers', couleur: '#36566f' },
       { id: 'actionneurs', titre: 'Les muscles des robots', couleur: '#40607f', bientot: true },
       { id: 'engrenages', titre: 'Engrenages : vite ou fort ?', couleur: '#35556f', bientot: true },
     ] },

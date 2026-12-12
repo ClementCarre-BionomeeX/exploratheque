@@ -58,4 +58,22 @@
 .lettre-aimant { font-family: var(--police-titre); font-size: 22px; font-weight: 800; fill: #fff; }
 .lettre-aimant.petit { font-size: 17px; }
 .gros-bouton-rob { min-height: 64px; font-size: 1.25rem; min-width: 10em; }
+.disque-boite { display: flex; justify-content: center; }
+.disque-rob { width: 160px; height: 160px; }
+.jauge-rob { position: relative; height: 28px; background: #eee; border: 2px solid var(--trait); border-radius: 14px; overflow: hidden; }
+.jauge-rob .zone-cible { position: absolute; left: 40%; width: 20%; top: 0; bottom: 0; background: var(--bon-doux); border-left: 2px solid var(--bon); border-right: 2px solid var(--bon); }
+.jauge-rob .aiguille-jauge { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: var(--erreur); left: 0; }
+button.appuye { background: #1d4c85; }
+.creneaux-rob { fill: none; stroke: var(--attention); stroke-width: 3; }
+.courbe-vitesse-rob { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.zone-toucher-rob { fill: transparent; cursor: pointer; }
+.inter-pont { cursor: pointer; }
+.inter-pont .fond-inter { fill: #fff; stroke: var(--trait); stroke-width: 2.5; }
+.inter-pont.ferme .fond-inter { fill: var(--accent-doux); stroke: var(--accent); }
+.inter-pont:focus-visible .fond-inter { stroke: var(--violet); stroke-width: 4; }
+.fil-rob.danger-rob { stroke: var(--erreur); stroke-width: 5; }
+.danger-texte { font-size: 16px; font-weight: 800; fill: var(--erreur); }
+.res-pont { font-weight: 800; }
+.res-pont.danger-rob { background: var(--erreur-doux); color: var(--erreur); }
+.bon-rob { background: var(--bon-doux); }
 /* ===== Planches MOTEURS — fin ===== */
