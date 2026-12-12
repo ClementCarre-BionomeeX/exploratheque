@@ -1,0 +1,49 @@
+Source : Wikipédia (en), « Differential wheeled robot », révision 1340673191 du 2026-02-27T01:18:42Z
+https://en.wikipedia.org/w/index.php?oldid=1340673191
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-12
+
+A differential wheeled robot is a mobile robot whose movement is based on two separately driven wheels placed on either side of the robot body. It can thus change its direction by varying the relative rate of rotation of its wheels and hence does not require an additional steering motion. Robots with such a drive typically have one or more caster wheels to prevent the vehicle from tilting.
+
+
+== Details ==
+
+If both the wheels are driven in the same direction and speed, the robot will go in a straight line. If both wheels are turned with equal speed in opposite directions, as is clear from the diagram shown, the robot will rotate about the central point of the axis. Otherwise, depending on the speed of rotation and its direction, the center of rotation may fall anywhere on the line defined by the two contact points of the tires. While the robot is traveling in a straight line, the center of rotation is an infinite distance from the robot. Since the direction of the robot is dependent on the rate and direction of rotation of the two driven wheels, these quantities should be sensed and controlled precisely.
+A differentially steered robot is similar to the differential gears used in automobiles in that both the wheels can have different rates of rotations, but unlike the differential gearing system, a differentially steered system will have both the wheels powered. Differential wheeled robots are used extensively in robotics, since their motion is easy to program and can be well controlled. Virtually all consumer robots on the market today use differential steering primarily for its low cost and simplicity. 
+
+
+== Kinematics of Differential Drive Robots ==
+
+The illustration on the right shows the differential drive kinematics of a mobile wheeled robot. The variables are expressed using the following notation: X and Y are the global coordinate system. Using the point midway between the wheels as the origin of the robot, one can define XB and YB as the locale body coordinate system. The orientation of the robot with respect to the global coordinate system is the angle φ. The radius of the wheels is r and the width of the vehicle b. Assuming that the wheels are at any time in contact with the ground (there is no slip), the wheels describe arcs in the plane in such a way that the vehicle always rotates around a point (referred to as ICR⁣ - instantaneous center of rotation). The ground contact speed of the left wheel vL and the right wheel vR lead to a rotation of the vehicle by the angular velocity ω. Following the definition of angular velocity, one obtains:ω⋅(R+b/2)=vRω⋅(R−b/2)=vLSolving these two equations for ω and R, while the latter is defined as the distance from ICR to the center of the robotω=(vR−vL)/bR=b/2⋅(vR+vL)/(vR−vL) Using the equation for the angular velocity, the instantaneous velocity V of the point midway between the robot's wheels is given byV=ω⋅R=vR+vL2The wheel tangential velocities can also be written asvR=r⋅ωRvL=r⋅ωL where ωR and ωL are the left and the right angular velocities of the wheels around their axes. The robot kinematics in local body coordinates can thus be written as[x˙By˙Bφ˙]=[vxBvyBω]=⏞v=rω[r2r200−rbrb][ωLωR]Using a coordinate transformation (Rotation of axes), the robot's kinematic model in global coordinates can finally be obtained[x˙y˙φ˙]=[cos⁡φ0sin⁡φ001][Vω] where V and ω are the control variables.
+
+
+=== Differential Drive Controller ===
+One might face a situation where the velocity V and the angular velocity ω are given as inputs, and the angular velocities of the left ωLand right wheels ωR are sought as control variables (see figure above). In this case, the already mentioned equation can be easily reformulated. Using the relations R=V/ω and ωR=vR/r in
+ω⋅(R+b/2)=vR one obtains the equation for the angular velocity of the right wheel ωR
+ωR=V+ω⋅b/2r
+The same procedure can be applied to the calculation of the angular velocity of the left wheel ωL
+ωL=V−ω⋅b/2r
+
+
+== Examples of differential wheeled robots ==
+Alice
+Alvik
+Armadillo, Robotican
+Big Trak
+Edison
+Giraff
+Khepera and e-puck
+Magni
+Pioneer, PeopleBot, PowerBot & PatrolBot- the ActivMedia Robotics mobile robots.
+Roomba
+RoboMow
+Sbot
+SCUTTLE An open-source payload-capable robot for hobby and university research.
+Shonkbot, a minimal-cost, Arduino-based teaching robot
+Thymio
+
+
+== References ==
+
+
+== External links ==
+A Tutorial and Elementary Trajectory Model for the Differential Steering System of Robot Wheel Actuators by G.W. Lucas at the open source Rossum Project

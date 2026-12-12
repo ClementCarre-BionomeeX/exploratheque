@@ -22,7 +22,7 @@ export default {
       { id: 'engrenages', titre: 'Engrenages : vite ou fort ?', couleur: '#35556f', bientot: true },
     ] },
     { titre: '👁️ Sentir', livres: [
-      { id: 'capteurs', titre: 'Les sens des robots', couleur: '#5a3a7a', icone: '👁️', bientot: true },
+      { id: 'capteurs', titre: 'Les sens des robots', couleur: '#5a3a7a', icone: '👁️' },
       { id: 'suiveur-ligne', titre: 'Voir une ligne noire', couleur: '#553575', bientot: true },
       { id: 'ultrason', titre: 'Voir avec des échos', couleur: '#4a2f6a', bientot: true },
       { id: 'capteurs-tablette', titre: 'Les capteurs cachés de ta tablette', couleur: '#603f80', bientot: true },

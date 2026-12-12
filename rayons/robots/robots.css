@@ -1,3 +1,70 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
 /* Styles du rayon Robots. Chaque planche ajoute sa section. */
 :root { --rayon-robots: #b07a12; }
+
+/* ===== Planches SENTIR + CERVEAU (agent cerveau) — début ===== */
+.corps-rob { display: flex; flex-direction: column; gap: .6em; }
+.source-rob { font-size: .78em; font-weight: 700; text-decoration: none; vertical-align: super; }
+.q-rob { background: var(--papier); border-radius: 10px; padding: .45em .7em; }
+.boite-pari-rob { background: #efe3fa; border: 2px solid var(--violet); border-radius: var(--rayon); padding: .5em .7em; display: flex; flex-direction: column; gap: .4em; }
+.boite-pari-rob .q-rob { background: transparent; padding: 0; font-weight: 700; }
+.pari-rob[aria-pressed="true"] { background: var(--violet); color: #fff; border-color: #4f2f80; opacity: 1; }
+.photo-rob { margin: .5em 0; background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .4em; }
+.photo-rob img { max-width: 100%; max-height: 220px; display: block; margin: 0 auto; }
+.photo-rob.petite img { max-height: 150px; }
+.photo-rob figcaption { font-size: .88em; margin-top: .3em; }
+.photo-rob .credit { display: block; color: var(--encre-douce); font-size: .78em; overflow-wrap: anywhere; }
+.photos-rob { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5em; }
+.photos-rob .photo-rob { margin: 0; }
+.encadre-rob { border-radius: var(--rayon); padding: .5em .8em; margin: .6em 0; background: #eef5ff; border-left: 5px solid var(--accent); }
+.encadre-rob.securite { background: var(--attention-doux); border-left-color: var(--attention); }
+.encadre-rob.modele { background: #f3ecfb; border-left-color: var(--violet); }
+.schema-rob { font-size: .8em; color: var(--encre-douce); font-weight: 700; }
+/* le terrain vu de dessus */
+.terrain-rob { width: 100%; height: auto; display: block; max-height: 62cqh; touch-action: none; user-select: none; -webkit-user-select: none; background: #fff; border: 2px solid var(--trait); border-radius: 10px; }
+.terrain-rob.editable { cursor: crosshair; }
+.sol-rob { fill: #fffdf7; }
+.grille-rob { stroke: #efe6d2; stroke-width: .4; }
+.grille-rob.forte { stroke: #e0d3b6; stroke-width: .7; }
+.bord-rob { fill: none; stroke: var(--bois-fonce); stroke-width: 3; }
+.mur-rob { stroke: var(--bois-fonce); stroke-width: 3; stroke-linecap: round; }
+.obstacle-rob { fill: #b98a5e; stroke: #5e3a1f; stroke-width: 1; }
+.ruban-rob { fill: none; stroke: #1d1a17; stroke-linecap: round; stroke-linejoin: round; }
+.halo-rob { fill: #ffd84a; opacity: .28; }
+.lampe-rob { fill: #ffc400; stroke: #8a6a00; stroke-width: 1; }
+.zone-rob { fill: rgba(46, 139, 87, .14); stroke: var(--bon); stroke-width: 1; stroke-dasharray: 3 2; }
+.zone-rob.garage { fill: rgba(47, 109, 181, .12); stroke: var(--accent); }
+.icone-zone { font-size: 11px; }
+.trace-rob { fill: none; stroke: var(--rose); stroke-width: 1; stroke-dasharray: 2 1.5; opacity: .8; }
+.corps-robot { fill: #6fa8dc; stroke: #1d4c85; stroke-width: 1; }
+.roue-rob { fill: #2b2620; }
+.nez-rob { fill: none; stroke: #fff; stroke-width: 1.2; stroke-linecap: round; }
+.choc-rob { fill: none; stroke: #5b5146; stroke-width: 1.6; stroke-linecap: round; }
+.choc-rob.touche { stroke: var(--erreur); stroke-width: 2.6; }
+.oeil-rob { stroke: #5e4a00; stroke-width: .5; }
+.ir-rob { stroke: #c0392b; stroke-width: .5; }
+.ir-rob.noir { fill: #1d1a17; } .ir-rob.blanc { fill: #fff; }
+.cone-rob line { stroke-width: .5; }
+.rayon-echo { stroke: var(--accent); }
+.rayon-perdu { stroke: #b9a98a; stroke-dasharray: 1.5 1.5; }
+.vers-lampe { stroke: #d09a00; stroke-width: .5; stroke-dasharray: 2 2; }
+/* tableaux de bord */
+.tableau-rob { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .4em; }
+.jauge-rob { display: grid; grid-template-columns: auto 1fr auto; gap: .4em; align-items: center; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .2em .5em; font-size: .9em; }
+.jauge-nom { font-weight: 700; color: var(--encre-douce); }
+.jauge-barre { height: 12px; background: var(--papier-ombre); border-radius: 6px; overflow: hidden; min-width: 50px; }
+.jauge-barre i { display: block; height: 100%; background: var(--attention); }
+.capteur-rob { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .25em .6em; display: flex; flex-direction: column; font-size: .85em; color: var(--encre-douce); font-weight: 700; }
+.capteur-rob b { font-family: var(--police-titre); font-size: 1.3em; color: var(--encre); }
+.capteur-rob.allume { border-color: var(--erreur); background: var(--erreur-doux); }
+.commandes-rob { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; }
+.commandes-rob .etiquette { min-width: 0; }
+/* pages étroites */
+.page-droite.cerveau-rob { container-type: size; } /* ajoutée par appli() de cerveau/dessin.js */
+@container (max-width: 560px) { .tableau-rob { grid-template-columns: 1fr 1fr; } }
+.tableau-sens { display: flex; flex-direction: column; gap: .4em; }
+.ligne-sens { display: flex; gap: .6em; align-items: center; }
+.ligne-sens small { display: block; color: var(--encre-douce); }
+.icone-sens { font-size: 1.8rem; }
+.carte-appli.bon { border-color: var(--bon); background: var(--bon-doux); }
+/* ===== Planches SENTIR + CERVEAU — fin ===== */
