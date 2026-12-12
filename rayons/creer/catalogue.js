@@ -22,7 +22,7 @@ export default {
       { id: 'droit-auteur', titre: 'C\'est moi qui l\'ai créé !', couleur: '#3a6aa0', icone: '©️' },
       { id: 'permis-interdit', titre: 'Ce qu\'on peut faire, ce qu\'on ne peut pas', couleur: '#2f5a8a' },
       { id: 'licences', titre: 'Les licences : donner la permission', couleur: '#284f7a' },
-      { id: 'ma-licence', titre: 'Choisis la licence de ton œuvre', couleur: '#21446a', gros: true, icone: '🏷️', bientot: true },
+      { id: 'ma-licence', titre: 'Choisis la licence de ton œuvre', couleur: '#21446a', gros: true, icone: '🏷️' },
     ] },
   ],
 };

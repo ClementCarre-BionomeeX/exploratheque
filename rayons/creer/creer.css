@@ -146,3 +146,32 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .frise-jours .icone { font-size: 1.8em; }
 .code-entete pre { background: #2b2620; color: #f6e7c8; padding: .5em .7em; border-radius: 8px; overflow-x: auto; font-family: var(--police-code); }
 .exemple-licence .bouton { min-height: 48px; padding: .2em .8em; }
+/* droits : gros livre « Choisis la licence de ton œuvre » */
+.questionnaire-licence { display: flex; flex-direction: column; gap: .6em; }
+.historique-reponses { margin: 0; padding-left: 1.4em; font-size: .9em; color: var(--encre-douce); }
+.historique-reponses li { margin: .2em 0; }
+.historique-reponses b { color: var(--encre); }
+.petit-changer { min-height: 40px; padding: .1em .5em; font-size: .85em; box-shadow: none; }
+.question-licence, .resultat-licence { background: #fff; border: 3px solid #3a6aa0; border-radius: 14px; padding: .6em 1em; }
+.resultat-licence { border-color: var(--c); text-align: center; }
+.question-licence h3, .resultat-licence h3 { font-size: 1.35rem; margin: .1em 0 .3em; color: var(--bois-fonce); }
+.numero-question { margin: 0; font-weight: 800; color: #3a6aa0; text-transform: uppercase; font-size: .8em; letter-spacing: .05em; }
+.aide-question { color: var(--encre-douce); margin: 0 0 .5em; }
+.reponse.grande { min-height: 64px; flex: 1 1 220px; font-size: 1.05em; text-align: left; }
+.badge-moyen { max-width: 340px; margin: .3em auto; }
+.badge-moyen svg, .apercu-badge svg { display: block; width: 100%; height: auto; }
+.apercu-badge { max-width: 420px; }
+.phrase-licence { font-size: 1.15em; font-weight: 700; font-style: italic; }
+.mention-licence { font-family: var(--police-code); font-size: .9em; background: #f6f1e4; padding: .4em .6em; border-radius: 8px; overflow-wrap: anywhere; user-select: all; }
+.pourquoi-briques { display: flex; flex-wrap: wrap; gap: .4em; }
+.brique-mini { display: inline-flex; align-items: center; gap: .2em; background: #eef4fb; border-radius: 20px; padding: .2em .7em; font-weight: 700; color: #284f7a; }
+.planche-autocollants { background: #fff; border: 1px dashed var(--trait); border-radius: 8px; padding: 10px; max-width: 620px; }
+.titre-planche { font-family: var(--police-titre); font-weight: 800; margin: 0 0 .4em; }
+.grille-autocollants { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.autocollant svg { display: block; width: 100%; height: auto; }
+.pied-planche { font-size: .75em; color: var(--encre-douce); margin: .5em 0 0; overflow-wrap: anywhere; }
+.json-badge { background: #2b2620; color: #f6e7c8; padding: .5em; border-radius: 8px; font-size: .8em; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print {
+  body.imprime-droits .planche-autocollants { max-width: none; border: 0; }
+  body.imprime-droits .grille-autocollants { gap: 6mm; }
+}

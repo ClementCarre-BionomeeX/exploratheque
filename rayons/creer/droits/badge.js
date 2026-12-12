@@ -102,20 +102,23 @@ export function badgeSVG(el, { largeur } = {}) {
   const L = LICENCES[cle];
   const c = COULEURS[cle];
   const pictos = cle === 'cc0' || cle === 'tous-droits' ? [cle] : L.elements;
-  const taillePicto = pictos.length > 2 ? 22 : 26;
-  const ecart = taillePicto + 4;
+  const taillePicto = pictos.length > 2 ? 18 : 24;
+  const ecart = taillePicto + 3;
   const debut = 34 - ((pictos.length - 1) * ecart) / 2;
   const icones = pictos.map((p, i) => `<g transform="translate(${debut + i * ecart - taillePicto / 2} ${60 - taillePicto / 2}) scale(${taillePicto / 24})">${PICTOS[p]('#fff')}</g>`).join('');
-  const auteur = el.auteur ? `de ${couper(el.auteur, 22)}` : '';
+  const auteur = el.auteur ? `de ${couper(el.auteur, 28)}` : 'Œuvre';
   const annee = el.annee ? String(el.annee) : '';
-  const titre = el.titre ? couper(el.titre, 24) : '';
+  const titre = el.titre ? couper(el.titre, 34) : '';
+  // texte trop long pour la place (environ 158 unités) : on le serre
+  const serrer = (t, taille) => (t.length * taille * 0.56 > 158 ? ' textLength="158" lengthAdjust="spacingAndGlyphs"' : '');
   const dim = largeur ? ` width="${largeur}" height="${Math.round(largeur / RATIO_BADGE)}"` : '';
+  const ligneAuteur = annee ? `${auteur} · ${annee}` : auteur;
   const lignes = [
-    titre ? `<text x="158" y="28" font-size="13" font-style="italic" text-anchor="middle" fill="#2b2620">${echapper(titre)}</text>` : '',
-    `<text x="158" y="${titre ? 48 : 38}" font-size="${auteur.length > 18 ? 13 : 16}" font-weight="700" text-anchor="middle" fill="#2b2620">${echapper(auteur || 'Œuvre')}</text>`,
-    `<text x="158" y="${titre ? 72 : 68}" font-size="${cle === 'tous-droits' ? 13 : 17}" font-weight="800" text-anchor="middle" fill="${c}">${echapper(cle === 'tous-droits' ? '© demande-moi' : L.court)}${annee ? ` · ${annee}` : ''}</text>`,
+    titre ? `<text x="153" y="26" font-size="13" font-style="italic" text-anchor="middle" fill="#2b2620"${serrer(titre, 13)}>${echapper(titre)}</text>` : '',
+    `<text x="153" y="${titre ? 47 : 38}" font-size="15" font-weight="700" text-anchor="middle" fill="#2b2620"${serrer(ligneAuteur, 15)}>${echapper(ligneAuteur)}</text>`,
+    `<text x="153" y="${titre ? 72 : 68}" font-size="${cle === 'tous-droits' ? 15 : 18}" font-weight="800" text-anchor="middle" fill="${c}">${echapper(cle === 'tous-droits' ? '© demande-moi' : L.court)}</text>`,
   ].join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 90"${dim} font-family="Nunito, 'Segoe UI', sans-serif" role="img" aria-label="${echapper(`${L.court} ${auteur} ${annee}`.trim())}">`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 90"${dim} font-family="Nunito, 'Segoe UI', sans-serif" role="img" aria-label="${echapper(`${L.court} ${ligneAuteur}`)}">`
     + `<rect x="2" y="2" width="236" height="86" rx="14" fill="#fffdf6" stroke="${c}" stroke-width="4"/>`
     + `<path d="M2 16a14 14 0 0 1 14-14h52v86H16a14 14 0 0 1-14-14z" fill="${c}"/>`
     + `<text x="35" y="24" font-size="${cle === 'tous-droits' ? 22 : 17}" font-weight="800" text-anchor="middle" fill="#fff">${cle === 'tous-droits' ? '©' : cle === 'cc0' ? 'CC0' : 'CC'}</text>`

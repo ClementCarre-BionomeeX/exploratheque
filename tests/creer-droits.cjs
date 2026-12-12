@@ -168,9 +168,9 @@ async function verifierMaLicence(p, dossier, W, H) {
   for (let i = q; i < n; i++) {
     await page(p, i);
     if (await p.$('.apercu-badge svg')) { badge = true; const t = await p.textContent('.apercu-badge'); if (!/Sacha/.test(t)) e.push('badge : nom absent'); }
-    if (await p.$('.planche-autocollants')) {
+    if (await p.$('.appli .planche-autocollants')) {
       autocollants = true;
-      const k = await p.$$eval('.planche-autocollants svg', (x) => x.length);
+      const k = await p.$$eval('.appli .planche-autocollants svg', (x) => x.length);
       if (k < 8) e.push(`autocollants : ${k} seulement`);
       await p.click('[data-role="imprimer-autocollants"]');
       await p.evaluate(() => document.body.classList.add('imprime-droits'));
