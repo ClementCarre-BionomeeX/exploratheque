@@ -43,3 +43,33 @@ body.rayon-creer .texte { font-size: 1.12em; line-height: 1.55; }
   body.hs-imprime .hs-carte-fiche { max-width: 120mm; margin: 0 auto; box-shadow: none; font-size: 14pt; }
   body.hs-imprime .hs-perso { max-width: 70mm; }
 }
+.hs-panneau { display: flex; flex-direction: column; gap: 10px; max-width: 760px; margin: 0 auto; }
+.hs-perso-petit { width: 110px; margin: 0 auto; }
+.hs-perso-petit .hs-perso { max-width: 110px; }
+.hs-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .hs-deux { grid-template-columns: 1fr; } }
+.hs-version { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 8px 12px; }
+.hs-version p { margin: .2em 0; }
+.hs-question { font-weight: 800; text-align: center; margin: 0; }
+.hs-phrase.grande { font-size: 1.15em; }
+.hs-dit { font-style: italic; color: var(--encre-douce); min-height: 1.5em; margin: 0; }
+.hs-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.hs-carte { min-height: 70px; font-size: 1.05em; border-radius: 14px; background: #fff; }
+.hs-actantiel { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.hs-fleche { font-family: var(--police-titre); font-weight: 800; font-size: 1.3em; background: #fbeef4; border-radius: 12px; padding: .3em .7em; }
+.hs-reserve { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+.hs-col { border: 3px dashed var(--trait); border-radius: 12px; padding: 6px; min-height: 120px; display: flex; flex-direction: column; gap: 6px; }
+.hs-col.aide { border-color: var(--bon); background: var(--bon-doux); }
+.hs-col.empeche { border-color: var(--erreur); background: var(--erreur-doux); }
+.hs-role { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: 4px 6px; }
+.hs-role-boutons { display: flex; gap: 4px; flex-shrink: 0; }
+.hs-role-boutons button { min-height: 44px; min-width: 44px; font-size: 1.2em; }
+.hs-face-a-face { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.hs-face-a-face > div:not(.hs-contre) { width: 130px; }
+.hs-contre { font-size: 2.4em; }
+.hs-decor-cadre { position: relative; border: 3px solid var(--encre); border-radius: 10px; overflow: hidden; line-height: 0; }
+.hs-decor { width: 100%; height: auto; display: block; }
+.hs-decor-perso { position: absolute; left: 38%; bottom: 4%; width: 24%; }
+.hs-decor-perso .hs-perso { max-width: none; }
+.hs-actantiel .hs-perso-petit { margin: 0; }
+.hs-decor-cadre { max-width: 560px; width: 100%; align-self: center; }

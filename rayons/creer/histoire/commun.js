@@ -121,3 +121,29 @@ export function avecLisMoi(def) {
   }
   return def;
 }
+
+// ---------- Les décors (où, quand) ----------
+export const LIEUX = [['foret', '🌲 Forêt'], ['plage', '🏖️ Plage'], ['ville', '🏙️ Ville'], ['montagne', '⛰️ Montagne'], ['chateau', '🏰 Château'], ['espace', '🚀 Espace']];
+export const MOMENTS = [['jour', '☀️ Un matin d\'été'], ['nuit', '🌙 La nuit'], ['neige', '❄️ Un jour d\'hiver']];
+/** Un décor en SVG (viewBox 0 0 400 240) */
+export function dessinerDecor(lieu = 'foret', moment = 'jour') {
+  const nuit = moment === 'nuit', neige = moment === 'neige';
+  const ciel = lieu === 'espace' ? '#0d1030' : nuit ? '#1d2550' : neige ? '#cfd9e6' : '#9fd3f2';
+  const sol = neige ? '#f4f7fb' : { foret: '#5f9c4a', plage: '#ecd28e', ville: '#9a9a9a', montagne: '#7fae5a', chateau: '#6aa456', espace: '#8b8b9a' }[lieu];
+  const t = [`<rect width="400" height="240" fill="${ciel}"/>`];
+  if (lieu === 'espace' || nuit) for (let i = 0; i < 40; i++) t.push(`<circle cx="${(i * 97) % 400}" cy="${(i * 53) % 150}" r="${i % 3 ? 1 : 1.8}" fill="#fff"/>`);
+  if (lieu === 'espace') t.push('<circle cx="320" cy="60" r="34" fill="#4f8fd8"/><path d="M296 52 q14 -10 30 0 q10 12 22 4" stroke="#5fb46a" stroke-width="9" fill="none"/>');
+  else if (nuit) t.push('<circle cx="330" cy="50" r="22" fill="#f6eec0"/><circle cx="340" cy="44" r="20" fill="#1d2550"/>');
+  else if (!neige) t.push('<circle cx="330" cy="48" r="24" fill="#ffd34d"/>');
+  const horizon = 170;
+  if (lieu === 'montagne') t.push(`<path d="M0 ${horizon} L90 60 L170 ${horizon} Z" fill="#8a8fa0"/><path d="M120 ${horizon} L240 40 L360 ${horizon} Z" fill="#9aa0b0"/><path d="M216 70 L240 40 L264 70 L252 64 L240 74 L228 64 Z" fill="#fff"/>`);
+  if (lieu === 'plage') t.push(`<rect y="${horizon - 40}" width="400" height="44" fill="${nuit ? '#24407a' : '#3b8fd0'}"/><path d="M0 ${horizon - 6} q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`);
+  if (lieu === 'ville') for (let i = 0; i < 7; i++) { const h = 50 + (i * 37) % 70; t.push(`<rect x="${i * 58}" y="${horizon - h}" width="50" height="${h}" fill="${['#c97b5a', '#8e6fa8', '#d0a24a', '#6f8fb0'][i % 4]}"/>`); for (let k = 0; k < 3; k++) t.push(`<rect x="${i * 58 + 8 + k * 13}" y="${horizon - h + 10}" width="8" height="10" fill="${nuit ? '#ffe17a' : '#e8f4ff'}"/>`); }
+  if (lieu === 'chateau') t.push(`<rect x="140" y="80" width="120" height="${horizon - 80}" fill="#b8b0a0"/><rect x="120" y="60" width="34" height="${horizon - 60}" fill="#a8a090"/><rect x="246" y="60" width="34" height="${horizon - 60}" fill="#a8a090"/><path d="M116 60 L137 30 L158 60 Z M242 60 L263 30 L284 60 Z" fill="#c2477f"/><path d="M184 ${horizon} v-40 q16 -18 32 0 v40 Z" fill="#5e3a1f"/>`);
+  t.push(`<rect y="${horizon}" width="400" height="${240 - horizon}" fill="${sol}"/>`);
+  if (lieu === 'espace') t.push('<circle cx="80" cy="200" r="12" fill="#77778a"/><circle cx="260" cy="214" r="8" fill="#77778a"/>');
+  if (lieu === 'foret' || lieu === 'chateau' || lieu === 'montagne') for (const x of lieu === 'foret' ? [20, 80, 150, 250, 320, 370] : [30, 360]) t.push(`<rect x="${x - 5}" y="${horizon - 20}" width="10" height="30" fill="#6b4423"/><path d="M${x - 26} ${horizon - 14} L${x} ${horizon - 80} L${x + 26} ${horizon - 14} Z" fill="${neige ? '#dfe9e0' : '#2f7d4a'}"/>`);
+  if (lieu === 'plage') t.push(`<rect x="300" y="${horizon - 60}" width="8" height="80" fill="#8a5a33" transform="rotate(8 304 ${horizon})"/><path d="M304 ${horizon - 62} q-30 -6 -44 14 M304 ${horizon - 62} q30 -6 44 14 M304 ${horizon - 62} q-10 -24 -34 -26 M304 ${horizon - 62} q14 -24 38 -22" stroke="#2f7d4a" stroke-width="7" fill="none"/>`);
+  if (neige) for (let i = 0; i < 50; i++) t.push(`<circle cx="${(i * 71) % 400}" cy="${(i * 37) % 230}" r="2" fill="#fff"/>`);
+  return `<svg class="hs-decor" viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="décor">${t.join('')}</svg>`;
+}
