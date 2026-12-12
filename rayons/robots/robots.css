@@ -78,4 +78,10 @@ button.appuye { background: #1d4c85; }
 .bon-rob { background: var(--bon-doux); }
 .choix-dents { display: flex; flex-direction: column; gap: .2em; }
 .choix-dents button { min-width: 44px; min-height: 40px; }
+.bobine-pas { fill: #f3e2c8; stroke: #c27a2e; stroke-width: 3; }
+.bobine-pas.allumee { fill: #f5a623; }
+.fluide-air { fill: #cfe6f7; }
+.fluide-huile { fill: #e2c25a; }
+.servo-dessin { max-width: 320px; }
+.pas-dessin { max-width: 320px; }
 /* ===== Planches MOTEURS — fin ===== */

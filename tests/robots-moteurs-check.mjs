@@ -122,6 +122,11 @@ if (textes['engrenages.js']) {
   egal('12 dents qui mènent 24 : la grande fait un demi-tour', C.paire(12, 24).vitesse, 0.5);
   egal('le modèle du moteur à 3 V donne 6000 tpm (même moteur que « Plus vite, moins vite »)', C.vitesseMoteur(3), 6000);
 }
+if (textes['actionneurs.js']) {
+  for (const a of [45, 90, 0, 27]) { const imp = C.impulsionPour(a); vrai(`défi servo ${a}° : l'impulsion ${imp} ms est un cran du curseur (0,1 ms)`, Math.abs(imp * 10 - Math.round(imp * 10)) < 1e-9 && imp >= 1 && imp <= 2); }
+  for (const a of [90, 180, 9, 45]) vrai(`défi pas à pas ${a}° : un nombre entier de pas`, Math.abs(a / C.anglePas() - Math.round(a / C.anglePas())) < 1e-9);
+  egal('servo : rapport d\'allumage au milieu = 1,5 ÷ 20', C.rapportServo(1.5), 0.075);
+}
 // aucune année ni nombre de l'histoire écrit en dur dans un livre : ils viennent des faits (commentaires exclus)
 for (const [f, t] of Object.entries(textes)) {
   const sansCommentaires = t.replace(/^\s*\/\/.*$/gm, '');
