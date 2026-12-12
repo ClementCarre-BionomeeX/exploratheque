@@ -30,6 +30,30 @@ async function parcours(p, base) {
   if (!(await p.evaluate(() => window.livre.reussites().quiz))) e.push('quiz : réussite non gardée');
   await p.reload({ waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
   if (!(await p.$('.em-resultat'))) e.push('quiz : le résultat ne revient pas après rechargement');
+
+  // --- Partir de la fin : choisir une fin, remonter, vérifier, relire ---
+  await ouvrir(p, `${base}/livre.html?l=creer/methode-fin#p3`);
+  await p.click('.texte button[data-action=nouvelle]');
+  await p.click('.em-fin-choix >> nth=0');
+  if (!/dragon/.test(await p.inputValue('.em-etape.fin textarea'))) e.push('fin : la fin choisie n\'est pas en bas du fil');
+  await p.fill('.em-elements input', 'la clé dorée'); await p.click('.em-elements button:has-text("Ajouter")');
+  await p.click('.appli button:has-text("Vérifier")');
+  if (!/clé dorée/.test(await texte(p, '.em-verdict'))) e.push(`fin : la clé non plantée n'est pas signalée : ${await texte(p, '.em-verdict')}`);
+  for (const s of ['Le dragon accepte et s\'installe parmi les livres.', 'Lina montre la bibliothèque au dragon.', 'Lina trouve une clé dorée qui ouvre la grotte du dragon.', 'Lina s\'ennuie : la bibliothèque va fermer.']) {
+    await p.fill('.em-question textarea', s); await p.click('.em-question button:has-text("Ajouter avant")');
+  }
+  const ordre = await p.$$eval('.em-etape-texte', (xs) => xs.map((x) => x.value));
+  if (!/s'ennuie/.test(ordre[0]) || !/gardien/.test(ordre.at(-1))) e.push(`fin : ordre du fil ${ordre.join(' / ')}`);
+  if (!/préparé plus tôt/.test(await texte(p, '.em-verdict'))) e.push(`fin : la vérification ne se met pas à jour : ${await texte(p, '.em-verdict')}`);
+  if (!(await p.evaluate(() => window.livre.reussites().fil))) e.push('fin : réussite « fil » non gardée');
+  await p.click('.appli button:has-text("Lire dans l")');
+  await p.waitForSelector('.em-etape.lue', { timeout: 2000 }).catch(() => e.push('fin : la lecture dans l\'ordre ne surligne rien'));
+  await p.click('.appli button:has-text("Ranger dans mon carnet")');
+  const carnet = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.creer.carnet') || '{}'));
+  if (!carnet.plan || !carnet.plan.fin.some((x) => /gardien/.test(x))) e.push('fin : le fil n\'est pas rangé dans le carnet');
+  await p.waitForTimeout(300);
+  await p.reload({ waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
+  if ((await p.$$('.em-etape')).length !== 5) e.push('fin : le fil n\'est pas gardé après rechargement');
   return e;
 }
 
