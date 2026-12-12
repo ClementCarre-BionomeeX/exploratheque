@@ -20,7 +20,7 @@ export default {
       { id: 'methode-debut', titre: 'Partir du début et déambuler', couleur: '#43622c' },
       { id: 'methode-flocon', titre: 'La méthode du flocon', couleur: '#385425' },
       { id: 'methode-contraintes', titre: 'Écrire avec des contraintes et à plusieurs', couleur: '#2e471f' },
-      { id: 'methode-melanger', titre: 'Mélanger les méthodes : mon carnet d\'écrivain', couleur: '#253b19', gros: true, icone: '📓', bientot: true },
+      { id: 'methode-melanger', titre: 'Mélanger les méthodes : mon carnet d\'écrivain', couleur: '#253b19', gros: true, icone: '📓' },
     ] },
     { titre: '🎨 La bande dessinée', livres: [
       { id: 'bd-lire', titre: 'Comment marche une BD', couleur: '#d07a00', bientot: true },

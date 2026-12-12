@@ -142,6 +142,34 @@ async function parcours(p, base) {
   await p.click('.appli button:has-text("Lancer les 9 dés")');
   const faces = await p.$$eval('.em-des .em-face', (xs) => xs.map((x) => x.textContent));
   if (faces.length !== 9 || faces.includes('🎲')) e.push(`dés : ${faces.join('')}`);
+
+  // --- Mélanger : la recette, le carnet (rempli aussi par les autres livres), le plan vers la BD, l'impression ---
+  await ouvrir(p, `${base}/livre.html?l=creer/methode-melanger#p2`);
+  await p.click('.texte button[data-action=exemple]');
+  if ((await p.$$('.em-recette li')).length < 3) e.push('carnet : la recette d\'exemple est vide');
+  await p.click('.em-ingredient >> nth=6');
+  if (!/flocon/.test(await texte(p, '.em-recette li:last-child'))) e.push('carnet : l\'ingrédient n\'est pas ajouté à la recette');
+  await p.evaluate(() => window.livre.allerA(2));
+  const idees = await p.$$eval('.em-liste-carnet li', (xs) => xs.map((x) => x.textContent).join(' | '));
+  if (!/fusée|dragon|Et si|Dés/.test(idees)) e.push(`carnet : les idées rangées par les autres livres manquent : ${idees.slice(0, 80)}`);
+  await p.fill('[data-champ=idee]', 'Et si les chaussettes perdues vivaient ensemble ?'); await p.click('.appli button:has-text("+ Ajouter")');
+  await p.evaluate(() => window.livre.allerA(3));
+  await p.fill('[data-champ=nom]', 'une sorcière distraite'); await p.fill('[data-champ=veut]', 'ouvrir une boulangerie'); await p.click('.appli .em-grille-champs button');
+  if (!/sorcière distraite/.test(await texte(p, '.em-liste-carnet'))) e.push('carnet : personnage non ajouté');
+  await p.evaluate(() => window.livre.allerA(5));
+  if (!(await texte(p, '.em-colonne[data-partie=fin]')).includes('gardien')) e.push('carnet : le fil de « Partir de la fin » n\'est pas dans le plan');
+  await p.fill('[data-champ=plan-milieu]', 'La sorcière rate son premier gâteau.'); await p.click('.em-colonne[data-partie=milieu] button[aria-label="Ajouter au Milieu"]');
+  const bd2 = await p.evaluate(async () => { window.livre.app.pasDeNavigation = true; const a = await window.livre.app.envoyerBD(); const F = await import('./rayons/creer/bd/format.js'); const d = await F.decoderDoc(a.split('#bd=')[1]); return { n: d.pages.flatMap((pg) => pg.cases).length, pb: F.validerDocument(d) }; });
+  if (bd2.n < 5 || bd2.pb.length) e.push(`carnet : plan vers BD ${JSON.stringify(bd2)}`);
+  await p.waitForTimeout(300);
+  await p.reload({ waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
+  if (!(await texte(p, '.em-colonne[data-partie=milieu]')).includes('premier gâteau')) e.push('carnet : le plan n\'est pas gardé');
+  await p.evaluate(() => { window.print = () => {}; });
+  await p.click('.appli button:has-text("Imprimer mon carnet")');
+  await p.emulateMedia({ media: 'print' });
+  const t2 = await p.evaluate(() => (getComputedStyle(document.querySelector('.em-impression')).display === 'block' ? document.querySelector('.em-impression').textContent : ''));
+  if (!/sorcière distraite/.test(t2) || !/chaussettes/.test(t2)) e.push('carnet : l\'impression ne contient pas le carnet');
+  await p.emulateMedia({ media: 'screen' });
   return e;
 }
 
