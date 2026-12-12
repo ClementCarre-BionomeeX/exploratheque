@@ -78,6 +78,40 @@ async function parcours(p, base) {
   await p.evaluate(() => window.livre.allerA(8));
   for (let k = 0; k < 4; k++) await p.click(`.em-outil >> nth=${k}`);
   if (!/frétiller/.test(await texte(p, '.em-phrase.reecrite')) || !(await p.evaluate(() => window.livre.reussites().reecriture))) e.push('début : l\'atelier de réécriture ne va pas au bout');
+
+  // --- Le flocon : phrase, paragraphe, cartes, impression, BD ---
+  await ouvrir(p, `${base}/livre.html?l=creer/methode-flocon#p3`);
+  await p.fill('[data-champ=phrase]', 'Lou veut voir la neige.');
+  if (await p.$('.em-conseils li:nth-child(2).ok')) e.push('flocon : le prénom « Lou » n\'est pas signalé');
+  await p.fill('[data-champ=phrase]', 'Un hérisson timide veut voir la neige.');
+  if ((await p.$$('.em-conseils li.ok')).length !== 2) e.push('flocon : la bonne phrase n\'est pas cochée');
+  if (!(await p.$('.em-onglets button.fait'))) e.push('flocon : l\'étape 1 n\'est pas marquée faite');
+  await p.evaluate(() => window.livre.allerA(3));
+  for (let i = 0; i < 5; i++) await p.fill(`[data-champ=paragraphe-${i}]`, `Phrase ${i + 1} du hérisson.`);
+  if (!/2 étapes/.test(await texte(p, '.em-flocon-tete'))) e.push(`flocon : le flocon ne grandit pas : ${await texte(p, '.em-flocon-tete')}`);
+  await p.evaluate(() => window.livre.allerA(6));
+  await p.click('.texte button[data-action=cartes]');
+  if ((await p.$$('.em-carte-scene')).length !== 5) e.push('flocon : les cartes depuis le paragraphe ne sont pas 5');
+  await p.click('.em-colonne[data-partie=fin] button[aria-label="Vers Milieu"]');
+  if ((await p.$$('.em-colonne[data-partie=milieu] .em-carte-scene')).length !== 4) e.push('flocon : déplacer une carte vers le milieu ne marche pas');
+  await p.waitForTimeout(300);
+  await p.reload({ waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
+  if ((await p.$$('.em-colonne[data-partie=milieu] .em-carte-scene')).length !== 4) e.push('flocon : les cartes ne sont pas gardées');
+  await p.evaluate(() => { window.print = () => { window.__imprime = true; }; });
+  await p.click('.appli button:has-text("Imprimer")');
+  await p.emulateMedia({ media: 'print' });
+  const imp = await p.evaluate(() => ({ appel: !!window.__imprime, feuille: document.querySelector('.em-impression') && getComputedStyle(document.querySelector('.em-impression')).display, texte: document.querySelector('.em-impression')?.textContent || '', livre: getComputedStyle(document.querySelector('.double-page')).display }));
+  if (!imp.appel || imp.feuille !== 'block' || imp.livre !== 'none' || !/hérisson timide/.test(imp.texte)) e.push(`flocon : impression ${JSON.stringify({ ...imp, texte: imp.texte.slice(0, 40) })}`);
+  await p.emulateMedia({ media: 'screen' });
+  await p.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  const bd = await p.evaluate(async () => {
+    window.livre.app.pasDeNavigation = true;
+    const a = await window.livre.app.envoyerBD();
+    const F = await import('./rayons/creer/bd/format.js');
+    const doc = await F.decoderDoc(a.split('#bd=')[1]);
+    return { a, cases: doc.pages.flatMap((pg) => pg.cases).length, pb: F.validerDocument(doc), titre: doc.titre };
+  });
+  if (!/l=creer\/atelier-bd#bd=/.test(bd.a) || bd.cases !== 5 || bd.pb.length || !/hérisson/.test(bd.titre)) e.push(`flocon : squelette BD ${JSON.stringify(bd)}`);
   return e;
 }
 

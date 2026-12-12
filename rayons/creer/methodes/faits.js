@@ -62,6 +62,7 @@ export const FAITS = {
   floconGout: { v: null, src: 'flocon', cite: 'I don’t know if this is the ideal structure, it’s just my personal taste.' },
   floconPersonnages: { v: null, src: 'flocon', cite: 'Now you need something similar for the storylines of each of your characters.' },
   floconScenes: { v: null, src: 'flocon', cite: 'make a list of all the scenes that you’ll need to turn the story into a novel' },
+  floconEcrire: { v: null, src: 'flocon', cite: 'Step 10) At this point, just sit down and start pounding out the real first draft of the novel.' },
   // --- Contraintes et jeux à plusieurs ---
   oulipo: { v: 1960, src: 'oulipo', cite: "est un groupe de recherche littéraire fondé en [[1960]] par le mathématicien [[François Le Lionnais]] et l'écrivain et poète [[Raymond Queneau]]" },
   oulipoPrincipe: { v: null, src: 'oulipo', cite: "L'Oulipo est fondé sur le principe que la [[Contrainte artistique volontaire|contrainte]] provoque et incite à la recherche de solutions originales." },

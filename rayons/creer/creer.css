@@ -98,4 +98,35 @@ body.rayon-creer .texte { font-size: 1.12em; line-height: 1.55; }
 .em-outil { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: .15em; }
 .em-outil small { font-weight: 400; color: var(--encre-douce); }
 .em-outil.actif { background: var(--bon-doux); border-color: var(--bon); }
+/* La méthode du flocon */
+.em-flocon-tete { display: grid; grid-template-columns: 150px 1fr; gap: .7em; align-items: center; }
+.em-flocon-tete .em-flocon-svg { max-width: 150px; }
+.em-onglets { display: flex; flex-wrap: wrap; gap: .35em; }
+.em-onglets button { min-height: 48px; }
+.em-onglets button.actif { background: var(--accent-doux); border-color: var(--accent); }
+.em-onglets button.fait::after { content: ' ✔'; color: var(--bon); }
+.em-formulaire { display: flex; flex-direction: column; gap: .5em; }
+.em-conseils { list-style: none; padding: 0; margin: .2em 0; }
+.em-conseils li::before { content: '⏳ '; }
+.em-conseils li.ok::before { content: '✔ '; }
+.em-conseils li.ok { color: var(--bon); }
+.em-perso { display: grid; grid-template-columns: 1fr 1fr; gap: .4em; background: var(--papier); border-radius: 12px; padding: .5em; }
+.em-perso .em-perso-tete { grid-column: 1 / -1; display: flex; align-items: center; gap: .4em; }
+.em-perso .em-perso-tete .petit { margin-left: auto; min-height: 40px; }
+.em-colonnes { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5em; }
+.em-colonne { background: var(--papier); border-radius: 12px; padding: .4em; display: flex; flex-direction: column; gap: .35em; min-width: 0; }
+.em-colonne h4 { margin: 0; text-align: center; }
+.em-carte-scene { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .3em .4em; display: flex; flex-direction: column; gap: .25em; }
+.em-carte-scene textarea { min-height: 3em; font-size: .95em; padding: .25em .35em; }
+.em-carte-scene .em-fleches { display: flex; flex-wrap: wrap; gap: .2em; justify-content: center; }
+.em-carte-scene .em-fleches button { min-height: 40px; min-width: 40px; padding: 0 .3em; }
+@media (max-width: 760px) { .em-colonnes { grid-template-columns: 1fr; } .em-perso { grid-template-columns: 1fr; } .em-flocon-tete { grid-template-columns: 90px 1fr; } }
+/* Impression d'une feuille (commun.js : imprimer) */
+.em-impression { display: none; }
+@media print {
+  body.em-imprime > *:not(.em-impression) { display: none !important; }
+  body.em-imprime .em-impression { display: block; font-family: var(--police-texte); color: #000; }
+  .em-impression pre { white-space: pre-wrap; font-family: var(--police-texte); font-size: 12pt; line-height: 1.5; }
+  .em-impression .em-pied { font-size: 9pt; color: #555; }
+}
 @media (max-width: 700px) { .em-panneau { grid-template-columns: 1fr; } }

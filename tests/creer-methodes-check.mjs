@@ -90,13 +90,15 @@ await moteur('lipogramme.js', (L) => {
   egal('seulement e : y compte comme voyelle', L.fautesVoyelleUnique('Le style', 'e').length, 1);
 });
 
-await moteur('flocon.js', (F) => {
+await moteur('flocon.js', async (F) => {
   const d = F.nouveauFlocon();
   egal('flocon : 5 étapes', F.ETAPES.length, 5);
   egal('flocon : vide → étape 0 faite', F.etapesFaites(d), 0);
   d.phrase = 'Une petite fille veut apprendre à voler avec les oies.';
   egal('flocon : une phrase → 1 étape', F.etapesFaites(d), 1);
   vrai('flocon : phrase de moins de 15 mots acceptée', F.conseilsPhrase(d.phrase).every((c) => c.ok));
+  vrai('flocon : prénom en tête signalé', !F.conseilsPhrase('Lou veut voir la neige.')[1].ok);
+  vrai('flocon : « Une » en tête n\'est pas un prénom', F.conseilsPhrase('Une fille veut voir la neige.')[1].ok);
   vrai('flocon : phrase trop longue signalée', !F.conseilsPhrase('un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize').every((c) => c.ok));
   d.paragraphe = ['a', 'b', 'c', 'd', 'e'];
   egal('flocon : paragraphe → 2 étapes', F.etapesFaites(d), 2);
@@ -104,8 +106,19 @@ await moteur('flocon.js', (F) => {
   F.deplacerScene(d, d.scenes[2].id, 'debut');
   egal('flocon : scène déplacée', d.scenes.find((s) => s.texte === 'Elle vole').partie, 'debut');
   egal('flocon : scènes triées par partie', F.scenesTriees(d).map((s) => s.partie).join(), 'debut,debut,milieu');
-  const sq = F.squeletteBD(d);
-  vrai('flocon : squelette BD avec une case par scène', sq.pages.flatMap((p) => p.cases).length === 3);
+  const B = await imp('rayons/creer/methodes/bd-squelette.js');
+  const sq = B.squeletteBD(d, F.scenesTriees);
+  egal('flocon : squelette BD avec une case par scène', sq.pages.flatMap((p) => p.cases).length, 3);
+  egal('flocon : squelette BD valide (format.js)', B.problemes(sq).join(' ; '), '');
+  vrai('flocon : récitatif de la 1re scène', /^1\. Elle rencontre/.test(sq.pages[0].elements[0].texte));
+  const ex = F.floconExemple();
+  egal('flocon : l\'exemple est complet', F.etapesFaites(ex), 5);
+  vrai('flocon : la phrase d\'exemple suit les conseils', F.conseilsPhrase(ex.phrase).every((c) => c.ok));
+  const gros = B.squeletteDepuisScenes('x', Array.from({ length: 8 }, (_, i) => `scène ${i}`));
+  egal('squelette : 8 scènes → 2 pages', gros.pages.length, 2);
+  egal('squelette : 8 scènes valide', B.problemes(gros).join(' ; '), '');
+  const F2 = F.normaliserFlocon({ phrase: 3, scenes: [{ texte: 'a', partie: 'nulle' }, null] });
+  vrai('flocon : normaliser un flocon abîmé', F2.phrase === '' && F2.scenes.length === 1 && F2.scenes[0].partie === 'milieu');
 });
 
 await moteur('carnet.js', (K) => {

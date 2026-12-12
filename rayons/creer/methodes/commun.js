@@ -42,3 +42,17 @@ export function garderStockage(cle, valeur) {
 export function simplifier(t) {
   return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 }
+
+/** Imprime une feuille propre (titre + texte en lignes) : seule cette feuille apparaît sur le papier */
+export function imprimer(titre, texte) {
+  document.querySelector('.em-impression')?.remove();
+  const feuille = document.createElement('div');
+  feuille.className = 'em-impression';
+  feuille.innerHTML = `<h1>${echapper(titre)}</h1><pre>${echapper(texte)}</pre><p class="em-pied">L'Exploratheque — Créer et raconter</p>`;
+  document.body.append(feuille);
+  document.body.classList.add('em-imprime');
+  const finir = () => { document.body.classList.remove('em-imprime'); feuille.remove(); window.removeEventListener('afterprint', finir); };
+  window.addEventListener('afterprint', finir);
+  window.print();
+  return feuille;
+}
