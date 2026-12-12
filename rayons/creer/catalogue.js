@@ -14,6 +14,13 @@ export default {
       { id: 'histoire-ameliorer', titre: 'Rendre une histoire meilleure', couleur: '#7f2a4e' },
       { id: 'histoire-libre', titre: 'Toutes les histoires sont permises', couleur: '#6f2545' },
     ] },
+    { titre: '📜 Mythes, légendes et genres', livres: [
+      { id: 'mythes-familles', titre: 'Conte, fable, mythe, légende, épopée', couleur: '#8a5a1f', icone: '📜' },
+      { id: 'voyage-heros', titre: 'Le voyage du héros', couleur: '#7a4e1a', bientot: true },
+      { id: 'contes-propp', titre: 'Les cartes des contes', couleur: '#6b4416', bientot: true },
+      { id: 'genres', titre: 'Les genres et les grandes intrigues', couleur: '#5c3a12', bientot: true },
+      { id: 'mythes-pourquoi', titre: 'Pourquoi les mythes ?', couleur: '#4d300f', bientot: true },
+    ] },
     { titre: '🎨 La bande dessinée', livres: [
       { id: 'bd-lire', titre: 'Comment marche une BD', couleur: '#d07a00', bientot: true },
       { id: 'atelier-bd', titre: 'L\'atelier de bande dessinée', couleur: '#b86a00', gros: true, icone: '🎨', bientot: true },
