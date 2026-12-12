@@ -14,6 +14,8 @@ import { CHOIX_PERSO } from './personnage.js';
 import { ouvrirFabrique, vignettePerso } from './fabrique.js';
 import * as stock from './stockage.js';
 import { telechargerPNG, imprimer, preparerImpression } from './export.js';
+import { elementBadge, badgeSVG, dernierBadge, phraseBadge, cleLicence, RATIO_BADGE } from '../droits/badge.js';
+import { LICENCES as LICENCES_CC } from '../droits/licences.js';
 
 export const OUTILS = [
   { id: 'main', icone: '👆', nom: 'Choisir' },
@@ -37,10 +39,8 @@ const DESSIN = new Set(['crayon', 'feutre', 'regle', 'gomme']);
 const PALETTE = ['#2b2620', '#6b6052', '#ffffff', '#e8536a', '#f39c34', '#ffd84a', '#5bbf5f', '#2e8b57', '#5aa1d8', '#2f6db5', '#7d4fb3', '#f2a1c4', '#8a5a33', '#ffe0c4'];
 const EPAISSEURS = [{ v: 0.5, nom: 'Fin' }, { v: 1.2, nom: 'Moyen' }, { v: 2.5, nom: 'Épais' }, { v: 5, nom: 'Très épais' }];
 const MOTS_BRUIT = ['BOUM', 'PAF', 'ZZZ', 'SPLASH', 'CRAC', 'VROUM', 'DING', 'TOC TOC', 'ATCHOUM', 'MIAOU', 'OUAF', 'BZZZ', 'GLOUPS', 'POUF', 'HI HI', 'SNIF', 'CLAC', 'WOUAH'];
-const LICENCES = [
-  { id: '©', nom: '© Tous droits réservés' }, { id: 'CC BY', nom: 'CC BY' }, { id: 'CC BY-SA', nom: 'CC BY-SA' },
-  { id: 'CC BY-NC', nom: 'CC BY-NC' }, { id: 'CC BY-ND', nom: 'CC BY-ND' }, { id: 'CC BY-NC-SA', nom: 'CC BY-NC-SA' }, { id: 'CC0', nom: 'CC0 (domaine public)' },
-];
+// Les licences du livre « Choisis la licence de ton œuvre » (rayons/creer/droits/)
+const LICENCES = ['tous-droits', 'by', 'by-sa', 'by-nc', 'by-nd', 'by-nc-sa', 'by-nc-nd', 'cc0'].map((id) => ({ id, nom: id === 'tous-droits' ? '© Demande-moi' : LICENCES_CC[id].court }));
 const NOMS_TYPES = { fond: 'Décor', personnage: 'Personnage', bulle: 'Bulle', recitatif: 'Récitatif', onomatopee: 'Bruit', trait: 'Trait', image: 'Image', autocollant: 'Autocollant', badge: 'Licence' };
 const NOMS_FORMES = { parole: '💬 Parole', pensee: '💭 Pensée', cri: '🗯️ Cri', chuchote: '🤫 Chuchoté' };
 const NOMS_CALQUES = { fond: '🏞️ Fond (décors, images)', dessin: '✏️ Dessin (traits, personnages)', bulles: '💬 Bulles et textes' };
@@ -55,7 +55,7 @@ export async function creerAtelier(zone, livre) {
   const E = {
     doc: null, page: 0, outil: 'crayon', couleur: '#2b2620', epaisseur: 1.2,
     forme: 'parole', bruit: 'BOUM', couleurBruit: '#e8536a', styleBruit: 'boum', couleurRecit: '#fff3b0',
-    decor: 'foret', autocollant: 'etoile', persoChoisi: null, expression: 'joyeux', licence: 'CC BY-SA',
+    decor: 'foret', autocollant: 'etoile', persoChoisi: null, expression: 'joyeux', licence: cleLicence(dernierBadge()?.licence) || 'by-sa',
     selection: null, selectionCase: null, images: new Map(), persosCommuns: [],
     visibles: { fond: true, dessin: true, bulles: true }, verrous: { fond: false, dessin: false, bulles: false },
     histoire: [], futur: [], stylet: false, zoom: 1,
@@ -357,6 +357,7 @@ export async function creerAtelier(zone, livre) {
       el('button', { type: 'button', class: 'bd-large principal', onclick: () => fichier.click() }, '📂 Choisir une image')];
     else if (o === 'badge') contenu = [...titreOptions('🏷️ Ma licence', 'Le badge dit ce que les autres ont le droit de faire avec ta BD. Choisis, puis touche la feuille (en bas, d\'habitude).'),
       el('div', { class: 'bd-grille2' }, ...LICENCES.map((li) => boutonChoix(li.nom, E.licence === li.id, () => { E.licence = li.id; dessinerOptions(); }, { 'data-licence': li.id }))),
+      el('p', { class: 'bd-aide bd-phrase-licence' }, phraseBadge({ licence: E.licence }) || ''),
       el('p', { class: 'bd-aide' }, E.doc.auteur ? `Signé : ${E.doc.auteur}` : 'Écris ton nom dans « Par » en haut pour signer le badge.')];
     else if (o === 'calques') contenu = [...titreOptions('🗂️ Calques', 'La feuille est faite de trois couches transparentes posées l\'une sur l\'autre. Cache une couche pour mieux voir, ou verrouille-la pour ne pas la toucher par erreur.'),
       ...['bulles', 'dessin', 'fond'].map((c) => el('div', { class: 'bd-calque' }, el('span', {}, NOMS_CALQUES[c]),
@@ -443,7 +444,7 @@ export async function creerAtelier(zone, livre) {
       if (e.type !== 'fond') blocs.push(el('button', { type: 'button', class: `bd-large${e.case ? ' actif' : ''}`, onclick: () => modifier((x) => { if (x.case) delete x.case; else { const k = caseSous(pageCourante(), x.x + x.w / 2, x.y + x.h / 2); if (k) x.case = k.id; } }) }, e.case ? '✂ Découpé dans sa case' : '✂ Découper dans la case'));
       if (e.type === 'image') blocs.push(el('div', { class: 'bd-grille2' }, boutonChoix('Image entière', e.ajuster !== 'remplir', () => modifier((x) => { x.ajuster = 'contenir'; })), boutonChoix('Remplir le cadre', e.ajuster === 'remplir', () => modifier((x) => { x.ajuster = 'remplir'; }))));
     }
-    if (e.type === 'badge') blocs.push(el('div', { class: 'bd-grille2' }, ...LICENCES.map((li) => boutonChoix(li.nom, e.licence === li.id, () => modifier((x) => { x.licence = li.id; })))));
+    if (e.type === 'badge') blocs.push(el('div', { class: 'bd-grille2' }, ...LICENCES.map((li) => boutonChoix(li.nom, cleLicence(e.cle || e.licence) === li.id, () => modifier((x) => { Object.assign(x, badge(li.id, x, x)); })))));
     blocs.push(el('button', { type: 'button', class: 'bd-large bd-fini', onclick: () => { E.selection = null; dessinerSurcouche(); dessinerOptions(); } }, '✔ Fini'));
     return blocs;
   }
@@ -534,6 +535,11 @@ export async function creerAtelier(zone, livre) {
     return e;
   }
 
+  /** Un élément badge (dessin fourni par rayons/creer/droits/badge.js) */
+  function badge(licence, boiteMM, ancien = {}) {
+    const e = elementBadge({ licence, auteur: E.doc.auteur || '', titre: E.doc.titre || '', annee: ancien.annee });
+    return { ...ancien, ...e, svg: badgeSVG(e), x: boiteMM.x, y: boiteMM.y, w: boiteMM.w, h: boiteMM.h, calque: 'bulles' };
+  }
   function poserA(p, rect) {
     const pg = pageCourante();
     const k = caseSous(pg, p.x, p.y);
@@ -577,7 +583,11 @@ export async function creerAtelier(zone, livre) {
         return;
       }
       case 'autocollant': ajouter({ type: 'autocollant', nom: E.autocollant, ...boite(20, 20), calque: 'dessin' }, { choisir: false }); return;
-      case 'badge': ajouter({ type: 'badge', licence: E.licence, auteur: E.doc.auteur || '', ...boite(54, 14), calque: 'bulles' }, { choisir: false }); return;
+      case 'badge': {
+        const b = boite(54, 54 / RATIO_BADGE);
+        ajouter(badge(E.licence, b), { choisir: false });
+        return;
+      }
       default:
     }
   }
@@ -648,7 +658,7 @@ export async function creerAtelier(zone, livre) {
     }
     const p = point(ev);
     const cible = ev.target;
-    zoneFeuille.setPointerCapture?.(ev.pointerId);
+    try { zoneFeuille.setPointerCapture?.(ev.pointerId); } catch { /* pointeur déjà relâché */ }
     ev.preventDefault();
     const poignee = cible.closest?.('[data-poignee]');
     if (poignee) {
@@ -854,9 +864,9 @@ export async function creerAtelier(zone, livre) {
   const champ = (cle, input) => input.addEventListener('input', () => {
     if (!titreMemorise) { memoriser(); titreMemorise = true; }
     E.doc[cle] = input.value;
-    if (cle === 'auteur') for (const pg of E.doc.pages) for (const e of pg.elements) if (e.type === 'badge') e.auteur = input.value;
+    for (const pg of E.doc.pages) for (const e of pg.elements) if (e.type === 'badge') Object.assign(e, badge(e.cle || e.licence, e, e));
     sauverBientot(); majBoutons();
-    if (cle === 'auteur') dessinerFeuille();
+    dessinerFeuilleBientot();
   });
   champ('titre', titre); champ('auteur', auteur);
 

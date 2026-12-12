@@ -27,7 +27,8 @@
 //               (x, y, w, h = la boîte autour des points ; une gomme efface les traits dessinés avant elle)
 //   image       { src: 'data:…' ou 'idb:<clé>' (image importée gardée dans l'appareil), ajuster: 'contenir'|'remplir' }
 //   autocollant { nom: 'etoile'|'coeur'|… (voir autocollants.js) }
-//   badge       { licence: 'CC BY-SA', auteur: '…', svg: '<svg…>' (facultatif, dessin fourni par les livres du droit d'auteur) }
+//   badge       { licence: 'CC BY-SA', auteur: '…', svg: '<svg…>' (facultatif, dessin fourni par les livres du droit d'auteur),
+//                 cle, version, annee, titre, url (facultatifs : voir rayons/creer/droits/badge.js) }
 //
 // Fonctions :
 //   validerDocument(doc)             → liste des problèmes (vide = document parfait)
@@ -291,6 +292,9 @@ function normaliserElement(e, l, h, idsCases, idsPersos) {
       n.licence = texte(e.licence, 40) || '©';
       n.auteur = texte(e.auteur, 80);
       if (typeof e.svg === 'string' && /^\s*<svg[\s>]/.test(e.svg) && !/<script|on\w+\s*=/i.test(e.svg)) n.svg = e.svg.slice(0, 20000);
+      // champs du badge de rayons/creer/droits/badge.js, gardés tels quels
+      for (const k of ['cle', 'version', 'titre', 'url']) if (typeof e[k] === 'string') n[k] = e[k].slice(0, 200);
+      if (estNombre(e.annee)) n.annee = e.annee;
       break;
     default:
   }
