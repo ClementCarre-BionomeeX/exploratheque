@@ -138,6 +138,42 @@ for (const m of B.ORDRE_MONDES) {
   });
 }
 
+// ---------- 7. Les règles en BLOCS (arbres) : mêmes réponses que les anciennes règles, codes, textes ----------
+for (const e of BIB) {
+  const plate = B.lire(e.m, e.r); const arbre = B.versArbre(plate);
+  const etages = e.m === 'des' ? B.essaisDe('des') : [B.echantillon(e.m)];
+  vrai(`blocs ${e.id} : l'arbre dit pareil que la règle`, !B.desaccord(etages, B.compiler(plate), B.compiler(arbre)));
+  vrai(`blocs ${e.id} : même texte (au « , » près)`, B.texteRegle(arbre).replace(/, SAUF/g, ' SAUF').replace(/[()]/g, '').toLowerCase() === B.texteRegle(plate).replace(/[()]/g, '').toLowerCase());
+  const d = B.decoder(B.coder({ regle: arbre, exemple: e.ex, nom: 'Blocs' }));
+  vrai(`blocs ${e.id} : le code se relit`, d && JSON.stringify(d.regle) === JSON.stringify({ m: e.m, a: B.nettoyerArbre(arbre.a) }) && d.nom === 'Blocs');
+}
+{
+  const L = (t) => ({ t: 'l', l: B.lire('nombres', t).l[0] });
+  const r = { m: 'nombres', a: { t: 'et', e: [{ t: 'ou', e: [{ t: 'et', e: [L('e1 pair'), L('e2 pair')] }, L('e3 egal:7')] }, { t: 'sauf', e: [L('tout monte')] }, { t: 'une', e: [] }, { t: 'ou', e: [] }] } };
+  const f = B.compiler(r);
+  vrai('blocs imbriqués : (2, 4, 1) → OUI', f([2, 4, 1]) === true);
+  vrai('blocs imbriqués : (2, 4, 6) → NON (ils montent)', f([2, 4, 6]) === false);
+  vrai('blocs imbriqués : (1, 3, 7) → NON (7 au bout mais ils montent)', f([1, 3, 7]) === false);
+  vrai('blocs imbriqués : (9, 1, 7) → OUI', f([9, 1, 7]) === true);
+  vrai('blocs imbriqués : (1, 2, 3) → NON', f([1, 2, 3]) === false);
+  const t = B.texteRegle(r);
+  vrai(`blocs imbriqués : le texte (${t})`, t === '((Le 1er nombre est pair ET le 2e nombre est pair) OU le 3e nombre est égal à 7), SAUF SI les trois nombres montent');
+  vrai('blocs : un C vide ne compte pas', B.texteRegle({ m: 'nombres', a: { t: 'et', e: [L('e1 pair'), { t: 'sauf', e: [] }] } }) === 'Le 1er nombre est pair');
+  vrai('blocs : machine vide', B.texteRegle({ m: 'nombres', a: { t: 'et', e: [] } }) === '(aucune condition)' && B.nettoyerArbre({ t: 'et', e: [{ t: 'ou', e: [] }] }) === null);
+  const code = B.coder({ regle: r, exemple: [2, 4, 1] });
+  const d = B.decoder(code);
+  vrai('blocs imbriqués : le code se relit et dit pareil', d && !B.desaccord([B.echantillon('nombres')], f, B.compiler(d.regle)));
+  vrai('blocs : un code d\'arbre abîmé ne casse rien', [3, 6, 9, 12].every((k) => { const x = B.decoder(code.slice(0, -k)); return x === null || !!x.regle; }));
+  // ancien code (règle des menus de 3 lignes) : toujours lisible, et migré vers les blocs sans changer les réponses
+  const ancien = B.coder({ regle: B.lire('nombres', 'e1 sup:#2 ou e2 egal:7'), exemple: [9, 7, 9] });
+  const da = B.decoder(ancien);
+  vrai('ancien code : toujours lisible', !!da && !!da.regle.l);
+  vrai('ancien code : migré vers les blocs, mêmes réponses', !B.desaccord([B.echantillon('nombres')], B.compiler(da.regle), B.compiler(B.versArbre(da.regle))));
+  let profond = { t: 'l', l: B.lire('nombres', 'e1 pair').l[0] };
+  for (let k = 0; k < B.PROFONDEUR_MAX + 2; k++) profond = { t: 'ou', e: [profond] };
+  vrai('blocs : un arbre beaucoup trop profond est refusé au décodage', B.decoder(B.coder({ regle: { m: 'nombres', a: { t: 'et', e: [profond] } }, exemple: [2, 4, 1] })) === null);
+}
+
 // répartition (pour le rapport)
 console.log('Règles par monde et niveau (🌱 🌿 🌶️ 🔥) :');
 for (const m of B.ORDRE_MONDES) console.log(`  ${m.padEnd(8)} ${repartition[m].join(' / ')}  = ${repartition[m].reduce((a, b) => a + b)}`);

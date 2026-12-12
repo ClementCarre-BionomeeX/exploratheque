@@ -339,15 +339,31 @@
 .mt-verdict.attention { background: var(--attention-doux); padding: .4em .6em; }
 .mt-vers-atelier { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; justify-content: space-between; background: #efe3fa; border-color: var(--violet); }
 
-/* --- L'éditeur de règles en briques (briques-ui.js) --- */
+/* --- L'éditeur de règles en BLOCS (briques-ui.js + blocs-machines.js, même allure que les ateliers à blocs) --- */
 .br-editeur { margin-top: .4em; }
-.br-lignes { display: flex; flex-direction: column; gap: .35em; margin: .3em 0; }
-.br-ligne { display: flex; flex-wrap: wrap; gap: .3em; align-items: center; padding: .3em; border: 2px solid #c9b8e6; border-radius: 10px; background: #f7f2fd; }
-.br-ligne select { min-height: 40px; max-width: 100%; font-size: .95rem; }
-.br-ligne select:first-child { font-weight: 800; }
 .br-apercu { margin-top: .4em; font-weight: 700; color: var(--violet); }
-.at-exemple-ligne { display: flex; flex-wrap: wrap; gap: .3em; }
-.at-exemple-ligne span { border: 2px solid #c9b8e6; background: #f7f2fd; border-radius: 8px; padding: .1em .5em; font-weight: 700; }
+.br-apercu.attention { color: var(--bois-fonce); background: var(--attention-doux); border-radius: 8px; padding: .2em .5em; }
+.mb-blocs { display: flex; flex-direction: column; height: clamp(340px, 62vh, 560px); border: 2px solid var(--trait); border-radius: 12px; overflow: hidden; background: #fffdf7; }
+.mb-scene { position: relative; flex: 1 1 auto; min-height: 0; }
+.mb-barre { display: flex; align-items: center; gap: 6px; padding: 4px 6px; background: #efe5cf; border-bottom: 2px solid var(--trait); }
+.mb-barre .mb-astuce { flex: 1 1 auto; min-width: 0; font-size: .85em; color: var(--encre-douce); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-barre button { min-width: 50px; min-height: 46px; padding: 0 .5em; font: 800 30px/1 var(--police-titre); border-radius: 12px; }
+.mb-barre .mb-replier { font-size: 17px; min-width: 0; white-space: nowrap; }
+.mb-barre .mb-replier.inactif { opacity: .6; }
+.mb-blocs .blocklyFlyoutLabelText, .mb-blocs .mb-titre-famille text { font-family: var(--police-titre); font-weight: 800; font-size: 17px; fill: var(--bois-fonce); }
+.mb-secoue { animation: mb-secoue .5s; }
+@keyframes mb-secoue { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.mb-blocs .mb-clignote > .blocklyPath { animation: mb-eclat .9s ease-out; }
+@keyframes mb-eclat { 0% { stroke: #ffc400; stroke-width: 8px; } 100% { stroke-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .mb-secoue, .mb-blocs .mb-clignote > .blocklyPath { animation: none; } }
+.mb-etroit .mb-barre .mb-astuce { white-space: normal; font-size: .75em; line-height: 1.15; }
+.mb-etroit .mb-barre button { min-width: 44px; min-height: 42px; font-size: 26px; }
+.mb-etroit .mb-barre .mb-replier { font-size: 15px; padding: 0 .3em; }
+.at-exemple-bloc { display: inline-flex; flex-wrap: wrap; gap: .3em; align-items: center; padding: .35em .6em; border-radius: 10px; background: #2f6db5; color: #fff; font-weight: 800; }
+.at-exemple-bloc span { background: rgba(255, 255, 255, .22); border-radius: 8px; padding: .05em .45em; }
+.at-exemple-bloc.c { background: #d07a00; }
+.at-exemple-bloc.ou { background: #7d4fb3; }
+.at-exemple-bloc.sauf { background: #b8432f; }
 
 /* --- L'atelier des machines mystères (atelier-ui.js) --- */
 .at-onglets { display: flex; flex-wrap: wrap; gap: .3em; margin-bottom: .6em; }

@@ -26,7 +26,7 @@ const nomBibliotheque = (e) => `${MONDES[e.m].icone} ${MONDES[e.m].nom} n° ${nu
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
 export function monterAtelier(zone, livre) {
-  const app = { mode: null, monde: 'nombres', niveau: 1, machine: null, source: null, debut: 0 };
+  const app = { mode: null, monde: 'nombres', niveau: 1, machine: null, source: null, debut: 0, propositions: {} };
   const racine = el('div', { class: 'mt-app at-app' });
   zone.append(racine);
 
@@ -44,9 +44,15 @@ export function monterAtelier(zone, livre) {
   const panneau = monterPanneau(zonePanneau, livre, {
     abandon: true,
     briques: (p, zoneChoix, verifier) => {
-      const ed = monterBriques(zoneChoix, p.niv.monde, { titre: 'Écris la règle que tu proposes, avec les menus :' });
-      zoneChoix.append(el('div', { class: 'rangee' }, el('button', { class: 'principal at-verifier', onclick: () => verifier({ f: ed.f(), texte: ed.texte() }) }, '🔎 Comparer avec la machine, sur tous les cas')));
+      // la dernière règle construite pour cette machine revient (on corrige au lieu de tout refaire)
+      const ed = monterBriques(zoneChoix, p.niv.monde, { titre: 'Construis la règle que tu proposes : pose des blocs dans la machine 🤖', dire: (t) => livre.dire(t),
+        regle: app.propositions[p.niv.id] || null, quandChange: (r) => { app.propositions[p.niv.id] = r; } });
+      zoneChoix.append(el('div', { class: 'rangee' }, el('button', { class: 'principal at-verifier', onclick: () => {
+        if (!ed.valide()) { livre.dire('La machine 🤖 est vide : pose au moins une condition dedans (touche un bloc de la réserve).', 'attention'); return; }
+        verifier({ f: ed.f(), texte: ed.texte() });
+      } }, '🔎 Comparer avec la machine, sur tous les cas')));
       app.editeurNommer = ed;
+      ed.pret.then(() => { if (ed.element.isConnected) ed.element.scrollIntoView({ block: 'nearest' }); });
     },
     quandTrouve: (niv, r, b) => app.trouve(niv, r, b),
     quandAbandon: (niv, b) => app.abandon(niv, b),
@@ -235,10 +241,10 @@ export function monterAtelier(zone, livre) {
       const carte = el('div', { class: 'carte-appli at-fabrique' }, el('div', { class: 'titre-appli' }, '🛠 Fabrique ta machine'));
       carte.append(el('div', { class: 'rangee at-mondes' }, el('span', { class: 'etiquette' }, '1. Monde :'),
         ...ORDRE_MONDES.map((m) => el('button', { class: `petit${fab.monde === m ? ' actif' : ''}`, 'data-monde': m, onclick: () => { fab.monde = m; fab.regle = null; fab.exemple = null; fab.index = -1; app.dessinerMode(); } }, `${MONDES[m].icone} ${MONDES[m].nom}`))));
-      const zoneBriques = el('div', { class: 'at-etape' }, el('div', { class: 'etiquette' }, '2. La règle secrète, avec les briques :'));
+      const zoneBriques = el('div', { class: 'at-etape' }, el('div', { class: 'etiquette' }, '2. La règle secrète : pose des blocs dans la machine 🤖'));
       carte.append(zoneBriques);
       const qualite = el('div', { class: 'at-qualite', 'aria-live': 'polite' });
-      fab.editeur = monterBriques(zoneBriques, fab.monde, { regle: fab.regle, titre: '', quandChange: (r) => { fab.regle = r; jugerExemple(); juger(); } });
+      fab.editeur = monterBriques(zoneBriques, fab.monde, { regle: fab.regle, titre: '', dire: (t) => livre.dire(t), quandChange: (r) => { fab.regle = r; jugerExemple(); juger(); } });
       fab.regle = fab.editeur.regle();
       zoneBriques.append(qualite);
       // l'exemple
@@ -296,6 +302,7 @@ export function monterAtelier(zone, livre) {
     return machine;
   };
   const exempleOk = () => {
+    if (!fab.editeur || !fab.editeur.valide()) { livre.dire('La machine 🤖 est vide : pose au moins une condition dedans (étape 2).', 'attention'); return false; }
     if (!fab.exemple) { livre.dire('Il manque un exemple de départ qui dit OUI (étape 3).', 'attention'); return false; }
     const p = partOui(fab.regle);
     if (p === 1) { livre.dire('Ta machine dirait OUI à tout : change la règle pour qu\'elle dise parfois NON.', 'attention'); return false; }
@@ -352,7 +359,7 @@ export function monterAtelier(zone, livre) {
       const enJeu = app.machine && app.source === 'deux';
       zoneMode.replaceChildren(el('div', { class: 'carte-appli at-deux' },
         el('div', { class: 'titre-appli' }, '👥 À deux : une machine fabriquée par quelqu\'un d\'autre'),
-        el('p', {}, enJeu ? `La règle de « ${app.machine.nom.replace('👥 ', '')} » est cachée. Celui qui l'a fabriquée ne dit rien ! Teste, parie, puis écris la règle avec les briques. « 🏳 J'abandonne » montre la règle et tous les tests.`
+        el('p', {}, enJeu ? `La règle de « ${app.machine.nom.replace('👥 ', '')} » est cachée. Celui qui l'a fabriquée ne dit rien ! Teste, parie, puis construis la règle avec les blocs. « 🏳 J'abandonne » montre la règle et tous les tests.`
           : 'Fabrique une machine (onglet 🛠), puis touche « Faire deviner » et passe la tablette. Ou ouvre une machine reçue avec son code :'),
         el('div', { class: 'rangee' }, champ, el('button', { class: 'petit at-ouvrir-code', onclick: ouvrir }, '🔓 Ouvrir'), msg)));
       if (!enJeu) zonePanneau.classList.add('cache');
@@ -389,6 +396,7 @@ export function monterAtelier(zone, livre) {
     livre.signaler('mode', { mode: id });
   };
   app.fab = fab;
+  Object.defineProperty(app, 'editeurFabrique', { get: () => fab.editeur }); // (pour les tests et les « Montre-moi »)
   app.choisirMode('hasard');
   return app;
 }

@@ -32,7 +32,8 @@ export const nomTuile = (id) => { const x = tuile(id); return `tuile ${x.taille 
 export function dessinTuile(id, h = 40) {
   const x = tuile(id);
   const k = x.taille === 'grand' ? 1 : 0.68;
-  const H = Math.round(h * k), W = Math.round(h * 1.5 * k), s = Math.min(H - 6, (W - 6) / 3 + 2);
+  // la tuile s'allonge avec le nombre de dessins : 3 dessins restent aussi gros qu'un seul (retour du 11/12)
+  const H = Math.round(h * k), W = Math.round(h * k * (0.75 + 0.62 * x.n)), s = Math.min(H - 6, (W - 6) / x.n);
   const y = (H - s) / 2;
   const x0 = (W - x.n * s) / 2;
   const formes = Array.from({ length: x.n }, (_, i) => formeSVG(x.forme, x0 + i * s, y, s)).join('');
@@ -54,7 +55,7 @@ export function dessinCarte(id, grande = false) {
 export function ecrire(niv, t) {
   const g = niv.monde || niv.genre;
   if (g === 'formes') return `<span class="mt-trio">${t.map((p) => dessinPiece(p, 22)).join('')}</span>`;
-  if (g === 'tuiles') return `<span class="mt-trio">${t.map((p) => dessinTuile(p, 32)).join('')}</span>`;
+  if (g === 'tuiles') return `<span class="mt-trio">${t.map((p) => dessinTuile(p, 38)).join('')}</span>`;
   if (g === 'cartes') return `<span class="mt-trio">${t.map((p) => dessinCarte(p)).join('')}</span>`;
   if (g === 'des') return `<span class="mt-trio">${t.map((v) => dessinDe(v, 24)).join('')}</span>`;
   if (g === 'mots') return `<b class="mt-mot">« ${echapper(t)} »</b>`;
@@ -156,7 +157,7 @@ export function monterPanneau(racine, livre, options = {}) {
   const choixRegle = el('div', { class: 'mt-choix' });
   const verdict = el('div', { class: 'mt-verdict', 'aria-live': 'polite' });
   const btnRegle = el('button', { class: 'mt-btn-regle', onclick: () => app.ouvrirChoix() }, '💡 Je connais la règle !');
-  const btnBriques = options.briques ? el('button', { class: 'mt-btn-briques', onclick: () => app.ouvrirBriques() }, '🧱 Je l\'écris avec les briques') : null;
+  const btnBriques = options.briques ? el('button', { class: 'mt-btn-briques', onclick: () => app.ouvrirBriques() }, '🧩 Je l\'écris avec les blocs') : null;
   const btnVoirIdees = el('button', { class: 'petit', onclick: () => app.montrerIdees(!app.voirIdees) }, '');
   const btnRecommencer = el('button', { class: 'petit', onclick: () => app.charger(app.niv) }, '↺ Recommencer cette machine');
   const btnAbandon = options.abandon ? el('button', { class: 'petit mt-abandon', onclick: () => app.abandonner() }, '🏳 J\'abandonne') : null;

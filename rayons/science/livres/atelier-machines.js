@@ -91,7 +91,7 @@ export default {
           <li><b>Regarde l'exemple de départ</b> : la machine dit OUI. Imagine une règle (une ${mot('hypothèse', 'Une idée qu\'on propose et qu\'on va mettre à l\'épreuve. Elle peut être vraie ou fausse.')}).</li>
           <li><b>Parie avant chaque test</b> : « je parie OUI » ou « je parie NON ». Si la machine te surprend 😮, ton idée a un problème : tant mieux, tu apprends quelque chose !</li>
           <li><b>Regarde les idées encore possibles</b> 📋 : chaque idée qui se trompe sur un seul essai est tuée ✂, et l'appli te dit par quel essai.</li>
-          <li><b>Annonce la règle</b> : 💡 en la choisissant dans la liste, ou 🧱 en l'écrivant toi-même avec les briques (page 4).</li>
+          <li><b>Annonce la règle</b> : 💡 en la choisissant dans la liste, ou 🧩 en la construisant toi-même avec des blocs (page 4).</li>
         </ol>
         <p>⭐ = tu as trouvé la règle. ⭐⭐ = tu l'as <b>prouvée</b> : quand tu l'as annoncée, tes tests avaient déjà tué toutes les autres idées de la liste.</p>
         <p>Et si tu sèches complètement ? « 🏳 J'abandonne » montre la règle, avec tous tes tests. Seulement à ce moment-là : avant, la règle reste bien cachée, promis.</p>
@@ -126,22 +126,23 @@ export default {
       quand: { test(d, livre) { remarquePari(d.bilan, livre); } },
     },
     {
-      titre: 'Écrire une règle avec les briques',
+      titre: 'Écrire une règle avec des blocs',
       texte: `
-        <p>Choisir dans une liste, c'est bien. Mais un vrai scientifique doit pouvoir <b>dire</b> sa règle. Ici, pas de clavier (la machine ne comprendrait pas les phrases tapées), mais des <b>briques</b> : chaque ligne se construit avec des menus.</p>
-        <p class="at-exemple-ligne"><span>le 1er nombre</span> <span>✔</span> <span>plus grand que…</span> <span>10</span></p>
+        <p>Choisir dans une liste, c'est bien. Mais un vrai scientifique doit pouvoir <b>dire</b> sa règle. Ici, pas de clavier (la machine ne comprendrait pas les phrases tapées), mais des <b>blocs</b>, comme dans Scratch : tu les poses dans le gros bloc 🤖 « La machine dit OUI quand… ».</p>
+        <p><span class="at-exemple-bloc"><span>le 1er nombre ▾</span> <span>✔ ▾</span> <span>est plus grand que ▾</span> <span>10 ▾</span></span></p>
         <ul>
-          <li>Le <b>sujet</b> : de quoi on parle (le 1er nombre, chaque nombre, au moins un nombre, la somme des trois… ou « 📜 toute la suite » pour une phrase sur les trois ensemble, comme « les trois nombres montent »).</li>
-          <li>« ✔ » ou « ne… pas » : pour dire le contraire.</li>
-          <li>La <b>propriété</b>, et parfois une <b>valeur</b>.</li>
+          <li>Chaque <b>bloc bleu</b> est une condition. Ses menus ▾ choisissent de quoi on parle (le 1er nombre, chaque nombre, au moins un nombre, la somme…), « ✔ » ou « ✘ ne… pas » pour dire le contraire, puis la propriété et parfois une valeur.</li>
+          <li>Les <b>blocs verts</b> 📜 parlent des trois ensemble : « les trois nombres montent »…</li>
+          <li>Pour poser un bloc de la réserve, touche-le : il se pose tout seul dans la machine. Tu peux aussi le glisser avec le doigt.</li>
         </ul>
-        <p>Tu peux mettre jusqu'à trois lignes, reliées par :</p>
+        <p>Les blocs en forme de C contiennent d'autres blocs :</p>
         <ul>
-          <li><b>ET</b> : les deux lignes doivent être vraies ;</li>
-          <li><b>OU</b> : au moins une des deux suffit ;</li>
-          <li><b>SAUF SI</b> : la 1re doit être vraie, mais pas la 2e.</li>
+          <li><span class="at-exemple-bloc c">TOUTES ces conditions (ET)</span> : toutes doivent être vraies (c'est aussi ce que fait la machine 🤖 avec les blocs posés dedans) ;</li>
+          <li><span class="at-exemple-bloc ou">AU MOINS UNE (OU)</span> : une seule suffit ;</li>
+          <li><span class="at-exemple-bloc sauf">SAUF SI</span> : si ce qu'il contient est vrai, la machine dit NON.</li>
         </ul>
-        <button class="montre" data-action="briques">Montre-moi les briques</button>
+        <p>On peut mettre des C dans des C : « au moins une de ces conditions : (toutes celles-ci) ou (celle-là) ». Sous les blocs, l'appli écrit ta règle en français pour que tu la relises.</p>
+        <button class="montre" data-action="briques">Montre-moi les blocs</button>
         <p>Quand tu touches « 🔎 Comparer avec la machine », l'appli essaie ta règle et celle de la machine sur <b>tous</b> les cas possibles (ou, pour les nombres et les mots, sur des dizaines de milliers d'essais). Si elles ne sont pas d'accord une seule fois, elle te montre ce ${mot('contre-exemple', 'Un essai où ta règle et celle de la machine ne disent pas la même chose. Un seul suffit pour montrer qu\'une règle est fausse.')}.</p>
         <div class="encadre">Bonus : deux phrases <b>différentes</b> peuvent être <b>la même règle</b>. « Au moins un nombre est pair » et « ce n'est pas vrai que chaque nombre est impair » disent OUI et NON exactement aux mêmes essais. L'appli les accepte toutes les deux !</div>`,
       actions: {
@@ -175,7 +176,7 @@ export default {
       <p>Choisis un monde et un niveau, puis :</p>
       <ul>
         <li>🎲 <b>une machine de la bibliothèque</b> (celles que tu n'as pas encore trouvées d'abord) ;</li>
-        <li>∞ <b>une machine inventée</b> : l'ordinateur assemble des briques au hasard. Il jette les règles « bêtes » (toujours OUI, toujours NON) et celles qui disent exactement pareil qu'une règle plus simple.</li>
+        <li>∞ <b>une machine inventée</b> : l'ordinateur assemble des conditions au hasard. Il jette les règles « bêtes » (toujours OUI, toujours NON) et celles qui disent exactement pareil qu'une règle plus simple.</li>
       </ul>
       <div class="encadre defi">À toi : trouve <b>et prouve</b> (⭐⭐) une machine 🌿 moyenne, dans le monde que tu veux.</div>
       <div data-quand="gagne-hasard" class="cache encadre retiens">Défi réussi ! Une règle prouvée, c'est une règle dont toutes les rivales sont mortes.</div>`, {
@@ -213,7 +214,7 @@ export default {
         <p>À ton tour d'inventer une règle ! Dans l'onglet 🛠 :</p>
         <ol>
           <li>choisis un monde ;</li>
-          <li>construis ta règle secrète avec les briques ;</li>
+          <li>construis ta règle secrète avec les blocs ;</li>
           <li>donne un exemple de départ qui dit OUI (🎲 l'appli peut t'en trouver un) ;</li>
           <li>garde-la 💾, partage son code 🔗, ou touche « 👥 Faire deviner » et passe la tablette.</li>
         </ol>
@@ -232,7 +233,7 @@ export default {
           <li><b>Simple à dire</b> : les meilleures règles tiennent en une ligne ou deux. Une règle de trois lignes, même ton papa risque de ne jamais la trouver !</li>
         </ul>
         <button class="montre" data-action="exemple">Montre-moi une machine vicieuse mais juste</button>
-        <div data-quand="vicieuse" class="cache encadre">Regarde : deux lignes reliées par OU, et un exemple où les trois dés sont pairs. Celui qui cherche pensera « trois dés pairs »… À lui de trouver le cas où des dés impairs disent aussi OUI !</div>`,
+        <div data-quand="vicieuse" class="cache encadre">Regarde : un bloc AU MOINS UNE (OU) avec deux conditions, et un exemple où les trois dés sont pairs. Celui qui cherche pensera « trois dés pairs »… À lui de trouver le cas où des dés impairs disent aussi OUI !</div>`,
       entree(app) { if (app.mode !== 'fabrique') app.choisirMode('fabrique'); },
       actions: {
         exemple(app, livre) {
@@ -248,9 +249,9 @@ export default {
         <p>Le jeu se joue dans les deux sens :</p>
         <ul>
           <li><b>Toi, tu fabriques</b> une machine et papa cherche. Toi, tu ne dis rien : c'est la machine qui répond !</li>
-          <li><b>Papa fabrique</b> une machine pour toi, avec les mêmes briques (même pas besoin de savoir programmer).</li>
+          <li><b>Papa fabrique</b> une machine pour toi, avec les mêmes blocs (si on connaît Scratch, c'est encore plus facile).</li>
         </ul>
-        <p>L'écran de celui qui cherche cache la règle. Il teste, il parie, puis il écrit la règle avec les briques : l'appli la compare à la machine sur tous les cas. S'il abandonne 🏳, la règle s'affiche avec <b>tout l'historique</b> de ses tests.</p>
+        <p>L'écran de celui qui cherche cache la règle. Il teste, il parie, puis il construit la règle avec les blocs : l'appli la compare à la machine sur tous les cas. S'il abandonne 🏳, la règle s'affiche avec <b>tout l'historique</b> de ses tests.</p>
         <p>Papa est sur son téléphone ? Dans la fabrique, « 🔗 Code à partager » donne un lien : il ouvre la même machine, règle cachée, sur n'importe quel appareil.</p>
         <button class="montre" data-action="exemple">Montre-moi une machine à deviner</button>
         <div data-quand="trouve" class="cache encadre">Machine trouvée ! Regardez ensemble l'historique : qui a cherché le NON le plus souvent ?</div>`),

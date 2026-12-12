@@ -376,9 +376,10 @@ function fLigne(M, [si, neg, pi, vi]) {
   };
 }
 
-/** La fonction OUI/NON d'une règle en briques (lignes lues dans l'ordre : (L1 lien L2) lien L3) */
+/** La fonction OUI/NON d'une règle en briques (lignes lues dans l'ordre : (L1 lien L2) lien L3), ou en arbre de blocs */
 export function compiler(regle) {
   const M = MONDES[regle.m];
+  if (regle.a) return compilerNoeud(M, regle.a);
   const fs = regle.l.map((l) => fLigne(M, l));
   return (entree) => {
     let r = fs[0](entree);
@@ -390,6 +391,87 @@ export function compiler(regle) {
     }
     return r;
   };
+}
+
+// =====================================================================
+// Une règle en ARBRE (les blocs de l'atelier, comme dans Scratch) : { m: monde, a: nœud }
+//   nœud = { t: 'l', l: [sujet, nié, propriété, valeur] }   une ligne (un bloc-condition)
+//        | { t: 'et', e: [nœuds] }     TOUTES ces conditions (la pile de la machine est un « et »)
+//        | { t: 'ou', e: [nœuds] }     AU MOINS UNE de ces conditions
+//        | { t: 'sauf', e: [nœuds] }   SAUF SI (toutes ces conditions) : le contraire de « et »
+// Les blocs en C vides ne comptent pas (comme s'ils n'étaient pas là).
+// =====================================================================
+export const PROFONDEUR_MAX = 8; // assez pour des blocs dans des blocs dans des blocs…
+export const LIGNES_MAX = 24;
+const OPS = new Set(['et', 'ou', 'sauf']);
+
+/** Enlève les blocs en C vides (récursivement) ; null s'il ne reste rien */
+export function nettoyerArbre(n) {
+  if (!n) return null;
+  if (n.t === 'l') return { t: 'l', l: [...n.l] };
+  if (!OPS.has(n.t)) return null;
+  const e = (n.e || []).map(nettoyerArbre).filter(Boolean);
+  return e.length ? { t: n.t, e } : null;
+}
+
+function compilerNoeud(M, n) {
+  if (n.t === 'l') return fLigne(M, n.l);
+  const fs = (n.e || []).map((x) => compilerNoeud(M, x)).filter(Boolean);
+  if (n.t === 'ou') return fs.length ? (t) => fs.some((f) => f(t)) : () => true;
+  const tout = (t) => fs.every((f) => f(t));
+  return n.t === 'sauf' ? (fs.length ? (t) => !tout(t) : () => true) : tout;
+}
+
+/** Toutes les lignes d'une règle (plate ou en arbre), dans l'ordre */
+export function lignesDe(regle) {
+  if (!regle.a) return regle.l;
+  const t = [];
+  const voir = (n) => { if (n.t === 'l') t.push(n.l); else (n.e || []).forEach(voir); };
+  voir(regle.a);
+  return t;
+}
+
+/** Une règle plate (L1 lien L2 lien L3, de gauche à droite) → un arbre de blocs qui dit exactement pareil */
+export function versArbre(regle) {
+  if (regle.a) return { m: regle.m, a: JSON.parse(JSON.stringify(regle.a)) };
+  const L = (l) => ({ t: 'l', l: [...l] });
+  let n = { t: 'et', e: [L(regle.l[0])] }; // la pile de la machine
+  for (let i = 1; i < regle.l.length; i++) {
+    const lien = regle.c[i - 1];
+    if (lien === 'et') n.e.push(L(regle.l[i]));
+    else if (lien === 'sauf') n.e.push({ t: 'sauf', e: [L(regle.l[i])] });
+    else { // OU : tout ce qu'il y a avant, OU la nouvelle ligne
+      const avant = n.e.length === 1 && n.e[0].t !== 'sauf' ? n.e[0] : { t: 'et', e: n.e };
+      const ou = avant.t === 'ou' ? avant : { t: 'ou', e: [avant] };
+      ou.e.push(L(regle.l[i]));
+      n = { t: 'et', e: [ou] };
+    }
+  }
+  return { m: regle.m, a: n };
+}
+
+/** Le texte d'un nœud ; « dans » = le nœud parent ('racine', 'et', 'ou', 'sauf') */
+function texteNoeud(m, n, dans) {
+  if (n.t === 'l') return texteLigne(m, n.l);
+  const e = n.e || [];
+  if (e.length === 1 && n.t !== 'sauf') return texteNoeud(m, e[0], dans);
+  if (n.t === 'ou') {
+    const t = e.map((x) => texteNoeud(m, x, 'ou')).join(' OU ');
+    return dans === 'racine' || dans === 'ou' ? t : `(${t})`;
+  }
+  if (n.t === 'sauf') { // seul (hors d'une pile) : « ce n'est pas vrai que (…) »
+    const t = texteNoeud(m, { t: 'et', e }, 'sauf');
+    return `ce n'est pas vrai que ${e.length > 1 ? `(${t})` : t}`;
+  }
+  // ET : les conditions, puis les « sauf si »
+  const oui = e.filter((x) => x.t !== 'sauf'), non = e.filter((x) => x.t === 'sauf');
+  let t = oui.length ? oui.map((x) => texteNoeud(m, x, 'et')).join(' ET ') : 'toujours OUI';
+  for (const s of non) {
+    const u = texteNoeud(m, { t: 'et', e: s.e }, 'sauf');
+    t += `, SAUF SI ${s.e.length > 1 ? `(${u})` : u}`;
+  }
+  const simple = !non.length && (dans === 'racine' || dans === 'et');
+  return simple || dans === 'racine' ? t : `(${t})`;
 }
 
 /** Une ligne en français */
@@ -405,6 +487,10 @@ export function texteLigne(monde, [si, neg, pi, vi]) {
 const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 /** Toute la règle en français */
 export function texteRegle(regle) {
+  if (regle.a) {
+    const a = nettoyerArbre(regle.a);
+    return a ? texteNoeud(regle.m, a, 'racine').replace(/^(\(*)(.)/, (x, p, c) => p + c.toUpperCase()) : '(aucune condition)';
+  }
   const L = regle.l.map((l) => texteLigne(regle.m, l));
   let t = L[0];
   for (let i = 1; i < L.length; i++) {
@@ -416,7 +502,7 @@ export function texteRegle(regle) {
 /** Les aides (mots savants) utilisées par une règle */
 export function aidesRegle(regle) {
   const M = MONDES[regle.m];
-  return [...new Set(regle.l.map(([, , pi]) => M.props[pi].aide).filter(Boolean))];
+  return [...new Set(lignesDe(regle).map(([, , pi]) => M.props[pi].aide).filter(Boolean))];
 }
 
 // ---------- Écrire des règles en abrégé (pour la bibliothèque) ----------
@@ -488,9 +574,40 @@ const brouiller = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-
 const debrouiller = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
 
 /** machine = { regle, exemple, nom? } → code */
+// Une règle en arbre : le 3e morceau commence par « A » et décrit l'arbre : e(…) o(…) s(…) et l3 = la 4e ligne.
+const LETTRE_OP = { et: 'e', ou: 'o', sauf: 's' };
+const OP_LETTRE = { e: 'et', o: 'ou', s: 'sauf' };
+function arbreVersTexte(n, lignes) {
+  if (n.t === 'l') { lignes.push(n.l); return `l${b36(lignes.length - 1)}`; }
+  return `${LETTRE_OP[n.t]}(${n.e.map((x) => arbreVersTexte(x, lignes)).join(',')})`;
+}
+function texteVersArbre(s, lignes) {
+  let i = 0; let profondeur = 0;
+  const noeud = () => {
+    const c = s[i];
+    if (c === 'l') { i++; let k = ''; while (i < s.length && /[0-9a-z]/.test(s[i])) k += s[i++]; const l = lignes[parseInt(k, 36)]; if (!l) throw new Error('ligne'); return { t: 'l', l }; }
+    if (!OP_LETTRE[c] || s[i + 1] !== '(') throw new Error('arbre');
+    if (++profondeur > PROFONDEUR_MAX) throw new Error('trop profond');
+    i += 2; const e = [];
+    while (s[i] !== ')') { e.push(noeud()); if (s[i] === ',') i++; else if (s[i] !== ')') throw new Error('arbre'); }
+    i++; profondeur--;
+    return { t: OP_LETTRE[c], e };
+  };
+  const a = noeud();
+  if (i !== s.length) throw new Error('arbre');
+  return a;
+}
+
 export function coder({ regle, exemple, nom = '' }) {
-  const lignes = regle.l.map((l) => l.map(b36).join('.')).join('_');
-  const liens = regle.c.map((c) => c[0]).join('');
+  let lignes, liens;
+  if (regle.a) {
+    const t = []; const a = nettoyerArbre(regle.a);
+    liens = `A${arbreVersTexte(a, t)}`;
+    lignes = t.map((l) => l.map(b36).join('.')).join('_');
+  } else {
+    lignes = regle.l.map((l) => l.map(b36).join('.')).join('_');
+    liens = regle.c.map((c) => c[0]).join('');
+  }
   const brut = [ORDRE_MONDES.indexOf(regle.m), lignes, liens, exempleVersTexte(regle.m, exemple), encodeURIComponent(nom.slice(0, 30))].join('~');
   return brouiller(brut);
 }
@@ -501,9 +618,17 @@ export function decoder(code) {
     const m = ORDRE_MONDES[Number(mi)];
     if (!m) return null;
     const l = lignes.split('_').map((x) => x.split('.').map((y) => parseInt(y, 36)));
-    const c = (liens || '').split('').map((x) => ({ e: 'et', o: 'ou', s: 'sauf' }[x]));
-    const regle = { m, l, c };
-    if (l.length < 1 || l.length > 3 || c.length !== l.length - 1 || c.some((x) => !x)) return null;
+    let regle;
+    if ((liens || '')[0] === 'A') { // une règle faite avec les blocs (arbre)
+      if (l.length < 1 || l.length > LIGNES_MAX) return null;
+      regle = { m, a: texteVersArbre(liens.slice(1), l) };
+      if (regle.a.t !== 'et') return null;
+    } else { // une règle des anciens menus (jusqu'à 3 lignes reliées par ET / OU / SAUF SI) : toujours lisible
+      const c = (liens || '').split('').map((x) => ({ e: 'et', o: 'ou', s: 'sauf' }[x]));
+      regle = { m, l, c };
+      if (l.length < 1 || l.length > 3 || c.length !== l.length - 1 || c.some((x) => !x)) return null;
+    }
+    if (lignesDe(regle).some((x) => x.length !== 4 || x.some((y) => !Number.isInteger(y)))) return null;
     compiler(regle); texteRegle(regle); // lève une erreur si une brique n'existe pas
     const exemple = texteVersExemple(m, ex);
     if (!MONDES[m].valable(exemple)) return null;
