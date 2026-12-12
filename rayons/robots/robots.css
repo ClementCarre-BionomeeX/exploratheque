@@ -192,3 +192,76 @@
 .etape-sda.sentir { border-color: var(--violet); } .etape-sda.decider { border-color: var(--attention); } .etape-sda.agir { border-color: var(--bon); }
 .cases-sda { font-weight: 700; margin-bottom: .2em; }
 /* ===== Planches SENTIR + CERVEAU — fin ===== */
+
+/* ===== CIRCUITS (planche ⚡ L'électricité) : début ===== */
+.corps-elec { display: flex; flex-direction: column; gap: .6em; }
+.boite-bac { display: flex; flex-direction: column; gap: .45em; }
+.palette-bac { display: flex; flex-wrap: wrap; gap: .3em; }
+.palette-bac button { min-height: 40px; }
+.reglage-bac { min-height: 1.6em; font-size: .92em; color: var(--encre-douce); }
+.reglage-bac select { min-height: 36px; }
+.cadre-bac { background: #fffdf6; border: 2px solid var(--trait); border-radius: var(--rayon); padding: 4px; }
+.bac-circuits { width: 100%; height: auto; max-height: 54vh; display: block; touch-action: manipulation; color: #2b2620; user-select: none; -webkit-user-select: none; }
+.point-bac { fill: #c9b994; }
+.zone-arete { fill: transparent; cursor: pointer; }
+.zone-arete:hover { fill: rgba(47, 109, 181, .10); }
+.zone-point { fill: transparent; pointer-events: none; }
+.mode-points .zone-point { pointer-events: all; cursor: pointer; }
+.mode-points .zone-point:hover { fill: rgba(208, 122, 0, .2); }
+.piece-bac { pointer-events: none; }
+.etiquette-bac { font: 700 13px var(--police-texte); fill: var(--encre-douce); pointer-events: none; }
+.piece-bac.chaude .dessin-piece rect:first-of-type, .piece-bac.chaude .symbole { filter: drop-shadow(0 0 6px #ff3b1f); }
+.trait-inv { stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.lame-inv { stroke: #2f6db5; stroke-width: 4; stroke-linecap: round; }
+.pivot-inv { fill: #2f6db5; } .contact-inv { fill: currentColor; }
+.grain { fill: #ffb800; stroke: #8a5a00; stroke-width: .8; pointer-events: none; }
+.grain.electron { fill: #2f6db5; stroke: #123a6a; }
+.sonde { stroke: #fff; stroke-width: 2.5; pointer-events: none; }
+.sonde.rouge { fill: #d0312d; } .sonde.noire { fill: #222; }
+.multimetre { display: inline-flex; flex-direction: column; align-items: flex-start; background: #f2c40f; border: 2px solid #5a4a00; border-radius: 10px; padding: .15em .6em; min-width: 12em; }
+.multimetre b { font-family: var(--police-code); font-size: 1.35em; background: #cfe0c8; padding: 0 .4em; border-radius: 4px; color: #1a2a1a; }
+.multimetre small { font-size: .78em; color: #3a3000; }
+.info-bac { min-height: 1.2em; font-size: .95em; }
+.info-bac.alerte { background: var(--erreur-doux); border: 2px solid var(--erreur); border-radius: 10px; padding: .3em .6em; }
+.helice.tourne { animation: helice-elec .25s linear infinite; }
+@keyframes helice-elec { from { transform: scaleX(1); } 50% { transform: scaleX(.15); } to { transform: scaleX(1); } }
+.lueur { pointer-events: none; }
+.svg-symbole { color: var(--encre); max-width: 100%; height: auto; }
+.securite-elec { background: var(--attention-doux); border: 2px solid var(--attention); border-radius: var(--rayon); padding: .4em .7em; margin: .6em 0; }
+.securite-elec::before { content: '⚠️ Sécurité'; display: block; font-weight: 800; color: #8a4f00; }
+.modele-elec { background: var(--accent-doux); border: 2px dashed var(--accent); border-radius: var(--rayon); padding: .4em .7em; margin: .6em 0; }
+.modele-elec::before { content: '🧩 C\'est un modèle'; display: block; font-weight: 800; color: #1d4c85; }
+.source-elec { font-size: .8em; color: var(--encre-douce); }
+.cartes-elec { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5em; }
+.carte-elec { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .4em; display: flex; flex-direction: column; align-items: center; gap: .2em; font: inherit; text-align: center; min-height: 40px; }
+.carte-elec[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-doux); }
+.carte-elec .svg-symbole { width: 100%; max-width: 120px; }
+.fiche-elec { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .6em .8em; }
+.fiche-elec h4 { margin: 0 0 .3em; }
+.deux-vues { display: flex; gap: .6em; justify-content: center; flex-wrap: wrap; }
+.deux-vues > div { text-align: center; font-size: .85em; color: var(--encre-douce); }
+.tuyaux-elec { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+.tuyaux-elec .eau { fill: #6fb3ea; } .tuyaux-elec .tuyau { fill: none; stroke: #8a8a8a; stroke-width: 26; stroke-linejoin: round; }
+.tuyaux-elec .eau-trait { fill: none; stroke: #6fb3ea; stroke-width: 18; stroke-linejoin: round; }
+.tuyaux-elec .goutte { fill: #1d5fa8; }
+.tuyaux-elec text { font: 700 14px var(--police-texte); fill: var(--encre); }
+.anneaux-jeu { display: flex; flex-direction: column; align-items: center; gap: .4em; }
+.anneaux-jeu svg { width: 100%; max-width: 420px; height: auto; }
+.choix-elec { display: flex; flex-wrap: wrap; gap: .35em; justify-content: center; }
+.choix-elec button.bon { background: var(--bon-doux); border-color: var(--bon); }
+.choix-elec button.faux { background: var(--erreur-doux); border-color: var(--erreur); }
+.couleur-anneau { display: inline-block; width: 1em; height: 1em; border-radius: 3px; border: 1px solid #555; vertical-align: -2px; }
+.defis-elec { display: flex; flex-wrap: wrap; gap: .3em; }
+.defis-elec button.reussi::after { content: ' ✔️'; }
+.electrons-elec { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+.score-elec { font-weight: 800; color: var(--bon); }
+@media (prefers-reduced-motion: reduce) { .helice.tourne { animation: none; } }
+.petit-bac .bac-circuits { max-height: 34vh; }
+.schemas-elec { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .5em; }
+.schemas-elec > div { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .3em; display: flex; flex-direction: column; gap: .3em; }
+.schemas-elec > div.bon { border-color: var(--bon); background: var(--bon-doux); }
+.schemas-elec > div.faux { border-color: var(--erreur); background: var(--erreur-doux); }
+.schemas-elec .cadre-bac { padding: 0; border: none; }
+.symbole-geant { display: flex; justify-content: center; }
+.symbole-geant .svg-symbole { width: 100%; max-width: 280px; }
+/* ===== CIRCUITS : fin ===== */

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Les machines mystère (livre « La machine mystère ») : une règle cachée, trois nombres (ou trois formes) → OUI / NON.
 // Module pur (sans page) : le test tests/science-methode-check.mjs l'utilise aussi.
+// Le même moteur sert à « L'atelier des machines mystères » : une machine y apporte ses propres règles (niv.regles)
+// et son monde (niv.monde : nombres, tuiles, mots, cartes, dés — voir briques.js).
+import { MONDES, essaisDe, desaccord } from './briques.js';
 
 /** Les formes de la machine à formes : une forme et une couleur */
 export const FORMES = ['rond', 'carre', 'triangle'];
@@ -51,11 +54,17 @@ export const NIVEAUX = [
 
 export const niveau = (id) => NIVEAUX.find((n) => n.id === id);
 
+/** Les règles connues de cette machine (celles du livre, ou celles qu'elle apporte) */
+export const reglesDe = (niv) => niv.regles || REGLES;
+/** Le test d'une idée : son nom dans la liste, ou directement une fonction */
+const fIdee = (niv, idee) => (typeof idee === 'function' ? idee : reglesDe(niv)[idee].f);
+
 /** La réponse de la machine */
-export function repondre(niv, triplet) { return REGLES[niv.regle].f(triplet); }
+export function repondre(niv, triplet) { return niv.f ? niv.f(triplet) : reglesDe(niv)[niv.regle].f(triplet); }
 
 /** Un essai valable : trois entiers entre -999 et 999, ou trois pièces connues */
 export function valable(niv, t) {
+  if (niv.monde) return MONDES[niv.monde].valable(t);
   if (!Array.isArray(t) || t.length !== 3) return false;
   if (niv.genre === 'formes') return t.every((p) => PIECES.includes(p));
   return t.every((x) => Number.isInteger(x) && Math.abs(x) <= 999);
@@ -64,12 +73,12 @@ export function valable(niv, t) {
 /** Les idées de la liste qui sont encore possibles après ces tests (l'exemple de départ compte comme un test) */
 export function ideesVivantes(niv, tests) {
   const tous = [{ t: niv.exemple, oui: true }, ...tests];
-  return niv.idees.filter((id) => tous.every((e) => REGLES[id].f(e.t) === e.oui));
+  return niv.idees.filter((id) => tous.every((e) => reglesDe(niv)[id].f(e.t) === e.oui));
 }
 
 /** Les idées qu'un test vient d'éliminer */
 export function eliminees(niv, avant, test) {
-  return avant.filter((id) => REGLES[id].f(test.t) !== test.oui);
+  return avant.filter((id) => reglesDe(niv)[id].f(test.t) !== test.oui);
 }
 
 /** Bilan des tests : combien, combien cherchaient le NON (pari NON), combien de surprises (pari raté) */
@@ -85,6 +94,7 @@ export function bilan(tests) {
 // Des essais « parlants » essayés d'abord quand on cherche un contre-exemple, puis une grille.
 const ESSAIS_NOMBRES = [[6, 4, 2], [1, 2, 3], [1, 2, 50], [11, 12, 19], [3, 2, 1], [5, 5, 5], [2, 4, 8], [4, 8, 2], [1, 3, 5], [20, 10, 30], [7, 9, 3], [2, 9, 9]];
 function* tousLesEssais(niv) {
+  if (niv.monde) { for (const etage of essaisDe(niv.monde)) yield* etage; return; }
   if (niv.genre === 'formes') {
     for (const a of PIECES) for (const b of PIECES) for (const c of PIECES) yield [a, b, c];
     return;
@@ -99,11 +109,14 @@ function* tousLesEssais(niv) {
  */
 export function contreExemple(niv, idee, tests) {
   if (idee === niv.regle) return null;
-  for (const e of tests) if (REGLES[idee].f(e.t) !== e.oui) return { t: e.t, machine: e.oui, idee: !e.oui, deja: true };
+  const g = fIdee(niv, idee);
+  for (const e of tests) if (g(e.t) !== e.oui) return { t: e.t, machine: e.oui, idee: !e.oui, deja: true };
+  // l'atelier : on compare sur tous les cas du monde, étage par étage (petits cas parlants d'abord)
+  if (niv.monde) { const d = desaccord(essaisDe(niv.monde), (t) => repondre(niv, t), g); return d && { ...d, deja: false }; }
   // de préférence un essai que la machine accepte et que l'idée refuse : c'est celui qu'on ne pense pas à tester
   let autre = null;
   for (const t of tousLesEssais(niv)) {
-    const m = repondre(niv, t), i = REGLES[idee].f(t);
+    const m = repondre(niv, t), i = g(t);
     if (m && !i) return { t, machine: true, idee: false, deja: false };
     if (m !== i && !autre) autre = { t, machine: m, idee: i, deja: false };
   }

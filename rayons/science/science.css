@@ -318,6 +318,86 @@
   .cn-fiche-graphe svg { max-width: 15cm; }
   .cn-fiche h2, .cn-fiche-graphe { break-inside: avoid; }
 }
+/* --- Les mondes de l'atelier dans le panneau des machines (machine-ui.js) --- */
+.mt-app { --rouge-carte: #c62f3a; --noir-carte: #23202a; }
+.mt-sous-titre { font-size: .9rem; color: #ffe9a8; opacity: .9; margin-top: -.2em; }
+.mt-sous-titre:empty { display: none; }
+.mt-tuile, .mt-de { display: inline-block; vertical-align: middle; }
+.mt-trio .mt-tuile, .mt-trio .mt-de { margin-right: 2px; }
+.mt-carte { background: #fff; }
+.mt-carte.grande { font-size: 1.35em; }
+.mt-ecran .mt-carte { font-size: .8em; }
+.mt-mot { white-space: nowrap; }
+.mt-champ-mot { font-size: 1.4rem; font-weight: 800; min-height: 48px; width: 12em; max-width: 100%; }
+.mt-slot-boutons { display: flex; flex-wrap: wrap; gap: .2em; justify-content: center; max-width: 9.5em; }
+.mt-slot-tuiles .mt-slot-boutons { display: grid; grid-template-columns: 1fr 1fr; }
+.mt-slot-tuiles .mt-slot-boutons button { font-size: .8em; padding: .15em .3em; }
+.mt-slot-tuiles .mt-case-piece, .mt-slot-cartes .mt-case-piece { height: 66px; }
+.mt-case-piece.touchable { cursor: pointer; }
+.mt-aides:empty { display: none; }
+.mt-aide { font-size: .9rem; color: var(--encre-douce); margin-top: .3em; }
+.mt-verdict.attention { background: var(--attention-doux); padding: .4em .6em; }
+.mt-vers-atelier { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; justify-content: space-between; background: #efe3fa; border-color: var(--violet); }
+
+/* --- L'éditeur de règles en BLOCS (briques-ui.js + blocs-machines.js, même allure que les ateliers à blocs) --- */
+.br-editeur { margin-top: .4em; }
+.br-apercu { margin-top: .4em; font-weight: 700; color: var(--violet); }
+.br-apercu.attention { color: var(--bois-fonce); background: var(--attention-doux); border-radius: 8px; padding: .2em .5em; }
+.mb-blocs { display: flex; flex-direction: column; height: clamp(340px, 62vh, 560px); border: 2px solid var(--trait); border-radius: 12px; overflow: hidden; background: #fffdf7; }
+.mb-scene { position: relative; flex: 1 1 auto; min-height: 0; }
+.mb-barre { display: flex; align-items: center; gap: 6px; padding: 4px 6px; background: #efe5cf; border-bottom: 2px solid var(--trait); }
+.mb-barre .mb-astuce { flex: 1 1 auto; min-width: 0; font-size: .85em; color: var(--encre-douce); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-barre button { flex: 0 0 auto; min-width: 50px; min-height: 46px; padding: 0 .5em; font: 800 30px/1 var(--police-titre); border-radius: 12px; }
+.mb-barre .mb-replier { font-size: 17px; min-width: 0; white-space: nowrap; }
+.mb-barre .mb-replier.inactif { opacity: .6; }
+.mb-blocs .blocklyFlyoutLabelText, .mb-blocs .mb-titre-famille text { font-family: var(--police-titre); font-weight: 800; font-size: 17px; fill: var(--bois-fonce); }
+.mb-secoue { animation: mb-secoue .5s; }
+@keyframes mb-secoue { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.mb-blocs .mb-clignote > .blocklyPath { animation: mb-eclat .9s ease-out; }
+@keyframes mb-eclat { 0% { stroke: #ffc400; stroke-width: 8px; } 100% { stroke-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .mb-secoue, .mb-blocs .mb-clignote > .blocklyPath { animation: none; } }
+.mb-etroit .mb-barre { flex-wrap: wrap; justify-content: flex-end; }
+.mb-etroit .mb-barre .mb-astuce { flex-basis: 100%; white-space: normal; font-size: .78em; line-height: 1.15; }
+.mb-etroit .mb-barre button { min-width: 44px; min-height: 42px; font-size: 26px; }
+.mb-etroit .mb-barre .mb-replier { font-size: 15px; padding: 0 .3em; }
+.at-exemple-bloc { display: inline-flex; flex-wrap: wrap; gap: .3em; align-items: center; padding: .35em .6em; border-radius: 10px; background: #2f6db5; color: #fff; font-weight: 800; }
+.at-exemple-bloc span { background: rgba(255, 255, 255, .22); border-radius: 8px; padding: .05em .45em; }
+.at-exemple-bloc.c { background: #d07a00; }
+.at-exemple-bloc.ou { background: #7d4fb3; }
+.at-exemple-bloc.sauf { background: #b8432f; }
+
+/* --- L'atelier des machines mystères (atelier-ui.js) --- */
+.at-onglets { display: flex; flex-wrap: wrap; gap: .3em; margin-bottom: .6em; }
+.at-onglets button { flex: 1 1 6.5em; }
+.at-mondes, .at-niveaux { margin: .25em 0; }
+.at-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2em, 1fr)); gap: .35em; margin-top: .4em; }
+.at-case { display: flex; flex-direction: column; align-items: center; min-height: 64px; padding: .2em; gap: 0; }
+.at-case b { font-size: 1.1rem; }
+.at-case small { font-size: .8rem; }
+.at-case.faite { background: var(--bon-doux); border-color: var(--bon); }
+.at-case:disabled { opacity: .45; }
+.at-chrono { font-weight: 700; font-variant-numeric: tabular-nums; }
+.at-record { margin-top: .3em; font-weight: 700; color: var(--bois-fonce); }
+.at-regle-score { font-size: .9rem; margin: .2em 0; }
+.at-etape { margin-top: .6em; }
+.at-qualite, .at-verdict-ex { margin-top: .3em; border-radius: 8px; padding: .2em .5em; }
+.at-qualite.bon, .at-verdict-ex.bon { background: var(--bon-doux); }
+.at-qualite.attention { background: var(--attention-doux); }
+.at-qualite.erreur, .at-verdict-ex.erreur { background: #fde2dc; }
+.at-nom, .at-lien, .at-champ-code { min-height: 44px; font-size: 1rem; width: 100%; max-width: 26em; }
+.at-champ-code { flex: 1 1 12em; }
+.at-code b { word-break: break-all; }
+.at-partage { margin-top: .4em; }
+.at-liste-machines { list-style: none; padding: 0; margin: .3em 0 0; }
+.at-liste-machines li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .3em; padding: .3em 0; border-bottom: 1px dashed var(--trait); }
+.at-revele { background: #efe3fa; border-color: var(--violet); }
+.at-histoire li { margin: .15em 0; }
+.at-honneur { border-collapse: collapse; width: 100%; margin: .4em 0; font-size: .95rem; }
+.at-honneur th, .at-honneur td { border: 1px solid var(--trait); padding: .25em .35em; text-align: center; }
+.at-honneur tbody th { text-align: left; }
+.at-mondes-liste li { margin: .35em 0; }
+.at-mondes-liste .montre { margin: .2em 0 0; }
+
 /* ===== Planche METHODE : fin ===== */
 
 /* ======================================================================

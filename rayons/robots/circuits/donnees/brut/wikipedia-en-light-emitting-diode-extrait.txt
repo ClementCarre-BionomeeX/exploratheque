@@ -1,0 +1,87 @@
+Source : Wikipédia (en), « Light-emitting diode », révision 1390967655 du 2026-12-11T18:25:02Z
+https://en.wikipedia.org/w/index.php?oldid=1390967655
+Licence : CC BY-SA 4.0 — extrait du wikitexte téléchargé le 2026-12-12
+
+!Voltage (V)
+!Semiconductor material
+|-
+| bgcolor="white" |
+|[[Infrared]]
+|[[Wavelength|''λ'']] > 760
+|[[Delta (letter)|Δ]]''V'' < 1.9
+|
+* [[Gallium arsenide]] (GaAs)
+* [[Aluminium gallium arsenide]] (AlGaAs)
+|-
+| bgcolor="red" |
+|[[Red]]
+|610 < ''λ'' < 760
+|1.63 < Δ''V'' < 2.03
+|
+* [[Aluminium gallium arsenide]] (AlGaAs)
+* [[Gallium arsenide phosphide]] (GaAsP)
+* [[Aluminium gallium indium phosphide]] (AlGaInP) 
+* [[Gallium(III) phosphide]] (GaP)
+|-
+| bgcolor="#FF7F00" |
+|[[Orange (colour)|Orange]]
+|590 < ''λ'' < 610
+|2.03 < Δ''V'' < 2.10
+|
+* [[Gallium arsenide phosphide]] (GaAsP)
+* [[Aluminium gallium indium phosphide]] (AlGaInP) 
+* [[Gallium(III) phosphide]] (GaP)
+|-
+| bgcolor="yellow" |
+|[[Yellow]]
+|570 < ''λ'' < 590
+|2.10 < Δ''V'' < 2.18
+|
+* [[Gallium arsenide phosphide]] (GaAsP)
+* [[Aluminium gallium indium phosphide]] (AlGaInP) 
+* [[Gallium(III) phosphide]] (GaP)
+|-
+| bgcolor="#00FF00" |
+|[[Green]]
+|500 < ''λ'' < 570
+|1.9<ref>{{Cite web|url=http://catalog.osram-os.com/media/_en/Graphics/00041987_0.pdf|title=OSRAM: green LED|access-date=August 15, 2009|archive-date=July 21, 2011|archive-url=https://web.archive.org/web/20110721235412/http://catalog.osram-os.com/media/_en/Graphics/00041987_0.pdf}}</ref> < Δ''V'' < 4.0
+|
+* [[Indium gallium nitride]] (InGaN) / [[Gallium(III) nitride]] (GaN)
+* [[Gallium(III) phosphide]] (GaP)
+* [[Aluminium gallium indium phosphide]] (AlGaInP)
+* [[Aluminium gallium phosphide]] (AlGaP)
+|-
+| bgcolor="blue" |
+|[[Blue]]
+|450 < ''λ'' < 500
+|2.48 < Δ''V'' < 3.7
+|
+* [[Zinc selenide]] (ZnSe)
+* [[Indium gallium nitride]] (InGaN)
+* [[Silicon carbide]] (SiC) as substrate
+* [[Silicon]] (Si) as substrate — (under development)
+|-
+| bgcolor="#8B00FF" |
+|[[Violet (color)|Violet]]
+|400 < ''λ'' < 450
+|2.76 < Δ''V'' < 4.0
+|[[Indium gallium nitride]] (InGaN)
+|-
+| bgcolor="#BF00FF" |
+|[[Purple]]
+|multiple types
+|2.48 < Δ''V'' < 3.7
+|Generally ''not'' via band gap manipulation:
+* dual, monochromatic red/blue LEDs in a RB system
+* blue LED with red phosphor
+* white with purple plastic functioning like a [[Color gel|color gel filter]]
+|-
+| bgcolor="white" |
+|[[Ultraviolet]]
+|''λ'' < 400
+|3.1 < Δ''V'' < 4.4
+|
+* [[Aluminium nitride]] (AlN) (210&nbsp;nm)<ref name="aln" />
+* [[Aluminium gallium indium nitride]] (AlGaInN) — (down to 210&nbsp;nm)<ref>{{cite news |date=May 17, 2006 |title=LEDs move into the ultraviolet |url=http://physicsworld.com/cws/article/news/24926 |access-date=2007-08-13 |publisher=physicsworld.com |archive-date=March 29, 2012 |archive-url=https://web.archive.org/web/20120329140410/http://physicsworld.com/cws/article/news/24926 }}</ref>
+* [[Aluminium gallium nitride]] (AlGaN)
+* [[Boron nitride]] (215&nbsp;nm)<ref name="BN2">{{cite journal |last1=Kubota |first1=Y. |last2=Watanabe |first2=K. |last3=Tsuda |first3=O. |last4=Taniguchi |first4=T. |year=2007 |title=Deep Ultraviolet Light-Emitting Hexagonal Boron Nitride Synthesized at Atmospheric Pressure |journal=Science |volume=317 |issue=5840 |pages=932–934 |doi=10.1126/science.1144216 |pmid=17702939|bibcode=2007Sci...317..932K }}</ref><ref name="bn22">{{cite journal |last1=Watanabe |first1=Kenji |last2=Taniguchi |first2=Takashi |last3=Kanda |first3=Hisao |year=2004 |tit
