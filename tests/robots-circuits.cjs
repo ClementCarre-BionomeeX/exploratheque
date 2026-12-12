@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Parcourt chaque page des livres de la planche « L'électricité » (rayon Les robots) :
+// clique chaque « Montre-moi », chaque pari, les boutons de l'appli, et relève les erreurs de la console.
+// Puis joue les vrais gestes de chaque livre (allumer, court-circuit, multimètre, défis…).
+// usage : node tests/robots-circuits.cjs http://127.0.0.1:8831 [largeur hauteur | -] [dossier-captures]
+//         (sans largeur : les trois tailles 1280×800, 1024×768, 800×1200) ; LIVRES=electricite,circuit pour n'en tester que certains
+const { chromium } = require('playwright');
+const LIVRES = (process.env.LIVRES || 'electricite,circuit,tension-courant,composants,lire-schema,labo-circuits').split(',');
+const A_EVITER = ['Tout enlever', 'Recommencer']; // gestes testés à part
+
+async function gestes(p, id) {
+  const e = [];
+  const aller = async (k) => { await p.evaluate((i) => window.livre.allerA(i), k); await p.waitForTimeout(200); };
+  if (id === 'electricite') {
+    await p.evaluate(() => localStorage.clear());
+    await aller(1);
+    await p.click('.texte button[data-action=frotter]'); await p.waitForTimeout(900);
+    if (!(await p.evaluate(() => 'ballon' in window.livre.reussites()))) e.push('ballon : les papiers ne sautent pas');
+    await aller(4);
+    for (const o of ['trombone', 'cuivre', 'cle', 'alu', 'regle', 'gomme', 'verre', 'papier']) await p.click(`[data-objet=${o}]`);
+    if (!(await p.evaluate(() => 'testeur' in window.livre.reussites()))) e.push('testeur : les 8 objets ne réussissent pas');
+    await aller(5);
+    await p.click('.boite-pari-sci button[data-pari="4.5"]');
+    if (!(await p.evaluate(() => 'empiler' in window.livre.reussites()))) e.push('empiler : 4,5 V refusé');
+  }
+  return e;
+}
+
+(async () => {
+  const [base, w, h, dossier] = process.argv.slice(2);
+  const tailles = w && w !== '-' ? [[+w, +h]] : [[1280, 800], [1024, 768], [800, 1200]];
+  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
+  let total = 0;
+  const toucher = async (x) => { try { if (await x.isVisible() && await x.isEnabled()) await x.click({ timeout: 800 }); } catch (e) { /* caché ou recouvert : on passe */ } };
+  try {
+    for (const [W, H] of tailles) {
+      for (const id of LIVRES) {
+        const p = await b.newPage({ viewport: { width: W, height: H } });
+        const errs = [];
+        p.on('console', (m) => { if (/favicon/.test(m.location().url || '')) return; if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
+        p.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+        p.on('requestfailed', (r) => errs.push('requête ratée: ' + r.url()));
+        await p.goto(`${base}/livre.html?l=robots/${id}#p1`, { waitUntil: 'networkidle' });
+        const n = await p.evaluate(() => window.livre.pages.length);
+        for (let i = 0; i < n; i++) {
+          await p.evaluate((k) => window.livre.allerA(k), i);
+          await p.waitForTimeout(150);
+          if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) errs.push(`page ${i + 1} : déborde en largeur`);
+          if (await p.evaluate(() => /\bnull\b|undefined|NaN/.test(document.querySelector('.texte').textContent + document.querySelector('.appli').textContent))) errs.push(`page ${i + 1} : « null », « undefined » ou « NaN » affiché`);
+          for (const x of await p.$$('.texte button[data-action]')) { await toucher(x); await p.waitForTimeout(150); }
+          const paris = await p.$$('.boite-pari-sci button');
+          if (paris.length) { await toucher(paris[0]); await p.waitForTimeout(150); }
+          for (const x of (await p.$$('.appli button')).slice(0, 14)) {
+            const t = (await x.textContent()) || '';
+            if (A_EVITER.some((m) => t.includes(m))) continue;
+            await toucher(x); await p.waitForTimeout(60);
+          }
+          for (const x of (await p.$$('.appli .zone-arete')).slice(0, 4)) await toucher(x);
+          for (const r of await p.$$('.appli input[type=range]')) { try { await r.fill(await r.getAttribute('max')); } catch (e) { /* */ } }
+          await p.waitForTimeout(400);
+          if (await p.evaluate(() => /\bnull\b|undefined|NaN/.test(document.querySelector('.texte').textContent + document.querySelector('.appli').textContent))) errs.push(`page ${i + 1} (après les clics) : « null », « undefined » ou « NaN » affiché`);
+          for (const img of await p.$$('.appli img, .texte img')) {
+            const ok = await img.evaluate(async (x) => { if (!x.complete) await new Promise((r) => { x.onload = r; x.onerror = r; }); return x.naturalWidth > 0 && !!x.closest('figure')?.querySelector('figcaption .credit a'); });
+            if (!ok) errs.push(`page ${i + 1} : image sans fichier ou sans crédit`);
+          }
+          if (dossier) await p.screenshot({ path: `${dossier}/${id}-p${i + 1}-${W}x${H}.png` });
+        }
+        if (W === 1280) { try { errs.push(...await gestes(p, id)); } catch (x) { errs.push(`gestes : ${x.message.split('\n')[0]}`); } }
+        console.log(`${W}×${H} ${id} (${n} pages) : ${errs.length ? errs.join(' | ') : 'aucune erreur'}`);
+        total += errs.length;
+        await p.close();
+      }
+    }
+  } finally { await b.close(); }
+  console.log(total ? `${total} erreur(s)` : 'aucune erreur');
+  process.exit(total ? 1 : 0);
+})();
