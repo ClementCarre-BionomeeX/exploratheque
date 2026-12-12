@@ -64,6 +64,7 @@
       ['Faire de la science : la méthode', 'rayons/science/methode/images/CREDITS.md'],
       ['Faire de la science : modèles', 'rayons/science/modeles/images/CREDITS.md'],
       ['Faire de la science : changer d\'avis', 'rayons/science/histoire/images/CREDITS.md'],
+      ['Robots : l\'électricité', 'rayons/robots/circuits/images/CREDITS.md'],
     ];
     const sources = [
       ['Atomes', 'rayons/atomes/donnees/SOURCES.md'],
@@ -74,6 +75,7 @@
       ['Faire de la science : la méthode', 'rayons/science/methode/donnees/SOURCES.md'],
       ['Faire de la science : modèles', 'rayons/science/modeles/donnees/SOURCES.md'],
       ['Faire de la science : changer d\'avis', 'rayons/science/histoire/donnees/SOURCES.md'],
+      ['Robots : l\'électricité', 'rayons/robots/circuits/donnees/SOURCES.md'],
     ];
     const remplir = (id, l) => { document.getElementById(id).innerHTML = l.map(([n, p]) => `<li><a href="${depot}${p}">${n}</a></li>`).join(''); };
     remplir('credits-photos', photos);
