@@ -113,6 +113,15 @@ if (textes['vitesse-sens.js']) {
   egal('table de vérité : 2 × 2 × 2 × 2 = 16', 2 ** 4, C.tableVerite().length);
   vrai('vitesse-sens : le livre se charge', VS.default.pages.length >= 8);
 }
+if (textes['engrenages.js']) {
+  const EN = (await imp('rayons/robots/livres/engrenages.js')).default;
+  vrai('engrenages : 7 pages', EN.pages.length === 7);
+  for (const v of [1 / 3, 2, 1 / 5, 3 / 2, 1 / 6]) vrai(`défi engrenages ${v} : au moins une solution avec les roues de la boîte`, C.solutionsDefi(v).length > 0);
+  egal('réducteur : 6000 tpm ÷ 25 = 240 tpm', C.toursSortie(6000, C.etages([[8, 40], [8, 40]]).vitesse), 240);
+  egal('6000 tours par minute = 100 tours par seconde', 6000 / 60, 100);
+  egal('12 dents qui mènent 24 : la grande fait un demi-tour', C.paire(12, 24).vitesse, 0.5);
+  egal('le modèle du moteur à 3 V donne 6000 tpm (même moteur que « Plus vite, moins vite »)', C.vitesseMoteur(3), 6000);
+}
 // aucune année ni nombre de l'histoire écrit en dur dans un livre : ils viennent des faits (commentaires exclus)
 for (const [f, t] of Object.entries(textes)) {
   const sansCommentaires = t.replace(/^\s*\/\/.*$/gm, '');

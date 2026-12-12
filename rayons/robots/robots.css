@@ -76,4 +76,6 @@ button.appuye { background: #1d4c85; }
 .res-pont { font-weight: 800; }
 .res-pont.danger-rob { background: var(--erreur-doux); color: var(--erreur); }
 .bon-rob { background: var(--bon-doux); }
+.choix-dents { display: flex; flex-direction: column; gap: .2em; }
+.choix-dents button { min-width: 44px; min-height: 40px; }
 /* ===== Planches MOTEURS — fin ===== */

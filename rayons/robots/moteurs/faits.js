@@ -103,6 +103,7 @@ export const F = {
   aristote: { v: null, src: 'wikipedia-en-gear.txt', cite: 'He observed that the direction of rotation is reversed when one gear wheel drives another gear wheel.' },
   aristoteAn: { v: 330, src: 'wikipedia-en-gear.txt', cite: 'Aristotle mentions gears around 330 BC' },
   anticythere: { v: null, src: 'wikipedia-en-gear.txt', cite: 'The gears of the Antikythera mechanism are made of bronze' },
+  anticythereVieux: { v: null, src: 'wikipedia-en-gear.txt', cite: 'The earliest surviving gears in Europe were found in the Antikythera mechanism' },
   salisbury: { v: 1386, src: 'wikipedia-en-gear.txt', cite: "The Salisbury Cathedral clock, built in 1386, is the world's oldest still working geared mechanical clock." },
   roueFolle: { v: null, src: 'wikipedia-en-gear-train.txt', cite: 'Sometimes, a single idler gear is used to reverse the direction, in which case it may be referred to as a reverse idler.' },
   veloMontee: { v: null, src: 'wikipedia-en-bicycle-gearing.txt', cite: 'a medium gear when cycling on a flat road, and a low gear when cycling uphill.' },
