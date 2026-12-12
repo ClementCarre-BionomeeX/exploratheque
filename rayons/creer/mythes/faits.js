@@ -121,6 +121,7 @@ export const FAITS = {
   cendrillonVersions: { src: 'cendrillon', cite: "L'Occident connaît surtout cette histoire à travers les versions fixées par [[Giambattista Basile]] dans ''La gatta Cenerentola'', [[Charles Perrault]] dans ''[[Cendrillon ou la Petite Pantoufle de verre]]'' et par les [[frères Grimm]] dans ''Aschenputtel''." },
   cendrillonMonde: { src: 'cendrillon', cite: "Il existe cependant une multitude de versions de par le monde, dont certaines peuvent être très différentes de celles connues en [[Occident]]." },
   yexian: { src: 'cendrillon', cite: "L'histoire de [[Yexian]], tirée d'un ouvrage chinois du {{s-|IX}}" },
+  yexianPied: { src: 'cendrillon', cite: 'Cette notion du pied de petite taille se retrouve dans cette version chinoise' },
   rhodopis: { src: 'cendrillon', cite: "un aigle enleva une de ses chaussures des mains de sa suivante, et s'envola vers Memphis" },
   // --- Genres et grandes intrigues ---
   booker: { src: 'booker', cite: '{{Short description|2004 book by Christopher Booker}}' },
