@@ -183,4 +183,12 @@
 .at-outils { gap: 4px; }
 .at-outils.cache { display: none; }
 @container (max-width: 900px) { .atelier-robot .ab-corps { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 1fr) auto; } .atelier-robot .ab-plateau { flex-direction: row; align-items: flex-start; } .at-terrain { flex: 1 1 60%; min-width: 0; } .at-terrain .terrain-rob { height: 30cqh; max-height: none; width: 100%; } .at-capteurs { flex: 1 1 40%; grid-template-columns: 1fr; } }
+/* sentir-décider-agir */
+.thermo-rob { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4em; }
+.journal-rob { display: flex; flex-direction: column; gap: .2em; font-size: .88em; max-height: 40cqh; overflow: auto; }
+.journal-rob > div { background: #fff; border: 1.5px solid var(--trait); border-radius: 8px; padding: .15em .5em; }
+.boucle-sda { display: flex; flex-direction: column; gap: .25em; min-height: 6.5em; }
+.etape-sda { border-radius: 8px; padding: .2em .6em; border-left: 6px solid; background: #fff; }
+.etape-sda.sentir { border-color: var(--violet); } .etape-sda.decider { border-color: var(--attention); } .etape-sda.agir { border-color: var(--bon); }
+.cases-sda { font-weight: 700; margin-bottom: .2em; }
 /* ===== Planches SENTIR + CERVEAU — fin ===== */

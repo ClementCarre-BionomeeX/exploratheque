@@ -28,7 +28,7 @@ export default {
       { id: 'capteurs-tablette', titre: 'Les capteurs cachés de ta tablette', couleur: '#603f80' },
     ] },
     { titre: '🤖 Le cerveau du robot', livres: [
-      { id: 'sentir-decider-agir', titre: 'Sentir, décider, agir', couleur: '#2f6a5a', bientot: true },
+      { id: 'sentir-decider-agir', titre: 'Sentir, décider, agir', couleur: '#2f6a5a' },
       { id: 'vehicules', titre: 'Les petits véhicules qui ont peur ou qui aiment', couleur: '#256050' },
       { id: 'roues-pattes', titre: 'Roues, chenilles ou pattes ?', couleur: '#2a5f52' },
       { id: 'bras-robot', titre: 'Le bras qui attrape', couleur: '#24584a' },
