@@ -54,6 +54,30 @@ async function parcours(p, base) {
   await p.waitForTimeout(300);
   await p.reload({ waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
   if ((await p.$$('.em-etape')).length !== 5) e.push('fin : le fil n\'est pas gardé après rechargement');
+
+  // --- Partir du début : Et si, première scène, dé des surprises, bloqué, réécriture ---
+  await ouvrir(p, `${base}/livre.html?l=creer/methode-debut#p2`);
+  const q = await texte(p, '.em-grande-question');
+  await p.click('.appli button:has-text("Je prends celle-là")');
+  if (!(await texte(p, '.em-depart-choisi')).includes(q.trim())) e.push('début : le « Et si » choisi n\'est pas le départ');
+  await p.evaluate(() => window.livre.allerA(4));
+  await p.click('.texte button[data-action=scene]');
+  await p.fill('.em-scene-carte textarea', 'Un matin, le nuage Pouf descend jusqu\'à la fenêtre de Léo.');
+  await p.evaluate(() => window.livre.allerA(5));
+  await p.click('.appli button:has-text("Dé des surprises")');
+  await p.waitForTimeout(900);
+  if ((await p.$$('.em-scene-carte')).length !== 2) e.push('début : le dé n\'ajoute pas de scène');
+  if (!(await p.$('.em-scene-carte .em-badge'))) e.push('début : la scène du dé n\'a pas sa surprise');
+  await p.click('.appli button:has-text("Je suis bloqué")');
+  if (!/💡/.test(await texte(p, '.bulle'))) e.push('début : « Je suis bloqué » ne donne pas d\'astuce');
+  await p.waitForTimeout(300);
+  await p.reload({ waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
+  if (!/Pouf/.test(await p.inputValue('.em-scene-carte textarea'))) e.push('début : l\'histoire n\'est pas gardée');
+  const carnet2 = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.creer.carnet') || '{}'));
+  if (!carnet2.idees || !carnet2.idees.some((x) => x.texte === q.trim())) e.push('début : le départ n\'est pas rangé dans le carnet');
+  await p.evaluate(() => window.livre.allerA(8));
+  for (let k = 0; k < 4; k++) await p.click(`.em-outil >> nth=${k}`);
+  if (!/frétiller/.test(await texte(p, '.em-phrase.reecrite')) || !(await p.evaluate(() => window.livre.reussites().reecriture))) e.push('début : l\'atelier de réécriture ne va pas au bout');
   return e;
 }
 

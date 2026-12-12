@@ -77,4 +77,25 @@ body.rayon-creer .texte { font-size: 1.12em; line-height: 1.55; }
 .em-verdict:empty { display: none; }
 .em-verdict { border-radius: 12px; padding: .5em .8em; font-weight: 700; background: var(--papier); }
 .em-verdict.bon { background: var(--bon-doux); } .em-verdict.attention { background: var(--attention-doux); }
+/* Partir du début */
+.em-etsi { display: flex; flex-direction: column; gap: .5em; background: #fff8e0; }
+.em-grande-question { font-family: var(--police-titre); font-size: 1.45em; line-height: 1.25; margin: .1em 0; }
+.em-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .5em; }
+.em-image { display: flex; flex-direction: column; gap: .3em; padding: .4em; font-weight: 800; background: #fff; }
+.em-histoire { display: flex; flex-direction: column; gap: .5em; }
+.em-depart-choisi { background: var(--papier); border-radius: 12px; padding: .5em .8em; }
+.em-scene-carte { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: .4em .6em; display: flex; flex-direction: column; gap: .3em; }
+.em-scene-carte .petit { min-height: 40px; }
+.em-de { display: inline-flex; }
+.em-face { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; font-size: 30px; background: #fff; border: 3px solid var(--bois-fonce); border-radius: 12px; box-shadow: 0 2px 0 var(--bois-fonce); }
+.em-face.roule { animation: em-roule .14s linear infinite; }
+@keyframes em-roule { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) { .em-face.roule { animation: none; } }
+.em-reecrire { display: flex; flex-direction: column; gap: .3em; }
+.em-phrase { font-size: 1.15em; background: var(--papier); border-radius: 10px; padding: .5em .7em; margin: 0; }
+.em-phrase.reecrite { background: var(--bon-doux); }
+.em-outils { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .4em; margin: .4em 0; }
+.em-outil { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: .15em; }
+.em-outil small { font-weight: 400; color: var(--encre-douce); }
+.em-outil.actif { background: var(--bon-doux); border-color: var(--bon); }
 @media (max-width: 700px) { .em-panneau { grid-template-columns: 1fr; } }

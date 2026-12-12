@@ -17,7 +17,7 @@ export default {
     { titre: '🛠️ Les méthodes des écrivains', livres: [
       { id: 'methode-jardinier', titre: 'Jardinier ou architecte ?', couleur: '#5b7f3a', icone: '🛠️' },
       { id: 'methode-fin', titre: 'Partir de la fin', couleur: '#4f7033' },
-      { id: 'methode-debut', titre: 'Partir du début et déambuler', couleur: '#43622c', bientot: true },
+      { id: 'methode-debut', titre: 'Partir du début et déambuler', couleur: '#43622c' },
       { id: 'methode-flocon', titre: 'La méthode du flocon', couleur: '#385425', bientot: true },
       { id: 'methode-contraintes', titre: 'Écrire avec des contraintes et à plusieurs', couleur: '#2e471f', bientot: true },
       { id: 'methode-melanger', titre: 'Mélanger les méthodes : mon carnet d\'écrivain', couleur: '#253b19', gros: true, icone: '📓', bientot: true },
