@@ -29,7 +29,7 @@ export default {
     ] },
     { titre: '🤖 Le cerveau du robot', livres: [
       { id: 'sentir-decider-agir', titre: 'Sentir, décider, agir', couleur: '#2f6a5a', bientot: true },
-      { id: 'vehicules', titre: 'Les petits véhicules qui ont peur ou qui aiment', couleur: '#256050', bientot: true },
+      { id: 'vehicules', titre: 'Les petits véhicules qui ont peur ou qui aiment', couleur: '#256050' },
       { id: 'roues-pattes', titre: 'Roues, chenilles ou pattes ?', couleur: '#2a5f52', bientot: true },
       { id: 'bras-robot', titre: 'Le bras qui attrape', couleur: '#24584a', bientot: true },
       { id: 'atelier-robot', titre: 'L\'atelier du robot', couleur: '#1f5045', gros: true, icone: '🤖', bientot: true },

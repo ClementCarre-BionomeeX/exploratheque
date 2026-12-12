@@ -29,6 +29,7 @@ export const DIAMETRE_ROUE = 6;    // cm
 export const CRANS = 20;           // crans par tour de roue (encodeur)
 export const VITESSE_MAX = 30;     // cm/s
 export const ANGLE_OEIL = 30;      // degrés : chaque œil de lumière regarde un peu sur le côté
+export const PIED_LAMPE = 5;       // cm : la lampe est posée sur un pied (on s'y cogne)
 export const PORTEE_LAMPE = 60;    // cm : à cette distance, une lampe en face éclaire deux fois moins
 export const CONE_US = 15;         // degrés de chaque côté de l'axe : le cône de l'ultrason
 export const PORTEE_US = 300;      // cm : au-delà, pas d'écho qui revient (réglage)
@@ -127,7 +128,7 @@ export function contact(monde, x, y) {
     const d = distSegment(x, y, ...m);
     if (d < dmin) { dmin = d; mieux = procheSegment(x, y, ...m); }
   }
-  for (const o of monde.obstacles) {
+  for (const o of monde.obstacles.concat(monde.lumieres.map((l) => ({ x: l.x, y: l.y, r: PIED_LAMPE })))) {
     const d = Math.hypot(x - o.x, y - o.y) - o.r;
     if (d < dmin) { dmin = d; const k = o.r / Math.hypot(x - o.x, y - o.y); mieux = [o.x + (x - o.x) * k, o.y + (y - o.y) * k]; }
   }
@@ -283,11 +284,15 @@ export const VEHICULES = {
   amour: { fils: 'meme', effet: 'calme', nom: 'Amoureux' },
   exploration: { fils: 'croise', effet: 'calme', nom: 'Explorateur' },
 };
-export const BASE_CALME = 26;   // cm/s quand il n'y a pas de lumière (fils qui calment)
-export const GAIN = 0.5;        // cm/s par point de lumière (réglage)
-export function cerveauVehicule(type) {
+export const BASE_CALME = 27;   // cm/s quand il n'y a pas de lumière (fils qui calment)
+export const GAIN = 0.3;        // cm/s par point de lumière (réglage)
+export function cerveauVehicule(type, { reflexe = false } = {}) {
   const v = VEHICULES[type];
+  let recul = 0, sens = 1;
   return (c) => {
+    // petit réflexe (si demandé) : touché → reculer en tournant un moment, sinon il resterait collé au mur
+    if (reflexe && c.choc && recul <= 0) { recul = 1; sens = c.choc === 'gauche' ? -1 : 1; }
+    if (recul > 0) { recul -= DT; return { vg: -8 - 8 * sens, vd: -8 + 8 * sens }; }
     const { gauche: g, droite: d } = c.lumiere;
     const f = (x) => (v.effet === 'excite' ? Math.min(VITESSE_MAX, 2 + GAIN * x) : Math.max(0, BASE_CALME - GAIN * x));
     return v.fils === 'meme' ? { vg: f(g), vd: f(d) } : { vg: f(d), vd: f(g) };

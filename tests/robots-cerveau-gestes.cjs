@@ -45,4 +45,16 @@ module.exports = {
     if (!(d > 15 && d < 20)) e.push(`freiner : arrêté à ${d} cm du mur`);
     return e;
   },
+  async vehicules(p) {
+    const e = [];
+    await p.evaluate(() => localStorage.clear());
+    await aller(p, 4);
+    for (let k = 0; k < 4; k++) { await p.click('.texte button[data-action=reponse]'); await p.click('.appli button.suivant-rob'); }
+    if (!(await reussi(p, 'mysteres'))) e.push('mystères : 4 bonnes réponses ne réussissent pas');
+    await aller(p, 2);
+    await p.evaluate(() => window.livre.app.labo.toutDeSuite());
+    const d = await p.evaluate(() => { const r = window.livre.app.labo.robot; const l = window.livre.app.labo.monde.lumieres[0]; return Math.min(...r.trace.map(([x, y]) => Math.hypot(x - l.x, y - l.y))); });
+    if (d > 20) e.push(`Fonceur : ne va pas jusqu'à la lampe (${d.toFixed(0)} cm au plus près)`);
+    return e;
+  },
 };
