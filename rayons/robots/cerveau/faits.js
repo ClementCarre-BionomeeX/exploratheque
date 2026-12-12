@@ -59,6 +59,15 @@ const FAITS = {
   // ---- Tablette ----
   accelero: { v: 9.81, src: 'wikipedia-en-accelerometer.txt', cite: 'an accelerometer at rest on the surface of the Earth will measure an acceleration due to Earth\'s gravity straight upwards of about g ≈ 9.81 m/s2' },
   acceleroTel: { v: null, src: 'wikipedia-en-accelerometer.txt', cite: 'accelerometers are used in handheld electronic devices such as smartphones, cameras and video-game controllers to detect movement and orientation of these devices' },
+  // ---- Tablette (capteurs-tablette) ----
+  gyroTel: { v: null, src: 'wikipedia-en-gyroscope.txt', cite: 'Three-axis MEMS-based gyroscopes are also used in portable electronic devices such as tablets, smartphones, and smartwatches.' },
+  boussole: { v: null, src: 'wikipedia-en-magnetometer.txt', cite: 'A compass is one such device, one that measures the direction of an ambient magnetic field, in this case, the Earth\'s magnetic field.' },
+  magnetoPuce: { v: null, src: 'wikipedia-en-magnetometer.txt', cite: 'magnetometers have been miniaturized to the extent that they can be incorporated in integrated circuits at very low cost and are finding increasing use as miniaturized compasses' },
+  chuteLibre: { v: null, src: 'wikipedia-en-accelerometer.txt', cite: 'By contrast, an accelerometer that is in free fall will measure zero acceleration.' },
+  proprio: { v: null, src: 'wikipedia-en-proprioception.txt', cite: 'Proprioception ( PROH-pree-oh-SEP-shən, -⁠ə-) is the sense of self-movement, force, and body orientation in three-dimensional space.' },
+  // ---- Roues (roues-pattes) ----
+  rockerBogie: { v: 1988, src: 'wikipedia-en-rocker-bogie.txt', cite: 'Bickler in 1988 for use in NASA\'s Mars rover Sojourner, and which has since become NASA\'s favored design for rovers.' },
+  rockerCuriosity: { v: 2012, src: 'wikipedia-en-rocker-bogie.txt', cite: 'on the 2012 Mars Science Laboratory (MSL) mission\'s rover Curiosity' },
   // ---- Cerveau ----
   thermostat: { v: null, src: 'wikipedia-en-thermostat.txt', cite: 'A thermostat is a regulating device component which senses the temperature of a physical system and performs actions so that the system\'s temperature is maintained near a desired  setpoint.' },
   robotMot: { v: 1920, src: 'wikipedia-en-robot.txt', cite: '(Rossum\'s Universal Robots), published in 1920.' },
@@ -66,6 +75,13 @@ const FAITS = {
   braitenberg: { v: 1984, src: 'wikipedia-en-braitenberg-vehicle.txt', cite: 'It was introduced by the Italian cyberneticist Valentino Braitenberg in his 1984 book Vehicles: Experiments in Synthetic Psychology.' },
   braitenbergNoms: { v: 4, src: 'wikipedia-en-braitenberg-vehicle.txt', cite: 'The 4 wiring configurations were named by Braitenberg to capture the psychology the vehicles appeared to him to be demonstrating: fear, aggression, love, and exploration.' },
   walter: { v: [1948, 1949], src: 'wikipedia-en-william-grey-walter.txt', cite: 'His first robots, which he used to call Machina speculatrix and named Elmer and Elsie, were constructed between 1948 and 1949 and were often described as tortoises' },
+  // ---- Bras ----
+  brasHumain: { v: null, src: 'wikipedia-en-robotic-arm.txt', cite: 'A robotic arm is a type of mechanical arm, usually programmable, with similar functions to a human arm' },
+  brasChaine: { v: null, src: 'wikipedia-en-robotic-arm.txt', cite: 'A serial robot arm can be described as a chain of links that are moved by joints which are actuated by motors.' },
+  brasMain: { v: null, src: 'wikipedia-en-robotic-arm.txt', cite: 'The terminus of the kinematic chain of the manipulator is called the end effector and it is analogous to the human hand.' },
+  ik: { v: null, src: 'wikipedia-en-inverse-kinematics.txt', cite: 'inverse kinematics (IK) is the mathematical process of calculating the variable joint parameters needed to place the end of a kinematic chain' },
+  ikDifficile: { v: null, src: 'wikipedia-en-inverse-kinematics.txt', cite: 'IK operations are computationally much more complex than forward kinematics' },
+  unimatePremiere: { v: null, src: 'wikipedia-en-unimate.txt', cite: "Devol, together with Joseph Engelberger, his business associate, started the world's first robot manufacturing company, Unimation." },
   // ---- Roues, pattes ----
   pattes: { v: null, src: 'wikipedia-en-legged-robot.txt', cite: 'They are more versatile than wheeled robots and can traverse many different terrains, though these advantages require increased complexity and power consumption.' },
   chenilles: { v: null, src: 'wikipedia-en-continuous-track.txt', cite: 'The large surface area of the tracks distributes the weight of the vehicle better than steel or rubber tyres on an equivalent vehicle, enabling continuous tracked vehicles to traverse soft ground with less likelihood of becoming stuck due to sinking.' },
