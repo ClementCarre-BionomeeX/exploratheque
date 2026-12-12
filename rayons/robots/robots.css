@@ -92,4 +92,11 @@
 .mesures-rob { display: flex; flex-wrap: wrap; gap: .3em; }
 .jeton-rob { background: #fff; border: 2px solid var(--trait); border-radius: 8px; padding: .1em .45em; font-weight: 700; }
 .champ-rob { width: 7em; font-size: 1.1em; min-height: 40px; }
+.haut-fils { display: grid; grid-template-columns: minmax(110px, 170px) 1fr; gap: .6em; align-items: center; }
+.fils-rob { width: 100%; height: auto; display: block; background: #fff; border: 2px solid var(--trait); border-radius: 10px; }
+.carrosserie-fils { fill: #dbe8f7; stroke: #1d4c85; stroke-width: 1.5; }
+.oeil-fils { fill: #ffd84a; stroke: #8a6a00; stroke-width: 1.2; }
+.roue-fils { fill: #2b2620; }
+.fil { stroke-width: 3.5; stroke-linecap: round; }
+.fil.pousse { stroke: var(--bon); } .fil.freine { stroke: var(--erreur); stroke-dasharray: 6 4; }
 /* ===== Planches SENTIR + CERVEAU — fin ===== */
