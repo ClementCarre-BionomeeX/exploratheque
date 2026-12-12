@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le modèle d'un labyrinthe à murs sur une grille de cases.
 //
 //   Labyrinthe : la grille, ses murs et ses passages (murs cassés).

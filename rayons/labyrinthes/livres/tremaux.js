@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Sortir du labyrinthe, livre 3 : la craie de Trémaux (marquer les couloirs une fois, deux fois).
 import { livreChemins, lien } from '../chemins/vue.js';
 import { scene, tresse } from '../chemins/labyrinthes.js';

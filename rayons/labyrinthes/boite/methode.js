@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Faire tourner une MÉTHODE (un algorithme de fabrication) pas à pas.
 //
 // Une méthode est un objet :

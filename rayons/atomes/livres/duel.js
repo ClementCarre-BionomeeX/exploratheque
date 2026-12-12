@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le duel des éléments : un jeu de cartes (comme une bataille où l'on choisit la caractéristique), imprimable.
 import { el, melanger } from '../../../commun/outils.js';
 import { chargerElements, FAMILLES, degres, joli, adresseFiche } from '../atomes.js';

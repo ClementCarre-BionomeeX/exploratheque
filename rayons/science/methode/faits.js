@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les faits historiques de la planche « La méthode » : chaque fait garde sa citation mot pour mot,
 // le fichier de donnees/brut/ où elle se trouve et l'adresse de sa source (révision Wikipédia).
 // tests/science-methode-check.mjs vérifie que chaque citation est bien dans son fichier, et chaque valeur dans sa citation.

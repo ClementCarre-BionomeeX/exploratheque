@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Les ronds de sorcières » : le mycélium avance vers l'extérieur chaque année ; l'enfant mesure le rayon
 // d'un rond sur un schéma à l'échelle et en estime l'âge (rayon ÷ vitesse de 5 à 40 cm par an) ; les records.
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';

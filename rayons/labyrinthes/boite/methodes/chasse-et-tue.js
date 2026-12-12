@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Chasse et tue (hunt-and-kill) : comme le fil d'Ariane, on avance au hasard vers des cases pas visitées.
 // Mais quand on est coincé, au lieu de reculer, on part à la CHASSE :
 // on lit la grille dans l'ordre (ligne par ligne, de gauche à droite) et on prend la première case

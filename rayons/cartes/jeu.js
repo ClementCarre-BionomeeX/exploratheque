@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le paquet de 52 cartes et les petits calculs du rayon « cartes ».
 // Ce module n'utilise pas la page (pas de DOM) : les tests (tests/cartes-check.mjs) l'importent tels quels.
 

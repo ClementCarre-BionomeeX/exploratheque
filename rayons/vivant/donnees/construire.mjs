@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Construit rayons/vivant/donnees/especes.json (sans réseau).
 //   node rayons/vivant/donnees/construire.mjs
 // Fusionne :

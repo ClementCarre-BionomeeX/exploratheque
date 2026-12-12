@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les outils communs aux livres du rayon Villes : relier au doigt, analyser un réseau,
 // et les films des méthodes (Kruskal, Prim, Dijkstra, plus proche voisin, saboteur).
 import { el } from '../../commun/outils.js';

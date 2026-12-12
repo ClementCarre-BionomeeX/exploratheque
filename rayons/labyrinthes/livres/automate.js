@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le labyrinthe qui pousse tout seul : l'automate cellulaire Mazectric (B3/S1234).
 // C'est le CONTRE-EXEMPLE du rayon : aucune garantie. On mesure (mêmes questions que partout),
 // puis on répare en 4 étapes : le cadre, relier les couloirs, la tresse, le chemin.

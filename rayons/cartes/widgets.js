@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les « briques » d'appli du rayon cartes, partagées par les 7 livres :
 //   grilleCartes  — le paquet en 4 × 13 (choisir, griser, surligner, petites pastilles)
 //   afficheFraction — la fraction qui se simplifie toute seule + le pourcentage

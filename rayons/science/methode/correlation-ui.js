@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'appli de « Ensemble ne veut pas dire "à cause de" » : trois scènes (glaces et coups de soleil, pieds et lecture, pur hasard).
 import { el, nombre, pourcent } from '../../../commun/outils.js';
 import { titreAxe, aideLecture, phraseLecture } from '../../graphiques/lecture.js';

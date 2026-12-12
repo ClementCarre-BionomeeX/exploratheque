@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les programmes officiels des méthodes, écrits avec ecrire.js.
 // Ce fichier est la SOURCE ; les fichiers <id>.json (le JSON de Blockly, lu par l'atelier) en sont fabriqués par :
 //   node rayons/labyrinthes/blocs/programmes/fabriquer.mjs

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les dés : pile ou face, dé des directions, dé à N faces, case au hasard, mur au hasard.
 //
 //   tirerDe(demande, aleatoire)  → une valeur (utilisé par le moteur pour « Regarder »)

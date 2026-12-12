@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Quand une baleine tombe : la frise des habitants d'une carcasse, des premiers jours au siècle.
 // Durées : les plus longues observées pour chaque étape (Wikipédia « Whale fall »), mises bout à bout.
 import { el } from '../../../commun/outils.js';

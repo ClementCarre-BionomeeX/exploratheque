@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Parcourt chaque page de chaque livre de la planche « Les abysses » : clique chaque « Montre-moi »,
 // essaie les boutons et curseurs de l'appli, joue un peu aux jeux, et relève les erreurs de la console
 // (et les images ou fichiers qui ne se chargent pas).

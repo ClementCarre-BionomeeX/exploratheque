@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // « Comment lire ce graphique » : une petite boîte pas à pas, posée juste avant un graphique, un schéma à l'échelle ou une jauge.
 // Ouverte la première fois qu'on la rencontre (souvenir gardé dans ce navigateur), puis repliée mais toujours là.
 // Et lisible() : toucher une barre / une case / un point écrit sa valeur en phrase dans une zone de lecture.

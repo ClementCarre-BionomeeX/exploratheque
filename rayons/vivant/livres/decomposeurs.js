@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Les recycleurs de la forêt » : simulation accélérée d'une souche, d'une branche et de la litière qui se
 // décomposent au fil des années, avec ou sans champignons et bactéries ; ce qui arriverait sans eux.
 import { el, nombre } from '../../../commun/outils.js';

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie les calculs et les nombres annoncés dans les livres du rayon « villes ».
 // usage : node tests/villes-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 import * as G from '../rayons/villes/geo.js';

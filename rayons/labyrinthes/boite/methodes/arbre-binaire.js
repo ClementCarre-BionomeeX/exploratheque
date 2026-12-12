@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'arbre binaire : chaque case, l'une après l'autre (en lisant : ligne par ligne, de gauche à droite),
 // casse UN mur : celui du nord ou celui de l'est. La pièce choisit (pile = nord, face = est).
 // Au bord du haut : toujours l'est. Au bord de droite : toujours le nord. Le coin en haut à droite : rien.

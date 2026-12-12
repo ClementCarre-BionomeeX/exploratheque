@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
 /* Styles du rayon cartes (grille 4 × 13, fraction vivante, pari, simulateur, arbre…) */
 
 .rayon-cartes .appli { --rouge-carte: #c62f3a; --noir-carte: #23202a; --or: #e0a526; }

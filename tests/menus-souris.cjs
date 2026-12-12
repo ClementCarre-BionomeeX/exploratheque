@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Menus des blocs SOURIS (atelier à blocs, mode « 🐭 Sortir ») : chaque menu de chaque bloc du programme
 // s'ouvre au vrai clic, dans tous les états : programme tout fait, après Lecture puis Pause, à la fin,
 // et avec une vieille sauvegarde où les blocs étaient « non modifiables ».

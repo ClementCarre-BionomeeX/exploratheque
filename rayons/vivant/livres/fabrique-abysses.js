@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Fabrique ton animal des abysses : l'enfant choisit couleur, yeux, lumières, bouche, corps et taille ;
 // le juge applique les règles écrites dans abysses/donnees/regles-fabrique.json (chacune expliquée et sourcée)
 // et dit à quels étages l'animal survivrait, et pourquoi. Puis on compare avec de vrais animaux.

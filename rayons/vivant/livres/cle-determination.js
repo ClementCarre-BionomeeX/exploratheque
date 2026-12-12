@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Qui es-tu, petite bête ? » : suivre une clé de détermination, puis fabriquer la sienne (activité « fabriquer »).
 import { el, auHasard, nombre } from '../../../commun/outils.js';
 import { F, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';

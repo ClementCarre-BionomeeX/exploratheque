@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 import { NOEUDS } from './arbre.js';
 
 // L'atelier « fabrique l'arbre » : 9 espèces, des caractères partagés, l'arbre de référence.

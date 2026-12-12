@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Le chemin le plus court » : sur un réseau de routes, l'onde d'encre (Dijkstra).
 import { creerAppli } from '../carte.js';
 import { ROUTES_VILLES as V, ROUTES } from '../donnees.js';

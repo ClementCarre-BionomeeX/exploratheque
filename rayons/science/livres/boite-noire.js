@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre : « La machine mystère » — la tâche 2-4-6 de Peter Wason (1960) et d'autres machines à règle cachée.
 import { monterMachine } from '../methode/machine-ui.js';
 import { NIVEAUX, REGLES } from '../methode/machines.js';

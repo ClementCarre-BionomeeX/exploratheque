@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre : combien de lancers pour faire un 6 ? (attendre la plus grande face)
 import { el, nombre, pourcent } from '../../../commun/outils.js';
 import { attente, enNombre } from '../moteur/des.js';

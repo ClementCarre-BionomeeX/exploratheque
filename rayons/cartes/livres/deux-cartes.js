@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre 4 : deux cartes de suite, avec ou sans remise, et l'arbre des chances.
 import { el } from '../../../commun/outils.js';
 import { PAQUET, CONDITIONS as C, MOTS, mot, calcul, brute, simple, tirer, carteParId } from '../jeu.js';

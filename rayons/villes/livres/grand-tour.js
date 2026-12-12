@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Le grand tour » (le voyageur de commerce) : compter les tours, le plus proche voisin, et le grand problème ouvert.
 import { creerAppli } from '../carte.js';
 import { TOUR, PIEGE_VOISIN, villesAuHasard } from '../donnees.js';

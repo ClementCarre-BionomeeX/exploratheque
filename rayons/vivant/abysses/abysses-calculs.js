@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les calculs de la planche « Les abysses », sans rien dessiner (utilisables aussi par les tests sous Node).
 // Tous les nombres viennent de donnees.js (fabriqué par donnees/construire.py à partir de sources citées).
 import { FAITS, ABSORPTION, BANDES, EBULLITION, ESPECES } from './donnees.js';

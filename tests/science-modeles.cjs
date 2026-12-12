@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Parcourt chaque page des trois livres de la planche « Mesurer et modéliser » (rayon Faire de la science) :
 // clique chaque « Montre-moi », chaque pari, les boutons de l'appli, et relève les erreurs de la console.
 // Puis joue les vrais gestes : le feu vert, le chronomètre, le tir sur l'or, les défis.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Le carrefour qui raccourcit » (Steiner) : un point en plus, qui n'est pas une ville, raccourcit le réseau.
 import { creerAppli } from '../carte.js';
 import { TRIANGLE, CARRE, PLAT } from '../donnees.js';

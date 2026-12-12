@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les familles qui fusionnent (c'est l'algorithme de Kruskal) :
 // au départ, chaque case est sa propre famille (sa propre couleur).
 // On tire un mur au hasard parmi ceux qu'on n'a pas encore regardés :

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les faits et les nombres de la planche « Champignons ».
 // Chaque fait : texte (ce que disent les livres), fichier (dans brut/), citation (recopiée MOT POUR MOT de ce fichier).
 // `equivalences` : quand le livre écrit un nombre en chiffres et la source en lettres (ou en anglais),

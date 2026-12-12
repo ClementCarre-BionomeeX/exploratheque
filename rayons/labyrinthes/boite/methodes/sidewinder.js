@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le serpentin (sidewinder) : on avance ligne par ligne, de haut en bas.
 // La première ligne est un grand couloir (on casse toujours vers l'est).
 // Ensuite, dans chaque ligne, on forme des SÉRIES de cases reliées vers l'est.

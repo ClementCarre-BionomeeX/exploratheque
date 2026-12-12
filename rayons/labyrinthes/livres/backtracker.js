@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le fil d'Ariane (backtracker) : avancer au hasard vers une case pas encore visitée, reculer quand on est coincé.
 import { vignette } from '../../../commun/vignette.js';
 import { VIGNETTES } from '../vignettes.js';

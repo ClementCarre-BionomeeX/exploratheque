@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La planche « Sortir du labyrinthe » (rayon Labyrinthes) dans Chromium :
 //  (1) chaque page, chaque « Montre-moi », quelques « Étape ▶ », aux 3 tailles : aucune erreur console ;
 //  (2) chaque « À toi de jouer » joué juste jusqu'au bout (bulle verte), avec une faute au début (bulle rouge ou orange) ;

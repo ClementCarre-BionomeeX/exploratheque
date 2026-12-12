@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La course des chercheurs : tous les chercheurs sur le même labyrinthe, côte à côte, avec leurs compteurs.
 // Et des statistiques : « Lancer 200 fois », et selon la méthode de fabrication.
 //

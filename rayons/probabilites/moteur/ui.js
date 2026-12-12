@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Petits morceaux d'interface partagés par les livres de dés.
 //   choixDe(options)        rangée de boutons D4 … D20
 //   dessinDe(valeur, de)    un petit dé dessiné (carré arrondi avec le nombre)

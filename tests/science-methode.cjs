@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Parcourt chaque page des quatre livres de la planche « La méthode » (rayon Faire de la science) : clique chaque
 // « Montre-moi » et chaque bouton du texte, des boutons de l'appli, touche des points des graphiques, vérifie que rien ne
 // déborde en largeur et relève les erreurs de la console. Puis quelques parcours précis (machine, défi, carnet, impression).

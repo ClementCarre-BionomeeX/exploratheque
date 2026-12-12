@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Outils partagés de la planche Insectes : les faits sourcés (donnees/faits.json), les photos (donnees/photos.json),
 // une photo avec son crédit, une valeur avec sa source.
 import { el, nombre, echapper } from '../../../commun/outils.js';

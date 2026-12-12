@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Petits panneaux : la pile, la liste « à visiter » (ou la série), le compteur magique.
 //   creerPile({ titre, nom })     → { el, montrer(cases) }   le haut de la pile est en haut
 //   creerListe({ titre, nom })    → { el, montrer(cases) }
