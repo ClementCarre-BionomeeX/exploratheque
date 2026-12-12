@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La grande descente : une colonne d'eau de la surface au fond de Challenger (≈ 11 km).
 // On fait défiler la colonne ; le tableau de bord donne, à la profondeur du trait jaune :
 // la zone, la lumière qui reste (couleur par couleur), la température, la pression, et qui vit là.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Planche « Mesurer et modéliser » : tous les calculs, sans rien dessiner (importables par les tests sous Node).
 // Chaque nombre écrit dans les livres sort d'ici ou de faits.js (valeurs sourcées).
 import { hasardGraine } from '../../../commun/outils.js';

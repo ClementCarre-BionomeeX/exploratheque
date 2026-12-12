@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le film « Regarder » : la méthode de référence déroulée pas à pas sur une petite grille.
 // Chaque étape a son texte, affiché dans la bulle de la page de gauche (livre.dire).
 //

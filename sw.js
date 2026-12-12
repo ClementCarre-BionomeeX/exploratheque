@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Service worker de L'Exploratheque : « le réseau d'abord ».
 // À chaque chargement, on redemande les fichiers au serveur (sans le cache de 10 minutes de GitHub Pages),
 // donc une correction mise en ligne se voit tout de suite. Sans Internet, on se sert de la copie gardée.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les faits sourcés de la planche « Mesurer et modéliser ».
 // Chaque fait : v (la valeur, ou plusieurs, ou null), cite (la phrase exacte, présente dans le fichier brut), src (fichier de donnees/brut/).
 // tests/science-modeles-check.mjs vérifie que chaque citation est dans son fichier et chaque valeur dans sa citation.

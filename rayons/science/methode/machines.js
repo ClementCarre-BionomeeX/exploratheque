@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les machines mystère (livre « La machine mystère ») : une règle cachée, trois nombres (ou trois formes) → OUI / NON.
 // Module pur (sans page) : le test tests/science-methode-check.mjs l'utilise aussi.
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // De la spore au calmar géant : un zoom logarithmique (chaque pas = ×10), de 10 µm à 10 km.
 import { el, nombre, echapper } from '../../../commun/outils.js';
 import { chargerEspeces, PLANCHES, adresseFiche, adresseImage, longueur, lienSource, joli } from '../commun/especes.js';

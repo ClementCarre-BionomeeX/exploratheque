@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Petits outils partagés par toutes les pages de L'Exploratheque.
 
 /** Crée un élément HTML : el('div', {class: 'x', onclick: f}, 'texte', autreElement) */

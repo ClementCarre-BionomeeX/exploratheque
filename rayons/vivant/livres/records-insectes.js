@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Les records des insectes » : force du bousier, géants, sauts, course, ailes — tout calculé à partir des sources.
 import { el, nombre } from '../../../commun/outils.js';
 import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';

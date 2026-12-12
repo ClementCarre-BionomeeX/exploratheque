@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Rayon Villes : relier des villes sur une carte (les premiers pas vers les graphes).
 export default {
   id: 'villes',

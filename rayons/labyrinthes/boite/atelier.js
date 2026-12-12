@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'atelier libre : on fabrique comme on veut, avec les outils qu'on choisit,
 // puis « Valide mon labyrinthe » vérifie le résultat (relié ? boucle ? cases pas atteintes ?).
 //

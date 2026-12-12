@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
 /* Styles du rayon Villes : la carte (grille, villes, fils), le panneau à côté, le film pas à pas. */
 :root { --rayon-villes: #b0702a; }
 

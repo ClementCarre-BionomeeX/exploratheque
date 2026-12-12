@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Planche « Mesurer et modéliser » : les dessins partagés par les trois livres.
 //   appli(zone)          une appli vide avec un titre et un corps qu'on remplit à chaque page
 //   graphe(options)      un repère (axes en mots, graduations rondes, « Comment lire », phrase au toucher)

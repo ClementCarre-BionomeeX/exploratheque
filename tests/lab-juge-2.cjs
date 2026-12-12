@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Prouve le juge de « À toi de jouer » pour les méthodes de la partie 2 du rayon Labyrinthes
 // (prim, kruskal, wilson, eller, division), en cliquant comme un enfant :
 //  (0) la méthode de référence fait toujours un labyrinthe parfait (beaucoup de graines, plusieurs tailles) ;

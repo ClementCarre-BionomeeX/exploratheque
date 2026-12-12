@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Fabriqué par fabriquer.mjs (ne pas modifier à la main) : les programmes officiels qui existent.
 // Sert au bouton « Voir en blocs » des livres méthode (boite/livre-methode.js) et à l'atelier à blocs.
 export const PROGRAMMES = [

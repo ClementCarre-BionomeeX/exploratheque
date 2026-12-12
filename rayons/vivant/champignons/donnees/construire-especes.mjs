@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Écrit especes-champignons.json (les espèces de la planche, pour les fiches du rayon Vivant)
 // à partir des faits sourcés de chiffres.js et des crédits photo de ../images/credits.json.
 // usage : node rayons/vivant/champignons/donnees/construire-especes.mjs

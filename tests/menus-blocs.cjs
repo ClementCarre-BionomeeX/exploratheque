@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Menus déroulants des ateliers à blocs, avec un vrai clic de souris (puis un toucher) :
 //  1) clic sur un menu d'un bloc DU PROGRAMME → le menu s'ouvre → on choisit → le choix est pris en compte ;
 //  2) clic sur un menu d'un bloc DE LA RÉSERVE → le bloc est posé dans le programme ET son menu s'ouvre.

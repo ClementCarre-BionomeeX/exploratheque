@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre : « Ensemble ne veut pas dire "à cause de" » — corrélation, cause cachée, expérience, coïncidences.
 import { monterCorrelation, forcePct } from '../methode/correlation-ui.js';
 import { ville, enfants, fermerGlacier, lien, paires, UNE_SUR, ANNEES, TRANCHE } from '../methode/correlation.js';

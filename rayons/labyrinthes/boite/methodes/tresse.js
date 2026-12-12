@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le labyrinthe tressé : on part d'un labyrinthe parfait et on supprime ses culs-de-sac.
 // On regarde les cases dans l'ordre de lecture. Une case qui n'a qu'un seul passage (un cul-de-sac) :
 // le dé des directions choisit un de ses murs fermés (on relance pour un bord ou pour le passage

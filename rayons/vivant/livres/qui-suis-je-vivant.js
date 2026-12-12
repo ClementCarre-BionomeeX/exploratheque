@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Qui suis-je ? (vivant) : des indices un par un ; moins on en demande, plus on gagne de points.
 import { el, echapper, melanger, auHasard } from '../../../commun/outils.js';
 import { chargerEspeces, PLANCHES, adresseFiche, adresseImage, longueur, masse, profondeurTexte, placeDansArbre } from '../commun/especes.js';

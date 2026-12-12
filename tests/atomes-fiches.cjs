@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Ouvre les 118 fiches d'éléments dans un seul navigateur et signale les erreurs console.
 // usage : node tests/atomes-fiches.cjs http://127.0.0.1:8793
 const { chromium } = require('playwright');

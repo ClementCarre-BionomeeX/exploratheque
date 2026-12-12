@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Outils communs du rayon Atomes : données des 118 éléments, mise en forme, petit tableau périodique.
 import { el, nombre } from '../../commun/outils.js';
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre 1 : relier toutes les villes avec le moins de fils possible → pas de boucle, et fils = villes − 1.
 import { hasardGraine } from '../../../commun/outils.js';
 import { creerAppli } from '../carte.js';

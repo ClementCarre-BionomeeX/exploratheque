@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les chercheurs de sortie : chaque méthode cherche le chemin de « depart » à « sortie » dans un labyrinthe.
 // Aucun dessin ici (utilisable dans node pour les tests).
 //

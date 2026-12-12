@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // =====================================================================
 //  Moteur de dés du rayon Probabilités — calcul EXACT (aucun hasard ici)
 // =====================================================================

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Des couleurs sans peinture » : couleurs structurelles (couche mince, empilement, angle) et lumière polarisée circulaire.
 import { el, nombre } from '../../../commun/outils.js';
 import { F, v, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';

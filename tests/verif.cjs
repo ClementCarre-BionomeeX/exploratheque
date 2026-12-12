@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie une page dans Chromium : erreurs console + capture.
 // usage : node tests/verif.cjs <adresse> [capture.png] [largeur hauteur]
 // CLIC='sélecteur1|sélecteur2' clique dans l'ordre avant la capture.

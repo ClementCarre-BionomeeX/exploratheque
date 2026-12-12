@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le labyrinthe à un seul chemin (unicursal) : on double un labyrinthe parfait.
 import { hasardGraine } from '../../../commun/outils.js';
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';

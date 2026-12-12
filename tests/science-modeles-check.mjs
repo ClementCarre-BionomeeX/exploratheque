@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie les faits sourcés, les simulations (graines fixes) et chaque nombre écrit dans les trois livres
 // de la planche « Mesurer et modéliser » (rayon Faire de la science).
 // usage : node tests/science-modeles-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)

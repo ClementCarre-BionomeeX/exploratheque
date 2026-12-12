@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
 /* Styles du rayon Vivant. Chaque planche ajoute les siens dans son dossier (abysses/, insectes/, champignons/) et les importe ici. */
 @import url("commun/commun.css");
 @import url("abysses/abysses.css");

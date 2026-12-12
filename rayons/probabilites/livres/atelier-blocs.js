@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre : l'atelier à blocs des dés.
 // À droite : des blocs (Blockly) pour fabriquer une règle de dés, et tout ce que le moteur exact en dit
 // (lecture en français, petite ligne de code, tableau des cas, chances exactes, simulation, comparaison).

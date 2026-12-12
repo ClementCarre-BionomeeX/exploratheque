@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Atelier à blocs : programmer ses propres méthodes de labyrinthes avec des blocs (Blockly).
 // L'atelier est dans ../blocs/ (blocs, interprète, programmes des méthodes).
 // livre.html?l=labyrinthes/atelier-blocs&programme=<id> ouvre le programme officiel d'une méthode.

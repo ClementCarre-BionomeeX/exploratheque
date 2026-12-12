@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Sortir du labyrinthe, livre 5 : en profondeur (le fil, une pile) et en largeur (l'onde, une file). Et les deux ondes.
 import { livreChemins, lien } from '../chemins/vue.js';
 import { scene } from '../chemins/labyrinthes.js';

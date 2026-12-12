@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La division (recursive division) : à l'envers des autres méthodes ! On part d'une grande SALLE VIDE
 // (tous les murs intérieurs cassés) et on AJOUTE des murs.
 // Tant qu'il reste une salle d'au moins 2 × 2 (la dernière créée d'abord) :

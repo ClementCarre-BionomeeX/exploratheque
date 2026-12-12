@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Sortir du labyrinthe, livre 1 : dans un labyrinthe parfait, il n'y a qu'un seul chemin entre deux cases.
 import { livreChemins, lien } from '../chemins/vue.js';
 import { scene } from '../chemins/labyrinthes.js';

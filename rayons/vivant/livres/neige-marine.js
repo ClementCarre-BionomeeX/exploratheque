@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La neige marine : la nourriture qui tombe de la surface. De 100 g fabriqués en haut, combien arrivent en bas ?
 // Calcul : 10 % quittent la couche de surface (vers 100 m), puis la courbe de Martin (b = 0,86).
 import { el, hasardGraine } from '../../../commun/outils.js';

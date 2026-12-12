@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'appli du livre « Le réseau sous la forêt » : un sol vu en coupe (de dessus), des arbres, des tas de feuilles,
 // une spore, et le mycélium que l'enfant fait pousser au doigt (ou qui pousse tout seul).
 // Échelle du jeu : 1 case = 10 cm (réglage de dessin, dit dans le livre).

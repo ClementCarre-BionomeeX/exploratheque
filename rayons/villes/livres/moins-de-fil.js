@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre 2 : le réseau le plus court (longueur totale minimale). Mesurer, parier, Kruskal, Prim, et pourquoi ça marche.
 import { hasardGraine } from '../../../commun/outils.js';
 import { creerAppli } from '../carte.js';

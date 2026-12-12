@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Le bousier et la Voie lactée » : rouler sa boule droit grâce au soleil, à la lune ou à la Voie lactée (Dacke et al. 2013).
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';
 import { F, v, n, src, photo, appliSimple, svg } from '../insectes/insectes.js';
