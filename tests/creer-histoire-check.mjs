@@ -112,6 +112,78 @@ egal('six histoires libres', L.LIBRES.length, 6);
 const textes = [readFileSync(path.join(HIS, 'exemples-source.js'), 'utf8'), ...livres.map((l) => readFileSync(path.join(RACINE, 'rayons/creer/livres', `${l}.js`), 'utf8'))].join('\n');
 for (const m of ['mort', 'noy', 'tué', 'sang', 'malad']) vrai(`pas de « ${m} »`, !new RegExp(`\\b${m}`, 'i').test(textes));
 
+// ---------- 6. Planche « Mythes, légendes et genres » ----------
+const MY = path.join(RACINE, 'rayons/creer/mythes');
+const M = await imp('rayons/creer/mythes/faits.js');
+const brutM = {};
+for (const [cle, s] of Object.entries(M.SOURCES)) {
+  const page = JSON.parse(readFileSync(path.join(MY, 'donnees/brut', s.fichier), 'utf8')).query.pages[0];
+  brutM[cle] = norm(page.revisions[0].slots.main.content);
+  egal(`mythes, source ${cle} : révision citée`, page.revisions[0].revid, new URL(s.url).searchParams.get('oldid'));
+}
+for (const [cle, f] of Object.entries(M.FAITS)) vrai(`mythes, fait ${cle} : citation dans ${M.SOURCES[f.src]?.fichier}`, brutM[f.src]?.includes(norm(f.cite)));
+const sourcesMy = readFileSync(path.join(MY, 'donnees/SOURCES.md'), 'utf8');
+for (const s of Object.values(M.SOURCES)) vrai(`mythes SOURCES.md cite ${s.fichier}`, sourcesMy.includes(s.fichier) && sourcesMy.includes(new URL(s.url).searchParams.get('oldid')));
+for (const f of readdirSync(path.join(MY, 'donnees/brut'))) vrai(`mythes brut/${f} déclaré`, Object.values(M.SOURCES).some((s) => s.fichier === f));
+vrai('Propp : 1928 et 31 dans les citations', M.FAITS.propp1928.cite.includes('1928') && M.FAITS.propp31.cite.includes('31'));
+vrai('ATU : 1927, 1961, 2004 dans la citation', ['1927', '1961', '2004'].every((x) => M.FAITS.atu.cite.includes(x)));
+vrai('Cendrillon : 510 A', M.FAITS.cendrillon510.cite.includes('510 A'));
+vrai('Booker : 2004', M.FAITS.booker.cite.includes('2004'));
+vrai('Vogler : 8 archétypes et 12 étapes', /eight/.test(M.FAITS.voglerHuit.cite) && /twelve/.test(M.FAITS.voglerDouze.cite));
+vrai('Campbell : 1949', M.FAITS.campbell1949.cite.includes('1949'));
+vrai('Tarasque : UNESCO 2005', M.FAITS.tarasqueUnesco.cite.includes('2005'));
+const livresMythes = ['mythes-familles', 'voyage-heros', 'contes-propp', 'genres', 'mythes-pourquoi'];
+for (const l of livresMythes) {
+  const src = readFileSync(path.join(RACINE, 'rayons/creer/livres', `${l}.js`), 'utf8');
+  for (const m of src.matchAll(/sourceHTML\(([^)]*)\)/g)) for (const c of m[1].match(/'([A-Za-z0-9]+)'/g) || []) vrai(`${l} : le fait ${c} existe`, M.FAITS[c.slice(1, -1)]);
+  vrai(`${l} : en-tête SPDX`, src.startsWith('// SPDX-License-Identifier: LGPL-3.0-or-later'));
+  vrai(`${l} : « outils pour comprendre, pas des règles »`, /OUTILS|pas des règles/.test(src));
+  for (const mot of ['mort', 'noy', 'tué', 'sang', 'malad', 'dévor']) vrai(`${l} : pas de « ${mot} »`, !new RegExp(`\\b${mot}`, 'i').test(src.replace(/cite: .*$/gm, '')));
+}
+const catalogue = readFileSync(path.join(RACINE, 'rayons/creer/catalogue.js'), 'utf8');
+for (const l of [...livres, ...livresMythes]) vrai(`catalogue : ${l} publié (sans bientot)`, new RegExp(`id: '${l}'[^}]*}`).test(catalogue) && !new RegExp(`id: '${l}'[^}]*bientot`).test(catalogue));
+// Les familles : chaque réponse de quiz est une famille
+const MF = await imp('rayons/creer/livres/mythes-familles.js');
+const idsF = MF.FAMILLES.map((f) => f.id);
+egal('cinq familles', idsF.join(), 'conte,fable,mythe,legende,epopee');
+for (const q of MF.QUESTIONS) vrai(`quiz : « ${q.q.slice(0, 30)}… » a une réponse valable`, [].concat(q.bonne).every((b) => idsF.includes(b)));
+// Le voyage : 8 étapes, chaque histoire les remplit, chaque étape renvoie au schéma narratif
+const VH = await imp('rayons/creer/livres/voyage-heros.js');
+egal('voyage : 8 étapes', VH.VOYAGE.length, 8);
+for (const [h, d] of Object.entries(VH.HISTOIRES)) for (const e of VH.VOYAGE) vrai(`voyage ${h} : étape ${e.id} écrite`, (d.textes[e.id] || '').length > 10);
+egal('voyage : commence par la situation initiale et finit par la situation finale', `${VH.VOYAGE[0].schema},${VH.VOYAGE[7].schema}`, 'si,sf');
+egal('archétypes : 8', VH.ARCHETYPES.length, 8);
+for (const pers of VH.PERSONNAGES_PLUME) vrai(`tri ${pers.id} : réponses parmi les archétypes`, pers.bons.every((b) => VH.ARCHETYPES.some((a) => a.id === b)));
+// Propp : 8 cartes, tirage déterministe, la victoire répare le manque, accords il/elle
+const CP = await imp('rayons/creer/livres/contes-propp.js');
+egal('Propp : 8 fonctions', CP.FONCTIONS.length, 8);
+for (const g of [() => 0, () => 0.999]) {
+  const t = CP.tirerConte({}, {}, g);
+  const ph = CP.phrasesConte(t);
+  egal('Propp : 8 phrases', ph.length, 8);
+  egal('Propp : la victoire répare le manque tiré', ph[5].texte, CP.FONCTIONS[0].cartes[t.manque].reparation);
+  vrai('Propp : plus de jetons {…}', ph.every((x) => !/[{}]/.test(x.texte)));
+  vrai(`Propp : accord ${t.genre}`, t.genre === 'elle' ? !/\b(Il|il) (part|reçoit|bat|trompe|rentre|revient|accepte)\b/.test(ph.map((x) => x.texte).join(' ')) : !/\bElle\b/.test(ph.map((x) => x.texte).join(' ')));
+}
+const tp0 = CP.tirerConte({}, {}, () => 0);
+egal("Propp : carte gardée", CP.tirerConte(tp0, { depart: true }, () => 0.999).depart, tp0.depart);
+// Genres, intrigues
+const GE = await imp('rayons/creer/livres/genres.js');
+egal('7 intrigues de Booker', GE.INTRIGUES.length, 7);
+for (let i = 0; i < GE.GENRES.length; i++) for (let j = 0; j < GE.GENRES.length; j++) if (i !== j) vrai(`mélange ${i}+${j}`, /^.+ \+ .+ : l'histoire (d'|de )/.test(GE.melanger(i, j)));
+// Pourquoi les mythes : téléphone et mythe « pourquoi » → BD
+const MP = await imp('rayons/creer/livres/mythes-pourquoi.js');
+for (const t of MP.TELEPHONES) {
+  egal(`téléphone ${t.id} : 7 versions`, t.versions.length, 7);
+  vrai(`téléphone ${t.id} : la version 0 n'a pas de changement`, !/\*\*/.test(t.versions[0]));
+  vrai(`téléphone ${t.id} : chaque version suivante marque ses changements`, t.versions.slice(1).every((v) => /\*\*[^*]+\*\*/.test(v)));
+}
+for (const q of MP.POURQUOI) {
+  const doc = planDeBDpourquoi(q);
+  vrai(`mythe « ${q.id} » : BD valide`, F.validerDocument(doc).length === 0 && doc.pages[0].cases.length === 5);
+}
+function planDeBDpourquoi(q) { return X.planDeBD(MP.etapesMythe(q, { ep: 'Un jour…' }), { titre: q.q }); }
+
 console.log(erreurs.length ? erreurs.join('\n') : '');
 console.log(`${n} vérifications, ${erreurs.length ? `${erreurs.length} erreur(s)` : 'aucune erreur'}`);
 process.exit(erreurs.length ? 1 : 0);

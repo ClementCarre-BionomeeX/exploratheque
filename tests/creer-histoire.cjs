@@ -4,10 +4,12 @@
 // Puis des parcours précis : fiche personnage (créer, garder, recharger, imprimer), tri adjuvants/opposants, frise
 // glissée au vrai pointeur, dés, les 12 BD d'exemple, le plan d'histoire → BD (#bd=…) lisible par format.js,
 // et chaque exemple ouvert dans l'atelier BD (si l'atelier est là).
+// Planche « Mythes, légendes et genres » : quiz, tri des archétypes, tirage de Propp, téléphone, et chaque bouton
+// « En faire une BD » produit un document lisible par format.js.
 // usage : node tests/creer-histoire.cjs http://127.0.0.1:8842 [largeur hauteur]
 //         (sans largeur : 1280×800, 1024×768, 800×1200) ; PARCOURS_SEUL=1 : seulement les parcours précis
 const { chromium } = require('playwright');
-const LIVRES = ['histoire-heros', 'histoire-obstacle', 'histoire-chemin', 'histoire-ameliorer', 'histoire-libre', ...(process.env.SANS_MYTHES ? [] : (process.env.LIVRES_MYTHES || '').split(',').filter(Boolean))];
+const LIVRES = ['histoire-heros', 'histoire-obstacle', 'histoire-chemin', 'histoire-ameliorer', 'histoire-libre', 'mythes-familles', 'voyage-heros', 'contes-propp', 'genres', 'mythes-pourquoi'];
 
 const attendreLivre = (p) => p.waitForFunction(() => window.livre && window.livre.app);
 function surveiller(p, errs) {
@@ -129,6 +131,52 @@ async function parcours(b, base) {
   }, adresse);
   if (!/^livre\.html\?l=creer\/atelier-bd#bd=/.test(adresse)) e.push(`plan : adresse ${adresse.slice(0, 60)}`);
   if (lu.pb.length || lu.cases !== 5 || lu.titre !== 'Le trésor du grenier' || lu.perso !== 'Zéphyr' || !/Zéphyr partagea/.test(lu.recits[4] || '')) e.push(`plan : BD décodée incorrecte ${JSON.stringify(lu)}`);
+
+  // --- Mythes : quiz, archétypes, tirage, téléphone, BD ---
+  // le bouton « En faire une BD » ouvre l'atelier avec #bd=… : on relit le document depuis l'adresse
+  const bdDepuisBouton = async () => {
+    const vues = [];
+    const noter = (f) => { if (f === p.mainFrame()) vues.push(f.url()); };
+    p.on('framenavigated', noter);
+    await p.click('button[data-role=en-bd]');
+    await p.waitForFunction(() => /atelier-bd/.test(location.search) && window.livre && window.livre.app, null, { timeout: 8000 });
+    p.off('framenavigated', noter);
+    const code = (vues.find((u) => u.includes('#bd=')) || '').split('#bd=')[1];
+    if (!code) return { pb: [`pas d'adresse #bd= (${vues.join(' ')})`] };
+    return p.evaluate(async (c) => { const F = await import('./rayons/creer/bd/format.js'); const d = await F.decoderDoc(c); return { pb: F.validerDocument(d), cases: d.pages[0].cases.length, recits: d.pages[0].elements.filter((x) => x.type === 'recitatif').map((x) => x.texte) }; }, code);
+  };
+  await ouvrir('mythes-familles', 7);
+  for (const v of ['fable', 'mythe', 'conte', 'epopee', 'legende', 'mythe', 'fable', 'legende']) { await p.click(`.my-quiz button[data-v=${v}]`); await p.click('.my-quiz button[data-role=suivante]'); }
+  if (!/8 bonne\(s\) réponse\(s\) sur 8/.test(await p.textContent('.my-quiz'))) e.push(`quiz des familles : ${await p.textContent('.my-quiz')}`);
+  await ouvrir('voyage-heros', 2);
+  await p.click('.my-etape[data-etape=mentor]');
+  if (!/pelote de fil/.test(await p.textContent('.my-detail'))) e.push('voyage : le mentor de Thésée n\'apparaît pas');
+  await p.click('.hs-choix button[data-v=plume]');
+  await p.click('.my-etape[data-etape=mentor]');
+  if (!/Zaza/.test(await p.textContent('.my-detail'))) e.push('voyage : le mentor de Plume n\'apparaît pas');
+  await ouvrir('voyage-heros', 5);
+  const tri = { plume: 'heros', zaza: 'mentor', carte: 'messager', heron: 'gardien', grignot: 'filou', herisson: 'allie', tempete: 'ombre' };
+  for (const [id, v] of Object.entries(tri)) await p.click(`.my-tri[data-perso=${id}] button[data-v=${v}]`);
+  if (!(await p.evaluate(() => window.livre.reussites().archetypes))) e.push('archétypes : bon tri non reconnu');
+  await ouvrir('voyage-heros', 6);
+  await p.fill('textarea[data-etape=ordinaire]', 'Une fourmi vit dans un pot de fleurs.');
+  let bd = await bdDepuisBouton();
+  if (bd.pb.length || bd.cases !== 8 || bd.recits[0] !== 'Une fourmi vit dans un pot de fleurs.') e.push(`voyage → BD : ${JSON.stringify(bd)}`);
+  await ouvrir('contes-propp', 3);
+  await p.evaluate(() => window.livre.app.tirer(() => 0));
+  if ((await p.$$('.my-carte-conte')).length !== 8) e.push('Propp : tirage incomplet');
+  bd = await bdDepuisBouton();
+  if (bd.pb.length || bd.cases !== 8 || !/source/.test(bd.recits[0])) e.push(`Propp → BD : ${JSON.stringify(bd)}`);
+  await ouvrir('genres', 3);
+  const idee = await p.evaluate(() => window.livre.app.melanger(4, 2));
+  if (!/Enquête \+ Fantasy/.test(idee)) e.push(`mélangeur : ${idee}`);
+  await ouvrir('mythes-pourquoi', 4);
+  for (let k = 0; k < 6; k++) await p.click('button[data-role=raconter]');
+  if ((await p.$$('.my-telephone li')).length !== 7 || !(await p.evaluate(() => window.livre.reussites().telephone))) e.push('téléphone : les 7 versions ne s\'affichent pas');
+  await ouvrir('mythes-pourquoi', 5);
+  await p.fill('textarea[data-etape=ep]', 'Un jour, la lune voulut jouer à cache-cache.');
+  bd = await bdDepuisBouton();
+  if (bd.pb.length || bd.cases !== 5 || !/cache-cache/.test(bd.recits[1] || '')) e.push(`mythe → BD : ${JSON.stringify(bd)}`);
 
   // --- Dans l'atelier BD (si le livre existe sur cette branche) ---
   const atelier = require('fs').existsSync(require('path').join(__dirname, '..', 'rayons/creer/livres/atelier-bd.js'));
