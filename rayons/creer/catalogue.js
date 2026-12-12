@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Rayon « Créer et raconter » : les droits des créateurs, l'atelier de bande dessinée, écrire une histoire.
-// Public plus jeune (dès 7 ans) : phrases courtes, grandes images, bouton « 🔊 Écouter ».
+// Même niveau que le reste du site ; bouton « 🔊 Lis-moi » en option.
 export default {
   id: 'creer',
   titre: 'Créer et raconter',
