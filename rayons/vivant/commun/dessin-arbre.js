@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Dessine un arbre (cladogramme) en SVG : les feuilles alignées à droite, des branches « en équerre ».
 // Un nœud : { id, nom, enfants?: [...], espece?: {...}, invisible?: bool, gris?: bool }
 import { svg } from './dessins.js';

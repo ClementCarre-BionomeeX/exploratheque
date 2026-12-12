@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Dessins partagés du rayon Vivant : comparaison de tailles, jauge de profondeur.
 // Les repères (pièce, bus, fosse des Mariannes…) viennent de rayons/vivant/donnees/reperes.json (sourcés, vérifiés par construire.mjs).
 import { el, nombre } from '../../../commun/outils.js';

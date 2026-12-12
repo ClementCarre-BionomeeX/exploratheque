@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Gros livre : « L'atelier des machines mystères » — cent machines à règle cachée dans cinq mondes, un générateur
 // sans fin, un défi en peu d'essais, la machine du jour, et une fabrique pour piéger quelqu'un (mode deux joueurs).
 // Suite de « La machine mystère » (boite-noire.js), même panneau de jeu (methode/machine-ui.js).

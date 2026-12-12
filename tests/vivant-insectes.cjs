@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Parcourt chaque page de chaque livre de la planche Insectes : clique chaque « Montre-moi », les boutons de l'appli,
 // les parties du schéma, les cases des clés, répond aux questions, et relève les erreurs de la console.
 // usage : node tests/vivant-insectes.cjs http://127.0.0.1:8813 [largeur hauteur] [dossier-captures]

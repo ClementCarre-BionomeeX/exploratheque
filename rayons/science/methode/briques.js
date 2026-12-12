@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les « briques » de l'atelier des machines mystères : avec elles on écrit une règle sans écrire de code,
 // ligne par ligne (« le 1er nombre | est | pair »), lignes reliées par ET, OU, SAUF SI.
 // Le même langage sert partout :

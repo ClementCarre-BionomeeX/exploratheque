@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le moteur du « livre ouvert » : une double page.
 //   - à gauche, les explications, découpées en petites pages (Précédent / Suivant) ;
 //   - à droite, l'application.

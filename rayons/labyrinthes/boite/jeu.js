@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // « À toi de jouer » : l'enfant fabrique, on note tout en silence (gestes + dés),
 // puis « J'ai terminé — Valide mon labyrinthe » : le juge rejoue la méthode avec ses dés,
 // montre un ralenti de ce qu'il a fait et s'arrête sur la première erreur utilisée.

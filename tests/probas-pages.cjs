@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Parcourt chaque page de chaque livre du rayon Probabilités, clique tous les boutons du texte
 // et les boutons de lancer, et relève les erreurs de la console.
 // usage : node tests/probas-pages.cjs http://127.0.0.1:8791 [largeur hauteur] [dossier-captures]

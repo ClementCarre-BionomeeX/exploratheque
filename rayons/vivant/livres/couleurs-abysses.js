@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Rouge dans le noir : un labo de lumière. On choisit la couleur de la lumière et celle de l'animal,
 // et on voit, profondeur par profondeur, s'il reste visible. Puis la lampe rouge secrète du poisson-dragon.
 import { el } from '../../../commun/outils.js';

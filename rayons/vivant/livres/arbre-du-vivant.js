@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'arbre du vivant (gros livre, activité « fabriquer »).
 // 1. Explorer l'arbre : toucher deux espèces → leur ancêtre commun le plus proche.
 // 2. « Qui est le plus proche cousin de qui ? » (surprises : champignons plus proches des animaux que des plantes ; baudroie plus proche de nous que du requin).

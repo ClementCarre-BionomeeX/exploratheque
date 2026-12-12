@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'appli des livres « Sortir du labyrinthe » : un plateau, des panneaux (compteurs, fil, liste à visiter),
 // un lecteur de film (étape par étape, texte dans la bulle) et le mode souris (brouillard).
 //

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'arbre du vivant de référence (simplifié) et les outils pour s'en servir.
 // Chaque nœud : { id, nom, explication, source, enfants: [...] } ; une feuille (« branche » des espèces) n'a pas d'enfants.
 // Les regroupements suivent les articles cités dans rayons/vivant/donnees/SOURCES.md (§ Arbre).

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Rayon Vivant : abysses, insectes (scarabées) et champignons.
 // Chaque planche a son dossier (abysses/, insectes/, champignons/) ; un livre « bientot: true » apparaît grisé.
 export default {

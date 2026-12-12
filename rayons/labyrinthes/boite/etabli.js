@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'établi : le plateau + seulement les widgets dont une méthode a besoin.
 //
 //   const e = creerEtabli({

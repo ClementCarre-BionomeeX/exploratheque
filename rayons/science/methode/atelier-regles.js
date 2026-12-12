@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La bibliothèque de l'atelier des machines mystères : 100 machines rangées par monde et par niveau
 // (🌱 facile, 🌿 moyen, 🌶️ dur, 🔥 très dur). Chaque règle est écrite en briques (briques.js) : l'enfant peut donc
 // toujours la réécrire avec les menus, et l'appli la compare à la machine sur tous les cas.

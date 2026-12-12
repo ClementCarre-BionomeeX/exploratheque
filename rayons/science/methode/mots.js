@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les mots du monde « Mots » de l'atelier des machines mystères : une liste relue, de mots simples et gais
 // (animaux, nourriture, objets, nature, jeux). Ce sont les seuls mots que l'appli montre d'elle-même
 // (exemples de départ, contre-exemples). L'enfant, lui, peut taper le mot qu'il veut.

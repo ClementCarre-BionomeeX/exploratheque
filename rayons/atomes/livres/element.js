@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Fiche d'un élément : livre.html?l=atomes/element&z=26&cle=atomes/element-26
 // Gauche : l'élément raconté en petites étapes. Droite : la fiche illustrée.
 import { el, nombre, echapper } from '../../../commun/outils.js';

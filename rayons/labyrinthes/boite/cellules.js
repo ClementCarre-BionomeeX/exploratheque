@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les labyrinthes « en cellules » : chaque case EST un mur ou un sol (pas de murs entre les cases).
 // C'est la grille des automates cellulaires (Mazectric, B3/S1234).
 //

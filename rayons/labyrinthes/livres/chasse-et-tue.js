@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Chasse et tue (hunt-and-kill) : avancer au hasard, et quand on est coincé, chasser la première case libre qui touche le territoire.
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode, { proie } from '../boite/methodes/chasse-et-tue.js';

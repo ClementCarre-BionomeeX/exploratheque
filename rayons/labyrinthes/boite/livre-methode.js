@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Fabrique un livre « méthode » en 4 parties : Comprendre, Regarder, À toi de jouer, Pourquoi ça marche toujours ?
 // Si l'atelier à blocs a un programme pour ce livre (blocs/programmes/), un bouton « 🧩 Voir en blocs » l'y ouvre.
 //

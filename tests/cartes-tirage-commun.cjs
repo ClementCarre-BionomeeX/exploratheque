@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie que les lignes du simulateur regardent la MÊME carte (bug signalé le 09/12 : 5♠ compté comme figure).
 // usage : node tests/cartes-tirage-commun.cjs http://127.0.0.1:8790
 const { chromium } = require('playwright');

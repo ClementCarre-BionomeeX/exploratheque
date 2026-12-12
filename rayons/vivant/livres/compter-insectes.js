@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Compter ce qu'on ne peut pas compter » : les espèces décrites, puis capture-marquage-recapture (Lincoln-Petersen).
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';
 import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';

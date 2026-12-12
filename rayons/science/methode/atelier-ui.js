@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'appli de « L'atelier des machines mystères » : six façons de jouer autour du même panneau de jeu.
 //   🎲 au hasard · 🗺 parcours · ⏱ défi en peu d'essais · 📅 machine du jour · 🛠 fabrique · 👥 à deux
 // Mémoire du livre (livre.garder) : etoiles (bibliothèque), jour (machines du jour), records (défi), machines (fabriquées).

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre des classiques : des façons célèbres de lancer des dés, comparées deux à deux.
 // Chaque classique est une « recette » (moteur/classiques.js) : de simples données
 // que l'atelier à blocs ouvre en blocs (livre.html?l=probabilites/atelier-blocs&recette=<id>).

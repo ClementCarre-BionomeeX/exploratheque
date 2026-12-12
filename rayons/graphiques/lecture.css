@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
 /* Lire un graphique (rayons/graphiques/lecture.js) : axes gradués, aide « Comment lire », phrase de lecture */
 .avec-axe { position: relative; margin-left: var(--marge-axe, 2.9em); }
 .axe-grad { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgba(107, 96, 82, .32); pointer-events: none; z-index: 0; }

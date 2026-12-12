@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
 /* Chaque rayon a sa propre feuille de style, importée ici. */
 @import url("graphiques/lecture.css");
 @import url("labyrinthes/labyrinthes.css");
@@ -7,3 +8,4 @@
 @import url("villes/villes.css");
 @import url("vivant/vivant.css");
 @import url("science/science.css");
+@import url("robots/robots.css");

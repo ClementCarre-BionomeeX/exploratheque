@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Rayon Probabilités (jeux de dés). Un livre « bientot: true » apparaît grisé tant qu'il n'est pas écrit.
 export default {
   id: 'probabilites',

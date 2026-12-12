@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'interprète du mode « 🐭 Sortir » : fait marcher la souris dans un labyrinthe, bloc par bloc.
 // Pas besoin de Blockly (données seulement) : sert à l'atelier, aux défis et aux tests (node).
 //

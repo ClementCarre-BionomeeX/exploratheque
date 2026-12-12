@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Parcourt « L'atelier des machines mystères » (rayon Faire de la science) : chaque page, chaque « Montre-moi »,
 // des boutons de l'appli dans chaque mode, à trois tailles, sans débordement en largeur ni erreur de console.
 // Puis des parcours précis : jouer une machine au hasard jusqu'à la prouver ; écrire une règle avec les briques ;

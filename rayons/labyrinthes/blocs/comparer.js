@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // « Les familles qui fusionnent » en trois versions, comparées : le hasard naïf (une case puis un voisin, et on
 // garde le mur si même couleur), le hasard filtré (seulement des cases qui ont un voisin d'une autre couleur) et
 // Kruskal exact (un mur au hasard parmi tous les murs entre deux couleurs différentes).

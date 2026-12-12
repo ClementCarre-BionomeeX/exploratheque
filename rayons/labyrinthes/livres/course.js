@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Sortir du labyrinthe, livre 7 : la course des chercheurs (tous côte à côte, statistiques, selon la fabrication).
 import { vignette } from '../../../commun/vignette.js';
 import { VIGNETTES } from '../vignettes.js';

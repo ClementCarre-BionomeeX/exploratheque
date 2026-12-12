@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie les faits et les nombres de la planche « Champignons » (rayon Vivant).
 //  1. chaque citation de donnees/chiffres.js est recopiée mot pour mot de son fichier dans donnees/brut/ ;
 //  2. chaque nombre d'un fait est dans sa citation (ou dans ses « équivalences ») ;

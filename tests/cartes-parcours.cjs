@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Parcourt un livre du rayon cartes page par page : clique chaque « Montre-moi », un pari,
 // les boutons du simulateur, et quelques cartes ; relève les erreurs console ; capture chaque page.
 // usage : node tests/cartes-parcours.cjs <adresse du livre> <dossier captures> [largeur hauteur]

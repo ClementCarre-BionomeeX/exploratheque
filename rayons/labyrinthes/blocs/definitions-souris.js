@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les blocs du mode « 🐭 Sortir » de l'atelier à blocs : la souris cherche le fromage dans un labyrinthe.
 // Données pures (comme definitions.js) : l'interprète de la souris (interprete-souris.js) s'en sert aussi.
 //

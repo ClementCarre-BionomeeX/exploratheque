@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'éditeur de règles en briques : des lignes « sujet | (ne… pas) | propriété | valeur », reliées par ET, OU, SAUF SI.
 // Pas de texte libre : seulement des menus. Sert à annoncer une règle, à fabriquer une machine, à piéger papa.
 import { el } from '../../../commun/outils.js';

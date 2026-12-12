@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le juge : rejoue la méthode de référence avec LES DÉS DE L'ENFANT et compare ses gestes.
 //
 //   const v = juger(methode, colonnes, lignes, journal.entrees);

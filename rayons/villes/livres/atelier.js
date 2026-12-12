@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Atelier des villes : ta propre carte (placer, déplacer, relier) et toutes les méthodes du rayon, pas à pas.
 import { creerAppli } from '../carte.js';
 import { villesAuHasard, SEPT } from '../donnees.js';

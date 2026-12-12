@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le serpentin (sidewinder) : des séries de cases vers l'est, chacune avec UNE porte vers le nord.
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode from '../boite/methodes/sidewinder.js';

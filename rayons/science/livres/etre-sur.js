@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Comment être sûr ? » : ce qui rend une idée scientifique digne de confiance.
 // Preuve ou avis, refaire l'expérience (réplication), une prédiction qui aurait pu rater, la relecture par les pairs,
 // « je ne sais pas encore », sûr à combien, et le détecteur d'arguments. Faits : rayons/science/histoire/donnees/faits.json.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La vie sans soleil : les sources hydrothermales. Un thermomètre à promener près d'un fumeur noir,
 // la « marmite sous pression » (pourquoi l'eau à 400 °C ne bout pas), et qui nourrit qui sans lumière.
 import { el } from '../../../commun/outils.js';

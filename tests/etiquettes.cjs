@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie les étiquettes des dessins (SVG) : aucune ne dépasse du cadre visible du dessin,
 // et aucune n'en chevauche une autre ni un rond de ville. Parcourt chaque page de chaque livre
 // donné, clique les « Montre-moi » et les boutons « Étape » / « Suivant » de l'appli.

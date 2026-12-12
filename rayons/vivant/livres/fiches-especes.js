@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les fiches des espèces : la galerie de toutes les fiches, avec filtres (planches) et recherche.
 import { el, nombre } from '../../../commun/outils.js';
 import { chargerEspeces, PLANCHES, adresseFiche, photo, longueur, simplifier } from '../commun/especes.js';

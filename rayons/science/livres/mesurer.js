@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Mesurer, c'est se tromper un peu » : mesurer plusieurs fois, l'étalement, la moyenne, la mesure bizarre,
 // le temps de réaction (jeu du feu vert), l'erreur des chronomètres à la main, combien de chiffres écrire, la barre d'erreur.
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';

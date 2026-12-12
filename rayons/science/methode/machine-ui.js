@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'appli des machines mystères : la machine, les essais, les paris, la liste des idées, le juge.
 // - monterPanneau : le panneau de jeu, partagé par « La machine mystère » et « L'atelier des machines mystères »
 //   (mondes : nombres, formes du livre ; et ceux de l'atelier : tuiles, mots, cartes, dés) ;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Qui suis-je ? Deviner un élément à partir d'indices tirés de sa fiche.
 import { el, melanger, auHasard, echapper } from '../../../commun/outils.js';
 import { chargerElements, FAMILLES_PLURIEL, ORIGINES, degres, joli, adresseFiche } from '../atomes.js';

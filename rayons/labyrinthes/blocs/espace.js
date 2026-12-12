@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'espace de travail Blockly de l'atelier à blocs (labyrinthes).
 //   await chargerBlockly()          charge Blockly (copié dans vendor/blockly) une seule fois → window.Blockly
 //   const ws = creerEspace(div, { surChangement })   gros blocs (rendu « zelos »), réserve toujours ouverte

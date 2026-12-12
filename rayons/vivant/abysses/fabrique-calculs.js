@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le juge de « Fabrique ton animal des abysses » : il applique les règles de donnees/regles-fabrique.json.
 import { REGLES, ESPECES } from './donnees.js';
 import { ZONES } from './abysses-calculs.js';

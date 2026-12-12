@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie « L'atelier des machines mystères » (rayon Faire de la science, planche La méthode) :
 // chaque règle de la bibliothèque (exemple qui dit OUI, idées qui marchent avec l'exemple mais qu'un test peut tuer,
 // pas deux règles pareilles), la répartition par monde et niveau, la liste de mots, le générateur (pas de règle bête,

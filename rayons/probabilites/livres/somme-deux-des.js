@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre : la somme de deux dés (grille de tous les cas + simulation)
 import { el } from '../../../commun/outils.js';
 import { calculer, nomDe, nbFaces } from '../moteur/des.js';
