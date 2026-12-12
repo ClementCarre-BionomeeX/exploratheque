@@ -129,4 +129,23 @@ body.rayon-creer .texte { font-size: 1.12em; line-height: 1.55; }
   .em-impression pre { white-space: pre-wrap; font-family: var(--police-texte); font-size: 12pt; line-height: 1.5; }
   .em-impression .em-pied { font-size: 9pt; color: #555; }
 }
+/* Contraintes et jeux à plusieurs */
+.em-contraintes { display: flex; flex-direction: column; gap: .6em; }
+.em-ateliers { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .6em; }
+.em-atelier { display: flex; flex-direction: column; align-items: center; gap: .25em; padding: .8em .5em; min-height: 130px; background: #fff; }
+.em-atelier small { font-weight: 400; color: var(--encre-douce); }
+.em-grand-emoji { font-size: 2.4em; line-height: 1.1; }
+.em-lipo, .em-contraintes .em-carte { display: flex; flex-direction: column; gap: .45em; }
+.em-compte { font-weight: 800; }
+.em-rendu { background: var(--papier); border-radius: 10px; padding: .5em .7em; font-size: 1.15em; line-height: 1.6; min-height: 2.5em; overflow-wrap: anywhere; }
+.em-rendu mark { background: #ffb4a8; color: #7a1408; border-radius: 4px; padding: 0 .1em; font-weight: 800; }
+.em-style { font-size: 1.2em; min-height: 4em; }
+.em-plie, .em-revele { align-items: center; text-align: center; }
+.em-plie { background: #f4ecdc; }
+.em-revele { background: #fff8e0; }
+.em-liste-phrases { margin: .2em 0; padding-left: 1.2em; }
+.em-liste-phrases li { margin: .2em 0; }
+.em-des { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .3em; }
+.em-des .em-face { width: auto; aspect-ratio: 1; height: auto; font-size: clamp(20px, 3vw, 32px); }
+@media (max-width: 760px) { .em-des { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .em-panneau { grid-template-columns: 1fr; } }

@@ -80,7 +80,8 @@ await moteur('chaine.js', (C) => {
 
 await moteur('lipogramme.js', (L) => {
   egal('lipogramme : « Le chat » contient un e', L.fautes('Le chat dort', 'e').length, 1);
-  egal('lipogramme : é è ê ë comptent pour e', L.fautes('été, fête, Noël, père', 'e').length, 6);
+  egal('lipogramme : é è ê ë comptent pour e', L.fautes('été, fête, Noël, père', 'e').length, 7);
+  egal('lipogramme : œ contient un e', L.fautes('un cœur', 'e').length, 1);
   egal('lipogramme : sans e', L.fautes('Un chat noir court dans un jardin', 'e').length, 0);
   egal('lipogramme : mots comptés', L.mots('Un chat noir court'), 4);
   vrai('lipogramme : défi réussi', L.reussi('Un chat noir court dans un jardin plus grand', 'e', 8));

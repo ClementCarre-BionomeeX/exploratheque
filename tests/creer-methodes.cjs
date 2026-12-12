@@ -112,6 +112,36 @@ async function parcours(p, base) {
     return { a, cases: doc.pages.flatMap((pg) => pg.cases).length, pb: F.validerDocument(doc), titre: doc.titre };
   });
   if (!/l=creer\/atelier-bd#bd=/.test(bd.a) || bd.cases !== 5 || bd.pb.length || !/hérisson/.test(bd.titre)) e.push(`flocon : squelette BD ${JSON.stringify(bd)}`);
+
+  // --- Contraintes : lipogramme, une seule voyelle, cadavre exquis, relais, dés ---
+  await ouvrir(p, `${base}/livre.html?l=creer/methode-contraintes#p3`);
+  await p.fill('.em-lipo textarea', 'Le chat de mes voisins');
+  if ((await p.$$('.em-rendu mark')).length !== 3) e.push(`lipogramme : ${(await p.$$('.em-rendu mark')).length} lettres surlignées au lieu de 3`);
+  await p.fill('.em-lipo textarea', 'Un chat noir court dans un grand jardin plus loin.');
+  if (!(await p.evaluate(() => window.livre.reussites()['lipo-e']))) e.push(`lipogramme : défi sans e non réussi : ${await texte(p, '.em-compte')}`);
+  await p.evaluate(() => window.livre.allerA(3));
+  await p.fill('.em-lipo textarea', 'Les rennes de Pépé mènent les belles perles.');
+  if (!(await p.evaluate(() => window.livre.reussites()['lipo-ve']))) e.push(`voyelle unique : défi non réussi : ${await texte(p, '.em-compte')}`);
+  await p.evaluate(() => window.livre.allerA(5));
+  await p.click('.texte button[data-action=jouer]');
+  for (const m of ['Le gentil dragon', 'chatouille', 'un nuage à la vanille', 'sous la mer']) {
+    if (await p.$('.em-plie')) e.push('cadavre : la feuille est déjà pliée avant d\'écrire');
+    await p.fill('.em-contraintes textarea', m); await p.click('.appli button:has-text("Plier et passer")');
+    if (m !== 'sous la mer') { if (!(await p.$('.em-plie'))) e.push('cadavre : pas d\'écran « feuille pliée »'); if ((await texte(p, '.appli')).includes(m)) e.push('cadavre : le morceau précédent est visible'); await p.click('.appli button:has-text("je suis prêt")'); }
+  }
+  if (!/Le gentil dragon chatouille un nuage à la vanille sous la mer\./.test(await texte(p, '.em-revele'))) e.push(`cadavre : phrase finale ${await texte(p, '.em-revele')}`);
+  await p.evaluate(() => window.livre.allerA(6));
+  await p.click('.texte button[data-action=relais]');
+  await p.fill('.em-contraintes textarea', 'Il était une fois une fusée en chocolat.'); await p.click('.appli button:has-text("Plier et passer")'); await p.click('.appli button:has-text("je suis prêt")');
+  if (!/fusée en chocolat/.test(await texte(p, '.em-phrase'))) e.push('relais : la phrase d\'avant n\'est pas montrée');
+  await p.fill('.em-contraintes textarea', 'Elle fondait au soleil.'); await p.click('.appli button:has-text("Plier et passer")'); await p.click('.appli button:has-text("je suis prêt")');
+  if ((await texte(p, '.appli')).includes('fusée en chocolat')) e.push('relais : une phrase trop ancienne est visible');
+  await p.fill('.em-contraintes textarea', 'Alors on l\'a mangée.'); await p.click('.appli button:has-text("On déplie")');
+  if (!/fusée.*fondait.*mangée/.test(await texte(p, '.em-revele'))) e.push(`relais : histoire finale ${await texte(p, '.em-revele')}`);
+  await p.evaluate(() => window.livre.allerA(7));
+  await p.click('.appli button:has-text("Lancer les 9 dés")');
+  const faces = await p.$$eval('.em-des .em-face', (xs) => xs.map((x) => x.textContent));
+  if (faces.length !== 9 || faces.includes('🎲')) e.push(`dés : ${faces.join('')}`);
   return e;
 }
 
