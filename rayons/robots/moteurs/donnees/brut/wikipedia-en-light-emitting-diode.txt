@@ -1,6 +1,6 @@
 Source : Wikipédia (en), « Light-emitting diode », révision 1390967655 du 2026-12-11T18:25:02Z
 https://en.wikipedia.org/w/index.php?oldid=1390967655
-Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-11
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-12
 
 A light-emitting diode (LED) is an electronic component that uses a semiconductor to emit light when current flows through it. LEDs are transducers of electricity into light. Electrons in the semiconductor recombine with electron holes, thereby releasing energy in the form of photons. The color of the light (corresponding to the energy of the photons) is determined by the energy required for electrons to cross the band gap of the semiconductor. 
 White light can be obtained by using multiple, single color LEDs or a single color LED combined with or without a layer of light-converting phosphor.
