@@ -102,7 +102,7 @@ export default avecLisMoi({
       chapitre: 'Les étapes', titre: 'Remets l\'histoire dans l\'ordre',
       texte: `<p>Les cartes de l'histoire de Tom sont mélangées.</p>
         <p><b>Glisse</b> chaque carte dans la bonne case (ou touche une carte, puis une case).</p>
-        <p>Aide-toi des petits mots du début : « Il était une fois », « Un jour », « Alors », « Tout à coup », « Finalement ». Les grands les appellent des <span class="mot" data-def="Des mots qui disent quand les choses se passent : un jour, soudain, alors, ensuite, finalement…">connecteurs de temps</span>.</p>`,
+        <p>Aide-toi des petits mots du début : « Il était une fois », « Un jour » ou « Tout à coup », « Alors », « Heureusement », « Finalement ». Les grands les appellent des <span class="mot" data-def="Des mots qui disent quand les choses se passent : un jour, soudain, alors, ensuite, finalement…">connecteurs de temps</span>.</p>`,
       entree(app) { app.frise({ melange: true }); },
       quand: { ordre(o, livre) { if (o.join() === ORDRE_JUSTE.join()) { livre.dire('Bravo, l\'histoire de Tom est dans l\'ordre !', 'bon'); livre.reussir('ordre'); } else if (o.every(Boolean)) livre.dire('Toutes les cartes sont posées… mais l\'histoire est-elle dans l\'ordre ? Relis-la en dessous.', 'attention'); } },
     },

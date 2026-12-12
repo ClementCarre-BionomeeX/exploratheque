@@ -29,7 +29,7 @@ const IDEES = {
   ep: ['Un jour, le plus beau caillou disparut.', 'Un jour, une tempête emporta le toit de la maison.', 'Soudain, toutes les couleurs de la ville s\'effacèrent.'],
   pe: ['Alors elle suivit des traces jusqu\'à la forêt, mais le pont était cassé.', 'Alors il demanda de l\'aide à tout le monde, mais personne ne le croyait.', 'Alors elle construisit une machine, qui tomba en panne au pire moment.'],
   pe2: ['Il fallut aussi traverser le marais, en pleine nuit.', 'Puis un orage éclata, et la carte fut trempée.', 'Ensuite, un géant leur barra la route… mais il avait surtout peur d\'eux.'],
-  er: ['Tout à coup, elle eut une idée : utiliser sa peur comme une force.', 'Tout à coup, il se souvint de ce que sa grand-mère lui avait appris.', 'Tout à coup, tous ses amis arrivèrent pour l\'aider.'],
+  er: ['Heureusement, elle eut une idée : utiliser sa peur comme une force.', 'Grâce à ce que sa grand-mère lui avait appris, il trouva la solution.', 'Enfin, tous ses amis arrivèrent pour l\'aider.'],
   sf: ['Finalement, tout le monde fit la fête jusqu\'au matin.', 'Finalement, elle rentra chez elle, un peu différente qu\'au départ.', 'Depuis ce jour, il danse chaque soir sur la place.'],
 };
 
@@ -102,7 +102,7 @@ function monter(zone, livre) {
         const d = JSON.parse(localStorage.getItem('exploratheque.creer.histoire.des') || 'null');
         if (d && k === 1 && etape === 'si') return `Il était une fois ${d.heros}, qui vivait ${d.lieu}.`;
         if (d && k === 1 && etape === 'ep') return `Un jour, ${d.probleme}.`;
-        if (d && k === 1 && etape === 'er') return `Tout à coup, grâce à ${d.objet}…`;
+        if (d && k === 1 && etape === 'er') return `Heureusement, grâce à ${d.objet}…`;
       } catch { /* rien */ }
       return IDEES[etape][k];
     };

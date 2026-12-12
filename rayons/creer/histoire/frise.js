@@ -5,9 +5,9 @@ import { el } from '../../../commun/outils.js';
 
 export const ETAPES = [
   { id: 'si', nom: 'Situation initiale', debut: 'Il était une fois…', couleur: '#3a8fd0' },
-  { id: 'ep', nom: 'Élément perturbateur', debut: 'Un jour…', couleur: '#d07a00' },
+  { id: 'ep', nom: 'Élément perturbateur', debut: 'Un jour… / Tout à coup…', couleur: '#d07a00' },
   { id: 'pe', nom: 'Péripéties', debut: 'Alors…', couleur: '#c2477f' },
-  { id: 'er', nom: 'Élément de résolution', debut: 'Tout à coup…', couleur: '#7d4fb3' },
+  { id: 'er', nom: 'Élément de résolution', debut: 'Heureusement…', couleur: '#7d4fb3' },
   { id: 'sf', nom: 'Situation finale', debut: 'Finalement…', couleur: '#2e8b57' },
 ];
 
@@ -16,7 +16,7 @@ export const HISTOIRE_TOM = [
   { id: 'si', etape: 'si', texte: 'Il était une fois un garçon, Tom, qui _vivait_ au bord d\'une falaise pleine de vent. Chaque jour, il _faisait_ voler son cerf-volant rouge.' },
   { id: 'ep', etape: 'ep', texte: 'Un jour, une bourrasque *arracha* la ficelle : le cerf-volant *s\'envola* et *se coinça* tout en haut du vieux phare.' },
   { id: 'pe', etape: 'pe', texte: 'Alors Tom *grimpa* l\'escalier du phare, marche après marche. Mais en haut, la porte _était_ fermée à clé.' },
-  { id: 'er', etape: 'er', texte: 'Tout à coup, Tom *eut* une idée : il *siffla* sa chienne Biscotte, qui *se faufila* par la petite lucarne et *rapporta* le cerf-volant.' },
+  { id: 'er', etape: 'er', texte: 'Heureusement, Tom *eut* une idée : il *siffla* sa chienne Biscotte, qui *se faufila* par la petite lucarne et *rapporta* le cerf-volant.' },
   { id: 'sf', etape: 'sf', texte: 'Finalement, Tom *attacha* une ficelle toute neuve. Depuis ce jour, Biscotte ^court^ toujours à côté du cerf-volant.' },
 ];
 export const PERIPETIES_EN_PLUS = [

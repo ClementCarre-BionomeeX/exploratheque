@@ -78,7 +78,7 @@ const L = await imp('rayons/creer/livres/histoire-libre.js');
 const C = await imp('rayons/creer/histoire/commun.js');
 const fiche = { ...C.nouvelleFiche(), nom: 'Zéphyr', perso: { ...C.PERSO_DEFAUT, espece: 'chat', accessoire: 'couronne' } };
 for (const deux of [false, true]) {
-  const plan = { titre: 'Essai', deuxPeripeties: deux, textes: { si: 'Il était une fois Zéphyr.', ep: 'Un jour…', pe: 'Alors…', pe2: 'Puis…', er: 'Tout à coup…', sf: 'Finalement…' } };
+  const plan = { titre: 'Essai', deuxPeripeties: deux, textes: { si: 'Il était une fois Zéphyr.', ep: 'Un jour…', pe: 'Alors…', pe2: 'Puis…', er: 'Heureusement…', sf: 'Finalement…' } };
   const doc = L.bdDuPlan(plan, fiche);
   const pb = F.validerDocument(doc);
   vrai(`plan (${deux ? 6 : 5} étapes) : BD valide ${pb.join(' ; ')}`, pb.length === 0);

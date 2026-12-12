@@ -67,3 +67,6 @@ Choix faits sans attendre (à revoir si besoin) :
 9. **Clin d'œil à l'arbre du vivant** (contes-types) : présenté comme une comparaison (« un peu comme »), sans affirmer d'étude scientifique sur les arbres de contes (non sourcée ici).
 10. **Mélusine, la ville d'Ys** : non citées faute de source téléchargée (seule la Tarasque l'est).
 11. Les ids et couleurs de la planche 📜 (`mythes-familles`, `voyage-heros`, `contes-propp`, `genres`, `mythes-pourquoi`) sont de notre choix.
+
+### Correction (12/12, Clément via le coordinateur) — connecteurs du schéma narratif
+« Tout à coup / Soudain / Un jour » introduisent l'élément PERTURBATEUR (comme à l'école en France). L'élément de résolution commence maintenant par « Heureusement / Grâce à / Enfin ». Corrigé dans la frise (frise.js), l'histoire de Tom, les cartes du plan d'histoire (histoire-libre.js), le texte de histoire-chemin et le test creer-histoire-check.mjs.
