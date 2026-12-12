@@ -55,4 +55,7 @@
   body.rayon-robots .page-droite, body.rayon-robots .barre-livre, body.rayon-robots .nav-pages, body.rayon-robots .chapitres, body.rayon-robots .montre, body.rayon-robots .imprimer-rob { display: none !important; }
   body.rayon-robots .double-page { display: block; }
 }
+.lettre-aimant { font-family: var(--police-titre); font-size: 22px; font-weight: 800; fill: #fff; }
+.lettre-aimant.petit { font-size: 17px; }
+.gros-bouton-rob { min-height: 64px; font-size: 1.25rem; min-width: 10em; }
 /* ===== Planches MOTEURS — fin ===== */
