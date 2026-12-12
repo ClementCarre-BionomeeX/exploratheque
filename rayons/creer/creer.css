@@ -73,3 +73,39 @@ body.rayon-creer .texte { font-size: 1.12em; line-height: 1.55; }
 .hs-decor-perso .hs-perso { max-width: none; }
 .hs-actantiel .hs-perso-petit { margin: 0; }
 .hs-decor-cadre { max-width: 560px; width: 100%; align-self: center; }
+.hs-panneau.large { max-width: none; }
+.hs-frise { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+@media (max-width: 760px) { .hs-frise { grid-auto-flow: row; } }
+.hs-case { border: 3px dashed var(--c); border-radius: 12px; padding: 4px; min-height: 190px; background: color-mix(in srgb, var(--c) 8%, #fff); display: flex; flex-direction: column; gap: 3px; }
+.hs-case.pleine { border-style: solid; }
+.hs-case.survol { background: color-mix(in srgb, var(--c) 25%, #fff); }
+.hs-case-nom { font-family: var(--police-titre); font-weight: 800; color: var(--c); font-size: .9em; line-height: 1.1; }
+.hs-case-debut { font-style: italic; font-size: .82em; color: var(--encre-douce); }
+.hs-case-vide { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--encre-douce); font-size: .85em; }
+.hs-carte-histoire { background: #fff; border: 2px solid var(--bois-fonce); border-radius: 10px; padding: 6px 8px; font-size: .88em; line-height: 1.35; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 2px 0 var(--bois-fonce); }
+.hs-carte-histoire.choisie { outline: 4px solid var(--accent); }
+.hs-carte-histoire.hs-soulevee { opacity: .3; }
+.hs-fantome { position: fixed; z-index: 100; pointer-events: none; box-shadow: var(--ombre-forte); transform: rotate(-2deg); }
+.hs-reserve-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; padding: 8px; border: 2px dashed var(--trait); border-radius: 12px; }
+.hs-lecture { background: #fff; border-left: 5px solid var(--rayon-creer); border-radius: 8px; padding: .4em .8em; }
+.hs-lecture p { margin: .2em 0; }
+.hs-etapes { padding-left: 1.4em; }
+.hs-etapes li { margin: .15em 0; }
+.hs-etapes li b { color: var(--c); }
+.hs-v-imp { color: #2f6db5; } .hs-v-ps { color: #c0392b; } .hs-v-pr { color: #2e8b57; }
+b.hs-v-imp, b.hs-v-ps, b.hs-v-pr { text-decoration: underline; text-underline-offset: 3px; }
+.hs-legende { display: flex; gap: 14px; font-weight: 800; justify-content: center; }
+.hs-tension { position: relative; height: 80px; }
+.hs-courbe { width: 100%; height: 70px; display: block; }
+.hs-sommet { position: absolute; top: -4px; transform: translateX(-50%); font-weight: 800; font-size: .85em; color: #c2477f; white-space: nowrap; }
+.hs-pdv-texte { min-height: 6em; font-family: Georgia, serif; }
+.hs-des { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.hs-de { background: #fff; border: 3px solid var(--bois-fonce); border-radius: 16px; padding: 8px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: center; }
+.hs-de.bloque { border-color: var(--bon); background: var(--bon-doux); }
+.hs-de-face { font-family: var(--police-titre); font-weight: 800; font-size: 1.15em; min-height: 3.2em; display: flex; align-items: center; justify-content: center; }
+.hs-de.roule .hs-de-face { animation: hs-roule .45s ease-out; }
+@keyframes hs-roule { 0% { transform: rotate(-25deg) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+button.grand { min-height: 56px; font-size: 1.2em; }
+.hs-lecture:empty { display: none; }
+.hs-tension { height: 96px; padding-top: 22px; }
+.hs-sommet { top: 0; }
