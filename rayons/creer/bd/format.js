@@ -391,7 +391,7 @@ function dessinBulle(e) {
     const n = Math.max(12, Math.round((rx + ry) / 3));
     const pts = [];
     for (let i = 0; i < 2 * n; i++) { const a = (i / (2 * n)) * 2 * Math.PI; pts.push(pointBord(a, i % 2 ? 0.86 : 1.08)); }
-    forme = `<polygon points="${pts.map(([x, y]) => `${f(x)},${f(y)}`).join(' ')}" fill="#fff" ${S} stroke-width="1"/>`;
+    forme = `<polygon points="${pts.map(([x, y]) => `${f(x)},${f(y)}`).join(' ')}" fill="#fff" stroke="#2b2620" stroke-width="1" stroke-linejoin="round"/>`;
   } else {
     forme = `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="#fff" ${S}${e.forme === 'chuchote' ? ' stroke-dasharray="2 1.5"' : ''}/>`;
   }

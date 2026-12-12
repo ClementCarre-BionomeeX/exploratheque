@@ -1,0 +1,261 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Teste la planche « La bande dessinée » dans Chromium :
+//  1. chaque page de bd-lire et de atelier-bd, chaque « Montre-moi », aux trois tailles (1280×800, 1024×768, 800×1200), sans erreur console ;
+//  2. l'atelier pour de vrai : dessin au pointeur, case tracée, bulle écrite, personnage fabriqué et posé, décor, image PNG importée
+//     (setInputFiles), déplacement, annuler/refaire, sauvegarde puis rechargement, export PNG, aperçu d'impression (PDF), adresse #bd=.
+// usage : node tests/creer-bd.cjs http://127.0.0.1:8841 [dossier-captures]
+const { chromium } = require('playwright');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const LIVRES = process.env.LIVRES !== undefined ? process.env.LIVRES.split(',').filter(Boolean) : ['bd-lire', 'atelier-bd']; // LIVRES= (vide) : seulement l'atelier
+const TAILLES = [[1280, 800], [1024, 768], [800, 1200]];
+// Une petite image PNG (24 × 16, un dégradé) écrite à la volée
+function petitPNG() {
+  const zlib = require('zlib');
+  const W = 24, H = 16, lignes = [];
+  for (let y = 0; y < H; y++) { const l = [0]; for (let x = 0; x < W; x++) l.push(x * 10, 120, y * 15); lignes.push(Buffer.from(l)); }
+  const crc = (b) => { let c, t = []; for (let n = 0; n < 256; n++) { c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } let r = 0xffffffff; for (const x of b) r = t[(r ^ x) & 255] ^ (r >>> 8); return (r ^ 0xffffffff) >>> 0; };
+  const bloc = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const c = Buffer.alloc(4); c.writeUInt32BE(crc(td)); return Buffer.concat([len, td, c]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 8; ihdr[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloc('IHDR', ihdr), bloc('IDAT', zlib.deflateSync(Buffer.concat(lignes))), bloc('IEND', Buffer.alloc(0))]);
+}
+
+(async () => {
+  const [base, dossier] = process.argv.slice(2);
+  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
+  let total = 0, montres = 0;
+  const surveiller = (p, errs) => {
+    p.on('console', (m) => { if (/favicon/.test(m.location().url || '')) return; if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
+    p.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+    p.on('requestfailed', (r) => { if (!/^blob:/.test(r.url())) errs.push('requête ratée: ' + r.url()); });
+    p.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) errs.push(`HTTP ${r.status()}: ${r.url()}`); });
+  };
+  const cliquer = async (p, x) => { try { if (await x.isVisible() && await x.isEnabled()) { await x.click({ timeout: 1500 }); await p.waitForTimeout(80); return true; } } catch (e) { /* recouvert */ } return false; };
+  const fermerFenetres = (p) => p.evaluate(() => document.querySelectorAll('.bd-fenetre').forEach((f) => f.remove()));
+  try {
+    // ---------- 1. Toutes les pages, tous les « Montre-moi »
+    for (const [W, H] of TAILLES) {
+      for (const id of LIVRES) {
+        const ctx = await b.newContext({ viewport: { width: W, height: H } });
+        await ctx.addInitScript(() => { window.print = () => { window.__imprime = (window.__imprime || 0) + 1; }; });
+        const p = await ctx.newPage();
+        const errs = [];
+        surveiller(p, errs);
+        p.on('filechooser', () => {});
+        await p.goto(`${base}/livre.html?l=creer/${id}#p1`, { waitUntil: 'networkidle' });
+        await p.waitForFunction(() => window.livre && window.livre.app);
+        const n = await p.evaluate(() => window.livre.pages.length);
+        for (let i = 0; i < n; i++) {
+          await p.evaluate((k) => { window.livre.agrandir(false); window.livre.allerA(k); }, i);
+          await p.waitForTimeout(150);
+          if (!(await p.$('.texte .bouton-lire'))) errs.push(`page ${i + 1} : pas de bouton 🔊 Lis-moi`);
+          for (const x of await p.$$('.texte button[data-action]')) { if (await cliquer(p, x)) montres++; await p.waitForTimeout(150); await fermerFenetres(p); }
+          // les petites activités de bd-lire : on touche chaque choix
+          for (const x of await p.$$('.appli .bdl-choix button, .appli .bdl-case-jeu')) await cliquer(p, x);
+          await p.waitForTimeout(120);
+          const t = await p.evaluate(() => document.body.innerText);
+          for (const mot of ['undefined', 'NaN', 'null']) if (new RegExp(`\\b${mot}\\b`).test(t)) errs.push(`page ${i + 1} : « ${mot} » affiché`);
+          if (dossier) await p.screenshot({ path: `${dossier}/${id}-p${i + 1}-${W}x${H}.png` });
+        }
+        console.log(`${W}×${H} ${id} (${n} pages) : ${errs.length ? errs.join(' | ') : 'aucune erreur'}`);
+        total += errs.length;
+        await ctx.close();
+      }
+    }
+
+    // ---------- 2. L'atelier pour de vrai
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
+    await ctx.addInitScript(() => { window.print = () => { window.__imprime = (window.__imprime || 0) + 1; }; });
+    const p = await ctx.newPage();
+    const errs = [];
+    surveiller(p, errs);
+    const ok = (cond, msg) => { if (!cond) errs.push(msg); };
+    await p.goto(`${base}/livre.html?l=creer/atelier-bd#p1`, { waitUntil: 'networkidle' });
+    await p.waitForFunction(() => window.livre && window.livre.app);
+    const app = () => p.evaluate(() => { const d = window.livre.app.doc, pg = d.pages[window.livre.app.page]; return { id: d.id, pages: d.pages.length, cases: pg.cases.length, types: pg.elements.map((e) => e.type), persos: d.personnages.length, histoire: window.livre.app.etat.histoire.length }; });
+    const boite = async () => p.locator('.bd-feuille > svg').boundingBox();
+    const mm = async (x, y) => { const r = await boite(); const l = await p.evaluate(() => (window.livre.app.doc.pages[window.livre.app.page].orientation === 'paysage' ? 297 : 210)); const k = r.width / l; return [r.x + x * k, r.y + y * k]; };
+    const outil = (id) => p.click(`.bd-outil[data-outil="${id}"]`);
+    ok(await p.evaluate(() => document.querySelector('.double-page').classList.contains('agrandie')), 'l\'atelier ne s\'ouvre pas agrandi');
+    await p.evaluate(() => window.livre.app.nouvelleBD({ modele: 4 }));
+    const depart = await app();
+    ok(depart.cases === 4 && depart.types.length === 0, 'nouvelle BD : 4 cases vides attendues');
+
+    // dessin au pointeur
+    await outil('crayon');
+    let [x, y] = await mm(30, 40);
+    await p.mouse.move(x, y); await p.mouse.down();
+    for (let k = 1; k <= 12; k++) await p.mouse.move(x + k * 8, y + Math.sin(k) * 20, { steps: 2 });
+    await p.mouse.up();
+    let s = await app();
+    ok(s.types.filter((t) => t === 'trait').length === 1, 'le dessin au crayon n\'a pas fait de trait');
+    ok(await p.evaluate(() => window.livre.app.doc.pages[0].elements[0].points.length > 5), 'le trait a trop peu de points');
+    // règle : trait droit à deux points
+    await outil('regle');
+    [x, y] = await mm(20, 120); await p.mouse.move(x, y); await p.mouse.down(); [x, y] = await mm(90, 125); await p.mouse.move(x, y, { steps: 6 }); await p.mouse.up();
+    ok(await p.evaluate(() => { const e = window.livre.app.doc.pages[0].elements.at(-1); return e.outil === 'regle' && e.points.length === 2; }), 'la règle ne fait pas un trait droit');
+    // gomme
+    await outil('gomme');
+    [x, y] = await mm(35, 40); await p.mouse.move(x, y); await p.mouse.down(); [x, y] = await mm(60, 45); await p.mouse.move(x, y, { steps: 5 }); await p.mouse.up();
+    ok((await app()).types.length === 3, 'la gomme n\'a pas été enregistrée');
+
+    // tracer une case (en paysage, sur une nouvelle page sans case)
+    await p.click('.bd-page-plus');
+    await outil('case');
+    await p.click('.bd-options .bd-large'); // enlever toutes les cases
+    ok((await app()).cases === 0, 'enlever les cases');
+    [x, y] = await mm(15, 15); await p.mouse.move(x, y); await p.mouse.down(); [x, y] = await mm(195, 140); await p.mouse.move(x, y, { steps: 8 }); await p.mouse.up();
+    [x, y] = await mm(15, 150); await p.mouse.move(x, y); await p.mouse.down(); [x, y] = await mm(195, 285); await p.mouse.move(x, y, { steps: 8 }); await p.mouse.up();
+    s = await app();
+    ok(s.cases === 2 && s.pages === 2, `tracer deux cases : ${s.cases} case(s), ${s.pages} page(s)`);
+
+    // décor dans la première case
+    await outil('decor');
+    await p.click('.bd-decor[data-decor="chateau"]');
+    [x, y] = await mm(100, 70); await p.mouse.click(x, y);
+    ok((await app()).types.includes('fond'), 'le décor n\'est pas posé');
+
+    // fabriquer un personnage
+    await outil('personnage');
+    await p.click('.bd-fabriquer');
+    await p.fill('.fab-nom', 'Lila');
+    await p.click('.fab-option[data-partie="cheveux"][data-valeur="couettes"]');
+    await p.click('.fab-option[data-partie="oreilles"][data-valeur="chat"]');
+    await p.click('.fab-option[data-partie="expression"][data-valeur="surpris"]');
+    await p.click('.fab-garder');
+    ok((await app()).persos === 1, 'le personnage fabriqué n\'est pas gardé');
+    await p.click('.bd-choix[data-expression="fache"]');
+    [x, y] = await mm(60, 90); await p.mouse.click(x, y);
+    [x, y] = await mm(120, 220); await p.mouse.click(x, y);
+    s = await app();
+    ok(s.types.filter((t) => t === 'personnage').length === 2, 'le personnage n\'est pas posé deux fois');
+    ok(await p.evaluate(() => window.livre.app.doc.pages[1].elements.filter((e) => e.type === 'personnage').every((e) => e.case && e.expression === 'fache' && e.persoId)), 'personnage : case, humeur ou lien manquant');
+
+    // bulle avec texte
+    await outil('bulle');
+    await p.click('.bd-choix[data-forme="pensee"]');
+    [x, y] = await mm(130, 40); await p.mouse.click(x, y);
+    await p.fill('.bd-texte', 'Où suis-je ?');
+    ok(await p.evaluate(() => { const e = window.livre.app.doc.pages[1].elements.at(-1); return e.type === 'bulle' && e.forme === 'pensee' && e.texte === 'Où suis-je ?'; }), 'la bulle n\'a pas le bon texte');
+    ok((await p.textContent('.bd-feuille > svg')).includes('suis-je'), 'le texte de la bulle n\'est pas dessiné');
+    // tirer la queue de la bulle
+    await p.waitForTimeout(200);
+    const q = await p.locator('.bd-poignee-queue').boundingBox();
+    await p.mouse.move(q.x + q.width / 2, q.y + q.height / 2); await p.mouse.down(); [x, y] = await mm(70, 100); await p.mouse.move(x, y, { steps: 5 }); await p.mouse.up();
+    ok(await p.evaluate(() => Math.abs(window.livre.app.doc.pages[1].elements.at(-1).queue.x - 70) < 2), 'la queue de la bulle ne suit pas le doigt');
+    // récitatif, onomatopée, autocollant, badge
+    await outil('recitatif'); [x, y] = await mm(40, 20); await p.mouse.click(x, y);
+    await outil('onomatopee'); await p.click('.bd-mots button[data-mot="PAF"]'); [x, y] = await mm(150, 200); await p.mouse.click(x, y);
+    await outil('autocollant'); await p.click('.bd-autocollant[data-autocollant="coeur"]'); [x, y] = await mm(40, 250); await p.mouse.click(x, y);
+    await outil('badge'); [x, y] = await mm(170, 280); await p.mouse.click(x, y);
+    s = await app();
+    for (const t of ['recitatif', 'onomatopee', 'autocollant', 'badge']) ok(s.types.includes(t), `${t} non posé`);
+
+    // importer une image PNG locale
+    const fichierPNG = path.join(os.tmpdir(), `bd-test-${process.pid}.png`);
+    fs.writeFileSync(fichierPNG, petitPNG());
+    await p.setInputFiles('.bd-fichier', fichierPNG);
+    await p.waitForFunction(() => window.livre.app.doc.pages[1].elements.some((e) => e.type === 'image'));
+    ok(await p.evaluate(() => { const e = window.livre.app.doc.pages[1].elements.find((k) => k.type === 'image'); return /^idb:/.test(e.src) && window.livre.app.etat.images.has(e.src.slice(4)); }), 'l\'image importée n\'est pas gardée');
+    ok(await p.evaluate(() => !!document.querySelector('.bd-feuille > svg image[href^="data:image/png"]')), 'l\'image importée n\'est pas dessinée');
+    fs.unlinkSync(fichierPNG);
+
+    // choisir et déplacer l'autocollant
+    await outil('main');
+    const avant = await p.evaluate(() => window.livre.app.doc.pages[1].elements.find((e) => e.type === 'autocollant').x);
+    [x, y] = await mm(40, 250); await p.mouse.move(x, y); await p.mouse.down(); [x, y] = await mm(70, 255); await p.mouse.move(x, y, { steps: 6 }); await p.mouse.up();
+    const apres = await p.evaluate(() => window.livre.app.doc.pages[1].elements.find((e) => e.type === 'autocollant').x);
+    ok(Math.abs(apres - avant - 30) < 2, `déplacer : ${avant} → ${apres}`);
+    // agrandir par une poignée
+    const w0 = await p.evaluate(() => window.livre.app.doc.pages[1].elements.find((e) => e.type === 'autocollant').w);
+    await p.waitForTimeout(200);
+    const coin = await p.locator('.bd-poignee[data-poignee="se"]').boundingBox();
+    await p.mouse.move(coin.x + coin.width / 2, coin.y + coin.height / 2); await p.mouse.down(); await p.mouse.move(coin.x + 60, coin.y + 60, { steps: 5 }); await p.mouse.up();
+    ok(await p.evaluate((w) => window.livre.app.doc.pages[1].elements.find((e) => e.type === 'autocollant').w > w + 5, w0), 'la poignée n\'agrandit pas');
+    await p.click('.bd-miroir');
+    ok(await p.evaluate(() => window.livre.app.doc.pages[1].elements.find((e) => e.type === 'autocollant').miroir === true), 'miroir');
+    // annuler / refaire
+    const nAvant = (await app()).types.length;
+    await p.click('.bd-supprimer');
+    ok((await app()).types.length === nAvant - 1, 'effacer');
+    await p.click('.bd-annuler');
+    ok((await app()).types.length === nAvant, 'annuler ne remet pas l\'élément');
+    await p.click('.bd-refaire');
+    ok((await app()).types.length === nAvant - 1, 'refaire');
+    await p.click('.bd-annuler');
+
+    // calques : cacher les bulles
+    await outil('calques');
+    await p.click('.bd-oeil[data-calque="bulles"]');
+    ok(await p.evaluate(() => document.querySelector('.bd-feuille .calque-bulles').getAttribute('display') === 'none'), 'cacher un calque');
+    await p.click('.bd-oeil[data-calque="bulles"]');
+
+    // titre et auteur, sauvegarde, rechargement
+    await p.fill('.bd-titre', 'Le château mystérieux');
+    await p.fill('.bd-auteur', 'Moi');
+    const avantRecharge = await app();
+    await p.evaluate(() => window.livre.app.sauver());
+    await p.reload({ waitUntil: 'networkidle' });
+    await p.waitForFunction(() => window.livre && window.livre.app);
+    await p.evaluate(() => window.livre.app.allerPage(1));
+    const apresRecharge = await app();
+    ok(apresRecharge.id === avantRecharge.id && JSON.stringify(apresRecharge.types) === JSON.stringify(avantRecharge.types) && apresRecharge.pages === 2, 'après rechargement, la BD n\'est pas la même');
+    ok(await p.inputValue('.bd-titre') === 'Le château mystérieux', 'titre perdu au rechargement');
+    ok(await p.evaluate(() => !!document.querySelector('.bd-feuille > svg image[href^="data:image/png"]')), 'image importée perdue au rechargement');
+
+    // export PNG
+    const [telechargement] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('.bd-png')]);
+    const cheminPNG = await telechargement.path();
+    const octets = fs.readFileSync(cheminPNG);
+    ok(octets.slice(1, 4).toString() === 'PNG' && octets.length > 20000, `export PNG : ${octets.length} octets`);
+    ok(/^le-chateau-mysterieux-page-2\.png$/.test(telechargement.suggestedFilename()), `nom du PNG : ${telechargement.suggestedFilename()}`);
+    if (dossier) fs.copyFileSync(cheminPNG, `${dossier}/export-page2.png`);
+
+    // impression : une page A4 par feuille (la page 1 passe en paysage pour vérifier le mélange)
+    await p.evaluate(() => window.livre.app.allerPage(0));
+    await p.click('.bd-orientation');
+    await p.click('.bd-imprimer');
+    ok(await p.evaluate(() => window.__imprime === 1 && document.querySelectorAll('#impression-bd .feuille-bd').length === 2), 'impression non préparée');
+    await p.emulateMedia({ media: 'print' });
+    if (dossier) await p.screenshot({ path: `${dossier}/apercu-impression.png` });
+    ok(await p.evaluate(() => getComputedStyle(document.querySelector('.double-page')).display === 'none' && getComputedStyle(document.getElementById('impression-bd')).display === 'block'), 'en impression, l\'atelier devrait être caché');
+    await p.emulateMedia({ media: null });
+    const pdf = await p.pdf({ preferCSSPageSize: true });
+    const nPages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    ok(nPages === 2, `le PDF a ${nPages} page(s) au lieu de 2`);
+    const tailles = [...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\]/g)].map((m) => `${Math.round(m[1])}x${Math.round(m[2])}`);
+    ok(tailles.includes('842x595') && tailles.includes('595x842'), `formats du PDF : ${tailles.join(', ')}`);
+    if (dossier) fs.writeFileSync(`${dossier}/impression.pdf`, pdf);
+
+    // une BD passée par l'adresse (#bd=…) arrive comme nouvelle BD
+    const adresse = await p.evaluate(async () => {
+      const F = await import('./rayons/creer/bd/format.js');
+      const d = F.nouveauDocument({ titre: 'Reçue par adresse', modele: 3 });
+      d.pages[0].elements.push({ id: 'r', type: 'recitatif', texte: 'Il était une fois…', x: 12, y: 12, w: 80, h: 12 });
+      return F.adresseDocument(d);
+    });
+    const idAvant = (await app()).id;
+    await p.goto('about:blank');
+    await p.goto(`${base}/${adresse}`, { waitUntil: 'networkidle' });
+    await p.waitForFunction(() => window.livre && window.livre.app);
+    ok(await p.evaluate(() => window.livre.app.doc.titre === 'Reçue par adresse' && window.livre.app.doc.pages[0].elements[0].texte === 'Il était une fois…'), 'BD par adresse non ouverte');
+    ok((await app()).id !== idAvant, 'la BD reçue a écrasé une BD existante');
+
+    // Mes BD : les BD sont listées
+    await p.click('.bd-mes');
+    const nCartes = await p.locator('.bd-carte').count();
+    ok(nCartes >= 3, `Mes BD : ${nCartes} carte(s)`);
+    if (dossier) await p.screenshot({ path: `${dossier}/mes-bd.png` });
+    await p.locator('.bd-carte').nth(1).locator('.bd-ouvrir').click();
+    await p.waitForTimeout(300);
+
+    console.log(`atelier (dessin, cases, décor, personnage, bulles, image, déplacer, annuler, sauvegarde, PNG, impression, adresse) : ${errs.length ? errs.join(' | ') : 'aucune erreur'}`);
+    total += errs.length;
+    await ctx.close();
+  } finally { await b.close(); }
+  console.log(`${montres} « Montre-moi » cliqués`);
+  console.log(total ? `${total} erreur(s)` : 'aucune erreur');
+  process.exit(total ? 1 : 0);
+})();
