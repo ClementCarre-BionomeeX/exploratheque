@@ -86,4 +86,9 @@ button.appuye { background: #1d4c85; }
 .pas-dessin { max-width: 320px; }
 .barre-pile { fill: var(--bon); }
 .barre-danger { fill: var(--erreur); }
+.point-sien-rob { fill: var(--erreur); stroke: #7a2018; stroke-width: 2; cursor: pointer; }
+.corps-rob input[type=number] { width: 6em; min-height: 40px; font-size: 1rem; }
+.aimant-disque { fill: #c9ccd2; stroke: #555; stroke-width: 2; }
+.fil-cuivre { fill: none; stroke: #c27a2e; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.homopolaire-dessin { max-width: 420px; }
 /* ===== Planches MOTEURS — fin ===== */
