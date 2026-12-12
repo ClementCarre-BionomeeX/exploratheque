@@ -18,7 +18,7 @@ export const F = {
   electronsInverse: { v: null, src: 'wikipedia-en-electric-current.txt', cite: 'electrons (the charge carriers in metal wires and many other electronic circuit components), therefore flow in the opposite direction of conventional current flow' },
   ampere: { v: null, src: 'wikipedia-en-electric-current.txt', cite: 'electric current is expressed in units of ampere (sometimes called an "amp", symbol A)' },
   deriveExemple: { v: 23, src: 'wikipedia-en-drift-velocity.txt', cite: 'Therefore, in this wire, the electrons are flowing at the rate of 23 μm/s.' },
-  deriveOrdre: { v: [3, 6], src: 'wikipedia-en-drift-velocity.txt', cite: 'The drift speed of electrons is generally in the order of 10−3 meters per second whereas the thermal speed is on the order of 106 meters per second.' },
+  deriveOrdre: { v: null, src: 'wikipedia-en-drift-velocity.txt', cite: 'The drift speed of electrons is generally in the order of 10−3 meters per second whereas the thermal speed is on the order of 106 meters per second.' },
   cuivre: { v: null, src: 'wikipedia-en-electrical-conductor.txt', cite: 'Annealed copper is the international standard to which all other electrical conductors are compared' },
   filLong: { v: null, src: 'wikipedia-en-electrical-conductor.txt', cite: 'a long copper wire has higher resistance than an otherwise-identical short copper wire' },
   filEpais: { v: null, src: 'wikipedia-en-electrical-conductor.txt', cite: 'a thick copper wire has lower resistance than an otherwise-identical thin copper wire' },
@@ -36,6 +36,7 @@ export const F = {
   // ---- Les LED ----
   ledVf: { v: [1.7, 2.0, 2.8, 4.0], src: 'wikipedia-en-led-circuit.txt', cite: 'Vf ranges from around 1.7 to 2.0 volts for red LEDs to around 2.8 to 4.0 volts for violet LEDs.' },
   ledCouleurVf: { v: null, src: 'wikipedia-en-led-circuit.txt', cite: "Vf and the LED's light frequency (which we perceive as color) increase with the band gap of the LED's materials." },
+  ledCourants: { v: [2, 10, 20], src: 'wikipedia-en-led-circuit.txt', cite: 'Currents of 2 mA, 10 mA and 20 mA are common.' },
   ledCourant: { v: 20, src: 'wikipedia-en-led-circuit.txt', cite: 'Currents of 2 mA, 10 mA and 20 mA are common.' },
   ledResistanceSerie: { v: null, src: 'wikipedia-en-led-circuit.txt', cite: 'The simplest circuit to drive an LED is through a series resistor.' },
   ledCalcul: { v: null, src: 'wikipedia-en-led-circuit.txt', cite: "Ohm's law and Kirchhoff's circuit laws are used to calculate the appropriate resistor value, by subtracting the LED's Vf from the supply voltage and dividing by the desired operating current." },

@@ -233,7 +233,7 @@ ${SECURITE_BASE}`,
     {
       chapitre: 'La LED', titre: 'Avec sa résistance',
       texte: `<p>Même LED, même pile… mais avec une résistance de 470 Ω.</p>
-<p>Mesure le courant dans la LED (🌊 Courant, puis touche la LED). Une petite LED est faite pour quelques milliampères : 2, 10 ou 20 mA sont courants ${src('ledCourant')}.</p>
+<p>Mesure le courant dans la LED (🌊 Courant, puis touche la LED). Une petite LED est faite pour quelques milliampères : 2, 10 ou 20 mA sont courants ${src('ledCourants')}.</p>
 <p>Essaie de <b>retourner</b> la LED (🔄) : elle s'éteint. Retourne-la encore : elle se rallume.</p>
 <button class="montre" data-action="mesurer">Montre-moi</button>
 ${modele(`Dans notre labo, la LED suit un ${MOTS.modele} « à seuil » : en dessous d'une certaine tension (environ 1,8 V pour la rouge) elle ne laisse rien passer, au-dessus elle s'allume. Une vraie LED commence à briller doucement un peu avant. Et notre LED grille au-delà de 50 mA : c'est une règle du jeu, une vraie LED supporte plus ou moins selon son modèle.`)}`,
