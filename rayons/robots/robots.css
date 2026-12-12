@@ -65,4 +65,12 @@
 .electrons-elec { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
 .score-elec { font-weight: 800; color: var(--bon); }
 @media (prefers-reduced-motion: reduce) { .helice.tourne { animation: none; } }
+.petit-bac .bac-circuits { max-height: 34vh; }
+.schemas-elec { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .5em; }
+.schemas-elec > div { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .3em; display: flex; flex-direction: column; gap: .3em; }
+.schemas-elec > div.bon { border-color: var(--bon); background: var(--bon-doux); }
+.schemas-elec > div.faux { border-color: var(--erreur); background: var(--erreur-doux); }
+.schemas-elec .cadre-bac { padding: 0; border: none; }
+.symbole-geant { display: flex; justify-content: center; }
+.symbole-geant .svg-symbole { width: 100%; max-width: 280px; }
 /* ===== CIRCUITS : fin ===== */

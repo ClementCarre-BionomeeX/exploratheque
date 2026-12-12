@@ -65,6 +65,23 @@ async function gestes(p, id) {
     for (let k = 0; k < 8; k++) await p.evaluate(() => window.livre.app.quiz.repondreJuste());
     if (!(await p.evaluate(() => 'quiz' in window.livre.reussites()))) e.push('quiz : 8 bonnes réponses ne réussissent pas');
   }
+  if (id === 'lire-schema') {
+    await p.evaluate(() => localStorage.clear());
+    await aller(1);
+    for (let k = 0; k < 8; k++) await p.evaluate(() => { window.livre.app.symboles.bon(); window.livre.app.symboles.nouveau(); });
+    if (!(await p.evaluate(() => 'symboles' in window.livre.reussites()))) e.push('symboles : 8 bonnes réponses sans médaille');
+    await aller(2);
+    const attendu = { A: 1, B: 0, C: 0, D: 0, E: 1, F: 0 };
+    for (const [n, oui] of Object.entries(attendu)) await p.click(`[data-enigme="${n}"] button[data-oui="${oui}"]`);
+    if ((await p.$$('.schemas-elec > div.bon')).length !== 6) e.push('énigmes : les réponses attendues (A et E allumées) ne sont pas toutes justes');
+    await aller(5);
+    await p.evaluate(() => {
+      const b = window.livre.app.bac;
+      for (const x of [{ type: 'pile', pile: 'neuf', de: [0, 1], vers: [0, 2] }, { type: 'resistance', R: 470, de: [1, 0], vers: [2, 0] }, { type: 'led', couleur: 'rouge', de: [2, 0], vers: [3, 0] }, { type: 'interrupteur', ferme: true, de: [3, 2], vers: [2, 2] }]) b.poser(x);
+      for (const [a, c] of [[[0, 1], [0, 0]], [[0, 0], [1, 0]], [[3, 0], [4, 0]], [[4, 0], [4, 1]], [[4, 1], [4, 2]], [[4, 2], [3, 2]], [[2, 2], [1, 2]], [[1, 2], [0, 2]]]) b.poser({ type: 'fil', de: a, vers: c });
+    });
+    if (!(await p.evaluate(() => 'construire' in window.livre.reussites()))) e.push('construire : le circuit du schéma n\'est pas reconnu');
+  }
   return e;
 }
 

@@ -68,6 +68,7 @@ export const F = {
   schemaInternational: { v: null, src: 'wikipedia-en-circuit-diagram.txt', cite: 'Circuit diagrams are pictures with symbols that have differed from country to country and have changed over time, but are now to a large extent internationally standardized.' },
   schemaResistanceFil: { v: null, src: 'wikipedia-en-circuit-diagram.txt', cite: 'the symbol for a resistor dates back to the time when that component was made from a long piece of wire' },
   plaqueEssai: { v: null, src: 'wikipedia-en-breadboard.txt', cite: 'A breadboard, solderless breadboard, or protoboard is a construction base used to build semi-permanent prototypes of electronic circuits.' },
+  plaqueRangees: { v: 1960, src: 'wikipedia-en-breadboard.txt', cite: 'In 1960, Orville Thompson of DeVry Technical Institute patented a solderless breadboard connecting rows of holes together with spring metal.' },
   anguille: { v: 860, src: 'wikipedia-en-electric-eel.txt', cite: 'They are known for their ability to stun their prey by generating electricity, delivering shocks at up to 860 volts.' },
   // ---- Ohm ----
   ohm1827: { v: 1827, src: 'wikipedia-en-ohms-law.txt', cite: 'The law was named after the German physicist Georg Ohm, who, in a treatise published in 1827, described measurements of applied voltage and current through simple electrical circuits containing various lengths of wire.' },

@@ -27,7 +27,7 @@ export function creerBac(zone, o = {}) {
   const C = o.colonnes || 6, Lg = o.lignes || 4;
   const etat = {
     pieces: [], outil: o.fige ? 'toucher' : (o.outils || ['fil'])[0], vue: o.vue || 'dessin', electrons: !!o.electrons,
-    reglages: { pile: 'aa', couleur: 'rouge', R: 220 }, sondes: [], mesure: null, resultat: null, n: 0, phase: 0,
+    reglages: { pile: 'aa', couleur: 'rouge', R: 220 }, secret: !!o.secret, sondes: [], mesure: null, resultat: null, n: 0, phase: 0,
   };
   const quand = o.quand || (() => {});
   const largeur = 2 * MARGE + (C - 1) * PAS, hauteur = 2 * MARGE + (Lg - 1) * PAS;
@@ -48,8 +48,8 @@ export function creerBac(zone, o = {}) {
   const bVue = el('button', { class: 'petit', onclick: () => changerVue(etat.vue === 'dessin' ? 'schema' : 'dessin') });
   const bElec = el('button', { class: 'petit', onclick: () => { etat.electrons = !etat.electrons; majBoutons(); } });
   const bVider = o.fige ? null : el('button', { class: 'petit', onclick: () => { etat.pieces = []; etat.sondes = []; etat.mesure = null; calculer(); } }, '🧹 Tout enlever');
-  const barre = el('div', { class: 'rangee barre-bac' }, bVue, o.electrons === undefined ? null : bElec, bVider);
-  const boite = el('div', { class: 'boite-bac' }, palette, reglage, el('div', { class: 'cadre-bac' }, S), info, mesures, barre);
+  const barre = o.barre === false ? null : el('div', { class: 'rangee barre-bac' }, bVue, o.electrons === undefined ? null : bElec, bVider);
+  const boite = el('div', { class: `boite-bac${o.petit ? ' petit-bac' : ''}` }, o.fige ? null : palette, o.fige ? null : reglage, el('div', { class: 'cadre-bac' }, S), info, mesures, barre);
   zone.append(boite);
 
   // ---------- la grille ----------
@@ -162,7 +162,7 @@ export function creerBac(zone, o = {}) {
     etat.resultat = r;
     dessinerPieces();
     majMesure();
-    const cc = r.courtCircuit.length > 0;
+    const cc = r.courtCircuit.length > 0 && !etat.secret;
     info.className = `info-bac${cc ? ' alerte' : ''}`;
     if (cc) info.innerHTML = '⚠️ <b>Court-circuit !</b> Le courant fait le tour sans rien traverser : la pile se vide et chauffe. Dans la vraie vie, on débranche tout de suite.';
     else if (!info.textContent.startsWith('Pièce changée')) info.textContent = '';
@@ -181,7 +181,7 @@ export function creerBac(zone, o = {}) {
     couchePieces.replaceChildren();
     const r = etat.resultat;
     for (const p of etat.pieces) {
-      const U = r.U[p.id] || 0, I = r.I[p.id] || 0, re = reaction(p, U, I);
+      const U = r.U[p.id] || 0, I = r.I[p.id] || 0, re = etat.secret ? { allume: 0 } : reaction(p, U, I);
       if (p.type === 'inverseur') { couchePieces.append(dessinInverseur(p)); continue; }
       const [x1, y1] = XY(p.de), [x2, y2] = XY(p.vers);
       const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
@@ -242,7 +242,7 @@ export function creerBac(zone, o = {}) {
     const dt = Math.min(0.1, (t - derniere) / 1000); derniere = t;
     etat.phase += dt;
     coucheCourant.replaceChildren();
-    if (etat.resultat) {
+    if (etat.resultat && !etat.secret) {
       for (const sg of segments()) {
         const v = 14 + 30 * Math.log10(1 + Math.abs(sg.I) / 1e-4); // vitesse d'affichage : plus de courant = plus vite (échelle tassée)
         const sens = Math.sign(sg.I) * (etat.electrons ? -1 : 1);
@@ -331,6 +331,7 @@ export function creerBac(zone, o = {}) {
     poser(p) { ajouter({ ...p }); calculer(); },
     outil: choisirOutil, vue: changerVue, toucherPiece, retourner, mesurerI,
     mesurerV(a, b) { choisirOutil('mesureV'); etat.sondes = [cle(a), cle(b)]; dessinerSondes(); majMesure(); return etat.mesure.U; },
+    reveler() { etat.secret = false; calculer(); },
     electrons(v) { etat.electrons = v; majBoutons(); },
     trouver(type) { return etat.pieces.filter((p) => p.type === type); },
     detruire() { cancelAnimationFrame(etat.anim); for (const p of etat.pieces) clearTimeout(p.minuteur); boite.remove(); },
