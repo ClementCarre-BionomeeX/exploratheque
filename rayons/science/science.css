@@ -347,7 +347,7 @@
 .mb-scene { position: relative; flex: 1 1 auto; min-height: 0; }
 .mb-barre { display: flex; align-items: center; gap: 6px; padding: 4px 6px; background: #efe5cf; border-bottom: 2px solid var(--trait); }
 .mb-barre .mb-astuce { flex: 1 1 auto; min-width: 0; font-size: .85em; color: var(--encre-douce); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mb-barre button { min-width: 50px; min-height: 46px; padding: 0 .5em; font: 800 30px/1 var(--police-titre); border-radius: 12px; }
+.mb-barre button { flex: 0 0 auto; min-width: 50px; min-height: 46px; padding: 0 .5em; font: 800 30px/1 var(--police-titre); border-radius: 12px; }
 .mb-barre .mb-replier { font-size: 17px; min-width: 0; white-space: nowrap; }
 .mb-barre .mb-replier.inactif { opacity: .6; }
 .mb-blocs .blocklyFlyoutLabelText, .mb-blocs .mb-titre-famille text { font-family: var(--police-titre); font-weight: 800; font-size: 17px; fill: var(--bois-fonce); }
@@ -356,7 +356,8 @@
 .mb-blocs .mb-clignote > .blocklyPath { animation: mb-eclat .9s ease-out; }
 @keyframes mb-eclat { 0% { stroke: #ffc400; stroke-width: 8px; } 100% { stroke-width: 0; } }
 @media (prefers-reduced-motion: reduce) { .mb-secoue, .mb-blocs .mb-clignote > .blocklyPath { animation: none; } }
-.mb-etroit .mb-barre .mb-astuce { white-space: normal; font-size: .75em; line-height: 1.15; }
+.mb-etroit .mb-barre { flex-wrap: wrap; justify-content: flex-end; }
+.mb-etroit .mb-barre .mb-astuce { flex-basis: 100%; white-space: normal; font-size: .78em; line-height: 1.15; }
 .mb-etroit .mb-barre button { min-width: 44px; min-height: 42px; font-size: 26px; }
 .mb-etroit .mb-barre .mb-replier { font-size: 15px; padding: 0 .3em; }
 .at-exemple-bloc { display: inline-flex; flex-wrap: wrap; gap: .3em; align-items: center; padding: .35em .6em; border-radius: 10px; background: #2f6db5; color: #fff; font-weight: 800; }

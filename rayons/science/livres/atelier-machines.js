@@ -230,7 +230,7 @@ export default {
           <li><b>Ni toujours OUI, ni toujours NON.</b> Une machine qui dit OUI à tout n'a pas de mystère. Une machine qui ne dit presque jamais OUI est impossible à trouver : ce n'est pas un bon jeu, c'est une loterie.</li>
           <li><b>Un exemple piégeux</b> : choisis un exemple qui fait penser à une autre règle. Pour « au moins un nombre est premier », l'exemple 2 – 4 – 6 fait croire à « trois nombres pairs »… alors que c'est le 2 qui compte !</li>
           <li><b>Vicieuse mais juste</b> : ta règle doit pouvoir être trouvée en testant. Pas de règle qui change selon l'heure, pas de triche : la même entrée donne toujours la même réponse.</li>
-          <li><b>Simple à dire</b> : les meilleures règles tiennent en une ligne ou deux. Une règle de trois lignes, même ton papa risque de ne jamais la trouver !</li>
+          <li><b>Simple à dire</b> : les meilleures règles tiennent en un ou deux blocs. Une règle de cinq blocs imbriqués, même ton papa risque de ne jamais la trouver !</li>
         </ul>
         <button class="montre" data-action="exemple">Montre-moi une machine vicieuse mais juste</button>
         <div data-quand="vicieuse" class="cache encadre">Regarde : un bloc AU MOINS UNE (OU) avec deux conditions, et un exemple où les trois dés sont pairs. Celui qui cherche pensera « trois dés pairs »… À lui de trouver le cas où des dés impairs disent aussi OUI !</div>`,

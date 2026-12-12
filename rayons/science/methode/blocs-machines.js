@@ -299,7 +299,7 @@ export function reserveDe(monde) {
 export const ECHELLE = 1.05;
 const ECHELLE_MIN_AJUSTE = 0.7;
 const RESERVE_MIN = 0.5; const RESERVE_MAX = 0.8; const RESERVE_PART = 0.38;
-const LARGEUR_ETROITE = 560; const RESERVE_MAX_ETROIT = 0.62;
+const LARGEUR_ETROITE = 560; const RESERVE_MAX_ETROIT = 0.55;
 
 export function creerEspace(div, monde, { surChangement, dire } = {}) {
   const B = window.Blockly;
