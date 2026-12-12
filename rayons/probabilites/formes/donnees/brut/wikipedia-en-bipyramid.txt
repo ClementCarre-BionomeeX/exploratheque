@@ -1,0 +1,159 @@
+Source : Wikipédia (en), « Bipyramid », révision 1367553549 du 2026-08-03T20:10:59Z
+https://en.wikipedia.org/w/index.php?oldid=1367553549
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-12
+
+In geometry, a bipyramid, dipyramid, or double pyramid is a polyhedron formed by fusing two pyramids together base-to-base. The polygonal base of each pyramid must therefore be the same, and unless otherwise specified the base vertices are usually coplanar and a bipyramid is usually symmetric, meaning the two pyramids are mirror images across their common base plane. When each apex (pl. apices, the off-base vertices) of the bipyramid is on a line perpendicular to the base and passing through its center, it is a right bipyramid; otherwise it is oblique. When the base is a regular polygon, the bipyramid is also called regular.
+
+
+== Definition and properties ==
+
+A bipyramid is a polyhedron constructed by fusing two pyramids which share the same polygonal base; a pyramid is in turn constructed by connecting each vertex of its base to a single new vertex (the apex) not lying in the plane of the base, for an n-gonal base forming n triangular faces in addition to the base face. An n-gonal bipyramid thus has 2n faces, 3n edges, and n + 2 vertices. More generally, a right pyramid is a pyramid where the apices are on the perpendicular line through the centroid of an arbitrary polygon or the incenter of a tangential polygon, depending on the source. Likewise, a right bipyramid is a polyhedron constructed by attaching two symmetrical right bipyramid bases; bipyramids whose apices are not on this line are called oblique bipyramids.
+When the two pyramids are mirror images, the bipyramid is called symmetric. It is called regular if its base is a regular polygon. When the base is a regular polygon and the apices are on the perpendicular line through its center (a regular right bipyramid) then all of its faces are isosceles triangles; sometimes the name bipyramid refers specifically to symmetric regular right bipyramids, Examples of such bipyramids are the triangular bipyramid, octahedron (square bipyramid) and pentagonal bipyramid. If all their edges are equal in length, these shapes consist of equilateral triangle faces, making them deltahedra; the triangular bipyramid and the pentagonal bipyramid are Johnson solids, and the regular octahedron is a Platonic solid.
+
+The symmetric regular right bipyramids have prismatic symmetry, with dihedral symmetry group Dnh of order 4n: they are unchanged when rotated ⁠1/n⁠ of a turn around the axis of symmetry, reflected across any plane passing through both apices and a base vertex or both apices and the center of a base edge, or reflected across the mirror plane. Because their faces are transitive under these symmetry transformations, they are isohedral. They are the dual polyhedra of prisms and the prisms are the dual of bipyramids as well; the bipyramids vertices correspond to the faces of the prism, and the edges between pairs of vertices of one correspond to the edges between pairs of faces of the other, and vice versa. The prisms share the same symmetry as the bipyramids. The regular octahedron is more symmetric still, as its base vertices and apices are indistinguishable and can be exchanged by reflections or rotations; the regular octahedron and its dual, the cube, have octahedral symmetry.
+The volume of a symmetric bipyramid is
+23Bh,
+where B is the area of the base and h the perpendicular distance from the base plane to either apex. In the case of a regular n-sided polygon with side length s and whose altitude is h, the volume of such a bipyramid is:
+n6hs2cot⁡πn.
+
+
+== Related and other types of bipyramid ==
+
+
+=== Concave bipyramids ===
+A concave bipyramid has a concave polygon base, and one example is a concave tetragonal bipyramid or an irregular concave octahedron. A bipyramid with an arbitrary polygonal base could be considered a right bipyramid if the apices are on a line perpendicular to the base passing through the base's centroid.
+
+
+=== Asymmetric bipyramids ===
+An asymmetric bipyramid has apices which are not mirrored across the base plane; for a right bipyramid this only happens if each apex is a different distance from the base.
+The dual of an asymmetric right n-gonal bipyramid is an n-gonal frustum.
+A regular asymmetric right n-gonal bipyramid has symmetry group Cnv, of order 2n.
+
+
+=== Scalene triangle bipyramids ===
+
+An isotoxal right (symmetric) di-n-gonal bipyramid is a right (symmetric) 2n-gonal bipyramid with an isotoxal flat polygon base: its 2n basal vertices are coplanar, but alternate in two radii.
+All its faces are congruent scalene triangles, and it is isohedral. It can be seen as another type of a right symmetric di-n-gonal scalenohedron, with an isotoxal flat polygon base.
+An isotoxal right (symmetric) di-n-gonal bipyramid has n two-fold rotation axes through opposite basal vertices, n reflection planes through opposite apical edges, an n-fold rotation axis through apices, a reflection plane through base, and an n-fold rotation-reflection axis through apices, representing symmetry group Dnh, [n,2], (*22n), of order 4n. (The reflection about the base plane corresponds to the 0° rotation-reflection. If n is even, then there is an inversion symmetry about the center, corresponding to the 180° rotation-reflection.)
+Example with 2n = 2×3:
+
+An isotoxal right (symmetric) ditrigonal bipyramid has three similar vertical planes of symmetry, intersecting in a (vertical) 3-fold rotation axis; perpendicular to them is a fourth plane of symmetry (horizontal); at the intersection of the three vertical planes with the horizontal plane are three similar (horizontal) 2-fold rotation axes; there is no center of inversion symmetry, but there is a center of symmetry: the intersection point of the four axes.
+Example with 2n = 2×4:
+
+An isotoxal right (symmetric) ditetragonal bipyramid has four vertical planes of symmetry of two kinds, intersecting in a (vertical) 4-fold rotation axis; perpendicular to them is a fifth plane of symmetry (horizontal); at the intersection of the four vertical planes with the horizontal plane are four (horizontal) 2-fold rotation axes of two kinds, each perpendicular to a plane of symmetry; two vertical planes bisect the angles between two horizontal axes; and there is a centre of inversion symmetry.
+Double example:
+
+The bipyramid with isotoxal 2×2-gon base vertices U, U', V, V' and right symmetric apices A, A'U=(1,0,0),V=(0,2,0),A=(0,0,1),U′=(−1,0,0),V′=(0,−2,0),A′=(0,0,−1), has its faces isosceles. Indeed:
+Upper apical edge lengths:AU‾=AU′‾=2,AV‾=AV′‾=5;
+Base edge lengths: UV‾=VU′‾=U′V′‾=V′U‾=5;
+Lower apical edge lengths (equal to upper edge lengths):A′U‾=A′U′‾=2,A′V‾=A′V′‾=5.
+The bipyramid with same base vertices, but with right symmetric apices A=(0,0,2),A′=(0,0,−2), also has its faces isosceles. Indeed:
+Upper apical edge lengths:AU‾=AU′‾=5,AV‾=AV′‾=22;
+Base edge length (equal to previous example): UV‾=VU′‾=U′V′‾=V′U‾=5;
+Lower apical edge lengths (equal to upper edge lengths):A′U‾=A′U′‾=5,A′V‾=A′V′‾=22.
+
+In crystallography, isotoxal right (symmetric) didigonal (8-faced), ditrigonal (12-faced), ditetragonal (16-faced), and dihexagonal (24-faced) bipyramids exist.
+
+
+=== Scalenohedra ===
+
+A scalenohedron is similar to a bipyramid; the difference is that the scalenohedra has a zig-zag pattern in the middle edges.
+It has two apices and 2n basal vertices, 4n faces, and 6n edges; it is topologically identical to a 2n-gonal bipyramid, but its 2n basal vertices alternate in two rings above and below the center.
+All its faces are congruent scalene triangles, and it is isohedral. It can be seen as another type of a right symmetric di-n-gonal bipyramid, with a regular zigzag skew polygon base.
+A regular right symmetric di-n-gonal scalenohedron has n two-fold rotation axes through opposite basal mid-edges, n reflection planes through opposite apical edges, an n-fold rotation axis through apices, and a 2n-fold rotation-reflection axis through apices (about which 1n rotations-reflections globally preserve the solid), representing symmetry group Dnv = Dnd, [2+,2n], (2*n), of order 4n. (If n is odd, then there is an inversion symmetry about the center, corresponding to the 180° rotation-reflection.)
+Example with 2n = 2×3:
+
+A regular right symmetric ditrigonal scalenohedron has three similar vertical planes of symmetry inclined to one another at 60° and intersecting in a (vertical) 3-fold rotation axis, three similar horizontal 2-fold rotation axes, each perpendicular to a plane of symmetry, a center of inversion symmetry, and a vertical 6-fold rotation-reflection axis.
+Example with 2n = 2×2:
+
+A regular right symmetric didigonal scalenohedron has only one vertical and two horizontal 2-fold rotation axes, two vertical planes of symmetry, which bisect the angles between the horizontal pair of axes, and a vertical 4-fold rotation-reflection axis; it has no center of inversion symmetry.
+
+For at most two particular values of zA=|zA′|, the faces of such a scalenohedron may be isosceles.
+Double example:
+
+The scalenohedron with regular zigzag skew 2×2-gon base vertices U, U', V, V' and right symmetric apices A, A'U=(3,0,2),V=(0,3,−2),A=(0,0,3),U′=(−3,0,2),V′=(0,−3,−2),A′=(0,0,−3), has its faces isosceles. Indeed:
+Upper apical edge lengths:AU‾=AU′‾=10,AV‾=AV′‾=34;
+Base edge length:UV‾=VU′‾=U′V′‾=V′U‾=34;
+Lower apical edge lengths (equal to upper edge lengths swapped):A′U‾=A′U′‾=34,A′V‾=A′V′‾=10.
+The scalenohedron with same base vertices, but with right symmetric apicesA=(0,0,7),A′=(0,0,−7), also has its faces isosceles. Indeed:
+Upper apical edge lengths:AU‾=AU′‾=34,AV‾=AV′‾=310;
+Base edge length (equal to previous example): UV‾=VU′‾=U′V′‾=V′U‾=34;
+Lower apical edge lengths (equal to upper edge lengths swapped):A′U‾=A′U′‾=310,A′V‾=A′V′‾=34.
+In crystallography, regular right symmetric didigonal (8-faced) and ditrigonal (12-faced) scalenohedra exist.
+The smallest geometric scalenohedra have eight faces, and are topologically identical to the regular octahedron. In this case (2n = 2×2), in crystallography, a regular right symmetric didigonal (8-faced) scalenohedron is called a tetragonal scalenohedron.
+Let us temporarily focus on the regular right symmetric 8-faced scalenohedra with h = r, i.e. 
+zA=|zA′|=xU=|xU′|=yV=|yV′|.
+Their two apices can be represented as A, A' and their four basal vertices as U, U', V, V': 
+U=(1,0,z),V=(0,1,−z),A=(0,0,1),U′=(−1,0,z),V′=(0,−1,−z),A′=(0,0,−1),
+where z is a parameter between 0 and 1.
+At z = 0, it is a regular octahedron; at z = 1, it has four pairs of coplanar faces, and merging these into four congruent isosceles triangles makes it a disphenoid; for z > 1, it is concave.
+
+If the 2n-gon base is both isotoxal in-out and zigzag skew, then not all faces of the isotoxal right symmetric scalenohedron are congruent.
+Example with five different edge lengths:
+
+The scalenohedron with isotoxal in-out zigzag skew 2×2-gon base vertices U, U', V, V' and right symmetric apices A, A' U=(1,0,1),V=(0,2,−1),A=(0,0,3),U′=(−1,0,1),V′=(0,−2,−1),A′=(0,0,−3), has congruent scalene upper faces, and congruent scalene lower faces, but not all its faces are congruent. Indeed:
+Upper apical edge lengths:AU‾=AU′‾=5,AV‾=AV′‾=25;
+Base edge length:UV‾=VU′‾=U′V′‾=V′U‾=3;
+Lower apical edge lengths:A′U‾=A′U′‾=17,A′V‾=A′V′‾=22.
+For some particular values of zA = |zA'|, half the faces of such a scalenohedron may be isosceles or equilateral.
+Example with three different edge lengths:
+
+The scalenohedron with isotoxal in-out zigzag skew 2×2-gon base vertices U, U', V, V' and right symmetric apices A, A' U=(3,0,2),V=(0,65,−2),A=(0,0,7),U′=(−3,0,2),V′=(0,−65,−2),A′=(0,0,−7), has congruent scalene upper faces, and congruent equilateral lower faces; thus not all its faces are congruent. Indeed:
+Upper apical edge lengths:AU‾=AU′‾=34,AV‾=AV′‾=146;
+Base edge length:UV‾=VU′‾=U′V′‾=V′U‾=310;
+Lower apical edge length(s): A′U‾=A′U′‾=310,A′V‾=A′V′‾=310.
+
+
+=== Star bipyramids ===
+A star bipyramid has a star polygon base, and is self-intersecting.
+A regular right symmetric star bipyramid has congruent isosceles triangle faces, and is isohedral.
+A p/q-bipyramid has Coxeter diagram .
+
+
+== 4-polytopes with bipyramidal cells ==
+The dual of the rectification of each convex regular 4-polytopes is a cell-transitive 4-polytope with bipyramidal cells. In the following:
+
+A is the apex vertex of the bipyramid;
+E is an equator vertex;
+EE is the distance between adjacent vertices on the equator (equal to 1);
+AE is the apex-to-equator edge length;
+AA is the distance between the apices.
+The bipyramid 4-polytope will have VA vertices where the apices of NA bipyramids meet. It will have VE vertices where the type E vertices of NE bipyramids meet. 
+
+⁠NAE‾⁠ bipyramids meet along each type AE edge.
+⁠NEE‾⁠ bipyramids meet along each type EE edge.
+⁠CAE‾⁠ is the cosine of the dihedral angle along an AE edge.
+⁠CEE‾⁠ is the cosine of the dihedral angle along an EE edge.
+As cells must fit around an edge,
+NEE‾arccos⁡CEE‾≤2π,NAE‾arccos⁡CAE‾≤2π.
+
+
+== Other dimensions ==
+
+A generalized n-dimensional "bipyramid" is any n-polytope constructed from an (n − 1)-polytope base lying in a hyperplane, with every base vertex connected by an edge to two apex vertices. If the (n − 1)-polytope is a regular polytope and the apices are equidistant from its center along the line perpendicular to the base hyperplane, it will have identical pyramidal facets.
+A 2-dimensional analog of a right symmetric bipyramid is formed by joining two congruent isosceles triangles base-to-base to form a rhombus. More generally, a kite is a 2-dimensional analog of a (possibly asymmetric) right bipyramid, and any quadrilateral is a 2-dimensional analog of a general bipyramid.
+
+
+== See also ==
+Trapezohedron
+
+
+== Notes ==
+
+
+== Citations ==
+
+
+== Works cited ==
+Anthony Pugh (1976). Polyhedra: A visual approach. California: University of California Press Berkeley. ISBN 0-520-03056-7. Chapter 4: Duals of the Archimedean polyhedra, prisms and antiprisms
+Spencer, Leonard James (1911). "Crystallography" . In Chisholm, Hugh (ed.). Encyclopædia Britannica. Vol. 07 (11th ed.). Cambridge University Press. pp. 569–591.
+
+
+== External links ==
+
+Weisstein, Eric W. "Dipyramid". MathWorld.
+Weisstein, Eric W. "Isohedron". MathWorld.
+The Uniform Polyhedra
+Virtual Reality Polyhedra The Encyclopedia of Polyhedra
+VRML models (George Hart) <3> Archived 27 April 2021 at the Wayback Machine <4> Archived 31 December 2020 at the Wayback Machine <5> Archived 23 July 2020 at the Wayback Machine <6> Archived 14 April 2021 at the Wayback Machine <7> <8> Archived 20 April 2020 at the Wayback Machine <9> Archived 17 April 2020 at the Wayback Machine <10> Archived 27 April 2021 at the Wayback Machine
+Conway Notation for Polyhedra Try: "dPn", where n = 3, 4, 5, 6, ... Example: "dP4" is an octahedron.

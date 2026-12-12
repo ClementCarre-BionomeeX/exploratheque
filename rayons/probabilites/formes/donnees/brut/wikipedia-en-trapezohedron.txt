@@ -1,0 +1,66 @@
+Source : Wikipédia (en), « Trapezohedron », révision 1383989010 du 2026-11-06T00:57:46Z
+https://en.wikipedia.org/w/index.php?oldid=1383989010
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-12
+
+In geometry, an n-gonal trapezohedron, n-trapezohedron, n-antidipyramid, n-antibipyramid, or n-deltohedron is the dual polyhedron of an n-gonal antiprism. The 2n faces of an n-trapezohedron are congruent and symmetrically staggered; they are called twisted kites. With a higher symmetry, its 2n faces are kites (sometimes also called deltoids). They are topologically related to the scalenohedra, which are half-symmetry variants with irregular trigons.
+As there is no consistent analog in higher dimensions to the 3D antiprisms, there is similarly no general generalization of 3D trapezohedra either. The "n-gonal" part of the name does not refer to faces here, but to two arrangements of each n vertices around an axis of n-fold symmetry. The dual n-gonal antiprism has two actual n-gon faces. An n-gonal trapezohedron can be dissected into two equal n-gonal pyramids and an n-gonal antiprism.
+
+
+== Terminology ==
+These figures, sometimes called deltohedra, are not to be confused with deltahedra, whose faces are equilateral triangles.
+Twisted trigonal, tetragonal, and hexagonal trapezohedra (with six, eight, and twelve twisted congruent kite faces) exist as crystals; in crystallography (describing the crystal habits of minerals), they are just called trigonal, tetragonal, and hexagonal trapezohedra. They have no plane of symmetry, and no center of inversion symmetry; but they have a center of symmetry: the intersection point of their symmetry axes. The trigonal trapezohedron has one 3-fold symmetry axis, perpendicular to three 2-fold symmetry axes. The tetragonal trapezohedron has one 4-fold symmetry axis, perpendicular to four 2-fold symmetry axes of two kinds. The hexagonal trapezohedron has one 6-fold symmetry axis, perpendicular to six 2-fold symmetry axes of two kinds.
+Crystal arrangements of atoms can repeat in space with trigonal and hexagonal trapezohedron cells.
+Also in crystallography, the word trapezohedron is often used for the polyhedron with 24 congruent non-twisted kite faces properly known as a deltoidal icositetrahedron, which has eighteen order-4 vertices and eight order-3 vertices. This is not to be confused with the dodecagonal trapezohedron, which also has 24 congruent kite faces, but two order-12 apices (i.e. poles) and two rings of twelve order-3 vertices each.
+Still in crystallography, the deltoid dodecahedron has 12 congruent non-twisted kite faces, six order-4 vertices and eight order-3 vertices (the rhombic dodecahedron is a special case). This is not to be confused with the hexagonal trapezohedron, which also has 12 congruent kite faces, but two order-6 apices (i.e. poles) and two rings of six order-3 vertices each.
+
+
+== Forms ==
+An n-trapezohedron is defined by a regular zig-zag skew 2n-gon base, two symmetric apices with no degree of freedom right above and right below the base, and quadrilateral faces connecting each pair of adjacent basal edges to one apex.
+An n-trapezohedron has two apical vertices on its polar axis, and 2n basal vertices in two regular n-gonal rings. It has 2n congruent kite faces, and it is isohedral.
+
+
+=== Special cases ===
+n = 2. A degenerate trapezohedron: a geometric figure with 6 vertices, 8 edges, and 4 degenerate kite faces that are visually identical to triangles. As such, the trapezohedron itself is visually identical to the regular tetrahedron. Its dual is a degenerate form of antiprism that also resembles the regular tetrahedron.
+n = 3. The dual of a triangular antiprism: the kites are rhombi (or squares); hence these trapezohedra are also zonohedra. They are called rhombohedra. They are cubes scaled in the direction of a body diagonal. They are also the parallelepipeds with congruent rhombic faces.
+A special case of a rhombohedron is one in which the rhombi forming the faces have angles of 60° and 120°. It can be decomposed into two equal regular tetrahedra and a regular octahedron. Since parallelepipeds can fill space, so can a combination of regular tetrahedra and regular octahedra.
+n = 5. The pentagonal trapezohedron is the only polyhedron other than the Platonic solids commonly used as a die in roleplaying games such as Dungeons & Dragons. Being convex and face-transitive, it makes fair dice. Having 10 sides, it can be used in repetition to generate any decimal-based uniform probability desired. Typically, two dice of different colors are used for the two digits to represent numbers from 00 to 99.
+
+
+== Symmetry ==
+The symmetry group of an n-gonal trapezohedron is Dnd = Dnv, of order 4n, except in the case of n = 3: a cube has the larger symmetry group Od of order 48 = 4×(4×3), which has four versions of D3d as subgroups.
+The rotation group of an n-trapezohedron is Dn, of order 2n, except in the case of n = 3: a cube has the larger rotation group O of order 24 = 4×(2×3), which has four versions of D3 as subgroups.
+Note: Every n-trapezohedron with a regular zig-zag skew 2n-gon base and 2n congruent non-twisted kite faces has the same (dihedral) symmetry group as the dual-uniform n-trapezohedron, for n ≥ 4.
+One degree of freedom within symmetry from Dnd (order 4n) to Dn (order 2n) changes the congruent kites into congruent quadrilaterals with three edge lengths, called twisted kites, and the n-trapezohedron is called a twisted trapezohedron. (In the limit, one edge of each quadrilateral goes to zero length, and the n-trapezohedron becomes an n-bipyramid.)
+If the kites surrounding the two peaks are not twisted but are of two different shapes, the n-trapezohedron can only have Cnv (cyclic with vertical mirrors) symmetry, order 2n, and is called an unequal or asymmetric trapezohedron. Its dual is an unequal n-antiprism, with the top and bottom n-gons of different radii.
+If the kites are twisted and are of two different shapes, the n-trapezohedron can only have Cn (cyclic) symmetry, order n, and is called an unequal twisted trapezohedron.
+
+
+== Star trapezohedron ==
+A star p/q-trapezohedron (where 2 ≤ q < p) is defined by a regular zig-zag skew star 2p/q-gon base, two symmetric apices with no degree of freedom right above and right below the base, and quadrilateral faces connecting each pair of adjacent basal edges to one apex.
+A star p/q-trapezohedron has two apical vertices on its polar axis, and 2p basal vertices in two regular p-gonal rings. It has 2p congruent kite faces, and it is isohedral.
+Such a star p/q-trapezohedron is a self-intersecting, crossed, or non-convex form. It exists for any regular zig-zag skew star 2p/q-gon base (where 2 ≤ q < p).
+But if ⁠p/q⁠ < ⁠3/2⁠, then (p − q)⁠360°/p⁠ < ⁠q/2⁠⁠360°/p⁠, so the dual star antiprism (of the star trapezohedron) cannot be uniform (i.e. cannot have equal edge lengths); and if ⁠p/q⁠ = ⁠3/2⁠, then (p − q)⁠360°/p⁠ = ⁠q/2⁠⁠360°/p⁠, so the dual star antiprism must be flat, thus degenerate, to be uniform.
+A dual-uniform star p/q-trapezohedron has Coxeter-Dynkin diagram .
+
+
+== See also ==
+
+Diminished trapezohedron
+Rhombic dodecahedron
+Rhombic triacontahedron
+Bipyramid
+Truncated trapezohedron
+Conway polyhedron notation
+The Haunter of the Dark, a short story by H.P. Lovecraft in which a fictional ancient artifact known as The Shining Trapezohedron plays a crucial role.
+
+
+== References ==
+
+Anthony Pugh (1976). Polyhedra: A visual approach. California: University of California Press Berkeley. ISBN 0-520-03056-7. Chapter 4: Duals of the Archimedean polyhedra, prisma and antiprisms
+Spencer, Leonard James (1911). "Crystallography" . In Chisholm, Hugh (ed.). Encyclopædia Britannica. Vol. 07 (11th ed.). Cambridge University Press. pp. 569–591.
+
+
+== External links ==
+Weisstein, Eric W. "Trapezohedron". MathWorld.
+Weisstein, Eric W. "Isohedron". MathWorld.
+Paper model tetragonal (square) trapezohedron

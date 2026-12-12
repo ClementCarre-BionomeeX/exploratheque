@@ -16,6 +16,9 @@ export default {
       { id: 'classiques', titre: 'Le livre des classiques', couleur: '#8f2f2a', icone: '⭐', resume: 'D20 contre 3D6, 4D6 sans le plus petit, le D100, 2D3… comparés.' },
       { id: 'non-transitifs', titre: 'Les dés qui tournent en rond', couleur: '#9a4a3a', resume: 'Trois dés où chacun est battu par un autre, comme pierre-feuille-ciseaux.' },
     ] },
+    { titre: 'Les dés eux-mêmes', livres: [
+      { id: 'forme-des', titre: 'La forme des dés', couleur: '#7a3b52', icone: '🔷', resume: 'Pourquoi un dé est juste, les 5 solides de Platon (et pas un de plus), le D10, le D30 et les dés longs à 3, 5 ou 7 faces.' },
+    ] },
     { titre: 'Atelier', livres: [
       { id: 'atelier-blocs', titre: 'Atelier à blocs des dés', couleur: '#6f2a20', gros: true, icone: '🧩', resume: 'Fabrique tes règles de dés avec des blocs : chances exactes, simulation, duels et défis.' },
     ] },

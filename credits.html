@@ -67,6 +67,7 @@
       ['Robots : l\'électricité', 'rayons/robots/circuits/images/CREDITS.md'],
       ['Robots : sentir et le cerveau du robot', 'rayons/robots/cerveau/images/CREDITS.md'],
       ['Robots : faire bouger et fabriquer', 'rayons/robots/moteurs/images/CREDITS.md'],
+      ['Probabilités : la forme des dés', 'rayons/probabilites/formes/images/CREDITS.md'],
     ];
     const sources = [
       ['Atomes', 'rayons/atomes/donnees/SOURCES.md'],
@@ -84,6 +85,7 @@
       ['Créer : les méthodes des écrivains', 'rayons/creer/methodes/donnees/SOURCES.md'],
       ['Créer : raconter une histoire', 'rayons/creer/histoire/donnees/SOURCES.md'],
       ['Créer : mythes, légendes et genres', 'rayons/creer/mythes/donnees/SOURCES.md'],
+      ['Probabilités : la forme des dés', 'rayons/probabilites/formes/donnees/SOURCES.md'],
     ];
     const remplir = (id, l) => { document.getElementById(id).innerHTML = l.map(([n, p]) => `<li><a href="${depot}${p}">${n}</a></li>`).join(''); };
     remplir('credits-photos', photos);
