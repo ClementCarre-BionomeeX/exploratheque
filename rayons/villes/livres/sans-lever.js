@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Tracer sans lever le crayon » (Euler, les ponts de Königsberg) : compter les routes de chaque ville.
 import { creerAppli } from '../carte.js';
 import { EULER } from '../donnees.js';

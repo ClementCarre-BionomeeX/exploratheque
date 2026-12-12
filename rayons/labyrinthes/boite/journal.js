@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le journal : tout ce que l'enfant fait pendant « À toi de jouer », sans rien lui dire.
 // Chaque entrée est une action du vocabulaire (voir modele.js), un lancer de dé
 // { type: 'de', de, valeur, faces }, ou { type: 'annuler' } (bouton ↶).

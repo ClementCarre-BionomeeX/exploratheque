@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Le scarabée à la loupe » : un schéma interactif d'un scarabée (vue de dessus), ses parties, ses ailes repliées.
 import { el } from '../../../commun/outils.js';
 import { F, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';

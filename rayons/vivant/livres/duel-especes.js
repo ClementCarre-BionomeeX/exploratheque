@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le duel des espèces : un jeu de cartes (on choisit la caractéristique où l'on se croit le plus fort), imprimable.
 import { el, melanger } from '../../../commun/outils.js';
 import { chargerEspeces, PLANCHES, adresseFiche, adresseImage, longueur, masse } from '../commun/especes.js';

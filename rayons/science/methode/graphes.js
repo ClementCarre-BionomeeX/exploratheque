@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Petits graphiques SVG de la planche « La méthode » : nuage de points (avec ou sans ligne) et barres.
 // Conventions de rayons/graphiques/lecture.js : axes gradués avec des nombres « ronds », titres d'axes en mots
 // (posés autour par la page avec titreAxe), toucher un point ou une barre écrit sa phrase dans une zone de lecture.

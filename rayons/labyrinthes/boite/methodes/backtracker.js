@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le fil d'Ariane (backtracker, « exploration en profondeur ») :
 // on part d'une case, on la marque et on la pose sur la pile.
 // Tant que la pile n'est pas vide : regarder les voisins NON VISITÉS de la case courante.

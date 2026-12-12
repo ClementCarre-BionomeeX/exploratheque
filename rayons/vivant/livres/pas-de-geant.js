@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Pourquoi pas de scarabée géant ? » : loi du carré et du cube, respiration par diffusion, l'exception du Carbonifère.
 import { el, nombre } from '../../../commun/outils.js';
 import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';

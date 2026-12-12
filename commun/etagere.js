@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'étagère de l'accueil : un meuble avec des rayons, chaque livre est un dos qu'on tire.
 import { el } from './outils.js';
 import { toutesProgressions } from './progression.js';

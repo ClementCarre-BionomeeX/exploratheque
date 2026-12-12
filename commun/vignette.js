@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vignettes : une petite photo libre posée à côté du nom d'un être vivant, avec son crédit visible.
 // Renvoie du HTML (texte), à glisser dans le texte d'une page ou dans une appli (el(..., { html })).
 // Une vignette s'agrandit quand on la touche (commun/zoom-image.js), avec son crédit.

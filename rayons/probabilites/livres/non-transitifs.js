@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre : les dés qui tournent en rond (dés « non transitifs »)
 import { el, nombre, pourcent } from '../../../commun/outils.js';
 import { calculer, enNombre } from '../moteur/des.js';

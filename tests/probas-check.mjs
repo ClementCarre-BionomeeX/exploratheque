@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie les nombres écrits « en dur » dans les livres du rayon Probabilités, avec le moteur exact.
 // usage : node tests/probas-check.mjs
 import { calculer, attente } from '../rayons/probabilites/moteur/des.js';

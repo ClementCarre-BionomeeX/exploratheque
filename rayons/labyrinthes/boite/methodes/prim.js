@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La tache qui pousse (Prim) : le territoire (cases visitées) grandit comme une tache d'encre.
 // La LISTE « à visiter » contient les cases pas encore visitées qui touchent le territoire.
 // À chaque tour :

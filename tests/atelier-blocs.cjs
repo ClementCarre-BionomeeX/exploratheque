@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Teste l'atelier à blocs des dés dans Chromium : blocs chargés et construits, nombres exacts affichés,
 // comparaison, défis, classiques ouverts par l'adresse, toutes les pages et leurs boutons, aucune erreur console.
 // usage : node tests/atelier-blocs.cjs http://127.0.0.1:8795 [largeur hauteur]

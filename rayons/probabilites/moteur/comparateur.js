@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // =====================================================================
 //  Comparateur : plusieurs résultats exacts côte à côte, colonne par colonne
 // =====================================================================

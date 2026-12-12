@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre 6 : est-ce un jeu juste ? (on compte « la partie parfaite » : chaque carte sort une fois)
 import { el, nombre, simplifier } from '../../../commun/outils.js';
 import { PAQUET, CONDITIONS as C, MOTS, mot, brute, simple, tirerUne } from '../jeu.js';

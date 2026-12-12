@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Les champignons zombies » : Ophiocordyceps unilateralis et les fourmis charpentières, la « morsure de la mort »
 // à une hauteur et une heure précises (raconté sans détails effrayants), les autres champignons d'insectes, l'équilibre naturel.
 import { el } from '../../../commun/outils.js';

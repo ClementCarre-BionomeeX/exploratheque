@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Des milliards de spores » : combien de spores, le voyage dans le vent, la simulation « chaque spore a une
 // toute petite chance de germer » (événements rares × nombres énormes), et la vraie expérience de la sporée (avec un adulte).
 import { el, nombre } from '../../../commun/outils.js';

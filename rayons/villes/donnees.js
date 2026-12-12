@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les cartes du rayon Villes : cartes d'exemple (fixes) et cartes au hasard (avec une graine).
 // Aucun dessin ici : les tests (tests/villes-check.mjs) vérifient ces cartes sous Node.
 import { hasardGraine } from '../../commun/outils.js';

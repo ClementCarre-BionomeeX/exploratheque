@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Le réseau sous la forêt » : le champignon visible n'est que le fruit ; le mycélium ; les mycorhizes
 // (sucre contre eau et minéraux) ; le débat du « Wood Wide Web » ; l'activité « fabriquer » : construire au doigt
 // un réseau de filaments qui relie arbres et feuilles, jugé avec les vraies règles (tout relié, le plus court possible).

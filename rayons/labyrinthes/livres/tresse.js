@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le labyrinthe tressé : un labyrinthe parfait dont on supprime les culs-de-sac. Des boucles, exprès.
 import { hasardGraine } from '../../../commun/outils.js';
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';

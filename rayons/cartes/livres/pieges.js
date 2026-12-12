@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre 7 : les pièges du hasard — trois cartes recto-verso, le gros lot (Monty Hall), les anniversaires.
 import { el, hasard } from '../../../commun/outils.js';
 import { MOTS, mot, brute, simple, chanceAnniversaire, pourcent } from '../jeu.js';

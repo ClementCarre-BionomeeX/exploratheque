@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La courbe de Hilbert : un seul couloir qui passe par toutes les cases, fabriqué avec quatre copies tournées.
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode, { ordreHilbert, labHilbert, quart, COULEURS_QUARTS } from '../boite/methodes/hilbert.js';

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre : le meilleur de deux dés (avantage) et le pire (désavantage)
 import { el, nombre } from '../../../commun/outils.js';
 import { calculer, nomDe, enNombre } from '../moteur/des.js';

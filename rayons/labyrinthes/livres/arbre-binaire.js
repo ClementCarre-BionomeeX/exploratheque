@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'arbre binaire : la méthode la plus simple. Chaque case casse son mur nord OU son mur est.
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode from '../boite/methodes/arbre-binaire.js';

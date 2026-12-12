@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « On ne goûte jamais » : pourquoi personne ne peut reconnaître d'un coup d'œil un champignon mortel,
 // l'amanite phalloïde, les fausses astuces, les bons gestes et les numéros d'urgence.
 import { el } from '../../../commun/outils.js';

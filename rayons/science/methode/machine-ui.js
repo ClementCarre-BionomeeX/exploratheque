@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'appli de « La machine mystère » : la machine, les essais, les paris, la liste des idées, le juge.
 import { el } from '../../../commun/outils.js';
 import { NIVEAUX, REGLES, FORMES, COULEURS, niveau, repondre, valable, ideesVivantes, eliminees, bilan, contreExemple, ecrireNombres } from './machines.js';

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Rayon Vivant, planche « Tout le vivant » : parcourt chaque page des 5 livres et toutes les fiches d'espèces,
 // clique chaque « Montre-moi », joue un peu dans chaque appli, à 3 tailles d'écran, et relève les erreurs de la console
 // et les textes suspects (undefined, NaN, null, [object…]).

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Vérifie tous les nombres annoncés dans les livres du rayon « cartes ».
 // usage : node tests/cartes-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 import { PAQUET, CONDITIONS as C, compter, factorielle, chanceAnniversaire, tirer, ecartEnMots } from '../rayons/cartes/jeu.js';

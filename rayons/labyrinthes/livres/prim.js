@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // La tache qui pousse (Prim) : une tache d'encre qui grandit d'une case à la fois, toujours par une seule porte.
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode from '../boite/methodes/prim.js';

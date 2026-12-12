@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Le labyrinthe fractal : un petit labyrinthe parfait (k × k) sert de modèle.
 // Niveau 1 : le petit labyrinthe. Niveau n : on prend le petit labyrinthe EN GRAND (chaque case devient un bloc),
 // on recopie le niveau n − 1 dans chaque bloc, et là où le grand modèle a un passage entre deux blocs,

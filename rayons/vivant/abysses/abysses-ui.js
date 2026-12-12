@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Petits morceaux d'interface partagés par les livres de la planche « Les abysses ».
 import { el } from '../../../commun/outils.js';
 import { espece, lienFiche, nb } from './abysses-calculs.js';

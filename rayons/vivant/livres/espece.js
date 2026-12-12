@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Fiche d'une espèce : livre.html?l=vivant/espece&id=<id>&cle=vivant/espece-<id>
 // Gauche : l'espèce racontée en petites étapes. Droite : la fiche (photo, taille comparée, profondeur, faits sourcés).
 import { el, echapper } from '../../../commun/outils.js';

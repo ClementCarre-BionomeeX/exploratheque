@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Ni plante ni animal » : pourquoi les champignons forment un règne à part (chitine, pas de photosynthèse,
 // digestion à l'extérieur), et pourquoi ils sont plus proches des animaux que des plantes (opisthocontes).
 import { el } from '../../../commun/outils.js';

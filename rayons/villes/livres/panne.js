@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Le réseau qui résiste à une panne » : le saboteur, les boucles de secours, les points faibles,
 // le défi du réseau solide le moins cher (méthode simple contre vrai minimum).
 import { creerAppli } from '../carte.js';

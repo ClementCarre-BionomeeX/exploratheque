@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Gros livre : « Mon carnet d'expériences » — un carnet guidé pour de vraies expériences à la maison.
 import { monterCarnet } from '../methode/carnet-ui.js';
 import { IDEES, PIEGES, moyenneLigne } from '../methode/carnet-modele.js';

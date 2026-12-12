@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Couleurs structurelles : lumière réfléchie par une couche mince (ou un empilement), et conversion d'un spectre en couleur d'écran.
 // Modèle de la couche mince (bulle de savon) : réflexion en haut avec un demi-tour de phase, pas en bas ;
 // renforcement quand 2·n·d·cos(θ2) = (m − ½)·λ, extinction quand 2·n·d·cos(θ2) = m·λ (Wikipédia « Thin-film interference »).

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les labyrinthes où l'on cherche la sortie : parfaits (fabriqués par les méthodes du rayon), tressés, ou une salle ouverte.
 import { hasardGraine } from '../../../commun/outils.js';
 import { Labyrinthe } from '../boite/modele.js';

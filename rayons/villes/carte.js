@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les widgets du rayon Villes :
 //   creerAppli(zone, opts) → la page de droite : titre, ligne d'infos, la carte, un panneau à côté, des boutons, le film.
 //   La carte se dessine à partir d'une « scène » (voir dessiner plus bas) ; les gestes de l'enfant

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les familles qui fusionnent (Kruskal) : un mur au hasard ; deux familles différentes → on casse et elles fusionnent,
 // même famille → on garde le mur (sinon boucle).
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';

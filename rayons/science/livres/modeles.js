@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Tous les modèles sont faux, certains sont utiles » : le pendule (droite ou racine ?), la règle et le serpent,
 // les scarabées qui doublent, la carte et la colline, et les modèles de l'atome (Dalton, Thomson, Rutherford, Bohr, le nuage).
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';

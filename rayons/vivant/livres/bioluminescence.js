@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Les lumières des abysses : trois petits jeux dans le noir (le leurre, l'ombre effacée, le flash)
 // et la chimie de la lumière vivante.
 import { el, hasardGraine } from '../../../commun/outils.js';

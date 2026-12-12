@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // L'appli de « Mon carnet d'expériences » : plusieurs expériences gardées (livre.garder), un formulaire guidé,
 // un tableau de résultats avec son graphique automatique, une vérification, et une fiche imprimable.
 import { el, nombre, echapper } from '../../../commun/outils.js';

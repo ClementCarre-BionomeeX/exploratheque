@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // =====================================================================
 //  Programmes de dés de l'atelier à blocs (sans page : marche dans node)
 // =====================================================================

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre : « Faire au moins… » (curseur, escalier des chances, simulation)
 import { el, pourcent, nombre } from '../../../commun/outils.js';
 import { poserAxe, titreAxe, aideLecture, phraseLecture } from '../../graphiques/lecture.js';

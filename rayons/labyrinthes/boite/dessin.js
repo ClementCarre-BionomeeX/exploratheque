@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
 // Dessine un Plateau en SVG : cases, murs, poteaux, couleurs, numéros, pion, pile, flèches, surbrillances.
 //
 //   const d = creerDessin({ surMur(a, b) {…}, surCase(i) {…} });
