@@ -14,6 +14,14 @@ export default {
       { id: 'histoire-ameliorer', titre: 'Rendre une histoire meilleure', couleur: '#7f2a4e', bientot: true },
       { id: 'histoire-libre', titre: 'Toutes les histoires sont permises', couleur: '#6f2545', bientot: true },
     ] },
+    { titre: '🛠️ Les méthodes des écrivains', livres: [
+      { id: 'methode-jardinier', titre: 'Jardinier ou architecte ?', couleur: '#5b7f3a', icone: '🛠️' },
+      { id: 'methode-fin', titre: 'Partir de la fin', couleur: '#4f7033', bientot: true },
+      { id: 'methode-debut', titre: 'Partir du début et déambuler', couleur: '#43622c', bientot: true },
+      { id: 'methode-flocon', titre: 'La méthode du flocon', couleur: '#385425', bientot: true },
+      { id: 'methode-contraintes', titre: 'Écrire avec des contraintes et à plusieurs', couleur: '#2e471f', bientot: true },
+      { id: 'methode-melanger', titre: 'Mélanger les méthodes : mon carnet d\'écrivain', couleur: '#253b19', gros: true, icone: '📓', bientot: true },
+    ] },
     { titre: '🎨 La bande dessinée', livres: [
       { id: 'bd-lire', titre: 'Comment marche une BD', couleur: '#d07a00', bientot: true },
       { id: 'atelier-bd', titre: 'L\'atelier de bande dessinée', couleur: '#b86a00', gros: true, icone: '🎨', bientot: true },

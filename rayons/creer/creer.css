@@ -5,3 +5,46 @@
 .bouton-lire { float: right; margin: 0 0 .4em .6em; border-color: var(--rayon-creer); box-shadow: 0 2px 0 var(--rayon-creer); }
 /* Texte un peu plus grand dans ce rayon */
 body.rayon-creer .texte { font-size: 1.12em; line-height: 1.55; }
+
+/* ===== Planche MÉTHODES (🛠️ Les méthodes des écrivains, rayons/creer/methodes/) — début ===== */
+.em-appli { display: flex; flex-direction: column; gap: .7em; }
+.em-source { font-size: .78em; font-weight: 700; text-decoration: none; vertical-align: super; }
+.em-libre { background: #fdf0f6; border-color: var(--rayon-creer); }
+.em-petit { font-size: .9em; color: var(--encre-douce); }
+.em-fait { color: var(--bon); font-weight: 700; }
+.em-appli button, .em-appli .bouton, .em-gros { min-height: 48px; }
+.em-gros { font-size: 1.05em; }
+.em-boutons { display: flex; flex-wrap: wrap; gap: .45em; align-items: center; }
+.em-boutons > * { flex: 0 1 auto; }
+.em-dessin { width: 100%; height: auto; display: block; border-radius: 10px; }
+.em-legende-svg { font: 800 15px var(--police-titre); fill: #fff8ea; paint-order: stroke; stroke: #5e3a1f; stroke-width: 3px; }
+.em-legende-svg.clair { stroke: #1d4c85; }
+.em-carte { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .6em .8em; }
+.em-titre-app { font-family: var(--police-titre); font-size: 1.25em; margin: 0; }
+.em-champ, .em-appli textarea, .em-appli input[type=text] { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05em; padding: .5em .6em; border: 2px solid var(--trait); border-radius: 10px; background: #fff; }
+.em-appli textarea { min-height: 4.5em; resize: vertical; line-height: 1.45; }
+.em-appli textarea:focus, .em-appli input[type=text]:focus { outline: 3px solid var(--accent-doux); border-color: var(--accent); }
+.em-etiquette { display: block; font-weight: 800; margin: .3em 0 .2em; }
+.em-note { font-size: .88em; color: var(--encre-douce); margin: .2em 0 0; }
+.em-ok { color: var(--bon); } .em-pasok { color: var(--attention); }
+
+/* Jardinier ou architecte */
+.em-scene { display: grid; grid-template-columns: var(--part-jardin, 50%) 1fr; gap: 6px; transition: grid-template-columns .4s; min-height: 0; }
+.em-moitie { cursor: pointer; border-radius: 12px; overflow: hidden; border: 3px solid transparent; min-width: 0; }
+.em-moitie.choisi { border-color: var(--rayon-creer); }
+.em-moitie svg { height: 100%; object-fit: cover; }
+.em-bloc-curseur { background: var(--papier); border-radius: 12px; padding: .4em .7em; }
+.em-regle { display: flex; align-items: center; gap: .5em; font-weight: 800; }
+.em-curseur { flex: 1; min-width: 0; height: 40px; accent-color: var(--rayon-creer); }
+.em-curseur-texte { text-align: center; font-weight: 700; color: var(--encre-douce); }
+.em-panneau { display: grid; grid-template-columns: 1fr 1fr; gap: .6em; }
+.em-fiche { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .5em .8em; }
+.em-fiche h3 { margin: .1em 0; } .em-fiche h4 { margin: .5em 0 .1em; }
+.em-fiche ul { margin: .2em 0; padding-left: 1.2em; }
+.em-dit { font-style: italic; margin: .2em 0 .5em; }
+.em-quiz, .em-resultat { grid-column: 1 / -1; display: flex; flex-direction: column; gap: .5em; background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .7em 1em; }
+.em-quiz h3, .em-resultat h3 { margin: 0; }
+.em-reponse { text-align: left; }
+.em-mode-quiz .em-scene { display: none; }
+.em-reponse.actif { background: var(--accent-doux); border-color: var(--accent); }
+@media (max-width: 700px) { .em-panneau { grid-template-columns: 1fr; } }
