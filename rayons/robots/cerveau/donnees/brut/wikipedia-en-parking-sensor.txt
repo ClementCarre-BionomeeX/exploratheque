@@ -1,0 +1,37 @@
+Source : Wikipédia (en), « Parking sensor », révision 1360935314 du 2026-06-24T15:42:41Z
+https://en.wikipedia.org/w/index.php?oldid=1360935314
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-12
+
+Parking sensors are proximity sensors for road vehicles designed to alert the driver of obstacles while parking.
+These systems feature ultrasonic proximity detectors to measure the distances to nearby objects via sensors located in the front and/or rear bumper fascias or visually minimized within adjacent grills or recesses.
+The sensors emit acoustic pulses, with a control unit measuring the return interval of each reflected signal and calculating object distances. The system in turns warns the driver with acoustic tones, the frequency indicating object distance, with faster tones indicating closer proximity and a continuous tone indicating a minimal pre-defined distance. Systems may also include visual aids, such as LED or LCD readouts to indicate object distance.  A vehicle may include a vehicle pictogram on the car's infotainment screen, with a representation of the nearby objects as coloured blocks.
+Rear sensors may be activated when reverse gear is selected and deactivated as soon as any other gear is selected. Front sensors may be activated manually and deactivated automatically when the vehicle reaches a pre-determined speed to avoid subsequent nuisance warnings.
+As an ultrasonic systems relies on the reflection of sound waves, the system may not detect flat objects or object insufficiently large to reflect sound (e.g., a narrow pole or a longitudinal object pointed directly at the vehicle or near an object). Objects with flat surfaces angled from the vertical may deflect return sound waves away from the sensors, hindering detection. Also soft object with strong sound absorption  may have weaker detection, e.g. wool or moss.
+
+
+== Electromagnetic systems ==
+The electromagnetic parking sensor (EPS) was re-invented and patented in 1992 by Mauro Del Signore. Electromagnetic sensors rely on the vehicle moving slowly and smoothly towards the object to be avoided. Once an obstacle is detected, the sensor continues to signal the presence of the obstacle even if the vehicle momentarily stops. If the vehicle then resumes moving backwards the alarm signal becomes louder as the obstacle is approached.
+
+
+== Blind spot monitors and other technology ==
+Blind spot monitors are an option that may include more than monitoring the sides of the vehicle. It can include "Cross Traffic Alert," which alerts drivers of oncoming traffic behind them while backing out of a parking space.
+In the United States, backup cameras have been required on all new cars since 2018.
+
+
+== Inventors ==
+Toyota introduced ultrasonic Back Sonar on the 1982 Toyota Corona, offering it until 1988. The Parking Sensor, a spin-off from the travel aid for the blind, the Sonic Pathfinder, was invented by  Dr Tony Heyes at the University of Nottingham in England.
+On December 13, 1984, Massimo Ciccarello and Ruggero Lenci (see List of Italian inventors) entered in Italy the patent request for ultrasonics Parking sensors, and on November 16, 1988, the Ministry of Industry granted them the Patent for industrial invention n. 1196650.
+
+
+== See also ==
+ 
+
+
+== References ==
+
+
+== External links ==
+
+Reverse parking camera for cars in india
+Proxel - Operating principle of Electromagnetic Parking Sensor
+"The danger of blind zones The area behind your vehicle can be a killing zone". Consumer Reports. Consumers Union. March 2012. Retrieved August 10, 2013.
