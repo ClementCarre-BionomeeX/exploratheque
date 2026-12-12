@@ -1,0 +1,77 @@
+Source : Wikipédia (en), « Rhombic triacontahedron », révision 1383869267 du 2026-11-05T07:01:37Z
+https://en.wikipedia.org/w/index.php?oldid=1383869267
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-12
+
+The rhombic triacontahedron, sometimes simply called the triacontahedron as it is the most common thirty-faced polyhedron, is a convex polyhedron with 30 rhombic faces. It has 60 edges and 32 vertices of two types. It is a Catalan solid, and the dual polyhedron of the icosidodecahedron. It is a zonohedron and can be seen as an elongated rhombic icosahedron.
+
+The ratio of the long diagonal to the short diagonal of each face is exactly equal to the golden ratio, φ, so that the acute angles on each face measure 2 arctan(1/φ) = arctan(2), or approximately 63.43°. A rhombus so obtained is called a golden rhombus.
+Being the dual of an Archimedean solid, the rhombic triacontahedron is face-transitive, meaning the symmetry group of the solid acts transitively on the set of faces. This means that for any two faces, A and B, there is a rotation or reflection of the solid that leaves it occupying the same region of space while moving face A to face B.
+The rhombic triacontahedron is somewhat special in being one of the nine edge-transitive convex polyhedra, the others being the five Platonic solids, the cuboctahedron, the icosidodecahedron, and the rhombic dodecahedron.
+The rhombic triacontahedron is also interesting in that its vertices include the arrangement of four Platonic solids. It contains ten tetrahedra, five cubes, an icosahedron and a dodecahedron. The centers of the faces contain five octahedra.
+It can be constructed by attaching a right triangular pyramid to each face of a regular icosahedron, of a height such that the adjacent faces of different pyramids are coplanar. It can also be made from a truncated octahedron by dividing the hexagonal faces into three rhombi:
+
+
+== Cartesian coordinates ==
+Let φ be the golden ratio. The 12 points given by (0, ±1, ±φ) and cyclic permutations of these coordinates are the vertices of a regular icosahedron. Its dual regular dodecahedron, whose edges intersect those of the icosahedron at right angles, has as vertices the 8 points (±1, ±1, ±1) together with the 12 points (0, ±φ, ±⁠1/φ⁠) and cyclic permutations of these coordinates. All 32 points together are the vertices of a rhombic triacontahedron centered at the origin. The length of its edges is √3 – φ ≈ 1.17557050458. Its faces have diagonals with lengths 2 and ⁠2/φ⁠.
+
+
+== Dimensions ==
+
+If the edge length of a rhombic triacontahedron is a, surface area, volume, the radius of an inscribed sphere (tangent to each of the rhombic triacontahedron's faces) and midradius, which touches the middle of each edge are:
+
+S=125a2≈26.8328a2V=45+25a3≈12.3107a3ri=φ21+φ2a=1+25a≈1.37638arm=(1+15)a≈1.44721a
+where φ is the golden ratio.
+The insphere is tangent to the faces at their face centroids. Short diagonals belong only to the edges of the inscribed regular dodecahedron, while long diagonals are included only in edges of the inscribed icosahedron.
+
+
+== Dissection ==
+The rhombic triacontahedron can be dissected into 20 golden rhombohedra: 10 acute ones and 10 obtuse ones.
+
+
+== Orthogonal projections ==
+The rhombic triacontahedron has four symmetry positions, two centered on vertices, one mid-face, and one mid-edge. Embedded in projection "10" are the "fat" rhombus and "skinny" rhombus which tile together to produce the non-periodic tessellation often referred to as Penrose tiling.
+
+
+== Stellations ==
+
+The rhombic triacontahedron has 227 fully supported stellations.
+One of the stellations of the rhombic triacontahedron is the compound of five cubes, which is represents a regular compound polyhedron. 
+The total number of stellations of the rhombic triacontahedron is 358833097. 
+In Dual Models, Magnus Wenninger describes stellations to infinity, hemipolyhedral duals of which the rhombic triacontahedron is the convex hull of three (the small icosihemidodecacron, great dodecahemidodecacron, great dodecahemicosacron). Their boundless faces and edges as elongated prisms or pyramids are orthogonal to the central planes and faces of their dual hemipolyhedra; the coincidental figures of these formed by their corresponding dual hemipolyhedra also have the rhombic triacontahedron as their convex hull.
+
+
+== Related polyhedra ==
+
+This polyhedron is a part of a sequence of rhombic polyhedra and tilings with [n, 3] Coxeter group symmetry. The cube can be seen as a rhombic hexahedron where the rhombi are also rectangles.
+
+
+== Uses ==
+
+Danish designer Holger Strøm uses the rhombic triacontahedron as a basis for the design of his buildable lamp IQ-light (IQ for "interlocking quadrilaterals").
+Woodworker Jane Kostick builds boxes in the shape of a rhombic triacontahedron. The simple construction is based on the less than obvious relationship between the rhombic triacontahedron and the cube.
+Roger von Oech's "Ball of Whacks" comes in the shape of a rhombic triacontahedron.
+The rhombic triacontahedron is used as the "d30" thirty-sided die, sometimes useful in some roleplaying games or other places.
+
+
+== See also ==
+Golden rhombus
+Rhombille tiling
+Truncated rhombic triacontahedron
+
+
+== References ==
+
+The Symmetries of Things 2008, John H. Conway, Heidi Burgiel, Chaim Goodman-Strauss, ISBN 978-1-56881-220-5 [1] (Chapter 21, Naming the Archimedean and Catalan polyhedra and tilings, p. 285, Rhombic triacontahedron )
+Messer, P. W. (1995). "Stellations of the rhombic triacontahedron and Beyond". Structural Topology. 21: 25–46.
+Pawley, G. S. (1975), "The 227 triacontahedra", Geometriae Dedicata, 4 (2–4), Kluwer Academic Publishers: 221–232, doi:10.1007/BF00148756, ISSN 1572-9168, S2CID 123506315
+Wenninger, Magnus (1983), Dual Models, Cambridge University Press, doi:10.1017/CBO9780511569371, ISBN 978-0-521-54325-5, MR 0730208 (The thirteen semiregular convex polyhedra and their duals, p. 22, Rhombic triacontahedron)
+Williams, Robert (1979). The Geometrical Foundation of Natural Structure: A Source Book of Design. Dover Publications, Inc. ISBN 0-486-23729-X.
+(Section 3-9)
+
+
+== External links ==
+Stellations of the Rhombic Triacontahedron by George W. Hart (Virtual Polyhedra)
+Art: Stellations of Rhombic Triacontahedron by Vladimir Bulatov (Bulatorv Abstract Creations)
+a viper drawn on a rhombic triacontahedron
+120 Rhombic Triacontahedra by Sándor Kabai for The Wolfram Demonstrations Project
+30+12 Rhombic Triacontahedra and 12 Rhombic Triacontahedra

@@ -1,0 +1,31 @@
+Source : Wikipédia (fr), « Bipyramide », révision 215250481 du 2024-05-20T14:42:08Z
+https://fr.wikipedia.org/w/index.php?oldid=215250481
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-12
+
+En géométrie, un diamant ou bipyramide, ou encore dipyramide, est un polyèdre constitué de deux pyramides accolées sur une même base.
+L'ordre du diamant est l'ordre du polygone de la base. C'est aussi l'ordre du sommet de chaque pyramide.
+Il existe un unique diamant qui soit un polyèdre régulier : l'octaèdre régulier.
+Cependant, pour chaque ordre, il existe une infinité de diamants dont toutes les faces sont des triangles isocèles isométriques et la base un polygone régulier.
+Si l'on demande que de plus les faces soient équilatérales, les ordres possibles ne sont plus que : ordre trois, quatre ou cinq. On obtient :
+
+le diamant triangulaire
+l'octaèdre régulier
+le diamant pentagonal
+Un diamant est le dual d'un prisme semi-régulier.
+
+
+== Articles connexes ==
+
+Antidiamant
+Diamant triangulaire
+Diamant pentagonal
+Diamant triangulaire allongé
+Diamant carré allongé
+Diamant pentagonal allongé
+Diamant carré gyroallongé
+
+
+== Liens externes ==
+Robert Ferréol, « Bipyramide », sur Encyclopédie des formes mathématiques remarquables
+
+ Portail de la géométrie

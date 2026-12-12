@@ -242,3 +242,39 @@
 .comparateur .cmp-col { z-index: 1; }
 .comparateur { --marge-axe: 3.4em; }
 .escalier { --marge-axe: 3.4em; }
+
+/* ---------- Livre « La forme des dés » ---------- */
+.formes-carte-vue { display: flex; flex-direction: column; gap: .45em; }
+.formes-carte-vue .titre-appli { margin: 0; }
+.vue3d-boite { position: relative; width: 100%; height: min(44vh, 400px); min-height: 220px; background: radial-gradient(ellipse at 50% 40%, #fffdf7 0%, #f1e7d2 100%); border: 2px solid var(--trait); border-radius: var(--rayon); overflow: hidden; }
+.vue3d { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.vue3d:active { cursor: grabbing; }
+.vue3d-aide { position: absolute; left: 8px; bottom: 6px; font-size: .8em; font-weight: 700; color: var(--encre-douce); background: rgba(255, 253, 247, .85); padding: .05em .5em; border-radius: 999px; pointer-events: none; }
+.formes-reglages { display: flex; flex-direction: column; gap: .4em; }
+.formes-reglages .choix-boutons { gap: .3em; }
+.formes-reglages .choix-boutons button { min-height: 40px; }
+.formes-curseur { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .6em; font-weight: 700; }
+.formes-curseur input[type="range"] { flex: 1 1 160px; min-height: 32px; }
+.formes-bornes { font-size: .85em; color: var(--encre-douce); }
+.formes-fiche { font-size: .95em; }
+.formes-compte { display: flex; flex-wrap: wrap; gap: .3em .9em; align-items: baseline; }
+.formes-compte b { font-family: var(--police-titre); font-size: 1.2em; color: var(--bois-fonce); }
+.formes-euler { background: var(--accent-doux); border-radius: 999px; padding: 0 .6em; }
+.formes-liste { margin: .3em 0 0; padding-left: 1.2em; }
+.formes-liste li { margin: .1em 0; }
+.formes-avis { margin: .4em 0 0; padding: .3em .6em; border-radius: 10px; font-weight: 700; }
+.formes-avis.bon { background: var(--bon-doux); color: #1d5c39; }
+.formes-avis.attention { background: var(--attention-doux); color: #8a5200; }
+.formes-jauge { display: flex; gap: .8em; align-items: center; }
+.formes-jauge p { margin: 0; }
+.formes-camembert { width: 112px; height: 112px; flex: none; }
+.formes-camembert-texte { font-family: var(--police-titre); font-weight: 800; font-size: 17px; fill: var(--encre); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.formes-resultat { font-size: 1.02em; }
+.formes-photo { margin: .5em 0; background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .35em; }
+.formes-photo img { display: block; max-width: 100%; max-height: 190px; margin: 0 auto; cursor: zoom-in; }
+.formes-photo figcaption { font-size: .86em; margin-top: .25em; }
+.formes-photo .credit { display: block; font-size: .75em; color: var(--encre-douce); }
+.source-fait { font-size: .78em; font-weight: 700; white-space: nowrap; }
+.source-fait::before { content: "📖 "; }
+.formes-sources { font-size: .85em; color: var(--encre-douce); }
+@media (max-width: 560px) { .formes-jauge { flex-direction: column; align-items: flex-start; } }
