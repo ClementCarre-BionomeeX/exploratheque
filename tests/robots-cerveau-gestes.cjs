@@ -30,4 +30,19 @@ module.exports = {
     if (await p.$eval('.texte [data-quand=perdu]', (n) => n.classList.contains('cache'))) e.push('réglages : le virage doux ne sort pas de la ligne');
     return e;
   },
+  async ultrason(p) {
+    const e = [];
+    await p.evaluate(() => localStorage.clear());
+    await aller(p, 2);
+    for (let k = 0; k < 3; k++) { await p.click('.texte button[data-action=repondre]'); await p.click('.appli button.suivant-rob'); }
+    if (!(await reussi(p, 'calcul'))) e.push('calcul : les trois bonnes distances ne réussissent pas');
+    await aller(p, 4);
+    await p.click('.texte button[data-action=biais]');
+    if (await p.$eval('.texte [data-quand=perdu]', (n) => n.classList.contains('cache'))) e.push('mur en biais : à 70°, l\'écho devrait être perdu');
+    await aller(p, 6);
+    await p.evaluate(() => window.livre.app.labo.toutDeSuite());
+    const d = await p.evaluate(() => { const r = window.livre.app.labo.robot; return 200 - r.x - 8; });
+    if (!(d > 15 && d < 20)) e.push(`freiner : arrêté à ${d} cm du mur`);
+    return e;
+  },
 };

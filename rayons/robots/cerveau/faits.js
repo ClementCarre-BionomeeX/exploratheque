@@ -37,6 +37,9 @@ const FAITS = {
   // ---- Sons et échos ----
   son: { v: [20, 343], src: 'wikipedia-en-speed-of-sound.txt', cite: 'At 20 °C (68 °F), the speed of sound in air is about 343 m/s' },
   sonEau: { v: [343, 1481, 20], src: 'wikipedia-en-speed-of-sound.txt', cite: 'while sound travels at 343 m/s in air, it travels in fresh water at 1481 m/s at a temperature of 20 °C' },
+  son0: { v: [0, 331], src: 'wikipedia-en-speed-of-sound.txt', cite: 'At 0 °C (32 °F), the speed of sound in dry air (sea level 14.7 psi) is about 331 m/s' },
+  oreille: { v: null, src: 'wikipedia-en-ultrasound.txt', cite: 'This frequency is the approximate upper audible limit of human hearing in healthy young adults.' },
+  enfants: { v: null, src: 'wikipedia-en-ultrasound.txt', cite: 'Children can hear some high-pitched sounds that older adults cannot hear, because in humans the upper limit pitch of hearing tends to decrease with age.' },
   ultrason: { v: 20, src: 'wikipedia-en-ultrasound.txt', cite: 'Ultrasound is sound with frequencies greater than 20 kilohertz.' },
   chauveSouris: { v: [11, 212], src: 'wikipedia-en-animal-echolocation.txt', cite: 'Bat call frequencies range from as low as 11 kHz to as high as 212 kHz.' },
   recul: { v: null, src: 'wikipedia-en-parking-sensor.txt', cite: 'These systems feature ultrasonic proximity detectors to measure the distances to nearby objects via sensors located in the front and/or rear bumper' },

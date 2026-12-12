@@ -82,4 +82,14 @@
 .pastille { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #5b5146; vertical-align: middle; }
 .pastille.noir { background: #1d1a17; } .pastille.blanc { background: #fff; }
 .choix-rob { gap: .3em; }
+.cote-rob { width: 100%; max-width: 640px; height: auto; display: block; background: #fff; border: 2px solid var(--trait); border-radius: 10px; }
+.boitier-us { fill: #2f6db5; stroke: #1d4c85; }
+.mur-cote { fill: var(--bois-fonce); }
+.onde-rob { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.onde-rob.retour { stroke: var(--violet); }
+.grad-rob.grand { font-size: 9px; }
+.formule-rob { font-family: var(--police-titre); font-size: 1.15em; font-weight: 800; text-align: center; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .3em; }
+.mesures-rob { display: flex; flex-wrap: wrap; gap: .3em; }
+.jeton-rob { background: #fff; border: 2px solid var(--trait); border-radius: 8px; padding: .1em .45em; font-weight: 700; }
+.champ-rob { width: 7em; font-size: 1.1em; min-height: 40px; }
 /* ===== Planches SENTIR + CERVEAU — fin ===== */

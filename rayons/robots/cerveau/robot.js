@@ -61,6 +61,7 @@ export function creerMonde(def = {}) {
     rubans: (def.rubans || []).map((r) => r.map((p) => p.slice())),
     lumieres: (def.lumieres || []).map((l) => ({ force: 100, ...l })),
     zones: (def.zones || []).map((z) => ({ ...z })),
+    bordsMuets: !!def.bordsMuets, // bords couverts de mousse : ils n'envoient pas d'écho
   };
 }
 export const copieMonde = (m) => creerMonde({ ...m, murs: m.murs, obstacles: m.obstacles, rubans: m.rubans, lumieres: m.lumieres, zones: m.zones });
@@ -206,11 +207,11 @@ export function ultrason(r, monde, { bruite = true, n = 13 } = {}) {
     const a = r.cap + rad(CONE_US) * (2 * k / (n - 1) - 1);
     const dx = Math.cos(a), dy = Math.sin(a);
     let mieux = null;
-    for (const m of tousLesMurs(monde)) { const h = rayonSegment(ox, oy, dx, dy, m); if (h && (!mieux || h.t < mieux.t)) mieux = h; }
+    for (const m of tousLesMurs(monde)) { const h = rayonSegment(ox, oy, dx, dy, m); if (h && (!mieux || h.t < mieux.t)) mieux = { ...h, muet: monde.bordsMuets && monde.bords.includes(m) }; }
     for (const o of monde.obstacles) { const h = rayonCercle(ox, oy, dx, dy, o); if (h && (!mieux || h.t < mieux.t)) mieux = h; }
     if (!mieux) { rayons.push({ a, t: PORTEE_US, echo: false }); continue; }
     const biais = degres(Math.acos(Math.min(1, Math.abs(mieux.nx * dx + mieux.ny * dy))));
-    const echo = biais <= BIAIS_MAX_US && mieux.t <= PORTEE_US;
+    const echo = !mieux.muet && biais <= BIAIS_MAX_US && mieux.t <= PORTEE_US;
     rayons.push({ a, t: Math.min(mieux.t, PORTEE_US), echo });
     if (echo) dmin = Math.min(dmin, mieux.t);
   }
