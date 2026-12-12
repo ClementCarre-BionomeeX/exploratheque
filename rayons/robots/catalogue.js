@@ -35,7 +35,7 @@ export default {
       { id: 'atelier-robot', titre: 'L\'atelier du robot', couleur: '#1f5045', gros: true, icone: '🤖', bientot: true },
     ] },
     { titre: '🛠️ À fabriquer pour de vrai', livres: [
-      { id: 'securite', titre: 'Avant de bricoler : la sécurité', couleur: '#a03a2a', icone: '⚠️', bientot: true },
+      { id: 'securite', titre: 'Avant de bricoler : la sécurité', couleur: '#a03a2a', icone: '⚠️' },
       { id: 'fabriquer-led', titre: 'Allumer une LED', couleur: '#8a4a2a', bientot: true },
       { id: 'fabriquer-electroaimant', titre: 'Fabriquer un électroaimant', couleur: '#7a4a3a', bientot: true },
       { id: 'moteur-simple', titre: 'Le moteur le plus simple du monde', couleur: '#6a3a2a', bientot: true },
