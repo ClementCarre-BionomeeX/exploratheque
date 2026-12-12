@@ -12,7 +12,7 @@ export default {
       { id: 'histoire-obstacle', titre: 'Le problème et le méchant', couleur: '#a03d63' },
       { id: 'histoire-chemin', titre: 'Le chemin d\'une histoire', couleur: '#902f58' },
       { id: 'histoire-ameliorer', titre: 'Rendre une histoire meilleure', couleur: '#7f2a4e' },
-      { id: 'histoire-libre', titre: 'Toutes les histoires sont permises', couleur: '#6f2545', bientot: true },
+      { id: 'histoire-libre', titre: 'Toutes les histoires sont permises', couleur: '#6f2545' },
     ] },
     { titre: '🎨 La bande dessinée', livres: [
       { id: 'bd-lire', titre: 'Comment marche une BD', couleur: '#d07a00', bientot: true },

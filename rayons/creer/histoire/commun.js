@@ -147,3 +147,19 @@ export function dessinerDecor(lieu = 'foret', moment = 'jour') {
   if (neige) for (let i = 0; i < 50; i++) t.push(`<circle cx="${(i * 71) % 400}" cy="${(i * 37) % 230}" r="2" fill="#fff"/>`);
   return `<svg class="hs-decor" viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="décor">${t.join('')}</svg>`;
 }
+
+/** Une fiche personnage de ces livres → un personnage du format BD (rayons/creer/bd/personnage.js) */
+export function ficheVersPersoBD(fiche) {
+  const p = { ...PERSO_DEFAUT, ...(fiche && fiche.perso) };
+  const expr = { content: 'joyeux', triste: 'triste', fache: 'fache', peur: 'peur', surpris: 'surpris', neutre: 'neutre' }[p.expression] || 'joyeux';
+  const bd = {
+    nom: (fiche && fiche.nom) || 'Mon héros', tete: p.espece === 'robot' ? 'carre' : 'rond', peau: p.espece === 'robot' ? '#c9d1da' : p.peau,
+    yeux: 'ronds', couleurYeux: '#3a2a1a', expression: expr,
+    cheveux: p.espece === 'enfant' ? (['courts', 'longs', 'boucles', 'couettes', 'aucun'].includes(p.cheveux) ? p.cheveux : 'courts') : 'aucun',
+    couleurCheveux: p.espece === 'enfant' ? p.couleurCheveux : p.peau,
+    oreilles: p.espece === 'chat' ? 'chat' : p.espece === 'lapin' ? 'lapin' : p.espece === 'dragon' ? 'ours' : 'aucune',
+    corps: p.espece === 'dragon' ? 'rond' : 'moyen', habits: p.accessoire === 'cape' ? 'cape' : 'tshirt', couleurHabits: p.habit, couleurBas: '#3a3a52',
+    accessoire: ['chapeau', 'lunettes', 'couronne'].includes(p.accessoire) ? p.accessoire : 'aucun',
+  };
+  return bd;
+}
