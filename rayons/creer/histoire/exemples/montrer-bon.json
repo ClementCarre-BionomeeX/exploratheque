@@ -1,0 +1,172 @@
+{
+ "format": "exploratheque-bd",
+ "version": 1,
+ "id": "bd-exemple-montrer-bon",
+ "titre": "Le château de sable (après)",
+ "auteur": "L'Exploratheque",
+ "licence": "CC BY-SA",
+ "source": "exemple:montrer-bon",
+ "personnages": [
+  {
+   "id": "lila",
+   "nom": "Lila",
+   "tete": "ovale",
+   "peau": "#a86b42",
+   "yeux": "grands",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "couettes",
+   "couleurCheveux": "#2b2620",
+   "oreilles": "aucune",
+   "corps": "moyen",
+   "habits": "robe",
+   "couleurHabits": "#7d4fb3",
+   "couleurBas": "#3a3a52",
+   "accessoire": "noeud"
+  },
+  {
+   "id": "tom",
+   "nom": "Tom",
+   "tete": "rond",
+   "peau": "#f6c69c",
+   "yeux": "points",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "herisses",
+   "couleurCheveux": "#b5652e",
+   "oreilles": "aucune",
+   "corps": "fin",
+   "habits": "pull",
+   "couleurHabits": "#e8536a",
+   "couleurBas": "#3a3a52",
+   "accessoire": "aucun"
+  }
+ ],
+ "pages": [
+  {
+   "id": "pg1",
+   "orientation": "paysage",
+   "cases": [
+    {
+     "id": "c1",
+     "x": 10,
+     "y": 10,
+     "w": 89,
+     "h": 92
+    },
+    {
+     "id": "c2",
+     "x": 104,
+     "y": 10,
+     "w": 89,
+     "h": 92
+    },
+    {
+     "id": "c3",
+     "x": 198,
+     "y": 10,
+     "w": 89,
+     "h": 92
+    }
+   ],
+   "elements": [
+    {
+     "id": "f1",
+     "type": "fond",
+     "case": "c1",
+     "decor": "mer"
+    },
+    {
+     "id": "p2",
+     "type": "personnage",
+     "case": "c1",
+     "x": 38.7,
+     "y": 49.4,
+     "w": 31.6,
+     "h": 50.6,
+     "persoId": "lila",
+     "expression": "joyeux"
+    },
+    {
+     "id": "b3",
+     "type": "bulle",
+     "case": "c1",
+     "x": 13.6,
+     "y": 14.6,
+     "w": 62.3,
+     "h": 23.9,
+     "forme": "parole",
+     "texte": "Encore une tour…",
+     "police": 5,
+     "queue": {
+      "x": 54.5,
+      "y": 55.5
+     }
+    },
+    {
+     "id": "f4",
+     "type": "fond",
+     "case": "c2",
+     "decor": "mer"
+    },
+    {
+     "id": "p5",
+     "type": "personnage",
+     "case": "c2",
+     "x": 132.7,
+     "y": 49.4,
+     "w": 31.6,
+     "h": 50.6,
+     "persoId": "tom",
+     "expression": "surpris"
+    },
+    {
+     "id": "o6",
+     "type": "onomatopee",
+     "case": "c2",
+     "x": 135.2,
+     "y": 17.4,
+     "w": 44.5,
+     "h": 23,
+     "texte": "CRAC",
+     "style": "boum",
+     "couleur": "#e8536a"
+    },
+    {
+     "id": "f7",
+     "type": "fond",
+     "case": "c3",
+     "decor": "couleur",
+     "couleur": "#ffd84a"
+    },
+    {
+     "id": "p8",
+     "type": "personnage",
+     "case": "c3",
+     "x": 215.2,
+     "y": 34.6,
+     "w": 54.6,
+     "h": 87.4,
+     "persoId": "lila",
+     "expression": "fache"
+    },
+    {
+     "id": "b9",
+     "type": "bulle",
+     "case": "c3",
+     "x": 202.5,
+     "y": 13.7,
+     "w": 80.1,
+     "h": 23.9,
+     "forme": "cri",
+     "texte": "MON CHÂTEAU !!!",
+     "police": 5,
+     "queue": {
+      "x": 242.5,
+      "y": 45.1
+     }
+    }
+   ]
+  }
+ ]
+}

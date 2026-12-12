@@ -1,0 +1,168 @@
+{
+ "format": "exploratheque-bd",
+ "version": 1,
+ "id": "bd-exemple-fin-mauvais",
+ "titre": "La rivière (avant)",
+ "auteur": "L'Exploratheque",
+ "licence": "CC BY-SA",
+ "source": "exemple:fin-mauvais",
+ "personnages": [
+  {
+   "id": "plume",
+   "nom": "Plume",
+   "tete": "rond",
+   "peau": "#f4f4f4",
+   "yeux": "ronds",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "aucun",
+   "couleurCheveux": "#f4f4f4",
+   "oreilles": "lapin",
+   "corps": "moyen",
+   "habits": "salopette",
+   "couleurHabits": "#5bbf5f",
+   "couleurBas": "#3a3a52",
+   "accessoire": "aucun"
+  },
+  {
+   "id": "fee",
+   "nom": "La fée",
+   "tete": "ovale",
+   "peau": "#c7c2f0",
+   "yeux": "amande",
+   "couleurYeux": "#7d4fb3",
+   "expression": "joyeux",
+   "cheveux": "longs",
+   "couleurCheveux": "#e8c15a",
+   "oreilles": "aucune",
+   "corps": "fin",
+   "habits": "robe",
+   "couleurHabits": "#c2477f",
+   "couleurBas": "#c2477f",
+   "accessoire": "couronne"
+  }
+ ],
+ "pages": [
+  {
+   "id": "pg1",
+   "orientation": "paysage",
+   "cases": [
+    {
+     "id": "c1",
+     "x": 10,
+     "y": 10,
+     "w": 89,
+     "h": 92
+    },
+    {
+     "id": "c2",
+     "x": 104,
+     "y": 10,
+     "w": 89,
+     "h": 92
+    },
+    {
+     "id": "c3",
+     "x": 198,
+     "y": 10,
+     "w": 89,
+     "h": 92
+    }
+   ],
+   "elements": [
+    {
+     "id": "f1",
+     "type": "fond",
+     "case": "c1",
+     "decor": "foret"
+    },
+    {
+     "id": "r2",
+     "type": "recitatif",
+     "case": "c1",
+     "x": 12,
+     "y": 12,
+     "w": 85,
+     "h": 17.8,
+     "texte": "Une rivière barrait la route de Plume.",
+     "police": 4.6
+    },
+    {
+     "id": "p3",
+     "type": "personnage",
+     "case": "c1",
+     "x": 37.3,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "plume",
+     "expression": "peur"
+    },
+    {
+     "id": "f4",
+     "type": "fond",
+     "case": "c2",
+     "decor": "ciel"
+    },
+    {
+     "id": "r5",
+     "type": "recitatif",
+     "case": "c2",
+     "x": 106,
+     "y": 12,
+     "w": 85,
+     "h": 17.8,
+     "texte": "Soudain, une fée arriva et la porta de l'autre côté.",
+     "police": 4.6
+    },
+    {
+     "id": "p6",
+     "type": "personnage",
+     "case": "c2",
+     "x": 116.5,
+     "y": 40.2,
+     "w": 37.4,
+     "h": 59.8,
+     "persoId": "fee"
+    },
+    {
+     "id": "p7",
+     "type": "personnage",
+     "case": "c2",
+     "x": 153.4,
+     "y": 40.6,
+     "w": 25.9,
+     "h": 41.4,
+     "persoId": "plume"
+    },
+    {
+     "id": "f8",
+     "type": "fond",
+     "case": "c3",
+     "decor": "mer"
+    },
+    {
+     "id": "r9",
+     "type": "recitatif",
+     "case": "c3",
+     "x": 200,
+     "y": 12,
+     "w": 85,
+     "h": 12.4,
+     "texte": "Et Plume vit la mer. Fin.",
+     "police": 4.6
+    },
+    {
+     "id": "p10",
+     "type": "personnage",
+     "case": "c3",
+     "x": 225.3,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "plume"
+    }
+   ]
+  }
+ ]
+}

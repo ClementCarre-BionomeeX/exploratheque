@@ -109,3 +109,16 @@ button.grand { min-height: 56px; font-size: 1.2em; }
 .hs-lecture:empty { display: none; }
 .hs-tension { height: 96px; padding-top: 22px; }
 .hs-sommet { top: 0; }
+.hs-onglets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.hs-onglets button { min-height: 48px; }
+.hs-exemples { display: flex; flex-direction: column; gap: 8px; max-width: 900px; margin: 0 auto; }
+.hs-titre-paire { margin: 0; text-align: center; color: var(--rayon-creer); }
+.hs-bd { margin: 0; background: #fff; border-radius: 12px; padding: 8px; border: 3px solid var(--trait); }
+.hs-bd.avant { border-color: #d8c9a8; }
+.hs-bd.apres { border-color: var(--bon); }
+.hs-bd figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+.hs-bd figcaption .bouton { min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
+.hs-badge-version { font-family: var(--police-titre); font-weight: 800; }
+.hs-bd.apres .hs-badge-version { color: var(--bon); }
+.hs-bd-planche svg { width: 100%; height: auto; display: block; }
+.hs-transformation { text-align: center; font-weight: 800; color: var(--rayon-creer); }

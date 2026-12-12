@@ -1,0 +1,189 @@
+{
+ "format": "exploratheque-bd",
+ "version": 1,
+ "id": "bd-exemple-but-mauvais",
+ "titre": "Tom dans la forêt (avant)",
+ "auteur": "L'Exploratheque",
+ "licence": "CC BY-SA",
+ "source": "exemple:but-mauvais",
+ "personnages": [
+  {
+   "id": "tom",
+   "nom": "Tom",
+   "tete": "rond",
+   "peau": "#f6c69c",
+   "yeux": "points",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "herisses",
+   "couleurCheveux": "#b5652e",
+   "oreilles": "aucune",
+   "corps": "fin",
+   "habits": "pull",
+   "couleurHabits": "#e8536a",
+   "couleurBas": "#3a3a52",
+   "accessoire": "aucun"
+  }
+ ],
+ "pages": [
+  {
+   "id": "pg1",
+   "orientation": "paysage",
+   "cases": [
+    {
+     "id": "c1",
+     "x": 10,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c2",
+     "x": 80.5,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c3",
+     "x": 151,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c4",
+     "x": 221.5,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    }
+   ],
+   "elements": [
+    {
+     "id": "f1",
+     "type": "fond",
+     "case": "c1",
+     "decor": "foret"
+    },
+    {
+     "id": "r2",
+     "type": "recitatif",
+     "case": "c1",
+     "x": 12,
+     "y": 12,
+     "w": 61.5,
+     "h": 17.8,
+     "texte": "Tom marchait dans la forêt.",
+     "police": 4.6
+    },
+    {
+     "id": "p3",
+     "type": "personnage",
+     "case": "c1",
+     "x": 25.5,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "tom"
+    },
+    {
+     "id": "f4",
+     "type": "fond",
+     "case": "c2",
+     "decor": "foret"
+    },
+    {
+     "id": "r5",
+     "type": "recitatif",
+     "case": "c2",
+     "x": 82.5,
+     "y": 12,
+     "w": 61.5,
+     "h": 17.8,
+     "texte": "Il ramassa une feuille.",
+     "police": 4.6
+    },
+    {
+     "id": "p6",
+     "type": "personnage",
+     "case": "c2",
+     "x": 96,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "tom",
+     "expression": "neutre"
+    },
+    {
+     "id": "f7",
+     "type": "fond",
+     "case": "c3",
+     "decor": "foret"
+    },
+    {
+     "id": "r8",
+     "type": "recitatif",
+     "case": "c3",
+     "x": 153,
+     "y": 12,
+     "w": 61.5,
+     "h": 12.4,
+     "texte": "Il vit un oiseau.",
+     "police": 4.6
+    },
+    {
+     "id": "p9",
+     "type": "personnage",
+     "case": "c3",
+     "x": 166.5,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "tom",
+     "expression": "neutre"
+    },
+    {
+     "id": "o10",
+     "type": "onomatopee",
+     "case": "c3",
+     "x": 183.8,
+     "y": 42.2,
+     "w": 26.2,
+     "h": 20.2,
+     "texte": "cui cui",
+     "style": "doux",
+     "couleur": "#2f86c4"
+    },
+    {
+     "id": "f11",
+     "type": "fond",
+     "case": "c4",
+     "decor": "maison"
+    },
+    {
+     "id": "r12",
+     "type": "recitatif",
+     "case": "c4",
+     "x": 223.5,
+     "y": 12,
+     "w": 61.5,
+     "h": 17.8,
+     "texte": "Puis il rentra chez lui.",
+     "police": 4.6
+    },
+    {
+     "id": "p13",
+     "type": "personnage",
+     "case": "c4",
+     "x": 237,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "tom",
+     "expression": "neutre"
+    }
+   ]
+  }
+ ]
+}

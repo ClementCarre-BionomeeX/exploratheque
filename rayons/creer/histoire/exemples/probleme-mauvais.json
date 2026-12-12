@@ -1,0 +1,140 @@
+{
+ "format": "exploratheque-bd",
+ "version": 1,
+ "id": "bd-exemple-probleme-mauvais",
+ "titre": "Plume voit la mer (avant)",
+ "auteur": "L'Exploratheque",
+ "licence": "CC BY-SA",
+ "source": "exemple:probleme-mauvais",
+ "personnages": [
+  {
+   "id": "plume",
+   "nom": "Plume",
+   "tete": "rond",
+   "peau": "#f4f4f4",
+   "yeux": "ronds",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "aucun",
+   "couleurCheveux": "#f4f4f4",
+   "oreilles": "lapin",
+   "corps": "moyen",
+   "habits": "salopette",
+   "couleurHabits": "#5bbf5f",
+   "couleurBas": "#3a3a52",
+   "accessoire": "aucun"
+  }
+ ],
+ "pages": [
+  {
+   "id": "pg1",
+   "orientation": "paysage",
+   "cases": [
+    {
+     "id": "c1",
+     "x": 10,
+     "y": 10,
+     "w": 89,
+     "h": 92
+    },
+    {
+     "id": "c2",
+     "x": 104,
+     "y": 10,
+     "w": 89,
+     "h": 92
+    },
+    {
+     "id": "c3",
+     "x": 198,
+     "y": 10,
+     "w": 89,
+     "h": 92
+    }
+   ],
+   "elements": [
+    {
+     "id": "f1",
+     "type": "fond",
+     "case": "c1",
+     "decor": "maison"
+    },
+    {
+     "id": "r2",
+     "type": "recitatif",
+     "case": "c1",
+     "x": 12,
+     "y": 12,
+     "w": 85,
+     "h": 12.4,
+     "texte": "Plume voulait voir la mer.",
+     "police": 4.6
+    },
+    {
+     "id": "p3",
+     "type": "personnage",
+     "case": "c1",
+     "x": 37.3,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "plume"
+    },
+    {
+     "id": "f4",
+     "type": "fond",
+     "case": "c2",
+     "decor": "ville"
+    },
+    {
+     "id": "r5",
+     "type": "recitatif",
+     "case": "c2",
+     "x": 106,
+     "y": 12,
+     "w": 85,
+     "h": 12.4,
+     "texte": "Elle prit le train.",
+     "police": 4.6
+    },
+    {
+     "id": "p6",
+     "type": "personnage",
+     "case": "c2",
+     "x": 134.1,
+     "y": 54,
+     "w": 28.8,
+     "h": 46,
+     "persoId": "plume"
+    },
+    {
+     "id": "f7",
+     "type": "fond",
+     "case": "c3",
+     "decor": "mer"
+    },
+    {
+     "id": "r8",
+     "type": "recitatif",
+     "case": "c3",
+     "x": 200,
+     "y": 12,
+     "w": 85,
+     "h": 12.4,
+     "texte": "Elle vit la mer. Fin.",
+     "police": 4.6
+    },
+    {
+     "id": "p9",
+     "type": "personnage",
+     "case": "c3",
+     "x": 225.3,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "plume"
+    }
+   ]
+  }
+ ]
+}

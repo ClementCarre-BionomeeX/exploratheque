@@ -11,7 +11,7 @@ export default {
       { id: 'histoire-heros', titre: 'Le héros et ce qu\'il veut', couleur: '#b0476f', icone: '✍️' },
       { id: 'histoire-obstacle', titre: 'Le problème et le méchant', couleur: '#a03d63' },
       { id: 'histoire-chemin', titre: 'Le chemin d\'une histoire', couleur: '#902f58' },
-      { id: 'histoire-ameliorer', titre: 'Rendre une histoire meilleure', couleur: '#7f2a4e', bientot: true },
+      { id: 'histoire-ameliorer', titre: 'Rendre une histoire meilleure', couleur: '#7f2a4e' },
       { id: 'histoire-libre', titre: 'Toutes les histoires sont permises', couleur: '#6f2545', bientot: true },
     ] },
     { titre: '🎨 La bande dessinée', livres: [

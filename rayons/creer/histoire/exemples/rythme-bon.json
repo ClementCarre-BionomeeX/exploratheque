@@ -1,0 +1,228 @@
+{
+ "format": "exploratheque-bd",
+ "version": 1,
+ "id": "bd-exemple-rythme-bon",
+ "titre": "La course de luges (après)",
+ "auteur": "L'Exploratheque",
+ "licence": "CC BY-SA",
+ "source": "exemple:rythme-bon",
+ "personnages": [
+  {
+   "id": "lila",
+   "nom": "Lila",
+   "tete": "ovale",
+   "peau": "#a86b42",
+   "yeux": "grands",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "couettes",
+   "couleurCheveux": "#2b2620",
+   "oreilles": "aucune",
+   "corps": "moyen",
+   "habits": "robe",
+   "couleurHabits": "#7d4fb3",
+   "couleurBas": "#3a3a52",
+   "accessoire": "noeud"
+  },
+  {
+   "id": "tom",
+   "nom": "Tom",
+   "tete": "rond",
+   "peau": "#f6c69c",
+   "yeux": "points",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "herisses",
+   "couleurCheveux": "#b5652e",
+   "oreilles": "aucune",
+   "corps": "fin",
+   "habits": "pull",
+   "couleurHabits": "#e8536a",
+   "couleurBas": "#3a3a52",
+   "accessoire": "aucun"
+  }
+ ],
+ "pages": [
+  {
+   "id": "pg1",
+   "orientation": "paysage",
+   "cases": [
+    {
+     "id": "c1",
+     "x": 10,
+     "y": 10,
+     "w": 121.4,
+     "h": 92
+    },
+    {
+     "id": "c2",
+     "x": 136.4,
+     "y": 10,
+     "w": 72.8,
+     "h": 92
+    },
+    {
+     "id": "c3",
+     "x": 214.2,
+     "y": 10,
+     "w": 72.8,
+     "h": 92
+    },
+    {
+     "id": "c4",
+     "x": 10,
+     "y": 107,
+     "w": 277,
+     "h": 92
+    }
+   ],
+   "elements": [
+    {
+     "id": "f1",
+     "type": "fond",
+     "case": "c1",
+     "decor": "montagne"
+    },
+    {
+     "id": "r2",
+     "type": "recitatif",
+     "case": "c1",
+     "x": 12,
+     "y": 12,
+     "w": 117.4,
+     "h": 12.4,
+     "texte": "Le jour de la grande course de luges…",
+     "police": 4.6
+    },
+    {
+     "id": "p3",
+     "type": "personnage",
+     "case": "c1",
+     "x": 29.2,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "lila"
+    },
+    {
+     "id": "p4",
+     "type": "personnage",
+     "case": "c1",
+     "x": 84.5,
+     "y": 58.6,
+     "w": 25.9,
+     "h": 41.4,
+     "persoId": "tom",
+     "miroir": true
+    },
+    {
+     "id": "b5",
+     "type": "bulle",
+     "case": "c1",
+     "x": 64.6,
+     "y": 37.6,
+     "w": 54.6,
+     "h": 16.6,
+     "forme": "parole",
+     "texte": "Prête ?",
+     "police": 5,
+     "queue": {
+      "x": 97.4,
+      "y": 63.6
+     }
+    },
+    {
+     "id": "f6",
+     "type": "fond",
+     "case": "c2",
+     "decor": "montagne"
+    },
+    {
+     "id": "p7",
+     "type": "personnage",
+     "case": "c2",
+     "x": 146.9,
+     "y": 37.2,
+     "w": 51.8,
+     "h": 82.8,
+     "persoId": "lila",
+     "expression": "neutre"
+    },
+    {
+     "id": "f8",
+     "type": "fond",
+     "case": "c3",
+     "decor": "montagne"
+    },
+    {
+     "id": "o9",
+     "type": "onomatopee",
+     "case": "c3",
+     "x": 221.5,
+     "y": 33,
+     "w": 58.2,
+     "h": 36.8,
+     "texte": "GO !",
+     "style": "boum",
+     "couleur": "#e8536a"
+    },
+    {
+     "id": "f10",
+     "type": "fond",
+     "case": "c4",
+     "decor": "montagne"
+    },
+    {
+     "id": "p11",
+     "type": "personnage",
+     "case": "c4",
+     "x": 64.9,
+     "y": 151,
+     "w": 28.8,
+     "h": 46,
+     "persoId": "tom",
+     "expression": "surpris"
+    },
+    {
+     "id": "p12",
+     "type": "personnage",
+     "case": "c4",
+     "x": 160.2,
+     "y": 128,
+     "w": 43.1,
+     "h": 69,
+     "persoId": "lila",
+     "expression": "joyeux"
+    },
+    {
+     "id": "o13",
+     "type": "onomatopee",
+     "case": "c4",
+     "x": 209.4,
+     "y": 118,
+     "w": 72,
+     "h": 27.6,
+     "texte": "FIIIOUUU",
+     "style": "boum",
+     "couleur": "#2f86c4"
+    },
+    {
+     "id": "b14",
+     "type": "bulle",
+     "case": "c4",
+     "x": 93.1,
+     "y": 111.6,
+     "w": 105.3,
+     "h": 27.6,
+     "forme": "cri",
+     "texte": "Plus vite… PLUS VITE !",
+     "police": 5,
+     "queue": {
+      "x": 181.7,
+      "y": 142.2
+     }
+    }
+   ]
+  }
+ ]
+}

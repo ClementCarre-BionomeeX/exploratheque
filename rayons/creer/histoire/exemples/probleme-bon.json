@@ -1,0 +1,232 @@
+{
+ "format": "exploratheque-bd",
+ "version": 1,
+ "id": "bd-exemple-probleme-bon",
+ "titre": "Plume voit la mer (après)",
+ "auteur": "L'Exploratheque",
+ "licence": "CC BY-SA",
+ "source": "exemple:probleme-bon",
+ "personnages": [
+  {
+   "id": "plume",
+   "nom": "Plume",
+   "tete": "rond",
+   "peau": "#f4f4f4",
+   "yeux": "ronds",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "aucun",
+   "couleurCheveux": "#f4f4f4",
+   "oreilles": "lapin",
+   "corps": "moyen",
+   "habits": "salopette",
+   "couleurHabits": "#5bbf5f",
+   "couleurBas": "#3a3a52",
+   "accessoire": "aucun"
+  },
+  {
+   "id": "mamie",
+   "nom": "Mamie Jo",
+   "tete": "rond",
+   "peau": "#ffe0c4",
+   "yeux": "points",
+   "couleurYeux": "#2f86c4",
+   "expression": "joyeux",
+   "cheveux": "chignon",
+   "couleurCheveux": "#f2f2f2",
+   "oreilles": "aucune",
+   "corps": "rond",
+   "habits": "pull",
+   "couleurHabits": "#2f86c4",
+   "couleurBas": "#3a3a52",
+   "accessoire": "lunettes"
+  }
+ ],
+ "pages": [
+  {
+   "id": "pg1",
+   "orientation": "paysage",
+   "cases": [
+    {
+     "id": "c1",
+     "x": 10,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c2",
+     "x": 80.5,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c3",
+     "x": 151,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c4",
+     "x": 221.5,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    }
+   ],
+   "elements": [
+    {
+     "id": "f1",
+     "type": "fond",
+     "case": "c1",
+     "decor": "maison"
+    },
+    {
+     "id": "p2",
+     "type": "personnage",
+     "case": "c1",
+     "x": 12.4,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "plume"
+    },
+    {
+     "id": "p3",
+     "type": "personnage",
+     "case": "c1",
+     "x": 39.9,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "mamie",
+     "miroir": true
+    },
+    {
+     "id": "b4",
+     "type": "bulle",
+     "case": "c1",
+     "x": 12.6,
+     "y": 14.6,
+     "w": 45.8,
+     "h": 23.9,
+     "forme": "parole",
+     "texte": "Un jour, je verrai la mer, Mamie !",
+     "police": 5,
+     "queue": {
+      "x": 29.7,
+      "y": 51.4
+     }
+    },
+    {
+     "id": "f5",
+     "type": "fond",
+     "case": "c2",
+     "decor": "ville"
+    },
+    {
+     "id": "p6",
+     "type": "personnage",
+     "case": "c2",
+     "x": 82.9,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "plume",
+     "expression": "surpris"
+    },
+    {
+     "id": "o7",
+     "type": "onomatopee",
+     "case": "c2",
+     "x": 113.3,
+     "y": 37.6,
+     "w": 29.5,
+     "h": 20.2,
+     "texte": "TCHOU !",
+     "style": "boum",
+     "couleur": "#e8536a"
+    },
+    {
+     "id": "b8",
+     "type": "bulle",
+     "case": "c2",
+     "x": 83.1,
+     "y": 13.7,
+     "w": 39.3,
+     "h": 23.9,
+     "forme": "cri",
+     "texte": "Attends ! Le train !",
+     "police": 5,
+     "queue": {
+      "x": 100.2,
+      "y": 51.4
+     }
+    },
+    {
+     "id": "f9",
+     "type": "fond",
+     "case": "c3",
+     "decor": "foret"
+    },
+    {
+     "id": "r10",
+     "type": "recitatif",
+     "case": "c3",
+     "x": 153,
+     "y": 12,
+     "w": 61.5,
+     "h": 17.8,
+     "texte": "Alors elle partit à pied, toute la journée.",
+     "police": 4.6
+    },
+    {
+     "id": "p11",
+     "type": "personnage",
+     "case": "c3",
+     "x": 169.4,
+     "y": 54,
+     "w": 28.8,
+     "h": 46,
+     "persoId": "plume",
+     "expression": "neutre"
+    },
+    {
+     "id": "f12",
+     "type": "fond",
+     "case": "c4",
+     "decor": "mer"
+    },
+    {
+     "id": "p13",
+     "type": "personnage",
+     "case": "c4",
+     "x": 230.5,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "plume",
+     "expression": "joyeux"
+    },
+    {
+     "id": "b14",
+     "type": "bulle",
+     "case": "c4",
+     "x": 224.1,
+     "y": 15.5,
+     "w": 49.1,
+     "h": 23.9,
+     "forme": "parole",
+     "texte": "J'ai réussi… toute seule !",
+     "police": 5,
+     "queue": {
+      "x": 247.7,
+      "y": 51.4
+     }
+    }
+   ]
+  }
+ ]
+}
