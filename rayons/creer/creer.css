@@ -153,3 +153,143 @@ body.rayon-creer .texte { font-size: 1.12em; line-height: 1.55; }
   .feuille-bd svg { display: block; width: 210mm; height: 296mm; }
   .feuille-bd.paysage svg { width: 297mm; height: 209mm; }
 }
+/* ===================== DROITS (planche ©️ « Ce que je crée m'appartient ») — rayons/creer/droits/ ===================== */
+.appli-droits .corps-droits { display: flex; flex-direction: column; gap: .7em; }
+.info-droits { margin-top: .7em; padding: .5em .8em; border-radius: 10px; background: var(--accent-doux); border-left: 5px solid var(--accent); }
+.info-droits:empty { display: none; }
+.info-droits.bon { background: var(--bon-doux); border-color: var(--bon); }
+.info-droits.attention { background: var(--attention-doux); border-color: var(--attention); }
+.note-source { display: block; margin-top: .8em; color: var(--encre-douce); font-size: .8em; }
+.petit-texte { font-size: .88em; color: var(--encre-douce); }
+.source-droits { font-style: italic; }
+.loi-repli { background: #f6f1e4; border: 1.5px solid var(--trait); border-radius: 10px; padding: .3em .8em; font-size: .92rem; }
+.loi-repli summary { cursor: pointer; font-weight: 800; color: var(--bois-fonce); min-height: 40px; display: flex; align-items: center; }
+blockquote.loi-droits { margin: .5em 0; padding: .3em .7em; border-left: 4px solid #3a6aa0; background: #fff; font-family: Georgia, serif; }
+blockquote.loi-droits cite { display: block; font-family: var(--police-texte); font-style: normal; font-size: .82em; color: var(--encre-douce); margin-top: .2em; }
+.grille-droits { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6em; }
+.grille-droits.large { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.carte-oeuvre, .carte-moral { display: flex; flex-direction: column; align-items: center; gap: .3em; min-height: 120px; padding: .6em; text-align: center; font-weight: 700; }
+.carte-oeuvre .icone, .carte-moral .icone, .famille-droits .icone { font-size: 2.2em; line-height: 1; }
+.carte-oeuvre .verdict { font-size: .9em; color: var(--encre-douce); }
+.carte-oeuvre.oui { background: var(--bon-doux); border-color: var(--bon); }
+.carte-oeuvre.non { background: var(--attention-doux); border-color: var(--attention); }
+.carte-moral .dos-carte { display: none; font-weight: 600; font-size: .92em; }
+.carte-moral.retournee { background: #eaf1fb; border-color: #3a6aa0; }
+.carte-moral.retournee .dos-carte { display: block; }
+.deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: .7em; }
+@media (max-width: 640px) { .deux-colonnes { grid-template-columns: 1fr; } }
+.famille-droits { display: flex; flex-direction: column; align-items: center; gap: .3em; padding: .8em; text-align: center; min-height: 150px; }
+.famille-droits.moral { background: #fdeef3; border-color: #b0476f; }
+.famille-droits.patrimonial { background: #eef4fb; border-color: #3a6aa0; }
+.famille-droits ul { display: none; text-align: left; font-weight: 600; margin: .3em 0 0; }
+.famille-droits.ouverte ul { display: block; }
+.famille-droits small { font-weight: 600; color: var(--encre-douce); }
+.toile-cadre { display: flex; flex-direction: column; gap: .4em; align-items: flex-start; }
+.toile-droits { width: 100%; max-width: 480px; height: auto; border: 3px solid var(--bois-fonce); border-radius: 10px; background: #fff; touch-action: none; cursor: crosshair; }
+.palette-droits .pastille-couleur { width: 48px; height: 48px; min-height: 48px; border-radius: 50%; padding: 0; }
+.palette-droits .pastille-couleur[aria-pressed="true"] { outline: 4px solid var(--accent); outline-offset: 2px; }
+.toile-tampon { position: relative; max-width: 480px; }
+.tampon-droits { position: absolute; top: 12px; right: 12px; transform: rotate(-12deg); font-family: var(--police-titre); font-weight: 800; font-size: 1.5rem;
+  color: #b0476f; border: 4px solid #b0476f; border-radius: 10px; padding: .1em .5em; background: rgba(255,255,255,.85); pointer-events: none; }
+.liste-usages { display: flex; flex-direction: column; gap: .5em; }
+.usage-droits { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .4em .6em; }
+.usage-droits.fait { border-color: var(--bon); }
+.usage-droits > p { margin: .1em 0 .4em; font-weight: 700; }
+.reponses-droits { display: flex; flex-wrap: wrap; gap: .4em; }
+.reponses-droits .reponse { min-height: 48px; }
+.reponse.juste { background: var(--bon-doux); border-color: var(--bon); box-shadow: 0 2px 0 var(--bon); }
+.reponse.faux { background: var(--erreur-doux); border-color: var(--erreur); box-shadow: 0 2px 0 var(--erreur); }
+.gros-bouton { min-height: 52px; font-size: 1.05em; }
+.frise-droits { position: relative; display: flex; flex-direction: column; gap: 4px; padding-top: 24px; }
+.regle-frise { position: absolute; top: 0; left: 150px; right: 0; height: 100%; pointer-events: none; }
+.regle-frise span { position: absolute; top: 0; transform: translateX(-50%); font-size: .75rem; color: var(--encre-douce); }
+.regle-frise span::after { content: ""; position: absolute; left: 50%; top: 18px; height: 1000px; border-left: 1px dashed var(--trait); }
+.regle-frise .aujourdhui { position: absolute; top: 0; height: 100%; border-right: 3px solid var(--erreur); font-size: .72rem; color: var(--erreur); padding-right: 3px; white-space: nowrap; transform: translateX(-100%); text-align: right; background: linear-gradient(#fffdf7, #fffdf7) top / 100% 16px no-repeat; }
+.frise-auteur { display: flex; align-items: center; gap: 0; padding: 0; min-height: 40px; background: transparent; box-shadow: none; border: 2px solid transparent; }
+.frise-auteur.choisi { border-color: var(--accent); background: var(--accent-doux); }
+.nom-frise { width: 150px; flex: none; font-size: .85rem; text-align: left; padding-left: .3em; }
+.barre-frise { position: relative; flex: 1; height: 22px; }
+.barre-frise i { position: absolute; top: 3px; height: 16px; border-radius: 4px; }
+.barre-frise .vie, .legende-frise .l-vie::before { background: #3a6aa0; }
+.barre-frise .protege, .legende-frise .l-protege::before { background: #e0a030; }
+.barre-frise .libre, .legende-frise .l-libre::before { background: #7cc48f; }
+.legende-frise { display: flex; flex-wrap: wrap; gap: 1em; font-size: .85rem; }
+.legende-frise span::before { content: ""; display: inline-block; width: 1.4em; height: .9em; border-radius: 3px; margin-right: .3em; vertical-align: middle; }
+.feuille-mamie { display: flex; align-items: center; gap: .8em; }
+.icone-geante { font-size: 3rem; }
+.champ-droits { font-size: 1.05em; min-height: 48px; flex: 1 1 200px; }
+.champs-signer { align-items: stretch; }
+.certificat-droits { max-width: 420px; background: #fffaf0; border-radius: 12px; padding: 10px; box-shadow: var(--ombre); }
+.certificat-bord { border: 4px double #b0476f; border-radius: 8px; padding: .6em 1em; text-align: center; }
+.certificat-bord img { width: 100%; max-width: 320px; border: 1px solid var(--trait); border-radius: 6px; }
+.certificat-haut { font-family: var(--police-titre); font-weight: 800; font-size: 1.4rem; color: #b0476f; margin: .1em 0; }
+.certificat-titre { font-family: var(--police-titre); font-size: 1.25rem; font-weight: 800; margin: .2em 0; }
+.certificat-note { font-size: .78rem; color: var(--encre-douce); }
+#impression-droits { display: none; }
+@media print {
+  body.imprime-droits > *:not(#impression-droits) { display: none !important; }
+  body.imprime-droits { display: block !important; height: auto !important; overflow: visible !important; background: #fff !important; }
+  body.imprime-droits #impression-droits { display: block; }
+  body.imprime-droits #impression-droits .cache { display: block !important; }
+}
+/* droits : livre « Ce qu'on peut faire » */
+.dessin-droits { display: block; width: 100%; height: auto; border-radius: 8px; }
+.original-droits { max-width: 360px; border: 3px solid var(--bois-fonce); border-radius: 12px; overflow: hidden; }
+.pastille-cat { display: inline-flex; align-items: center; min-height: 40px; padding: .2em .8em; border-radius: 20px; font-weight: 800; border: 2px solid; }
+.pastille-cat.cat-ok, .reponse.cat-ok { border-color: var(--bon); }
+.pastille-cat.cat-demander, .reponse.cat-demander { border-color: var(--attention); }
+.pastille-cat.cat-non, .reponse.cat-non { border-color: var(--erreur); }
+.dessin-modele { margin: 0; max-width: 260px; text-align: center; font-weight: 700; font-size: .9em; }
+.dessin-modele > div { border: 3px solid var(--bois-fonce); border-radius: 10px; overflow: hidden; }
+.dessin-modele.barre > div { border-color: var(--erreur); }
+.grille-dessins { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6em; }
+.carte-dessin { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .4em; }
+.carte-dessin.fait { border-color: var(--bon); background: var(--bon-doux); }
+.carte-dessin > p { margin: .3em 0; font-size: .92em; }
+.liste-exceptions { display: flex; flex-direction: column; gap: .5em; }
+.exception-droits { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .3em .7em; }
+.exception-droits[open] { border-color: #3a6aa0; }
+.exception-droits summary { display: flex; align-items: center; gap: .5em; min-height: 48px; cursor: pointer; font-size: 1.05em; }
+.exception-droits summary .icone { font-size: 1.6em; }
+.exception-droits .condition { background: var(--attention-doux); border-radius: 8px; padding: .3em .6em; }
+.histoire-sacha { background: #fffaf0; border: 2px dashed var(--bois-clair); border-radius: 10px; padding: .5em .8em; font-family: Georgia, serif; }
+.histoire-sacha p { margin: .3em 0 0; }
+.reponse[aria-pressed="true"] { background: var(--accent-doux); border-color: var(--accent); box-shadow: 0 2px 0 var(--accent); }
+.resultat-citation.bon { border-color: var(--bon); background: var(--bon-doux); }
+.resultat-citation.attention { border-color: var(--attention); background: var(--attention-doux); }
+.usage-droits .pourquoi { margin: .4em 0 .1em; padding: .3em .6em; background: var(--bon-doux); border-radius: 8px; font-size: .95em; }
+.faux-site { max-width: 520px; border: 2px solid #9aa4b4; border-radius: 10px; overflow: hidden; background: #fff; }
+.barre-site { background: #e9edf3; padding: .3em .7em; font-size: .9em; color: #44506a; }
+.faux-site img { display: block; width: 100%; max-height: 300px; object-fit: cover; }
+.credit-photo { padding: .3em .6em; margin: 0; font-size: .95em; }
+.zone-credit { min-height: 44px; padding: .1em .5em; margin: .15em 0; font-weight: 600; border-style: dashed; box-shadow: none; }
+.zone-credit.trouve { background: #fff3a8; border-style: solid; border-color: var(--attention); }
+/* droits : livre « Les licences » */
+.spectre-droits { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: linear-gradient(90deg, #5e3a1f, #8a3a3a, #2f6db5, #2f7d5b, #2e8b57); padding: 6px; border-radius: 12px; }
+.cran-spectre { display: flex; flex-direction: column; align-items: center; gap: .2em; padding: .4em .2em; min-height: 84px; color: var(--c); font-size: .85em; }
+.cran-spectre small { font-weight: 800; color: var(--encre); line-height: 1.15; }
+.badge-mini { max-width: 260px; }
+.badge-mini svg { display: block; width: 100%; height: auto; }
+.brique-cc .picto { line-height: 0; }
+.defile-tableau { overflow-x: auto; }
+.tableau-licences { border-collapse: collapse; width: 100%; background: #fff; font-size: .92em; }
+.tableau-licences th, .tableau-licences td { border: 1px solid var(--trait); padding: .35em .4em; text-align: center; }
+.tableau-licences thead th { background: #eef4fb; font-size: .85em; }
+.tableau-licences tbody th { text-align: left; white-space: nowrap; }
+.tableau-licences tbody tr { cursor: pointer; height: 48px; }
+.tableau-licences tbody tr.choisie { outline: 3px solid var(--accent); background: var(--accent-doux); }
+.pictos-ligne svg { vertical-align: middle; color: #284f7a; }
+.chaine-droits { display: flex; flex-wrap: wrap; gap: .5em; align-items: stretch; }
+.maillon { position: relative; display: flex; flex-direction: column; min-width: 110px; padding: .4em .6em; border: 3px solid var(--c); border-radius: 12px; background: #fff; }
+.maillon + .maillon::before { content: "➜"; position: absolute; left: -.85em; top: 40%; color: var(--encre-douce); }
+.maillon small { font-weight: 800; color: var(--c); }
+.remix-choix label { display: flex; flex-direction: column; font-weight: 700; gap: .2em; }
+.choix-remix { min-height: 48px; font-size: 1.05em; }
+.remix-choix .plus { font-size: 2rem; font-weight: 800; }
+.resultat-remix.bon { border-color: var(--bon); background: var(--bon-doux); }
+.resultat-remix.attention { border-color: var(--attention); background: var(--attention-doux); }
+.frise-jours { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5em; }
+.frise-jours li { display: flex; flex-direction: column; gap: .2em; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .5em; }
+.frise-jours .icone { font-size: 1.8em; }
+.code-entete pre { background: #2b2620; color: #f6e7c8; padding: .5em .7em; border-radius: 8px; overflow-x: auto; font-family: var(--police-code); }
+.exemple-licence .bouton { min-height: 48px; padding: .2em .8em; }
