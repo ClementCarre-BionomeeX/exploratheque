@@ -46,6 +46,9 @@ const fleche = (x1, y1, x2, y2) => {
   const g = (d) => `${f(x2 - p * Math.cos(a + d))},${f(y2 - p * Math.sin(a + d))}`;
   return trait(x1, y1, x2, y2, ' stroke-width="1.6"') + `<polygon points="${f(x2)},${f(y2)} ${g(0.5)} ${g(-0.5)}" fill="currentColor"/>`;
 };
+// + et − dessinés en traits (et pas en lettres) : ils restent lisibles quand la pièce est tournée
+const plus = (x, y, c) => `<path d="M${f(x - 4)},${f(y)} h8 M${f(x)},${f(y - 4)} v8" stroke="${c}" stroke-width="2.2" fill="none"/>`;
+const moins = (x, y, c) => `<path d="M${f(x - 4)},${f(y)} h8" stroke="${c}" stroke-width="2.2" fill="none"/>`;
 const lueur = (cx, cy, r, couleur, k) => (k > 0.02 ? `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="${couleur}" opacity="${f(Math.min(0.85, 0.15 + 0.7 * k))}" stroke="none" class="lueur"/>` : '');
 
 /** Le symbole (vue schéma), en texte SVG */
@@ -57,8 +60,7 @@ export function symbole(nom, o = {}) {
     case 'pile': { // trait long fin = +, trait court épais = −
       const a = m - 5, b = m + 5;
       c = pattes(L, a, b) + trait(a, -14, a, 14) + `<line x1="${f(b)}" y1="-7" x2="${f(b)}" y2="7" stroke="currentColor" stroke-width="5"/>`
-        + `<text x="${f(a - 8)}" y="-9" font-size="12" font-weight="800" text-anchor="middle" fill="currentColor">+</text>`
-        + `<text x="${f(b + 8)}" y="-9" font-size="12" font-weight="800" text-anchor="middle" fill="currentColor">−</text>`;
+        + plus(a - 9, -11, 'currentColor') + moins(b + 9, -11, 'currentColor');
       break;
     }
     case 'resistance': case 'potentiometre': case 'photoresistance': case 'fusible': {
@@ -147,7 +149,7 @@ export function dessin(nom, o = {}) {
       c = fil(0, m - 22) + fil(m + 22, L)
         + `<rect x="${f(m - 20)}" y="-11" width="40" height="22" rx="4" fill="#2c2c2c"/><rect x="${f(m - 20)}" y="-11" width="14" height="22" rx="4" fill="#d9a520"/>`
         + `<rect x="${f(m - 24)}" y="-4" width="5" height="8" rx="1.5" fill="#bbb"/>`
-        + `<text x="${f(m - 13)}" y="4" font-size="11" font-weight="800" text-anchor="middle" fill="#2c2c2c">+</text><text x="${f(m + 9)}" y="4" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">−</text>`;
+        + plus(m - 13, 0, '#2c2c2c') + moins(m + 9, 0, '#fff');
       break;
     case 'resistance': {
       const an = o.anneaux || [1, 0, 2];

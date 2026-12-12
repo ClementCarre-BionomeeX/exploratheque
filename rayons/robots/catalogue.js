@@ -8,7 +8,7 @@ export default {
   planches: [
     { titre: '⚡ L\'électricité', livres: [
       { id: 'electricite', titre: 'C\'est quoi, l\'électricité ?', couleur: '#b07a12', icone: '⚡' },
-      { id: 'circuit', titre: 'Le circuit qui fait le tour', couleur: '#9a6a10', bientot: true },
+      { id: 'circuit', titre: 'Le circuit qui fait le tour', couleur: '#9a6a10' },
       { id: 'tension-courant', titre: 'Pousser et couler : tension et courant', couleur: '#8a5a0a', bientot: true },
       { id: 'composants', titre: 'La boîte des composants', couleur: '#7a5a1a', bientot: true },
       { id: 'lire-schema', titre: 'Lire un schéma', couleur: '#6f501a', bientot: true },

@@ -23,6 +23,18 @@ async function gestes(p, id) {
     await p.click('.boite-pari-sci button[data-pari="4.5"]');
     if (!(await p.evaluate(() => 'empiler' in window.livre.reussites()))) e.push('empiler : 4,5 V refusé');
   }
+  if (id === 'circuit') {
+    await p.evaluate(() => localStorage.clear());
+    await aller(0);
+    await p.click('.zone-arete[data-arete="3,2|4,2"]', { force: true }); await p.waitForTimeout(200);
+    if (!(await p.evaluate(() => 'allumer' in window.livre.reussites()))) e.push('allumer : poser le fil manquant n\'allume pas la lampe');
+    await aller(3);
+    await p.click('.texte button[data-action=court]'); await p.waitForTimeout(200);
+    if (!(await p.$('.info-bac.alerte'))) e.push('court-circuit : pas d\'alerte');
+    await aller(6);
+    for (let k = 0; k < 3; k++) { await p.click('.zone-point[data-point="1,1"]', { force: true }); await p.waitForTimeout(100); }
+    if (!(await p.evaluate(() => 'va-et-vient' in window.livre.reussites()))) e.push('va-et-vient : basculer l\'inverseur 3 fois ne réussit pas');
+  }
   return e;
 }
 

@@ -10,7 +10,7 @@
 .reglage-bac { min-height: 1.6em; font-size: .92em; color: var(--encre-douce); }
 .reglage-bac select { min-height: 36px; }
 .cadre-bac { background: #fffdf6; border: 2px solid var(--trait); border-radius: var(--rayon); padding: 4px; }
-.bac-circuits { width: 100%; height: auto; max-height: 62vh; display: block; touch-action: manipulation; color: #2b2620; user-select: none; -webkit-user-select: none; }
+.bac-circuits { width: 100%; height: auto; max-height: 54vh; display: block; touch-action: manipulation; color: #2b2620; user-select: none; -webkit-user-select: none; }
 .point-bac { fill: #c9b994; }
 .zone-arete { fill: transparent; cursor: pointer; }
 .zone-arete:hover { fill: rgba(47, 109, 181, .10); }
