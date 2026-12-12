@@ -91,4 +91,10 @@ button.appuye { background: #1d4c85; }
 .aimant-disque { fill: #c9ccd2; stroke: #555; stroke-width: 2; }
 .fil-cuivre { fill: none; stroke: #c27a2e; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .homopolaire-dessin { max-width: 420px; }
+.defile-rob { overflow-x: auto; max-width: 100%; }
+.comparer-rob th, .comparer-rob td { text-align: left; vertical-align: top; }
+.boite-carte { fill: #dbe8f7; stroke: var(--accent); stroke-width: 2.5; }
+.boite-pilote { fill: #fdeccc; stroke: var(--attention); stroke-width: 2.5; }
+.fil-rob.fin-rob { stroke-width: 2; }
+.fil-rob.gros-rob { stroke-width: 6; }
 /* ===== Planches MOTEURS — fin ===== */

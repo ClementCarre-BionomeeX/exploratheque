@@ -153,3 +153,9 @@ export function toursApres(secondes, avecCollecteur, depart = 0.3) {
   for (let k = 0; k < secondes * 60; k++) e = pasRotor(e, { avecCollecteur });
   return e.angle / (2 * Math.PI);
 }
+
+// ---------------------------------------------------------------- Engrenages à imprimer
+// Le module m (source : m = p ÷ π, p = pas circulaire = π × diamètre ÷ nombre de dents) donne : diamètre primitif = m × dents.
+export const diametrePrimitif = (module, dents) => module * dents;
+/** Distance entre les deux axes de deux roues qui s'engrènent (mm) */
+export const entraxe = (module, dentsA, dentsB) => (module * (dentsA + dentsB)) / 2;

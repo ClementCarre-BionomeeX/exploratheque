@@ -39,7 +39,7 @@ export default {
       { id: 'fabriquer-led', titre: 'Allumer une LED', couleur: '#8a4a2a' },
       { id: 'fabriquer-electroaimant', titre: 'Fabriquer un électroaimant', couleur: '#7a4a3a' },
       { id: 'moteur-simple', titre: 'Le moteur le plus simple du monde', couleur: '#6a3a2a' },
-      { id: 'aller-plus-loin', titre: 'Pour aller plus loin', couleur: '#5a3a2a', bientot: true },
+      { id: 'aller-plus-loin', titre: 'Pour aller plus loin', couleur: '#5a3a2a' },
     ] },
   ],
 };
