@@ -45,7 +45,8 @@ export function normaliserPerso(p = {}) {
   return r;
 }
 
-const L = 'stroke="#2b2620" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+const trace = (w = 2.2) => `stroke="#2b2620" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const L = trace();
 const fonce = (hex, f = 0.75) => {
   let h = hex.replace('#', ''); if (h.length === 3) h = h.split('').map((c) => c + c).join('');
   const n = parseInt(h, 16);
@@ -86,13 +87,13 @@ function cheveuxAvant(c, col) {
 function yeux(type, couleur, expr) {
   const ex = 11, ey = CY - 2;
   const unOeil = (x) => {
-    if (expr === 'joyeux' && type !== 'grands') return `<path d="M${x - 5} ${ey + 1} Q${x} ${ey - 5} ${x + 5} ${ey + 1}" fill="none" ${L} stroke-width="2.6"/>`;
+    if (expr === 'joyeux' && type !== 'grands') return `<path d="M${x - 5} ${ey + 1} Q${x} ${ey - 5} ${x + 5} ${ey + 1}" fill="none" ${trace(2.6)}/>`;
     const grand = type === 'grands' || expr === 'surpris' || expr === 'peur';
     if (type === 'points' && !grand) return `<circle cx="${x}" cy="${ey}" r="2.6" fill="#2b2620"/>`;
     const r = grand ? 7 : type === 'amande' ? 5 : 5.5;
     const ry = type === 'amande' && !grand ? 3.6 : r;
     const pup = expr === 'peur' ? 1.8 : grand ? 3.6 : 3;
-    return `<ellipse cx="${x}" cy="${ey}" rx="${r}" ry="${ry}" fill="#fff" ${L} stroke-width="1.6"/><circle cx="${x + 0.6}" cy="${ey + 0.4}" r="${pup}" fill="${couleur}"/><circle cx="${x + 1.6}" cy="${ey - 1.2}" r="1.1" fill="#fff"/>`;
+    return `<ellipse cx="${x}" cy="${ey}" rx="${r}" ry="${ry}" fill="#fff" ${trace(1.6)}/><circle cx="${x + 0.6}" cy="${ey + 0.4}" r="${pup}" fill="${couleur}"/><circle cx="${x + 1.6}" cy="${ey - 1.2}" r="1.1" fill="#fff"/>`;
   };
   return unOeil(CX - ex) + unOeil(CX + ex);
 }
@@ -107,11 +108,11 @@ function sourcils(expr, col) {
 
 function bouche(expr) {
   const y = CY + 12;
-  if (expr === 'joyeux') return `<path d="M40 ${y - 2} Q50 ${y + 12} 60 ${y - 2} Z" fill="#a8323a" ${L} stroke-width="1.8"/><path d="M44 ${y + 3} Q50 ${y + 8} 56 ${y + 3}" fill="#f07a8a"/>`;
+  if (expr === 'joyeux') return `<path d="M40 ${y - 2} Q50 ${y + 12} 60 ${y - 2} Z" fill="#a8323a" ${trace(1.8)}/><path d="M44 ${y + 3} Q50 ${y + 8} 56 ${y + 3}" fill="#f07a8a"/>`;
   if (expr === 'triste') return `<path d="M41 ${y + 5} Q50 ${y - 4} 59 ${y + 5}" fill="none" ${L}/>`;
-  if (expr === 'surpris') return `<ellipse cx="50" cy="${y + 2}" rx="5" ry="7" fill="#a8323a" ${L} stroke-width="1.8"/>`;
-  if (expr === 'fache') return `<path d="M40 ${y + 4} Q50 ${y - 3} 60 ${y + 4} Z" fill="#a8323a" ${L} stroke-width="1.8"/><path d="M42 ${y + 2} h16" stroke="#fff" stroke-width="2"/>`;
-  if (expr === 'peur') return `<path d="M40 ${y + 3} l4 -3 l4 3 l4 -3 l4 3 l4 -3" fill="none" ${L} stroke-width="2"/>`;
+  if (expr === 'surpris') return `<ellipse cx="50" cy="${y + 2}" rx="5" ry="7" fill="#a8323a" ${trace(1.8)}/>`;
+  if (expr === 'fache') return `<path d="M40 ${y + 4} Q50 ${y - 3} 60 ${y + 4} Z" fill="#a8323a" ${trace(1.8)}/><path d="M42 ${y + 2} h16" stroke="#fff" stroke-width="2"/>`;
+  if (expr === 'peur') return `<path d="M40 ${y + 3} l4 -3 l4 3 l4 -3 l4 3 l4 -3" fill="none" ${trace(2)}/>`;
   return `<path d="M43 ${y + 1} Q50 ${y + 4} 57 ${y + 1}" fill="none" ${L}/>`;
 }
 
@@ -132,19 +133,19 @@ function corps(p) {
     const x = side < 0 ? g : d, mx = x + side * 10;
     return `<path d="M${x} ${haut + 6} Q${mx} ${haut + 22} ${mx - side * 2} ${taille - 4}" fill="none" stroke="#2b2620" stroke-width="10" stroke-linecap="round"/>
 <path d="M${x} ${haut + 6} Q${mx} ${haut + 22} ${mx - side * 2} ${taille - 4}" fill="none" stroke="${p.habits === 'tshirt' || p.habits === 'robe' ? peau : h}" stroke-width="6.5" stroke-linecap="round"/>
-<circle cx="${mx - side * 2}" cy="${taille - 2}" r="5" fill="${peau}" ${L} stroke-width="1.8"/>`;
+<circle cx="${mx - side * 2}" cy="${taille - 2}" r="5" fill="${peau}" ${trace(1.8)}/>`;
   };
-  const jambes = `<rect x="${CX - 12}" y="${taille}" width="9" height="${bas - taille - 4}" fill="${p.habits === 'robe' ? peau : b}" ${L} stroke-width="1.8"/>
-<rect x="${CX + 3}" y="${taille}" width="9" height="${bas - taille - 4}" fill="${p.habits === 'robe' ? peau : b}" ${L} stroke-width="1.8"/>
-<ellipse cx="${CX - 9}" cy="${bas - 2}" rx="9" ry="4.5" fill="#3a2a1a" ${L} stroke-width="1.6"/><ellipse cx="${CX + 9}" cy="${bas - 2}" rx="9" ry="4.5" fill="#3a2a1a" ${L} stroke-width="1.6"/>`;
+  const jambes = `<rect x="${CX - 12}" y="${taille}" width="9" height="${bas - taille - 4}" fill="${p.habits === 'robe' ? peau : b}" ${trace(1.8)}/>
+<rect x="${CX + 3}" y="${taille}" width="9" height="${bas - taille - 4}" fill="${p.habits === 'robe' ? peau : b}" ${trace(1.8)}/>
+<ellipse cx="${CX - 9}" cy="${bas - 2}" rx="9" ry="4.5" fill="#3a2a1a" ${trace(1.6)}/><ellipse cx="${CX + 9}" cy="${bas - 2}" rx="9" ry="4.5" fill="#3a2a1a" ${trace(1.6)}/>`;
   let tronc;
   if (p.habits === 'robe') tronc = `<path d="M${g + 2} ${haut} Q${CX} ${haut - 6} ${d - 2} ${haut} L${d + 10} ${taille + 14} Q${CX} ${taille + 20} ${g - 10} ${taille + 14} Z" fill="${h}" ${L}/><path d="M${g + 4} ${taille - 18} H${d - 4}" stroke="${fonce(h)}" stroke-width="3"/>`;
   else if (p.habits === 'salopette') tronc = `<path d="M${g} ${haut + 4} Q${CX} ${haut - 6} ${d} ${haut + 4} L${d} ${taille + 2} H${g} Z" fill="#fff8ea" ${L}/><path d="M${g + 3} ${haut + 22} H${d - 3} V${taille + 4} H${g + 3} Z" fill="${h}" ${L}/><path d="M${g + 4} ${haut + 2} L${g + 7} ${haut + 22} M${d - 4} ${haut + 2} L${d - 7} ${haut + 22}" stroke="${h}" stroke-width="4"/><rect x="${CX - 6}" y="${haut + 28}" width="12" height="9" fill="${fonce(h)}" rx="2"/>`;
   else if (p.habits === 'pull') tronc = `<path d="M${g} ${haut + 4} Q${CX} ${haut - 6} ${d} ${haut + 4} L${d} ${taille + 2} H${g} Z" fill="${h}" ${L}/>${[0, 1, 2].map((i) => `<rect x="${g + 1}" y="${haut + 12 + i * 12}" width="${2 * larg - 2}" height="5" fill="#fff8ea" opacity=".85"/>`).join('')}`;
   else tronc = `<path d="M${g} ${haut + 4} Q${CX} ${haut - 6} ${d} ${haut + 4} L${d} ${taille + 2} H${g} Z" fill="${h}" ${L}/>`;
   const cape = p.habits === 'cape' ? `<path d="M${g + 2} ${haut} L${g - 14} ${bas - 6} Q${CX} ${bas + 2} ${d + 14} ${bas - 6} L${d - 2} ${haut} Z" fill="${fonce(h, 0.85)}" ${L}/>` : '';
-  if (p.habits === 'cape') tronc = `<path d="M${g} ${haut + 4} Q${CX} ${haut - 6} ${d} ${haut + 4} L${d} ${taille + 2} H${g} Z" fill="#fff8ea" ${L}/><circle cx="${CX}" cy="${haut + 4}" r="4" fill="#ffd84a" ${L} stroke-width="1.5"/>`;
-  return { arriere: cape, avant: jambes + bras(-1) + bras(1) + tronc + `<rect x="${CX - 5}" y="${haut - 6}" width="10" height="8" fill="${peau}" ${L} stroke-width="1.6"/>` };
+  if (p.habits === 'cape') tronc = `<path d="M${g} ${haut + 4} Q${CX} ${haut - 6} ${d} ${haut + 4} L${d} ${taille + 2} H${g} Z" fill="#fff8ea" ${L}/><circle cx="${CX}" cy="${haut + 4}" r="4" fill="#ffd84a" ${trace(1.5)}/>`;
+  return { arriere: cape, avant: jambes + bras(-1) + bras(1) + tronc + `<rect x="${CX - 5}" y="${haut - 6}" width="10" height="8" fill="${peau}" ${trace(1.6)}/>` };
 }
 
 function accessoire(a) {

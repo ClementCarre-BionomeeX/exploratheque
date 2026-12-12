@@ -1,0 +1,1010 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// L'atelier de bande dessinée : une feuille A4 à l'écran, on dessine au doigt ou au stylet,
+// on trace des cases, on pose des décors, des personnages, des bulles… Tout est gardé dans l'appareil.
+//   const atelier = await creerAtelier(zone, livre);
+//   atelier.choisirOutil('bulle'); atelier.doc; atelier.nouvelleBD({ orientation: 'paysage', modele: 3 });
+import { el } from '../../../commun/outils.js';
+import {
+  A4, MODELES, casesModele, nouvelId, nouvellePage, nouveauDocument, normaliserDocument, svgPage,
+  boiteElement, boiteTrait, caseSous, decoderDoc, FORMES_BULLE,
+} from './format.js';
+import { DECORS, svgDecor } from './decors.js';
+import { AUTOCOLLANTS, svgAutocollant } from './autocollants.js';
+import { CHOIX_PERSO } from './personnage.js';
+import { ouvrirFabrique, vignettePerso } from './fabrique.js';
+import * as stock from './stockage.js';
+import { telechargerPNG, imprimer, preparerImpression } from './export.js';
+
+export const OUTILS = [
+  { id: 'main', icone: '👆', nom: 'Choisir' },
+  { id: 'crayon', icone: '✏️', nom: 'Crayon' },
+  { id: 'feutre', icone: '🖍️', nom: 'Feutre' },
+  { id: 'regle', icone: '📏', nom: 'Règle' },
+  { id: 'gomme', icone: '🧽', nom: 'Gomme' },
+  { id: 'case', icone: '⬜', nom: 'Case' },
+  { id: 'modele', icone: '▦', nom: 'Modèles' },
+  { id: 'decor', icone: '🏞️', nom: 'Décors' },
+  { id: 'personnage', icone: '🧑', nom: 'Héros' },
+  { id: 'bulle', icone: '💬', nom: 'Bulles' },
+  { id: 'recitatif', icone: '📜', nom: 'Récitatif' },
+  { id: 'onomatopee', icone: '💥', nom: 'Bruits' },
+  { id: 'autocollant', icone: '⭐', nom: 'Autocollants' },
+  { id: 'image', icone: '🖼️', nom: 'Image' },
+  { id: 'badge', icone: '🏷️', nom: 'Licence' },
+  { id: 'calques', icone: '🗂️', nom: 'Calques' },
+];
+const DESSIN = new Set(['crayon', 'feutre', 'regle', 'gomme']);
+const PALETTE = ['#2b2620', '#6b6052', '#ffffff', '#e8536a', '#f39c34', '#ffd84a', '#5bbf5f', '#2e8b57', '#5aa1d8', '#2f6db5', '#7d4fb3', '#f2a1c4', '#8a5a33', '#ffe0c4'];
+const EPAISSEURS = [{ v: 0.5, nom: 'Fin' }, { v: 1.2, nom: 'Moyen' }, { v: 2.5, nom: 'Épais' }, { v: 5, nom: 'Très épais' }];
+const MOTS_BRUIT = ['BOUM', 'PAF', 'ZZZ', 'SPLASH', 'CRAC', 'VROUM', 'DING', 'TOC TOC', 'ATCHOUM', 'MIAOU', 'OUAF', 'BZZZ', 'GLOUPS', 'POUF', 'HI HI', 'SNIF', 'CLAC', 'WOUAH'];
+const LICENCES = [
+  { id: '©', nom: '© Tous droits réservés' }, { id: 'CC BY', nom: 'CC BY' }, { id: 'CC BY-SA', nom: 'CC BY-SA' },
+  { id: 'CC BY-NC', nom: 'CC BY-NC' }, { id: 'CC BY-ND', nom: 'CC BY-ND' }, { id: 'CC BY-NC-SA', nom: 'CC BY-NC-SA' }, { id: 'CC0', nom: 'CC0 (domaine public)' },
+];
+const NOMS_TYPES = { fond: 'Décor', personnage: 'Personnage', bulle: 'Bulle', recitatif: 'Récitatif', onomatopee: 'Bruit', trait: 'Trait', image: 'Image', autocollant: 'Autocollant', badge: 'Licence' };
+const NOMS_FORMES = { parole: '💬 Parole', pensee: '💭 Pensée', cri: '🗯️ Cri', chuchote: '🤫 Chuchoté' };
+const NOMS_CALQUES = { fond: '🏞️ Fond (décors, images)', dessin: '✏️ Dessin (traits, personnages)', bulles: '💬 Bulles et textes' };
+const DECOUPE = new Set(['fond', 'personnage', 'image']); // découpés par leur case
+const TEXTE = new Set(['bulle', 'recitatif', 'onomatopee']);
+const MAX_HISTOIRE = 80;
+
+const copie = (o) => JSON.parse(JSON.stringify(o));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+export async function creerAtelier(zone, livre) {
+  const E = {
+    doc: null, page: 0, outil: 'crayon', couleur: '#2b2620', epaisseur: 1.2,
+    forme: 'parole', bruit: 'BOUM', couleurBruit: '#e8536a', styleBruit: 'boum', couleurRecit: '#fff3b0',
+    decor: 'foret', autocollant: 'etoile', persoChoisi: null, expression: 'joyeux', licence: 'CC BY-SA',
+    selection: null, selectionCase: null, images: new Map(), persosCommuns: [],
+    visibles: { fond: true, dessin: true, bulles: true }, verrous: { fond: false, dessin: false, bulles: false },
+    histoire: [], futur: [], stylet: false, zoom: 1,
+  };
+
+  // ------------------------------------------------------------------ Construction de l'interface
+  const racine = el('div', { class: 'bd-atelier' });
+  const titre = el('input', { type: 'text', class: 'bd-titre', maxlength: '120', placeholder: 'Titre de ma BD', 'aria-label': 'Titre de la BD' });
+  const auteur = el('input', { type: 'text', class: 'bd-auteur', maxlength: '80', placeholder: 'Auteur ou autrice', 'aria-label': 'Auteur' });
+  const btnAnnuler = el('button', { type: 'button', class: 'bd-annuler', title: 'Annuler (revenir en arrière)', onclick: () => annuler() }, '↶', el('span', {}, 'Annuler'));
+  const btnRefaire = el('button', { type: 'button', class: 'bd-refaire', title: 'Refaire', onclick: () => refaire() }, '↷', el('span', {}, 'Refaire'));
+  const etat = el('span', { class: 'bd-etat', 'aria-live': 'polite' }, '');
+  const haut = el('div', { class: 'bd-haut' },
+    el('button', { type: 'button', class: 'bd-mes', onclick: () => ouvrirMesBD() }, '📚', el('span', {}, 'Mes BD')),
+    el('label', { class: 'bd-champ' }, el('span', {}, 'Titre'), titre),
+    el('label', { class: 'bd-champ' }, el('span', {}, 'Par'), auteur),
+    btnAnnuler, btnRefaire,
+    el('button', { type: 'button', class: 'bd-png', title: 'Enregistrer cette page en image PNG', onclick: () => exporterPNG() }, '🖼️', el('span', {}, 'PNG')),
+    el('button', { type: 'button', class: 'bd-imprimer', title: 'Imprimer (ou enregistrer en PDF) : une page A4 par feuille', onclick: () => lancerImpression() }, '🖨️', el('span', {}, 'Imprimer')),
+    etat);
+
+  const boutonsOutils = new Map();
+  const outils = el('div', { class: 'bd-outils', role: 'toolbar', 'aria-label': 'Outils' },
+    ...OUTILS.map((o) => {
+      const b = el('button', { type: 'button', class: 'bd-outil', 'data-outil': o.id, 'aria-pressed': 'false', onclick: () => choisirOutil(o.id) },
+        el('span', { class: 'bd-icone', 'aria-hidden': 'true' }, o.icone), el('span', { class: 'bd-nom' }, o.nom));
+      boutonsOutils.set(o.id, b);
+      return b;
+    }));
+  const feuille = el('div', { class: 'bd-feuille' });
+  const zoneFeuille = el('div', { class: 'bd-zone-feuille' }, feuille);
+  const options = el('div', { class: 'bd-options' });
+  const listePages = el('div', { class: 'bd-liste-pages' });
+  const pages = el('div', { class: 'bd-pages' },
+    listePages,
+    el('div', { class: 'bd-pages-boutons' },
+      el('button', { type: 'button', class: 'bd-page-plus', onclick: () => ajouterPage() }, '➕ Page'),
+      el('button', { type: 'button', onclick: () => dupliquerPage() }, '⧉ Copier'),
+      el('button', { type: 'button', title: 'Avancer la page', onclick: () => deplacerPage(-1) }, '◀'),
+      el('button', { type: 'button', title: 'Reculer la page', onclick: () => deplacerPage(1) }, '▶'),
+      el('button', { type: 'button', class: 'bd-orientation', onclick: () => tournerPage() }, '🔄 Tourner'),
+      el('button', { type: 'button', class: 'bd-page-moins', onclick: () => supprimerPage() }, '🗑 Page'),
+      el('span', { class: 'bd-zoom' },
+        el('button', { type: 'button', title: 'Rapetisser la feuille', onclick: () => zoomer(1 / 1.4) }, '🔍−'),
+        el('button', { type: 'button', title: 'Agrandir la feuille', onclick: () => zoomer(1.4) }, '🔍+'))));
+  const fichier = el('input', { type: 'file', accept: 'image/*', class: 'bd-fichier', hidden: '' });
+  racine.append(haut, el('div', { class: 'bd-milieu' }, outils, zoneFeuille, options), pages, fichier);
+  zone.append(racine);
+
+  const pageCourante = () => E.doc.pages[E.page];
+  const elementPar = (id) => pageCourante().elements.find((e) => e.id === id);
+  const casePar = (id) => pageCourante().cases.find((c) => c.id === id);
+
+  // ------------------------------------------------------------------ Historique et sauvegarde
+  function memoriser() {
+    E.histoire.push(JSON.stringify({ doc: E.doc, page: E.page }));
+    if (E.histoire.length > MAX_HISTOIRE) E.histoire.shift();
+    E.futur = [];
+  }
+  function restaurer(instant) {
+    const s = JSON.parse(instant);
+    E.doc = s.doc; E.page = Math.min(s.page, E.doc.pages.length - 1);
+    E.selection = null; E.selectionCase = null;
+    toutRedessiner();
+    sauverBientot();
+  }
+  function annuler() { if (!E.histoire.length) return; E.futur.push(JSON.stringify({ doc: E.doc, page: E.page })); restaurer(E.histoire.pop()); }
+  function refaire() { if (!E.futur.length) return; E.histoire.push(JSON.stringify({ doc: E.doc, page: E.page })); restaurer(E.futur.pop()); }
+
+  let minuteur = null, sauvegarde = Promise.resolve();
+  function sauverBientot() {
+    etat.textContent = '…';
+    clearTimeout(minuteur);
+    minuteur = setTimeout(sauverMaintenant, 400);
+  }
+  function sauverMaintenant() {
+    clearTimeout(minuteur);
+    sauvegarde = stock.garderDoc(E.doc).then(() => { etat.textContent = '✔ Gardé'; etat.title = 'Ta BD est gardée dans cet appareil (rien n\'est envoyé sur Internet).'; });
+    try { livre?.garder('derniere', E.doc.id); } catch { /* rien */ }
+    return sauvegarde;
+  }
+  /** Après chaque changement : redessine et garde */
+  function changer({ pagesAussi = true } = {}) {
+    dessinerFeuille();
+    dessinerOptions();
+    if (pagesAussi) dessinerPagesBientot();
+    majBoutons();
+    sauverBientot();
+  }
+
+  // ------------------------------------------------------------------ Dessin de la feuille
+  let svg = null, surcouche = null;
+  const NS = 'http://www.w3.org/2000/svg';
+  const nouveau = (balise, attrs = {}) => { const n = document.createElementNS(NS, balise); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+
+  function dessinerFeuille() {
+    const pg = pageCourante();
+    const { l, h } = A4[pg.orientation];
+    feuille.innerHTML = svgPage(E.doc, { page: E.page, images: E.images, calques: E.visibles, prefixe: 'ed', classe: 'planche-bd bd-edition' });
+    svg = feuille.firstElementChild;
+    for (const c of ['fond', 'dessin', 'bulles']) if (E.verrous[c]) svg.querySelector(`.calque-${c}`)?.setAttribute('pointer-events', 'none');
+    feuille.dataset.orientation = pg.orientation;
+    feuille.style.setProperty('--ratio', `${l} / ${h}`);
+    surcouche = nouveau('g', { class: 'bd-surcouche' });
+    svg.append(surcouche);
+    dessinerSurcouche();
+    ajusterFeuille();
+  }
+
+  function mmParPx() { const r = svg?.getBoundingClientRect(); return r && r.width ? A4[pageCourante().orientation].l / r.width : 0.3; }
+
+  function dessinerSurcouche() {
+    if (!surcouche) return;
+    surcouche.replaceChildren();
+    const k = mmParPx();
+    const pg = pageCourante();
+    // En mode « Choisir », les bords des cases se touchent pour choisir une case
+    if (E.outil === 'main') {
+      for (const c of pg.cases) surcouche.append(nouveau('rect', { x: c.x, y: c.y, width: c.w, height: c.h, fill: 'none', stroke: 'transparent', 'stroke-width': Math.max(3, 16 * k), 'data-bord-case': c.id, 'pointer-events': 'stroke' }));
+    }
+    const poignees = (b, quoi) => {
+      surcouche.append(nouveau('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', stroke: '#2f6db5', 'stroke-width': 2.5 * k, 'stroke-dasharray': `${6 * k} ${4 * k}`, 'pointer-events': 'none', class: 'bd-cadre-selection' }));
+      const r = 11 * k;
+      for (const [cx, cy, coin] of [[b.x, b.y, 'nw'], [b.x + b.w, b.y, 'ne'], [b.x, b.y + b.h, 'sw'], [b.x + b.w, b.y + b.h, 'se']]) {
+        surcouche.append(nouveau('circle', { cx, cy, r, fill: '#fff', stroke: '#2f6db5', 'stroke-width': 3 * k, 'data-poignee': coin, 'data-quoi': quoi, class: 'bd-poignee' }));
+      }
+    };
+    if (E.selection) {
+      const e = elementPar(E.selection);
+      if (!e) { E.selection = null; return; }
+      poignees(boiteElement(pg, e), 'element');
+      if (e.type === 'bulle') {
+        const q = e.queue || { x: e.x + e.w * 0.3, y: e.y + e.h + 12 };
+        surcouche.append(nouveau('circle', { cx: q.x, cy: q.y, r: 12 * k, fill: '#ffd84a', stroke: '#2b2620', 'stroke-width': 3 * k, 'data-poignee': 'queue', class: 'bd-poignee bd-poignee-queue' }));
+      }
+    } else if (E.selectionCase) {
+      const c = casePar(E.selectionCase);
+      if (c) poignees(c, 'case'); else E.selectionCase = null;
+    }
+  }
+
+  // La feuille garde ses proportions A4 et tient dans la zone (× zoom)
+  function ajusterFeuille() {
+    if (!svg) return;
+    const { l, h } = A4[pageCourante().orientation];
+    const r = zoneFeuille.getBoundingClientRect();
+    const w = Math.max(120, r.width - 16), hh = Math.max(120, r.height - 16);
+    const base = Math.min(w, hh * l / h);
+    const largeur = base * E.zoom;
+    svg.style.width = `${largeur}px`;
+    svg.style.height = `${largeur * h / l}px`;
+    feuille.classList.toggle('zoomee', E.zoom > 1.01);
+    dessinerSurcoucheBientot();
+  }
+  let rafSurcouche = 0;
+  const dessinerSurcoucheBientot = () => { cancelAnimationFrame(rafSurcouche); rafSurcouche = requestAnimationFrame(dessinerSurcouche); };
+  function zoomer(f) { E.zoom = Math.min(4, Math.max(1, E.zoom * f)); ajusterFeuille(); }
+  const observateur = new ResizeObserver(() => ajusterFeuille());
+  observateur.observe(zoneFeuille);
+
+  // ------------------------------------------------------------------ Liste des pages
+  let minuteurPages = null;
+  const dessinerPagesBientot = () => { clearTimeout(minuteurPages); minuteurPages = setTimeout(dessinerPages, 250); };
+  function dessinerPages() {
+    clearTimeout(minuteurPages);
+    listePages.replaceChildren(...E.doc.pages.map((pg, i) => {
+      const b = el('button', { type: 'button', class: `bd-vignette-page ${pg.orientation}${i === E.page ? ' actif' : ''}`, title: `Page ${i + 1}`, 'aria-label': `Page ${i + 1}`, onclick: () => allerPage(i) });
+      b.innerHTML = svgPage(E.doc, { page: i, images: E.images, prefixe: `v${i}` }) + `<span>${i + 1}</span>`;
+      return b;
+    }));
+  }
+  function allerPage(i) { E.page = Math.max(0, Math.min(E.doc.pages.length - 1, i)); E.selection = null; E.selectionCase = null; E.zoom = 1; dessinerFeuille(); dessinerOptions(); dessinerPages(); }
+  function ajouterPage() {
+    memoriser();
+    E.doc.pages.splice(E.page + 1, 0, nouvellePage(pageCourante().orientation, 4));
+    E.page++; E.selection = null; E.selectionCase = null;
+    changer(); dessinerPages();
+    livre?.signaler?.('page-ajoutee', { n: E.doc.pages.length });
+  }
+  function dupliquerPage() {
+    memoriser();
+    const c = copie(pageCourante());
+    c.id = nouvelId('pg');
+    for (const e of c.elements) e.id = nouvelId();
+    E.doc.pages.splice(E.page + 1, 0, c);
+    E.page++;
+    changer(); dessinerPages();
+  }
+  function deplacerPage(d) {
+    const j = E.page + d;
+    if (j < 0 || j >= E.doc.pages.length) return;
+    memoriser();
+    const [p] = E.doc.pages.splice(E.page, 1);
+    E.doc.pages.splice(j, 0, p);
+    E.page = j;
+    changer(); dessinerPages();
+  }
+  function supprimerPage() {
+    if (E.doc.pages.length < 2) { dire('Une BD garde au moins une page.'); return; }
+    memoriser();
+    E.doc.pages.splice(E.page, 1);
+    E.page = Math.min(E.page, E.doc.pages.length - 1);
+    E.selection = null; E.selectionCase = null;
+    changer(); dessinerPages();
+    dire('Page enlevée. Tu peux la récupérer avec ↶ Annuler.');
+  }
+  function tournerPage() {
+    memoriser();
+    const pg = pageCourante();
+    const avant = A4[pg.orientation];
+    pg.orientation = pg.orientation === 'portrait' ? 'paysage' : 'portrait';
+    const apres = A4[pg.orientation];
+    const sx = apres.l / avant.l, sy = apres.h / avant.h;
+    const echelle = (o) => { o.x *= sx; o.y *= sy; o.w *= sx; o.h *= sy; };
+    pg.cases.forEach(echelle);
+    for (const e of pg.elements) {
+      if (e.type === 'trait') { e.points = e.points.map(([x, y]) => [x * sx, y * sy]); Object.assign(e, boiteTrait(e.points)); } else if (e.w != null) {
+        const cx = (e.x + e.w / 2) * sx, cy = (e.y + e.h / 2) * sy;
+        const s = Math.min(sx, sy);
+        if (e.type === 'fond') echelle(e); else { e.w *= s; e.h *= s; e.x = cx - e.w / 2; e.y = cy - e.h / 2; }
+        if (e.queue) e.queue = { x: e.queue.x * sx, y: e.queue.y * sy };
+      }
+    }
+    E.zoom = 1;
+    changer(); dessinerPages();
+  }
+
+  // ------------------------------------------------------------------ Outils et panneau d'options
+  function choisirOutil(id) {
+    if (!boutonsOutils.has(id)) return;
+    E.outil = id;
+    if (id !== 'main') { E.selection = null; E.selectionCase = null; }
+    for (const [k, b] of boutonsOutils) { b.classList.toggle('actif', k === id); b.setAttribute('aria-pressed', String(k === id)); }
+    racine.dataset.outil = id;
+    if (id === 'image') fichier.click();
+    dessinerSurcouche();
+    dessinerOptions();
+    livre?.signaler?.('outil', { outil: id });
+  }
+
+  const titreOptions = (t, aide) => [el('h4', {}, t), aide ? el('p', { class: 'bd-aide' }, aide) : null];
+  const boutonChoix = (texte, actif, action, attrs = {}) => el('button', { type: 'button', class: `bd-choix${actif ? ' actif' : ''}`, onclick: action, ...attrs }, texte);
+
+  function paletteCouleurs(valeur, choisir) {
+    return el('div', { class: 'bd-palette' },
+      ...PALETTE.map((c) => el('button', { type: 'button', class: `bd-couleur${valeur === c ? ' actif' : ''}`, style: `background:${c}`, 'aria-label': `couleur ${c}`, 'data-couleur': c, onclick: () => choisir(c) })),
+      el('label', { class: 'bd-couleur-libre', title: 'Une autre couleur' }, '🎨', el('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(valeur) ? valeur : '#2b2620', oninput: (ev) => choisir(ev.target.value) })));
+  }
+  function choixEpaisseur() {
+    return el('div', { class: 'bd-epaisseurs' }, ...EPAISSEURS.map((ep) => el('button', { type: 'button', class: `bd-epaisseur${E.epaisseur === ep.v ? ' actif' : ''}`, 'data-epaisseur': ep.v, onclick: () => { E.epaisseur = ep.v; dessinerOptions(); } },
+      el('i', { style: `width:${Math.max(4, ep.v * 6)}px;height:${Math.max(4, ep.v * 6)}px;background:${E.outil === 'gomme' ? '#bbb' : E.couleur}` }), ep.nom)));
+  }
+
+  function dessinerOptions() {
+    const o = E.outil;
+    let contenu = [];
+    if (E.selection && elementPar(E.selection)) contenu = panneauSelection(elementPar(E.selection));
+    else if (E.selectionCase && casePar(E.selectionCase)) contenu = panneauCase(casePar(E.selectionCase));
+    else if (o === 'main') contenu = titreOptions('👆 Choisir', 'Touche un dessin, une bulle, un personnage… pour le déplacer, le grandir ou l\'effacer. Touche le bord d\'une case pour choisir la case.');
+    else if (o === 'crayon' || o === 'feutre') contenu = [...titreOptions(o === 'crayon' ? '✏️ Crayon' : '🖍️ Feutre', o === 'crayon' ? 'Un trait net, comme un crayon bien taillé.' : 'Un trait un peu transparent : on peut colorier par-dessus un contour.'),
+      paletteCouleurs(E.couleur, (c) => { E.couleur = c; dessinerOptions(); }), choixEpaisseur()];
+    else if (o === 'regle') contenu = [...titreOptions('📏 Règle', 'Pose le doigt au début du trait, glisse jusqu\'à la fin : le trait est bien droit.'), paletteCouleurs(E.couleur, (c) => { E.couleur = c; dessinerOptions(); }), choixEpaisseur()];
+    else if (o === 'gomme') contenu = [...titreOptions('🧽 Gomme', 'Elle efface les traits et les personnages déjà dessinés en dessous. Pour enlever un objet entier : 👆 Choisir puis 🗑.'), choixEpaisseur()];
+    else if (o === 'case') contenu = [...titreOptions('⬜ Tracer une case', 'Glisse ton doigt en diagonale : un rectangle apparaît. Les bords s\'alignent tout seuls sur les autres cases.'),
+      el('button', { type: 'button', class: 'bd-large', onclick: () => { if (!pageCourante().cases.length) return; memoriser(); pageCourante().cases = []; changer(); } }, '🧹 Enlever toutes les cases')];
+    else if (o === 'modele') contenu = [...titreOptions('▦ Modèles de planche', 'Choisis un découpage : les cases de la page sont remplacées (tes dessins restent).'),
+      el('div', { class: 'bd-modeles' }, ...Object.entries(MODELES).map(([id, m]) => {
+        const b = el('button', { type: 'button', class: 'bd-modele', 'data-modele': id, onclick: () => appliquerModele(id) });
+        const { l, h } = A4[pageCourante().orientation];
+        b.innerHTML = `<svg viewBox="0 0 ${l} ${h}"><rect width="${l}" height="${h}" fill="#fff"/>${casesModele(id, pageCourante().orientation).map((c) => `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="#fdf0d0" stroke="#2b2620" stroke-width="3"/>`).join('')}</svg><span>${m.nom}</span>`;
+        return b;
+      }))];
+    else if (o === 'decor') contenu = [...titreOptions('🏞️ Décors', 'Choisis un décor, puis touche une case pour le mettre dedans (ou la feuille s\'il n\'y a pas de case).'),
+      el('div', { class: 'bd-decors' }, ...Object.entries(DECORS).map(([id, d]) => {
+        const b = el('button', { type: 'button', class: `bd-decor${E.decor === id ? ' actif' : ''}`, 'data-decor': id, onclick: () => { E.decor = id; dessinerOptions(); } });
+        b.innerHTML = `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">${svgDecor(id)}</svg><span>${d.nom}</span>`;
+        return b;
+      }))];
+    else if (o === 'personnage') contenu = panneauPersonnages();
+    else if (o === 'bulle') contenu = [...titreOptions('💬 Bulles', 'Choisis la forme, puis touche la feuille là où la bulle doit aller. Tire le rond jaune pour diriger la pointe (la « queue ») vers celui qui parle.'),
+      el('div', { class: 'bd-grille2' }, ...FORMES_BULLE.map((f) => boutonChoix(NOMS_FORMES[f], E.forme === f, () => { E.forme = f; dessinerOptions(); }, { 'data-forme': f })))];
+    else if (o === 'recitatif') contenu = [...titreOptions('📜 Récitatif', 'L\'encadré du narrateur : « Le lendemain… », « Pendant ce temps… ». Touche la feuille pour le poser.'),
+      paletteCouleurs(E.couleurRecit, (c) => { E.couleurRecit = c; dessinerOptions(); })];
+    else if (o === 'onomatopee') contenu = [...titreOptions('💥 Bruits', 'Les grands disent « onomatopées » : des mots qui imitent un bruit. Choisis-en un (ou écris le tien), puis touche la feuille.'),
+      el('div', { class: 'bd-mots' }, ...MOTS_BRUIT.map((m) => boutonChoix(m, E.bruit === m, () => { E.bruit = m; dessinerOptions(); }, { 'data-mot': m }))),
+      el('input', { type: 'text', class: 'bd-mot-libre', maxlength: '30', placeholder: 'Mon bruit…', value: MOTS_BRUIT.includes(E.bruit) ? '' : E.bruit, oninput: (ev) => { E.bruit = ev.target.value.toUpperCase() || 'BOUM'; } }),
+      el('div', { class: 'bd-grille3' }, ...[['boum', '💥 Explosion'], ['doux', '🌸 Doux'], ['dodo', '😴 Penché']].map(([s, n]) => boutonChoix(n, E.styleBruit === s, () => { E.styleBruit = s; dessinerOptions(); }))),
+      paletteCouleurs(E.couleurBruit, (c) => { E.couleurBruit = c; dessinerOptions(); })];
+    else if (o === 'autocollant') {
+      const groupes = { formes: 'Formes', animaux: 'Animaux', objets: 'Objets', signes: 'Signes de BD' };
+      contenu = [...titreOptions('⭐ Autocollants', 'Choisis, puis touche la feuille pour coller.'),
+        ...Object.entries(groupes).map(([g, nom]) => el('div', {}, el('div', { class: 'etiquette' }, nom), el('div', { class: 'bd-autocollants' },
+          ...Object.entries(AUTOCOLLANTS).filter(([, a]) => a.groupe === g).map(([id, a]) => {
+            const b = el('button', { type: 'button', class: `bd-autocollant${E.autocollant === id ? ' actif' : ''}`, title: a.nom, 'aria-label': a.nom, 'data-autocollant': id, onclick: () => { E.autocollant = id; dessinerOptions(); } });
+            b.innerHTML = `<svg viewBox="-4 -8 108 112">${svgAutocollant(id)}</svg>`;
+            return b;
+          }))))];
+    } else if (o === 'image') contenu = [...titreOptions('🖼️ Importer une image', 'Une photo ou un dessin de ta tablette. L\'image reste dans l\'appareil : rien n\'est envoyé sur Internet. Attention : si ce n\'est pas toi qui l\'as faite, demande la permission avant de la publier !'),
+      el('button', { type: 'button', class: 'bd-large principal', onclick: () => fichier.click() }, '📂 Choisir une image')];
+    else if (o === 'badge') contenu = [...titreOptions('🏷️ Ma licence', 'Le badge dit ce que les autres ont le droit de faire avec ta BD. Choisis, puis touche la feuille (en bas, d\'habitude).'),
+      el('div', { class: 'bd-grille2' }, ...LICENCES.map((li) => boutonChoix(li.nom, E.licence === li.id, () => { E.licence = li.id; dessinerOptions(); }, { 'data-licence': li.id }))),
+      el('p', { class: 'bd-aide' }, E.doc.auteur ? `Signé : ${E.doc.auteur}` : 'Écris ton nom dans « Par » en haut pour signer le badge.')];
+    else if (o === 'calques') contenu = [...titreOptions('🗂️ Calques', 'La feuille est faite de trois couches transparentes posées l\'une sur l\'autre. Cache une couche pour mieux voir, ou verrouille-la pour ne pas la toucher par erreur.'),
+      ...['bulles', 'dessin', 'fond'].map((c) => el('div', { class: 'bd-calque' }, el('span', {}, NOMS_CALQUES[c]),
+        el('button', { type: 'button', class: `bd-oeil${E.visibles[c] ? ' actif' : ''}`, 'data-calque': c, title: 'Montrer / cacher', onclick: () => { E.visibles[c] = !E.visibles[c]; dessinerFeuille(); dessinerOptions(); } }, E.visibles[c] ? '👁 Visible' : '🙈 Caché'),
+        el('button', { type: 'button', class: `bd-verrou${E.verrous[c] ? ' actif' : ''}`, title: 'Verrouiller', onclick: () => { E.verrous[c] = !E.verrous[c]; dessinerFeuille(); dessinerOptions(); } }, E.verrous[c] ? '🔒 Verrouillé' : '🔓 Libre')))];
+    options.replaceChildren(...contenu.filter(Boolean));
+  }
+
+  function panneauPersonnages() {
+    const tous = [...E.doc.personnages, ...E.persosCommuns.filter((p) => !E.doc.personnages.some((q) => q.id === p.id))];
+    if (!E.persoChoisi && tous.length) E.persoChoisi = tous[0].id;
+    return [...titreOptions('🧑 Personnages', tous.length ? 'Choisis un personnage, son humeur, puis touche la feuille pour le poser. Le même personnage peut revenir dans toutes les cases.' : 'Fabrique ton premier personnage !'),
+      el('button', { type: 'button', class: 'bd-large principal bd-fabriquer', onclick: () => fabriquer() }, '➕ Fabriquer un personnage'),
+      el('div', { class: 'bd-persos' }, ...tous.map((p) => {
+        const b = el('button', { type: 'button', class: `bd-perso${E.persoChoisi === p.id ? ' actif' : ''}`, 'data-perso': p.id, onclick: () => { E.persoChoisi = p.id; dessinerOptions(); } });
+        b.innerHTML = `${vignettePerso(p, { expression: E.expression })}<span>${p.nom.replace(/[<&]/g, '')}</span>`;
+        return b;
+      })),
+      tous.length ? el('div', { class: 'bd-grille3' }, ...CHOIX_PERSO.expression.map((x) => boutonChoix(`${x.icone} ${x.nom}`, E.expression === x.id, () => { E.expression = x.id; dessinerOptions(); }, { 'data-expression': x.id }))) : null];
+  }
+
+  async function fabriquer(depart = null) {
+    const fiche = await ouvrirFabrique(racine, depart);
+    if (!fiche) return null;
+    memoriser();
+    if (!fiche.id) fiche.id = nouvelId('p');
+    const i = E.doc.personnages.findIndex((p) => p.id === fiche.id);
+    if (i >= 0) E.doc.personnages[i] = fiche; else E.doc.personnages.push(fiche);
+    stock.ecrire('persos', fiche.id, fiche);
+    const j = E.persosCommuns.findIndex((p) => p.id === fiche.id);
+    if (j >= 0) E.persosCommuns[j] = fiche; else E.persosCommuns.push(fiche);
+    E.persoChoisi = fiche.id;
+    if (E.outil !== 'main') choisirOutil('personnage');
+    changer();
+    livre?.signaler?.('personnage-fabrique', { nom: fiche.nom });
+    return fiche;
+  }
+
+  function panneauSelection(e) {
+    const actions = el('div', { class: 'bd-actions' },
+      el('button', { type: 'button', class: 'bd-supprimer', onclick: () => supprimerSelection() }, '🗑 Effacer'),
+      el('button', { type: 'button', onclick: () => dupliquerSelection() }, '⧉ Copier'),
+      el('button', { type: 'button', onclick: () => ordre(1) }, '⬆ Devant'),
+      el('button', { type: 'button', onclick: () => ordre(-1) }, '⬇ Derrière'),
+      e.type !== 'fond' ? el('button', { type: 'button', onclick: () => taille(1.15) }, '➕ Plus grand') : null,
+      e.type !== 'fond' ? el('button', { type: 'button', onclick: () => taille(1 / 1.15) }, '➖ Plus petit') : null,
+      !['fond', 'trait'].includes(e.type) ? el('button', { type: 'button', class: 'bd-miroir', onclick: () => modifier((x) => { x.miroir = !x.miroir; }) }, '↔ Miroir') : null,
+      !['fond', 'trait'].includes(e.type) ? el('button', { type: 'button', onclick: () => modifier((x) => { x.rot = (((x.rot || 0) - 15) % 360 + 360) % 360; }) }, '↺ Tourner') : null,
+      !['fond', 'trait'].includes(e.type) ? el('button', { type: 'button', onclick: () => modifier((x) => { x.rot = ((x.rot || 0) + 15) % 360; }) }, '↻ Tourner') : null);
+    const blocs = [el('h4', {}, `${NOMS_TYPES[e.type]} choisi`), actions];
+    if (TEXTE.has(e.type)) {
+      const zoneTexte = el('textarea', { class: 'bd-texte', rows: e.type === 'onomatopee' ? '1' : '3', maxlength: e.type === 'onomatopee' ? '30' : '400', 'aria-label': 'Texte' });
+      zoneTexte.value = e.texte;
+      let premier = true;
+      zoneTexte.addEventListener('input', () => {
+        if (premier) { memoriser(); premier = false; }
+        const x = elementPar(e.id); if (!x) return;
+        x.texte = e.type === 'onomatopee' ? zoneTexte.value.toUpperCase() : zoneTexte.value;
+        dessinerFeuille(); dessinerPagesBientot(); sauverBientot();
+      });
+      blocs.push(el('label', { class: 'bd-etiquette-texte' }, 'Le texte :'), zoneTexte);
+      if (e.type !== 'onomatopee') blocs.push(el('div', { class: 'bd-grille3' }, ...[['Petit', 4], ['Moyen', 6], ['Grand', 8]].map(([n, v]) => boutonChoix(`Aa ${n}`, e.police === v, () => modifier((x) => { x.police = v; }))) ));
+    }
+    if (e.type === 'bulle') blocs.push(el('div', { class: 'bd-grille2' }, ...FORMES_BULLE.map((f) => boutonChoix(NOMS_FORMES[f], e.forme === f, () => modifier((x) => { x.forme = f; }), { 'data-forme': f }))));
+    if (e.type === 'onomatopee' || e.type === 'recitatif') blocs.push(paletteCouleurs(e.couleur, (c) => modifier((x) => { x.couleur = c; })));
+    if (e.type === 'trait' && e.outil !== 'gomme') blocs.push(paletteCouleurs(e.couleur, (c) => modifier((x) => { x.couleur = c; })));
+    if (e.type === 'personnage') {
+      const fiche = e.persoId ? E.doc.personnages.find((p) => p.id === e.persoId) : e.perso;
+      blocs.push(el('div', { class: 'etiquette' }, 'Son humeur dans cette case :'),
+        el('div', { class: 'bd-grille3' }, ...CHOIX_PERSO.expression.map((x) => boutonChoix(`${x.icone} ${x.nom}`, (e.expression || fiche?.expression) === x.id, () => modifier((y) => { y.expression = x.id; }), { 'data-expression': x.id }))),
+        el('button', { type: 'button', class: 'bd-large', onclick: async () => {
+          const f = await fabriquer(fiche ? { ...fiche, id: e.persoId || undefined } : null);
+          if (f && !e.persoId) modifier((y) => { y.persoId = f.id; delete y.perso; }, false);
+        } }, '✏️ Modifier ce personnage (partout)'));
+    }
+    if (DECOUPE.has(e.type)) {
+      const c = e.case ? casePar(e.case) : null;
+      if (e.type === 'fond') blocs.push(el('div', { class: 'bd-decors petits' }, ...Object.entries(DECORS).map(([id, d]) => {
+        const b = el('button', { type: 'button', class: `bd-decor${e.decor === id ? ' actif' : ''}`, onclick: () => modifier((x) => { x.decor = id; }) });
+        b.innerHTML = `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">${svgDecor(id)}</svg><span>${d.nom}</span>`;
+        return b;
+      })));
+      if (c) blocs.push(el('button', { type: 'button', class: 'bd-large', onclick: () => { E.selection = null; E.selectionCase = c.id; dessinerSurcouche(); dessinerOptions(); } }, '⬜ Choisir sa case'));
+      if (e.type !== 'fond') blocs.push(el('button', { type: 'button', class: `bd-large${e.case ? ' actif' : ''}`, onclick: () => modifier((x) => { if (x.case) delete x.case; else { const k = caseSous(pageCourante(), x.x + x.w / 2, x.y + x.h / 2); if (k) x.case = k.id; } }) }, e.case ? '✂ Découpé dans sa case' : '✂ Découper dans la case'));
+      if (e.type === 'image') blocs.push(el('div', { class: 'bd-grille2' }, boutonChoix('Image entière', e.ajuster !== 'remplir', () => modifier((x) => { x.ajuster = 'contenir'; })), boutonChoix('Remplir le cadre', e.ajuster === 'remplir', () => modifier((x) => { x.ajuster = 'remplir'; }))));
+    }
+    if (e.type === 'badge') blocs.push(el('div', { class: 'bd-grille2' }, ...LICENCES.map((li) => boutonChoix(li.nom, e.licence === li.id, () => modifier((x) => { x.licence = li.id; })))));
+    blocs.push(el('button', { type: 'button', class: 'bd-large bd-fini', onclick: () => { E.selection = null; dessinerSurcouche(); dessinerOptions(); } }, '✔ Fini'));
+    return blocs;
+  }
+
+  function panneauCase(c) {
+    return [el('h4', {}, '⬜ Case choisie'), el('p', { class: 'bd-aide' }, 'Glisse-la pour la déplacer, tire un rond pour changer sa taille.'),
+      el('div', { class: 'bd-actions' },
+        el('button', { type: 'button', class: 'bd-supprimer', onclick: () => { memoriser(); pageCourante().cases = pageCourante().cases.filter((k) => k.id !== c.id); for (const e of pageCourante().elements) if (e.case === c.id) { if (e.type === 'fond') { const b = { x: c.x, y: c.y, w: c.w, h: c.h }; Object.assign(e, b); } delete e.case; } E.selectionCase = null; changer(); } }, '🗑 Effacer la case'),
+        el('button', { type: 'button', onclick: () => { memoriser(); const n = { ...copie(c), id: nouvelId('c'), x: Math.min(c.x + 8, A4[pageCourante().orientation].l - c.w), y: Math.min(c.y + 8, A4[pageCourante().orientation].h - c.h) }; pageCourante().cases.push(n); E.selectionCase = n.id; changer(); } }, '⧉ Copier'),
+        el('button', { type: 'button', onclick: () => { memoriser(); const k = casePar(c.id); if (k.bord === false) delete k.bord; else k.bord = false; changer(); } }, c.bord === false ? '▭ Montrer le bord' : '⬚ Cacher le bord')),
+      el('button', { type: 'button', class: 'bd-large bd-fini', onclick: () => { E.selectionCase = null; dessinerSurcouche(); dessinerOptions(); } }, '✔ Fini')];
+  }
+
+  // ------------------------------------------------------------------ Modifier les éléments
+  function modifier(f, garder = true) {
+    const e = elementPar(E.selection);
+    if (!e) return;
+    if (garder) memoriser();
+    f(e);
+    changer();
+  }
+  function supprimerSelection() {
+    if (E.selection) { memoriser(); pageCourante().elements = pageCourante().elements.filter((e) => e.id !== E.selection); E.selection = null; changer(); }
+  }
+  function dupliquerSelection() {
+    const e = elementPar(E.selection); if (!e) return;
+    memoriser();
+    const c = copie(e); c.id = nouvelId();
+    if (c.type === 'trait') { c.points = c.points.map(([x, y]) => [x + 6, y + 6]); Object.assign(c, boiteTrait(c.points)); } else if (c.w != null) { c.x += 6; c.y += 6; if (c.queue) c.queue = { x: c.queue.x + 6, y: c.queue.y + 6 }; }
+    pageCourante().elements.push(c);
+    E.selection = c.id;
+    changer();
+  }
+  function ordre(d) {
+    const els = pageCourante().elements, i = els.findIndex((e) => e.id === E.selection);
+    if (i < 0) return;
+    memoriser();
+    const [e] = els.splice(i, 1);
+    els.splice(d > 0 ? els.length : 0, 0, e);
+    changer();
+  }
+  function taille(f) {
+    modifier((e) => {
+      const b = boiteElement(pageCourante(), e);
+      redimensionner(e, b, { x: b.x + b.w / 2 - (b.w * f) / 2, y: b.y + b.h / 2 - (b.h * f) / 2, w: b.w * f, h: b.h * f });
+    });
+  }
+  /** Change la boîte d'un élément (avec ses points ou sa queue) */
+  function redimensionner(e, avant, apres) {
+    const sx = apres.w / Math.max(0.1, avant.w), sy = apres.h / Math.max(0.1, avant.h);
+    const tx = (x) => apres.x + (x - avant.x) * sx, ty = (y) => apres.y + (y - avant.y) * sy;
+    if (e.type === 'trait') { e.points = e.points.map(([x, y]) => [tx(x), ty(y)]); Object.assign(e, boiteTrait(e.points)); return; }
+    if (e.queue) e.queue = { x: tx(e.queue.x), y: ty(e.queue.y) };
+    Object.assign(e, { x: apres.x, y: apres.y, w: Math.max(3, apres.w), h: Math.max(3, apres.h) });
+  }
+  function deplacer(e, dx, dy) {
+    if (e.type === 'trait') { e.points = e.points.map(([x, y]) => [x + dx, y + dy]); Object.assign(e, boiteTrait(e.points)); return; }
+    if (e.type === 'fond' && e.w == null) { const b = boiteElement(pageCourante(), e); Object.assign(e, b); }
+    e.x += dx; e.y += dy;
+    if (e.queue) e.queue = { x: e.queue.x + dx, y: e.queue.y + dy };
+  }
+
+  function appliquerModele(id) {
+    memoriser();
+    const pg = pageCourante();
+    const anciennes = pg.cases;
+    pg.cases = casesModele(id, pg.orientation).map((c) => ({ ...c, id: nouvelId('c') }));
+    // Les éléments découpés suivent la nouvelle case sous leur centre (sinon ils ne sont plus découpés)
+    for (const e of pg.elements) {
+      if (!e.case) continue;
+      const vieille = anciennes.find((c) => c.id === e.case);
+      const b = e.w != null ? e : vieille;
+      const k = b ? caseSous(pg, b.x + b.w / 2, b.y + b.h / 2) : null;
+      if (k) { e.case = k.id; if (e.type === 'fond') { delete e.x; delete e.y; delete e.w; delete e.h; } } else delete e.case;
+    }
+    changer();
+    livre?.signaler?.('modele', { modele: id });
+  }
+
+  // ------------------------------------------------------------------ Poser des éléments
+  function ajouter(e, { choisir = true } = {}) {
+    memoriser();
+    e.id = e.id || nouvelId();
+    pageCourante().elements.push(e);
+    if (choisir) { E.selection = e.id; }
+    changer();
+    livre?.signaler?.('element', { type: e.type });
+    return e;
+  }
+
+  function poserA(p, rect) {
+    const pg = pageCourante();
+    const k = caseSous(pg, p.x, p.y);
+    const boite = (w, h) => (rect && rect.w > 6 && rect.h > 6 ? rect : { x: p.x - w / 2, y: p.y - h / 2, w, h });
+    switch (E.outil) {
+      case 'decor': {
+        memoriser();
+        pg.elements = pg.elements.filter((e) => !(e.type === 'fond' && (k ? e.case === k.id : !e.case)));
+        const f = k ? { id: nouvelId(), type: 'fond', decor: E.decor, case: k.id, calque: 'fond' }
+          : { id: nouvelId(), type: 'fond', decor: E.decor, calque: 'fond', x: 0, y: 0, w: A4[pg.orientation].l, h: A4[pg.orientation].h };
+        pg.elements.unshift(f);
+        changer();
+        livre?.signaler?.('element', { type: 'fond' });
+        return;
+      }
+      case 'personnage': {
+        const id = E.persoChoisi;
+        if (!id) { fabriquer(); return; }
+        if (!E.doc.personnages.some((q) => q.id === id)) { const commun = E.persosCommuns.find((q) => q.id === id); if (commun) E.doc.personnages.push(copie(commun)); }
+        const h = k ? Math.min(70, k.h * 0.8) : 60;
+        const b = boite(h * 0.6, h);
+        ajouter({ type: 'personnage', persoId: id, expression: E.expression, ...b, ...(k ? { case: k.id } : {}), calque: 'dessin' }, { choisir: false });
+        return;
+      }
+      case 'bulle': {
+        const b = boite(56, 28);
+        const e = ajouter({ type: 'bulle', forme: E.forme, texte: E.forme === 'cri' ? 'OH NON !' : E.forme === 'pensee' ? 'Je me demande…' : 'Bonjour !', ...b, queue: { x: b.x + b.w * 0.3, y: b.y + b.h + 14 }, police: 7, calque: 'bulles' });
+        focaliserTexte(e);
+        return;
+      }
+      case 'recitatif': {
+        const w = k ? Math.min(70, k.w - 4) : 70;
+        const b = rect && rect.w > 6 ? rect : (k ? { x: k.x + 1.5, y: k.y + 1.5, w, h: 12 } : { x: p.x - w / 2, y: p.y - 6, w, h: 12 });
+        const e = ajouter({ type: 'recitatif', texte: 'Pendant ce temps…', ...b, couleur: E.couleurRecit, police: 5, calque: 'bulles' });
+        focaliserTexte(e);
+        return;
+      }
+      case 'onomatopee': {
+        const b = boite(Math.max(30, E.bruit.length * 9), 24);
+        ajouter({ type: 'onomatopee', texte: E.bruit, couleur: E.couleurBruit, style: E.styleBruit, ...b, rot: E.styleBruit === 'boum' ? -8 : 0, calque: 'bulles' }, { choisir: false });
+        return;
+      }
+      case 'autocollant': ajouter({ type: 'autocollant', nom: E.autocollant, ...boite(20, 20), calque: 'dessin' }, { choisir: false }); return;
+      case 'badge': ajouter({ type: 'badge', licence: E.licence, auteur: E.doc.auteur || '', ...boite(54, 14), calque: 'bulles' }, { choisir: false }); return;
+      default:
+    }
+  }
+  function focaliserTexte() {
+    requestAnimationFrame(() => { const t = options.querySelector('.bd-texte'); if (t) { t.focus({ preventScroll: true }); t.select(); } });
+  }
+
+  // Importer une image de l'appareil (lue sur place, réduite si elle est énorme, gardée dans IndexedDB)
+  fichier.addEventListener('change', async () => {
+    const f = fichier.files && fichier.files[0];
+    fichier.value = '';
+    if (!f) return;
+    const url = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(f); });
+    if (!url) { dire('Je n\'arrive pas à lire cette image.', 'erreur'); return; }
+    const { donnees, l, h } = await reduireImage(url);
+    const cle = nouvelId('img');
+    await stock.ecrire('images', cle, donnees);
+    E.images.set(cle, donnees);
+    const pg = pageCourante();
+    const libre = pg.cases.find((c) => !pg.elements.some((e) => e.case === c.id && (e.type === 'image' || e.type === 'fond'))) || pg.cases[0];
+    let b;
+    if (libre) b = { x: libre.x, y: libre.y, w: libre.w, h: libre.h };
+    else { const { l: L, h: H } = A4[pg.orientation]; const w = L * 0.6; b = { x: L * 0.2, y: H * 0.2, w, h: w * h / l }; }
+    ajouter({ type: 'image', src: `idb:${cle}`, nom: f.name.slice(0, 80), ...b, ajuster: libre ? 'remplir' : 'contenir', ...(libre ? { case: libre.id } : {}), calque: 'fond' });
+    if (E.outil !== 'main') choisirOutil('main');
+    E.selection = pageCourante().elements[pageCourante().elements.length - 1].id;
+    dessinerSurcouche(); dessinerOptions();
+    livre?.signaler?.('image', {});
+  });
+  async function reduireImage(url) {
+    const img = new Image();
+    await new Promise((ok) => { img.onload = ok; img.onerror = ok; img.src = url; });
+    const l = img.naturalWidth || 100, h = img.naturalHeight || 100, max = 1600;
+    if (Math.max(l, h) <= max) return { donnees: url, l, h };
+    const k = max / Math.max(l, h);
+    const c = document.createElement('canvas');
+    c.width = Math.round(l * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return { donnees: c.toDataURL('image/jpeg', 0.88), l: c.width, h: c.height };
+  }
+
+  // ------------------------------------------------------------------ Le doigt et le stylet sur la feuille
+  let geste = null;
+  const contacts = new Map(); // doigts posés (pour glisser la feuille à deux doigts)
+  const point = (ev) => {
+    const m = svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
+    return { x: p.x, y: p.y };
+  };
+  const pointsDe = (ev) => (ev.getCoalescedEvents ? ev.getCoalescedEvents() : []).concat([ev]);
+
+  zoneFeuille.addEventListener('pointerdown', (ev) => {
+    if (!svg || (ev.button != null && ev.button > 0)) return;
+    if (ev.pointerType === 'pen') E.stylet = true;
+    if (ev.pointerType === 'touch') contacts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    // Deux doigts : on glisse la feuille (et on abandonne le trait commencé)
+    if (contacts.size >= 2) {
+      if (geste && geste.type !== 'glisser') { annulerGeste(); }
+      geste = { type: 'glisser', id: null, depart: centreContacts(), scroll: { x: zoneFeuille.scrollLeft, y: zoneFeuille.scrollTop } };
+      return;
+    }
+    if (geste) return; // un seul geste à la fois : la paume posée à côté est ignorée
+    // Avec un stylet, le doigt ne dessine plus (la paume peut se poser) : il fait glisser la feuille
+    if (E.stylet && ev.pointerType === 'touch' && E.outil !== 'main') {
+      geste = { type: 'glisser', id: ev.pointerId, depart: { x: ev.clientX, y: ev.clientY }, scroll: { x: zoneFeuille.scrollLeft, y: zoneFeuille.scrollTop } };
+      return;
+    }
+    const p = point(ev);
+    const cible = ev.target;
+    zoneFeuille.setPointerCapture?.(ev.pointerId);
+    ev.preventDefault();
+    const poignee = cible.closest?.('[data-poignee]');
+    if (poignee) {
+      if (poignee.dataset.poignee === 'queue') { memoriser(); geste = { type: 'queue', id: ev.pointerId }; return; }
+      const quoi = poignee.dataset.quoi;
+      const objet = quoi === 'case' ? casePar(E.selectionCase) : elementPar(E.selection);
+      const b = quoi === 'case' ? { ...objet } : boiteElement(pageCourante(), objet);
+      memoriser();
+      geste = { type: 'redim', id: ev.pointerId, coin: poignee.dataset.poignee, quoi, avant: b, original: copie(objet) };
+      return;
+    }
+    if (DESSIN.has(E.outil)) {
+      geste = { type: E.outil === 'regle' ? 'regle' : 'trait', id: ev.pointerId, points: [[p.x, p.y]], depart: p };
+      geste.chemin = nouveau('path', { fill: 'none', stroke: E.outil === 'gomme' ? 'rgba(160,160,160,.6)' : E.couleur, 'stroke-width': E.epaisseur, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-opacity': E.outil === 'feutre' ? 0.85 : 1, d: `M${p.x} ${p.y} l0.01 0` });
+      surcouche.append(geste.chemin);
+      return;
+    }
+    if (E.outil === 'case') {
+      geste = { type: 'case', id: ev.pointerId, depart: aimanter(p), rect: nouveau('rect', { fill: 'rgba(47,109,181,.12)', stroke: '#2f6db5', 'stroke-width': 0.8, 'stroke-dasharray': '3 2' }) };
+      surcouche.append(geste.rect);
+      return;
+    }
+    if (E.outil === 'main') {
+      const bord = cible.closest?.('[data-bord-case]');
+      const elt = cible.closest?.('[data-id]');
+      if (elt && !bord && !elt.dataset.gomme) {
+        const id = elt.dataset.id;
+        const changement = E.selection !== id;
+        E.selection = id; E.selectionCase = null;
+        if (changement) { dessinerSurcouche(); dessinerOptions(); }
+        geste = { type: 'deplacer', id: ev.pointerId, depart: p, cible: id, noeud: elt, transformation: elt.getAttribute('transform') || '', bouge: false };
+        return;
+      }
+      const k = bord ? casePar(bord.dataset.bordCase) : caseSous(pageCourante(), p.x, p.y);
+      E.selection = null; E.selectionCase = k ? k.id : null;
+      dessinerSurcouche(); dessinerOptions();
+      if (k) geste = { type: 'deplacerCase', id: ev.pointerId, depart: p, avant: { ...k }, bouge: false };
+      return;
+    }
+    if (E.outil === 'modele' || E.outil === 'calques' || E.outil === 'image') return;
+    geste = { type: 'poser', id: ev.pointerId, depart: p, rect: nouveau('rect', { fill: 'rgba(255,216,74,.18)', stroke: '#d07a00', 'stroke-width': 0.6, 'stroke-dasharray': '2 2' }) };
+    surcouche.append(geste.rect);
+  });
+
+  const centreContacts = () => { const l = [...contacts.values()]; return { x: l.reduce((a, c) => a + c.x, 0) / l.length, y: l.reduce((a, c) => a + c.y, 0) / l.length }; };
+  function annulerGeste() {
+    if (!geste) return;
+    if (geste.chemin) geste.chemin.remove();
+    if (geste.rect) geste.rect.remove();
+    if (geste.type === 'deplacer' && geste.noeud) geste.noeud.setAttribute('transform', geste.transformation);
+    if (['redim', 'queue'].includes(geste.type)) { E.histoire.pop(); }
+    geste = null;
+    dessinerFeuille();
+  }
+
+  // Les bords d'une nouvelle case s'alignent sur les marges et les autres cases (à 3 mm près)
+  function aimanter(p) {
+    const pg = pageCourante(), { l, h } = A4[pg.orientation];
+    const xs = [10, l - 10, 0, l], ys = [10, h - 10, 0, h];
+    for (const c of pg.cases) { xs.push(c.x, c.x + c.w, c.x - 5, c.x + c.w + 5); ys.push(c.y, c.y + c.h, c.y - 5, c.y + c.h + 5); }
+    const proche = (v, liste) => { let best = v, d = 3; for (const u of liste) if (Math.abs(u - v) < d) { d = Math.abs(u - v); best = u; } return best; };
+    return { x: proche(Math.max(0, Math.min(l, p.x)), xs), y: proche(Math.max(0, Math.min(h, p.y)), ys) };
+  }
+
+  zoneFeuille.addEventListener('pointermove', (ev) => {
+    if (contacts.has(ev.pointerId)) contacts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (!geste) return;
+    if (geste.type === 'glisser') {
+      const c = geste.id == null ? centreContacts() : { x: ev.clientX, y: ev.clientY };
+      if (geste.id != null && ev.pointerId !== geste.id) return;
+      zoneFeuille.scrollLeft = geste.scroll.x - (c.x - geste.depart.x);
+      zoneFeuille.scrollTop = geste.scroll.y - (c.y - geste.depart.y);
+      return;
+    }
+    if (ev.pointerId !== geste.id) return;
+    ev.preventDefault();
+    const p = point(ev);
+    if (geste.type === 'trait') {
+      for (const q of pointsDe(ev)) { const r = point(q); const der = geste.points[geste.points.length - 1]; if (Math.hypot(r.x - der[0], r.y - der[1]) > 0.35) geste.points.push([r.x, r.y]); }
+      geste.chemin.setAttribute('d', `M${geste.points.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(' L')}`);
+    } else if (geste.type === 'regle') {
+      geste.fin = p;
+      geste.chemin.setAttribute('d', `M${geste.depart.x} ${geste.depart.y} L${p.x} ${p.y}`);
+    } else if (geste.type === 'case') {
+      const a = geste.depart, b = aimanter(p);
+      geste.fin = b;
+      Object.entries({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y) }).forEach(([k, v]) => geste.rect.setAttribute(k, v));
+    } else if (geste.type === 'poser') {
+      const a = geste.depart;
+      geste.fin = p;
+      Object.entries({ x: Math.min(a.x, p.x), y: Math.min(a.y, p.y), width: Math.abs(p.x - a.x), height: Math.abs(p.y - a.y) }).forEach(([k, v]) => geste.rect.setAttribute(k, v));
+    } else if (geste.type === 'deplacer') {
+      const dx = p.x - geste.depart.x, dy = p.y - geste.depart.y;
+      if (!geste.bouge && Math.hypot(dx, dy) < 1) return;
+      geste.bouge = true;
+      geste.dx = dx; geste.dy = dy;
+      geste.noeud.setAttribute('transform', `translate(${dx} ${dy}) ${geste.transformation}`);
+      surcouche.setAttribute('transform', `translate(${dx} ${dy})`);
+    } else if (geste.type === 'deplacerCase') {
+      const dx = p.x - geste.depart.x, dy = p.y - geste.depart.y;
+      if (!geste.bouge && Math.hypot(dx, dy) < 1) return;
+      if (!geste.bouge) memoriser();
+      geste.bouge = true;
+      const k = casePar(E.selectionCase), { l, h } = A4[pageCourante().orientation];
+      const ax = aimanter({ x: geste.avant.x + dx, y: geste.avant.y + dy });
+      k.x = Math.max(0, Math.min(l - k.w, ax.x)); k.y = Math.max(0, Math.min(h - k.h, ax.y));
+      dessinerFeuilleBientot();
+    } else if (geste.type === 'redim') {
+      const a = geste.avant;
+      let x0 = a.x, y0 = a.y, x1 = a.x + a.w, y1 = a.y + a.h;
+      const q = geste.quoi === 'case' ? aimanter(p) : p;
+      if (geste.coin.includes('w')) x0 = Math.min(q.x, x1 - 3); else x1 = Math.max(q.x, x0 + 3);
+      if (geste.coin.includes('n')) y0 = Math.min(q.y, y1 - 3); else y1 = Math.max(q.y, y0 + 3);
+      let n = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+      if (geste.quoi === 'case') {
+        const k = casePar(E.selectionCase), { l, h } = A4[pageCourante().orientation];
+        n = { x: Math.max(0, n.x), y: Math.max(0, n.y) }; n.w = Math.min(l, x1) - n.x; n.h = Math.min(h, y1) - n.y;
+        Object.assign(k, n);
+      } else {
+        const e = elementPar(E.selection);
+        // Personnages et autocollants gardent leurs proportions
+        if (['personnage', 'autocollant', 'badge'].includes(e.type)) {
+          const s = Math.max(n.w / a.w, n.h / a.h);
+          n = { w: a.w * s, h: a.h * s };
+          n.x = geste.coin.includes('w') ? x1 - n.w : x0; n.y = geste.coin.includes('n') ? y1 - n.h : y0;
+        }
+        const e0 = copie(geste.original);
+        redimensionner(e0, a, n);
+        Object.assign(e, e0);
+      }
+      dessinerFeuilleBientot();
+    } else if (geste.type === 'queue') {
+      const e = elementPar(E.selection);
+      e.queue = { x: p.x, y: p.y };
+      dessinerFeuilleBientot();
+    }
+  });
+  let rafFeuille = 0;
+  const dessinerFeuilleBientot = () => { cancelAnimationFrame(rafFeuille); rafFeuille = requestAnimationFrame(dessinerFeuille); };
+
+  const finir = (ev) => {
+    contacts.delete(ev.pointerId);
+    if (!geste) return;
+    if (geste.type === 'glisser') { if (geste.id == null ? contacts.size === 0 : ev.pointerId === geste.id) geste = null; return; }
+    if (ev.pointerId !== geste.id) return;
+    const g = geste;
+    geste = null;
+    const annule = ev.type === 'pointercancel';
+    if (g.chemin) g.chemin.remove();
+    if (g.rect) g.rect.remove();
+    surcouche?.removeAttribute('transform');
+    if (annule) { dessinerFeuille(); return; }
+    const pg = pageCourante();
+    if (g.type === 'trait') {
+      ajouter({ type: 'trait', outil: E.outil, couleur: E.outil === 'gomme' ? '#ffffff' : E.couleur, epaisseur: E.outil === 'gomme' ? E.epaisseur * 3 : E.epaisseur, points: g.points.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]), calque: 'dessin' }, { choisir: false });
+      livre?.signaler?.('trait', { outil: E.outil });
+    } else if (g.type === 'regle') {
+      if (g.fin && dist(g.depart, g.fin) > 1) {
+        ajouter({ type: 'trait', outil: 'regle', couleur: E.couleur, epaisseur: E.epaisseur, points: [[g.depart.x, g.depart.y], [g.fin.x, g.fin.y]], calque: 'dessin' }, { choisir: false });
+        livre?.signaler?.('trait', { outil: 'regle' });
+      }
+    } else if (g.type === 'case') {
+      if (g.fin && Math.abs(g.fin.x - g.depart.x) > 8 && Math.abs(g.fin.y - g.depart.y) > 8) {
+        memoriser();
+        pg.cases.push({ id: nouvelId('c'), x: Math.min(g.depart.x, g.fin.x), y: Math.min(g.depart.y, g.fin.y), w: Math.abs(g.fin.x - g.depart.x), h: Math.abs(g.fin.y - g.depart.y) });
+        changer();
+        livre?.signaler?.('case', { n: pg.cases.length });
+      } else dire('Pour tracer une case, glisse ton doigt en diagonale (un coin, puis le coin opposé).');
+    } else if (g.type === 'poser') {
+      const r = g.fin ? { x: Math.min(g.depart.x, g.fin.x), y: Math.min(g.depart.y, g.fin.y), w: Math.abs(g.fin.x - g.depart.x), h: Math.abs(g.fin.y - g.depart.y) } : null;
+      poserA(g.depart, r);
+    } else if (g.type === 'deplacer') {
+      if (g.bouge) {
+        memoriser();
+        const e = elementPar(g.cible);
+        deplacer(e, g.dx, g.dy);
+        // Un personnage, un décor ou une image posé dans une autre case y est découpé
+        if (DECOUPE.has(e.type) && e.case) { const b = boiteElement(pg, e); const k = caseSous(pg, b.x + b.w / 2, b.y + b.h / 2); if (k) e.case = k.id; }
+        changer();
+      }
+    } else if (g.type === 'deplacerCase') {
+      if (g.bouge) {
+        // Les éléments découpés dans la case la suivent
+        const k = casePar(E.selectionCase), dx = k.x - g.avant.x, dy = k.y - g.avant.y;
+        for (const e of pg.elements) if (e.case === k.id && !(e.type === 'fond' && e.w == null)) deplacer(e, dx, dy);
+        changer();
+      }
+    } else if (g.type === 'redim' || g.type === 'queue') changer();
+  };
+  zoneFeuille.addEventListener('pointerup', finir);
+  zoneFeuille.addEventListener('pointercancel', finir);
+  zoneFeuille.addEventListener('contextmenu', (ev) => ev.preventDefault());
+
+  document.addEventListener('keydown', (ev) => {
+    if (!racine.isConnected || ev.target.closest?.('input, textarea')) return;
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); if (ev.shiftKey) refaire(); else annuler(); } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); refaire(); } else if ((ev.key === 'Delete' || ev.key === 'Backspace') && E.selection) { ev.preventDefault(); supprimerSelection(); } else if (ev.key === 'Escape') { E.selection = null; E.selectionCase = null; dessinerSurcouche(); dessinerOptions(); }
+  });
+
+  // ------------------------------------------------------------------ Titre, auteur
+  let titreMemorise = false;
+  titre.addEventListener('focus', () => { titreMemorise = false; });
+  auteur.addEventListener('focus', () => { titreMemorise = false; });
+  const champ = (cle, input) => input.addEventListener('input', () => {
+    if (!titreMemorise) { memoriser(); titreMemorise = true; }
+    E.doc[cle] = input.value;
+    if (cle === 'auteur') for (const pg of E.doc.pages) for (const e of pg.elements) if (e.type === 'badge') e.auteur = input.value;
+    sauverBientot(); majBoutons();
+    if (cle === 'auteur') dessinerFeuille();
+  });
+  champ('titre', titre); champ('auteur', auteur);
+
+  function majBoutons() {
+    btnAnnuler.disabled = !E.histoire.length;
+    btnRefaire.disabled = !E.futur.length;
+  }
+  function dire(html, ton = 'attention') { if (livre?.dire) livre.dire(html, ton); etat.textContent = html.replace(/<[^>]+>/g, '').slice(0, 60); }
+
+  // ------------------------------------------------------------------ Mes BD
+  async function ouvrirDoc(doc, { garder = false } = {}) {
+    E.doc = normaliserDocument(doc);
+    E.page = 0; E.selection = null; E.selectionCase = null; E.histoire = []; E.futur = []; E.zoom = 1;
+    // Les images importées de ce document
+    for (const pg of E.doc.pages) for (const e of pg.elements) {
+      if (e.type === 'image' && e.src.startsWith('idb:') && !E.images.has(e.src.slice(4))) {
+        const d = await stock.lire('images', e.src.slice(4));
+        if (d) E.images.set(e.src.slice(4), d);
+      }
+    }
+    toutRedessiner();
+    if (garder) await sauverMaintenant();
+    try { livre?.garder('derniere', E.doc.id); } catch { /* rien */ }
+  }
+  function toutRedessiner() {
+    titre.value = E.doc.titre; auteur.value = E.doc.auteur;
+    dessinerFeuille(); dessinerOptions(); dessinerPages(); majBoutons();
+  }
+
+  async function nouvelleBD({ orientation = 'portrait', modele = 4, titre: t = 'Ma BD' } = {}) {
+    await sauverMaintenant();
+    await ouvrirDoc(nouveauDocument({ titre: t, auteur: E.doc?.auteur || '', orientation, modele }), { garder: true });
+  }
+
+  async function ouvrirMesBD() {
+    await sauverMaintenant();
+    const docs = await stock.listeDocs();
+    let orientation = 'portrait', modele = '4';
+    const fenetre = el('div', { class: 'bd-fenetre mes-bd', role: 'dialog', 'aria-label': 'Mes BD' });
+    const fermer = () => fenetre.remove();
+    const choixNouvelle = el('div', { class: 'bd-nouvelle' });
+    const dessinerNouvelle = () => choixNouvelle.replaceChildren(
+      el('div', { class: 'etiquette' }, 'Nouvelle BD :'),
+      boutonChoix('▯ Portrait', orientation === 'portrait', () => { orientation = 'portrait'; dessinerNouvelle(); }),
+      boutonChoix('▭ Paysage', orientation === 'paysage', () => { orientation = 'paysage'; dessinerNouvelle(); }),
+      ...['1', '3', '4', '6', 'bande3'].map((m) => boutonChoix(MODELES[m].nom, modele === m, () => { modele = m; dessinerNouvelle(); })),
+      el('button', { type: 'button', class: 'principal bd-creer', onclick: async () => { fermer(); await nouvelleBD({ orientation, modele }); } }, '✨ Commencer'));
+    dessinerNouvelle();
+    const cartes = docs.map((d) => {
+      const n = normaliserDocument(d);
+      const vignette = el('div', { class: `bd-carte-vignette ${n.pages[0].orientation}` });
+      vignette.innerHTML = svgPage(n, { page: 0, images: E.images, prefixe: `m${n.id}` });
+      let sur = false;
+      const jeter = el('button', { type: 'button', class: 'bd-jeter', onclick: async () => {
+        if (!sur) { sur = true; jeter.textContent = '⚠ Vraiment ?'; return; }
+        await stock.effacer('docs', d.id);
+        carte.remove();
+        if (E.doc.id === d.id) { const reste = await stock.listeDocs(); if (reste.length) await ouvrirDoc(reste[0]); else await nouvelleBD(); }
+      } }, '🗑 Jeter');
+      const carte = el('div', { class: `bd-carte${d.id === E.doc.id ? ' actif' : ''}` }, vignette,
+        el('strong', {}, n.titre), el('small', {}, `${n.auteur ? `par ${n.auteur} · ` : ''}${n.pages.length} page${n.pages.length > 1 ? 's' : ''}`),
+        el('div', { class: 'bd-carte-boutons' },
+          el('button', { type: 'button', class: 'principal bd-ouvrir', onclick: async () => { fermer(); await ouvrirDoc(d); } }, '📖 Ouvrir'),
+          el('button', { type: 'button', onclick: async () => { const c = normaliserDocument({ ...copie(d), id: undefined, titre: `${n.titre} (copie)` }); c.id = nouvelId('bd'); await stock.garderDoc(c); fermer(); await ouvrirDoc(c); } }, '⧉ Copier'),
+          jeter));
+      return carte;
+    });
+    fenetre.append(el('div', { class: 'bd-fenetre-boite' },
+      el('h3', {}, '📚 Mes BD'), el('p', { class: 'bd-aide' }, 'Elles sont gardées dans cet appareil, rien n\'est envoyé sur Internet.'),
+      choixNouvelle, el('div', { class: 'bd-cartes' }, ...cartes),
+      el('div', { class: 'bd-fenetre-boutons' }, el('button', { type: 'button', onclick: fermer }, '✖ Fermer'))));
+    racine.append(fenetre);
+  }
+
+  // ------------------------------------------------------------------ Exporter
+  async function exporterPNG() {
+    await sauverMaintenant();
+    try {
+      const nom = await telechargerPNG(E.doc, E.page, E.images);
+      dire(`🖼️ Image enregistrée : <b>${nom}</b> (dans tes téléchargements).`, 'bon');
+      livre?.signaler?.('export', { nom });
+    } catch (e) { console.warn(e); dire('L\'image n\'a pas pu être fabriquée.', 'erreur'); }
+  }
+  function lancerImpression() {
+    sauverMaintenant();
+    imprimer(E.doc, E.images);
+    livre?.signaler?.('impression', {});
+  }
+  // On garde tout de suite quand on quitte la page ou qu'on change d'appli
+  window.addEventListener('pagehide', () => { if (E.doc) sauverMaintenant(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && E.doc) sauverMaintenant(); });
+  window.addEventListener('beforeprint', () => { if (racine.isConnected && E.doc) preparerImpression(E.doc, E.images); });
+
+  // ------------------------------------------------------------------ Démarrage
+  E.persosCommuns = ((await stock.tout('persos')) || []);
+  let depart = null, message = '';
+  const params = new URLSearchParams(location.search);
+  const hash = /[#&]bd=([^&]+)/.exec(location.hash);
+  try {
+    if (hash) {
+      depart = await decoderDoc(hash[1]);
+      depart.id = nouvelId('bd');
+      message = `📥 « ${depart.titre} » est arrivée dans tes BD.`;
+    } else if (params.get('exemple')) {
+      const id = params.get('exemple');
+      if (/^[a-z0-9-]+$/.test(id)) {
+        const source = `exemple:${id}`;
+        const deja = (await stock.listeDocs()).find((d) => d.source === source);
+        if (deja) depart = deja;
+        else {
+          const r = await fetch(new URL(`../histoire/exemples/${id}.json`, import.meta.url));
+          if (r.ok) { depart = normaliserDocument(await r.json()); depart.id = nouvelId('bd'); depart.source = source; message = `📥 L'exemple « ${depart.titre} » est ouvert : tu peux le changer comme tu veux.`; }
+        }
+      }
+      params.delete('exemple');
+      history.replaceState(null, '', `${location.pathname}?${params}`);
+    }
+  } catch (e) { console.warn('BD reçue illisible', e); }
+  if (!depart) {
+    const docs = await stock.listeDocs();
+    const derniere = livre?.lire ? livre.lire('derniere', null) : null;
+    depart = docs.find((d) => d.id === derniere) || docs[0] || null;
+  }
+  if (depart) await ouvrirDoc(depart, { garder: true });
+  else await ouvrirDoc(nouveauDocument({ titre: 'Ma première BD', modele: 4 }), { garder: true });
+  choisirOutil('crayon');
+  if (message) dire(message, 'bon');
+  // Une BD envoyée par un lien #bd=… alors que l'atelier est déjà ouvert
+  window.addEventListener('hashchange', async () => {
+    const m = /[#&]bd=([^&]+)/.exec(location.hash);
+    if (!m || !racine.isConnected) return;
+    try {
+      const d = await decoderDoc(m[1]);
+      d.id = nouvelId('bd');
+      await sauverMaintenant();
+      await ouvrirDoc(d, { garder: true });
+      dire(`📥 « ${d.titre} » est arrivée dans tes BD.`, 'bon');
+    } catch (e) { console.warn('BD reçue illisible', e); }
+  });
+
+  return {
+    get doc() { return E.doc; },
+    get etat() { return E; },
+    get page() { return E.page; },
+    choisirOutil, allerPage, ajouterPage, nouvelleBD, ouvrirMesBD, ouvrirDoc, annuler, refaire, fabriquer, appliquerModele,
+    sauver: sauverMaintenant, exporterPNG, lancerImpression,
+    choisir(id) { E.selection = id; E.selectionCase = null; dessinerSurcouche(); dessinerOptions(); },
+    regler(o) { Object.assign(E, o); dessinerOptions(); },
+    racine, feuille,
+  };
+}

@@ -22,13 +22,13 @@ export default {
       { id: 'mythes-pourquoi', titre: 'Pourquoi les mythes ?', couleur: '#4d300f', bientot: true },
     ] },
     { titre: '🎨 La bande dessinée', livres: [
-      { id: 'bd-lire', titre: 'Comment marche une BD', couleur: '#d07a00', bientot: true },
-      { id: 'atelier-bd', titre: 'L\'atelier de bande dessinée', couleur: '#b86a00', gros: true, icone: '🎨', bientot: true },
+      { id: 'bd-lire', titre: 'Comment marche une BD', couleur: '#d07a00' },
+      { id: 'atelier-bd', titre: 'L\'atelier de bande dessinée', couleur: '#b86a00', gros: true, icone: '🎨' },
     ] },
     { titre: '©️ Ce que je crée m\'appartient', livres: [
-      { id: 'droit-auteur', titre: 'C\'est moi qui l\'ai créé !', couleur: '#3a6aa0', icone: '©️', bientot: true },
-      { id: 'permis-interdit', titre: 'Ce qu\'on peut faire, ce qu\'on ne peut pas', couleur: '#2f5a8a', bientot: true },
-      { id: 'licences', titre: 'Les licences : donner la permission', couleur: '#284f7a', bientot: true },
+      { id: 'droit-auteur', titre: 'C\'est moi qui l\'ai créé !', couleur: '#3a6aa0', icone: '©️' },
+      { id: 'permis-interdit', titre: 'Ce qu\'on peut faire, ce qu\'on ne peut pas', couleur: '#2f5a8a' },
+      { id: 'licences', titre: 'Les licences : donner la permission', couleur: '#284f7a' },
       { id: 'ma-licence', titre: 'Choisis la licence de ton œuvre', couleur: '#21446a', gros: true, icone: '🏷️', bientot: true },
     ] },
   ],

@@ -1,0 +1,170 @@
+# https://fr.wikipedia.org/wiki/Licence_publique_g%C3%A9n%C3%A9rale_GNU (wikitexte brut)
+# Téléchargé le 2026-12-12. Contenu CC BY-SA 4.0 (contributeurs de Wikipédia).
+
+{{Voir homonymes|GPL}}
+{{Infobox Licence de logiciel
+   | image                     = GPLv3_Logo.svg
+   | légende                   = Logo de la licence publique générale GNU, version 3.
+   | dernière version          = {{en}} [http://www.gnu.org/licenses/gpl.html 3]
+   | approuvée par l'OSI       = Oui (versions 2.0<ref>[https://www.opensource.org/licenses/gpl-license.php GPL v2 sur le site de l'OSI]</ref> et 3.0<ref>{{Lien brisé |titre=License Committee Report for August 2007 |url=http://crynwr.com/cgi-bin/ezmlm-cgi?3:mss:13952:glnafboacibelpajkbhi |brisé le=2 novembre 2026 |note=HTTP 404}}.</ref>)
+   | compatible GPL            = Oui
+   | identifiant SPDX          = GPL-3.0-or-later<br />GPL-3.0-only<br />GPL-2.0-or-later<br />GPL-2.0-only<br />GPL-1.0-or-later<br />GPL-1.0-only
+}}
+
+La '''licence publique générale GNU''', ou '''''GNU General Public License '''''(son seul nom officiel en [[anglais]], communément abrégé '''GNU GPL'',''''' voire simplement « '''GPL''' »), est une [[licence (juridique)|licence]] qui fixe les conditions légales de distribution d'un [[logiciel libre]] du [[projet GNU]].
+
+[[Richard Stallman]], le président et fondateur de la [[Free Software Foundation]] (FSF, {{Litt.}} « Fondation du logiciel libre »), en est l'auteur. Sa dernière version est la « GNU GPL {{nobr|version 3}} », publiée le {{Date|29|juin|2007}} avec le concours juridique d'[[Eben Moglen]].
+
+Cette licence a depuis été adoptée, en tant que document définissant le mode d'utilisation, donc d'usage et de diffusion, par de nombreux auteurs de logiciels libres, en dehors des projets GNU.
+
+== Principe de la licence GPL ==
+=== Notion de copyleft ===
+La GPL met en œuvre la notion de ''[[copyleft]]'', un jeu de mots anglais faisant référence à la notion de [[copyright]] (''right'' en anglais signifie à la fois le droit, c'est-à-dire la règle juridique, et la droite, qui marque une direction) que l'on peut transposer en français en parlant de « gauche d'auteur » ou plutôt de « copiage laissé » par opposition au [[droit d'auteur]]. Pour autant le copyleft n'est pas l'antithèse du copyright, au contraire, puisque le premier s'appuie sur le second. Ainsi le copyleft comme le copyright définissent et encadrent les droits des utilisateurs de façon contraignante. Le mécanisme est identique, mais les objectifs diffèrent : le copyright garantit exclusivement les droits de l'auteur, le copyleft s'attarde tout particulièrement aux droits des utilisateurs, et vise à préserver la liberté d'utiliser, d'étudier, de modifier et de diffuser le logiciel et ses versions dérivées.
+
+=== GPL ===
+{{Référence nécessaire|La GPL est la licence de logiciel libre la plus utilisée. En avril 2004, 74,6 % des {{unité|23479|projets}} libres listés sur le site ''Freshmeat'' {{incise|devenu [[Freecode]], en octobre 2011}} et 68,5 % des {{unité|52183|projets}} libres listés sur [[SourceForge.net]] étaient publiés sous licence GPL.}}
+
+=== LGPL et GFDL ===
+La GNU GPL a une licence sœur, la [[Licence publique générale limitée GNU|LGPL]] (''GNU {{lang|en|Lesser General Public License}}'' et plus anciennement ''GNU {{lang|en|Library General Public License}}''), une version modifiée pour être moins contraignante quant à son utilisation dans un contexte de cohabitation avec des [[Logiciel propriétaire|logiciels propriétaires]]. Elle a une autre licence sœur, la [[Licence de documentation libre GNU|GFDL]] (''GNU Free Documentation License'') qui, elle, est applicable aux manuels, livres ou autres documents écrits. Cette dernière présente toutefois des inconvénients, mis en avant par le projet [[Debian]] ; on peut choisir à sa place la GPL, qui est tout à fait applicable à un livre, article de carnet Web ou autre création.
+
+=== Esprit et objectif ===
+L'objectif de la licence GNU GPL, selon ses créateurs est de garantir à l'utilisateur les droits suivants (appelés ''libertés'') sur un programme informatique<ref>{{Lien web |titre=Définition du logiciel libre |url=http://www.gnu.org/philosophy/free-sw.fr.html |site=gnu.org}}.</ref> :
+
+* Liberté 0. La liberté d'exécuter le logiciel, pour n'importe quel usage ;
+* Liberté 1. La liberté d'étudier le fonctionnement d'un programme et de l'adapter à ses besoins, ce qui passe par l'accès aux codes sources ;
+* Liberté 2. La liberté de redistribuer des copies ;
+* Liberté 3. La liberté de faire bénéficier la communauté des versions modifiées.
+
+Pour la première liberté, cela exclut donc toutes limitations d'utilisation d'un programme par rapport à l'[[Architecture (informatique)|architecture]] (notamment le [[processeur]] et le [[système d'exploitation]]) ou à l'utilisation qui va en être faite.
+
+La quatrième liberté passe par un choix : la deuxième autorisant de modifier un programme, il n'est pas tenu de publier une version modifiée tant qu'elle est pour un usage personnel ; en revanche, en cas de distribution d'une version modifiée, la quatrième liberté amène l'obligation à ce que les modifications soient retournées à la communauté sous la même licence.
+
+== Histoire ==
+[[Fichier:Rms-gplv3.png|thumb|right|[[Richard Stallman]] en discussion au deuxième jour de la première conférence GPLv3 le 17 janvier 2006.]]
+La GNU GPL (abrégé GPL) est écrite par [[Richard Stallman]] pour être utilisée sur les programmes du projet GNU. Elle est basée sur l'assemblage des licences utilisées par [[GNU Emacs]], [[GNU Debugger]] (GDB) et la [[GNU Compiler Collection]] (GCC). Ces licences contiennent des clauses identiques, mais elles sont spécifiques à chaque programme. Le but de Stallman est de produire une licence unique qui pourra être utilisée pour chaque projet et qui permettra au plus grand nombre d'entre eux de partager leur code source. La GPL version 1 nait en {{date|février 1989}}<ref>{{Lien web |langue=en |titre=Free Software Foundation |url=http://www.gnu.org/licenses/old-licenses/gpl-1.0.html |site=gnu.org |consulté le=23-05-2023}}.</ref>.
+
+En 1990, il devient évident qu'une licence moins restrictive serait utile pour quelques [[bibliothèque logicielle|bibliothèques logicielles]]. Ainsi, quand la version 2 de la GPL apparaît en {{date|juin 1991}}, une nouvelle licence est créée, la ''GNU Library General Public License'' (abrégé GNU LGPL ou [[Licence publique générale limitée GNU|LGPL]]) conservant la numérotation de ''version 2'' afin de marquer le lien de parenté. Les numéros de versions deviennent différents en 1999 à la sortie de la version 2.1 de LGPL. La LGPL change alors de nom afin de mieux refléter l'esprit GNU, et s'appelle désormais la ''GNU Lesser General Public License'' (toujours abrégée en GNU LGPL ou LGPL).
+
+En 2005, Richard Stallman commence l'écriture de la version 3. En 2006, la {{lang|en|[[Free Software Foundation]]}} consulte le public pendant 12 mois sur les possibles changements de la GPL version 3. Le processus est géré par la ''Free Software Foundation'', la ''Software Freedom Law Center'' et la ''Free Software Foundation Europe''. La troisième version de la GPL est publiée le {{date|29|juin|2007}}<ref>{{en}} [http://www.gnu.org/licenses/gpl-3.0.html ''GPLv3'']</ref>. Le premier projet à utiliser la nouvelle version de la licence est le logiciel d'archivage [[tar (informatique)|tar]], version 1.18<ref>{{Lien web |langue=en |titre=GPLv3 is out |url=https://lwn.net/Articles/240285/ |site=LWN.net |date=29 juin 2007}}.</ref>{{,}}<ref>Free Software Foundation. [http://www.gnu.org/software/tar/tar.html#releases Tar - GNU Project]. 29 juin 2007.</ref>, publié par la [[Free Software Foundation|FSF]] elle-même.
+
+Le {{date|20|novembre|2007}}, {{unité|1162|projets}} avaient migré vers la GPL version 3<ref>[https://www.linuxfr.org/2007/11/20/23377.html Articles : Publication de la licence « GNU Affero General Public Licence Version 3 »] qui se base sur [http://gpl3.palamida.com:8080/index.jsp Palamida GPLv3 and LGPLv3 information]</ref>.
+
+== Termes ==
+=== Droits garantis ===
+Les termes de la GPL autorisent toute personne à recevoir une copie d'un travail sous GPL. Chaque personne qui adhère aux termes et aux conditions de la GPL a la permission de modifier le travail, de l'étudier et de redistribuer le travail ou un travail dérivé. Cette personne peut toucher de l'argent pour ce service ou bien ne rien toucher. Ce dernier point distingue la GPL des autres licences de logiciels qui interdisent la redistribution dans un but commercial. Stallman pense que le logiciel libre ne devrait pas placer de restriction sur l'utilisation commerciale, et la GPL indique explicitement qu'un travail sous GPL peut être (re)vendu. En cas de modification, le résultat doit être placé sous la même licence.
+
+=== Copyleft ===
+La GPL ne donne pas à l'utilisateur des droits de redistribution sans limite. Le droit de redistribuer est garanti seulement si l'utilisateur fournit le code source de la version modifiée. En outre, les copies distribuées, incluant les modifications, doivent être aussi sous les termes de la GPL.
+
+Cette condition est connue sous le nom de ''[[copyleft]]'', et il obtient son origine légale du fait que le programme est « copyrighté ». Puisqu'il est copyrighté, l'utilisateur n'a aucun droit de le modifier ou de le redistribuer, sauf sous les termes du ''copyleft''. On est obligé d'adhérer à la GPL si on souhaite exercer des droits normalement limités (voire interdits) par le ''copyright'', comme la redistribution. Ainsi, si on distribue des copies du ''travail'' sans respecter les termes de la GPL (en gardant le code source secret par exemple), on peut être poursuivi par l'auteur original en vertu du ''copyright''.
+
+Le ''copyleft'' emploie ainsi le ''copyright'' pour accomplir l'opposé de son but habituel : au lieu des restrictions imposées, il accorde des droits d'utilisation. C'est pour cette raison que la GPL est décrite comme un ''détournement'' du copyright. Elle assure également qu'on n'accorde pas de droits illimités de redistribution par l'intermédiaire de n'importe quelle faille légale trouvée dans les termes du ''copyleft''.
+
+Beaucoup de distributeurs de programmes sous GPL fournissent le code source avec l'exécutable. Pour s'acquitter des obligations du ''copyleft'', une autre possibilité est de fournir sur demande le code source sur un support physique, par exemple un [[DVD]]. Dans la pratique, beaucoup de programmes sous GPL sont distribués sur Internet et leur code source est disponible sur [[File Transfer Protocol|FTP]], [[Concurrent versions system|CVS]], [[Git]]… Cette distribution par Internet étant compatible avec la licence GPL.
+
+Le ''copyleft'' s'applique uniquement quand une personne veut redistribuer le programme. On est autorisé à faire des versions modifiées privées, sans aucune obligation de divulguer les modifications effectuées sur le programme s'il n'est distribué à personne. Le ''copyleft'' s'applique uniquement au programme et non à ses sorties. Par exemple, un [[Portail web|portail Web]] utilisant une version modifiée privée d'un [[Content Management System|CMS]] sous GPL ne sera pas obligé de livrer ses sources. Cette situation est corrigée par l’[[Affero General Public License]], une version de la GPL 3 qui ajoute un paragraphe pour accorder aux utilisateurs d’un programme accédé par un réseau les mêmes droits que les utilisateurs d’un programme installé localement.
+
+=== Licence ===
+La GPL a été conçue comme une licence, plutôt que comme un contrat<ref>{{en}} [[Eben Moglen]], [http://emoglen.law.columbia.edu/my_pubs/lu-12.html « {{Lang|en|Free Software Matters: Enforcing the}} GPL, {{I}} »], ''emoglen.law.columbia.edu'', 12 août 2001</ref>{{,}}<ref>{{en}} Pamela Jones, [https://lwn.net/Articles/61292/ « {{Lang|en|The GPL Is a License, not a Contract}} »], ''[[LWN.net]]'', 3 décembre 2003.</ref>. Dans les juridictions de droit commun (''{{Lang|en|Common Law}}'', notamment les pays anglo-saxons, membres ou issus du Commonwealth), la distinction entre une licence et un contrat est importante : les contrats relèvent du droit des contrats, tandis que les licences (et donc la GPL) relèvent du droit d’auteur (''{{Lang|en|copyright}}''). Cependant, cette distinction n’est pas utile dans les nombreuses juridictions où il n’y a pas de différences entre les contrats et les licences, comme dans les systèmes de droit civil ([[Droit civil|Code civil]] ou ''{{Lang|en|Civil Law}}'', notamment nombre de pays latins et de pays continentaux européens ainsi que leurs anciennes colonies). Dans les pays de droit islamique ou appliquant un double droit civil et coutumier, la distinction est aussi importante pour savoir quel droit s'applique.{{Référence souhaitée}}
+
+Le principe appliqué par l'auteur de la GPL est le suivant :
+* le droit d'auteur interdit la copie, la distribution et les travaux dérivés, sans permission de l'auteur ;
+* une violation d'une de ces interdictions n'est pas une violation de licence, mais une violation de la loi ;
+* à travers la GPL, l'auteur donne unilatéralement des permissions, soigneusement limitées, mais sans contrepartie ;
+* ne pas respecter une des clauses de la GPL revient donc à commettre sans permission un acte interdit par le droit d'auteur, donc à violer la loi ;
+* comme aucune contrepartie n'est demandée à l'utilisateur, les logiciels sous GPL peuvent en principe être installés sans accepter les termes de la licence (en cliquant sur un bouton ''J'accepte''). En effet, l'auteur ne demande rien à l'utilisateur, ce dernier n'a donc rien à accepter.
+Bien que l'utilisateur n'ait rien à accepter, il doit cependant prendre garde au fait que les permissions qui lui sont accordées à travers la GPL sont très soigneusement limitées, et qu'une grande attention est nécessaire pour utiliser toute l'étendue de ces permissions sans dépasser la limite.
+
+=== Facturation / « gratuité » de source ===
+
+Le principe de licence libre n’interdit pas en effet de faire payer l’accès à l’œuvre, il garantit juste des libertés sur l’œuvre une fois celle-ci obtenue. Cela est d’autant moins bien compris que dans les faits, la majorité des œuvres sous licences libres sont disponibles gratuitement. D’autant que si une œuvre sous licence libre n’est au départ disponible que contre paiement, dès la première diffusion l’œuvre peut être rediffusée gratuitement en toute légalité.
+
+Malgré de nombreux rappels de la {{Lang|en|Free Software Foundation}}, notamment celui sur sa propre page d’accueil<ref>{{Lien web |titre=Le système d'exploitation GNU et le mouvement du logiciel libre<!-- Vérifiez ce titre --> |url=http://www.gnu.org/home.fr.html |site=gnu.org |consulté le=23-05-2023}}.</ref>, même certains membres des communautés du logiciel libre pensent que facturer un logiciel GPL est illégal. Des dizaines de sociétés, parmi lesquelles {{Lang|en|[[Red Hat]]}} et [[Novell]], qui continuent à facturer des logiciels libres, prouvent quotidiennement le contraire.
+
+Les seules mentions du prix dans la GPL apparaissent dans la section 1, qui dit que : {{Citation |Vous pouvez faire payer l’acte physique de transmission d’une copie, et vous pouvez, à votre discrétion, proposer une garantie contre rémunération.}}, et, dans la section 3b, stipule que le code source doit être fourni {{Citation |à un tarif qui ne doit pas être supérieur à ce que vous coûte l’acte physique de réaliser une distribution source.}}
+
+=== Clause « la liberté ou la mort » ===
+
+La section 7 de la GPL est parfois étiquetée comme la clause « la liberté ou la mort » parce qu’elle stipule que les obligations imposées par les décisions de justice ou les allégations de contrefaçon de brevet ne libèrent pas les utilisateurs des conditions de la licence. À la place, s’ils ne peuvent pas satisfaire simultanément les obligations imposées et celles de la GPL, ils doivent stopper la distribution du programme. Selon Fontana, beaucoup d’utilisateurs interprètent la section 7 de manière beaucoup trop rigoureuse. Bien que la section ne s’applique qu’aux licences de brevet qui interdisent aux utilisateurs de disposer pleinement des droits de la GPL, Fontana déclare « Quelques-uns interprètent cette section comme interdisant la distribution de code sous GPL qui serait soumis à une quelconque licence de brevet non sous-licenciable. » De plus, « d’autres se sont inquiétés de l’existence d’un brevet potentiellement applicable, ou de quelque loi ou régulation qui puisse potentiellement s’appliquer à toute personne dans un ressort particulier et qui suffise à saisir cette juridiction. » Aucune de ces interprétations n’est soutenue par le texte actuel de la licence.
+
+L’application réelle de la licence GPL est [[système complexe|complexe]] car la réalité, les intérêts de chaque partie, et les moyens de [[rémunération]] sont complexes : il faut donc analyser [[Pensée complexe|globalement]].
+
+* La licence octroyant une redistribution [[logiciel libre|libre]] du [[code source]], « à un tarif qui ne soit pas supérieur à ce que vous coûte l’acte physique de réaliser une distribution source ». Et ce, même s’il a été acheté ou vendu une première fois (relation simple et unique acheteur/vendeur)<ref>
+[http://www.gnu.org/gnu/thegnuproject.fr.html Le projet GNU, par Richard Stallman] :
+    * Vous avez la liberté de l’exécuter, pour quelque motif que ce soit.
+    * Vous avez la liberté de modifier le programme afin qu’il corresponde mieux à vos besoins (dans la pratique, pour que cette liberté prenne effet, il vous faut pouvoir accéder au code source, puisqu’opérer des modifications au sein d’un programme dont on ne dispose pas du code source est un exercice extrêmement difficile).
+    * Vous disposez de la liberté d’en redistribuer des copies, que ce soit gratuitement ou contre une somme d’argent.
+    * Vous avez la liberté de distribuer des versions modifiées du programme, afin que la communauté puisse bénéficier de vos améliorations.
+
+Le mot anglais «''free''» se réfère ici à la liberté, et non au prix, il n’est donc pas contradictoire de vendre des copies de logiciels libres. En réalité, cette liberté est cruciale : les compilations de logiciels libres vendues sur CD-ROM sont importantes pour la communauté, et le produit de leur vente permet de lever des fonds pour le développement du logiciel libre.</ref>.
+
+* La GPL n’a pas été adaptée à un système complexe, et ne devrait pas s’y appliquer telle quelle, car une règle ou licence simple dans un système complexe peut toujours être contournée et ceci constitue tout de même une infraction à ladite licence et c’est ce manquement qu’il faut pointer du doigt et affirmer que la licence ne peut s’appliquer telle quelle dans certaines conditions de marché. En cas de manque dans la licence, c’est la législation du pays quant au [[droit d'auteur]] qui s’applique ici.
+
+* Dans un marché qui serait mixte avec des moyens de rémunération publicitaire (ex. : [[Google]]), ou d’autres rémunérations indirectes (c’est-à-dire autre que la relation achat du client), avec pour exemple concret l’achat de place sur le marché mixte et la création de [[monopole]] selon le nombre d’utilisateurs potentiels touchables par la publicité (ou dans le marché). {{pas clair|L’actualité dans le logiciel libre pour Ubuntu et sa logithèque qui pourrait proposer des logiciels libres et des logiciels propriétaires et créer des rémunérations tierces, comment alors identifier le code source « gratuit »<ref>{{Lien web |titre=« Logithèque Ubuntu » remplacera « Synaptic » dans la prochaine LTS |url=http://forum.ubuntu-fr.org/viewtopic.php?id=342483&p=1 |site=ubuntu-fr.org |brisé le=2 novembre 2026 |archive-url=https://web.archive.org/web/20250121042344/https://forum.ubuntu-fr.org/viewtopic.php?id=342483&p=1 |archive-date=21 janvier 2025}}.</ref>, constituant un marché rémunérateur mixte (du code, des applications compilées, libres et propriétaires) est en plus complexe en condition de monopole.}} [[Monopole]] que la GPL était censée annihiler (dans sa philosophie, et dans les dires de ses créateurs<ref>[http://www.gnu.org/philosophy/free-software-for-freedom.html Stallman] : The enemy is  proprietary software.</ref>{{,}}<ref>These laws originated separately, evolved differently, cover different activities, have different rules, and raise different public policy issues. Copyright law was designed to promote authorship and art, and covers the details of a work of authorship or art. Patent law was intended to encourage publication of ideas, at the price of finite monopolies over these ideas — a price that may be worth paying in some fields and not in others. Trademark law was not intended to promote any business activity, but simply to enable buyers to know what they are buying. [http://www.gnu.org/philosophy/not-ipr.xhtml Did You Say « Intellectual Property »?] It’s a Seductive Mirage by Richard M. Stallman, accessed on 18 February 2005</ref>), avec un marché ouvert tendant vers les prix les plus bas et compétitifs, c’est-à-dire un [[capitalisme]] parfait. On remarque alors que l’erreur commune, en plus de croire que la licence signifie la gratuité (même s’il faut affirmer également que la [[gratuité (économie)|gratuité]] est un non-dit lié à l’intention de la licence, au niveau [[inconscient]], c’est-à-dire que la licence a été faite pour un marché parfait qui tend vers le plus bas prix, la gratuité, si vous avez la liberté de faire ce que vous voulez du code source et compilé, de le redistribuer, de le modifier et de l’échanger comme bon vous semble<ref>* Liberté parce que l’utilisateur est libre de faire ce qu’il veut avec le programme.
+    * Égalité parce que tous les utilisateurs disposent des mêmes libertés.
+    * Fraternité parce que chaque utilisateur a la possibilité de partager le programme avec le monde.
+
+(…) On peut comparer cette philosophie du logiciel libre avec la «source ouverte ». Cette dernière ne mentionne jamais et ne critique pas le problème social de la domination des utilisateurs par les développeurs du logiciel privateur de liberté ; il propose seulement une méthode de développement logiciel.
+Or, interdire la coopération entre les gens est insupportable, parce que l’aide au voisin est la base de la société : interdire le partage, c’est attaquer la société à sa base.
+(…) Le problème est de reconnaître que le logiciel doit être libre et que n’importe quel logiciel privateur est une menace sociale.</ref>), est de croire que la licence GPL vise le capitalisme parfait alors qu’elle n’est pas adaptée à un système complexe.
+
+== Compatibilité ==
+Certaines licences libres ne peuvent pas se combiner avec la licence GPL. Les contraintes imposées par chaque licence sont parfois incompatibles et il est alors interdit de les mélanger. La [[Free Software Foundation]] publie la liste des licences considérées comme compatibles avec la GPL<ref>{{Lien web |titre=Liste de licences compatibles avec la GPL |url=http://www.gnu.org/licenses/license-list.fr.html |site=gnu.org}}.</ref>.
+
+== Copyrights détenus ==
+Le texte de la GPL est lui-même copyrighté, et le détenteur de ce copyright est la ''Free Software Foundation'' (FSF). Or, la FSF ne détient pas de copyright sur un travail réalisé sous la GPL, sans que l'auteur ait explicitement accordé le ''copyright'' à la FSF. À l'inverse du travail réalisé sous la GPL, la GPL n'est pas elle-même modifiable librement : copier et distribuer le texte est autorisé, mais le changer est strictement interdit. La FSF autorise la création de nouvelles licences basées sur la GPL, tant que les licences dérivées n'utilisent pas le début de la GPL sans permission.
+
+== Valeur juridique ==
+
+En [[Allemagne]], le projet [[Netfilter]] a obtenu gain de cause à la suite d'une violation de GPL de la part de la société Sitecom GmbH.
+
+En [[France]], le [[tribunal de grande instance de Paris]] a jugé applicable la licence GPL (version 2) en France le {{date|28|mars|2007|en informatique}}<ref>{{Lien archive|url=http://www.pcinpact.com/actu/news/37313-GPL-GNU-licence-libre.htm|title=La licence Gnu GPL reconnue par la justice française|site=[[Next (site web)|pcinpact.com]]|horodatage archive=20070701154106}}</ref>. [[Orange (entreprise)|Orange]] est condamnée en 2024 pour [[contrefaçon]] pour ne pas avoir respecté les termes de la licence GNU GPL v2, notamment en ne communiquant pas le code source modifié. L'entreprise a causé un préjudice économique à une coopérative de développement logiciel {{Citation|puisque si les sociétés Orange avaient respecté le contrat de licence et conclu une licence payante, elles auraient dû lui verser une redevance}}<ref>{{Lien web |langue=fr-FR |auteur1=Vincent Hermann |titre=Orange condamnée à 860 000 euros pour contrefaçon et violation de la licence libre GNU GPL |url=https://next.ink/brief_article/orange-condamnee-a-860-000-euros-pour-contrefacon-et-violation-de-la-licence-libre-gnu-gpl/ |site=Next |date=05-03-2024 |consulté le=2024-03-05}}.</ref>{{,}}<ref>{{Lien web |langue=fr |prénom1=Thierry |nom1=Noisette |titre=Non-respect de la licence GPL: Orange condamné en appel |url=https://www.zdnet.fr/blogs/l-esprit-libre/non-respect-de-la-licence-gpl-orange-condamne-en-appel-39964312.htm |site=ZDNet France |date=2024-02-16 |consulté le=2024-03-05}}</ref>{{,}}<ref>{{Lien archive |titre=Orange condamné à 650 000 € pour non-respect de la licence GPL |url=https://web.archive.org/web/20240216164701/https://www.legalis.net/actualite/orange-condamne-a-650-000-e-pour-non-respect-de-la-licence-gpl/ |site=legalis.net |date=16 février 2024|horodatage archive=20240216164701}}</ref>.
+
+[[Harald Welte]], fondateur du projet [[gpl-violations.org]], poursuit les sociétés et les programmeurs coupables, selon lui, d'une violation de la GPL. Il a déjà obtenu, depuis 2004, une trentaine de conciliations, après avoir engagé des poursuites dans certains cas.
+
+Les licences [[Licence CeCILL|CeCILL]] ont été mises en place afin de permettre à des établissements publics de publier leurs travaux logiciels sous licence libre rédigée selon le droit français. La licence CeCILL est compatible, depuis sa version 2, avec la licence publique générale GNU.
+
+== Identifiants SPDX ==
+
+Les identifiants [[SPDX]] sont maintenant GPL-1.0-only, GPL-1.0-or-later, GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only et GPL-3.0-or-later. Les anciens identifiants SPDX GPL-1.0, GPL-1.0+, GPL-2.0, GPL-2.0+, GPL-3.0 et GPL-3.0+ sont dépréciés.
+
+== Voir aussi ==
+=== Autres licences GNU ===
+*[[Licence publique générale limitée GNU|LGPL]]
+* [[Licence de documentation libre GNU|GFDL]]
+* [[Licence publique générale Affero GNU|AGPL]]
+
+=== Articles connexes ===
+* [[Gpl-violations.org]]
+* [[GNU Affero General Public License]] (AGPL)
+* [[Licence de documentation libre GNU]]
+* [[Licence libre]]
+* [[GNU]]
+* [[Richard Stallman]]
+* [[Eben Moglen]]
+* [[Free Software Foundation]]
+* [[Logiciel libre]]
+* [[Licence de logiciel]]
+* [[Licence CeCILL]]
+
+=== Liens externes ===
+{{autres projets|commons=Category:GPL|commons titre=documents sous GPL|wikiquote=Licence publique générale GNU}}
+==== Texte de la licence ====
+* {{en}} [http://www.gnu.org/licenses/gpl.html Version 3], [http://www.gnu.org/licenses/old-licenses/gpl-2.0.html version 2.0]
+
+==== Aspects juridiques ====
+* [https://www.fsffrance.org/gpl/multitudes-gpl.fr.html Considérations sur la valeur juridique de la GPL], article paru le {{date-|16 mai 2001}} ;
+* {{en}} [https://www.gpl-violations.org/ Site d’Harald Welte], qui poursuit les auteurs de violations de la GNU-GPL ;
+* {{Lien web |titre=Liste de licences compatibles avec la GNU GPL |url=http://www.gnu.org/licenses/license-list.fr.html |site=gnu.org}}
+
+==== Autour de la licence ====
+* [http://www.gnu.org/licenses/gpl-faq.fr.html Foire aux questions de la GNU GPL] ;
+* [https://linuxfr.org/2006/12/06/21705.html Transcriptions des discours de Richard Stallman et de Ciarán O'Riordan] lors de l'annonce officielle de la GPLv3, Tokyo 2006.
+
+== Notes et références ==
+{{Références}}
+
+{{Palette|GNU}}
+{{Portail|logiciels libres|informatique|droit}}
+
+[[Catégorie:Licence de logiciel de la Free Software Foundation|GPL]]

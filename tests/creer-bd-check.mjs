@@ -67,6 +67,9 @@ for (const m of svg.matchAll(/<(\/?)([a-zA-Z]+)[^>]*?(\/?)>/g)) {
 }
 verifier(pile.length === 0, `SVG mal formé : ${pile.join(',')} non fermés`);
 verifier(!/NaN|undefined/.test(svg), 'NaN ou undefined dans le SVG');
+// Un attribut écrit deux fois dans une balise : le navigateur l'accepte en HTML, mais l'export PNG (SVG en XML strict) échoue
+const attributsDoubles = (s) => { const pb = []; for (const m of s.matchAll(/<[a-zA-Z]+((?:\s+[\w:-]+=(?:"[^"]*"|'[^']*'))*)\s*\/?>/g)) { const noms = [...m[1].matchAll(/\s([\w:-]+)=/g)].map((x) => x[1]); const d = noms.find((n, i) => noms.indexOf(n) !== i); if (d) pb.push(`${d} dans ${m[0].slice(0, 60)}`); } return pb; };
+verifier(attributsDoubles(svg).length === 0, `attribut en double : ${attributsDoubles(svg).slice(0, 3).join(' ; ')}`);
 
 // 4. Documents abîmés : la validation les signale, la normalisation les répare
 const abime = { format: 'x', pages: [{ orientation: 'rond', cases: [{ id: 'c1', x: 0, y: 0, w: 900, h: 10 }], elements: [{ type: 'licorne' }, { type: 'bulle', id: 'b', x: 1, y: 1, w: 5, h: 5, forme: 'carree' }, { type: 'fond', id: 'f', decor: 'lune', case: 'c9' }] }] };
@@ -86,7 +89,9 @@ verifier(F.adresseExemple('chat-1') === 'livre.html?l=creer/atelier-bd&exemple=c
 // 6. Tous les décors, autocollants et variantes de personnage se dessinent
 for (const id of Object.keys(DECORS)) verifier(!/NaN|undefined/.test(DECORS[id].dessin()), `décor ${id}`);
 for (const id of Object.keys(AUTOCOLLANTS)) verifier(!/NaN|undefined/.test(AUTOCOLLANTS[id].dessin), `autocollant ${id}`);
-for (const [cle, choix] of Object.entries(CHOIX_PERSO)) for (const c of choix) verifier(!/NaN|undefined/.test(svgPersonnage({ [cle]: c.id })), `personnage ${cle}=${c.id}`);
+for (const [cle, choix] of Object.entries(CHOIX_PERSO)) for (const c of choix) { const s = svgPersonnage({ [cle]: c.id }); verifier(!/NaN|undefined/.test(s) && !attributsDoubles(s).length, `personnage ${cle}=${c.id}`); }
+for (const id of Object.keys(DECORS)) verifier(!attributsDoubles(DECORS[id].dessin()).length, `décor ${id} : attribut en double`);
+for (const id of Object.keys(AUTOCOLLANTS)) verifier(!attributsDoubles(AUTOCOLLANTS[id].dessin).length, `autocollant ${id} : attribut en double`);
 
 // 7. Les exemples des livres « Raconter une histoire » (s'ils sont là) suivent le format
 const dossier = path.join(racine, 'rayons/creer/histoire/exemples');
