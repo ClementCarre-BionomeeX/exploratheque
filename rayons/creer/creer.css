@@ -154,3 +154,9 @@ button.grand { min-height: 56px; font-size: 1.2em; }
 .my-etape { min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; border-color: var(--c); box-shadow: 0 2px 0 var(--c); background: #fff; font-size: .92em; line-height: 1.15; }
 .my-etape b { background: var(--c); color: #fff; border-radius: 50%; width: 1.6em; height: 1.6em; display: inline-flex; align-items: center; justify-content: center; }
 .my-etape.actif { background: color-mix(in srgb, var(--c) 15%, #fff); outline: 3px solid var(--c); }
+.my-lien5 { border-left: 5px solid var(--c); padding-left: 8px; }
+.my-tri { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: 6px 8px; }
+.my-tri > b { min-width: 12em; }
+.hs-choix.petits button { min-width: 48px; font-size: 1.2em; padding: .1em .3em; }
+.my-verdict { font-weight: 800; }
+.my-verdict.bon { color: var(--bon); } .my-verdict.faux { color: var(--erreur); }
