@@ -5,3 +5,41 @@
 .bouton-lire { float: right; margin: 0 0 .4em .6em; border-color: var(--rayon-creer); box-shadow: 0 2px 0 var(--rayon-creer); }
 /* Rayon pour les plus jeunes : texte plus grand */
 body.rayon-creer .texte { font-size: 1.12em; line-height: 1.55; }
+
+/* ===== Planche ✍️ Raconter une histoire (rayons/creer/histoire/, livres histoire-*) — préfixe hs- ===== */
+.hs-source { font-size: .82em; color: var(--encre-douce); margin-top: 1em; }
+.hs-libre { background: #fbeef4; border-left: 5px solid var(--rayon-creer); border-radius: 8px; padding: .4em .7em; }
+.hs-choix { display: flex; flex-wrap: wrap; gap: 6px; }
+.hs-choix button { min-height: 48px; }
+.hs-choix button.actif { outline: 3px solid var(--rayon-creer); outline-offset: 1px; }
+.hs-barre { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.hs-barre button { min-height: 48px; }
+.hs-fiche-corps { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 14px; align-items: start; }
+@media (max-width: 900px) { .hs-fiche-corps { grid-template-columns: 1fr; } }
+.hs-carte-fiche { background: #fff; border: 3px solid var(--rayon-creer); border-radius: 16px; padding: 10px 12px; box-shadow: var(--ombre); }
+.hs-carte-titre { font-family: var(--police-titre); font-weight: 800; color: var(--rayon-creer); text-align: center; }
+.hs-carte-haut { text-align: center; }
+.hs-perso { width: 100%; max-width: 180px; height: auto; display: block; margin: 0 auto; }
+.hs-nom { font-family: var(--police-titre); font-size: 1.5em; font-weight: 800; }
+.hs-ligne { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--trait); padding: 3px 0; font-size: .95em; }
+.hs-ligne span { color: var(--encre-douce); }
+.hs-ligne b { text-align: right; }
+.hs-phrase { background: #fbeef4; border-radius: 8px; padding: .4em .6em; margin: .6em 0 0; }
+.hs-vide { color: var(--encre-douce); text-align: center; padding: 2em 0; }
+.hs-editeur details { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 6px 10px; margin-bottom: 10px; }
+.hs-editeur summary { font-family: var(--police-titre); font-weight: 800; cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+.hs-morceau { margin: 6px 0 10px; }
+.hs-etiquette { font-weight: 800; font-size: .9em; color: var(--encre-douce); margin-bottom: 3px; }
+.hs-champ { margin-bottom: 10px; }
+.hs-champ label { display: flex; flex-direction: column; font-weight: 800; gap: 3px; }
+.hs-champ input { min-height: 44px; font-size: 1.05em; width: 100%; }
+.hs-idees { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.hs-idees button { font-weight: 600; }
+@media print {
+  body.hs-imprime .barre-livre, body.hs-imprime .page-gauche, body.hs-imprime .hs-editeur, body.hs-imprime .hs-barre, body.hs-imprime .vers-bibliotheque { display: none !important; }
+  body.hs-imprime .double-page { display: block !important; height: auto !important; }
+  body.hs-imprime .page-droite { overflow: visible !important; }
+  body.hs-imprime .hs-fiche-corps { display: block; }
+  body.hs-imprime .hs-carte-fiche { max-width: 120mm; margin: 0 auto; box-shadow: none; font-size: 14pt; }
+  body.hs-imprime .hs-perso { max-width: 70mm; }
+}
