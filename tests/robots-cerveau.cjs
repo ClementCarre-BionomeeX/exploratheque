@@ -11,7 +11,12 @@ const LIVRES = process.argv[6] ? process.argv[6].split(',') : TOUS.filter((id) =
 const A_EVITER = ['Effacer tout', '🗑']; // gestes testés à part
 
 const GESTES = require('./robots-cerveau-gestes.cjs');
-async function gestes(p, id) { return GESTES[id] ? GESTES[id](p) : []; }
+// un livre peut aussi avoir ses gestes dans tests/robots-cerveau-gestes-<id>.cjs
+async function gestes(p, id) {
+  const f = `${__dirname}/robots-cerveau-gestes-${id}.cjs`;
+  const g = GESTES[id] || (require('fs').existsSync(f) ? require(f) : null);
+  return g ? g(p) : [];
+}
 
 (async () => {
   const [base, w, h, dossier] = process.argv.slice(2);
