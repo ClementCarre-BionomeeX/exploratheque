@@ -160,7 +160,7 @@ function bobine(app, livre, { avecPari = false, avecClouChoix = true } = {}) {
   const cTours = champ('Tours de fil :', 0, 200, 5, 'tours');
   const cPiles = champ('Piles :', 0, 3, 1, 'piles');
   const bClou = el('button', { 'aria-pressed': String(etat.clou), onclick: () => { etat.clou = !etat.clou; bClou.setAttribute('aria-pressed', String(etat.clou)); bClou.textContent = etat.clou ? '🔩 Enlever le clou' : '🔩 Remettre le clou'; dessiner(); } }, etat.clou ? '🔩 Enlever le clou' : '🔩 Remettre le clou');
-  app.corps.append(S, sortie, cTours.boite, cPiles.boite, avecClouChoix ? el('div', { class: 'rangee' }, bClou) : null, info,
+  app.corps.append(S, sortie, cTours.boite, cPiles.boite, avecClouChoix ? el('div', { class: 'rangee' }, bClou) : '', info,
     el('p', { class: 'etiquette' }, 'Attention : c\'est un modèle jouet. Il suit les vraies règles (plus de tours × plus de courant = plus fort, jusqu\'à un plafond), mais le nombre exact de trombones dépend de ton fil, de ton clou et de tes piles.'));
   app.bobine = {
     etat, dessiner,

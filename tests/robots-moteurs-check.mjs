@@ -127,6 +127,16 @@ if (textes['actionneurs.js']) {
   for (const a of [90, 180, 9, 45]) vrai(`défi pas à pas ${a}° : un nombre entier de pas`, Math.abs(a / C.anglePas() - Math.round(a / C.anglePas())) < 1e-9);
   egal('servo : rapport d\'allumage au milieu = 1,5 ÷ 20', C.rapportServo(1.5), 0.075);
 }
+if (textes['fabriquer-led.js']) {
+  const { COULEURS } = await imp('rayons/robots/livres/fabriquer-led.js');
+  for (const [c, x] of Object.entries(COULEURS)) vrai(`LED ${c} : tension du modèle ${x.tension} V dans la fourchette sourcée [${x.min}, ${x.max}]`, x.tension >= x.min && x.tension <= x.max);
+  egal('défi LED 1 : 2 piles, rouge, 10 mA → 100 Ω', C.resistanceBoite(3, COULEURS.rouge.tension, 10), 100);
+  egal('défi LED 2 : 3 piles, bleue, 10 mA → 150 Ω', C.resistanceBoite(4.5, COULEURS.bleue.tension, 10), 150);
+  egal('défi LED 3 : 3 piles, rouge, 10 mA → 270 Ω (250 n\'existe pas dans la boîte)', C.resistanceBoite(4.5, COULEURS.rouge.tension, 10), 270);
+  egal('LED : 2 piles, 220 Ω → 4,5 mA', C.courantLED(3, 2, 220), 1000 / 220);
+  vrai('LED : 1 pile n\'allume pas la LED rouge du modèle', C.courantLED(V.pile, COULEURS.rouge.tension, 100) === 0);
+  vrai('LED : 2 piles et 47 Ω, c\'est trop (plus de 20 mA)', C.courantLED(3, 2, 47) > V.ledCourantMax);
+}
 // aucune année ni nombre de l'histoire écrit en dur dans un livre : ils viennent des faits (commentaires exclus)
 for (const [f, t] of Object.entries(textes)) {
   const sansCommentaires = t.replace(/^\s*\/\/.*$/gm, '');
