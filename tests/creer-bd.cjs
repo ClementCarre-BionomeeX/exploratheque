@@ -53,7 +53,7 @@ function petitPNG() {
           if (!(await p.$('.texte .bouton-lire'))) errs.push(`page ${i + 1} : pas de bouton 🔊 Lis-moi`);
           for (const x of await p.$$('.texte button[data-action]')) { if (await cliquer(p, x)) montres++; await p.waitForTimeout(150); await fermerFenetres(p); }
           // les petites activités de bd-lire : on touche chaque choix
-          for (const x of await p.$$('.appli .bdl-choix button, .appli .bdl-case-jeu')) await cliquer(p, x);
+          for (const x of await p.$$('.appli .bdl-outils button, .appli .bdl-choix button, .appli .bdl-case-jeu')) await cliquer(p, x);
           await p.waitForTimeout(120);
           const t = await p.evaluate(() => document.body.innerText);
           for (const mot of ['undefined', 'NaN', 'null']) if (new RegExp(`\\b${mot}\\b`).test(t)) errs.push(`page ${i + 1} : « ${mot} » affiché`);

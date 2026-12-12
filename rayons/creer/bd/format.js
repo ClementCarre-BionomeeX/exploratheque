@@ -34,8 +34,8 @@
 //   normaliserDocument(doc)          → copie propre (valeurs par défaut, ids, nombres bornés, éléments inconnus retirés)
 //   nouveauDocument({ titre, auteur, orientation, modele })
 //   casesModele(modele, orientation) → cases d'un modèle de planche ('1', '2', '3', '4', '6', 'bande3', 'bande4', 'grand-haut', 'gauffrier9')
-//   svgPage(doc, { page, images, calques, prefixe }) → texte SVG d'une page (viewBox en mm)
-//   dessinerPlanche(conteneur, doc, { page }) → dessine la page (lecture seule) dans le conteneur ; renvoie l'élément <svg>
+//   svgPage(doc, { page, images, calques, prefixe, cadre }) → texte SVG d'une page (viewBox en mm ; cadre = ne montrer qu'un rectangle)
+//   dessinerPlanche(conteneur, doc, { page, cadre }) → dessine la page (lecture seule) dans le conteneur ; renvoie l'élément <svg>
 //   encoderDoc(doc) / decoderDoc(texte) → texte compact pour une adresse (« z » + deflate base64url, ou « j » + JSON base64url)
 //
 // ADRESSES pour ouvrir un document dans l'atelier :
@@ -489,9 +489,10 @@ let compteurRendu = 0;
 /**
  * Le texte SVG d'une page.
  * options : page (numéro, 0), images (Map/objet/fonction clé → URL pour les « idb: »), calques ({ fond: true, dessin: true, bulles: true }),
- *           prefixe (pour les ids internes), sansCases (ne pas dessiner les bords), largeur/hauteur (attributs du <svg>).
+ *           prefixe (pour les ids internes), largeur/hauteur (attributs du <svg>), classe,
+ *           cadre ({ x, y, w, h } en mm : ne montrer que ce rectangle, comme une caméra qui zoome).
  */
-export function svgPage(doc, { page = 0, images = null, calques = null, prefixe = null, largeur = null, hauteur = null, classe = 'planche-bd' } = {}) {
+export function svgPage(doc, { page = 0, images = null, calques = null, prefixe = null, largeur = null, hauteur = null, classe = 'planche-bd', cadre = null } = {}) {
   const pg = doc.pages[page] || doc.pages[0];
   const { l, h } = A4[pg.orientation] || A4.portrait;
   const pre = prefixe || `bd${(compteurRendu++).toString(36)}`;
@@ -528,7 +529,8 @@ export function svgPage(doc, { page = 0, images = null, calques = null, prefixe 
     `<g class="calque-bulles"${vis.bulles ? '' : ' display="none"'}>${rendreCalque(parCalque.bulles)}</g>`,
   ].join('');
   const taille = `${largeur ? ` width="${largeur}"` : ''}${hauteur ? ` height="${hauteur}"` : ''}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="${classe}" viewBox="0 0 ${l} ${h}"${taille} data-orientation="${pg.orientation}" role="img" aria-label="${esc(doc.titre || 'BD')} — page ${page + 1}"><defs>${defs.join('')}</defs>${corps}</svg>`;
+  const vue = cadre && [cadre.x, cadre.y, cadre.w, cadre.h].every(estNombre) ? `${f(cadre.x)} ${f(cadre.y)} ${f(cadre.w)} ${f(cadre.h)}` : `0 0 ${l} ${h}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="${classe}" viewBox="${vue}"${taille} data-orientation="${pg.orientation}" role="img" aria-label="${esc(doc.titre || 'BD')} — page ${page + 1}"><defs>${defs.join('')}</defs>${corps}</svg>`;
 }
 
 /** Dessine une page d'une BD (lecture seule) dans un conteneur ; renvoie l'élément <svg>. */

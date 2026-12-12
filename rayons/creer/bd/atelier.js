@@ -559,8 +559,8 @@ export async function creerAtelier(zone, livre) {
         return;
       }
       case 'bulle': {
-        const b = boite(52, 26);
-        const e = ajouter({ type: 'bulle', forme: E.forme, texte: E.forme === 'cri' ? 'OH NON !' : E.forme === 'pensee' ? 'Je me demande…' : 'Bonjour !', ...b, queue: { x: b.x + b.w * 0.3, y: b.y + b.h + 14 }, police: 6, calque: 'bulles' });
+        const b = boite(56, 28);
+        const e = ajouter({ type: 'bulle', forme: E.forme, texte: E.forme === 'cri' ? 'OH NON !' : E.forme === 'pensee' ? 'Je me demande…' : 'Bonjour !', ...b, queue: { x: b.x + b.w * 0.3, y: b.y + b.h + 14 }, police: 7, calque: 'bulles' });
         focaliserTexte(e);
         return;
       }
