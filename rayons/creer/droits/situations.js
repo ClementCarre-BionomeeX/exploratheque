@@ -34,16 +34,18 @@ export function dragon({ couleur = '#3f9a5a', ventre = '#cfe9a8', style = 'sacha
     // le dragon de Sacha : de profil, long cou, piquants, grande aile
     corps = `
       <path d="M150 112 q60 6 70 50 q-20 -16 -44 -10" fill="${couleur}" stroke="${trait}" stroke-width="${ep}" stroke-linejoin="round"/>
-      <path d="M96 92 L120 26 L150 70 L172 40 L170 100Z" fill="${ventre}" stroke="${trait}" stroke-width="${ep}" stroke-linejoin="round"/>
+      <path d="M112 104 Q116 46 146 24 Q148 46 168 44 Q164 64 192 66 Q172 86 166 108Z" fill="${ventre}" stroke="${trait}" stroke-width="${ep}" stroke-linejoin="round"/>
+      <path d="M146 24 L138 100 M168 44 L150 102 M192 66 L160 106" stroke="${trait}" stroke-width="1.6" opacity=".6"/>
+      <path d="M96 120 Q72 84 62 62" fill="none" stroke="${trait}" stroke-width="${ep + 18}" stroke-linecap="round"/>
+      <path d="M96 120 Q72 84 62 62" fill="none" stroke="${couleur}" stroke-width="18" stroke-linecap="round"/>
       <ellipse cx="128" cy="128" rx="52" ry="34" fill="${couleur}" stroke="${trait}" stroke-width="${ep}"/>
-      <path d="M92 116 Q70 80 62 62" fill="none" stroke="${trait}" stroke-width="${ep + 18}" stroke-linecap="round"/>
-      <path d="M92 116 Q70 80 62 62" fill="none" stroke="${couleur}" stroke-width="18" stroke-linecap="round"/>
+      <ellipse cx="128" cy="140" rx="30" ry="16" fill="${ventre}" opacity=".8"/>
       <ellipse cx="54" cy="56" rx="26" ry="17" fill="${couleur}" stroke="${trait}" stroke-width="${ep}"/>
       <path d="M44 42 L40 26 L54 40 M60 40 L64 24 L70 42" fill="${couleur}" stroke="${trait}" stroke-width="${ep}" stroke-linejoin="round"/>
       <circle cx="50" cy="52" r="4" fill="${trait}"/>
       <path d="M30 62 q8 4 16 0" fill="none" stroke="${trait}" stroke-width="2.5" stroke-linecap="round"/>
       <path d="M110 160 v16 M148 160 v16" stroke="${trait}" stroke-width="10" stroke-linecap="round"/>
-      <path d="M100 98 l6 -10 l6 10 M118 96 l6 -10 l6 10 M136 96 l6 -10 l6 10" fill="${ventre}" stroke="${trait}" stroke-width="2"/>`;
+      <path d="M150 104 l8 -8 l4 10 M164 110 l9 -6 l2 11" fill="${ventre}" stroke="${trait}" stroke-width="2" stroke-linejoin="round"/>`;
     if (lunettes) corps += `<circle cx="48" cy="52" r="9" fill="none" stroke="#222" stroke-width="3"/><circle cx="68" cy="50" r="7" fill="none" stroke="#222" stroke-width="3"/><path d="M57 51 h4" stroke="#222" stroke-width="3"/>
       <path d="M26 70 q-6 10 4 14 q4 -10 -4 -14z" fill="#fff" stroke="#222" stroke-width="1.5"/>`;
   }
@@ -70,7 +72,7 @@ export const DESSINS = [
   { id: 'recolorie', svg: () => dragon({ couleur: '#c0392b', ventre: '#ffd0a8', signature: 'Max' }), reponse: 'copie', faits: ['adaptation'],
     legende: 'Max a recopié le dragon et l\'a colorié en rouge.',
     explication: 'Changer les couleurs ne suffit pas : le dessin est le même. C\'est une <b>copie transformée</b> : il fallait demander à Sacha.' },
-  { id: 'caricature', svg: () => dragon({ lunettes: true, signature: 'Le P\'tit Rigolo', bulle: 'Une souris ?! Au secours !' }), reponse: 'parodie', faits: ['parodie'],
+  { id: 'caricature', svg: () => dragon({ lunettes: true, signature: 'Le P\'tit Rigolo', bulle: 'Une souris ?!' }), reponse: 'parodie', faits: ['parodie'],
     legende: 'Un petit journal pour rire montre le dragon avec des lunettes, qui a peur d\'une souris.',
     explication: 'On reconnaît le dragon, mais c\'est clairement pour rire, sans faire croire que c\'est l\'original : c\'est une <b>parodie</b>. La loi la permet, si on respecte les « lois du genre ».' },
 ];

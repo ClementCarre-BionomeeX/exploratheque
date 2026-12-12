@@ -20,7 +20,7 @@ export default {
     ] },
     { titre: '©️ Ce que je crée m\'appartient', livres: [
       { id: 'droit-auteur', titre: 'C\'est moi qui l\'ai créé !', couleur: '#3a6aa0', icone: '©️' },
-      { id: 'permis-interdit', titre: 'Ce qu\'on peut faire, ce qu\'on ne peut pas', couleur: '#2f5a8a', bientot: true },
+      { id: 'permis-interdit', titre: 'Ce qu\'on peut faire, ce qu\'on ne peut pas', couleur: '#2f5a8a' },
       { id: 'licences', titre: 'Les licences : donner la permission', couleur: '#284f7a', bientot: true },
       { id: 'ma-licence', titre: 'Choisis la licence de ton œuvre', couleur: '#21446a', gros: true, icone: '🏷️', bientot: true },
     ] },
