@@ -19,7 +19,7 @@ export default {
       { id: 'voyage-heros', titre: 'Le voyage du héros', couleur: '#7a4e1a' },
       { id: 'contes-propp', titre: 'Les cartes des contes', couleur: '#6b4416' },
       { id: 'genres', titre: 'Les genres et les grandes intrigues', couleur: '#5c3a12' },
-      { id: 'mythes-pourquoi', titre: 'Pourquoi les mythes ?', couleur: '#4d300f', bientot: true },
+      { id: 'mythes-pourquoi', titre: 'Pourquoi les mythes ?', couleur: '#4d300f' },
     ] },
     { titre: '🎨 La bande dessinée', livres: [
       { id: 'bd-lire', titre: 'Comment marche une BD', couleur: '#d07a00' },

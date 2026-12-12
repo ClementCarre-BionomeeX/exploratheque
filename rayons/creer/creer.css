@@ -457,3 +457,10 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .my-ingredients { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .my-ingredients li { background: #fff3d6; border-radius: 999px; padding: 2px 10px; }
 .my-melange { min-height: 3.5em; }
+.my-ciel-cadre { max-width: 560px; width: 100%; align-self: center; border-radius: 12px; overflow: hidden; line-height: 0; }
+.my-ciel { width: 100%; height: auto; display: block; }
+.my-telephone { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.my-telephone li { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 6px 10px; font-size: 1.05em; animation: hs-roule .35s ease-out; }
+.my-telephone mark { background: #ffe27a; border-radius: 4px; padding: 0 2px; }
+.my-qui { display: block; font-size: .8em; font-weight: 800; color: var(--encre-douce); }
+/* ===== fin de la planche 📜 Mythes, légendes et genres ===== */
