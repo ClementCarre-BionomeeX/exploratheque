@@ -1,0 +1,71 @@
+Source : Wikipédia (en), « Mains electricity by country », révision 1388612664 du 2026-11-29T01:16:19Z
+https://en.wikipedia.org/w/index.php?oldid=1388612664
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-12
+
+This list gives the nominal voltage and frequency of mains electricity supplied to homes and offices, and the plug and socket types used in each country or territory. The table also includes some higher-voltage services.
+For industrial machinery, see industrial and multiphase power plugs and sockets.
+
+
+== Voltage and frequency ==
+
+Many countries use a nominal supply of 220–240 volts (V) at 50 hertz (Hz). The United States and Japan both use lower outlet voltages.
+A common residential supply in the United States is a split-phase connection. It provides 120 V between either line and neutral and 240 V between the two lines. The US supply frequency is 60 Hz. In Japan, a single-phase, three-wire connection provides 100 V between either line and neutral and 200 V between the lines.
+IEC 60038 specifies standard nominal voltages. By 1990, European standards provided for the transition from 220/380 V and 240/415 V to 230/400 V. The first stage of the change in the United Kingdom took effect on 1 January 1995. The voltages in the table are nominal root mean square values for alternating current. The voltage at the point of supply can vary within the limits set by the local standard.
+
+
+== Current ==
+The power available to a resistive appliance depends on both voltage and current. For example, 10 A at 230 V gives 2,300 W, while 16 A at 120 V gives 1,920 W. A battery can supply additional power for short periods, as in an induction range designed to plug into an existing outlet.
+Type E and Type F sockets used in continental Europe are rated at 16 A.
+
+
+== Plugs ==
+
+Socket and plug types can vary significantly by region. In some cases plugs from one region may fit sockets of another, but physical compatibility of receptacles may not ensure compatibility of voltage, frequency, or connection to earth (ground), including plugs and cords. In some areas, plugs and sockets from outdated standards may still exist. Foreign enclaves, extraterritorial government installations, or buildings frequented by tourists, may support plugs not otherwise used in the host country for the convenience of travellers.
+The letters A to O used in the map and table follow the World Plugs guide published by the International Electrotechnical Commission (IEC). IEC TR 60083 identifies national plug and socket designs by their standard sheets.
+
+
+=== Identification guide ===
+
+
+== Table of mains voltages, frequencies, and plugs ==
+In a three-phase system with a neutral, a pair such as 230/400 V gives the voltage from a line to neutral and between two lines, respectively. A single-phase, three-wire supply can also have two voltages, as in 120/240 V split-phase service. Trinidad and Tobago uses the designation 115/230 V for both a single-phase service and a three-phase delta service.
+Country-name citations identify the plug types, outlet voltages and frequencies documented in the cited guides. The three-phase voltage source gives voltages between lines.
+
+
+== Notes ==
+
+
+== See also ==
+
+
+== References ==
+
+
+== Sources ==
+The IEC published its country listings in its World Plugs guide. By September 2026, the IEC had retired the guide.
+
+Barbados Light & Power Company Limited (2013). Information & Requirements Covering Installation of Electric Services and Meters (PDF).
+Caribbean Electric Utility Services Corporation (2022). 2022 Membership Directory (PDF).
+Eaton (2016). "Wiring Devices". 2016 Residential Buyers Guide (PDF). Archived from the original (PDF) on 21 March 2024.
+Électricité de France (1 July 2023). Conditions générales de vente d’électricité aux tarifs réglementés pour les clients résidentiels en Corse et dans les départements et collectivités d’Outre-Mer [General conditions of sale of electricity at regulated tariffs for residential customers in Corsica and the overseas departments and collectivities] (PDF) (in French).
+The Energy and Resources Institute. Manual on Energy Management and Conservation Practices (PDF). Prepared with support from the Guyana Energy Agency.
+Guam Power Authority (1997). Guam Administrative Rules and Regulations, Title 28, Chapter 3, Article 1: Rates and Services (PDF).
+IEA-RETD (June 2015). Remote Prosumers: Preparing for Deployment. Roof-top Solar PV Prosumers in Remote Areas and Islands (PDF). Utrecht: IEA-RETD.
+Inmetro. Guia de orientação aos supermercados: Plugues, Tomadas e Adaptadores [Guide for supermarkets: Plugs, sockets and adapters] (PDF) (in Portuguese).
+"World plugs". International Electrotechnical Commission. Archived from the original on 28 November 2020.
+Yachiyo Engineering Co., Ltd. (May 2004). Basic Design Study Report on the Project for Upgrading of Electric Power Supply in Tarawa Atoll (Phase II) in the Republic of Kiribati (PDF). Japan International Cooperation Agency.
+Leviton Manufacturing Company (3 October 2018). Electrical Service Types – U.S. (PDF). 100318-aa-01.
+Liberia Electricity Regulatory Commission (June 2022). Electricity Distribution Code of Liberia (PDF).
+Moeller & Poeller Engineering (M.P.E.) GmbH (12 August 2013). Manual for Interconnection: Report for Supporting the Interconnection of Rooftop-PV Systems in the Philippines (PDF) (Report). Deutsche Gesellschaft für Internationale Zusammenarbeit (GIZ) GmbH.
+Österreichisches Normungsinstitut (1 June 1990). Normspannungen: Nennspannungen für Niederspannungs-Stromverteilungssysteme [Standard voltages: Nominal voltages for low-voltage public electricity supply systems] (in German). ÖNORM E 1100 Teil 2.
+Puerto Rico Electric Power Authority. Electric Service Rates and Riders (PDF).
+Thai Industrial Standards Institute (2006). Thai Industrial Standard for Plugs and Socket-Outlets for Household and Similar Purposes: Plugs and Socket-Outlets with Rated Voltage Not Exceeding 250 V (PDF). TIS 166-2549.
+Tonga Power Limited; Electricity Commission (2015). The Second Electricity Concession Contract: The Regulatory Addendum (PDF). Archived (PDF) from the original on 5 October 2026.
+Trinidad and Tobago Electricity Commission (2005). Wiring for Light and Power (PDF) (8th ed.).
+Water- en Energiebedrijf Bonaire (1992). Algemene voorwaarden voor de levering van drinkwater & elektrische energie [General conditions for the supply of drinking water and electricity] (PDF) (in Dutch).
+"Plug, socket and voltage by country". World Standards.
+
+
+== External links ==
+ Electrical systems travel guide from Wikivoyage
+ Guide to Electrical Equipment for Travelers at Wikibooks

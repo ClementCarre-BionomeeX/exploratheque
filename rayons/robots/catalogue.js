@@ -7,12 +7,12 @@ export default {
   description: 'De la pile au robot qui suit une ligne : électricité, moteurs, capteurs et petit cerveau.',
   planches: [
     { titre: '⚡ L\'électricité', livres: [
-      { id: 'electricite', titre: 'C\'est quoi, l\'électricité ?', couleur: '#b07a12', icone: '⚡', bientot: true },
-      { id: 'circuit', titre: 'Le circuit qui fait le tour', couleur: '#9a6a10', bientot: true },
-      { id: 'tension-courant', titre: 'Pousser et couler : tension et courant', couleur: '#8a5a0a', bientot: true },
-      { id: 'composants', titre: 'La boîte des composants', couleur: '#7a5a1a', bientot: true },
-      { id: 'lire-schema', titre: 'Lire un schéma', couleur: '#6f501a', bientot: true },
-      { id: 'labo-circuits', titre: 'Le labo des circuits', couleur: '#6a4a0a', gros: true, icone: '🔌', bientot: true },
+      { id: 'electricite', titre: 'C\'est quoi, l\'électricité ?', couleur: '#b07a12', icone: '⚡' },
+      { id: 'circuit', titre: 'Le circuit qui fait le tour', couleur: '#9a6a10' },
+      { id: 'tension-courant', titre: 'Pousser et couler : tension et courant', couleur: '#8a5a0a' },
+      { id: 'composants', titre: 'La boîte des composants', couleur: '#7a5a1a' },
+      { id: 'lire-schema', titre: 'Lire un schéma', couleur: '#6f501a' },
+      { id: 'labo-circuits', titre: 'Le labo des circuits', couleur: '#6a4a0a', gros: true, icone: '🔌' },
     ] },
     { titre: '⚙️ Faire bouger', livres: [
       { id: 'electroaimant', titre: 'L\'aimant qu\'on allume', couleur: '#3a5a7a' },

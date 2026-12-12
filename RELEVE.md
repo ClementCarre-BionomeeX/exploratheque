@@ -51,3 +51,12 @@ Chaque chantier est un dossier ~/exploratheque-<branche> (git worktree) avec ses
 - robots-cerveau : 👁️ capteurs, suiveur de ligne, ultrasons, capteurs de la tablette + 🤖 sentir-décider-agir, Braitenberg, roues/pattes, bras, atelier du robot.
 Reprise : relancer un agent par branche avec le brief ~/exploratheque/.git/brief-robots.md (ou brief-science.md pour les machines), « continue d'après ton État au 11/12 soir », puis fusionner dans main quand les tests passent.
 Serveur de test local : cd ~/exploratheque && python3 -m http.server 8790 --bind 127.0.0.1
+
+## 12/12 — chantiers lancés
+- atelier-machines : règles des machines mystères en blocs Scratch (Blockly) avant mise en ligne.
+- robots-circuits / robots-moteurs / robots-cerveau : rayon Robots (reprise).
+- Rayon « Créer et raconter » (pour la fille de Clément, même niveau que le reste du site, 🔊 Lis-moi : rayons/creer/lire.js) :
+  creer-droits (droit d'auteur, licences, badge), creer-bd (atelier de BD, format rayons/creer/bd/format.js), creer-histoire (histoire + planche « Mythes, légendes et genres »), creer-methodes (planche « Les méthodes des écrivains »). Brief : .git/brief-creer.md.
+- [x] Licences LGPL-3.0 / CC BY-SA 4.0 (site + atelier-chimie), credits.html.
+- Fiches imprimées hors site : ~/Documents/fiches-animaux (ghora-bananho), copie dans hors-site/ (ignoré par git).
+- forme-des : livre « La forme des dés » (rayon dés) — Platon (4/6/8/12/20), faces identiques (tous les pairs, D10, D30), dés longs imprimés (~/Documents/des-longs).
