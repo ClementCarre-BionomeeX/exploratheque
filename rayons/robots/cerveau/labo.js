@@ -10,8 +10,8 @@ import { el, nombre } from '../../../commun/outils.js';
 import * as R from './robot.js';
 import { terrain, moteurAnim, jauge, fixe } from './dessin.js';
 
-export function creerLabo(app, { monde: defMonde, depart = { x: 30, y: 40, cap: 0 }, voir = {}, tableau = [], cerveau = null, duree = 30, conduite = false, toucher = null, apres = null, fin = null, graine = 1, vitesse = 1 } = {}) {
-  const L = { cerveau, duree, vitesse };
+export function creerLabo(app, { monde: defMonde, depart = { x: 30, y: 40, cap: 0 }, voir = {}, tableau = [], cerveau = null, duree = 30, conduite = false, toucher = null, apres = null, fin = null, arret = null, graine = 1, vitesse = 1 } = {}) {
+  const L = { cerveau, duree, vitesse, arret };
   const monde = R.creerMonde(defMonde);
   let manuel = { vg: 0, vd: 0 };
   const bord = el('div', { class: 'tableau-rob' });
@@ -44,7 +44,7 @@ export function creerLabo(app, { monde: defMonde, depart = { x: 30, y: 40, cap: 
   }
   L.majTableau = majTableau;
   const cerveauActif = (c, r) => (L.cerveau ? L.cerveau(c, r) : manuel);
-  const nouvelleAnim = () => moteurAnim(L.t, cerveauActif, { duree: L.duree, vitesse: L.vitesse, apres: (r) => { majTableau(); if (apres) apres(r, L); }, fin: (r) => { majBoutons(); if (fin) fin(r, L); } });
+  const nouvelleAnim = () => moteurAnim(L.t, cerveauActif, { duree: L.duree, vitesse: L.vitesse, apres: (r) => { majTableau(); if (apres) apres(r, L); }, fin: (r) => { majBoutons(); if (fin) fin(r, L); }, arret: (r) => (L.arret ? L.arret(r, L) : false) });
   L.anim = nouvelleAnim();
 
   L.recommencer = (nouveauDepart = depart) => {

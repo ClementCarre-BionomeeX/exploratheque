@@ -153,7 +153,7 @@ export function moteurAnim(t, cerveau, { duree = 20, vitesse = 1, apres, fin, ar
       t.dessiner(); if (apres) apres(t.robot); a.arreter(); if (fin) fin(t.robot);
     },
   };
-  const unPas = () => { const c = cerveau(R.capteurs(t.robot, t.monde), t.robot); if (c) R.moteurs(t.robot, c.vg, c.vd); R.pas(t.robot, t.monde); };
+  const unPas = () => { R.reflechir(t.robot, t.monde, cerveau); R.pas(t.robot, t.monde); };
   function image(maintenant) {
     if (!marche) return;
     reste += Math.min(0.1, (maintenant - avant) / 1000) * a.vitesse; avant = maintenant;

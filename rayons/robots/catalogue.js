@@ -23,7 +23,7 @@ export default {
     ] },
     { titre: '👁️ Sentir', livres: [
       { id: 'capteurs', titre: 'Les sens des robots', couleur: '#5a3a7a', icone: '👁️' },
-      { id: 'suiveur-ligne', titre: 'Voir une ligne noire', couleur: '#553575', bientot: true },
+      { id: 'suiveur-ligne', titre: 'Voir une ligne noire', couleur: '#553575' },
       { id: 'ultrason', titre: 'Voir avec des échos', couleur: '#4a2f6a', bientot: true },
       { id: 'capteurs-tablette', titre: 'Les capteurs cachés de ta tablette', couleur: '#603f80', bientot: true },
     ] },

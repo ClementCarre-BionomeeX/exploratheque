@@ -103,8 +103,8 @@ function rayonCercle(ox, oy, dx, dy, { x, y, r }) {
 }
 
 // ---------- Le robot ----------
-export function creerRobot({ x = 30, y = 30, cap = 0 } = {}, graine = 1) {
-  return { x, y, cap, vg: 0, vd: 0, temps: 0, distG: 0, distD: 0, choc: null, trace: [[x, y]], hasard: hasardGraine(graine), cogne: 0 };
+export function creerRobot({ x = 30, y = 30, cap = 0, periode } = {}, graine = 1) {
+  return { x, y, cap, periode, vg: 0, vd: 0, temps: 0, distG: 0, distD: 0, choc: null, trace: [[x, y]], hasard: hasardGraine(graine), cogne: 0 };
 }
 
 /**
@@ -248,14 +248,24 @@ export function capteurs(r, monde) {
 
 // ---------- Faire tourner un « cerveau » ----------
 /**
+ * Le cerveau ne lit ses capteurs que toutes les r.periode secondes (par défaut à chaque pas). Entre deux lectures,
+ * les moteurs gardent leur réglage : c'est ce qui fait sortir de la ligne un robot trop rapide.
+ */
+export function reflechir(r, monde, cerveau) {
+  if (r.prochaine !== undefined && r.temps < r.prochaine - 1e-9) return;
+  r.prochaine = r.temps + (r.periode || DT);
+  const c = cerveau(capteurs(r, monde), r);
+  if (c) moteurs(r, c.vg, c.vd);
+}
+
+/**
  * Le robot vit `duree` secondes ; à chaque pas, cerveau(capteurs, robot) renvoie { vg, vd } (ou rien : on garde).
  * Renvoie le robot (avec sa trace). arret(robot) peut arrêter plus tôt.
  */
 export function vivre(r, monde, cerveau, duree, { arret } = {}) {
   const n = Math.round(duree / DT);
   for (let k = 0; k < n; k++) {
-    const c = cerveau(capteurs(r, monde), r);
-    if (c) moteurs(r, c.vg, c.vd);
+    reflechir(r, monde, cerveau);
     pas(r, monde);
     if (arret && arret(r)) break;
   }

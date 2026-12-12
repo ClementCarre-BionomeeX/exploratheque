@@ -14,4 +14,20 @@ module.exports = {
     if (!(await reussi(p, 'quiz'))) e.push('quiz : 5 bonnes réponses ne réussissent pas');
     return e;
   },
+  async 'suiveur-ligne'(p) {
+    const e = [];
+    await p.evaluate(() => localStorage.clear());
+    await aller(p, 1);
+    await p.evaluate(() => window.livre.app.bande.aller(85));
+    if (await p.$eval('.texte [data-quand=gris-noir]', (n) => n.classList.contains('cache'))) e.push('seuil : le gris avec seuil 50 n\'est pas dit « noir »');
+    await aller(p, 4);
+    await p.click('.choix-rob[data-cle=vitesse] button[data-v="25"]');
+    await p.click('.choix-rob[data-cle=virage] button[data-v="1"]');
+    await p.evaluate(() => window.livre.app.labo.toutDeSuite());
+    if (!(await reussi(p, 'tour'))) e.push('réglages : vitesse 25, virage moyen ne fait pas le tour en moins de 40 s');
+    await p.click('.choix-rob[data-cle=virage] button[data-v="0.5"]');
+    await p.evaluate(() => window.livre.app.labo.toutDeSuite());
+    if (await p.$eval('.texte [data-quand=perdu]', (n) => n.classList.contains('cache'))) e.push('réglages : le virage doux ne sort pas de la ligne');
+    return e;
+  },
 };
