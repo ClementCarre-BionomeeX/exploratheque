@@ -57,7 +57,7 @@ export function pari(question, choix, quand) {
  * Renvoie { svg, dessiner(), monde, robot, versMonde(ev) }.
  */
 export function terrain({ monde, robot, voir = {}, surToucher, classe = '' }) {
-  const H = monde.hauteur;
+  let H = monde.hauteur;
   const svg = s('svg', { class: `terrain-rob ${classe}`, viewBox: `-4 -4 ${monde.largeur + 8} ${monde.hauteur + 8}`, role: 'img', 'aria-label': 'le petit robot vu de dessus, dans son monde' });
   const t = { svg, monde, robot, voir };
   const Y = (y) => H - y; // y vers le haut dans le monde, vers le bas à l'écran
@@ -75,6 +75,10 @@ export function terrain({ monde, robot, voir = {}, surToucher, classe = '' }) {
   }
   t.dessiner = () => {
     const m = t.monde, r = t.robot;
+    if (m.hauteur !== H || svg.dataset.largeur !== String(m.largeur)) { // le monde a changé de taille (autre mission)
+      H = m.hauteur; svg.dataset.largeur = String(m.largeur);
+      svg.setAttribute('viewBox', `-4 -4 ${m.largeur + 8} ${m.hauteur + 8}`);
+    }
     const fond = s('g');
     fond.append(s('rect', { x: 0, y: 0, width: m.largeur, height: m.hauteur, class: 'sol-rob' }));
     // quadrillage tous les 10 cm (pour lire les distances)

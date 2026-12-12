@@ -32,7 +32,7 @@ export default {
       { id: 'vehicules', titre: 'Les petits véhicules qui ont peur ou qui aiment', couleur: '#256050' },
       { id: 'roues-pattes', titre: 'Roues, chenilles ou pattes ?', couleur: '#2a5f52' },
       { id: 'bras-robot', titre: 'Le bras qui attrape', couleur: '#24584a' },
-      { id: 'atelier-robot', titre: 'L\'atelier du robot', couleur: '#1f5045', gros: true, icone: '🤖', bientot: true },
+      { id: 'atelier-robot', titre: 'L\'atelier du robot', couleur: '#1f5045', gros: true, icone: '🤖' },
     ] },
     { titre: '🛠️ À fabriquer pour de vrai', livres: [
       { id: 'securite', titre: 'Avant de bricoler : la sécurité', couleur: '#a03a2a', icone: '⚠️', bientot: true },

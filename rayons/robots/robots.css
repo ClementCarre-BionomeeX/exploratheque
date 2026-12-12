@@ -182,5 +182,5 @@
 .at-capteurs { grid-template-columns: 1fr 1fr; font-size: .85em; }
 .at-outils { gap: 4px; }
 .at-outils.cache { display: none; }
-@container (max-width: 900px) { .atelier-robot .ab-corps { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 1fr) auto; } .atelier-robot .ab-plateau { flex-direction: row; align-items: flex-start; } .at-terrain { flex: 1 1 60%; } .at-capteurs { flex: 1 1 40%; grid-template-columns: 1fr; } }
+@container (max-width: 900px) { .atelier-robot .ab-corps { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 1fr) auto; } .atelier-robot .ab-plateau { flex-direction: row; align-items: flex-start; } .at-terrain { flex: 1 1 60%; min-width: 0; } .at-terrain .terrain-rob { height: 30cqh; max-height: none; width: 100%; } .at-capteurs { flex: 1 1 40%; grid-template-columns: 1fr; } }
 /* ===== Planches SENTIR + CERVEAU — fin ===== */
