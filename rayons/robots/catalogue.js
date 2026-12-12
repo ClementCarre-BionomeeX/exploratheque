@@ -15,11 +15,11 @@ export default {
       { id: 'labo-circuits', titre: 'Le labo des circuits', couleur: '#6a4a0a', gros: true, icone: '🔌' },
     ] },
     { titre: '⚙️ Faire bouger', livres: [
-      { id: 'electroaimant', titre: 'L\'aimant qu\'on allume', couleur: '#3a5a7a', bientot: true },
-      { id: 'moteur', titre: 'Comment tourne un moteur', couleur: '#2f4f6f', icone: '⚙️', bientot: true },
-      { id: 'vitesse-sens', titre: 'Plus vite, moins vite, à l\'envers', couleur: '#36566f', bientot: true },
-      { id: 'actionneurs', titre: 'Les muscles des robots', couleur: '#40607f', bientot: true },
-      { id: 'engrenages', titre: 'Engrenages : vite ou fort ?', couleur: '#35556f', bientot: true },
+      { id: 'electroaimant', titre: 'L\'aimant qu\'on allume', couleur: '#3a5a7a' },
+      { id: 'moteur', titre: 'Comment tourne un moteur', couleur: '#2f4f6f', icone: '⚙️' },
+      { id: 'vitesse-sens', titre: 'Plus vite, moins vite, à l\'envers', couleur: '#36566f' },
+      { id: 'actionneurs', titre: 'Les muscles des robots', couleur: '#40607f' },
+      { id: 'engrenages', titre: 'Engrenages : vite ou fort ?', couleur: '#35556f' },
     ] },
     { titre: '👁️ Sentir', livres: [
       { id: 'capteurs', titre: 'Les sens des robots', couleur: '#5a3a7a', icone: '👁️' },
@@ -35,11 +35,11 @@ export default {
       { id: 'atelier-robot', titre: 'L\'atelier du robot', couleur: '#1f5045', gros: true, icone: '🤖' },
     ] },
     { titre: '🛠️ À fabriquer pour de vrai', livres: [
-      { id: 'securite', titre: 'Avant de bricoler : la sécurité', couleur: '#a03a2a', icone: '⚠️', bientot: true },
-      { id: 'fabriquer-led', titre: 'Allumer une LED', couleur: '#8a4a2a', bientot: true },
-      { id: 'fabriquer-electroaimant', titre: 'Fabriquer un électroaimant', couleur: '#7a4a3a', bientot: true },
-      { id: 'moteur-simple', titre: 'Le moteur le plus simple du monde', couleur: '#6a3a2a', bientot: true },
-      { id: 'aller-plus-loin', titre: 'Pour aller plus loin', couleur: '#5a3a2a', bientot: true },
+      { id: 'securite', titre: 'Avant de bricoler : la sécurité', couleur: '#a03a2a', icone: '⚠️' },
+      { id: 'fabriquer-led', titre: 'Allumer une LED', couleur: '#8a4a2a' },
+      { id: 'fabriquer-electroaimant', titre: 'Fabriquer un électroaimant', couleur: '#7a4a3a' },
+      { id: 'moteur-simple', titre: 'Le moteur le plus simple du monde', couleur: '#6a3a2a' },
+      { id: 'aller-plus-loin', titre: 'Pour aller plus loin', couleur: '#5a3a2a' },
     ] },
   ],
 };
