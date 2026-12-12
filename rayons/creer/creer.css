@@ -6,6 +6,160 @@
 /* Texte un peu plus grand dans ce rayon */
 body.rayon-creer .texte { font-size: 1.12em; line-height: 1.55; }
 
+/* ===== Planche ✍️ Raconter une histoire (rayons/creer/histoire/, livres histoire-*) — préfixe hs- ===== */
+.hs-source { font-size: .82em; color: var(--encre-douce); margin-top: 1em; }
+.hs-libre { background: #fbeef4; border-left: 5px solid var(--rayon-creer); border-radius: 8px; padding: .4em .7em; }
+.hs-choix { display: flex; flex-wrap: wrap; gap: 6px; }
+.hs-choix button { min-height: 48px; }
+.hs-choix button.actif { outline: 3px solid var(--rayon-creer); outline-offset: 1px; }
+.hs-barre { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.hs-barre button { min-height: 48px; }
+.hs-fiche-corps { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 14px; align-items: start; }
+@media (max-width: 900px) { .hs-fiche-corps { grid-template-columns: 1fr; } }
+.hs-carte-fiche { background: #fff; border: 3px solid var(--rayon-creer); border-radius: 16px; padding: 10px 12px; box-shadow: var(--ombre); }
+.hs-carte-titre { font-family: var(--police-titre); font-weight: 800; color: var(--rayon-creer); text-align: center; }
+.hs-carte-haut { text-align: center; }
+.hs-perso { width: 100%; max-width: 180px; height: auto; display: block; margin: 0 auto; }
+.hs-nom { font-family: var(--police-titre); font-size: 1.5em; font-weight: 800; }
+.hs-ligne { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--trait); padding: 3px 0; font-size: .95em; }
+.hs-ligne span { color: var(--encre-douce); }
+.hs-ligne b { text-align: right; }
+.hs-phrase { background: #fbeef4; border-radius: 8px; padding: .4em .6em; margin: .6em 0 0; }
+.hs-vide { color: var(--encre-douce); text-align: center; padding: 2em 0; }
+.hs-editeur details { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 6px 10px; margin-bottom: 10px; }
+.hs-editeur summary { font-family: var(--police-titre); font-weight: 800; cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+.hs-morceau { margin: 6px 0 10px; }
+.hs-etiquette { font-weight: 800; font-size: .9em; color: var(--encre-douce); margin-bottom: 3px; }
+.hs-champ { margin-bottom: 10px; }
+.hs-champ label { display: flex; flex-direction: column; font-weight: 800; gap: 3px; }
+.hs-champ input { min-height: 44px; font-size: 1.05em; width: 100%; }
+.hs-idees { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.hs-idees button { font-weight: 600; }
+@media print {
+  body.hs-imprime .barre-livre, body.hs-imprime .page-gauche, body.hs-imprime .hs-editeur, body.hs-imprime .hs-barre, body.hs-imprime .vers-bibliotheque { display: none !important; }
+  body.hs-imprime .double-page { display: block !important; height: auto !important; }
+  body.hs-imprime .page-droite { overflow: visible !important; }
+  body.hs-imprime .hs-fiche-corps { display: block; }
+  body.hs-imprime .hs-carte-fiche { max-width: 120mm; margin: 0 auto; box-shadow: none; font-size: 14pt; }
+  body.hs-imprime .hs-perso { max-width: 70mm; }
+}
+.hs-panneau { display: flex; flex-direction: column; gap: 10px; max-width: 760px; margin: 0 auto; }
+.hs-perso-petit { width: 110px; margin: 0 auto; }
+.hs-perso-petit .hs-perso { max-width: 110px; }
+.hs-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .hs-deux { grid-template-columns: 1fr; } }
+.hs-version { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 8px 12px; }
+.hs-version p { margin: .2em 0; }
+.hs-question { font-weight: 800; text-align: center; margin: 0; }
+.hs-phrase.grande { font-size: 1.15em; }
+.hs-dit { font-style: italic; color: var(--encre-douce); min-height: 1.5em; margin: 0; }
+.hs-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.hs-carte { min-height: 70px; font-size: 1.05em; border-radius: 14px; background: #fff; }
+.hs-actantiel { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.hs-fleche { font-family: var(--police-titre); font-weight: 800; font-size: 1.3em; background: #fbeef4; border-radius: 12px; padding: .3em .7em; }
+.hs-reserve { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+.hs-col { border: 3px dashed var(--trait); border-radius: 12px; padding: 6px; min-height: 120px; display: flex; flex-direction: column; gap: 6px; }
+.hs-col.aide { border-color: var(--bon); background: var(--bon-doux); }
+.hs-col.empeche { border-color: var(--erreur); background: var(--erreur-doux); }
+.hs-role { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: 4px 6px; }
+.hs-role-boutons { display: flex; gap: 4px; flex-shrink: 0; }
+.hs-role-boutons button { min-height: 44px; min-width: 44px; font-size: 1.2em; }
+.hs-face-a-face { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.hs-face-a-face > div:not(.hs-contre) { width: 130px; }
+.hs-contre { font-size: 2.4em; }
+.hs-decor-cadre { position: relative; border: 3px solid var(--encre); border-radius: 10px; overflow: hidden; line-height: 0; }
+.hs-decor { width: 100%; height: auto; display: block; }
+.hs-decor-perso { position: absolute; left: 38%; bottom: 4%; width: 24%; }
+.hs-decor-perso .hs-perso { max-width: none; }
+.hs-actantiel .hs-perso-petit { margin: 0; }
+.hs-decor-cadre { max-width: 560px; width: 100%; align-self: center; }
+.hs-panneau.large { max-width: none; }
+.hs-frise { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+@media (max-width: 760px) { .hs-frise { grid-auto-flow: row; } }
+.hs-case { border: 3px dashed var(--c); border-radius: 12px; padding: 4px; min-height: 190px; background: color-mix(in srgb, var(--c) 8%, #fff); display: flex; flex-direction: column; gap: 3px; }
+.hs-case.pleine { border-style: solid; }
+.hs-case.survol { background: color-mix(in srgb, var(--c) 25%, #fff); }
+.hs-case-nom { font-family: var(--police-titre); font-weight: 800; color: var(--c); font-size: .9em; line-height: 1.1; }
+.hs-case-debut { font-style: italic; font-size: .82em; color: var(--encre-douce); }
+.hs-case-vide { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--encre-douce); font-size: .85em; }
+.hs-carte-histoire { background: #fff; border: 2px solid var(--bois-fonce); border-radius: 10px; padding: 6px 8px; font-size: .88em; line-height: 1.35; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 2px 0 var(--bois-fonce); }
+.hs-carte-histoire.choisie { outline: 4px solid var(--accent); }
+.hs-carte-histoire.hs-soulevee { opacity: .3; }
+.hs-fantome { position: fixed; z-index: 100; pointer-events: none; box-shadow: var(--ombre-forte); transform: rotate(-2deg); }
+.hs-reserve-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; padding: 8px; border: 2px dashed var(--trait); border-radius: 12px; }
+.hs-lecture { background: #fff; border-left: 5px solid var(--rayon-creer); border-radius: 8px; padding: .4em .8em; }
+.hs-lecture p { margin: .2em 0; }
+.hs-etapes { padding-left: 1.4em; }
+.hs-etapes li { margin: .15em 0; }
+.hs-etapes li b { color: var(--c); }
+.hs-v-imp { color: #2f6db5; } .hs-v-ps { color: #c0392b; } .hs-v-pr { color: #2e8b57; }
+b.hs-v-imp, b.hs-v-ps, b.hs-v-pr { text-decoration: underline; text-underline-offset: 3px; }
+.hs-legende { display: flex; gap: 14px; font-weight: 800; justify-content: center; }
+.hs-tension { position: relative; height: 80px; }
+.hs-courbe { width: 100%; height: 70px; display: block; }
+.hs-sommet { position: absolute; top: -4px; transform: translateX(-50%); font-weight: 800; font-size: .85em; color: #c2477f; white-space: nowrap; }
+.hs-pdv-texte { min-height: 6em; font-family: Georgia, serif; }
+.hs-des { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.hs-de { background: #fff; border: 3px solid var(--bois-fonce); border-radius: 16px; padding: 8px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: center; }
+.hs-de.bloque { border-color: var(--bon); background: var(--bon-doux); }
+.hs-de-face { font-family: var(--police-titre); font-weight: 800; font-size: 1.15em; min-height: 3.2em; display: flex; align-items: center; justify-content: center; }
+.hs-de.roule .hs-de-face { animation: hs-roule .45s ease-out; }
+@keyframes hs-roule { 0% { transform: rotate(-25deg) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+button.grand { min-height: 56px; font-size: 1.2em; }
+.hs-lecture:empty { display: none; }
+.hs-tension { height: 96px; padding-top: 22px; }
+.hs-sommet { top: 0; }
+.hs-onglets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.hs-onglets button { min-height: 48px; }
+.hs-exemples { display: flex; flex-direction: column; gap: 8px; max-width: 900px; margin: 0 auto; }
+.hs-titre-paire { margin: 0; text-align: center; color: var(--rayon-creer); }
+.hs-bd { margin: 0; background: #fff; border-radius: 12px; padding: 8px; border: 3px solid var(--trait); }
+.hs-bd.avant { border-color: #d8c9a8; }
+.hs-bd.apres { border-color: var(--bon); }
+.hs-bd figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+.hs-bd figcaption .bouton { min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
+.hs-badge-version { font-family: var(--police-titre); font-weight: 800; }
+.hs-bd.apres .hs-badge-version { color: var(--bon); }
+.hs-bd-planche svg { width: 100%; height: auto; display: block; }
+.hs-transformation { text-align: center; font-weight: 800; color: var(--rayon-creer); }
+.hs-mini-histoire { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 8px 14px; font-family: Georgia, serif; font-size: 1.08em; }
+.hs-mini-histoire .hs-etiquette { font-family: var(--police-texte); }
+.hs-plan { display: flex; flex-direction: column; gap: 8px; }
+.hs-plan-etape { border-left: 6px solid var(--c); background: color-mix(in srgb, var(--c) 7%, #fff); border-radius: 10px; padding: 6px 8px; display: flex; gap: 8px; align-items: flex-end; }
+.hs-plan-etape label { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.hs-plan-etape textarea { font: inherit; font-weight: 400; color: var(--encre); width: 100%; border: 2px solid var(--trait); border-radius: 8px; padding: 6px; min-height: 52px; resize: vertical; }
+.hs-plan-etape button { min-height: 48px; flex-shrink: 0; }
+.hs-mini-perso { display: inline-block; width: 28px; vertical-align: middle; margin-right: 4px; }
+.hs-mini-perso .hs-perso { width: 28px; }
+.hs-apercu-bd { max-width: 420px; margin: 0 auto; border: 2px solid var(--trait); }
+.hs-apercu-bd svg { width: 100%; height: auto; display: block; }
+.hs-idees button, .appli .hs-barre button.petit, .hs-de button.petit, .hs-plan-etape button.petit, .appli .rangee button.petit { min-height: 44px; }
+/* ===== fin de la planche ✍️ Raconter une histoire ===== */
+
+/* ===== Planche 📜 Mythes, légendes et genres (rayons/creer/mythes/) — préfixe my- ===== */
+.my-panneau { display: flex; flex-direction: column; gap: 10px; max-width: 820px; margin: 0 auto; }
+.my-cartes { display: grid; gap: 8px; }
+.my-carte { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #fff; border-radius: 14px; }
+.my-carte.actif { background: #fbeef4; border-color: var(--rayon-creer); box-shadow: 0 2px 0 var(--rayon-creer); }
+.my-icone { font-size: 1.6em; line-height: 1; }
+.my-detail { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 8px 14px; min-height: 4em; }
+.my-detail h3 { margin-top: .2em; color: var(--rayon-creer); }
+.my-exemple { background: #fffaf0; border-left: 5px solid var(--attention); border-radius: 8px; padding: 6px 12px; font-family: Georgia, serif; }
+.my-exemple b:first-child { font-family: var(--police-texte); }
+.my-morale { font-style: italic; font-weight: 700; }
+.my-quiz { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.hs-choix button.bon { background: var(--bon-doux); border-color: var(--bon); }
+.hs-choix button.faux { background: var(--erreur-doux); border-color: var(--erreur); }
+.my-frise { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.my-etape { min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; border-color: var(--c); box-shadow: 0 2px 0 var(--c); background: #fff; font-size: .92em; line-height: 1.15; }
+.my-etape b { background: var(--c); color: #fff; border-radius: 50%; width: 1.6em; height: 1.6em; display: inline-flex; align-items: center; justify-content: center; }
+.my-etape.actif { background: color-mix(in srgb, var(--c) 15%, #fff); outline: 3px solid var(--c); }
+.my-lien5 { border-left: 5px solid var(--c); padding-left: 8px; }
+.my-tri { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: 6px 8px; }
+.my-tri > b { min-width: 12em; }
+.hs-choix.petits button { min-width: 48px; font-size: 1.2em; padding: .1em .3em; }
+.my-verdict { font-weight: 800; }
+.my-verdict.bon { color: var(--bon); } .my-verdict.faux { color: var(--erreur); }
 /* ==================== BD (planche 🎨 : bd-lire, atelier-bd) ==================== */
 .planche-bd { display: block; background: #fff; }
 .appli.appli-bd { height: 100%; min-height: 0; padding: 6px; display: flex; }
@@ -477,3 +631,20 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .em-ingredient { font-weight: 700; }
 .em-appli button.danger { background: var(--erreur-doux); border-color: var(--erreur); }
 @media (max-width: 700px) { .em-panneau { grid-template-columns: 1fr; } }
+.my-tirage { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.my-carte-conte { background: #fff; border: 3px solid var(--c); border-radius: 14px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.my-carte-conte p { margin: 0; flex: 1; font-family: Georgia, serif; }
+.my-carte-conte.gardee { background: var(--bon-doux); }
+.my-carte-conte.roule p { animation: hs-roule .45s ease-out; }
+.my-atu { font-family: var(--police-titre); font-weight: 800; text-align: center; background: #fff3d6; border-radius: 10px; padding: 4px; }
+.my-etape small { font-weight: 400; }
+.my-ingredients { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.my-ingredients li { background: #fff3d6; border-radius: 999px; padding: 2px 10px; }
+.my-melange { min-height: 3.5em; }
+.my-ciel-cadre { max-width: 560px; width: 100%; align-self: center; border-radius: 12px; overflow: hidden; line-height: 0; }
+.my-ciel { width: 100%; height: auto; display: block; }
+.my-telephone { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.my-telephone li { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 6px 10px; font-size: 1.05em; animation: hs-roule .35s ease-out; }
+.my-telephone mark { background: #ffe27a; border-radius: 4px; padding: 0 2px; }
+.my-qui { display: block; font-size: .8em; font-weight: 800; color: var(--encre-douce); }
+/* ===== fin de la planche 📜 Mythes, légendes et genres ===== */

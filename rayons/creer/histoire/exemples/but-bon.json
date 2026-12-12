@@ -1,0 +1,237 @@
+{
+ "format": "exploratheque-bd",
+ "version": 1,
+ "id": "bd-exemple-but-bon",
+ "titre": "Tom dans la forêt (après)",
+ "auteur": "L'Exploratheque",
+ "licence": "CC BY-SA",
+ "source": "exemple:but-bon",
+ "personnages": [
+  {
+   "id": "tom",
+   "nom": "Tom",
+   "tete": "rond",
+   "peau": "#f6c69c",
+   "yeux": "points",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "herisses",
+   "couleurCheveux": "#b5652e",
+   "oreilles": "aucune",
+   "corps": "fin",
+   "habits": "pull",
+   "couleurHabits": "#e8536a",
+   "couleurBas": "#3a3a52",
+   "accessoire": "aucun"
+  },
+  {
+   "id": "mamie",
+   "nom": "Mamie Jo",
+   "tete": "rond",
+   "peau": "#ffe0c4",
+   "yeux": "points",
+   "couleurYeux": "#2f86c4",
+   "expression": "joyeux",
+   "cheveux": "chignon",
+   "couleurCheveux": "#f2f2f2",
+   "oreilles": "aucune",
+   "corps": "rond",
+   "habits": "pull",
+   "couleurHabits": "#2f86c4",
+   "couleurBas": "#3a3a52",
+   "accessoire": "lunettes"
+  }
+ ],
+ "pages": [
+  {
+   "id": "pg1",
+   "orientation": "paysage",
+   "cases": [
+    {
+     "id": "c1",
+     "x": 10,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c2",
+     "x": 80.5,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c3",
+     "x": 151,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c4",
+     "x": 221.5,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    }
+   ],
+   "elements": [
+    {
+     "id": "f1",
+     "type": "fond",
+     "case": "c1",
+     "decor": "foret"
+    },
+    {
+     "id": "p2",
+     "type": "personnage",
+     "case": "c1",
+     "x": 15.7,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "tom"
+    },
+    {
+     "id": "b3",
+     "type": "bulle",
+     "case": "c1",
+     "x": 12.6,
+     "y": 13.7,
+     "w": 59,
+     "h": 31.3,
+     "forme": "parole",
+     "texte": "Il me faut une plume bleue pour le chapeau de Mamie Jo… avant son anniversaire, ce soir !",
+     "police": 4.6,
+     "queue": {
+      "x": 32.9,
+      "y": 51.4
+     }
+    },
+    {
+     "id": "f4",
+     "type": "fond",
+     "case": "c2",
+     "decor": "foret"
+    },
+    {
+     "id": "p5",
+     "type": "personnage",
+     "case": "c2",
+     "x": 96,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "tom",
+     "expression": "triste"
+    },
+    {
+     "id": "b6",
+     "type": "bulle",
+     "case": "c2",
+     "x": 83.1,
+     "y": 15.5,
+     "w": 45.8,
+     "h": 23.9,
+     "forme": "parole",
+     "texte": "Que des plumes grises…",
+     "police": 5,
+     "queue": {
+      "x": 113.3,
+      "y": 51.4
+     }
+    },
+    {
+     "id": "f7",
+     "type": "fond",
+     "case": "c3",
+     "decor": "foret"
+    },
+    {
+     "id": "p8",
+     "type": "personnage",
+     "case": "c3",
+     "x": 156.7,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "tom",
+     "expression": "surpris"
+    },
+    {
+     "id": "o9",
+     "type": "onomatopee",
+     "case": "c3",
+     "x": 154.3,
+     "y": 13.7,
+     "w": 26.2,
+     "h": 20.2,
+     "texte": "cui cui",
+     "style": "doux",
+     "couleur": "#2f86c4"
+    },
+    {
+     "id": "b10",
+     "type": "bulle",
+     "case": "c3",
+     "x": 177.2,
+     "y": 28.4,
+     "w": 38,
+     "h": 23.9,
+     "forme": "chuchote",
+     "texte": "Un geai ! Doucement…",
+     "police": 5,
+     "queue": {
+      "x": 173.9,
+      "y": 55.3
+     }
+    },
+    {
+     "id": "f11",
+     "type": "fond",
+     "case": "c4",
+     "decor": "maison"
+    },
+    {
+     "id": "p12",
+     "type": "personnage",
+     "case": "c4",
+     "x": 223.9,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "tom"
+    },
+    {
+     "id": "p13",
+     "type": "personnage",
+     "case": "c4",
+     "x": 251.4,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "mamie",
+     "expression": "surpris",
+     "miroir": true
+    },
+    {
+     "id": "b14",
+     "type": "bulle",
+     "case": "c4",
+     "x": 224.1,
+     "y": 14.6,
+     "w": 45.8,
+     "h": 23.9,
+     "forme": "parole",
+     "texte": "Joyeux anniversaire !",
+     "police": 5,
+     "queue": {
+      "x": 241.2,
+      "y": 51.4
+     }
+    }
+   ]
+  }
+ ]
+}

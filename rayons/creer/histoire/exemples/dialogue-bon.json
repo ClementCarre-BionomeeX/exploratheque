@@ -1,0 +1,227 @@
+{
+ "format": "exploratheque-bd",
+ "version": 1,
+ "id": "bd-exemple-dialogue-bon",
+ "titre": "Le réveil (après)",
+ "auteur": "L'Exploratheque",
+ "licence": "CC BY-SA",
+ "source": "exemple:dialogue-bon",
+ "personnages": [
+  {
+   "id": "lila",
+   "nom": "Lila",
+   "tete": "ovale",
+   "peau": "#a86b42",
+   "yeux": "grands",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "couettes",
+   "couleurCheveux": "#2b2620",
+   "oreilles": "aucune",
+   "corps": "moyen",
+   "habits": "robe",
+   "couleurHabits": "#7d4fb3",
+   "couleurBas": "#3a3a52",
+   "accessoire": "noeud"
+  },
+  {
+   "id": "tom",
+   "nom": "Tom",
+   "tete": "rond",
+   "peau": "#f6c69c",
+   "yeux": "points",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "herisses",
+   "couleurCheveux": "#b5652e",
+   "oreilles": "aucune",
+   "corps": "fin",
+   "habits": "pull",
+   "couleurHabits": "#e8536a",
+   "couleurBas": "#3a3a52",
+   "accessoire": "aucun"
+  }
+ ],
+ "pages": [
+  {
+   "id": "pg1",
+   "orientation": "paysage",
+   "cases": [
+    {
+     "id": "c1",
+     "x": 10,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c2",
+     "x": 80.5,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c3",
+     "x": 151,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c4",
+     "x": 221.5,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    }
+   ],
+   "elements": [
+    {
+     "id": "f1",
+     "type": "fond",
+     "case": "c1",
+     "decor": "maison"
+    },
+    {
+     "id": "p2",
+     "type": "personnage",
+     "case": "c1",
+     "x": 12.4,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "lila",
+     "expression": "joyeux"
+    },
+    {
+     "id": "p3",
+     "type": "personnage",
+     "case": "c1",
+     "x": 47.6,
+     "y": 63.2,
+     "w": 23,
+     "h": 36.8,
+     "persoId": "tom",
+     "expression": "neutre",
+     "miroir": true
+    },
+    {
+     "id": "b4",
+     "type": "bulle",
+     "case": "c1",
+     "x": 12.6,
+     "y": 13.7,
+     "w": 49.1,
+     "h": 23.9,
+     "forme": "cri",
+     "texte": "Tom ! TOM ! Debout !",
+     "police": 5,
+     "queue": {
+      "x": 29.7,
+      "y": 51.4
+     }
+    },
+    {
+     "id": "f5",
+     "type": "fond",
+     "case": "c2",
+     "decor": "maison"
+    },
+    {
+     "id": "p6",
+     "type": "personnage",
+     "case": "c2",
+     "x": 96,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "tom",
+     "expression": "neutre"
+    },
+    {
+     "id": "b7",
+     "type": "bulle",
+     "case": "c2",
+     "x": 93.6,
+     "y": 15.5,
+     "w": 39.3,
+     "h": 23.9,
+     "forme": "chuchote",
+     "texte": "Mmh… quoi ?",
+     "police": 5,
+     "queue": {
+      "x": 113.3,
+      "y": 51.4
+     }
+    },
+    {
+     "id": "f8",
+     "type": "fond",
+     "case": "c3",
+     "decor": "maison"
+    },
+    {
+     "id": "p9",
+     "type": "personnage",
+     "case": "c3",
+     "x": 166.5,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "lila",
+     "expression": "joyeux"
+    },
+    {
+     "id": "b10",
+     "type": "bulle",
+     "case": "c3",
+     "x": 153.6,
+     "y": 13.7,
+     "w": 55.7,
+     "h": 23.9,
+     "forme": "parole",
+     "texte": "La plage ! On part dans dix minutes !",
+     "police": 5,
+     "queue": {
+      "x": 183.8,
+      "y": 51.4
+     }
+    },
+    {
+     "id": "f11",
+     "type": "fond",
+     "case": "c4",
+     "decor": "maison"
+    },
+    {
+     "id": "p12",
+     "type": "personnage",
+     "case": "c4",
+     "x": 237,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "tom",
+     "expression": "surpris"
+    },
+    {
+     "id": "b13",
+     "type": "bulle",
+     "case": "c4",
+     "x": 224.1,
+     "y": 13.7,
+     "w": 55.7,
+     "h": 23.9,
+     "forme": "cri",
+     "texte": "Dix minutes ?! Mon seau !",
+     "police": 5,
+     "queue": {
+      "x": 254.3,
+      "y": 51.4
+     }
+    }
+   ]
+  }
+ ]
+}

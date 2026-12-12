@@ -1,0 +1,205 @@
+{
+ "format": "exploratheque-bd",
+ "version": 1,
+ "id": "bd-exemple-fin-bon",
+ "titre": "La rivière (après)",
+ "auteur": "L'Exploratheque",
+ "licence": "CC BY-SA",
+ "source": "exemple:fin-bon",
+ "personnages": [
+  {
+   "id": "plume",
+   "nom": "Plume",
+   "tete": "rond",
+   "peau": "#f4f4f4",
+   "yeux": "ronds",
+   "couleurYeux": "#3a2a1a",
+   "expression": "joyeux",
+   "cheveux": "aucun",
+   "couleurCheveux": "#f4f4f4",
+   "oreilles": "lapin",
+   "corps": "moyen",
+   "habits": "salopette",
+   "couleurHabits": "#5bbf5f",
+   "couleurBas": "#3a3a52",
+   "accessoire": "aucun"
+  }
+ ],
+ "pages": [
+  {
+   "id": "pg1",
+   "orientation": "paysage",
+   "cases": [
+    {
+     "id": "c1",
+     "x": 10,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c2",
+     "x": 80.5,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c3",
+     "x": 151,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    },
+    {
+     "id": "c4",
+     "x": 221.5,
+     "y": 10,
+     "w": 65.5,
+     "h": 92
+    }
+   ],
+   "elements": [
+    {
+     "id": "f1",
+     "type": "fond",
+     "case": "c1",
+     "decor": "foret"
+    },
+    {
+     "id": "p2",
+     "type": "personnage",
+     "case": "c1",
+     "x": 25.5,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "plume",
+     "expression": "peur"
+    },
+    {
+     "id": "b3",
+     "type": "bulle",
+     "case": "c1",
+     "x": 12.6,
+     "y": 13.7,
+     "w": 52.4,
+     "h": 23.9,
+     "forme": "pensee",
+     "texte": "De l'eau profonde… Je n'y arriverai jamais.",
+     "police": 5,
+     "queue": {
+      "x": 42.8,
+      "y": 51.4
+     }
+    },
+    {
+     "id": "f4",
+     "type": "fond",
+     "case": "c2",
+     "decor": "foret"
+    },
+    {
+     "id": "p5",
+     "type": "personnage",
+     "case": "c2",
+     "x": 89.5,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "plume",
+     "expression": "surpris"
+    },
+    {
+     "id": "b6",
+     "type": "bulle",
+     "case": "c2",
+     "x": 83.1,
+     "y": 13.7,
+     "w": 55.7,
+     "h": 23.9,
+     "forme": "parole",
+     "texte": "Des cailloux… comme ceux que je collectionne !",
+     "police": 5,
+     "queue": {
+      "x": 106.7,
+      "y": 51.4
+     }
+    },
+    {
+     "id": "f7",
+     "type": "fond",
+     "case": "c3",
+     "decor": "foret"
+    },
+    {
+     "id": "r8",
+     "type": "recitatif",
+     "case": "c3",
+     "x": 153,
+     "y": 12,
+     "w": 61.5,
+     "h": 23.2,
+     "texte": "Un caillou… puis un autre… sans regarder en bas.",
+     "police": 4.6
+    },
+    {
+     "id": "p9",
+     "type": "personnage",
+     "case": "c3",
+     "x": 169.4,
+     "y": 54,
+     "w": 28.8,
+     "h": 46,
+     "persoId": "plume",
+     "expression": "neutre"
+    },
+    {
+     "id": "o10",
+     "type": "onomatopee",
+     "case": "c3",
+     "x": 190.3,
+     "y": 51.4,
+     "w": 22.9,
+     "h": 20.2,
+     "texte": "hop",
+     "style": "doux",
+     "couleur": "#2f86c4"
+    },
+    {
+     "id": "f11",
+     "type": "fond",
+     "case": "c4",
+     "decor": "mer"
+    },
+    {
+     "id": "p12",
+     "type": "personnage",
+     "case": "c4",
+     "x": 237,
+     "y": 44.8,
+     "w": 34.5,
+     "h": 55.2,
+     "persoId": "plume",
+     "expression": "joyeux"
+    },
+    {
+     "id": "b13",
+     "type": "bulle",
+     "case": "c4",
+     "x": 224.1,
+     "y": 14.6,
+     "w": 45.8,
+     "h": 23.9,
+     "forme": "cri",
+     "texte": "J'ai traversé !",
+     "police": 5,
+     "queue": {
+      "x": 254.3,
+      "y": 51.4
+     }
+    }
+   ]
+  }
+ ]
+}

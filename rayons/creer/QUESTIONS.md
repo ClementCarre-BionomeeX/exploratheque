@@ -51,3 +51,19 @@ Décisions prises sans attendre (à revoir si besoin) :
 7. **Carnet partagé** : tous les livres de la planche rangent dans le même carnet (localStorage `exploratheque.creer.carnet`), sur l'appareil seulement ; un bouton imprime le carnet.
 8. **Vers l'atelier BD** : le flocon (cartes de scènes) et le plan du carnet ouvrent l'atelier avec `#bd=…` (format.js de la branche creer-bd) : une case par scène avec un récitatif. La branche creer-bd est fusionnée dans creer-methodes pour cela.
 9. **Prénom dans la phrase du flocon** : repéré par une majuscule (sauf après un mot courant de début de phrase) ; une petite erreur possible sur un mot rare en tête de phrase, sans gravité (c'est un conseil, pas une note).
+
+## HISTOIRE (planches ✍️ Raconter une histoire et 📜 Mythes, légendes et genres)
+
+Choix faits sans attendre (à revoir si besoin) :
+
+1. **Niveau** : suivant la correction de Clément, les livres visent le niveau du reste du site (~10 ans, vrais mots expliqués : protagoniste, antagoniste, adjuvants/opposants, schéma narratif complet, point de vue, analepse, deus ex machina), avec gros boutons et « 🔊 Lis-moi » partout.
+2. **Les 5 étapes** : « Il était une fois / Un jour / Alors / Tout à coup / Finalement » ; « Tout à coup » est rangé sous l'élément de résolution (le moment décisif).
+3. **Six paires d'exemples BD** au lieu de 4-5 : on a ajouté « le rythme » (taille des cases, case muette). Les JSON sont fabriqués par `rayons/creer/histoire/fabriquer-exemples.mjs` depuis `exemples-source.js` (le test vérifie qu'ils sont à jour).
+4. **Fiches personnage** gardées dans `localStorage` (clé `exploratheque.creer.histoire.fiches`), partagées par tous les livres des deux planches ; converties en personnage du format BD (le robot et le dragon sont approchés : tête carrée, oreilles d'ours).
+5. **Simplifications assumées** et dites dans le texte : les 12 étapes de Vogler regroupées en 8, les 31 fonctions de Propp en 8 cartes (regroupement de notre choix, numéros des fonctions indiqués).
+6. **Mythes racontés sans violence** : Thésée « affronte » le Minotaure (pas de tribut dévoré), Perséphone sans l'enlèvement, Prométhée sans le châtiment, Pandore sans liste des maux.
+7. **« Téléphone arabe »** : appelé « jeu du téléphone » (l'autre nom existe aussi sur Wikipédia).
+8. **Constellations** : il n'y a pas (encore) de livre d'astronomie sur le site, donc pas de lien ; la Grande Ourse est dessinée dans « Pourquoi les mythes ? ».
+9. **Clin d'œil à l'arbre du vivant** (contes-types) : présenté comme une comparaison (« un peu comme »), sans affirmer d'étude scientifique sur les arbres de contes (non sourcée ici).
+10. **Mélusine, la ville d'Ys** : non citées faute de source téléchargée (seule la Tarasque l'est).
+11. Les ids et couleurs de la planche 📜 (`mythes-familles`, `voyage-heros`, `contes-propp`, `genres`, `mythes-pourquoi`) sont de notre choix.
