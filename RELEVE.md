@@ -59,3 +59,4 @@ Serveur de test local : cd ~/exploratheque && python3 -m http.server 8790 --bind
   creer-droits (droit d'auteur, licences, badge), creer-bd (atelier de BD, format rayons/creer/bd/format.js), creer-histoire (histoire + planche « Mythes, légendes et genres »), creer-methodes (planche « Les méthodes des écrivains »). Brief : .git/brief-creer.md.
 - [x] Licences LGPL-3.0 / CC BY-SA 4.0 (site + atelier-chimie), credits.html.
 - Fiches imprimées hors site : ~/Documents/fiches-animaux (ghora-bananho), copie dans hors-site/ (ignoré par git).
+- forme-des : livre « La forme des dés » (rayon dés) — Platon (4/6/8/12/20), faces identiques (tous les pairs, D10, D30), dés longs imprimés (~/Documents/des-longs).
