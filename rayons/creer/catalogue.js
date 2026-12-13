@@ -17,7 +17,7 @@ export default {
     { titre: '🧑‍🎨 Créer un personnage', livres: [
       { id: 'perso-silhouette', titre: 'Du croquis à la fiche : formes, silhouette, couleurs', couleur: '#3f7f8f', icone: '🧑‍🎨' },
       { id: 'perso-arc', titre: 'Ce qu\'il veut, ce qui l\'en empêche, son défaut', couleur: '#377381' },
-      { id: 'perso-montrer', titre: 'Le montrer plutôt que le dire', couleur: '#2f6773', bientot: true },
+      { id: 'perso-montrer', titre: 'Le montrer plutôt que le dire', couleur: '#2f6773' },
       { id: 'perso-duo', titre: 'Les amis, le duo et le rival', couleur: '#285b66', bientot: true },
       { id: 'perso-fabrique', titre: 'Fabrique ton personnage', couleur: '#214f59', gros: true, icone: '📝', bientot: true },
     ] },

@@ -126,7 +126,7 @@ export const POSTURES = [['droit', '🧍 Debout tranquille'], ['bondit', '🙌 B
 const POSES = {
   droit: { tete: [0, 0, 0], bras: 'M80 132 Q68 160 72 186 M120 132 Q132 160 128 186', jambes: 'M92 190 L90 246 M108 190 L110 246', dy: 0 },
   bondit: { tete: [0, -2, 0], bras: 'M80 132 L58 94 M120 132 L142 94', jambes: 'M92 190 L78 222 L90 238 M108 190 L116 244', dy: -10 },
-  abattu: { tete: [0, 14, 0], bras: 'M82 136 Q76 172 82 204 M118 136 Q124 172 118 204', jambes: 'M92 190 L92 246 M108 190 L108 246', dy: 0 },
+  abattu: { tete: [0, 9, 12], bras: 'M82 136 Q76 172 82 204 M118 136 Q124 172 118 204', jambes: 'M92 190 L92 246 M108 190 L108 246', dy: 0 },
   croise: { tete: [0, 0, 0], bras: 'M80 134 Q96 166 124 152 M120 134 Q104 170 76 156', jambes: 'M92 190 L86 246 M108 190 L114 246', dy: 0 },
   fier: { tete: [0, -5, 0], bras: 'M80 132 L58 160 L84 178 M120 132 L142 160 L116 178', jambes: 'M92 190 L80 246 M108 190 L120 246', dy: 0 },
   timide: { tete: [-4, 4, -14], bras: 'M82 134 Q78 160 94 178 M118 134 Q122 160 106 178', jambes: 'M94 190 L99 246 M106 190 L101 246', dy: 0, brasDerriere: true },

@@ -67,6 +67,30 @@ async function parcours(b, base, dossier) {
     if (!f || f.veut !== 'voir une aurore boréale' || f.defaut !== 'impatient' || f.obstacle !== 'la neige a fondu' || f.apprend !== 'à être patient') e.push(`arc : mal gardé dans la fiche ${JSON.stringify(f)}`);
     if (!(await p.evaluate(() => window.livre.reussites().arc))) e.push('arc : réussite non gardée');
   }
+  if (LIVRES.includes('perso-montrer')) {
+    // Devinettes : répondre juste grâce aux données du livre
+    await ouvrir('perso-montrer', 5);
+    const paires = await p.evaluate(async () => (await import('./rayons/creer/livres/perso-montrer.js')).PAIRES.map((x) => [x.montrer, x.s]));
+    for (let k = 0; k < paires.length; k++) {
+      const texte = await p.textContent('.cp-devinette .cp-citation');
+      const bon = paires.find(([m]) => m === texte);
+      if (!bon) { e.push(`montrer : devinette inconnue ${texte}`); break; }
+      await p.click(`.hs-panneau .hs-choix button[data-v=${bon[1]}]`);
+      await p.click('button[data-role=suivante]');
+    }
+    if (!(await p.evaluate(() => window.livre.reussites().devine))) e.push('montrer : devinettes justes mais réussite non gardée');
+    // Composer une scène : colère = fâché + bras croisés + « C'est PAS juste ! »
+    await ouvrir('perso-montrer', 6);
+    await p.click('.cp-gauche .hs-choix button[data-v=colere]');
+    await p.click('.cp-visages button[data-v=fache]');
+    await p.click('.cp-postures button[data-v=croise]');
+    await p.click('button[data-role=verifier]');
+    if (!/2 sur 3/.test(await p.textContent('.cp-gauche .hs-dit'))) e.push(`montrer : sans réplique on devrait avoir 2 sur 3 (${await p.textContent('.cp-gauche .hs-dit')})`);
+    await p.click('.cp-paroles button[data-v="2"]');
+    await p.click('button[data-role=verifier]');
+    if (!(await p.evaluate(() => window.livre.reussites().scene))) e.push('montrer : scène juste mais réussite non gardée');
+    if (dossier) await p.screenshot({ path: path.join(dossier, 'parcours-montrer.png') });
+  }
   await p.close();
   return e;
 }

@@ -686,3 +686,17 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .cp-choix-fiche select { min-height: 44px; font-size: 1em; max-width: 100%; }
 .cp-atelier.moitie { grid-template-columns: 1fr 1fr; }
 @media (max-width: 760px) { .cp-atelier.moitie { grid-template-columns: 1fr; } }
+.cp-pose-cadre { width: 190px; max-width: 45vw; }
+.cp-pose-cadre svg, .cp-pose { width: 100%; height: auto; display: block; }
+.cp-citation { font-family: Georgia, serif; font-size: 1.08em; margin: .3em 0; }
+.cp-dire { border-color: #d8c9a8; }
+.cp-montrer { border-color: #3f7f8f; }
+.cp-devinette { display: flex; align-items: center; gap: 12px; background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 6px 12px; }
+.cp-devinette .cp-pose-cadre { width: 120px; flex-shrink: 0; }
+.cp-scene-vue { display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff; border: 3px solid var(--trait); border-radius: 16px; padding: 8px; min-height: 200px; }
+.cp-scene-vue .cp-pose-cadre { width: 150px; }
+.cp-bulle { position: relative; background: #fff; border: 3px solid var(--encre); border-radius: 18px; padding: .5em .8em; font-family: var(--police-titre); font-weight: 700; max-width: 180px; }
+.cp-bulle::before { content: ""; position: absolute; left: -14px; bottom: 16px; border: 8px solid transparent; border-right: 10px solid var(--encre); }
+.cp-bulle.vide { color: var(--encre-douce); }
+.hs-choix button.bon { background: var(--bon-doux); border-color: var(--bon); }
+.hs-choix button.faux { background: var(--erreur-doux); border-color: var(--erreur); }
