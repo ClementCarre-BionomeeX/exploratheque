@@ -74,4 +74,5 @@ mode 🔬 scientifique des machines (labo.js, labo-ui.js) ; profils locaux (comm
 livre science/vrai-ou-utile ; planche atomes « Avant les atomes » (materiaux-anciens, or du CERN, Marathon Fusion) ;
 synchro GitHub (commun/synchro.js, famille.js ; dépôt PRIVÉ ClementCarre-BionomeeX/exploratheque-donnees ; NOTICE-SYNCHRO.md) — vrai essai quand Clément aura créé sa clé.
 Tests profils/synchro : servir le dossier PARENT (liens exploratheque + atelier-chimie). Toujours pousser les deux dépôts ensemble quand la couche profils change.
-Connu : creer-droits (3) et creer-methodes (2) erreurs d'aperçu avant impression, déjà présentes avant les profils.
+Corrigé 13/12 : la règle d'impression BD (creer.css) vidait les impressions des autres livres du rayon Créer → limitée à body:has(> #impression-bd) ; creer-droits et creer-methodes repassent.
+Planche « Créer un personnage » (5 livres perso-*) en ligne ; fiche papier A4 1 page : ~/Documents/fiches-personnage (copie hors-site/).
