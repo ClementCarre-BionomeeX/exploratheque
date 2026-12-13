@@ -79,3 +79,17 @@
 - **A13 — Téléphone** : sous 560 px de large, la réserve passe en haut (une rangée qui défile) pour laisser toute la largeur à la machine. Après un ajout qui dépasse, l'espace rapetisse un peu (jamais sous 0,7).
 - **A14** : la dernière règle construite pour une machine revient quand on rouvre les blocs (on corrige au lieu de tout refaire).
 - Fait aussi : tuiles de l'historique plus grandes, qui s'allongent avec le nombre de dessins (3 dessins aussi gros qu'un seul).
+
+## Livre « Vrai ou utile ? » (`vrai-ou-utile`, planche « Mesurer et modéliser »)
+
+- **V1 — Un seul livre** : le contenu tient en 14 pages (Comprendre, Trois Terres, Newton et Einstein, Les atomes, Un bon modèle, À retenir). *Choix appliqué :* pas de deuxième livre. Placé juste après `modeles` dans la planche, icône ⚖️.
+- **V2 — Quel écart Newton/relativité montrer ?** *Choix appliqué :* le retard d'une horloge emportée (1 − 1/γ), pas l'énergie de mouvement : il se raconte simplement (« ta montre et la sienne ») et mène tout droit au GPS. Le même nombre est « l'écart entre les deux recettes » en %. Pour un enfant, on ajoute « combien d'années pour 1 seconde de retard » (voiture : 4,4 millions d'années).
+- **V3 — Le graphique** : axe des vitesses linéaire (0 à 100 % de la lumière) : toutes nos machines sont écrasées contre le 0, et c'est justement la leçon (étape 4). Pas d'échelle « ×10 » sur le graphique (trop dure à lire) ; le curseur, lui, est en « ×10 » jusqu'à 10 % de la lumière pour pouvoir passer du vélo à la fusée.
+- **V4 — Vitesses sans source** : vélo 20 km/h et voiture sur l'autoroute 130 km/h sont des exemples de tous les jours (dits dans SOURCES.md). Marche 5 km/h vient de la règle de Naismith (déjà sourcée). La vitesse du satellite GPS est **calculée** (√(GM/r), Newton !) et retrouve les 7,2 µs/jour de la source.
+- **V5 — Ashby 2003** : l'article (Living Reviews in Relativity) n'a pas pu être téléchargé (pages anti-robots chez Springer et PMC). *Choix appliqué :* page Wikipédia « Error analysis for the Global Positioning System » qui le reprend (−7,2 / +45,8 / +38,6 µs par jour, 11,4 km par jour) ; notre calcul retrouve ces valeurs à 1 % près (vérifié par le test). À remplacer par l'article si on peut le télécharger à la main.
+- **V6 — 38 ou 38,6 µs ?** La page GPS dit 38, la page d'analyse d'erreurs 38,6. *Choix appliqué :* texte « 38 millionièmes » (page GPS), barres de l'appli 38,6 (détail des deux effets).
+- **V7 — La Terre plate « suffit »** : seuil arbitraire de 1 cm sur un plan dessiné à la main (atteint vers 360 m). La source dit seulement « petites surfaces, une ville par exemple ».
+- **V8 — Bohr et les feux d'artifice** : la source (test de flamme) dit que la couleur vient des « sauts » d'électrons, propres à chaque élément. *Choix appliqué :* « les barreaux de Bohr suffisent pour **comprendre** » (pas pour calculer : Bohr échoue dès l'hélium, sourcé). Pas de couple métal-couleur précis (le tableau des couleurs n'est pas dans le texte téléchargé).
+- **V9 — Lien vers le mode scientifique de l'atelier** : le mode est construit en parallèle (branche machines-scientifique). *Choix appliqué :* lien vers `livre.html?l=science/atelier-machines` sans numéro de page ; à préciser (`#pN`) après la fusion.
+- **V10 — Exagérations des dessins** : creux du jardin, aplatissement (×60), bateau grossi : chaque fois écrit sous le dessin.
+- **V11 — Lien retour** : une phrase ajoutée à la dernière page de « Tous les modèles sont faux… » vers ce livre.

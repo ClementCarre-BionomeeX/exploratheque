@@ -16,6 +16,7 @@ export default {
     { titre: '📏 Mesurer et modéliser', livres: [
       { id: 'mesurer', titre: 'Mesurer, c\'est se tromper un peu', couleur: '#4a6a7a' },
       { id: 'modeles', titre: 'Tous les modèles sont faux…', couleur: '#3f5f6f' },
+      { id: 'vrai-ou-utile', titre: 'Vrai ou utile ?', couleur: '#4f6f5f', icone: '⚖️' },
       { id: 'intuitions', titre: 'Quand l\'intuition se trompe', couleur: '#556a8a' },
     ] },
     { titre: '🔄 Changer d\'avis', livres: [
