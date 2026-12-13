@@ -48,6 +48,25 @@ async function parcours(b, base, dossier) {
     if ((await p.evaluate(() => window.livre.app.o.tete)) !== 'triangle') e.push('silhouette : le personnage assemblé n\'est pas gardé');
     if (dossier) await p.screenshot({ path: path.join(dossier, 'parcours-silhouette.png') });
   }
+  if (LIVRES.includes('perso-arc')) {
+    // Tri dehors / dedans, puis la machine à arc gardée dans une nouvelle fiche
+    await ouvrir('perso-arc', 3);
+    const camps = { pluie: 'dehors', timide: 'dedans', pont: 'dehors', impatient: 'dedans', rival: 'dehors', tetu: 'dedans', nuit: 'dehors', vantard: 'dedans' };
+    for (const [id, c] of Object.entries(camps)) await p.click(`[data-obstacle=${id}] button[data-camp=${c}]`);
+    await p.click('button[data-role=verifier]');
+    if (!(await p.evaluate(() => window.livre.reussites().tri))) e.push('arc : bon tri refusé');
+    await ouvrir('perso-arc', 6);
+    await p.fill('input[data-cle=nom]', 'Mistral');
+    await p.fill('input[data-cle=veut]', 'voir une aurore boréale');
+    await p.click('.hs-champ:has(input[data-cle=empeche]) .hs-idees button >> nth=0');
+    await p.click('.hs-champ:has(input[data-cle=defaut]) .hs-idees button >> nth=0');
+    await p.click('.hs-champ:has(input[data-cle=apprend]) .hs-idees button >> nth=1');
+    if (!/aurore boréale/.test(await p.textContent('.cp-resultat-arc'))) e.push('arc : la machine n\'écrit pas l\'arc');
+    await p.click('button[data-role=garder]');
+    const f = await p.evaluate((k) => JSON.parse(localStorage.getItem(k) || '[]').find((x) => x.nom === 'Mistral'), CLE_FICHES);
+    if (!f || f.veut !== 'voir une aurore boréale' || f.defaut !== 'impatient' || f.obstacle !== 'la neige a fondu' || f.apprend !== 'à être patient') e.push(`arc : mal gardé dans la fiche ${JSON.stringify(f)}`);
+    if (!(await p.evaluate(() => window.livre.reussites().arc))) e.push('arc : réussite non gardée');
+  }
   await p.close();
   return e;
 }

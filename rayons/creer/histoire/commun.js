@@ -93,6 +93,36 @@ export function lireFiches() {
 }
 export function garderFiches(fiches) { try { localStorage.setItem(CLE_FICHES, JSON.stringify(fiches)); } catch { /* stockage bloqué */ } }
 export function nouvelleFiche() { return { id: `f${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, perso: { ...PERSO_DEFAUT }, nom: '', aime: '', peur: '', veut: '', pourquoi: '', qualite: '', defaut: '' }; }
+// Champs ajoutés par la planche « Créer un personnage » (livre perso-fabrique) : même fiche, mêmes clés qu'avant,
+// ces champs en plus (absents = vides). Ils suivent la fiche papier A4 « Mon personnage ».
+export const SORTES = [['humain', '🧒 un humain'], ['animal', '🐾 un animal'], ['robot', '🤖 un robot'], ['creature', '🐉 une créature'], ['autre', '✨ autre']];
+export const CARACTERES = ['courageux', 'timide', 'drôle', 'curieux', 'gentil', 'grognon', 'rêveur', 'malin', 'bavard', 'calme', 'têtu', 'gourmand'];
+export const CHAMPS_FICHE_PLUS = [
+  { cle: 'age', label: 'Âge', idees: ['8 ans', '10 ans', '100 ans', 'tout neuf', 'personne ne sait'] },
+  { cle: 'habite', label: 'Où il ou elle vit', idees: ['dans la forêt', 'au bord de la mer', 'dans un château', 'en ville', 'sur une étoile', 'dans un vieux phare'] },
+  { cle: 'sorteAutre', label: 'Autre sorte (si « autre »)', idees: ['un nuage', 'une plante qui parle', 'un fantôme gentil'] },
+  { cle: 'taille', label: 'Taille', idees: ['tout petit', 'moyen', 'très grand', 'grand comme un pouce'] },
+  { cle: 'yeux', label: 'Yeux', idees: ['verts et rieurs', 'bleus', 'noirs et brillants', 'un rouge, un bleu', 'cachés derrière des lunettes'] },
+  { cle: 'cheveuxPoils', label: 'Cheveux, poils', idees: ['roux en bataille', 'longs et noirs', 'poils tout doux', 'plumes bleues', 'pas de cheveux'] },
+  { cle: 'vetements', label: 'Vêtements', idees: ['une cape jaune', 'une salopette rapiécée', 'un pull trop grand', 'un tablier plein de farine'] },
+  { cle: 'signe', label: 'Signe particulier', idees: ['une tache en forme d\'étoile', 'une dent qui manque', 'une oreille pliée', 'il siffle tout le temps'] },
+  { cle: 'objet', label: 'Objet fétiche (porte-bonheur)', idees: ['une boussole', 'un caillou brillant', 'une clé ancienne', 'un carnet de dessins', 'une écharpe tricotée'] },
+  { cle: 'caractereAutre', label: 'Autre mot de caractère', idees: ['patient', 'distrait', 'rigolo', 'généreux'] },
+  { cle: 'naimePas', label: 'Ce qu\'il ou elle n\'aime pas', idees: ['les brocolis', 'se lever tôt', 'le bruit', 'qu\'on se moque des autres', 'la pluie'] },
+  { cle: 'talent', label: 'Son talent (ou pouvoir)', idees: ['parle aux oiseaux', 'court très vite', 'répare tout', 'devient invisible quand il rougit', 'se souvient de tout'] },
+  { cle: 'amis', label: 'Ses amis', idees: ['une tortue savante', 'sa grande sœur', 'le facteur', 'une bande de moineaux'] },
+  { cle: 'rival', label: 'Son rival', idees: ['le champion du village', 'sa cousine qui gagne toujours', 'un corbeau moqueur'] },
+  { cle: 'debut', label: 'Le début de son aventure : un jour…', idees: ['il trouve une carte dans une bouteille', 'une porte apparaît au fond du jardin', 'son ami disparaît sans laisser de mot'] },
+];
+/** Ajoute à une fiche les champs qui lui manquent (sans rien changer à ceux qui existent) */
+export function completerFiche(f) {
+  for (const c of [...CHAMPS_FICHE, ...CHAMPS_FICHE_PLUS]) if (typeof f[c.cle] !== 'string') f[c.cle] = '';
+  if (!SORTES.some(([v]) => v === f.sorte)) f.sorte = '';
+  if (!Array.isArray(f.caractere)) f.caractere = [];
+  if (typeof f.dessin !== 'string') f.dessin = '';
+  if (!f.perso) f.perso = { ...PERSO_DEFAUT };
+  return f;
+}
 /** La fiche la plus récente (ou null) — pour que les autres livres réutilisent le héros */
 export function dernierHeros() { const f = lireFiches(); return f.length ? f[f.length - 1] : null; }
 
