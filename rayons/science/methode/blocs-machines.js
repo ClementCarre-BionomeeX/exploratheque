@@ -16,7 +16,7 @@
 //   « [le 1er nombre ▾] [✔ ▾] [est plus grand que ▾] [10 ▾] », « [✔ ▾] [les trois dés se suivent ▾] » ;
 //   et trois blocs en C pour combiner : TOUTES (ET), AU MOINS UNE (OU), SAUF SI.
 import { el } from '../../../commun/outils.js';
-import { MONDES, ORDRE_MONDES, lire, versArbre } from './briques.js';
+import { MONDES, ORDRE_MONDES, lire, versArbre, compiler, desaccord, echantillon } from './briques.js';
 
 const BASE = new URL('../../../vendor/blockly/', import.meta.url).href;
 let chargement = null;
@@ -280,8 +280,25 @@ const MODELES = {
 };
 
 const avec = (type, fields) => ({ kind: 'block', type, ...(fields ? { fields } : {}) });
-export function reserveDe(monde) {
-  const lignes = MODELES[monde].map((t) => lire(monde, t).l[0]);
+/**
+ * Une réserve NEUTRE (mode scientifique) : un seul bloc par famille, avec les premiers choix de ses menus… sauf s'il
+ * disait à lui seul exactement pareil que la machine cachée (eviter = sa fonction) : on prend alors le choix suivant.
+ * Ainsi la réserve ne montre jamais la règle cherchée, ni une liste d'idées toutes faites.
+ */
+function lignesNeutres(monde, eviter) {
+  const M = MONDES[monde];
+  return typesDe(monde).map((type) => {
+    for (const si of indices(M.sujets, (s) => s.type === type)) {
+      for (const pi of indices(M.props, (p) => p.type === type)) {
+        const l = [si, 0, pi, 0];
+        if (desaccord([echantillon(monde)], eviter, compiler({ m: monde, l: [l], c: [] }))) return l;
+      }
+    }
+    return null;
+  }).filter(Boolean);
+}
+export function reserveDe(monde, { eviter = null } = {}) {
+  const lignes = eviter ? lignesNeutres(monde, eviter) : MODELES[monde].map((t) => lire(monde, t).l[0]);
   const familles = [{ nom: '🧩 Pour combiner', blocs: [avec(COMBINER.toutes), avec(COMBINER.une), avec(COMBINER.sauf)] }];
   for (const type of typesDe(monde)) {
     const blocs = lignes.filter((l) => MONDES[monde].sujets[l[0]].type === type).map((l) => { const c = champsLigne(monde, l); return avec(c.type, c.fields); });
@@ -301,7 +318,7 @@ const ECHELLE_MIN_AJUSTE = 0.7;
 const RESERVE_MIN = 0.5; const RESERVE_MAX = 0.8; const RESERVE_PART = 0.38;
 const LARGEUR_ETROITE = 560; const RESERVE_MAX_ETROIT = 0.55;
 
-export function creerEspace(div, monde, { surChangement, dire } = {}) {
+export function creerEspace(div, monde, { surChangement, dire, eviter = null } = {}) {
   const B = window.Blockly;
   const theme = B.Theme.defineTheme('exploratheque-machines', {
     base: B.Themes.Classic,
@@ -316,7 +333,7 @@ export function creerEspace(div, monde, { surChangement, dire } = {}) {
   const barre = el('div', { class: 'mb-barre' });
   const scene = el('div', { class: 'mb-scene' });
   div.append(barre, scene);
-  const boite = reserveDe(monde);
+  const boite = reserveDe(monde, { eviter });
   // Écran étroit (téléphone) : la réserve passe EN HAUT, en une rangée qu'on fait défiler, et la machine garde toute la largeur
   const etroit = div.clientWidth > 0 && div.clientWidth < LARGEUR_ETROITE;
   div.classList.toggle('mb-etroit', etroit);

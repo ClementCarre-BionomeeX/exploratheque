@@ -309,7 +309,9 @@ export function monterMachine(zone, livre) {
   const choixNiveau = el('div', { class: 'rangee mt-niveaux' });
   const versAtelier = el('div', { class: 'carte-appli mt-vers-atelier' },
     el('div', {}, '🧪 Tu veux d\'autres machines ? Des nombres, des formes, des mots, des cartes, des dés… et fabriquer les tiennes pour piéger quelqu\'un ?'),
-    el('a', { class: 'bouton principal', href: 'livre.html?l=science/atelier-machines' }, '🧪 Ouvrir l\'atelier des machines mystères'));
+    el('div', { class: 'rangee' },
+      el('a', { class: 'bouton principal', href: 'livre.html?l=science/atelier-machines' }, '🧪 Ouvrir l\'atelier des machines mystères'),
+      el('a', { class: 'bouton mt-vers-labo', href: 'livre.html?l=science/atelier-machines#sci=wason' }, '🔬 La machine 2 – 4 – 6 en mode scientifique (sans liste ni indice)')));
   let app;
   const dessinerNiveaux = () => {
     choixNiveau.replaceChildren(el('span', { class: 'etiquette' }, 'Machine :'), ...NIVEAUX.map((n) => {

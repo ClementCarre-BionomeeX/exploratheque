@@ -137,6 +137,7 @@ export default {
         </div>
         <p>Ton tableau : ${faits.length} machine${faits.length > 1 ? 's' : ''} sur ${NIVEAUX.length} trouvée${faits.length > 1 ? 's' : ''}, dont ${prouves.length} prouvée${prouves.length > 1 ? 's' : ''} (⭐⭐).</p>
         <div class="encadre">🧪 Tu en veux d'autres ? <a href="livre.html?l=science/atelier-machines">L'atelier des machines mystères</a> en a cent, dans cinq mondes (nombres, formes, mots, cartes, dés), et tu pourras y fabriquer tes propres machines pour piéger quelqu'un !</div>
+        <div class="encadre">🔬 Envie d'être un vrai chercheur ? Le <a href="livre.html?l=science/atelier-machines#sci=wason">mode scientifique</a> te redonne la machine 2 – 4 – 6, sans liste d'idées ni indice : tu écris ton modèle avec des blocs, et la machine regarde s'il sait prédire des questions nouvelles.</div>
         <p>Dans le livre <a href="livre.html?l=science/bonne-experience">Une expérience honnête</a>, tu vas fabriquer de vraies expériences avec des plantes… et découvrir d'autres façons de se tromper sans le vouloir.</p>
         <p class="sci-sources">Sources : ${source('wasonAnnee')} « Confirmation bias » ; ${source('wasonFr')} « Biais de confirmation » ; ${source('wasonVie')} « Peter Cathcart Wason ».</p>`;
       },
