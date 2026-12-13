@@ -10,7 +10,7 @@
 // que dans le mode Fabriquer (definitions.js).
 
 export const COULEURS_SOURIS = {
-  controle: '#8a5a33', souris: '#2f6db5', compteur: '#7d4fb3', craie: '#2f8a5f',
+  controle: '#8a5a33', souris: '#2f6db5', compteur: '#7d4fb3', craie: '#2f8a5f', carte: '#b5573a',
 };
 
 /** Les quatre côtés, par rapport au regard de la souris : combien de quarts de tour vers la droite */
@@ -69,6 +69,11 @@ export const BLOCS_SOURIS = [
     tooltip: 'Le compteur de virages revient à 0.' },
   { type: 's_craie', message0: 'tracer un trait de craie %1', args0: [dd('COTE', COTES_CRAIE)], ...instr('craie'),
     tooltip: 'Un trait de craie sur le sol du couloir de ce côté (à l\'entrée de la case d\'à côté). Sur un mur, il n\'y a pas de couloir : rien.' },
+  // La vue d'en haut : la souris triche un peu, elle regarde la carte de tout le labyrinthe (comme les chercheurs « carte »)
+  { type: 's_carte', message0: '🗺️ regarder la carte d\'en haut', ...instr('carte'),
+    tooltip: 'La souris voit TOUT le labyrinthe d\'en haut, et cherche avec A* le plus court chemin de sa case jusqu\'au fromage. Le chemin est dessiné avec des flèches.' },
+  { type: 's_vers_sortie', message0: '🐭 un pas sur le plus court chemin', ...instr('carte'),
+    tooltip: 'La souris se tourne vers la case suivante du plus court chemin, et avance d\'une case. Il faut avoir regardé la carte avant !' },
 ];
 
 export const TYPES_SOURIS = new Set(BLOCS_SOURIS.map((b) => b.type));
@@ -104,5 +109,9 @@ export const FAMILLES_SOURIS = [
     bloc('s_craie', { COTE: 'devant' }),
     bloc('s_si', { SUJET: 'devant', COND: 'traits-0' }),
     bloc('s_si', { SUJET: 'devant', COND: 'vue' }),
+  ] },
+  { nom: '🗺️ La vue d\'en haut', couleur: COULEURS_SOURIS.carte, blocs: [
+    bloc('s_carte'),
+    bloc('s_vers_sortie'),
   ] },
 ];

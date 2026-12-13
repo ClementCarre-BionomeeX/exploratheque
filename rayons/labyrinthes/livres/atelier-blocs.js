@@ -16,6 +16,7 @@ import { creerAtelierSouris } from '../blocs/atelier-souris.js';
 import { SOURIS, programmeSouris } from '../blocs/programmes/souris.js';
 import { sceneSouris, lancerSouris, verdictSouris, compterSouris, sceneIle } from '../blocs/interprete-souris.js';
 import { programme as programmeVide } from '../blocs/ecrire.js';
+import { etoile } from '../chemins/chercheurs.js';
 
 const {
   pourChaque, pourChaqueEnsemble, aller, casser, repeter, marquer, avancer, tantQue, siSinon, colorier, empiler, depiler,
@@ -228,12 +229,28 @@ export const ESSAIS_PARFAITS = [
 export const ESSAIS_TRESSES = [[7, 1], [7, 2], [7, 3], [8, 4], [8, 5], [8, 6], [9, 7], [9, 8]]
   .map(([taille, graine]) => ({ sorte: 'tresse', fabrique: 'backtracker', taille, graine, depart: 'milieu' }));
 
-/** Essaie un programme de la souris sur des labyrinthes : le premier raté { r, S, reglage }, ou null */
-export function essayerSouris(json, essais) {
+/** Les labyrinthes du défi 3 (le plus court chemin) : les tressés, plus quelques parfaits */
+export const ESSAIS_COURTS = [...ESSAIS_TRESSES, ...ESSAIS_PARFAITS.slice(0, 4)];
+
+/** Le programme utilise-t-il la vue d'en haut (blocs 🗺️) ? */
+export function avecCarte(json) {
+  let oui = false;
+  const voir = (b) => { if (!b || oui) return; if (b.type === 's_carte' || b.type === 's_vers_sortie') oui = true; for (const i of Object.values(b.inputs || {})) voir(i.block); if (b.next) voir(b.next.block); };
+  for (const h of chapeaux(json)) voir(h.next && h.next.block);
+  return oui;
+}
+
+/** Le nombre de pas du plus court chemin de 🏠 à 🧀 */
+export const plusCourt = (S) => etoile(S.lab, S.depart, S.sortie, { film: false }).chemin.length - 1;
+
+/** Essaie un programme de la souris sur des labyrinthes : le premier raté { r, S, reglage, court? }, ou null.
+ *  court = true : il faut aussi sortir par le plus court chemin (sinon r.fin vaut 'trop-de-pas', et minimum le dit) */
+export function essayerSouris(json, essais, { court = false } = {}) {
   for (const reglage of essais) {
     const S = sceneSouris({ ...reglage, colonnes: reglage.taille, lignes: reglage.taille });
     const r = lancerSouris(json, S);
     if (r.fin !== 'sortie') return { r, S, reglage };
+    if (court && r.pas > plusCourt(S)) return { r, S, reglage, minimum: plusCourt(S) };
   }
   return null;
 }
@@ -243,12 +260,22 @@ async function verifierSouris(app, livre, cle) {
   const json = app.souris.lire();
   if (!chapeaux(json).length) { livre.dire('Il manque le bloc <b>🏁 Quand je lance le programme</b>.', 'attention'); return false; }
   const n = compterSouris(json);
+  if (cle !== 'souris-plus-court' && avecCarte(json)) {
+    livre.dire('Dans ce défi, la souris est <b>dans</b> le labyrinthe : elle n\'a pas la carte ! Enlève les blocs <b>🗺️ La vue d\'en haut</b> (orange).', 'erreur');
+    return false;
+  }
   if (cle === 'souris-court' && n > DEFI_COURT) {
     livre.dire(`Ton programme a <b>${n} blocs</b> (sans compter 🏁). Il en faut ${DEFI_COURT} au plus. Un bloc en C (tant que, si, répéter) compte pour un, et les blocs qu'il contient comptent aussi.`, 'erreur');
     return false;
   }
-  const essais = cle === 'souris-court' ? ESSAIS_PARFAITS : ESSAIS_TRESSES;
-  const rate = essayerSouris(json, essais);
+  const essais = { 'souris-court': ESSAIS_PARFAITS, 'souris-tresse': ESSAIS_TRESSES, 'souris-plus-court': ESSAIS_COURTS }[cle];
+  const rate = essayerSouris(json, essais, { court: cle === 'souris-plus-court' });
+  if (rate && rate.minimum !== undefined) {
+    app.souris.regler(rate.reglage);
+    app.souris.montrer(rate.S, rate.r.souris, `Arrivée en ${rate.r.pas} pas (le plus court : ${rate.minimum})`);
+    livre.dire(`Presque ! Sur ce labyrinthe (${rate.S.lab.colonnes} × ${rate.S.lab.lignes}), ta souris est bien sortie, mais en <b>${rate.r.pas} pas</b>. Le plus court chemin n'en fait que <b>${rate.minimum}</b> : ${rate.r.pas - rate.minimum} pas de trop.`, 'erreur');
+    return false;
+  }
   if (rate) {
     app.souris.regler(rate.reglage);
     app.souris.montrer(rate.S, rate.r.souris, `Là où la souris s'est arrêtée (${rate.r.pas} pas)`);
@@ -258,7 +285,8 @@ async function verifierSouris(app, livre, cle) {
   }
   const bravo = cle === 'souris-court'
     ? `Bravo ! Avec seulement <b>${n} bloc${n > 1 ? 's' : ''}</b>, ta souris sort des ${essais.length} labyrinthes parfaits que j'ai essayés.`
-    : `Bravo ! Ta souris sort des ${essais.length} labyrinthes tressés, même ceux où la main sur le mur tourne autour d'une île.`;
+    : cle === 'souris-tresse' ? `Bravo ! Ta souris sort des ${essais.length} labyrinthes tressés, même ceux où la main sur le mur tourne autour d'une île.`
+      : `Bravo ! Sur les ${essais.length} labyrinthes, ta souris prend toujours le plus court chemin : pas un pas de trop.`;
   livre.dire(bravo, 'bon');
   livre.reussir(`defi-${cle}`);
   livre.signaler(`defi-${cle}`);
@@ -328,7 +356,7 @@ const PAGES_SOURIS = [
   },
   {
     souris: true, chapitre: 'La souris', titre: `Défi souris 1 : ${DEFI_COURT} blocs au plus`,
-    texte: (livre) => `<p>Écris un programme de <b>${DEFI_COURT} blocs au plus</b> (sans compter 🏁) qui fait sortir la souris de <b>tous</b> les labyrinthes <b>parfaits</b>.</p>
+    texte: (livre) => `<p>Écris un programme de <b>${DEFI_COURT} blocs au plus</b> (sans compter 🏁) qui fait sortir la souris de <b>tous</b> les labyrinthes <b>parfaits</b>. La souris est <b>dans</b> le labyrinthe : pas de carte vue d'en haut !</p>
       <p>Je vais l'essayer sur ${ESSAIS_PARFAITS.length} labyrinthes parfaits, fabriqués de plusieurs façons, de plusieurs tailles, avec la maison dans le coin ou au milieu.</p>
       <p class="encadre">Indice : une boucle « tant que » peut en contenir une autre. Et quand on tourne à gauche, on peut regarder encore…</p>
       ${montre('verifierSourisCourt', '✔ Vérifie mon programme')}
@@ -337,7 +365,7 @@ const PAGES_SOURIS = [
   },
   {
     souris: true, chapitre: 'La souris', titre: 'Défi souris 2 : le labyrinthe tressé',
-    texte: (livre) => `<p>Fais sortir la souris de <b>labyrinthes tressés</b>, la maison 🏠 au milieu. Attention aux <b>îles</b> : la main sur le mur ne suffit plus !</p>
+    texte: (livre) => `<p>Fais sortir la souris de <b>labyrinthes tressés</b>, la maison 🏠 au milieu. Attention aux <b>îles</b> : la main sur le mur ne suffit plus ! Et toujours sans la carte vue d'en haut.</p>
       <p>Je vais l'essayer sur ${ESSAIS_TRESSES.length} labyrinthes tressés. Pour t'entraîner, choisis <b>Tressé</b> et <b>🏠 au milieu</b> dans les menus au-dessus du programme, puis <b>🎲 Un autre</b>.</p>
       <p class="encadre">Indice : le compteur de virages (Pledge) ou la craie (Trémaux). Tu peux écrire le tien de mémoire, ou partir de la main droite et l'améliorer : ${montre('chargerMainDroite', 'mettre la main droite dans l\'atelier')}</p>
       ${montre('verifierSourisTresse', '✔ Vérifie mon programme')}
@@ -346,6 +374,38 @@ const PAGES_SOURIS = [
       chargerMainDroite: async (app) => { await app.passer('sortir'); app.souris.charger(programmeSouris('main-droite'), { sorte: 'tresse', depart: 'milieu', taille: 7 }); },
       verifierSourisTresse: (app, livre) => verifierSouris(app, livre, 'souris-tresse'),
     },
+  },
+  {
+    souris: true, chapitre: 'La souris', titre: 'La vue d\'en haut : A*',
+    texte: `<p>Jusqu'ici, la souris était <b>dans</b> le labyrinthe : elle ne voyait que les murs autour d'elle. Et si elle avait la <b>carte</b>, vue d'en haut, comme toi ? Deux blocs orange, famille <b>🗺️ La vue d'en haut</b> :</p>
+      <ul>
+        <li><b>🗺️ regarder la carte d'en haut</b> : la souris voit tout le labyrinthe (plus de brouillard) et cherche le <b>plus court chemin</b> jusqu'au fromage avec <b>A*</b>. Le chemin est dessiné en flèches ;</li>
+        <li><b>🐭 un pas sur le plus court chemin</b> : elle se tourne vers la case suivante du chemin et avance d'une case. Dans une boucle <b>tant que je ne suis pas sur le fromage</b>, elle va jusqu'au bout.</li>
+      </ul>
+      <p>${montre('sourisEtoile', 'Montre-moi A* sur l\'île')} Le même labyrinthe que Pledge et Trémaux, celui de l'île. ${montre('comparerSouris', 'Compare les pas')}</p>
+      <p>A* range les cases à visiter dans une liste, avec un <b>score</b> : les pas déjà faits depuis la souris, plus une <b>estimation</b> de ce qu'il reste (la distance en carreaux jusqu'au fromage, comme si les murs n'existaient pas). Il sort toujours la case au plus petit score : c'est l'onde, avec une boussole qui montre le fromage (voir <a href="livre.html?l=labyrinthes/a-etoile">le livre d'A*</a>).</p>
+      <p class="encadre">Ce n'est pas de la triche… mais ce n'est plus le même problème : une vraie souris dans un vrai labyrinthe n'a pas la carte. Sans carte, il faut explorer (la main sur le mur, Pledge, Trémaux) et on fait des pas en trop.</p>`,
+    actions: {
+      sourisEtoile: (app, livre) => montrerSouris(app, livre, 'a-etoile', ILE(), 4),
+      comparerSouris: (app, livre) => {
+        const reglage = ILE();
+        const S = sceneSouris({ ...reglage, colonnes: reglage.taille, lignes: reglage.taille });
+        const lignes = ['pledge', 'tremaux', 'a-etoile'].map((id) => {
+          const r = lancerSouris(programmeSouris(id), S);
+          return `<li>${SOURIS.find((x) => x.id === id).titre} : <b>${r.fin === 'sortie' ? `${r.pas} pas` : 'pas sortie'}</b></li>`;
+        });
+        livre.dire(`Sur le labyrinthe de l'île (${S.lab.colonnes} × ${S.lab.lignes}), pour aller de 🏠 à 🧀 :<ul>${lignes.join('')}</ul>Personne ne peut faire moins que A* : c'est le plus court chemin.`);
+      },
+    },
+  },
+  {
+    souris: true, chapitre: 'La souris', titre: 'Défi souris 3 : pas un pas de trop',
+    texte: (livre) => `<p>Fais sortir la souris par le <b>plus court chemin</b> : pas un seul pas de trop ! Je vais essayer ton programme sur ${ESSAIS_COURTS.length} labyrinthes (tressés et parfaits, la maison 🏠 au coin ou au milieu), et compter ses pas.</p>
+      <p>Les virages ne comptent pas : seulement les pas (les cases où elle avance).</p>
+      <p class="encadre">Indice : sans carte, aucune souris ne peut être sûre de prendre le plus court chemin. Regarde la famille <b>🗺️ La vue d'en haut</b>… et n'oublie pas la boucle.</p>
+      ${montre('verifierSourisPlusCourt', '✔ Vérifie mon programme')}
+      ${reussi(livre, 'souris-plus-court')}`,
+    actions: { verifierSourisPlusCourt: (app, livre) => verifierSouris(app, livre, 'souris-plus-court') },
   },
 ];
 

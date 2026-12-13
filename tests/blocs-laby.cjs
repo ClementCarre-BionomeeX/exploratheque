@@ -716,6 +716,27 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
       ok(r['main-droite'].ile === 'rond', 'la main droite tourne en rond autour de l\'île du livre');
       for (const id of ['pledge', 'tremaux']) ok(r[id].sortisT === r[id].tresses && r[id].ile === 'sortie', `${id} sort de tous les labyrinthes tressés du défi (${r[id].sortisT}/${r[id].tresses}) et de l'île`);
       ok(r['tout-droit'].premier === 'rond', 'la souris « tout droit » tourne en rond sur le labyrinthe du Montre-moi');
+      ok(r['a-etoile'].sortisP === r['a-etoile'].parfaits && r['a-etoile'].sortisT === r['a-etoile'].tresses && r['a-etoile'].ile === 'sortie', `A* (vue d'en haut) sort de tous les labyrinthes (${r['a-etoile'].sortisP}/${r['a-etoile'].parfaits} parfaits, ${r['a-etoile'].sortisT}/${r['a-etoile'].tresses} tressés)`);
+      // A* : toujours le plus court chemin (comparé à une onde en largeur, écrite ici à part), et la carte est obligatoire
+      const court = await p.evaluate(async () => {
+        const { programmeSouris, XS } = await import('./rayons/labyrinthes/blocs/programmes/souris.js');
+        const { programme } = await import('./rayons/labyrinthes/blocs/ecrire.js');
+        const { sceneSouris, lancerSouris } = await import('./rayons/labyrinthes/blocs/interprete-souris.js');
+        const { FABRIQUES } = await import('./rayons/labyrinthes/chemins/labyrinthes.js');
+        const largeur = (lab, a, b) => { const d = new Map([[a, 0]]); const f = [a]; while (f.length) { const c = f.shift(); for (const v of lab.relieesA(c)) if (!d.has(v)) { d.set(v, d.get(c) + 1); f.push(v); } } return d.get(b); };
+        const json = programmeSouris('a-etoile'); let n = 0; const rates = [];
+        const scenes = [];
+        for (const F of FABRIQUES) for (const t of [5, 8]) for (let g = 1; g <= 3; g++) scenes.push({ fabrique: F.id, colonnes: t, lignes: t, graine: g, depart: g % 2 ? 'coin' : 'milieu' });
+        for (const t of [6, 7, 9]) for (let g = 1; g <= 6; g++) scenes.push({ sorte: 'tresse', colonnes: t, lignes: t, graine: g, depart: 'milieu' });
+        for (const reg of scenes) {
+          const S = sceneSouris(reg); const r = lancerSouris(json, S); n++;
+          if (r.fin !== 'sortie' || r.pas !== largeur(S.lab, S.depart, S.sortie)) rates.push(`${JSON.stringify(reg)} → ${r.fin} ${r.pas}`);
+        }
+        const sansCarte = lancerSouris(programme([XS.tantQue(['moi', 'pas-fromage'], [XS.versSortie()])]), sceneSouris({ colonnes: 7, lignes: 7 })).fin;
+        return { n, rates, sansCarte };
+      });
+      ok(court.n > 50 && !court.rates.length, `A* sort toujours par le plus court chemin (${court.n} labyrinthes${court.rates.length ? ` ; ratés : ${court.rates.slice(0, 3).join(' ; ')}` : ''})`);
+      ok(court.sansCarte === 'sans-carte', `« un pas sur le plus court chemin » sans regarder la carte : le juge le dit (${court.sansCarte})`);
 
       // le brouillard et « 👁 Tout voir »
       const voiles = () => p.evaluate(() => document.querySelectorAll('.atelier-souris .lab-svg .voile').length);
@@ -781,6 +802,35 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
       await mettre('tremaux');
       await p.click('.texte button[data-action="verifierSourisTresse"]');
       ok(/Bravo/.test(await p.textContent('.bulle')), 'défi souris 2 : Trémaux réussit aussi');
+      await mettre('a-etoile');
+      await p.click('.texte button[data-action="verifierSourisTresse"]');
+      ok(/pas la carte/.test(await p.textContent('.bulle')), 'défi souris 2 : la vue d\'en haut est refusée (la souris n\'a pas la carte)');
+
+      // la vue d'en haut : Montre-moi A* (le chemin dessiné en flèches, plus de brouillard), puis le défi 3
+      await page('La vue d');
+      await p.evaluate(() => window.livre.garder('vitesse', 1)); // le Montre-moi prend alors sa vitesse à lui (moyenne)
+      await p.click('.texte button[data-action="sourisEtoile"]');
+      // on met en pause au milieu du chemin (dès que la carte est regardée et qu'il reste des pas)
+      await p.waitForFunction(() => { const s = window.livre.app.souris; if (s.souris.chemin && s.souris.pas >= 1 && s.souris.c !== s.scene.sortie && s.etat === 'lecture') { s.pause(); return true; } return false; }, null, { timeout: 30000, polling: 'raf' });
+      const vue = await p.evaluate(() => ({
+        fleches: document.querySelectorAll('.atelier-souris .lab-svg .fleche').length,
+        voiles: document.querySelectorAll('.atelier-souris .lab-svg .voile').length,
+        chemin: document.querySelector('.atelier-souris .as-chemin')?.textContent || '',
+      }));
+      ok(vue.fleches > 0 && vue.voiles === 0 && /pas/.test(vue.chemin), `Montre-moi A* : le plus court chemin en flèches, sans brouillard (${JSON.stringify(vue)})`);
+      await capture(p, 'souris-a-etoile');
+      await p.evaluate(() => { window.livre.app.souris.vitesse(6); window.livre.app.souris.lecture(); });
+      await p.waitForSelector('.atelier-souris[data-verdict="sortie"]', { timeout: 30000 });
+      ok(true, 'Montre-moi A* : la souris sort');
+      await p.click('.texte button[data-action="comparerSouris"]');
+      ok(/Pledge/.test(await p.textContent('.bulle')) && /A\*/.test(await p.textContent('.bulle')), 'Compare les pas : Pledge, Trémaux et A*');
+      await page('Défi souris 3');
+      await mettre('tremaux');
+      await p.click('.texte button[data-action="verifierSourisPlusCourt"]');
+      ok(/de trop/.test(await p.textContent('.bulle')) && !(await reussites())['defi-souris-plus-court'], 'défi souris 3 : Trémaux est refusé (des pas de trop)');
+      await mettre('a-etoile');
+      await p.click('.texte button[data-action="verifierSourisPlusCourt"]');
+      ok((await reussites())['defi-souris-plus-court'] === true, 'défi souris 3 : A* réussit');
       await ctx.close();
     }
 

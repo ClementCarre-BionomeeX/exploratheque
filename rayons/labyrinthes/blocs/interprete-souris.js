@@ -6,7 +6,10 @@
 //   const m = nouvelleSouris(S);                 // { c, r, compteur, traits, vues, pas, virages, trace }
 //   const gen = executerSouris(json, S, m);      // gen.next() → { value: { id, texte, action, ok?, fin? }, done }
 //     action : { type: 'pas' | 'bosse' | 'tourner' | 'craie' | 'compteur' } ou null
-//     fin    : 'sortie' (🧀 atteint : le programme s'arrête tout seul), 'rond' (la souris tourne en rond)
+//     fin    : 'sortie' (🧀 atteint : le programme s'arrête tout seul), 'rond' (la souris tourne en rond),
+//              'sans-carte' (« un pas sur le plus court chemin » sans avoir regardé la carte)
+//   Vue d'en haut : « 🗺️ regarder la carte » range dans m.chemin le plus court chemin (A*) de sa case au fromage,
+//   et m.explorees le nombre de cases qu'A* a sorties de sa liste ; « 🐭 un pas sur le plus court chemin » le suit.
 //   lancerSouris(json, S) → { fin: 'sortie' | 'rond' | 'fini' | 'trop-long' | 'sans-depart', pas, virages, vues, etapes, souris }
 //
 // Tourner en rond : la souris ne tire jamais au hasard. Si elle se retrouve dans EXACTEMENT la même situation
@@ -18,6 +21,7 @@ import { Labyrinthe, nomCase, DIRECTIONS } from '../boite/modele.js';
 import { scene as sceneChemins } from '../chemins/labyrinthes.js';
 import { chapeaux } from './interprete.js';
 import { CONDITIONS_SOURIS, QUARTS, texteConditionSouris } from './definitions-souris.js';
+import { etoile } from '../chemins/chercheurs.js';
 
 const ORDRE = DIRECTIONS.map((d) => d.nom); // nord, est, sud, ouest
 const cle = Labyrinthe.cle;
@@ -40,7 +44,7 @@ export function sceneSouris({ sorte = 'parfait', fabrique = 'backtracker', colon
 }
 
 export function nouvelleSouris(S, regard = REGARD_DEPART) {
-  return { c: S.depart, r: ORDRE.indexOf(regard), compteur: 0, traits: {}, nbTraits: 0, vues: new Set([S.depart]), pas: 0, virages: 0, trace: [S.depart], bosses: 0 };
+  return { c: S.depart, r: ORDRE.indexOf(regard), compteur: 0, traits: {}, nbTraits: 0, vues: new Set([S.depart]), pas: 0, virages: 0, trace: [S.depart], bosses: 0, chemin: null, explorees: 0, cartes: 0 };
 }
 
 const nomRegard = { nord: 'le nord ↑', est: 'l\'est →', sud: 'le sud ↓', ouest: 'l\'ouest ←' };
@@ -76,7 +80,7 @@ export function* executerSouris(json, S, m) {
   }
 
   function situation(b) {
-    return `${b.id}|${tours.join(',')}|${m.c}|${m.r}|${m.compteur}|${m.nbTraits}|${m.vues.size}`;
+    return `${b.id}|${tours.join(',')}|${m.c}|${m.r}|${m.compteur}|${m.nbTraits}|${m.vues.size}|${m.chemin ? 1 : 0}`;
   }
   /** Chaque évènement : on regarde si la souris est déjà passée par exactement cette situation */
   function evt(b, texte, extra = {}) {
@@ -174,6 +178,41 @@ export function* executerSouris(json, S, m) {
         if (!n) yield* emettre(evt(b, 'répéter 0 fois : rien à faire', { ok: false }));
         break;
       }
+      case 's_carte': {
+        const r = etoile(lab, m.c, S.sortie, { film: false });
+        m.chemin = r.chemin; m.explorees = r.explorees; m.cartes++;
+        const n = m.chemin ? m.chemin.length - 1 : 0;
+        yield* emettre(evt(b, m.chemin
+          ? `🗺️ Je regarde la carte d'en haut. Avec <b>A*</b>, j'ai sorti ${r.explorees} case${r.explorees > 1 ? 's' : ''} de la liste : le plus court chemin jusqu'au fromage fait <b>${n} pas</b> (les flèches).`
+          : '🗺️ Je regarde la carte d\'en haut… il n\'y a aucun chemin jusqu\'au fromage !', { action: { type: 'carte' } }));
+        break;
+      }
+      case 's_vers_sortie': {
+        if (!m.chemin) {
+          yield { id: b.id, texte: 'Un pas sur le plus court chemin ? Mais je ne connais pas le chemin : je n\'ai pas regardé la carte ! Il faut d\'abord le bloc <b>🗺️ regarder la carte d\'en haut</b>.', action: null, fin: 'sans-carte' };
+          throw new Fin('sans-carte');
+        }
+        // la case suivante du chemin ; si la souris n'est plus dessus (elle s'est promenée), elle relit la carte
+        let k = m.chemin.indexOf(m.c);
+        if (k < 0) { m.chemin = etoile(lab, m.c, S.sortie, { film: false }).chemin; k = 0; }
+        const v = m.chemin && m.chemin[k + 1];
+        if (v === undefined) { yield* emettre(evt(b, 'Je suis au bout du chemin : pas de pas à faire.')); break; }
+        const vers = ORDRE.findIndex((d) => lab.voisin(m.c, d) === v);
+        let tourne = '';
+        if (vers !== m.r) {
+          const q = (vers - m.r + 4) % 4;
+          tourne = q === 1 ? 'je tourne à droite, ' : q === 3 ? 'je tourne à gauche, ' : 'je fais demi-tour, ';
+          m.r = vers; m.virages++;
+        }
+        const de = m.c;
+        m.c = v; m.pas++; m.trace.push(v); m.vues.add(v);
+        if (v === S.sortie) {
+          yield { id: b.id, texte: `Plus court chemin : ${tourne}j'avance en ${nom(v)}… 🧀 <b>Le fromage !</b> Je suis sortie en <b>${m.pas} pas</b>.`, action: { type: 'pas', de, c: v }, fin: 'sortie' };
+          throw new Fin('sortie');
+        }
+        yield* emettre(evt(b, `Plus court chemin : ${tourne}j'avance en ${nom(v)}. Encore ${m.chemin.length - 2 - k} pas.`, { action: { type: 'pas', de, c: v } }));
+        break;
+      }
       case 'sortir': yield* emettre(evt(b, 'sortir de la boucle')); throw new Sortir();
       case 'arreter': yield* emettre(evt(b, 'arrêter le programme')); throw new Arret();
       default: yield* emettre(evt(b, `(ce bloc ne sert pas à la souris : ${b.type})`));
@@ -217,6 +256,7 @@ export function verdictSouris(r, S) {
     return { ton: 'attention', texte: `🔁 <b>La souris tourne en rond.</b> Elle est revenue exactement dans la même situation qu'avant : même case, même regard, même compteur, et le même endroit du programme. Tout va donc recommencer pareil, pour toujours : je l'ai arrêtée gentiment. (${compte})<br>${tresse ? 'Dans un labyrinthe <b>tressé</b>, il y a des boucles : une souris qui suit le mur peut tourner autour d\'une <b>île</b> (un morceau de murs qui ne touche pas le bord) sans jamais en sortir. Essaie le compteur de virages (Pledge) ou la craie (Trémaux) !' : 'Regarde le bloc allumé : est-ce que ta souris refait toujours le même tour ?'}` };
   }
   if (r.fin === 'trop-long') return { ton: 'attention', texte: `🛑 Au bout de ${MAX_ETAPES_SOURIS} étapes, la souris n'était toujours pas sortie : je l'ai arrêtée. (${compte})` };
+  if (r.fin === 'sans-carte') return { ton: 'erreur', texte: `🗺️ <b>La souris ne connaît pas le chemin</b> : elle doit d'abord <b>regarder la carte d'en haut</b> avant de faire « un pas sur le plus court chemin ». (${compte})` };
   if (r.fin === 'sans-depart') return { ton: 'attention', texte: 'Il manque le bloc <b>🏁 Quand je lance le programme</b>.' };
   return { ton: 'erreur', texte: `🏁 Le programme est fini, mais <b>la souris n'est pas sortie</b> : elle est en ${nomCase(S.lab, r.souris.c)}, et le fromage en ${nomCase(S.lab, S.sortie)}. (${compte})<br>Il faut sans doute une boucle (« tant que je ne suis pas sur le fromage »).` };
 }
