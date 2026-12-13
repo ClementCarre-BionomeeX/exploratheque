@@ -267,7 +267,8 @@ export default avecLisMoi({
       chapitre: 'Remplir', titre: 'Son dessin',
       texte: `<p>Dessine ton personnage avec le doigt ou la souris. Le dessin ira dans le grand cadre de la feuille.</p>
         <p>Tu peux partir de ton <b>personnage en morceaux</b> (bouton 🧩) et lui ajouter des détails.</p>
-        <p>Tu préfères dessiner au crayon sur papier ? Laisse vide : le cadre restera blanc sur la feuille imprimée.</p>`,
+        <p>Tu préfères dessiner au crayon sur papier ? Laisse vide : le cadre restera blanc sur la feuille imprimée.</p>
+        <p>📄 Et pour raconter son histoire en 6 cases dessinées : <a href="rayons/creer/personnage/fiche-aventure.html" target="_blank" rel="noopener">la feuille « L'aventure de mon personnage » à imprimer</a>.</p>`,
       entree: section('dessin'),
     },
     {
