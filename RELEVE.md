@@ -66,3 +66,4 @@ Atelier des machines (blocs), rayon Robots (25 livres), rayon Créer et raconter
 
 ## 13/12 — joueurs
 - [x] Profils locaux (branche profils, ~/exploratheque-profils) : « Qui joue ? », bouton joueur partout, stockage préfixé par joueur (commun/profils.js), migration vers « Joueur 1 », export/import ; atelier-chimie aligné (commit local). Test : tests/profils.cjs (serveur sur le dossier parent). Choix : QUESTIONS.md « Profils ».
+- [x] Synchro des joueurs entre appareils (branche synchro, ~/exploratheque-synchro, pas fusionnée) : dossier privé GitHub exploratheque-donnees, « Réglages de la famille » dans « Qui joue ? », commun/synchro.js + commun/famille.js, QR vendor/qrcode (MIT) ; atelier-chimie aligné (indicateur ✓/⚠, commit local). Test : tests/synchro.cjs (faux GitHub). Mode d'emploi : NOTICE-SYNCHRO.md. Choix : QUESTIONS.md « Synchro ».

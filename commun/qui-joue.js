@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Écran « Qui joue ? » de l'étagère : choisir, ajouter, renommer, supprimer, exporter et importer un joueur.
-// S'appuie sur window.Profils (commun/profils.js, chargé avant). Tout reste sur l'appareil.
+// S'appuie sur window.Profils (commun/profils.js, chargé avant). Tout reste sur l'appareil, sauf si un parent a branché
+// l'appareil sur le dossier de la famille (« Réglages de la famille », commun/famille.js et commun/synchro.js).
 //   ouvrirQuiJoue({ retour })  affiche l'écran ; après le choix, on va à « retour » (même site) ou on recharge l'étagère.
 //   exporterProfil(id) → objet JSON ; importerProfil(objet, { remplacer: id }) → profil ; supprimerProfil(id)
 import { el } from './outils.js';
+import { avantChangement, branche } from './synchro.js';
+import { reglagesFamille } from './famille.js';
 
 const Pr = () => window.Profils;
 const FORMAT = 'exploratheque-profil';
@@ -15,7 +18,7 @@ function clesDu(id) {
   return Pr().brut.cles().filter((k) => k.startsWith(P));
 }
 
-async function nomsBases(profil) {
+export async function nomsBases(profil) {
   const P = Pr().prefixe(profil.id);
   let noms = null;
   try { if (indexedDB.databases) noms = (await indexedDB.databases()).map((d) => d.name); } catch { /* ancien navigateur */ }
@@ -25,8 +28,8 @@ async function nomsBases(profil) {
 }
 const nomCourt = (profil, nom) => (profil.anciennesBases ? nom : nom.slice(Pr().prefixe(profil.id).length));
 
-const req = (r) => new Promise((ok, ko) => { r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
-const ouvrirBrut = (nom, version, creation) => new Promise((ok, ko) => {
+export const req = (r) => new Promise((ok, ko) => { r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+export const ouvrirBrut = (nom, version, creation) => new Promise((ok, ko) => {
   const r = version ? Pr().idb.open.call(indexedDB, nom, version) : Pr().idb.open.call(indexedDB, nom);
   r.onupgradeneeded = () => creation && creation(r.result);
   r.onsuccess = () => ok(r.result);
@@ -40,7 +43,7 @@ const supprimerBase = (nom) => new Promise((ok) => {
 
 // Les Blob (images) deviennent des data: URL dans le fichier, et inversement
 const versTexte = (b) => new Promise((ok) => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); });
-async function emballer(v) {
+export async function emballer(v) {
   if (v instanceof Blob) return { $blob: await versTexte(v) };
   if (Array.isArray(v)) return Promise.all(v.map(emballer));
   if (v && typeof v === 'object' && v.constructor === Object) {
@@ -50,7 +53,7 @@ async function emballer(v) {
   }
   return v;
 }
-async function deballer(v) {
+export async function deballer(v) {
   if (v && typeof v === 'object' && !Array.isArray(v) && typeof v.$blob === 'string' && Object.keys(v).length === 1) return (await fetch(v.$blob)).blob();
   if (Array.isArray(v)) return Promise.all(v.map(deballer));
   if (v && typeof v === 'object') {
@@ -141,6 +144,11 @@ export async function supprimerProfil(id) {
   if (!profil || liste.length < 2) return false;
   await effacerDonnees(profil);
   Pr().ecrireListe(liste.filter((p) => p.id !== id));
+  // Tombe : la suppression voyage avec la synchronisation (le joueur ne revient pas d'un autre appareil)
+  let tombes = {};
+  try { tombes = JSON.parse(Pr().brut.get(Pr().CLES.tombes)) || {}; } catch { /* rien */ }
+  tombes[`profil/${id}`] = Date.now();
+  Pr().brut.set(Pr().CLES.tombes, JSON.stringify(tombes));
   if (Pr().brut.get(Pr().CLES.actif) === id) Pr().brut.set(Pr().CLES.actif, Pr().liste()[0].id);
   if (Pr().brut.session(Pr().CLES.actif) === id) Pr().brut.session(Pr().CLES.actif, Pr().liste()[0].id);
   return true;
@@ -159,11 +167,14 @@ export function ouvrirQuiJoue({ retour = null } = {}) {
   ecran.append(cadre);
   document.body.append(ecran);
   document.body.classList.add('qui-joue-ouvert');
-  let gerer = false;
-  const fermer = () => { ecran.remove(); document.body.classList.remove('qui-joue-ouvert'); };
+  let gerer = false, surListe = true;
+  const redessiner = () => { if (!ecran.isConnected) window.removeEventListener('exploratheque-synchro', redessiner); else if (surListe) dessiner(); };
+  window.addEventListener('exploratheque-synchro', redessiner);
+  const fermer = () => { ecran.remove(); document.body.classList.remove('qui-joue-ouvert'); window.removeEventListener('exploratheque-synchro', redessiner); };
 
-  const jouer = (p) => {
+  const jouer = async (p) => {
     const avant = Pr().actif().id;
+    if (avant !== p.id) await avantChangement();
     Pr().choisir(p.id);
     const ici = retourSur(retour);
     if (ici) location.href = ici;
@@ -172,6 +183,7 @@ export function ouvrirQuiJoue({ retour = null } = {}) {
   };
 
   function dessiner() {
+    surListe = true;
     const liste = Pr().liste();
     const actif = Pr().actif().id;
     cadre.replaceChildren(
@@ -188,11 +200,15 @@ export function ouvrirQuiJoue({ retour = null } = {}) {
         gerer ? null : el('button', { class: 'joueur-ajouter', onclick: () => editer(null) }, el('span', { class: 'joueur-avatar' }, '＋'), el('span', { class: 'joueur-nom' }, 'Nouveau joueur'))),
       el('div', { class: 'qui-joue-bas' },
         el('button', { class: 'petit', 'data-outil': 'gerer', onclick: () => { gerer = !gerer; dessiner(); } }, gerer ? '✔ Fini' : '⚙️ Gérer les joueurs'),
-        gerer ? el('button', { class: 'petit', 'data-outil': 'importer', onclick: () => choisirFichier() }, '📥 Ouvrir un joueur sauvé') : null),
-      el('p', { class: 'qui-joue-note' }, 'Les joueurs restent sur cet appareil : rien n\'est envoyé sur Internet. Pour changer d\'appareil, « Sauver » un joueur dans un fichier puis l\'ouvrir sur l\'autre appareil.'));
+        gerer ? el('button', { class: 'petit', 'data-outil': 'importer', onclick: () => choisirFichier() }, '📥 Ouvrir un joueur sauvé') : null,
+        el('button', { class: 'petit', 'data-outil': 'famille', onclick: () => { surListe = false; reglagesFamille(cadre, dessiner); } }, '👪 Réglages de la famille')),
+      el('p', { class: 'qui-joue-note' }, branche()
+        ? 'Cet appareil est branché sur le dossier privé de la famille : les joueurs se retrouvent sur chaque appareil branché.'
+        : 'Les joueurs restent sur cet appareil : rien n\'est envoyé sur Internet. Pour changer d\'appareil, « Sauver » un joueur dans un fichier puis l\'ouvrir sur l\'autre appareil, ou demander à un parent les « Réglages de la famille ».'));
   }
 
   function editer(p) {
+    surListe = false;
     let avatar = p ? p.avatar : Pr().AVATARS[Pr().liste().length % Pr().AVATARS.length];
     let couleur = p ? p.couleur : Pr().COULEURS[Pr().liste().length % Pr().COULEURS.length];
     const champ = el('input', { type: 'text', maxlength: '30', value: p ? p.nom : '', placeholder: 'Prénom ou surnom', 'aria-label': 'Nom ou surnom', autocomplete: 'off' });
@@ -226,6 +242,7 @@ export function ouvrirQuiJoue({ retour = null } = {}) {
   }
 
   function demander(titre, texte, oui, faire) {
+    surListe = false;
     cadre.replaceChildren(el('h2', {}, titre), el('p', {}, texte),
       el('div', { class: 'qui-joue-bas' },
         el('button', { class: 'petit', 'data-outil': 'non', onclick: dessiner }, 'Non, annuler'),
@@ -266,10 +283,12 @@ export function ouvrirQuiJoue({ retour = null } = {}) {
     entree.click();
   }
   function demanderErreur() {
+    surListe = false;
     cadre.replaceChildren(el('h2', {}, 'Fichier non reconnu'), el('p', {}, 'Ce fichier n\'est pas un joueur sauvé par L\'Exploratheque.'),
       el('div', { class: 'qui-joue-bas' }, el('button', { class: 'principal', onclick: dessiner }, 'D\'accord')));
   }
   function proposerImport(o) {
+    surListe = false;
     cadre.replaceChildren(
       el('h2', {}, `Ouvrir ${o.profil.avatar || ''} ${o.profil.nom || 'Joueur'}`),
       el('p', {}, 'En faire un nouveau joueur, ou mettre ces données à la place d\'un joueur de cet appareil ?'),

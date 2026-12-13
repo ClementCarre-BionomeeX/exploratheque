@@ -4,6 +4,7 @@ import { el } from './outils.js';
 import { toutesProgressions } from './progression.js';
 import { rayons } from '../rayons/catalogue.js';
 import { ouvrirQuiJoue } from './qui-joue.js';
+import { demarrer as demarrerSynchro } from './synchro.js';
 
 // Joueur actif (commun/profils.js) : bouton en haut, et écran « Qui joue ? » au premier lancement,
 // à chaque visite s'il y a plusieurs joueurs, ou avec ?joueur dans l'adresse (bouton des applis).
@@ -16,6 +17,13 @@ import { ouvrirQuiJoue } from './qui-joue.js';
     ouvrirQuiJoue({ retour: params.get('retour') });
     if (params.has('joueur')) history.replaceState(null, '', location.pathname + location.hash);
   }
+  // Dossier de la famille (seulement si un parent a branché l'appareil) : ce qui arrive d'un autre appareil
+  // redessine l'étagère du joueur actif (sauf pendant « Qui joue ? », qui se redessine lui-même).
+  window.addEventListener('exploratheque-synchro', (e) => {
+    if (document.body.classList.contains('qui-joue-ouvert')) return;
+    if (e.detail.changeActif || e.detail.recharger) location.reload();
+  });
+  demarrerSynchro();
 }
 
 const meuble = document.getElementById('meuble');

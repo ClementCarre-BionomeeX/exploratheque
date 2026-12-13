@@ -342,3 +342,18 @@ body.qui-joue-ouvert { overflow: hidden; }
   .joueur-choisir, .joueur-ajouter { width: 140px; height: 150px; }
   .joueur-choisir .joueur-avatar, .joueur-ajouter .joueur-avatar { width: 76px; height: 76px; font-size: 44px; }
 }
+/* Réglages de la famille (commun/famille.js) */
+.famille { text-align: left; max-width: 40em; margin: 0 auto; }
+.famille h2 { text-align: center; }
+.famille-etapes { padding-left: 1.4em; }
+.famille-etapes li { margin: .8em 0; line-height: 1.45; }
+.famille-cle { display: flex; flex-wrap: wrap; gap: 8px; margin-top: .4em; }
+.famille-cle input { flex: 1 1 14em; min-width: 0; font: inherit; padding: .5em .7em; border: 2px solid var(--bois-fonce); border-radius: 12px; }
+.famille-petit { font-size: .92em; color: var(--encre-douce); }
+.famille-ok { background: var(--bon-doux); border-radius: var(--rayon); padding: .6em .9em; }
+.famille-erreur { color: var(--erreur); font-weight: 700; }
+.famille .famille-erreur[data-etat] { background: var(--erreur-doux); border-radius: var(--rayon); padding: .6em .9em; color: #7a2218; }
+.famille-qr { text-align: center; }
+.famille-qr-image svg { width: min(260px, 70vw); height: auto; background: #fff; border-radius: 8px; }
+.famille-qr input { width: 100%; font: .8em var(--police-code); padding: .4em; margin-top: .5em; border: 1px solid var(--trait); border-radius: 8px; text-align: left; }
+.qui-joue input[data-champ=parent] { width: 6em; }

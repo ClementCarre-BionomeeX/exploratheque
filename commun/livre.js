@@ -30,6 +30,10 @@
 import { el } from './outils.js';
 import { progressionLivre, majLivre } from './progression.js';
 import './zoom-image.js';
+import { demarrer as demarrerSynchro } from './synchro.js';
+
+// Dossier de la famille : seulement si un parent a branché l'appareil (sinon aucun appel réseau)
+if (window.Profils) demarrerSynchro();
 
 export async function ouvrirLivre() {
   const params = new URLSearchParams(location.search);
