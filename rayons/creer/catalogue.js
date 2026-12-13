@@ -19,7 +19,7 @@ export default {
       { id: 'perso-arc', titre: 'Ce qu\'il veut, ce qui l\'en empêche, son défaut', couleur: '#377381' },
       { id: 'perso-montrer', titre: 'Le montrer plutôt que le dire', couleur: '#2f6773' },
       { id: 'perso-duo', titre: 'Les amis, le duo et le rival', couleur: '#285b66' },
-      { id: 'perso-fabrique', titre: 'Fabrique ton personnage', couleur: '#214f59', gros: true, icone: '📝', bientot: true },
+      { id: 'perso-fabrique', titre: 'Fabrique ton personnage', couleur: '#214f59', gros: true, icone: '📝' },
     ] },
     { titre: '📜 Mythes, légendes et genres', livres: [
       { id: 'mythes-familles', titre: 'Conte, fable, mythe, légende, épopée', couleur: '#8a5a1f', icone: '📜' },

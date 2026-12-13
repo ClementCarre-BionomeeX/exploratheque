@@ -721,3 +721,56 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .cp-mesure { background: #eef6f8; border-left: 5px solid #3f7f8f; border-radius: 8px; padding: .4em .7em; }
 .cp-jauge { height: 14px; background: #fff; border: 2px solid #3f7f8f; border-radius: 7px; overflow: hidden; margin-bottom: 4px; }
 .cp-jauge i { display: block; height: 100%; background: #3f7f8f; transition: width .3s; }
+/* La feuille A4 « Mon personnage » (rayons/creer/personnage/feuille.js) — même mise en page que la fiche papier vierge */
+.cp-feuille { width: 210mm; height: 297mm; padding: 8mm 11mm 6mm; display: flex; flex-direction: column; gap: 2mm; overflow: hidden; background: #fff; color: #000; font-family: 'Nunito', sans-serif; font-size: 12pt; line-height: 1.2; box-sizing: border-box; text-align: left; }
+.cp-feuille * { box-sizing: border-box; }
+.cp-feuille h1 { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 26pt; margin: 0; line-height: 1; display: flex; align-items: center; gap: 4mm; color: #000; }
+.cp-feuille h1 small { font-size: 13pt; font-weight: 600; margin-left: auto; }
+.cp-feuille h2 { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 13.5pt; margin: 0; line-height: 1.05; display: flex; align-items: center; gap: 2.5mm; color: #000; }
+.cp-feuille h2 svg, .cp-feuille h1 svg { flex: none; }
+.cp-feuille .cadre { border: 0.9mm solid #000; border-radius: 5mm; padding: 3mm 4mm; }
+.cp-feuille .dessin { flex: 0 0 90mm; margin-top: 3mm; position: relative; display: flex; align-items: center; justify-content: center; }
+.cp-feuille .dessin .etiquette { position: absolute; top: -0.5mm; left: 6mm; transform: translateY(-50%); background: #fff; padding: 0 2.5mm; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 17pt; display: flex; align-items: center; gap: 2mm; }
+.cp-feuille .dessin-enfant { max-width: 100%; max-height: 82mm; object-fit: contain; display: block; }
+.cp-feuille .ligne { display: flex; align-items: flex-end; gap: 2mm; height: 9mm; min-width: 0; }
+.cp-feuille .ligne b { font-weight: 800; white-space: nowrap; }
+.cp-feuille .ligne .trait { flex: 1; border-bottom: 0.35mm solid #000; height: 100%; min-width: 0; display: flex; align-items: flex-end; overflow: hidden; }
+.cp-feuille .rempli { font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: 13pt; line-height: 1.05; padding: 0 1mm .4mm; white-space: nowrap; overflow: hidden; color: #000; min-width: 0; max-width: 100%; }
+.cp-feuille .dessin .etiquette { color: #000; }
+.cp-feuille .rempli.long { font-size: 10.5pt; }
+.cp-feuille .rempli.tres-long { font-size: 8.5pt; white-space: normal; line-height: 1; }
+.cp-feuille .lignes { position: relative; }
+.cp-feuille .lignes .l { height: 8.5mm; border-bottom: 0.35mm solid #000; }
+.cp-feuille .texte-lignes { position: absolute; inset: 0; font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: 13pt; line-height: 8.5mm; padding: 0 1mm; overflow: hidden; }
+.cp-feuille .texte-lignes.long { font-size: 10.5pt; }
+.cp-feuille .cases { display: flex; flex-wrap: wrap; gap: 1.2mm 4mm; margin: .8mm 0; align-items: center; }
+.cp-feuille .case { display: inline-flex; align-items: center; gap: 1.6mm; font-weight: 700; position: relative; }
+.cp-feuille .case::before { content: ""; width: 4.6mm; height: 4.6mm; border: 0.45mm solid #000; border-radius: 1mm; display: inline-block; flex: none; }
+.cp-feuille .case.coche::after { content: "✔"; position: absolute; left: .4mm; top: 50%; transform: translateY(-55%); font-size: 13pt; font-weight: 900; line-height: 1; }
+.cp-feuille .case .rempli { padding: 0; }
+.cp-feuille .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.cp-feuille .bloc { border: 0.6mm solid #000; border-radius: 4mm; padding: 1.4mm 3mm 1.6mm; }
+.cp-feuille .aide { font-size: 10.5pt; font-style: italic; margin: 0; }
+#impression-perso { display: none; }
+@page fiche-perso { size: A4 portrait; margin: 0; }
+@media print {
+  body.livre.imprime-perso { display: block !important; height: auto !important; overflow: visible !important; background: #fff !important; }
+  body.livre.imprime-perso > *:not(#impression-perso) { display: none !important; }
+  body.livre.imprime-perso > #impression-perso { display: block !important; }
+  #impression-perso .cp-feuille { page: fiche-perso; break-after: auto; }
+}
+/* Atelier « Fabrique ton personnage » */
+.cp-fabrique-corps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 34%); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .cp-fabrique-corps { grid-template-columns: 1fr; } .cp-fabrique-apercu { max-width: 420px; margin: 0 auto; width: 100%; } }
+.cp-onglets button { min-height: 48px; }
+.cp-section { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 8px 12px; }
+.cp-section textarea { font: inherit; font-size: 1.05em; width: 100%; border: 2px solid var(--trait); border-radius: 8px; padding: 6px; }
+.cp-apercu { position: relative; overflow: hidden; border: 2px solid var(--trait); border-radius: 6px; background: #fff; box-shadow: var(--ombre); }
+.cp-apercu-page { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.cp-fabrique-apercu { position: sticky; top: 0; }
+.cp-toile { width: 100%; height: auto; aspect-ratio: 672 / 300; border: 3px solid var(--encre); border-radius: 10px; background: #fff; touch-action: none; cursor: crosshair; display: block; }
+.cp-dessin { display: flex; flex-direction: column; gap: 6px; }
+.cp-caracteres button { min-width: 7em; }
+.cp-morceaux .hs-perso-petit { width: 110px; }
+.cp-section details { background: #fbf6ea; border: 2px solid var(--trait); border-radius: 12px; padding: 4px 10px; margin-bottom: 10px; }
+.cp-section summary { font-family: var(--police-titre); font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; }

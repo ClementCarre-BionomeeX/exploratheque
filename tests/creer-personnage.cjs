@@ -113,6 +113,77 @@ async function parcours(b, base, dossier) {
     for (const v of ['fonceur', 'prudent', 'bavard', 'silencieux']) { await p.click(`.my-quiz .hs-choix button[data-v=${v}]`); await p.click('button[data-role=suivante]'); }
     if (!(await p.evaluate(() => window.livre.reussites().compagnon))) e.push('duo : quiz juste mais réussite non gardée');
   }
+  if (LIVRES.includes('perso-fabrique')) {
+    // L'atelier reprend la fiche partagée « Mistral » (créée par le livre de l'arc)
+    await ouvrir('perso-fabrique', 2);
+    const btn = await p.$('.hs-barre button[data-fiche]:has-text("Mistral")');
+    if (!btn && LIVRES.includes('perso-arc')) e.push('fabrique : la fiche partagée « Mistral » n\'apparaît pas');
+    if (btn) await btn.click();
+    if (!btn) await p.click('button[data-role=nouvelle]');
+    await p.fill('input[data-cle=nom]', 'Mistral');
+    await p.fill('input[data-cle=age]', '10 ans');
+    await p.click('.hs-champ:has(input[data-cle=habite]) .hs-idees button >> nth=1');
+    await p.click('.cp-sortes button[data-v=animal]');
+    await p.click('button[data-section=caractere]');
+    for (const m of ['curieux', 'drôle', 'têtu', 'calme']) await p.click(`.cp-caracteres button[data-mot="${m}"]`);
+    if (!/Trois mots suffisent/.test(await p.textContent('.cp-section .hs-dit'))) e.push('fabrique : un 4e mot de caractère est accepté');
+    await p.fill('input[data-cle=naimePas]', 'les chaussettes mouillées');
+    await p.click('button[data-section=fond]');
+    await p.fill('input[data-cle=talent]', 'parle aux mouettes');
+    await p.click('button[data-section=allure]');
+    await p.fill('input[data-cle=objet]', 'une boussole qui chante tout doucement quand il pleut');
+    await p.click('button[data-section=aventure]');
+    await p.fill('textarea[data-cle=debut]', 'une bouteille arrive au pied du phare, avec une carte dedans.');
+    // Dessin au vrai pointeur
+    await p.click('button[data-section=dessin]');
+    const t = await (await p.$('canvas.cp-toile')).boundingBox();
+    await p.mouse.move(t.x + 40, t.y + 40); await p.mouse.down();
+    for (let k = 1; k <= 12; k++) await p.mouse.move(t.x + 40 + k * 25, t.y + 40 + (k % 2) * 60, { steps: 2 });
+    await p.mouse.up();
+    await p.waitForTimeout(300);
+    const avantMorceaux = await p.evaluate(() => window.livre.app.fiche().dessin.length);
+    await p.click('button[data-role=depart-morceaux]');
+    await p.waitForTimeout(500);
+    if ((await p.evaluate(() => window.livre.app.fiche().dessin.length)) <= avantMorceaux) e.push('fabrique : le personnage en morceaux n\'est pas posé dans le dessin');
+    await p.reload({ waitUntil: 'networkidle' }); await attendreLivre(p);
+    const f = await p.evaluate((k) => JSON.parse(localStorage.getItem(k) || '[]').find((x) => x.nom === 'Mistral'), CLE_FICHES);
+    if (!f || f.age !== '10 ans' || f.habite !== 'au bord de la mer' || f.sorte !== 'animal' || f.caractere.join() !== 'curieux,drôle,têtu' || f.talent !== 'parle aux mouettes' || !/^data:image\/png/.test(f.dessin || '')) e.push(`fabrique : mal gardée après rechargement ${JSON.stringify(f && { ...f, dessin: (f.dessin || '').slice(0, 30) })}`);
+    if (f && LIVRES.includes('perso-arc') && f.veut !== 'voir une aurore boréale') e.push('fabrique : le rêve écrit par le livre de l\'arc a disparu');
+    if ((await p.evaluate(() => window.livre.app.fiche() && window.livre.app.fiche().nom)) !== 'Mistral') e.push('fabrique : la fiche en cours n\'est pas reprise après rechargement');
+    if (!/10 ans/.test(await p.textContent('.cp-apercu'))) e.push('fabrique : l\'aperçu A4 ne montre pas les réponses');
+    // Impression : une seule page A4, réponses écrites, lignes vides gardées, dessin dans le cadre
+    await p.evaluate(() => { window.print = () => {}; });
+    await p.click('button[data-role=imprimer]');
+    await p.emulateMedia({ media: 'print' });
+    const imp = await p.evaluate(() => {
+      const z = document.getElementById('impression-perso'); const fe = z && z.querySelector('.cp-feuille');
+      const caches = [...document.body.children].filter((x) => x !== z && getComputedStyle(x).display !== 'none').map((x) => x.className || x.tagName);
+      const debords = fe ? [...fe.querySelectorAll('.rempli')].filter((r) => r.scrollWidth > r.clientWidth + 1 || r.scrollHeight > r.parentElement.clientHeight + 1).map((r) => r.textContent) : [];
+      return { visible: z && getComputedStyle(z).display, caches, h: fe && fe.getBoundingClientRect().height, sh: fe && fe.scrollHeight, ch: fe && fe.clientHeight, texte: fe && fe.textContent, img: !!(fe && fe.querySelector('img.dessin-enfant')),
+        coches: fe ? fe.querySelectorAll('.case.coche').length : 0, vides: fe ? [...fe.querySelectorAll('.ligne .trait')].filter((x) => !x.textContent.trim()).length : 0, debords };
+    });
+    if (imp.visible !== 'block' || imp.caches.length) e.push(`impression : feuille ${imp.visible}, autres éléments visibles ${imp.caches}`);
+    if (!(imp.sh <= imp.ch + 1)) e.push(`impression : la feuille déborde (${imp.sh} > ${imp.ch})`);
+    if (!/Mistral/.test(imp.texte) || !/parle aux mouettes/.test(imp.texte) || !/une bouteille arrive/.test(imp.texte)) e.push('impression : réponses absentes de la feuille');
+    if (!imp.img) e.push('impression : le dessin n\'est pas dans le cadre');
+    if (imp.coches !== 4) e.push(`impression : ${imp.coches} cases cochées au lieu de 4 (animal + 3 mots)`);
+    if (imp.vides < 3) e.push(`impression : les champs vides devraient garder leurs lignes (${imp.vides})`);
+    if (imp.debords.length) e.push(`impression : texte qui déborde de sa ligne : ${imp.debords.join(' / ')}`);
+    const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: true });
+    const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    if (pages !== 1) e.push(`impression : ${pages} pages A4 au lieu d'une`);
+    if (dossier) require('fs').writeFileSync(path.join(dossier, 'fiche-mistral.pdf'), pdf);
+    await p.emulateMedia({ media: 'screen' });
+    await p.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    // Envoi dans l'atelier BD : le personnage arrive dans une nouvelle BD
+    await p.click('button[data-role=vers-bd]');
+    await p.waitForURL(/l=creer\/atelier-bd#bd=/, { timeout: 10000 });
+    await p.waitForFunction(() => window.livre && window.livre.app && window.livre.app.doc, null, { timeout: 15000 });
+    await p.waitForTimeout(500);
+    const bd = await p.evaluate(() => { const d = window.livre.app.doc; return { titre: d.titre, persos: d.personnages.map((x) => x.nom), types: d.pages[0].elements.map((x) => x.type), bulle: (d.pages[0].elements.find((x) => x.type === 'bulle') || {}).texte }; });
+    if (!bd.persos.includes('Mistral') || !bd.types.includes('personnage') || !/Je m'appelle Mistral/.test(bd.bulle || '') || !/Mistral/.test(bd.titre)) e.push(`vers la BD : ${JSON.stringify(bd)}`);
+    if (dossier) await p.screenshot({ path: path.join(dossier, 'parcours-vers-bd.png') });
+  }
   await p.close();
   return e;
 }
@@ -129,6 +200,7 @@ async function parcours(b, base, dossier) {
     if (!process.env.PARCOURS_SEUL) for (const [W, H] of tailles) {
       for (const id of LIVRES) {
         const p = await b.newPage({ viewport: { width: W, height: H } });
+        await p.addInitScript(() => { window.print = () => {}; });
         const errs = [];
         surveiller(p, errs);
         await p.goto(`${base}/livre.html?l=creer/${id}#p1`, { waitUntil: 'networkidle' }); await attendreLivre(p);
@@ -137,7 +209,7 @@ async function parcours(b, base, dossier) {
           await p.evaluate((k) => window.livre.allerA(k), i);
           await p.waitForTimeout(200);
           if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) errs.push(`page ${i + 1} : déborde en largeur`);
-          for (const x of await p.$$('.texte button[data-action]')) { await toucher(x); await p.waitForTimeout(120); }
+          for (const x of await p.$$('.texte button[data-action]:not([data-action=bd])')) { await toucher(x); await p.waitForTimeout(120); }
           for (const x of (await p.$$('.appli .hs-choix button')).slice(0, 6)) { await toucher(x); await p.waitForTimeout(30); }
           if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) errs.push(`page ${i + 1} : déborde en largeur après les Montre-moi`);
           const petits = await p.$$eval('.appli button, .texte button.montre', (bs) => bs.filter((x) => x.offsetParent && x.getBoundingClientRect().height < 30).map((x) => x.textContent.trim()).slice(0, 3));
