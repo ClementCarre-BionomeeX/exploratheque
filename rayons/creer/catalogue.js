@@ -15,7 +15,7 @@ export default {
       { id: 'histoire-libre', titre: 'Toutes les histoires sont permises', couleur: '#6f2545' },
     ] },
     { titre: '🧑‍🎨 Créer un personnage', livres: [
-      { id: 'perso-silhouette', titre: 'Du croquis à la fiche : formes, silhouette, couleurs', couleur: '#3f7f8f', icone: '🧑‍🎨' },
+      { id: 'perso-silhouette', titre: 'Du croquis à la fiche', couleur: '#3f7f8f', icone: '🧑‍🎨' },
       { id: 'perso-arc', titre: 'Ce qu\'il veut, ce qui l\'en empêche, son défaut', couleur: '#377381' },
       { id: 'perso-montrer', titre: 'Le montrer plutôt que le dire', couleur: '#2f6773' },
       { id: 'perso-duo', titre: 'Les amis, le duo et le rival', couleur: '#285b66' },
