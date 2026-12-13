@@ -515,6 +515,7 @@ export default {
       chapitre: 'L\'atome', titre: 'Dalton : la petite boule',
       texte: `<p>Le mot « atome » vient du grec <i>atomos</i> : « qu'on ne peut pas couper » ${src('atomosGrec')}.</p>
         <p>Le chimiste anglais John Dalton remarque que les éléments se combinent toujours par paquets de poids bien précis. Pour lui, ce sont des atomes, des briques qu'on ne peut pas casser ${src('daltonIndivisible')}. Il publie son idée en ${F.daltonAn.v} ${src('daltonAn')}.</p>
+        <p>L'idée d'atome est bien plus ancienne : le Grec Démocrite en parlait déjà, sans pouvoir la tester. Elle est racontée, avec les matériaux qu'on utilisait avant de connaître les éléments, dans <a href="livre.html?l=atomes/materiaux-anciens#p9">Les matériaux des Anciens</a>.</p>
         <p><b>Le modèle :</b> chaque élément a sa petite boule pleine, avec son poids.</p>
         <p>✔ <b>Il explique</b> pourquoi l'eau a toujours la même recette.</p>
         <p>✘ <b>Il n'explique pas</b> l'électricité. Et bientôt on va découvrir des morceaux plus petits que l'atome…</p>`,
