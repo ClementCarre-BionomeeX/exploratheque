@@ -85,3 +85,5 @@ Choix faits sans attendre (recommandation appliquée, à relire) :
 5. **Machine à arc** : elle écrit dans la fiche choisie (ou en crée une) seulement quand on appuie sur « 💾 Garder dans ma fiche », jamais toute seule.
 6. **« Montre, ne dis pas »** : présenté comme un conseil que les écrivains se répètent, sans l'attribuer à un auteur célèbre (les citations qui circulent sont souvent mal attribuées) ; la dernière page rappelle qu'on a le droit de dire simplement les choses peu importantes.
 7. **Sentiments** : sept sentiments doux (joie, tristesse, colère, peur, surprise, fierté, gêne) ; la peur reste légère (craquements du grenier), rien d'effrayant.
+8. **Duo** : le contraste est une petite mesure (5 paires de caractères, opposés = 2 points) plus « ce qui se voit » (taille, forme, couleur). Le livre dit clairement que deux amis pareils, ça existe aussi. Le bouton « 💾 » écrit l'ami (avec deux traits) et le rival dans la fiche choisie, sans toucher au reste.
+9. **Rival** : présenté comme quelqu'un qui veut la même chose, pas comme un méchant (exemple : une course où les rivales finissent amies).

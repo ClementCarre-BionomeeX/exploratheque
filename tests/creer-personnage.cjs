@@ -91,6 +91,28 @@ async function parcours(b, base, dossier) {
     if (!(await p.evaluate(() => window.livre.reussites().scene))) e.push('montrer : scène juste mais réussite non gardée');
     if (dossier) await p.screenshot({ path: path.join(dossier, 'parcours-montrer.png') });
   }
+  if (LIVRES.includes('perso-duo')) {
+    // Fabrique de duo : caractères opposés → contraste fort, ami et rival gardés dans la fiche « Mistral » (ou une nouvelle)
+    await ouvrir('perso-duo', 6);
+    await p.fill('input[data-cle=heros-nom]', 'Mistral');
+    await p.fill('input[data-cle=ami-nom]', 'Grisette');
+    for (const t of ['prudence', 'parole', 'energie', 'ordre']) {
+      await p.click(`[data-qui=heros] .cp-trait-${t} button[data-v=g]`);
+      await p.click(`[data-qui=ami] .cp-trait-${t} button[data-v=d]`);
+    }
+    if (!/8 sur 10/.test(await p.textContent('.cp-mesure'))) e.push(`duo : contraste attendu 8 sur 10 (${await p.textContent('.cp-mesure')})`);
+    if (!(await p.evaluate(() => window.livre.reussites().duo))) e.push('duo : réussite non gardée');
+    await p.fill('input[data-cle=rival]', 'Capucine la pie');
+    const idMistral = await p.evaluate((k) => (JSON.parse(localStorage.getItem(k) || '[]').find((x) => x.nom === 'Mistral') || {}).id || '', CLE_FICHES);
+    await p.selectOption('select[data-role=fiche]', idMistral);
+    await p.click('button[data-role=garder]');
+    const f = await p.evaluate((k) => JSON.parse(localStorage.getItem(k) || '[]').find((x) => x.nom === 'Mistral'), CLE_FICHES);
+    if (!f || !/^Grisette \(fonceur, silencieux\)$/.test(f.amis) || f.rival !== 'Capucine la pie') e.push(`duo : ami/rival mal gardés ${JSON.stringify(f && { amis: f.amis, rival: f.rival })}`);
+    // Quiz du compagnon
+    await ouvrir('perso-duo', 5);
+    for (const v of ['fonceur', 'prudent', 'bavard', 'silencieux']) { await p.click(`.my-quiz .hs-choix button[data-v=${v}]`); await p.click('button[data-role=suivante]'); }
+    if (!(await p.evaluate(() => window.livre.reussites().compagnon))) e.push('duo : quiz juste mais réussite non gardée');
+  }
   await p.close();
   return e;
 }

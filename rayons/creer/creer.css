@@ -700,3 +700,24 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .cp-bulle.vide { color: var(--encre-douce); }
 .hs-choix button.bon { background: var(--bon-doux); border-color: var(--bon); }
 .hs-choix button.faux { background: var(--erreur-doux); border-color: var(--erreur); }
+.cp-paire { grid-template-columns: repeat(auto-fit, minmax(120px, 200px)); justify-content: center; align-items: center; }
+.cp-contre { font-size: 2.4em; text-align: center; }
+.cp-barres { display: flex; flex-direction: column; gap: 4px; background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 6px 10px; }
+.cp-barre { display: grid; grid-template-columns: 8em 1fr 8em; align-items: center; gap: 6px; font-size: .92em; font-weight: 700; }
+.cp-barre > span:last-child { text-align: right; }
+.cp-points { position: relative; height: 10px; background: #eadfca; border-radius: 5px; }
+.cp-points i { position: absolute; top: -5px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--encre); transform: translateX(-50%); }
+.cp-points i.a { background: #8a5a33; } .cp-points i.b { background: #e8536a; }
+.cp-points i.pos-g { left: 8%; } .cp-points i.pos-m { left: 50%; } .cp-points i.pos-d { left: 92%; }
+.cp-points i.b.pos-g, .cp-points i.b.pos-m, .cp-points i.b.pos-d { top: -2px; width: 16px; height: 16px; }
+.cp-trois.deux { grid-template-columns: 1fr 1fr; }
+@media (max-width: 640px) { .cp-trois.deux { grid-template-columns: 1fr; } }
+.cp-colonne input { min-height: 44px; width: 100%; font-size: 1.05em; margin-bottom: 6px; }
+.cp-trait { margin: 4px 0; }
+.cp-trait .hs-choix { flex-wrap: nowrap; }
+.cp-trait .hs-choix button { flex: 1; padding-left: .3em; padding-right: .3em; font-size: .9em; }
+.cp-trait .hs-choix button[data-v=m] { flex: 0 0 44px; }
+.cp-modeles button { font-size: .88em; }
+.cp-mesure { background: #eef6f8; border-left: 5px solid #3f7f8f; border-radius: 8px; padding: .4em .7em; }
+.cp-jauge { height: 14px; background: #fff; border: 2px solid #3f7f8f; border-radius: 7px; overflow: hidden; margin-bottom: 4px; }
+.cp-jauge i { display: block; height: 100%; background: #3f7f8f; transition: width .3s; }
