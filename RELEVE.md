@@ -63,3 +63,6 @@ Serveur de test local : cd ~/exploratheque && python3 -m http.server 8790 --bind
 
 ## 12/12 — fin de journée : tout est fusionné et en ligne
 Atelier des machines (blocs), rayon Robots (25 livres), rayon Créer et raconter (22 livres : droits, BD, histoire, mythes, méthodes), La forme des dés. Aucun chantier en cours. Questions ouvertes : QUESTIONS.md de chaque rayon.
+
+## 13/12 — joueurs
+- [x] Profils locaux (branche profils, ~/exploratheque-profils) : « Qui joue ? », bouton joueur partout, stockage préfixé par joueur (commun/profils.js), migration vers « Joueur 1 », export/import ; atelier-chimie aligné (commit local). Test : tests/profils.cjs (serveur sur le dossier parent). Choix : QUESTIONS.md « Profils ».
