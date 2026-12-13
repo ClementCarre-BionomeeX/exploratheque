@@ -11,6 +11,7 @@ Chaque question a reçu un choix pour avancer ; on peut le changer plus tard.
 7. **Routes de Dijkstra.** *Choix : longueur à vol d'oiseau de chaque route, réseau fixe de 9 villes sans croisement (vérifié par le test) ; peu de routes pour que les détours comptent.*
 8. **Carte du piège du plus proche voisin.** *Choix : carte trouvée par recherche sur des cartes au hasard (le voisin fait 38 % de trop, sans trajets superposés illisibles) ; le test vérifie ≥ 30 % et que « décroiser » retrouve le meilleur, comme annoncé.*
 9. **Grand problème ouvert.** *Choix : dit simplement (« personne ne connaît de méthode rapide qui trouve toujours le meilleur tour, et personne n'a prouvé qu'elle n'existe pas »), avec le prix d'un million de dollars (« P contre NP ») ; temps de calcul à un milliard de tours par seconde calculés en direct.*
+   — Tranché par Clément le 13/12 : on garde tel quel.
 10. **Astuce bonus du grand tour.** *Choix : « décroiser » (2-opt) ajouté, film sur la carte piège ; honnête : « pas toujours le meilleur ».*
 11. **Steiner à 4 villes.** *Choix : carré de 6 km, deux carrefours câblés A-D / B-C (le « H » couché) ; le meilleur calculé pour ce câblage (égal au meilleur général, vérifié par le test). Triangle aplati (angle > 120°) : le carrefour est « aimanté » par les villes, et le meilleur est sur C.*
 12. **Pourquoi 120° ?** *Choix : explication par trois élastiques de même force (équilibre) + bulles de savon ; pas de démonstration géométrique.*

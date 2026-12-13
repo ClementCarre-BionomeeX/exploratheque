@@ -306,10 +306,11 @@ function texteChaleur(e) {
 
 function badges(e) {
   const b = el('div', { class: 'at-badges' });
-  b.append(el('span', { class: `at-badge ${e.magnetique ? 'oui' : ''}` }, e.magnetique ? '🧲 attiré par les aimants' : '🧲 pas magnétique (d\'après nos sources)'));
+  b.append(el('span', { class: `at-badge ${e.magnetique ? 'oui' : ''}` }, e.magnetique ? `🧲 attiré par les aimants${e.aimantFroid ? ' (au froid)' : ''}` : '🧲 pas magnétique (d\'après nos sources)'));
   b.append(el('span', { class: `at-badge ${e.radioactif ? 'oui' : 'calme'}` }, e.radioactif ? '☢️ radioactif' : '✓ pas radioactif'));
   b.append(el('span', { class: `at-badge ${e.danger ? 'danger' : 'calme'}` }, e.danger ? '⚠️ attention' : '✓ pas de danger signalé'));
   const details = [];
+  if (e.magnetique && e.aimantFroid) details.push(`🧲 Un aimant l'attire ${e.aimantFroid}. À la température d'une pièce, beaucoup moins.`);
   if (e.radioactif && e.demiVieMaxAns) details.push(`☢️ Ses atomes se transforment tout seuls en d'autres atomes. Même pour sa sorte la plus durable, la moitié des atomes a disparu au bout de <b>${dureeTexte(e.demiVieMaxAns)}</b>.`);
   if (e.danger) details.push(`⚠️ ${echapper(e.danger)}`);
   return el('div', {}, b, ...details.map((h) => el('p', { html: h })));
@@ -380,7 +381,8 @@ function construireFiche(zone, livre) {
     carte('nom', '📜 Son nom, sa découverte',
       ligne('Origine du nom', e.origineNom ? echapper(e.origineNom) : inc(e)),
       ligne('Découvert', [e.decouvreur ? echapper(e.decouvreur) : null, /^connu/i.test(e.decouvreur || '') || (e.decouvreur && e.decouverte === 'Antiquité') ? null : annee(e)].filter(Boolean).join(', ') || inc(e)),
-      e.recitDecouverte ? el('p', {}, e.recitDecouverte) : null, cartePhotos('recitDecouverte', e.z)),
+      e.recitDecouverte ? el('p', {}, e.recitDecouverte) : null,
+      e.noteDecouverte ? el('p', {}, e.noteDecouverte) : null, cartePhotos('recitDecouverte', e.z)),
     carte('densite', '⚖️ Lourd ou léger ?', dens.racine),
     carte('conduction', '⚡ Conduit-il ?', barres(e), el('p', { html: texteElec(e) }), el('p', { html: texteChaleur(e) })),
     carte('badges', '🧲 Aimant, radioactivité, danger', badges(e)),
@@ -431,7 +433,7 @@ export default {
     {
       chapitre: 'Qui suis-je', titre: 'Mon nom',
       texte: () => `<p>${E.origineNom ? echapper(E.origineNom) : `D'où vient mon nom ? ${inc(E)}.`}</p>
-<p>${/^connu/i.test(E.decouvreur || '') ? `Je suis ${echapper(E.decouvreur)}.` : E.decouvreur ? `Qui m'a découvert ? <b>${echapper(E.decouvreur)}</b>${E.decouverte && E.decouverte !== 'Antiquité' ? `, en <b>${E.decouverte}</b>` : ''}.` : (annee(E) ? `On me connaît ${annee(E)}.` : '')}</p>
+<p>${/^connu/i.test(E.decouvreur || '') ? `Je suis ${echapper(E.decouvreur)}.` : E.decouvreur ? `Qui m'a découvert ? <b>${echapper(E.decouvreur)}</b>${E.decouverte && E.decouverte !== 'Antiquité' ? `, en <b>${E.decouverte}</b>` : ''}.${E.noteDecouverte ? ` ${E.noteDecouverte}` : ''}` : (annee(E) ? `On me connaît ${annee(E)}.` : '')}</p>
 <button class="montre" data-action="viser" data-carte="nom">Montre-moi l'histoire</button>`,
       entree(app) { app.viser('nom'); },
     },
@@ -472,7 +474,7 @@ ${E.densite === null ? `<p>${inc(E)}.</p>` : E.etat === 'gaz' ? '<button class="
     },
     {
       chapitre: 'Ce que je suis', titre: 'Aimant, radioactivité, danger',
-      texte: () => `<p>${E.magnetique ? 'Un aimant m\'attire !' : 'Nos sources ne disent pas qu\'un aimant m\'attire.'}</p>
+      texte: () => `<p>${E.magnetique ? (E.aimantFroid ? `Un aimant m'attire, mais ${E.aimantFroid}.` : 'Un aimant m\'attire !') : 'Nos sources ne disent pas qu\'un aimant m\'attire.'}</p>
 <p>${E.radioactif ? 'Je suis <b>radioactif</b> : mes atomes finissent par se casser tout seuls et se transformer.' : 'Je ne suis pas radioactif : mes atomes peuvent rester les mêmes pour toujours.'}</p>
 <p>${E.danger ? `<b>Attention :</b> ${echapper(E.danger)}` : 'Nos sources ne signalent pas de danger particulier.'}</p>
 <button class="montre" data-action="viser" data-carte="badges">Montre-moi</button>`,

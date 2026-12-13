@@ -25,6 +25,7 @@ Décisions prises (recommandation appliquée), à relire :
    extrait. La durée « 70 ans après » est dite sobrement (« après la vie de l'auteur »), sans insister.
 7. **CC0 en France** : présenté avec la nuance « le droit au nom ne s'abandonne pas » (L121-1 inaliénable ; CC0 renonce
    « dans la mesure permise par la loi »). C'est une lecture prudente, pas un avis juridique.
+   — Tranché par Clément le 13/12 : on garde tel quel.
 8. **« Tous droits réservés »** est proposé comme un vrai choix dans le questionnaire (réponse « non » à la 1re question).
 ## BD (planche 🎨 : bd-lire, atelier-bd)
 
@@ -44,6 +45,7 @@ Décisions prises sans attendre (à revoir si besoin) :
 
 1. **Six livres** : Jardinier ou architecte ?, Partir de la fin, Partir du début et déambuler, La méthode du flocon, Contraintes et à plusieurs, et un gros livre « Mélanger les méthodes : mon carnet d'écrivain » (le livre « Mélanger » demandé et le carnet réunis, pour ne pas faire 7 livres).
 2. **« Cadavre exquis »** : on garde le vrai nom (c'est celui que tout le monde emploie) en expliquant d'où il vient (« exquis » = délicieux, première phrase du jeu) et que c'était un jeu pour s'amuser. Le livre ne s'attarde pas sur le mot « cadavre ». À remplacer par « le jeu de la feuille pliée » si Clément préfère.
+   — Tranché par Clément le 13/12 : on garde tel quel (le vrai nom, expliqué).
 3. **Fusil de Tchekhov** : expliqué avec la citation (fusil au mur) car c'est le nom du principe, puis illustré par une clé dorée et une promesse au lecteur, jamais par une arme.
 4. **Poe** : on dit qu'il a écrit « Le Corbeau » en partant de la fin, et aussi qu'on ne sait pas s'il a vraiment travaillé ainsi (sourcé). Le sujet du poème (deuil) n'est pas évoqué.
 5. **Hemingway (39 fins)** et **Perec (*La Disparition*)** : on ne raconte pas l'intrigue (tristes toutes les deux), seulement la prouesse d'écriture.
@@ -62,6 +64,7 @@ Choix faits sans attendre (à revoir si besoin) :
 4. **Fiches personnage** gardées dans `localStorage` (clé `exploratheque.creer.histoire.fiches`), partagées par tous les livres des deux planches ; converties en personnage du format BD (le robot et le dragon sont approchés : tête carrée, oreilles d'ours).
 5. **Simplifications assumées** et dites dans le texte : les 12 étapes de Vogler regroupées en 8, les 31 fonctions de Propp en 8 cartes (regroupement de notre choix, numéros des fonctions indiqués).
 6. **Mythes racontés sans violence** : Thésée « affronte » le Minotaure (pas de tribut dévoré), Perséphone sans l'enlèvement, Prométhée sans le châtiment, Pandore sans liste des maux.
+   — Tranché par Clément le 13/12 : on garde, avec une mention visible « version adoucie » là où ces mythes sont racontés (Thésée dans « Le voyage du héros », Prométhée dans « Mythes, légendes et contes », Prométhée, Perséphone et Pandore dans « Pourquoi les mythes ? »).
 7. **« Téléphone arabe »** : appelé « jeu du téléphone » (l'autre nom existe aussi sur Wikipédia).
 8. **Constellations** : il n'y a pas (encore) de livre d'astronomie sur le site, donc pas de lien ; la Grande Ourse est dessinée dans « Pourquoi les mythes ? ».
 9. **Clin d'œil à l'arbre du vivant** (contes-types) : présenté comme une comparaison (« un peu comme »), sans affirmer d'étude scientifique sur les arbres de contes (non sourcée ici).

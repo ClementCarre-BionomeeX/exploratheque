@@ -251,6 +251,32 @@ FAMILLES = {
 ETATS = {'Solid': 'solide', 'Liquid': 'liquide', 'Gas': 'gaz'}
 
 
+# Précisions tranchées le 13/12 (QUESTIONS.md n° 4 et 5), chacune vérifiée dans brut/wikipedia-fr-precisions.json.
+# Aluminium et calcium : PubChem dit « Ancient », mais c'est l'alun et la chaux qu'on connaissait ;
+# le métal lui-même a été isolé en 1825 (Ørsted) et en 1808 (Davy).
+METAL_ISOLE = {
+    13: ('Aluminium', 'En 1825, le chimiste et physicien danois [[Hans Christian Ørsted]]', 1825,
+         "Dans l'Antiquité, on connaissait déjà l'alun (une poudre qui contient de l'aluminium), mais pas le métal."),
+    20: ('Calcium', "ce n'est qu'en [[1808]] que le calcium fut découvert", 1808,
+         "Dans l'Antiquité, on connaissait déjà la chaux (qui contient du calcium), mais pas le métal."),
+}
+# Gadolinium, dysprosium, holmium : attirés par un aimant seulement quand il fait assez froid
+# (point de Curie : Gd ≈ 19 °C, Dy ≈ 90 K, Ho ≈ 19 K).
+AIMANT_AU_FROID = {
+    64: ('Gadolinium', '{{tmp|19|°C}}', "seulement au frais : en dessous d'environ 20 °C"),
+    66: ('Dysprosium', '{{conversion|90.', "seulement au grand froid : en dessous d'environ −180 °C"),
+    67: ('Holmium', '{{conversion|19|K|°C}}', "seulement au grand froid : en dessous d'environ −250 °C"),
+}
+
+
+def precisions_fr():
+    w = json.loads(lire('wikipedia-fr-precisions.json'))
+    for table in (METAL_ISOLE, AIMANT_AU_FROID):
+        for z, (page, preuve, *_reste) in table.items():
+            if preuve not in w[page]['wikitext']:
+                raise SystemExit(f'précision {z} introuvable dans Wikipédia ({page})')
+
+
 def main():
     rho = resistivites()
     kth = conductivites_thermiques()
@@ -259,6 +285,7 @@ def main():
     orig = origines()
     noms = noms_fr()
     fr = json.load(open(os.path.join(ICI, 'textes-fr.json'), encoding='utf-8'))
+    precisions_fr()
     rho_cuivre = rho[29]
     elements = []
     for l in lignes:
@@ -309,6 +336,10 @@ def main():
         e['decouvreur'] = (t.get('decouverte') or {}).get('qui')
         e['recitDecouverte'] = (t.get('decouverte') or {}).get('texte')
         e['decouverte'] = None if annee in ('', None) else ('Antiquité' if annee == 'Ancient' else int(annee))
+        if z in METAL_ISOLE:
+            e['decouverte'], e['noteDecouverte'] = METAL_ISOLE[z][2], METAL_ISOLE[z][3]
+        if z in AIMANT_AU_FROID:
+            e['aimantFroid'] = AIMANT_AU_FROID[z][2]
         elements.append(e)
     sortie = os.path.join(ICI, 'elements.json')
     with open(sortie, 'w', encoding='utf-8') as f:

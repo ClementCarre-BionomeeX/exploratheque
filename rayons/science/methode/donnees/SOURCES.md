@@ -11,6 +11,8 @@ vérifie que la phrase est bien dans le fichier, que le numéro de révision est
 | `wikipedia-fr-Biais_de_confirmation.json` | Wikipédia, « Biais de confirmation », révision 238248356 | la même expérience en français (1960, 2-4-6) |
 | `wikipedia-en-Peter_Cathcart_Wason.json` | Wikipédia (anglais), « Peter Cathcart Wason », révision 1386363248 | dates de Peter Wason (1924-2003) |
 | `wikipedia-fr-Hans_le_Malin.json` | Wikipédia, « Hans le Malin », révision 238909136 | le cheval Hans, son secret (signaux du questionneur), l'échec quand le questionneur ne connaît pas la réponse, le livre de Pfungst (1907), l'article de 1904, la méthode « en aveugle » |
+| `wikipedia-fr-Placebo.json` | Wikipédia, « Placebo », révision 220722708 (téléchargé le 2026-12-13) | le mot vient du latin et veut dire « je plairai » |
+| `wikipedia-en-Placebo.json` | Wikipédia (anglais), « Placebo », révision 1388196024 (téléchargé le 2026-12-13) | le placebo courant : un comprimé sans rien d'actif, comme une pilule de sucre (« faux cachet en sucre ») |
 | `wikipedia-fr-Bouton_placebo.json` | Wikipédia, « Bouton placebo », révision 241983384 | définition du bouton placebo, boutons de fermeture d'ascenseur |
 | `wikipedia-fr-Groupe_témoin.json` | Wikipédia, « Groupe de contrôle », révision 236502295 | définition du groupe témoin |
 | `wikipedia-fr-Double_aveugle.json` | Wikipédia, « Étude randomisée en double aveugle », révision 241707069 | lu pour vérifier l'explication du placebo et de l'aveugle (aucune phrase citée) |

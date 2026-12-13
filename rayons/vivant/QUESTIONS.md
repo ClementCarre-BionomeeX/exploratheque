@@ -31,6 +31,7 @@
   drapeau `bientot` de mes lignes. *Choix appliqué :* ordre du catalogue inchangé (le livre est en dernier) ; chaque livre
   a le bandeau de sécurité et renvoie aux bons gestes. Recommandation au coordinateur : déplacer la ligne
   `securite-champignons` en tête de la planche 🍄.
+  — Tranché par Clément le 13/12 : changer, « On ne goûte jamais » en premier. C'est déjà le cas dans `catalogue.js` (ligne déplacée en tête de la planche 🍄 entre-temps) ; `tests/vivant-champignons-check.mjs` le vérifie maintenant pour que ça reste ainsi.
 - **Champ `danger` des espèces** : le brief parle d'un « drapeau danger », SCHEMA-ESPECE.md d'un texte. *Choix appliqué :*
   `danger` (texte, toujours avec « On ne goûte jamais… ») **et** `toxique` / `mortel` (vrai, ou `null` si la source ne dit rien).
 - **Chemin `brut` des sources des espèces** : écrit depuis `rayons/vivant/` (`champignons/donnees/brut/<fichier>`) ;
@@ -87,6 +88,7 @@ Relevé complet : `rayons/vivant/PHOTOS-A-FAIRE.md`.
 - **P3 — Requin dormeur, myxine** : espèces du Pacifique (*Somniosus pacificus*, *Eptatretus stoutii*), légendées « une espèce de … » ; la source des carcasses ne dit pas lesquelles.
 - **P4 — Arbres sans espèce** (bouleau et douglas du « Wood Wide Web », chêne et hêtre de Windsor) : photo d'une espèce du bon genre, légende « genre *Betula* / *Quercus* / *Fagus* ».
 - **P5 — Sosies de l'amanite phalloïde** (oronge, volvaire, agaric, vesse-de-loup) : montrés pour expliquer le danger, avec « pas pour reconnaître » et le rappel « On ne goûte jamais ». À retirer si on préfère ne montrer aucun champignon comestible à côté de la phalloïde.
+  — Tranché par Clément le 13/12 : on garde tel quel.
 - **P6 — Champignon du rond de Belfort** : espèce non tranchée par les sources (voir Champignons) → pas de photo.
 - **P7 — Minotaure** : monstre de légende ; vase grec du Louvre (domaine public), légendé « œuvre d'art, pas une photo ».
 - **P8 — Atelier de chimie** (`gros-livres/atelier-chimie`, fourmis, vache, levure…) : appli copiée depuis son propre dépôt (`~/atelier-chimie`). *Choix appliqué :* non modifiée ici, pour ne pas la désynchroniser ; à faire dans son dépôt si on le souhaite.

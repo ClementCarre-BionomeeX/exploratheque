@@ -141,6 +141,12 @@ proche('chaleur +10 °C : 2,6 fois plus vite', M.demiVieChaleur(26, 10), 10);
   vrai('chemin coupé : pas relié', !M.tousRelies(cases, pts));
 }
 
+// 6. Étagère : « On ne goûte jamais » est le premier livre de la planche 🍄 (tranché par Clément le 13/12)
+{
+  const { default: cat } = await import(join(ICI, '..', 'rayons', 'vivant', 'catalogue.js'));
+  const planche = cat.planches.find((p) => p.livres.some((l) => l.id === 'securite-champignons'));
+  vrai('« On ne goûte jamais » en tête de la planche Champignons', planche && planche.livres[0].id === 'securite-champignons');
+}
 console.log(erreurs.length ? erreurs.join('\n') : '');
 console.log(`${n} vérifications, ${erreurs.length ? erreurs.length + ' erreur(s)' : 'aucune erreur'}`);
 process.exit(erreurs.length ? 1 : 0);

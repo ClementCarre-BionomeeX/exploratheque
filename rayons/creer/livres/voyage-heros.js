@@ -20,7 +20,7 @@ export const VOYAGE = [
 ].map((e) => ({ ...e, couleur: C5[e.schema] }));
 
 export const HISTOIRES = {
-  thesee: { nom: '🏛️ Thésée (mythe grec)', textes: {
+  thesee: { nom: '🏛️ Thésée (mythe grec, version adoucie)', textes: {
     ordinaire: 'Thésée vit à Athènes. Il est le fils du roi Égée.',
     appel: 'En Crète, un monstre, le Minotaure, est enfermé dans un immense labyrinthe. Athènes doit lui envoyer des jeunes gens. Thésée décide d\'y aller pour en finir.',
     refus: 'Son père, le roi, a peur pour lui et voudrait qu\'il reste. (Ici, c\'est l\'entourage qui hésite à la place du héros.)',
@@ -136,7 +136,7 @@ export default avecLisMoi({
       entree(app) { app.voyage('thesee'); } },
     { chapitre: 'Le voyage', titre: 'Le voyage en 8 étapes',
       texte: `<p>Un scénariste d'Hollywood, <b>Christopher Vogler</b>, a transformé les idées de Campbell en un mémo de 7 pages, puis en un livre pour les auteurs, avec <b>12 étapes</b>.</p>
-        <p>Ici, on les a simplifiées en <b>8</b>. Touche chaque étape et compare le mythe de <b>Thésée</b> avec l'histoire inventée de <b>Plume</b>.</p>
+        <p>Ici, on les a simplifiées en <b>8</b>. Touche chaque étape et compare le mythe de <b>Thésée</b> (raconté ici en <b>version adoucie</b>) avec l'histoire inventée de <b>Plume</b>.</p>
         <p>Beaucoup de films suivent ce chemin : le scénario du premier <i>Star Wars</i>, par exemple, suit le canevas de Campbell.</p>
         ${sourceHTML('voglerHollywood', 'voglerMemo', 'voglerDouze', 'voglerEtapes', 'starWars', 'theseeVolontaire', 'arianeFille', 'labyrinthe', 'ariane')}`,
       entree(app) { app.voyage(); } },

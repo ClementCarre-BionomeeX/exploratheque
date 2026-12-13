@@ -88,7 +88,7 @@ export default {
         app.dessiner({ s, r });
         const moi = app.joueur[0]; const lui = app.ordi[0];
         const qui = r > 0 ? 'Tu gagnes' : r < 0 ? 'L\'ordinateur gagne' : 'Égalité';
-        livre.dire(`${s.icone} ${s.nom} : ${moi.nom} <b>${s.texte(moi)}</b> contre ${lui.nom} <b>${s.texte(lui)}</b>. ${qui} !${s.sens < 0 ? ' (Ici, c\'est le plus ancien qui gagne.)' : ''}`, r > 0 ? 'bon' : r < 0 ? 'erreur' : '');
+        livre.dire(`${s.icone} ${s.nom} : ${moi.nom} <b>${s.texte(moi)}</b> contre ${lui.nom} <b>${s.texte(lui)}</b>. ${qui} !${s.sens < 0 ? ' (Ici, c\'est le plus ancien qui gagne.)' : ''}${s.id === 'decouverte' ? [moi, lui].filter((e) => e.noteDecouverte).map((e) => ` ${e.noteDecouverte}`).join('') : ''}`, r > 0 ? 'bon' : r < 0 ? 'erreur' : '');
         livre.signaler('manche', { r });
       },
       suite(r) {

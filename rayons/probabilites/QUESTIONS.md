@@ -4,7 +4,9 @@ Choix faits sans attendre de réponse. Chacun peut être changé facilement.
 
 1. **« ≥ 16 : 25 % contre ~9 % » (D20 contre 3D6).** Le moteur donne pour 3D6 : au moins 16 = 10/216 = 5/108 ≈ 4,6 % ; c'est **au moins 15** qui fait 20/216 = 5/54 ≈ 9,3 %.
    *Choix appliqué :* le livre écrit « au moins 16 : 1/4 = 25 % contre 5/108 ≈ 4,6 % ». Le 9,3 % de 3D6 apparaît dans la page 4D6 (« au moins 15 »).
+   — Tranché par Clément le 13/12 : on garde tel quel.
 2. **1D18 / 2D9 / 3D6 / 6D3 n'ont pas la même moyenne** (9,5 / 10 / 10,5 / 12) ni le même minimum. *Choix :* le livre parle seulement de « bosse plus haute et plus étroite » et donne le sommet de chacune ; il ne dit pas qu'elles ont la même moyenne.
+   — Tranché par Clément le 13/12 : ajouter une phrase. La page « Plus de dés, plus au milieu » dit maintenant que les moyennes diffèrent (9,5 / 10 / 10,5 / 12, calculées par le moteur) ainsi que le plus petit résultat, et qu'on compare seulement la forme.
 3. **D100 avec deux D10.** Convention choisie : la face « 10 » d'un D10 compte pour 0, et « 0 0 » = 100 (résultats de 1 à 100, chacun 1/100).
 4. **10D10 a 10 milliards de cas.** Le moteur les compte quand même exactement, mais en avançant dé par dé (un « pli ») au lieu d'écrire chaque cas ; au-delà de 3 millions de cas, une règle sans pli est refusée. Le livre le dit en une phrase.
 5. **Dés non transitifs.** Jeu de trois dés choisi : Rouge 2,2,4,4,9,9 / Bleu 1,1,6,6,8,8 / Vert 3,3,5,5,7,7 (chacun bat le suivant 5/9, même moyenne 5), plus les quatre dés d'Efron (2/3).

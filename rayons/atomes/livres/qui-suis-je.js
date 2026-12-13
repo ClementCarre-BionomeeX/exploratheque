@@ -30,7 +30,7 @@ function indices(e) {
   if (e.fusionK !== null && !e.fusionPrevue) t.push(`Je fonds à ${degres(e.fusionK)}.`);
   if (e.densite !== null && !e.densitePrevue) t.push(e.densite < 0.01 ? `Un litre de moi pèse ${joli(e.densite * 1000)} g.` : `Un litre de moi pèse ${joli(e.densite)} kg.`);
   if (e.radioactif) t.push('Je suis radioactif.');
-  if (e.magnetique) t.push('Un aimant m\'attire.');
+  if (e.magnetique) t.push(e.aimantFroid ? `Un aimant m'attire, mais ${e.aimantFroid}.` : 'Un aimant m\'attire.');
   t.push(e.decouverte === 'Antiquité' ? 'On me connaît depuis l\'Antiquité.' : `On m'a découvert ou fabriqué en ${e.decouverte}.`);
   if (e.usages && e.usages.length) t.push(`On m'utilise pour : ${masquer(auHasard(e.usages), e)}.`);
   t.push(`Je suis dans la famille des ${FAMILLES_PLURIEL[e.famille] || e.famille}.`);

@@ -66,6 +66,18 @@ def extraire_pubchem(donnees):
     return sortie
 
 
+PAGES_FR = ('Aluminium', 'Calcium', 'Gadolinium', 'Dysprosium', 'Holmium')
+
+
+def wikipedia_fr():
+    sortie = {}
+    for page in PAGES_FR:
+        url = ('https://fr.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=wikitext%7Crevid&page='
+               + urllib.parse.quote(page))
+        sortie[page] = json.loads(telecharger(url))['parse']
+    return sortie
+
+
 def main():
     os.makedirs(BRUT, exist_ok=True)
     cache = sys.argv[1] if len(sys.argv) > 1 else None
@@ -96,6 +108,10 @@ def main():
         url = ('https://en.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=wikitext%7Crevid&page='
                + urllib.parse.quote(page))
         ecrire(nom, telecharger(url))
+
+    # 3 bis. Pages Wikipédia (français) : précisions tranchées le 13/12 (date où le métal a été isolé
+    # pour Al et Ca ; température sous laquelle Gd, Dy, Ho sont attirés par un aimant)
+    ecrire('wikipedia-fr-precisions.json', json.dumps(wikipedia_fr(), ensure_ascii=False))
 
     # 4. Wikidata : noms français des éléments
     q = ('SELECT ?z ?el ?fr ?sym WHERE { ?el wdt:P1086 ?z; wdt:P246 ?sym . FILTER(?z <= 118) '

@@ -212,6 +212,7 @@ export default livreMethode({
         </ul>
         <p>Toutes les méthodes des autres livres sont des façons malignes de respecter <b>une seule consigne</b> :</p>
         <div class="encadre retiens">Ne casser un mur qu'entre <b>deux familles différentes</b>, et continuer jusqu'à ce qu'il n'en reste qu'<b>une</b>.</div>
+        <div class="encadre">Pour être honnête : dans l'<a href="livre.html?l=labyrinthes/atelier-blocs">atelier à blocs</a>, le programme « naïf » (une case au hasard, puis un de ses voisins) respecte bien cette consigne, mais ce n'est <b>pas tout à fait</b> la méthode de Kruskal. Une case du bord a moins de voisins, alors ses murs sortent plus souvent : ses labyrinthes ont un peu plus de passages <b>le long du bord</b>. Le livre <a href="livre.html?l=labyrinthes/kruskal">Kruskal</a> le montre (« Aller plus vite ? »).</div>
         <p>Dans chaque livre, la page « Pourquoi ça marche toujours ? » montre comment la méthode s'y prend pour en être <b>sûre</b>, quels que soient les dés. Quand tu inventeras ta méthode, pose-toi la même question : <i>est-ce que c'est garanti, même avec des dés malchanceux ?</i></p>
         <p>À essayer : <a href="livre.html?l=labyrinthes/arbre-binaire">L'arbre binaire</a>, <a href="livre.html?l=labyrinthes/sidewinder">Le serpentin</a>, <a href="livre.html?l=labyrinthes/backtracker">Le fil d'Ariane</a>, et l'<a href="livre.html?l=labyrinthes/atelier-libre">Atelier libre</a>.</p>`,
       entree(app) {

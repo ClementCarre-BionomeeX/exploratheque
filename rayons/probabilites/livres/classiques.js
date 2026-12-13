@@ -146,6 +146,7 @@ export default {
           <li>3D6 : une bosse, le 10 a ${tc(R['3d6'].chance(10))} ;</li>
           <li>6D3 : une bosse serrée, le 12 a ${tc(R['6d3'].chance(12))}.</li>
         </ul>
+        <p>Attention : ces quatre façons n'ont <b>pas la même moyenne</b> (${moy('d18')} pour 1D18, ${moy('2d9')} pour 2D9, ${moy('3d6')} pour 3D6, ${moy('6d3')} pour 6D3), ni le même plus petit résultat. Leurs bosses ne sont donc pas au même endroit : ici, on compare seulement leur <b>forme</b>.</p>
         <p>Pourquoi ? Pour tomber tout en haut, il faut que <b>tous</b> les dés tombent haut <b>en même temps</b>. Avec beaucoup de dés, c'est très rare : les grands et les petits se compensent.</p>
         <div class="encadre retiens">Plus on additionne de dés, plus on tombe au milieu.</div>`,
       entree(app) { app.montrer('cloches', { simuler: '6d3' }); },
