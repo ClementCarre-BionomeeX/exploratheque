@@ -73,3 +73,11 @@ Choix faits sans attendre (à revoir si besoin) :
 
 ### Correction (12/12, Clément via le coordinateur) — connecteurs du schéma narratif
 « Tout à coup / Soudain / Un jour » introduisent l'élément PERTURBATEUR (comme à l'école en France). L'élément de résolution commence maintenant par « Heureusement / Grâce à / Enfin ». Corrigé dans la frise (frise.js), l'histoire de Tom, les cartes du plan d'histoire (histoire-libre.js), le texte de histoire-chemin et le test creer-histoire-check.mjs.
+
+## Personnage (planche 🧑‍🎨 « Créer un personnage » : perso-silhouette, perso-arc, perso-montrer, perso-duo, perso-fabrique)
+
+Choix faits sans attendre (recommandation appliquée, à relire) :
+
+1. **Niveau** : celui du reste du site (≈ 10 ans, mots savants expliqués dans une bulle) ; « 🔊 Lis-moi » présent comme bouton, jamais lancé tout seul.
+2. **Personnage en formes** (livre 1) : un petit moteur à part (`rayons/creer/personnage/commun.js`, `dessinerFormes`) plutôt que le personnage de la fiche, car il faut pouvoir changer la forme de la tête et du corps (rond, carré, triangle) et tout remplir en noir. Il est gardé dans la mémoire du livre, pas dans la fiche (la fiche garde son dessin « en morceaux » et le dessin à main levée).
+3. **Sens des formes et des couleurs** : présentés comme des habitudes de dessinateurs et « chez nous », pas comme des règles (les couleurs changent de sens selon les pays).

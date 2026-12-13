@@ -648,3 +648,27 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .my-telephone mark { background: #ffe27a; border-radius: 4px; padding: 0 2px; }
 .my-qui { display: block; font-size: .8em; font-weight: 800; color: var(--encre-douce); }
 /* ===== fin de la planche 📜 Mythes, légendes et genres ===== */
+
+/* ===== Planche 🧑‍🎨 Créer un personnage (rayons/creer/personnage/, livres perso-*) — préfixe cp- ===== */
+.cp-scene { max-width: 980px; margin: 0 auto; }
+.cp-centre { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.cp-galerie { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.cp-galerie.petite { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+.cp-figure { margin: 0; background: #fff; border: 2px solid var(--trait); border-radius: 14px; padding: 6px; text-align: center; }
+.cp-figure svg { width: 100%; max-height: 220px; height: auto; display: block; }
+.cp-figure figcaption { font-family: var(--police-titre); font-weight: 800; font-size: .95em; line-height: 1.1; }
+.cp-galerie.petite .cp-figure svg { max-height: 140px; }
+.cp-carte-sil { padding: 0; background: none; border: 3px solid transparent; border-radius: 16px; box-shadow: none; min-height: 48px; }
+.cp-carte-sil.actif { border-color: var(--accent); }
+.cp-carte-sil.trouve { border-color: var(--bon); }
+.cp-carte-sil.trouve .cp-figure { background: var(--bon-doux); }
+.cp-forme-base { background: #fff; border: 2px solid var(--trait); border-radius: 14px; padding: 8px; text-align: center; }
+.cp-forme-base svg { width: 100%; max-height: 200px; }
+.cp-forme-base p { margin: .3em 0 0; font-size: .92em; }
+.cp-atelier { display: grid; grid-template-columns: minmax(200px, 300px) 1fr; gap: 14px; align-items: start; }
+@media (max-width: 760px) { .cp-atelier { grid-template-columns: 1fr; } }
+.cp-gauche { display: flex; flex-direction: column; gap: 8px; }
+.cp-vue { background: #fff; border: 3px solid var(--trait); border-radius: 16px; padding: 6px; }
+.cp-vue svg { width: 100%; max-height: 300px; display: block; }
+.cp-lecture { background: #eef6f8; border-left: 5px solid #3f7f8f; border-radius: 8px; padding: .4em .7em; font-size: .95em; }
+.cp-reglages .hs-choix button { padding-left: .6em; padding-right: .6em; }

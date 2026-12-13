@@ -14,6 +14,13 @@ export default {
       { id: 'histoire-ameliorer', titre: 'Rendre une histoire meilleure', couleur: '#7f2a4e' },
       { id: 'histoire-libre', titre: 'Toutes les histoires sont permises', couleur: '#6f2545' },
     ] },
+    { titre: '🧑‍🎨 Créer un personnage', livres: [
+      { id: 'perso-silhouette', titre: 'Du croquis à la fiche : formes, silhouette, couleurs', couleur: '#3f7f8f', icone: '🧑‍🎨' },
+      { id: 'perso-arc', titre: 'Ce qu\'il veut, ce qui l\'en empêche, son défaut', couleur: '#377381', bientot: true },
+      { id: 'perso-montrer', titre: 'Le montrer plutôt que le dire', couleur: '#2f6773', bientot: true },
+      { id: 'perso-duo', titre: 'Les amis, le duo et le rival', couleur: '#285b66', bientot: true },
+      { id: 'perso-fabrique', titre: 'Fabrique ton personnage', couleur: '#214f59', gros: true, icone: '📝', bientot: true },
+    ] },
     { titre: '📜 Mythes, légendes et genres', livres: [
       { id: 'mythes-familles', titre: 'Conte, fable, mythe, légende, épopée', couleur: '#8a5a1f', icone: '📜' },
       { id: 'voyage-heros', titre: 'Le voyage du héros', couleur: '#7a4e1a' },
