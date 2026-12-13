@@ -67,3 +67,11 @@ Atelier des machines (blocs), rayon Robots (25 livres), rayon Créer et raconter
 ## 13/12 — joueurs
 - [x] Profils locaux (branche profils, ~/exploratheque-profils) : « Qui joue ? », bouton joueur partout, stockage préfixé par joueur (commun/profils.js), migration vers « Joueur 1 », export/import ; atelier-chimie aligné (commit local). Test : tests/profils.cjs (serveur sur le dossier parent). Choix : QUESTIONS.md « Profils ».
 - [x] Synchro des joueurs entre appareils (branche synchro, ~/exploratheque-synchro, pas fusionnée) : dossier privé GitHub exploratheque-donnees, « Réglages de la famille » dans « Qui joue ? », commun/synchro.js + commun/famille.js, QR vendor/qrcode (MIT) ; atelier-chimie aligné (indicateur ✓/⚠, commit local). Test : tests/synchro.cjs (faux GitHub). Mode d'emploi : NOTICE-SYNCHRO.md. Choix : QUESTIONS.md « Synchro ».
+
+## 13/12 — tout fusionné et en ligne
+Pastilles « lu » au-dessus des livres ; 15 choix tranchés par Clément (« ok pour tout ») ; blocs-restes (souris A*, et/ou dés, réserve lisible commun/reserve-blocs.js) ;
+mode 🔬 scientifique des machines (labo.js, labo-ui.js) ; profils locaux (commun/profils.js, qui-joue.js) + Atelier de chimie (copie inline, tests/profils-chimie.py) ;
+livre science/vrai-ou-utile ; planche atomes « Avant les atomes » (materiaux-anciens, or du CERN, Marathon Fusion) ;
+synchro GitHub (commun/synchro.js, famille.js ; dépôt PRIVÉ ClementCarre-BionomeeX/exploratheque-donnees ; NOTICE-SYNCHRO.md) — vrai essai quand Clément aura créé sa clé.
+Tests profils/synchro : servir le dossier PARENT (liens exploratheque + atelier-chimie). Toujours pousser les deux dépôts ensemble quand la couche profils change.
+Connu : creer-droits (3) et creer-methodes (2) erreurs d'aperçu avant impression, déjà présentes avant les profils.
