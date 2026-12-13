@@ -11,7 +11,7 @@ import { creerSimulation } from '../moteur/simulation.js';
 import { creerGrille } from '../moteur/grille.js';
 import { creerComparateur, COULEURS_SERIES } from '../moteur/comparateur.js';
 import { texteChance, couleurValeur } from '../moteur/ui.js';
-import { preparer, lire, ligne, duel, utiliseNombre, recetteVersProgramme, ErreurProgramme, MAX_RELANCES, prends, calc, garder, siAlors, test, motif } from '../moteur/programme-des.js';
+import { preparer, lire, ligne, duel, utiliseNombre, recetteVersProgramme, ErreurProgramme, MAX_RELANCES, prends, calc, garder, siAlors, test, motif, et, ou } from '../moteur/programme-des.js';
 import { chargerBlockly, creerEspace, lireEspace, chargerProgramme, etatEspace, chargerEtat, signalerBloc, sansId, versEtat, etatActuel, zoomer, ajuster } from '../moteur/atelier-blockly.js';
 import { migrerAncienEtat } from '../moteur/migration-des.js';
 
@@ -32,6 +32,9 @@ const P = {
   doubles: prog([[4, 6]], [prends('doubles')]),
   double: prog([[2, 6]], [prends('somme'), siAlors(motif('double'), [calc('multiplier', 'nombre', 2)])]),
   critique: prog([[1, 20]], [prends('numero', 1), siAlors(test('acc', undefined, '=', 20), [prends('nombre', 30)])]),
+  // et / ou : le résultat vaut 1 quand la question est vraie, 0 sinon (la chance du 1 = la chance de la question)
+  et6: prog([[2, 6]], [prends('nombre', 0), siAlors(et(test('numero', 1, '=', 6), test('numero', 2, '=', 6)), [prends('nombre', 1)])]),
+  ou6: prog([[2, 6]], [prends('nombre', 0), siAlors(ou(test('numero', 1, '=', 6), test('numero', 2, '=', 6)), [prends('nombre', 1)])]),
   ecart: prog([[2, 6]], [prends('numero', 1), calc('ecart', 'numero', 2)]),
   rang: prog([[4, 6]], [prends('rang', 2), calc('ajouter', 'rang', 3)]),
   relanceUn: prog([[3, 6]], somme, [{ t: 'chaque', op: '=', v: 1, fois: 1 }]),
@@ -496,6 +499,19 @@ export default {
         <button class="montre" data-action="charger" data-prog="double">Montre-moi le double qui compte double</button>
         <p>Le double 6 vaut 12 × 2 = <b>24</b> : il arrive ${tc(R.double.chance(24))} du temps, et la moyenne passe de 7 à ${moy('double')}.</p>
         <p>Le petit bouton ▾ au début du « si » le <b>replie</b> en une seule ligne ; touche-le pour le rouvrir.</p>`,
+    },
+    {
+      titre: 'Et, ou : deux questions',
+      texte: `
+        <p>Sous la question d'un « si », il y a une 2e ligne : <b>＋ et / ou</b>. Touche-la et choisis :</p>
+        <ul><li><b>et</b> : il faut que les <b>deux</b> questions soient vraies ;</li>
+        <li><b>ou</b> : il suffit qu'<b>au moins une</b> des deux soit vraie (ou les deux).</li></ul>
+        <p>Une 2e question apparaît sur la même ligne, avec ses menus. (Le bloc vert « je relance tout si » a la même ligne.)</p>
+        <p>Pour voir la chance d'une question, une astuce : je prends 0 ; <b>si</b> la question est vraie, je prends 1. La chance du résultat 1, c'est la chance de la question.</p>
+        <button class="montre" data-action="charger" data-prog="et6">Montre-moi : le dé n°1 = 6 et le dé n°2 = 6</button>
+        <p>Les deux dés font 6 : ${tc(R.et6.chance(1))}. Une seule case sur 36 !</p>
+        <button class="montre" data-action="charger" data-prog="ou6">Montre-moi : le dé n°1 = 6 ou le dé n°2 = 6</button>
+        <p>Au moins un 6 : ${tc(R.ou6.chance(1))}. Pas 12 cases, mais <b>11</b> : la case 6 et 6 est dans les deux questions, on ne la compte qu'une fois. Regarde la grille : une ligne et une colonne, qui se croisent.</p>`,
     },
     {
       titre: 'Relancer',

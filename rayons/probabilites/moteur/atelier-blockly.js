@@ -14,8 +14,11 @@
 // de lignes (« je prends le plus grand dé », « j'ajoute … »), chaque ligne se pose SOUS une autre,
 // comme dans Scratch ; ce qu'on choisit est dans des menus déroulants sur la ligne elle-même.
 // Le « si … alors … sinon » a la forme d'un C qui contient des lignes (c'est encore de l'empilement).
+// « et / ou » (13/12) : sous la question d'un « si » (ou d'un « je relance tout si »), une ligne de plus
+// commence par le menu [＋ et / ou ▾] ; choisir « et » ou « ou » fait apparaître une 2e question sur cette ligne.
+// Deux questions au plus, côte à côte : pas de condition emboîtée dans une autre.
 // =====================================================================
-import { FACES_POSSIBLES, MAX_RELANCES, VERBES, SOURCES, AVEC_NOMBRE, MOTIFS, COMPARAISONS } from './programme-des.js';
+import { FACES_POSSIBLES, MAX_RELANCES, VERBES, SOURCES, AVEC_NOMBRE, MOTIFS, COMPARAISONS, LIENS, DEUX_QUESTIONS } from './programme-des.js';
 
 const BASE = new URL('../../../vendor/blockly/', import.meta.url).href;
 let chargement = null;
@@ -83,24 +86,34 @@ function majForme(bloc, change = {}) {
   const val = (nom) => (nom in change ? change[nom] : bloc.getFieldValue(nom));
   const voir = (nom, oui) => { const f = bloc.getField(nom); if (f && f.isVisible() !== oui) f.setVisible(oui); };
   if (bloc.getField('QUOI')) voir('P', AVEC_NOMBRE.has(val('QUOI')));
-  if (bloc.getField('GAUCHE')) {
-    const g = val('GAUCHE');
+  for (const k of ['', '2']) {
+    if (!bloc.getField(`GAUCHE${k}`)) continue;
+    const deux = k === '' || DEUX_QUESTIONS.has(val('LIEN'));
+    const g = val(`GAUCHE${k}`);
     const motif = MOTIFS.some(([, v]) => v === g);
-    voir('P', !motif && AVEC_NOMBRE.has(g));
-    voir('OP', !motif); voir('N', !motif);
+    voir(`GAUCHE${k}`, deux);
+    voir(`P${k}`, deux && !motif && AVEC_NOMBRE.has(g));
+    voir(`OP${k}`, deux && !motif); voir(`N${k}`, deux && !motif);
   }
   if (bloc.rendered && bloc.queueRender) bloc.queueRender();
 }
 function menuQuiChange(B, options) {
   return new B.FieldDropdown(options, function changer(v) { const b = this.getSourceBlock(); if (b) majForme(b, { [this.name]: v }); return undefined; });
 }
-/** Les champs d'une question : [menu] [nombre] [= ≠ < …] [nombre] */
-function champsQuestion(B, input, nomAcc) {
+/** Les champs d'une question : [menu] [nombre] [= ≠ < …] [nombre] ; k = '' (1re question) ou '2' (après « et / ou ») */
+function champsQuestion(B, input, nomAcc, k = '') {
   const gauche = [[nomAcc, 'acc'], ...SOURCES.filter(([, v]) => v !== 'nombre'), ...MOTIFS];
-  input.appendField(menuQuiChange(B, gauche), 'GAUCHE')
-    .appendField(new B.FieldNumber(1, 0, 100, 1), 'P')
-    .appendField(new B.FieldDropdown(op(COMPARAISONS)), 'OP')
-    .appendField(new B.FieldNumber(10, -1000, 1000, 1), 'N');
+  input.appendField(menuQuiChange(B, gauche), `GAUCHE${k}`)
+    .appendField(new B.FieldNumber(1, 0, 100, 1), `P${k}`)
+    .appendField(new B.FieldDropdown(op(COMPARAISONS)), `OP${k}`)
+    .appendField(new B.FieldNumber(10, -1000, 1000, 1), `N${k}`);
+}
+/** La ligne « [＋ et / ou ▾] [2e question] » sous la question */
+function ligneEtOu(B, bloc, nomAcc) {
+  const l = bloc.appendDummyInput('LIEN_L').appendField(menuQuiChange(B, LIENS), 'LIEN');
+  champsQuestion(B, l, nomAcc, '2');
+  const g = bloc.getField('GAUCHE2'); if (g) g.setValue('double');
+  return l;
 }
 
 function definirBlocs(Blockly) {
@@ -163,12 +176,13 @@ function definirBlocs(Blockly) {
         .appendField(new B.FieldImage(BOUTON_REPLIER, 24, 24, 'replier', (f) => replier(f.getSourceBlock())), 'REPLIER')
         .appendField('si');
       champsQuestion(B, tete, 'ce que j\'ai');
+      ligneEtOu(B, this, 'ce que j\'ai');
       this.appendStatementInput('ALORS').setCheck('etape').appendField('alors');
       this.appendStatementInput('SINON').setCheck('etape').appendField('sinon');
       this.setPreviousStatement(true, 'etape');
       this.setNextStatement(true, 'etape');
       this.setColour(COULEURS.conditions);
-      this.setTooltip('Si la question est vraie, on fait les lignes de « alors », sinon celles de « sinon » (on peut laisser vide).');
+      this.setTooltip('Si la question est vraie, on fait les lignes de « alors », sinon celles de « sinon » (on peut laisser vide). Le menu « ＋ et / ou » ajoute une 2e question : « et » = les deux vraies, « ou » = au moins une.');
       majForme(this);
     },
   };
@@ -176,6 +190,7 @@ function definirBlocs(Blockly) {
     init() {
       const l = this.appendDummyInput('LIGNE').appendField('je relance tout si');
       champsQuestion(B, l, 'le résultat');
+      ligneEtOu(B, this, 'le résultat');
       this.appendDummyInput('FOIS_L').appendField(new B.FieldNumber(1, 1, MAX_RELANCES, 1), 'FOIS').appendField('fois au plus');
       this.setInputsInline(false);
       this.setPreviousStatement(true, 'relance');
@@ -200,6 +215,10 @@ function pile(liste) {
   return suivant ? { block: suivant } : undefined;
 }
 function champsTest(c) {
+  if (c && DEUX_QUESTIONS.has(c.t)) {
+    const b = Object.fromEntries(Object.entries(champsTest(c.b)).map(([k, v]) => [`${k}2`, v]));
+    return { ...champsTest(c.a), LIEN: c.t, ...b };
+  }
   if (!c) return { GAUCHE: 'double' };
   if (c.t === 'motif') return { GAUCHE: c.m || 'double' };
   return { GAUCHE: (c.a && c.a.f) || 'acc', P: Number(c.a && c.a.p) || 1, OP: c.op || '=', N: Number(c.v) || 0 };
@@ -231,12 +250,15 @@ export function versEtat(prog) {
 }
 
 // ---------- Blocs → programme ----------
-function lireTest(b) {
-  const g = b.getFieldValue('GAUCHE');
+function lireTest(b, k = '') {
+  const lien = b.getField('LIEN') ? b.getFieldValue('LIEN') : 'aucun';
+  if (k === '' && DEUX_QUESTIONS.has(lien)) return { t: lien, a: lireTest(b, '1'), b: lireTest(b, '2') };
+  const s = k === '2' ? '2' : '';
+  const g = b.getFieldValue(`GAUCHE${s}`);
   if (MOTIFS.some(([, v]) => v === g)) return { t: 'motif', m: g };
   const a = { f: g };
-  if (AVEC_NOMBRE.has(g)) a.p = Number(b.getFieldValue('P'));
-  return { t: 'cmp', a, op: b.getFieldValue('OP'), v: Number(b.getFieldValue('N')) };
+  if (AVEC_NOMBRE.has(g)) a.p = Number(b.getFieldValue(`P${s}`));
+  return { t: 'cmp', a, op: b.getFieldValue(`OP${s}`), v: Number(b.getFieldValue(`N${s}`)) };
 }
 function lireEtape(b) {
   if (b.type === 'etape') {
@@ -300,7 +322,8 @@ const FAMILLES = [
     ligneMenu('prendre', 'numero', 1), ligneMenu('prendre', 'rang', 1), ligneMenu('prendre', 'compter', 6), ligneMenu('prendre', 'doubles')] },
   { name: '📚 Garder des dés', contents: [avec('garder_des', { K: 3, SENS: 'grands' }), avec('garder_des', { K: 1, SENS: 'petits' })] },
   { name: '❓ Si…', contents: [
-    avec('si', { GAUCHE: 'double' }), avec('si', { GAUCHE: 'acc', OP: '≥', N: 10 }), avec('si', { GAUCHE: 'numero', P: 1, OP: '=', N: 20 })] },
+    avec('si', { GAUCHE: 'double' }), avec('si', { GAUCHE: 'acc', OP: '≥', N: 10 }), avec('si', { GAUCHE: 'numero', P: 1, OP: '=', N: 20 }),
+    avec('si', { GAUCHE: 'numero', P: 1, OP: '=', N: 6, LIEN: 'ou', GAUCHE2: 'numero', P2: 2, OP2: '=', N2: 6 })] },
   { name: '🔁 Relances', contents: [
     avec('relance_chaque', { OP: '=', V: 1, FOIS: 1 }), avec('relance_tout', { GAUCHE: 'acc', OP: '<', N: 5, FOIS: 2 })] },
 ];

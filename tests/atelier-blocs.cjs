@@ -137,6 +137,42 @@ const { chromium } = require('playwright');
     await p.mouse.click(coin3.x, coin3.y); await p.waitForTimeout(120); await p.mouse.click(coin3.x, coin3.y); await attendre();
     vrai('toucher deux fois vite replie', await replie());
 
+    // 3e. « et / ou » dans le « si » : le menu ＋ et / ou de la 2e ligne, choisi sur le bloc posé
+    await p.evaluate(() => window.livre.app.charger({ des: [{ n: 2, faces: 6 }], relances: [], etapes: [{ t: 'calc', verbe: 'prendre', quoi: { f: 'nombre', p: 0 } }, { t: 'si', c: { t: 'cmp', a: { f: 'numero', p: 1 }, op: '=', v: 6 }, alors: [{ t: 'calc', verbe: 'prendre', quoi: { f: 'nombre', p: 1 } }], sinon: [] }] }));
+    await attendre();
+    vrai('et/ou : une seule question au départ (2e question cachée)', await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); return b.getFieldValue('LIEN') === 'aucun' && !b.getField('GAUCHE2').isVisible() && !b.getField('N2').isVisible(); }));
+    vrai('et/ou : dé n°1 = 6 seul → 1/6', /^1\s*1\s*6 ≈/.test(await puce(1)), await puce(1));
+    const etOu = async (lien) => {
+      await p.evaluate((lien) => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); b.setFieldValue(lien, 'LIEN'); b.setFieldValue('numero', 'GAUCHE2'); b.setFieldValue(2, 'P2'); b.setFieldValue('=', 'OP2'); b.setFieldValue(6, 'N2'); }, lien);
+      await attendre();
+    };
+    await etOu('et');
+    vrai('et/ou : « et » fait apparaître la 2e question', await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); return b.getField('GAUCHE2').isVisible() && b.getField('P2').isVisible() && b.getField('N2').isVisible(); }));
+    vrai('et/ou : ligne « si dé1 = 6 et dé2 = 6 »', (await texte('.atelier-ligne')) === '2D6 : 0 ; si dé1 = 6 et dé2 = 6 alors [1]', await texte('.atelier-ligne'));
+    vrai('et/ou : « et » → 1/36', /^1\s*1\s*36 ≈/.test(await puce(1)), await puce(1));
+    vrai('et/ou : lecture en français', (await texte('.atelier-lecture')).includes('si le dé n°1 vaut 6 et le dé n°2 vaut 6, alors je prends 1'), await texte('.atelier-lecture'));
+    await etOu('ou');
+    vrai('et/ou : « ou » → 11/36 (le 6 et 6 compté une fois)', /^1\s*11\s*36 ≈/.test(await puce(1)), await puce(1));
+    await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); b.setFieldValue('double', 'GAUCHE'); b.setFieldValue('somme', 'GAUCHE2'); b.setFieldValue('≥', 'OP2'); b.setFieldValue(10, 'N2'); });
+    await attendre();
+    vrai('et/ou : « double ou somme ≥ 10 » → 5/18', /^1\s*5\s*18 ≈/.test(await puce(1)), await puce(1));
+    vrai('et/ou : motif à gauche → ses nombres cachés', await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); return !b.getField('N').isVisible() && b.getField('N2').isVisible() && !b.getField('P2').isVisible(); }));
+    // relire puis recharger les blocs (sauvegarde) : la 2e question est gardée
+    await p.evaluate(async () => {
+      const { lireEspace, chargerProgramme } = await import('./rayons/probabilites/moteur/atelier-blockly.js');
+      const ws = window.livre.app.ws; chargerProgramme(ws, lireEspace(ws));
+    });
+    await attendre();
+    vrai('et/ou : rechargé à l\'identique', (await texte('.atelier-ligne')) === '2D6 : 0 ; si double ou somme ≥ 10 alors [1]', await texte('.atelier-ligne'));
+    // relance tout : deux questions aussi (D6, relancer si 1 < résultat < 6 : le 6 sort 5/18)
+    await p.evaluate(() => window.livre.app.charger({ des: [{ n: 1, faces: 6 }], relances: [{ t: 'tout', c: { t: 'et', a: { t: 'cmp', a: { f: 'acc' }, op: '>', v: 1 }, b: { t: 'cmp', a: { f: 'acc' }, op: '<', v: 6 } }, fois: 1 }], etapes: [{ t: 'calc', verbe: 'prendre', quoi: { f: 'somme' } }] }));
+    await attendre();
+    vrai('et/ou : « je relance tout si résultat > 1 et résultat < 6 » → 6 = 5/18', /^6\s*5\s*18 ≈/.test(await puce(6)) && (await texte('.atelier-ligne')).includes('relance tout si résultat > 1 et résultat < 6'), `${await puce(6)} / ${await texte('.atelier-ligne')}`);
+    await p.evaluate(() => window.livre.allerA(7));
+    await p.click('.texte button[data-prog="ou6"]');
+    await attendre();
+    vrai('page « Et, ou » : Montre-moi « ou » → 11/36', /^1\s*11\s*36 ≈/.test(await puce(1)), await puce(1));
+
     // 4. Les « Montre-moi » : 4D6 sans le plus petit, moyenne 15869/1296 ≈ 12,24
     await p.evaluate(() => window.livre.allerA(4));
     await p.click('.texte button[data-prog="quatreD6"]');
@@ -147,7 +183,7 @@ const { chromium } = require('playwright');
     vrai('trop de dés pour un tableau', (await texte('.atelier-cas')).includes('trop pour les dessiner'));
 
     // 5. Relances : D6 relancé si < 6, 3 fois au plus → 671/1296
-    await p.evaluate(() => window.livre.allerA(7));
+    await p.evaluate(() => window.livre.allerA(8));
     await p.click('.texte button[data-prog="relanceTout"]');
     await attendre();
     vrai('relances : la lecture dit la coupure', (await texte('.atelier-lecture')).includes('3 fois au plus : au bout, on garde le dernier lancer'));
@@ -166,7 +202,7 @@ const { chromium } = require('playwright');
     vrai('bloc manquant : message', (await texte('.atelier-erreur')).includes('Il manque une ligne sous « Résultat »'), await texte('.atelier-erreur'));
 
     // 7. Comparer : 3D6 contre 4D6 sans le plus petit
-    await p.evaluate(() => window.livre.allerA(9));
+    await p.evaluate(() => window.livre.allerA(10));
     await p.click('.texte button[data-action="comparer"]');
     await attendre();
     const duel = await texte('.atelier-duel');
@@ -189,17 +225,17 @@ const { chromium } = require('playwright');
     const L = (verbe, f, pp) => ({ t: 'calc', verbe, quoi: pp === undefined ? { f } : { f, p: pp } });
     const somme = L('prendre', 'somme');
     const pr = (des, etapes, relances = []) => ({ des, relances, etapes });
-    await defi(10, pr([{ n: 3, faces: 3 }], [somme, L('ajouter', 'nombre', 1)]), 'sept');
+    await defi(11, pr([{ n: 3, faces: 3 }], [somme, L('ajouter', 'nombre', 1)]), 'sept');
     // un essai raté d'abord : 3D6
-    await p.evaluate(() => window.livre.allerA(11));
+    await p.evaluate(() => window.livre.allerA(12));
     await p.evaluate((x) => window.livre.app.charger(x), pr([{ n: 3, faces: 6 }], [somme]));
     await attendre();
     await p.click('.texte button[data-action="verifier"]');
     vrai('défi quinze : 3D6 ne suffit pas', (await texte('.bulle')).includes('Il faut battre'), await texte('.bulle'));
-    await defi(11, pr([{ n: 4, faces: 6 }], [{ t: 'garder', k: 3, sens: 'grands' }, somme]), 'quinze');
-    await defi(12, pr([{ n: 2, faces: 6 }], [L('prendre', 'numero', 1), { t: 'si', c: { t: 'cmp', a: { f: 'numero', p: 2 }, op: '≥', v: 4 }, alors: [L('ajouter', 'nombre', 6)], sinon: [] }]), 'douze');
-    await defi(13, pr([{ n: 3, faces: 6 }], [somme], [{ t: 'chaque', op: '≤', v: 2, fois: 1 }]), 'duel');
-    await defi(14, pr([{ n: 1, faces: 6 }], [somme], [{ t: 'tout', c: { t: 'cmp', a: { f: 'acc' }, op: '<', v: 6 }, fois: 3 }]), 'six');
+    await defi(12, pr([{ n: 4, faces: 6 }], [{ t: 'garder', k: 3, sens: 'grands' }, somme]), 'quinze');
+    await defi(13, pr([{ n: 2, faces: 6 }], [L('prendre', 'numero', 1), { t: 'si', c: { t: 'cmp', a: { f: 'numero', p: 2 }, op: '≥', v: 4 }, alors: [L('ajouter', 'nombre', 6)], sinon: [] }]), 'douze');
+    await defi(14, pr([{ n: 3, faces: 6 }], [somme], [{ t: 'chaque', op: '≤', v: 2, fois: 1 }]), 'duel');
+    await defi(15, pr([{ n: 1, faces: 6 }], [somme], [{ t: 'tout', c: { t: 'cmp', a: { f: 'acc' }, op: '<', v: 6 }, fois: 3 }]), 'six');
 
     // 9. Toutes les pages, tous les boutons du texte
     const n = await p.evaluate(() => window.livre.pages.length);

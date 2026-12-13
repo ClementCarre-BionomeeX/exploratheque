@@ -34,6 +34,8 @@
 //       | 'rang' (p = n° des dés rangés du plus petit au plus grand) | 'compter' (p = la face comptée)
 //       | 'doubles' | 'nombre' (p = le nombre) | 'acc' (ce que j'ai)
 //  Tests :  { t: 'motif', m: 'double'|'pareils'|'differents' }   { t: 'cmp', a: <source>, op: '='|'≠'|'<'|'≤'|'>'|'≥', v }
+//           { t: 'et' | 'ou', a: <test>, b: <test> }   deux questions : « et » = les deux vraies, « ou » = au moins une
+//           (dans les blocs, une seule ligne de plus sous la question, avec le menu « et / ou » : pas d'emboîtement)
 //
 // ---------------------------------------------------------------------
 //  Fonctions
@@ -70,6 +72,9 @@ export const SOURCES = [
 export const AVEC_NOMBRE = new Set(['numero', 'rang', 'compter', 'nombre']);
 export const MOTIFS = [['il y a un double', 'double'], ['tous les dés sont pareils', 'pareils'], ['tous les dés sont différents', 'differents']];
 export const COMPARAISONS = ['=', '≠', '<', '≤', '>', '≥'];
+/** Le menu qui relie deux questions d'un « si » ('aucun' : une seule question) */
+export const LIENS = [['＋ et / ou', 'aucun'], ['et', 'et'], ['ou', 'ou']];
+export const DEUX_QUESTIONS = new Set(['et', 'ou']);
 
 export class ErreurProgramme extends Error {
   constructor(message, id) { super(message); this.id = id; }
@@ -118,6 +123,10 @@ const COMPARER = {
 };
 function compilerTest(c, n, id) {
   if (!c) throw new ErreurProgramme('Choisis une question dans le menu du « si ».', id);
+  if (DEUX_QUESTIONS.has(c.t)) {
+    const a = compilerTest(c.a, n, id); const b = compilerTest(c.b, n, id);
+    return c.t === 'et' ? (s) => a(s) && b(s) : (s) => a(s) || b(s);
+  }
   if (c.t === 'motif') {
     if (c.m === 'pareils') return (s) => s.g.every((x) => x === s.g[0]);
     if (c.m === 'differents') return (s) => new Set(s.g).size === s.g.length;
@@ -304,6 +313,9 @@ function lireSource(q, acc = 'ce que j\'ai') {
 }
 function lireTest(c, acc) {
   if (!c) return '…';
+  if (DEUX_QUESTIONS.has(c.t)) {
+    return `${lireTest(c.a, acc)} ${c.t === 'et' ? 'et' : 'ou'} ${lireTest(c.b, acc)}`;
+  }
   if (c.t === 'motif') return { pareils: 'tous les dés sont pareils', differents: 'tous les dés sont différents' }[c.m] || 'il y a un double';
   const mot = { '=': 'vaut', '≠': 'ne vaut pas', '<': 'est plus petit que', '≤': 'vaut au plus', '>': 'est plus grand que', '≥': 'vaut au moins' }[c.op] || 'vaut';
   return `${lireSource(c.a, acc)} ${mot} ${c.v}`;
@@ -368,6 +380,7 @@ function ligneSource(q, acc = 'j\'ai') {
 }
 function ligneTest(c, acc) {
   if (!c) return '?';
+  if (DEUX_QUESTIONS.has(c.t)) return `${ligneTest(c.a, acc)} ${c.t} ${ligneTest(c.b, acc)}`;
   if (c.t === 'motif') return { double: 'double', pareils: 'pareils', differents: 'différents' }[c.m] || '?';
   return `${ligneSource(c.a, acc)} ${c.op} ${c.v}`;
 }
@@ -407,6 +420,8 @@ export const garder = (k, sens = 'grands') => ({ t: 'garder', k, sens });
 export const siAlors = (c, alors, sinon = []) => ({ t: 'si', c, alors, sinon });
 export const test = (f, p, op, v) => ({ t: 'cmp', a: source(f, p), op, v });
 export const motif = (m) => ({ t: 'motif', m });
+export const et = (a, b) => ({ t: 'et', a, b });
+export const ou = (a, b) => ({ t: 'ou', a, b });
 
 // ---------- Les recettes des classiques en programmes ----------
 export function groupesDe(des) {
