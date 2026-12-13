@@ -8,6 +8,8 @@
 //   s.regler({ sorte, fabrique, taille, depart, graine })   s.toutVoir(bool)   s.jusquAuBout() → verdict
 //   s.scene, s.souris, s.etat, s.verdict ({ fin, pas, virages, vues })
 // Brouillard : la souris ne voit que les cases où elle est passée (et les murs autour) ; « 👁 Tout voir » l'enlève.
+// Vue d'en haut : quand la souris a regardé la carte (bloc 🗺️), plus de brouillard pour elle, et le plus court chemin
+// qu'il lui reste est dessiné en flèches.
 // À la fin : livre.signaler('souris-finie', { fin, pas, virages, vues }).
 
 import { el } from '../../../commun/outils.js';
@@ -84,7 +86,14 @@ export async function creerAtelierSouris({ livre, sauvegarde = 'programme-souris
     decor.traits = Object.entries(souris.traits).map(([k, n]) => { const [x, y] = k.split('-').map(Number); return { a: x, b: y, n: Math.min(n, 2) }; });
     const ac = dernier && dernier.action;
     if (ac && ac.type === 'bosse') decor.cases[souris.c] = 'erreur';
-    if (!voirTout && !extra.sansVoile) decor.voile = brouillard(scene.lab, { vus: [...souris.vues], courante: souris.c });
+    // le plus court chemin trouvé avec la carte : des flèches de la case de la souris jusqu'au fromage
+    if (souris.chemin) {
+      const k = Math.max(0, souris.chemin.indexOf(souris.c));
+      const reste = souris.chemin.slice(k);
+      decor.fleches = reste.slice(1).map((c, i) => [reste[i], c]);
+      for (const c of souris.chemin) if (!decor.cases[c]) decor.cases[c] = 'bon';
+    }
+    if (!voirTout && !extra.sansVoile && !souris.chemin) decor.voile = brouillard(scene.lab, { vus: [...souris.vues], courante: souris.c });
     etabli.montrer(p, decor);
     // la souris (dessin commun de boite/dessin.js) : son museau montre où elle regarde
     const svg = etabli.dessin.el.querySelector('svg');
@@ -95,6 +104,7 @@ export async function creerAtelierSouris({ livre, sauvegarde = 'programme-souris
     corpsCompteurs.innerHTML = [
       ['Cases visitées', `${souris.vues.size} / ${scene.lab.n}`, 'as-vues'], ['Pas', souris.pas, 'as-pas'], ['Virages', souris.virages, 'as-virages'],
       ['Compteur', souris.compteur, 'as-compteur'],
+      ...(souris.chemin ? [['Plus court chemin (A*)', `${souris.chemin.length - 1} pas`, 'as-chemin']] : []),
     ].map(([n, v, c]) => `<div class="compteur-ligne ${c}"><span>${n}</span><b>${v}</b></div>`).join('');
   }
 

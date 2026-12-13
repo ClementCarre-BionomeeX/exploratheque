@@ -59,6 +59,7 @@ function tableauHonneur(livre) {
 export default {
   titre: 'L\'atelier des machines mystères',
   sousTitre: `${NB} machines, une infinité d'inventées, et les tiennes`,
+  appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
 
   monter(zone, livre) {
     const app = monterAtelier(zone, livre);

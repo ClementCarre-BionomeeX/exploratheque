@@ -183,6 +183,7 @@ const TEXTE_MISSION = (id, intro, astuce) => ({
 export default {
   titre: 'L\'atelier du robot',
   sousTitre: 'programme le petit robot avec des blocs',
+  appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
   flechesPourAppli: true,
   monter,
   pages: [

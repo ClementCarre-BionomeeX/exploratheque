@@ -11,6 +11,7 @@
 //   titre: 'Somme de deux dés', sousTitre: '…',
 //   monter(zone, livre) { …construit l'appli dans zone, renvoie un objet « app »… },
 //   actions: { nom(app, livre) {…} },          // actions communes à toutes les pages
+//   appliLarge: true,                          // (facultatif) l'appli prend plus de place en paysage (ateliers à blocs)
 //   pages: [
 //     { chapitre: 'Comprendre', titre: '…', texte: `…html…` ou (livre) => `…`,
 //       entree(app, livre) {…},                  // quand on arrive sur la page
@@ -87,7 +88,7 @@ class Livre {
       el('nav', { class: 'nav-pages' }, this.btnPrec, this.zoneNumero, this.btnSuiv));
     this.zoneAppli = el('div', { class: 'appli' });
     this.droite = el('section', { class: 'page-droite' }, this.zoneAppli);
-    this.double = el('main', { class: 'double-page' }, this.gauche, this.droite);
+    this.double = el('main', { class: `double-page${d.appliLarge ? ' appli-large' : ''}` }, this.gauche, this.droite);
     // Bouton toujours visible quand l'appli est agrandie ou qu'on défile loin dans la page de droite
     this.droite.append(el('a', { class: 'vers-bibliotheque bouton', href: d.retour || `./#${this.rayon}`, title: 'Revenir à la bibliothèque' }, '📚'));
     document.body.append(barre, this.double);

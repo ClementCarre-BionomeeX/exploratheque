@@ -64,3 +64,6 @@
 - **C6 — « Le schéma d'un robot » (lire-schema) :** le petit robot photorésistance + moteur ne marche pas pour de vrai (trop peu de courant) ; *choix :* le dire franchement et en faire une leçon (il faut un cerveau entre capteur et moteur), plutôt que tricher dans le calcul.
 - **C7 — photo de pile ronde :** les photos Commons trouvées montrent des marques ; laissée de côté (dessin à la place).
 - **C8 — liens vers la planche 🛠️ À fabriquer (agent MOTEURS) :** cités par leur nom, sans lien direct tant que ces livres sont `bientot`.
+
+## Réserve de blocs de l'atelier du robot (13/12, branche blocs-restes)
+- **R-1 — deux blocs sur deux lignes :** « roue gauche ▾ / roue droite ▾ » et « ⏳ attendre jusqu'à ce que / [capteur ▾] [condition ▾] » : ils étaient si larges que la réserve devenait illisible à 1024 px. Règle commune de la réserve : voir `rayons/labyrinthes/QUESTIONS.md`, R1-R4. *Choix appliqué.*

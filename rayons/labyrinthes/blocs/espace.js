@@ -15,6 +15,7 @@
 
 import { BLOCS, FAMILLES, CONDITIONS, LIEUX_HASARD } from './definitions.js';
 import { el } from '../../../commun/outils.js';
+import { reserveLisible } from '../../../commun/reserve-blocs.js';
 import { BLOCS_SOURIS, FAMILLES_SOURIS, CONDITIONS_SOURIS, AVEC_CONDITION_SOURIS } from './definitions-souris.js';
 
 const BASE = new URL('../../../vendor/blockly/', import.meta.url).href;
@@ -154,10 +155,10 @@ export const RESERVE_SOURIS = {
   contents: FAMILLES_SOURIS.flatMap((f) => [{ kind: 'label', text: f.nom, 'web-class': 'ab-titre-famille' }, ...f.blocs, { kind: 'sep', gap: 30 }]),
 };
 
-/** Zoom de départ des blocs (plus gros qu'avant : 0,9 → 1,1) et zoom fixe de la réserve */
+/** Zoom de départ des blocs (plus gros qu'avant : 0,9 → 1,1) */
 export const ECHELLE = 1.1;
-// La réserve prend au plus 45 % de la largeur : son zoom s'adapte (entre 0,62 et 0,82)
-const RESERVE_MIN = 0.62; const RESERVE_MAX = 0.82; const RESERVE_PART = 0.45;
+/** Taille du texte des blocs (la réserve garde un texte lisible : commun/reserve-blocs.js) */
+const POLICE = 14;
 
 export function creerEspace(div, { surChangement, dire, reserve: boite = RESERVE } = {}) {
   const B = window.Blockly;
@@ -168,7 +169,7 @@ export function creerEspace(div, { surChangement, dire, reserve: boite = RESERVE
       flyoutBackgroundColour: '#f3ead6', flyoutForegroundColour: '#2b2620', flyoutOpacity: 1,
       scrollbarColour: '#b07a48', insertionMarkerColour: '#2b2620', insertionMarkerOpacity: 0.3,
     },
-    fontStyle: { family: 'Nunito, "Segoe UI", system-ui, sans-serif', weight: 'bold', size: 14 },
+    fontStyle: { family: 'Nunito, "Segoe UI", system-ui, sans-serif', weight: 'bold', size: POLICE },
     startHats: true,
   });
   // En haut : une barre (astuce, Replier, − et +) ; dessous : Blockly
@@ -181,21 +182,9 @@ export function creerEspace(div, { surChangement, dire, reserve: boite = RESERVE
     move: { scrollbars: true, drag: true, wheel: true },
   });
   ws.ab = { selection: null, dire: dire || (() => {}) };
-  // La réserve garde sa taille quand on zoome sur le programme (sinon elle mangerait toute la place)
-  const reserve = ws.getFlyout();
-  let echelleReserve = RESERVE_MAX;
-  const ajusterReserve = () => {
-    if (!reserve) return;
-    const fw = reserve.getWorkspace();
-    const large = Math.max(1, ...fw.getTopBlocks(false).map((b) => b.getHeightWidth().width));
-    const voulu = Math.max(RESERVE_MIN, Math.min(RESERVE_MAX, (scene.clientWidth * RESERVE_PART - 30) / large));
-    if (Math.abs(voulu - echelleReserve) < 0.02) return;
-    echelleReserve = voulu;
-    remplirReserve();
-  };
-  // Les menus des blocs de la réserve ne s'ouvrent pas : toucher n'importe où sur un bloc le pose
-  const remplirReserve = () => { ws.updateToolbox(boite); }; // les menus de la réserve ne s'ouvrent pas (isClickableInFlyout) : toucher pose le bloc
-  if (reserve) { reserve.getFlyoutScale = () => echelleReserve; remplirReserve(); ajusterReserve(); }
+  // La réserve garde sa taille quand on zoome sur le programme, et reste lisible (commun/reserve-blocs.js).
+  // Ses menus ne s'ouvrent pas (isClickableInFlyout) : toucher n'importe où sur un bloc le pose.
+  const reserve = reserveLisible(ws, scene, boite, { police: POLICE });
   if (surChangement) {
     ws.addChangeListener((e) => {
       if (e.isUiEvent || e.type === B.Events.FINISHED_LOADING) return;
@@ -203,7 +192,7 @@ export function creerEspace(div, { surChangement, dire, reserve: boite = RESERVE
       surChangement(e);
     });
   }
-  new ResizeObserver(() => { ajusterReserve(); B.svgResize(ws); }).observe(scene);
+  new ResizeObserver(() => { reserve.ajuster(); B.svgResize(ws); }).observe(scene);
   toucherPourPoser(ws);
   boutons(ws, barre);
   return ws;

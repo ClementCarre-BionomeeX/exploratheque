@@ -4,6 +4,7 @@
 // Les tests (tests/blocs-laby.cjs, partie souris) vérifient ce que dit chaque explication :
 // main droite, main gauche, Pledge et Trémaux sortent de TOUS les labyrinthes parfaits essayés ; dans un labyrinthe
 // tressé avec le départ au milieu, la main droite tourne parfois en rond (une île), Pledge et Trémaux sortent.
+// A* (la vue d'en haut) sort de tous, toujours par le plus court chemin.
 
 import { programme } from '../ecrire.js';
 
@@ -34,6 +35,8 @@ export const XS = {
   compteur: (n) => bloc('s_compteur', { N: String(n) }),
   compteurZero: () => bloc('s_compteur_zero'),
   craie: (cote = 'devant') => bloc('s_craie', { COTE: cote }),
+  carte: () => bloc('s_carte'),
+  versSortie: () => bloc('s_vers_sortie'),
 };
 const X = XS;
 const PAS_FROMAGE = ['moi', 'pas-fromage'];
@@ -104,6 +107,11 @@ export const SOURIS = [
         ]),
       ]),
     ],
+  },
+  {
+    id: 'a-etoile', titre: '🗺️ A* : la vue d\'en haut',
+    explication: 'Cette fois, la souris regarde la carte de tout le labyrinthe, d\'en haut. Avec A* (l\'onde avec une boussole), elle trouve le plus court chemin jusqu\'au fromage, puis elle le suit, un pas à la fois. Aucun pas de trop, même dans un labyrinthe tressé : mais il fallait voir la carte !',
+    instructions: () => [X.carte(), X.tantQue(PAS_FROMAGE, [X.versSortie()])],
   },
   {
     id: 'tout-droit', titre: '➡️ Tout droit, et on verra',

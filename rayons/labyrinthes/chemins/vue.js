@@ -172,7 +172,7 @@ export function livreChemins(cfg) {
       app.lecteur = creerLecteur({ livre, montrer: (im) => app.montrer(im) });
       zone.append(app.etabli.el);
       // « 🐭 Écrire ma méthode en blocs » : l'atelier à blocs, mode Sortir (avec le programme de ce livre s'il en a un)
-      const prog = { 'main-sur-le-mur': 'main-droite', tremaux: 'tremaux' }[livre && livre.id];
+      const prog = { 'main-sur-le-mur': 'main-droite', tremaux: 'tremaux', 'a-etoile': 'a-etoile' }[livre && livre.id];
       const haut = app.etabli.el.querySelector('.etabli-haut');
       if (haut) {
         haut.append(el('a', {

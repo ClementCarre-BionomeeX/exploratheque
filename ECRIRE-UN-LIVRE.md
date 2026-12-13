@@ -38,6 +38,7 @@ export default {
   // Construit l'appli dans la page de droite. Renvoie un objet « app » que les actions reçoivent.
   monter(zone, livre) { … return app; },
   actions: { … },             // actions disponibles sur toutes les pages
+  appliLarge: true,           // (facultatif) l'appli prend plus de place en paysage : ateliers à blocs
   pages: [
     {
       chapitre: 'Comprendre',  // onglets en haut de la page de gauche

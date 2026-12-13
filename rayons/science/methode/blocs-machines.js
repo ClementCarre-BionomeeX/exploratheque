@@ -13,9 +13,11 @@
 //   - toucher un menu d'un bloc de la réserve pose le bloc, puis ouvre ce menu sur le bloc posé ;
 //   - les blocs posés sont toujours modifiables, l'espace ne défile pas tout seul quand on touche un bloc.
 // Les blocs sont des LIGNES avec des menus (pas de trous ronds) :
-//   « [le 1er nombre ▾] [✔ ▾] [est plus grand que ▾] [10 ▾] », « [✔ ▾] [les trois dés se suivent ▾] » ;
+//   « [le 1er nombre ▾] [✔ ▾] / [est plus grand que ▾] [10 ▾] », « [✔ ▾] / [les trois dés se suivent ▾] »
+//   (le « / » : la propriété est sur une 2e ligne du bloc, pour que la réserve reste lisible) ;
 //   et trois blocs en C pour combiner : TOUTES (ET), AU MOINS UNE (OU), SAUF SI.
 import { el } from '../../../commun/outils.js';
+import { reserveLisible, plancher } from '../../../commun/reserve-blocs.js';
 import { MONDES, ORDRE_MONDES, lire, versArbre, compiler, desaccord, echantillon } from './briques.js';
 
 const BASE = new URL('../../../vendor/blockly/', import.meta.url).href;
@@ -126,7 +128,11 @@ function blocLigne(B, monde, type) {
       ligne.appendField(new B.FieldDropdown(phrase ? [['✔ c\'est vrai :', '0'], ['✘ ce n\'est pas vrai que', '1']] : [['✔', '0'], ['✘ ne… pas', '1']], function quandNeg(v) {
         bloc.etat.neg = Number(v); setTimeout(() => rafraichir(bloc.getField('PROP')), 0); return v;
       }), 'NEG');
-      ligne.appendField(new B.FieldDropdown(function optionsProp() {
+      // la propriété et sa valeur vont sur une 2e ligne : en une seule, les blocs étaient si larges que la réserve
+      // devenait illisible à 1024 px (13/12) ; ça reste une ligne de menus, sans rien d'emboîté
+      const suite = bloc.appendDummyInput('SUITE');
+      bloc.setInputsInline(false);
+      suite.appendField(new B.FieldDropdown(function optionsProp() {
         const t = [];
         for (const pi of props) {
           const p = M.props[pi];
@@ -148,7 +154,7 @@ function blocLigne(B, monde, type) {
         }
         return v;
       }), 'PROP');
-      ligne.appendField(new B.FieldDropdown(function optionsVal() {
+      suite.appendField(new B.FieldDropdown(function optionsVal() {
         const p = M.props[bloc.etat.pi];
         return p.val && !depliee(p) ? p.val.map((o, k) => [o.t, String(k)]) : [['—', '0']];
       }), 'VAL');
@@ -315,8 +321,9 @@ export function reserveDe(monde, { eviter = null } = {}) {
 // =====================================================================
 export const ECHELLE = 1.05;
 const ECHELLE_MIN_AJUSTE = 0.7;
-const RESERVE_MIN = 0.5; const RESERVE_MAX = 0.8; const RESERVE_PART = 0.38;
-const LARGEUR_ETROITE = 560; const RESERVE_MAX_ETROIT = 0.55;
+const POLICE = 14; // taille du texte des blocs (la réserve garde un texte lisible : commun/reserve-blocs.js)
+// Écran étroit : la réserve est une rangée en haut, qui prend au plus RESERVE_PART de la hauteur
+const LARGEUR_ETROITE = 560; const RESERVE_MAX_ETROIT = 0.7; const RESERVE_PART = 0.38;
 
 export function creerEspace(div, monde, { surChangement, dire, eviter = null } = {}) {
   const B = window.Blockly;
@@ -327,7 +334,7 @@ export function creerEspace(div, monde, { surChangement, dire, eviter = null } =
       flyoutBackgroundColour: '#f3ead6', flyoutForegroundColour: '#2b2620', flyoutOpacity: 1,
       scrollbarColour: '#b07a48', insertionMarkerColour: '#2b2620', insertionMarkerOpacity: 0.3,
     },
-    fontStyle: { family: 'Nunito, "Segoe UI", system-ui, sans-serif', weight: 'bold', size: 14 },
+    fontStyle: { family: 'Nunito, "Segoe UI", system-ui, sans-serif', weight: 'bold', size: POLICE },
     startHats: true,
   });
   const barre = el('div', { class: 'mb-barre' });
@@ -343,21 +350,22 @@ export function creerEspace(div, monde, { surChangement, dire, eviter = null } =
     move: { scrollbars: true, drag: true, wheel: true }, maxInstances: { [MACHINE]: 1 },
   });
   ws.mb = { monde, selection: null, dire: dire || (() => {}) };
-  // La réserve garde sa taille quand on zoome, et prend au plus 45 % de la largeur
-  const reserve = ws.getFlyout();
-  let echelleReserve = etroit ? RESERVE_MAX_ETROIT : RESERVE_MAX;
-  const ajusterReserve = () => {
-    if (!reserve) return;
-    const fw = reserve.getWorkspace();
-    const tailles = fw.getTopBlocks(false).map((b) => b.getHeightWidth());
-    const voulu = etroit
-      ? Math.max(RESERVE_MIN, Math.min(RESERVE_MAX_ETROIT, (scene.clientHeight * RESERVE_PART - 30) / Math.max(1, ...tailles.map((t) => t.height))))
-      : Math.max(RESERVE_MIN, Math.min(RESERVE_MAX, (scene.clientWidth * RESERVE_PART - 30) / Math.max(1, ...tailles.map((t) => t.width))));
-    if (Math.abs(voulu - echelleReserve) < 0.02) return;
-    echelleReserve = voulu;
-    ws.updateToolbox(boite);
-  };
-  if (reserve) { reserve.getFlyoutScale = () => echelleReserve; ws.updateToolbox(boite); ajusterReserve(); }
+  // La réserve garde sa taille quand on zoome, et reste lisible (à côté : commun/reserve-blocs.js ;
+  // en rangée sur un écran étroit : au plus RESERVE_PART de la hauteur, jamais un texte trop petit)
+  let ajusterReserve;
+  if (etroit) {
+    const reserve = ws.getFlyout();
+    let echelleReserve = RESERVE_MAX_ETROIT;
+    ajusterReserve = () => {
+      if (!reserve) return;
+      const haut = Math.max(1, ...reserve.getWorkspace().getTopBlocks(false).map((b) => b.getHeightWidth().height));
+      const voulu = Math.max(plancher(POLICE), Math.min(RESERVE_MAX_ETROIT, (scene.clientHeight * RESERVE_PART - 30) / haut));
+      if (Math.abs(voulu - echelleReserve) < 0.02) return;
+      echelleReserve = voulu;
+      ws.updateToolbox(boite);
+    };
+    if (reserve) { reserve.getFlyoutScale = () => echelleReserve; ws.updateToolbox(boite); ajusterReserve(); }
+  } else ajusterReserve = reserveLisible(ws, scene, boite, { police: POLICE }).ajuster;
   if (surChangement) {
     ws.addChangeListener((e) => {
       if (e.isUiEvent || e.type === B.Events.FINISHED_LOADING) return;
