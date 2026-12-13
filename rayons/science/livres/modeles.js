@@ -579,7 +579,8 @@ export default {
         <li>Coller parfaitement aux mesures, ce n'est pas forcément bien (le serpent).</li>
         <li>Chaque modèle a ses <b>limites</b> (×2 sans nourriture, la carte sans collines, Bohr et l'hélium).</li>
         <li>Quand une expérience surprend, on change de modèle : c'est comme ça que la science avance.</li></ul></div>
-        <p>Et nos intuitions ? Elles aussi sont des modèles… souvent faux ! Voir <a href="livre.html?l=science/intuitions">Quand l'intuition se trompe</a>.</p>`,
+        <p>Et nos intuitions ? Elles aussi sont des modèles… souvent faux ! Voir <a href="livre.html?l=science/intuitions">Quand l'intuition se trompe</a>.</p>
+        <p>Un modèle faux peut-il être le bon choix ? Voir <a href="livre.html?l=science/vrai-ou-utile">Vrai ou utile ?</a> (la Terre plate, Newton et Einstein).</p>`,
       entree(app) { exemples(app); },
     },
   ],
