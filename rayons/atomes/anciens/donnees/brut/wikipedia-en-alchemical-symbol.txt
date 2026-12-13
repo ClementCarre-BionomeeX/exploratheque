@@ -1,0 +1,144 @@
+Source : Wikipédia (en), « Alchemical symbol », révision 1390162384 du 2026-12-07T22:09:25Z
+https://en.wikipedia.org/w/index.php?oldid=1390162384
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-13
+
+Alchemical symbols were used to denote chemical elements and compounds, as well as alchemical apparatus and processes, until the 18th century. Although notation was partly standardized, style and symbol varied between alchemists. Lüdy-Tenger published an inventory of 3,695 symbols and variants, and that was not exhaustive, omitting for example many of the symbols used by Isaac Newton. This page therefore lists only the most common symbols.
+
+
+== Three primes ==
+According to Paracelsus (1493–1541), the three primes or tria prima – of which material substances are immediately composed – are:
+
+Sulfur or soul, the principle of combustibility: 🜍 ()
+Mercury or spirit, the principle of fusibility and volatility: ☿ ()
+Salt or body, the principle of non-combustibility and non-volatility: 🜔 ()
+
+
+== Four basic elements ==
+
+Western alchemy makes use of the four classical elements.  The symbols used for these are:
+
+Air  🜁 ()
+Earth 🜃 ()
+Fire 🜂 ()
+Water 🜄 ()
+
+
+== Seven planetary metals ==
+
+The seven metals known since Classical times in Europe were associated with the seven classical planets; this figured heavily in alchemical symbolism. The exact correlation varied over time, and in early centuries bronze or electrum were sometimes found instead of mercury, or copper for Mars instead of iron; however, gold, silver, and lead had always been associated with the Sun, Moon, and Saturn.
+The associations below are attested from the 7th century and had stabilized by the 15th. They started breaking down with the discovery of antimony, bismuth, and zinc in the 16th century. Alchemists would typically call the metals by their planetary names, e.g. "Saturn" for lead, "Mars" for iron; compounds of tin, iron, and silver continued to be called "jovial", "martial", and "lunar"; or "of Jupiter", "of Mars", and "of the moon", through the 17th century. The tradition remains today with the name of the element mercury, where chemists decided the planetary name was preferable to common names like "quicksilver", and in a few archaic terms such as lunar caustic (silver nitrate) and saturnism (lead poisoning).
+
+Silver, corresponding with the Moon ☽ or ☾ ( or ) [also 🜛 in Newton]
+Gold, corresponding with the Sun ☉ 🜚 ☼ (  )
+Quicksilver, corresponding with Mercury ☿ ()
+Copper, corresponding with Venus ♀ ()
+Iron, corresponding with Mars ♂ ()
+Tin, corresponding with Jupiter ♃ ()
+Lead, corresponding with Saturn ♄ ()
+
+
+== Mundane elements and later metals ==
+
+Antimony ♁ () (in Newton), also 
+Arsenic 🜺 ()
+Bismuth ♆ () (in Newton), 🜘 () (in Bergman)
+Cobalt  (approximately 🜶) (in Bergman)
+Manganese  (in Bergman)
+Nickel  (in Bergman; previously used for regulus of sulfur)
+Oxygen  (in Lavoisier)
+Phlogiston  (in Bergman)
+Phosphorus  or 
+Platinum  or  (in Bergman et al.)
+Sulfur 🜍 () (in Newton)
+Zinc  (in Bergman)
+
+
+== Alchemical compounds ==
+
+The following symbols, among others, have been adopted into Unicode.
+
+Acid (incl. vinegar) 🜊 ()
+Sal ammoniac (ammonium chloride) 🜹 ()
+Aqua fortis (nitric acid) 🜅 (), A.F.
+Aqua regia (nitro-hydrochloric acid) 🜆 (), 🜇 (), A.R.
+Spirit of wine (concentrated ethanol; called aqua vitae or spiritus vini) 🜈 (), S.V. or 🜉 ()
+Amalgam (alloys of a metal and mercury) 🝛 () = a͞a͞a, ȧȧȧ (among other abbreviations).
+Cinnabar (mercury sulfide) 🜓 ()
+Vinegar (distilled) 🜋 () (in Newton)
+Niter 🜕 ()
+Vitriol (sulfates) 🜖 ()
+Black sulphur (residue from sublimation of sulfur) 🜏 ()
+
+
+== Alchemical processes ==
+
+The alchemical magnum opus was sometimes expressed as a series of chemical operations. In cases where these numbered twelve, each could be assigned one of the Zodiac signs as a form of cryptography.  The following example can be found in Pernety's Dictionnaire mytho-hermétique (1758):
+
+Calcination (Aries ) ♈︎
+Congelation (Taurus ) ♉︎
+Fixation (Gemini ) ♊︎ (Solidification)
+Solution (Cancer ) ♋︎
+Digestion (Leo ) ♌︎
+Distillation (Virgo ) ♍︎
+Sublimation (Libra ) ♎︎
+Separation (Scorpio ) ♏︎
+Ceration (Sagittarius ) ♐︎
+Fermentation (Capricorn ) ♑︎ (Putrefaction)
+Multiplication (Aquarius ) ♒︎
+Projection (Pisces ) ♓︎
+
+
+== Units ==
+Several symbols indicate units of time.
+
+Month 🝱 () or  or xXx
+Day-Night 🝰 ()
+Hour 🝮 ()
+
+
+== Unicode ==
+
+The Alchemical Symbols block was added to Unicode in 2010 as part of Unicode 6.0.
+
+
+== Gallery ==
+A list of symbols published in 1931:
+
+An 1888 reproduction of a Venetian list of medieval Greek alchemical symbols from about the year 1100 but circulating since about 300 and attributed to Zosimos of Panopolis. The list starts with 🜚 for gold and has early conventions that would later change: here ☿ is tin and ♃ electrum; ☾ is silver but ☽ is mercury. Many of the 'symbols' are simply abbreviations of the Greek word or phrase. View the files on Commons for the list of symbols.
+
+
+== See also ==
+Other symbols commonly used in alchemy and related esoteric traditions:
+
+Astronomical symbols – Symbols in astronomy
+Astrological symbols – Symbols denoting astrological concepts
+Planet symbols – Graphical symbols used in astrology and astronomyPages displaying short descriptions of redirect targets
+Suns in alchemy – Sun symbols have a variety of uses
+Circled dot (disambiguation)
+Monas Hieroglyphica – 1564 book by John Dee about an esoteric symbol
+Rub el Hizb – Islamic symbol in the shape of an octagram
+Wuxing (Chinese philosophy) – Chinese five elements
+Seal of Solomon – Signet ring attributed to the Israelite king Solomon
+Rosy Cross – Western esoteric symbol
+Eye of Providence – SymbolPages displaying short descriptions with no spaces
+Sigil – Magical symbol, as used by Hermetic theurgists
+Sigillum Dei – Seal of God, or Seal of Truth, according to John Dee
+
+
+== Footnotes ==
+
+
+== References ==
+
+
+=== Works cited ===
+Friedlander, Walter J. (1992). The Golden Wand of Medicine: A History of the Caduceus Symbol in Medicine. Contributions in Medical Studies, 35. New York: Greenwood Press. ISBN 0-313-28023-1.
+Holmyard, Eric J. (1957). Alchemy. Harmondsworth: Penguin Books. OCLC 2080637.
+Reutter de Rosemont, Louis (1931). Histoire de la pharmacie a travers les ages. Vol. II. Paris: J. Peyronnet. 4 plates after p. 260 and 2 plates after p. 268 – via Internet Archive.
+
+
+== External links ==
+ Media related to Alchemical symbols at Wikimedia Commons
+
+wikt:Appendix:Unicode/Alchemical Symbols
+Alchemical symbols in Unicode

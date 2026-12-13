@@ -74,6 +74,11 @@ function masseTexte(grammes) {
   return `${joli(grammes)} g`;
 }
 
+// Les éléments dont l'histoire commence avant les atomes : un lien vers « Les matériaux des Anciens »
+const ADRESSE_ANCIENS = 'livre.html?l=atomes/materiaux-anciens';
+const lienAnciens = (e) => (e.noteDecouverte || e.decouverte === 'Antiquité'
+  ? `<a href="${ADRESSE_ANCIENS}">📖 Lire « Les matériaux des Anciens » : ce qu'on savait avant de connaître les éléments</a>` : '');
+
 function annee(e) {
   if (e.decouverte === 'Antiquité') return 'connu depuis l\'Antiquité';
   return e.decouverte ? `en ${e.decouverte}` : null;
@@ -382,7 +387,7 @@ function construireFiche(zone, livre) {
       ligne('Origine du nom', e.origineNom ? echapper(e.origineNom) : inc(e)),
       ligne('Découvert', [e.decouvreur ? echapper(e.decouvreur) : null, /^connu/i.test(e.decouvreur || '') || (e.decouvreur && e.decouverte === 'Antiquité') ? null : annee(e)].filter(Boolean).join(', ') || inc(e)),
       e.recitDecouverte ? el('p', {}, e.recitDecouverte) : null,
-      e.noteDecouverte ? el('p', {}, e.noteDecouverte) : null, cartePhotos('recitDecouverte', e.z)),
+      e.noteDecouverte ? el('p', {}, e.noteDecouverte) : null, lienAnciens(e) ? el('p', { class: 'at-lien-anciens', html: lienAnciens(e) }) : null, cartePhotos('recitDecouverte', e.z)),
     carte('densite', '⚖️ Lourd ou léger ?', dens.racine),
     carte('conduction', '⚡ Conduit-il ?', barres(e), el('p', { html: texteElec(e) }), el('p', { html: texteChaleur(e) })),
     carte('badges', '🧲 Aimant, radioactivité, danger', badges(e)),
@@ -434,6 +439,7 @@ export default {
       chapitre: 'Qui suis-je', titre: 'Mon nom',
       texte: () => `<p>${E.origineNom ? echapper(E.origineNom) : `D'où vient mon nom ? ${inc(E)}.`}</p>
 <p>${/^connu/i.test(E.decouvreur || '') ? `Je suis ${echapper(E.decouvreur)}.` : E.decouvreur ? `Qui m'a découvert ? <b>${echapper(E.decouvreur)}</b>${E.decouverte && E.decouverte !== 'Antiquité' ? `, en <b>${E.decouverte}</b>` : ''}.${E.noteDecouverte ? ` ${E.noteDecouverte}` : ''}` : (annee(E) ? `On me connaît ${annee(E)}.` : '')}</p>
+${lienAnciens(E) ? `<p>${lienAnciens(E)}</p>` : ''}
 <button class="montre" data-action="viser" data-carte="nom">Montre-moi l'histoire</button>`,
       entree(app) { app.viser('nom'); },
     },

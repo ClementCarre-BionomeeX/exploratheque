@@ -12,5 +12,8 @@ export default {
       { id: 'duel', titre: 'Le duel des éléments', couleur: '#3a7fc0', resume: 'Un jeu de cartes : quel élément fond le plus chaud, pèse le plus lourd… Cartes à imprimer.' },
       { id: 'qui-suis-je', titre: 'Qui suis-je ?', couleur: '#2a5f90', resume: 'Devine l\'élément caché à partir d\'indices.' },
     ] },
+    { titre: '🏺 Avant les atomes', livres: [
+      { id: 'materiaux-anciens', titre: 'Les matériaux des Anciens', couleur: '#c0782e', icone: '🏺', resume: 'Bronze, chaux, alun, verre : ce qu\'on fabriquait avant de connaître les éléments, et pourquoi l\'aluminium a été plus cher que l\'or.' },
+    ] },
   ],
 };
