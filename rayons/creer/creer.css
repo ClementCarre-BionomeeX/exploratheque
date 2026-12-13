@@ -298,8 +298,9 @@ button.grand { min-height: 56px; font-size: 1.2em; }
 @page bd-portrait { size: A4 portrait; margin: 0; }
 @page bd-paysage { size: A4 landscape; margin: 0; }
 @media print {
-  body.livre { display: block; height: auto; overflow: visible; background: #fff; }
-  body.livre > *:not(#impression-bd) { display: none !important; }
+  /* seulement quand une BD a été préparée pour l'impression (sinon les autres livres du rayon s'imprimeraient vides) */
+  body.livre:has(> #impression-bd) { display: block; height: auto; overflow: visible; background: #fff; }
+  body.livre:has(> #impression-bd) > *:not(#impression-bd) { display: none !important; }
   #impression-bd { display: block; }
   .feuille-bd { break-after: page; page: bd-portrait; }
   .feuille-bd.paysage { page: bd-paysage; }
