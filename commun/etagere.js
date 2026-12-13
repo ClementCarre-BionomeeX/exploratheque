@@ -50,7 +50,7 @@ for (const rayon of rayons) {
       el('span', { class: 'bande haut' }),
       el('span', { class: 'titre-dos' }, livre.titre),
       el('span', { class: 'bande bas' }),
-      el('span', { class: 'lu', title: prog?.termine ? 'Livre lu jusqu\'au bout' : 'Livre commencé' }, marque));
+      el('span', { class: `lu${prog?.termine ? '' : ' commence'}`, title: prog?.termine ? 'Livre lu jusqu\'au bout' : 'Livre commencé' }, marque));
       dos.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') montrerFiche(dos, livre); });
       dos.addEventListener('pointerleave', cacherFiche);
       dos.addEventListener('focus', () => montrerFiche(dos, livre));
