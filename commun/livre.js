@@ -72,6 +72,7 @@ class Livre {
     this.btnAgrandir = el('button', { class: 'petit', title: 'Agrandir l\'appli', onclick: () => this.agrandir() }, '⤢ Agrandir');
     const barre = el('header', { class: 'barre-livre' },
       el('a', { class: 'retour bouton', href: d.retour || `./#${this.rayon}`, title: 'Revenir à la bibliothèque pour choisir une autre activité' }, '📚 Bibliothèque'),
+      window.Profils ? window.Profils.bouton('./') : null,
       el('h1', {}, titre, sousTitre ? el('small', {}, sousTitre) : null),
       this.btnAgrandir);
 

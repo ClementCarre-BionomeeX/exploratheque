@@ -3,6 +3,20 @@
 import { el } from './outils.js';
 import { toutesProgressions } from './progression.js';
 import { rayons } from '../rayons/catalogue.js';
+import { ouvrirQuiJoue } from './qui-joue.js';
+
+// Joueur actif (commun/profils.js) : bouton en haut, et écran « Qui joue ? » au premier lancement,
+// à chaque visite s'il y a plusieurs joueurs, ou avec ?joueur dans l'adresse (bouton des applis).
+{
+  const params = new URLSearchParams(location.search);
+  const bouton = window.Profils.bouton('./');
+  bouton.addEventListener('click', (e) => { e.preventDefault(); ouvrirQuiJoue(); });
+  document.querySelector('.entete-etagere')?.prepend(bouton);
+  if (params.has('joueur') || window.Profils.doitDemander()) {
+    ouvrirQuiJoue({ retour: params.get('retour') });
+    if (params.has('joueur')) history.replaceState(null, '', location.pathname + location.hash);
+  }
+}
 
 const meuble = document.getElementById('meuble');
 const progressions = toutesProgressions();
