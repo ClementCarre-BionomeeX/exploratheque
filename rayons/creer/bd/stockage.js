@@ -39,8 +39,10 @@ async function operation(magasin, mode, faire) {
 }
 
 export const lire = (magasin, cle) => operation(magasin, 'readonly', (s, m) => (s ? s.get(cle) : m.get(cle)));
-export const ecrire = (magasin, cle, valeur) => operation(magasin, 'readwrite', (s, m) => (s ? s.put(valeur, cle) : m.set(cle, valeur)));
-export const effacer = (magasin, cle) => operation(magasin, 'readwrite', (s, m) => (s ? s.delete(cle) : m.delete(cle)));
+// « exploratheque-modif » : prévient la synchronisation (commun/synchro.js) qu'une BD a changé
+const prevenir = (r) => { window.dispatchEvent(new Event('exploratheque-modif')); return r; };
+export const ecrire = (magasin, cle, valeur) => operation(magasin, 'readwrite', (s, m) => (s ? s.put(valeur, cle) : m.set(cle, valeur))).then(prevenir);
+export const effacer = (magasin, cle) => operation(magasin, 'readwrite', (s, m) => (s ? s.delete(cle) : m.delete(cle))).then(prevenir);
 export const tout = (magasin) => operation(magasin, 'readonly', (s, m) => (s ? s.getAll() : [...m.values()]));
 
 /** Les BD, la plus récemment modifiée en premier */

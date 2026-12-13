@@ -10,15 +10,22 @@
 //   exploratheque.profils      liste des joueurs [{ id, nom, avatar, couleur, anciennesBases? }]
 //   exploratheque.profil.actif dernier joueur choisi sur l'appareil
 //   exploratheque.profil.vu    « 1 » une fois l'écran « Qui joue ? » passé
+//   exploratheque.profil.tombes        { "profil/<id>": date } joueurs supprimés (pour la synchronisation)
+//   exploratheque.profil.synchro       clé GitHub et dossier de la famille (commun/synchro.js), sur CET appareil seulement
+//   exploratheque.profil.synchro.etat  { ok, quand, erreur } dernière synchronisation (✓ / ⚠ sur le bouton joueur)
 // Pour chaque joueur, « joueur:<id>:@dates » = { cle: date de dernière modification (ms) }.
 // Dans l'onglet (sessionStorage) : exploratheque.profil.actif = joueur choisi pour cette visite.
 //
 // window.Profils : liste(), actif(), choisir(id), doitDemander(), creer(infos), modifier(id, infos),
-//   prefixe(id), nomBase(profil, nom), bouton(adresseEtagere), brut (accès sans préfixe), CLES.
+//   prefixe(id), nomBase(profil, nom), bouton(adresseEtagere), marqueSynchro(bouton), brut (accès sans préfixe), CLES.
+// Chaque joueur de la liste porte « maj » (date de création ou de dernier changement de nom, avatar ou couleur).
 (function () {
   'use strict';
   if (window.Profils) return;
-  const CLES = { liste: 'exploratheque.profils', actif: 'exploratheque.profil.actif', vu: 'exploratheque.profil.vu' };
+  const CLES = {
+    liste: 'exploratheque.profils', actif: 'exploratheque.profil.actif', vu: 'exploratheque.profil.vu',
+    tombes: 'exploratheque.profil.tombes', synchro: 'exploratheque.profil.synchro', etatSynchro: 'exploratheque.profil.synchro.etat',
+  };
   const globale = (k) => String(k).startsWith('exploratheque.profil');
   // Clés d'avant les profils, rangées dans « Joueur 1 » la première fois (on ne touche pas aux autres sites du même domaine).
   const ANCIENNES = [/^exploratheque\./, /^lire-graphique-/, /^vivant-/, /^lego-atomes$/, /^mol-builder$/, /^jeux-chimie$/, /^cours-/, /^tuto-/];
@@ -118,6 +125,7 @@
     nom.className = 'profil-nom';
     nom.textContent = p.nom;
     a.append(rond, nom);
+    marqueSynchro(a);
     const viser = () => { a.href = `${adresseEtagere}?joueur&retour=${encodeURIComponent(location.pathname + location.search + location.hash)}`; };
     viser();
     a.addEventListener('pointerdown', viser);
@@ -126,8 +134,24 @@
     return a;
   }
 
+  // ✓ / ⚠ discret sur le bouton quand l'appareil est branché sur le dossier de la famille (rien sinon)
+  function marqueSynchro(a) {
+    a.querySelector('.profil-synchro')?.remove();
+    if (!brut.get(CLES.synchro)) return;
+    let e = null;
+    try { e = JSON.parse(brut.get(CLES.etatSynchro)); } catch (x) { /* rien */ }
+    const m = document.createElement('span');
+    m.className = 'profil-synchro';
+    const ok = !e || e.ok;
+    m.textContent = ok ? '✓' : '⚠';
+    m.title = !e ? 'Branché sur le dossier de la famille' : e.ok ? `Synchronisé (${new Date(e.quand).toLocaleString('fr-FR')})` : `Pas synchronisé : ${e.erreur}`;
+    m.setAttribute('aria-label', m.title);
+    m.style.cssText = `font-size:.8em;font-weight:900;margin-left:.1em;color:${ok ? '#2e8b57' : '#d07a00'}`;
+    a.append(m);
+  }
+
   window.Profils = {
-    CLES, AVATARS, COULEURS, brut, prefixe, nomBase, bouton,
+    CLES, AVATARS, COULEURS, brut, prefixe, nomBase, bouton, marqueSynchro,
     idb: origIdb,
     liste: lireListe,
     ecrireListe,
@@ -136,12 +160,12 @@
     /** Faut-il montrer « Qui joue ? » ? Au premier lancement, puis à chaque visite s'il y a plusieurs joueurs. */
     doitDemander() { return !brut.session(CLES.actif) && (lireListe().length > 1 || !brut.get(CLES.vu)); },
     creer(infos) {
-      const p = { id: nouvelId(), nom: String(infos.nom || 'Joueur').slice(0, 30), avatar: infos.avatar || AVATARS[0], couleur: infos.couleur || COULEURS[0] };
+      const p = { id: nouvelId(), nom: String(infos.nom || 'Joueur').slice(0, 30), avatar: infos.avatar || AVATARS[0], couleur: infos.couleur || COULEURS[0], maj: Date.now() };
       ecrireListe([...lireListe(), p]);
       return p;
     },
     modifier(id, infos) {
-      ecrireListe(lireListe().map((p) => (p.id === id ? { ...p, ...infos, id } : p)));
+      ecrireListe(lireListe().map((p) => (p.id === id ? { ...p, ...infos, id, maj: Date.now() } : p)));
     },
   };
 })();
