@@ -5,6 +5,8 @@
 import { monterAtelier, MODES } from '../methode/atelier-ui.js';
 import { BIBLIOTHEQUE, parMonde, SCORE } from '../methode/atelier-regles.js';
 import { MONDES, ORDRE_MONDES, NIVEAUX_ATELIER, lire, decoder } from '../methode/briques.js';
+import { machineWason } from '../methode/labo.js';
+import { LIVRES_LIES } from '../methode/labo-ui.js';
 
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
 const NB = BIBLIOTHEQUE.length;
@@ -43,13 +45,15 @@ function tableauHonneur(livre) {
   const listeRecs = Object.entries(recs).map(([cle, r]) => { const [m, n] = cle.split('-'); return `<li>${MONDES[m].icone} ${MONDES[m].nom} ${NIVEAUX_ATELIER[n - 1].icone} : <b>${r.score}</b> points (${r.tests} test${r.tests > 1 ? 's' : ''}, ${r.chercheNon} 🎯)</li>`; }).join('');
   const jours = Object.values(livre.lire('jour', {})).filter((x) => x.trouve).length;
   const machines = livre.lire('machines', []).length;
+  const labo = Object.values(livre.lire('laboRecords', {}));
   const total = Object.values(ets).filter((x) => x.trouve).length;
   const prouvees = Object.values(ets).filter((x) => x.prouvee).length;
   return `
     <p>Machines de la bibliothèque trouvées : <b>${total}</b> sur ${NB}, dont <b>${prouvees}</b> prouvées ⭐⭐.</p>
     <table class="at-honneur"><thead><tr><th>Monde</th>${NIVEAUX_ATELIER.map((n) => `<th>${n.icone}<br><small>${n.nom}</small></th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table>
     <p>🏆 Records du défi : ${listeRecs ? `</p><ul>${listeRecs}</ul>` : 'pas encore de record.</p>'}
-    <p>📅 Machines du jour trouvées : <b>${jours}</b> · 🛠 Machines fabriquées et gardées : <b>${machines}</b></p>`;
+    <p>📅 Machines du jour trouvées : <b>${jours}</b> · 🛠 Machines fabriquées et gardées : <b>${machines}</b></p>
+    <p>🔬 Mode scientifique : <b>${labo.filter((x) => x.solide).length}</b> modèle${labo.filter((x) => x.solide).length > 1 ? 's' : ''} utile${labo.filter((x) => x.solide).length > 1 ? 's' : ''}, dont <b>${labo.filter((x) => x.simple).length}</b> 🏅 le plus simple.</p>`;
 }
 
 export default {
@@ -66,6 +70,12 @@ export default {
       const page = this.pages.findIndex((p) => p.id === 'deux');
       history.replaceState(null, '', `${location.pathname}${location.search}#p${page + 1}`);
     }
+    // « …#sci=wason » (depuis « La machine mystère ») : la machine 2-4-6 en mode scientifique, sur sa page
+    if (location.hash === '#sci=wason') {
+      app.choisirMode('science', { machine: machineWason() });
+      const page = this.pages.findIndex((p) => p.id === 'science');
+      history.replaceState(null, '', `${location.pathname}${location.search}#p${page + 1}`);
+    }
     return app;
   },
 
@@ -75,7 +85,7 @@ export default {
       titre: 'Bienvenue dans l\'atelier',
       texte: `
         <p>Tu as aimé <a href="livre.html?l=science/boite-noire">la machine mystère</a> ? Ici, il y en a <b>${NB}</b>, rangées du plus facile au plus dur, dans <b>cinq mondes</b> : nombres, formes et couleurs, mots, cartes à jouer et dés. Et quand tu les auras toutes trouvées, l'ordinateur sait en <b>inventer</b> sans fin.</p>
-        <p>En haut de l'appli, six façons de jouer :</p>
+        <p>En haut de l'appli, sept façons de jouer :</p>
         <ul>${MODES.map((m) => `<li>${m.icone} <b>${m.nom}</b></li>`).join('')}</ul>
         <p>Toutes marchent pareil : la machine cache une règle, tu fais des essais, et tu cherches la règle. Commence par une machine facile :</p>
         <button class="montre" data-action="premiere">Montre-moi une machine 🌱 facile</button>
@@ -262,6 +272,29 @@ export default {
       },
     },
     {
+      id: 'science',
+      ...pageMode('science', 'Le mode scientifique', `
+        <p>Dans le mode 🔬 <b>scientifique</b>, pas de liste d'idées, pas d'indice : comme un vrai chercheur, tu es seul face à la machine.</p>
+        <ol>
+          <li><b>Expérimente</b> : chaque essai s'écrit dans ton 📓 carnet de laboratoire. Ajoute des notes ✏, marque les essais 😮 surprenants, range-les.</li>
+          <li><b>Propose une ${mot('hypothèse', 'Une idée qu\'on propose et qu\'on va mettre à l\'épreuve. Elle peut être vraie ou fausse.')}</b> : écris ta règle avec les blocs. C'est ton ${mot('modèle', 'Une façon simple de décrire comment marche quelque chose, pour pouvoir PRÉDIRE ce qui va se passer.')}.</li>
+          <li><b>Mets-la à l'épreuve</b> : la machine ne te dira jamais « c'est la bonne règle » (un modèle n'est jamais « vrai » : il est plus ou moins <b>utile</b>). Elle te pose de <b>nouvelles questions</b> (des essais que tu n'as jamais faits) : prédis sa réponse, puis regarde.</li>
+          <li><b>Le ${mot('contre-exemple', 'Un essai où ton modèle et la machine ne disent pas la même chose. Un seul suffit pour montrer qu\'un modèle est faux.')}</b> : ton modèle a prédit OUI et la machine dit NON ? Il n'a pas su prédire ce cas : il doit changer. Tu l'améliores : version 2, version 3… Changer d'avis devant un fait nouveau, c'est exactement ce que font les scientifiques.</li>
+          <li><b>Utile pour l'instant</b> : un modèle qui prédit toutes les nouvelles questions est « utile pour l'instant ». Jamais « vrai » ni « prouvé » : une question nouvelle peut toujours le mettre en défaut.</li>
+          <li><b>Plus utile, plus simple</b> : un modèle est <b>plus utile</b> s'il prédit plus de cas. Et si deux modèles écrits différemment prédisent les mêmes cas, on garde le <b>plus simple</b>, celui qui a le moins de blocs : c'est le ${mot('rasoir d\'Ockham', 'Une vieille règle des savants (Guillaume d\'Ockham, au Moyen Âge) : entre deux explications qui prédisent aussi bien, on garde la plus simple.')}.</li>
+        </ol>
+        <button class="montre" data-action="wason">Montre-moi la machine 2 – 4 – 6 en mode scientifique</button>
+        <div class="encadre defi">À toi : obtiens un modèle utile pour toutes les questions <b>et</b> le plus simple 🏅, dans le monde que tu veux.</div>
+        <div data-quand="tombe" class="cache encadre">Ton modèle n'a pas su prédire un cas ? Bonne nouvelle : tu viens d'apprendre quelque chose que tu ne savais pas. Regarde le contre-exemple dans ton carnet, et fais une nouvelle version.</div>
+        <div data-quand="gagne-science" class="cache encadre retiens">Modèle utile et le plus simple : bravo, chercheur !</div>
+        <div class="encadre">${LIVRES_LIES}</div>`, {
+        quand: {
+          solide(d, livre) { if (d.simple) { livre.reussir('defi-science'); livre.signaler('gagne-science'); } },
+        },
+        actions: { wason(app) { app.choisirMode('science', { machine: machineWason() }); } },
+      }),
+    },
+    {
       chapitre: 'À retenir',
       titre: 'Le tableau d\'honneur',
       texte: (livre) => `
@@ -270,7 +303,8 @@ export default {
           <ul>
             <li>On ne trouve pas une règle en confirmant son idée, mais en essayant de la <b>tuer</b> : cherche le NON 🎯.</li>
             <li>Une idée qui survit à des tests dangereux devient solide. Une idée qui n'a jamais couru de risque ne vaut pas grand-chose.</li>
-            <li>Deux phrases différentes peuvent dire la même règle : ce qui compte, c'est ce qu'elles répondent à chaque essai.</li>
+            <li>Deux phrases différentes peuvent dire la même règle : ce qui compte, c'est ce qu'elles répondent à chaque essai. Entre deux modèles qui répondent pareil, on préfère le plus simple.</li>
+            <li>Un modèle n'est jamais « vrai » : il est plus ou moins <b>utile</b>. Celui qui prédit toutes les questions est « utile pour l'instant » ; une question nouvelle peut toujours le mettre en défaut, et c'est comme ça qu'on l'améliore.</li>
             <li>Un seul ${mot('contre-exemple', 'Un essai où l\'idée et la réalité ne sont pas d\'accord.')} suffit pour montrer qu'une règle est fausse ; mille exemples qui marchent ne prouvent pas qu'elle est vraie (sauf si on a essayé <b>tous</b> les cas, comme l'appli avec les 216 lancers de trois dés).</li>
           </ul>
         </div>`,

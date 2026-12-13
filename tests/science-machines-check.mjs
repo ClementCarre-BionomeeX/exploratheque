@@ -174,6 +174,105 @@ for (const e of BIB) {
   vrai('blocs : un arbre beaucoup trop profond est refusé au décodage', B.decoder(B.coder({ regle: { m: 'nombres', a: { t: 'et', e: [profond] } }, exemple: [2, 4, 1] })) === null);
 }
 
+// ---------- 8. Le mode scientifique (labo.js) : un modèle jugé par l'expérience, jamais par son texte ----------
+{
+  const LB = await imp('rayons/science/methode/labo.js');
+  const { hasardGraine } = await imp('commun/outils.js');
+  const regleL = (m, t) => B.lire(m, t);
+  const arbreL = (m, t) => B.versArbre(B.lire(m, t));
+  const L1 = (m, t) => ({ t: 'l', l: B.lire(m, t).l[0] });
+  const echoue = (qs) => qs.findIndex((q) => q.modele !== q.oui);
+  // la taille d'un modèle = le nombre de blocs dans la machine
+  vrai('taille : une condition = 1 bloc', LB.tailleModele(regleL('nombres', 'chaque pair')) === 1);
+  vrai('taille : 2 conditions + un SAUF SI = 3 blocs', LB.tailleModele(regleL('nombres', 'tout monte sauf chaque pair')) === 3);
+  vrai('taille : un C vide ne compte pas', LB.tailleModele({ m: 'nombres', a: { t: 'et', e: [L1('nombres', 'e1 pair'), { t: 'ou', e: [] }] } }) === 1);
+  vrai('taille : machine vide = 0', LB.tailleModele({ m: 'nombres', a: { t: 'et', e: [] } }) === 0);
+
+  // (a) un modèle ÉQUIVALENT mais écrit autrement est accepté : n-pairs « chaque nombre est pair » ⇔ « aucun nombre n'est impair »
+  const pairs = LB.machineParId('n-pairs');
+  const autrement = { m: 'nombres', a: { t: 'et', e: [L1('nombres', 'chaque !impair')] } };
+  const fA = B.compiler(autrement);
+  vrai('équivalent : le texte est différent', B.texteRegle(autrement) !== pairs.texte);
+  vrai('équivalent : d\'accord avec le carnet', LB.contreditCarnet(pairs, fA, [{ t: [1, 2, 4], oui: false }]) === null);
+  vrai('équivalent : d\'accord sur tous les cas', LB.equivalent(pairs, fA));
+  for (let g = 1; g <= 5; g++) {
+    const qs = LB.poserQuestions(pairs, fA, [pairs.exemple], hasardGraine(g));
+    vrai(`équivalent : résiste aux ${LB.NB_QUESTIONS} questions (graine ${g})`, qs.length === LB.NB_QUESTIONS && echoue(qs) < 0);
+    vrai(`équivalent : des questions OUI et NON (graine ${g})`, qs.some((q) => q.oui) && qs.some((q) => !q.oui));
+  }
+  // un autre équivalent : « au moins un nombre est égal à 7 » ⇔ SAUF SI [chaque nombre ✘ égal à 7]
+  const sept = LB.machineParId('n-sept');
+  const sauf = { m: 'nombres', a: { t: 'et', e: [{ t: 'sauf', e: [L1('nombres', 'chaque !egal:7')] }] } };
+  vrai('équivalent (SAUF SI) : accepté', LB.equivalent(sept, B.compiler(sauf)));
+  vrai('simplicité : SAUF SI [une condition] = 2 blocs, plus que la machine (1)', LB.tailleModele(sauf) === 2 && LB.tailleReference(sept) === 1);
+
+  // (b) une règle FAUSSE reçoit un contre-exemple : une question où le modèle se trompe, parmi les trois premières
+  const faux = B.compiler(regleL('nombres', 'un egal:8'));
+  for (let g = 1; g <= 5; g++) {
+    const qs = LB.poserQuestions(sept, faux, [sept.exemple], hasardGraine(g));
+    const k = echoue(qs);
+    vrai(`fausse : un contre-exemple parmi les 3 premières questions (graine ${g}, ${k})`, k >= 0 && k < 3);
+    vrai(`fausse : les questions sont des essais nouveaux et valables (graine ${g})`, qs.every((q) => B.MONDES.nombres.valable(q.t) && !LB.memeEssai(q.t, sept.exemple)) && new Set(qs.map((q) => JSON.stringify(q.t))).size === qs.length);
+  }
+  // contredit par le carnet : le contre-exemple est un essai de l'enfant
+  const monte = LB.machineParId('n-monte');
+  const c = LB.contreditCarnet(monte, B.compiler(regleL('nombres', 'chaque pair')), [{ t: [10, 12, 14], oui: true }, { t: [1, 2, 3], oui: true }]);
+  vrai('carnet : « chaque pair » est contredit par l\'essai n° 2 (1 – 2 – 3)', c && c.i === 2 && c.oui === true && c.modele === false);
+  vrai('carnet : l\'exemple de départ compte (n° 0)', LB.contreditCarnet(monte, B.compiler(regleL('nombres', 'chaque impair')), []).i === 0);
+
+  // (c) simplification : un modèle juste mais trop gros, puis le plus simple
+  const gros = { m: 'nombres', a: { t: 'et', e: [L1('nombres', 'chaque pair'), L1('nombres', 'chaque !impair')] } };
+  vrai('simplification : le gros modèle est juste', LB.equivalent(pairs, B.compiler(gros)));
+  vrai('simplification : 2 blocs > 1 (le plus simple connu)', LB.tailleModele(gros) === 2 && LB.tailleReference(pairs) === 1);
+  vrai('simplification : la version simple a la taille de référence', LB.tailleModele(autrement) <= LB.tailleReference(pairs));
+  vrai('même modèle : reconnu au blocs vides près', LB.memeModele(arbreL('nombres', 'chaque pair'), { m: 'nombres', a: { t: 'et', e: [L1('nombres', 'chaque pair'), { t: 'sauf', e: [] }] } }));
+
+  // (d) « nouvelles questions » : un modèle SUR-AJUSTÉ (d'accord avec tout le carnet) tombe, puis un modèle révisé passe
+  const carnet = [{ t: [10, 12, 14], oui: true }, { t: [6, 4, 2], oui: false }];
+  const colle = B.compiler(regleL('nombres', 'tout pas:2'));
+  vrai('sur-ajusté : d\'accord avec tout le carnet', LB.contreditCarnet(monte, colle, carnet) === null);
+  const deja = LB.carnetComplet(monte, carnet).map((e) => e.t);
+  for (let g = 1; g <= 5; g++) {
+    const qs = LB.poserQuestions(monte, colle, deja, hasardGraine(g));
+    vrai(`sur-ajusté : les nouvelles questions le cassent (graine ${g})`, echoue(qs) >= 0);
+    const revise = B.compiler(regleL('nombres', 'tout monte'));
+    const qs2 = LB.poserQuestions(monte, revise, [...deja, ...qs.map((q) => q.t)], hasardGraine(g + 10));
+    vrai(`révisé : « tout monte » passe toutes les questions (graine ${g})`, echoue(qs2) < 0 && LB.contreditCarnet(monte, revise, [...carnet, ...qs.map((q) => ({ t: q.t, oui: q.oui }))]) === null);
+  }
+  // un modèle presque juste (« les trois nombres montent ET sont plus petits que 100 ») : seules de nouvelles sortes d'essais (grands nombres) le cassent
+  const presque = B.compiler(regleL('nombres', 'tout monte et chaque inf:100'));
+  const qsP = LB.poserQuestions(monte, presque, deja, hasardGraine(3));
+  const kP = echoue(qsP);
+  vrai(`presque juste : cassé par un essai avec un grand nombre (${kP >= 0 ? JSON.stringify(qsP[kP].t) : '-'})`, kP >= 0 && qsP[kP].t.some((x) => x >= 100));
+
+  // (e) les cinq mondes, bibliothèque et machines inventées : questions valables, nouvelles, justes pour la machine elle-même
+  for (const m of B.ORDRE_MONDES) {
+    const machines = [LB.machineParId(A.parMonde(m)[4].id), LB.machineParId(`gen-${m}-2-4242`)];
+    for (const x of machines) {
+      vrai(`${m} / ${x.id} : retrouvée par son identifiant`, !!x && x.monde === m);
+      const qs = LB.poserQuestions(x, x.f, [x.exemple], hasardGraine(9));
+      vrai(`${m} / ${x.id} : ${LB.NB_QUESTIONS} questions valables et nouvelles`, qs.length === LB.NB_QUESTIONS && qs.every((q) => B.MONDES[m].valable(q.t) && !LB.memeEssai(q.t, x.exemple)));
+      vrai(`${m} / ${x.id} : le vrai modèle résiste`, echoue(qs) < 0);
+      const k = echoue(LB.poserQuestions(x, (t) => !x.f(t), [x.exemple], hasardGraine(9)));
+      vrai(`${m} / ${x.id} : le modèle contraire tombe dès les premières questions`, k >= 0 && k < 3);
+      const rival = x.regles[x.idees.find((id) => id !== 'regle')].f;
+      vrai(`${m} / ${x.id} : une idée rivale tombe`, echoue(LB.poserQuestions(x, rival, [x.exemple], hasardGraine(2))) >= 0);
+    }
+  }
+  // retrouver une machine pour reprendre une séance : bibliothèque, inventée, du jour, fabriquée, Wason
+  const fab = B.coder({ regle: arbreL('mots', 'lder lettre:a'), exemple: 'panda', nom: 'Piège' });
+  for (const id of ['n-monte', 'gen-des-3-99', 'jour-2026-12-13', `fab-${fab}`, 'wason']) {
+    const x = LB.machineParId(id);
+    vrai(`machineParId(${id.slice(0, 20)})`, !!x && x.id === id && x.f(x.exemple));
+  }
+  vrai('machineParId : inconnue → null', LB.machineParId('nimportequoi') === null && LB.machineParId('fab-abime') === null);
+  const w = LB.machineWason();
+  vrai('Wason : 2 – 4 – 6 → OUI, 6 – 4 – 2 → NON, 1 – 2 – 3 → OUI', w.f([2, 4, 6]) && !w.f([6, 4, 2]) && w.f([1, 2, 3]) && LB.tailleReference(w) === 1);
+  // bilan : pas une note
+  const bl = LB.bilanLabo({ essais: [{ t: [1, 2, 3], oui: true }, { t: [3, 2, 1], oui: false, q: true }], versions: [{ taille: 2, issue: 'question' }, { taille: 1, issue: 'solide', simple: true }] });
+  vrai('bilan : essais, questions, versions, taille', bl.essais === 1 && bl.questions === 1 && bl.versions === 2 && bl.taille === 1 && bl.solide && bl.simple && !('note' in bl));
+}
+
 // répartition (pour le rapport)
 console.log('Règles par monde et niveau (🌱 🌿 🌶️ 🔥) :');
 for (const m of B.ORDRE_MONDES) console.log(`  ${m.padEnd(8)} ${repartition[m].join(' / ')}  = ${repartition[m].reduce((a, b) => a + b)}`);

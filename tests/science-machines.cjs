@@ -4,7 +4,9 @@
 // Puis des parcours précis : jouer une machine au hasard jusqu'à la prouver ; construire une règle avec les BLOCS
 // (vrai glisser depuis la réserve, toucher pour poser, vrai clic sur un menu, règle juste ⭐⭐, fausse → contre-exemple) ;
 // le défi ; fabriquer une machine, la partager par son code et la résoudre depuis le lien (règle cachée, puis dévoilée).
-// Et « La machine mystère » garde son lien vers l'atelier.
+// Le mode scientifique 🔬 : carnet (notes, 😮, tri), modèle en blocs (vrais gestes), modèle sur-ajusté cassé par les
+// nouvelles questions puis révisé, modèle équivalent écrit autrement, simplification, questions bonus, reprise, bascule guidé ⇄ scientifique.
+// Et « La machine mystère » garde son lien vers l'atelier (et vers le mode scientifique).
 // usage : node tests/science-machines.cjs http://127.0.0.1:8824 [largeur hauteur] [dossier-captures]
 const { chromium } = require('playwright');
 const A_EVITER = ['Supprimer', 'Copier', 'J\'abandonne', 'Recommencer'];
@@ -17,6 +19,7 @@ async function ouvrir(p, url) {
 // Les éditeurs de blocs : celui du panneau (app.editeurNommer) et celui de la fabrique (app.fab.editeur → alias app.editeurFabrique)
 const ED = 'editeurNommer';
 const FE = 'editeurFabrique';
+const LE = 'editeurLabo';
 async function attendreBlocs(p, ed) {
   await p.waitForFunction((x) => window.livre.app[x] && window.livre.app[x].ws(), ed);
   await p.waitForTimeout(200);
@@ -284,10 +287,139 @@ async function parcours(b, base, e = []) {
   await p.click('.mt-abandon');
   if (!/dernière lettre est un A/i.test(await p.textContent('.mt-verdict'))) e.push('abandon : la règle n\'est pas montrée');
 
+  // --- 7. le mode scientifique 🔬 ---
+  await p.click('.at-onglets button[data-mode=science]');
+  if (await p.evaluate(() => document.querySelector('.at-labo').classList.contains('cache') || !document.querySelector('.at-panneau').classList.contains('cache'))) e.push('labo : le labo n\'est pas affiché à la place du panneau guidé');
+  const charger = (id) => p.evaluate(async (x) => { const L = await import('./rayons/science/methode/labo.js'); window.livre.app.labo.charger(L.machineParId(x)); }, id);
+  const poserModele = (t, m = 'nombres') => p.evaluate(async ([x, mm]) => { const B = await import('./rayons/science/methode/briques.js'); window.livre.app.labo.editeur.poser(B.versArbre(B.lire(mm, x))); }, [t, m]);
+  const repondreTout = async (commeLeModele = true) => { for (let k = 0; k < 6; k++) { const q = await p.evaluate(() => window.livre.app.labo.questionEnCours()); if (!q) break; await p.click((commeLeModele ? q.modele : q.oui) ? '.lb-predit-oui' : '.lb-predit-non'); await p.waitForTimeout(40); } };
+  const texteLabo = () => p.evaluate(() => document.querySelector('.at-labo').innerText);
+  await charger('n-monte');
+  await attendreBlocs(p, LE);
+  // pas d'indice : ni liste d'idées, ni aides de vocabulaire, ni règle écrite, ni la règle dans la réserve ; la machine 🤖 est vide
+  const indice = await p.evaluate(() => {
+    const a = window.livre.app; const z = document.querySelector('.at-labo');
+    const ws = a.labo.editeur.ws();
+    return { liste: !!z.querySelector('.mt-liste-idees, .mt-idee, .mt-aide'), texte: z.innerText.includes(a.labo.machine.texte), reserve: ws.getFlyout().getWorkspace().getTopBlocks(false).length, vide: !a.labo.editeur.valide() };
+  });
+  if (indice.liste || indice.texte) e.push(`labo : un indice est visible (${JSON.stringify(indice)})`);
+  if (indice.reserve > 5 || !indice.vide) e.push(`labo : la réserve n'est pas neutre ou la machine n'est pas vide (${JSON.stringify(indice)})`);
+  const reserveSouffle = await p.evaluate(async () => {
+    const B = await import('./rayons/science/methode/briques.js'); const a = window.livre.app; const ws = a.labo.editeur.ws();
+    const L = await import('./rayons/science/methode/blocs-machines.js');
+    return L.reserveDe('nombres', { eviter: a.labo.machine.f }).contents.filter((x) => x.kind === 'block' && x.type.startsWith('mm_nombres')).some((x) => {
+      const si = x.fields.SUJET !== undefined ? Number(x.fields.SUJET) : B.MONDES.nombres.sujets.findIndex((s) => s.type === 'tout');
+      const [pi, vd] = String(x.fields.PROP).split(':').map(Number);
+      return !B.desaccord(B.essaisDe('nombres'), a.labo.machine.f, B.compiler({ m: 'nombres', l: [[si, 0, pi, vd || 0]], c: [] }));
+    });
+  });
+  if (reserveSouffle) e.push('labo : un bloc de la réserve est la règle de la machine');
+  // des essais, comme un enfant
+  for (const t of [[10, 12, 14], [6, 4, 2]]) {
+    const c = await p.$$('.at-labo .mt-champ');
+    for (const [i, v] of t.entries()) await c[i].fill(String(v));
+    await p.click('.lb-tester');
+  }
+  // le carnet : une note, un essai surprenant, le tri
+  await p.click('.lb-essais li[data-essai="1"] .lb-btn-note');
+  await p.fill('.lb-champ-note', 'ça monte de 2 en 2');
+  await p.press('.lb-champ-note', 'Enter');
+  if (!/ça monte de 2 en 2/.test(await p.textContent('.lb-essais li[data-essai="1"]'))) e.push('carnet : la note n\'est pas écrite');
+  await p.click('.lb-essais li[data-essai="2"] .lb-btn-surprise');
+  await p.click('.lb-tris button[data-tri=surprise]');
+  const premier = await p.evaluate(() => document.querySelectorAll('.lb-essais li[data-essai]')[0].dataset.essai);
+  if (premier !== '2') e.push(`carnet : le tri « 😮 d'abord » ne met pas l'essai surprenant en haut (${premier})`);
+  await p.click('.lb-tris button[data-tri=non]');
+  if ((await p.evaluate(() => document.querySelectorAll('.lb-essais li[data-essai]')[0].dataset.essai)) !== '2') e.push('carnet : le tri « NON d\'abord »');
+  await p.click('.lb-tris button[data-tri=ordre]');
+  // version 1 : un modèle SUR-AJUSTÉ (« chaque nombre est celui d'avant + 2 »), d'accord avec tout le carnet…
+  await poserModele('tout pas:2');
+  await p.click('.lb-soumettre');
+  if (!(await p.isVisible('.lb-questions'))) e.push('labo : pas de nouvelles questions après la soumission');
+  await repondreTout();
+  let v = await p.textContent('.lb-verdict');
+  if (!/a prédit NON, la machine a dit OUI|a prédit OUI, la machine a dit NON/.test(v) || !/n'a pas su prédire ce cas/.test(v) || !/contre-exemple/.test(v)) e.push(`labo : le modèle sur-ajusté n'est pas cassé par une question : ${v}`);
+  if (!/n'a pas su prédire la question/.test(await p.textContent('.lb-versions li[data-version="1"]'))) e.push('labo : l\'histoire ne dit pas pourquoi la version 1 est tombée');
+  if (!(await p.$('.lb-essais li.question.lb-contre'))) e.push('labo : le contre-exemple n\'est pas marqué dans le carnet');
+  // le même modèle resoumis : refusé (il faut le changer)
+  await p.click('.lb-soumettre');
+  if (!/même modèle/.test(await p.textContent('.lb-verdict'))) e.push('labo : le même modèle resoumis n\'est pas signalé');
+  // version 2, avec de VRAIS gestes : machine vidée, toucher le bloc 📜 de la réserve, choisir « montent » dans son menu
+  await viderMachine(p, LE, 'nombres');
+  const rp = await boiteReserve(p, LE, "(b) => b.type === 'mm_nombres_tout'");
+  await p.mouse.click(rp.x + 6, rp.y + rp.h / 2);
+  await p.waitForTimeout(250);
+  const optMonte = await p.evaluate(() => window.livre.app.labo.editeur.ws().getAllBlocks(false).find((b) => b.type === 'mm_nombres_tout').getField('PROP').getOptions(false).map((o) => o[0]).find((t) => /montent/.test(t)));
+  await choisirMenu(p, LE, 'PROP', optMonte, e, "(b) => b.type === 'mm_nombres_tout'");
+  if (!/Les trois nombres montent/.test(await p.textContent('.at-labo .br-apercu'))) e.push(`labo : le modèle construit avec les blocs : ${await p.textContent('.at-labo .br-apercu')}`);
+  await p.click('.lb-soumettre');
+  await repondreTout(false);
+  v = await p.textContent('.lb-verdict');
+  if (!/modèle utile pour l'instant/i.test(v) || !/le plus simple/.test(v)) e.push(`labo : le modèle révisé n'est pas solide / le plus simple : ${v}`);
+  if (/bonne règle|prouvé|\bjuste\b|\bcorrect|modèle (est )?vrai|est vrai\b|solide/i.test((await texteLabo()).replace(/jamais « vrai »/g, ''))) e.push(`labo : le mode scientifique dit « bonne règle », « juste », « vrai » ou « prouvé » : ${(await texteLabo()).match(/[^\n]*(bonne règle|prouvé|\bjuste\b|correct|vrai|solide)[^\n]*/i)}`);
+  if ((await p.$$('.lb-versions li')).length !== 2) e.push('labo : l\'histoire du modèle n\'a pas 2 versions');
+  // les défis : 5 nouvelles questions à prédire soi-même
+  await p.click('.lb-bonus');
+  await repondreTout(false);
+  if (!/bien prédit 5 fois sur 5/.test(await p.textContent('.lb-questions'))) e.push(`labo : bilan des questions bonus : ${await p.textContent('.lb-questions')}`);
+  // un modèle ÉQUIVALENT mais écrit autrement (n-pairs : « aucun nombre n'est impair »), d'abord trop gros (2 blocs) puis simplifié
+  await charger('n-pairs');
+  await attendreBlocs(p, LE);
+  await poserModele('chaque pair et chaque !impair');
+  await p.click('.lb-soumettre');
+  await repondreTout();
+  v = await p.textContent('.lb-verdict');
+  if (!/modèle utile pour l'instant/i.test(v) || !/un modèle avec moins de blocs existe/.test(v) || !/rasoir d'Ockham/.test(v)) e.push(`labo : simplification non proposée : ${v}`);
+  await poserModele('chaque !impair');
+  await p.click('.lb-soumettre');
+  await repondreTout();
+  v = await p.textContent('.lb-verdict');
+  if (!/modèle utile pour l'instant/i.test(v) || !/🏅/.test(v)) e.push(`labo : le modèle équivalent simplifié n'est pas accepté comme le plus simple : ${v}`);
+  const recP = await p.evaluate(() => window.livre.lire('laboRecords', {})['n-pairs']);
+  if (!recP || !recP.solide || !recP.simple || recP.tailleMin !== 1) e.push(`labo : record non gardé (${JSON.stringify(recP)})`);
+  // une règle fausse : le contre-exemple est l'exemple de départ (une expérience, pas un indice)
+  await charger('n-sept');
+  await attendreBlocs(p, LE);
+  await poserModele('un egal:8');
+  await p.click('.lb-soumettre');
+  if (!/n'a pas su prédire l'exemple de départ/.test(await p.textContent('.lb-verdict'))) e.push(`labo : pas de contre-exemple pour une règle fausse : ${await p.textContent('.lb-verdict')}`);
+  // recommencer avec un carnet vide (combien d'essais minimum ?), dans un autre monde (machine inventée, dés)
+  await p.evaluate(() => { const a = window.livre.app; a.monde = 'des'; a.niveau = 2; a.laboInventee(777); });
+  await attendreBlocs(p, LE);
+  await p.click('.at-labo .mt-slot-des .mt-case-piece >> nth=0');
+  await p.click('.lb-tester');
+  await p.evaluate(async () => { const B = await import('./rayons/science/methode/briques.js'); const l = window.livre.app.labo; l.editeur.poser(B.versArbre(l.machine.briques)); });
+  await p.click('.lb-soumettre');
+  await repondreTout();
+  if (!/modèle utile/i.test(await p.textContent('.lb-verdict'))) e.push(`labo (dés inventée) : ${await p.textContent('.lb-verdict')}`);
+  await p.click('.lb-recommencer');
+  if ((await p.evaluate(() => window.livre.app.labo.essais.length)) !== 0) e.push('labo : « recommencer » ne vide pas le carnet');
+  // la séance est gardée : on recharge la page, on la retrouve
+  await charger('n-monte');
+  await attendreBlocs(p, LE);
+  await p.evaluate(() => { const l = window.livre.app.labo; l.poser([1, 5, 9]); l.tester(); l.noter(1, 'gardé ?'); });
+  await ouvrir(p, `${url}#p6`);
+  await p.click('.at-onglets button[data-mode=science]');
+  const repris = await p.evaluate(() => { const l = window.livre.app.labo; return { id: l.machine && l.machine.id, n: l.essais.length, note: l.essais[0] && l.essais[0].note }; });
+  if (repris.id !== 'n-monte' || repris.n !== 1 || repris.note !== 'gardé ?') e.push(`labo : la séance n'est pas reprise (${JSON.stringify(repris)})`);
+  // bascule : mode guidé ⇄ scientifique, même machine
+  await p.click('.lb-vers-guide');
+  const g = await p.evaluate(() => ({ mode: window.livre.app.mode, id: window.livre.app.machine.id, cache: document.querySelector('.at-panneau').classList.contains('cache') }));
+  if (g.mode !== 'hasard' || g.id !== 'n-monte' || g.cache) e.push(`bascule vers le mode guidé (${JSON.stringify(g)})`);
+  await p.click('.lb-vers-labo');
+  const s2 = await p.evaluate(() => ({ mode: window.livre.app.mode, id: window.livre.app.labo.machine.id, n: window.livre.app.labo.essais.length }));
+  if (s2.mode !== 'science' || s2.id !== 'n-monte' || s2.n !== 0) e.push(`bascule vers le mode scientifique (${JSON.stringify(s2)})`);
+  const honneur = await p.evaluate(() => { window.livre.allerA(window.livre.pages.length - 1); return document.querySelector('.texte').innerText; });
+  if (!/Mode scientifique : 3 modèles utiles, dont 3 🏅/.test(honneur)) e.push(`tableau d'honneur : ${(honneur.match(/Mode scientifique[^\n]*/) || [''])[0]}`);
+
   // --- 6. « La machine mystère » mène à l'atelier ---
   await ouvrir(p, `${base}/livre.html?l=science/boite-noire#p10`);
   if (!(await p.$('.mt-vers-atelier a[href*="atelier-machines"]'))) e.push('boite-noire : pas de bouton vers l\'atelier dans l\'appli');
   if (!(await p.$('.texte a[href*="atelier-machines"]'))) e.push('boite-noire : pas de lien vers l\'atelier sur la dernière page');
+  await p.click('.mt-vers-labo');
+  await p.waitForFunction(() => window.livre && window.livre.app && window.livre.app.labo && window.livre.app.labo.machine);
+  const w = await p.evaluate(() => ({ mode: window.livre.app.mode, id: window.livre.app.labo.machine.id, page: window.livre.pages[window.livre.page].id }));
+  if (w.mode !== 'science' || w.id !== 'wason' || w.page !== 'science') e.push(`boite-noire → mode scientifique 2-4-6 (${JSON.stringify(w)})`);
   await p.close();
   return [];
 }
@@ -334,12 +466,13 @@ async function parcours(b, base, e = []) {
         if (dossier) await p.screenshot({ path: `${dossier}/atelier-p${i + 1}-${W}x${H}.png` });
       }
       // chaque mode, chaque monde, à cette taille
-      for (const mode of ['hasard', 'parcours', 'defi', 'jour', 'fabrique', 'deux']) {
+      for (const mode of ['hasard', 'parcours', 'defi', 'jour', 'fabrique', 'deux', 'science']) {
         await p.click(`.at-onglets button[data-mode=${mode}]`);
         for (const m of ['nombres', 'tuiles', 'mots', 'cartes', 'des']) {
           const bm = await p.$(`.at-mode .at-mondes button[data-monde=${m}]`);
           if (bm) { await toucher(bm); await p.waitForTimeout(60); }
           if (mode === 'hasard') { await toucher(await p.$('.at-hasard-gen')); }
+          if (mode === 'science') { await toucher(await p.$('.at-labo-gen')); await p.waitForTimeout(300); }
           if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) errs.push(`mode ${mode} / ${m} : déborde en largeur`);
           if (dossier && mode !== 'jour' && mode !== 'deux') await p.screenshot({ path: `${dossier}/atelier-${mode}-${m}-${W}x${H}.png`, fullPage: false });
         }
@@ -349,7 +482,7 @@ async function parcours(b, base, e = []) {
       await p.close();
     }
     const errs = [];
-    try { errs.push(...await parcours(b, base, errs)); } catch (x) { errs.push(`exception : ${x.message.split('\n')[0]}`); }
+    try { errs.push(...await parcours(b, base, errs)); } catch (x) { errs.push(`exception : ${x.message.split('\n')[0]}`); if (process.env.DEBUG) console.log(x.stack); }
     console.log(`parcours précis : ${errs.length ? errs.join(' | ') : 'aucune erreur'}`);
     total += errs.length;
   } finally { await b.close(); }

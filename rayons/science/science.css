@@ -368,7 +368,7 @@
 
 /* --- L'atelier des machines mystères (atelier-ui.js) --- */
 .at-onglets { display: flex; flex-wrap: wrap; gap: .3em; margin-bottom: .6em; }
-.at-onglets button { flex: 1 1 6.5em; }
+.at-onglets button { flex: 1 1 5.4em; }
 .at-mondes, .at-niveaux { margin: .25em 0; }
 .at-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2em, 1fr)); gap: .35em; margin-top: .4em; }
 .at-case { display: flex; flex-direction: column; align-items: center; min-height: 64px; padding: .2em; gap: 0; }
@@ -397,6 +397,35 @@
 .at-honneur tbody th { text-align: left; }
 .at-mondes-liste li { margin: .35em 0; }
 .at-mondes-liste .montre { margin: .2em 0 0; }
+/* --- Atelier : le mode scientifique (labo-ui.js) --- */
+.lb-bascule { justify-content: flex-end; margin-bottom: .4em; }
+.lb-score { margin-top: .4em; font-size: .95rem; }
+.lb-tris { margin: .2em 0 .3em; gap: .3em; }
+.lb-tris .actif, .lb-btn-surprise.actif { background: #efe3fa; border-color: var(--violet); }
+.lb-essais { list-style: none; margin: 0; padding: 0; max-height: 22em; overflow: auto; }
+.lb-essais li { display: flex; flex-wrap: wrap; align-items: center; gap: .2em .5em; padding: .25em .3em; border-bottom: 1px dashed var(--trait); }
+.lb-essais li.surprise { background: #fff1c9; }
+.lb-essais li.question { border-left: 4px solid var(--violet); }
+.lb-essais li.lb-contre { outline: 3px solid var(--attention, #d2463b); }
+.lb-essai { flex: 1 1 14em; min-width: 0; }
+.lb-num { display: inline-block; min-width: 3.2em; font-size: .8rem; font-weight: 800; color: var(--encre-douce); }
+.lb-actions { display: inline-flex; gap: .3em; }
+.lb-actions button { min-width: 44px; }
+.lb-note { flex-basis: 100%; font-style: italic; font-size: .92rem; color: var(--encre-douce); display: flex; gap: .3em; align-items: center; }
+.lb-note:empty { display: none; }
+.lb-champ-note { flex: 1 1 10em; min-width: 0; min-height: 40px; font-size: 1rem; }
+.lb-consigne { margin: .2em 0 .4em; font-size: .95rem; }
+.lb-soumettre { flex: 1 1 16em; }
+.lb-questions { border: 3px solid var(--violet); background: #f6effd; }
+.lb-question { font-size: 1.1rem; margin: .4em 0; }
+.lb-retour { margin: .3em 0; padding: .3em .5em; background: #fff; border-radius: 8px; }
+.lb-liste-versions { margin: .2em 0 0; padding-left: 1.6em; }
+.lb-liste-versions li { margin: .3em 0; }
+.lb-v-solide { color: var(--bon); }
+.lb-morale { font-size: .92rem; font-style: italic; margin: .4em 0 0; }
+.lb-liste-defis { margin: .2em 0 0; padding-left: 1.2em; }
+.lb-liste-defis li { margin: .35em 0; }
+.lb-liens { font-size: .95rem; }
 
 /* ===== Planche METHODE : fin ===== */
 

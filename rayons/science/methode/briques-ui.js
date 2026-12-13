@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // L'éditeur de règles de l'atelier : des BLOCS comme dans Scratch (blocs-machines.js), posés dans le bloc 🤖 de la machine.
 // Sert à annoncer une règle, à fabriquer une machine, à piéger papa. Pas de texte libre : des menus sur les blocs.
-//   monterBriques(zone, monde, { regle, quandChange, titre }) → { element, pret, regle(), poser(r), texte(), f(), valide(), ws() }
+//   monterBriques(zone, monde, { regle, quandChange, titre, eviter }) → { element, pret, regle(), poser(r), texte(), f(), valide(), ws() }
 import { el } from '../../../commun/outils.js';
 import { propsPour, texteRegle, compiler, partDeOui, echantillon, versArbre, nettoyerArbre } from './briques.js';
 import { chargerBlockly, creerEspace, poserRegle, lireRegle } from './blocs-machines.js';
@@ -18,7 +18,7 @@ function fermerLesAnciens() {
   for (const ws of [...ouverts]) if (!ws.mb.div.isConnected) { ouverts.delete(ws); try { ws.mb.fermer(); } catch { /* déjà fermé */ } }
 }
 
-export function monterBriques(zone, monde, { regle = null, quandChange = null, titre = 'Ta règle, avec les blocs :', dire = null } = {}) {
+export function monterBriques(zone, monde, { regle = null, quandChange = null, titre = 'Ta règle, avec les blocs :', dire = null, eviter = null } = {}) {
   fermerLesAnciens();
   let r = versArbre(regle && regle.m === monde ? regle : regleDeDepart(monde));
   let detaches = 0;
@@ -38,7 +38,7 @@ export function monterBriques(zone, monde, { regle = null, quandChange = null, t
   const pret = chargerBlockly().then(() => {
     if (!blocs.isConnected) return null;
     ws = creerEspace(blocs, monde, {
-      dire: dire || (() => {}),
+      dire: dire || (() => {}), eviter,
       surChangement: () => { lireBlocs(); dessinerApercu(); if (quandChange) quandChange(JSON.parse(JSON.stringify(r))); },
     });
     ws.mb.div = blocs;
