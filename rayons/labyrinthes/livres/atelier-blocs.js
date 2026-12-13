@@ -412,6 +412,7 @@ const PAGES_SOURIS = [
 export default {
   titre: 'Atelier à blocs',
   sousTitre: 'programme tes propres méthodes',
+  appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
   async monter(zone, livre) {
     const atelier = await creerAtelierBlocs({ livre, sauvegarde: 'programme' });
     // Deux modes : « 🔨 Fabriquer » (l'atelier d'avant) et « 🐭 Sortir » (la souris), choisis en haut ou par &mode=sortir

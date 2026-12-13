@@ -129,6 +129,7 @@ function pageDefi({ cle, titre, enonce, indice }) {
 export default {
   titre: 'Atelier à blocs des dés',
   sousTitre: 'fabrique tes propres règles',
+  appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
 
   async monter(zone, livre) {
     const app = { courante: 'A', comparer: false, progs: { A: null, B: null }, etats: { A: null, B: null }, resultats: { A: null, B: null }, choisie: null };

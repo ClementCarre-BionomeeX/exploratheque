@@ -79,3 +79,6 @@
 - **A13 — Téléphone** : sous 560 px de large, la réserve passe en haut (une rangée qui défile) pour laisser toute la largeur à la machine. Après un ajout qui dépasse, l'espace rapetisse un peu (jamais sous 0,7).
 - **A14** : la dernière règle construite pour une machine revient quand on rouvre les blocs (on corrige au lieu de tout refaire).
 - Fait aussi : tuiles de l'historique plus grandes, qui s'allongent avec le nombre de dessins (3 dessins aussi gros qu'un seul).
+
+## Réserve de blocs des machines mystères (13/12, branche blocs-restes)
+- **A15 — conditions sur deux lignes :** « [le 1er nombre ▾] [✔ ▾] » puis « [est plus grand que ▾] [10 ▾] » (et « ✔ c'est vrai : » / « [phrase ▾] ») : en une ligne, les blocs faisaient jusqu'à 640 unités et la réserve tombait à un texte de 7 px. La réserve suit maintenant la règle commune (`commun/reserve-blocs.js`, voir `rayons/labyrinthes/QUESTIONS.md` R1-R4) ; la rangée en haut reste pour les écrans de moins de 560 px, sans texte plus petit que 12,5 px. *Choix appliqué.*

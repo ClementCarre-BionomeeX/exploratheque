@@ -59,15 +59,22 @@ const { chromium } = require('playwright');
 
     // 3. Glisser-déposer réel : la ligne « j'ajoute le plus grand dé » de la réserve, SOUS la dernière ligne
     await p.$eval('.atelier-espace', (e) => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
-    const pos = await p.evaluate(() => {
+    const position = () => p.evaluate(() => {
       const ws = window.livre.app.ws;
       const etapes = ws.getTopBlocks(false).find((x) => x.type === 'prog').getInputTargetBlock('ETAPES');
       let der = etapes; while (der.getNextBlock()) der = der.getNextBlock();
       const r = der.getSvgRoot().getBoundingClientRect();
       const m = ws.getFlyout().getWorkspace().getTopBlocks(true).find((b) => b.type === 'etape' && b.getFieldValue('VERBE') === 'ajouter' && b.getFieldValue('QUOI') === 'grand');
       const s = m.getSvgRoot().getBoundingClientRect();
-      return { cible: { x: r.left, y: r.bottom }, source: { x: s.left, y: s.top, w: s.width, h: s.height }, haut: innerHeight };
+      const f = ws.getFlyout().svgGroup_.getBoundingClientRect();
+      return { cible: { x: r.left, y: r.bottom }, source: { x: s.left, y: s.top, w: s.width, h: s.height }, haut: Math.min(innerHeight, f.bottom), rx: f.left + f.width / 2, ry: (f.top + f.bottom) / 2 };
     });
+    let pos = await position();
+    // la réserve (plus grosse depuis le 13/12) défile à la molette jusqu'à montrer la ligne, comme on la pousserait du doigt
+    for (let i = 0; i < 20 && pos.source.y + pos.source.h > pos.haut - 4; i++) {
+      await p.mouse.move(pos.rx, pos.ry); await p.mouse.wheel(0, 100); await p.waitForTimeout(80);
+      pos = await position();
+    }
     vrai('la ligne à glisser est visible dans la réserve', pos.source.y > 0 && pos.source.y + pos.source.h < pos.haut, JSON.stringify(pos));
     await p.mouse.move(pos.source.x + 8, pos.source.y + pos.source.h / 2);
     await p.mouse.down();
@@ -133,7 +140,9 @@ const { chromium } = require('playwright');
     const coin2 = await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); const r = b.getSvgRoot().getBoundingClientRect(); return { x: r.left + 10, y: r.top + r.height / 2 }; });
     await p.mouse.click(coin2.x, coin2.y); await p.waitForTimeout(600);
     vrai('toucher un bloc replié le rouvre', !(await replie()));
-    const coin3 = await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); const r = b.getSvgRoot().getBoundingClientRect(); return { x: r.left + 6, y: r.top + 30 }; });
+    vrai('rouvert, les menus cachés restent cachés (2e question, nombres d\'un motif)', await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); return !b.getField('GAUCHE2').isVisible() && !b.getField('N').isVisible(); }));
+    // (on touche le mot « sinon », où il n'y a aucun menu : depuis « et / ou », la 2e ligne du « si » a des menus)
+    const coin3 = await p.evaluate(() => { const b = window.livre.app.ws.getAllBlocks(false).find((x) => x.type === 'si'); const t = [...b.getSvgRoot().querySelectorAll(':scope > .blocklyText, :scope > g > .blocklyText, .blocklyText')].find((x) => x.textContent.trim() === 'sinon'); const r = t.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     await p.mouse.click(coin3.x, coin3.y); await p.waitForTimeout(120); await p.mouse.click(coin3.x, coin3.y); await attendre();
     vrai('toucher deux fois vite replie', await replie());
 

@@ -18,6 +18,7 @@
 // commence par le menu [＋ et / ou ▾] ; choisir « et » ou « ou » fait apparaître une 2e question sur cette ligne.
 // Deux questions au plus, côte à côte : pas de condition emboîtée dans une autre.
 // =====================================================================
+import { reserveLisible } from '../../../commun/reserve-blocs.js';
 import { FACES_POSSIBLES, MAX_RELANCES, VERBES, SOURCES, AVEC_NOMBRE, MOTIFS, COMPARAISONS, LIENS, DEUX_QUESTIONS } from './programme-des.js';
 
 const BASE = new URL('../../../vendor/blockly/', import.meta.url).href;
@@ -203,6 +204,8 @@ function definirBlocs(Blockly) {
 }
 
 function replier(b) { if (b && !b.isInFlyout && !b.isCollapsed()) b.setCollapsed(true); }
+/** Rouvre un bloc replié. Blockly remontre alors TOUS les champs : on recache ceux que les menus cachent (majForme) */
+function deplier(b) { b.setCollapsed(false); majForme(b); }
 
 // ---------- Programme → état Blockly (JSON) ----------
 function pile(liste) {
@@ -335,7 +338,7 @@ export const MENU = {
 // ---------- L'espace de travail ----------
 const ECHELLE = 1;          // zoom de départ (plus gros qu'avant : retour du 09/12)
 const ECHELLE_MIN_AJUSTE = 0.75; // en ouvrant un programme ; « Tout voir » peut descendre plus bas
-const ECHELLE_RESERVE = 0.72; // la réserve reste compacte (au plus ce zoom) pour laisser de la place au programme
+const POLICE = 12; // taille du texte des blocs (la réserve garde un texte lisible : commun/reserve-blocs.js)
 export function creerEspace(div, { surChangement } = {}) {
   const B = window.Blockly;
   const theme = B.Theme.defineTheme('exploratheque-des', {
@@ -345,7 +348,7 @@ export function creerEspace(div, { surChangement } = {}) {
       flyoutBackgroundColour: '#f6efdf', flyoutForegroundColour: '#2b2620', flyoutOpacity: 0.97,
       scrollbarColour: '#b07a48', insertionMarkerColour: '#2b2620', insertionMarkerOpacity: 0.3,
     },
-    fontStyle: { family: 'Nunito, "Segoe UI", system-ui, sans-serif', weight: 'bold', size: 12 },
+    fontStyle: { family: 'Nunito, "Segoe UI", system-ui, sans-serif', weight: 'bold', size: POLICE },
     startHats: true,
   });
   const ws = B.inject(div, {
@@ -361,9 +364,9 @@ export function creerEspace(div, { surChangement } = {}) {
       surChangement(e);
     });
   }
-  const reserve = ws.getFlyout && ws.getFlyout();
-  if (reserve) reserve.getFlyoutScale = () => Math.min(ws.scale, ECHELLE_RESERVE);
-  new ResizeObserver(() => B.svgResize(ws)).observe(div);
+  // la réserve ne suit pas le zoom du programme : elle reste lisible et laisse de la place au programme
+  const reserve = reserveLisible(ws, div, MENU, { police: POLICE });
+  new ResizeObserver(() => { reserve.ajuster(); B.svgResize(ws); }).observe(div);
   toucherPourPoser(ws);
   replierAuDoigt(ws);
   return ws;
@@ -407,7 +410,7 @@ function replierAuDoigt(ws) {
     if (e.type !== B.Events.CLICK || e.targetType !== 'block' || !e.blockId) return;
     const b = ws.getBlockById(e.blockId);
     if (!b) return;
-    if (b.isCollapsed()) { b.setCollapsed(false); dernier = null; return; }
+    if (b.isCollapsed()) { deplier(b); dernier = null; return; }
     const t = Date.now();
     if (dernier && dernier.id === b.id && t - dernier.t < 450 && b.type !== 'prog') { b.setCollapsed(true); dernier = null; return; }
     dernier = { id: b.id, t };
@@ -490,7 +493,7 @@ function toucherPourPoser(ws) {
     const sel = selection && !selection.isDisposed() && selection.workspace === ws ? selection : null;
     const conn = chercherPlace(sel, prog, nouveau);
     if (conn && ws.connectionChecker.canConnect(nouveau.previousConnection, conn, false)) {
-      if (sel && sel.isCollapsed()) sel.setCollapsed(false);
+      if (sel && sel.isCollapsed()) deplier(sel);
       conn.connect(nouveau.previousConnection);
     } else {
       // aucune place : on le pose à côté du programme, bien visible
