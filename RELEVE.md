@@ -26,14 +26,14 @@ Site : https://clementcarre-bionomeex.github.io/exploratheque/ (dépôt public C
 
 ## Passe de finition (demandée par Clément le 09/12, à faire APRÈS les activités)
 - [x] Lien vers la bibliothèque dans chaque application : bouton « 📚 Bibliothèque » en haut, « 📚 Autre activité » à la dernière page, bouton rond 📚 quand l'appli est agrandie, bouton en bas à gauche dans l'Atelier de chimie.
-- [ ] Atelier à blocs des labyrinthes : même retour possible que pour les dés (« où sont les blocs ? ») ; son menu a des catégories, dont une dynamique (boîtes) qui empêche le menu toujours ouvert tel quel.
-- [ ] Atelier à blocs des dés à 1024 px : la réserve de blocs est large (blocs Relances), le programme est un peu à l'étroit (le bouton Agrandir aide).
+- [x] (fait le 12/12 : réserve toujours ouverte, refonte-blocs-laby) Atelier à blocs des labyrinthes : même retour possible que pour les dés (« où sont les blocs ? ») ; son menu a des catégories, dont une dynamique (boîtes) qui empêche le menu toujours ouvert tel quel.
+- [ ] (en cours 13/12, branche blocs-restes) Atelier à blocs des dés à 1024 px : la réserve de blocs est large (blocs Relances), le programme est un peu à l'étroit (le bouton Agrandir aide).
 
 ## Tests (tous à lancer avec un serveur à la racine, ex. python3 -m http.server 8790)
 tests/verif.cjs (une page), probas-check.mjs, probas-pages.cjs, atelier-blocs.cjs, cartes-check.mjs, cartes-parcours.cjs, cartes-tirage-commun.cjs,
 lab-juge.cjs, lab-juge-2.cjs, lab-pages.cjs, lab-bizarres.cjs, blocs-laby.cjs, atomes-fiches.cjs.
-- [ ] « en même temps » (atelier à blocs labyrinthes) : on ne voit pas les étapes de l'intérieur du bloc (tout arrive d'un coup). Clément 10/12 : garder tel quel pour l'instant, à revoir plus tard (idée : montrer chaque case « penser » sur la photo figée, puis l'éclair commun ; attention aux si).
-- [ ] Revue de TOUS les graphiques du site pour un enfant de 10 ans qui ne connaît pas les histogrammes (Clément 10/12, à propos de compter-insectes) : axes nommés avec unités, « comment lire ce graphique » avant de le montrer, construction progressive (1 → 10 → 500), toucher une barre pour lire sa valeur, rien de caché (cas impossibles montrés). Insectes : fait par l'agent photos/métamorphose. Reste : dés, cartes, villes, abysses, champignons, atomes, labyrinthes (course).
+- [x] (fait : animation pas à pas en parallèle, familles-filtre) « en même temps » (atelier à blocs labyrinthes) : on ne voit pas les étapes de l'intérieur du bloc (tout arrive d'un coup). Clément 10/12 : garder tel quel pour l'instant, à revoir plus tard (idée : montrer chaque case « penser » sur la photo figée, puis l'éclair commun ; attention aux si).
+- [x] (fait : branche graphes + agents vivant) Revue de TOUS les graphiques du site pour un enfant de 10 ans qui ne connaît pas les histogrammes (Clément 10/12, à propos de compter-insectes) : axes nommés avec unités, « comment lire ce graphique » avant de le montrer, construction progressive (1 → 10 → 500), toucher une barre pour lire sa valeur, rien de caché (cas impossibles montrés). Insectes : fait par l'agent photos/métamorphose. Reste : dés, cartes, villes, abysses, champignons, atomes, labyrinthes (course).
 
 ## 10/12
 - [x] Rayon Vivant (abysses, insectes, champignons, tout le vivant : 28 livres, 57 fiches espèces ; données rayons/vivant/donnees/construire.mjs)
