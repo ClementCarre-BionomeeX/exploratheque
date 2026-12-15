@@ -57,6 +57,8 @@ export default {
   titre: 'Mon processeur fabrique des labyrinthes',
   sousTitre: 'les blocs des labyrinthes, compilés pour TON processeur v2',
   appliLarge: true,
+  // 💾 Mes projets (commun/projets.js) : un projet = le programme de chaque défi et du mode libre
+  projets: { atelier: 'robots-generateur', titre: '🏭 Mon processeur fabrique des labyrinthes', icone: '🏭', cles: /^gen-.+$/ },
   async monter(zone, livre) { return creerAtelierGenerateur(zone, livre); },
   pages: [
     {
@@ -137,7 +139,8 @@ ${modele('C\'est ce que les informaticiens appellent la COMPLEXITÉ : comment le
         if (livre.params && livre.params.get('depuis') === 'atelier') {
           let json = null;
           try { json = JSON.parse(localStorage.getItem(CLE_IMPORT)); localStorage.removeItem(CLE_IMPORT); } catch { json = null; }
-          if (json && json.blocks) { app.charger(json); livre.dire('Voici le programme de l\'atelier à blocs des labyrinthes, traduit pour ton processeur v2. Touche ⏯ Jouer, en bas.', 'bon'); }
+          // un programme venu d'ailleurs : un exemple, il ne remplace aucun projet (💾 Mes projets)
+          if (json && json.blocks) { if (livre.projets) livre.projets.exemple('Programme de l\'atelier à blocs'); app.charger(json); livre.dire('Voici le programme de l\'atelier à blocs des labyrinthes, traduit pour ton processeur v2. Touche ⏯ Jouer, en bas.', 'bon'); }
         }
       },
     },

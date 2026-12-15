@@ -55,3 +55,4 @@ Phase 2 (15/12) : tous les autres ateliers. Choix appliqués :
 - PR16. Atelier de chimie : seulement de la progression (atomes et molécules découverts, quiz, cours, tutos) : pas de projets, rien touché (ni la copie gros-livres, ni le dépôt atelier-chimie).
 - PR17. tests/science-machines.cjs échouait déjà sur main (4991b67) avant cette phase (champ « mot » invisible, page 1) : pas lié aux projets, non corrigé.
 - PR18. tests/robots-cerveau-gestes-atelier-robot.cjs : « un programme vide » vidait le localStorage en pleine page ; le travail ouvert est maintenant en mémoire : le test vide aussi l'espace.
+- PR19. cpu-v2 : « Mon processeur fabrique des labyrinthes » = un projet par jeu de programmes (gen-<défi>, gen-libre) ; un programme importé de l'atelier des labyrinthes (&depuis=atelier) est un exemple. « Le processeur labyrinthe v2 » n'a pas de programme gardé (rien à brancher).

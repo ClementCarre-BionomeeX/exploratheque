@@ -225,6 +225,36 @@ const ATELIERS = [
       ok(Object.values(e.projets).filter((x) => /Zéphyr/.test(JSON.stringify(x.donnees))).length === 1, '… et seulement dans lui');
     },
   },
+  {
+    id: 'generateur', livre: 'robots/processeur-generateur', cle: 'robots-generateur',
+    pret: () => window.livre && window.livre.app && window.livre.app.ws && window.livre.app.mode,
+    fabriquer: async (p) => {
+      await p.evaluate(async () => {
+        const { SOURCES } = await import('./rayons/labyrinthes/blocs/programmes/sources.js');
+        const { programme } = await import('./rayons/labyrinthes/blocs/ecrire.js');
+        const A = window.livre.app;
+        A.choisir('libre'); A.charger(programme(SOURCES.find((x) => x.id === 'backtracker').instructions())); A.garder();
+      });
+      await p.waitForTimeout(300);
+    },
+    montre: (p) => p.evaluate(() => { const j = window.livre.lire('gen-libre', null); return `libre : ${j ? JSON.stringify(j).match(/"type"/g).length : 0} blocs`; }),
+    changer: async (p) => { await p.click('.appli', { position: { x: 5, y: 5 } }); await p.evaluate(() => { const A = window.livre.app; A.choisir('libre'); const h = A.ws.getTopBlocks(true).find((b) => !b.getPreviousBlock() && b.getNextBlock()); h.getNextBlock().dispose(true); }); await p.waitForTimeout(400); },
+    // « ⚙️ Voir en code machine » depuis l'atelier des labyrinthes : un exemple, aucun projet remplacé
+    exemple: {
+      page: (p) => p.evaluate(() => window.livre.allerA(0)),
+      clic: async (p) => {
+        await p.evaluate(async () => {
+          const { CLE_IMPORT } = await import('./rayons/labyrinthes/blocs/code-machine.js');
+          const { SOURCES } = await import('./rayons/labyrinthes/blocs/programmes/sources.js');
+          const { programme } = await import('./rayons/labyrinthes/blocs/ecrire.js');
+          localStorage.setItem(CLE_IMPORT, JSON.stringify(programme(SOURCES.find((x) => x.id === 'arbre-binaire').instructions())));
+        });
+        await p.goto(`${p.url().split('?')[0]}?l=robots/processeur-generateur&depuis=atelier#p${await p.evaluate(() => window.livre.pages.length)}`, { waitUntil: 'networkidle' });
+        await p.waitForFunction(() => window.livre && window.livre.app && window.livre.app.mode === 'libre');
+        await p.waitForTimeout(400);
+      },
+    },
+  },
 ];
 
 async function testerAtelier(b, A, { base, dossier, nouvellePage }) {
