@@ -1,0 +1,343 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Parcourt chaque page des livres de la planche « 🧠 Comment pense un ordinateur » (rayon Les robots) :
+// chaque « Montre-moi », les boutons de l'appli, aux trois tailles (+ une tablette tactile), relève les erreurs de la
+// console, le débordement, « undefined »/« NaN » ; puis joue les VRAIS GESTES (souris ou doigt) : poser des portes depuis
+// la réserve, tirer des fils de broche à broche, basculer les interrupteurs, faire battre l'horloge, Vérifier.
+// usage : node tests/robots-logique.cjs http://127.0.0.1:8862 [largeur hauteur | -] [dossier-captures]
+//         LIVRES=porte-transistor,portes-logiques pour n'en tester que certains
+const { chromium } = require('playwright');
+const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'labo-logique'];
+const LIVRES = (process.env.LIVRES || TOUS.join(',')).split(',');
+const A_EVITER = ['Tout enlever', 'Recommencer', 'Tout débloquer', 'Tout oublier', 'Plein écran'];
+
+// ---------- les gestes ----------
+/** Coordonnées écran du centre d'une broche « id|broche|e/s » */
+async function broche(p, cle) {
+  const r = await p.locator(`[data-broche="${cle}"] .rond-broche`).first().boundingBox();
+  if (!r) throw new Error(`broche ${cle} introuvable`);
+  return [r.x + r.width / 2, r.y + r.height / 2];
+}
+/** Tire un fil en glissant (souris) ou en touchant les deux bouts (doigt) */
+async function fil(p, de, vers, doigt) {
+  const [x1, y1] = await broche(p, de), [x2, y2] = await broche(p, vers);
+  if (doigt) { await p.touchscreen.tap(x1, y1); await p.waitForTimeout(650); await p.touchscreen.tap(x2, y2); await p.waitForTimeout(650); }
+  else { await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move((x1 + x2) / 2, (y1 + y2) / 2, { steps: 4 }); await p.mouse.move(x2, y2, { steps: 4 }); await p.mouse.up(); }
+  await p.waitForTimeout(60);
+}
+/** Le plan de travail en cours (celui du niveau, ou celui de la page) */
+const PLAN = "(window.livre.app.niveau ? window.livre.app.niveau.plan : window.livre.app.plan)";
+/** Pose une pièce depuis la réserve, puis la glisse pour que son centre soit en (cx, cy) sur le plan ; renvoie son id */
+async function poser(p, cle, cx, cy, doigt) {
+  const b = p.locator(`.appli [data-reserve="${cle}"]`).first();
+  if (!(await b.count())) throw new Error(`réserve : pas de « ${cle} »`);
+  const avant = await p.evaluate(`${PLAN}.schema.pieces.length`);
+  for (let essai = 0; essai < 3; essai++) { // au doigt, Chrome avale parfois un toucher trop proche du geste d'avant
+    if (doigt) await b.tap(); else await b.click();
+    await p.waitForTimeout(doigt ? 650 : 80);
+    if (await p.evaluate(`${PLAN}.schema.pieces.length`) > avant) break;
+  }
+  if (await p.evaluate(`${PLAN}.schema.pieces.length`) === avant) throw new Error(`réserve : toucher « ${cle} » ne pose rien`);
+  // toucher la réserve a fait défiler la page vers elle : on remet le plan au milieu de l'écran
+  await p.evaluate(`${PLAN}.svg.scrollIntoView({ block: 'center' })`);
+  await p.waitForTimeout(60);
+  const id = await p.evaluate(`(() => { const s = ${PLAN}.schema; return s.pieces[s.pieces.length - 1].id; })()`);
+  const [x1, y1] = await p.evaluate(`${PLAN}.ecranPiece(${JSON.stringify(id)})`);
+  const [x2, y2] = await p.evaluate(`${PLAN}.camera.versEcran(${cx}, ${cy})`);
+  if (doigt) {
+    // glisser au doigt : on passe par les événements tactiles du navigateur (CDP)
+    const cdp = await p.context().newCDPSession(p);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y: y1 }] });
+    for (let k = 1; k <= 6; k++) { await p.waitForTimeout(16); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + (x2 - x1) * k / 6, y: y1 + (y2 - y1) * k / 6 }] }); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+    await p.waitForTimeout(500); // Chrome ignore un toucher qui suit de trop près (double toucher)
+  } else { await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move(x2, y2, { steps: 6 }); await p.mouse.up(); }
+  await p.waitForTimeout(60);
+  return id;
+}
+/** Construit un montage par de vrais gestes : pieces = [[nom, clé de réserve, cx, cy]] (centre sur le plan), fils = ['a.S>b.A'] ;
+ *  vue = la partie du plan à montrer pendant la construction */
+async function construire(p, pieces, fils, doigt, vue = [-10, -50, 560, 470]) {
+  await p.evaluate(`${PLAN}.svg.scrollIntoView({ block: 'center' })`);
+  await p.waitForTimeout(100);
+  await p.evaluate(`${PLAN}.camera.voir(${JSON.stringify(vue)})`);
+  const ids = {};
+  for (const [nom, cle, cx, cy] of pieces) ids[nom] = await poser(p, cle, cx, cy, doigt);
+  await p.waitForTimeout(80);
+  const reel = (x) => (ids[x] || x);
+  for (const f of fils) {
+    const [a, b] = f.split('>');
+    const [ida, bra = 'S'] = a.split('.'), [idb, brb = 'A'] = b.split('.');
+    const de = [reel(ida), bra], vers = [reel(idb), brb];
+    await fil(p, `${de[0]}|${de[1]}|s`, `${vers[0]}|${vers[1]}|e`, doigt);
+    const ok = await p.evaluate(`${PLAN}.schema.fils.some((x) => x.de.join() === ${JSON.stringify(de.join())} && x.vers.join() === ${JSON.stringify(vers.join())})`);
+    if (!ok) { if (process.env.ECHEC) await p.screenshot({ path: process.env.ECHEC }); throw new Error(`le fil ${f} n'a pas été posé par le geste`); }
+  }
+}
+const reussi = (p, id) => p.evaluate((x) => x in window.livre.reussites(), id);
+const verifier = async (p, doigt) => { const b = p.locator('.appli [data-verifier]').first(); if (doigt) await b.tap(); else await b.click(); await p.waitForTimeout(150); };
+
+async function gestes(p, id, doigt) {
+  const e = [];
+  const aller = async (k) => { await p.evaluate((i) => window.livre.allerA(i), k); await p.waitForTimeout(200); };
+  const clic = async (sel) => { const x = p.locator(sel).first(); if (doigt) await x.tap(); else await x.click(); await p.waitForTimeout(doigt ? 650 : 100); };
+  /** Toucher une pièce du plan au milieu de son corps (pas sur une broche) */
+  const toucherPiece = async (idPiece) => {
+    await p.evaluate(`${PLAN}.svg.scrollIntoView({ block: "center" })`);
+    const [x, y] = await p.evaluate(`${PLAN}.ecranPiece(${JSON.stringify(idPiece)})`);
+    if (doigt) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y);
+    await p.waitForTimeout(doigt ? 650 : 100);
+  };
+  if (id === 'porte-transistor') {
+    await aller(2);
+    await clic('.appli [data-entree="A"]');
+    if (!(await reussi(p, 't-non'))) e.push('porte NON : basculer A dans les deux sens ne remplit pas la table');
+    await aller(5);
+    for (const x of ['A', 'B', 'A']) await clic(`.appli [data-entree="${x}"]`);
+    if (!(await reussi(p, 't-et'))) e.push('NON-ET : 4 combinaisons essayées sans débloquer');
+    await aller(6);
+    for (const x of ['A', 'B', 'A']) await clic(`.appli [data-entree="${x}"]`);
+    if (!(await reussi(p, 't-ou'))) e.push('NON-OU : 4 combinaisons essayées sans débloquer');
+    const lib = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.logique.v1') || '{}'));
+    if (!lib.reussis || !lib.reussis['t-et']) e.push('bibliothèque : la réussite n\'est pas gardée');
+  }
+  if (id === 'portes-logiques') {
+    await aller(0);
+    await fil(p, 'a|S|s', 's|A|e', doigt);
+    await toucherPiece('a');
+    if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('s') === 1))) e.push('page 1 : fil tiré + A basculé, la lampe ne s\'allume pas');
+    await aller(4);
+    // la boîte mystère : on essaie les 4 combinaisons, puis on remplit la table en touchant les cases
+    for (let tour = 0; tour < 5; tour++) {
+      const lignes = await p.evaluate(() => { const pl = window.livre.app.plan; const r = []; for (const [a, c] of [[0, 0], [0, 1], [1, 0], [1, 1]]) { pl.basculer('a', a); pl.basculer('b', c); r.push(pl.sim.lampe('s')); } return r; });
+      for (let k = 0; k < 4; k++) { await clic(`.appli [data-ligne="${k}"]`); if (lignes[k] === 0) await clic(`.appli [data-ligne="${k}"]`); }
+      await clic('.appli [data-verifier-table]');
+      if (!(await p.$('.appli [data-nom-porte]'))) { e.push(`devine : table juste refusée (${lignes})`); break; }
+      for (const t of ['et', 'ou', 'nonet', 'nonou', 'oux']) {
+        await clic(`.appli [data-nom-porte="${t}"]`);
+        if (await p.$('.appli [data-suivante]')) break;
+      }
+      await clic('.appli [data-suivante]');
+    }
+    if (!(await reussi(p, 'devine'))) e.push('devine : 5 boîtes devinées sans médaille');
+    await aller(5);
+    await construire(p, [['n', 'non', 180, 200], ['g', 'et', 320, 80]], ['e-O>n.A', 'e-M>g.A', 'n>g.B', 'g>s-R'], doigt);
+    await verifier(p, doigt);
+    if (!(await reussi(p, 'robot-prudent'))) e.push('robot prudent : M ET NON O construit au geste, refusé');
+  }
+  if (id === 'non-et') {
+    const niveaux = [
+      [1, 'nand-non', [['n', 'nonet', 250, 70]], ['e-A>n.A', 'e-A>n.B', 'n>s-S']],
+      [2, 'nand-et', [['a', 'nonet', 200, 90], ['b', 'nonet', 330, 90]], ['e-A>a.A', 'e-B>a.B', 'a>b.A', 'a>b.B', 'b>s-S']],
+      [3, 'nand-ou', [['na', 'nonet', 200, 40], ['nb', 'nonet', 200, 190], ['o', 'nonet', 330, 110]], ['e-A>na.A', 'e-A>na.B', 'e-B>nb.A', 'e-B>nb.B', 'na>o.A', 'nb>o.B', 'o>s-S']],
+      [4, 'oux', [['o', 'ou', 200, 30], ['n', 'nonet', 200, 190], ['x', 'et', 330, 110]], ['e-A>o.A', 'e-B>o.B', 'e-A>n.A', 'e-B>n.B', 'o>x.A', 'n>x.B', 'x>s-S']],
+    ];
+    for (const [page, nv, pieces, fils] of niveaux) {
+      await aller(page);
+      await construire(p, pieces, fils, doigt);
+      await verifier(p, doigt);
+      if (!(await reussi(p, nv))) e.push(`${nv} : montage construit au geste refusé (${await p.textContent('.resultat-logique')})`);
+    }
+    const lib = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.logique.v1') || '{}'));
+    if (!lib.boites || !lib.boites['OU-X']) e.push('OU-X : la boîte n\'est pas rangée dans la bibliothèque');
+    // un mauvais montage est refusé, avec une phrase qui ne donne pas la solution
+    await aller(1);
+    await clic('.appli button:has-text("Recommencer")');
+    await construire(p, [['n', 'nonet', 250, 70]], ['e-A>n.A', 'n>s-S'], doigt);
+    await verifier(p, doigt);
+    if (!/devrait valoir/.test(await p.textContent('.resultat-logique'))) e.push('nand-non : un montage faux n\'est pas expliqué');
+  }
+  if (id === 'aiguillages') {
+    const niveaux = [
+      [0, 'mux', [['nc', 'non', 160, 320], ['a', 'et', 220, 60], ['b', 'et', 220, 200], ['o', 'ou', 350, 120]], ['e-C>nc.A', 'e-A>a.A', 'nc>a.B', 'e-B>b.A', 'e-C>b.B', 'a>o.A', 'b>o.B', 'o>s-S']],
+      [1, 'dec', [['nx', 'non', 150, 70], ['ny', 'non', 150, 210], ['a0', 'et', 300, 40], ['a1', 'et', 300, 130], ['a2', 'et', 300, 220], ['a3', 'et', 300, 310]],
+        ['e-X>nx.A', 'e-Y>ny.A', 'nx>a0.A', 'ny>a0.B', 'nx>a1.A', 'e-Y>a1.B', 'e-X>a2.A', 'ny>a2.B', 'e-X>a3.A', 'e-Y>a3.B', 'a0>s-S0', 'a1>s-S1', 'a2>s-S2', 'a3>s-S3']],
+      [4, 'mux4', [['sa', 'separer4', 190, 60], ['sb', 'separer4', 190, 240], ['m0', 'boite:AIGUILLEUR', 310, 20], ['m1', 'boite:AIGUILLEUR', 310, 170], ['m2', 'boite:AIGUILLEUR', 310, 320], ['m3', 'boite:AIGUILLEUR', 460, 250], ['r', 'regrouper4', 610, 160]],
+        ['e-A>sa.A', 'e-B>sb.A', ...[0, 1, 2, 3].flatMap((i) => [`sa.${i}>m${i}.A`, `sb.${i}>m${i}.B`, `e-C>m${i}.C`, `m${i}.S>r.${i}`]), 'r>s-S']],
+    ];
+    for (const [page, nv, pieces, fils] of niveaux) {
+      await aller(page);
+      await construire(p, pieces, fils, doigt, nv === 'mux4' ? [-10, -70, 690, 480] : undefined);
+      await verifier(p, doigt);
+      if (!(await reussi(p, nv))) e.push(`${nv} : montage construit au geste refusé (${(await p.textContent('.resultat-logique')).slice(0, 160)})`);
+    }
+    await aller(2);
+    await clic('.appli [data-piece="n"] [data-bit="3"]');
+    await clic('.appli [data-piece="n"] [data-bit="1"]');
+    if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('l') === 10))) e.push('bus : toucher les chiffres 8 et 2 n\'écrit pas 10');
+  }
+  if (id === 'horloge') {
+    await aller(0);
+    await clic('.appli button:has-text("Un tic")');
+    await clic('.appli button:has-text("Un tic")');
+    const n = await p.evaluate(() => window.livre.app.chrono.instants.length);
+    if (n !== 3) e.push(`horloge : 2 tics devraient donner 3 instants au chronogramme (${n})`);
+    await aller(1);
+    for (const k of [3, 3, 1]) await clic(`.appli [data-instant="${k}"]`);
+    if (!(await reussi(p, 'lire-chrono'))) e.push('lire un chronogramme : les trois bonnes colonnes ne réussissent pas');
+    await aller(3);
+    await construire(p, [['n', 'non', 220, 110]], ['h>n.A', 'n>s-G', 'h>s-D'], doigt);
+    await verifier(p, doigt);
+    if (!(await reussi(p, 'clignotant'))) e.push(`clignotant : refusé (${(await p.textContent('.resultat-logique')).slice(0, 120)})`);
+  }
+  if (id === 'memoire') {
+    await aller(0);
+    await fil(p, 'n|S|s', 'n|A|e', doigt);
+    if (!(await p.$('.appli .info-logique.alerte'))) e.push('NON rebouclée : pas d\'alerte « oscille »');
+    await aller(1);
+    for (const x of ['m', 'm']) await toucherPiece(x);
+    if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('q') === 1))) e.push('RS toute prête : M puis relâcher, Q ne se souvient pas');
+    const niveaux = [
+      [2, 'rs', [['a', 'nonou', 220, 40], ['b', 'nonou', 220, 200]], ['e-E>a.A', 'b>a.B', 'e-M>b.A', 'a>b.B', 'a>s-Q']],
+      [3, 'verrou', [['nd', 'non', 110, 260], ['m', 'et', 200, 30], ['x', 'et', 200, 170], ['rs', 'boite:RS', 330, 210]], ['e-D>m.A', 'e-O>m.B', 'e-D>nd.A', 'nd>x.A', 'e-O>x.B', 'm>rs.M', 'x>rs.E', 'rs.Q>s-Q']],
+      [4, 'bascule-d', [['nh', 'non', 130, 260], ['v1', 'boite:VERROU', 250, 60], ['v2', 'boite:VERROU', 390, 240]], ['h>nh.A', 'e-D>v1.D', 'nh>v1.O', 'v1.Q>v2.D', 'h>v2.O', 'v2.Q>s-Q']],
+    ];
+    for (const [page, nv, pieces, fils] of niveaux) {
+      await aller(page);
+      await construire(p, pieces, fils, doigt);
+      await verifier(p, doigt);
+      if (!(await reussi(p, nv))) e.push(`${nv} : montage construit au geste refusé (${(await p.textContent('.resultat-logique')).slice(0, 160)})`);
+    }
+    // ouvrir une boîte : on descend dedans
+    await aller(4);
+    const v = await p.evaluate(() => window.livre.app.niveau.plan.schema.pieces.find((x) => x.type === 'boite').id);
+    await toucherPiece(v);
+    await clic('.appli button:has-text("Ouvrir")');
+    if (!(await p.$('.fenetre-logique .plan-logique'))) e.push('🔍 Ouvrir un VERROU ne montre pas son montage');
+    await clic('.fenetre-logique button.principal');
+  }
+  if (id === 'registres') {
+    // les boîtes des étages d'avant, comme si l'enfant les avait fabriquées (montages de référence, non scellés)
+    await p.evaluate(async () => {
+      const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js');
+      const { niveau } = await import('./rayons/robots/logique/niveaux.js');
+      const B = await import('./rayons/robots/logique/bibliotheque.js');
+      const etat = B.charger();
+      for (const id of ['t-non', 't-et', 't-ou', 'nand-non', 'nand-et', 'nand-ou', 'oux', 'mux', 'mux4', 'rs', 'verrou', 'bascule-d']) B.reussirDans(etat, niveau(id), SOLUTIONS[id] ? SOLUTIONS[id]() : undefined);
+      B.sauver(etat);
+    });
+    await p.reload({ waitUntil: 'networkidle' });
+    const niveaux = [
+      [0, 'registre4', [['m', 'boite:AIGUILLEUR-4', 200, 130], ['sm', 'separer4', 310, 130], ['b0', 'boite:BASCULE-D', 430, 150], ['b1', 'boite:BASCULE-D', 430, 240], ['b2', 'boite:BASCULE-D', 430, 330], ['b3', 'boite:BASCULE-D', 430, 420], ['r', 'regrouper4', 580, 260]],
+        ['r>m.A', 'e-D>m.B', 'e-C>m.C', 'm>sm.A', ...[0, 1, 2, 3].flatMap((i) => [`sm.${i}>b${i}.D`, `b${i}.Q>r.${i}`]), 'r>s-Q'], [-10, -60, 660, 540]],
+      [1, 'registre8', [['sd', 'separer8', 240, 230], ['bas', 'regrouper4', 340, 160], ['haut', 'regrouper4', 340, 330], ['r1', 'boite:REGISTRE-4', 470, 160], ['r2', 'boite:REGISTRE-4', 470, 330], ['s1', 'separer4', 600, 190], ['s2', 'separer4', 600, 340], ['q', 'regrouper8', 730, 270]],
+        ['e-D>sd.A', ...[0, 1, 2, 3].flatMap((i) => [`sd.${i}>bas.${i}`, `sd.${i + 4}>haut.${i}`, `s1.${i}>q.${i}`, `s2.${i}>q.${i + 4}`]), 'bas>r1.D', 'haut>r2.D', 'e-C>r1.C', 'e-C>r2.C', 'r1.Q>s1.A', 'r2.Q>s2.A', 'q>s-Q'], [-10, -60, 800, 520]],
+      [2, 'compteur', [['b0', 'boite:BASCULE-D', 180, 120], ['b1', 'boite:BASCULE-D', 180, 210], ['b2', 'boite:BASCULE-D', 180, 300], ['b3', 'boite:BASCULE-D', 180, 390], ['n0', 'non', 330, 110],
+        ['x1', 'boite:OU-X', 330, 210], ['x2', 'boite:OU-X', 330, 320], ['x3', 'boite:OU-X', 330, 430], ['a1', 'et', 480, 270], ['a2', 'et', 480, 380], ['r', 'regrouper4', 610, 200]],
+        ['b0.Q>n0.A', 'n0>b0.D', 'b1.Q>x1.A', 'b0.Q>x1.B', 'x1.S>b1.D', 'b0.Q>a1.A', 'b1.Q>a1.B', 'b2.Q>x2.A', 'a1>x2.B', 'x2.S>b2.D', 'a1>a2.A', 'b2.Q>a2.B', 'b3.Q>x3.A', 'a2>x3.B', 'x3.S>b3.D', ...[0, 1, 2, 3].map((i) => `b${i}.Q>r.${i}`), 'r>s-N'], [-10, -50, 700, 540]],
+    ];
+    for (const [page, nv, pieces, fils, vue] of niveaux) {
+      await aller(page);
+      try { await construire(p, pieces, fils, doigt, vue); } catch (x) { e.push(`${nv} : ${x.message.split('\n')[0]}`); continue; }
+      await verifier(p, doigt);
+      if (!(await reussi(p, nv))) e.push(`${nv} : montage construit au geste refusé (${(await p.textContent('.resultat-logique')).slice(0, 160)})`);
+    }
+    // le compteur compte vraiment au tic
+    const n = await p.evaluate(() => { const pl = window.livre.app.niveau.plan; const a = pl.sim.lampe('s-N'); pl.tic(); pl.tic(); return (pl.sim.lampe('s-N') - a + 16) % 16; });
+    if (n !== 1) e.push(`compteur : un tic-tac devrait avancer de 1 (${n})`);
+  }
+  if (id === 'labo-logique') {
+    await aller(0);
+    await clic('.appli [data-niveau="nand-non"]');
+    if (!/🔒/.test(await p.textContent('.appli'))) e.push('arbre : un niveau fermé ne dit pas ce qui manque');
+    // le livre-pont a été joué : NON-ET est débloquée
+    await p.evaluate(async () => { const B = await import('./rayons/robots/logique/bibliotheque.js'); const e = B.charger(); for (const id of ['t-non', 't-et']) B.reussirDans(e, B.niveau(id)); B.sauver(e); });
+    await aller(1); await aller(0);
+    await clic('.appli [data-niveau="nand-non"]');
+    await construire(p, [['n', 'nonet', 250, 70]], ['e-A>n.A', 'e-A>n.B', 'n>s-S'], doigt);
+    await verifier(p, doigt);
+    if (!(await p.evaluate(async () => { const B = await import('./rayons/robots/logique/bibliotheque.js'); return B.reussi(B.charger(), 'nand-non'); }))) e.push('arbre : NON en NON-ET construit au geste, pas réussi');
+    await clic('.appli [data-retour]');
+    if (!(await p.$('.appli .noeud-logique.reussi[data-niveau="nand-non"]'))) e.push('arbre : le niveau réussi n\'est pas vert');
+    if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="nand-et"]'))) e.push('arbre : réussir NON en NON-ET n\'ouvre pas le suivant');
+    // le plan libre : un interrupteur, une NON, une lampe → 🎁 Mettre en boîte
+    await aller(1);
+    await p.evaluate(() => window.livre.app.plan.vider());
+    await construire(p, [['i', 'interrupteur', 60, 60], ['n', 'non', 220, 60], ['l', 'lampe', 380, 60]], ['i>n.A', 'n>l.A'], doigt);
+    const champ = p.locator('.appli input.nom-boite');
+    await champ.fill('inverse');
+    await clic('.appli [data-mettre-en-boite]');
+    const lib = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.logique.v1')).boites);
+    if (!lib.INVERSE || lib.INVERSE.entrees.join() !== 'A' || lib.INVERSE.sorties.join() !== 'S') e.push('plan libre : la boîte INVERSE n\'est pas rangée avec A → S');
+    // ⬚ Choisir plusieurs : entourer les trois pièces en glissant sur le fond, puis 🗑️
+    await clic('.appli [data-plusieurs]');
+    {
+      const [x1, y1] = await p.evaluate(`${PLAN}.camera.versEcran(470, 150)`), [x2, y2] = await p.evaluate(`${PLAN}.camera.versEcran(0, 0)`);
+      await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move(x2, y2, { steps: 8 }); await p.mouse.up();
+      await p.waitForTimeout(100);
+      const n = await p.evaluate(`${PLAN}.choix.length`);
+      if (n !== 3) e.push(`choisir plusieurs : le rectangle prend ${n} pièce(s) au lieu de 3`);
+      await clic('.appli button:has-text("Enlever les")');
+      if (await p.evaluate(`${PLAN}.schema.pieces.length`)) e.push('choisir plusieurs : 🗑️ n\'enlève pas tout');
+    }
+    await aller(2);
+    await clic('.appli [data-ouvrir-boite="INVERSE"]');
+    if (!(await p.$('.fenetre-logique .plan-logique'))) e.push('mes boîtes : 🔍 Ouvrir ne montre pas le montage');
+    await clic('.fenetre-logique button.principal');
+    // le mode libre débloque tout, avec des boîtes d'usine scellées
+    await aller(3);
+    await clic('.appli [data-libre]');
+    const etat = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.logique.v1')));
+    if (!etat.libre || !etat.boites.COMPTEUR || !etat.boites.COMPTEUR.scellee) e.push('mode libre : pas de boîtes d\'usine scellées');
+    await aller(0);
+    if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="registre8"]'))) e.push('mode libre : le registre de 8 bits n\'est pas ouvert');
+    await aller(2);
+    await clic('.appli [data-ouvrir-boite="COMPTEUR"]');
+    if (!/scellée/.test(await p.textContent('.fenetre-logique'))) e.push('boîte d\'usine : s\'ouvre au lieu d\'être scellée');
+    await clic('.fenetre-logique button.principal');
+  }
+  return e;
+}
+
+(async () => {
+  const [base, w, h, dossier] = process.argv.slice(2);
+  const tailles = w && w !== "-" ? [[+w, +h, !!process.env.DOIGT]] : [[1280, 800, false], [1024, 768, true], [800, 1200, false]];
+  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
+  let total = 0;
+  const toucher = async (x, doigt) => { try { if (await x.isVisible() && await x.isEnabled()) { if (doigt) await x.tap({ timeout: 800 }); else await x.click({ timeout: 800 }); } } catch (err) { /* caché ou recouvert : on passe */ } };
+  try {
+    for (const [W, H, doigt] of tailles) {
+      const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: doigt, isMobile: false });
+      for (const id of LIVRES) {
+        const p = await ctx.newPage();
+        const errs = [];
+        p.on('console', (m) => { if (/favicon/.test(m.location().url || '')) return; if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
+        p.on('pageerror', (x) => errs.push('pageerror: ' + x.message));
+        p.on('requestfailed', (r) => errs.push('requête ratée: ' + r.url()));
+        await p.goto(`${base}/livre.html?l=robots/${id}#p1`, { waitUntil: 'networkidle' });
+        await p.evaluate(() => localStorage.clear());
+        await p.reload({ waitUntil: 'networkidle' });
+        const n = await p.evaluate(() => window.livre.pages.length);
+        for (let i = 0; i < n; i++) {
+          await p.evaluate((k) => window.livre.allerA(k), i);
+          await p.waitForTimeout(200);
+          if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) errs.push(`page ${i + 1} : déborde en largeur`);
+          const mauvais = () => p.evaluate(() => /\bnull\b|undefined|NaN/.test(document.querySelector('.texte').textContent + document.querySelector('.appli').textContent));
+          if (await mauvais()) errs.push(`page ${i + 1} : « null », « undefined » ou « NaN » affiché`);
+          for (const x of await p.$$('.texte button[data-action]')) { await toucher(x, doigt); await p.waitForTimeout(150); }
+          for (const x of (await p.$$('.appli button')).slice(0, 16)) {
+            const t = (await x.textContent()) || '';
+            if (A_EVITER.some((m) => t.includes(m))) continue;
+            await toucher(x, doigt); await p.waitForTimeout(50);
+          }
+          // une fenêtre « dedans » restée ouverte : on la ferme
+          for (const f of await p.$$('.voile-logique button.principal')) await toucher(f, doigt);
+          await p.waitForTimeout(250);
+          if (await mauvais()) errs.push(`page ${i + 1} (après les clics) : « null », « undefined » ou « NaN » affiché`);
+          if (dossier) await p.screenshot({ path: `${dossier}/${id}-p${i + 1}-${W}x${H}.png` });
+        }
+        if (W !== 800) {
+          await p.evaluate(() => localStorage.clear());
+          await p.reload({ waitUntil: 'networkidle' });
+          try { errs.push(...await gestes(p, id, doigt)); } catch (x) { errs.push(`gestes : ${x.message.split('\n')[0]}`); }
+        }
+        console.log(`${W}×${H}${doigt ? ' (doigt)' : ''} ${id} (${n} pages) : ${errs.length ? errs.join(' | ') : 'aucune erreur'}`);
+        total += errs.length;
+        await p.close();
+      }
+      await ctx.close();
+    }
+  } finally { await b.close(); }
+  console.log(total ? `${total} erreur(s)` : 'aucune erreur');
+  process.exit(total ? 1 : 0);
+})();

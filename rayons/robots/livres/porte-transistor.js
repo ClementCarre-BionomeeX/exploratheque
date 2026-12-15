@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Livre-pont « Une porte NON avec un transistor » : le transistor comme interrupteur commandé, la porte NON,
+// sa table de vérité, la « mise en boîte » ; puis deux transistors à la file (NON-ET) et côte à côte (NON-OU).
+// Chaque montage essayé jusqu'au bout débloque la porte dans l'atelier (niveaux t-non, t-et, t-ou).
+import { el } from '../../../commun/outils.js';
+import { appli, MOTS, LIENS, modele, mot } from '../logique/outils.js';
+import { creerTransistors } from '../logique/transistor.js';
+import { symbolePorte } from '../logique/dessins.js';
+import { niveau } from '../logique/niveaux.js';
+import { reussirDans, sauver, reussi } from '../logique/bibliotheque.js';
+
+/** Une table qui se remplit toute seule quand on essaie les combinaisons */
+function tableQuiSeRemplit(noms, sortie) {
+  const vues = new Map();
+  const t = el('table', { class: 'table-verite' });
+  const combis = noms.length === 1 ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
+  function dessiner() {
+    t.innerHTML = `<tr>${noms.map((x) => `<th class="entree-table">${x}</th>`).join('')}<th class="attendu-table">${sortie}</th></tr>`
+      + combis.map((c) => { const k = c.join(''); return `<tr class="${vues.has(k) ? 'bon' : ''}">${c.map((x) => `<td>${x}</td>`).join('')}<td>${vues.has(k) ? vues.get(k) : '?'}</td></tr>`; }).join('');
+  }
+  dessiner();
+  return { t, noter(vals, s) { vues.set(noms.map((x) => vals[x]).join(''), s); dessiner(); return vues.size === combis.length; }, get complet() { return vues.size === combis.length; } };
+}
+
+/** Monte un circuit à transistors + sa table ; quand la table est pleine, le niveau est réussi (la porte est débloquée) */
+function essai(app, livre, { titre, montage, noms, sortie, idNiveau, signal }) {
+  app.vider(); app.titre(titre);
+  const tab = tableQuiSeRemplit(noms, sortie);
+  app.transistors = creerTransistors(app.corps, { montage, quand: (ev, d) => {
+    const complet = tab.noter(d, d.S);
+    livre.signaler('bascule', d);
+    if (complet && idNiveau) {
+      const n = niveau(idNiveau);
+      const nouveau = !reussi(app.etat, idNiveau);
+      reussirDans(app.etat, n); sauver(app.etat); livre.reussir(idNiveau);
+      if (nouveau) livre.dire(`🎁 Table complète ! La porte <b>${n.titre.split(' avec')[0]}</b> est débloquée dans ${LIENS.atelier}.`, 'bon');
+      livre.signaler(signal || 'complet');
+    }
+  } });
+  app.corps.append(el('div', { class: 'q-sci' }, 'Touche les interrupteurs A', noms.length > 1 ? ' et B' : '', ' : la table se remplit toute seule.'), tab.t);
+  tab.noter(app.transistors.valeurs, app.transistors.sortie);
+  return tab;
+}
+
+export default {
+  titre: 'Une porte NON avec un transistor',
+  sousTitre: 'l\'interrupteur que l\'électricité commande',
+  monter(zone) { return appli(zone); },
+  pages: [
+    {
+      chapitre: 'Le transistor', titre: 'Un interrupteur sans doigt',
+      texte: `<p>Dans ${LIENS.circuits}, c'est <b>ton doigt</b> qui ferme les interrupteurs. Un ordinateur, lui, n'a pas de doigts : il lui faut des interrupteurs que <b>l'électricité elle-même</b> ouvre et ferme.</p>
+<p>C'est le ${MOTS.transistor}. Il a trois pattes :</p>
+<ul><li>deux pattes où le courant <b>peut</b> passer (en haut et en bas) ;</li>
+<li>une patte de <b>commande</b> (à gauche) : quand un petit courant y arrive, le passage s'ouvre.</li></ul>
+<p>Dans l'appli, la LED est à la file avec le transistor. Touche l'interrupteur <b>A</b> : c'est lui qui envoie (ou pas) le petit courant de commande.</p>
+<button class="montre" data-action="allumer">Montre-moi</button>
+<p data-quand="bascule" class="cache">Quand A vaut <b>1</b>, le transistor laisse passer : la LED s'allume (le chemin jaune fait tout le tour). Quand A vaut <b>0</b>, il bloque : plus rien ne passe. Un interrupteur commandé, sans aucune pièce qui bouge !</p>
+<p>Pourquoi il fait ça (le silicium, les « trous » et les électrons) est raconté dans ${LIENS.semi}. Ici, on s'en sert comme d'un interrupteur.</p>`,
+      entree(app, livre) {
+        app.vider(); app.titre('Le transistor commande la LED');
+        app.transistors = creerTransistors(app.corps, { montage: 'oui', quand: (ev, d) => livre.signaler('bascule', d) });
+        app.corps.append(el('div', { class: 'q-sci', html: 'Les traits <b>jaunes</b> montrent par où passe le courant. Les pointillés : le petit courant de commande.' }));
+      },
+      actions: { allumer(app) { app.transistors.basculer('A'); } },
+    },
+    {
+      chapitre: 'Le transistor', titre: '0 et 1',
+      texte: `<p>Dans un ordinateur, on ne parle plus de « courant » ou de « pas de courant », on dit <b>1</b> et <b>0</b> :</p>
+<ul><li><b>1</b> = le fil est « allumé » (il pousse fort, comme le + de la pile) ;</li>
+<li><b>0</b> = le fil est « éteint » (il ne pousse pas, comme le −).</li></ul>
+<p>Un 0 ou un 1, c'est un ${MOTS.bit}. Tout ce que fait un ordinateur (les jeux, les vidéos, les calculs) est fait avec des milliards de bits qui passent de 0 à 1.</p>
+<p>Le transistor de la page d'avant fait une chose très simple : <b>la LED recopie A</b>. A = 0 → LED à 0. A = 1 → LED à 1. Pas très utile… Mais on peut le brancher autrement, et là ça devient malin.</p>
+${modele(`Ici, le transistor est un interrupteur <b>parfait</b> : tout ouvert ou tout fermé. Un vrai transistor peut aussi laisser passer « un peu » (c'est ce qui sert dans les amplificateurs). Les ordinateurs l'utilisent seulement en tout-ou-rien, comme ici.`)}`,
+      entree(app, livre) {
+        app.vider(); app.titre('A = 1 : la LED s\'allume');
+        app.transistors = creerTransistors(app.corps, { montage: 'oui', quand: (ev, d) => livre.signaler('bascule', d) });
+        app.transistors.regler(1);
+      },
+    },
+    {
+      chapitre: 'La porte NON', titre: 'Le monde à l\'envers',
+      texte: `<p>Nouveau branchement : la LED n'est plus à la file avec le transistor, elle est <b>à côté</b>. Le courant arrive par la résistance en haut jusqu'au point <b>S</b>, puis il a deux chemins vers le − : la LED, ou le transistor.</p>
+<p>🤔 <b>Parie</b> avant de toucher : quand A vaut 1 (le transistor laisse passer), la LED s'allume-t-elle ?</p>
+<button class="montre" data-action="essayer">Montre-moi</button>
+<div data-quand="bascule" class="cache"><p>Quand le transistor laisse passer, le courant prend ce <b>raccourci</b> facile vers le − : il ne reste plus rien pour la LED, elle s'éteint. Quand le transistor bloque, le courant n'a plus que la LED : elle s'allume.</p>
+<p>La LED fait <b>toujours le contraire</b> de A. On vient de fabriquer une ${MOTS.porte} : la porte <b>NON</b>.</p></div>
+<p>Remplis toute la table (les deux façons de régler A) : la porte NON sera débloquée dans l'atelier.</p>`,
+      entree(app, livre) { essai(app, livre, { titre: 'La porte NON, avec un seul transistor', montage: 'non', noms: ['A'], sortie: 'S', idNiveau: 't-non' }); },
+      actions: { essayer(app) { app.transistors.basculer('A'); } },
+    },
+    {
+      chapitre: 'La porte NON', titre: 'La table de vérité',
+      texte: `<p>Une ${MOTS.table} donne la sortie pour <b>toutes</b> les façons de régler les entrées. Pour NON, il n'y a que deux lignes :</p>
+<table class="table-verite"><tr><th class="entree-table">A</th><th class="attendu-table">S = NON A</th></tr><tr><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td></tr></table>
+<p>Comment la lire : <b>une ligne = un essai</b>. À gauche, comment on a réglé l'entrée ; à droite, ce que fait la sortie. Première ligne : « si A vaut 0, alors S vaut 1 ».</p>
+<p>Une porte, c'est une règle qui ne change jamais : la même entrée donne <b>toujours</b> la même sortie. C'est pour ça qu'un ordinateur ne se trompe pas dans ses calculs.</p>`,
+      entree(app, livre) { essai(app, livre, { titre: 'Remplis la table de NON', montage: 'non', noms: ['A'], sortie: 'S', idNiveau: 't-non' }); },
+    },
+    {
+      chapitre: 'Mise en boîte', titre: 'On ferme la boîte',
+      texte: `<p>Dessiner la pile, la résistance et le transistor à chaque fois, ce serait long. Alors on <b>ferme la boîte</b> : on cache l'intérieur, et on ne garde que ce qui compte, <b>une entrée A, une sortie S, et la règle</b> (S fait le contraire de A).</p>
+<p>La boîte a son petit dessin : un triangle avec un rond au bout. Le rond veut dire « et on retourne tout ».</p>
+<div class="symboles-logique">${symbolePorte('non', { taille: 150 })}</div>
+<p>C'est l'idée la plus importante de tout l'ordinateur : <b>on fabrique une pièce, on vérifie qu'elle marche, on ferme la boîte, et on s'en sert pour fabriquer plus gros</b>, sans plus penser à ce qu'il y a dedans. Dans l'atelier, on peut toujours rouvrir une boîte (🔍) pour regarder dedans… jusqu'aux transistors.</p>
+<button class="montre" data-action="ouvrir">Montre-moi</button>`,
+      entree(app, livre) {
+        app.vider(); app.titre('La boîte NON, et ce qu\'il y a dedans');
+        app.corps.append(el('div', { class: 'symboles-logique', html: symbolePorte('non', { taille: 220 }) }));
+        app.corps.append(el('div', { class: 'q-sci', html: 'Dedans (touche A pour essayer) :' }));
+        app.transistors = creerTransistors(app.corps, { montage: 'non', quand: (ev, d) => livre.signaler('bascule', d) });
+      },
+      actions: { ouvrir(app) { app.transistors.basculer('A'); } },
+    },
+    {
+      chapitre: 'Deux transistors', titre: 'À la file : NON-ET',
+      texte: `<p>Mettons <b>deux</b> transistors l'un au-dessous de l'autre, à la file. Le raccourci vers le − ne marche que si le courant traverse les <b>deux</b> : il faut A = 1 <b>et</b> B = 1.</p>
+<p>Alors la LED s'éteint seulement quand A <b>et</b> B valent 1 ; le reste du temps, elle est allumée. C'est la porte <b>NON-ET</b> (« ET, puis on retourne tout »).</p>
+<button class="montre" data-action="deux">Montre-moi</button>
+<div class="symboles-logique">${symbolePorte('nonet', { taille: 140 })}${symbolePorte('et', { taille: 140 })}</div>
+<p>Et la porte <b>ET</b> (S = 1 seulement si A <b>et</b> B valent 1) ? C'est un NON-ET suivi d'un NON qui re-retourne tout : trois transistors.</p>
+<p data-quand="complet-et" class="cache">🎁 Les portes NON-ET et ET sont débloquées dans l'atelier.</p>`,
+      entree(app, livre) { essai(app, livre, { titre: 'Deux transistors à la file', montage: 'nonet', noms: ['A', 'B'], sortie: 'S', idNiveau: 't-et', signal: 'complet-et' }); },
+      actions: { deux(app) { app.transistors.regler(1, 1); } },
+    },
+    {
+      chapitre: 'Deux transistors', titre: 'Côte à côte : NON-OU',
+      texte: `<p>Maintenant les deux transistors sont <b>côte à côte</b> : deux raccourcis possibles vers le −. Il suffit que <b>l'un ou l'autre</b> laisse passer pour éteindre la LED.</p>
+<p>La LED ne s'allume que si A <b>et</b> B valent 0 tous les deux. C'est la porte <b>NON-OU</b> (« OU, puis on retourne tout »). Suivie d'un NON, elle donne la porte <b>OU</b> : S = 1 si A <b>ou</b> B (ou les deux) valent 1.</p>
+<button class="montre" data-action="un">Montre-moi</button>
+<div class="symboles-logique">${symbolePorte('nonou', { taille: 140 })}${symbolePorte('ou', { taille: 140 })}</div>
+<p data-quand="complet-ou" class="cache">🎁 Les portes NON-OU et OU sont débloquées dans l'atelier.</p>`,
+      entree(app, livre) { essai(app, livre, { titre: 'Deux transistors côte à côte', montage: 'nonou', noms: ['A', 'B'], sortie: 'S', idNiveau: 't-ou', signal: 'complet-ou' }); },
+      actions: { un(app) { app.transistors.regler(1, 0); } },
+    },
+    {
+      chapitre: 'Et après ?', titre: 'Des milliards de petites portes',
+      texte: `<p>Tu as vu les trois idées qui fabriquent un ordinateur :</p>
+<ol><li>le ${MOTS.transistor}, un interrupteur commandé par l'électricité ;</li>
+<li>quelques transistors font une <b>porte</b> qui obéit à une règle (NON, NON-ET, NON-OU…) ;</li>
+<li>on <b>ferme la boîte</b>, et on s'en sert pour construire plus gros.</li></ol>
+<p>Une puce de téléphone contient des <b>milliards</b> de transistors, tous rangés en portes, rangées en boîtes, rangées en boîtes plus grosses…</p>
+<p>La suite : ${LIENS.livre('portes-logiques', 'Les portes logiques')}, puis l'atelier qui grandit, ${LIENS.atelier}, où chaque montage réussi devient une boîte pour le suivant.</p>`,
+      entree(app) {
+        app.vider(); app.titre('Du transistor à la boîte');
+        app.corps.append(el('div', { class: 'symboles-logique', html: ['non', 'nonet', 'nonou', 'et', 'ou'].map((t) => symbolePorte(t, { taille: 130 })).join('') }));
+        app.corps.append(el('p', { class: 'q-sci', html: `Ce que tu as débloqué : ${['t-non', 't-et', 't-ou'].map((id) => `${reussi(app.etat, id) ? '✔️' : '⬜'} ${niveau(id).titre}`).join(' · ')}` }));
+        void mot;
+      },
+    },
+  ],
+};
