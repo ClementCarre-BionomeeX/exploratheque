@@ -11,7 +11,7 @@ import { el } from '../../../commun/outils.js';
 import { creerPlan } from './plan.js';
 import { creerChrono, etiquettesHorloge } from './chrono.js';
 import { verifierNiveau, attenduDe } from './verifier.js';
-import { schemaDepart, combinaisons } from './niveaux.js';
+import { schemaDepart, combinaisons, NIVEAUX } from './niveaux.js';
 import { portes as portesDebloquees, reussirDans, sauver, reussi } from './bibliotheque.js';
 import { PORTES } from './moteur.js';
 import { dessinTransistors } from './transistor.js';
@@ -91,6 +91,7 @@ export const fermerFenetres = () => { while (pileFenetres.length) pileFenetres[p
 // ---------- un niveau ----------
 export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, hauteur } = {}) {
   let nIndice = 0;
+  const duArbre = NIVEAUX.some((x) => x.id === nv.id); // un petit défi de livre (hors de l'arbre) ne touche pas la bibliothèque
   const consigne = el('div', { class: 'q-sci consigne-logique', html: `<b>${nv.icone} ${nv.titre}</b> — ${nv.consigne}${nv.seulement ? ` <i>(seulement des ${nv.seulement.map((t) => PORTES[t].nom).join(', ')})</i>` : ''}${reussi(etat, nv.id) ? ' <span class="deja">✔️ déjà réussi</span>' : ''}` });
   const zoneIndices = el('div', { class: 'indices-logique' });
   const resultat = el('div', { class: 'resultat-logique', 'aria-live': 'polite' });
@@ -100,12 +101,12 @@ export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, h
   const zonePlan = el('div');
   const zoneChrono = el('div');
   zone.append(consigne, el('div', { class: 'rangee' }, bVerifier, nv.indices && nv.indices.length ? bIndice : null, bRecommencer), zoneIndices, zonePlan, resultat, zoneChrono);
-  const depart = etat.montages && etat.montages[nv.id] && etat.montages[nv.id].pieces ? etat.montages[nv.id] : schemaDepart(nv);
+  const depart = duArbre && etat.montages && etat.montages[nv.id] && etat.montages[nv.id].pieces ? etat.montages[nv.id] : schemaDepart(nv);
   let chrono = null;
   const plan = creerPlan(zonePlan, {
     schema: depart, boites: etat.boites, reserve: reserveDe(etat, nv), hauteur,
     quand: (ev, d) => {
-      if (ev === 'change') { etat.montages = etat.montages || {}; etat.montages[nv.id] = d.schema; sauver(etat); }
+      if (ev === 'change' && duArbre) { etat.montages = etat.montages || {}; etat.montages[nv.id] = d.schema; sauver(etat); }
       if (ev === 'ouvrir') ouvrirBoite(d, etat.boites);
       if (chrono && (ev === 'tic' || ev === 'bascule')) chrono.ajouter(instantDe(), ev === 'tic' ? (d.H ? '⏫' : '⏬') : '');
       if (livre && ev === 'relie') livre.signaler('relie', d);
@@ -141,8 +142,7 @@ export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, h
     resultat.prepend(el('div', { class: `bulle-logique ${r.ok ? 'bon' : 'erreur'}`, html: `${r.ok ? '🎉 ' : '🤔 '}${r.phrase}` }));
     if (r.ok) {
       const nouveau = !reussi(etat, nv.id);
-      reussirDans(etat, nv, plan.schema);
-      sauver(etat);
+      if (duArbre) { reussirDans(etat, nv, plan.schema); sauver(etat); }
       if (livre) livre.reussir(nv.id);
       const cadeau = nv.donne && nv.donne.boite ? `🎁 <b>Ta boîte ${nv.donne.boite} est prête</b> : elle t'attend dans la réserve de l'atelier (et des niveaux suivants). Touche-la puis 🔍 pour revoir dedans.` : '🏅 Niveau réussi !';
       resultat.append(el('div', { class: 'bulle-logique bon', html: cadeau }));

@@ -20,7 +20,7 @@ async function broche(p, cle) {
 /** Tire un fil en glissant (souris) ou en touchant les deux bouts (doigt) */
 async function fil(p, de, vers, doigt) {
   const [x1, y1] = await broche(p, de), [x2, y2] = await broche(p, vers);
-  if (doigt) { await p.touchscreen.tap(x1, y1); await p.waitForTimeout(60); await p.touchscreen.tap(x2, y2); }
+  if (doigt) { await p.touchscreen.tap(x1, y1); await p.waitForTimeout(350); await p.touchscreen.tap(x2, y2); await p.waitForTimeout(350); }
   else { await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move((x1 + x2) / 2, (y1 + y2) / 2, { steps: 4 }); await p.mouse.move(x2, y2, { steps: 4 }); await p.mouse.up(); }
   await p.waitForTimeout(60);
 }
@@ -39,8 +39,10 @@ async function poser(p, cle, fx, fy, doigt) {
     // glisser au doigt : on passe par les événements tactiles du navigateur (CDP)
     const cdp = await p.context().newCDPSession(p);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y: y1 }] });
-    for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + (x2 - x1) * k / 6, y: y1 + (y2 - y1) * k / 6 }] });
+    for (let k = 1; k <= 6; k++) { await p.waitForTimeout(16); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + (x2 - x1) * k / 6, y: y1 + (y2 - y1) * k / 6 }] }); }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await cdp.detach();
+    await p.waitForTimeout(500); // Chrome ignore un toucher qui suit de trop près (double toucher)
   } else { await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move(x2, y2, { steps: 6 }); await p.mouse.up(); }
   await p.waitForTimeout(60);
   return id;
@@ -64,7 +66,7 @@ const verifier = async (p, doigt) => { const b = p.locator('.appli [data-verifie
 async function gestes(p, id, doigt) {
   const e = [];
   const aller = async (k) => { await p.evaluate((i) => window.livre.allerA(i), k); await p.waitForTimeout(200); };
-  const clic = async (sel) => { const x = p.locator(sel).first(); if (doigt) await x.tap(); else await x.click(); await p.waitForTimeout(100); };
+  const clic = async (sel) => { const x = p.locator(sel).first(); if (doigt) await x.tap(); else await x.click(); await p.waitForTimeout(doigt ? 350 : 100); };
   if (id === 'porte-transistor') {
     await aller(2);
     await clic('.appli [data-entree="A"]');
@@ -78,12 +80,36 @@ async function gestes(p, id, doigt) {
     const lib = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.logique.v1') || '{}'));
     if (!lib.reussis || !lib.reussis['t-et']) e.push('bibliothèque : la réussite n\'est pas gardée');
   }
+  if (id === 'portes-logiques') {
+    await aller(0);
+    await fil(p, 'a|S|s', 's|A|e', doigt);
+    await clic('.appli [data-piece="a"]');
+    if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('s') === 1))) e.push('page 1 : fil tiré + A basculé, la lampe ne s\'allume pas');
+    await aller(4);
+    // la boîte mystère : on essaie les 4 combinaisons, puis on remplit la table en touchant les cases
+    for (let tour = 0; tour < 5; tour++) {
+      const lignes = await p.evaluate(() => { const pl = window.livre.app.plan; const r = []; for (const [a, c] of [[0, 0], [0, 1], [1, 0], [1, 1]]) { pl.basculer('a', a); pl.basculer('b', c); r.push(pl.sim.lampe('s')); } return r; });
+      for (let k = 0; k < 4; k++) { await clic(`.appli [data-ligne="${k}"]`); if (lignes[k] === 0) await clic(`.appli [data-ligne="${k}"]`); }
+      await clic('.appli [data-verifier-table]');
+      if (!(await p.$('.appli [data-nom-porte]'))) { e.push(`devine : table juste refusée (${lignes})`); break; }
+      for (const t of ['et', 'ou', 'nonet', 'nonou', 'oux']) {
+        await clic(`.appli [data-nom-porte="${t}"]`);
+        if (await p.$('.appli [data-suivante]')) break;
+      }
+      await clic('.appli [data-suivante]');
+    }
+    if (!(await reussi(p, 'devine'))) e.push('devine : 5 boîtes devinées sans médaille');
+    await aller(5);
+    await construire(p, [['n', 'non', 0.4, 0.75], ['g', 'et', 0.65, 0.35]], ['e-O>n.A', 'e-M>g.A', 'n>g.B', 'g>s-R'], doigt);
+    await verifier(p, doigt);
+    if (!(await reussi(p, 'robot-prudent'))) e.push('robot prudent : M ET NON O construit au geste, refusé');
+  }
   return e;
 }
 
 (async () => {
   const [base, w, h, dossier] = process.argv.slice(2);
-  const tailles = w && w !== '-' ? [[+w, +h, false]] : [[1280, 800, false], [1024, 768, true], [800, 1200, false]];
+  const tailles = w && w !== "-" ? [[+w, +h, !!process.env.DOIGT]] : [[1280, 800, false], [1024, 768, true], [800, 1200, false]];
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
   let total = 0;
   const toucher = async (x, doigt) => { try { if (await x.isVisible() && await x.isEnabled()) { if (doigt) await x.tap({ timeout: 800 }); else await x.click({ timeout: 800 }); } } catch (err) { /* caché ou recouvert : on passe */ } };

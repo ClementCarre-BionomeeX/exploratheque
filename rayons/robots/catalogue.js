@@ -36,7 +36,7 @@ export default {
     ] },
     { titre: '🧠 Comment pense un ordinateur', livres: [
       { id: 'porte-transistor', titre: 'Une porte NON avec un transistor', couleur: '#3a4a8a', icone: '🔁' },
-      { id: 'portes-logiques', titre: 'Les portes logiques', couleur: '#34437e', bientot: true },
+      { id: 'portes-logiques', titre: 'Les portes logiques', couleur: '#34437e' },
       { id: 'non-et', titre: 'NON-ET, la porte qui sait tout faire', couleur: '#2f3d74', bientot: true },
       { id: 'aiguillages', titre: 'Aiguilleurs et bus', couleur: '#2b386b', bientot: true },
       { id: 'horloge', titre: 'L\'horloge et le chronogramme', couleur: '#3d3f80', bientot: true },

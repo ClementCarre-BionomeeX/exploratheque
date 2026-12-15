@@ -129,7 +129,7 @@ export function piecesFixes(n) {
   const ecart = 110;
   (n.entrees || []).forEach((e, k) => pieces.push({ id: `e-${e.nom}`, type: 'interrupteur', nom: e.nom, largeur: e.largeur || 1, x: 20, y: 40 + k * ecart, fixe: true }));
   if (n.horloge) pieces.push({ id: 'h', type: 'horloge', nom: 'H', x: 20, y: 40 + (n.entrees || []).length * ecart, fixe: true });
-  (n.sorties || []).forEach((s, k) => pieces.push({ id: `s-${s.nom}`, type: 'lampe', nom: s.nom, largeur: s.largeur || 1, x: 720, y: 40 + k * (n.sorties.length > 3 ? 80 : ecart), fixe: true }));
+  (n.sorties || []).forEach((s, k) => pieces.push({ id: `s-${s.nom}`, type: 'lampe', nom: s.nom, largeur: s.largeur || 1, x: 560, y: 40 + k * (n.sorties.length > 3 ? 80 : ecart), fixe: true }));
   return pieces;
 }
 
