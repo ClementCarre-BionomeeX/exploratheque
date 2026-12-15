@@ -421,7 +421,8 @@ button.appuye { background: #1d4c85; }
 .verdict-puce { background: #fff; border: 3px solid var(--accent); border-radius: var(--rayon); padding: .4em .7em; font-weight: 700; }
 .verdict-puce b { font-family: var(--police-titre); font-size: 1.2em; }
 .lampe-puce { display: inline-block; width: 1.6em; height: 1.6em; border-radius: 50%; border: 2px solid #555; vertical-align: middle; background: #ddd; }
-.defis-puce { display: flex; flex-direction: column; gap: .3em; }
+.boite-defis-puce { background: var(--papier); border-radius: var(--rayon); padding: .4em .6em; display: flex; flex-direction: column; gap: .3em; }
+.defis-puce { display: flex; flex-wrap: wrap; gap: .3em; }
 .defis-puce button { text-align: left; min-height: 44px; }
 .defis-puce button.reussi { background: var(--bon-doux); border-color: var(--bon); }
 .defis-puce button.reussi::after { content: ' ✔️'; }

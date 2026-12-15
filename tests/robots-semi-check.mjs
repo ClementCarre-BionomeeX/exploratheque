@@ -150,6 +150,8 @@ vrai('le silicium ne fait pas de lumière (gap indirect, sourcé), les deux autr
   proche('plafond du transistor du livre ≈ 11 mA (arrondi affiché)', T.PLAFOND * 1000, 11.36, 0.01);
 }
 
+egal('l\'atelier a 10 cases', K.CASES, 10); egal('R_N = 20 Ω', K.R_N, 20); egal('R_P = 40 Ω', K.R_P, 40); egal('R_PUR = 1 MΩ', K.R_PUR, 1e6); egal('base fine : 2 cases au plus', K.BASE_MAX, 2);
+
 // ---------- 4. Les défis de l'atelier ----------
 {
   const etat = (cases, materiau, essais = {}, base = {}) => ({ A: K.analyser(barre(cases), materiau), essais, base });
@@ -183,6 +185,10 @@ const EXPLIQUES = {
     22: '5 × 10^22 atomes par cm³ (sourcé : 5×1022, l\'exposant a perdu sa mise en forme)', 500000: 'calculé : 5 × 10^22 ÷ 100 millions = 5 × 10^14 = 500 000 milliards (vérifié plus haut)',
     3: 'le bore (colonne 13) a 3 électrons dehors : couches(5) = 2, 3', 13: 'colonne du bore et du gallium (tableau)', 15: 'colonne du phosphore et de l\'arsenic (tableau)', 4: '4 électrons dehors, 4 liaisons ; (3 + 5) ÷ 2 = 4',
     2: 'couches du bore (2, 3) ; « deux fois » ≈ 1 000 ÷ 450', 8: 'couches du phosphore (2, 8, 5)',
+  },
+  'atelier-puce': {
+    10: 'la barre a 10 cases (CASES)', 1: '« au moins 1 V » (seuil des essais) ; « 1 million d\'ohms » (R_PUR)', 20: 'R_N = 20 Ω, réglage annoncé comme tel', 40: 'R_P = 2 × R_N (rapport des mobilités sourcé)',
+    1.8: 'seuil choisi pour GaAsP, dans la fourchette sourcée 1,63–2,03 V (vérifié plus haut)', 2: 'BASE_MAX = 2 cases (réglage)', 0: '« 0 sur 5 » : le compteur des défis',
   },
   transistor: {
     4.5: 'pile plate de 4,5 V (sourcée dans la planche ⚡ : circuits/faits.js pilePlate, vérifié ci-dessous)', 1: '1 électron sur 100 sort par la base (1 / β)', 50: 'un réglage du robinet choisi pour l\'exemple',

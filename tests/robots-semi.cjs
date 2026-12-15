@@ -97,6 +97,49 @@ async function gestes(p, id) {
     await p.click('.appli [data-grille]');
     if (!(await p.evaluate(() => window.livre.app.mosfet.etat.grille))) e.push('MOSFET : la grille ne s\'allume pas');
   }
+  if (id === 'atelier-puce') {
+    await p.evaluate(() => localStorage.clear());
+    await p.reload({ waitUntil: 'networkidle' });
+    const reussi = (d) => p.evaluate((x) => `defi-${x}` in window.livre.reussites(), d);
+    const sorte = () => p.evaluate(() => window.livre.app.atelier.analyse().sorte);
+    const pile = async (V) => { await p.locator('.appli input[aria-label="🔋 Pile (+ à gauche) :"]').fill(String(V)); await p.waitForTimeout(60); };
+    const outil = (o) => p.click(`.appli [data-outil="${o}"]`);
+    const cases = async (liste) => { for (const k of liste) await p.click(`.appli [data-case="${k}"]`); };
+    await aller(1);
+    await outil('n'); await cases([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    if ((await sorte()) !== 'resistance') e.push(`10 cases N : « ${await sorte()} » (attendu une résistance)`);
+    await pile(2);
+    if (await reussi('resistance')) e.push('défi résistance réussi avec un seul sens');
+    await pile(-2);
+    if (!(await reussi('resistance'))) e.push('défi résistance : pas réussi avec la barre N testée dans les deux sens');
+    if (!(await reussi('meilleure'))) e.push('défi meilleure : pas réussi avec 10 cases N');
+    await outil('p'); await cases([0, 1, 2, 3, 4]);
+    if ((await sorte()) !== 'diode') e.push(`PPPPPNNNNN : « ${await sorte()} » (attendu une diode)`);
+    await pile(2); await pile(-2);
+    if (!(await reussi('diode'))) e.push('défi diode : pas réussi');
+    if (await reussi('led')) e.push('défi LED réussi en silicium');
+    await p.click('.appli [data-materiau="rouge"]');
+    if ((await sorte()) !== 'led') e.push(`PN en GaAsP : « ${await sorte()} » (attendu une LED)`);
+    await pile(1.5);
+    if (await reussi('led')) e.push('défi LED réussi sous 1,5 V (sous le seuil)');
+    await pile(3);
+    if (!(await reussi('led'))) e.push('défi LED rouge : pas réussi sous 3 V');
+    await p.click('.appli [data-materiau="silicium"]');
+    await outil('i'); await cases([4]);
+    if ((await sorte()) !== 'pin') e.push(`PPPP i NNNNN : « ${await sorte()} » (attendu « pin », pas calculé)`);
+    await outil('n'); await cases([0, 1]); await outil('p'); await cases([3, 4, 5]);
+    if ((await sorte()) !== 'transistor-rate') e.push(`NN P PPP NNNN : « ${await sorte()} » (attendu base trop épaisse)`);
+    await p.locator('.appli input[aria-label="🚰 Robinet de base :"]').fill('150');
+    if (await reussi('transistor')) e.push('défi transistor réussi avec une base trop épaisse');
+    await outil('n'); await cases([2, 3]);
+    if ((await sorte()) !== 'npn') e.push(`NNNN PP NNNN : « ${await sorte()} » (attendu NPN)`);
+    await p.locator('.appli input[aria-label="🚰 Robinet de base :"]').fill('0');
+    await p.locator('.appli input[aria-label="🚰 Robinet de base :"]').fill('100');
+    if (!(await reussi('transistor'))) e.push('défi transistor : pas réussi');
+    if (!/NPN/.test(await p.textContent('.appli .verdict-puce'))) e.push('le verdict ne dit pas « transistor NPN »');
+    await aller(6);
+    if (!/5 sur 5/.test(await p.textContent('.texte'))) e.push('la dernière page ne compte pas 5 défis sur 5');
+  }
   return e;
 }
 
@@ -130,7 +173,7 @@ async function gestes(p, id) {
             await toucher(x); await p.waitForTimeout(60);
           }
           for (const x of (await p.$$('.appli .zone-arete')).slice(0, 4)) await toucher(x);
-          for (const r of await p.$$('.appli input[type=range]')) { try { await r.fill(await r.getAttribute('max')); } catch (e) { /* */ } }
+          for (const r of await p.$$('.appli input[type=range]')) { if (!(await r.isVisible())) continue; try { await r.fill(await r.getAttribute('max'), { timeout: 1000 }); } catch (e) { /* */ } }
           await p.waitForTimeout(400);
           if (await p.evaluate(() => /\bnull\b|undefined|NaN/.test(document.querySelector('.texte').textContent + document.querySelector('.appli').textContent))) errs.push(`page ${i + 1} (après les clics) : « null », « undefined » ou « NaN » affiché`);
           for (const img of await p.$$('.appli img, .texte img')) {

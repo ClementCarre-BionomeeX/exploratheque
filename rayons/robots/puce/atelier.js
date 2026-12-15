@@ -46,7 +46,7 @@ export function creerAtelier(parent, livre) {
 
   // ---------- la barre ----------
   const W = X0 * 2 + CASES * T, H = Y0 * 2 + T * 1.6;
-  const S = s('svg', { class: 'barre-puce', viewBox: `0 0 ${W} ${H + 40}`, role: 'img', 'aria-label': 'la barre de 10 cases à doper, avec ses contacts' });
+  const S = s('svg', { class: 'barre-puce', viewBox: `0 0 ${W} ${H + 22}`, role: 'img', 'aria-label': 'la barre de 10 cases à doper, avec ses contacts' });
   const gCases = s('g'), gContacts = s('g');
   S.append(gCases, gContacts);
   const cases = [];
@@ -79,7 +79,7 @@ export function creerAtelier(parent, livre) {
   const but = phrase('');
   const boutonsDefis = DEFIS.map((d) => el('button', { 'data-defi': d.id, class: reussis.has(d.id) ? 'reussi' : '', onclick: () => choisir(d.id) }, `${DEFIS.indexOf(d) + 1}. ${d.titre}`));
   listeDefis.append(...boutonsDefis);
-  boite.append(el('h4', {}, '🏆 Les défis'), listeDefis, but);
+  boite.prepend(el('div', { class: 'boite-defis-puce' }, el('b', {}, '🏆 Défis : '), listeDefis, but));
   function choisir(id) {
     etat.defi = id;
     for (const b of boutonsDefis) b.setAttribute('aria-pressed', String(b.dataset.defi === id));
@@ -93,7 +93,7 @@ export function creerAtelier(parent, livre) {
     livre.garder('barre', etat.cases);
     etat.essais = {}; etat.base = {};
     // la barre
-    etat.cases.forEach((t, k) => { cases[k].g.setAttribute('class', `case-puce ${t}`); cases[k].t.textContent = t === 'i' ? MATERIAUX[etat.materiau].symbole : t.toUpperCase(); });
+    etat.cases.forEach((t, k) => { cases[k].g.setAttribute('class', `case-puce ${t}`); cases[k].t.textContent = t === 'i' ? MATERIAUX[etat.materiau].symbole : t.toUpperCase(); cases[k].t.style.fontSize = cases[k].t.textContent.length > 2 ? '12px' : ''; });
     boite.querySelector('.nom-materiau').textContent = MATERIAUX[etat.materiau].nom;
     // les contacts : les deux bouts, et la base pour trois zones
     gContacts.replaceChildren(
@@ -103,7 +103,7 @@ export function creerAtelier(parent, livre) {
       s('text', { x: X0 + CASES * T + 13, y: Y0 - 8, 'text-anchor': 'middle', class: 'etiquette-bac', texte: TROIS_PATTES.includes(A.sorte) ? 'collecteur' : 'bout droit' }));
     if (TROIS_PATTES.includes(A.sorte)) {
       const b = A.suite[1], x = X0 + ((b.debut + b.fin + 1) / 2) * T;
-      gContacts.append(s('rect', { x: x - 10, y: Y0 + T * 1.6, width: 20, height: 26, class: 'contact-puce' }), s('text', { x, y: H + 34, 'text-anchor': 'middle', class: 'etiquette-bac', texte: 'base' }));
+      gContacts.append(s('rect', { x: x - 10, y: Y0 + T * 1.6, width: 20, height: 26, class: 'contact-puce' }), s('text', { x: x + 16, y: Y0 + T * 1.6 + 20, class: 'etiquette-bac', texte: 'base' }));
     }
     verdict.innerHTML = `Tu as fabriqué : <b>${NOMS_SORTES[A.sorte]}</b>.<br>${EXPLICATIONS[A.sorte]}`;
     // le banc qui convient
