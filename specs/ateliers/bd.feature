@@ -10,7 +10,7 @@ Fonctionnalité: L'atelier de bande dessinée
 
   Contexte:
     Étant donné l'atelier de bande dessinée ouvert
-    Et une nouvelle BD avec le modèle à 4 cases
+    Et une nouvelle BD est créée avec le modèle à 4 cases
 
   Scénario: Une nouvelle BD commence avec ses cases vides
     Alors la page a 4 cases et aucun élément
@@ -33,7 +33,7 @@ Fonctionnalité: L'atelier de bande dessinée
     Quand je choisis l'outil « crayon »
     Et je dessine une vague sur la feuille
     Et j'écris le titre « Le château mystérieux »
-    Et la BD est enregistrée
+    Et j'attends l'enregistrement automatique de la BD
     Et je recharge la page
     Alors la BD a le même identifiant et les mêmes éléments qu'avant
     Et le titre est « Le château mystérieux »

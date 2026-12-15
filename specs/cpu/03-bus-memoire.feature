@@ -17,6 +17,7 @@ Fonctionnalité: Le bus partagé et la mémoire vive
       Alors les lampes valent BUS = 2, CONFLIT = 0
 
     Scénario: Deux qui parlent en même temps, c'est un conflit
+      # Les deux nombres se mélangent fil à fil : 8 OU 2 = 0000 1000 OU 0000 0010 = 0000 1010 = 10.
       Quand les entrées valent A = 8, PA = 1, B = 2, PB = 1, C = 99, PC = 0
       Alors les lampes valent BUS = 10, CONFLIT = 1
 

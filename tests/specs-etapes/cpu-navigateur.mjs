@@ -101,8 +101,8 @@ Then(/^le chronogramme a au moins (\d+) colonnes, une par tic$/, async function 
   const k = await p.locator('.appli .chrono-logique .colonne-chrono').count();
   verifier(k >= +n, `${k} colonnes seulement`);
 });
-Then("c'est le processeur de l'usine qui tourne", async function () { verifier(await (await this.p()).evaluate(`${VUE}.usine`), 'ce n\'est pas le processeur de l\'usine'); });
-Then("ce n'est pas le processeur de l'usine qui tourne", async function () { verifier(!(await (await this.p()).evaluate(`${VUE}.usine`)), 'c\'est le processeur de l\'usine'); });
+Then(/^le processeur dessiné est marqué « (.+) »$/, async function (t) { contient((await (await this.p()).locator('.appli svg text.mini-cpu').allTextContents()).join(' '), t, 'l\'étiquette du processeur dessiné'); });
+Then(/^l'afficheur 7 segments montre (\d+)$/, async function (n) { egal(await (await this.p()).getAttribute('.appli svg.sept-segments', 'aria-label'), `l'afficheur montre ${n}`); });
 
 // ---------------- L'atelier : blocs et mémoire ----------------
 Then(/^le compteur dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli .ap-compteur'), t, 'le compteur'); });
@@ -174,30 +174,30 @@ Then(/^le bloc choisi est « (.+) »$/, async function (t) {
 Then(/^la ligne de la case (\d+) est allumée$/, async function (k) { verifier(await (await this.p()).$(`.appli .ap-ram tr.liee[data-case="${k}"]`), `la case ${k} n'est pas allumée`); });
 Then(/^le lien dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli .ap-lien'), t, 'le lien'); });
 
-When(/^j'écris le programme en blocs :$/, async function (doc) {
+When(/^le programme est chargé en blocs :$/, async function (doc) {
   const lignes = doc.split('\n').map((x) => x.trim()).filter(Boolean).map(ligne);
   const p = await this.p();
   await p.evaluate((l) => window.livre.app.charger(l), lignes);
   await p.waitForTimeout(200);
 });
-When(/^j'écris un programme de (\d+) blocs « (.+) »$/, async function (n, t) {
+When(/^un programme est chargé, fait de (\d+) blocs « (.+) »$/, async function (n, t) {
   const p = await this.p();
   await p.evaluate((l) => window.livre.app.charger(l), Array.from({ length: +n }, () => ligne(t)));
   await p.waitForTimeout(200);
 });
-When(/^je pose un bloc « (.+) » à côté, sans l'accrocher$/, async function (t) {
+When(/^un bloc « (.+) » est posé à côté, sans être accroché$/, async function (t) {
   const p = await this.p();
   await p.evaluate(`(() => { const ws = ${APP}.ws; const b = ws.newBlock(${JSON.stringify(typeDe(t))}); b.initSvg(); b.render(); b.moveBy(320, 260); })()`);
   await p.waitForTimeout(300);
 });
 Then(/^sous la mémoire il est écrit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli .ap-erreurs'), t, 'sous la mémoire'); });
 
-When(/^j'écris la solution de référence du défi « (.+) »$/, async function (d) {
+When(/^la solution de référence est chargée pour le défi « (.+) »$/, async function (d) {
   const p = await this.p();
   await p.evaluate((l) => window.livre.app.charger(l), SOLUTIONS_BLOCS[d]);
   await p.waitForTimeout(200);
 });
-When(/^j'écris la solution de référence du défi souris « (.+) »$/, async function (d) {
+When(/^la solution de référence est chargée pour le défi souris « (.+) »$/, async function (d) {
   const p = await this.p();
   await p.evaluate((l) => window.livre.app.charger(l), SOLUTIONS_SOURIS[d]);
   await p.waitForTimeout(200);

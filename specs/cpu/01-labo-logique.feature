@@ -10,7 +10,7 @@ Fonctionnalité: Le labo de logique, des portes aux registres
 
   Plan du scénario: Chaque porte de base suit sa table de vérité
     Étant donné une porte <porte> seule sur le plan, branchée entre les interrupteurs et la lampe
-    Quand j'essaie toutes les positions des interrupteurs, dans l'ordre 0-0, 0-1, 1-0, 1-1
+    Quand j'essaie toutes les positions des interrupteurs, dans l'ordre de la table
     Alors la lampe donne <lampe>
 
     Exemples:

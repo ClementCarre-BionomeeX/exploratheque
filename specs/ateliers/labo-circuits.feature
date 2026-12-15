@@ -34,7 +34,8 @@ Fonctionnalité: Le labo des circuits
 
     Scénario: Une LED seule sur 9 V grille, et le défi n'est pas réussi
       Quand je choisis le défi « led » et que je pose le circuit tout prêt « ledSeule » (pile 9 V, LED rouge)
-      Alors le défi « led » n'est pas réussi
+      Alors la LED a grillé
+      Et le défi « led » n'est pas réussi
 
     Scénario: Deux lampes en série ne brillent pas fort ; en parallèle, si
       Quand je choisis le défi « deux-fort » et que je pose le circuit tout prêt « serie » (deux lampes en série)
@@ -44,10 +45,10 @@ Fonctionnalité: Le labo des circuits
 
     Scénario: Le va-et-vient : chaque inverseur allume et éteint
       Quand je choisis le défi « escalier » et que je pose le circuit tout prêt « vaEtVient » (deux inverseurs)
-      Et je touche le premier inverseur, puis le second, puis le premier
+      Et le premier inverseur bascule, puis le second, puis le premier
       Alors le défi « escalier » est réussi
 
     Scénario: Mesurer 3 V avec deux piles rondes à la file
       Quand je choisis le défi « trois-volts » et que je pose deux piles rondes à la file
-      Et je mesure la tension aux deux bouts avec le multimètre
+      Et le multimètre est posé aux deux bouts
       Alors le défi « trois-volts » est réussi
