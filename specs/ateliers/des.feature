@@ -38,7 +38,7 @@ Fonctionnalité: Inventer des règles de dés et voir leurs chances exactes
       Alors la ligne de la règle dit « 2D6 : somme »
 
     Scénario: Le plus petit, plus le plus grand, moins le dé du milieu
-      Quand j'écris la règle de dés :
+      Quand la règle de dés est chargée :
         """
         on lance 3D6
         je prends le plus petit dé
@@ -56,7 +56,7 @@ Fonctionnalité: Inventer des règles de dés et voir leurs chances exactes
       Alors 52 cases sont allumées dans les petites grilles
 
     Scénario: Un double compte double
-      Quand j'écris la règle de dés :
+      Quand la règle de dés est chargée :
         """
         on lance 2D6
         je prends la somme des dés
@@ -65,5 +65,9 @@ Fonctionnalité: Inventer des règles de dés et voir leurs chances exactes
       Alors la ligne de la règle dit « 2D6 : somme ; si double alors [× 2] »
       Et la chance de 24 est « 1/36 »
 
+  @navigateur
+  Règle: Les blocs des dés se posent sans rien à remplir
+
     Scénario: Aucun bloc n'a de petit trou rond
+      Étant donné l'atelier à blocs des dés ouvert
       Alors aucun bloc des dés, ni du programme ni de la réserve, n'a de petit trou rond à remplir

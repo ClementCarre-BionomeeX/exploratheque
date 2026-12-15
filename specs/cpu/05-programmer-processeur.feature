@@ -14,7 +14,7 @@ Fonctionnalité: Programmer mon processeur en blocs
 
     Scénario: Poser un bloc écrit son octet dans la case 0
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
-      Et le compteur dit « 0 instruction + 0 donnée = 0 case sur 16 · 16 libres »
+      Alors le compteur dit « 0 instruction + 0 donnée = 0 case sur 16 · 16 libres »
       Quand je touche le bloc « 📥 charger la case » dans la réserve
       Alors la case 0 de la mémoire contient l'octet 0001 1110, c'est-à-dire « CHARGER 14 »
       Quand je règle la case de ce bloc sur 5
@@ -48,7 +48,7 @@ Fonctionnalité: Programmer mon processeur en blocs
 
     Scénario: Sauter vers une étiquette qui n'existe pas
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
-      Quand j'écris le programme en blocs :
+      Quand le programme est chargé en blocs :
         """
         ↪️ aller à fin
         """
@@ -56,7 +56,7 @@ Fonctionnalité: Programmer mon processeur en blocs
 
     Scénario: Une donnée dans une case déjà prise par une instruction
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
-      Quand j'écris le programme en blocs :
+      Quand le programme est chargé en blocs :
         """
         📥 charger la case 14
         ⏹️ stop
@@ -66,7 +66,7 @@ Fonctionnalité: Programmer mon processeur en blocs
 
     Scénario: La même étiquette posée deux fois
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
-      Quand j'écris le programme en blocs :
+      Quand le programme est chargé en blocs :
         """
         📍 étiquette boucle
         📺 afficher
@@ -77,12 +77,12 @@ Fonctionnalité: Programmer mon processeur en blocs
 
     Scénario: Plus de 16 instructions
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
-      Quand j'écris un programme de 17 blocs « 📺 afficher »
+      Quand un programme est chargé, fait de 17 blocs « 📺 afficher »
       Alors sous la mémoire il est écrit « Trop d'instructions : la mémoire n'a que 16 cases (de 0 à 15), et il en faut aussi pour les nombres. »
 
     Scénario: Un bloc qui n'est pas accroché sous 🏁 ne compte pas
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
-      Quand je pose un bloc « 📺 afficher » à côté, sans l'accrocher
+      Quand un bloc « 📺 afficher » est posé à côté, sans être accroché
       Alors sous la mémoire il est écrit « 🧩 1 bloc n'est pas accroché sous 🏁 : il ne compte pas. »
       Et le compteur dit « 0 instruction + 0 donnée = 0 case sur 16 · 16 libres »
 
@@ -90,7 +90,7 @@ Fonctionnalité: Programmer mon processeur en blocs
 
     Plan du scénario: La solution de référence réussit chaque défi
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « <page> »
-      Quand j'écris la solution de référence du défi « <defi> »
+      Quand la solution de référence est chargée pour le défi « <defi> »
       Et je touche le bouton « ✅ Vérifier mon programme »
       Alors le verdict dit « 🎉 Ton programme marche avec <essais> jeux de nombres différents ! »
       Et le défi « <defi> » est coché comme réussi
@@ -105,7 +105,7 @@ Fonctionnalité: Programmer mon processeur en blocs
 
     Scénario: Un programme qui donne un mauvais résultat
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
-      Quand j'écris le programme en blocs :
+      Quand le programme est chargé en blocs :
         """
         📥 charger la case 14
         📺 afficher
@@ -117,7 +117,7 @@ Fonctionnalité: Programmer mon processeur en blocs
 
     Scénario: Un programme qui affiche le bon nombre mais ne s'arrête jamais
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
-      Quand j'écris le programme en blocs :
+      Quand le programme est chargé en blocs :
         """
         📥 charger la case 14
         ➕ ajouter la case 15
@@ -135,7 +135,7 @@ Fonctionnalité: Programmer mon processeur en blocs
 
     Scénario: Vérifier un programme qui a une erreur
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
-      Quand j'écris le programme en blocs :
+      Quand le programme est chargé en blocs :
         """
         ↪️ aller à fin
         """
@@ -146,7 +146,7 @@ Fonctionnalité: Programmer mon processeur en blocs
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : multiplier par des additions »
       Quand je touche le bouton « 💡 Un indice »
       Alors 1 indice est montré
-      Et le bouton des indices dit « 💡 Un autre indice (1/ »
+      Et le bouton des indices dit « 💡 Un autre indice (1/4) »
       Quand je touche les indices jusqu'au dernier
       Alors le bouton des indices dit « 💡 Plus d'indice »
 
@@ -154,12 +154,13 @@ Fonctionnalité: Programmer mon processeur en blocs
 
     Scénario: Faire tourner la somme réussie : 42 sur l'écran, les LED et l'afficheur
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
-      Quand j'écris la solution de référence du défi « somme »
+      Quand la solution de référence est chargée pour le défi « somme »
       Et je choisis la vitesse « 🚀 à fond »
       Et je touche le bouton « ⏯ Jouer »
       Alors le processeur finit par s'arrêter et l'écran a affiché 42
       Et le petit écran montre 42
       Et les LED allumées forment 42 en binaire : 0010 1010
+      Et l'afficheur 7 segments montre 42
 
     Scénario: Sans processeur fabriqué, le programme tourne sur celui de l'usine
       Étant donné une bibliothèque du labo toute neuve
@@ -170,7 +171,7 @@ Fonctionnalité: Programmer mon processeur en blocs
       Étant donné une bibliothèque du labo où tout l'arbre est réussi avec les montages de référence
       Et le livre « robots/programmer-processeur » ouvert à la page « Des blocs aux octets »
       Alors l'atelier dit « Ton programme tourne sur TON processeur »
-      Et ce n'est pas le processeur de l'usine qui tourne
+      Et le processeur dessiné est marqué « ton processeur 💻 »
 
   Règle: Le programme de chaque page est gardé
 

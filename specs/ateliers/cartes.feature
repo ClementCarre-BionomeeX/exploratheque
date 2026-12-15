@@ -19,6 +19,7 @@ Fonctionnalité: Les probabilités avec un paquet de 52 cartes
     Alors j'en trouve <nombre>
     Et la chance est <fraction>, soit <pourcent>
 
+    # « 0/1 » : aucune chance, ça n'arrive jamais.
     Exemples:
       | condition                   | nombre | fraction | pourcent |
       | un cœur                     | 13     | 1/4      | 25 %     |
@@ -36,6 +37,7 @@ Fonctionnalité: Les probabilités avec un paquet de 52 cartes
     Quand je sais déjà que la carte est <sachant>
     Alors la chance qu'elle soit <quoi> est <fraction>
 
+    # « 0/1 » : aucune chance, ça n'arrive jamais.
     Exemples:
       | sachant        | quoi        | fraction |
       | une figure     | un roi      | 1/3      |
@@ -43,6 +45,8 @@ Fonctionnalité: Les probabilités avec un paquet de 52 cartes
       | une carte rouge | un cœur    | 1/2      |
       | un cœur        | un pique    | 0/1      |
 
+  # Contrôle de calcul : on compte toutes les paires de cartes une à une, pour vérifier les nombres
+  # écrits dans le livre « Deux cartes » (rayons/cartes/livres/deux-cartes.js).
   Scénario: Deux as d'affilée, avec ou sans remettre la première carte
     Alors tirer deux as sans remettre la première carte a une chance de 1/221
     Et tirer deux as en remettant la première carte a une chance de 1/169

@@ -107,7 +107,7 @@ When('je branche seulement mon additionneur de 8 bits entre A, B et S', function
 When('je demande au juge de vérifier', function () { this.v.verdict = verifierNiveau(this.v.niveau, this.v.schema, this.v.boites); });
 Then('le juge refuse le montage', function () { verifier(this.v.verdict.ok === false, `le juge a accepté : ${this.v.verdict.phrase}`); });
 Then('le juge accepte le montage', function () { verifier(this.v.verdict.ok === true, `le juge a refusé : ${this.v.verdict.phrase}`); });
-Then(/^le juge dit « (.*) »$/, function (t) { contient(this.v.verdict.phrase, t, 'le juge'); });
+Then(/^le juge dit (?:notamment )?« (.*) »$/, function (t) { contient(this.v.verdict.phrase, t, 'le juge'); });
 
 Given('une bibliothèque toute neuve', function () { this.v.etat = B.etatVide(); });
 Then(/^le niveau « (.+) » est (fermé 🔒|ouvert)$/, function (titre, quoi) {
@@ -171,7 +171,7 @@ Given(/^le programme de référence de la souris « (.+) »$/, function (titre) 
   this.v.octets = p.octets.slice();
   this.v.ordi = E.creerReference(this.v.octets, { souris: this.v.plan });
 });
-When(/^le processeur fait (\d+) tics?$/, function (n) { for (let k = 0; k < +n; k++) E.tic(this.v.ordi); });
+When(/^le processeur fait (?:encore )?(\d+) tics?$/, function (n) { for (let k = 0; k < +n; k++) E.tic(this.v.ordi); });
 When("le processeur va jusqu'au bout", function () {
   for (let k = 0; k < 2000 && this.v.ordi.phase >= 0; k++) E.instruction(this.v.ordi);
 });
@@ -205,15 +205,20 @@ Given("le processeur de référence, monté avec les boîtes de tout l'arbre", f
 Given(/^le programme de référence « (.+) » rangé dans sa RAM$/, function (titre) {
   const p = E.PROGRAMMES.find((x) => x.titre === titre);
   this.v.octets = p.octets.slice();
+  this.v.avantR = this.v.monte.etat();
   this.v.monte.charger(this.v.octets);
   this.v.ordi = E.creerReference(this.v.octets);
 });
-Then('le bouton R a remis CP à 0 et le temps à « chercher »', function () {
+Then('ranger le programme a appuyé sur R : CP vaut 0 et le temps est « chercher »', function () {
   const e = this.v.monte.etat();
   egal({ cp: e.cp, temps: E.PHASES[e.phase] }, { cp: 0, temps: 'chercher' });
 });
-Then("ACC et l'écran gardent ce qu'ils avaient avant : R ne les remet pas à zéro", function () {
-  // (comme dans tests/robots-logique-check.mjs : l'ordinateur de référence part des mêmes ACC, RI et écran)
+Then("ACC et l'écran sont restés ceux d'avant : R ne les remet pas à zéro", function () {
+  const e = this.v.monte.etat(), a = this.v.avantR;
+  egal({ acc: e.acc, ecran: e.ecran }, { acc: a.acc, ecran: a.ecran });
+});
+When("l'ordinateur de référence part du même ACC, du même RI et du même écran", function () {
+  // (comme dans tests/robots-logique-check.mjs)
   const e = this.v.monte.etat();
   Object.assign(this.v.ordi, { acc: e.acc, ri: e.ri, ecran: e.ecran });
 });
@@ -230,7 +235,11 @@ Then("à chaque tic, son CP, son ACC et son écran sont ceux de l'ordinateur de 
 Then('il affiche les mêmes nombres', function () { egal(this.v.monte.affiches, this.v.ordi.affiches, 'les affichages'); verifier(this.v.monte.etat().arret, 'le processeur monté ne s\'est pas arrêté'); });
 
 // ---------------- Le processeur v2 et le compilateur ----------------
-Given(/^le programme officiel « (.+) » de l'atelier à blocs des labyrinthes$/, function (id) {
+const { PROGRAMMES: OFFICIELS } = await imp('rayons/labyrinthes/blocs/programmes/index.js');
+Given(/^la méthode « (.+) » de l'atelier à blocs des labyrinthes$/, function (titre) {
+  const m = OFFICIELS.find((x) => x.titre === titre);
+  if (!m) throw new Error(`méthode inconnue : « ${titre} »`);
+  const id = m.id;
   const s = SOURCES.find((x) => x.id === id);
   if (!s) throw new Error(`pas de programme officiel ${id}`);
   this.v.json = programmeLaby(s.instructions());

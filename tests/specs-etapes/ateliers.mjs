@@ -37,14 +37,17 @@ async function ouvrirLaby(monde, extra = '') {
   monde.v.livre = ATELIER_LABY;
   return p;
 }
-Given(/^l'atelier à blocs des labyrinthes ouvert avec le programme « (.+) »$/, async function (id) { await ouvrirLaby(this, `&programme=${id}`); });
+const { PROGRAMMES: OFFICIELS } = await imp('rayons/labyrinthes/blocs/programmes/index.js');
+/** Le nom affiché d'une méthode officielle (« Le fil d'Ariane ») → son identifiant (backtracker) */
+const idMethode = (titre) => { const m = OFFICIELS.find((x) => x.titre === titre); if (!m) throw new Error(`méthode inconnue : « ${titre} »`); return m.id; };
+Given(/^l'atelier à blocs des labyrinthes ouvert avec la méthode « (.+) »$/, async function (t) { await ouvrirLaby(this, `&programme=${idMethode(t)}`); });
 Given(/^l'atelier à blocs des labyrinthes ouvert$/, async function () { await ouvrirLaby(this); });
 Given(/^l'atelier à blocs des labyrinthes ouvert à la page « (.+) »$/, async function (t) { await ouvrirLaby(this); await this.allerPage(t); });
 Then(/^le programme est chargé en plus de (\d+) blocs$/, async function (n) {
   const k = await (await this.p()).evaluate(() => window.livre.app.atelier.espace.getAllBlocks(false).length);
   verifier(k > +n, `${k} blocs seulement`);
 });
-When('je lance la lecture à la vitesse la plus rapide', async function () {
+When('la vitesse est mise au plus rapide et je touche « ▶ Lecture »', async function () {
   const p = await this.p();
   await p.evaluate(() => window.livre.app.atelier.vitesse(6));
   await p.click('.ab-lecture');
@@ -63,7 +66,8 @@ const sansTrou = (espace) => `(() => { const B = window.Blockly; const ws = ${es
 Then("aucun bloc, ni du programme ni de la réserve, n'a de petit trou rond à remplir", async function () {
   verifier(await (await this.p()).evaluate(sansTrou('window.livre.app.atelier.espace')), 'un bloc a un trou rond (entrée de valeur) ou une forme de valeur');
 });
-When(/^je charge le programme officiel « (.+) »$/, async function (id) {
+When(/^la méthode « (.+) » est chargée, sur une grille 5 × 5$/, async function (t) {
+  const id = idMethode(t);
   await (await this.p()).evaluate(async (id) => {
     const { lireProgramme } = await import('./rayons/labyrinthes/blocs/programmes/index.js');
     const prog = await lireProgramme(id); window.livre.app.atelier.charger(prog.blocs, { colonnes: 5, lignes: 5 });
@@ -77,7 +81,7 @@ const PETITS = {
   'aller au départ, marquer, puis tant qu\'il reste des cases non visitées : aller en un voisin, et si la case n\'est pas visitée : casser le mur vers la case d\'avant, marquer':
     '[X.aller("depart"), X.marquer(), X.tantQue("reste-non-visitees", [X.aller("voisin"), X.si("pas-visitee", [X.casser("avant"), X.marquer()])])]',
 };
-When(/^je charge le programme « (.+) »$/, async function (mots) {
+When(/^le programme « (.+) » est chargé, sur une grille 5 × 5$/, async function (mots) {
   const src = PETITS[mots];
   if (!src) throw new Error(`programme inconnu : « ${mots} »`);
   await (await this.p()).evaluate(async (src) => {
@@ -87,7 +91,7 @@ When(/^je charge le programme « (.+) »$/, async function (mots) {
   }, src);
   await attendre(this, 200);
 });
-When("je mets l'atelier en pause", async function () { await (await this.p()).evaluate(() => window.livre.app.atelier.pause()); });
+When("l'atelier est mis en pause", async function () { await (await this.p()).evaluate(() => window.livre.app.atelier.pause()); });
 When("je touche le « Montre-moi » du programme qui ne s'arrête jamais", async function () { await (await this.p()).click('.texte button[data-action="rond"]'); });
 Then("l'atelier finit par s'arrêter tout seul", async function () { await (await this.p()).waitForSelector('.atelier-blocs[data-verdict="arret"]', { timeout: 30000 }); });
 
@@ -122,7 +126,7 @@ function ligneDes(t) {
   }
   throw new Error(`ligne de dés inconnue : « ${t} »`);
 }
-When(/^j'écris la règle de dés :$/, async function (doc) {
+When(/^la règle de dés est chargée :$/, async function (doc) {
   const prog = { des: [], relances: [], etapes: [] };
   for (const t of doc.split('\n').map((x) => net(x)).filter(Boolean)) {
     let m;
@@ -249,7 +253,7 @@ When(/^je choisis le défi « (.+) » et que je pose le circuit tout prêt « (.
   }, [defi, plan]);
   await attendre(this, 200);
 });
-When('je touche le premier inverseur, puis le second, puis le premier', async function () {
+When('le premier inverseur bascule, puis le second, puis le premier', async function () {
   await (await this.p()).evaluate(() => { const b = window.livre.app.bac; const [i, j] = b.trouver('inverseur'); b.toucherPiece(i.id); b.toucherPiece(j.id); b.toucherPiece(i.id); });
   await attendre(this, 200);
 });
@@ -260,7 +264,7 @@ When(/^je choisis le défi « (.+) » et que je pose deux piles rondes à la fil
     b.poser({ type: 'pile', pile: 'aa', de: [1, 0], vers: [2, 0] }); b.poser({ type: 'pile', pile: 'aa', de: [2, 0], vers: [3, 0] });
   }, defi);
 });
-When('je mesure la tension aux deux bouts avec le multimètre', async function () {
+When('le multimètre est posé aux deux bouts', async function () {
   await (await this.p()).evaluate(() => window.livre.app.bac.mesurerV([1, 0], [3, 0]));
   await attendre(this, 200);
 });
@@ -268,7 +272,7 @@ When('je mesure la tension aux deux bouts avec le multimètre', async function (
 // ===================== Bande dessinée =====================
 const BD = () => '(() => { const a = window.livre.app, d = a.doc, pg = d.pages[a.page]; return { id: d.id, pages: d.pages.length, cases: pg.cases.length, elements: pg.elements.map((e) => ({ type: e.type, outil: e.outil, points: e.points ? e.points.length : 0 })) }; })()';
 Given("l'atelier de bande dessinée ouvert", async function () { await this.ouvrirLivre('creer/atelier-bd'); });
-Given(/^une nouvelle BD avec le modèle à (\d+) cases$/, async function (n) {
+Given(/^une nouvelle BD est créée avec le modèle à (\d+) cases$/, async function (n) {
   await (await this.p()).evaluate((n) => window.livre.app.nouvelleBD({ modele: n }), +n);
   await attendre(this, 200);
 });
@@ -308,9 +312,9 @@ Then('le dernier trait est droit, avec 2 points', async function () {
   egal(e && { outil: e.outil, points: e.points }, { outil: 'regle', points: 2 }, 'le dernier trait');
 });
 When(/^j'écris le titre « (.+) »$/, async function (t) { await (await this.p()).fill('.bd-titre', t); });
-When('la BD est enregistrée', async function () {
+When("j'attends l'enregistrement automatique de la BD", async function () {
   const p = await this.p();
-  await p.evaluate(() => window.livre.app.sauver());
+  await p.waitForTimeout(1500); // l'atelier enregistre tout seul, 400 ms après le dernier geste (bd/atelier.js)
   this.v.bdAvant = await p.evaluate(BD());
 });
 Then("la BD a le même identifiant et les mêmes éléments qu'avant", async function () {
@@ -334,7 +338,7 @@ const typesJson = (j) => { const t = []; const voir = (x) => { if (!x || typeof 
 const typesEspace = (p) => p.evaluate(() => window.livre.app.atelier.espace.getAllBlocks(false).map((x) => x.type).sort());
 const carte = (p, nom) => p.locator('.projet-carte').filter({ has: p.locator('.projet-nom', { hasText: new RegExp(`^(🔒 )?${nom.replace(/[()]/g, '\\$&')}$`) }) });
 
-Given("un joueur qui avait déjà un programme en cours dans l'atelier à blocs des labyrinthes, avant les projets", async function () {
+Given("j'avais déjà un programme en cours dans l'atelier à blocs des labyrinthes, avant les projets", async function () {
   const p = await this.p();
   await p.goto(`${base()}/livre.html?l=labyrinthes/main-sur-le-mur`, { waitUntil: 'networkidle' });
   this.v.original = await p.evaluate(async () => {
@@ -354,8 +358,8 @@ async function ouvrirAtelierProjets(monde) {
   await p.waitForFunction(() => window.livre && window.livre.app && window.livre.app.atelier && window.livre.app.atelier.espace && window.livre.app.projets, null, { timeout: 30000 });
   await p.waitForTimeout(300);
 }
-When(/^il (?:ouvre|recharge) l'atelier à blocs des labyrinthes$/, async function () { await ouvrirAtelierProjets(this); });
-When("il recharge l'atelier", async function () { await ouvrirAtelierProjets(this); });
+When(/^(?:j'ouvre|je recharge) l'atelier à blocs des labyrinthes$/, async function () { await ouvrirAtelierProjets(this); });
+When("je recharge l'atelier", async function () { await ouvrirAtelierProjets(this); });
 Then(/^il y a (\d+) projets : « (.+) » et « (.+) »$/, async function (n, a, b) {
   const noms = Object.values((await etatProjets(await this.p())).projets).map((x) => x.nom).sort();
   egal(noms, [a, b].sort(), 'les projets');
@@ -371,7 +375,7 @@ Then("l'ancien programme est resté à sa place, sans changer", async function (
   const vieux = await (await this.p()).evaluate(() => JSON.parse(localStorage.getItem('exploratheque.progression.v1'))['labyrinthes/atelier-blocs'].donnees.programme);
   verifier(memes(vieux, this.v.original), 'l\'ancien programme a changé');
 });
-When(/^il touche le « Montre-moi » de l'exemple « (.+) »$/, async function (t) {
+When(/^je touche le « Montre-moi » de l'exemple « (.+) »$/, async function (t) {
   const p = await this.p();
   await p.evaluate(() => { const i = window.livre.pages.findIndex((x) => typeof x.texte === 'string' && x.texte.includes('data-action="sauts"')); window.livre.allerA(i); });
   await p.waitForTimeout(300);
@@ -381,7 +385,7 @@ When(/^il touche le « Montre-moi » de l'exemple « (.+) »$/, async function (
   this.v.exemple = t;
 });
 Then(/^« Mon projet » est toujours identique au programme d'avant$/, async function () { verifier(memes((await parNom(await this.p(), 'Mon projet')).donnees, this.v.original), '« Mon projet » a changé'); });
-When(/^il change la taille de la grille en (\d+) × (\d+)$/, async function (c, l) {
+When(/^je change la taille de la grille en (\d+) × (\d+)$/, async function (c, l) {
   const p = await this.p();
   await p.selectOption('.ab-taille', `${c}x${l}`);
   await p.waitForTimeout(900);
@@ -391,8 +395,8 @@ Then(/^un nouveau projet « (.+) » est créé, et c'est le projet ouvert$/, asy
   const x = await parNom(p, nom);
   verifier(x && (await etatProjets(p)).courant === x.id, `pas de projet ouvert « ${nom} »`);
 });
-When('il ouvre la galerie 💾', async function () { const p = await this.p(); await p.click('.projets-bouton'); await p.waitForSelector('.projets-fenetre'); });
-When(/^il crée un nouveau projet « (.+) »$/, async function (nom) {
+When("j'ouvre la galerie 💾", async function () { const p = await this.p(); await p.click('.projets-bouton'); await p.waitForSelector('.projets-fenetre'); });
+When(/^je crée un nouveau projet « (.+) »$/, async function (nom) {
   const p = await this.p();
   await p.click('.projets-nouveau'); await p.fill('.projets-champ', nom); await p.click('.projets-oui');
   await p.waitForSelector('.projets-fenetre', { state: 'detached' });
@@ -402,13 +406,13 @@ Then(/^le projet « (.+) » a gardé une grille de (\d+) × (\d+)$/, async funct
   const x = await parNom(await this.p(), nom);
   egal(x && [x.donnees.colonnes, x.donnees.lignes], [+c, +l], `la grille de « ${nom} »`);
 });
-When(/^il renomme « (.+) » en « (.+) »$/, async function (a, b) {
+When(/^je renomme « (.+) » en « (.+) »$/, async function (a, b) {
   const p = await this.p();
   await carte(p, a).locator('.projet-renommer').click();
   await p.fill('.projets-champ', b); await p.press('.projets-champ', 'Enter');
   await p.waitForTimeout(150);
 });
-When(/^il duplique « (.+) »$/, async function (nom) {
+When(/^je duplique « (.+) »$/, async function (nom) {
   const p = await this.p();
   this.v.duplique = await parNom(p, nom);
   await carte(p, nom).locator('.projet-dupliquer').click();
@@ -418,7 +422,7 @@ Then(/^il y a un projet « (.+) » identique$/, async function (nom) {
   const x = await parNom(await this.p(), nom);
   verifier(x && memes(x.donnees, this.v.duplique.donnees), `pas de copie identique « ${nom} »`);
 });
-When(/^il veut jeter « (.+) » et répond (Non|Oui)$/, async function (nom, r) {
+When(/^je veux jeter « (.+) » et je réponds (Non|Oui)$/, async function (nom, r) {
   const p = await this.p();
   await carte(p, nom).locator('.projet-supprimer').click();
   await p.waitForSelector('.projets-question');
@@ -428,10 +432,16 @@ When(/^il veut jeter « (.+) » et répond (Non|Oui)$/, async function (nom, r) 
 Then(/^le projet « (.+) » existe toujours$/, async function (nom) { verifier(await parNom(await this.p(), nom), `« ${nom} » a disparu`); });
 Then(/^le projet « (.+) » n'existe plus$/, async function (nom) { verifier(!(await parNom(await this.p(), nom)), `« ${nom} » existe encore`); });
 Then(/^le bouton pour jeter « (.+) » est grisé$/, async function (nom) { verifier(await carte(await this.p(), nom).locator('.projet-supprimer').isDisabled(), 'le bouton pour jeter n\'est pas grisé'); });
-When(/^il ouvre « (.+) »$/, async function (nom) {
+When(/^j'ouvre « (.+) »$/, async function (nom) {
   const p = await this.p();
   this.v.avant = { ...(this.v.avant || {}), [nom]: await parNom(p, nom) };
   await carte(p, nom).locator('.projet-ouvrir').click();
   await p.waitForSelector('.projets-fenetre', { state: 'detached' });
 });
 Then(/^« (.+) » n'a pas changé d'un octet$/, async function (nom) { verifier(memes(await parNom(await this.p(), nom), this.v.avant[nom]), `« ${nom} » a changé`); });
+
+// (labo des circuits) la LED de trop a grillé
+Then('la LED a grillé', async function () {
+  const b = await (await this.p()).evaluate(() => window.livre.app.bac.bilan());
+  verifier(b.pieces.some((x) => x.type === 'led' && x.grillee), `aucune LED grillée : ${JSON.stringify(b.pieces.map((x) => [x.type, x.grillee]))}`);
+});

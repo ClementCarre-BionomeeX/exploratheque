@@ -29,9 +29,9 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
       Étant donné le programme « CHARGER 14, ADDITIONNER 15, AFFICHER, STOP » avec 5 dans la case 14 et 3 dans la case 15
       Quand le processeur fait 1 tic
       Alors il est au temps « décoder », CP vaut 1 et ACC vaut 0
-      Quand le processeur fait 2 tics
+      Quand le processeur fait encore 2 tics
       Alors il est au temps « chercher », CP vaut 1 et ACC vaut 5
-      Quand le processeur fait 3 tics
+      Quand le processeur fait encore 3 tics
       Alors il est au temps « chercher », CP vaut 2 et ACC vaut 8
       Quand le processeur va jusqu'au bout
       Alors l'écran a affiché 8
@@ -62,9 +62,10 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
     Plan du scénario: Comparer tic après tic avec l'ordinateur de référence
       Étant donné le processeur de référence, monté avec les boîtes de tout l'arbre
       Et le programme de référence « <programme> » rangé dans sa RAM
-      Alors le bouton R a remis CP à 0 et le temps à « chercher »
-      Mais ACC et l'écran gardent ce qu'ils avaient avant : R ne les remet pas à zéro
-      Quand il tourne jusqu'à STOP
+      Alors ranger le programme a appuyé sur R : CP vaut 0 et le temps est « chercher »
+      Mais ACC et l'écran sont restés ceux d'avant : R ne les remet pas à zéro
+      Quand l'ordinateur de référence part du même ACC, du même RI et du même écran
+      Et il tourne jusqu'à STOP
       Alors à chaque tic, son CP, son ACC et son écran sont ceux de l'ordinateur de référence
       Et il affiche les mêmes nombres
 
@@ -89,7 +90,7 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
     Scénario: Sans processeur fabriqué, c'est celui de l'usine qui tourne
       Étant donné une bibliothèque du labo toute neuve
       Et le livre « robots/processeur » ouvert à la page « Une addition, tic par tic »
-      Alors c'est le processeur de l'usine qui tourne
+      Alors le processeur dessiné est marqué « processeur de l'usine 🔒 »
 
     Scénario: Le compte à rebours à fond
       Étant donné le livre « robots/processeur » ouvert à la page « Compter à rebours »
