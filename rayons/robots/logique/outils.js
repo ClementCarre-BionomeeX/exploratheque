@@ -2,7 +2,9 @@
 // Petits morceaux partagés par les livres de la planche « Comment pense un ordinateur ».
 import { appli as appliSci } from '../../science/modeles/dessins.js';
 import { charger } from './bibliotheque.js';
-import { fermerFenetres } from './jeu.js';
+import { fermerFenetres, monterNiveau } from './jeu.js';
+import { niveau as trouverNiveau } from './niveaux.js';
+import { el } from '../../../commun/outils.js';
 
 /** Une appli vide qu'on remplit à chaque page ; vider() arrête aussi le plan ou le niveau en cours. */
 export function appli(zone) {
@@ -42,3 +44,20 @@ export const LIENS = {
   semi: '<a href="./#robots">la planche des semi-conducteurs, dans le rayon Les robots</a>',
   circuits: '<a href="livre.html?l=robots/labo-circuits">« Le labo des circuits »</a>',
 };
+
+/**
+ * Une page de livre qui joue un niveau de l'arbre. Dans un livre, toutes les portes de base sont permises (le livre
+ * les explique) ; s'il manque une boîte d'un niveau d'avant, un bandeau dit laquelle et où la fabriquer.
+ */
+export function niveauDansLivre(app, livre, id, { hauteur = 'min(50vh, 460px)' } = {}) {
+  app.vider();
+  app.etat = charger();
+  const n = trouverNiveau(id);
+  app.titre(`${n.icone} ${n.titre}`);
+  const manque = n.apres.map(trouverNiveau).filter((x) => x.donne && x.donne.boite && !app.etat.boites[x.donne.boite]);
+  if (manque.length) {
+    app.corps.append(el('div', { class: 'bulle-logique erreur', html: `🔒 Il te faut d'abord ${manque.map((x) => `ta boîte <b>${x.donne.boite}</b> (${LIENS.livre(x.livre, x.titre)})`).join(' et ')}. Tu peux aussi tout débloquer dans le mode libre de ${LIENS.atelier}.` }));
+  }
+  app.niveau = monterNiveau(app.corps, n, { livre, etat: app.etat, hauteur, toutesPortes: true });
+  return app.niveau;
+}

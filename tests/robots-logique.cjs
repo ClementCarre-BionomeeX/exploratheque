@@ -104,6 +104,28 @@ async function gestes(p, id, doigt) {
     await verifier(p, doigt);
     if (!(await reussi(p, 'robot-prudent'))) e.push('robot prudent : M ET NON O construit au geste, refusé');
   }
+  if (id === 'non-et') {
+    const niveaux = [
+      [1, 'nand-non', [['n', 'nonet', 0.5, 0.5]], ['e-A>n.A', 'e-A>n.B', 'n>s-S']],
+      [2, 'nand-et', [['a', 'nonet', 0.4, 0.5], ['b', 'nonet', 0.62, 0.5]], ['e-A>a.A', 'e-B>a.B', 'a>b.A', 'a>b.B', 'b>s-S']],
+      [3, 'nand-ou', [['na', 'nonet', 0.4, 0.3], ['nb', 'nonet', 0.4, 0.75], ['o', 'nonet', 0.65, 0.5]], ['e-A>na.A', 'e-A>na.B', 'e-B>nb.A', 'e-B>nb.B', 'na>o.A', 'nb>o.B', 'o>s-S']],
+      [4, 'oux', [['o', 'ou', 0.4, 0.3], ['n', 'nonet', 0.4, 0.75], ['x', 'et', 0.65, 0.5]], ['e-A>o.A', 'e-B>o.B', 'e-A>n.A', 'e-B>n.B', 'o>x.A', 'n>x.B', 'x>s-S']],
+    ];
+    for (const [page, nv, pieces, fils] of niveaux) {
+      await aller(page);
+      await construire(p, pieces, fils, doigt);
+      await verifier(p, doigt);
+      if (!(await reussi(p, nv))) e.push(`${nv} : montage construit au geste refusé (${await p.textContent('.resultat-logique')})`);
+    }
+    const lib = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.logique.v1') || '{}'));
+    if (!lib.boites || !lib.boites['OU-X']) e.push('OU-X : la boîte n\'est pas rangée dans la bibliothèque');
+    // un mauvais montage est refusé, avec une phrase qui ne donne pas la solution
+    await aller(1);
+    await clic('.appli button:has-text("Recommencer")');
+    await construire(p, [['n', 'nonet', 0.5, 0.5]], ['e-A>n.A', 'n>s-S'], doigt);
+    await verifier(p, doigt);
+    if (!/devrait valoir/.test(await p.textContent('.resultat-logique'))) e.push('nand-non : un montage faux n\'est pas expliqué');
+  }
   return e;
 }
 

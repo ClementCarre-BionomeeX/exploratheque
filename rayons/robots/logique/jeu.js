@@ -17,10 +17,9 @@ import { PORTES } from './moteur.js';
 import { dessinTransistors } from './transistor.js';
 import { symbolePorte } from './dessins.js';
 
-export function reserveDe(etat, nv) {
+export function reserveDe(etat, nv, { toutesPortes = false } = {}) {
   if (nv.seulement) return nv.seulement.slice();
-  const r = portesDebloquees(etat);
-  if (reussi(etat, 'oux') || etat.libre) r.push('oux');
+  const r = toutesPortes ? ['non', 'et', 'ou', 'nonet', 'nonou'] : portesDebloquees(etat);
   const larges = [...(nv.entrees || []), ...(nv.sorties || [])].map((x) => x.largeur || 1);
   const boites = Object.entries(etat.boites).filter(([nom, d]) => !(nv.donne && nv.donne.boite === nom) && d.niveau !== nv.id);
   for (const [, d] of boites) for (const w of Object.values(d.largeurs || {})) larges.push(w);
@@ -89,7 +88,7 @@ export function ouvrirBoite(p, boites) {
 export const fermerFenetres = () => { while (pileFenetres.length) pileFenetres[pileFenetres.length - 1].fermer(); };
 
 // ---------- un niveau ----------
-export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, hauteur } = {}) {
+export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, hauteur, toutesPortes = false } = {}) {
   let nIndice = 0;
   const duArbre = NIVEAUX.some((x) => x.id === nv.id); // un petit défi de livre (hors de l'arbre) ne touche pas la bibliothèque
   const consigne = el('div', { class: 'q-sci consigne-logique', html: `<b>${nv.icone} ${nv.titre}</b> — ${nv.consigne}${nv.seulement ? ` <i>(seulement des ${nv.seulement.map((t) => PORTES[t].nom).join(', ')})</i>` : ''}${reussi(etat, nv.id) ? ' <span class="deja">✔️ déjà réussi</span>' : ''}` });
@@ -104,7 +103,7 @@ export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, h
   const depart = duArbre && etat.montages && etat.montages[nv.id] && etat.montages[nv.id].pieces ? etat.montages[nv.id] : schemaDepart(nv);
   let chrono = null;
   const plan = creerPlan(zonePlan, {
-    schema: depart, boites: etat.boites, reserve: reserveDe(etat, nv), hauteur,
+    schema: depart, boites: etat.boites, reserve: reserveDe(etat, nv, { toutesPortes }), hauteur, agrandir: livre ? () => livre.agrandir(true) : undefined, pleinEcran: zone.closest('.appli') || undefined,
     quand: (ev, d) => {
       if (ev === 'change' && duArbre) { etat.montages = etat.montages || {}; etat.montages[nv.id] = d.schema; sauver(etat); }
       if (ev === 'ouvrir') ouvrirBoite(d, etat.boites);
