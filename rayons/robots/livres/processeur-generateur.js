@@ -12,6 +12,7 @@ import { LIENS, modele } from '../logique/outils.js';
 import { aideLecture } from '../../graphiques/lecture.js';
 import { SOURCES } from '../../labyrinthes/blocs/programmes/sources.js';
 import { programme } from '../../labyrinthes/blocs/ecrire.js';
+import { CLE_IMPORT } from '../../labyrinthes/blocs/code-machine.js';
 
 const LAB = (id, titre) => `<a href="livre.html?l=labyrinthes/${id}">« ${titre} »</a>`;
 const garantie = (id, titre) => `<a href="livre.html?l=labyrinthes/${id}">« Pourquoi ça marche toujours ? » dans ${titre}</a>`;
@@ -130,7 +131,15 @@ ${modele('C\'est ce que les informaticiens appellent la COMPLEXITÉ : comment le
       texte: `<p>Plus de juge : invente une méthode, regarde sa traduction, fais-la tourner. Change la graine du dé (🎲) pour voir un autre labyrinthe. Le verdict « parfait » s'affiche sous le labyrinthe.</p>
 <ul><li>Une promenade qui casse <b>toujours</b> le mur vers la case d'avant (même déjà visitée) : parfait ? Pourquoi ?</li><li>Un fil d'Ariane qui commence au milieu (aller en une case au hasard 🎲) ?</li><li>« pour chaque case : casser un mur au hasard » : parfait ?</li></ul>
 <p>Un programme trop long ? Le compteur, au-dessus du code machine, dit combien de cases il reste sur 256.</p>`,
-      entree(app) { app.choisir('libre'); },
+      entree(app, livre) {
+        app.choisir('libre');
+        // venu de « ⚙️ Voir en code machine » de l'atelier à blocs des labyrinthes : son programme
+        if (livre.params && livre.params.get('depuis') === 'atelier') {
+          let json = null;
+          try { json = JSON.parse(localStorage.getItem(CLE_IMPORT)); localStorage.removeItem(CLE_IMPORT); } catch { json = null; }
+          if (json && json.blocks) { app.charger(json); livre.dire('Voici le programme de l\'atelier à blocs des labyrinthes, traduit pour ton processeur v2. Touche ⏯ Jouer, en bas.', 'bon'); }
+        }
+      },
     },
   ],
 };

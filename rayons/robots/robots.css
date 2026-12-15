@@ -827,8 +827,9 @@ button.bouton-camera { font-size: 1.05em; }
 /* ---------- Mon processeur fabrique des labyrinthes (étape C) : atelier-generateur.js ---------- */
 .atelier-gen .gen-haut { grid-template-columns: minmax(0, 1fr); }
 @container (min-width: 1050px) { .atelier-gen .gen-haut { grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); } }
-.gen-bas { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: .6em; align-items: start; }
-@media (max-width: 900px) { .gen-bas { grid-template-columns: minmax(0, 1fr); } }
+.gen-bas { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6em; align-items: start; }
+.gen-bas .ap-col-lab { max-width: 380px; }
+@container (min-width: 1000px) { .gen-bas { grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); } }
 .listing-gen { max-height: clamp(220px, 40vh, 560px); font-size: .8em; }
 @container (min-width: 1050px) { .listing-gen { max-height: clamp(300px, 58vh, 560px); } }
 .listing-gen li { grid-template-columns: 2.2em 4.2em 1fr; cursor: pointer; }

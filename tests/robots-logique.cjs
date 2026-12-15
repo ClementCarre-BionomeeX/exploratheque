@@ -918,6 +918,17 @@ async function gestes(p, id, doigt, dossier) {
     await clic('.appli .listing-gen li[data-adresse="8"]');
     const lie = await p.evaluate(() => ({ type: window.livre.app.ws.ab.selection && window.livre.app.ws.ab.selection.type, n: document.querySelectorAll('.appli .listing-gen li.liee').length }));
     if (lie.type !== 'g_pour_chaque' || lie.n !== 10) e.push(`lien instruction → bloc : ${JSON.stringify(lie)}`);
+    // « ⚙️ Voir en code machine » dans l'atelier à blocs des labyrinthes (grille 5 × 5), puis le lien vers ce livre
+    const base = p.url().split('/livre.html')[0];
+    await p.goto(`${base}/livre.html?l=labyrinthes/atelier-blocs&programme=backtracker`, { waitUntil: 'networkidle' });
+    await p.waitForTimeout(600);
+    await p.locator('.ab-taille').first().selectOption('5x5');
+    await clic('.ab-code-machine');
+    if (!/89 instructions/.test(await p.textContent('.ab-zone-code'))) e.push(`voir en code machine : ${(await p.textContent('.ab-zone-code')).slice(0, 120)}`);
+    await clic('.ab-zone-code a');
+    await p.waitForLoadState('networkidle'); await p.waitForTimeout(1200);
+    const vu = await p.evaluate(() => ({ page: window.livre.page, n: window.livre.app.compilation && window.livre.app.compilation.instructions }));
+    if (vu.page !== 8 || vu.n !== 89) e.push(`voir en code machine → le livre : ${JSON.stringify(vu)}`);
   }
   if (id === 'labo-logique') {
     await aller(0);

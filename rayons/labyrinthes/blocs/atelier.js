@@ -19,6 +19,7 @@ import { jugerLibre } from '../boite/juge.js';
 import { hasardGraine } from '../../../commun/outils.js';
 import { chargerBlockly, creerEspace, lireEspace, chargerEspace, allumer, ajuster } from './espace.js';
 import { executer, plateauDepart, chapeaux, MAX_ETAPES, MAX_SANS_CHANGEMENT } from './interprete.js';
+import { codeMachine } from './code-machine.js';
 
 const DELAIS = [1000, 550, 260, 110, 35, 0];       // vitesse 1 (tortue) … 6 (fusée)
 const NOMS_VITESSE = ['très lent', 'lent', 'moyen', 'rapide', 'très rapide', 'fusée'];
@@ -53,11 +54,14 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
   const nomVitesse = el('span', { class: 'etiquette ab-nom-vitesse' });
   const choixTaille = el('select', { 'aria-label': 'Taille de la grille', class: 'ab-taille', onchange: (e) => { const [c, l] = e.target.value.split('x').map(Number); a.taille(c, l); } },
     ...TAILLES.map(([c, l]) => el('option', { value: `${c}x${l}` }, `Grille ${c} × ${l}`)));
+  // « Voir en code machine » : le même programme, traduit par le petit compilateur du processeur v2 (rayon Robots)
+  const btnCode = el('button', { class: 'petit ab-code-machine', title: 'Traduire ce programme en instructions du processeur v2 (rayon Robots)', onclick: () => codeMachine(a.lire(), { colonnes, lignes, livre, zone: zoneCode }) }, '⚙️ Voir en code machine');
+  const zoneCode = el('div', { class: 'ab-zone-code' });
   const btnAvant = el('button', { class: 'petit ab-avant', disabled: true, title: 'Remettre le programme qu\'il y avait avant', onclick: () => { if (precedent) a.charger(precedent.json, precedent.taille, { garderAvant: false }); } }, '↩ Programme d\'avant');
   const commandes = el('div', { class: 'ab-commandes' },
     el('div', { class: 'rangee' }, btnLecture, btnPas, btnBloc, btnZero),
     el('label', { class: 'ab-reglage' }, '🐢', curseur, '🚀', nomVitesse),
-    el('div', { class: 'rangee' }, choixTaille, btnAvant));
+    el('div', { class: 'rangee' }, choixTaille, btnAvant, btnCode), zoneCode);
   const zoneBlocs = el('div', { class: 'ab-blocs' });
   const racine = el('div', { class: 'atelier-blocs', 'data-etat': 'pret' },
     commandes,
