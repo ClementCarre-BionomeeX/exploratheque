@@ -105,7 +105,8 @@ export default livreChemins({
         <button class="montre" data-action="tour">Montre-moi le tour complet (sans fromage)</button>
         <div data-quand="tour" class="cache"><p>Chaque couloir a été parcouru <b>exactement deux fois</b>, une fois dans chaque sens : un aller et un retour. Aucune case n'est oubliée. Donc, où que soit le fromage, on finit par passer dessus !</p></div>
         <button class="montre" data-action="milieu">Et si le fromage est au milieu ?</button>
-        <div class="encadre retiens">Labyrinthe parfait : la main sur le mur fait le tour de toute la haie, donc passe par <b>toutes</b> les cases. Elle trouve toujours la sortie, même au milieu.</div>`,
+        <div class="encadre retiens">Labyrinthe parfait : la main sur le mur fait le tour de toute la haie, donc passe par <b>toutes</b> les cases. Elle trouve toujours la sortie, même au milieu.</div>
+        <p>🐭💻 Cette règle est si simple qu'elle tient dans <b>12 octets</b> : le même algorithme tourne sur le petit processeur que tu peux construire au rayon Les robots (<a href="livre.html?l=robots/souris-programmer">« Ma souris a un processeur »</a>).</p>`,
       entree(app) { app.S = S0(); app.etabli.titre('La haie'); app.panneaux({ compteurs: true }); app.options = { regard: true }; app.montrer({ courante: app.S.depart, regard: 'sud', vus: [app.S.depart] }); },
       actions: {
         tour(app, livre) {

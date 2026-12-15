@@ -60,7 +60,13 @@ Une instruction = **un octet** = CODE (4 grands fils : 16, 32, 64, 128) + ADRESS
 | 0101 (5) | SAUTER a | CP ← a |
 | 0110 (6) | SAUTER SI ZÉRO a | si ACC = 0 (drapeau Z de l'ACU) : CP ← a |
 | 0111 (7) | AFFICHER | sortie ← ACC |
-| 1000-1111 | libres | (ET, OU, charger une valeur… plus tard) |
+| 1000 (8) | AVANCER | processeur labyrinthe : la souris avance d'une case (mur : bonk, elle ne bouge pas) |
+| 1001 (9) | TOURNER À GAUCHE | processeur labyrinthe : quart de tour |
+| 1010 (10) | TOURNER À DROITE | processeur labyrinthe : quart de tour |
+| 1011 (11) | REGARDER a | processeur labyrinthe : ACC ← capteur a (0 devant, 1 à droite, 2 à gauche : 1 = mur, 0 = passage ; 3 : 0 = sur le fromage) |
+| 1100-1111 | libres | (étape B : ET, OU, charger une valeur…) |
+
+Codes 8 à 11 (étape A, choix C-L60 à C-L66) : seulement avec l'UC-SOURIS et le périphérique LABYRINTHE (boîte d'usine scellée, broches AV, TG, TD, Q 4 → S 8 ; la réponse passe par la 3e place du bus, PL) ; pour le processeur d'avant, ce sont toujours des codes libres. Code : `logique/instructions.js` (`jeu(souris)`), `logique/souris.js`, `logique/emulateur.js` (`signauxDe(…, souris)`, DEFIS_SOURIS).
 
 Pièces prêtes pour la vague 4 (boîtes de l'arbre) : RAM-16 (AD 4, D 8, E → S), CP (N 4, A, S, R → CP 4 ; priorité R > S > A), RI (I 8, C → CODE 4, ADR 4), ACU (N 8, OP 2, P, E → ACC 8, Z), BUS (3 parleurs + CONFLIT), ROBINET-8. Cycle prévu : chercher (RI ← RAM[CP], CP + 1, déjà montré dans le livre « Suivre un programme ») → décoder (CODE) → exécuter. Programme d'exemple : compte à rebours (PROGRAMME_EXEMPLE).
 
