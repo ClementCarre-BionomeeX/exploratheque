@@ -145,6 +145,20 @@ async function gestes(p, id, doigt) {
     await clic('.appli [data-piece="n"] [data-bit="1"]');
     if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('l') === 10))) e.push('bus : toucher les chiffres 8 et 2 n\'écrit pas 10');
   }
+  if (id === 'horloge') {
+    await aller(0);
+    await clic('.appli button:has-text("Un tic")');
+    await clic('.appli button:has-text("Un tic")');
+    const n = await p.evaluate(() => window.livre.app.chrono.instants.length);
+    if (n !== 3) e.push(`horloge : 2 tics devraient donner 3 instants au chronogramme (${n})`);
+    await aller(1);
+    for (const k of [3, 3, 1]) await clic(`.appli [data-instant="${k}"]`);
+    if (!(await reussi(p, 'lire-chrono'))) e.push('lire un chronogramme : les trois bonnes colonnes ne réussissent pas');
+    await aller(3);
+    await construire(p, [['n', 'non', 220, 110]], ['h>n.A', 'n>s-G', 'h>s-D'], doigt);
+    await verifier(p, doigt);
+    if (!(await reussi(p, 'clignotant'))) e.push(`clignotant : refusé (${(await p.textContent('.resultat-logique')).slice(0, 120)})`);
+  }
   return e;
 }
 

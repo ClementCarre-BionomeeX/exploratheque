@@ -5,6 +5,8 @@ import { charger } from './bibliotheque.js';
 import { fermerFenetres, monterNiveau } from './jeu.js';
 import { niveau as trouverNiveau } from './niveaux.js';
 import { el } from '../../../commun/outils.js';
+import { creerPlan } from './plan.js';
+import { creerChrono } from './chrono.js';
 
 /** Une appli vide qu'on remplit à chaque page ; vider() arrête aussi le plan ou le niveau en cours. */
 export function appli(zone) {
@@ -60,4 +62,31 @@ export function niveauDansLivre(app, livre, id, { hauteur = 'min(50vh, 460px)' }
   }
   app.niveau = monterNiveau(app.corps, n, { livre, etat: app.etat, hauteur, toutesPortes: true });
   return app.niveau;
+}
+
+/**
+ * Un plan de travail avec son chronogramme vivant : chaque tic d'horloge ou chaque interrupteur touché ajoute un instant.
+ * signaux : [{ nom, largeur }] (les noms des interrupteurs, « H » pour l'horloge, les noms des lampes).
+ */
+export function planAvecChrono(app, schema, { signaux, hauteur = 'min(36vh, 320px)', reserve, quand, lectureSeule = false } = {}) {
+  const zonePlan = el('div'), zoneChrono = el('div');
+  app.corps.append(zonePlan, zoneChrono);
+  const chrono = creerChrono(zoneChrono, { signaux });
+  const instant = () => {
+    const v = {};
+    for (const p of app.plan.schema.pieces) {
+      if (p.type === 'interrupteur') v[p.nom] = p.v || 0;
+      if (p.type === 'horloge') v.H = p.v || 0;
+      if (p.type === 'lampe') v[p.nom] = app.plan.sim.lampe(p.id);
+    }
+    return v;
+  };
+  app.plan = creerPlan(zonePlan, { schema, hauteur, reserve, lectureSeule, quand: (ev, d) => {
+    if (app.plan && (ev === 'tic' || ev === 'bascule')) chrono.ajouter(instant(), ev === 'tic' ? (d.H ? '⏫' : '⏬') : '');
+    if (app.plan && ev === 'change') { chrono.effacer(); chrono.ajouter(instant()); }
+    if (quand) quand(ev, d);
+  } });
+  chrono.ajouter(instant());
+  app.chrono = chrono;
+  return app.plan;
 }

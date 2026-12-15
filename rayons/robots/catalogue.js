@@ -39,7 +39,7 @@ export default {
       { id: 'portes-logiques', titre: 'Les portes logiques', couleur: '#34437e' },
       { id: 'non-et', titre: 'NON-ET, la porte qui sait tout faire', couleur: '#2f3d74' },
       { id: 'aiguillages', titre: 'Aiguilleurs et bus', couleur: '#2b386b' },
-      { id: 'horloge', titre: 'L\'horloge et le chronogramme', couleur: '#3d3f80', bientot: true },
+      { id: 'horloge', titre: 'L\'horloge et le chronogramme', couleur: '#3d3f80' },
       { id: 'memoire', titre: 'La mémoire : des portes qui se tiennent la main', couleur: '#363775', bientot: true },
       { id: 'registres', titre: 'Registres et compteur', couleur: '#30316a', bientot: true },
       { id: 'labo-logique', titre: 'Le labo de logique', couleur: '#252a5c', gros: true, icone: '🧠', bientot: true },

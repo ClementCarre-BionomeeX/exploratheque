@@ -3,7 +3,7 @@
 // Une ligne en HAUT = 1 (allumé), une ligne en BAS = 0 (éteint). Pour un bus, une case par instant avec son nombre.
 // Une courbe attendue (en pointillés violets) peut être posée par-dessus : on voit tout de suite où on s'en écarte.
 //
-// creerChrono(zone, { signaux: [{ nom, largeur }], max, titre }) → chrono
+// creerChrono(zone, { signaux: [{ nom, largeur }], max, titre, surToucher(k), ouvert }) → chrono
 //   chrono.ajouter({ A: 1, Q: 0 }, etiquette)   un instant de plus (etiquette : « ⏫ » pour un tic…)
 //   chrono.remplir(instants, etiquettes)         remplace tout
 //   chrono.attendre(attendus)                    pose la courbe attendue ([{ Q: 1 } | null, …]) ; null efface
@@ -33,7 +33,7 @@ export function creerChrono(zone, o = {}) {
   const svg = S('svg', { class: 'chrono-logique', role: 'img', 'aria-label': 'chronogramme' });
   const defile = el('div', { class: 'defile-chrono' }, svg);
   const phrase = phraseLecture();
-  const boite = el('div', { class: 'boite-chrono' }, o.titre ? el('div', { class: 'titre-chrono' }, o.titre) : null, defile, phrase, aideLecture(AIDE_CHRONO, { titre: 'Comment lire un chronogramme' }));
+  const boite = el('div', { class: 'boite-chrono' }, o.titre ? el('div', { class: 'titre-chrono' }, o.titre) : null, defile, phrase, aideLecture(AIDE_CHRONO, { titre: 'Comment lire un chronogramme', ouvert: !!o.ouvert }));
   zone.append(boite);
 
   function dessiner() {
@@ -46,7 +46,7 @@ export function creerChrono(zone, o = {}) {
     for (let k = 0; k < n; k++) {
       const x = GAUCHE + k * COL;
       const col = S('rect', { x, y: 0, width: COL, height: H, class: `colonne-chrono${k % 2 ? ' impaire' : ''}`, 'data-instant': k });
-      col.addEventListener('click', () => { phrase.innerHTML = lire(k); });
+      col.addEventListener('click', () => { phrase.innerHTML = lire(k); if (o.surToucher) o.surToucher(k); });
       svg.append(col);
       const t = S('text', { x: x + COL / 2, y: 14, class: 'numero-chrono', 'text-anchor': 'middle' });
       t.textContent = etiquettes[k] ? `${k + 1}${etiquettes[k]}` : String(k + 1);
