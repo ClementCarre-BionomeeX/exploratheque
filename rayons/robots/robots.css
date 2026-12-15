@@ -353,6 +353,20 @@ button.appuye { background: #1d4c85; }
 .score-elec { font-weight: 800; color: var(--bon); }
 @media (prefers-reduced-motion: reduce) { .helice.tourne { animation: none; } }
 .petit-bac .bac-circuits { max-height: 34vh; }
+.bac-circuits.grand { height: clamp(300px, 58vh, 760px); max-height: none; touch-action: none; cursor: grab; }
+.bac-circuits.grand:active { cursor: grabbing; }
+.grand-bac .cadre-bac { position: relative; }
+.camera-bac { position: absolute; top: 8px; right: 8px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .3em; max-width: calc(100% - 16px); pointer-events: none; }
+.camera-bac button { pointer-events: auto; box-shadow: var(--ombre, 0 2px 4px rgba(0,0,0,.2)); }
+.boite-bac.grand-bac button.bouton-camera, .boite-bac.grand-bac .palette-bac button { min-height: 48px; min-width: 48px; }
+button.bouton-camera { font-size: 1.05em; }
+.camera-bac .bouton-camera[data-camera="plus"], .camera-bac .bouton-camera[data-camera="moins"] { font-size: 1.4em; font-weight: 800; padding: 0 .4em; }
+.reglage-bac .bouton-camera { margin-left: .3em; }
+.piece-bac.choisie { filter: drop-shadow(0 0 3px #2f6db5) drop-shadow(0 0 6px #2f6db5); }
+.deplace-non .piece-bac.choisie { filter: drop-shadow(0 0 3px #d0312d) drop-shadow(0 0 6px #d0312d); opacity: .75; }
+.rect-choix { fill: rgba(47, 109, 181, .12); stroke: #2f6db5; stroke-width: 2.5; stroke-dasharray: 8 6; pointer-events: none; }
+.plein-ecran-bac { background: var(--papier); overflow: auto; }
+.plein-ecran-bac .bac-circuits.grand { height: max(300px, calc(100vh - 280px)); }
 .schemas-elec { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .5em; }
 .schemas-elec > div { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .3em; display: flex; flex-direction: column; gap: .3em; }
 .schemas-elec > div.bon { border-color: var(--bon); background: var(--bon-doux); }
