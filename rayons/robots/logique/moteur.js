@@ -292,9 +292,11 @@ export function tableVerite(def, boites = {}, options = {}) {
   const sim0 = compiler(sch, boites, options);
   const lignes = [];
   for (let k = 0; k < 2 ** bits; k++) {
-    const entrees = {};
+    const vals = [];
     let reste = k;
-    for (let i = ent.length - 1; i >= 0; i--) { const w = largeurDe(ent[i]); entrees[ent[i].nom] = reste & ((1 << w) - 1); reste >>= w; }
+    for (let i = ent.length - 1; i >= 0; i--) { const w = largeurDe(ent[i]); vals[i] = reste & ((1 << w) - 1); reste >>= w; }
+    const entrees = {};
+    ent.forEach((p, i) => { entrees[p.nom] = vals[i]; });
     const sim = new Simulation(sim0.net, sch); // même circuit déplié, valeurs toutes neuves
     sim.reglerNoms(entrees);
     const r = sim.stabiliser();

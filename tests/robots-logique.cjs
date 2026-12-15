@@ -8,7 +8,7 @@
 const { chromium } = require('playwright');
 const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'labo-logique'];
 const LIVRES = (process.env.LIVRES || TOUS.join(',')).split(',');
-const A_EVITER = ['Tout enlever', 'Recommencer', 'Tout débloquer', 'Tout oublier'];
+const A_EVITER = ['Tout enlever', 'Recommencer', 'Tout débloquer', 'Tout oublier', 'Plein écran'];
 
 // ---------- les gestes ----------
 /** Coordonnées écran du centre d'une broche « id|broche|e/s » */
@@ -24,17 +24,16 @@ async function fil(p, de, vers, doigt) {
   else { await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move((x1 + x2) / 2, (y1 + y2) / 2, { steps: 4 }); await p.mouse.move(x2, y2, { steps: 4 }); await p.mouse.up(); }
   await p.waitForTimeout(60);
 }
-/** Pose une pièce depuis la réserve, puis la glisse à (fx, fy) en fraction du plan ; renvoie son id */
-async function poser(p, cle, fx, fy, doigt) {
-  const avant = await p.evaluate(() => window.livre.app.plan ? 0 : 1);
-  void avant;
+/** Le plan de travail en cours (celui du niveau, ou celui de la page) */
+const PLAN = "(window.livre.app.niveau ? window.livre.app.niveau.plan : window.livre.app.plan)";
+/** Pose une pièce depuis la réserve, puis la glisse pour que son centre soit en (cx, cy) sur le plan ; renvoie son id */
+async function poser(p, cle, cx, cy, doigt) {
   const b = p.locator(`.appli [data-reserve="${cle}"]`).first();
   if (doigt) await b.tap(); else await b.click();
-  await p.waitForTimeout(80);
-  const id = await p.evaluate(() => { const pl = window.livre.app.niveau ? window.livre.app.niveau.plan : window.livre.app.plan; const s = pl.schema; return s.pieces[s.pieces.length - 1].id; });
-  const r = await p.locator('.appli .plan-logique').first().boundingBox();
-  const c = await p.locator(`.appli [data-piece="${id}"] .zone-piece`).first().boundingBox();
-  const [x1, y1] = [c.x + c.width / 2, c.y + c.height / 2], [x2, y2] = [r.x + r.width * fx, r.y + r.height * fy];
+  await p.waitForTimeout(doigt ? 400 : 80);
+  const id = await p.evaluate(`(() => { const s = ${PLAN}.schema; return s.pieces[s.pieces.length - 1].id; })()`);
+  const [x1, y1] = await p.evaluate(`${PLAN}.ecranPiece(${JSON.stringify(id)})`);
+  const [x2, y2] = await p.evaluate(`${PLAN}.camera.versEcran(${cx}, ${cy})`);
   if (doigt) {
     // glisser au doigt : on passe par les événements tactiles du navigateur (CDP)
     const cdp = await p.context().newCDPSession(p);
@@ -47,11 +46,12 @@ async function poser(p, cle, fx, fy, doigt) {
   await p.waitForTimeout(60);
   return id;
 }
-/** Construit un montage de référence par de vrais gestes : pieces = [[id local, clé de réserve, fx, fy]], fils = ['a.S>b.A'] */
-async function construire(p, pieces, fils, doigt) {
+/** Construit un montage par de vrais gestes : pieces = [[nom, clé de réserve, cx, cy]] (centre sur le plan), fils = ['a.S>b.A'] ;
+ *  vue = la partie du plan à montrer pendant la construction */
+async function construire(p, pieces, fils, doigt, vue = [-10, -50, 560, 470]) {
+  await p.evaluate(`${PLAN}.camera.voir(${JSON.stringify(vue)})`);
   const ids = {};
-  for (const [nom, cle, fx, fy] of pieces) ids[nom] = await poser(p, cle, fx, fy, doigt);
-  await p.evaluate(() => { const pl = window.livre.app.niveau ? window.livre.app.niveau.plan : window.livre.app.plan; pl.toutVoir(); });
+  for (const [nom, cle, cx, cy] of pieces) ids[nom] = await poser(p, cle, cx, cy, doigt);
   await p.waitForTimeout(80);
   const reel = (x) => (ids[x] || x);
   for (const f of fils) {
@@ -100,16 +100,16 @@ async function gestes(p, id, doigt) {
     }
     if (!(await reussi(p, 'devine'))) e.push('devine : 5 boîtes devinées sans médaille');
     await aller(5);
-    await construire(p, [['n', 'non', 0.4, 0.75], ['g', 'et', 0.65, 0.35]], ['e-O>n.A', 'e-M>g.A', 'n>g.B', 'g>s-R'], doigt);
+    await construire(p, [['n', 'non', 180, 200], ['g', 'et', 320, 80]], ['e-O>n.A', 'e-M>g.A', 'n>g.B', 'g>s-R'], doigt);
     await verifier(p, doigt);
     if (!(await reussi(p, 'robot-prudent'))) e.push('robot prudent : M ET NON O construit au geste, refusé');
   }
   if (id === 'non-et') {
     const niveaux = [
-      [1, 'nand-non', [['n', 'nonet', 0.5, 0.5]], ['e-A>n.A', 'e-A>n.B', 'n>s-S']],
-      [2, 'nand-et', [['a', 'nonet', 0.4, 0.5], ['b', 'nonet', 0.62, 0.5]], ['e-A>a.A', 'e-B>a.B', 'a>b.A', 'a>b.B', 'b>s-S']],
-      [3, 'nand-ou', [['na', 'nonet', 0.4, 0.3], ['nb', 'nonet', 0.4, 0.75], ['o', 'nonet', 0.65, 0.5]], ['e-A>na.A', 'e-A>na.B', 'e-B>nb.A', 'e-B>nb.B', 'na>o.A', 'nb>o.B', 'o>s-S']],
-      [4, 'oux', [['o', 'ou', 0.4, 0.3], ['n', 'nonet', 0.4, 0.75], ['x', 'et', 0.65, 0.5]], ['e-A>o.A', 'e-B>o.B', 'e-A>n.A', 'e-B>n.B', 'o>x.A', 'n>x.B', 'x>s-S']],
+      [1, 'nand-non', [['n', 'nonet', 250, 70]], ['e-A>n.A', 'e-A>n.B', 'n>s-S']],
+      [2, 'nand-et', [['a', 'nonet', 200, 90], ['b', 'nonet', 330, 90]], ['e-A>a.A', 'e-B>a.B', 'a>b.A', 'a>b.B', 'b>s-S']],
+      [3, 'nand-ou', [['na', 'nonet', 200, 40], ['nb', 'nonet', 200, 190], ['o', 'nonet', 330, 110]], ['e-A>na.A', 'e-A>na.B', 'e-B>nb.A', 'e-B>nb.B', 'na>o.A', 'nb>o.B', 'o>s-S']],
+      [4, 'oux', [['o', 'ou', 200, 30], ['n', 'nonet', 200, 190], ['x', 'et', 330, 110]], ['e-A>o.A', 'e-B>o.B', 'e-A>n.A', 'e-B>n.B', 'o>x.A', 'n>x.B', 'x>s-S']],
     ];
     for (const [page, nv, pieces, fils] of niveaux) {
       await aller(page);
@@ -122,9 +122,28 @@ async function gestes(p, id, doigt) {
     // un mauvais montage est refusé, avec une phrase qui ne donne pas la solution
     await aller(1);
     await clic('.appli button:has-text("Recommencer")');
-    await construire(p, [['n', 'nonet', 0.5, 0.5]], ['e-A>n.A', 'n>s-S'], doigt);
+    await construire(p, [['n', 'nonet', 250, 70]], ['e-A>n.A', 'n>s-S'], doigt);
     await verifier(p, doigt);
     if (!/devrait valoir/.test(await p.textContent('.resultat-logique'))) e.push('nand-non : un montage faux n\'est pas expliqué');
+  }
+  if (id === 'aiguillages') {
+    const niveaux = [
+      [0, 'mux', [['nc', 'non', 160, 320], ['a', 'et', 220, 60], ['b', 'et', 220, 200], ['o', 'ou', 350, 120]], ['e-C>nc.A', 'e-A>a.A', 'nc>a.B', 'e-B>b.A', 'e-C>b.B', 'a>o.A', 'b>o.B', 'o>s-S']],
+      [1, 'dec', [['nx', 'non', 150, 70], ['ny', 'non', 150, 210], ['a0', 'et', 300, 40], ['a1', 'et', 300, 130], ['a2', 'et', 300, 220], ['a3', 'et', 300, 310]],
+        ['e-X>nx.A', 'e-Y>ny.A', 'nx>a0.A', 'ny>a0.B', 'nx>a1.A', 'e-Y>a1.B', 'e-X>a2.A', 'ny>a2.B', 'e-X>a3.A', 'e-Y>a3.B', 'a0>s-S0', 'a1>s-S1', 'a2>s-S2', 'a3>s-S3']],
+      [4, 'mux4', [['sa', 'separer4', 150, 60], ['sb', 'separer4', 150, 240], ['m0', 'boite:AIGUILLEUR', 280, 20], ['m1', 'boite:AIGUILLEUR', 280, 170], ['m2', 'boite:AIGUILLEUR', 280, 320], ['m3', 'boite:AIGUILLEUR', 430, 250], ['r', 'regrouper4', 580, 160]],
+        ['e-A>sa.A', 'e-B>sb.A', ...[0, 1, 2, 3].flatMap((i) => [`sa.${i}>m${i}.A`, `sb.${i}>m${i}.B`, `e-C>m${i}.C`, `m${i}.S>r.${i}`]), 'r>s-S']],
+    ];
+    for (const [page, nv, pieces, fils] of niveaux) {
+      await aller(page);
+      await construire(p, pieces, fils, doigt, nv === 'mux4' ? [-10, -70, 660, 480] : undefined);
+      await verifier(p, doigt);
+      if (!(await reussi(p, nv))) e.push(`${nv} : montage construit au geste refusé (${(await p.textContent('.resultat-logique')).slice(0, 160)})`);
+    }
+    await aller(2);
+    await clic('.appli [data-piece="n"] [data-bit="3"]');
+    await clic('.appli [data-piece="n"] [data-bit="1"]');
+    if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('l') === 10))) e.push('bus : toucher les chiffres 8 et 2 n\'écrit pas 10');
   }
   return e;
 }

@@ -142,8 +142,10 @@ export function combinaisons(n) {
   const bits = ent.reduce((s, e) => s + (e.largeur || 1), 0);
   const out = [];
   for (let k = 0; k < 2 ** bits; k++) {
-    const e = {}; let reste = k;
-    for (let i = ent.length - 1; i >= 0; i--) { const w = ent[i].largeur || 1; e[ent[i].nom] = reste & ((1 << w) - 1); reste >>= w; }
+    const vals = []; let reste = k;
+    for (let i = ent.length - 1; i >= 0; i--) { const w = ent[i].largeur || 1; vals[i] = reste & ((1 << w) - 1); reste >>= w; }
+    const e = {};
+    ent.forEach((x, i) => { e[x.nom] = vals[i]; });
     out.push(e);
   }
   return out;

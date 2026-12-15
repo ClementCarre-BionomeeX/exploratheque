@@ -281,9 +281,21 @@ export function creerPlan(zone, o = {}) {
   majHorloge();
 
   // ---------- les gestes (la caméra décide : glissé, toucher, pince) ----------
-  function cibleDe(t) {
+  /** La broche la plus proche d'un point du plan (les zones de toucher de broches voisines se chevauchent) */
+  function brocheProche([x, y], rayon = 20) {
+    let mieux = null, dmin = rayon;
+    for (const p of schema.pieces) {
+      const g = gabarit(p, boites);
+      for (const [liste, sens] of [[g.entrees, 'e'], [g.sorties, 's']]) for (const b of liste) {
+        const d = Math.hypot(p.x + (sens === 'e' ? 0 : g.w) - x, p.y + b.y - y);
+        if (d < dmin) { dmin = d; mieux = `${p.id}|${b.nom}|${sens}`; }
+      }
+    }
+    return mieux;
+  }
+  function cibleDe(t, pt) {
     const br = t.closest && t.closest('[data-broche]');
-    if (br) return { type: 'broche', cle: br.getAttribute('data-broche') };
+    if (br) return { type: 'broche', cle: (pt && brocheProche(pt)) || br.getAttribute('data-broche') };
     const pc = t.closest && t.closest('[data-piece]');
     if (pc) return { type: 'piece', id: pc.getAttribute('data-piece'), el: t };
     const fl = t.closest && t.closest('[data-fil]');
@@ -293,7 +305,7 @@ export function creerPlan(zone, o = {}) {
   /** Un glissé qui part d'une pièce (la déplacer) ou d'une broche (tirer un fil) ; sinon la vue bouge */
   function glisser(debut) {
     if (lecture) return null;
-    const c = cibleDe(debut.cible);
+    const c = cibleDe(debut.cible, debut.svg0);
     if (c.type === 'piece') {
       const p = piece(c.id);
       if (!p || p.fixe) return null;
@@ -308,9 +320,8 @@ export function creerPlan(zone, o = {}) {
         finir(e, annule) {
           coucheFil.replaceChildren();
           if (annule) return;
-          const sous = document.elementFromPoint(e.clientX, e.clientY);
-          const b = sous && sous.closest && sous.closest('[data-broche]');
-          if (b && b.getAttribute('data-broche') !== c.cle) relier(c.cle, b.getAttribute('data-broche'));
+          const ici = brocheProche(camera.versSvg(e.clientX, e.clientY), 24);
+          if (ici && ici !== c.cle) relier(c.cle, ici);
           brocheChoisie = null; dessiner();
         },
       };
@@ -319,7 +330,7 @@ export function creerPlan(zone, o = {}) {
   }
   /** Un toucher sans glissé */
   function toucher(e, debut) {
-    const c = cibleDe(debut.cible);
+    const c = cibleDe(debut.cible, debut.svg0);
     if (c.type === 'broche' && !lecture) {
       if (brocheChoisie && brocheChoisie !== c.cle) { const a = brocheChoisie; brocheChoisie = null; if (!relier(a, c.cle)) dessiner(); }
       else { brocheChoisie = brocheChoisie === c.cle ? null : c.cle; dessiner(); if (brocheChoisie) dire('Broche choisie : touche maintenant l\'autre bout du fil.', ''); }
