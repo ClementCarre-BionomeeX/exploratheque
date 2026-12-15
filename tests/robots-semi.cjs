@@ -24,6 +24,32 @@ async function gestes(p, id) {
     if (!(c1.electrons > 0 && c1.trous > 0 && c1.electrons === c1.trous)) e.push(`silicium chaud : ${JSON.stringify(c1)} (attendu : autant d'électrons libres que de trous)`);
     if (!(c1.passes > 0)) e.push('silicium chaud avec pile : aucun courant');
   }
+  if (id === 'dopage') {
+    await aller(1);
+    for (const a of ['1,1', '5,1', '2,3', '6,3']) await p.click(`.appli [data-atome="${a}"]`);
+    let c = await p.evaluate(() => window.livre.app.cristal.compter());
+    if (c.electrons !== 4 || c.trous !== 0) e.push(`4 phosphores dans le silicium froid : ${JSON.stringify(c)} (attendu : 4 électrons libres, 0 trou)`);
+    await p.click('.appli [data-atome="1,1"]', { button: 'left' }); // même outil : rien ne change
+    await p.click('.appli [data-outil="Si"]'); await p.click('.appli [data-atome="5,1"]');
+    c = await p.evaluate(() => window.livre.app.cristal.compter());
+    if (c.electrons !== 3) e.push(`enlever un phosphore : ${c.electrons} électrons libres (attendu 3)`);
+    await aller(2);
+    for (const a of ['1,1', '5,1', '2,3']) await p.click(`.appli [data-atome="${a}"]`);
+    c = await p.evaluate(() => window.livre.app.cristal.avancer(200));
+    if (c.trous !== 3 || c.electrons !== 0) e.push(`3 bores : ${JSON.stringify(c)} (attendu : 3 trous, 0 électron libre)`);
+    await aller(3);
+    await p.click('.boite-pari-sci button[data-pari="moins"]');
+    if (!(await signale('pari'))) e.push('pari des trous : la réponse ne s\'affiche pas');
+    for (const a of ['1,1', '5,1', '2,3', '6,3']) await p.click(`.appli [data-atome="${a}"]`);
+    await p.click('.appli [data-pile]');
+    c = await p.evaluate(() => window.livre.app.cristal.avancer(1500));
+    if (!(c.passes > 3 && c.trous === 4)) e.push(`bore + pile : ${JSON.stringify(c)} (attendu : les 4 trous passent vers le −)`);
+    await p.click('.appli [data-outil="P"]');
+    await p.evaluate(() => window.livre.app.cristal.pile(false));
+    for (const a of ['1,1', '5,1', '2,3', '6,3']) await p.click(`.appli [data-atome="${a}"]`);
+    c = await p.evaluate(() => window.livre.app.cristal.compter());
+    if (c.trous !== 0 || c.electrons !== 4) e.push(`remplacer 4 bores par 4 phosphores : ${JSON.stringify(c)} (attendu : 0 trou, 4 électrons libres : chaque échange apporte 2 électrons)`);
+  }
   return e;
 }
 

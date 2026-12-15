@@ -124,6 +124,13 @@ vrai('le silicium ne fait pas de lumière (gap indirect, sourcé), les deux autr
   vrai('pur aux bouts + P|N : une diode quand même (le pur ajoute sa résistance)', K.analyser(barre('ipppnnnnni')).sorte === 'diode');
 }
 
+{
+  const Dp = await imp('rayons/robots/livres/dopage.js');
+  egal('dopage léger : 5 × 10^22 ÷ 10^8 = 5 × 10^14 atomes par cm³', Dp.DOPANTS_CM3_LEGER, 5e14, 1);
+  vrai('le cm³ de silicium : 5×10^22 dans la source', F.atomesCm3.cite.includes('5×1022'));
+  proche('électrons ÷ trous ≈ 2,2', Dp.RAPPORT_VITESSES, 2.22, 0.01);
+}
+
 // ---------- 4. Les défis de l'atelier ----------
 {
   const etat = (cases, materiau, essais = {}, base = {}) => ({ A: K.analyser(barre(cases), materiau), essais, base });
@@ -152,13 +159,19 @@ const EXPLIQUES = {
     2: 'couche de Bohr (2, 8, 4) calculée par couches() ; « 2e élément » (sourcé : second most abundant)', 8: 'couches (2, 8, 4) ; 4 liaisons × 2 = 8 électrons', 4: '4 électrons dehors (sourcé : four are valence electrons) ; 4 voisins',
     6: 'le carbone a 6 électrons (numéro 6 du tableau)', 32: 'le germanium est le numéro 32 du tableau', 7: 'le livre a 7 pages',
   },
+  dopage: {
+    1: '« 1 pour 100 millions », « 1 pour 10 000 » (sourcés : one dopant atom… / one per ten thousand)', 10000: '« one per ten thousand » (sourcé, en toutes lettres) ; le carré de 100 × 100 points',
+    22: '5 × 10^22 atomes par cm³ (sourcé : 5×1022, l\'exposant a perdu sa mise en forme)', 500000: 'calculé : 5 × 10^22 ÷ 100 millions = 5 × 10^14 = 500 000 milliards (vérifié plus haut)',
+    3: 'le bore (colonne 13) a 3 électrons dehors : couches(5) = 2, 3', 13: 'colonne du bore et du gallium (tableau)', 15: 'colonne du phosphore et de l\'arsenic (tableau)', 4: '4 électrons dehors, 4 liaisons ; (3 + 5) ÷ 2 = 4',
+    2: 'couches du bore (2, 3) ; « deux fois » ≈ 1 000 ÷ 450', 8: 'couches du phosphore (2, 8, 5)',
+  },
 };
 const LIVRES = Object.keys(EXPLIQUES);
 for (const id of LIVRES) {
   const L = (await imp(`rayons/robots/livres/${id}.js`)).default;
   L.pages.forEach((pg, k) => {
     const html = typeof pg.texte === 'function' ? pg.texte({ lire: () => null, reussites: () => ({}) }, {}) : pg.texte;
-    const texte = html.replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ');
+    const texte = html.replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/(\d)[ \u00a0\u202f](?=\d{3}\b)/g, '$1');
     for (const x of nombresDe(texte)) vrai(`${id} p${k + 1} : le nombre ${x} est sourcé, calculé ou expliqué`, sourcés.has(x) || x in EXPLIQUES[id]);
   });
 }
