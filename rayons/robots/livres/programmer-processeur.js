@@ -21,6 +21,8 @@ export default {
   titre: 'Programmer mon processeur',
   sousTitre: 'des blocs, traduits en octets, sur ton propre processeur',
   appliLarge: true,
+  // 💾 Mes projets (commun/projets.js) : un projet = le programme de chaque défi et du mode libre
+  projets: { atelier: 'robots-processeur', titre: '💻 Programmer mon processeur', icone: '💻', cles: /^prog-.+$/ },
   async monter(zone, livre) { return creerAtelierProcesseur(zone, livre); },
   pages: [
     {
@@ -34,6 +36,7 @@ ${modele('C\'est le travail d\'un « assembleur » : traduire des instructions �
       entree(app) { app.choisir('exemple'); },
       actions: {
         montrer(app, livre) {
+          if (livre.projets) livre.projets.exemple('Des blocs aux octets');
           app.charger(EXEMPLE);
           app.lier(2, true);
           livre.dire('Le bloc <b>↪️ aller à fin</b> est dans la case 2 : 0101 0101 = SAUTER 5, car l\'étiquette 📍 fin nomme la case 5 (le STOP). Touche maintenant ⏯ Jouer, en bas.', '');
@@ -58,7 +61,7 @@ ${modele('Les premiers processeurs (et ceux des calculatrices) multipliaient vra
 <button class="montre" data-action="montrer">Montre-moi</button>
 <p>Pour revoir tout le chemin parcouru, du transistor à ce programme : ${LIENS.livre('du-bloc-au-binaire', 'Du bloc au binaire')}.</p>`,
       entree(app) { app.choisir('libre'); },
-      actions: { montrer(app, livre) { app.charger(EXEMPLE_LIBRE); livre.dire('Un exemple : doubler 21 (en l\'ajoutant à lui-même), le ranger dans la case 14, puis le relire et l\'afficher. Touche ⏯ Jouer.', ''); } },
+      actions: { montrer(app, livre) { if (livre.projets) livre.projets.exemple('Doubler 21'); app.charger(EXEMPLE_LIBRE); livre.dire('Un exemple : doubler 21 (en l\'ajoutant à lui-même), le ranger dans la case 14, puis le relire et l\'afficher. Touche ⏯ Jouer.', ''); } },
     },
   ],
 };
