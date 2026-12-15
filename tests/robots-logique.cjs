@@ -6,7 +6,7 @@
 // usage : node tests/robots-logique.cjs http://127.0.0.1:8862 [largeur hauteur | -] [dossier-captures]
 //         LIVRES=porte-transistor,portes-logiques pour n'en tester que certains
 const { chromium } = require('playwright');
-const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'labo-logique'];
+const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'labo-logique'];
 const LIVRES = (process.env.LIVRES || TOUS.join(',')).split(',');
 const A_EVITER = ['Tout enlever', 'Recommencer', 'Tout débloquer', 'Tout oublier', 'Plein écran'];
 
@@ -41,6 +41,7 @@ async function poser(p, cle, cx, cy, doigt) {
   await p.evaluate(`${PLAN}.svg.scrollIntoView({ block: 'center' })`);
   await p.waitForTimeout(60);
   const id = await p.evaluate(`(() => { const s = ${PLAN}.schema; return s.pieces[s.pieces.length - 1].id; })()`);
+  for (let essai = 0; essai < 3; essai++) {
   const [x1, y1] = await p.evaluate(`${PLAN}.ecranPiece(${JSON.stringify(id)})`);
   const [x2, y2] = await p.evaluate(`${PLAN}.camera.versEcran(${cx}, ${cy})`);
   if (doigt) {
@@ -53,6 +54,11 @@ async function poser(p, cle, cx, cy, doigt) {
     await p.waitForTimeout(500); // Chrome ignore un toucher qui suit de trop près (double toucher)
   } else { await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move(x2, y2, { steps: 6 }); await p.mouse.up(); }
   await p.waitForTimeout(60);
+  // la pièce est-elle arrivée ? (au doigt, un glissé est parfois pris pour un déplacement de la vue : on recommence)
+  const [ex, ey] = await p.evaluate(`${PLAN}.ecranPiece(${JSON.stringify(id)})`);
+  if (Math.hypot(ex - x2, ey - y2) < 12) break;
+  if (process.env.BAVARD) console.log(`  ${id} pas arrivé (essai ${essai + 1}) : écart ${Math.round(Math.hypot(ex - x2, ey - y2))} px`);
+  }
   return id;
 }
 /** Construit un montage par de vrais gestes : pieces = [[nom, clé de réserve, cx, cy]] (centre sur le plan), fils = ['a.S>b.A'] ;
@@ -76,6 +82,41 @@ async function construire(p, pieces, fils, doigt, vue = [-10, -50, 560, 470]) {
 }
 const reussi = (p, id) => p.evaluate((x) => x in window.livre.reussites(), id);
 const verifier = async (p, doigt) => { const b = p.locator('.appli [data-verifier]').first(); if (doigt) await b.tap(); else await b.click(); await p.waitForTimeout(150); };
+
+/** Les niveaux de l'arbre d'avant `premier` sont réussis, avec les boîtes des montages de référence (non scellées),
+ *  comme si l'enfant les avait fabriquées ; puis on recharge la page */
+async function niveauxAvant(p, premier) {
+  await p.evaluate(async (premier) => {
+    const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js');
+    const { NIVEAUX } = await import('./rayons/robots/logique/niveaux.js');
+    const B = await import('./rayons/robots/logique/bibliotheque.js');
+    const etat = B.charger();
+    for (const n of NIVEAUX.slice(0, NIVEAUX.findIndex((x) => x.id === premier))) if (!n.bientot) B.reussirDans(etat, n, SOLUTIONS[n.id] ? SOLUTIONS[n.id]() : undefined);
+    B.sauver(etat);
+  }, premier);
+  await p.reload({ waitUntil: 'networkidle' });
+}
+/** Joue des niveaux par de vrais gestes : [page, niveau, pièces, fils, vue] */
+async function jouerNiveaux(p, e, doigt, niveaux) {
+  for (const [page, nv, pieces, fils, vue] of niveaux) {
+    await p.evaluate((i) => window.livre.allerA(i), page); await p.waitForTimeout(250);
+    try { await construire(p, pieces, fils, doigt, vue); } catch (x) { e.push(`${nv} : ${x.message.split('\n')[0]}`); continue; }
+    await verifier(p, doigt);
+    if (!(await reussi(p, nv))) e.push(`${nv} : montage construit au geste refusé (${(await p.textContent('.resultat-logique')).slice(0, 160)})`);
+  }
+}
+const k4 = [0, 1, 2, 3], k8 = [0, 1, 2, 3, 4, 5, 6, 7];
+/** Les pièces et les fils d'un ADD-8 ou d'un AIGUILLEUR-8 fait de deux boîtes de 4 */
+function deuxMoities(boite, levier) {
+  return [[['sa', 'separer8', 260, 130], ['sb', 'separer8', 260, 380], ['al', 'regrouper4', 380, 60], ['ah', 'regrouper4', 380, 190], ['bl', 'regrouper4', 380, 320], ['bh', 'regrouper4', 380, 450],
+    ['lo', `boite:${boite}`, 540, 120], ['hi', `boite:${boite}`, 540, 380], ['sl', 'separer4', 690, 120], ['sh', 'separer4', 690, 380], ['r', 'regrouper8', 800, 250]],
+  ['e-A>sa.A', 'e-B>sb.A', ...k4.flatMap((i) => [`sa.${i}>al.${i}`, `sa.${i + 4}>ah.${i}`, `sb.${i}>bl.${i}`, `sb.${i + 4}>bh.${i}`, `sl.${i}>r.${i}`, `sh.${i}>r.${i + 4}`]),
+    'al>lo.A', 'bl>lo.B', 'ah>hi.A', 'bh>hi.B', ...(levier === 'Re' ? ['e-Re>lo.Re', 'lo.Rs>hi.Re', 'hi.Rs>s-Rs'] : ['e-C>lo.C', 'e-C>hi.C']), 'lo.S>sl.A', 'hi.S>sh.A', 'r>s-S'],
+  [-10, -60, 1100, 600]];
+}
+/** ET-8 ou OU-8 : 8 portes */
+const bitABit = (porte) => [[['sa', 'separer8', 250, 140], ['sb', 'separer8', 250, 400], ...k8.map((i) => [`g${i}`, porte, 420, 30 + i * 64]), ['r', 'regrouper8', 600, 250]],
+  ['e-A>sa.A', 'e-B>sb.A', ...k8.flatMap((i) => [`sa.${i}>g${i}.A`, `sb.${i}>g${i}.B`, `g${i}>r.${i}`]), 'r>s-S'], [-10, -60, 960, 600]];
 
 async function gestes(p, id, doigt) {
   const e = [];
@@ -236,6 +277,105 @@ async function gestes(p, id, doigt) {
     const n = await p.evaluate(() => { const pl = window.livre.app.niveau.plan; const a = pl.sim.lampe('s-N'); pl.tic(); pl.tic(); return (pl.sim.lampe('s-N') - a + 16) % 16; });
     if (n !== 1) e.push(`compteur : un tic-tac devrait avancer de 1 (${n})`);
   }
+  if (id === 'binaire') {
+    await aller(0);
+    for (let k = 0; k < 7; k++) await clic('.appli [data-plus]');
+    if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('l') === 7))) e.push('binaire : 7 fois ➕ 1 n\'allume pas 0111');
+    await aller(1);
+    for (const n of [13, 100, 255]) {
+      await clic('.appli button:has-text("Remettre à 0")');
+      for (let k = 7; k >= 0; k--) if ((n >> k) & 1) await clic(`.appli [data-piece="n"] [data-bit="${k}"]`);
+    }
+    if (!(await reussi(p, 'binaire-ecrire'))) e.push('binaire : écrire 13, 100, 255 en touchant les carrés ne réussit pas');
+    await aller(2);
+    for (let k = 0; k < 3; k++) {
+      const n = await p.evaluate(() => window.livre.app.lecture.n);
+      await p.locator('.appli input[type="number"]').fill(String(n));
+      await clic('.appli [data-repondre]');
+    }
+    if (!(await reussi(p, 'binaire-lire'))) e.push('binaire : lire 3 nombres ne réussit pas');
+    await aller(3);
+    await clic('.appli [data-bit-a="2"]');
+    if (!(await p.evaluate(() => window.livre.app.addition.etat.A === 15))) e.push('addition posée : toucher le chiffre 4 de A (11) ne donne pas 15');
+    for (let k = 0; k < 4; k++) await clic('.appli [data-colonne]');
+    if (!(await reussi(p, 'addition-binaire'))) e.push('addition posée : 4 colonnes ne finissent pas l\'addition');
+    if (!/21/.test(await p.textContent('.appli'))) e.push('addition posée : 15 + 6 ne donne pas 21');
+  }
+  if (id === 'additionneur') {
+    await niveauxAvant(p, 'demi-add');
+    await jouerNiveaux(p, e, doigt, [
+      [0, 'demi-add', [['x', 'boite:OU-X', 220, 70], ['g', 'et', 220, 210]], ['e-A>x.A', 'e-B>x.B', 'e-A>g.A', 'e-B>g.B', 'x.S>s-S', 'g>s-Rs']],
+      [1, 'add-complet', [['h1', 'boite:DEMI-ADD', 190, 90], ['h2', 'boite:DEMI-ADD', 330, 220], ['o', 'ou', 340, 340]], ['e-A>h1.A', 'e-B>h1.B', 'h1.S>h2.A', 'e-Re>h2.B', 'h2.S>s-S', 'h1.Rs>o.A', 'h2.Rs>o.B', 'o>s-Rs']],
+      [2, 'add4', [['sa', 'separer4', 200, 100], ['sb', 'separer4', 200, 260], ...k4.map((i) => [`a${i}`, 'boite:ADD-1', 360, 70 + 140 * i]), ['r', 'regrouper4', 530, 200]],
+        ['e-A>sa.A', 'e-B>sb.A', 'e-Re>a0.Re', ...k4.flatMap((i) => [`sa.${i}>a${i}.A`, `sb.${i}>a${i}.B`, `a${i}.S>r.${i}`, i < 3 ? `a${i}.Rs>a${i + 1}.Re` : 'a3.Rs>s-Rs']), 'r>s-S'], [-10, -60, 820, 640]],
+      [4, 'add8', ...deuxMoities('ADD-4', 'Re')],
+    ]);
+    // la retenue qui voyage : 7 + 1 au ralenti, plusieurs temps de porte avant le calme
+    await aller(3);
+    await clic('.texte [data-action="septPlusUn"]');
+    await p.waitForTimeout(700);
+    const pendant = await p.evaluate(() => window.livre.app.plan.enCours);
+    await p.waitForFunction(() => !window.livre.app.plan.enCours, null, { timeout: 8000 }).catch(() => {});
+    const fin = await p.evaluate(() => ({ s: [0, 1, 2, 3].map((k) => window.livre.app.plan.sim.lampe(`s${k}`)), t: document.querySelector('.appli .temps-porte').textContent }));
+    if (!pendant) e.push('retenue qui voyage : le calcul n\'est pas au ralenti');
+    if (fin.s.join() !== '0,0,0,1' || !/Résultat : 8/.test(fin.t)) e.push(`retenue qui voyage : 7 + 1 ne donne pas 8 (${fin.s} ; ${fin.t})`);
+    if (!(await reussi(p, 'retenue-voyage'))) e.push('retenue qui voyage : pas réussi après 7 + 1');
+  }
+  if (id === 'soustraction') {
+    await aller(0);
+    for (let k = 0; k < 6; k++) await clic('.appli [data-reculer]');
+    if (!/253 … avec les négatifs, on le lit −3/.test(await p.textContent('.appli')) || !(await reussi(p, 'compteur-arriere'))) e.push('compteur : 3 − 6 ne montre pas 253, lu −3');
+    await aller(1);
+    await clic('.appli [data-bit="1"]');
+    if (!/« Moins 7 » s'écrit 249/.test(await p.textContent('.appli'))) e.push('retourné plus 1 : B = 7 ne donne pas 249');
+    await niveauxAvant(p, 'non8');
+    await jouerNiveaux(p, e, doigt, [
+      [2, 'non8', [['sa', 'separer8', 240, 150], ...k8.map((i) => [`n${i}`, 'non', 400, 30 + i * 62]), ['r', 'regrouper8', 560, 200]],
+        ['e-A>sa.A', ...k8.flatMap((i) => [`sa.${i}>n${i}.A`, `n${i}>r.${i}`]), 'r>s-S'], [-10, -60, 840, 580]],
+      [3, 'sous8', [['n', 'boite:NON-8', 280, 180], ['add', 'boite:ADD-8', 470, 100], ['un', 'non', 300, 300]], ['e-B>n.A', 'e-A>add.A', 'n.S>add.B', 'un>add.Re', 'add.S>s-S', 'add.Rs>s-Rs'], [-10, -60, 840, 500]],
+      [4, 'zero8', [['sa', 'separer8', 240, 150], ...k4.map((i) => [`o${i}`, 'ou', 360, 40 + 90 * i]), ['o4', 'ou', 480, 85], ['o5', 'ou', 480, 265], ['o6', 'ou', 600, 175], ['n', 'non', 700, 260]],
+        ['e-A>sa.A', ...k4.flatMap((i) => [`sa.${2 * i}>o${i}.A`, `sa.${2 * i + 1}>o${i}.B`]), 'o0>o4.A', 'o1>o4.B', 'o2>o5.A', 'o3>o5.B', 'o4>o6.A', 'o5>o6.B', 'o6>n.A', 'n>s-Z'], [-10, -60, 960, 500]],
+      [5, 'comparer', [['s', 'boite:SOUS-8', 300, 120], ['z', 'boite:ZÉRO', 480, 50], ['n', 'non', 480, 220]], ['e-A>s.A', 'e-B>s.B', 's.S>z.A', 'z.Z>s-EG', 's.Rs>n.A', 'n>s-PP'], [-10, -60, 840, 460]],
+    ]);
+  }
+  if (id === 'operations') {
+    await niveauxAvant(p, 'et8');
+    await jouerNiveaux(p, e, doigt, [
+      [0, 'et8', ...bitABit('et')],
+      [1, 'ou8', ...bitABit('ou')],
+      [2, 'decalage', [['sa', 'separer8', 260, 170], ['g', 'regrouper8', 380, 130], ['d', 'regrouper8', 460, 340]],
+        ['e-A>sa.A', ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`sa.${i}>g.${i + 1}`, `sa.${i + 1}>d.${i}`]), 'g>s-G', 'd>s-D'], [-10, -60, 720, 540]],
+    ]);
+  }
+  if (id === 'ual') {
+    await niveauxAvant(p, 'mux8');
+    await jouerNiveaux(p, e, doigt, [
+      [0, 'mux8', ...deuxMoities('AIGUILLEUR-4', 'C')],
+      [1, 'selecteur', [['so', 'separer2', 240, 520], ['m1', 'boite:AIGUILLEUR-8', 380, 110], ['m2', 'boite:AIGUILLEUR-8', 380, 330], ['m3', 'boite:AIGUILLEUR-8', 570, 220]],
+        ['e-OP>so.A', 'e-A>m1.A', 'e-B>m1.B', 'so.0>m1.C', 'e-C>m2.A', 'e-D>m2.B', 'so.0>m2.C', 'm1.S>m3.A', 'm2.S>m3.B', 'so.1>m3.C', 'm3.S>s-S'], [-10, -60, 960, 660]],
+      [2, 'ual', [['add', 'boite:ADD-8', 300, 70], ['sub', 'boite:SOUS-8', 300, 210], ['et', 'boite:ET-8', 300, 330], ['ou', 'boite:OU-8', 300, 450], ['sel', 'boite:SÉLECTEUR', 520, 200], ['z', 'boite:ZÉRO', 760, 170],
+        ['so', 'separer2', 480, 420], ['mr', 'boite:AIGUILLEUR', 640, 420], ['n1', 'non', 640, 560], ['k', 'et', 840, 470]],
+        ['e-A>add.A', 'e-B>add.B', 'e-A>sub.A', 'e-B>sub.B', 'e-A>et.A', 'e-B>et.B', 'e-A>ou.A', 'e-B>ou.B', 'add.S>sel.A', 'sub.S>sel.B', 'et.S>sel.C', 'ou.S>sel.D', 'e-OP>sel.OP', 'sel.S>s-S', 'sel.S>z.A', 'z.Z>s-Z',
+          'e-OP>so.A', 'add.Rs>mr.A', 'sub.Rs>mr.B', 'so.0>mr.C', 'so.1>n1.A', 'mr.S>k.A', 'n1>k.B', 'k>s-Rs'], [-10, -60, 1200, 700]],
+      [4, 'acu', [['u', 'boite:UAL', 330, 120], ['m', 'boite:AIGUILLEUR-8', 530, 260], ['reg', 'boite:REGISTRE-8', 720, 330], ['z', 'boite:ZÉRO', 760, 190]],
+        ['reg.Q>u.A', 'e-N>u.B', 'e-OP>u.OP', 'u.S>m.A', 'e-N>m.B', 'e-P>m.C', 'm.S>reg.D', 'e-E>reg.C', 'reg.Q>s-ACC', 'reg.Q>z.A', 'z.Z>s-Z'], [-10, -60, 1100, 640]],
+    ]);
+    await aller(3);
+    await clic('.texte [data-action="deborder"]');
+    const u = await p.evaluate(() => ['S', 'Z', 'Rs'].map((x) => window.livre.app.plan.sim.lampe(`s-${x}`)));
+    if (u.join() !== '44,0,1') e.push(`essai de l'UAL : 200 + 100 ne donne pas S = 44, Rs = 1 (${u})`);
+    // l'UAL de l'essai est celle de l'enfant (fabriquée au geste), pas celle de l'usine
+    if (await p.evaluate(() => window.livre.app.plan.schema.pieces.length && (JSON.parse(localStorage.getItem('exploratheque.logique.v1')).boites.UAL || { scellee: true }).scellee)) e.push('essai de l\'UAL : la boîte de l\'enfant est scellée');
+    await aller(5);
+    await clic('.appli [data-piece="e-N"] [data-bit="2"]'); // N = 4
+    await clic('.appli [data-prendre]');
+    await clic('.appli [data-plus]');
+    await clic('.appli [data-moins]');
+    const acc = await p.evaluate(() => window.livre.app.calculatrice.acc());
+    if (acc !== 4) e.push(`calculatrice : prendre 4, + 4, − 4 ne redonne pas 4 (${acc})`);
+    await clic('.appli [data-moins]');
+    if (!(await reussi(p, 'calculatrice'))) e.push('calculatrice : 4 − 4 ne lève pas le drapeau Z');
+  }
   if (id === 'labo-logique') {
     await aller(0);
     await clic('.appli [data-niveau="nand-non"]');
@@ -281,6 +421,13 @@ async function gestes(p, id, doigt) {
     if (!etat.libre || !etat.boites.COMPTEUR || !etat.boites.COMPTEUR.scellee) e.push('mode libre : pas de boîtes d\'usine scellées');
     await aller(0);
     if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="registre8"]'))) e.push('mode libre : le registre de 8 bits n\'est pas ouvert');
+    if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="acu"]'))) e.push('mode libre : l\'accumulateur n\'est pas ouvert');
+    if (!etat.boites.UAL || !etat.boites.UAL.scellee || !etat.boites.ACU) e.push('mode libre : pas d\'UAL ni d\'ACU d\'usine');
+    // l'accumulateur se joue dans l'atelier avec les boîtes d'usine : on le pose, le juge le reconnaît
+    await clic('.appli [data-niveau="acu"]');
+    const juge = await p.evaluate(async () => { const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js'); const n = window.livre.app.niveau; n.plan.charger(SOLUTIONS.acu()); return n.verifier().ok; });
+    if (!juge) e.push('mode libre : l\'accumulateur monté avec les boîtes d\'usine est refusé');
+    await clic('.appli [data-retour]');
     await aller(2);
     await clic('.appli [data-ouvrir-boite="COMPTEUR"]');
     if (!/scellée/.test(await p.textContent('.fenetre-logique'))) e.push('boîte d\'usine : s\'ouvre au lieu d\'être scellée');

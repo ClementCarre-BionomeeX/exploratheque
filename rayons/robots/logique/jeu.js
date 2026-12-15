@@ -21,7 +21,10 @@ export function reserveDe(etat, nv, { toutesPortes = false } = {}) {
   if (nv.seulement) return nv.seulement.slice();
   const r = toutesPortes ? ['non', 'et', 'ou', 'nonet', 'nonou'] : portesDebloquees(etat);
   const larges = [...(nv.entrees || []), ...(nv.sorties || [])].map((x) => x.largeur || 1);
-  const boites = Object.entries(etat.boites).filter(([nom, d]) => !(nv.donne && nv.donne.boite === nom) && d.niveau !== nv.id);
+  // pas la boîte de ce niveau, ni celles des niveaux d'après (en mode libre elles sont là, mais l'UAL dans l'UAL…)
+  const ici = NIVEAUX.findIndex((x) => x.id === nv.id);
+  const apres = new Set(ici < 0 ? [] : NIVEAUX.slice(ici).map((x) => x.id));
+  const boites = Object.entries(etat.boites).filter(([nom, d]) => !(nv.donne && nv.donne.boite === nom) && d.niveau !== nv.id && !apres.has(d.niveau));
   for (const [, d] of boites) for (const w of Object.values(d.largeurs || {})) larges.push(w);
   for (const w of [2, 4, 8]) if (larges.includes(w)) r.push(`separer${w}`, `regrouper${w}`);
   for (const [nom] of boites) r.push(`boite:${nom}`);

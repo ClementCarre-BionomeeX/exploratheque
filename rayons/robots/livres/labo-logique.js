@@ -49,7 +49,8 @@ function libre(app, livre) {
   app.vider(); app.titre('Le plan libre');
   app.etat = charger();
   const etat = app.etat;
-  const reserve = [...portes(etat), ...(reussi(etat, 'oux') || etat.libre ? ['oux'] : []), 'interrupteur', 'lampe', 'horloge', 'interrupteur4', 'lampe4', 'separer4', 'regrouper4', 'interrupteur8', 'lampe8', 'separer8', 'regrouper8', ...Object.keys(etat.boites).map((nm) => `boite:${nm}`)];
+  const deux = Object.values(etat.boites).some((d) => Object.values(d.largeurs || {}).includes(2)); // l'OP de l'UAL
+  const reserve = [...portes(etat), ...(reussi(etat, 'oux') || etat.libre ? ['oux'] : []), 'interrupteur', 'lampe', 'horloge', ...(deux ? ['interrupteur2', 'lampe2', 'separer2', 'regrouper2'] : []), 'interrupteur4', 'lampe4', 'separer4', 'regrouper4', 'interrupteur8', 'lampe8', 'separer8', 'regrouper8', ...Object.keys(etat.boites).map((nm) => `boite:${nm}`)];
   const nom = el('input', { type: 'text', maxlength: 16, placeholder: 'NOM DE LA BOÎTE', 'aria-label': 'nom de la nouvelle boîte', class: 'nom-boite' });
   const message = el('div', { 'aria-live': 'polite' });
   const bBoite = el('button', { class: 'principal', 'data-mettre-en-boite': '1', onclick: () => {
@@ -97,9 +98,9 @@ export default {
     {
       chapitre: 'L\'arbre', titre: 'L\'atelier qui grandit',
       texte: `<p>Voici ton atelier. On y construit un ordinateur <b>en partant d'en bas</b> :</p>
-<ol><li>des transistors font des <b>portes</b> ;</li><li>des portes font des <b>aiguillages</b> et des <b>mémoires</b> ;</li><li>bientôt : de quoi <b>calculer</b>, puis un vrai petit <b>ordinateur</b>.</li></ol>
+<ol><li>des transistors font des <b>portes</b> ;</li><li>des portes font des <b>aiguillages</b> et des <b>mémoires</b> ;</li><li>des portes et des boîtes font de quoi <b>calculer</b> : additionner, soustraire, comparer, jusqu'à l'UAL et son accumulateur ;</li><li>bientôt : un vrai petit <b>ordinateur</b>.</li></ol>
 <p>Chaque niveau réussi devient une <b>boîte</b> 🎁 qui sert aux niveaux du dessus. Touche un niveau de l'arbre pour le jouer (en bleu : ouvert ; en vert : réussi ; 🔒 : il faut d'abord réussir ceux d'en dessous).</p>
-<p>Chaque niveau a son livre qui l'explique : ${LIENS.livre('porte-transistor', 'le transistor')}, ${LIENS.livre('portes-logiques', 'les portes')}, ${LIENS.livre('non-et', 'NON-ET')}, ${LIENS.livre('aiguillages', 'les aiguilleurs')}, ${LIENS.livre('horloge', 'l\'horloge')}, ${LIENS.livre('memoire', 'la mémoire')}, ${LIENS.livre('registres', 'les registres')}.</p>
+<p>Chaque niveau a son livre qui l'explique : ${LIENS.livre('porte-transistor', 'le transistor')}, ${LIENS.livre('portes-logiques', 'les portes')}, ${LIENS.livre('non-et', 'NON-ET')}, ${LIENS.livre('aiguillages', 'les aiguilleurs')}, ${LIENS.livre('horloge', 'l\'horloge')}, ${LIENS.livre('memoire', 'la mémoire')}, ${LIENS.livre('registres', 'les registres')}, ${LIENS.livre('additionneur', 'l\'additionneur')}, ${LIENS.livre('soustraction', 'la soustraction')}, ${LIENS.livre('operations', 'ET, OU et décalage')}, ${LIENS.livre('ual', 'l\'UAL')}.</p>
 <p data-quand="reussi" class="cache">🎉 Niveau réussi ! Touche ⬅️ Retour à l'arbre pour voir ce qui s'est ouvert.</p>`,
       entree(app, livre) { arbre(app, livre); },
       quand: { reussi(d, livre) { livre.majTexte(); } },
@@ -117,7 +118,7 @@ export default {
     {
       chapitre: 'Mes boîtes', titre: 'Ta bibliothèque',
       texte: `<p>Toutes tes boîtes, avec le nombre de <b>portes de base</b> qu'il y a dedans quand on ouvre tout.</p>
-<p>Remarque comme ça grimpe vite : une bascule D, c'est une dizaine de portes ; un registre de 8 bits, plus d'une centaine ! Un vrai processeur, c'est des milliards de transistors. C'est pour ça qu'on range tout dans des boîtes.</p>
+<p>Remarque comme ça grimpe vite : une bascule D, c'est une dizaine de portes ; un registre de 8 bits, plus d'une centaine ; ton UAL, près de 300, et ton accumulateur plus de 400 ! Un vrai processeur, c'est des milliards de transistors. C'est pour ça qu'on range tout dans des boîtes.</p>
 <p>Ta bibliothèque est gardée sur cet appareil, pour toi seul (chaque joueur a la sienne).</p>`,
       entree(app) { bibliotheque(app); },
     },

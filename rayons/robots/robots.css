@@ -463,6 +463,9 @@ button.bouton-camera { font-size: 1.05em; }
 .reserve-logique { display: flex; flex-wrap: wrap; gap: .3em; }
 .reserve-logique button, .outils-logique button, .horloge-logique button { min-height: 40px; }
 .reserve-logique .porte-reserve { font-weight: 800; letter-spacing: .02em; }
+.rangee-boites { flex: 1 1 100%; display: flex; flex-wrap: nowrap; gap: .3em; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; align-items: center; }
+.rangee-boites button { flex: 0 0 auto; }
+.titre-boites { flex: 0 0 auto; font-size: .8em; font-weight: 800; color: var(--encre-douce); }
 .outils-logique, .horloge-logique { flex-wrap: wrap; gap: .3em; }
 .horloge-logique input[type=range] { width: 8em; }
 .cadre-logique { position: relative; background: #fffdf6; border: 2px solid var(--trait); border-radius: var(--rayon); overflow: hidden; }
@@ -564,4 +567,23 @@ button.bouton-camera { font-size: 1.05em; }
 .mystere-logique { font-size: 1.1em; }
 .boite-logique button, .corps-logique button, .dessin-transistors { touch-action: manipulation; }
 .plein-ecran-bac .plan-logique { height: max(300px, calc(100vh - 230px)) !important; }
+/* vague 2 : le calcul */
+.table-addition { border-collapse: collapse; font-size: 1.15em; margin: 0 auto; }
+.table-addition td { text-align: center; min-width: 2.1em; padding: .15em .2em; }
+.table-addition td:first-child { text-align: right; font-size: .8em; color: var(--encre-douce); padding-right: .6em; white-space: nowrap; }
+.table-addition .retenues td { color: #c0392b; font-weight: 800; font-size: .85em; height: 1.3em; }
+.table-addition .trait td { border-top: 3px solid var(--encre); font-weight: 800; }
+.table-addition .valeurs td { font-size: .7em; color: var(--encre-douce); }
+.table-addition .colonne-active { background: #ffe9a6; border-radius: 6px; }
+.bit-addition { min-width: 40px; min-height: 40px; font: 800 1em var(--police-texte); border-radius: 8px; border: 2px solid var(--trait); background: #fff; touch-action: manipulation; }
+.lampes-octet { display: flex; gap: .3em; justify-content: center; flex-wrap: wrap; }
+.lampes-octet > div { display: flex; flex-direction: column; align-items: center; }
+.lampe-octet { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: #d8d2c4; border: 2px solid #555; }
+.lampe-octet.allumee { background: #ffcf1f; box-shadow: 0 0 10px #ffd84a; }
+.compteur-km { display: flex; gap: .25em; justify-content: center; font: 800 2em ui-monospace, monospace; }
+.compteur-km span { background: #222; color: #fff; border-radius: 6px; padding: .05em .25em; min-width: 1em; text-align: center; }
+.compteur-km.binaire span { font-size: .6em; padding: .15em .3em; }
+.compteur-km span.un { background: #e8a400; color: #222; }
+.lecture-km { text-align: center; }
+.temps-porte { font-weight: 800; }
 /* ===== LOGIQUE : fin ===== */

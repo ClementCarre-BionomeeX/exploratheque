@@ -71,6 +71,9 @@ export function creerCamera(S, o = {}) {
   let geste = null;
   S.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    // un doigt « principal » qui se pose = aucun autre doigt sur l'écran : on oublie un doigt dont le relâché s'est
+    // perdu (sinon le geste suivant serait pris pour un pincement à deux doigts, et plus rien ne glisse)
+    if (e.isPrimary) doigts.clear();
     doigts.set(e.pointerId, [e.clientX, e.clientY]);
     if (doigts.size === 1) {
       cam.aGlisse = false;

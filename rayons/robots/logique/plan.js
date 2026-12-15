@@ -81,11 +81,17 @@ export function creerPlan(zone, o = {}) {
   zone.append(boite);
 
   // ---------- la réserve ----------
+  /** La réserve : les pièces sur une rangée (qui passe à la ligne), les boîtes sur une rangée qui défile de côté
+   *  (au-delà de quelques boîtes, sinon la réserve pousserait le plan hors de l'écran), les plus récentes d'abord */
   function majReserve(liste) {
-    reserve.replaceChildren(...(liste || []).map((cle) => {
+    const bouton = (cle) => {
       const nom = cle.startsWith('boite:') ? `${(boites[cle.slice(6)] || {}).icone || '📦'} ${cle.slice(6)}` : NOMS_RESERVE[cle] || cle;
       return el('button', { class: `petit${PORTES[cle] ? ' porte-reserve' : ''}`, 'data-reserve': cle, onclick: () => poserNouvelle(cle) }, nom);
-    }));
+    };
+    const pieces = (liste || []).filter((c) => !c.startsWith('boite:')), lesBoites = (liste || []).filter((c) => c.startsWith('boite:'));
+    const enRangee = lesBoites.length > 6;
+    reserve.replaceChildren(...pieces.map(bouton), ...(enRangee ? [] : lesBoites.map(bouton)));
+    if (enRangee) reserve.append(el('div', { class: 'rangee-boites', 'aria-label': `tes ${lesBoites.length} boîtes (fais défiler de côté)` }, el('span', { class: 'titre-boites' }, `📦 ${lesBoites.length} boîtes ↔`), ...lesBoites.slice().reverse().map(bouton)));
   }
   majReserve(o.reserve);
 
@@ -342,7 +348,13 @@ export function creerPlan(zone, o = {}) {
   /** Un glissé qui part d'une pièce (la déplacer) ou d'une broche (tirer un fil) ; sinon la vue bouge */
   function glisser(debut) {
     if (lecture) return null;
-    const c = cibleDe(debut.cible, debut.svg0);
+    let c = cibleDe(debut.cible, debut.svg0);
+    // au doigt, le navigateur « aimante » le toucher vers une broche voisine : sur une pièce étroite vue de loin
+    // (séparer, regrouper), glisser depuis son corps tirerait un fil. Un fil ne part que d'une vraie broche, tout près.
+    if (c.type === 'broche' && !brocheProche(debut.svg0, 16)) {
+      const pc = debut.cible.closest && debut.cible.closest('[data-piece]');
+      if (pc) c = { type: 'piece', id: pc.getAttribute('data-piece'), el: debut.cible };
+    }
     if (plusieurs) return glisserPlusieurs(c, debut);
     if (c.type === 'piece') {
       const p = piece(c.id);

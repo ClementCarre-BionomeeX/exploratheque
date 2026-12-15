@@ -50,6 +50,11 @@ export default {
       { id: 'horloge', titre: 'L\'horloge et le chronogramme', couleur: '#3d3f80' },
       { id: 'memoire', titre: 'La mémoire : des portes qui se tiennent la main', couleur: '#363775' },
       { id: 'registres', titre: 'Registres et compteur', couleur: '#30316a' },
+      { id: 'binaire', titre: 'Compter en binaire', couleur: '#3b3270' },
+      { id: 'additionneur', titre: 'L\'additionneur', couleur: '#363068' },
+      { id: 'soustraction', titre: 'Soustraire et comparer', couleur: '#312c62' },
+      { id: 'operations', titre: 'ET, OU et décalage', couleur: '#2d295c' },
+      { id: 'ual', titre: 'L\'UAL et l\'accumulateur', couleur: '#292556' },
       { id: 'labo-logique', titre: 'Le labo de logique', couleur: '#252a5c', gros: true, icone: '🧠' },
     ] },
     { titre: '🛠️ À fabriquer pour de vrai', livres: [

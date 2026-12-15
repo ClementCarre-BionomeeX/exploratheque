@@ -48,6 +48,6 @@ Garder : plan de travail commun, Blockly, profils/synchro, style des livres. Jet
 5. Programmer son CPU en blocs → code machine ; défis (compter, additionner une liste, multiplier par additions, compte à rebours) ; sorties LED / 7 segments / petit écran.
 
 ## 9. Prochain geste
-Vague 0 et vague 1 en cours (branches semi-conducteurs, labo-logique, labo-grand) ; mises en ligne au fur et à mesure.
+Vagues 0 et 1 faites (fusionnées). Vague 2 « Calcul » faite sur la branche logique-calcul : 5 livres (binaire, additionneur, soustraction, operations, ual) et 15 niveaux jusqu'à l'UAL et l'accumulateur, vérifiés sur tous les cas 8 bits (choix C-L13 à C-L26 dans QUESTIONS.md). Prochaine : vague 3 (bus, RAM, compteur de programme, registre d'instruction).
 
 Lus : rayons/robots/circuits/{solveur,pieces,bac}.js, rayons/robots/catalogue.js, commun/profils.js, commun/synchro.js.
