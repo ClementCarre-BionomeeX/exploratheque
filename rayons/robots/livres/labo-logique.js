@@ -49,8 +49,9 @@ function libre(app, livre) {
   app.vider(); app.titre('Le plan libre');
   app.etat = charger();
   const etat = app.etat;
-  const deux = Object.values(etat.boites).some((d) => Object.values(d.largeurs || {}).includes(2)); // l'OP de l'UAL
-  const reserve = [...portes(etat), ...(reussi(etat, 'oux') || etat.libre ? ['oux'] : []), 'interrupteur', 'lampe', 'horloge', ...(deux ? ['interrupteur2', 'lampe2', 'separer2', 'regrouper2'] : []), 'interrupteur4', 'lampe4', 'separer4', 'regrouper4', 'interrupteur8', 'lampe8', 'separer8', 'regrouper8', ...Object.keys(etat.boites).map((nm) => `boite:${nm}`)];
+  const larg = (w) => Object.values(etat.boites).some((d) => Object.values(d.largeurs || {}).includes(w)); // l'OP de l'UAL (2), l'adresse de la RAM-64 (6)
+  const bus = (w) => (larg(w) ? [`interrupteur${w}`, `lampe${w}`, `separer${w}`, `regrouper${w}`] : []);
+  const reserve = [...portes(etat), ...(reussi(etat, 'oux') || etat.libre ? ['oux'] : []), 'interrupteur', 'lampe', 'horloge', ...bus(2), 'interrupteur4', 'lampe4', 'separer4', 'regrouper4', ...bus(6), 'interrupteur8', 'lampe8', 'separer8', 'regrouper8', ...Object.keys(etat.boites).map((nm) => `boite:${nm}`)];
   const nom = el('input', { type: 'text', maxlength: 16, placeholder: 'NOM DE LA BOÎTE', 'aria-label': 'nom de la nouvelle boîte', class: 'nom-boite' });
   const message = el('div', { 'aria-live': 'polite' });
   const bBoite = el('button', { class: 'principal', 'data-mettre-en-boite': '1', onclick: () => {

@@ -35,7 +35,8 @@ export function ouvert(etat, n) {
 
 export function reussirDans(etat, n, schema) {
   etat.reussis[n.id] = Date.now();
-  if (n.donne && n.donne.boite && schema) etat.boites[n.donne.boite] = definirBoite(n.donne.boite, schema, { icone: n.donne.icone, niveau: n.id });
+  // une boîte à mémoire qui a réussi son juge devient une mémoire rapide (son « modèle », choix C-L30)
+  if (n.donne && n.donne.boite && schema) etat.boites[n.donne.boite] = definirBoite(n.donne.boite, schema, { icone: n.donne.icone, niveau: n.id, ...(n.donne.modele ? { modele: n.donne.modele } : {}) });
   return etat;
 }
 

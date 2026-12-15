@@ -39,6 +39,7 @@ export const NOMS_RESERVE = {
   interrupteur4: '🔘 Bus de 4', interrupteur8: '🔘 Bus de 8', lampe4: '💡 Bus de 4', lampe8: '💡 Bus de 8',
   regrouper4: '⇉ Regrouper 4', separer4: '⇇ Séparer 4', regrouper8: '⇉ Regrouper 8', separer8: '⇇ Séparer 8',
   interrupteur2: '🔘 Bus de 2', lampe2: '💡 Bus de 2', regrouper2: '⇉ Regrouper 2', separer2: '⇇ Séparer 2',
+  interrupteur6: '🔘 Bus de 6', lampe6: '💡 Bus de 6', regrouper6: '⇉ Regrouper 6', separer6: '⇇ Séparer 6',
 };
 /** Une entrée de la réserve → une nouvelle pièce */
 function pieceDe(cle) {

@@ -5,7 +5,8 @@
 // Un niveau : {
 //   id, etage, titre, icone, livre (id du livre qui l'explique),
 //   apres: [ids]           niveaux à réussir avant (sinon il est fermé 🔒),
-//   donne: { porte } | { boite: 'NOM', icone }   ce que la réussite débloque (une porte de base, ou la boîte de l'enfant),
+//   donne: { porte } | { boite: 'NOM', icone, modele? }   ce que la réussite débloque (une porte de base, ou la boîte de
+//                          l'enfant) ; modele : la boîte, une fois réussie, devient une mémoire rapide (moteur.js, C-L30),
 //   xSorties: 640          (facultatif) où poser les lampes des sorties (440 par défaut) : de la place pour les gros montages
 //   transistors: true      niveau joué dans le livre-pont (circuit à transistors), pas sur le plan de travail,
 //   entrees: [{ nom, largeur }], sorties: [{ nom, largeur }], horloge: true,
@@ -23,6 +24,8 @@ export const ETAGES = [
   { id: 'aiguillages', titre: 'Les aiguillages', icone: '🔀' },
   { id: 'memoire', titre: 'La mémoire', icone: '🧠' },
   { id: 'calcul', titre: 'Le calcul', icone: '➕' },
+  { id: 'memoire-vive', titre: 'Le bus et la mémoire vive', icone: '🗂️' },
+  { id: 'programme', titre: 'Suivre un programme', icone: '👉' },
   { id: 'ordinateur', titre: 'L\'ordinateur', icone: '💻', bientot: true },
 ];
 
@@ -68,6 +71,75 @@ export function suiteAcu(nHasard = 10, graine = 7) {
   }
   return { suite, attendu };
 }
+
+/**
+ * Le chronogramme attendu d'une mémoire (case, RAM) : pas = [{ AD, D, E, L }], chaque pas = un tac (H = 0 : on règle
+ * les leviers) puis un tic (H = 1 : la case AD prend D si E vaut 1). S montre la case AD (0 si L vaut 0, pour une
+ * mémoire qui « parle » sur un bus) ; null = « on ne regarde pas » (case jamais écrite : elle contient n'importe quoi).
+ */
+export function suiteMemoire(pas, { parle = false } = {}) {
+  const suite = cycles(pas), attendu = [], mem = new Map();
+  const lire = (x) => (parle && !x.L ? { S: 0 } : mem.has(x.AD || 0) ? { S: mem.get(x.AD || 0) } : null);
+  for (const x of pas) {
+    attendu.push(lire(x));
+    if (x.E) mem.set(x.AD || 0, x.D);
+    attendu.push(lire(x));
+  }
+  return { suite, attendu };
+}
+
+/**
+ * Les écritures et lectures du juge d'une RAM de 2^ad cases : on écrit des nombres tous différents dans la case 0, les
+ * cases 1, 2, 4, 8… (une par fil d'adresse : si un fil d'adresse est mal branché, deux de ces cases se confondent),
+ * la dernière, et quelques autres ; un essai avec E = 0 (qui ne doit RIEN écrire) ; puis on relit tout, à l'envers.
+ */
+export function pasRam(ad) {
+  const n = 2 ** ad;
+  const adresses = [...new Set([0, ...Array.from({ length: ad }, (_, k) => 1 << k), n - 1, ...[5, 10, 37, 200].filter((x) => x < n)])];
+  const pas = adresses.map((AD, i) => ({ AD, D: (37 * i + 11) & 255, E: 1 }));
+  pas.push({ AD: 0, D: 222, E: 0 });
+  for (const AD of adresses.slice().reverse()) pas.push({ AD, D: (AD * 7 + 3) & 255, E: 0 });
+  return pas;
+}
+
+/** Le chronogramme attendu du compteur de programme : R (remettre à 0) avant S (sauter à N) avant A (avancer de 1) */
+export function suiteCP() {
+  const brut = [{ R: 1 }, { A: 1 }, { A: 1 }, { A: 1 }, {}, { N: 6 }, { A: 1 }, { S: 1, N: 9 }, { A: 1 }, { S: 1, A: 1, N: 14 }, { A: 1 }, { A: 1 },
+    { A: 1, N: 3 }, { R: 1, A: 1, S: 1 }, { A: 1 }, { S: 1, N: 10 }, { R: 1 }];
+  const pas = brut.map((x) => ({ N: 0, A: 0, S: 0, R: 0, ...x }));
+  const suite = cycles(pas), attendu = [];
+  let cp = null;
+  for (const x of pas) {
+    attendu.push(cp === null ? null : { CP: cp });
+    if (x.R) cp = 0; else if (x.S) cp = x.N; else if (x.A && cp !== null) cp = (cp + 1) % 16;
+    attendu.push(cp === null ? null : { CP: cp });
+  }
+  return { suite, attendu };
+}
+
+/** Le chronogramme attendu du registre d'instruction : au tic, si C vaut 1, il range l'octet I et le coupe en deux */
+export function suiteRI() {
+  const pas = [{ I: 0x1e, C: 1 }, { I: 0x35, C: 0 }, { I: 0x35, C: 1 }, { I: 0x70, C: 1 }, { I: 0xff, C: 0 }, { I: 0x00, C: 1 }, { I: 0xa9, C: 1 }, { I: 0x6c, C: 1 }];
+  const suite = cycles(pas), attendu = [];
+  let x = null;
+  const lu = () => (x === null ? null : { CODE: x >> 4, ADR: x & 15 });
+  for (const p of pas) { attendu.push(lu()); if (p.C) x = p.I; attendu.push(lu()); }
+  return { suite, attendu };
+}
+
+/** Ce que doit donner le bus partagé : chacun parle s'il a la parole ; deux à la fois (ou plus) → conflit */
+export function busAttendu(e) {
+  const BUS = (e.PA ? e.A : 0) | (e.PB ? e.B : 0) | (e.PC ? e.C : 0);
+  return { BUS, CONFLIT: e.PA + e.PB + e.PC >= 2 ? 1 : 0 };
+}
+
+/** Une RAM de 2^ad cases : niveau construit avec 4 mémoires de 2^(ad−2) cases (même plan à chaque étage) */
+const ram = (id, ad, titre, icone, xSorties, apres, consigne, indices) => ({
+  id, etage: 'memoire-vive', titre, icone, livre: 'memoire-vive', apres, horloge: true, xSorties,
+  entrees: [{ nom: 'AD', largeur: ad }, { nom: 'D', largeur: 8 }, { nom: 'E' }], sorties: [{ nom: 'S', largeur: 8 }],
+  donne: { boite: `RAM-${2 ** ad}`, icone, modele: { type: 'memoire', ad } },
+  verif: suiteMemoire(pasRam(ad)), consigne, indices,
+});
 
 export const NIVEAUX = [
   // ---------- Étage 1 : les portes ----------
@@ -229,9 +301,52 @@ export const NIVEAUX = [
     verif: suiteAcu(),
     consigne: 'Le registre ACC garde un nombre, et l\'UAL calcule avec lui. Au tic, si E (Écrire) vaut 1 : ACC prend N tel quel quand P (Prendre) vaut 1, sinon le résultat de « ACC (opération OP) N ». Si E vaut 0, ACC ne bouge pas. Z s\'allume quand ACC vaut 0.',
     indices: ['ACC, c\'est ton registre de 8 bits ; son entrée C (Charger) peut être commandée par E.', 'L\'UAL calcule avec deux nombres : ACC (la sortie du registre, qui revient en arrière) et N.', 'Avant d\'entrer dans le registre, un aiguilleur d\'octets choisit entre le résultat de l\'UAL et N : c\'est le travail de P.'] },
-  // ---------- Étages suivants (vague 3 et après) ----------
-  { id: 'ram', etage: 'ordinateur', titre: 'Le bus et la mémoire vive', icone: '🗂️', bientot: true, apres: ['registre8', 'dec'] },
-  { id: 'processeur', etage: 'ordinateur', titre: 'Le processeur', icone: '💻', bientot: true, apres: ['acu', 'ram', 'compteur'] },
+  // ---------- Étage 5 : le bus et la mémoire vive (vague 3) ----------
+  { id: 'robinet', etage: 'memoire-vive', xSorties: 640, titre: 'Je parle, je me tais', icone: '🚰', livre: 'bus', apres: ['et8'],
+    entrees: [{ nom: 'D', largeur: 8 }, { nom: 'P' }], sorties: [{ nom: 'S', largeur: 8 }], donne: { boite: 'ROBINET-8', icone: '🚰' },
+    verif: { table: (e) => ({ S: e.P ? e.D : 0 }) },
+    consigne: 'Un robinet à octet : quand P (Parler) vaut 1, S recopie le nombre D ; quand P vaut 0, S vaut 0 (tous les fils éteints : « je me tais »).',
+    indices: ['Une porte ET laisse passer un fil seulement si son autre entrée vaut 1.', 'Ton ET-8 fait 8 portes ET d\'un coup : il lui faut un octet dont les 8 fils valent tous P.', 'Une pièce « regrouper » peut recevoir le MÊME fil P sur ses 8 entrées.'] },
+  { id: 'bus', etage: 'memoire-vive', xSorties: 900, titre: 'Le bus partagé', icone: '🚌', livre: 'bus', apres: ['robinet', 'ou8'],
+    entrees: [{ nom: 'A', largeur: 8 }, { nom: 'PA' }, { nom: 'B', largeur: 8 }, { nom: 'PB' }, { nom: 'C', largeur: 8 }, { nom: 'PC' }],
+    sorties: [{ nom: 'BUS', largeur: 8 }, { nom: 'CONFLIT' }], donne: { boite: 'BUS', icone: '🚌' },
+    verif: { table: busAttendu },
+    consigne: 'Trois nombres A, B, C veulent passer par le même chemin, le BUS. Seul celui qui a la parole (PA, PB ou PC à 1) parle sur le bus ; les autres se taisent. Si deux ou trois parlent en même temps, leurs nombres se mélangent (leurs OU) et la lampe CONFLIT s\'allume.',
+    indices: ['Chaque nombre passe par son robinet (ROBINET-8), commandé par sa parole.', 'Un robinet fermé donne 0 : on peut réunir les trois robinets avec des OU-8 sans rien abîmer.', 'CONFLIT, c\'est « A et B parlent, OU A et C, OU B et C ».'] },
+  { id: 'case', etage: 'memoire-vive', xSorties: 640, titre: 'Une case de mémoire', icone: '📥', livre: 'memoire-vive', apres: ['robinet', 'registre8'], horloge: true,
+    entrees: [{ nom: 'D', largeur: 8 }, { nom: 'E' }, { nom: 'L' }], sorties: [{ nom: 'S', largeur: 8 }],
+    donne: { boite: 'CASE', icone: '📥', modele: { type: 'memoire', ad: 0, parle: true } },
+    verif: suiteMemoire([{ D: 42, E: 1, L: 1 }, { D: 7, E: 0, L: 1 }, { D: 7, E: 0, L: 0 }, { D: 99, E: 1, L: 0 }, { D: 5, E: 0, L: 1 }, { D: 0, E: 1, L: 1 }, { D: 255, E: 0, L: 1 }, { D: 128, E: 1, L: 1 }], { parle: true }),
+    consigne: 'Une case garde un octet. Au tic, si E (Écrire) vaut 1, elle range le nombre D ; sinon elle le garde. Elle ne parle sur sa sortie S que quand L (Lire) vaut 1 ; sinon S vaut 0.',
+    indices: ['Ranger un octet au tic, ton REGISTRE-8 sait déjà le faire : son C (Charger), c\'est E.', 'Pour parler seulement quand on le lui demande, il faut un robinet.'] },
+  { id: 'ram4', etage: 'memoire-vive', xSorties: 900, titre: 'Quatre cases et une adresse', icone: '🏠', livre: 'memoire-vive', apres: ['case', 'dec', 'ou8'], horloge: true,
+    entrees: [{ nom: 'AD', largeur: 2 }, { nom: 'D', largeur: 8 }, { nom: 'E' }], sorties: [{ nom: 'S', largeur: 8 }],
+    donne: { boite: 'RAM-4', icone: '🏠', modele: { type: 'memoire', ad: 2 } },
+    verif: suiteMemoire(pasRam(2)),
+    consigne: 'Quatre cases numérotées 0, 1, 2, 3 : AD (l\'adresse) dit laquelle. Au tic, si E vaut 1, la case AD range D. S montre toujours le nombre de la case AD.',
+    indices: ['Ton décodeur allume UN fil parmi 4 : celui de la case choisie.', 'Une case écrit seulement si E vaut 1 ET si c\'est elle qui est choisie. Et elle ne parle que si elle est choisie.', 'Les cases qui se taisent donnent 0 : des OU-8 réunissent les 4 sorties en une.'] },
+  ram('ram', 4, 'La RAM de 16 cases', '🏘️', 1000, ['ram4', 'selecteur'],
+    'Seize cases, de 0 à 15 : AD a maintenant 4 fils. Fabrique-la avec quatre RAM-4 : les 2 grands fils de AD choisissent la RAM-4, les 2 petits la case dedans.',
+    ['Quatre RAM-4 : la première garde les cases 0 à 3, la deuxième 4 à 7, et ainsi de suite. Toutes reçoivent les 2 petits fils de AD.', 'Seule la RAM-4 choisie doit écrire : ton décodeur, avec les 2 grands fils de AD, et des portes ET avec E.', 'Pour lire, ton sélecteur à 4 voies choisit la sortie de la bonne RAM-4 avec les 2 grands fils de AD.']),
+  ram('ram64', 6, 'La RAM de 64 cases', '🏙️', 1000, ['ram'],
+    'Même plan, en 4 fois plus grand : 64 cases, AD a 6 fils. Quatre RAM-16, ton décodeur et ton sélecteur.',
+    ['Exactement comme ta RAM-16 : 4 petites mémoires, un décodeur pour écrire, un sélecteur pour lire.', 'Les 4 petits fils de AD vont à toutes les RAM-16 ; les 2 grands choisissent laquelle.']),
+  ram('ram256', 8, 'La RAM de 256 cases', '🌆', 1000, ['ram64'],
+    'Encore une fois : 256 cases, AD a 8 fils (de 0 à 255). Quatre RAM-64.',
+    ['Toujours le même plan : 4 mémoires, un décodeur, un sélecteur.', 'Les 6 petits fils de AD vont à toutes les RAM-64 ; les 2 grands choisissent laquelle.']),
+  // ---------- Étage 6 : suivre un programme (vague 3) ----------
+  { id: 'cp', etage: 'programme', xSorties: 900, titre: 'Le compteur de programme', icone: '👉', livre: 'suivre-programme', apres: ['registre4', 'add4', 'mux4'], horloge: true,
+    entrees: [{ nom: 'N', largeur: 4 }, { nom: 'A' }, { nom: 'S' }, { nom: 'R' }], sorties: [{ nom: 'CP', largeur: 4 }],
+    donne: { boite: 'CP', icone: '👉' }, verif: suiteCP(),
+    consigne: 'CP dit le numéro de la case où lire l\'instruction suivante. Au tic : si R (Remettre) vaut 1, CP repart à 0 ; sinon si S (Sauter) vaut 1, CP prend N ; sinon si A (Avancer) vaut 1, CP avance de 1 (après 15 : 0). Sinon CP ne bouge pas.',
+    indices: ['CP est rangé dans un REGISTRE-4. Il doit charger quand R, S ou A vaut 1.', 'Trois nombres possibles pour le tic : CP + 1 (ton ADD-4, et un fil qui vaut toujours 1), N, ou 0. Des aiguilleurs de bus choisissent.', 'R passe avant S, qui passe avant A : le dernier aiguilleur avant le registre est celui de R.'] },
+  { id: 'ri', etage: 'programme', xSorties: 760, titre: 'Le registre d\'instruction', icone: '📜', livre: 'suivre-programme', apres: ['registre8'], horloge: true,
+    entrees: [{ nom: 'I', largeur: 8 }, { nom: 'C' }], sorties: [{ nom: 'CODE', largeur: 4 }, { nom: 'ADR', largeur: 4 }],
+    donne: { boite: 'RI', icone: '📜' }, verif: suiteRI(),
+    consigne: 'Au tic, si C (Charger) vaut 1, le registre range l\'octet I (une instruction). Il le coupe en deux : CODE = les 4 grands fils (ce qu\'il faut faire), ADR = les 4 petits fils (sur quelle case).',
+    indices: ['Ranger un octet au tic : ton REGISTRE-8.', 'Sépare sa sortie en 8 fils, et regroupe-les par 4 : les petits (1, 2, 4, 8) font ADR, les grands (16, 32, 64, 128) font CODE.'] },
+  // ---------- Étage suivant (vague 4) ----------
+  { id: 'processeur', etage: 'ordinateur', titre: 'Le processeur', icone: '💻', bientot: true, apres: ['acu', 'ram', 'cp', 'ri', 'bus'] },
 ];
 
 export const niveau = (id) => NIVEAUX.find((n) => n.id === id);

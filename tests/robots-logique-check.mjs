@@ -8,7 +8,11 @@
 //   5. la vitesse : environ 1 000 portes, combien de tics par seconde ;
 //   7. le calcul (vague 2) : additionneurs, soustracteur (complément à 2), comparateur, ET/OU bit à bit, décalage,
 //      sélecteur, UAL (drapeaux zéro et retenue) et accumulateur, vérifiés sur TOUS les cas (65 536 paires d'octets,
-//      et plus), porte par porte ET en boîtes rapides ; le juge du navigateur (3 000 cas) refuse les montages faux.
+//      et plus), porte par porte ET en boîtes rapides ; le juge du navigateur (3 000 cas) refuse les montages faux ;
+//   8. le bus et la mémoire vive (vague 3) : robinet, bus (conflit), case, RAM de 4, 16, 64, 256 cases (mémoires
+//      rapides = mêmes réponses que les portes, sur de longues suites d'écritures et lectures), compteur de programme,
+//      registre d'instruction, format des instructions, le cycle « chercher » ; le juge refuse les montages faux ;
+//      vitesse de la RAM de 256 cases (tics par seconde).
 // usage : node tests/robots-logique-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -16,12 +20,15 @@ import path from 'node:path';
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (f) => import(pathToFileURL(path.join(RACINE, f)));
 const M = await imp('rayons/robots/logique/moteur.js');
-const { NIVEAUX, niveau, casDe, suiteAcu, ualAttendu, combinaisons } = await imp('rayons/robots/logique/niveaux.js');
+const { NIVEAUX, niveau, casDe, suiteAcu, ualAttendu, combinaisons, busAttendu, suiteMemoire, cycles } = await imp('rayons/robots/logique/niveaux.js');
+const I = await imp('rayons/robots/logique/instructions.js');
 const { SOLUTIONS, monter } = await imp('rayons/robots/logique/solutions.js');
 const { verifierNiveau } = await imp('rayons/robots/logique/verifier.js');
 const B = await imp('rayons/robots/logique/bibliotheque.js');
 
 let n = 0; const erreurs = [];
+/** La boîte d'un niveau (avec son modèle de mémoire rapide s'il en a un, comme quand l'enfant le réussit) */
+const boiteDe = (nv, sch) => M.definirBoite(nv.donne.boite, sch, nv.donne.modele ? { modele: nv.donne.modele } : {});
 const vrai = (nom, c) => { n++; if (!c) erreurs.push(`${nom} : faux`); };
 const egal = (nom, a, b) => { n++; if (JSON.stringify(a) !== JSON.stringify(b)) erreurs.push(`${nom} : obtenu ${JSON.stringify(a)}, attendu ${JSON.stringify(b)}`); };
 
@@ -94,11 +101,14 @@ for (const rapide of [false, true]) {
     const sch = SOLUTIONS[nv.id]();
     const r = verifierNiveau(nv, sch, bib);
     vrai(`niveau ${nv.id} (rapide=${rapide}) : le montage de référence réussit — ${r.phrase}`, r.ok);
-    if (nv.donne.boite) bib[nv.donne.boite] = M.definirBoite(nv.donne.boite, sch);
+    if (nv.donne.boite) bib[nv.donne.boite] = boiteDe(nv, sch);
     // le chronogramme attendu se joue aussi porte par porte et en rapide de façon identique
-    if (nv.verif.suite) {
-      const a = M.derouler(sch, bib, nv.verif.suite, { rapide: false }).map((x) => x.sorties);
-      const b = M.derouler(sch, bib, nv.verif.suite, { rapide: true }).map((x) => x.sorties);
+    // (sauf les RAM de 64 et 256 cases : des dizaines de milliers de portes ; la partie 8 les vérifie autrement)
+    if (nv.verif.suite && M.compterPortes(sch, bib) < 3000) {
+      // (seulement aux instants que le juge regarde : une case jamais écrite contient n'importe quoi)
+      const regarde = (x, k) => (nv.verif.attendu && !nv.verif.attendu[k] ? null : x.sorties);
+      const a = M.derouler(sch, bib, nv.verif.suite, { rapide: false }).map(regarde);
+      const b = M.derouler(sch, bib, nv.verif.suite, { rapide: true }).map(regarde);
       egal(`niveau ${nv.id} : même chronogramme porte par porte et en boîtes rapides`, a, b);
     }
   }
@@ -142,7 +152,7 @@ for (const rapide of [false, true]) {
   vrai('mode libre : boîtes d\'usine scellées', Object.values(libre.boites).every((d) => d.scellee) && libre.boites['COMPTEUR']);
   vrai('mode libre : le compteur d\'usine compte', M.derouler(libre.boites.COMPTEUR.schema, libre.boites, [{ H: 0 }, { H: 1 }, { H: 0 }, { H: 1 }], { rapide: true }).map((x) => x.sorties.N).every((x, k, t) => k < 3 || x === (t[1] + 1) % 16));
   const taille = JSON.stringify(libre.boites).length;
-  vrai(`toutes les boîtes d'usine tiennent en quelques Ko (${(taille / 1024).toFixed(1)} Ko)`, taille < 40000);
+  vrai(`toutes les boîtes d'usine tiennent en quelques Ko (${(taille / 1024).toFixed(1)} Ko)`, taille < 80000);
 }
 
 // ---------- 6. La vitesse ----------
@@ -187,7 +197,7 @@ for (const rapide of [false, true]) {
 // ---------- 7. Le calcul (vague 2) : tous les cas ----------
 {
   const bib = {};
-  for (const nv of NIVEAUX) if (!nv.bientot && !nv.transistors && nv.donne.boite) bib[nv.donne.boite] = M.definirBoite(nv.donne.boite, SOLUTIONS[nv.id]());
+  for (const nv of NIVEAUX) if (!nv.bientot && !nv.transistors && nv.donne.boite) bib[nv.donne.boite] = boiteDe(nv, SOLUTIONS[nv.id]());
   const t0 = performance.now();
   // deux calculateurs indépendants : la simulation (boîtes rapides, pas à pas) et les portes de base rangées dans l'ordre
   const parSim = (nom, cas) => M.lignesVerite(bib[nom], bib, cas, { rapide: true }).map((l) => (l.stable ? l.sorties : null));
@@ -291,6 +301,155 @@ for (const rapide of [false, true]) {
   const parS = Math.round(tics / ((performance.now() - t2) / 1000));
   console.log(`vitesse : accumulateur (${M.compterPortes(bib.ACU, bib)} portes dépliées, ${simAcu.net.portes.length} en rapide) : ${parS} changements d'horloge par seconde`);
   vrai(`vitesse : l'accumulateur bat au moins 2 000 changements d'horloge par seconde (${parS})`, parS >= 2000);
+}
+
+// ---------- 8. Le bus et la mémoire vive (vague 3) ----------
+{
+  const bib = {};
+  for (const nv of NIVEAUX) if (!nv.bientot && !nv.transistors && nv.donne.boite) bib[nv.donne.boite] = boiteDe(nv, SOLUTIONS[nv.id]());
+  const sansModele = Object.fromEntries(Object.entries(bib).map(([k, d]) => [k, { ...d, modele: undefined }]));
+  const ev = (nom) => M.evaluateur(bib[nom], bib, { rapide: false });
+  // le robinet : toutes les lignes ; le bus : tous les réglages de parole × des octets choisis
+  const rob = ev('ROBINET-8');
+  vrai('ROBINET-8 : P = 1 laisse passer D, P = 0 donne 0 (512 lignes)', Array.from({ length: 512 }, (_, k) => ({ D: k & 255, P: k >> 8 })).every((e) => rob(e).S === (e.P ? e.D : 0)));
+  const bus = ev('BUS');
+  let okBus = true, nb = 0;
+  for (const [a, b, c] of [[0, 0, 0], [12, 200, 7], [255, 0, 85], [1, 2, 4], [170, 85, 255], [128, 127, 64]]) for (let p = 0; p < 8; p++) {
+    const e = { A: a, B: b, C: c, PA: p & 1, PB: (p >> 1) & 1, PC: (p >> 2) & 1 }, r = bus(e), x = busAttendu(e); nb++;
+    if (r.BUS !== x.BUS || r.CONFLIT !== x.CONFLIT) okBus = false;
+  }
+  vrai(`BUS : un seul qui parle → son nombre ; deux ou trois → CONFLIT (${nb} cas, porte par porte)`, okBus);
+  egal('BUS : A = 12 et B = 200 parlent ensemble → mélange 12 OU 200 = 204, conflit', bus({ A: 12, B: 200, C: 7, PA: 1, PB: 1, PC: 0 }), { BUS: 204, CONFLIT: 1 });
+  egal('BUS : personne ne parle → 0, pas de conflit', bus({ A: 12, B: 200, C: 7, PA: 0, PB: 0, PC: 0 }), { BUS: 0, CONFLIT: 0 });
+
+  /** Une longue suite d'écritures et de lectures au hasard (fixe) sur une mémoire de 2^ad cases */
+  const { hasard } = await imp('rayons/robots/logique/niveaux.js');
+  function suiteHasard(ad, nPas, graine, parle = false) {
+    const h = hasard(graine), pas = [];
+    for (let k = 0; k < nPas; k++) pas.push({ ...(ad ? { AD: Math.floor(h() * 2 ** ad) } : {}), D: Math.floor(h() * 256), E: h() < 0.45 ? 1 : 0, ...(parle ? { L: h() < 0.7 ? 1 : 0 } : {}) });
+    return suiteMemoire(pas, { parle });
+  }
+  /** Joue une suite sur une boîte (par son nom), compare au chronogramme attendu ; renvoie le nombre d'instants faux */
+  function jouer(nom, boites, suite, options) {
+    const sch = { pieces: [...bib[nom].entrees.map((e, k) => ({ id: `e-${e}`, type: 'interrupteur', nom: e, largeur: (bib[nom].largeurs || {})[e] || 1, y: k })), { id: 'h', type: 'horloge', nom: 'H' },
+      { id: 'b', type: 'boite', boite: nom }, { id: 's', type: 'lampe', nom: 'S', largeur: 8, y: 0 }], fils: [...bib[nom].entrees.map((e) => ({ de: [`e-${e}`, 'S'], vers: ['b', e] })), { de: ['b', 'S'], vers: ['s', 'A'] }] };
+    const r = M.derouler(sch, boites, suite.suite, options);
+    return r.filter((x, k) => !x.stable || (suite.attendu[k] && x.sorties.S !== suite.attendu[k].S)).length;
+  }
+  // chaque mémoire : en mémoire rapide (le modèle), et montée de boîtes (le modèle enlevé au-dessus) ; les petites aussi porte par porte
+  for (const [nom, ad, parle, nPas, portes] of [['CASE', 0, true, 300, true], ['RAM-4', 2, false, 300, true], ['RAM-16', 4, false, 250, true], ['RAM-64', 6, false, 400, false], ['RAM-256', 8, false, 1500, false]]) {
+    const suite = suiteHasard(ad, nPas, 31 + ad, parle);
+    vrai(`${nom} : ${nPas} écritures / lectures au hasard justes en mémoire rapide`, jouer(nom, bib, suite, { rapide: true }) === 0);
+    const dessous = { ...bib, [nom]: { ...bib[nom], modele: undefined } };
+    vrai(`${nom} : les mêmes, justes avec la boîte montée (ses boîtes du dedans en mémoires rapides)`, jouer(nom, dessous, suite, { rapide: true }) === 0);
+    if (portes) {
+      const t1 = performance.now();
+      const courte = suiteHasard(ad, 60, 77 + ad, parle);
+      vrai(`${nom} : 60 écritures / lectures justes porte par porte (${M.compterPortes(bib[nom], bib)} portes, ${Math.round(performance.now() - t1)} ms)`, jouer(nom, sansModele, courte, { rapide: true }) === 0 && jouer(nom, bib, courte, { rapide: false }) === 0);
+    }
+  }
+  egal('les RAM comptent leurs portes (case, 4, 16, 64, 256 cases)', ['CASE', 'RAM-4', 'RAM-16', 'RAM-64', 'RAM-256'].map((k) => M.compterPortes(bib[k], bib) > [100, 400, 1600, 6400, 25600][['CASE', 'RAM-4', 'RAM-16', 'RAM-64', 'RAM-256'].indexOf(k)]), [true, true, true, true, true]);
+  egal('compterPortes boîte par boîte = tout déplier (UAL, ACU, RAM-4)', ['UAL', 'ACU', 'RAM-4'].map((k) => M.compterPortes(bib[k], bib)), ['UAL', 'ACU', 'RAM-4'].map((k) => M.compiler(bib[k].schema, bib).net.portes.length));
+  { // une boîte libre qui contient une RAM-256 se compile vite (on ne déplie pas les mémoires pour savoir qu'elles en sont)
+    const t1 = performance.now();
+    const b2 = { ...bib, ENVELOPPE: M.definirBoite('ENVELOPPE', { pieces: [{ id: 'a', type: 'interrupteur', nom: 'AD', largeur: 8 }, { id: 'r', type: 'boite', boite: 'RAM-256' }, { id: 's', type: 'lampe', nom: 'S', largeur: 8 }], fils: [{ de: ['a', 'S'], vers: ['r', 'AD'] }, { de: ['r', 'S'], vers: ['s', 'A'] }] }) };
+    const sim = M.compiler({ pieces: [{ id: 'x', type: 'boite', boite: 'ENVELOPPE' }], fils: [] }, b2, { rapide: true });
+    const dt = Math.round(performance.now() - t1);
+    vrai(`une boîte qui contient une RAM-256 se compile en rapide en moins de 300 ms (${dt} ms, ${sim.net.portes.length} porte(s))`, dt < 300 && sim.net.portes.length < 10);
+  }
+  { // sim.memoire : on lit (et on remplit) les cases d'une RAM posée sur le plan
+    const sim = M.compiler({ pieces: [{ id: 'r', type: 'boite', boite: 'RAM-16' }], fils: [] }, bib, { rapide: true });
+    vrai('sim.memoire donne les 16 cases d\'une RAM-16 rapide', sim.memoire('r') && sim.memoire('r').length === 16);
+    vrai('sim.memoire vaut null pour une RAM dépliée', M.compiler({ pieces: [{ id: 'r', type: 'boite', boite: 'RAM-16' }], fils: [] }, bib, { rapide: false }).memoire('r') === null);
+  }
+
+  // le compteur de programme : porte par porte et en boîtes rapides, la suite du juge et une longue suite au hasard
+  { const h = hasard(5), pas = [{ R: 1, N: 0, A: 0, S: 0 }];
+    for (let k = 0; k < 300; k++) pas.push({ N: Math.floor(h() * 16), A: +(h() < 0.7), S: +(h() < 0.15), R: +(h() < 0.05) });
+    let cp = 0; const attendu = [];
+    for (const x of pas) { attendu.push(cp); if (x.R) cp = 0; else if (x.S) cp = x.N; else if (x.A) cp = (cp + 1) % 16; attendu.push(cp); }
+    for (const rapide of [true, false]) {
+      const r = M.derouler(bib.CP.schema, bib, cycles(pas), { rapide });
+      vrai(`CP (${rapide ? 'rapide' : 'portes'}) : 300 tics au hasard (avancer, sauter, remettre à 0) justes`, r.every((x, k) => x.stable && (k === 0 || x.sorties.CP === attendu[k])));
+    }
+  }
+  // le registre d'instruction : tous les octets
+  { const pas = Array.from({ length: 256 }, (_, k) => ({ I: k, C: 1 }));
+    const r = M.derouler(bib.RI.schema, bib, cycles(pas), { rapide: true });
+    vrai('RI : les 256 octets coupés en CODE (4 grands fils) et ADR (4 petits)', pas.every((x, k) => r[2 * k + 1].sorties.CODE === x.I >> 4 && r[2 * k + 1].sorties.ADR === (x.I & 15)));
+  }
+  // le format des instructions
+  egal('instructions : 8 codes, de 0 (STOP) à 7 (AFFICHER)', I.INSTRUCTIONS.map((x) => `${x.code}:${x.nom}`), ['0:STOP', '1:CHARGER', '2:RANGER', '3:ADDITIONNER', '4:SOUSTRAIRE', '5:SAUTER', '6:SAUTER SI ZÉRO', '7:AFFICHER']);
+  vrai('instructions : coder puis décoder redonne le code et l\'adresse (256 octets)', Array.from({ length: 256 }, (_, k) => k).every((k) => { const d = I.decoder(k); return I.coder(d.code, d.adr) === k; }));
+  egal('instructions : 0001 1110 = CHARGER 14', [I.binaire(I.coder(1, 14)), I.lire(0b00011110)], ['00011110', 'CHARGER 14 : mettre dans ACC le nombre de la case 14']);
+  vrai('instructions : ADDITIONNER et SOUSTRAIRE utilisent les OP 0 et 1 de l\'UAL', I.INSTRUCTIONS[3].op === 0 && I.INSTRUCTIONS[4].op === 1 && ualAttendu(5, 3, I.INSTRUCTIONS[4].op).S === 2);
+  { // le compte à rebours, joué par un petit interprète (ce que fera le processeur de la vague 4) : affiche 3, 2, 1, 0
+    const m = I.PROGRAMME_EXEMPLE.slice(); let cp = 0, acc = 0; const vu = [];
+    for (let k = 0; k < 100; k++) { const { code, adr } = I.decoder(m[cp]); cp = (cp + 1) % 16;
+      if (code === 0) break; if (code === 1) acc = m[adr]; if (code === 2) m[adr] = acc; if (code === 3 || code === 4) acc = ualAttendu(acc, m[adr], code - 3).S;
+      if (code === 5) cp = adr; if (code === 6 && acc === 0) cp = adr; if (code === 7) vu.push(acc); }
+    egal('le programme d\'exemple (compte à rebours) affiche 3, 2, 1, 0', vu, [3, 2, 1, 0]);
+  }
+  { // le cycle « chercher » : CP → adresse de la RAM-16 → RI ; à chaque tic, RI prend l'instruction et CP avance
+    const sch = { pieces: [{ id: 'h', type: 'horloge', nom: 'H' }, { id: 'a', type: 'interrupteur', nom: 'A', v: 1 }, { id: 'r', type: 'interrupteur', nom: 'R' }, { id: 'c', type: 'interrupteur', nom: 'C', v: 1 },
+      { id: 'cp', type: 'boite', boite: 'CP' }, { id: 'ram', type: 'boite', boite: 'RAM-16' }, { id: 'ri', type: 'boite', boite: 'RI' }],
+    fils: [{ de: ['a', 'S'], vers: ['cp', 'A'] }, { de: ['r', 'S'], vers: ['cp', 'R'] }, { de: ['cp', 'CP'], vers: ['ram', 'AD'] }, { de: ['ram', 'S'], vers: ['ri', 'I'] }, { de: ['c', 'S'], vers: ['ri', 'C'] }] };
+    const sim = M.compiler(sch, bib, { rapide: true });
+    sim.memoire('ram').set(I.PROGRAMME_EXEMPLE);
+    sim.reglerNoms({ R: 1, H: 0 }); sim.stabiliser(); sim.horloge(1); sim.stabiliser(); sim.reglerNoms({ R: 0, H: 0 }); sim.stabiliser();
+    const lus = [];
+    for (let k = 0; k < 5; k++) { sim.horloge(1); sim.stabiliser(); lus.push([sim.lire('cp', 'CP'), I.coder(sim.lire('ri', 'CODE'), sim.lire('ri', 'ADR'))]); sim.horloge(0); sim.stabiliser(); }
+    egal('cycle « chercher » : à chaque tic, RI prend l\'instruction de la case CP, et CP avance', lus, [0, 1, 2, 3, 4].map((k) => [k + 1, I.PROGRAMME_EXEMPLE[k]]));
+  }
+
+  // le juge refuse les montages faux (sans donner le montage)
+  const { monter: m } = await imp('rayons/robots/logique/solutions.js');
+  const refus = (id, sch, motif) => { const r = verifierNiveau(niveau(id), sch, bib); vrai(`juge (${id}) : ${motif} est refusé (${r.phrase})`, !r.ok); return r; };
+  const sans = (id, garder) => { const s = SOLUTIONS[id](); s.fils = s.fils.filter(garder); return s; };
+  const rs = [
+    refus('robinet', m('robinet', { et: ['boite', 'ET-8'] }, ['e-D>et.A', 'et.S>s-S']), 'un robinet toujours fermé'),
+    refus('bus', sans('bus', (f) => f.vers[0] !== 's-CONFLIT'), 'un bus sans CONFLIT'),
+    refus('bus', sans('bus', (f) => !(f.de[0] === 'e-PC' && f.vers[0] === 'rc')), 'un bus où C parle tout le temps'),
+    refus('case', sans('case', (f) => f.de[0] !== 'e-L'), 'une case qui ne parle jamais'),
+    refus('case', (() => { const s = sans('case', (f) => f.de[0] !== 'e-E'); s.pieces.push({ id: 'un', type: 'non', x: 0, y: 0 }); s.fils.push({ de: ['un', 'S'], vers: ['reg', 'C'] }); return s; })(), 'une case qui écrit à chaque tic'),
+    refus('ram4', sans('ram4', (f) => !(f.de[0] === 'e-E')), 'une RAM-4 qui n\'écrit jamais'),
+    refus('ram4', (() => { const s = SOLUTIONS.ram4(); s.fils = s.fils.map((f) => (f.vers[0].startsWith('c') && f.vers[1] === 'E' ? { de: ['e-E', 'S'], vers: f.vers } : f)); return s; })(), 'une RAM-4 qui écrit dans toutes les cases à la fois'),
+    refus('ram', sans('ram', (f) => !(f.de[0] === 'sa' && f.de[1] === '1')), 'une RAM-16 avec un fil d\'adresse oublié'),
+    refus('ram256', sans('ram256', (f) => !(f.vers[0] === 'dec' && f.vers[1] === 'X')), 'une RAM-256 dont le décodeur a perdu un fil'),
+    refus('cp', (() => { const s = SOLUTIONS.cp(); s.fils = s.fils.map((f) => (f.vers[0] === 'm1' && f.vers[1] === 'C' ? { de: ['e-A', 'S'], vers: f.vers } : f)); return s; })(), 'un compteur qui saute quand il devrait avancer'),
+    refus('cp', sans('cp', (f) => f.de[0] !== 'un'), 'un compteur qui n\'avance pas'),
+    refus('ri', (() => { const s = SOLUTIONS.ri(); s.fils = s.fils.map((f) => (f.vers[0] === 's-CODE' ? { de: ['lo', 'S'], vers: f.vers } : f.vers[0] === 's-ADR' ? { de: ['hi', 'S'], vers: f.vers } : f)); return s; })(), 'un registre d\'instruction coupé à l\'envers'),
+  ];
+  vrai('juge (vague 3) : ses phrases ne donnent pas le montage', !rs.some((r) => /ROBINET|DÉCODEUR|SÉLECTEUR|REGISTRE|ADD-4|AIGUILLEUR|porte (ET|OU|NON)/.test(r.phrase)));
+
+  // la vitesse de la RAM de 256 cases : en mémoire rapide, et montée de 4 RAM-64 rapides
+  const ops = (ad) => { const h = hasard(9); return Array.from({ length: 4000 }, () => ({ AD: Math.floor(h() * 2 ** ad), D: Math.floor(h() * 256), E: +(h() < 0.5) })); };
+  for (const [etiquette, boites, mini] of [['mémoire rapide', bib, 20000], ['montée de 4 RAM-64 rapides', { ...bib, 'RAM-256': { ...bib['RAM-256'], modele: undefined } }, 5000]]) {
+    const sch = { pieces: [{ id: 'ad', type: 'interrupteur', nom: 'AD', largeur: 8 }, { id: 'd', type: 'interrupteur', nom: 'D', largeur: 8 }, { id: 'e', type: 'interrupteur', nom: 'E' }, { id: 'h', type: 'horloge', nom: 'H' },
+      { id: 'r', type: 'boite', boite: 'RAM-256' }, { id: 's', type: 'lampe', nom: 'S', largeur: 8 }],
+    fils: [{ de: ['ad', 'S'], vers: ['r', 'AD'] }, { de: ['d', 'S'], vers: ['r', 'D'] }, { de: ['e', 'S'], vers: ['r', 'E'] }, { de: ['r', 'S'], vers: ['s', 'A'] }] };
+    const t1 = performance.now();
+    const sim = M.compiler(sch, boites, { rapide: true });
+    const tCompile = performance.now() - t1;
+    const ref = new Uint8Array(256), connu = new Uint8Array(256);
+    let faux = 0, tics = 0;
+    const t2 = performance.now();
+    for (const o of ops(8)) {
+      sim.reglerNoms({ ...o, H: 0 }); sim.stabiliser(); sim.horloge(1); sim.stabiliser(); tics += 2;
+      if (o.E) { ref[o.AD] = o.D; connu[o.AD] = 1; }
+      if (connu[o.AD] && sim.lampe('s') !== ref[o.AD]) faux++;
+    }
+    const parS = Math.round(tics / ((performance.now() - t2) / 1000));
+    console.log(`vitesse : RAM de 256 cases (${etiquette}, ${sim.net.portes.length} porte(s) à calculer, compilée en ${Math.round(tCompile)} ms) : ${parS} changements d'horloge par seconde`);
+    vrai(`RAM-256 (${etiquette}) : 4 000 écritures / lectures justes`, faux === 0);
+    vrai(`vitesse : RAM-256 (${etiquette}) au moins ${mini} changements d'horloge par seconde (${parS})`, parS >= mini);
+  }
+  { // et porte par porte : tout déplié, combien de portes, et le temps de compiler (sans la faire tourner : trop lent)
+    const t1 = performance.now();
+    const sim = M.compiler(bib['RAM-256'].schema, bib, { rapide: false });
+    console.log(`RAM de 256 cases dépliée porte par porte : ${sim.net.portes.length} portes, compilée en ${Math.round(performance.now() - t1)} ms`);
+    vrai(`RAM-256 dépliée : plus de 30 000 portes (${sim.net.portes.length})`, sim.net.portes.length > 30000);
+  }
 }
 
 console.log(erreurs.length ? erreurs.join('\n') : '');

@@ -39,10 +39,11 @@
 //     qui la nourrissent) et calculées d'une traite, en UN temps de porte vu de dehors. Les boîtes rapides qu'elle
 //     contient restent des tables : un ADD-8 fait de deux ADD-4, c'est deux blocs de quatre tables.
 //
-// POUR LA SUITE (vague 2 et après : additionneur, UAL, RAM, processeur 8 bits) :
-//   - les bus sont déjà là (largeur jusqu'à 8, valeurs lues comme des nombres) ;
-//   - la RAM sera une « primitive à mémoire » (avec un état et une fonction pas()) pour ne pas déplier des milliers
-//     de bascules ; on l'aura construite en petit avec des bascules avant de la débloquer.
+//   - une boîte À MÉMOIRE dont le niveau a réussi le juge et qui porte un « modèle » (vague 3, choix C-L30 : la case
+//     de mémoire, les RAM de 4, 16, 64 et 256 cases) devient une « mémoire rapide » : un tableau de cases et une
+//     fonction qui écrit au tic (horloge qui monte, si E vaut 1) et lit la case AD, en UN temps de porte vu de
+//     dehors, au lieu de milliers de bascules. modele = { type: 'memoire', ad: bits d'adresse, parle: entrée L ? }.
+//     Une boîte qui contient une boîte à mémoire a elle aussi de la mémoire : elle ne devient jamais une table.
 //
 // API :
 //   PORTES, broches(piece, boites), definirBoite(nom, schema), copier(x)
@@ -50,6 +51,7 @@
 //   sim.regler(id, v) / sim.horloge(v) / sim.reglerNoms({A: 1, H: 0})
 //   sim.pas() → nombre de nœuds changés ; sim.stabiliser(max) → { stable, pas }
 //   sim.lire(id, broche) (nombre) ; sim.lampe(id) ; sim.lampes() → {S: 1, Q: 9} ; sim.valeursFils()
+//   sim.memoire(id) : les cases (Uint8Array) d'une boîte à mémoire rapide posée sur le plan (sinon null)
 //   tableVerite(def, boites) ; derouler(def, boites, suite) ; compterPortes(def, boites) ; premiereErreur(lignes, f)
 //   lignesVerite(def, boites, cas, options) : comme tableVerite, mais seulement pour la liste de cas donnée
 //   evaluateur(def, boites) : pour une boîte sans boucle, une fonction (entrees) → sorties calculée d'une traite
@@ -118,6 +120,7 @@ export function compiler(schema, boites = {}, { rapide = false, tables: dejaCalc
   const sources = {}; // id (du haut) → [nœuds]
   const horloges = [];
   const haut = { sorties: {}, entrees: {} };
+  const memoires = [], memoiresHaut = {}; // les mémoires rapides : nombre de cases de chacune ; id du haut → numéro
   const tables = dejaCalculees || (rapide ? tablesRapides(boites) : {});
 
   function deplier(sch, liens, pile) {
@@ -151,7 +154,14 @@ export function compiler(schema, boites = {}, { rapide = false, tables: dejaCalc
         const d = boites[p.boite];
         if (!d || pile.includes(p.boite)) continue; // boîte inconnue, ou boîte qui se contient elle-même : ignorée
         const t = tables[p.boite];
-        if (t && t.bloc) {
+        if (t && t.modele) {
+          // une mémoire rapide : ses entrées, puis l'horloge (comme celles cachées dans les bascules)
+          const h = nouveau(); horloges.push(h);
+          const g = { mem: { ...t.modele, k: memoires.length }, ent: [...ent.flat(), h], sor: d.sorties.flatMap((s) => sorties[p.id][s]) };
+          memoires.push(t.modele.n);
+          if (!liens) memoiresHaut[p.id] = g.mem.k;
+          portes.push(g);
+        } else if (t && t.bloc) {
           portes.push({ bloc: t.bloc, ent: ent.flat(), sor: d.sorties.flatMap((s) => sorties[p.id][s]) });
         } else if (t) {
           portes.push({ table: t, ent: ent.flat(), sor: d.sorties.flatMap((s) => sorties[p.id][s]) });
@@ -181,6 +191,8 @@ export function compiler(schema, boites = {}, { rapide = false, tables: dejaCalc
     entrees: carte(haut.entrees),
     fils: (haut.fils || []).map((v) => v.map(T)),
     taille: n,
+    memoires,
+    memoiresHaut,
   };
   net.lecteurs = Array.from({ length: n }, () => []);
   net.portes.forEach((g, i) => { for (const k of new Set(g.ent)) net.lecteurs[k].push(i); });
@@ -194,12 +206,45 @@ const nombreDe = (v, noeuds) => noeuds.reduce((s, k, i) => s + (v[k] << i), 0);
  * Ce que calcule une porte (à partir des valeurs v) : un 0/1 (porte de base), un nombre dont les bits sont les sorties
  * (table), ou un tableau de 0/1 (bloc). bitDe(g, r, j) : le j-ième fil de sortie.
  */
-function calculer(g, v) {
+function calculer(g, v, mems) {
   if (g.f) return g.ent.length === 1 ? g.f(v[g.ent[0]]) : g.f(v[g.ent[0]], v[g.ent[1]]);
   if (g.table) return g.table[nombreDe(v, g.ent)];
+  if (g.mem) return calculerMemoire(g, v, mems[g.mem.k]);
   return calculerBloc(g.bloc, v, g.ent);
 }
-const bitDe = (g, r, j) => (g.f ? r : g.table ? (r >> j) & 1 : r[j]);
+const bitDe = (g, r, j) => (g.f ? r : g.table || g.mem ? (r >> j) & 1 : r[j]);
+
+/** Les bits d'entrée [de, de + w) d'une porte, lus comme un nombre */
+const bitsEntree = (v, ent, de, w) => { let x = 0; for (let i = 0; i < w; i++) x |= v[ent[de + i]] << i; return x; };
+
+/**
+ * Une mémoire rapide (choix C-L30) : au moment où l'horloge MONTE (le tic), si E vaut 1, la case AD prend D ;
+ * la sortie S montre toujours la case AD (ou 0 si la mémoire a une entrée L, « parler », qui vaut 0).
+ * etat = { cases: Uint8Array, h: dernière valeur vue de l'horloge }.
+ */
+function calculerMemoire(g, v, etat) {
+  const m = g.mem, e = g.ent;
+  const ad = m.ad ? bitsEntree(v, e, m.oAD, m.ad) : 0;
+  const h = v[e[e.length - 1]];
+  if (h && !etat.h && v[e[m.oE]]) etat.cases[ad] = bitsEntree(v, e, m.oD, 8);
+  etat.h = h;
+  return m.oL >= 0 && !v[e[m.oL]] ? 0 : etat.cases[ad];
+}
+
+/** Le modèle d'une boîte à mémoire : où sont ses entrées AD, D, E, L (en nombre de fils depuis le début) */
+function modeleDe(d) {
+  const m = d.modele;
+  if (!m || m.type !== 'memoire') return null;
+  const lg = d.largeurs || {};
+  const off = {}; let x = 0;
+  for (const nm of d.entrees) { off[nm] = x; x += lg[nm] || 1; }
+  const ad = m.ad || 0;
+  // la boîte doit avoir les bonnes broches (sinon on la calcule porte par porte, comme les autres)
+  if (!('D' in off) || (lg.D || 1) !== 8 || !('E' in off) || d.sorties.join() !== 'S' || (lg.S || 1) !== 8) return null;
+  if (ad && (!('AD' in off) || (lg.AD || 1) !== ad)) return null;
+  if (m.parle && !('L' in off)) return null;
+  return { ad, n: 2 ** ad, oAD: ad ? off.AD : -1, oD: off.D, oE: off.E, oL: m.parle ? off.L : -1 };
+}
 
 /** Un bloc : on recopie ses entrées, on calcule ses portes dans l'ordre, on lit ses sorties (une copie). */
 function calculerBloc(b, v, ent) {
@@ -252,6 +297,7 @@ export class Simulation {
     this.v = new Uint8Array(net.taille);
     this.temps = 0; // nombre de pas joués
     this.aFaire = null; // null = toutes les portes au premier pas
+    this.mems = (net.memoires || []).map((n) => ({ cases: new Uint8Array(n), h: 0 }));
     for (const p of schema.pieces) if ((p.type === 'interrupteur' || p.type === 'horloge') && p.v) this.regler(p.id, p.v);
   }
   poser(k, b) {
@@ -275,7 +321,7 @@ export class Simulation {
     const v = this.v;
     const liste = this.aFaire === null ? portes.map((_, i) => i) : [...this.aFaire];
     const sorties = [];
-    for (const i of liste) sorties.push(calculer(portes[i], v));
+    for (const i of liste) sorties.push(calculer(portes[i], v, this.mems));
     const suivant = new Set();
     let changes = 0;
     liste.forEach((i, k) => {
@@ -301,7 +347,7 @@ export class Simulation {
     for (let tour = 0; tour < 8; tour++) {
       let changes = 0;
       for (const g of portes) {
-        const r = calculer(g, v);
+        const r = calculer(g, v, this.mems);
         for (let j = 0; j < g.sor.length; j++) {
           const s = g.sor[j], b = bitDe(g, r, j);
           if (s !== 0 && v[s] !== b) { v[s] = b; changes++; }
@@ -325,6 +371,8 @@ export class Simulation {
     return 0;
   }
   lampe(id) { return this.lire(id, 'A'); }
+  /** Les cases d'une boîte à mémoire rapide posée sur le plan (id de la pièce) ; null si elle n'est pas rapide */
+  memoire(id) { const k = (this.net.memoiresHaut || {})[id]; return k === undefined ? null : this.mems[k].cases; }
   /** Pour dessiner : la valeur (nombre) portée par chaque fil, dans l'ordre de schema.fils */
   valeursFils() { return this.net.fils.map((ks) => nombreDe(this.v, ks)); }
   /** Les lampes du haut, par nom : { S: 1, Q: 9 } */
@@ -412,9 +460,24 @@ export function derouler(def, boites, suite, options = {}) {
   });
 }
 
-/** Combien de portes de base une fois tout déplié */
+/**
+ * Combien de portes de base une fois tout déplié. On compte boîte par boîte (chaque boîte une seule fois) au lieu de
+ * tout déplier : une RAM de 256 cases a plus de 30 000 portes.
+ */
 export function compterPortes(def, boites = {}) {
-  return compiler(schemaDe(def), boites).net.portes.length;
+  const memo = new Map();
+  const compte = (sch, pile) => {
+    let n = 0;
+    for (const p of sch.pieces) {
+      if (PORTES[p.type]) n++;
+      else if (p.type === 'boite' && boites[p.boite] && !pile.includes(p.boite)) {
+        if (!memo.has(p.boite)) memo.set(p.boite, compte(boites[p.boite].schema, [...pile, p.boite]));
+        n += memo.get(p.boite);
+      }
+    }
+    return n;
+  };
+  return compte(schemaDe(def), []);
 }
 
 /** Vrai si le circuit déplié n'a aucune boucle (donc aucune mémoire) */
@@ -445,6 +508,7 @@ function tablesRapides(boites) {
   const deja = cacheTables.get(boites);
   if (deja && deja.sig === sig) return deja.t;
   const t = {}, fait = new Set(), enCours = new Set();
+  const memoire = new Set(); // les boîtes qui ont de la mémoire (une boucle, ou une boîte à mémoire dedans)
   const faire = (nom) => {
     if (fait.has(nom) || enCours.has(nom)) return;
     const d = boites[nom];
@@ -453,17 +517,22 @@ function tablesRapides(boites) {
     for (const p of d.schema.pieces) if (p.type === 'boite') faire(p.boite);
     enCours.delete(nom);
     fait.add(nom);
+    const m = modeleDe(d);
+    if (m) { t[nom] = { modele: m }; memoire.add(nom); return; }
+    // une boîte qui contient une mémoire a de la mémoire : pas besoin de tout déplier pour le savoir
+    if (d.schema.pieces.some((p) => p.type === 'boite' && memoire.has(p.boite))) { memoire.add(nom); return; }
     const r = rapideDe(d, boites, t);
-    if (r) t[nom] = r;
+    if (r === MEMOIRE) memoire.add(nom); else if (r) t[nom] = r;
   };
   for (const nom of Object.keys(boites)) faire(nom);
   cacheTables.set(boites, { sig, t });
   return t;
 }
+const MEMOIRE = 'mémoire';
 function rapideDe(d, boites, t) {
   const lg = d.largeurs || {};
   const bitsE = d.entrees.reduce((s, e) => s + (lg[e] || 1), 0);
-  if (!sansBoucle(d, boites)) return null;
+  if (!sansBoucle(d, boites)) return MEMOIRE;
   const bitsS = d.sorties.reduce((s, e) => s + (lg[e] || 1), 0);
   if (bitsE > 8 || bitsS > 31) { const b = blocDe(d, boites, t); return b ? { bloc: b } : null; }
   const lignes = tableVerite(d, boites);

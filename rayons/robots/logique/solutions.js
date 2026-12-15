@@ -30,6 +30,7 @@ export function monter(idNiveau, pieces, fils) {
   return sch;
 }
 
+const k4 = [0, 1, 2, 3], k8 = [0, 1, 2, 3, 4, 5, 6, 7];
 const S = {
   'nand-non': () => monter('nand-non', { n: 'nonet' }, ['e-A>n.A', 'e-A>n.B', 'n>s-S']),
   'nand-et': () => monter('nand-et', { a: 'nonet', b: 'nonet' }, ['e-A>a.A', 'e-B>a.B', 'a>b.A', 'a>b.B', 'b>s-S']),
@@ -90,8 +91,40 @@ const S = {
     'e-OP>so.A', 'add.Rs>mr.A', 'sub.Rs>mr.B', 'so.0>mr.C', 'so.1>n1.A', 'mr.S>k.A', 'n1>k.B', 'k>s-Rs']),
   acu: () => monter('acu', { reg: ['boite', 'REGISTRE-8'], u: ['boite', 'UAL'], m: ['boite', 'AIGUILLEUR-8'], z: ['boite', 'ZÉRO'] },
     ['reg.Q>u.A', 'e-N>u.B', 'e-OP>u.OP', 'u.S>m.A', 'e-N>m.B', 'e-P>m.C', 'm.S>reg.D', 'e-E>reg.C', 'reg.Q>s-ACC', 'reg.Q>z.A', 'z.Z>s-Z']),
+  // ---------- le bus et la mémoire vive (vague 3) ----------
+  robinet: () => monter('robinet', { r: ['regrouper', 8], et: ['boite', 'ET-8'] }, [...k8.map((i) => `e-P>r.${i}`), 'e-D>et.A', 'r>et.B', 'et.S>s-S']),
+  bus: () => monter('bus', { ra: ['boite', 'ROBINET-8'], rb: ['boite', 'ROBINET-8'], rc: ['boite', 'ROBINET-8'], o1: ['boite', 'OU-8'], o2: ['boite', 'OU-8'],
+    g1: 'et', g2: 'et', g3: 'et', u1: 'ou', u2: 'ou' },
+  ['e-A>ra.D', 'e-PA>ra.P', 'e-B>rb.D', 'e-PB>rb.P', 'e-C>rc.D', 'e-PC>rc.P', 'ra.S>o1.A', 'rb.S>o1.B', 'o1.S>o2.A', 'rc.S>o2.B', 'o2.S>s-BUS',
+    'e-PA>g1.A', 'e-PB>g1.B', 'e-PA>g2.A', 'e-PC>g2.B', 'e-PB>g3.A', 'e-PC>g3.B', 'g1>u1.A', 'g2>u1.B', 'u1>u2.A', 'g3>u2.B', 'u2>s-CONFLIT']),
+  case: () => monter('case', { reg: ['boite', 'REGISTRE-8'], rob: ['boite', 'ROBINET-8'] }, ['e-D>reg.D', 'e-E>reg.C', 'reg.Q>rob.D', 'e-L>rob.P', 'rob.S>s-S']),
+  ram4: () => monter('ram4', { so: ['separer', 2], dec: ['boite', 'DÉCODEUR'], ...Object.fromEntries(k4.map((i) => [`w${i}`, 'et'])), ...Object.fromEntries(k4.map((i) => [`c${i}`, ['boite', 'CASE']])),
+    o1: ['boite', 'OU-8'], o2: ['boite', 'OU-8'], o3: ['boite', 'OU-8'] },
+  ['e-AD>so.A', 'so.1>dec.X', 'so.0>dec.Y', ...k4.flatMap((i) => [`dec.S${i}>w${i}.A`, `e-E>w${i}.B`, `w${i}>c${i}.E`, `e-D>c${i}.D`, `dec.S${i}>c${i}.L`]),
+    'c0.S>o1.A', 'c1.S>o1.B', 'c2.S>o2.A', 'c3.S>o2.B', 'o1.S>o3.A', 'o2.S>o3.B', 'o3.S>s-S']),
+  ram: () => ramDe('ram', 4, 'RAM-4'),
+  ram64: () => ramDe('ram64', 6, 'RAM-16'),
+  ram256: () => ramDe('ram256', 8, 'RAM-64'),
+  // ---------- suivre un programme (vague 3) ----------
+  cp: () => monter('cp', { reg: ['boite', 'REGISTRE-4'], add: ['boite', 'ADD-4'], un: 'non', m1: ['boite', 'AIGUILLEUR-4'], m2: ['boite', 'AIGUILLEUR-4'], o1: 'ou', o2: 'ou' },
+    ['reg.Q>add.A', 'un>add.Re', 'add.S>m1.A', 'e-N>m1.B', 'e-S>m1.C', 'm1.S>m2.A', 'e-R>m2.C', 'm2.S>reg.D', 'e-A>o1.A', 'e-S>o1.B', 'o1>o2.A', 'e-R>o2.B', 'o2>reg.C', 'reg.Q>s-CP']),
+  ri: () => monter('ri', { reg: ['boite', 'REGISTRE-8'], sp: ['separer', 8], hi: ['regrouper', 4], lo: ['regrouper', 4] },
+    ['e-I>reg.D', 'e-C>reg.C', 'reg.Q>sp.A', ...k4.flatMap((i) => [`sp.${i}>lo.${i}`, `sp.${i + 4}>hi.${i}`]), 'hi>s-CODE', 'lo>s-ADR']),
 };
 export const SOLUTIONS = S;
+
+/**
+ * Une RAM de 2^ad cases faite de 4 mémoires de 2^(ad−2) : les petits fils de AD vont à toutes ; les 2 grands
+ * choisissent laquelle écrit (décodeur + ET avec E) et laquelle on lit (sélecteur à 4 voies).
+ */
+function ramDe(id, ad, sous) {
+  const p = ad - 2;
+  return monter(id, { sa: ['separer', ad], lo: ['regrouper', p], hi: ['regrouper', 2], dec: ['boite', 'DÉCODEUR'],
+    ...Object.fromEntries(k4.map((i) => [`w${i}`, 'et'])), ...Object.fromEntries(k4.map((i) => [`m${i}`, ['boite', sous]])), sel: ['boite', 'SÉLECTEUR'] },
+  ['e-AD>sa.A', ...Array.from({ length: p }, (_, i) => `sa.${i}>lo.${i}`), `sa.${p}>hi.0`, `sa.${p + 1}>hi.1`, `sa.${p + 1}>dec.X`, `sa.${p}>dec.Y`,
+    ...k4.flatMap((i) => [`dec.S${i}>w${i}.A`, `e-E>w${i}.B`, `lo>m${i}.AD`, `e-D>m${i}.D`, `w${i}>m${i}.E`]),
+    'm0.S>sel.A', 'm1.S>sel.B', 'm2.S>sel.C', 'm3.S>sel.D', 'hi>sel.OP', 'sel.S>s-S']);
+}
 
 /** ET-8 et OU-8 : 8 portes, une par rang de fil */
 function bitABit(id, porte) {
@@ -104,5 +137,5 @@ function bitABit(id, porte) {
 export function boiteUsine(idNiveau) {
   const n = trouverNiveau(idNiveau);
   if (!n.donne || !n.donne.boite || !S[idNiveau]) return null;
-  return definirBoite(n.donne.boite, S[idNiveau](), { icone: n.donne.icone, scellee: true, niveau: idNiveau });
+  return definirBoite(n.donne.boite, S[idNiveau](), { icone: n.donne.icone, scellee: true, niveau: idNiveau, ...(n.donne.modele ? { modele: n.donne.modele } : {}) });
 }

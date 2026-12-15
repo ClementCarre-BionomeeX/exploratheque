@@ -26,7 +26,7 @@ export function reserveDe(etat, nv, { toutesPortes = false } = {}) {
   const apres = new Set(ici < 0 ? [] : NIVEAUX.slice(ici).map((x) => x.id));
   const boites = Object.entries(etat.boites).filter(([nom, d]) => !(nv.donne && nv.donne.boite === nom) && d.niveau !== nv.id && !apres.has(d.niveau));
   for (const [, d] of boites) for (const w of Object.values(d.largeurs || {})) larges.push(w);
-  for (const w of [2, 4, 8]) if (larges.includes(w)) r.push(`separer${w}`, `regrouper${w}`);
+  for (const w of [2, 4, 6, 8]) if (larges.includes(w)) r.push(`separer${w}`, `regrouper${w}`);
   for (const [nom] of boites) r.push(`boite:${nom}`);
   return r;
 }
