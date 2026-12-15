@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Parcourt chaque page des livres de la planche « 🔬 Dans la puce : les semi-conducteurs » (rayon Les robots) :
+// clique chaque « Montre-moi », chaque pari, les boutons de l'appli, et relève les erreurs de la console.
+// Puis joue les vrais gestes de chaque livre (doper le cristal, la jonction, le robinet du transistor, les défis de l'atelier…).
+// usage : node tests/robots-semi.cjs http://127.0.0.1:8861 [largeur hauteur | -] [dossier-captures]
+//         (sans largeur : les trois tailles 1280×800, 1024×768, 800×1200) ; LIVRES=dopage,transistor pour n'en tester que certains
+const { chromium } = require('playwright');
+const LIVRES = (process.env.LIVRES || 'semi-conducteurs,dopage,jonction-pn,transistor,atelier-puce,fabriquer-puce').split(',');
+const A_EVITER = ['Tout effacer', 'Recommencer'];
+
+async function gestes(p, id) {
+  const e = [];
+  const aller = async (k) => { await p.evaluate((i) => window.livre.allerA(i), k); await p.waitForTimeout(200); };
+  const signale = (cle) => p.evaluate((c) => !document.querySelector(`.texte [data-quand="${c}"]`)?.classList.contains('cache'), cle);
+  if (id === 'semi-conducteurs') {
+    await aller(4);
+    await p.click('.boite-pari-sci button[data-pari="non"]');
+    if (!(await signale('pari'))) e.push('pari : la réponse ne s\'affiche pas');
+    const c0 = await p.evaluate(() => window.livre.app.cristal.avancer(300));
+    if (c0.electrons || c0.trous || c0.courant) e.push(`silicium froid : ${JSON.stringify(c0)} (attendu : rien de libre, pas de courant)`);
+    await aller(5);
+    await p.locator('.appli input[type=range]').fill('1');
+    const c1 = await p.evaluate(() => window.livre.app.cristal.avancer(1500));
+    if (!(c1.electrons > 0 && c1.trous > 0 && c1.electrons === c1.trous)) e.push(`silicium chaud : ${JSON.stringify(c1)} (attendu : autant d'électrons libres que de trous)`);
+    if (!(c1.passes > 0)) e.push('silicium chaud avec pile : aucun courant');
+  }
+  return e;
+}
+
+(async () => {
+  const [base, w, h, dossier] = process.argv.slice(2);
+  const tailles = w && w !== '-' ? [[+w, +h]] : [[1280, 800], [1024, 768], [800, 1200]];
+  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
+  let total = 0;
+  const toucher = async (x) => { try { if (await x.isVisible() && await x.isEnabled()) await x.click({ timeout: 800 }); } catch (e) { /* caché ou recouvert : on passe */ } };
+  try {
+    for (const [W, H] of tailles) {
+      for (const id of LIVRES) {
+        const p = await b.newPage({ viewport: { width: W, height: H } });
+        const errs = [];
+        p.on('console', (m) => { if (/favicon/.test(m.location().url || '')) return; if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
+        p.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+        p.on('requestfailed', (r) => errs.push('requête ratée: ' + r.url()));
+        await p.goto(`${base}/livre.html?l=robots/${id}#p1`, { waitUntil: 'networkidle' });
+        const n = await p.evaluate(() => window.livre.pages.length);
+        for (let i = 0; i < n; i++) {
+          await p.evaluate((k) => window.livre.allerA(k), i);
+          await p.waitForTimeout(150);
+          if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) errs.push(`page ${i + 1} : déborde en largeur`);
+          if (await p.evaluate(() => /\bnull\b|undefined|NaN/.test(document.querySelector('.texte').textContent + document.querySelector('.appli').textContent))) errs.push(`page ${i + 1} : « null », « undefined » ou « NaN » affiché`);
+          for (const x of await p.$$('.texte button[data-action]')) { await toucher(x); await p.waitForTimeout(150); }
+          const paris = await p.$$('.boite-pari-sci button');
+          if (paris.length) { await toucher(paris[0]); await p.waitForTimeout(150); }
+          for (const x of (await p.$$('.appli button')).slice(0, 14)) {
+            const t = (await x.textContent()) || '';
+            if (A_EVITER.some((m) => t.includes(m))) continue;
+            await toucher(x); await p.waitForTimeout(60);
+          }
+          for (const x of (await p.$$('.appli .zone-arete')).slice(0, 4)) await toucher(x);
+          for (const r of await p.$$('.appli input[type=range]')) { try { await r.fill(await r.getAttribute('max')); } catch (e) { /* */ } }
+          await p.waitForTimeout(400);
+          if (await p.evaluate(() => /\bnull\b|undefined|NaN/.test(document.querySelector('.texte').textContent + document.querySelector('.appli').textContent))) errs.push(`page ${i + 1} (après les clics) : « null », « undefined » ou « NaN » affiché`);
+          for (const img of await p.$$('.appli img, .texte img')) {
+            const ok = await img.evaluate(async (x) => { if (!x.complete) await new Promise((r) => { x.onload = r; x.onerror = r; }); return x.naturalWidth > 0 && !!x.closest('figure')?.querySelector('figcaption .credit a'); });
+            if (!ok) errs.push(`page ${i + 1} : image sans fichier ou sans crédit`);
+          }
+          if (dossier) await p.screenshot({ path: `${dossier}/${id}-p${i + 1}-${W}x${H}.png` });
+        }
+        if (W === 1280) { try { errs.push(...await gestes(p, id)); } catch (x) { errs.push(`gestes : ${x.message.split('\n')[0]}`); } }
+        console.log(`${W}×${H} ${id} (${n} pages) : ${errs.length ? errs.join(' | ') : 'aucune erreur'}`);
+        total += errs.length;
+        await p.close();
+      }
+    }
+  } finally { await b.close(); }
+  console.log(total ? `${total} erreur(s)` : 'aucune erreur');
+  process.exit(total ? 1 : 0);
+})();

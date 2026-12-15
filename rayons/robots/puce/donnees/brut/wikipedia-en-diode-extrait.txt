@@ -1,0 +1,25 @@
+Source : Wikipédia (en), « Diode », révision 1390568132 du 2026-12-10T01:09:08Z
+https://en.wikipedia.org/w/index.php?oldid=1390568132
+Licence : CC BY-SA 4.0 — extrait du wikitexte téléchargé le 2026-12-15
+
+{| class="wikitable"
+|+Forward threshold voltage for various semiconductor diodes
+!Diode Type
+!Forward threshold voltage
+|-
+|Silicon [[Schottky diode|Schottky]]
+|0.15 V to 0.45 V
+|-
+|Germanium [[p–n diode|p–n]]
+|0.25 V to 0.3 V
+|-
+|Silicon p–n
+|0.6 V to 0.7 [[volt|V]]
+|-
+|[[Infrared]] ([[Gallium arsenide|GaAs]]) p–n
+|~1.2 V
+|-
+|[[Light-emitting diode]]s (LEDs)
+|1.6 V (red) to 4 V (violet). {{Section link|Light-emitting diode physics|Materials}} has a complete list.
+|}
+This voltage may loosely be referred to simply as the diode's ''forward voltage drop'' or just ''voltage drop'', since a consequence of the steepness of the exponential is that a diode's voltage drop will not significantly exce

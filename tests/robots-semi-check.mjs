@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Vérifie la planche « 🔬 Dans la puce : les semi-conducteurs » (rayon Les robots) sans navigateur :
+//   1. chaque fait sourcé (citation dans son fichier brut, valeur dans la citation, bonne révision) ;
+//   2. les photos (Commons, 640 px au plus, créditées) ;
+//   3. la physique du banc d'essai de l'atelier (composant.js) contre des calculs faits à la main :
+//      résistance (loi d'Ohm), diode (loi de Shockley, sens passant / bloqué, seuil), transistor (Ic = β·Ib, plafond,
+//      base épaisse = rien), réglages du modèle dans les fourchettes sourcées ;
+//   4. la logique de l'atelier : ce que l'analyse reconnaît pour chaque empilement, et chaque défi réussi / raté ;
+//   5. chaque nombre écrit dans les textes des livres : sourcé (faits.js), calculé, ou expliqué ici.
+// usage : node tests/robots-semi-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PL = path.join(RACINE, 'rayons/robots/puce');
+const imp = (f) => import(pathToFileURL(path.join(RACINE, f)));
+const { F, REVISIONS } = await imp('rayons/robots/puce/faits.js');
+const K = await imp('rayons/robots/puce/composant.js');
+
+let n = 0; const erreurs = [];
+const vrai = (nom, c) => { n++; if (!c) erreurs.push(`${nom} : faux`); };
+const egal = (nom, a, b, e = 1e-9) => { n++; if (!(Math.abs(a - b) <= e)) erreurs.push(`${nom} : obtenu ${a}, attendu ${b}`); };
+const proche = (nom, a, b, rel = 0.01) => { n++; if (!(Math.abs(a - b) <= rel * Math.abs(b))) erreurs.push(`${nom} : obtenu ${a}, attendu ${b} à ${rel * 100} % près`); };
+const norm = (t) => t.replace(/[\s⁠]+/g, ' ').trim();
+
+// ---------- 1. Les faits ----------
+const brut = (f) => readFileSync(path.join(PL, 'donnees/brut', f), 'utf8');
+const nombresDe = (t) => (t.replace(/(\d),(\d{3})\b/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2').match(/\d+(?:\.\d+)?/g) || []).map(Number);
+for (const [cle, f] of Object.entries(F)) {
+  const texte = brut(f.src);
+  vrai(`fait ${cle} : citation dans ${f.src}`, norm(texte).includes(norm(f.cite)));
+  vrai(`fait ${cle} : adresse = révision du fichier`, texte.split('\n')[1].trim() === f.url && REVISIONS[f.src] === f.url);
+  const nb = nombresDe(f.cite);
+  for (const x of f.v === null ? [] : [].concat(f.v)) vrai(`fait ${cle} : ${x} dans la citation`, nb.includes(x));
+}
+for (const f of readdirSync(path.join(PL, 'donnees/brut'))) {
+  const t = brut(f);
+  vrai(`brut ${f} : en-tête source + révision + licence`, /^Source : Wikipédia .*révision \d+/.test(t) && /oldid=\d+/.test(t.split('\n')[1]) && /Licence : CC BY-SA/.test(t));
+}
+vrai('SOURCES.md cite chaque fichier brut', readdirSync(path.join(PL, 'donnees/brut')).every((f) => readFileSync(path.join(PL, 'donnees/SOURCES.md'), 'utf8').includes(f)));
+
+// ---------- 2. Les photos ----------
+const CREDITS = (await imp('rayons/robots/puce/images/credits.js')).default;
+const md = readFileSync(path.join(PL, 'images/CREDITS.md'), 'utf8');
+for (const [id, c] of Object.entries(CREDITS)) {
+  vrai(`photo ${id} : fichier présent`, existsSync(path.join(PL, 'images', c.fichier)));
+  vrai(`photo ${id} : page Commons`, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(c.page));
+  vrai(`photo ${id} : licence et auteur connus`, c.licence && c.auteur && c.auteur !== 'inconnu');
+  vrai(`photo ${id} : dans CREDITS.md`, md.includes(c.fichier));
+  const b = readFileSync(path.join(PL, 'images', c.fichier));
+  let i = 2, l = 0, h = 0;
+  while (i < b.length) { const m = b[i + 1], len = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xc3) { h = b.readUInt16BE(i + 5); l = b.readUInt16BE(i + 7); break; } i += 2 + len; }
+  vrai(`photo ${id} : au plus 640 px (${l}×${h})`, l > 0 && l <= 640 && h <= 640);
+}
+
+// ---------- 3. La physique du banc d'essai ----------
+const barre = (t) => t.split('');
+// réglages dans les fourchettes sourcées
+vrai('seuil du silicium dans 0,6–0,7 V', K.MATERIAUX.silicium.seuil >= F.seuilSilicium.v[0] && K.MATERIAUX.silicium.seuil <= F.seuilSilicium.v[1]);
+vrai('seuil de la LED rouge (GaAsP) dans 1,63–2,03 V', K.MATERIAUX.rouge.seuil >= F.ledRouge.v[0] && K.MATERIAUX.rouge.seuil <= F.ledRouge.v[1] && F.ledRouge.cite.includes('(GaAsP)'));
+vrai('seuil de la LED bleue (InGaN) dans 2,48–3,7 V', K.MATERIAUX.bleu.seuil >= F.ledBleue.v[0] && K.MATERIAUX.bleu.seuil <= F.ledBleue.v[1] && F.ledBleue.cite.includes('(InGaN)'));
+vrai('gain β = 100, comme la source', K.BETA === F.beta100.v);
+egal('rapport des mobilités = 1 000 / 450 arrondi', K.RAPPORT_MOBILITES, Math.round(F.mobiliteElectrons.v / F.mobiliteTrous.v));
+vrai('le silicium ne fait pas de lumière (gap indirect, sourcé), les deux autres oui', !K.MATERIAUX.silicium.lumiere && K.MATERIAUX.rouge.lumiere && K.MATERIAUX.bleu.lumiere && F.siIndirect.cite.includes('silicium'));
+// résistance : loi d'Ohm
+{
+  const A = K.analyser(barre('nnnnnnnnnn'));
+  vrai('10 cases N = une résistance', A.sorte === 'resistance' && A.dopage === 'n');
+  egal('10 cases N : R = 10 × R_N', A.Rserie, 10 * K.R_N);
+  egal('résistance N sous 2 V : I = 2 / 200', K.courant(A, 2), 2 / 200);
+  egal('résistance : même courant dans les deux sens', K.courant(A, -2), -K.courant(A, 2));
+  const P = K.analyser(barre('pppppppppp'));
+  egal('10 cases P : 2 fois plus de résistance', P.Rserie, 2 * A.Rserie);
+  vrai('la barre N laisse passer plus que la barre P', K.courant(A, 1) > K.courant(P, 1));
+  const V = K.analyser(barre('iiiiiiiiii'));
+  vrai('que du pur : presque un isolant (moins d\'un microampère sous 4,5 V)', V.sorte === 'vide' && Math.abs(K.courant(V, 4.5)) < 1e-6);
+  const NiN = K.analyser(barre('nnnninnnnn'));
+  vrai('une case pure au milieu d\'une barre N : toujours une résistance, mais énorme', NiN.sorte === 'resistance' && NiN.Rserie > 1e5);
+}
+// diode : Shockley
+{
+  const A = K.analyser(barre('pppppnnnnn'));
+  vrai('P puis N = une diode', A.sorte === 'diode' && A.anodeAGauche);
+  const R = 5 * K.R_P + 5 * K.R_N;
+  egal('diode : R série = 5 R_P + 5 R_N', A.Rserie, R);
+  // vérification à la main : la tension de la jonction vd et I = Is(e^(vd/VT) − 1) avec vd + R·I = V
+  for (const V of [0.3, 0.6, 1, 2, 4.5]) {
+    const I = K.courant(A, V);
+    const vd = V - R * I;
+    proche(`diode sous ${V} V : I = Is(e^(vd/VT) − 1)`, I, A.Is * Math.expm1(vd / K.VT), 1e-6);
+  }
+  proche('diode : 1 mA exactement au seuil, sans résistance', K.courantDiode(K.MATERIAUX.silicium.seuil, A.Is, 0), 1e-3, 1e-9);
+  vrai('diode à l\'envers sous 4,5 V : bloquée (moins d\'un milliardième de milliampère)', Math.abs(K.courant(A, -4.5)) < 1e-12);
+  vrai('diode dans le bon sens sous 4,5 V : plus de 10 mA', K.courant(A, 4.5) > 0.01);
+  vrai('diode sous 0,3 V : presque rien (moins d\'un millième de milliampère)', K.courant(A, 0.3) < 1e-6);
+  const B = K.analyser(barre('nnnnnppppp'));
+  vrai('N puis P = une diode retournée', B.sorte === 'diode' && !B.anodeAGauche && K.courant(B, -4.5) < -0.01 && Math.abs(K.courant(B, 4.5)) < 1e-12);
+  const L = K.analyser(barre('pppppnnnnn'), 'rouge');
+  vrai('P puis N en GaAsP = une LED', L.sorte === 'led');
+  vrai('LED rouge sous 1,5 V : éteinte (sous son seuil)', !K.brille(L, K.courant(L, 1.5)));
+  vrai('LED rouge sous 3 V : allumée', K.brille(L, K.courant(L, 3)));
+  vrai('LED rouge à l\'envers sous 4,5 V : éteinte', !K.brille(L, K.courant(L, -4.5)));
+  const Lb = K.analyser(barre('pppppnnnnn'), 'bleu');
+  vrai('LED bleue sous 3 V : éteinte ou presque (seuil 3 V + résistance)', !K.brille(Lb, K.courant(Lb, 3)));
+  vrai('LED bleue sous 4,5 V : allumée', K.brille(Lb, K.courant(Lb, 4.5)));
+  vrai('silicium P|N : jamais de lumière', !K.brille(A, K.courant(A, 4.5)));
+}
+// transistor
+{
+  const T = K.analyser(barre('nnnnpnnnnn'));
+  vrai('N P N avec base d\'une case : transistor NPN', T.sorte === 'npn' && T.beta === K.BETA);
+  egal('Ib = 0 : robinet fermé, Ic = 0', K.courantCollecteur(T, 0), 0);
+  egal('Ib = 50 µA : Ic = 100 × 50 µA = 5 mA', K.courantCollecteur(T, 50e-6), 5e-3);
+  const plafond = (K.PILE_TRANSISTOR - K.V_SAT - K.MATERIAUX.rouge.seuil) / K.R_CHARGE;
+  egal('Ib = 1 mA : Ic plafonné par la pile et la LED témoin', K.courantCollecteur(T, 1e-3), plafond);
+  vrai('le plafond vaut environ 11 mA', Math.abs(plafond - 0.0114) < 0.0005);
+  vrai('N PP N (base de 2 cases) : encore un transistor', K.analyser(barre('nnnppnnnnn')).sorte === 'npn');
+  const E = K.analyser(barre('nnnpppnnnn'));
+  vrai('N PPP N (base de 3 cases) : base trop épaisse, rien ne passe', E.sorte === 'transistor-rate' && K.courantCollecteur(E, 1e-3) === 0);
+  vrai('P N P : transistor PNP', K.analyser(barre('ppppnppppp')).sorte === 'pnp');
+  vrai('N P N P : quatre couches, pas calculé', K.analyser(barre('nnnpppnnpp')).sorte === 'quatre');
+  vrai('P pur N : diode PIN, pas calculée', K.analyser(barre('ppppinnnnn')).sorte === 'pin');
+  vrai('pur aux bouts + P|N : une diode quand même (le pur ajoute sa résistance)', K.analyser(barre('ipppnnnnni')).sorte === 'diode');
+}
+
+// ---------- 4. Les défis de l'atelier ----------
+{
+  const etat = (cases, materiau, essais = {}, base = {}) => ({ A: K.analyser(barre(cases), materiau), essais, base });
+  const D = Object.fromEntries(K.DEFIS.map((d) => [d.id, d.verifier]));
+  vrai('défi résistance : N partout, essayée dans les deux sens', D.resistance(etat('nnnnnnnnnn', 'silicium', { plus: 1, moins: 1 })));
+  vrai('défi résistance : pas réussi si essayée dans un seul sens', !D.resistance(etat('nnnnnnnnnn', 'silicium', { plus: 1 })));
+  vrai('défi résistance : pas réussi avec une diode', !D.resistance(etat('pppppnnnnn', 'silicium', { plus: 1, moins: 1 })));
+  vrai('défi meilleure : 10 cases N', D.meilleure(etat('nnnnnnnnnn', 'silicium', { plus: 1 })));
+  vrai('défi meilleure : pas 10 cases P', !D.meilleure(etat('pppppppppp', 'silicium', { plus: 1 })));
+  vrai('défi meilleure : pas avec une case pure', !D.meilleure(etat('nnnnnnnnni', 'silicium', { plus: 1 })));
+  vrai('défi diode : passe et bloque', D.diode(etat('pppppnnnnn', 'silicium', { passe: 1, bloque: 1 })));
+  vrai('défi diode : pas avec une résistance', !D.diode(etat('nnnnnnnnnn', 'silicium', { passe: 1, bloque: 1 })));
+  vrai('défi LED : GaAsP allumée', D.led(etat('pppppnnnnn', 'rouge', { lumiere: 1 })));
+  vrai('défi LED : pas en silicium', !D.led(etat('pppppnnnnn', 'silicium', { lumiere: 1 })));
+  vrai('défi LED : pas en bleu', !D.led(etat('pppppnnnnn', 'bleu', { lumiere: 1 })));
+  vrai('défi transistor : NPN, robinet fermé puis ouvert', D.transistor(etat('nnnnpnnnnn', 'silicium', {}, { ferme: 1, ouvert: 1 })));
+  vrai('défi transistor : pas un PNP', !D.transistor(etat('ppppnppppp', 'silicium', {}, { ferme: 1, ouvert: 1 })));
+  vrai('défi transistor : pas une base trop épaisse', !D.transistor(etat('nnnpppnnnn', 'silicium', {}, { ferme: 1, ouvert: 1 })));
+}
+
+// ---------- 5. Les nombres des textes ----------
+const sourcés = new Set(Object.values(F).flatMap((f) => (f.v === null ? [] : [].concat(f.v))));
+// nombres calculés ou expliqués, livre par livre (la raison est à côté)
+const EXPLIQUES = {
+  'semi-conducteurs': {
+    2: 'couche de Bohr (2, 8, 4) calculée par couches() ; « 2e élément » (sourcé : second most abundant)', 8: 'couches (2, 8, 4) ; 4 liaisons × 2 = 8 électrons', 4: '4 électrons dehors (sourcé : four are valence electrons) ; 4 voisins',
+    6: 'le carbone a 6 électrons (numéro 6 du tableau)', 32: 'le germanium est le numéro 32 du tableau', 7: 'le livre a 7 pages',
+  },
+};
+const LIVRES = Object.keys(EXPLIQUES);
+for (const id of LIVRES) {
+  const L = (await imp(`rayons/robots/livres/${id}.js`)).default;
+  L.pages.forEach((pg, k) => {
+    const html = typeof pg.texte === 'function' ? pg.texte({ lire: () => null, reussites: () => ({}) }, {}) : pg.texte;
+    const texte = html.replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/g, ' ');
+    for (const x of nombresDe(texte)) vrai(`${id} p${k + 1} : le nombre ${x} est sourcé, calculé ou expliqué`, sourcés.has(x) || x in EXPLIQUES[id]);
+  });
+}
+
+console.log(erreurs.length ? erreurs.join('\n') : '');
+console.log(`${n} vérifications, ${erreurs.length ? `${erreurs.length} erreur(s)` : 'aucune erreur'}`);
+process.exit(erreurs.length ? 1 : 0);
