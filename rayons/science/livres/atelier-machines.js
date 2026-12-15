@@ -60,6 +60,9 @@ export default {
   titre: 'L\'atelier des machines mystères',
   sousTitre: `${NB} machines, une infinité d'inventées, et les tiennes`,
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
+  // 💾 Mes projets (commun/projets.js) : un projet = les machines fabriquées + la séance du mode scientifique (carnet de
+  // laboratoire, versions du modèle). Les étoiles, records et machines du jour restent au joueur (sa progression).
+  projets: { atelier: 'science-machines', titre: '🛠 Atelier des machines mystères', icone: '🛠', cles: ['machines', 'labo'] },
 
   monter(zone, livre) {
     const app = monterAtelier(zone, livre);
@@ -73,6 +76,7 @@ export default {
     }
     // « …#sci=wason » (depuis « La machine mystère ») : la machine 2-4-6 en mode scientifique, sur sa page
     if (location.hash === '#sci=wason') {
+      if (livre.projets) livre.projets.exemple('La machine 2 – 4 – 6');
       app.choisirMode('science', { machine: machineWason() });
       const page = this.pages.findIndex((p) => p.id === 'science');
       history.replaceState(null, '', `${location.pathname}${location.search}#p${page + 1}`);
@@ -292,7 +296,7 @@ export default {
         quand: {
           solide(d, livre) { if (d.simple) { livre.reussir('defi-science'); livre.signaler('gagne-science'); } },
         },
-        actions: { wason(app) { app.choisirMode('science', { machine: machineWason() }); } },
+        actions: { wason(app, livre) { if (livre.projets) livre.projets.exemple('La machine 2 – 4 – 6'); app.choisirMode('science', { machine: machineWason() }); } },
       }),
     },
     {

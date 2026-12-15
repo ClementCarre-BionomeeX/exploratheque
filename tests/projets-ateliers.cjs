@@ -46,6 +46,36 @@ const ATELIERS = [
       await p.waitForTimeout(300);
     },
   },
+  {
+    id: 'machines', livre: 'science/atelier-machines', cle: 'science-machines',
+    pret: () => window.livre && window.livre.app && window.livre.app.labo,
+    fabriquer: async (p) => {
+      await p.evaluate(async () => {
+        const L = await import('./rayons/science/methode/labo.js');
+        const a = window.livre.app;
+        a.choisirMode('science', { machine: L.machineWason() });
+        for (const t of [[2, 4, 6], [1, 2, 3], [6, 4, 2], [10, 20, 30]]) a.labo.tester(t);
+      });
+      await p.waitForTimeout(300);
+    },
+    montre: (p) => p.evaluate(() => { const a = window.livre.app; if (a.mode !== 'science') a.choisirMode('science'); return `${a.labo.machine && a.labo.machine.id} : ${a.labo.essais.map((e) => e.t.join('-')).join(' ')}`; }),
+    changer: async (p) => { await p.click('.at-labo', { position: { x: 10, y: 10 } }); await p.evaluate(() => window.livre.app.labo.tester([3, 5, 7])); await p.waitForTimeout(300); },
+    exemple: async (p) => {
+      await p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => x.id === 'science')));
+      await p.click('.texte button[data-action="wason"]');
+      await p.waitForTimeout(300);
+    },
+  },
+  {
+    id: 'carnet', livre: 'science/carnet', cle: 'science-carnet',
+    pret: () => window.livre && window.livre.app && document.querySelector('.cn-barre'),
+    fabriquer: async (p) => {
+      await p.evaluate(() => { const a = window.livre.app; const e = a.creer('avion'); e.titre = 'Mes avions du mercredi'; a.sauverTout(); a.dessiner(); });
+      await p.waitForTimeout(300);
+    },
+    montre: (p) => p.evaluate(() => window.livre.app.liste.map((e) => e.titre).join(' | ')),
+    changer: async (p) => { await p.click('.cn-barre button:has-text("Nouvelle expérience")'); await p.waitForTimeout(500); },
+  },
 ];
 
 async function testerAtelier(b, A, { base, dossier, nouvellePage }) {

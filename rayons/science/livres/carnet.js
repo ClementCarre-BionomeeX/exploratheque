@@ -21,6 +21,8 @@ function etape(section, titre, texte, extra = {}) {
 export default {
   titre: 'Mon carnet d\'expériences',
   sousTitre: 'de la question à la conclusion, pour de vraies expériences',
+  // 💾 Mes projets (commun/projets.js) : un projet = tout un carnet (ses expériences)
+  projets: { atelier: 'science-carnet', titre: '📓 Mon carnet d\'expériences', icone: '📓', cles: ['experiences', 'courante'] },
 
   monter(zone, livre) { return monterCarnet(zone, livre); },
 
