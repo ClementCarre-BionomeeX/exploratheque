@@ -2,7 +2,7 @@
 // Service worker de L'Exploratheque : « le réseau d'abord ».
 // À chaque chargement, on redemande les fichiers au serveur (sans le cache de 10 minutes de GitHub Pages),
 // donc une correction mise en ligne se voit tout de suite. Sans Internet, on se sert de la copie gardée.
-const CACHE = 'exploratheque-v4'; // changer le numéro quand on veut que les appareils reprennent tout
+const CACHE = 'exploratheque-v5'; // changer le numéro quand on veut que les appareils reprennent tout
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   for (const nom of await caches.keys()) if (nom !== CACHE) await caches.delete(nom);
