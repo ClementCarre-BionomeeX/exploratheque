@@ -159,6 +159,32 @@ async function gestes(p, id, doigt) {
     await verifier(p, doigt);
     if (!(await reussi(p, 'clignotant'))) e.push(`clignotant : refusé (${(await p.textContent('.resultat-logique')).slice(0, 120)})`);
   }
+  if (id === 'memoire') {
+    await aller(0);
+    await fil(p, 'n|S|s', 'n|A|e', doigt);
+    if (!(await p.$('.appli .info-logique.alerte'))) e.push('NON rebouclée : pas d\'alerte « oscille »');
+    await aller(1);
+    for (const x of ['m', 'm']) await clic(`.appli [data-piece="${x}"]`);
+    if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('q') === 1))) e.push('RS toute prête : M puis relâcher, Q ne se souvient pas');
+    const niveaux = [
+      [2, 'rs', [['a', 'nonou', 220, 40], ['b', 'nonou', 220, 200]], ['e-E>a.A', 'b>a.B', 'e-M>b.A', 'a>b.B', 'a>s-Q']],
+      [3, 'verrou', [['nd', 'non', 110, 260], ['m', 'et', 200, 30], ['x', 'et', 200, 170], ['rs', 'boite:RS', 330, 210]], ['e-D>m.A', 'e-O>m.B', 'e-D>nd.A', 'nd>x.A', 'e-O>x.B', 'm>rs.M', 'x>rs.E', 'rs.Q>s-Q']],
+      [4, 'bascule-d', [['nh', 'non', 130, 260], ['v1', 'boite:VERROU', 250, 60], ['v2', 'boite:VERROU', 390, 240]], ['h>nh.A', 'e-D>v1.D', 'nh>v1.O', 'v1.Q>v2.D', 'h>v2.O', 'v2.Q>s-Q']],
+    ];
+    for (const [page, nv, pieces, fils] of niveaux) {
+      await aller(page);
+      await construire(p, pieces, fils, doigt);
+      await verifier(p, doigt);
+      if (!(await reussi(p, nv))) e.push(`${nv} : montage construit au geste refusé (${(await p.textContent('.resultat-logique')).slice(0, 160)})`);
+    }
+    // ouvrir une boîte : on descend dedans
+    await aller(4);
+    const v = await p.evaluate(() => window.livre.app.niveau.plan.schema.pieces.find((x) => x.type === 'boite').id);
+    await clic(`.appli [data-piece="${v}"]`);
+    await clic('.appli button:has-text("Ouvrir")');
+    if (!(await p.$('.fenetre-logique .plan-logique'))) e.push('🔍 Ouvrir un VERROU ne montre pas son montage');
+    await clic('.fenetre-logique button.principal');
+  }
   return e;
 }
 
