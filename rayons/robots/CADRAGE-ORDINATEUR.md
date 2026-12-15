@@ -81,3 +81,10 @@ Vague 5 (branche logique-programmer) : gros livre `programmer-processeur` (ateli
 Prolongements possibles (non demandés) : instructions libres 8 à 15 (ET, OU, charger une valeur…), une RAM-256 avec des instructions de deux octets, un processeur posé dans le plan libre qu'on programme (C-L47), un écran de 8 × 8 points.
 
 Lus : rayons/robots/circuits/{solveur,pieces,bac}.js, rayons/robots/catalogue.js, commun/profils.js, commun/synchro.js.
+
+## 10. Suite : « 🧭 Le processeur labyrinthe » (demande de Clément, 15/12)
+Idée : faire tourner les algorithmes de l'atelier labyrinthes sur le petit processeur, avec un périphérique « grille 5×5 à murs » (comme l'afficheur 7 segments).
+- **Étape A (en cours, branche cpu-labyrinthe)** : CPU v1 (16 cases, 1 octet) + périphérique labyrinthe sur les codes libres 8-15 (avancer, tourner, regarder, arrivé ?) → la souris RÉSOUT : couloir, L, main sur le mur sur tout labyrinthe parfait 5×5. Montre aussi honnêtement ce qui ne tient pas dans 16 cases.
+- **Étape B : CPU v2** (chaque ajout = un niveau du labo, puis une boîte) : instructions sur 2 octets (code + adresse 8 bits → 256 cases) ; registre X (adressage indexé, « pour chaque case ») ; « sauter si retenue » ; HASARD (dé) ; PILE avec EMPILER / DÉPILER, APPELER / RETOUR ; périphérique sur le bus à adresses réservées (40 murs intérieurs, marque par case, souris) avec CASSER MUR, LIRE MUR, MARQUER, LIRE MARQUE.
+- **Étape C : générer** en blocs (mêmes noms et couleurs que l'atelier labyrinthes) → code machine visible ; défis arbre binaire, sidewinder, Aldous-Broder, backtracker (pile) ; résultat vérifié parfait (lien « pourquoi ça garantit ») ; compteur d'instructions par algorithme (complexité expliquée simplement) ; bouton « Voir en code machine » dans l'atelier labyrinthes pour les programmes 5×5.
+- Tests : CPU en portes = CPU de référence à chaque tic ; labyrinthes vérifiés parfaits sur des centaines de tirages ; 3 tailles + doigt.
