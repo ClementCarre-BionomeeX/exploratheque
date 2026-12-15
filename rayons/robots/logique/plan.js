@@ -49,7 +49,8 @@ export function creerPlan(zone, o = {}) {
   const schema = o.schema ? copier(o.schema) : { pieces: [], fils: [] };
   const quand = o.quand || (() => {});
   const lecture = !!o.lectureSeule;
-  let sim = null, choix = null, filEnCours = null, brocheChoisie = null, oscille = null, marche = null;
+  let sim = null, choix = null, brocheChoisie = null, oscille = null, marche = null;
+  let plusieurs = false; // outil « ⬚ Choisir plusieurs » (comme le labo des circuits) : choix = { pieces: Set }
   let n = schema.pieces.reduce((m, p) => Math.max(m, +(/\d+$/.exec(p.id) || [0])[0]), 0);
 
   // ---------- la boîte du plan ----------
@@ -62,8 +63,9 @@ export function creerPlan(zone, o = {}) {
   const reserve = el('div', { class: 'reserve-logique' });
   const bEnlever = el('button', { class: 'petit', disabled: true, onclick: () => enleverChoix() }, '🗑️ Enlever');
   const bOuvrir = el('button', { class: 'petit', disabled: true, onclick: () => ouvrirChoix() }, '🔍 Ouvrir');
+  const bPlusieurs = el('button', { class: 'petit', 'data-plusieurs': '1', onclick: () => { plusieurs = !plusieurs; choix = plusieurs ? { pieces: new Set() } : null; dessiner(); if (plusieurs) dire('Touche des pièces, ou glisse sur un endroit vide pour en entourer plusieurs ; puis glisse-les ensemble, ou 🗑️.', ''); } }, '⬚ Choisir plusieurs');
   const bVider = el('button', { class: 'petit', onclick: () => vider() }, '🧹 Tout enlever');
-  const outils = el('div', { class: 'rangee outils-logique' }, lecture ? null : bEnlever, bOuvrir, lecture ? null : bVider);
+  const outils = el('div', { class: 'rangee outils-logique' }, lecture ? null : bEnlever, bOuvrir, lecture ? null : bPlusieurs, lecture ? null : bVider);
   // l'horloge
   const bTic = el('button', { class: 'petit', onclick: () => tic() }, '⏭️ Un tic');
   const bMarche = el('button', { class: 'petit', onclick: () => basculerMarche() }, '▶ Marche');
@@ -137,7 +139,7 @@ export function creerPlan(zone, o = {}) {
     for (const p of schema.pieces) {
       const g = gabarit(p, boites);
       const val = { sortie: sim ? sim.lire(p.id, 'S') : 0, entree: sim && p.type === 'lampe' ? sim.lampe(p.id) : 0 };
-      const gp = S('g', { class: `piece-logique piece-${p.type}${p.fixe ? ' fixe' : ''}${choix && choix.piece === p.id ? ' choisie' : ''}`, 'data-piece': p.id, transform: `translate(${p.x},${p.y})` });
+      const gp = S('g', { class: `piece-logique piece-${p.type}${p.fixe ? ' fixe' : ''}${choix && (choix.piece === p.id || (choix.pieces && choix.pieces.has(p.id))) ? ' choisie' : ''}`, 'data-piece': p.id, transform: `translate(${p.x},${p.y})` });
       gp.innerHTML = `<rect class="zone-piece" x="-4" y="-4" width="${g.w + 8}" height="${g.h + 8}" rx="10"/>${corps(p, boites, val)}`;
       for (const [liste, sens] of [[g.entrees, 'e'], [g.sorties, 's']]) {
         for (const b of liste) {
@@ -156,7 +158,10 @@ export function creerPlan(zone, o = {}) {
   function lireEntree(id, br) { return sim ? sim.lire(id, br) : 0; }
   function majOutils() {
     const p = choix && choix.piece ? piece(choix.piece) : null;
-    bEnlever.disabled = lecture || !choix || (p && p.fixe);
+    const nb = choix && choix.pieces ? [...choix.pieces].filter((id) => !(piece(id) || {}).fixe).length : 0;
+    bEnlever.disabled = lecture || !choix || (p && p.fixe) || (choix.pieces && !nb);
+    bEnlever.textContent = choix && choix.pieces ? `🗑️ Enlever les ${nb}` : '🗑️ Enlever';
+    bPlusieurs.setAttribute('aria-pressed', String(plusieurs));
     bOuvrir.disabled = !p || !(p.type === 'boite' || PORTES[p.type]);
     const aHorloge = schema.pieces.some((x) => x.type === 'horloge');
     barreHorloge.classList.toggle('cache', !aHorloge);
@@ -241,6 +246,12 @@ export function creerPlan(zone, o = {}) {
   }
   function enleverChoix() {
     if (!choix) return;
+    if (choix.pieces) {
+      const ids = new Set([...choix.pieces].filter((id) => !(piece(id) || {}).fixe));
+      schema.pieces = schema.pieces.filter((x) => !ids.has(x.id));
+      schema.fils = schema.fils.filter((f) => !ids.has(f.de[0]) && !ids.has(f.vers[0]));
+      choix = null; recompiler(); quand('enleve', { n: ids.size }); return;
+    }
     if (choix.fil !== undefined) { schema.fils.splice(choix.fil, 1); choix = null; recompiler(); quand('enleve', { fil: true }); } else enlever(choix.piece);
   }
   function ouvrirChoix() { const p = choix && piece(choix.piece); if (p) quand('ouvrir', p); }
@@ -309,6 +320,7 @@ export function creerPlan(zone, o = {}) {
   function glisser(debut) {
     if (lecture) return null;
     const c = cibleDe(debut.cible, debut.svg0);
+    if (plusieurs) return glisserPlusieurs(c, debut);
     if (c.type === 'piece') {
       const p = piece(c.id);
       if (!p || p.fixe) return null;
@@ -331,9 +343,37 @@ export function creerPlan(zone, o = {}) {
     }
     return null;
   }
+  /** Avec « ⬚ Choisir plusieurs » : glisser une pièce choisie = déplacer tout le groupe ; glisser le fond = entourer */
+  function glisserPlusieurs(c, debut) {
+    if (!choix || !choix.pieces) choix = { pieces: new Set() };
+    if (c.type === 'piece') {
+      if (!choix.pieces.has(c.id)) { choix.pieces = new Set([c.id]); }
+      const groupe = [...choix.pieces].map(piece).filter((x) => x && !x.fixe);
+      const depart = groupe.map((x) => [x.x, x.y]);
+      return {
+        bouger(e, [mx, my]) { const dx = caler(mx - debut.svg0[0]), dy = caler(my - debut.svg0[1]); groupe.forEach((x, k) => { x.x = depart[k][0] + dx; x.y = depart[k][1] + dy; }); dessiner(); },
+        finir() { quand('bouge', { n: groupe.length }); },
+      };
+    }
+    const rect = S('rect', { class: 'rect-choix' });
+    coucheFil.append(rect);
+    let fin = null;
+    return {
+      bouger(e, [mx, my]) { const [ox, oy] = debut.svg0; fin = [mx, my]; for (const [k, v] of Object.entries({ x: Math.min(mx, ox), y: Math.min(my, oy), width: Math.abs(mx - ox), height: Math.abs(my - oy) })) rect.setAttribute(k, v); },
+      finir(e, annule) {
+        rect.remove();
+        if (annule || !fin) return;
+        const [x0, x1] = [Math.min(debut.svg0[0], fin[0]), Math.max(debut.svg0[0], fin[0])], [y0, y1] = [Math.min(debut.svg0[1], fin[1]), Math.max(debut.svg0[1], fin[1])];
+        if (!debut.shift) choix.pieces = new Set();
+        for (const p of schema.pieces) { const g = gabarit(p, boites); const cx = p.x + g.w / 2, cy = p.y + g.h / 2; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) choix.pieces.add(p.id); }
+        dessiner();
+      },
+    };
+  }
   /** Un toucher sans glissé */
   function toucher(e, debut) {
     const c = cibleDe(debut.cible, debut.svg0);
+    if (plusieurs && c.type === 'piece') { if (!choix || !choix.pieces) choix = { pieces: new Set() }; if (choix.pieces.has(c.id)) choix.pieces.delete(c.id); else choix.pieces.add(c.id); dessiner(); return; }
     if (c.type === 'broche' && !lecture) {
       if (brocheChoisie && brocheChoisie !== c.cle) { const a = brocheChoisie; brocheChoisie = null; if (!relier(a, c.cle)) dessiner(); }
       else { brocheChoisie = brocheChoisie === c.cle ? null : c.cle; dessiner(); if (brocheChoisie) dire('Broche choisie : touche maintenant l\'autre bout du fil.', ''); }
@@ -359,6 +399,8 @@ export function creerPlan(zone, o = {}) {
     basculer(id, v) { const p = piece(id); if (!p) return; if (v === undefined) toucherPiece(p); else { p.v = v; sim.regler(id, v); calmer(); quand('bascule', p); } },
     horloge(v) { const hs = schema.pieces.filter((p) => p.type === 'horloge'); if (hs.length && (hs[0].v || 0) !== v) tic(); },
     choisir(c) { choix = c; dessiner(); },
+    plusieurs(v = true) { plusieurs = v; choix = v ? { pieces: new Set() } : null; dessiner(); },
+    get choix() { return choix && choix.pieces ? [...choix.pieces] : choix; },
     /** Coordonnées écran d'une broche (pour les tests de gestes) */
     ecranBroche(id, br, sens) { const p = piece(id); const pp = brochePos(p, br, sens); const m = svg.getScreenCTM(); const pt = svg.createSVGPoint(); pt.x = pp[0]; pt.y = pp[1]; const q = pt.matrixTransform(m); return [q.x, q.y]; },
     ecranPiece(id) { const p = piece(id); const g = gabarit(p, boites); const m = svg.getScreenCTM(); const pt = svg.createSVGPoint(); pt.x = p.x + g.w / 2; pt.y = p.y + g.h / 2; const q = pt.matrixTransform(m); return [q.x, q.y]; },

@@ -224,6 +224,56 @@ async function gestes(p, id, doigt) {
     const n = await p.evaluate(() => { const pl = window.livre.app.niveau.plan; const a = pl.sim.lampe('s-N'); pl.tic(); pl.tic(); return (pl.sim.lampe('s-N') - a + 16) % 16; });
     if (n !== 1) e.push(`compteur : un tic-tac devrait avancer de 1 (${n})`);
   }
+  if (id === 'labo-logique') {
+    await aller(0);
+    await clic('.appli [data-niveau="nand-non"]');
+    if (!/🔒/.test(await p.textContent('.appli'))) e.push('arbre : un niveau fermé ne dit pas ce qui manque');
+    // le livre-pont a été joué : NON-ET est débloquée
+    await p.evaluate(async () => { const B = await import('./rayons/robots/logique/bibliotheque.js'); const e = B.charger(); for (const id of ['t-non', 't-et']) B.reussirDans(e, B.niveau(id)); B.sauver(e); });
+    await aller(1); await aller(0);
+    await clic('.appli [data-niveau="nand-non"]');
+    await construire(p, [['n', 'nonet', 250, 70]], ['e-A>n.A', 'e-A>n.B', 'n>s-S'], doigt);
+    await verifier(p, doigt);
+    if (!(await p.evaluate(async () => { const B = await import('./rayons/robots/logique/bibliotheque.js'); return B.reussi(B.charger(), 'nand-non'); }))) e.push('arbre : NON en NON-ET construit au geste, pas réussi');
+    await clic('.appli [data-retour]');
+    if (!(await p.$('.appli .noeud-logique.reussi[data-niveau="nand-non"]'))) e.push('arbre : le niveau réussi n\'est pas vert');
+    if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="nand-et"]'))) e.push('arbre : réussir NON en NON-ET n\'ouvre pas le suivant');
+    // le plan libre : un interrupteur, une NON, une lampe → 🎁 Mettre en boîte
+    await aller(1);
+    await p.evaluate(() => window.livre.app.plan.vider());
+    await construire(p, [['i', 'interrupteur', 60, 60], ['n', 'non', 220, 60], ['l', 'lampe', 380, 60]], ['i>n.A', 'n>l.A'], doigt);
+    const champ = p.locator('.appli input.nom-boite');
+    await champ.fill('inverse');
+    await clic('.appli [data-mettre-en-boite]');
+    const lib = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.logique.v1')).boites);
+    if (!lib.INVERSE || lib.INVERSE.entrees.join() !== 'A' || lib.INVERSE.sorties.join() !== 'S') e.push('plan libre : la boîte INVERSE n\'est pas rangée avec A → S');
+    // ⬚ Choisir plusieurs : entourer les trois pièces en glissant sur le fond, puis 🗑️
+    await clic('.appli [data-plusieurs]');
+    {
+      const [x1, y1] = await p.evaluate(`${PLAN}.camera.versEcran(470, 150)`), [x2, y2] = await p.evaluate(`${PLAN}.camera.versEcran(0, 0)`);
+      await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move(x2, y2, { steps: 8 }); await p.mouse.up();
+      await p.waitForTimeout(100);
+      const n = await p.evaluate(`${PLAN}.choix.length`);
+      if (n !== 3) e.push(`choisir plusieurs : le rectangle prend ${n} pièce(s) au lieu de 3`);
+      await clic('.appli button:has-text("Enlever les")');
+      if (await p.evaluate(`${PLAN}.schema.pieces.length`)) e.push('choisir plusieurs : 🗑️ n\'enlève pas tout');
+    }
+    await aller(2);
+    await clic('.appli [data-ouvrir-boite="INVERSE"]');
+    if (!(await p.$('.fenetre-logique .plan-logique'))) e.push('mes boîtes : 🔍 Ouvrir ne montre pas le montage');
+    await clic('.fenetre-logique button.principal');
+    // le mode libre débloque tout, avec des boîtes d'usine scellées
+    await aller(3);
+    await clic('.appli [data-libre]');
+    const etat = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.logique.v1')));
+    if (!etat.libre || !etat.boites.COMPTEUR || !etat.boites.COMPTEUR.scellee) e.push('mode libre : pas de boîtes d\'usine scellées');
+    await aller(0);
+    if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="registre8"]'))) e.push('mode libre : le registre de 8 bits n\'est pas ouvert');
+    await aller(2);
+    await clic('.appli [data-ouvrir-boite="COMPTEUR"]');
+    if (!/scellée/.test(await p.textContent('.fenetre-logique'))) e.push('boîte d\'usine : s\'ouvre au lieu d\'être scellée');
+    await clic('.fenetre-logique button.principal');
+  }
   return e;
 }
 

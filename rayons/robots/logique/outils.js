@@ -71,7 +71,10 @@ export function niveauDansLivre(app, livre, id, { hauteur = 'min(50vh, 460px)' }
 export function planAvecChrono(app, schema, { signaux, hauteur = 'min(36vh, 320px)', reserve, quand, lectureSeule = false } = {}) {
   const zonePlan = el('div'), zoneChrono = el('div');
   app.corps.append(zonePlan, zoneChrono);
-  const chrono = creerChrono(zoneChrono, { signaux });
+  // signaux peut être une fonction (plan libre) : le chronogramme est refait quand le montage change
+  const lesSignaux = () => (typeof signaux === 'function' ? signaux() : signaux);
+  let chrono = null;
+  const refaire = () => { zoneChrono.replaceChildren(); chrono = creerChrono(zoneChrono, { signaux: lesSignaux() }); app.chrono = chrono; };
   const instant = () => {
     const v = {};
     for (const p of app.plan.schema.pieces) {
@@ -81,12 +84,13 @@ export function planAvecChrono(app, schema, { signaux, hauteur = 'min(36vh, 320p
     }
     return v;
   };
-  app.plan = creerPlan(zonePlan, { schema, hauteur, reserve, lectureSeule, quand: (ev, d) => {
+  app.plan = null;
+  app.plan = creerPlan(zonePlan, { schema, hauteur, reserve, lectureSeule, agrandir: undefined, quand: (ev, d) => {
     if (app.plan && (ev === 'tic' || ev === 'bascule')) chrono.ajouter(instant(), ev === 'tic' ? (d.H ? '⏫' : '⏬') : '');
-    if (app.plan && ev === 'change') { chrono.effacer(); chrono.ajouter(instant()); }
+    if (app.plan && ev === 'change') { if (typeof signaux === 'function') refaire(); else chrono.effacer(); chrono.ajouter(instant()); }
     if (quand) quand(ev, d);
   } });
+  refaire();
   chrono.ajouter(instant());
-  app.chrono = chrono;
   return app.plan;
 }

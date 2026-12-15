@@ -42,7 +42,7 @@ export default {
       { id: 'horloge', titre: 'L\'horloge et le chronogramme', couleur: '#3d3f80' },
       { id: 'memoire', titre: 'La mémoire : des portes qui se tiennent la main', couleur: '#363775' },
       { id: 'registres', titre: 'Registres et compteur', couleur: '#30316a' },
-      { id: 'labo-logique', titre: 'Le labo de logique', couleur: '#252a5c', gros: true, icone: '🧠', bientot: true },
+      { id: 'labo-logique', titre: 'Le labo de logique', couleur: '#252a5c', gros: true, icone: '🧠' },
     ] },
     { titre: '🛠️ À fabriquer pour de vrai', livres: [
       { id: 'securite', titre: 'Avant de bricoler : la sécurité', couleur: '#a03a2a', icone: '⚠️' },
