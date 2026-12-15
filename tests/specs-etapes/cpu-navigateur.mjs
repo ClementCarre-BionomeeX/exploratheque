@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Étapes des specs CPU jouées dans Chrome : le livre « Le processeur » (tic par tic) et les ateliers
+// « Programmer mon processeur » / « Ma souris a un processeur » (specs/cpu/04, 05, 06).
+import { Given, When, Then } from '@cucumber/cucumber';
+import { imp, verifier, egal, contient, net } from './monde.mjs';
+
+const { BLOCS } = await imp('rayons/robots/logique/blocs-processeur.js');
+const { L } = await imp('rayons/robots/logique/assembleur.js');
+const { SOLUTIONS_BLOCS, SOLUTIONS_SOURIS } = await imp('tests/robots-programmes-blocs.mjs');
+
+const APP = 'window.livre.app';
+/** Le texte d'un bloc de la réserve (« 📥 charger la case ») → son type */
+const TEXTE_BLOC = Object.fromEntries(BLOCS.map((b) => [net(b.message0.replace(/%\d/g, '')), b.type]));
+const typeDe = (t) => { const x = TEXTE_BLOC[net(t)]; if (!x) throw new Error(`pas de bloc « ${t} » (${Object.keys(TEXTE_BLOC).join(' | ')})`); return x; };
+
+/** Une ligne de programme écrite comme sur le bloc → une ligne de l'assembleur */
+function ligne(t) {
+  t = net(t);
+  let m;
+  if ((m = t.match(/^📥 charger la case (\d+)$/))) return L.charger(+m[1]);
+  if ((m = t.match(/^📤 ranger dans la case (\d+)$/))) return L.ranger(+m[1]);
+  if ((m = t.match(/^➕ ajouter la case (\d+)$/))) return L.ajouter(+m[1]);
+  if ((m = t.match(/^➖ enlever la case (\d+)$/))) return L.enlever(+m[1]);
+  if ((m = t.match(/^📍 étiquette (.+)$/))) return L.etiquette(m[1]);
+  if ((m = t.match(/^↪️ aller à (.+)$/))) return L.aller(m[1]);
+  if ((m = t.match(/^❓ si zéro, aller à (.+)$/))) return L.siZero(m[1]);
+  if (t === '📺 afficher') return L.afficher();
+  if (t === '⏹️ stop') return L.stop();
+  if ((m = t.match(/^🔢 donnée (\d+) → case (\d+)$/))) return L.donnee(+m[1], +m[2]);
+  if (t === '🐭 avancer d\'une case') return L.avancer();
+  if (t === '↺ tourner à gauche') return L.gauche();
+  if (t === '↻ tourner à droite') return L.droite();
+  if ((m = t.match(/^👀 regarder (devant|à droite|à gauche) → ACC$/))) return L.regarder({ devant: 0, 'à droite': 1, 'à gauche': 2 }[m[1]]);
+  if (t === '🧀 suis-je sur le fromage ? → ACC') return L.fromage();
+  throw new Error(`bloc inconnu : « ${t} »`);
+}
+
+// ---------------- La bibliothèque du labo, préparée avant d'ouvrir le livre ----------------
+Given('une bibliothèque du labo toute neuve', function () { this.v.arbre = 'neuf'; });
+Given("une bibliothèque du labo où tout l'arbre est réussi avec les montages de référence", function () { this.v.arbre = 'complet'; });
+
+Given(/^le livre « (.+) » ouvert à la page « (.+) »$/, async function (chemin, titre) {
+  const p = await this.ouvrirLivre(chemin);
+  if (this.v.arbre === 'complet') {
+    await p.evaluate(async () => {
+      const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js');
+      const { NIVEAUX } = await import('./rayons/robots/logique/niveaux.js');
+      const B = await import('./rayons/robots/logique/bibliotheque.js');
+      const etat = B.charger();
+      for (const n of NIVEAUX) if (!n.bientot) B.reussirDans(etat, n, SOLUTIONS[n.id] ? SOLUTIONS[n.id]() : undefined);
+      B.sauver(etat);
+    });
+    await p.reload({ waitUntil: 'networkidle' });
+    await p.waitForFunction(() => window.livre && window.livre.app);
+  }
+  await this.allerPage(titre);
+});
+
+// ---------------- Les boutons ----------------
+async function bouton(monde, texte) {
+  const p = await monde.p();
+  const b = p.locator('.appli button:visible, .texte button:visible', { hasText: texte }).first();
+  if (!(await b.count())) throw new Error(`pas de bouton visible « ${texte} »`);
+  await b.scrollIntoViewIfNeeded();
+  await b.click();
+  await p.waitForTimeout(120);
+}
+When(/^je touche le bouton « (.+) »$/, async function (t) { await bouton(this, t); });
+When(/^je touche (\d+) fois le bouton « (.+) »$/, async function (n, t) { for (let k = 0; k < +n; k++) await bouton(this, t); });
+When(/^je choisis la vitesse « (.+) »$/, async function (t) {
+  const p = await this.p();
+  await p.selectOption('.appli [data-vitesse]', { label: t });
+});
+
+// ---------------- Le processeur tic par tic ----------------
+const VUE = `(${APP}.cpu || ${APP}.vue)`;
+Then(/^le processeur est au temps « (.+) » de l'instruction (.+)$/, async function (temps, t) {
+  const p = await this.p();
+  const e = await p.evaluate(`(() => { const e = ${VUE}.etat; return { phase: e.phase, code: e.code, adr: e.adr }; })()`);
+  const I = await imp('rayons/robots/logique/instructions.js');
+  const E = await imp('rayons/robots/logique/emulateur.js');
+  egal({ temps: E.PHASES[e.phase], instruction: `${I.INSTRUCTIONS[e.code].nom} ${e.adr}` }, { temps, instruction: t });
+});
+Then(/^la RAM parle sur le bus : le bus porte (\d+)$/, async function (n) {
+  const p = await this.p();
+  const e = await p.evaluate(`(() => { const e = ${VUE}.etat; return { PR: e.signaux.PR, bus: e.bus }; })()`);
+  egal(e, { PR: 1, bus: +n });
+});
+Then(/^le processeur est arrêté et l'écran a affiché ([\d, ]+)$/, async function (t) {
+  const p = await this.p();
+  const e = await p.evaluate(`({ arret: ${VUE}.etat.arret, affiches: ${VUE}.ordi.affiches })`);
+  egal(e, { arret: true, affiches: t.split(/,\s*/).map(Number) });
+});
+Then(/^le processeur finit par s'arrêter et l'écran a affiché ([\d, ]+)$/, async function (t) {
+  const p = await this.p();
+  await p.waitForFunction(`${VUE}.etat && ${VUE}.etat.arret`, null, { timeout: 60000 });
+  egal(await p.evaluate(`${VUE}.ordi.affiches`), t.split(/,\s*/).map(Number), 'l\'écran');
+});
+Then(/^le chronogramme a au moins (\d+) colonnes, une par tic$/, async function (n) {
+  const p = await this.p();
+  const k = await p.locator('.appli .chrono-logique .colonne-chrono').count();
+  verifier(k >= +n, `${k} colonnes seulement`);
+});
+Then("c'est le processeur de l'usine qui tourne", async function () { verifier(await (await this.p()).evaluate(`${VUE}.usine`), 'ce n\'est pas le processeur de l\'usine'); });
+Then("ce n'est pas le processeur de l'usine qui tourne", async function () { verifier(!(await (await this.p()).evaluate(`${VUE}.usine`)), 'c\'est le processeur de l\'usine'); });
+
+// ---------------- L'atelier : blocs et mémoire ----------------
+Then(/^le compteur dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli .ap-compteur'), t, 'le compteur'); });
+
+/** Toucher un bloc de la réserve (comme au doigt : on fait défiler la réserve jusqu'à lui) */
+async function toucherReserve(monde, type) {
+  const p = await monde.p();
+  await p.evaluate(() => document.querySelector('.appli .ap-blocs').scrollIntoView({ block: 'start' }));
+  const avant = await p.evaluate(`${APP}.ws.getAllBlocks(false).length`);
+  for (let essai = 0; essai < 30; essai++) {
+    const r = await p.evaluate(`(() => { const f = ${APP}.ws.getFlyout(); const b = f.getWorkspace().getTopBlocks(false).find((x) => x.type === ${JSON.stringify(type)});
+      if (!b) return null; const z = b.getSvgRoot().getBoundingClientRect(); const s = document.querySelector('.appli .ap-blocs .ab-scene').getBoundingClientRect();
+      return { x: z.left + 10, y: z.top + Math.min(z.height / 2, 18), haut: Math.max(0, s.top), bas: Math.min(innerHeight, s.bottom) }; })()`);
+    if (!r) throw new Error(`réserve : pas de bloc ${type}`);
+    if (r.y < r.haut + 4 || r.y > r.bas - 30) {
+      await p.mouse.move(r.x + 30, (r.haut + r.bas) / 2);
+      await p.mouse.wheel(0, r.y > r.bas - 30 ? Math.min(400, r.y - r.bas + 120) : -Math.min(400, r.haut - r.y + 120));
+      await p.waitForTimeout(150);
+      continue;
+    }
+    await p.mouse.click(r.x, r.y);
+    await p.waitForTimeout(200);
+    if (await p.evaluate(`${APP}.ws.getAllBlocks(false).length`) > avant) return;
+  }
+  throw new Error(`toucher ${type} dans la réserve ne pose rien`);
+}
+When(/^je touche le bloc « (.+) » dans la réserve$/, async function (t) { await toucherReserve(this, typeDe(t)); });
+When(/^je règle la case de ce bloc sur (\d+)$/, async function (n) {
+  // le vrai geste : toucher le menu ▾ de la case, puis choisir le nombre
+  const p = await this.p();
+  // (le menu peut dépasser à droite de l'espace des blocs : on fait glisser le fond, comme au doigt, pour le voir)
+  const r = await p.evaluate(`(() => { const ws = ${APP}.ws; const f = ws.ab.selection.getField('CASE'); const sc = document.querySelector('.appli .ap-blocs .ab-scene').getBoundingClientRect();
+    let z = f.getSvgRoot().getBoundingClientRect(); const dx = z.right > sc.right - 24 ? sc.right - 40 - z.right : 0;
+    if (dx) { ws.scroll(ws.scrollX + dx, ws.scrollY); z = f.getSvgRoot().getBoundingClientRect(); } return { x: z.left + z.width / 2, y: z.top + z.height / 2 }; })()`);
+  await p.mouse.click(r.x, r.y);
+  const item = p.locator('.blocklyDropDownDiv .blocklyMenuItem', { hasText: new RegExp(`^${n}$`) }).first();
+  await item.waitFor({ state: 'visible', timeout: 5000 });
+  await item.click();
+  await p.waitForTimeout(500);
+});
+const ligneCase = async (monde, k) => (await monde.p()).evaluate((k) => {
+  const tr = document.querySelector(`.appli .ap-ram tr[data-case="${k}"]`);
+  return tr ? [...tr.children].map((x) => x.textContent.replace(/\s+/g, ' ').trim()) : null;
+}, +k);
+Then(/^la case (\d+) de la mémoire contient l'octet ([01]{4} [01]{4}), c'est-à-dire « (.+) »$/, async function (k, octet, nom) {
+  const l = await ligneCase(this, k);
+  verifier(l, `pas de case ${k}`);
+  egal(l[1], octet, `l'octet de la case ${k}`);
+  contient(l[3], nom, `la case ${k}`);
+});
+Then(/^la case (\d+) de la mémoire contient le nombre (\d+)$/, async function (k, n) {
+  const l = await ligneCase(this, k);
+  egal([l[2], l[3].includes("🔢")], [String(n), true], `la case ${k}`);
+});
+Then(/^la case (\d+) de la mémoire est vide$/, async function (k) { contient((await ligneCase(this, k))[3], 'vide', `la case ${k}`); });
+When(/^je touche la case (\d+) dans le tableau de la mémoire$/, async function (k) {
+  const p = await this.p();
+  const tr = p.locator(`.appli .ap-ram tr[data-case="${k}"]`);
+  await tr.scrollIntoViewIfNeeded();
+  await tr.click();
+  await p.waitForTimeout(200);
+});
+Then(/^le bloc choisi est « (.+) »$/, async function (t) {
+  const p = await this.p();
+  const s = await p.evaluate(`(() => { const b = ${APP}.ws.ab.selection; return b ? { type: b.type, champs: Object.fromEntries(['CASE', 'ETIQ', 'VALEUR', 'COTE'].filter((c) => b.getField(c)).map((c) => [c, String(b.getFieldValue(c))])) } : null; })()`);
+  const l = ligne(t);
+  egal(s && { type: s.type, ETIQ: s.champs.ETIQ, CASE: s.champs.CASE && +s.champs.CASE }, { type: l.type, ETIQ: l.ETIQ, CASE: l.CASE }, 'le bloc choisi');
+});
+Then(/^la ligne de la case (\d+) est allumée$/, async function (k) { verifier(await (await this.p()).$(`.appli .ap-ram tr.liee[data-case="${k}"]`), `la case ${k} n'est pas allumée`); });
+Then(/^le lien dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli .ap-lien'), t, 'le lien'); });
+
+When(/^j'écris le programme en blocs :$/, async function (doc) {
+  const lignes = doc.split('\n').map((x) => x.trim()).filter(Boolean).map(ligne);
+  const p = await this.p();
+  await p.evaluate((l) => window.livre.app.charger(l), lignes);
+  await p.waitForTimeout(200);
+});
+When(/^j'écris un programme de (\d+) blocs « (.+) »$/, async function (n, t) {
+  const p = await this.p();
+  await p.evaluate((l) => window.livre.app.charger(l), Array.from({ length: +n }, () => ligne(t)));
+  await p.waitForTimeout(200);
+});
+When(/^je pose un bloc « (.+) » à côté, sans l'accrocher$/, async function (t) {
+  const p = await this.p();
+  await p.evaluate(`(() => { const ws = ${APP}.ws; const b = ws.newBlock(${JSON.stringify(typeDe(t))}); b.initSvg(); b.render(); b.moveBy(320, 260); })()`);
+  await p.waitForTimeout(300);
+});
+Then(/^sous la mémoire il est écrit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli .ap-erreurs'), t, 'sous la mémoire'); });
+
+When(/^j'écris la solution de référence du défi « (.+) »$/, async function (d) {
+  const p = await this.p();
+  await p.evaluate((l) => window.livre.app.charger(l), SOLUTIONS_BLOCS[d]);
+  await p.waitForTimeout(200);
+});
+When(/^j'écris la solution de référence du défi souris « (.+) »$/, async function (d) {
+  const p = await this.p();
+  await p.evaluate((l) => window.livre.app.charger(l), SOLUTIONS_SOURIS[d]);
+  await p.waitForTimeout(200);
+});
+Then(/^le verdict dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli .ap-verdict'), t, 'le verdict'); });
+Then(/^le défi « (.+) » est coché comme réussi$/, async function (d) {
+  verifier(await (await this.p()).evaluate((x) => `defi-${x}` in window.livre.reussites(), d), `le défi ${d} n'est pas coché`);
+});
+Then(/^le défi « (.+) » n'est pas coché$/, async function (d) {
+  verifier(!(await (await this.p()).evaluate((x) => `defi-${x}` in window.livre.reussites(), d)), `le défi ${d} est coché`);
+});
+Then(/^(\d+) indices? (?:est|sont) montrés?$/, async function (n) { egal(await (await this.p()).locator('.appli .ap-indices li').count(), +n, 'les indices'); });
+Then(/^le bouton des indices dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli [data-indice]'), t, 'le bouton des indices'); });
+When("je touche les indices jusqu'au dernier", async function () {
+  const p = await this.p();
+  for (let k = 0; k < 10 && !/Plus d'indice/.test(await p.textContent('.appli [data-indice]')); k++) { await p.click('.appli [data-indice]'); await p.waitForTimeout(80); }
+});
+Then(/^le petit écran montre (\d+)$/, async function (n) { contient(await (await this.p()).textContent('.appli .petit-ecran'), `> ${n}`, 'le petit écran'); });
+Then(/^les LED allumées forment (\d+) en binaire : ([01]{4}) ([01]{4})$/, async function (n, h, b) {
+  const leds = await (await this.p()).$$eval('.appli .led-sortie', (l) => l.map((x) => (x.classList.contains('un') ? '1' : '0')).join(''));
+  egal(leds, h + b, 'les 8 LED');
+  egal(parseInt(h + b, 2), +n, 'le nombre en binaire');
+});
+Then(/^l'atelier dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli .ap-proc'), t, 'l\'atelier'); });
+When("j'attends l'enregistrement automatique", async function () { await (await this.p()).waitForTimeout(1500); });
+When('je recharge la page', async function () {
+  const p = await this.p();
+  await p.reload({ waitUntil: 'networkidle' });
+  await p.waitForFunction(() => window.livre && window.livre.app);
+  await p.waitForTimeout(400);
+});
