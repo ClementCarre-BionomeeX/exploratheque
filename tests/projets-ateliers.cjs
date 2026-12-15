@@ -94,6 +94,20 @@ const ATELIERS = [
       clic: async (p) => { await p.click('.texte button[data-action="exemple"]'); await p.waitForTimeout(300); },
     },
   },
+  {
+    id: 'circuits', livre: 'robots/labo-circuits', cle: 'robots-circuits',
+    pret: () => window.livre && window.livre.app && window.livre.app.bac,
+    fabriquer: async (p) => {
+      await p.evaluate(async () => {
+        const { PLANS } = await import('./rayons/robots/circuits/plans.js');
+        window.livre.allerA(0);
+        for (const x of PLANS.vaEtVient) window.livre.app.bac.poser(x);
+      });
+      await p.waitForTimeout(300);
+    },
+    montre: (p) => p.evaluate(() => { if (window.livre.page !== 0) window.livre.allerA(0); return window.livre.app.bac.plan().map((x) => x.type).sort().join(' '); }),
+    changer: async (p) => { await p.evaluate(() => { if (window.livre.page !== 0) window.livre.allerA(0); }); await p.click('.appli', { position: { x: 5, y: 5 } }); await p.evaluate(() => window.livre.app.bac.poser({ type: 'pile', pile: 'aa', de: [12, 8], vers: [13, 8] })); await p.waitForTimeout(300); },
+  },
 ];
 
 async function testerAtelier(b, A, { base, dossier, nouvellePage }) {
