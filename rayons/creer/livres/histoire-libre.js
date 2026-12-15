@@ -142,6 +142,8 @@ function monter(zone, livre) {
 export default avecLisMoi({
   titre: 'Toutes les histoires sont permises',
   sousTitre: 'casser les habitudes, puis faire son plan',
+  // 💾 Mes projets (commun/projets.js) : un projet = un plan d'histoire
+  projets: { atelier: 'creer-plan', titre: '🗺️ Mon plan d\'histoire', icone: '🗺️', brutes: [CLE_PLAN] },
   monter,
   pages: [
     {

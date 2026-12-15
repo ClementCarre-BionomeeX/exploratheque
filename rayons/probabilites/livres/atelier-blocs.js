@@ -129,6 +129,8 @@ function pageDefi({ cle, titre, enonce, indice }) {
 export default {
   titre: 'Atelier à blocs des dés',
   sousTitre: 'fabrique tes propres règles',
+  // 💾 Mes projets (commun/projets.js) : un projet = les deux règles (et les blocs d'avant le 09/12, pas encore recopiés)
+  projets: { atelier: 'probabilites-des', titre: '🎲 Atelier à blocs des dés', icone: '🎲', cles: ['pileA', 'pileB', 'etatA', 'etatB'] },
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
 
   async monter(zone, livre) {
@@ -373,7 +375,9 @@ export default {
     };
 
     /** Charge un programme (depuis un « Montre-moi ») dans la règle A (ou B) */
-    app.charger = (programme, k = 'A') => {
+    app.charger = (programme, k = 'A', nom = null) => {
+      // un exemple : il ne remplace aucun projet (💾 Mes projets) ; il en devient un si on le change
+      if (livre.projets) livre.projets.exemple(nom);
       if (k === 'B' && !app.comparer) app.mettreComparaison(true);
       bandeau.classList.add('cache');
       app.montrerRegle(k, programme);
@@ -381,7 +385,7 @@ export default {
     app.chargerRecette = (id) => {
       const r = RECETTES[id];
       if (!r) return false;
-      app.charger(recetteVersProgramme(r));
+      app.charger(recetteVersProgramme(r), 'A', r.nom);
       bandeau.innerHTML = `🧩 Classique ouvert : <b>${echapper(r.nom)}</b> — ${echapper(r.texte)}. Change les blocs pour l'essayer autrement !`;
       bandeau.classList.remove('cache');
       return true;

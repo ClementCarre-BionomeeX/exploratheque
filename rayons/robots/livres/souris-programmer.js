@@ -22,6 +22,8 @@ export default {
   titre: 'Ma souris a un processeur',
   sousTitre: 'les algorithmes du labyrinthe, sur TON processeur',
   appliLarge: true,
+  // 💾 Mes projets (commun/projets.js) : un projet = le programme de chaque défi et du mode libre
+  projets: { atelier: 'robots-souris-processeur', titre: '🐭 Ma souris a un processeur', icone: '🐭', cles: /^prog-.+$/ },
   async monter(zone, livre) { return creerAtelierProcesseur(zone, livre, { souris: true }); },
   pages: [
     {
@@ -36,6 +38,7 @@ export default {
       entree(app) { app.choisir('exemple'); },
       actions: {
         montrer(app, livre) {
+          if (livre.projets) livre.projets.exemple('La souris et ses octets');
           app.charger(EXEMPLE_SOURIS);
           app.lier(4, true);
           livre.dire('Le bloc <b>👀 regarder devant</b> est dans la case 4 : 1011 0000 = REGARDER 0. Touche ⏯ Jouer, en bas, et regarde la souris.', '');

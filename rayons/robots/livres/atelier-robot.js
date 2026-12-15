@@ -109,7 +109,8 @@ async function monter(zone, livre) {
   A.pause = () => { A.arreterAnim(); };
   A.arreterAnim = () => { cancelAnimationFrame(A.raf); A.raf = null; majBoutons(); };
   A.recommencer = () => { A.arreterAnim(); A.ex = null; allumer(A.ws, null); verdict.textContent = ''; verdict.className = 'at-verdict'; A.dessiner(); };
-  A.exemple = () => { A.charger(mission(A.id).exemple()); A.garder(); A.recommencer(); };
+  // un exemple ne remplace aucun projet (💾 Mes projets) : il en devient un si on le change
+  A.exemple = () => { if (livre.projets) livre.projets.exemple(`${mission(A.id).titre}`); A.charger(mission(A.id).exemple()); A.garder(); A.recommencer(); };
   function majBoutons() { btnLancer.textContent = A.raf ? '⏸ Pause' : '▶ Lancer'; }
 
   // --- Mon monde : l'éditeur ---
@@ -185,6 +186,8 @@ export default {
   sousTitre: 'programme le petit robot avec des blocs',
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
   flechesPourAppli: true,
+  // 💾 Mes projets (commun/projets.js) : un projet = les programmes de chaque mission + « Mon monde » dessiné
+  projets: { atelier: 'robots-atelier', titre: '🤖 L\'atelier du robot', icone: '🤖', cles: /^(prog-.+|monde-libre|depart-libre)$/ },
   monter,
   pages: [
     {

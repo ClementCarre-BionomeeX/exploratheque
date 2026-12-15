@@ -775,3 +775,4 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .cp-morceaux .hs-perso-petit { width: 110px; }
 .cp-section details { background: #fbf6ea; border: 2px solid var(--trait); border-radius: 12px; padding: 4px 10px; margin-bottom: 10px; }
 .cp-section summary { font-family: var(--police-titre); font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.projets-fenetre .bd-choix { min-height: 44px; }

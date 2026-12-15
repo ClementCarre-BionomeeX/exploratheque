@@ -404,3 +404,4 @@ body.qui-joue-ouvert { overflow: hidden; }
 .projet-boutons .projet-ouvrir.deja { background: var(--bon-doux); color: var(--bon); border-color: var(--bon); box-shadow: none; }
 .projets-aide { margin: 0; font-size: .88rem; color: var(--encre-douce); }
 .projets-vide { color: var(--encre-douce); }
+.projet-icone { font-size: 3.6rem; line-height: 1; opacity: .85; }

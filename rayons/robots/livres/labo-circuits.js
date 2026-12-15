@@ -102,6 +102,8 @@ function labo(app, livre, { avecDefis }) {
 export default {
   titre: 'Le labo des circuits',
   sousTitre: 'toutes les pièces, le multimètre et des défis',
+  // 💾 Mes projets (commun/projets.js) : un projet = le circuit du grand plan de travail (les défis restent à part)
+  projets: { atelier: 'robots-circuits', titre: '🔌 Le labo des circuits', icone: '🔌', cles: [CLE_PLAN] },
   monter(zone) { return appli(zone); },
   pages: [
     {

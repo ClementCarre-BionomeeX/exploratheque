@@ -3,6 +3,7 @@
 // L'appli s'ouvre « agrandie » : « 📖 Remettre le texte » en haut montre les astuces.
 import { creerAtelier } from '../bd/atelier.js';
 import { ajouterBoutonLire } from '../lire.js';
+import { boutonProjets } from '../../../commun/projets.js';
 
 const outil = (id) => (app) => app.choisirOutil(id);
 const page = (chapitre, titre, texte, id, extra = {}) => ({
@@ -17,6 +18,9 @@ export default {
   async monter(zone, livre) {
     zone.classList.add('appli-bd');
     const app = await creerAtelier(zone, livre);
+    // 💾 Mes projets : la même fenêtre que « 📚 Mes BD » (une BD = un projet), à côté de « 📚 Bibliothèque »
+    const b = boutonProjets(livre, () => app.projets);
+    app.projets.surChange = b.maj;
     livre.agrandir(true);
     return app;
   },

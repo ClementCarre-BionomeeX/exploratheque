@@ -14,8 +14,8 @@ module.exports = async (p) => {
     const ok = await p.evaluate((c) => c in window.livre.reussites(), id);
     if (!ok) e.push(`mission ${id} : le programme exemple ne réussit pas (${await p.textContent('.at-verdict')})`);
   }
-  // un programme vide ne réussit pas
-  await p.evaluate(() => { localStorage.clear(); window.livre.allerA(0); });
+  // un programme vide ne réussit pas (le travail ouvert est gardé en mémoire par 💾 Mes projets : on vide aussi l'espace)
+  await p.evaluate(() => { localStorage.clear(); window.livre.allerA(0); window.livre.app.charger({ blocks: { languageVersion: 0, blocks: [{ type: 'r_quand_lancer', x: 20, y: 20 }] } }); });
   await p.waitForTimeout(300);
   await p.evaluate(() => window.livre.app.toutDeSuite());
   if (await p.evaluate(() => 'drapeau' in window.livre.reussites())) e.push('mission drapeau : un programme vide réussit');
