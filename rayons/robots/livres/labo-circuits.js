@@ -6,6 +6,9 @@ import { F, src } from '../circuits/faits.js';
 import { creerBac } from '../circuits/bac.js';
 
 const TOUS = ['fil', 'pile', 'lampe', 'led', 'resistance', 'interrupteur', 'poussoir', 'inverseur', 'diode', 'moteur', 'buzzer', 'photoresistance', 'potentiometre'];
+/** La taille du grand plan de travail, et la clé où le livre garde le circuit construit en accès libre. */
+export const GRAND = { colonnes: 14, lignes: 10 };
+const CLE_PLAN = 'plan';
 const de = (d, type) => d.pieces.filter((p) => p.type === type);
 const allumees = (d, type) => de(d, type).filter((p) => p.allume > 0.05);
 
@@ -67,10 +70,14 @@ function labo(app, livre, { avecDefis }) {
     liste.replaceChildren(...DEFIS.map((x, k) => el('button', { class: `petit${reussis.has(x.id) ? ' reussi' : ''}`, 'data-defi': x.id, 'aria-pressed': String(defi === x), onclick: () => choisir(x) }, `${k + 1}. ${x.titre}`)));
   }
   function monter(outils) {
-    if (app.bac) app.bac.detruire();
+    if (app.bac) { app.bac.detruire(); app.bac = null; }
     zoneBac.replaceChildren();
-    app.bac = creerBac(zoneBac, { colonnes: 7, lignes: 5, outils, electrons: false, quand: (ev, d) => {
+    // le grand plan : 14 × 10 points (l'ancien faisait 7 × 5 : quatre fois plus de place) ; on s'y promène et on zoome
+    app.bac = creerBac(zoneBac, { colonnes: GRAND.colonnes, lignes: GRAND.lignes, grand: true, outils, electrons: false,
+      pleinEcran: zoneBac.closest('.appli') || undefined, agrandir: () => livre.agrandir(true),
+      circuit: avecDefis ? [] : livre.lire(CLE_PLAN, []), quand: (ev, d) => {
       if (ev === 'grille') livre.dire('💥 Une pièce a grillé (trop de courant). Touche-la avec ✋ pour la changer.', 'erreur');
+      if (!avecDefis && ev === 'change' && app.bac) livre.garder(CLE_PLAN, app.bac.plan());
       if (!defi) return;
       const bil = ev === 'change' ? d : app.bac.bilan();
       if (defi.verifier(bil, memo, ev, d) && !memo.fait) {
@@ -104,7 +111,10 @@ export default {
 <li><b>✋ Toucher</b> : ouvrir ou fermer un interrupteur, appuyer sur le poussoir, faire jour ou nuit sur la photorésistance, tourner le potentiomètre, changer une pièce grillée ;</li>
 <li><b>🔄 Retourner</b> : mettre une pile, une LED ou une diode dans l'autre sens ;</li>
 <li><b>📏 Tension</b> et <b>🌊 Courant</b> : le ${MOTS.multimetre} ;</li>
-<li><b>📐 Voir le schéma</b> : passer du dessin au schéma, et <b>🔵 Montrer les électrons</b>.</li></ul>
+<li><b>📐 Voir le schéma</b> : passer du dessin au schéma, et <b>🔵 Montrer les électrons</b> ;</li>
+<li><b>le plan est grand</b> : glisse le doigt pour te promener, écarte deux doigts (ou la molette) pour zoomer, <b>🔍 Tout voir</b> pour retrouver ton circuit, <b>⛶ Plein écran</b> pour avoir toute la place ;</li>
+<li><b>⬚ Choisir et déplacer</b> : entoure plusieurs pièces en glissant, puis fais-les glisser ensemble (les fils suivent).</li></ul>
+<p>Ton circuit est gardé : tu le retrouves en revenant.</p>
 <p>Les petits points jaunes montrent le courant : plus ils vont vite, plus il y a de courant.</p>
 ${modele(`Le labo calcule les tensions et les courants avec la vraie méthode des logiciels d'électronique (les lois d'Ohm et de Kirchhoff). Mais certaines pièces sont des ${MOTS.modele}s simplifiés : la LED a un seuil net, la lampe et le moteur sont des résistances fixes, les piles ne s'usent jamais. Voir ${LIENS.modeles}.`)}
 ${SECURITE_BASE}`,
