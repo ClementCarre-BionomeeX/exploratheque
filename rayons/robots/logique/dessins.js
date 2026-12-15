@@ -24,7 +24,7 @@ export function gabarit(p, boites = {}) {
   if (p.type === 'regrouper' || p.type === 'separer') {
     const h = 20 + 24 * L, fils = Array.from({ length: L }, (_, k) => ({ nom: String(k), y: h - 22 - 24 * k }));
     const bus = [{ nom: p.type === 'regrouper' ? 'S' : 'A', y: h / 2, largeur: L }];
-    return p.type === 'regrouper' ? { w: 40, h, entrees: fils, sorties: bus } : { w: 40, h, entrees: bus, sorties: fils };
+    return p.type === 'regrouper' ? { w: 56, h, entrees: fils, sorties: bus } : { w: 56, h, entrees: bus, sorties: fils };
   }
   if (p.type === 'boite') {
     const lg = b.largeurs || {};

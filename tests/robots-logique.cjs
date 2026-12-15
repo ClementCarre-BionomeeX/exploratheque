@@ -20,7 +20,7 @@ async function broche(p, cle) {
 /** Tire un fil en glissant (souris) ou en touchant les deux bouts (doigt) */
 async function fil(p, de, vers, doigt) {
   const [x1, y1] = await broche(p, de), [x2, y2] = await broche(p, vers);
-  if (doigt) { await p.touchscreen.tap(x1, y1); await p.waitForTimeout(350); await p.touchscreen.tap(x2, y2); await p.waitForTimeout(350); }
+  if (doigt) { await p.touchscreen.tap(x1, y1); await p.waitForTimeout(650); await p.touchscreen.tap(x2, y2); await p.waitForTimeout(650); }
   else { await p.mouse.move(x1, y1); await p.mouse.down(); await p.mouse.move((x1 + x2) / 2, (y1 + y2) / 2, { steps: 4 }); await p.mouse.move(x2, y2, { steps: 4 }); await p.mouse.up(); }
   await p.waitForTimeout(60);
 }
@@ -30,8 +30,13 @@ const PLAN = "(window.livre.app.niveau ? window.livre.app.niveau.plan : window.l
 async function poser(p, cle, cx, cy, doigt) {
   const b = p.locator(`.appli [data-reserve="${cle}"]`).first();
   if (!(await b.count())) throw new Error(`réserve : pas de « ${cle} »`);
-  if (doigt) await b.tap(); else await b.click();
-  await p.waitForTimeout(doigt ? 400 : 80);
+  const avant = await p.evaluate(`${PLAN}.schema.pieces.length`);
+  for (let essai = 0; essai < 3; essai++) { // au doigt, Chrome avale parfois un toucher trop proche du geste d'avant
+    if (doigt) await b.tap(); else await b.click();
+    await p.waitForTimeout(doigt ? 650 : 80);
+    if (await p.evaluate(`${PLAN}.schema.pieces.length`) > avant) break;
+  }
+  if (await p.evaluate(`${PLAN}.schema.pieces.length`) === avant) throw new Error(`réserve : toucher « ${cle} » ne pose rien`);
   // toucher la réserve a fait défiler la page vers elle : on remet le plan au milieu de l'écran
   await p.evaluate(`${PLAN}.svg.scrollIntoView({ block: 'center' })`);
   await p.waitForTimeout(60);
@@ -75,7 +80,14 @@ const verifier = async (p, doigt) => { const b = p.locator('.appli [data-verifie
 async function gestes(p, id, doigt) {
   const e = [];
   const aller = async (k) => { await p.evaluate((i) => window.livre.allerA(i), k); await p.waitForTimeout(200); };
-  const clic = async (sel) => { const x = p.locator(sel).first(); if (doigt) await x.tap(); else await x.click(); await p.waitForTimeout(doigt ? 350 : 100); };
+  const clic = async (sel) => { const x = p.locator(sel).first(); if (doigt) await x.tap(); else await x.click(); await p.waitForTimeout(doigt ? 650 : 100); };
+  /** Toucher une pièce du plan au milieu de son corps (pas sur une broche) */
+  const toucherPiece = async (idPiece) => {
+    await p.evaluate(`${PLAN}.svg.scrollIntoView({ block: "center" })`);
+    const [x, y] = await p.evaluate(`${PLAN}.ecranPiece(${JSON.stringify(idPiece)})`);
+    if (doigt) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y);
+    await p.waitForTimeout(doigt ? 650 : 100);
+  };
   if (id === 'porte-transistor') {
     await aller(2);
     await clic('.appli [data-entree="A"]');
@@ -92,7 +104,7 @@ async function gestes(p, id, doigt) {
   if (id === 'portes-logiques') {
     await aller(0);
     await fil(p, 'a|S|s', 's|A|e', doigt);
-    await clic('.appli [data-piece="a"]');
+    await toucherPiece('a');
     if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('s') === 1))) e.push('page 1 : fil tiré + A basculé, la lampe ne s\'allume pas');
     await aller(4);
     // la boîte mystère : on essaie les 4 combinaisons, puis on remplit la table en touchant les cases
@@ -140,12 +152,12 @@ async function gestes(p, id, doigt) {
       [0, 'mux', [['nc', 'non', 160, 320], ['a', 'et', 220, 60], ['b', 'et', 220, 200], ['o', 'ou', 350, 120]], ['e-C>nc.A', 'e-A>a.A', 'nc>a.B', 'e-B>b.A', 'e-C>b.B', 'a>o.A', 'b>o.B', 'o>s-S']],
       [1, 'dec', [['nx', 'non', 150, 70], ['ny', 'non', 150, 210], ['a0', 'et', 300, 40], ['a1', 'et', 300, 130], ['a2', 'et', 300, 220], ['a3', 'et', 300, 310]],
         ['e-X>nx.A', 'e-Y>ny.A', 'nx>a0.A', 'ny>a0.B', 'nx>a1.A', 'e-Y>a1.B', 'e-X>a2.A', 'ny>a2.B', 'e-X>a3.A', 'e-Y>a3.B', 'a0>s-S0', 'a1>s-S1', 'a2>s-S2', 'a3>s-S3']],
-      [4, 'mux4', [['sa', 'separer4', 150, 60], ['sb', 'separer4', 150, 240], ['m0', 'boite:AIGUILLEUR', 280, 20], ['m1', 'boite:AIGUILLEUR', 280, 170], ['m2', 'boite:AIGUILLEUR', 280, 320], ['m3', 'boite:AIGUILLEUR', 430, 250], ['r', 'regrouper4', 580, 160]],
+      [4, 'mux4', [['sa', 'separer4', 190, 60], ['sb', 'separer4', 190, 240], ['m0', 'boite:AIGUILLEUR', 310, 20], ['m1', 'boite:AIGUILLEUR', 310, 170], ['m2', 'boite:AIGUILLEUR', 310, 320], ['m3', 'boite:AIGUILLEUR', 460, 250], ['r', 'regrouper4', 610, 160]],
         ['e-A>sa.A', 'e-B>sb.A', ...[0, 1, 2, 3].flatMap((i) => [`sa.${i}>m${i}.A`, `sb.${i}>m${i}.B`, `e-C>m${i}.C`, `m${i}.S>r.${i}`]), 'r>s-S']],
     ];
     for (const [page, nv, pieces, fils] of niveaux) {
       await aller(page);
-      await construire(p, pieces, fils, doigt, nv === 'mux4' ? [-10, -70, 660, 480] : undefined);
+      await construire(p, pieces, fils, doigt, nv === 'mux4' ? [-10, -70, 690, 480] : undefined);
       await verifier(p, doigt);
       if (!(await reussi(p, nv))) e.push(`${nv} : montage construit au geste refusé (${(await p.textContent('.resultat-logique')).slice(0, 160)})`);
     }
@@ -173,7 +185,7 @@ async function gestes(p, id, doigt) {
     await fil(p, 'n|S|s', 'n|A|e', doigt);
     if (!(await p.$('.appli .info-logique.alerte'))) e.push('NON rebouclée : pas d\'alerte « oscille »');
     await aller(1);
-    for (const x of ['m', 'm']) await clic(`.appli [data-piece="${x}"]`);
+    for (const x of ['m', 'm']) await toucherPiece(x);
     if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('q') === 1))) e.push('RS toute prête : M puis relâcher, Q ne se souvient pas');
     const niveaux = [
       [2, 'rs', [['a', 'nonou', 220, 40], ['b', 'nonou', 220, 200]], ['e-E>a.A', 'b>a.B', 'e-M>b.A', 'a>b.B', 'a>s-Q']],
@@ -189,7 +201,7 @@ async function gestes(p, id, doigt) {
     // ouvrir une boîte : on descend dedans
     await aller(4);
     const v = await p.evaluate(() => window.livre.app.niveau.plan.schema.pieces.find((x) => x.type === 'boite').id);
-    await clic(`.appli [data-piece="${v}"]`);
+    await toucherPiece(v);
     await clic('.appli button:has-text("Ouvrir")');
     if (!(await p.$('.fenetre-logique .plan-logique'))) e.push('🔍 Ouvrir un VERROU ne montre pas son montage');
     await clic('.fenetre-logique button.principal');
@@ -208,8 +220,8 @@ async function gestes(p, id, doigt) {
     const niveaux = [
       [0, 'registre4', [['m', 'boite:AIGUILLEUR-4', 200, 130], ['sm', 'separer4', 310, 130], ['b0', 'boite:BASCULE-D', 430, 150], ['b1', 'boite:BASCULE-D', 430, 240], ['b2', 'boite:BASCULE-D', 430, 330], ['b3', 'boite:BASCULE-D', 430, 420], ['r', 'regrouper4', 580, 260]],
         ['r>m.A', 'e-D>m.B', 'e-C>m.C', 'm>sm.A', ...[0, 1, 2, 3].flatMap((i) => [`sm.${i}>b${i}.D`, `b${i}.Q>r.${i}`]), 'r>s-Q'], [-10, -60, 660, 540]],
-      [1, 'registre8', [['sd', 'separer8', 130, 220], ['bas', 'regrouper4', 230, 130], ['haut', 'regrouper4', 230, 310], ['r1', 'boite:REGISTRE-4', 350, 130], ['r2', 'boite:REGISTRE-4', 350, 310], ['s1', 'separer4', 480, 180], ['s2', 'separer4', 480, 330], ['q', 'regrouper8', 620, 260]],
-        ['e-D>sd.A', ...[0, 1, 2, 3].flatMap((i) => [`sd.${i}>bas.${i}`, `sd.${i + 4}>haut.${i}`, `s1.${i}>q.${i}`, `s2.${i}>q.${i + 4}`]), 'bas>r1.D', 'haut>r2.D', 'e-C>r1.C', 'e-C>r2.C', 'r1.Q>s1.A', 'r2.Q>s2.A', 'q>s-Q'], [-10, -60, 720, 520]],
+      [1, 'registre8', [['sd', 'separer8', 240, 230], ['bas', 'regrouper4', 340, 160], ['haut', 'regrouper4', 340, 330], ['r1', 'boite:REGISTRE-4', 470, 160], ['r2', 'boite:REGISTRE-4', 470, 330], ['s1', 'separer4', 600, 190], ['s2', 'separer4', 600, 340], ['q', 'regrouper8', 730, 270]],
+        ['e-D>sd.A', ...[0, 1, 2, 3].flatMap((i) => [`sd.${i}>bas.${i}`, `sd.${i + 4}>haut.${i}`, `s1.${i}>q.${i}`, `s2.${i}>q.${i + 4}`]), 'bas>r1.D', 'haut>r2.D', 'e-C>r1.C', 'e-C>r2.C', 'r1.Q>s1.A', 'r2.Q>s2.A', 'q>s-Q'], [-10, -60, 800, 520]],
       [2, 'compteur', [['b0', 'boite:BASCULE-D', 180, 120], ['b1', 'boite:BASCULE-D', 180, 210], ['b2', 'boite:BASCULE-D', 180, 300], ['b3', 'boite:BASCULE-D', 180, 390], ['n0', 'non', 330, 110],
         ['x1', 'boite:OU-X', 330, 210], ['x2', 'boite:OU-X', 330, 320], ['x3', 'boite:OU-X', 330, 430], ['a1', 'et', 480, 270], ['a2', 'et', 480, 380], ['r', 'regrouper4', 610, 200]],
         ['b0.Q>n0.A', 'n0>b0.D', 'b1.Q>x1.A', 'b0.Q>x1.B', 'x1.S>b1.D', 'b0.Q>a1.A', 'b1.Q>a1.B', 'b2.Q>x2.A', 'a1>x2.B', 'x2.S>b2.D', 'a1>a2.A', 'b2.Q>a2.B', 'b3.Q>x3.A', 'a2>x3.B', 'x3.S>b3.D', ...[0, 1, 2, 3].map((i) => `b${i}.Q>r.${i}`), 'r>s-N'], [-10, -50, 700, 540]],

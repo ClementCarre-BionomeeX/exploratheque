@@ -147,7 +147,7 @@ export function creerPlan(zone, o = {}) {
           const v = sim ? (sens === 'e' ? lireEntree(p.id, b.nom) : sim.lire(p.id, b.nom)) : 0;
           const cle = `${p.id}|${b.nom}|${sens}`;
           const c = S('g', { class: `broche-logique${b.largeur > 1 ? ' bus' : v ? ' un' : ''}${brocheChoisie === cle ? ' choisie' : ''}`, 'data-broche': cle });
-          c.append(S('circle', { cx: x, cy: b.y, r: 17, class: 'zone-broche' }), S('circle', { cx: x, cy: b.y, r: b.largeur > 1 ? 7.5 : 6, class: 'rond-broche' }));
+          c.append(S('circle', { cx: x, cy: b.y, r: 14, class: 'zone-broche' }), S('circle', { cx: x, cy: b.y, r: b.largeur > 1 ? 7.5 : 6, class: 'rond-broche' }));
           gp.append(c);
         }
       }
@@ -296,7 +296,7 @@ export function creerPlan(zone, o = {}) {
 
   // ---------- les gestes (la caméra décide : glissé, toucher, pince) ----------
   /** La broche la plus proche d'un point du plan (les zones de toucher de broches voisines se chevauchent) */
-  function brocheProche([x, y], rayon = 20) {
+  function brocheProche([x, y], rayon = 16) {
     let mieux = null, dmin = rayon;
     for (const p of schema.pieces) {
       const g = gabarit(p, boites);
