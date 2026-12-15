@@ -68,7 +68,8 @@ export function lignesDe(json) {
   let b = depart && depart.next && depart.next.block;
   while (b) {
     const l = { type: b.type, id: b.id };
-    for (const c of CHAMPS) if (b.fields && c in b.fields) l[c] = b.fields[c];
+    // (les menus de Blockly gardent des textes : '14' ; les nombres redeviennent des nombres)
+    for (const c of CHAMPS) if (b.fields && c in b.fields) l[c] = c === 'ETIQ' ? String(b.fields[c]) : Number(b.fields[c]);
     lignes.push(l);
     b = b.next && b.next.block;
   }
@@ -150,7 +151,7 @@ export function versBlocs(lignes, { x = 20, y = 20 } = {}) {
   for (let i = lignes.length - 1; i >= 0; i--) {
     const l = lignes[i];
     const fields = {};
-    for (const c of CHAMPS) if (c in l) fields[c] = l[c];
+    for (const c of CHAMPS) if (c in l) fields[c] = c === 'VALEUR' ? l[c] : String(l[c]);
     const b = { type: l.type, ...(Object.keys(fields).length ? { fields } : {}) };
     if (suite) b.next = { block: suite };
     suite = b;

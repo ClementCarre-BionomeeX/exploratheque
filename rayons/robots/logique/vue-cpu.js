@@ -4,9 +4,10 @@
 // commande, et le tableau de la mémoire (16 cases, en binaire ou en décimal, avec la « mnémonique » de chaque octet :
 // CHARGER 14…) qu'on peut modifier. Boutons : ⏯ jouer / pause, ⏭️ un tic, ⏩ une instruction, la vitesse, ↺ recommencer.
 //
-// creerVueCPU(zone, { boites, octets, edition, chrono, memoireDabord, quand }) → vue
+// creerVueCPU(zone, { boites, octets, edition, chrono, memoire, memoireDabord, quand }) → vue
 //   boites   la bibliothèque (le PROCESSEUR de l'enfant, sinon celui de l'usine : choisirProcesseur)
 //   octets   le programme rangé au départ (16 octets) ; edition : on peut changer les cases (vrai par défaut)
+//   memoire: false   sans le tableau de la mémoire (l'atelier « Programmer mon processeur » a le sien)
 //   quand(ev, d)  'tic' (d = état), 'arret' (d = état), 'case' ({ k, v }) quand une case est changée à la main
 //   vue.charger(octets) / vue.recommencer() / vue.tic() / vue.instruction() / vue.jouer(oui) / vue.vitesse(k)
 //   vue.ordi (logique/ordinateur.js) ; vue.octets (le programme, modifié par le tableau) ; vue.detruire()
@@ -151,7 +152,7 @@ function tableMemoire(zone, { lire, ecrire, edition }) {
   return { dessiner, choisir, get binaire() { return enBinaire; } };
 }
 
-export function creerVueCPU(zone, { boites, octets = [], edition = true, chrono: avecChrono = true, memoireDabord = false, quand = () => {} } = {}) {
+export function creerVueCPU(zone, { boites, octets = [], edition = true, chrono: avecChrono = true, memoire: avecMemoire = true, memoireDabord = false, quand = () => {} } = {}) {
   const proc = choisirProcesseur(boites);
   const ordi = creerOrdinateur(proc.schema, boites);
   const vue = { ordi, octets: octets.slice(0, 16).concat(new Array(16).fill(0)).slice(0, 16), usine: proc.usine };
@@ -172,11 +173,11 @@ export function creerVueCPU(zone, { boites, octets = [], edition = true, chrono:
   // pour écrire un programme, la mémoire d'abord ; pour regarder tourner, le dessin d'abord
   if (memoireDabord) zone.append(zoneMem, commandes, affiches, svg, phrase, zoneChrono);
   else zone.append(commandes, svg, phrase, affiches, zoneMem, zoneChrono);
-  const memoire = tableMemoire(zoneMem, {
+  const memoire = avecMemoire ? tableMemoire(zoneMem, {
     lire: () => ordi.etat(), edition,
     ecrire(k, v) { vue.octets[k] = v; const c = ordi.sim.memoire(ordi.roles.ram); if (c) { c[k] = v; ordi.sim.aFaire = null; ordi.sim.stabiliser(); } rendre(); quand('case', { k, v }); },
-  });
-  zoneMem.append(aideLecture([
+  }) : { dessiner() {}, choisir() {} };
+  if (avecMemoire) zoneMem.append(aideLecture([
     'Le tableau est la mémoire : 16 cases, de 0 à 15. Le programme ET les nombres sont dedans, mélangés.',
     'Colonne « octet » : ce que garde la case, en <span class="code-instr">CODE</span> (violet) + <span class="adr-instr">ADRESSE</span> (bleu), ou en décimal.',
     'Colonne « lu comme une instruction » : ce que ferait cet octet si CP tombait dessus. Pour une case de nombres (25…), ça ne veut rien dire : c\'est juste un nombre.',

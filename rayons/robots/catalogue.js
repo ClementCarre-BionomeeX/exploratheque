@@ -61,6 +61,8 @@ export default {
       { id: 'unite-controle', titre: 'Le chef d\'orchestre', couleur: '#1f2150' },
       { id: 'processeur', titre: 'Le processeur', couleur: '#1c1d4b' },
       { id: 'programmer-octets', titre: 'Programmer en octets', couleur: '#191a46' },
+      { id: 'programmer-processeur', titre: 'Programmer mon processeur', couleur: '#2b2a6a', gros: true, icone: '🧩' },
+      { id: 'du-bloc-au-binaire', titre: 'Du bloc au binaire', couleur: '#171842' },
       { id: 'labo-logique', titre: 'Le labo de logique', couleur: '#252a5c', gros: true, icone: '🧠' },
     ] },
     { titre: '🛠️ À fabriquer pour de vrai', livres: [

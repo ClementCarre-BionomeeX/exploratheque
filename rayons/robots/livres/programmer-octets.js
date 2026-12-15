@@ -2,7 +2,7 @@
 // Livre « Programmer en octets » (planche « Comment pense un ordinateur », vague 4) : écrire un programme case par
 // case dans la mémoire du processeur (en binaire ou en décimal, avec l'aide « mnémonique » : choisir CHARGER et la
 // case 14 écrit 0001 1110), le faire tourner, et deux défis jugés avec plusieurs nombres de départ (emulateur.js,
-// DEFIS). La programmation en blocs viendra à la vague 5 (choix C-L43).
+// DEFIS). La programmation en blocs : « Programmer mon processeur » (vague 5).
 import { el } from '../../../commun/outils.js';
 import { appli, LIENS, modele, boitesCompletes } from '../logique/outils.js';
 import { programme, DEFIS, jugerProgramme } from '../logique/emulateur.js';
@@ -70,13 +70,13 @@ ${modele('Les premiers ordinateurs se programmaient vraiment comme ça : des int
       entree(app, livre) { atelier(app, livre, { cle: 'defi-rebours', depart: vide(DEFIS.rebours.depart), defi: 'rebours' }); },
     },
     {
-      chapitre: 'Et après ?', titre: 'Bientôt : des blocs',
-      texte: `<p>Écrire en octets, c'est long et on se trompe vite. C'est pour ça qu'on a inventé des <b>langages</b> plus faciles, qu'un programme (le « compilateur ») traduit en octets.</p>
-<p>Prochaine étape de l'atelier : programmer ton processeur avec des <b>blocs à emboîter</b>, traduits en octets sous tes yeux, et des défis (multiplier, additionner une liste…), avec des lampes et un écran.</p>
-<p>En attendant : ${LIENS.livre('processeur', 'Le processeur')} pour le revoir tourner tic par tic, et ${LIENS.atelier}.</p>`,
+      chapitre: 'Et après ?', titre: 'Et maintenant : des blocs',
+      texte: `<p>Écrire en octets, c'est long et on se trompe vite. C'est pour ça qu'on a inventé des <b>langages</b> plus faciles, qu'un programme (l'« assembleur », puis le « compilateur ») traduit en octets.</p>
+<p>Suite de l'aventure : ${LIENS.livre('programmer-processeur', 'Programmer mon processeur')}, pour programmer ton processeur avec des <b>blocs</b> traduits en octets sous tes yeux, avec des défis (compter, additionner une liste, multiplier…), des LED, un afficheur et un petit écran. Puis ${LIENS.livre('du-bloc-au-binaire', 'Du bloc au binaire')} explique la traduction.</p>
+<p>Et toujours : ${LIENS.livre('processeur', 'Le processeur')} pour le revoir tourner tic par tic, et ${LIENS.atelier}.</p>`,
       entree(app, livre) {
         app.vider(); app.titre('Tes défis');
-        app.corps.append(el('div', { class: 'mes-boites', html: Object.entries(DEFIS).map(([id, d]) => `<div>${`defi-${id}` in livre.reussites() ? '✔️' : '🎯'} <b>${d.titre}</b><br><small>${d.consigne}</small></div>`).join('') }));
+        app.corps.append(el('div', { class: 'mes-boites', html: ['somme', 'rebours'].map((id) => [id, DEFIS[id]]).map(([id, d]) => `<div>${`defi-${id}` in livre.reussites() ? '✔️' : '🎯'} <b>${d.titre}</b><br><small>${d.consigne}</small></div>`).join('') }));
       },
     },
   ],

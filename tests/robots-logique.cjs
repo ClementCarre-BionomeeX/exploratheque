@@ -6,7 +6,7 @@
 // usage : node tests/robots-logique.cjs http://127.0.0.1:8862 [largeur hauteur | -] [dossier-captures]
 //         LIVRES=porte-transistor,portes-logiques pour n'en tester que certains
 const { chromium } = require('playwright');
-const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'bus', 'memoire-vive', 'suivre-programme', 'unite-controle', 'processeur', 'programmer-octets', 'labo-logique'];
+const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'bus', 'memoire-vive', 'suivre-programme', 'unite-controle', 'processeur', 'programmer-octets', 'programmer-processeur', 'du-bloc-au-binaire', 'labo-logique'];
 const LIVRES = (process.env.LIVRES || TOUS.join(',')).split(',');
 const A_EVITER = ['Tout enlever', 'Recommencer', 'Tout débloquer', 'Tout oublier', 'Plein écran'];
 
@@ -127,7 +127,7 @@ function ramGestes(ad, sous) {
 const bitABit = (porte) => [[['sa', 'separer8', 250, 140], ['sb', 'separer8', 250, 400], ...k8.map((i) => [`g${i}`, porte, 420, 30 + i * 64]), ['r', 'regrouper8', 600, 250]],
   ['e-A>sa.A', 'e-B>sb.A', ...k8.flatMap((i) => [`sa.${i}>g${i}.A`, `sb.${i}>g${i}.B`, `g${i}>r.${i}`]), 'r>s-S'], [-10, -60, 960, 600]];
 
-async function gestes(p, id, doigt) {
+async function gestes(p, id, doigt, dossier) {
   const e = [];
   const aller = async (k) => { await p.evaluate((i) => window.livre.allerA(i), k); await p.waitForTimeout(200); };
   const clic = async (sel) => { const x = p.locator(sel).first(); if (doigt) await x.tap(); else await x.click(); await p.waitForTimeout(doigt ? 650 : 100); };
@@ -548,6 +548,135 @@ async function gestes(p, id, doigt) {
     await clic('.appli [data-juger]');
     if (!(await reussi(p, 'defi-rebours'))) e.push(`défi compte à rebours : refusé (${(await p.textContent('.appli .bulle-logique')) || ''})`);
   }
+  if (id === 'programmer-processeur') {
+    // l'enfant a fabriqué son processeur (tous les niveaux réussis avec les montages de référence) : c'est lui qui tourne
+    await p.evaluate(async () => {
+      const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js');
+      const { NIVEAUX } = await import('./rayons/robots/logique/niveaux.js');
+      const B = await import('./rayons/robots/logique/bibliotheque.js');
+      const etat = B.charger();
+      for (const n of NIVEAUX) B.reussirDans(etat, n, SOLUTIONS[n.id] ? SOLUTIONS[n.id]() : undefined);
+      B.sauver(etat);
+    });
+    await p.reload({ waitUntil: 'networkidle' });
+    if (await p.evaluate(() => window.livre.app.vue.usine)) e.push('atelier : le processeur fabriqué par l\'enfant n\'est pas celui qui tourne');
+    if (!/TON processeur/.test(await p.textContent('.appli .ap-proc'))) e.push('atelier : il ne dit pas que c\'est TON processeur');
+    const { SOLUTIONS_BLOCS } = await import('./robots-programmes-blocs.mjs');
+    const { assembler } = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '../rayons/robots/logique/assembleur.js')).href);
+    const A = 'window.livre.app';
+    const tapper = async (x, y) => { if (doigt) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); await p.waitForTimeout(doigt ? 450 : 120); };
+    /** Touche un bloc de la réserve (sur son texte, à gauche) : il se pose sous le bloc choisi */
+    const poserBloc = async (type) => {
+      const avant = await p.evaluate(`${A}.ws.getAllBlocks(false).length`);
+      let defile = 0;
+      for (let essai = 0; essai < 3; essai++) {
+        const r = await p.evaluate(`(() => { const f = ${A}.ws.getFlyout(); const b = f.getWorkspace().getTopBlocks(false).find((x) => x.type === ${JSON.stringify(type)});
+          if (!b) return null; const z = b.getSvgRoot().getBoundingClientRect(); const s = f.svgGroup_ ? f.svgGroup_.getBoundingClientRect() : null;
+          return { x: z.left + 10, y: z.top + Math.min(z.height / 2, 18), haut: s ? s.top : 0, bas: s ? s.bottom : 1e9 }; })()`);
+        if (!r) throw new Error(`réserve : pas de bloc ${type}`);
+        if (r.y < r.haut + 4 || r.y > r.bas - 30) { // hors de la réserve visible : on la fait défiler (molette)
+          await p.mouse.move(r.x + 30, (r.haut + Math.min(r.bas, 760)) / 2);
+          await p.mouse.wheel(0, r.y > r.bas - 30 ? Math.min(400, r.y - r.bas + 120) : -Math.min(400, r.haut - r.y + 120));
+          await p.waitForTimeout(200); essai--; if (++defile > 12) throw new Error(`réserve : ${type} introuvable en faisant défiler`); continue;
+        }
+        await tapper(r.x, r.y);
+        if (await p.evaluate(`${A}.ws.getAllBlocks(false).length`) > avant) return;
+      }
+      throw new Error(`réserve : toucher ${type} ne pose rien`);
+    };
+    /** Change un champ du bloc choisi par le geste : menu (toucher puis choisir) ou nombre (toucher puis taper) */
+    const regler = async (champ, valeur) => {
+      // le champ doit être visible dans l'espace des blocs : sinon on décale la vue (comme en glissant le fond)
+      const r = await p.evaluate(`(() => { const ws = ${A}.ws; const b = ws.ab.selection; const f = b.getField(${JSON.stringify(champ)}); if (String(f.getValue()) === ${JSON.stringify(String(valeur))}) return null;
+        const sc = document.querySelector('.appli .ap-blocs .ab-scene').getBoundingClientRect(); let z = f.getSvgRoot().getBoundingClientRect();
+        const dx = z.right > sc.right - 24 ? sc.right - 40 - z.right : 0, dy = z.bottom > sc.bottom - 24 ? sc.bottom - 40 - z.bottom : z.top < sc.top + 10 ? sc.top + 30 - z.top : 0;
+        if (dx || dy) { ws.scroll(ws.scrollX + dx, ws.scrollY + dy); z = f.getSvgRoot().getBoundingClientRect(); }
+        return { x: z.left + z.width / 2, y: z.top + z.height / 2 }; })()`);
+      if (!r) return;
+      await tapper(r.x, r.y);
+      if (champ === 'VALEUR') {
+        const ed = p.locator('.blocklyHtmlInput');
+        await ed.fill(String(valeur)); await ed.press('Enter'); await p.waitForTimeout(150);
+      } else {
+        const item = p.locator('.blocklyDropDownDiv .blocklyMenuItem', { hasText: new RegExp(`^${String(valeur)}$`) }).first();
+        if (doigt) await item.tap(); else await item.click();
+        await p.waitForTimeout(doigt ? 350 : 120);
+      }
+      const v = await p.evaluate(`String(${A}.ws.ab.selection.getFieldValue(${JSON.stringify(champ)}))`);
+      if (v !== String(valeur)) throw new Error(`le champ ${champ} vaut ${v} au lieu de ${valeur} après le geste`);
+    };
+    const pages = { compter: 1, somme: 2, liste: 3, multiplier: 4, rebours: 5 };
+    for (const [defi, k] of Object.entries(pages)) {
+      await aller(k);
+      await p.evaluate(`document.querySelector('.appli .ap-blocs').scrollIntoView({ block: 'start' })`);
+      const depart = await p.evaluate(async (d) => { const { DEFIS } = await import('./rayons/robots/logique/emulateur.js'); return DEFIS[d].depart; }, defi);
+      try {
+        for (const l of SOLUTIONS_BLOCS[defi]) {
+          if (l.type === 'p_donnee' && depart[l.CASE] === l.VALEUR) continue; // déjà là au départ du défi
+          await poserBloc(l.type);
+          for (const c of ['VALEUR', 'CASE', 'ETIQ']) if (c in l) await regler(c, l[c]);
+        }
+      } catch (x) { e.push(`défi ${defi} : ${x.message.split('\n')[0]}`); continue; }
+      const voulu = assembler(SOLUTIONS_BLOCS[defi]).octets;
+      const obtenu = await p.evaluate(`${A}.traduction.octets`);
+      if (voulu.join() !== obtenu.join()) e.push(`défi ${defi} : les blocs posés au geste donnent ${obtenu.join(',')} au lieu de ${voulu.join(',')}`);
+      await p.evaluate(`document.querySelector('.appli [data-juger]').scrollIntoView({ block: 'center' })`);
+      await clic('.appli [data-juger]');
+      if (!(await reussi(p, `defi-${defi}`))) e.push(`défi ${defi} : le programme posé au geste est refusé (${(await p.textContent('.appli .ap-verdict')) || ''})`);
+      if (doigt && dossier) await p.screenshot({ path: `${dossier}/geste-${defi}.png` });
+    }
+    // le compte à rebours tourne sur le processeur de l'enfant : l'afficheur 7 segments descend jusqu'à 0
+    await p.selectOption('.appli [data-vitesse]', '3');
+    await clic('.appli [data-jouer]');
+    await p.waitForFunction(() => window.livre.app.vue.etat.arret, null, { timeout: 20000 }).catch(() => {});
+    const fin = await p.evaluate(() => ({ aff: window.livre.app.vue.ordi.affiches.join(), dernier: window.livre.app.sorties.dernier, segs: document.querySelectorAll('.appli .chiffre-7[data-chiffre="2"] .segment.un').length, leds: document.querySelectorAll('.appli .led-sortie.un').length, ecran: document.querySelector('.appli .petit-ecran').textContent }));
+    if (fin.aff !== '5,4,3,2,1,0' || fin.dernier !== 0 || fin.segs !== 6 || fin.leds !== 0 || !/> 0/.test(fin.ecran)) e.push(`compte à rebours sur le processeur : ${JSON.stringify(fin)}`);
+    if (dossier) { await p.evaluate(() => document.querySelector('.appli .sorties-cpu').scrollIntoView({ block: 'start' })); await p.screenshot({ path: `${dossier}/rebours-${doigt ? 'doigt' : 'souris'}.png` }); }
+    // le lien bloc ↔ case : toucher une case choisit son bloc ; choisir un bloc allume sa case
+    await aller(0);
+    await p.evaluate(() => document.querySelector('.appli .ap-ram').scrollIntoView({ block: 'center' }));
+    await clic('.appli .ap-ram tr[data-case="2"]');
+    const lie = await p.evaluate(() => { const a = window.livre.app; const s = a.ws.ab.selection; return { type: s && s.type, id: s && s.id, attendu: a.traduction.cases[2].id, ligne: !!document.querySelector('.appli .ap-ram tr.liee[data-case="2"]'), lien: document.querySelector('.appli .ap-lien').textContent }; });
+    if (lie.type !== 'p_aller' || lie.id !== lie.attendu || !lie.ligne || !/case 2/.test(lie.lien)) e.push(`lien case → bloc : ${JSON.stringify(lie)}`);
+    // un bloc de trop dans le programme : le compteur de cases baisse, la mémoire change en direct
+    const libres = await p.evaluate(() => window.livre.app.traduction.libres);
+    await p.evaluate(() => document.querySelector('.appli .ap-blocs').scrollIntoView({ block: 'start' }));
+    await poserBloc('p_afficher');
+    const apres = await p.evaluate(() => ({ libres: window.livre.app.traduction.libres, c3: window.livre.app.traduction.octets[3] }));
+    if (apres.libres !== libres - 1 || apres.c3 !== 0x70) e.push(`traduction en direct : un « afficher » posé sous « aller à » (case 3) → ${JSON.stringify(apres)}`);
+  }
+  if (id === 'du-bloc-au-binaire') {
+    await aller(0);
+    await clic('.appli [data-case="14"]');
+    if (!/donnée 7/.test(await p.textContent('.appli .phrase-cpu'))) e.push('trois langues : toucher la case 14 ne dit pas que c\'est la donnée 7');
+    if (!(await p.$('.appli .ligne-trad.ici[data-ligne="7"]'))) e.push('trois langues : le bloc de la case 14 ne s\'allume pas');
+    // l'assembleur pas à pas : deux passages, jusqu'au bout
+    await aller(1);
+    const total = await p.evaluate(() => window.livre.app.pas.total);
+    for (let k = 0; k < total; k++) await clic('.appli [data-pas]');
+    const mem = await p.evaluate(() => [...document.querySelectorAll('.appli .traduction-pas > div:last-child .ligne-trad.faite')].length);
+    if (mem !== 7) e.push(`assembleur pas à pas : ${mem} cases écrites au lieu de 7`);
+    if (!/fin = case 5/.test(await p.textContent('.appli .traduction-pas'))) e.push('assembleur pas à pas : le carnet n\'a pas « fin = case 5 »');
+    if (!(await p.evaluate(() => document.querySelector('.appli [data-pas]').disabled))) e.push('assembleur pas à pas : on peut encore avancer après la fin');
+    await aller(2);
+    await clic('.appli [data-langage="1"]');
+    if (!/4 instructions/.test(await p.textContent('.appli'))) e.push('compilateur : « x = a + b − c » ne donne pas 4 instructions');
+    // la fin du chantier : tout réussi → l'arbre est vert, et « Montre-moi » le remonte jusqu'en haut
+    await p.evaluate(async () => {
+      const { NIVEAUX } = await import('./rayons/robots/logique/niveaux.js');
+      const B = await import('./rayons/robots/logique/bibliotheque.js');
+      const { majLivre } = await import('./commun/progression.js');
+      const etat = B.charger(); for (const n of NIVEAUX) etat.reussis[n.id] = 1; B.sauver(etat);
+      majLivre('robots/programmer-processeur', () => ({ reussites: Object.fromEntries(['compter', 'somme', 'liste', 'multiplier', 'rebours'].map((d) => [`defi-${d}`, true])) }));
+    });
+    await aller(0); await aller(3);
+    if (!/Tout l'arbre est vert/.test(await p.textContent('.appli [data-bilan]'))) e.push('fin : tout réussi, mais le bilan ne dit pas que l\'arbre est vert');
+    const n = await p.$$eval('.appli .arbre-fin .etage-logique', (x) => [x.length, x.filter((y) => y.classList.contains('couronne')).length]);
+    if (n[0] !== 8 || n[1] !== 8) e.push(`fin : ${n[1]} étages verts sur ${n[0]} (8 attendus, du transistor au programme)`);
+    await clic('.texte [data-action="montrer"]');
+    await p.waitForFunction(() => document.querySelector('.texte [data-quand="voyage"]') && !document.querySelector('.texte [data-quand="voyage"]').classList.contains('cache'), null, { timeout: 15000 }).catch(() => e.push('fin : « Montre-moi » ne monte pas jusqu\'au programme'));
+    if (dossier) await p.screenshot({ path: `${dossier}/fin-${doigt ? 'doigt' : 'souris'}.png` });
+  }
   if (id === 'labo-logique') {
     await aller(0);
     await clic('.appli [data-niveau="nand-non"]');
@@ -652,7 +781,7 @@ async function gestes(p, id, doigt) {
         if (W !== 800) {
           await p.evaluate(() => localStorage.clear());
           await p.reload({ waitUntil: 'networkidle' });
-          try { errs.push(...await gestes(p, id, doigt)); } catch (x) { errs.push(`gestes : ${x.message.split('\n')[0]}`); }
+          try { errs.push(...await gestes(p, id, doigt, dossier)); } catch (x) { errs.push(`gestes : ${x.message.split('\n')[0]}`); }
         }
         console.log(`${W}×${H}${doigt ? ' (doigt)' : ''} ${id} (${n} pages) : ${errs.length ? errs.join(' | ') : 'aucune erreur'}`);
         total += errs.length;
