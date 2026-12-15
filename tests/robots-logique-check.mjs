@@ -16,7 +16,11 @@
 //   9. l'ordinateur (vague 4) : séquenceur, décodeur d'instructions, unité de contrôle, processeur ; le processeur
 //      monté de boîtes est comparé tic par tic à l'ordinateur de référence (emulateur.js) pour CHACUN des 256 octets
 //      d'instruction (dans plusieurs ACC et mémoires au hasard) et des programmes au hasard, en boîtes rapides ET porte
-//      par porte ; programmes de référence ; le juge refuse les montages faux ; vitesse (instructions par seconde).
+//      par porte ; programmes de référence ; le juge refuse les montages faux ; vitesse (instructions par seconde) ;
+//  10. programmer son processeur en blocs (vague 5) : blocs → octets (aller-retour avec le JSON Blockly, étiquettes,
+//      données, erreurs, cases libres), chaque défi : la solution de référence (tests/robots-programmes-blocs.mjs) passe
+//      le juge, puis tourne sur le processeur monté de boîtes, porte par porte ET en boîtes rapides, avec les nombres de
+//      chaque essai, exactement comme sur l'ordinateur de référence ; des programmes faux sont refusés.
 // usage : node tests/robots-logique-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -570,6 +574,99 @@ for (const rapide of [false, true]) {
     console.log(`vitesse : le processeur (${rapide ? 'boîtes rapides' : 'porte par porte, sauf la RAM'}, ${ordi.sim.net.portes.length} portes à calculer) : ${parS} instructions par seconde (${parS * 3} tics)`);
     vrai(`vitesse : processeur (${rapide ? 'rapide' : 'portes'}) au moins ${mini} instructions par seconde (${parS})`, parS >= mini);
   }
+}
+
+// ---------- 10. Programmer son processeur en blocs (vague 5) ----------
+{
+  const E = await imp('rayons/robots/logique/emulateur.js');
+  const O = await imp('rayons/robots/logique/ordinateur.js');
+  const A = await imp('rayons/robots/logique/assembleur.js');
+  const { SOLUTIONS_BLOCS } = await imp('tests/robots-programmes-blocs.mjs');
+  const { L } = A;
+  const bib = {};
+  for (const nv of NIVEAUX) if (!nv.bientot && !nv.transistors && nv.donne.boite) bib[nv.donne.boite] = boiteDe(nv, SOLUTIONS[nv.id]());
+  const octetsDe = (lignes) => A.assembler(A.lignesDe(A.versBlocs(lignes)).lignes);
+
+  // l'aller-retour blocs ↔ lignes
+  for (const [id, l] of Object.entries(SOLUTIONS_BLOCS)) egal(`blocs (${id}) : JSON Blockly → lignes → mêmes lignes`, A.lignesDe(A.versBlocs(l)).lignes.map(({ id: _x, ...r }) => r), l);
+  // chaque bloc-ligne donne le bon octet, pour chaque case
+  {
+    let ok = true;
+    for (const [type, d] of Object.entries(A.BLOCS_LIGNES)) for (let c = 0; c < 16; c++) {
+      const l = d.champ === 'CASE' ? [{ type, CASE: c }] : d.champ === 'ETIQ' ? [...Array.from({ length: c }, () => L.afficher()), L.etiquette('ici'), { type, ETIQ: 'ici' }].slice(-16) : [{ type }];
+      if (l.length > 16 || (d.champ === 'ETIQ' && c > 14)) continue;
+      const r = A.assembler(l);
+      const k = r.instructions - 1;
+      const attendu = I.coder(d.code, d.champ ? (d.champ === 'CASE' ? c : c) : 0);
+      if (r.octets[k] !== attendu || !r.ok) { ok = false; erreurs.push(`blocs : ${type} (${c}) → ${r.octets[k]} au lieu de ${attendu}`); }
+    }
+    vrai('blocs : chaque bloc-ligne donne son octet (CODE + ADRESSE), pour les 16 cases et les étiquettes', ok);
+  }
+  // les blocs retrouvent les programmes de référence de la vague 4
+  egal('blocs : « additionner deux nombres » = le programme de référence', octetsDe([L.charger(14), L.ajouter(15), L.afficher(), L.stop(), L.donnee(25, 14), L.donnee(17, 15)]).octets, E.programme('addition').octets);
+  egal('blocs : le compte à rebours avec deux étiquettes = le programme de référence', octetsDe([L.charger(13), L.etiquette('boucle'), L.afficher(), L.enlever(14), L.siZero('fin'), L.aller('boucle'), L.etiquette('fin'), L.afficher(), L.stop(), L.donnee(3, 13), L.donnee(1, 14)]).octets, E.programme('rebours').octets);
+  egal('blocs : multiplier 6 × 4 = le programme de référence', octetsDe([L.etiquette('début'), L.charger(12), L.siZero('fin'), L.enlever(14), L.ranger(12), L.charger(15), L.ajouter(13), L.ranger(15), L.afficher(), L.aller('début'),
+    L.etiquette('fin'), L.charger(15), L.afficher(), L.stop(), L.donnee(4, 12), L.donnee(6, 13), L.donnee(1, 14), L.donnee(0, 15)]).octets, E.programme('multiplier').octets);
+  // les cases : instructions, données, libres ; le texte « assembleur »
+  {
+    const r = A.assembler([L.charger(14), L.etiquette('fin'), L.afficher(), L.stop(), L.donnee(7, 14)]);
+    egal('blocs : 3 instructions + 1 donnée → 12 cases libres', [r.instructions, r.donnees, r.libres], [3, 1, 12]);
+    egal('blocs : une étiquette ne prend pas de case (fin = case 1)', r.etiquettes, { fin: 1 });
+    egal('blocs : les sortes de cases', r.cases.map((c) => c.sorte[0]).join(''), 'iiivvvvvvvvvvvdv');
+    egal('blocs : le texte en langage d\'assemblage', r.texte, [' 0  CHARGER 14', 'fin :', ' 1  AFFICHER', ' 2  STOP', 'case 14 = 7']);
+  }
+  // les erreurs (chacune dit quel bloc)
+  const erreur = (nom, lignes, re) => { const r = A.assembler(lignes.map((l, k) => ({ ...l, id: `b${k}` }))); vrai(`blocs : erreur « ${nom} »`, !r.ok && r.erreurs.some((x) => re.test(x.phrase) && x.id)); };
+  erreur('étiquette absente', [L.aller('fin'), L.stop()], /pas d'étiquette 📍 fin/);
+  erreur('étiquette posée deux fois', [L.etiquette('boucle'), L.afficher(), L.etiquette('boucle'), L.aller('boucle')], /deux fois/);
+  erreur('donnée sur une instruction', [L.afficher(), L.afficher(), L.stop(), L.donnee(4, 1)], /instruction y est déjà/);
+  erreur('deux données dans la même case', [L.stop(), L.donnee(4, 15), L.donnee(5, 15)], /même case 15/);
+  erreur('plus de 16 instructions', Array.from({ length: 17 }, () => L.afficher()), /que 16 cases/);
+  erreur('étiquette après la case 15', [...Array.from({ length: 16 }, () => L.afficher()), L.etiquette('fin')], /après la case 15/);
+  vrai('blocs : 16 instructions tiennent juste', A.assembler(Array.from({ length: 16 }, () => L.afficher())).ok);
+  {
+    const j = A.versBlocs([L.afficher()]);
+    j.blocks.blocks.push({ type: 'p_stop', x: 300, y: 20, next: { block: { type: 'p_afficher' } } });
+    const r = A.lignesDe(j);
+    egal('blocs : les blocs pas accrochés au chapeau ne comptent pas (mais sont comptés)', [r.lignes.length, r.orphelins, r.depart], [1, 2, true]);
+    egal('blocs : sans chapeau, pas de programme', A.lignesDe({ blocks: { blocks: [{ type: 'p_stop' }] } }).lignes.length, 0);
+  }
+
+  // chaque défi : la solution de référence passe le juge, et tourne sur le processeur en portes comme sur la référence
+  const procs = [['boîtes rapides', O.creerOrdinateur(bib.PROCESSEUR.schema, bib, { rapide: true })], ['porte par porte', O.creerOrdinateur(bib.PROCESSEUR.schema, bib, { rapide: false })]];
+  for (const [id, lignes] of Object.entries(SOLUTIONS_BLOCS)) {
+    vrai(`défi ${id} : il existe dans DEFIS`, !!E.DEFIS[id]);
+    const r = octetsDe(lignes);
+    vrai(`défi ${id} : la solution de référence s'assemble sans erreur (${r.erreurs.map((x) => x.phrase).join(' ; ')})`, r.ok);
+    const j = E.jugerProgramme(id, r.octets);
+    vrai(`défi ${id} : la solution de référence passe le juge (${j.phrase})`, j.ok);
+    for (const essai of E.DEFIS[id].essais) {
+      const m = r.octets.slice();
+      for (const [k, v] of Object.entries(essai)) m[+k] = v;
+      const ref = E.executer(m, 400);
+      for (const [nom, ordi] of procs) {
+        ordi.charger(m);
+        while (!ordi.arrete && ordi.tics < ref.tics + 9) ordi.tic();
+        egal(`défi ${id} (${JSON.stringify(essai)}) sur le processeur ${nom} : mêmes affichages, même arrêt, mêmes tics, même mémoire`,
+          [ordi.affiches, ordi.arrete, ordi.tics, ordi.mem()], [E.DEFIS[id].attendu(essai), true, ref.tics, ref.mem]);
+      }
+    }
+  }
+  // le juge refuse des programmes faux (et ne donne pas la solution)
+  const faux = (id, lignes, nom) => { const j = E.jugerProgramme(id, A.assembler(lignes).octets); vrai(`défi ${id} : refuse ${nom}`, !j.ok); return j; };
+  const sansLigne = (id, test) => SOLUTIONS_BLOCS[id].filter((l) => !test(l));
+  const js = [
+    faux('compter', sansLigne('compter', (l) => l.type === 'p_ranger'), 'un compteur jamais rangé'),
+    faux('compter', [L.charger(13), L.afficher(), L.charger(14), L.afficher(), L.stop(), L.donnee(1, 13), L.donnee(2, 14)], 'un programme qui affiche des nombres tout faits'),
+    faux('somme', [L.charger(14), L.ajouter(15), L.afficher(), L.afficher(), L.stop()], 'un programme qui affiche deux fois'),
+    faux('somme', [L.charger(13), L.afficher(), L.stop(), L.donnee(42, 13)], 'un programme qui affiche 42 tout fait'),
+    faux('liste', sansLigne('liste', (l) => l.type === 'p_ajouter' && l.CASE === 15), 'une liste dont on oublie le dernier nombre'),
+    faux('multiplier', sansLigne('multiplier', (l) => l.type === 'p_si_zero'), 'une boucle sans sortie'),
+    faux('multiplier', [L.charger(14), L.ajouter(14), L.ajouter(14), L.ajouter(14), L.afficher(), L.stop()], 'quatre additions écrites à la main (seulement × 4)'),
+    faux('rebours', sansLigne('rebours', (l) => l.type === 'p_si_zero'), 'un compte à rebours qui ne s\'arrête pas'),
+  ];
+  vrai('défis : les phrases du juge ne donnent pas de programme', !js.some((j) => /CHARGER|AJOUTER|aller à/.test(j.phrase)));
+  vrai('défis : chaque défi a des indices', Object.values(E.DEFIS).every((d) => Array.isArray(d.indices) && d.indices.length >= 2));
 }
 
 console.log(erreurs.length ? erreurs.join('\n') : '');

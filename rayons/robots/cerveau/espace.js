@@ -2,7 +2,10 @@
 // L'espace de travail Blockly de l'atelier du robot. COPIÉ de rayons/labyrinthes/blocs/espace.js (mêmes gestes que
 // les autres ateliers à blocs, retours des 09 et 10/12) ; seuls changent les blocs (cerveau/blocs.js) et la réserve.
 //   await chargerBlockly()          charge Blockly (copié dans vendor/blockly) une seule fois → window.Blockly
-//   const ws = creerEspace(div, { surChangement, dire })   gros blocs (rendu « zelos »), réserve toujours ouverte
+//   const ws = creerEspace(div, { surChangement, dire, reserve, depart, replier })   gros blocs (rendu « zelos »), réserve
+//                                   toujours ouverte ; depart = le type du bloc chapeau (r_quand_lancer par défaut : un
+//                                   bloc touché dans la réserve se pose au bout de sa pile) ; replier: false = sans bouton
+//                                   « Replier » (ateliers sans blocs en C : « Programmer mon processeur »)
 //   lireEspace(ws) / chargerEspace(ws, json) / allumer(ws, id) / ajuster(ws)
 //
 // Les solutions reprises telles quelles :
@@ -107,7 +110,7 @@ export const ECHELLE = 1.1;
 /** Taille du texte des blocs (la réserve garde un texte lisible : commun/reserve-blocs.js) */
 const POLICE = 14;
 
-export function creerEspace(div, { surChangement, dire, reserve: boite = RESERVE } = {}) {
+export function creerEspace(div, { surChangement, dire, reserve: boite = RESERVE, depart = 'r_quand_lancer', replier: avecReplier = true } = {}) {
   const B = window.Blockly;
   const theme = B.Theme.defineTheme('exploratheque-robots', {
     base: B.Themes.Classic,
@@ -128,7 +131,7 @@ export function creerEspace(div, { surChangement, dire, reserve: boite = RESERVE
     zoom: { controls: false, startScale: ECHELLE, maxScale: 2, minScale: 0.4, pinch: true, wheel: false },
     move: { scrollbars: true, drag: true, wheel: true },
   });
-  ws.ab = { selection: null, dire: dire || (() => {}) };
+  ws.ab = { selection: null, dire: dire || (() => {}), depart };
   // La réserve garde sa taille quand on zoome sur le programme, et reste lisible (commun/reserve-blocs.js).
   // Ses menus ne s'ouvrent pas (isClickableInFlyout) : toucher n'importe où sur un bloc le pose.
   const reserve = reserveLisible(ws, scene, boite, { police: POLICE });
@@ -141,7 +144,7 @@ export function creerEspace(div, { surChangement, dire, reserve: boite = RESERVE
   }
   new ResizeObserver(() => { reserve.ajuster(); B.svgResize(ws); }).observe(scene);
   toucherPourPoser(ws);
-  boutons(ws, barre);
+  boutons(ws, barre, avecReplier);
   return ws;
 }
 
@@ -204,7 +207,7 @@ function placer(ws, nouveau, selection) {
     if (vide && !selection.isCollapsed() && peut(vide.connection)) { vide.connection.connect(nouveau.previousConnection); return true; }
     if (selection.nextConnection && peut(selection.nextConnection)) { selection.nextConnection.connect(nouveau.previousConnection); return true; }
   }
-  const depart = ws.getTopBlocks(true).find((b) => b.type === 'r_quand_lancer');
+  const depart = ws.getTopBlocks(true).find((b) => b.type === ((ws.ab && ws.ab.depart) || 'r_quand_lancer'));
   if (depart) {
     let dernier = depart; while (dernier.getNextBlock()) dernier = dernier.getNextBlock();
     if (dernier.nextConnection && peut(dernier.nextConnection)) { dernier.nextConnection.connect(nouveau.previousConnection); return true; }
@@ -295,16 +298,16 @@ export function poserCopie(ws, modele) {
 }
 
 // ---------- Les gros boutons : zoom et replier ----------
-function boutons(ws, barre) {
+function boutons(ws, barre, avecReplier = true) {
   const B = window.Blockly;
   const btnReplier = el('button', { class: 'ab-replier', type: 'button', title: 'Replier ou déplier le bloc en C touché (ou touche-le deux fois)',
     onclick: () => { const b = ws.ab.selection; if (b && !b.isDisposed() && estEnC(b)) replier(ws, b); else majReplier(ws, true); } }, '▸ Replier');
   barre.append(
     el('span', { class: 'ab-astuce' }, '👆 Touche un bloc de la réserve : il se pose tout seul.'),
-    btnReplier,
+    avecReplier ? btnReplier : '',
     el('button', { class: 'ab-zoom-moins', type: 'button', title: 'Rapetisser les blocs', 'aria-label': 'Rapetisser', onclick: () => ws.zoomCenter(-1) }, '−'),
     el('button', { class: 'ab-zoom-plus', type: 'button', title: 'Agrandir les blocs', 'aria-label': 'Agrandir', onclick: () => ws.zoomCenter(1) }, '+'));
-  ws.ab.btnReplier = btnReplier;
+  ws.ab.btnReplier = avecReplier ? btnReplier : null;
   // Toucher deux fois (vite) un bloc en C : replier / déplier
   let dernier = { id: null, t: 0 };
   ws.addChangeListener((e) => {

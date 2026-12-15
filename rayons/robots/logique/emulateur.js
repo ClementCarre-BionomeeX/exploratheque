@@ -165,8 +165,44 @@ export const DEFIS = {
     consigne: 'Affiche le nombre de la case 15, puis chaque nombre en descendant jusqu\'à 0 (5, 4, 3, 2, 1, 0), puis arrête-toi.',
     essais: [{ 15: 5 }, { 15: 3 }, { 15: 1 }, { 15: 0 }, { 15: 9 }],
     attendu: (e) => Array.from({ length: e[15] + 1 }, (_, k) => e[15] - k),
+    indices: ['Il faut afficher, puis enlever 1, puis recommencer : c\'est une boucle. Le haut de la boucle a besoin d\'une étiquette 📍.',
+      'Pour enlever 1, il faut un 1 rangé dans une case : une donnée à toi, dans une case libre.',
+      'Après le 0, il faut sortir de la boucle. « si zéro, aller à… » saute seulement quand ACC vaut 0 : regarde bien À QUEL MOMENT tu poses la question.',
+      'Essaie avec 0 dans la case 15 : ton programme doit afficher 0, une seule fois, puis s\'arrêter.'],
+  },
+  // (vague 5 : « Programmer mon processeur », en blocs)
+  compter: {
+    titre: 'Compter jusqu\'à 5', cases: [15], depart: { 15: 5 },
+    consigne: 'Affiche 1, 2, 3… jusqu\'au nombre de la case 15 (5 au départ : 1, 2, 3, 4, 5), puis arrête-toi.',
+    essais: [{ 15: 5 }, { 15: 3 }, { 15: 1 }, { 15: 9 }],
+    attendu: (e) => Array.from({ length: e[15] }, (_, k) => k + 1),
+    indices: ['Il te faut un compteur : une case de nombres à toi, qui commence à 0, et un 1 rangé dans une autre case pour avancer.',
+      'À chaque tour : prendre le compteur, ajouter 1, le ranger (sinon il est oublié au tour suivant), l\'afficher.',
+      'Pour savoir si c\'est fini, enlève le nombre de la case 15 : quand le compteur l\'a atteint, ACC vaut 0.',
+      'Attention : après « enlever », ACC ne vaut plus le compteur. C\'est pour ça qu\'il faut l\'avoir rangé avant.'],
+  },
+  liste: {
+    titre: 'Additionner une liste', cases: [13, 14, 15], depart: { 13: 10, 14: 20, 15: 12 },
+    consigne: 'Les cases 13, 14 et 15 forment une liste de trois nombres. Affiche leur somme, puis arrête-toi.',
+    essais: [{ 13: 10, 14: 20, 15: 12 }, { 13: 1, 14: 2, 15: 3 }, { 13: 0, 14: 0, 15: 0 }, { 13: 100, 14: 100, 15: 100 }, { 13: 255, 14: 1, 15: 7 }],
+    attendu: (e) => [(e[13] + e[14] + e[15]) & 255],
+    indices: ['Pense à la somme de deux nombres : il y a juste un nombre de plus à ajouter.',
+      'ACC garde le total au fur et à mesure : on le prend une fois, puis on ajoute les autres un par un.',
+      '100 + 100 + 100 dépasse 255 : le processeur repart de 0 (il n\'a que 8 fils). Le juge attend ce que ferait le processeur.'],
+  },
+  multiplier: {
+    titre: 'Multiplier par des additions', cases: [14, 15], depart: { 14: 6, 15: 4 },
+    consigne: 'Notre processeur ne sait pas multiplier ! Affiche le nombre de la case 14 multiplié par celui de la case 15 (6 × 4 = 24) en faisant des additions, puis arrête-toi. Affiche seulement le résultat.',
+    essais: [{ 14: 6, 15: 4 }, { 14: 3, 15: 0 }, { 14: 0, 15: 5 }, { 14: 7, 15: 7 }, { 14: 1, 15: 1 }, { 14: 9, 15: 3 }],
+    attendu: (e) => [(e[14] * e[15]) & 255],
+    indices: ['6 × 4, c\'est 6 + 6 + 6 + 6 : ajouter 6, quatre fois. Il faut donc une boucle, et un résultat qui grandit (une case à toi, qui commence à 0).',
+      'Pour compter les tours, on peut se servir de la case 15 elle-même : lui enlever 1 à chaque tour, jusqu\'à 0.',
+      'Regarde si c\'est fini AVANT d\'ajouter : avec 0 dans la case 15, le résultat doit être 0.',
+      'Une seule instruction « afficher », une fois sortie de la boucle.'],
   },
 };
+DEFIS.somme.indices = ['ACC est la seule case où l\'on peut calculer : il faut d\'abord y mettre le premier nombre.',
+  'Le deuxième nombre s\'ajoute directement depuis sa case.', 'Un programme qui ne s\'arrête pas continue de lire la mémoire… jusqu\'à tomber sur n\'importe quoi.'];
 
 export function jugerProgramme(id, octets) {
   const d = DEFIS[id];
