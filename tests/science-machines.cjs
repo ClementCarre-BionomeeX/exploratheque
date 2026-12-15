@@ -449,10 +449,11 @@ async function parcours(b, base, e = []) {
         for (const x of await p.$$('.texte button[data-action]')) { await toucher(x); await p.waitForTimeout(120); }
         // un essai dans le panneau s'il est visible
         if (await p.evaluate(() => !document.querySelector('.at-panneau').classList.contains('cache'))) {
-          const c = await p.$$('.mt-champ');
-          if (c.length) for (const [k, v] of ['3', '5', '8'].entries()) await c[k].fill(v);
-          const mt = await p.$('.mt-champ-mot'); if (mt) await mt.fill('chat');
-          await toucher(await p.$('.mt-tester'));
+          // seulement les champs visibles (le mode scientifique a ses propres champs, cachés dans les autres onglets)
+          const c = await p.$$('.mt-champ:visible');
+          if (c.length) for (const [k, v] of ['3', '5', '8'].entries()) if (c[k]) await c[k].fill(v);
+          const mt = await p.$('.mt-champ-mot:visible'); if (mt) await mt.fill('chat');
+          const bt = await p.$('.mt-tester:visible'); if (bt) await toucher(bt);
         }
         for (const x of (await p.$$('.appli button')).slice(0, 16)) {
           const t = (await x.textContent()) || '';
