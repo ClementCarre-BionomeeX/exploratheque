@@ -54,7 +54,7 @@ ${modele('Les premiers processeurs (et ceux des calculatrices) multipliaient vra
     {
       chapitre: 'Mode libre', titre: 'Ton programme à toi',
       texte: `<p>Plus de juge : 16 cases et 8 instructions, à toi d'inventer. Quelques idées :</p>
-<ul><li>afficher les nombres pairs, ou les multiples de 3 ;</li><li>afficher le plus grand de deux nombres (indice : enlève l'un de l'autre… ça dépasse sous 0 ?) ;</li><li>un programme qui se modifie lui-même : RANGER dans une case… d'instruction ! (Dans notre processeur, le programme et les nombres sont dans la même mémoire.)</li></ul>
+<ul><li>afficher les nombres pairs, ou les multiples de 3 ;</li><li>compter de 10 en 10, ou à rebours de 2 en 2 (attention à bien tomber sur 0 !) ;</li><li>un programme qui se modifie lui-même : RANGER dans une case… d'instruction ! (Dans notre processeur, le programme et les nombres sont dans la même mémoire.)</li></ul>
 <button class="montre" data-action="montrer">Montre-moi</button>
 <p>Pour revoir tout le chemin parcouru, du transistor à ce programme : ${LIENS.livre('du-bloc-au-binaire', 'Du bloc au binaire')}.</p>`,
       entree(app) { app.choisir('libre'); },
