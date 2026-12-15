@@ -48,6 +48,8 @@
 //     n'est pas fait de portes mais d'un petit modèle (modele = { type: 'labyrinthe' } : logique/souris.js). Comme une
 //     mémoire rapide : ses ordres (AV, TG, TD) agissent quand l'horloge monte, sa réponse S suit la question Q.
 //     sim.peripherique(id) : son état (la souris), pour le dessiner ou lui donner un autre labyrinthe.
+//     Le processeur v2 (étape B) a deux périphériques de plus, faits pareil (logique/peripheriques2.js) :
+//     le DÉ (modele = { type: 'de' } : N, T → S) et le LABYRINTHE-2 (modele = { type: 'labyrinthe2' } : C, A, Q, CA, MQ → S).
 //
 // API :
 //   PORTES, broches(piece, boites), definirBoite(nom, schema), copier(x)
@@ -64,6 +66,7 @@
 //   sansBoucle(def, boites) : vrai si la boîte n'a pas de mémoire (aucune boucle)
 
 import { creerSouris, reponse as reponseSouris, agir as agirSouris } from './souris.js';
+import { creerDe, valeurDe, tirer, creerLab2, reponse2, agir2 } from './peripheriques2.js';
 
 export const PORTES = {
   non: { nom: 'NON', entrees: ['A'], f: (a) => 1 - a },
@@ -167,7 +170,7 @@ export function compiler(schema, boites = {}, { rapide = false, tables: dejaCalc
           // une mémoire rapide : ses entrées, puis l'horloge (comme celles cachées dans les bascules)
           const h = nouveau(); horloges.push(h);
           const g = { mem: { ...t.modele, k: memoires.length }, ent: [...ent.flat(), h], sor: d.sorties.flatMap((s) => sorties[p.id][s]) };
-          memoires.push(t.modele.type === 'labyrinthe' ? { peripherique: 'labyrinthe' } : t.modele.n);
+          memoires.push(t.modele.type === 'memoire' ? t.modele.n : { peripherique: t.modele.type });
           if (!liens) memoiresHaut[p.id] = g.mem.k;
           portes.push(g);
         } else if (t && t.bloc) {
@@ -218,7 +221,11 @@ const nombreDe = (v, noeuds) => noeuds.reduce((s, k, i) => s + (v[k] << i), 0);
 function calculer(g, v, mems) {
   if (g.f) return g.ent.length === 1 ? g.f(v[g.ent[0]]) : g.f(v[g.ent[0]], v[g.ent[1]]);
   if (g.table) return g.table[nombreDe(v, g.ent)];
-  if (g.mem) return g.mem.type === 'labyrinthe' ? calculerSouris(g, v, mems[g.mem.k]) : calculerMemoire(g, v, mems[g.mem.k]);
+  if (g.mem) {
+    const t = g.mem.type;
+    return t === 'memoire' ? calculerMemoire(g, v, mems[g.mem.k]) : t === 'labyrinthe' ? calculerSouris(g, v, mems[g.mem.k])
+      : t === 'de' ? calculerDe(g, v, mems[g.mem.k]) : calculerLab2(g, v, mems[g.mem.k]);
+  }
   return calculerBloc(g.bloc, v, g.ent);
 }
 const bitDe = (g, r, j) => (g.f ? r : g.table || g.mem ? (r >> j) & 1 : r[j]);
@@ -252,6 +259,26 @@ function calculerSouris(g, v, etat) {
   return reponseSouris(etat.souris, bitsEntree(v, e, m.oQ, 4));
 }
 
+/** Le dé (peripheriques2.js) : au tic, si T vaut 1, il roule ; S = un nombre de 0 à N. etat = { de, h } */
+function calculerDe(g, v, etat) {
+  const m = g.mem, e = g.ent;
+  const h = v[e[e.length - 1]];
+  const n = bitsEntree(v, e, m.oN, 8);
+  if (h && !etat.h && v[e[m.oT]]) tirer(etat.de);
+  etat.h = h;
+  return valeurDe(etat.de, n);
+}
+/** Le labyrinthe-2 (peripheriques2.js) : au tic, CA casse, MQ marque ; S répond à la question Q. etat = { lab, h } */
+function calculerLab2(g, v, etat) {
+  const m = g.mem, e = g.ent;
+  const h = v[e[e.length - 1]];
+  const c = bitsEntree(v, e, m.oC, 8), a = bitsEntree(v, e, m.oA, 8);
+  if (h && !etat.h) agir2(etat.lab, { c, a, CA: v[e[m.oCA]], MQ: v[e[m.oMQ]] });
+  etat.h = h;
+  etat.lab.c = c;
+  return reponse2(etat.lab, c, a, bitsEntree(v, e, m.oQ, 2));
+}
+
 /** Le modèle d'une boîte à mémoire : où sont ses entrées AD, D, E, L (en nombre de fils depuis le début) */
 function modeleDe(d) {
   const m = d.modele;
@@ -263,13 +290,22 @@ function modeleDe(d) {
     if (!['AV', 'TG', 'TD', 'Q'].every((nm) => nm in off) || (lg.Q || 1) !== 4 || d.sorties.join() !== 'S' || (lg.S || 1) !== 8) return null;
     return { type: 'labyrinthe', oAV: off.AV, oTG: off.TG, oTD: off.TD, oQ: off.Q };
   }
+  const sortie8 = d.sorties.join() === 'S' && (lg.S || 1) === 8;
+  if (m.type === 'de') {
+    if (!sortie8 || (lg.N || 1) !== 8 || !('T' in off) || !('N' in off)) return null;
+    return { type: 'de', oN: off.N, oT: off.T };
+  }
+  if (m.type === 'labyrinthe2') {
+    if (!sortie8 || !['C', 'A', 'Q', 'CA', 'MQ'].every((nm) => nm in off) || (lg.C || 1) !== 8 || (lg.A || 1) !== 8 || (lg.Q || 1) !== 2) return null;
+    return { type: 'labyrinthe2', oC: off.C, oA: off.A, oQ: off.Q, oCA: off.CA, oMQ: off.MQ };
+  }
   if (m.type !== 'memoire') return null;
   const ad = m.ad || 0;
   // la boîte doit avoir les bonnes broches (sinon on la calcule porte par porte, comme les autres)
   if (!('D' in off) || (lg.D || 1) !== 8 || !('E' in off) || d.sorties.join() !== 'S' || (lg.S || 1) !== 8) return null;
   if (ad && (!('AD' in off) || (lg.AD || 1) !== ad)) return null;
   if (m.parle && !('L' in off)) return null;
-  return { ad, n: 2 ** ad, oAD: ad ? off.AD : -1, oD: off.D, oE: off.E, oL: m.parle ? off.L : -1 };
+  return { type: 'memoire', ad, n: 2 ** ad, oAD: ad ? off.AD : -1, oD: off.D, oE: off.E, oL: m.parle ? off.L : -1 };
 }
 
 /** Un bloc : on recopie ses entrées, on calcule ses portes dans l'ordre, on lit ses sorties (une copie). */
@@ -323,7 +359,8 @@ export class Simulation {
     this.v = new Uint8Array(net.taille);
     this.temps = 0; // nombre de pas joués
     this.aFaire = null; // null = toutes les portes au premier pas
-    this.mems = (net.memoires || []).map((n) => (typeof n === 'number' ? { cases: new Uint8Array(n), h: 0 } : { souris: creerSouris(), h: 0 }));
+    const neuf = { labyrinthe: () => ({ souris: creerSouris(), h: 0 }), de: () => ({ de: creerDe(), h: 0 }), labyrinthe2: () => ({ lab: creerLab2(), h: 0 }) };
+    this.mems = (net.memoires || []).map((n) => (typeof n === 'number' ? { cases: new Uint8Array(n), h: 0 } : neuf[n.peripherique]()));
     for (const p of schema.pieces) if ((p.type === 'interrupteur' || p.type === 'horloge') && p.v) this.regler(p.id, p.v);
   }
   poser(k, b) {
@@ -400,7 +437,7 @@ export class Simulation {
   /** Les cases d'une boîte à mémoire rapide posée sur le plan (id de la pièce) ; null si elle n'est pas rapide */
   memoire(id) { const k = (this.net.memoiresHaut || {})[id]; return k === undefined ? null : this.mems[k].cases || null; }
   /** L'état d'un périphérique posé sur le plan (la souris du labyrinthe) ; null sinon. Après un changement : aFaire = null */
-  peripherique(id) { const k = (this.net.memoiresHaut || {})[id]; return k === undefined ? null : this.mems[k].souris || null; }
+  peripherique(id) { const k = (this.net.memoiresHaut || {})[id]; if (k === undefined) return null; const m = this.mems[k]; return m.souris || m.de || m.lab || null; }
   /** Remplit les cases d'une mémoire rapide (un programme tout prêt…) ; au prochain pas, tout est recalculé */
   remplirMemoire(id, valeurs) { const c = this.memoire(id); if (!c) return false; c.set(valeurs.slice(0, c.length)); this.aFaire = null; return true; }
   /** Pour dessiner : la valeur (nombre) portée par chaque fil, dans l'ordre de schema.fils */

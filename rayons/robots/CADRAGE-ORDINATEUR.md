@@ -70,6 +70,26 @@ Codes 8 à 11 (étape A, choix C-L60 à C-L66) : seulement avec l'UC-SOURIS et l
 
 Pièces prêtes pour la vague 4 (boîtes de l'arbre) : RAM-16 (AD 4, D 8, E → S), CP (N 4, A, S, R → CP 4 ; priorité R > S > A), RI (I 8, C → CODE 4, ADR 4), ACU (N 8, OP 2, P, E → ACC 8, Z), BUS (3 parleurs + CONFLIT), ROBINET-8. Cycle prévu : chercher (RI ← RAM[CP], CP + 1, déjà montré dans le livre « Suivre un programme ») → décoder (CODE) → exécuter. Programme d'exemple : compte à rebours (PROGRAMME_EXEMPLE).
 
+### Format v2 (étape B du processeur labyrinthe, choix C-L67 à C-L72 ; code : `rayons/robots/logique/instructions2.js`)
+Une instruction = **deux octets** : le CODE (8 fils) puis l'ADRESSE (0 à 255) ou un NOMBRE. 256 cases (RAM-256), CP-8, registres RI (code) et RA (2e octet), X, pile en haut de la mémoire. Trois tics : T0 chercher le code, T1 chercher le 2e octet, T2 exécuter. Codes 26 à 255 libres.
+
+| CODE | instruction | effet (a = adresse, n = nombre ; X = la case du labyrinthe, ACC = la direction 0 N, 1 E, 2 S, 3 O) |
+|---|---|---|
+| 0 à 7 | STOP, CHARGER a, RANGER a, ADDITIONNER a, SOUSTRAIRE a, SAUTER a, SAUTER SI ZÉRO a, AFFICHER | comme le format d'un octet, sur 256 cases ; ADD/SOUS allument la retenue |
+| 8, 9, 10 | CHARGER / AJOUTER / ENLEVER LE NOMBRE n | ACC ← n, ACC + n, ACC − n |
+| 11 | SAUTER SI RETENUE a | + : on a dépassé 255 ; − : ACC était ≥ |
+| 12, 13 | CHARGER a +X, RANGER a +X | la case a + X (adressage indexé) |
+| 14, 15 | ACC → X, X → ACC | copier |
+| 16 | HASARD n | ACC ← un nombre de 0 à n (le DÉ, puis il roule) |
+| 17, 18 | EMPILER, DÉPILER | pile descendante : écrire dans LIBRE = HAUT − 1 / lire HAUT |
+| 19, 20 | APPELER a, RETOUR | CP sur la pile puis saut / CP repris sur la pile |
+| 21 | VOISIN | ACC ← la case voisine de X vers ACC (255 = le bord) |
+| 22 | MUR ? | ACC ← 1 s'il y a un mur (le bord compte), 0 sinon |
+| 23 | CASSER | casse le mur de X vers ACC (des deux côtés) |
+| 24, 25 | MARQUER, LIRE MARQUE | la marque de la case X ← ACC / ACC ← la marque |
+
+Périphériques d'usine scellés (modèles dans `logique/peripheriques2.js`) : DÉ (N, T → S) et LABYRINTHE-2 (C ← X, A ← ACC, Q, CA, MQ → S), branchés sur le grand bus (BUS-8). Choix « instructions plutôt qu'adresses réservées » : C-L70.
+
 ## 9. Prochain geste
 **État des vagues (15/12) : toutes faites.**
 
@@ -91,6 +111,7 @@ Lus : rayons/robots/circuits/{solveur,pieces,bac}.js, rayons/robots/catalogue.js
 ## 10. Suite : « 🧭 Le processeur labyrinthe » (demande de Clément, 15/12)
 Idée : faire tourner les algorithmes de l'atelier labyrinthes sur le petit processeur, avec un périphérique « grille 5×5 à murs » (comme l'afficheur 7 segments).
 - **Étape A (en cours, branche cpu-labyrinthe)** : CPU v1 (16 cases, 1 octet) + périphérique labyrinthe sur les codes libres 8-15 (avancer, tourner, regarder, arrivé ?) → la souris RÉSOUT : couloir, L, main sur le mur sur tout labyrinthe parfait 5×5. Montre aussi honnêtement ce qui ne tient pas dans 16 cases.
-- **Étape B : CPU v2** (chaque ajout = un niveau du labo, puis une boîte) : instructions sur 2 octets (code + adresse 8 bits → 256 cases) ; registre X (adressage indexé, « pour chaque case ») ; « sauter si retenue » ; HASARD (dé) ; PILE avec EMPILER / DÉPILER, APPELER / RETOUR ; périphérique sur le bus à adresses réservées (40 murs intérieurs, marque par case, souris) avec CASSER MUR, LIRE MUR, MARQUER, LIRE MARQUE.
+- **Étape B (faite, branche cpu-v2, C-L67 à C-L72)** : format v2 ci-dessus (8 bis), étage 🧭 de l'arbre (CP-8, ACU-2, PILE, ADRESSE, BUS-8, DÉCODEUR-2, UC-2, PROCESSEUR-2), DÉ et LABYRINTHE-2 d'usine, livre `processeur-v2`, comparaison tic par tic aux 256 codes. Périphérique : des instructions (VOISIN, MUR ?, CASSER, MARQUER, LIRE MARQUE ; case = X, direction = ACC) plutôt que des adresses réservées (C-L70).
+- **Étape B (demande d'origine) : CPU v2** (chaque ajout = un niveau du labo, puis une boîte) : instructions sur 2 octets (code + adresse 8 bits → 256 cases) ; registre X (adressage indexé, « pour chaque case ») ; « sauter si retenue » ; HASARD (dé) ; PILE avec EMPILER / DÉPILER, APPELER / RETOUR ; périphérique sur le bus à adresses réservées (40 murs intérieurs, marque par case, souris) avec CASSER MUR, LIRE MUR, MARQUER, LIRE MARQUE.
 - **Étape C : générer** en blocs (mêmes noms et couleurs que l'atelier labyrinthes) → code machine visible ; défis arbre binaire, sidewinder, Aldous-Broder, backtracker (pile) ; résultat vérifié parfait (lien « pourquoi ça garantit ») ; compteur d'instructions par algorithme (complexité expliquée simplement) ; bouton « Voir en code machine » dans l'atelier labyrinthes pour les programmes 5×5.
 - Tests : CPU en portes = CPU de référence à chaque tic ; labyrinthes vérifiés parfaits sur des centaines de tirages ; 3 tailles + doigt.

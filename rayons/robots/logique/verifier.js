@@ -8,6 +8,7 @@ import { lignesVerite, derouler, premiereErreur, compiler } from './moteur.js';
 import { casDe, MAX_TOUS } from './niveaux.js';
 import { PORTES } from './moteur.js';
 import { verifierProcesseur } from './ordinateur.js';
+import { verifierProcesseur2 } from './ordinateur2.js';
 
 const OPTIONS = { rapide: true };
 
@@ -26,6 +27,7 @@ export function verifierNiveau(niveau, schema, boites = {}) {
   if (mauvaises.length) return { ok: false, phrase: `Dans ce niveau, on n'a droit qu'aux portes ${niveau.seulement.map((t) => PORTES[t].nom).join(', ')}. Enlève : ${[...new Set(mauvaises.map(nomPiece))].join(', ')}.` };
   const v = niveau.verif;
   if (v.programmes) return verifierProcesseur(niveau, schema, boites);
+  if (v.programmes2) return verifierProcesseur2(niveau, schema, boites);
   if (v.table) {
     // toutes les lignes jusqu'à 12 fils d'entrée ; au-delà, 3 000 cas choisis (le test les fait toutes)
     const lignes = lignesVerite(schema, boites, casDe(niveau), OPTIONS);

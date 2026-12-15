@@ -14,7 +14,7 @@
 //   ajouterBoiteLibre(etat, nom, schema)  « Mettre en boîte » un montage libre
 import { NIVEAUX, niveau as trouver } from './niveaux.js';
 import { definirBoite } from './moteur.js';
-import { boiteUsine, boiteLabyrinthe } from './solutions.js';
+import { boiteUsine, boiteLabyrinthe, boiteDe, boiteLabyrinthe2 } from './solutions.js';
 
 export const CLE = 'exploratheque.logique.v1';
 
@@ -33,6 +33,9 @@ export function charger() {
 export function avecPeripheriques(etat) {
   const n = NIVEAUX.find((x) => x.id === 'decodeur-souris');
   if (n && ouvert(etat, n)) etat.boites.LABYRINTHE = boiteLabyrinthe();
+  // (le processeur v2 : le DÉ et le LABYRINTHE-2, quand son étage s'ouvre)
+  const n2 = NIVEAUX.find((x) => x.id === 'cp8');
+  if (n2 && ouvert(etat, n2)) { etat.boites['DÉ'] = boiteDe(); etat.boites['LABYRINTHE-2'] = boiteLabyrinthe2(); }
   return etat;
 }
 export function sauver(etat) {

@@ -779,3 +779,47 @@ button.bouton-camera { font-size: 1.05em; }
   .atelier-souris-cpu .ap-haut { grid-template-columns: minmax(0, 1fr); }
 }
 .table-souris td, .table-souris th { padding: .15em .4em; }
+
+/* ---------- Le processeur labyrinthe v2 (étape B) : vue-cpu2.js, vue-labyrinthe2.js ---------- */
+.dessin-cpu2 { max-width: 860px; }
+.bas-cpu2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: .8em; align-items: start; margin-top: .5em; }
+.bas-cpu2 h4 { margin: .2em 0 .3em; }
+@media (max-width: 900px) { .bas-cpu2 { grid-template-columns: minmax(0, 1fr); } }
+.listing2 { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; font-family: var(--police-code); font-size: .88em; border: 2px solid var(--trait); border-radius: 10px; background: #fffdf6; }
+.listing2 li { display: grid; grid-template-columns: 2.4em 4.6em 1fr; gap: .4em; padding: .15em .5em; border-bottom: 1px solid #eee5d3; }
+.listing2 li.en-cours { background: #ffe9a6; font-weight: 800; }
+.listing2 .adr-listing { color: var(--encre-douce); text-align: right; }
+.listing2 .octets-listing { color: var(--violet); }
+.grille-mem2 { border-collapse: collapse; font-family: var(--police-code); font-size: .74em; width: 100%; table-layout: fixed; }
+.grille-mem2 th { color: var(--encre-douce); font-weight: 700; padding: 1px; font-size: .9em; }
+.grille-mem2 td { text-align: center; padding: 2px 0; border: 1px solid #eee5d3; background: #fffdf6; color: var(--encre); overflow: hidden; }
+.grille-mem2 td.code { background: #dde9f8; }
+.grille-mem2 td.arg { background: #ece3f7; }
+.grille-mem2 td.pile { background: #d9f0d3; }
+.grille-mem2 td.adressee { background: #ffe9a6; font-weight: 800; }
+.grille-mem2 td.cp { outline: 2px solid var(--attention); outline-offset: -2px; }
+.lab5-case.marquee { fill: #e3eefc; }
+.lab5-case.chemin { fill: #fff0b8; }
+.lab2-marque { font: 800 13px var(--police-code); fill: #2f5f9a; }
+.lab2-nom { font: 700 9px var(--police-texte); fill: #a08f70; }
+.lab2-chemin { fill: none; stroke: #e0a020; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.instr2-table td:first-child { font-family: var(--police-code); white-space: nowrap; }
+.instr2-table tr.f-base td:first-child { border-left: 6px solid #2f6db5; }
+.instr2-table tr.f-nombres td:first-child { border-left: 6px solid #1f7f8c; }
+.instr2-table tr.f-x td:first-child { border-left: 6px solid #7a4bb0; }
+.instr2-table tr.f-hasard td:first-child { border-left: 6px solid #8f6a00; }
+.instr2-table tr.f-pile td:first-child { border-left: 6px solid #c2477f; }
+.instr2-table tr.f-labyrinthe td:first-child { border-left: 6px solid #d07a00; }
+.bande-x { display: flex; gap: .3em; flex-wrap: wrap; align-items: center; margin: .4em 0; }
+.bande-x .case-x { min-width: 3.6em; min-height: 44px; border: 2px solid var(--trait); border-radius: 8px; background: #fffdf6; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--police-code); }
+.bande-x .case-x small { color: var(--encre-douce); font-family: var(--police-texte); font-size: .72em; }
+.bande-x .case-x.visee { background: #ffe9a6; border-color: var(--attention); font-weight: 800; }
+.boutons-x { display: flex; flex-wrap: wrap; gap: .3em; }
+.boutons-x button { min-width: 44px; min-height: 44px; }
+.boutons-x button.choisi { outline: 3px solid var(--attention); }
+.pile-assiettes { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; min-height: 160px; padding: .4em; border: 2px dashed var(--trait); border-radius: 10px; background: #fffdf6; }
+.pile-assiettes .assiette { width: 9em; text-align: center; padding: .25em; border-radius: 999px; background: #d9f0d3; border: 2px solid #2f8a5f; font-weight: 800; }
+.pile-assiettes .assiette.haut { background: #ffe9a6; border-color: var(--attention); }
+.legende-f { display: inline-block; border-left: 6px solid; padding: 0 .35em; margin: .1em 0; }
+.legende-f.f-base { border-color: #2f6db5; } .legende-f.f-nombres { border-color: #1f7f8c; } .legende-f.f-x { border-color: #7a4bb0; }
+.legende-f.f-hasard { border-color: #8f6a00; } .legende-f.f-pile { border-color: #c2477f; } .legende-f.f-labyrinthe { border-color: #d07a00; }

@@ -6,7 +6,7 @@
 // usage : node tests/robots-logique.cjs http://127.0.0.1:8862 [largeur hauteur | -] [dossier-captures]
 //         LIVRES=porte-transistor,portes-logiques pour n'en tester que certains
 const { chromium } = require('playwright');
-const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'bus', 'memoire-vive', 'suivre-programme', 'unite-controle', 'processeur', 'programmer-octets', 'programmer-processeur', 'du-bloc-au-binaire', 'labo-logique', 'souris-processeur', 'souris-programmer'];
+const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'bus', 'memoire-vive', 'suivre-programme', 'unite-controle', 'processeur', 'programmer-octets', 'programmer-processeur', 'du-bloc-au-binaire', 'labo-logique', 'souris-processeur', 'souris-programmer', 'processeur-v2'];
 const LIVRES = (process.env.LIVRES || TOUS.join(',')).split(',');
 const A_EVITER = ['Tout enlever', 'Recommencer', 'Tout débloquer', 'Tout oublier', 'Plein écran'];
 
@@ -778,6 +778,38 @@ async function gestes(p, id, doigt, dossier) {
     await clic('.texte [data-action="montrer"]');
     await p.waitForFunction(() => document.querySelector('.texte [data-quand="voyage"]') && !document.querySelector('.texte [data-quand="voyage"]').classList.contains('cache'), null, { timeout: 15000 }).catch(() => e.push('fin : « Montre-moi » ne monte pas jusqu\'au programme'));
     if (dossier) await p.screenshot({ path: `${dossier}/fin-${doigt ? 'doigt' : 'souris'}.png` });
+  }
+  if (id === 'processeur-v2') {
+    // le CP de 8 fils, construit au geste
+    await niveauxAvant(p, 'cp8');
+    await jouerNiveaux(p, e, doigt, [[2, 'cp8', [['add', 'boite:ADD-8', 330, 90], ['un', 'non', 200, 250], ['m1', 'boite:AIGUILLEUR-8', 520, 170], ['m2', 'boite:AIGUILLEUR-8', 690, 260],
+      ['reg', 'boite:REGISTRE-8', 640, 470], ['o1', 'ou', 230, 420], ['o2', 'ou', 400, 470]],
+    ['reg.Q>add.A', 'un>add.Re', 'add.S>m1.A', 'e-N>m1.B', 'e-S>m1.C', 'm1.S>m2.A', 'e-R>m2.C', 'm2.S>reg.D', 'e-A>o1.A', 'e-S>o1.B', 'o1>o2.A', 'e-R>o2.B', 'o2>reg.C', 'reg.Q>s-CP'], [-10, -60, 1000, 640]]]);
+    if (dossier) await p.screenshot({ path: `${dossier}/v2-cp8-${doigt ? 'doigt' : 'souris'}.png` });
+    // le processeur v2 : le montage de référence posé dans le niveau, jugé par le bouton ✅
+    await niveauxAvant(p, 'processeur2');
+    await aller(13);
+    await p.evaluate(async () => { const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js'); window.livre.app.niveau.plan.charger(SOLUTIONS.processeur2()); });
+    await verifier(p, doigt);
+    if (!(await reussi(p, 'processeur2'))) e.push(`processeur v2 : le montage de référence est refusé (${(await p.textContent('.resultat-logique')).slice(0, 160)})`);
+    // tic par tic : la pile, à fond, avec le processeur que l'on vient de réussir
+    const aFond = async () => { const sel = p.locator('.appli [data-vitesse]').first(); await sel.selectOption('3'); await clic('.appli [data-jouer]'); await p.waitForFunction(() => /Arrêté/.test(document.querySelector('.appli .phrase-cpu').textContent), null, { timeout: 20000 }); };
+    await aller(14);
+    if (!/ton processeur v2/.test(await p.textContent('.appli svg.dessin-cpu2'))) e.push('tic par tic v2 : ce n\'est pas le processeur de l\'enfant qui tourne');
+    await aFond();
+    if (!/3, 2, 1, 7, 7/.test((await p.textContent('.appli .affiches-cpu')).replace(/\s+/g, ' '))) e.push(`tic par tic v2 (pile) : n'affiche pas 3, 2, 1, 7, 7 (${await p.textContent('.appli .affiches-cpu')})`);
+    await aller(15);
+    await aFond();
+    const lab = await p.evaluate(() => ({ ...document.querySelector('.appli .lab2').dataset }));
+    if (lab.passages !== '20' || lab.marquees !== '25' || lab.parfait !== 'false') e.push(`tic par tic v2 (couloirs) : 20 passages, 25 marques, pas parfait attendus (${JSON.stringify(lab)})`);
+    if (dossier) { await p.evaluate(() => document.querySelector('.appli .lab2').scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${dossier}/v2-couloirs-${doigt ? 'doigt' : 'souris'}.png` }); }
+    // le dé et le labyrinthe-2 tout seuls
+    await aller(6); await clic('.texte [data-action="montrer"]');
+    const t = await p.textContent('.appli .affiches-cpu');
+    if ((t.match(/\d+/g) || []).length < 7) e.push(`dé : Montre-moi devrait montrer 6 tirages (${t})`);
+    await aller(10); await clic('.texte [data-action="montrer"]');
+    const l2 = await p.evaluate(() => ({ ...document.querySelector('.appli .lab2').dataset }));
+    if (l2.passages !== '1') e.push(`labyrinthe-2 : Montre-moi devrait casser un mur (${JSON.stringify(l2)})`);
   }
   if (id === 'labo-logique') {
     await aller(0);
