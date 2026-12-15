@@ -566,43 +566,63 @@ async function gestes(p, id, doigt, dossier) {
     const A = 'window.livre.app';
     const tapper = async (x, y) => { if (doigt) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); await p.waitForTimeout(doigt ? 450 : 120); };
     /** Touche un bloc de la réserve (sur son texte, à gauche) : il se pose sous le bloc choisi */
+    /** Toucher un bloc du programme (sur son bord gauche, pas sur un menu) pour le choisir */
+    const choisirBloc = async (idBloc) => {
+      for (let essai = 0; essai < 3; essai++) {
+        if (await p.evaluate(`${A}.ws.ab.selection && ${A}.ws.ab.selection.id === ${JSON.stringify(idBloc)}`)) return;
+        const r = await p.evaluate(`(() => { const ws = ${A}.ws; const b = ws.getBlockById(${JSON.stringify(idBloc)}); const sc = document.querySelector('.appli .ap-blocs .ab-scene').getBoundingClientRect();
+          let z = b.getSvgRoot().getBoundingClientRect(); const dy = z.top + 14 > sc.bottom - 30 ? sc.bottom - 60 - z.top : z.top < sc.top + 10 ? sc.top + 30 - z.top : 0;
+          if (dy) { ws.scroll(ws.scrollX, ws.scrollY + dy); z = b.getSvgRoot().getBoundingClientRect(); } return { x: z.left + 8, y: z.top + 14 }; })()`);
+        await tapper(r.x, r.y);
+        await p.waitForTimeout(doigt ? 250 : 0);
+      }
+      throw new Error('le bloc d\'avant ne se laisse pas choisir');
+    };
     const poserBloc = async (type) => {
       const avant = await p.evaluate(`${A}.ws.getAllBlocks(false).length`);
       let defile = 0;
       for (let essai = 0; essai < 3; essai++) {
         const r = await p.evaluate(`(() => { const f = ${A}.ws.getFlyout(); const b = f.getWorkspace().getTopBlocks(false).find((x) => x.type === ${JSON.stringify(type)});
-          if (!b) return null; const z = b.getSvgRoot().getBoundingClientRect(); const s = f.svgGroup_ ? f.svgGroup_.getBoundingClientRect() : null;
-          return { x: z.left + 10, y: z.top + Math.min(z.height / 2, 18), haut: s ? s.top : 0, bas: s ? s.bottom : 1e9 }; })()`);
+          if (!b) return null; const z = b.getSvgRoot().getBoundingClientRect(); const s = document.querySelector('.appli .ap-blocs .ab-scene').getBoundingClientRect();
+          return { x: z.left + 10, y: z.top + Math.min(z.height / 2, 18), haut: Math.max(0, s.top), bas: Math.min(innerHeight, s.bottom) }; })()`);
         if (!r) throw new Error(`réserve : pas de bloc ${type}`);
         if (r.y < r.haut + 4 || r.y > r.bas - 30) { // hors de la réserve visible : on la fait défiler (molette)
-          await p.mouse.move(r.x + 30, (r.haut + Math.min(r.bas, 760)) / 2);
+          await p.mouse.move(r.x + 30, (r.haut + r.bas) / 2);
           await p.mouse.wheel(0, r.y > r.bas - 30 ? Math.min(400, r.y - r.bas + 120) : -Math.min(400, r.haut - r.y + 120));
           await p.waitForTimeout(200); essai--; if (++defile > 12) throw new Error(`réserve : ${type} introuvable en faisant défiler`); continue;
         }
+        const avantSel = await p.evaluate(`${A}.ws.ab.selection && ${A}.ws.ab.selection.id`);
         await tapper(r.x, r.y);
-        if (await p.evaluate(`${A}.ws.getAllBlocks(false).length`) > avant) return;
+        if (await p.evaluate(`${A}.ws.getAllBlocks(false).length`) > avant) {
+          const pose = await p.evaluate(`(() => { const b = ${A}.ws.ab.selection; const pr = b && b.getPreviousBlock(); return { type: b && b.type, sous: pr && pr.id }; })()`);
+          if (pose.type !== type || pose.sous !== avantSel) throw new Error(`toucher ${type} a posé ${pose.type} ${pose.sous === avantSel ? 'au bon endroit' : 'au mauvais endroit'}`);
+          return;
+        }
       }
       throw new Error(`réserve : toucher ${type} ne pose rien`);
     };
     /** Change un champ du bloc choisi par le geste : menu (toucher puis choisir) ou nombre (toucher puis taper) */
-    const regler = async (champ, valeur) => {
-      // le champ doit être visible dans l'espace des blocs : sinon on décale la vue (comme en glissant le fond)
-      const r = await p.evaluate(`(() => { const ws = ${A}.ws; const b = ws.ab.selection; const f = b.getField(${JSON.stringify(champ)}); if (String(f.getValue()) === ${JSON.stringify(String(valeur))}) return null;
-        const sc = document.querySelector('.appli .ap-blocs .ab-scene').getBoundingClientRect(); let z = f.getSvgRoot().getBoundingClientRect();
-        const dx = z.right > sc.right - 24 ? sc.right - 40 - z.right : 0, dy = z.bottom > sc.bottom - 24 ? sc.bottom - 40 - z.bottom : z.top < sc.top + 10 ? sc.top + 30 - z.top : 0;
-        if (dx || dy) { ws.scroll(ws.scrollX + dx, ws.scrollY + dy); z = f.getSvgRoot().getBoundingClientRect(); }
-        return { x: z.left + z.width / 2, y: z.top + z.height / 2 }; })()`);
-      if (!r) return;
-      await tapper(r.x, r.y);
-      if (champ === 'VALEUR') {
-        const ed = p.locator('.blocklyHtmlInput');
-        await ed.fill(String(valeur)); await ed.press('Enter'); await p.waitForTimeout(150);
-      } else {
-        const item = p.locator('.blocklyDropDownDiv .blocklyMenuItem', { hasText: new RegExp(`^${String(valeur)}$`) }).first();
-        if (doigt) await item.tap(); else await item.click();
-        await p.waitForTimeout(doigt ? 350 : 120);
+    const regler = async (idBloc, champ, valeur) => {
+      for (let essai = 0; essai < 3; essai++) {
+        // le champ doit être visible dans l'espace des blocs : sinon on décale la vue (comme en glissant le fond)
+        const r = await p.evaluate(`(() => { const ws = ${A}.ws; const b = ws.getBlockById(${JSON.stringify(idBloc)}); const f = b.getField(${JSON.stringify(champ)}); if (String(f.getValue()) === ${JSON.stringify(String(valeur))}) return null;
+          const sc = document.querySelector('.appli .ap-blocs .ab-scene').getBoundingClientRect(); let z = f.getSvgRoot().getBoundingClientRect();
+          const dx = z.right > sc.right - 24 ? sc.right - 40 - z.right : 0, dy = z.bottom > sc.bottom - 24 ? sc.bottom - 40 - z.bottom : z.top < sc.top + 10 ? sc.top + 30 - z.top : 0;
+          if (dx || dy) { ws.scroll(ws.scrollX + dx, ws.scrollY + dy); z = f.getSvgRoot().getBoundingClientRect(); }
+          return { x: z.left + z.width / 2, y: z.top + z.height / 2 }; })()`);
+        if (!r) return;
+        await tapper(r.x, r.y);
+        if (champ === 'VALEUR') {
+          const ed = p.locator('.blocklyHtmlInput');
+          if (await ed.count()) { await ed.fill(String(valeur)); await ed.press('Enter'); await p.waitForTimeout(150); }
+        } else {
+          const item = p.locator('.blocklyDropDownDiv .blocklyMenuItem', { hasText: new RegExp(`^${String(valeur)}$`) }).first();
+          if (await item.isVisible().catch(() => false)) { if (doigt) await item.tap(); else await item.click(); }
+          await p.waitForTimeout(doigt ? 650 : 120);
+        }
+        await p.keyboard.press('Escape').catch(() => {});
       }
-      const v = await p.evaluate(`String(${A}.ws.ab.selection.getFieldValue(${JSON.stringify(champ)}))`);
+      const v = await p.evaluate(`String(${A}.ws.getBlockById(${JSON.stringify(idBloc)}).getFieldValue(${JSON.stringify(champ)}))`);
       if (v !== String(valeur)) throw new Error(`le champ ${champ} vaut ${v} au lieu de ${valeur} après le geste`);
     };
     const pages = { compter: 1, somme: 2, liste: 3, multiplier: 4, rebours: 5 };
@@ -611,10 +631,15 @@ async function gestes(p, id, doigt, dossier) {
       await p.evaluate(`document.querySelector('.appli .ap-blocs').scrollIntoView({ block: 'start' })`);
       const depart = await p.evaluate(async (d) => { const { DEFIS } = await import('./rayons/robots/logique/emulateur.js'); return DEFIS[d].depart; }, defi);
       try {
+        let dernier = await p.evaluate(`${A}.ws.ab.selection.id`);
         for (const l of SOLUTIONS_BLOCS[defi]) {
           if (l.type === 'p_donnee' && depart[l.CASE] === l.VALEUR) continue; // déjà là au départ du défi
+          await choisirBloc(dernier); // (un toucher de menu raté a pu choisir un autre bloc : on retouche le dernier posé)
           await poserBloc(l.type);
-          for (const c of ['VALEUR', 'CASE', 'ETIQ']) if (c in l) await regler(c, l[c]);
+          const idBloc = await p.evaluate(`${A}.ws.ab.selection.id`);
+          dernier = idBloc;
+          for (const c of ['VALEUR', 'CASE', 'ETIQ']) if (c in l) await regler(idBloc, c, l[c]);
+          if (process.env.BAVARD) console.log(defi, l.type, await p.evaluate(`${A}.lignes.map((x) => x.type.slice(2) + (x.CASE ?? x.ETIQ ?? '')).join(' ')`));
         }
       } catch (x) { e.push(`défi ${defi} : ${x.message.split('\n')[0]}`); continue; }
       const voulu = assembler(SOLUTIONS_BLOCS[defi]).octets;

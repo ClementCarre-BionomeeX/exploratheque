@@ -76,3 +76,10 @@ synchro GitHub (commun/synchro.js, famille.js ; dépôt PRIVÉ ClementCarre-Bion
 Tests profils/synchro : servir le dossier PARENT (liens exploratheque + atelier-chimie). Toujours pousser les deux dépôts ensemble quand la couche profils change.
 Corrigé 13/12 : la règle d'impression BD (creer.css) vidait les impressions des autres livres du rayon Créer → limitée à body:has(> #impression-bd) ; creer-droits et creer-methodes repassent.
 Planche « Créer un personnage » (5 livres perso-*) en ligne ; fiche papier A4 1 page : ~/Documents/fiches-personnage (copie hors-site/).
+
+## 15/12 — chantier « Comment pense un ordinateur » (rayon Robots, planche 🧠)
+Cadrage : rayons/robots/CADRAGE-ORDINATEUR.md (tableau des vagues, section 9) ; choix : rayons/robots/QUESTIONS.md (C-L1 à C-L59).
+- [x] Vagues 0 à 4 (transistor → portes → mémoire → calcul → bus et RAM → processeur), branches logique-calcul, logique-memoire, logique-cpu.
+- [x] Vague 5 (branche logique-programmer, ~/exploratheque-logique-programmer) : gros livre « Programmer mon processeur » (blocs-lignes → octets en direct, 5 défis, LED / 7 segments / petit écran, sur le processeur de l'enfant) et « Du bloc au binaire » (assembleur, compilateur, page de fin : l'arbre complet). Pas encore fusionnée.
+- Tests : tests/robots-logique-check.mjs (Node) et tests/robots-logique.cjs (navigateur, 3 tailles + tablette) ; aussi robots-labo-grand.cjs.
+

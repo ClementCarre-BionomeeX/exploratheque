@@ -45,7 +45,7 @@ Garder : plan de travail commun, Blockly, profils/synchro, style des livres. Jet
 2. Calcul : demi-additionneur → complet → 8 bits ; soustraction (complément à 2), comparaison, ET/OU bit à bit, décalage → UAL + accumulateur : résultats vérifiés sur tous les cas 8 bits.
 3. Bus (parole à tour de rôle), RAM 16 puis 256 cases, compteur de programme, registre d'instruction. (Fait.)
 4. Unité de contrôle + CPU : cycle chercher-décoder-exécuter visible tic par tic (chronogramme, animation du bus). (Fait : séquenceur, décodeur d'instructions, table de commande, UC, processeur, vue tic par tic, programmer en octets.)
-5. Programmer son CPU en blocs → code machine ; défis (compter, additionner une liste, multiplier par additions, compte à rebours) ; sorties LED / 7 segments / petit écran.
+5. Programmer son CPU en blocs → code machine ; défis (compter, additionner une liste, multiplier par additions, compte à rebours) ; sorties LED / 7 segments / petit écran. (Fait : atelier « Programmer mon processeur », livre « Du bloc au binaire » et la page de fin « Tu as construit un ordinateur ».)
 
 ## 8 bis. Format des instructions (fixé à la vague 3, choix C-L32 ; code : `rayons/robots/logique/instructions.js`)
 Une instruction = **un octet** = CODE (4 grands fils : 16, 32, 64, 128) + ADRESSE (4 petits fils : 1, 2, 4, 8). Le registre d'instruction (boîte RI) le coupe en deux.
@@ -65,6 +65,19 @@ Une instruction = **un octet** = CODE (4 grands fils : 16, 32, 64, 128) + ADRESS
 Pièces prêtes pour la vague 4 (boîtes de l'arbre) : RAM-16 (AD 4, D 8, E → S), CP (N 4, A, S, R → CP 4 ; priorité R > S > A), RI (I 8, C → CODE 4, ADR 4), ACU (N 8, OP 2, P, E → ACC 8, Z), BUS (3 parleurs + CONFLIT), ROBINET-8. Cycle prévu : chercher (RI ← RAM[CP], CP + 1, déjà montré dans le livre « Suivre un programme ») → décoder (CODE) → exécuter. Programme d'exemple : compte à rebours (PROGRAMME_EXEMPLE).
 
 ## 9. Prochain geste
-Vagues 0 et 1 faites (fusionnées). Vague 2 « Calcul » faite sur la branche logique-calcul : 5 livres (binaire, additionneur, soustraction, operations, ual) et 15 niveaux jusqu'à l'UAL et l'accumulateur, vérifiés sur tous les cas 8 bits (choix C-L13 à C-L26 dans QUESTIONS.md). Vague 3 « Le bus et la mémoire vive » faite sur la branche logique-memoire : 3 livres (bus, memoire-vive, suivre-programme), 9 niveaux (robinet, bus, case, RAM de 4, 16, 64, 256 cases en mémoires rapides, compteur de programme, registre d'instruction), format des instructions ci-dessus (choix C-L28 à C-L37). Vague 4 « L'unité de contrôle et le processeur » faite sur la branche logique-cpu : 3 livres (unite-controle, processeur, programmer-octets), 4 niveaux (séquenceur, décodeur d'instructions, UC, processeur), cycle en 3 tics, ordinateur de référence `logique/emulateur.js`, API `logique/ordinateur.js` pour la vague 5 (choix C-L38 à C-L48). Prochaine : vague 5 (programmer son processeur en blocs).
+**État des vagues (15/12) : toutes faites.**
+
+| vague | contenu | branche | état |
+|---|---|---|---|
+| 0 | semi-conducteurs → transistor | (fusionnée) | fait |
+| 1 | portes, aiguillages, mémoire, boîtes, arbre, bus multi-bits | (fusionnée) | fait |
+| 2 | calcul : additionneurs, soustraction, comparaison, UAL, accumulateur (C-L13 à C-L27) | logique-calcul | fait |
+| 3 | bus, RAM 4 à 256 cases, CP, RI, format des instructions (C-L28 à C-L37) | logique-memoire | fait |
+| 4 | séquenceur, décodeur d'instructions, UC, processeur, tic par tic, programmer en octets (C-L38 à C-L48) | logique-cpu | fait |
+| 5 | programmer son processeur en blocs, défis, sorties, « Du bloc au binaire », page de fin (C-L49 à C-L59) | logique-programmer | fait, à fusionner |
+
+Vague 5 (branche logique-programmer) : gros livre `programmer-processeur` (atelier à blocs-lignes, `logique/atelier-processeur.js`, blocs `logique/blocs-processeur.js`, traduction `logique/assembleur.js`, sorties `logique/sorties.js`) et livre `du-bloc-au-binaire` (trois langues, l'assembleur en deux passages, un compilateur en tout petit, le grand voyage : l'arbre complet du transistor au programme). Cinq défis dans `logique/emulateur.js` (DEFIS : compter, somme, liste, multiplier, rebours ; jugerProgramme), solutions de référence seulement dans `tests/robots-programmes-blocs.mjs`. Le chantier est fermé : il reste à fusionner les branches dans main.
+
+Prolongements possibles (non demandés) : instructions libres 8 à 15 (ET, OU, charger une valeur…), une RAM-256 avec des instructions de deux octets, un processeur posé dans le plan libre qu'on programme (C-L47), un écran de 8 × 8 points.
 
 Lus : rayons/robots/circuits/{solveur,pieces,bac}.js, rayons/robots/catalogue.js, commun/profils.js, commun/synchro.js.

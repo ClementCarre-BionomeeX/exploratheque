@@ -693,6 +693,7 @@ button.bouton-camera { font-size: 1.05em; }
 .ap-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 31%); gap: 10px; align-items: start; }
 .ap-blocs { height: clamp(360px, 64vh, 620px); }
 .ap-blocs .blocklyFlyoutLabelText, .ap-blocs .ab-titre-famille text { font-family: var(--police-titre); font-weight: 800; font-size: 17px; fill: var(--bois-fonce); }
+.ab-blocs .blocklyTrashcanFlyout[style*="display: none"] + .blocklyFlyoutScrollbar { display: none; } /* (sinon, invisible, elle mange les touchers sur le bord gauche de la réserve) */
 .ap-memoire { min-width: 0; display: flex; flex-direction: column; gap: .3em; }
 .ap-compteur { font-size: .92em; background: var(--papier); border-radius: 8px; padding: .25em .5em; }
 .ap-compteur .plein { color: var(--erreur); }
