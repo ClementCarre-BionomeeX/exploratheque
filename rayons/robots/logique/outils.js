@@ -3,7 +3,8 @@
 import { appli as appliSci } from '../../science/modeles/dessins.js';
 import { charger } from './bibliotheque.js';
 import { fermerFenetres, monterNiveau } from './jeu.js';
-import { niveau as trouverNiveau } from './niveaux.js';
+import { niveau as trouverNiveau, NIVEAUX } from './niveaux.js';
+import { boiteUsine } from './solutions.js';
 import { el } from '../../../commun/outils.js';
 import { creerPlan } from './plan.js';
 import { creerChrono } from './chrono.js';
@@ -91,5 +92,33 @@ export function planAvecChrono(app, schema, { signaux, hauteur = 'min(36vh, 320p
   } });
   refaire();
   chrono.ajouter(instant());
+  return app.plan;
+}
+
+/**
+ * Les boîtes du joueur, complétées par les boîtes d'usine (scellées 🔒) qui lui manquent : pour les pages où l'on
+ * ESSAIE une boîte (l'UAL, l'accumulateur…) même sans l'avoir encore fabriquée. La bibliothèque n'est pas touchée.
+ */
+export function boitesCompletes(etat) {
+  const b = { ...etat.boites };
+  for (const n of NIVEAUX) if (n.donne && n.donne.boite && !b[n.donne.boite]) { const u = boiteUsine(n.id); if (u) b[n.donne.boite] = u; }
+  return b;
+}
+
+/**
+ * Un plan tout prêt pour essayer une boîte : un interrupteur par entrée (à gauche), la boîte au milieu, une lampe par
+ * sortie (à droite), tout branché. horloge : ajoute l'horloge (pour les boîtes à mémoire). Renvoie le plan
+ * (interrupteurs : ids « e-NOM », lampes : « s-NOM », boîte : « b »).
+ */
+export function planBoite(app, nom, { boites, horloge = false, hauteur = 'min(48vh, 440px)', quand, ralenti } = {}) {
+  const d = boites[nom];
+  const lg = d.largeurs || {};
+  const pieces = [], fils = [];
+  d.entrees.forEach((e, k) => { pieces.push({ id: `e-${e}`, type: 'interrupteur', nom: e, largeur: lg[e] || 1, x: 20, y: 30 + k * 90, fixe: true }); fils.push({ de: [`e-${e}`, 'S'], vers: ['b', e] }); });
+  if (horloge) pieces.push({ id: 'h', type: 'horloge', nom: 'H', x: 20, y: 30 + d.entrees.length * 90, fixe: true });
+  pieces.push({ id: 'b', type: 'boite', boite: nom, x: 280, y: 30, fixe: true });
+  // les lampes un peu plus bas : les boutons de la vue (＋ − Tout voir) sont en haut à droite du plan
+  d.sorties.forEach((s, k) => { pieces.push({ id: `s-${s}`, type: 'lampe', nom: s, largeur: lg[s] || 1, x: 500, y: 130 + k * 90, fixe: true }); fils.push({ de: ['b', s], vers: [`s-${s}`, 'A'] }); });
+  app.plan = creerPlan(app.corps, { schema: { pieces, fils }, boites, lectureSeule: true, hauteur, quand, ralenti });
   return app.plan;
 }

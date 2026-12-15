@@ -55,8 +55,50 @@ const S = {
     n0: 'non', x1: ['boite', 'OU-X'], x2: ['boite', 'OU-X'], x3: ['boite', 'OU-X'], a1: 'et', a2: 'et', r: ['regrouper', 4],
   }, ['b0.Q>n0.A', 'n0>b0.D', 'b1.Q>x1.A', 'b0.Q>x1.B', 'x1.S>b1.D', 'b0.Q>a1.A', 'b1.Q>a1.B', 'b2.Q>x2.A', 'a1>x2.B', 'x2.S>b2.D',
     'a1>a2.A', 'b2.Q>a2.B', 'b3.Q>x3.A', 'a2>x3.B', 'x3.S>b3.D', ...[0, 1, 2, 3].map((i) => `b${i}.Q>r.${i}`), 'r>s-N']),
+  // ---------- le calcul (vague 2) ----------
+  'demi-add': () => monter('demi-add', { x: ['boite', 'OU-X'], e: 'et' }, ['e-A>x.A', 'e-B>x.B', 'e-A>e.A', 'e-B>e.B', 'x.S>s-S', 'e>s-Rs']),
+  'add-complet': () => monter('add-complet', { h1: ['boite', 'DEMI-ADD'], h2: ['boite', 'DEMI-ADD'], o: 'ou' },
+    ['e-A>h1.A', 'e-B>h1.B', 'h1.S>h2.A', 'e-Re>h2.B', 'h2.S>s-S', 'h1.Rs>o.A', 'h2.Rs>o.B', 'o>s-Rs']),
+  add4: () => monter('add4', { sa: ['separer', 4], sb: ['separer', 4], a0: ['boite', 'ADD-1'], a1: ['boite', 'ADD-1'], a2: ['boite', 'ADD-1'], a3: ['boite', 'ADD-1'], r: ['regrouper', 4] },
+    ['e-A>sa.A', 'e-B>sb.A', 'e-Re>a0.Re', ...[0, 1, 2, 3].flatMap((i) => [`sa.${i}>a${i}.A`, `sb.${i}>a${i}.B`, `a${i}.S>r.${i}`, i < 3 ? `a${i}.Rs>a${i + 1}.Re` : 'a3.Rs>s-Rs']), 'r>s-S']),
+  add8: () => monter('add8', { sa: ['separer', 8], sb: ['separer', 8], al: ['regrouper', 4], ah: ['regrouper', 4], bl: ['regrouper', 4], bh: ['regrouper', 4],
+    lo: ['boite', 'ADD-4'], hi: ['boite', 'ADD-4'], sl: ['separer', 4], sh: ['separer', 4], r: ['regrouper', 8] },
+  ['e-A>sa.A', 'e-B>sb.A', ...[0, 1, 2, 3].flatMap((i) => [`sa.${i}>al.${i}`, `sa.${i + 4}>ah.${i}`, `sb.${i}>bl.${i}`, `sb.${i + 4}>bh.${i}`, `sl.${i}>r.${i}`, `sh.${i}>r.${i + 4}`]),
+    'al>lo.A', 'bl>lo.B', 'ah>hi.A', 'bh>hi.B', 'e-Re>lo.Re', 'lo.Rs>hi.Re', 'hi.Rs>s-Rs', 'lo.S>sl.A', 'hi.S>sh.A', 'r>s-S']),
+  non8: () => monter('non8', { sa: ['separer', 8], ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`n${i}`, 'non'])), r: ['regrouper', 8] },
+    ['e-A>sa.A', ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [`sa.${i}>n${i}.A`, `n${i}>r.${i}`]), 'r>s-S']),
+  sous8: () => monter('sous8', { n: ['boite', 'NON-8'], add: ['boite', 'ADD-8'], un: 'non' },
+    ['e-B>n.A', 'e-A>add.A', 'n.S>add.B', 'un>add.Re', 'add.S>s-S', 'add.Rs>s-Rs']),
+  zero8: () => monter('zero8', { sa: ['separer', 8], o0: 'ou', o1: 'ou', o2: 'ou', o3: 'ou', o4: 'ou', o5: 'ou', o6: 'ou', n: 'non' },
+    ['e-A>sa.A', ...[0, 1, 2, 3].flatMap((i) => [`sa.${2 * i}>o${i}.A`, `sa.${2 * i + 1}>o${i}.B`]), 'o0>o4.A', 'o1>o4.B', 'o2>o5.A', 'o3>o5.B', 'o4>o6.A', 'o5>o6.B', 'o6>n.A', 'n>s-Z']),
+  comparer: () => monter('comparer', { s: ['boite', 'SOUS-8'], z: ['boite', 'ZÉRO'], n: 'non' },
+    ['e-A>s.A', 'e-B>s.B', 's.S>z.A', 'z.Z>s-EG', 's.Rs>n.A', 'n>s-PP']),
+  et8: () => bitABit('et8', 'et'),
+  ou8: () => bitABit('ou8', 'ou'),
+  decalage: () => monter('decalage', { sa: ['separer', 8], g: ['regrouper', 8], d: ['regrouper', 8] },
+    ['e-A>sa.A', ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [`sa.${i}>g.${i + 1}`, `sa.${i + 1}>d.${i}`]), 'g>s-G', 'd>s-D']),
+  mux8: () => monter('mux8', { sa: ['separer', 8], sb: ['separer', 8], al: ['regrouper', 4], ah: ['regrouper', 4], bl: ['regrouper', 4], bh: ['regrouper', 4],
+    lo: ['boite', 'AIGUILLEUR-4'], hi: ['boite', 'AIGUILLEUR-4'], sl: ['separer', 4], sh: ['separer', 4], r: ['regrouper', 8] },
+  ['e-A>sa.A', 'e-B>sb.A', ...[0, 1, 2, 3].flatMap((i) => [`sa.${i}>al.${i}`, `sa.${i + 4}>ah.${i}`, `sb.${i}>bl.${i}`, `sb.${i + 4}>bh.${i}`, `sl.${i}>r.${i}`, `sh.${i}>r.${i + 4}`]),
+    'al>lo.A', 'bl>lo.B', 'ah>hi.A', 'bh>hi.B', 'e-C>lo.C', 'e-C>hi.C', 'lo.S>sl.A', 'hi.S>sh.A', 'r>s-S']),
+  selecteur: () => monter('selecteur', { so: ['separer', 2], m1: ['boite', 'AIGUILLEUR-8'], m2: ['boite', 'AIGUILLEUR-8'], m3: ['boite', 'AIGUILLEUR-8'] },
+    ['e-OP>so.A', 'e-A>m1.A', 'e-B>m1.B', 'so.0>m1.C', 'e-C>m2.A', 'e-D>m2.B', 'so.0>m2.C', 'm1.S>m3.A', 'm2.S>m3.B', 'so.1>m3.C', 'm3.S>s-S']),
+  ual: () => monter('ual', { add: ['boite', 'ADD-8'], sub: ['boite', 'SOUS-8'], et: ['boite', 'ET-8'], ou: ['boite', 'OU-8'], sel: ['boite', 'SÉLECTEUR'], z: ['boite', 'ZÉRO'],
+    so: ['separer', 2], mr: ['boite', 'AIGUILLEUR'], n1: 'non', k: 'et' },
+  ['e-A>add.A', 'e-B>add.B', 'e-A>sub.A', 'e-B>sub.B', 'e-A>et.A', 'e-B>et.B', 'e-A>ou.A', 'e-B>ou.B',
+    'add.S>sel.A', 'sub.S>sel.B', 'et.S>sel.C', 'ou.S>sel.D', 'e-OP>sel.OP', 'sel.S>s-S', 'sel.S>z.A', 'z.Z>s-Z',
+    'e-OP>so.A', 'add.Rs>mr.A', 'sub.Rs>mr.B', 'so.0>mr.C', 'so.1>n1.A', 'mr.S>k.A', 'n1>k.B', 'k>s-Rs']),
+  acu: () => monter('acu', { reg: ['boite', 'REGISTRE-8'], u: ['boite', 'UAL'], m: ['boite', 'AIGUILLEUR-8'], z: ['boite', 'ZÉRO'] },
+    ['reg.Q>u.A', 'e-N>u.B', 'e-OP>u.OP', 'u.S>m.A', 'e-N>m.B', 'e-P>m.C', 'm.S>reg.D', 'e-E>reg.C', 'reg.Q>s-ACC', 'reg.Q>z.A', 'z.Z>s-Z']),
 };
 export const SOLUTIONS = S;
+
+/** ET-8 et OU-8 : 8 portes, une par rang de fil */
+function bitABit(id, porte) {
+  const k8 = [0, 1, 2, 3, 4, 5, 6, 7];
+  return monter(id, { sa: ['separer', 8], sb: ['separer', 8], ...Object.fromEntries(k8.map((i) => [`g${i}`, porte])), r: ['regrouper', 8] },
+    ['e-A>sa.A', 'e-B>sb.A', ...k8.flatMap((i) => [`sa.${i}>g${i}.A`, `sb.${i}>g${i}.B`, `g${i}>r.${i}`]), 'r>s-S']);
+}
 
 /** La boîte d'usine (scellée) d'un niveau, construite avec les boîtes d'usine des niveaux d'avant */
 export function boiteUsine(idNiveau) {

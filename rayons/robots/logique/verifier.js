@@ -3,7 +3,8 @@
 // Module pur (aucun document).
 //   verifierNiveau(niveau, schema, boites) → { ok, lignes?, instants?, faute?, phrase }
 //     phrase : ce qui ne va pas, en mots d'enfant — un RÉSULTAT (« avec A = 1, S devrait s'allumer »), jamais le montage.
-import { tableVerite, derouler, premiereErreur, compiler } from './moteur.js';
+import { lignesVerite, derouler, premiereErreur, compiler } from './moteur.js';
+import { casDe, MAX_TOUS } from './niveaux.js';
 import { PORTES } from './moteur.js';
 
 const OPTIONS = { rapide: true };
@@ -23,9 +24,11 @@ export function verifierNiveau(niveau, schema, boites = {}) {
   if (mauvaises.length) return { ok: false, phrase: `Dans ce niveau, on n'a droit qu'aux portes ${niveau.seulement.map((t) => PORTES[t].nom).join(', ')}. Enlève : ${[...new Set(mauvaises.map(nomPiece))].join(', ')}.` };
   const v = niveau.verif;
   if (v.table) {
-    const lignes = tableVerite(schema, boites, OPTIONS);
+    // toutes les lignes jusqu'à 12 fils d'entrée ; au-delà, 3 000 cas choisis (le test les fait toutes)
+    const lignes = lignesVerite(schema, boites, casDe(niveau), OPTIONS);
     const faute = premiereErreur(lignes, v.table);
-    if (!faute) return { ok: true, lignes, phrase: 'Toutes les lignes de la table sont justes !' };
+    const tous = (niveau.entrees || []).reduce((s, e) => s + (e.largeur || 1), 0) <= MAX_TOUS;
+    if (!faute) return { ok: true, lignes, phrase: tous ? 'Toutes les lignes de la table sont justes !' : `Les ${String(lignes.length).replace(/\B(?=(\d{3})+$)/g, '\u00a0')} cas essayés (dont les plus piégeux) sont justes !` };
     if (!faute.stable) return { ok: false, lignes, faute, phrase: `Avec ${decrire(faute.entrees)}, ton circuit n'arrête pas de changer : il oscille. Une boucle quelque part ?` };
     const [nm, attendu] = Object.entries(faute.attendu).find(([k, x]) => faute.sorties[k] !== x);
     return { ok: false, lignes, faute, phrase: `Avec ${decrire(faute.entrees)}, ${nm} vaut ${faute.sorties[nm]} mais devrait valoir ${attendu}.` };

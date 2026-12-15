@@ -20,6 +20,9 @@
 //   o.quand(ev, d)  'change' (le montage a changé), 'valeurs' (les 0/1 ont changé), 'tic', 'ouvrir' (d = pièce)
 //   o.hauteur       hauteur CSS du plan (par défaut « min(58vh, 560px) »)
 //   o.pleinEcran    élément à mettre en plein écran (sinon la boîte) ; o.agrandir() : repli sans plein écran
+//   o.ralenti       (ms) au ralenti : quand on touche un interrupteur ou l'horloge, on montre les temps de porte un par
+//                   un (un toutes les o.ralenti ms) au lieu de tout stabiliser d'un coup ; quand(« pas », { k }) à
+//                   chacun, quand(« calme », { pas }) à la fin. Sert à voir la retenue voyager dans l'additionneur.
 import { el } from '../../../commun/outils.js';
 import { creerCamera } from '../../../commun/plan-zoom.js';
 import { compiler, PORTES, copier } from './moteur.js';
@@ -35,6 +38,7 @@ export const NOMS_RESERVE = {
   interrupteur: '🔘 Interrupteur', lampe: '💡 Lampe', horloge: '⏱️ Horloge',
   interrupteur4: '🔘 Bus de 4', interrupteur8: '🔘 Bus de 8', lampe4: '💡 Bus de 4', lampe8: '💡 Bus de 8',
   regrouper4: '⇉ Regrouper 4', separer4: '⇇ Séparer 4', regrouper8: '⇉ Regrouper 8', separer8: '⇇ Séparer 8',
+  interrupteur2: '🔘 Bus de 2', lampe2: '💡 Bus de 2', regrouper2: '⇉ Regrouper 2', separer2: '⇇ Séparer 2',
 };
 /** Une entrée de la réserve → une nouvelle pièce */
 function pieceDe(cle) {
@@ -175,8 +179,27 @@ export function creerPlan(zone, o = {}) {
     calmer();
     quand('change', { schema });
   }
+  /** Au ralenti : un temps de porte toutes les o.ralenti ms, jusqu'au calme (au plus 60, sinon on stabilise d'un coup) */
+  function ralentir() {
+    clearInterval(oscille);
+    let k = 0;
+    dessiner();
+    oscille = setInterval(() => {
+      if (!sim) return;
+      const c = sim.pas();
+      if (c) k++;
+      dessiner();
+      if (c) { quand('pas', { k }); return; }
+      clearInterval(oscille); oscille = null;
+      if (k >= 60) { calmer(); return; }
+      quand('calme', { pas: k });
+      quand('valeurs', { sim });
+    }, o.ralenti);
+    return { stable: true, pas: 0 };
+  }
   /** On stabilise ; si ça oscille, on montre les changements pas à pas (ça clignote) jusqu'au calme */
-  function calmer() {
+  function calmer(lent = false) {
+    if (lent && o.ralenti) return ralentir();
     const r = sim.stabiliser();
     clearInterval(oscille); oscille = null;
     if (!r.stable) {
@@ -264,7 +287,7 @@ export function creerPlan(zone, o = {}) {
       else if (bitEl) p.v = (p.v || 0) ^ (1 << Number(bitEl.getAttribute('data-bit')));
       else p.v = ((p.v || 0) + 1) % (1 << L);
       sim.regler(p.id, p.v);
-      calmer();
+      calmer(true);
       quand('bascule', p);
       return;
     }
@@ -280,7 +303,7 @@ export function creerPlan(zone, o = {}) {
     const v = hs[0].v ? 0 : 1;
     for (const h of hs) h.v = v;
     sim.horloge(v);
-    calmer();
+    calmer(true);
     quand('tic', { H: v });
   }
   function majHorloge() {
@@ -392,11 +415,13 @@ export function creerPlan(zone, o = {}) {
     get schema() { return schema; },
     get sim() { return sim; },
     get camera() { return camera; },
+    /** Vrai pendant qu'on montre les temps de porte au ralenti (ou que ça oscille) */
+    get enCours() { return !!oscille; },
     poser: poserNouvelle, relier, enlever, tic, toutVoir, zoomer, dire, vider,
     reserve: majReserve,
     /** Remet un montage (ex. le travail gardé) */
     charger(sch) { schema.pieces = copier(sch.pieces); schema.fils = copier(sch.fils); n = schema.pieces.reduce((m, p) => Math.max(m, +(/\d+$/.exec(p.id) || [0])[0]), 0); choix = null; recompiler(); toutVoir(); },
-    basculer(id, v) { const p = piece(id); if (!p) return; if (v === undefined) toucherPiece(p); else { p.v = v; sim.regler(id, v); calmer(); quand('bascule', p); } },
+    basculer(id, v) { const p = piece(id); if (!p) return; if (v === undefined) toucherPiece(p); else { p.v = v; sim.regler(id, v); calmer(true); quand('bascule', p); } },
     horloge(v) { const hs = schema.pieces.filter((p) => p.type === 'horloge'); if (hs.length && (hs[0].v || 0) !== v) tic(); },
     choisir(c) { choix = c; dessiner(); },
     plusieurs(v = true) { plusieurs = v; choix = v ? { pieces: new Set() } : null; dessiner(); },

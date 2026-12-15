@@ -34,6 +34,10 @@
 //   - une boîte SANS boucle (sans mémoire) et d'au plus 8 fils d'entrée, une fois testée, devient une « boîte rapide » :
 //     sa table de vérité est calculée une fois, et elle répond en UN temps de porte (option `rapide` de compiler).
 //     C'est un modèle utile (le livre le dit) : elle répond pareil, juste plus vite.
+//   - une boîte SANS boucle de plus de 8 fils d'entrée (additionneur de 8 bits : 17 fils, UAL : 18, sélecteur : 34)
+//     devient un « bloc » (vague 2, choix C-L14) : ses portes sont rangées une fois dans l'ordre (chacune après celles
+//     qui la nourrissent) et calculées d'une traite, en UN temps de porte vu de dehors. Les boîtes rapides qu'elle
+//     contient restent des tables : un ADD-8 fait de deux ADD-4, c'est deux blocs de quatre tables.
 //
 // POUR LA SUITE (vague 2 et après : additionneur, UAL, RAM, processeur 8 bits) :
 //   - les bus sont déjà là (largeur jusqu'à 8, valeurs lues comme des nombres) ;
@@ -42,11 +46,13 @@
 //
 // API :
 //   PORTES, broches(piece, boites), definirBoite(nom, schema), copier(x)
-//   compiler(schema, boites, { rapide })  → Simulation
+//   compiler(schema, boites, { rapide, tables })  → Simulation (tables : boîtes rapides déjà calculées)
 //   sim.regler(id, v) / sim.horloge(v) / sim.reglerNoms({A: 1, H: 0})
 //   sim.pas() → nombre de nœuds changés ; sim.stabiliser(max) → { stable, pas }
 //   sim.lire(id, broche) (nombre) ; sim.lampe(id) ; sim.lampes() → {S: 1, Q: 9} ; sim.valeursFils()
 //   tableVerite(def, boites) ; derouler(def, boites, suite) ; compterPortes(def, boites) ; premiereErreur(lignes, f)
+//   lignesVerite(def, boites, cas, options) : comme tableVerite, mais seulement pour la liste de cas donnée
+//   evaluateur(def, boites) : pour une boîte sans boucle, une fonction (entrees) → sorties calculée d'une traite
 //   sansBoucle(def, boites) : vrai si la boîte n'a pas de mémoire (aucune boucle)
 
 export const PORTES = {
@@ -101,7 +107,7 @@ export const copier = (x) => JSON.parse(JSON.stringify(x));
  * Chaque fil (un seul bit) du circuit déplié est un « nœud » ; deux nœuds qui sont le même fil (l'entrée d'une boîte
  * et ce qui la nourrit, par exemple) sont fusionnés (union-find). Le nœud 0 vaut toujours 0 (les entrées sans fil).
  */
-export function compiler(schema, boites = {}, { rapide = false } = {}) {
+export function compiler(schema, boites = {}, { rapide = false, tables: dejaCalculees = null } = {}) {
   let n = 1;
   const parent = [0];
   const nouveau = () => { parent.push(n); return n++; };
@@ -112,7 +118,7 @@ export function compiler(schema, boites = {}, { rapide = false } = {}) {
   const sources = {}; // id (du haut) → [nœuds]
   const horloges = [];
   const haut = { sorties: {}, entrees: {} };
-  const tables = rapide ? tablesRapides(boites) : {};
+  const tables = dejaCalculees || (rapide ? tablesRapides(boites) : {});
 
   function deplier(sch, liens, pile) {
     const sorties = {}; // id → { broche: [nœuds] }
@@ -144,8 +150,11 @@ export function compiler(schema, boites = {}, { rapide = false } = {}) {
       else if (p.type === 'boite') {
         const d = boites[p.boite];
         if (!d || pile.includes(p.boite)) continue; // boîte inconnue, ou boîte qui se contient elle-même : ignorée
-        if (tables[p.boite]) {
-          portes.push({ table: tables[p.boite], ent: ent.flat(), sor: d.sorties.flatMap((s) => sorties[p.id][s]) });
+        const t = tables[p.boite];
+        if (t && t.bloc) {
+          portes.push({ bloc: t.bloc, ent: ent.flat(), sor: d.sorties.flatMap((s) => sorties[p.id][s]) });
+        } else if (t) {
+          portes.push({ table: t, ent: ent.flat(), sor: d.sorties.flatMap((s) => sorties[p.id][s]) });
         } else {
           const l = {};
           d.entrees.forEach((br, k) => { l[br] = ent[k]; });
@@ -181,6 +190,61 @@ export function compiler(schema, boites = {}, { rapide = false } = {}) {
 /** Valeur (nombre) d'une liste de nœuds : le nœud 0 de la liste est le chiffre des unités */
 const nombreDe = (v, noeuds) => noeuds.reduce((s, k, i) => s + (v[k] << i), 0);
 
+/**
+ * Ce que calcule une porte (à partir des valeurs v) : un 0/1 (porte de base), un nombre dont les bits sont les sorties
+ * (table), ou un tableau de 0/1 (bloc). bitDe(g, r, j) : le j-ième fil de sortie.
+ */
+function calculer(g, v) {
+  if (g.f) return g.ent.length === 1 ? g.f(v[g.ent[0]]) : g.f(v[g.ent[0]], v[g.ent[1]]);
+  if (g.table) return g.table[nombreDe(v, g.ent)];
+  return calculerBloc(g.bloc, v, g.ent);
+}
+const bitDe = (g, r, j) => (g.f ? r : g.table ? (r >> j) & 1 : r[j]);
+
+/** Un bloc : on recopie ses entrées, on calcule ses portes dans l'ordre, on lit ses sorties (une copie). */
+function calculerBloc(b, v, ent) {
+  const w = b.v;
+  for (let i = 0; i < ent.length; i++) w[b.entrees[i]] = v[ent[i]];
+  for (const g of b.ordre) {
+    const r = calculer(g, w);
+    for (let j = 0; j < g.sor.length; j++) { const s = g.sor[j]; if (s !== 0) w[s] = bitDe(g, r, j); }
+  }
+  const out = new Uint8Array(b.sorties.length);
+  for (let i = 0; i < out.length; i++) out[i] = w[b.sorties[i]];
+  return out;
+}
+
+/** Les portes d'un circuit sans boucle, rangées pour que chacune vienne après celles qui la nourrissent */
+function ordreTopologique(net) {
+  const { portes, lecteurs } = net;
+  const ecrivain = new Map();
+  portes.forEach((g, i) => { for (const s of g.sor) if (s !== 0) ecrivain.set(s, i); });
+  const attend = portes.map((g) => new Set(g.ent.filter((k) => ecrivain.has(k)).map((k) => ecrivain.get(k))).size);
+  const pret = [], ordre = [];
+  attend.forEach((x, i) => { if (!x) pret.push(i); });
+  while (pret.length) {
+    const i = pret.pop();
+    ordre.push(i);
+    const vus = new Set();
+    for (const s of portes[i].sor) for (const j of lecteurs[s] || []) if (!vus.has(j)) { vus.add(j); if (--attend[j] === 0) pret.push(j); }
+  }
+  return ordre.length === portes.length ? ordre.map((i) => portes[i]) : null;
+}
+
+/** Le bloc d'une boîte sans boucle (tables : les boîtes rapides de dedans, déjà calculées) ; null si impossible */
+function blocDe(d, boites, tables) {
+  const sim = compiler(d.schema, boites, { tables });
+  const net = sim.net;
+  if (net.horloges.length) return null;
+  const ordre = ordreTopologique(net);
+  if (!ordre) return null;
+  const parNom = {};
+  for (const p of d.schema.pieces) parNom[`${p.type}:${p.nom}`] = p.id;
+  const entrees = d.entrees.flatMap((nm) => net.sources[parNom[`interrupteur:${nm}`]] || []);
+  const sorties = d.sorties.flatMap((nm) => (net.entrees[parNom[`lampe:${nm}`]] || {}).A || []);
+  return { v: new Uint8Array(net.taille), ordre, entrees, sorties };
+}
+
 export class Simulation {
   constructor(net, schema) {
     this.net = net;
@@ -211,17 +275,13 @@ export class Simulation {
     const v = this.v;
     const liste = this.aFaire === null ? portes.map((_, i) => i) : [...this.aFaire];
     const sorties = [];
-    for (const i of liste) {
-      const g = portes[i];
-      if (g.f) sorties.push(g.ent.length === 1 ? g.f(v[g.ent[0]]) : g.f(v[g.ent[0]], v[g.ent[1]]));
-      else sorties.push(g.table[nombreDe(v, g.ent)]);
-    }
+    for (const i of liste) sorties.push(calculer(portes[i], v));
     const suivant = new Set();
     let changes = 0;
     liste.forEach((i, k) => {
       const g = portes[i], r = sorties[k];
       for (let j = 0; j < g.sor.length; j++) {
-        const s = g.sor[j], b = g.f ? r : (r >> j) & 1;
+        const s = g.sor[j], b = bitDe(g, r, j);
         if (s !== 0 && v[s] !== b) { v[s] = b; changes++; for (const x of lecteurs[s]) suivant.add(x); }
       }
     });
@@ -241,9 +301,9 @@ export class Simulation {
     for (let tour = 0; tour < 8; tour++) {
       let changes = 0;
       for (const g of portes) {
-        const r = g.f ? (g.ent.length === 1 ? g.f(v[g.ent[0]]) : g.f(v[g.ent[0]], v[g.ent[1]])) : g.table[nombreDe(v, g.ent)];
+        const r = calculer(g, v);
         for (let j = 0; j < g.sor.length; j++) {
-          const s = g.sor[j], b = g.f ? r : (r >> j) & 1;
+          const s = g.sor[j], b = bitDe(g, r, j);
           if (s !== 0 && v[s] !== b) { v[s] = b; changes++; }
         }
       }
@@ -305,6 +365,42 @@ export function tableVerite(def, boites = {}, options = {}) {
   return lignes;
 }
 
+/**
+ * Comme tableVerite, mais seulement pour une liste de cas ([{A: 3, B: 200}, …]) : pour les gros niveaux (un
+ * additionneur de 8 bits a 131 072 lignes), le juge du navigateur en essaie un bon paquet, le test les essaie toutes.
+ * Un circuit sans boucle est compilé une fois et on ne fait que changer ses entrées (même résultat, bien plus vite).
+ */
+export function lignesVerite(def, boites = {}, cas = [], options = {}) {
+  const sch = schemaDe(def);
+  const sim0 = compiler(sch, boites, options);
+  const reutiliser = !!ordreTopologique(sim0.net) && !sim0.net.horloges.length;
+  return cas.map((entrees) => {
+    const sim = reutiliser ? sim0 : new Simulation(sim0.net, sch);
+    sim.reglerNoms(entrees);
+    const r = sim.stabiliser();
+    return { entrees, sorties: sim.lampes(), stable: r.stable };
+  });
+}
+
+/**
+ * Une boîte sans boucle → une fonction (entrees) → sorties, calculée d'une traite (portes dans l'ordre).
+ * Sert au test (vérifier les 131 072 lignes d'un additionneur de 8 bits) ; null si la boîte a une boucle.
+ */
+export function evaluateur(def, boites = {}, { rapide = true } = {}) {
+  const d = def.schema ? def : definirBoite('?', def);
+  const b = blocDe(d, boites, rapide ? tablesRapides(boites) : {});
+  if (!b) return null;
+  const lg = d.largeurs || {};
+  return (entrees) => {
+    const bits = [];
+    for (const nm of d.entrees) for (let k = 0; k < (lg[nm] || 1); k++) bits.push(((entrees[nm] || 0) >> k) & 1);
+    const r = calculerBloc(b, bits, bits.map((_, i) => i));
+    const out = {}; let i = 0;
+    for (const nm of d.sorties) { let x = 0; for (let k = 0; k < (lg[nm] || 1); k++) x += r[i++] << k; out[nm] = x; }
+    return out;
+  };
+}
+
 /** Joue une suite d'instants en gardant la mémoire → [{ sorties, stable }] */
 export function derouler(def, boites, suite, options = {}) {
   const sim = compiler(schemaDe(def), boites, options);
@@ -337,33 +433,52 @@ export function sansBoucle(def, boites = {}) {
   return true;
 }
 
-/** Les boîtes qui peuvent devenir rapides : sans boucle, au plus 8 fils d'entrée (la table est calculée une fois) */
+/**
+ * Les boîtes qui peuvent devenir rapides : sans boucle ; au plus 8 fils d'entrée → une table calculée une fois ;
+ * plus de 8 fils → un bloc (portes rangées dans l'ordre, calculées d'une traite). On commence par les boîtes du
+ * dedans : le bloc d'un ADD-8 utilise les tables de ses ADD-1.
+ */
 const cacheTables = new WeakMap();
 function tablesRapides(boites) {
   // la signature change dès qu'on ajoute, enlève ou refait une boîte
   const sig = Object.entries(boites).map(([k, d]) => `${k}:${d.schema.pieces.length}:${d.schema.fils.length}:${JSON.stringify(d.schema.fils).length}`).join('|');
   const deja = cacheTables.get(boites);
   if (deja && deja.sig === sig) return deja.t;
-  const t = {};
-  for (const [nom, d] of Object.entries(boites)) {
-    const bitsE = d.entrees.reduce((s, e) => s + ((d.largeurs || {})[e] || 1), 0);
-    if (bitsE > 8 || !sansBoucle(d, boites)) continue;
-    const lignes = tableVerite(d, boites);
-    if (lignes.some((l) => !l.stable)) continue;
-    // une ligne → un nombre dont les bits sont les fils de sortie, dans l'ordre des broches
-    // (l'ordre des entrées : premier fil de la première entrée = bit 0, comme nombreDe)
-    const tab = new Uint32Array(2 ** bitsE);
-    for (const l of lignes) {
-      let idx = 0, dec = 0;
-      for (const e of d.entrees) { idx |= l.entrees[e] << dec; dec += (d.largeurs || {})[e] || 1; }
-      let out = 0; dec = 0;
-      for (const s of d.sorties) { out |= l.sorties[s] << dec; dec += (d.largeurs || {})[s] || 1; }
-      tab[idx] = out;
-    }
-    t[nom] = tab;
-  }
+  const t = {}, fait = new Set(), enCours = new Set();
+  const faire = (nom) => {
+    if (fait.has(nom) || enCours.has(nom)) return;
+    const d = boites[nom];
+    if (!d) { fait.add(nom); return; }
+    enCours.add(nom);
+    for (const p of d.schema.pieces) if (p.type === 'boite') faire(p.boite);
+    enCours.delete(nom);
+    fait.add(nom);
+    const r = rapideDe(d, boites, t);
+    if (r) t[nom] = r;
+  };
+  for (const nom of Object.keys(boites)) faire(nom);
   cacheTables.set(boites, { sig, t });
   return t;
+}
+function rapideDe(d, boites, t) {
+  const lg = d.largeurs || {};
+  const bitsE = d.entrees.reduce((s, e) => s + (lg[e] || 1), 0);
+  if (!sansBoucle(d, boites)) return null;
+  const bitsS = d.sorties.reduce((s, e) => s + (lg[e] || 1), 0);
+  if (bitsE > 8 || bitsS > 31) { const b = blocDe(d, boites, t); return b ? { bloc: b } : null; }
+  const lignes = tableVerite(d, boites);
+  if (lignes.some((l) => !l.stable)) return null;
+  // une ligne → un nombre dont les bits sont les fils de sortie, dans l'ordre des broches
+  // (l'ordre des entrées : premier fil de la première entrée = bit 0, comme nombreDe)
+  const tab = new Uint32Array(2 ** bitsE);
+  for (const l of lignes) {
+    let idx = 0, dec = 0;
+    for (const e of d.entrees) { idx |= l.entrees[e] << dec; dec += lg[e] || 1; }
+    let out = 0; dec = 0;
+    for (const s of d.sorties) { out |= l.sorties[s] << dec; dec += lg[s] || 1; }
+    tab[idx] = out;
+  }
+  return tab;
 }
 
 /** Compare une table de vérité à une fonction attendue f(entrees) → {S: …}. Renvoie la première ligne fausse, ou null. */

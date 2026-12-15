@@ -11,7 +11,7 @@ import { el } from '../../../commun/outils.js';
 import { creerPlan } from './plan.js';
 import { creerChrono, etiquettesHorloge } from './chrono.js';
 import { verifierNiveau, attenduDe } from './verifier.js';
-import { schemaDepart, combinaisons, NIVEAUX } from './niveaux.js';
+import { schemaDepart, casDe, MAX_TOUS, NIVEAUX } from './niveaux.js';
 import { portes as portesDebloquees, reussirDans, sauver, reussi } from './bibliotheque.js';
 import { PORTES } from './moteur.js';
 import { dessinTransistors } from './transistor.js';
@@ -23,8 +23,7 @@ export function reserveDe(etat, nv, { toutesPortes = false } = {}) {
   const larges = [...(nv.entrees || []), ...(nv.sorties || [])].map((x) => x.largeur || 1);
   const boites = Object.entries(etat.boites).filter(([nom, d]) => !(nv.donne && nv.donne.boite === nom) && d.niveau !== nv.id);
   for (const [, d] of boites) for (const w of Object.values(d.largeurs || {})) larges.push(w);
-  if (larges.includes(4)) r.push('separer4', 'regrouper4');
-  if (larges.includes(8)) r.push('separer8', 'regrouper8');
+  for (const w of [2, 4, 8]) if (larges.includes(w)) r.push(`separer${w}`, `regrouper${w}`);
   for (const [nom] of boites) r.push(`boite:${nom}`);
   return r;
 }
@@ -34,14 +33,23 @@ const signauxDe = (nv) => [...(nv.entrees || []).map((e) => ({ nom: e.nom, large
 
 export function tableHTML(nv, lignes) {
   const ent = nv.entrees.map((e) => e.nom), sor = nv.sorties.map((s) => s.nom);
-  const combis = combinaisons(nv);
+  const combis = casDe(nv);
   const tete = `<tr>${ent.map((x) => `<th class="entree-table">${x}</th>`).join('')}${sor.map((x) => `<th class="attendu-table">${x} attendu</th>`).join('')}${lignes ? sor.map((x) => `<th>${x} de ton circuit</th>`).join('') : ''}</tr>`;
-  const corps = combis.slice(0, 32).map((e, k) => {
+  const bonne = (k) => { const l = lignes && lignes[k]; if (!l) return null; const a = nv.verif.table(combis[k]); return l.stable && sor.every((x) => l.sorties[x] === a[x]); };
+  // on montre 32 lignes ; si une ligne fausse est plus loin, on la montre en premier
+  const montrees = combis.slice(0, 32).map((_, k) => k);
+  if (lignes) { const k = lignes.findIndex((_, i) => !bonne(i)); if (k >= 32) montrees.unshift(k); }
+  const corps = montrees.map((k) => {
+    const e = combis[k];
     const a = nv.verif.table(e), l = lignes && lignes[k];
-    const bon = l && l.stable && sor.every((x) => l.sorties[x] === a[x]);
+    const bon = bonne(k);
     return `<tr class="${l ? (bon ? 'bon' : 'faux') : ''}">${ent.map((x) => `<td>${e[x]}</td>`).join('')}${sor.map((x) => `<td>${a[x]}</td>`).join('')}${l ? sor.map((x) => `<td>${l.stable ? l.sorties[x] : '〰️'} ${bon ? '✔️' : '✘'}</td>`).join('') : ''}</tr>`;
   }).join('');
-  const reste = combis.length > 32 ? `<p class="petit-texte">(${combis.length} lignes en tout : on n'en montre que 32, le juge les vérifie toutes.)</p>` : '';
+  const bits = nv.entrees.reduce((s, e) => s + (e.largeur || 1), 0);
+  const milliers = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+  const reste = bits > MAX_TOUS
+    ? `<p class="petit-texte">(${milliers(2 ** bits)} lignes en tout : trop pour les essayer toutes ici. Le juge en essaie ${milliers(combis.length)}, dont les plus piégeuses ; on en montre 32.)</p>`
+    : combis.length > 32 ? `<p class="petit-texte">(${milliers(combis.length)} lignes en tout : on n'en montre que 32, le juge les vérifie toutes.)</p>` : '';
   return `<table class="table-verite">${tete}${corps}</table>${reste}`;
 }
 
