@@ -428,7 +428,7 @@ button.appuye { background: #1d4c85; }
 .defis-puce button.reussi::after { content: ' ✔️'; }
 .defis-puce button[aria-pressed="true"] { outline: 3px solid var(--accent); }
 /* la photolithographie */
-.litho-puce { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; }
+.litho-puce { width: 100%; max-width: 600px; height: auto; display: block; margin: 0 auto; }
 .etapes-puce { display: flex; flex-wrap: wrap; gap: .3em; }
 .etapes-puce button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 @media (prefers-reduced-motion: reduce) { .electron-libre { transition: none; } }

@@ -150,7 +150,7 @@ export default {
 <p>Chacun est un minuscule robinet qui s'ouvre et se ferme. En les reliant, on fabrique des circuits qui <b>calculent</b> : un « non », un « et », un « ou »… et finalement, un ordinateur entier.</p>
 <p>Comment fabrique-t-on autant de transistors sur un si petit carré ? ${LIENS.livre('fabriquer-puce', 'Comment on fabrique une puce')}. Et pour en construire un toi-même : ${LIENS.livre('atelier-puce', 'Construis tes composants')}.</p>
 ${modele(`Notre transistor suit une règle simple : courant du collecteur = ${BETA} × courant de base, plafonné par le circuit (une pile de ${String(PILE_TRANSISTOR).replace('.', ',')} V et une LED rouge avec ${R_CHARGE} Ω). Les grands utilisent un modèle plus précis (le β change avec le courant et la chaleur) ; le nôtre est simple mais utile. ${LIENS.vraiUtile}`)}`,
-      entree(app) { app.vider(); app.titre('Une puce vue par sa fenêtre'); app.corps.append(photo('puce-fenetre', 'Une puce de mémoire, vue à travers sa petite fenêtre : le carré du milieu contient des milliers de transistors, reliés par des fils plus fins qu\'un cheveu.')); },
+      entree(app) { app.vider(); app.titre('Une puce vue par sa fenêtre'); app.corps.append(photo('puce-fenetre', 'Une puce de mémoire, vue à travers sa petite fenêtre : le carré du milieu est plein de transistors, reliés à l\'extérieur par des fils très fins.')); },
     },
   ],
 };

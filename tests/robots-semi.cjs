@@ -140,6 +140,20 @@ async function gestes(p, id) {
     await aller(6);
     if (!/5 sur 5/.test(await p.textContent('.texte'))) e.push('la dernière page ne compte pas 5 défis sur 5');
   }
+  if (id === 'fabriquer-puce') {
+    await aller(2);
+    await p.locator('.appli input[type=range]').first().fill('1');
+    if (!(await p.evaluate(() => /un seul cristal/.test(document.querySelector('.appli').textContent)))) e.push('cristal : tiré jusqu\'au bout, la phrase ne le dit pas');
+    await aller(4);
+    const etapes = async () => { for (const x of ['resine', 'lumiere', 'developper', 'doper', 'nettoyer']) await p.click(`.appli [data-etape="${x}"]`); };
+    await p.click('.appli [data-masque="milieu"]'); await etapes();
+    if (await signale('reussi')) e.push('litho : réussi avec le masque « une fenêtre au milieu » (attendu raté : N au milieu seulement)');
+    await p.click('.appli button:has-text("Nouvelle galette")');
+    await p.click('.appli [data-masque="deux"]'); await p.click('.appli [data-etape="doper"]');
+    if (await p.evaluate(() => window.livre.app.litho.etat().dope.includes('n'))) e.push('litho : doper sans résine a dopé (attendu : refusé, message)');
+    await etapes();
+    if (!(await signale('reussi'))) e.push('litho : deux fenêtres, les 5 étapes dans l\'ordre → pas réussi');
+  }
   return e;
 }
 

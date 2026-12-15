@@ -75,6 +75,8 @@ export const F = {
   transistorsM3: { v: [2025, 184, 3], src: TC, cite: 'The highest transistor count in a consumer microprocessor as of March 2025 is 184 billion transistors, in Apple\'s ARM-based dual-die M3 Ultra SoC, which is fabricated using TSMC\'s 3 nm semiconductor manufacturing process.' },
   transistorsRecord: { v: [2026, 336], src: TC, cite: 'As of 2026, the GPU with the highest transistor count is Nvidia\'s Rubin accelerator, built on TSMC\'s custom N3P process node and totaling 336 billion MOSFETs.' },
   // ---- Livre 6 : fabriquer une puce ----
+  silice: { v: null, src: SI, cite: 'It is widely distributed throughout space in cosmic dusts, planetoids, and planets as various forms of silicon dioxide (silica) or silicates.' },
+  sableSilice: { v: null, src: SI, cite: 'Such use includes industrial construction with clays, silica sand, and stone.' },
   sable: { v: [96, 99], src: SI, cite: 'Silicon of 96–99% purity is made by carbothermically reducing quartzite or sand with highly pure coke.' },
   purete: { v: 99.9999999, src: 'wikipedia-en-wafer-electronics.txt', cite: 'nearly defect-free single crystalline material, with a purity of 99.9999999% (9N) or higher.' },
   germe: { v: null, src: 'wikipedia-en-czochralski-method.txt', cite: 'A precisely oriented rod-mounted seed crystal is dipped into the molten silicon.' },
@@ -88,6 +90,8 @@ export const F = {
   lithoLumiere: { v: null, src: 'wikipedia-en-photolithography.txt', cite: 'Light is shone through the photomask, exposing the photoresist in certain areas.' },
   lithoFinesse: { v: null, src: 'wikipedia-en-photolithography.txt', cite: 'The wavelength of light used determines the minimum feature size that can be formed in the photoresist.' },
   salleBlanche: { v: null, src: 'wikipedia-en-semiconductor-device-fabrication.txt', cite: 'The fabrication process is performed in highly specialized semiconductor fabrication plants, also called foundries or "fabs", with the central part being the "clean room".' },
+  airFiltre: { v: null, src: 'wikipedia-en-semiconductor-device-fabrication.txt', cite: 'Today, fabrication plants are pressurized with filtered air to remove even the smallest particles, which could come to rest on the wafers and contribute to defects.' },
+  combinaisons: { v: null, src: 'wikipedia-en-semiconductor-device-fabrication.txt', cite: 'The workers in a semiconductor fabrication facility are required to wear cleanroom suits to protect the devices from contamination by humans.' },
   duree: { v: [15, 11, 13], src: 'wikipedia-en-semiconductor-device-fabrication.txt', cite: 'fabrication can take up to 15 weeks, with 11–13 weeks being the industry average.' },
   kilby: { v: [12, 1958], src: 'wikipedia-en-integrated-circuit.txt', cite: 'successfully demonstrating the first working example of an integrated circuit on 12 September 1958.' },
 };

@@ -152,6 +152,21 @@ vrai('le silicium ne fait pas de lumière (gap indirect, sourcé), les deux autr
 
 egal('l\'atelier a 10 cases', K.CASES, 10); egal('R_N = 20 Ω', K.R_N, 20); egal('R_P = 40 Ω', K.R_P, 40); egal('R_PUR = 1 MΩ', K.R_PUR, 1e6); egal('base fine : 2 cases au plus', K.BASE_MAX, 2);
 
+{
+  const Fb = await imp('rayons/robots/livres/fabriquer-puce.js');
+  egal('99,9999999 % pur : 1 impureté sur 1 milliard', Fb.IMPURETES_SUR, 1e9);
+  egal('… 10 fois moins que le dopage léger', Fb.FOIS_PLUS_PUR, 10);
+  vrai('neuf 9 dans 99,9999999', (String(F.purete.v).match(/9/g) || []).length === 9 && F.purete.cite.includes('(9N)'));
+  const Li = await imp('rayons/robots/puce/litho.js');
+  const jouer = (masque, etapes) => { const e = Li.nouvelle(); for (const x of etapes) Li.appliquer(e, x, masque); return e; };
+  const toutes = ['resine', 'lumiere', 'developper', 'doper', 'nettoyer'];
+  vrai('litho : deux fenêtres + les 5 étapes = deux zones N dans du P', Li.reussi(jouer('deux', toutes)));
+  vrai('litho : une fenêtre au milieu = une seule zone N, raté', !Li.reussi(jouer('milieu', toutes)));
+  vrai('litho : tout ouvert = tout N, raté', !Li.reussi(jouer('plein', toutes)));
+  vrai('litho : doper sans résine est refusé', !Li.appliquer(Li.nouvelle(), 'doper', 'deux').ok);
+  vrai('litho : sans développer, la résine protège tout (rien n\'est dopé)', !jouer('deux', ['resine', 'lumiere', 'doper', 'nettoyer']).dope.includes('n'));
+}
+
 // ---------- 4. Les défis de l'atelier ----------
 {
   const etat = (cases, materiau, essais = {}, base = {}) => ({ A: K.analyser(barre(cases), materiau), essais, base });
@@ -185,6 +200,10 @@ const EXPLIQUES = {
     22: '5 × 10^22 atomes par cm³ (sourcé : 5×1022, l\'exposant a perdu sa mise en forme)', 500000: 'calculé : 5 × 10^22 ÷ 100 millions = 5 × 10^14 = 500 000 milliards (vérifié plus haut)',
     3: 'le bore (colonne 13) a 3 électrons dehors : couches(5) = 2, 3', 13: 'colonne du bore et du gallium (tableau)', 15: 'colonne du phosphore et de l\'arsenic (tableau)', 4: '4 électrons dehors, 4 liaisons ; (3 + 5) ÷ 2 = 4',
     2: 'couches du bore (2, 3) ; « deux fois » ≈ 1 000 ÷ 450', 8: 'couches du phosphore (2, 8, 5)',
+  },
+  'fabriquer-puce': {
+    9: '« neuf 9 » : on compte les 9 de 99,9999999 (sourcé : 9N)', 1e-7: 'calculé : 100 − 99,9999999 = 0,0000001 %', 1: '1 atome sur 1 milliard (calculé) ; 1 sur 100 millions (sourcé, en lettres « one »)',
+    10: 'calculé : 1 milliard ÷ 100 millions = 10 fois (vérifié ci-dessous)',
   },
   'atelier-puce': {
     10: 'la barre a 10 cases (CASES)', 1: '« au moins 1 V » (seuil des essais) ; « 1 million d\'ohms » (R_PUR)', 20: 'R_N = 20 Ω, réglage annoncé comme tel', 40: 'R_P = 2 × R_N (rapport des mobilités sourcé)',
