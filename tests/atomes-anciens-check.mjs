@@ -152,7 +152,7 @@ for (const [id, c] of Object.entries(CREDITS)) {
   vrai(`image ${id} : au plus 640 px (${l}×${h})`, l > 0 && l <= 640 && h <= 640);
 }
 const livre = readFileSync(path.join(AT, 'livres/materiaux-anciens.js'), 'utf8');
-for (const id of livre.matchAll(/figure\('([a-z-]+)'/g)) vrai(`image ${id[1]} utilisée : créditée`, id[1] in CREDITS);
+for (const id of livre.matchAll(/(?:figure\(|image: )'([a-z-]+)'/g)) vrai(`image ${id[1]} utilisée : créditée`, id[1] in CREDITS);
 vrai('crédits et sources listés dans credits.html', /rayons\/atomes\/anciens\/images\/CREDITS\.md/.test(readFileSync(path.join(RACINE, 'credits.html'), 'utf8')) && /rayons\/atomes\/anciens\/donnees\/SOURCES\.md/.test(readFileSync(path.join(RACINE, 'credits.html'), 'utf8')));
 vrai('pas de prénom ni d\'adresse réseau dans le livre', !/https?:\/\/(?!commons|en\.wiki|fr\.wiki|pubchem|home\.cern|arxiv|www\.kitco)/.test(livre));
 

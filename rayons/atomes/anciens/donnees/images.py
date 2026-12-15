@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Télécharge les images du livre « Les matériaux des Anciens » (Wikimedia Commons uniquement), réduites à 640 px au plus,
 et écrit ../images/CREDITS.md et ../images/credits.json (auteur, licence, adresse) pour les légendes.
-usage : python3 images.py"""
-import io, json, os, re, time, urllib.parse, urllib.request, html
+usage : python3 images.py [--tout]   (sans --tout : ne télécharge que les images qui manquent)"""
+import io, json, os, re, sys, time, urllib.parse, urllib.request, html
 from PIL import Image
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +20,8 @@ IMAGES = {  # id : fichier Commons
     'pepite-or': 'GoldNuggetUSGOV.jpg',
     'verre-romain': 'Roman glass, 1-200 AD, AM Naxos, 190517.jpg',
     'pyramidion': 'Washington Monument-setting the capstone.jpg',
+    'laiton-sesterce': 'Impero, augusto, sesterzio in oricalco (roma), 15 ac..JPG',  # le mélangeur : le laiton des Romains
+    'acier-wootz': 'South Indian Wootz Steel Sword.jpg',                            # le mélangeur : l'acier
 }
 
 def get(url, essais=6):
@@ -33,7 +35,11 @@ def texte(h): return html.unescape(re.sub(r'<[^>]+>', '', h or '')).strip()
 AUTEURS = {'pepite-or': 'auteur inconnu (gouvernement des États-Unis)', 'char-solaire': 'Dbachmann (qui l\'a envoyée sur Commons ; pas d\'auteur indiqué)'}  # champs Commons trop longs ou vides
 
 credits = {}
+try: deja = {} if '--tout' in sys.argv else json.load(open(os.path.join(IMG, 'credits.json')))
+except FileNotFoundError: deja = {}
 for id_, fichier in IMAGES.items():
+    if id_ in deja and deja[id_]['titre'] == fichier and os.path.exists(os.path.join(IMG, deja[id_]['fichier'])):
+        credits[id_] = deja[id_]; continue  # déjà là : on garde
     q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'prop': 'imageinfo', 'iiprop': 'url|extmetadata',
                                 'iiurlwidth': 640, 'titles': 'File:' + fichier})
     p = next(iter(json.loads(get('https://commons.wikimedia.org/w/api.php?' + q))['query']['pages'].values()))

@@ -1,4 +1,4 @@
-# Crédits des images (planches « Faire bouger » et « À fabriquer », rayon Les robots)
+# Crédits des images (planches « Faire bouger » et « À fabriquer » (rayon Les robots))
 
 Toutes viennent de Wikimedia Commons, réduites à 640 px de large au plus par `donnees/images.py`.
 
@@ -20,3 +20,4 @@ Toutes viennent de Wikimedia Commons, réduites à 640 px de large au plus par `
 | `microbit.jpg` | [BBC micro bit v2.jpg](https://commons.wikimedia.org/wiki/File:BBC_micro_bit_v2.jpg) | SimonWaldherr | CC BY 4.0 |
 | `arduino.jpg` | [Arduino Uno - R3.jpg](https://commons.wikimedia.org/wiki/File:Arduino_Uno_-_R3.jpg) | SparkFun Electronics from Boulder, USA | CC BY 2.0 |
 | `pico.jpg` | [Raspberry Pi Pico top and bottom.jpg](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Pico_top_and_bottom.jpg) | Ogidya | CC BY-SA 4.0 |
+| `pelleteuse.jpg` | [Blmexcavsm.jpg](https://commons.wikimedia.org/wiki/File:Blmexcavsm.jpg) | Bureau of Land Management | Public domain |

@@ -112,5 +112,12 @@ export default {
   "auteur": "Ogidya",
   "licence": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Pico_top_and_bottom.jpg"
+ },
+ "pelleteuse": {
+  "fichier": "pelleteuse.jpg",
+  "titre": "Blmexcavsm.jpg",
+  "auteur": "Bureau of Land Management",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Blmexcavsm.jpg"
  }
 };

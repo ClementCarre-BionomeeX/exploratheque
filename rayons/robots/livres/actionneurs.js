@@ -176,9 +176,13 @@ function verins(app, livre) {
     app.anim = requestAnimationFrame(tic);
   };
   const info = el('p', { class: 'q-rob' });
-  const choisir = (huile) => { etat.huile = huile; fluide.setAttribute('class', huile ? 'fluide-huile' : 'fluide-air'); info.innerHTML = huile ? '<b>Hydraulique</b> (huile) : plus lent, mais énormément de force. Les pelleteuses en sont pleines.' : '<b>Pneumatique</b> (air comprimé) : rapide et léger, pour les machines d\'usine qui trient ou serrent.'; };
-  app.corps.append(S, el('div', { class: 'rangee' }, el('button', { class: 'principal', onclick: () => { etat.cible = etat.cible ? 0 : 1; livre.signaler('verin'); } }, '💨 Pousser / tirer'), el('button', { onclick: () => choisir(false) }, 'Air'), el('button', { onclick: () => choisir(true) }, 'Huile')), info,
-    figure('verin', 'Un petit vérin pneumatique, tenu dans la main.'));
+  const photoVerin = el('div', { class: 'photo-verin' }); // la photo suit le choix Air / Huile
+  const btnAir = el('button', { 'data-fluide': 'air', onclick: () => choisir(false) }, 'Air'), btnHuile = el('button', { 'data-fluide': 'huile', onclick: () => choisir(true) }, 'Huile');
+  const choisir = (huile) => {
+    btnAir.setAttribute('aria-pressed', String(!huile)); btnHuile.setAttribute('aria-pressed', String(huile));
+    photoVerin.replaceChildren(huile ? figure('pelleteuse', 'Une pelleteuse : les tubes brillants sur son bras sont des vérins hydrauliques, poussés par de l\'huile.') : figure('verin', 'Un petit vérin pneumatique, tenu dans la main.'));
+    etat.huile = huile; fluide.setAttribute('class', huile ? 'fluide-huile' : 'fluide-air'); info.innerHTML = huile ? '<b>Hydraulique</b> (huile) : plus lent, mais énormément de force. Les pelleteuses en sont pleines.' : '<b>Pneumatique</b> (air comprimé) : rapide et léger, pour les machines d\'usine qui trient ou serrent.'; };
+  app.corps.append(S, el('div', { class: 'rangee' }, el('button', { class: 'principal', onclick: () => { etat.cible = etat.cible ? 0 : 1; livre.signaler('verin'); } }, '💨 Pousser / tirer'), btnAir, btnHuile), info, photoVerin);
   app.verin = { pousser() { etat.cible = 1; livre.signaler('verin'); }, choisir };
   choisir(false); tic();
 }

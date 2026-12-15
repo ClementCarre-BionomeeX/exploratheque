@@ -6,7 +6,8 @@
 //         (sans largeur : les trois tailles 1280×800, 1024×768, 800×1200)
 const { chromium } = require('playwright');
 
-// cas : { nom, adresse, figure (sélecteur de la figure qui doit suivre), depart (choix attendu au départ), choix: [{ clic, src, legende, autre? }] }
+// cas : { nom, adresse, figure (sélecteur de la figure qui doit suivre), depart (id du choix attendu au départ, ou 'aucun' : pas d'image),
+//         choix: [{ id, clic (un sélecteur ou une liste, touchés dans l'ordre), src, legende, autre? }] } ; src: null = aucune image attendue
 const CAS = [
   {
     nom: 'Robots › semi-conducteurs › « Trois familles »',
@@ -21,6 +22,30 @@ const CAS = [
     ],
     // ce que la page montre en plus de la photo : la carte enfoncée, le nombre d'électrons libres du dessin
     lire: () => ({ libres: document.querySelector('.appli svg.libres-puce')?.dataset.libres, presse: document.querySelector('.appli .carte-elec[aria-pressed="true"]')?.dataset.carte }),
+  },
+  {
+    nom: 'Atomes › matériaux des Anciens › « Le mélangeur de métaux »',
+    adresse: 'livre.html?l=atomes/materiaux-anciens#p3',
+    figure: '.appli .an-photo-alliage figure',
+    depart: 'aucun',
+    choix: [
+      { id: 'bronze', clic: ['.an-ing[data-ing="cuivre"]', '.an-ing[data-ing="étain"]'], src: /anciens\/images\/char-solaire\.jpg$/, legende: /bronze/ },
+      { id: 'laiton', clic: ['.an-ing[data-ing="étain"]', /* on retire l'étain du bronze */ '.an-ing[data-ing="zinc (dans sa pierre)"]'], src: /anciens\/images\/laiton-sesterce\.jpg$/, legende: /laiton/ },
+      { id: 'acier', clic: ['.an-ing[data-ing="fer"]', /* deux déjà choisis : on repart du fer */ '.an-ing[data-ing="un peu de carbone"]'], src: /anciens\/images\/acier-wootz\.jpg$/, legende: /acier/ },
+      { id: 'mélange sans nom', clic: ['.an-ing[data-ing="étain"]', '.an-ing[data-ing="fer"]'], src: null },
+      { id: 'bronze (Montre-moi)', clic: '.texte button[data-action="bronze"]', src: /anciens\/images\/char-solaire\.jpg$/, legende: /bronze/ },
+    ],
+  },
+  {
+    nom: 'Robots › les muscles des robots › « Les vérins » (Air / Huile)',
+    adresse: 'livre.html?l=robots/actionneurs#p5',
+    figure: '.appli .photo-verin figure',
+    depart: 'air',
+    choix: [
+      { id: 'huile', clic: '.appli button[data-fluide="huile"]', src: /moteurs\/images\/pelleteuse\.jpg$/, legende: /pelleteuse.*hydrauliques/, autre: (d) => d.presse === 'huile' },
+      { id: 'air', clic: '.appli button[data-fluide="air"]', src: /moteurs\/images\/verin\.jpg$/, legende: /pneumatique/, autre: (d) => d.presse === 'air' },
+    ],
+    lire: () => ({ presse: document.querySelector('.appli button[data-fluide][aria-pressed="true"]')?.dataset.fluide }),
   },
 ];
 
@@ -49,6 +74,7 @@ async function etat(p, c) {
         await p.goto(`${base}/${c.adresse}`, { waitUntil: 'networkidle' });
         await p.waitForTimeout(300);
         const verifier = async (x, quoi) => {
+          if (!x || x.src === null) { if (await p.$(c.figure)) errs.push(`${quoi} : une image est affichée (attendu : aucune)`); return; }
           await p.waitForFunction((sel) => { const i = document.querySelector(sel)?.querySelector('img'); return i && i.complete; }, c.figure, { timeout: 5000 }).catch(() => {});
           const d = await etat(p, c);
           if (!x.src.test(d.src)) errs.push(`${quoi} : image ${d.src || '(aucune)'} (attendu ${x.src})`);
@@ -59,9 +85,11 @@ async function etat(p, c) {
         };
         if (c.depart) await verifier(c.choix.find((x) => x.id === c.depart), 'au départ');
         for (const x of c.choix) {
-          await p.locator(x.clic).first().scrollIntoViewIfNeeded();
-          await p.click(x.clic);
-          await p.waitForTimeout(150);
+          for (const sel of [].concat(x.clic)) {
+            await p.locator(sel).first().scrollIntoViewIfNeeded();
+            await p.click(sel);
+            await p.waitForTimeout(150);
+          }
           await verifier(x, x.id);
         }
         console.log(`${W}×${H} ${c.nom} : ${errs.length ? errs.join(' | ') : 'aucune erreur'}`);

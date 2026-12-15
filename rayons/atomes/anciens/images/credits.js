@@ -70,5 +70,19 @@ export default {
   "auteur": "S.H. Nealy",
   "licence": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Washington_Monument-setting_the_capstone.jpg"
+ },
+ "laiton-sesterce": {
+  "fichier": "laiton-sesterce.jpg",
+  "titre": "Impero, augusto, sesterzio in oricalco (roma), 15 ac..JPG",
+  "auteur": "sailko",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Impero,_augusto,_sesterzio_in_oricalco_(roma),_15_ac..JPG"
+ },
+ "acier-wootz": {
+  "fichier": "acier-wootz.jpg",
+  "titre": "South Indian Wootz Steel Sword.jpg",
+  "auteur": "Mr McIntyre",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:South_Indian_Wootz_Steel_Sword.jpg"
  }
 };

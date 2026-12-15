@@ -89,28 +89,30 @@ function septMetaux(app, livre, { avecPlanetes = false, marque = null } = {}) {
 //  Les alliages : le mélangeur
 // ====================================================================
 const RECETTES = [
-  { a: 'cuivre', b: 'étain', nom: 'bronze', icone: '🔔', texte: 'Le <b>bronze</b> : surtout du cuivre, avec environ 12 % d\'étain. Plus dur que le cuivre seul. Inventé vers 3 500 ans avant J.-C. !' },
-  { a: 'cuivre', b: 'zinc (dans sa pierre)', nom: 'laiton', icone: '🎺', texte: 'Le <b>laiton</b> : du cuivre et du zinc. Doré et brillant. Les Romains le faisaient en chauffant le cuivre avec un minerai de zinc, sans connaître le zinc lui-même.' },
-  { a: 'fer', b: 'un peu de carbone', nom: 'acier', icone: '⚔️', texte: 'L\'<b>acier</b> : du fer avec un tout petit peu de carbone. Le carbone vient du charbon de bois du feu.' },
+  { a: 'cuivre', b: 'étain', nom: 'bronze', icone: '🔔', image: 'char-solaire', legende: 'Le char solaire de Trundholm (Danemark), en bronze : un cheval qui tire un disque doré.', texte: 'Le <b>bronze</b> : surtout du cuivre, avec environ 12 % d\'étain. Plus dur que le cuivre seul. Inventé vers 3 500 ans avant J.-C. !' },
+  { a: 'cuivre', b: 'zinc (dans sa pierre)', nom: 'laiton', icone: '🎺', image: 'laiton-sesterce', legende: 'Une pièce romaine en laiton (un sesterce de l\'empereur Auguste) : les Romains appelaient ce laiton « orichalque ».', texte: 'Le <b>laiton</b> : du cuivre et du zinc. Doré et brillant. Les Romains le faisaient en chauffant le cuivre avec un minerai de zinc, sans connaître le zinc lui-même.' },
+  { a: 'fer', b: 'un peu de carbone', nom: 'acier', icone: '⚔️', image: 'acier-wootz', legende: 'Un sabre d\'Inde du Sud en acier « wootz », à côté de son fourreau rouge.', texte: 'L\'<b>acier</b> : du fer avec un tout petit peu de carbone. Le carbone vient du charbon de bois du feu.' },
 ];
 function melangeur(app, livre) {
   app.vider(); app.titre('Le mélangeur de métaux');
   const choix = new Set();
   const res = el('div', { class: 'carte-appli an-resultat' }, 'Choisis deux ingrédients.');
+  const photoAlliage = el('div', { class: 'an-photo-alliage' }); // la photo suit l'alliage obtenu ; vide tant qu'il n'y en a pas
   const ING = ['cuivre', 'étain', 'zinc (dans sa pierre)', 'fer', 'un peu de carbone'];
   const boutons = ING.map((i) => el('button', { class: 'an-ing', 'data-ing': i, onclick: () => basculer(i) }, i));
   function basculer(i) {
     if (choix.has(i)) choix.delete(i); else { if (choix.size >= 2) choix.clear(); choix.add(i); }
     for (const b of boutons) b.classList.toggle('actif', choix.has(b.dataset.ing));
-    if (choix.size < 2) { res.replaceChildren('Choisis deux ingrédients.'); return; }
+    if (choix.size < 2) { res.replaceChildren('Choisis deux ingrédients.'); photoAlliage.replaceChildren(); return; }
     const r = RECETTES.find((x) => choix.has(x.a) && choix.has(x.b));
     if (r) {
       res.replaceChildren(el('span', { class: 'an-gros' }, r.icone), el('span', { html: r.texte }));
+      photoAlliage.replaceChildren(figure(r.image, r.legende));
       livre.reussir(`alliage-${r.nom}`); livre.signaler('alliage', r.nom);
-    } else res.replaceChildren('Ce mélange n\'a pas de nom ancien connu. Essaie une autre paire !');
+    } else { res.replaceChildren('Ce mélange n\'a pas de nom ancien connu. Essaie une autre paire !'); photoAlliage.replaceChildren(); }
   }
   app.melanger = (a, b) => { choix.clear(); basculer(a); basculer(b); };
-  app.corps.append(el('div', { class: 'an-ings' }, boutons), res, figure('char-solaire', 'Le char solaire de Trundholm (Danemark) : un cheval en bronze qui tire un disque doré.'));
+  app.corps.append(el('div', { class: 'an-ings' }, boutons), res, photoAlliage);
 }
 
 // ====================================================================
