@@ -634,4 +634,55 @@ button.bouton-camera { font-size: 1.05em; }
 .table-instructions td:last-child { text-align: left; }
 .code-instr { color: var(--violet); font-weight: 800; }
 .adr-instr { color: var(--accent); font-weight: 800; }
+/* --- vague 4 : le processeur tic par tic --- */
+.defile-table { max-width: 100%; overflow-x: auto; }
+.table-programmes td:first-child { text-align: left; font-family: var(--police-texte); }
+.commandes-cpu { align-items: center; flex-wrap: wrap; gap: .35em; }
+.commandes-cpu select { min-height: 40px; font: inherit; border-radius: 8px; }
+.dessin-cpu { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto; font-family: var(--police-texte); background: #fffdf6; border: 2px solid var(--trait); border-radius: var(--rayon); }
+.bloc-cpu rect { fill: #fff; stroke: var(--trait); stroke-width: 2.5; }
+.bloc-cpu.parle rect { fill: var(--bon-doux); stroke: var(--bon); stroke-width: 3.5; }
+.bloc-cpu.ecoute rect { fill: #fff3cf; stroke: var(--attention); stroke-width: 3.5; }
+.titre-bloc-cpu { font: 800 15px var(--police-texte); fill: var(--encre); }
+.grand-cpu { font: 800 26px var(--police-code); fill: var(--encre); }
+.moyen-cpu { font: 800 15px var(--police-texte); fill: var(--encre); }
+.petit-cpu { font: 700 13px var(--police-code); fill: var(--encre); }
+.mini-cpu { font: 700 11.5px var(--police-texte); fill: var(--encre-douce); }
+.mini-cpu.allume { fill: var(--encre); font-weight: 800; }
+.arret-cpu { fill: var(--erreur); }
+.code-cpu { fill: var(--violet); }
+.adr-cpu { fill: var(--accent); }
+.led-cpu { fill: #d8d2c4; stroke: #555; stroke-width: 1; }
+.led-cpu.un { fill: #ffcf1f; filter: drop-shadow(0 0 3px #ffd84a); }
+.bus-cpu { fill: var(--accent-doux); stroke: var(--accent); stroke-width: 3; }
+.bus-cpu.actif { fill: #dbe8f7; }
+.texte-bus-cpu { font: 800 15px var(--police-texte); fill: #1d4c85; }
+.patte-cpu { fill: none; stroke: #c9c0b0; stroke-width: 7; stroke-linecap: round; }
+.flux-cpu { fill: none; stroke: var(--attention); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 4 12; animation: flux-bus .6s linear infinite; }
+.adresse-cpu { fill: none; stroke: #c9c0b0; stroke-width: 3; stroke-dasharray: 3 4; }
+.adresse-cpu.actif { stroke: var(--accent); stroke-dasharray: none; }
+.saut-cpu { fill: none; stroke: transparent; stroke-width: 3; }
+.saut-cpu.actif { stroke: var(--violet); stroke-dasharray: 6 6; animation: flux-bus .6s linear infinite; }
+.temps-cpu { fill: #f3eee3; stroke: var(--trait); stroke-width: 1.5; }
+.temps-cpu.actif { fill: #ffe9a6; stroke: var(--attention); stroke-width: 2.5; }
+.phrase-cpu { background: #fff8e1; border-left: 4px solid var(--attention); border-radius: 8px; padding: .35em .6em; min-height: 3em; }
+.affiches-cpu { font-size: 1.05em; }
+.table-memoire-cpu tr { cursor: pointer; }
+.table-memoire-cpu td:nth-child(2) { white-space: nowrap; }
+.table-memoire-cpu td:last-child { text-align: left; font-family: var(--police-texte); font-size: .9em; }
+.table-memoire-cpu tr.adressee td { background: #ffe9a6; }
+.table-memoire-cpu tr.choisie td { outline: 2px solid var(--accent); }
+.editeur-case .q-sci { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; }
+.editeur-case select, .editeur-case input { min-height: 40px; font: inherit; border-radius: 8px; }
+.nombre-case { width: 5em; }
+.table-commande td.clic { min-width: 2.6em; height: 2.4em; }
+.table-commande td.clic.un { background: #ffe9a6; }
+.table-commande { font-size: .92em; }
+.table-commande td.nom-ligne { text-align: left; font-family: var(--police-texte); font-weight: 700; white-space: nowrap; }
+.table-commande td.faux { box-shadow: inset 0 0 0 3px var(--erreur); }
+.table-commande td.libre-commande { color: var(--encre-douce); }
+.temps-trois { display: flex; gap: .4em; flex-wrap: wrap; }
+.temps-trois div { flex: 1 1 8em; border: 2px solid var(--trait); border-radius: 12px; padding: .4em .5em; background: #fff; }
+.temps-trois div.actif { background: #ffe9a6; border-color: var(--attention); }
+@media (prefers-reduced-motion: reduce) { .flux-cpu, .saut-cpu.actif { animation: none; } }
 /* ===== LOGIQUE : fin ===== */

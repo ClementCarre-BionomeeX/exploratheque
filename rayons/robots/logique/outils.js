@@ -15,7 +15,7 @@ export function appli(zone) {
   a.corps.classList.add('corps-logique');
   const viderSci = a.vider.bind(a);
   a.vider = function vider() {
-    for (const k of ['plan', 'niveau', 'transistors']) if (this[k]) { this[k].detruire(); this[k] = null; }
+    for (const k of ['plan', 'niveau', 'transistors', 'cpu']) if (this[k]) { this[k].detruire(); this[k] = null; }
     fermerFenetres();
     viderSci();
   };

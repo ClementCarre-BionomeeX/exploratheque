@@ -6,7 +6,7 @@
 // usage : node tests/robots-logique.cjs http://127.0.0.1:8862 [largeur hauteur | -] [dossier-captures]
 //         LIVRES=porte-transistor,portes-logiques pour n'en tester que certains
 const { chromium } = require('playwright');
-const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'bus', 'memoire-vive', 'suivre-programme', 'labo-logique'];
+const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'bus', 'memoire-vive', 'suivre-programme', 'unite-controle', 'processeur', 'programmer-octets', 'labo-logique'];
 const LIVRES = (process.env.LIVRES || TOUS.join(',')).split(',');
 const A_EVITER = ['Tout enlever', 'Recommencer', 'Tout débloquer', 'Tout oublier', 'Plein écran'];
 
@@ -455,6 +455,99 @@ async function gestes(p, id, doigt) {
     const c = await p.evaluate(async () => { const I = await import('./rayons/robots/logique/instructions.js'); return { cp: window.livre.app.chercher.cp, ri: window.livre.app.chercher.ri, attendu: I.PROGRAMME_EXEMPLE[2] }; });
     if (c.cp !== 3 || c.ri !== c.attendu || !(await reussi(p, 'chercher'))) e.push(`chercher : après 3 tics, CP devrait valoir 3 et RI l'octet de la case 2 (${JSON.stringify(c)})`);
   }
+  if (id === 'unite-controle') {
+    await aller(0);
+    for (let k = 0; k < 3; k++) await clic('.appli [data-tic]');
+    if (!(await reussi(p, 'trois-temps'))) e.push('trois temps : 3 tics ne font pas une instruction');
+    await niveauxAvant(p, 'sequenceur');
+    await jouerNiveaux(p, e, doigt, [
+      [1, 'sequenceur', [['nr', 'non', 180, 60], ['o', 'ou', 180, 220], ['g1', 'et', 380, 60], ['g2', 'et', 380, 200], ['g3', 'et', 380, 330],
+        ['b1', 'boite:BASCULE-D', 580, 60], ['b2', 'boite:BASCULE-D', 580, 200], ['ba', 'boite:BASCULE-D', 580, 340], ['o12', 'ou', 760, 470], ['t0', 'nonou', 760, 570]],
+      ['e-R>nr.A', 't0>g1.A', 'nr>g1.B', 'g1>b1.D', 'b1.Q>g2.A', 'nr>g2.B', 'g2>b2.D', 'ba.Q>o.A', 'e-STOP>o.B', 'o>g3.A', 'nr>g3.B', 'g3>ba.D',
+        'b1.Q>o12.A', 'b2.Q>o12.B', 'o12>t0.A', 'ba.Q>t0.B', 't0>s-T0', 'b1.Q>s-T1', 'b2.Q>s-T2', 'ba.Q>s-ARRÊT'], [-10, -60, 1060, 700]],
+      [2, 'decodeur-instr', [['sc', 'separer4', 200, 100], ['lo', 'boite:DÉCODEUR', 370, 130], ['hi', 'boite:DÉCODEUR', 370, 430], ...k8.map((k) => [`g${k}`, 'et', 600, 143 + 80 * k])],
+        ['e-CODE>sc.A', 'sc.1>lo.X', 'sc.0>lo.Y', 'sc.3>hi.X', 'sc.2>hi.Y', ...k8.flatMap((k) => [`lo.S${k % 4}>g${k}.A`, `hi.S${k >> 2}>g${k}.B`, `g${k}>s-${['STOP', 'CHARGER', 'RANGER', 'ADD', 'SOUS', 'SAUT', 'SAUTZ', 'AFF'][k]}`])], [-10, -60, 900, 800]],
+    ]);
+    // la table de commande : on coche ce que le chef doit allumer pendant T2, puis Vérifier
+    await aller(3);
+    const cocher = await p.evaluate(async () => {
+      const E = await import('./rayons/robots/logique/emulateur.js');
+      const t = window.livre.app.table;
+      return t.lignes.filter((l) => !l.fixe).flatMap((l) => { const a = E.ucAttendu(l.e); return t.colonnes.filter((c) => a[c]).map((c) => `${l.id}|${c}`); });
+    });
+    for (const c of cocher) await clic(`.appli [data-cellule="${c}"]`);
+    await clic('.appli [data-verifier-commande]');
+    if (!(await reussi(p, 'table-commande'))) e.push(`table de commande : remplie au doigt, refusée (${(await p.textContent('.appli')).slice(-200)})`);
+    await jouerNiveaux(p, e, doigt, [
+      [4, 'uc', [['dc', 'boite:DÉCODEUR-CODE', 250, 560], ['o3', 'ou', 450, 230], ['a3', 'et', 450, 380], ['o1', 'ou', 450, 480], ['o2', 'ou', 590, 520], ['o4', 'ou', 590, 410],
+        ['a2', 'et', 700, 223], ['a4', 'et', 720, 463], ['a1', 'et', 720, 560], ['pr', 'ou', 790, 143], ['rg', 'regrouper2', 760, 690], ['a5', 'et', 720, 783], ['a6', 'et', 720, 863], ['a7', 'et', 720, 943]],
+      ['e-CODE>dc.CODE', 'dc.CHARGER>o1.A', 'dc.ADD>o1.B', 'o1>o2.A', 'dc.SOUS>o2.B', 'e-T2>a1.A', 'o2>a1.B', 'a1>s-EA', 'e-T0>pr.A', 'a1>pr.B', 'pr>s-PR',
+        'dc.RANGER>o3.A', 'dc.AFF>o3.B', 'e-T2>a2.A', 'o3>a2.B', 'a2>s-PA', 'e-T0>s-EI', 'e-T0>s-AV',
+        'dc.SAUTZ>a3.A', 'e-Z>a3.B', 'dc.SAUT>o4.A', 'a3>o4.B', 'e-T2>a4.A', 'o4>a4.B', 'a4>s-SA', 'dc.CHARGER>s-P', 'dc.SOUS>rg.0', 'rg>s-OP',
+        'e-T2>a5.A', 'dc.RANGER>a5.B', 'a5>s-ER', 'e-T2>a6.A', 'dc.AFF>a6.B', 'a6>s-EE', 'e-T2>a7.A', 'dc.STOP>a7.B', 'a7>s-STOP'], [-10, -60, 1060, 1080]],
+    ]);
+  }
+  if (id === 'processeur') {
+    await aller(0);
+    await clic('.appli [data-case="14"]');
+    if (!/nombre <b>25<\/b>/.test(await p.innerHTML('.appli'))) e.push('une seule mémoire : toucher la case 14 ne dit pas « le nombre 25 »');
+    await niveauxAvant(p, 'processeur');
+    await jouerNiveaux(p, e, doigt, [
+      [1, 'processeur', [['seq', 'boite:SÉQUENCEUR', 200, 330], ['uc', 'boite:UC', 450, 440], ['cp', 'boite:CP', 700, 140], ['ri', 'boite:RI', 700, 560], ['ad', 'boite:AIGUILLEUR-4', 950, 140],
+        ['acu', 'boite:ACU', 950, 560], ['ram', 'boite:RAM-16', 1200, 140], ['bus', 'boite:BUS', 1200, 480], ['ecr', 'boite:REGISTRE-8', 1400, 700]],
+      ['e-R>seq.R', 'e-R>cp.R', 'uc.STOP>seq.STOP', 'seq.T0>uc.T0', 'seq.T2>uc.T2', 'seq.ARRÊT>s-ARRÊT', 'ri.CODE>uc.CODE', 'acu.Z>uc.Z',
+        'cp.CP>ad.B', 'ri.ADR>ad.A', 'seq.T0>ad.C', 'ad.S>ram.AD', 'ri.ADR>cp.N', 'uc.AV>cp.A', 'uc.SA>cp.S',
+        'ram.S>bus.A', 'uc.PR>bus.PA', 'acu.ACC>bus.B', 'uc.PA>bus.PB', 'bus.BUS>ri.I', 'uc.EI>ri.C',
+        'bus.BUS>acu.N', 'uc.OP>acu.OP', 'uc.P>acu.P', 'uc.EA>acu.E', 'bus.BUS>ram.D', 'uc.ER>ram.E', 'bus.BUS>ecr.D', 'uc.EE>ecr.C', 'ecr.Q>s-ÉCRAN', 'uc.EE>s-AFF'], [-10, -60, 1640, 820]],
+    ]);
+    // tic par tic : l'addition ; le processeur qui tourne est celui que l'enfant vient de construire
+    await aller(2);
+    if (await p.evaluate(() => window.livre.app.cpu.usine)) e.push('tic par tic : le processeur construit au geste n\'est pas celui qui tourne');
+    await clic('.appli [data-recommencer-cpu]');
+    await clic('.appli [data-tic]'); await clic('.appli [data-tic]');
+    const t2 = await p.evaluate(() => window.livre.app.cpu.etat);
+    if (t2.phase !== 2 || !t2.signaux.PR || !t2.signaux.EA || t2.bus !== 25) e.push(`tic par tic : après 2 tics, on devrait exécuter CHARGER 14 (la RAM dit 25) (${JSON.stringify({ phase: t2.phase, bus: t2.bus })})`);
+    if (!(await p.$('.appli .flux-cpu'))) e.push('tic par tic : le bus n\'est pas animé quand la RAM parle');
+    for (let k = 0; k < 4; k++) await clic('.appli [data-instruction]');
+    const fin = await p.evaluate(() => ({ arret: window.livre.app.cpu.etat.arret, affiches: window.livre.app.cpu.ordi.affiches }));
+    if (!fin.arret || fin.affiches.join() !== '42') e.push(`tic par tic : l'addition devrait afficher 42 puis s'arrêter (${JSON.stringify(fin)})`);
+    if ((await p.$$('.appli .chrono-logique .colonne-chrono')).length < 12) e.push('tic par tic : le chronogramme n\'a pas une colonne par tic');
+    // la boucle : à fond, jusqu'à l'arrêt
+    await aller(3);
+    await p.selectOption('.appli [data-vitesse]', '3');
+    await clic('.appli [data-jouer]');
+    await p.waitForFunction(() => window.livre.app.cpu.etat.arret, null, { timeout: 5000 }).catch(() => {});
+    const boucle = await p.evaluate(() => window.livre.app.cpu.ordi.affiches.join());
+    if (boucle !== '3,2,1,0') e.push(`la boucle : le compte à rebours devrait afficher 3,2,1,0 (${boucle})`);
+  }
+  if (id === 'programmer-octets') {
+    /** Écrire une case avec l'aide : instruction + case, ou un nombre */
+    const ecrire = async (k, code, adr) => {
+      await clic(`.appli [data-case="${k}"]`);
+      await p.selectOption('.appli [data-instr]', String(code)); await p.waitForTimeout(80);
+      if (adr !== undefined) { await p.selectOption('.appli [data-adr]', String(adr)); await p.waitForTimeout(80); }
+    };
+    await aller(1);
+    for (const [k, c, a] of [[0, 1, 14], [1, 3, 15], [2, 7], [3, 0]]) await ecrire(k, c, a);
+    await clic('.appli [data-juger]');
+    if (!(await reussi(p, 'defi-somme'))) e.push(`défi somme : le programme écrit au geste est refusé (${(await p.textContent('.appli .bulle-logique')) || ''})`);
+    await clic('.appli [data-jouer]');
+    await p.waitForFunction(() => window.livre.app.cpu.etat.arret, null, { timeout: 20000 }).catch(() => {});
+    if ((await p.evaluate(() => window.livre.app.cpu.ordi.affiches.join())) !== '42') e.push('défi somme : le processeur n\'affiche pas 30 + 12 = 42');
+    await aller(2);
+    for (const [k, c, a] of [[0, 1, 15], [1, 7], [2, 6, 5], [3, 4, 14], [4, 5, 1], [5, 0]]) await ecrire(k, c, a);
+    // la case 14 = 1 : en touchant le fil 1 de l'octet
+    await clic('.appli [data-case="14"]'); await clic('.appli [data-bit="0"]');
+    if ((await p.evaluate(() => window.livre.app.cpu.octets[14])) !== 1) e.push('éditeur : toucher le fil 1 n\'écrit pas 1 dans la case');
+    // un nombre écrit au clavier
+    await clic('.appli [data-case="15"]');
+    await p.fill('.appli [data-nombre]', '4'); await p.dispatchEvent('.appli [data-nombre]', 'change'); await p.waitForTimeout(80);
+    if ((await p.evaluate(() => window.livre.app.cpu.octets[15])) !== 4) e.push('éditeur : le nombre tapé n\'est pas rangé dans la case');
+    await clic('.appli [data-base]');
+    if ((await p.textContent('.appli [data-case="3"] td:nth-child(2)')).trim() !== '78') e.push('éditeur : « voir en décimal » ne montre pas 78 (SOUSTRAIRE 14)');
+    await clic('.appli [data-juger]');
+    if (!(await reussi(p, 'defi-rebours'))) e.push(`défi compte à rebours : refusé (${(await p.textContent('.appli .bulle-logique')) || ''})`);
+  }
   if (id === 'labo-logique') {
     await aller(0);
     await clic('.appli [data-niveau="nand-non"]');
@@ -503,7 +596,8 @@ async function gestes(p, id, doigt) {
     if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="acu"]'))) e.push('mode libre : l\'accumulateur n\'est pas ouvert');
     if (!etat.boites.UAL || !etat.boites.UAL.scellee || !etat.boites.ACU) e.push('mode libre : pas d\'UAL ni d\'ACU d\'usine');
     if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="ram256"]')) || !(await p.$('.appli .noeud-logique.ouvert[data-niveau="ri"]'))) e.push('mode libre : la RAM de 256 cases ou le registre d\'instruction n\'est pas ouvert');
-    if (!(await p.$('.appli .noeud-logique.ferme[data-niveau="processeur"]'))) e.push('le processeur devrait rester « bientôt »');
+    if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="processeur"]')) || !(await p.$('.appli .noeud-logique.ouvert[data-niveau="uc"]'))) e.push('mode libre : le processeur ou l\'unité de contrôle n\'est pas ouvert');
+    if (!etat.boites.PROCESSEUR || !etat.boites.PROCESSEUR.scellee || !etat.boites.UC || !etat.boites['SÉQUENCEUR']) e.push('mode libre : pas de PROCESSEUR, d\'UC ni de SÉQUENCEUR d\'usine');
     if (!etat.boites['RAM-256'] || !etat.boites['RAM-256'].modele || !etat.boites.CP || !etat.boites.RI) e.push('mode libre : pas de RAM-256 (mémoire rapide), de CP ni de RI d\'usine');
     // l'accumulateur se joue dans l'atelier avec les boîtes d'usine : on le pose, le juge le reconnaît
     await clic('.appli [data-niveau="acu"]');

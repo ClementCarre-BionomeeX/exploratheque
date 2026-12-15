@@ -156,7 +156,7 @@ ${modele('Ici on ne fait que CHERCHER les instructions : personne ne les exécut
       chapitre: 'Et après ?', titre: 'Le chef d\'orchestre',
       texte: `<p>Tout est prêt pour un vrai petit ordinateur :</p>
 <ul><li>la <b>mémoire vive</b>, avec le programme et les nombres ;</li><li>le <b>compteur de programme</b>, qui sait où lire ;</li><li>le <b>registre d'instruction</b>, qui garde ce qu'on a lu ;</li><li>l'<b>accumulateur</b> et son UAL, qui calculent ;</li><li>le <b>bus</b>, où chacun parle à son tour.</li></ul>
-<p>Il manque le chef d'orchestre : l'<b>unité de contrôle</b>. À chaque instruction, elle fait trois temps : <b>chercher</b> (ce que tu viens de voir), <b>décoder</b> (lire le CODE), <b>exécuter</b> (donner la parole aux bonnes pièces sur le bus, faire calculer, ranger, sauter…). Ce sera l'étage de l'ordinateur, bientôt dans ${LIENS.atelier}.</p>
+<p>Il manque le chef d'orchestre : l'<b>unité de contrôle</b>. À chaque instruction, elle fait trois temps : <b>chercher</b> (ce que tu viens de voir), <b>décoder</b> (lire le CODE), <b>exécuter</b> (donner la parole aux bonnes pièces sur le bus, faire calculer, ranger, sauter…). C'est le livre suivant : ${LIENS.livre('unite-controle', 'Le chef d\'orchestre')}, puis ${LIENS.livre('processeur', 'Le processeur')} qui assemble tout.</p>
 ${tableInstructions()}`,
       entree(app) {
         app.vider(); app.titre('Ton étage « suivre un programme »');

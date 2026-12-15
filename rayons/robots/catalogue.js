@@ -58,6 +58,9 @@ export default {
       { id: 'bus', titre: 'Le bus : chacun son tour', couleur: '#2a2f62' },
       { id: 'memoire-vive', titre: 'La mémoire vive', couleur: '#26295a' },
       { id: 'suivre-programme', titre: 'Suivre un programme', couleur: '#222454' },
+      { id: 'unite-controle', titre: 'Le chef d\'orchestre', couleur: '#1f2150' },
+      { id: 'processeur', titre: 'Le processeur', couleur: '#1c1d4b' },
+      { id: 'programmer-octets', titre: 'Programmer en octets', couleur: '#191a46' },
       { id: 'labo-logique', titre: 'Le labo de logique', couleur: '#252a5c', gros: true, icone: '🧠' },
     ] },
     { titre: '🛠️ À fabriquer pour de vrai', livres: [
