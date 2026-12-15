@@ -15,6 +15,8 @@ export default {
   titre: 'Construis tes composants',
   sousTitre: 'dope ta barre de silicium, et teste ce que tu as fabriqué',
   appliLarge: true,
+  // 💾 Mes projets (commun/projets.js) : un projet = la barre dopée et son matériau
+  projets: { atelier: 'robots-composants', titre: '🧱 L\'atelier des composants', icone: '🧱', cles: ['barre', 'materiau'] },
   monter(zone, livre) {
     const titre = el('h3', { class: 'titre-appli' }, '🧱 L\'atelier des composants');
     zone.append(titre);
@@ -30,7 +32,7 @@ export default {
 <p>Des fils de métal (en gris) touchent les deux bouts de la barre. Si ta barre a trois zones, un troisième fil touche celle du milieu : la base.</p>
 <p>Tu peux aussi changer de <b>matériau</b> : silicium (Si), ou deux matériaux « 13 + 15 » qui font de la lumière (GaAsP et InGaN), vus dans ${LIENS.livre('jonction-pn', 'La jonction PN')}.</p>
 <button class="montre" data-action="exemple">Montre-moi un exemple</button>`,
-      actions: { exemple(app) { app.atelier.construire('nnnnnnnnnn', 'silicium'); app.atelier.pile(2); } },
+      actions: { exemple(app, livre) { if (livre.projets) livre.projets.exemple('Une barre toute N'); app.atelier.construire('nnnnnnnnnn', 'silicium'); app.atelier.pile(2); } },
     },
     {
       chapitre: 'Les défis', titre: 'Défi 1 : une résistance',
