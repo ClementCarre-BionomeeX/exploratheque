@@ -47,12 +47,24 @@ export const LIENS = {
 
 /** Une photo de la planche, avec son crédit (Wikimedia Commons) */
 export function photo(id, legende) {
+  const f = el('figure', { class: 'figure-sci' }, el('img', { loading: 'lazy' }), el('figcaption'));
+  changerPhoto(f, id, legende);
+  return f;
+}
+
+/** Change la photo d'une figure faite par photo() : image, légende et crédit suivent ensemble (ex. la carte choisie). */
+export function changerPhoto(figure, id, legende) {
   const c = CREDITS[id];
   if (!c) throw new Error(`photo inconnue : ${id}`);
-  return el('figure', { class: 'figure-sci' },
-    el('img', { src: `rayons/robots/puce/images/${c.fichier}`, alt: legende.replace(/<[^>]*>/g, ''), loading: 'lazy' }),
-    el('figcaption', { html: `${legende} <small class="credit">Photo : ${c.auteur}, ${c.licence}, <a href="${c.page}" target="_blank" rel="noopener">Wikimedia Commons</a></small>` }));
+  figure.dataset.photo = id;
+  const img = figure.querySelector('img');
+  img.src = cheminPhoto(id);
+  img.alt = legende.replace(/<[^>]*>/g, '');
+  figure.querySelector('figcaption').innerHTML = `${legende} <small class="credit">Photo : ${c.auteur}, ${c.licence}, <a href="${c.page}" target="_blank" rel="noopener">Wikimedia Commons</a></small>`;
 }
+
+/** L'adresse du fichier d'une photo de la planche (pour une vignette) */
+export const cheminPhoto = (id) => `rayons/robots/puce/images/${CREDITS[id].fichier}`;
 
 /** Les couches d'électrons de Bohr pour les petits atomes (jusqu'à 18 électrons) : 2, puis 8, puis 8. */
 export function couches(z) {

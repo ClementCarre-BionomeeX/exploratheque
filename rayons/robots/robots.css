@@ -332,6 +332,16 @@ button.appuye { background: #1d4c85; }
 .carte-elec { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .4em; display: flex; flex-direction: column; align-items: center; gap: .2em; font: inherit; text-align: center; min-height: 40px; }
 .carte-elec[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-doux); }
 .carte-elec .svg-symbole { width: 100%; max-width: 120px; }
+.carte-elec .vignette-elec { display: block; width: 72px; height: 72px; background-size: cover; background-repeat: no-repeat; border-radius: 10px; border: 1px solid var(--trait); }
+.schema-libres { margin: .3em 0; }
+.figure-sci.photo-choix img { max-height: 190px; }
+.libres-puce { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; }
+.libres-puce .matiere-puce { stroke: var(--trait); stroke-width: 2; }
+.libres-puce .atome-libres-puce { fill: #fff; fill-opacity: .55; stroke: #555; stroke-opacity: .5; }
+.libres-puce .electron-tenu-puce { fill: #3a6fd8; }
+.libres-puce .electron-file-puce { fill: #ffd23f; stroke: #8a6a00; stroke-width: 1; animation: file-puce linear infinite; }
+@keyframes file-puce { from { transform: translateX(0); } to { transform: translateX(316px); } }
+@media (prefers-reduced-motion: reduce) { .libres-puce .electron-file-puce { animation-play-state: paused; } }
 .fiche-elec { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .6em .8em; }
 .fiche-elec h4 { margin: 0 0 .3em; }
 .deux-vues { display: flex; gap: .6em; justify-content: center; flex-wrap: wrap; }

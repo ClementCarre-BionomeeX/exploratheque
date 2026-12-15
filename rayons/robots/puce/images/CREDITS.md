@@ -13,3 +13,5 @@ Toutes viennent de Wikimedia Commons, réduites à 640 px de large au plus par `
 | `puce-fenetre.jpg` | [EPROM Microchip SuperMacro.jpg](https://commons.wikimedia.org/wiki/File:EPROM_Microchip_SuperMacro.jpg) | Zephyris | CC BY-SA 3.0 |
 | `premier-transistor.jpg` | [Replica-of-first-transistor.jpg](https://commons.wikimedia.org/wiki/File:Replica-of-first-transistor.jpg) | Federal employee | Public domain |
 | `transistors.jpg` | [Transistorer (cropped).jpg](https://commons.wikimedia.org/wiki/File:Transistorer_(cropped).jpg) | Mister rf at English Wikipedia | CC BY-SA 3.0 |
+| `cuivre-fil.jpg` | [Kupferlitze.jpg](https://commons.wikimedia.org/wiki/File:Kupferlitze.jpg) | Stefan Riepl (Quark48) | CC BY-SA 3.0 |
+| `verre-isolateurs.jpg` | [Glass Insulators (14356411320).jpg](https://commons.wikimedia.org/wiki/File:Glass_Insulators_(14356411320).jpg) | Tony Hisgett from Birmingham, UK | CC BY 2.0 |

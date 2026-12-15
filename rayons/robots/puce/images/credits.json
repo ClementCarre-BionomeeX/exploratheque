@@ -61,5 +61,19 @@
   "auteur": "Mister rf at English Wikipedia",
   "licence": "CC BY-SA 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Transistorer_(cropped).jpg"
+ },
+ "cuivre-fil": {
+  "fichier": "cuivre-fil.jpg",
+  "titre": "Kupferlitze.jpg",
+  "auteur": "Stefan Riepl (Quark48)",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kupferlitze.jpg"
+ },
+ "verre-isolateurs": {
+  "fichier": "verre-isolateurs.jpg",
+  "titre": "Glass Insulators (14356411320).jpg",
+  "auteur": "Tony Hisgett from Birmingham, UK",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Glass_Insulators_(14356411320).jpg"
  }
 }

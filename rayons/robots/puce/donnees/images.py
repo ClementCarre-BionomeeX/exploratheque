@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Télécharge les images de la planche « Dans la puce : les semi-conducteurs » (rayon Les robots) (Wikimedia Commons uniquement), réduites à 640 px au plus,
 et écrit ../images/CREDITS.md et ../images/credits.json (auteur, licence, adresse) pour les légendes.
-usage : python3 images.py"""
-import io, json, os, re, time, urllib.parse, urllib.request, html
+usage : python3 images.py [--tout]   (sans --tout : ne télécharge que les images qui manquent)"""
+import io, json, os, re, sys, time, urllib.parse, urllib.request, html
 from PIL import Image
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +18,8 @@ IMAGES = {  # id : fichier Commons
     'puce-fenetre': 'EPROM Microchip SuperMacro.jpg',                # une puce qu'on voit par sa fenêtre
     'premier-transistor': 'Replica-of-first-transistor.jpg',
     'transistors': 'Transistorer (cropped).jpg',
+    'cuivre-fil': 'Kupferlitze.jpg',                                 # « Trois familles » : un fil dénudé, les brins de cuivre
+    'verre-isolateurs': 'Glass Insulators (14356411320).jpg',        # « Trois familles » : des isolateurs en verre sur une ligne électrique
 }
 
 def get(url, essais=8):  # appels espacés et réessayés : Wikimedia répond parfois « too many requests » (429)
@@ -31,7 +33,11 @@ def texte(h): return html.unescape(re.sub(r'<[^>]+>', '', h or '')).strip()
 AUTEURS = {'lingot': 'Saperaud (téléversement sur Commons)', 'galettes': 'Stahlkocher (Wikipédia en allemand)'}  # champ « Artist » vide sur Commons : l'auteur du téléversement
 
 credits = {}
+try: deja = {} if '--tout' in sys.argv else json.load(open(os.path.join(IMG, 'credits.json')))
+except FileNotFoundError: deja = {}
 for id_, fichier in IMAGES.items():
+    if id_ in deja and deja[id_]['titre'] == fichier and os.path.exists(os.path.join(IMG, deja[id_]['fichier'])):
+        credits[id_] = deja[id_]; continue  # déjà là : on garde
     q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'prop': 'imageinfo', 'iiprop': 'url|extmetadata',
                                 'iiurlwidth': 640, 'titles': 'File:' + fichier})
     p = next(iter(json.loads(get('https://commons.wikimedia.org/w/api.php?' + q))['query']['pages'].values()))

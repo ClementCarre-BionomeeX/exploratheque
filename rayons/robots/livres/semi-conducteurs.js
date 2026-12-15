@@ -2,7 +2,7 @@
 // Livre « Conducteurs, isolants… et entre les deux » (planche 🔬 Dans la puce) : le silicium, ses 4 électrons du dehors,
 // le cristal où chacun partage ses 4 électrons, et pourquoi le silicium pur conduit un peu quand on le chauffe ou l'éclaire.
 import { el } from '../../../commun/outils.js';
-import { appli, modele, phrase, pari, MOTS, LIENS, photo, dessinCouches, couches, reglette, compteurs, miniTableau } from '../puce/dessins.js';
+import { appli, modele, phrase, pari, MOTS, LIENS, photo, changerPhoto, cheminPhoto, s, dessinCouches, couches, reglette, compteurs, miniTableau } from '../puce/dessins.js';
 import { F, src } from '../puce/faits.js';
 import { creerCristal } from '../puce/cristal.js';
 
@@ -21,11 +21,40 @@ function pageCristal(app, livre, titre, { pile = false, chaleur = 0, reglageChal
   app.corps.append(phrase(pile ? 'La pile : <b style="color:#d0312d">+</b> à gauche, <b>−</b> à droite. Les points jaunes sont les électrons libres ; un rond rouge en pointillés est une place vide (un « trou »).' : 'Dessin : chaque atome de silicium (Si) est relié à ses 4 voisins par une paire de petits points bleus, deux électrons partagés.', 'etiquette'));
 }
 
+// Chaque carte a sa photo (Commons, voir puce/images/CREDITS.md), recadrée en vignette sur la carte (cadre = background-position ;
+// la vignette est un décor : la même photo, avec son crédit, s'affiche en grand dès que la carte est choisie),
+// et son petit dessin : combien d'électrons libres filent dans la matière (beaucoup, quelques-uns, aucun).
 const CARTES = [
-  { id: 'cuivre', nom: 'le cuivre', icone: '🟧', quoi: 'un conducteur', dit: 'Plein d\'électrons libres : le courant passe très bien. C\'est le métal des fils.' },
-  { id: 'silicium', nom: 'le silicium', icone: '🔷', quoi: 'un semi-conducteur', dit: 'Entre les deux : il conduit un peu… et surtout, on peut RÉGLER combien il conduit.' },
-  { id: 'verre', nom: 'le verre', icone: '🔲', quoi: 'un isolant', dit: 'Ses électrons sont tous bien tenus : le courant ne passe presque pas.' },
+  { id: 'cuivre', nom: 'le cuivre', quoi: 'un conducteur', dit: 'Plein d\'électrons libres : le courant passe très bien. C\'est le métal des fils.',
+    photo: 'cuivre-fil', cadre: '45% 62%', legende: 'Un fil électrique dénudé : sous la gaine en plastique (un isolant), les brins de cuivre qui portent le courant.',
+    libres: 14, couleur: '#c87533', dessin: 'Beaucoup d\'électrons libres (points jaunes) filent dans le cuivre : le courant passe très bien.' },
+  { id: 'silicium', nom: 'le silicium', quoi: 'un semi-conducteur', dit: 'Entre les deux : il conduit un peu… et surtout, on peut RÉGLER combien il conduit.',
+    photo: 'silicium', cadre: '45% 40%', legende: 'Un morceau de silicium très pur : gris, brillant comme un métal… mais ce n\'en est pas un.',
+    libres: 2, couleur: '#8d96a3', dessin: 'Seulement quelques électrons libres dans le silicium : un petit courant passe.' },
+  { id: 'verre', nom: 'le verre', quoi: 'un isolant', dit: 'Ses électrons sont tous bien tenus : le courant ne passe presque pas.',
+    photo: 'verre-isolateurs', cadre: '50% 50%', legende: 'Des isolateurs en verre sur une ligne électrique : ils tiennent les câbles sans laisser le courant filer dans le pylône.',
+    libres: 0, couleur: '#b9e2e4', dessin: 'Aucun électron libre dans le verre : chacun reste près de son atome, le courant ne passe pas.' },
 ];
+
+/** Le petit dessin d'un morceau de matière : les atomes (ronds gris) et les électrons libres (jaunes) qui filent de gauche à droite. */
+function dessinLibres(c) {
+  const L = 300, H = 72;
+  const S = s('svg', { class: 'libres-puce', viewBox: `0 0 ${L} ${H}`, role: 'img', 'aria-label': c.dessin, 'data-libres': c.libres });
+  const bord = { x: 2, y: 4, width: L - 4, height: H - 8, rx: 14 };
+  const idClip = `clip-libres-${c.id}`;
+  S.append(s('defs', {}, s('clipPath', { id: idClip }, s('rect', bord))), s('rect', { ...bord, fill: c.couleur, class: 'matiere-puce' }));
+  const filent = s('g', { 'clip-path': `url(#${idClip})` });
+  for (let x = 24; x < L; x += 36) for (const y of [24, 48]) {
+    S.append(s('circle', { cx: x, cy: y, r: 7, class: 'atome-libres-puce' }));
+    if (!c.libres) S.append(s('circle', { cx: x + 9, cy: y - 5, r: 3, class: 'electron-tenu-puce' })); // le verre : chaque électron reste chez lui
+  }
+  const duree = c.libres > 4 ? 4 : 9; // le cuivre file, le silicium avance doucement
+  for (let k = 0; k < c.libres; k++) {
+    filent.append(s('circle', { cx: -8, cy: [13, 36, 59][k % 3], r: 4.5, class: 'electron-file-puce', style: `animation-duration:${duree}s;animation-delay:${(-duree * k / c.libres).toFixed(2)}s` }));
+  }
+  S.append(filent);
+  return S;
+}
 
 export default {
   titre: 'Conducteurs, isolants… et entre les deux',
@@ -41,18 +70,26 @@ export default {
 <button class="montre" data-action="silicium">Montre-moi le silicium</button>`,
       entree(app, livre) {
         app.vider(); app.titre('Trois familles');
-        const zoneFiche = phrase('Touche une carte.');
-        const cartes = el('div', { class: 'cartes-elec' }, ...CARTES.map((c) => el('button', { class: 'carte-elec', 'data-carte': c.id, onclick: () => ouvrir(c.id) }, el('span', { style: { fontSize: '2.2em' } }, c.icone), el('b', {}, c.nom), el('small', {}, c.quoi))));
-        function ouvrir(id) {
+        const zoneFiche = phrase('');
+        const cartes = el('div', { class: 'cartes-elec' }, ...CARTES.map((c) => el('button', { class: 'carte-elec', 'data-carte': c.id, onclick: () => ouvrir(c.id, true) },
+          el('span', { class: 'vignette-elec', 'aria-hidden': 'true', 'data-photo': c.photo, style: { backgroundImage: `url("${cheminPhoto(c.photo)}")`, backgroundPosition: c.cadre } }), el('b', {}, c.nom), el('small', {}, c.quoi))));
+        const figure = photo(CARTES[0].photo, CARTES[0].legende);
+        figure.classList.add('photo-choix');
+        const schema = el('div', { class: 'schema-libres' });
+        // La photo, sa légende, son crédit et le dessin suivent toujours la carte choisie ; au départ, la première (le cuivre).
+        function ouvrir(id, parEnfant) {
           const c = CARTES.find((x) => x.id === id);
           for (const b of cartes.children) b.setAttribute('aria-pressed', String(b.dataset.carte === id));
           zoneFiche.innerHTML = `<b>${c.nom} : ${c.quoi}.</b> ${c.dit}`;
-          livre.signaler('carte', { id });
+          changerPhoto(figure, c.photo, c.legende);
+          schema.replaceChildren(dessinLibres(c), phrase(c.dessin, 'etiquette'));
+          if (parEnfant) livre.signaler('carte', { id });
         }
-        app.corps.append(cartes, zoneFiche, photo('silicium', 'Un morceau de silicium très pur : gris, brillant comme un métal… mais ce n\'en est pas un.'));
+        app.corps.append(cartes, zoneFiche, figure, schema);
+        ouvrir(CARTES[0].id, false);
         app.ouvrir = ouvrir;
       },
-      actions: { silicium(app) { app.ouvrir('silicium'); } },
+      actions: { silicium(app) { app.ouvrir('silicium', true); } },
     },
     {
       chapitre: 'Le silicium', titre: 'Colonne 14 du tableau',
