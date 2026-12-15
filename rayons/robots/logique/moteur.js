@@ -47,7 +47,8 @@
 //
 // API :
 //   PORTES, broches(piece, boites), definirBoite(nom, schema), copier(x)
-//   compiler(schema, boites, { rapide, tables })  → Simulation (tables : boîtes rapides déjà calculées)
+//   compiler(schema, boites, { rapide, tables, memoires })  → Simulation (tables : boîtes rapides déjà calculées ;
+//     memoires : sans rapide, tout est déplié porte par porte SAUF les mémoires rapides : le processeur « en portes »)
 //   sim.regler(id, v) / sim.horloge(v) / sim.reglerNoms({A: 1, H: 0})
 //   sim.pas() → nombre de nœuds changés ; sim.stabiliser(max) → { stable, pas }
 //   sim.lire(id, broche) (nombre) ; sim.lampe(id) ; sim.lampes() → {S: 1, Q: 9} ; sim.valeursFils()
@@ -110,7 +111,7 @@ export const copier = (x) => JSON.parse(JSON.stringify(x));
  * Chaque fil (un seul bit) du circuit déplié est un « nœud » ; deux nœuds qui sont le même fil (l'entrée d'une boîte
  * et ce qui la nourrit, par exemple) sont fusionnés (union-find). Le nœud 0 vaut toujours 0 (les entrées sans fil).
  */
-export function compiler(schema, boites = {}, { rapide = false, tables: dejaCalculees = null } = {}) {
+export function compiler(schema, boites = {}, { rapide = false, tables: dejaCalculees = null, memoires: seulementMemoires = false } = {}) {
   let n = 1;
   const parent = [0];
   const nouveau = () => { parent.push(n); return n++; };
@@ -122,7 +123,8 @@ export function compiler(schema, boites = {}, { rapide = false, tables: dejaCalc
   const horloges = [];
   const haut = { sorties: {}, entrees: {} };
   const memoires = [], memoiresHaut = {}; // les mémoires rapides : nombre de cases de chacune ; id du haut → numéro
-  const tables = dejaCalculees || (rapide ? tablesRapides(boites) : {});
+  // memoires (sans rapide) : tout porte par porte, SAUF les mémoires rapides (pour remplir la RAM d'un processeur déplié)
+  const tables = dejaCalculees || (rapide ? tablesRapides(boites) : seulementMemoires ? tablesMemoires(boites) : {});
 
   function deplier(sch, liens, pile) {
     const sorties = {}; // id → { broche: [nœuds] }
@@ -529,6 +531,12 @@ function tablesRapides(boites) {
   };
   for (const nom of Object.keys(boites)) faire(nom);
   cacheTables.set(boites, { sig, t });
+  return t;
+}
+/** Seulement les mémoires rapides (CASE, RAM…) : le reste sera déplié porte par porte */
+function tablesMemoires(boites) {
+  const t = {};
+  for (const [nom, d] of Object.entries(boites)) { const m = modeleDe(d); if (m) t[nom] = { modele: m }; }
   return t;
 }
 const MEMOIRE = 'mémoire';

@@ -16,6 +16,7 @@ import { portes as portesDebloquees, reussirDans, sauver, reussi } from './bibli
 import { PORTES } from './moteur.js';
 import { dessinTransistors } from './transistor.js';
 import { symbolePorte } from './dessins.js';
+import { PROGRAMMES, executer as executerReference } from './emulateur.js';
 
 export function reserveDe(etat, nv, { toutesPortes = false } = {}) {
   if (nv.seulement) return nv.seulement.slice();
@@ -38,7 +39,8 @@ export function tableHTML(nv, lignes) {
   const ent = nv.entrees.map((e) => e.nom), sor = nv.sorties.map((s) => s.nom);
   const combis = casDe(nv);
   const tete = `<tr>${ent.map((x) => `<th class="entree-table">${x}</th>`).join('')}${sor.map((x) => `<th class="attendu-table">${x} attendu</th>`).join('')}${lignes ? sor.map((x) => `<th>${x} de ton circuit</th>`).join('') : ''}</tr>`;
-  const bonne = (k) => { const l = lignes && lignes[k]; if (!l) return null; const a = nv.verif.table(combis[k]); return l.stable && sor.every((x) => l.sorties[x] === a[x]); };
+  // une sortie absente de la ligne attendue : « peu importe » (·), le juge ne la regarde pas
+  const bonne = (k) => { const l = lignes && lignes[k]; if (!l) return null; const a = nv.verif.table(combis[k]); return l.stable && sor.every((x) => a[x] === undefined || l.sorties[x] === a[x]); };
   // on montre 32 lignes ; si une ligne fausse est plus loin, on la montre en premier
   const montrees = combis.slice(0, 32).map((_, k) => k);
   if (lignes) { const k = lignes.findIndex((_, i) => !bonne(i)); if (k >= 32) montrees.unshift(k); }
@@ -46,14 +48,27 @@ export function tableHTML(nv, lignes) {
     const e = combis[k];
     const a = nv.verif.table(e), l = lignes && lignes[k];
     const bon = bonne(k);
-    return `<tr class="${l ? (bon ? 'bon' : 'faux') : ''}">${ent.map((x) => `<td>${e[x]}</td>`).join('')}${sor.map((x) => `<td>${a[x]}</td>`).join('')}${l ? sor.map((x) => `<td>${l.stable ? l.sorties[x] : '〰️'} ${bon ? '✔️' : '✘'}</td>`).join('') : ''}</tr>`;
+    return `<tr class="${l ? (bon ? 'bon' : 'faux') : ''}">${ent.map((x) => `<td>${e[x]}</td>`).join('')}${sor.map((x) => `<td>${a[x] ?? '·'}</td>`).join('')}${l ? sor.map((x) => `<td>${l.stable ? l.sorties[x] : '〰️'} ${bon ? '✔️' : '✘'}</td>`).join('') : ''}</tr>`;
   }).join('');
   const bits = nv.entrees.reduce((s, e) => s + (e.largeur || 1), 0);
   const milliers = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
   const reste = bits > MAX_TOUS
     ? `<p class="petit-texte">(${milliers(2 ** bits)} lignes en tout : trop pour les essayer toutes ici. Le juge en essaie ${milliers(combis.length)}, dont les plus piégeuses ; on en montre 32.)</p>`
     : combis.length > 32 ? `<p class="petit-texte">(${milliers(combis.length)} lignes en tout : on n'en montre que 32, le juge les vérifie toutes.)</p>` : '';
-  return `<table class="table-verite">${tete}${corps}</table>${reste}`;
+  const peuImporte = combis.some((e) => sor.some((x) => nv.verif.table(e)[x] === undefined)) ? '<p class="petit-texte">· = peu importe : cette sortie ne sert à rien dans ce cas, le juge ne la regarde pas.</p>' : '';
+  return `<div class="defile-table"><table class="table-verite">${tete}${corps}</table></div>${reste}${peuImporte}`;
+}
+
+/** Les programmes d'essai du processeur : ce qu'ils doivent afficher, et ce qu'a affiché le montage (s'il a été jugé) */
+export function programmesHTML(nv, essais) {
+  const liste = (t) => (t.length ? t.join(', ') : 'rien');
+  const lignes = PROGRAMMES.filter((p) => nv.verif.programmes.includes(p.id)).map((p) => {
+    const e = essais && essais.find((x) => x.programme.id === p.id);
+    const ref = executerReference(p.octets);
+    const fait = e ? `<td>${liste(e.obtenu.affiches.slice(0, 8))}${e.obtenu.arret ? ' ⏹️' : ' (pas d\'arrêt)'} ${e.ok ? '✔️' : '✘'}</td>` : essais ? '<td>pas encore essayé</td>' : '';
+    return `<tr class="${e ? (e.ok ? 'bon' : 'faux') : ''}"><td><b>${p.titre}</b><br><small>${p.phrase}</small></td><td>${liste(ref.affiches)} ⏹️</td>${fait}</tr>`;
+  }).join('');
+  return `<div class="defile-table"><table class="table-verite table-programmes"><tr><th>programme</th><th class="attendu-table">doit afficher</th>${essais ? '<th>ton processeur</th>' : ''}</tr>${lignes}</table></div><p class="petit-texte">⏹️ = puis s'arrête. Le juge range chaque programme dans ta RAM-16, touche R, fait battre l'horloge, et compare aussi les 16 cases de la mémoire à la fin.</p>`;
 }
 
 // ---------- la fenêtre « dedans » ----------
@@ -131,6 +146,7 @@ export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, h
     return v;
   }
   if (nv.verif.table) resultat.innerHTML = `<details class="aide-lire"><summary>📋 La table de vérité attendue</summary>${tableHTML(nv, null)}</details>`;
+  if (nv.verif.programmes) resultat.innerHTML = `<details class="aide-lire"><summary>📋 Les programmes d'essai du juge</summary>${programmesHTML(nv, null)}</details>`;
   if (nv.verif.suite) {
     chrono = creerChrono(zoneChrono, { signaux: signauxDe(nv), titre: 'Ton chronogramme (chaque tic ⏭️ ou chaque interrupteur ajoute un instant)' });
     chrono.ajouter(instantDe());
@@ -144,6 +160,7 @@ export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, h
     const r = verifierNiveau(nv, plan.schema, etat.boites);
     resultat.replaceChildren();
     if (nv.verif.table) resultat.innerHTML = tableHTML(nv, r.lignes);
+    if (nv.verif.programmes) resultat.innerHTML = programmesHTML(nv, r.essais);
     if (nv.verif.suite && r.instants) {
       const liste = r.instants.map((x, k) => ({ ...nv.verif.suite[k], ...x.sorties }));
       chrono.remplir(liste, etiquettesHorloge(nv.verif.suite));

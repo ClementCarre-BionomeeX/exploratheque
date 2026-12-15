@@ -12,7 +12,11 @@
 //   8. le bus et la mémoire vive (vague 3) : robinet, bus (conflit), case, RAM de 4, 16, 64, 256 cases (mémoires
 //      rapides = mêmes réponses que les portes, sur de longues suites d'écritures et lectures), compteur de programme,
 //      registre d'instruction, format des instructions, le cycle « chercher » ; le juge refuse les montages faux ;
-//      vitesse de la RAM de 256 cases (tics par seconde).
+//      vitesse de la RAM de 256 cases (tics par seconde) ;
+//   9. l'ordinateur (vague 4) : séquenceur, décodeur d'instructions, unité de contrôle, processeur ; le processeur
+//      monté de boîtes est comparé tic par tic à l'ordinateur de référence (emulateur.js) pour CHACUN des 256 octets
+//      d'instruction (dans plusieurs ACC et mémoires au hasard) et des programmes au hasard, en boîtes rapides ET porte
+//      par porte ; programmes de référence ; le juge refuse les montages faux ; vitesse (instructions par seconde).
 // usage : node tests/robots-logique-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -449,6 +453,122 @@ for (const rapide of [false, true]) {
     const sim = M.compiler(bib['RAM-256'].schema, bib, { rapide: false });
     console.log(`RAM de 256 cases dépliée porte par porte : ${sim.net.portes.length} portes, compilée en ${Math.round(performance.now() - t1)} ms`);
     vrai(`RAM-256 dépliée : plus de 30 000 portes (${sim.net.portes.length})`, sim.net.portes.length > 30000);
+  }
+}
+
+// ---------- 9. L'ordinateur (vague 4) ----------
+{
+  const E = await imp('rayons/robots/logique/emulateur.js');
+  const O = await imp('rayons/robots/logique/ordinateur.js');
+  const { hasard } = await imp('rayons/robots/logique/niveaux.js');
+  const bib = {};
+  for (const nv of NIVEAUX) if (!nv.bientot && !nv.transistors && nv.donne.boite) bib[nv.donne.boite] = boiteDe(nv, SOLUTIONS[nv.id]());
+  vrai('l\'étage « ordinateur » est ouvert : plus de niveau « bientôt »', NIVEAUX.every((x) => !x.bientot));
+
+  // l'ordinateur de référence : les programmes affichent ce qu'on attend
+  const affiche = (id) => E.executer(E.programme(id).octets).affiches;
+  egal('référence : additionner 25 + 17', affiche('addition'), [42]);
+  egal('référence : compte à rebours', affiche('rebours'), [3, 2, 1, 0]);
+  egal('référence : ranger puis relire', affiche('ranger'), [42]);
+  egal('référence : multiplier 6 × 4 par des additions', affiche('multiplier'), [6, 12, 18, 24, 24]);
+  egal('référence : une mémoire vide s\'arrête tout de suite (3 tics)', [affiche('stop'), E.executer(E.programme('stop').octets).tics], [[], 3]);
+  egal('référence : sauts et code libre (0 − 1 = 255)', affiche('sauts'), [255]);
+  egal('référence : le programme d\'exemple de la vague 3 est le compte à rebours', E.programme('rebours').octets, I.PROGRAMME_EXEMPLE);
+  vrai('référence : chaque instruction prend 3 tics', E.executer(E.programme('addition').octets).tics === 12);
+  { // les signaux : pendant T0, la RAM parle et RI écoute, quel que soit le code ; pendant T1, rien
+    let ok = true;
+    for (let c = 0; c < 16; c++) for (const z of [0, 1]) {
+      const t0 = E.signauxDe(c, z, true, false), t1 = E.signauxDe(c, z, false, false);
+      if (!(t0.PR && t0.EI && t0.AV && !t0.EA && !t0.ER && !t0.SA && !t0.STOP)) ok = false;
+      if (Object.entries(t1).some(([k, v]) => v && k !== 'P' && k !== 'OP')) ok = false;
+    }
+    vrai('signaux : T0 = chercher (PR, EI, AV) pour tous les codes, T1 = rien', ok);
+    vrai('signaux : SAUTER SI ZÉRO ne saute que si Z', E.signauxDe(6, 1, false, true).SA === 1 && E.signauxDe(6, 0, false, true).SA === 0);
+    vrai('signaux : un code libre (8 à 15) ne fait rien pendant T2', [8, 9, 12, 15].every((c) => Object.values(E.signauxDe(c, 1, false, true)).every((v) => !v)));
+  }
+
+  // le processeur monté de boîtes contre la référence, tic par tic : état complet après chaque tic
+  const pareil = (o, r) => { const e = o.etat(); return e.cp === r.cp && e.ri === r.ri && e.acc === r.acc && e.phase === r.phase && e.ecran === r.ecran && e.arret === (r.phase < 0) && e.mem.join() === r.mem.join() && o.affiches.join() === r.affiches.join(); };
+  const decrire = (o, r) => { const e = o.etat(); return `montage cp ${e.cp} ri ${e.ri} acc ${e.acc} phase ${e.phase} écran ${e.ecran} / référence cp ${r.cp} ri ${r.ri} acc ${r.acc} phase ${r.phase} écran ${r.ecran}`; };
+  function comparer(ordi, octets, tics) {
+    ordi.charger(octets);
+    const e0 = ordi.etat();
+    const r = E.creerReference(octets); r.acc = e0.acc; r.ri = e0.ri; r.ecran = e0.ecran; // ce qu'on ne remet pas à zéro
+    if (!pareil(ordi, r)) return `au départ : ${decrire(ordi, r)}`;
+    for (let k = 0; k < tics; k++) {
+      ordi.tic(); E.tic(r);
+      if (!pareil(ordi, r)) return `après ${k + 1} tic(s) : ${decrire(ordi, r)}`;
+    }
+    return null;
+  }
+  for (const [rapide, contextes, tics] of [[true, [0, 1, 128, 255], 60], [false, [0, 200], 30]]) {
+    const ordi = O.creerOrdinateur(bib.PROCESSEUR.schema, bib, { rapide });
+    const h = hasard(rapide ? 41 : 43);
+    const fautes = [];
+    let essais = 0;
+    // chacun des 256 octets d'instruction (16 codes × 16 adresses), après « CHARGER 15 » (ACC = a), dans une mémoire au hasard
+    for (let b = 0; b < 256; b++) for (const a of contextes) {
+      const m = Array.from({ length: 16 }, () => Math.floor(h() * 256));
+      m[0] = I.coder(1, 15); m[1] = b; m[15] = a;
+      const f = comparer(ordi, m, tics); essais++;
+      if (f) fautes.push(`octet ${b} (${I.lire(b)}), ACC = ${a} : ${f}`);
+    }
+    // des programmes au hasard (des instructions des 8 codes, des nombres)
+    for (let k = 0; k < (rapide ? 300 : 40); k++) {
+      const m = Array.from({ length: 16 }, () => (h() < 0.7 ? I.coder(Math.floor(h() * 8), Math.floor(h() * 16)) : Math.floor(h() * 256)));
+      const f = comparer(ordi, m, 90); essais++;
+      if (f) fautes.push(`programme au hasard ${k} : ${f}`);
+    }
+    vrai(`processeur (${rapide ? 'boîtes rapides' : 'porte par porte'}) : tic par tic comme la référence, ${essais} essais (${fautes.slice(0, 2).join(' ; ')})`, !fautes.length);
+    egal(`processeur (${rapide ? 'rapide' : 'portes'}) : aucun instant instable`, ordi.instables, 0);
+  }
+
+  // l'API (pour la vague 5) : charger, exécuter, lire
+  {
+    const ordi = O.creerOrdinateur(bib.PROCESSEUR.schema, bib);
+    egal('API : les rôles du processeur sont reconnus', Object.keys(ordi.roles).sort(), ['acu', 'bus', 'cp', 'ecran', 'ram', 'ri', 'seq', 'uc']);
+    ordi.charger(E.programme('multiplier').octets).executer();
+    egal('API : multiplier 6 × 4 sur le processeur de boîtes', [ordi.affiches, ordi.arrete, ordi.instructions], [[6, 12, 18, 24, 24], true, E.executer(E.programme('multiplier').octets).tics / 3]);
+    ordi.charger(E.programme('addition').octets);
+    ordi.tic();
+    const e = ordi.etat();
+    vrai('API : après un tic, RI a pris CHARGER 14 et CP vaut 1, on est au temps « décoder »', e.ri === I.coder(1, 14) && e.cp === 1 && e.phase === 1 && e.code === 1 && e.adr === 14);
+    ordi.tic();
+    const e2 = ordi.etat();
+    vrai('API : pendant « exécuter » de CHARGER 14, la RAM parle (25 sur le bus) et ACC écoute', e2.phase === 2 && e2.signaux.PR && e2.signaux.EA && e2.signaux.P && e2.bus === 25 && e2.adresse === 14);
+  }
+
+  // le juge refuse les montages faux (sans donner le montage)
+  const refus = (id, sch, motif) => { const r = verifierNiveau(niveau(id), sch, bib); vrai(`juge (${id}) : ${motif} est refusé (${r.phrase})`, !r.ok); return r; };
+  const sans = (id, garder) => { const s = SOLUTIONS[id](); s.fils = s.fils.filter(garder); return s; };
+  const changer = (id, f) => { const s = SOLUTIONS[id](); s.fils = s.fils.map(f); return s; };
+  const rs = [
+    refus('sequenceur', sans('sequenceur', (f) => f.de[0] !== 'nr'), 'un séquenceur sans remise à zéro'),
+    refus('sequenceur', sans('sequenceur', (f) => !(f.de[0] === 'ba' && f.vers[0] === 't0')), 'un séquenceur qui repart après ARRÊT'),
+    refus('decodeur-instr', sans('decodeur-instr', (f) => f.vers[0] !== 'g6' || f.vers[1] !== 'B'), 'un décodeur qui ne regarde pas les grands fils pour SAUTZ'),
+    refus('decodeur-instr', changer('decodeur-instr', (f) => (f.de.join() === 'sc,3' ? { de: ['sc', '2'], vers: f.vers } : f)), 'un décodeur qui oublie le fil 8 (codes libres)'),
+    refus('uc', sans('uc', (f) => f.de[0] !== 'e-Z'), 'une unité de contrôle où SAUTER SI ZÉRO ne regarde pas Z'),
+    refus('uc', changer('uc', (f) => (f.vers[0] === 's-EA' ? { de: ['o2', 'S'], vers: f.vers } : f)), 'une unité de contrôle où ACC écoute aussi en T0'),
+    refus('uc', sans('uc', (f) => f.vers[0] !== 's-STOP'), 'une unité de contrôle sans STOP'),
+    refus('processeur', sans('processeur', (f) => f.vers[0] !== 'ecr' || f.vers[1] !== 'C'), 'un processeur dont l\'écran n\'écoute jamais'),
+    refus('processeur', sans('processeur', (f) => !(f.de[0] === 'uc' && f.de[1] === 'STOP')), 'un processeur qui ne s\'arrête pas'),
+    refus('processeur', sans('processeur', (f) => !(f.de[0] === 'uc' && f.de[1] === 'ER')), 'un processeur qui ne range jamais'),
+    refus('processeur', sans('processeur', (f) => !(f.de[0] === 'seq' && f.vers[0] === 'ad')), 'un processeur dont l\'adresse est toujours ADR'),
+    refus('processeur', sans('processeur', (f) => !(f.de[0] === 'acu' && f.de[1] === 'Z')), 'un processeur qui ne voit pas le zéro'),
+    refus('processeur', (() => { const s = SOLUTIONS.processeur(); s.pieces = s.pieces.filter((p) => p.id !== 'ram'); s.fils = s.fils.filter((f) => f.de[0] !== 'ram' && f.vers[0] !== 'ram'); return s; })(), 'un processeur sans RAM-16'),
+  ];
+  vrai('juge (vague 4) : ses phrases ne donnent pas le montage', !rs.some((r) => /SÉQUENCEUR|DÉCODEUR|AIGUILLEUR|REGISTRE|BASCULE|porte (ET|OU|NON)/.test(r.phrase)));
+
+  // la vitesse : combien d'instructions par seconde (boîtes rapides, et porte par porte)
+  for (const [rapide, mini] of [[true, 2000], [false, 100]]) {
+    const ordi = O.creerOrdinateur(bib.PROCESSEUR.schema, bib, { rapide });
+    const p = E.programme('multiplier').octets;
+    let n = 0;
+    const t0 = performance.now();
+    while (performance.now() - t0 < 600) { ordi.charger(p).executer(); n += ordi.instructions; }
+    const parS = Math.round(n / ((performance.now() - t0) / 1000));
+    console.log(`vitesse : le processeur (${rapide ? 'boîtes rapides' : 'porte par porte, sauf la RAM'}, ${ordi.sim.net.portes.length} portes à calculer) : ${parS} instructions par seconde (${parS * 3} tics)`);
+    vrai(`vitesse : processeur (${rapide ? 'rapide' : 'portes'}) au moins ${mini} instructions par seconde (${parS})`, parS >= mini);
   }
 }
 

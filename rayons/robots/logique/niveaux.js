@@ -8,16 +8,22 @@
 //   donne: { porte } | { boite: 'NOM', icone, modele? }   ce que la réussite débloque (une porte de base, ou la boîte de
 //                          l'enfant) ; modele : la boîte, une fois réussie, devient une mémoire rapide (moteur.js, C-L30),
 //   xSorties: 640          (facultatif) où poser les lampes des sorties (440 par défaut) : de la place pour les gros montages
+//   ySorties: 120          (facultatif) la hauteur de la première lampe (40 par défaut) : sous les boutons de la vue
 //   transistors: true      niveau joué dans le livre-pont (circuit à transistors), pas sur le plan de travail,
 //   entrees: [{ nom, largeur }], sorties: [{ nom, largeur }], horloge: true,
 //   seulement: ['nonet']   pièces permises (sinon : tout ce qui est débloqué),
 //   verif: { table: (e) => ({ S: … }) }                        vérifié par la table de vérité,
 //        | { suite: [{…entrées, H}], attendu: [{ Q: 1 } | null] } vérifié par le chronogramme attendu,
 //        | { suite, compte: 'N' }  la sortie N doit avancer de 1 à chaque tic (et ne pas bouger entre deux),
+//        | { programmes: ['addition', …] }  (vague 4) le processeur doit jouer ces programmes de référence (emulateur.js)
+//                                            comme l'ordinateur de référence : mêmes affichages, même arrêt, même mémoire
+//   (une table peut laisser des sorties « peu importe » : la fonction ne les donne pas, le juge ne les regarde pas)
 //   (au-delà de 12 fils d'entrée, le juge du navigateur essaie un paquet de cas choisis : casDe ; le test les essaie tous)
 //   consigne, indices: [...] (du plus vague au plus précis, sans jamais donner le montage)
 // }
 // Les entrées sont posées à gauche, les sorties à droite, et ne bougent pas (ce sont les « broches » de la future boîte).
+
+import { LIGNES, SIGNAUX, decodeurAttendu, ucAttendu, sequenceurApres, lampesSequenceur, PROGRAMMES } from './emulateur.js';
 
 export const ETAGES = [
   { id: 'portes', titre: 'Les portes', icone: '🚪' },
@@ -26,7 +32,7 @@ export const ETAGES = [
   { id: 'calcul', titre: 'Le calcul', icone: '➕' },
   { id: 'memoire-vive', titre: 'Le bus et la mémoire vive', icone: '🗂️' },
   { id: 'programme', titre: 'Suivre un programme', icone: '👉' },
-  { id: 'ordinateur', titre: 'L\'ordinateur', icone: '💻', bientot: true },
+  { id: 'ordinateur', titre: 'L\'ordinateur', icone: '💻' },
 ];
 
 const bit = (x, k) => (x >> k) & 1;
@@ -131,6 +137,25 @@ export function suiteRI() {
 export function busAttendu(e) {
   const BUS = (e.PA ? e.A : 0) | (e.PB ? e.B : 0) | (e.PC ? e.C : 0);
   return { BUS, CONFLIT: e.PA + e.PB + e.PC >= 2 ? 1 : 0 };
+}
+
+/**
+ * Le chronogramme attendu du séquenceur : R au début (avant, on ne sait pas où il en est), des tours de 3 temps, des R
+ * au milieu d'un tour, et des STOP pendant T2 (comme dans le processeur). Calculé par le séquenceur de référence.
+ */
+export function suiteSequenceur() {
+  const brut = 'R-----R--S--R-R--S-R--';
+  const pas = [], attendu = [], suite = [];
+  let s = null;
+  for (const c of brut) {
+    const x = { R: +(c === 'R'), STOP: +(c === 'S') };
+    if (x.STOP && (!s || s.phase !== 2)) throw new Error('STOP seulement pendant T2');
+    pas.push(x);
+    suite.push({ ...x, H: 0 }); attendu.push(s && lampesSequenceur(s));
+    s = sequenceurApres(s || { phase: 0, arret: false }, x);
+    suite.push({ ...x, H: 1 }); attendu.push(lampesSequenceur(s));
+  }
+  return { suite, attendu };
 }
 
 /** Une RAM de 2^ad cases : niveau construit avec 4 mémoires de 2^(ad−2) cases (même plan à chaque étage) */
@@ -345,8 +370,27 @@ export const NIVEAUX = [
     donne: { boite: 'RI', icone: '📜' }, verif: suiteRI(),
     consigne: 'Au tic, si C (Charger) vaut 1, le registre range l\'octet I (une instruction). Il le coupe en deux : CODE = les 4 grands fils (ce qu\'il faut faire), ADR = les 4 petits fils (sur quelle case).',
     indices: ['Ranger un octet au tic : ton REGISTRE-8.', 'Sépare sa sortie en 8 fils, et regroupe-les par 4 : les petits (1, 2, 4, 8) font ADR, les grands (16, 32, 64, 128) font CODE.'] },
-  // ---------- Étage suivant (vague 4) ----------
-  { id: 'processeur', etage: 'ordinateur', titre: 'Le processeur', icone: '💻', bientot: true, apres: ['acu', 'ram', 'cp', 'ri', 'bus'] },
+  // ---------- Étage 7 : l'ordinateur (vague 4) ----------
+  { id: 'sequenceur', etage: 'ordinateur', xSorties: 900, ySorties: 120, titre: 'Le séquenceur : un, deux, trois', icone: '🥁', livre: 'unite-controle', apres: ['cp', 'ri'], horloge: true,
+    entrees: [{ nom: 'R' }, { nom: 'STOP' }], sorties: [{ nom: 'T0' }, { nom: 'T1' }, { nom: 'T2' }, { nom: 'ARRÊT' }],
+    donne: { boite: 'SÉQUENCEUR', icone: '🥁' }, verif: suiteSequenceur(),
+    consigne: 'Trois lampes T0, T1, T2 s\'allument chacune à son tour, une par tic : T0 → T1 → T2 → T0… (chercher, décoder, exécuter). Au tic, si R (Remettre) vaut 1, on repart à T0. Si STOP vaut 1 (pendant T2), ARRÊT s\'allume au tic et plus aucun temps ne s\'allume, jusqu\'au prochain R.',
+    indices: ['Deux bascules D suffisent pour T1 et T2 : au tic, la bascule de T1 prend T0, celle de T2 prend T1. Une troisième bascule garde ARRÊT.', 'T0 n\'a pas besoin de bascule : T0 s\'allume quand ni T1, ni T2, ni ARRÊT ne sont allumés.', 'Pour R : chaque bascule doit prendre 0 quand R vaut 1 (une porte ET avec NON R devant son entrée D). ARRÊT prend « ARRÊT OU STOP », sauf si R.'] },
+  { id: 'decodeur-instr', etage: 'ordinateur', xSorties: 760, ySorties: 120, titre: 'Le décodeur d\'instructions', icone: '🔍', livre: 'unite-controle', apres: ['dec', 'ri'],
+    entrees: [{ nom: 'CODE', largeur: 4 }], sorties: LIGNES.map((nom) => ({ nom })),
+    donne: { boite: 'DÉCODEUR-CODE', icone: '🔍' }, verif: { table: decodeurAttendu },
+    consigne: `Une lampe par instruction : ${LIGNES.map((x, k) => `${k} → ${x}`).join(', ')}. Seule la lampe du CODE s'allume ; pour les codes libres (8 à 15), aucune.`,
+    indices: ['Ton décodeur (2 fils → 4 lignes) sait déjà allumer une ligne parmi 4. Il en faut deux : un pour les 2 petits fils du CODE, un pour les 2 grands.', 'Range les 8 instructions dans une grille de 2 rangées × 4 colonnes : la colonne vient des petits fils, la rangée des grands. Une porte ET par case de la grille.', 'Les codes 8 à 15 ont le fil 8 allumé : le décodeur des grands fils les envoie sur ses lignes S2 et S3, que tu n\'utilises pas.'] },
+  { id: 'uc', etage: 'ordinateur', xSorties: 900, ySorties: 120, titre: 'L\'unité de contrôle', icone: '🎼', livre: 'unite-controle', apres: ['decodeur-instr', 'sequenceur'],
+    entrees: [{ nom: 'CODE', largeur: 4 }, { nom: 'Z' }, { nom: 'T0' }, { nom: 'T2' }], sorties: SIGNAUX.map((x) => ({ nom: x.nom, largeur: x.largeur })),
+    donne: { boite: 'UC', icone: '🎼' }, verif: { table: ucAttendu },
+    consigne: 'Le chef d\'orchestre : à partir du CODE de l\'instruction, du drapeau Z et du temps (T0 = chercher, T2 = exécuter), il allume les bons signaux, comme dans ta table de commande. Pendant T0 : PR, EI et AV. Pendant T2, selon l\'instruction : voir la table de commande du livre.',
+    indices: ['Ton décodeur d\'instructions allume une ligne par instruction : chaque signal de T2, c\'est « T2 ET (une ou plusieurs lignes) ».', 'EA (ACC écoute) : T2 ET (CHARGER OU ADD OU SOUS). PR (la RAM parle) : T0, OU ce même EA. P, c\'est la ligne CHARGER ; le petit fil de OP, la ligne SOUS.', 'SA (CP saute) : T2 ET (SAUT, OU SAUTZ ET Z). EI et AV : T0 tout seul, un fil suffit.'] },
+  { id: 'processeur', etage: 'ordinateur', xSorties: 1500, titre: 'Le processeur', icone: '💻', livre: 'processeur', apres: ['uc', 'acu', 'ram', 'bus'], horloge: true,
+    entrees: [{ nom: 'R' }], sorties: [{ nom: 'ÉCRAN', largeur: 8 }, { nom: 'AFF' }, { nom: 'ARRÊT' }],
+    donne: { boite: 'PROCESSEUR', icone: '💻' }, verif: { programmes: PROGRAMMES.map((x) => x.id) },
+    consigne: 'Assemble tout : SÉQUENCEUR, UC, CP, RAM-16 (le programme ET les nombres), RI, ACU, le BUS, un aiguilleur pour l\'adresse et un REGISTRE-8 pour l\'écran. R remet le processeur au début. ÉCRAN montre le dernier nombre affiché, AFF s\'allume pendant qu\'on affiche, ARRÊT quand le programme est fini. Le juge range 6 programmes dans ta RAM-16 et regarde ce qu\'ils affichent.',
+    indices: ['Le bus : la RAM parle sur son entrée A (PA ← PR de l\'UC), ACC sur son entrée B (PB ← PA de l\'UC). Tout ce qui écoute (RI, ACU, la RAM, l\'écran) prend le BUS.', 'L\'adresse de la RAM : pendant T0 c\'est CP, sinon c\'est ADR (l\'adresse écrite dans l\'instruction). Un aiguilleur de bus commandé par T0.', 'Chaque signal de l\'UC va sur la broche qui porte le même rôle : EI → C de RI, AV → A de CP, SA → S de CP (son N reçoit ADR), EA → E de l\'ACU, ER → E de la RAM, EE → C du registre de l\'écran, STOP → STOP du séquenceur. R va au séquenceur ET au CP.'] },
 ];
 
 export const niveau = (id) => NIVEAUX.find((n) => n.id === id);
@@ -358,7 +402,7 @@ export function piecesFixes(n) {
   (n.entrees || []).forEach((e, k) => pieces.push({ id: `e-${e.nom}`, type: 'interrupteur', nom: e.nom, largeur: e.largeur || 1, x: 20, y: 40 + k * ecart, fixe: true }));
   if (n.horloge) pieces.push({ id: 'h', type: 'horloge', nom: 'H', x: 20, y: 40 + (n.entrees || []).length * ecart, fixe: true });
   // les gros montages (étage du calcul) ont leurs sorties plus loin, pour laisser la place aux boîtes
-  (n.sorties || []).forEach((s, k) => pieces.push({ id: `s-${s.nom}`, type: 'lampe', nom: s.nom, largeur: s.largeur || 1, x: n.xSorties || 440, y: 40 + k * (n.sorties.length > 3 ? 80 : ecart), fixe: true }));
+  (n.sorties || []).forEach((s, k) => pieces.push({ id: `s-${s.nom}`, type: 'lampe', nom: s.nom, largeur: s.largeur || 1, x: n.xSorties || 440, y: (n.ySorties || 40) + k * (n.sorties.length > 3 ? 80 : ecart), fixe: true }));
   return pieces;
 }
 

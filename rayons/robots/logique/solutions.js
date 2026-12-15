@@ -6,6 +6,7 @@
 // Les livres ne les montrent jamais.
 import { niveau as trouverNiveau, piecesFixes } from './niveaux.js';
 import { definirBoite } from './moteur.js';
+import { LIGNES } from './emulateur.js';
 
 /**
  * Petit langage de montage : pieces = { id: 'type' | ['boite', 'NOM'] | ['regrouper', 4] },
@@ -110,6 +111,27 @@ const S = {
     ['reg.Q>add.A', 'un>add.Re', 'add.S>m1.A', 'e-N>m1.B', 'e-S>m1.C', 'm1.S>m2.A', 'e-R>m2.C', 'm2.S>reg.D', 'e-A>o1.A', 'e-S>o1.B', 'o1>o2.A', 'e-R>o2.B', 'o2>reg.C', 'reg.Q>s-CP']),
   ri: () => monter('ri', { reg: ['boite', 'REGISTRE-8'], sp: ['separer', 8], hi: ['regrouper', 4], lo: ['regrouper', 4] },
     ['e-I>reg.D', 'e-C>reg.C', 'reg.Q>sp.A', ...k4.flatMap((i) => [`sp.${i}>lo.${i}`, `sp.${i + 4}>hi.${i}`]), 'hi>s-CODE', 'lo>s-ADR']),
+  // ---------- l'ordinateur (vague 4) ----------
+  // le séquenceur : deux bascules se passent le relais (T0 → T1 → T2), T0 = « ni T1, ni T2, ni ARRÊT » ; une bascule garde ARRÊT
+  sequenceur: () => monter('sequenceur', { nr: 'non', b1: ['boite', 'BASCULE-D'], b2: ['boite', 'BASCULE-D'], ba: ['boite', 'BASCULE-D'], g1: 'et', g2: 'et', o: 'ou', g3: 'et', o12: 'ou', t0: 'nonou' },
+    ['e-R>nr.A', 't0>g1.A', 'nr>g1.B', 'g1>b1.D', 'b1.Q>g2.A', 'nr>g2.B', 'g2>b2.D', 'ba.Q>o.A', 'e-STOP>o.B', 'o>g3.A', 'nr>g3.B', 'g3>ba.D',
+      'b1.Q>o12.A', 'b2.Q>o12.B', 'o12>t0.A', 'ba.Q>t0.B', 't0>s-T0', 'b1.Q>s-T1', 'b2.Q>s-T2', 'ba.Q>s-ARRÊT']),
+  // le décodeur d'instructions : une grille 2 × 4 (rangée = les 2 grands fils, colonne = les 2 petits), une porte ET par case
+  'decodeur-instr': () => monter('decodeur-instr', { sc: ['separer', 4], lo: ['boite', 'DÉCODEUR'], hi: ['boite', 'DÉCODEUR'], ...Object.fromEntries(k8.map((k) => [`g${k}`, 'et'])) },
+    ['e-CODE>sc.A', 'sc.1>lo.X', 'sc.0>lo.Y', 'sc.3>hi.X', 'sc.2>hi.Y', ...k8.flatMap((k) => [`lo.S${k % 4}>g${k}.A`, `hi.S${k >> 2}>g${k}.B`, `g${k}>s-${LIGNES[k]}`])]),
+  // l'unité de contrôle : chaque signal de T2 = T2 ET (des lignes du décodeur) ; ceux de T0 = T0
+  uc: () => monter('uc', { dc: ['boite', 'DÉCODEUR-CODE'], o1: 'ou', o2: 'ou', a1: 'et', pr: 'ou', o3: 'ou', a2: 'et', a3: 'et', o4: 'ou', a4: 'et', rg: ['regrouper', 2], a5: 'et', a6: 'et', a7: 'et' },
+    ['e-CODE>dc.CODE', 'dc.CHARGER>o1.A', 'dc.ADD>o1.B', 'o1>o2.A', 'dc.SOUS>o2.B', 'e-T2>a1.A', 'o2>a1.B', 'a1>s-EA', 'e-T0>pr.A', 'a1>pr.B', 'pr>s-PR',
+      'dc.RANGER>o3.A', 'dc.AFF>o3.B', 'e-T2>a2.A', 'o3>a2.B', 'a2>s-PA', 'e-T0>s-EI', 'e-T0>s-AV',
+      'dc.SAUTZ>a3.A', 'e-Z>a3.B', 'dc.SAUT>o4.A', 'a3>o4.B', 'e-T2>a4.A', 'o4>a4.B', 'a4>s-SA', 'dc.CHARGER>s-P', 'dc.SOUS>rg.0', 'rg>s-OP',
+      'e-T2>a5.A', 'dc.RANGER>a5.B', 'a5>s-ER', 'e-T2>a6.A', 'dc.AFF>a6.B', 'a6>s-EE', 'e-T2>a7.A', 'dc.STOP>a7.B', 'a7>s-STOP']),
+  // le processeur : tout autour du bus
+  processeur: () => monter('processeur', { seq: ['boite', 'SÉQUENCEUR'], uc: ['boite', 'UC'], cp: ['boite', 'CP'], ad: ['boite', 'AIGUILLEUR-4'], ram: ['boite', 'RAM-16'],
+    bus: ['boite', 'BUS'], ri: ['boite', 'RI'], acu: ['boite', 'ACU'], ecr: ['boite', 'REGISTRE-8'] },
+  ['e-R>seq.R', 'e-R>cp.R', 'uc.STOP>seq.STOP', 'seq.T0>uc.T0', 'seq.T2>uc.T2', 'seq.ARRÊT>s-ARRÊT', 'ri.CODE>uc.CODE', 'acu.Z>uc.Z',
+    'cp.CP>ad.B', 'ri.ADR>ad.A', 'seq.T0>ad.C', 'ad.S>ram.AD', 'ri.ADR>cp.N', 'uc.AV>cp.A', 'uc.SA>cp.S',
+    'ram.S>bus.A', 'uc.PR>bus.PA', 'acu.ACC>bus.B', 'uc.PA>bus.PB', 'bus.BUS>ri.I', 'uc.EI>ri.C',
+    'bus.BUS>acu.N', 'uc.OP>acu.OP', 'uc.P>acu.P', 'uc.EA>acu.E', 'bus.BUS>ram.D', 'uc.ER>ram.E', 'bus.BUS>ecr.D', 'uc.EE>ecr.C', 'ecr.Q>s-ÉCRAN', 'uc.EE>s-AFF']),
 };
 export const SOLUTIONS = S;
 

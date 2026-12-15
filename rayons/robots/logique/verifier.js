@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-// Le juge des niveaux : table de vérité (portes, aiguillages) ou chronogramme attendu (mémoire).
+// Le juge des niveaux : table de vérité (portes, aiguillages), chronogramme attendu (mémoire) ou programmes d'essai
+// (le processeur, vague 4 : logique/ordinateur.js).
 // Module pur (aucun document).
 //   verifierNiveau(niveau, schema, boites) → { ok, lignes?, instants?, faute?, phrase }
 //     phrase : ce qui ne va pas, en mots d'enfant — un RÉSULTAT (« avec A = 1, S devrait s'allumer »), jamais le montage.
 import { lignesVerite, derouler, premiereErreur, compiler } from './moteur.js';
 import { casDe, MAX_TOUS } from './niveaux.js';
 import { PORTES } from './moteur.js';
+import { verifierProcesseur } from './ordinateur.js';
 
 const OPTIONS = { rapide: true };
 
@@ -23,6 +25,7 @@ export function verifierNiveau(niveau, schema, boites = {}) {
   const mauvaises = interdites(niveau, schema);
   if (mauvaises.length) return { ok: false, phrase: `Dans ce niveau, on n'a droit qu'aux portes ${niveau.seulement.map((t) => PORTES[t].nom).join(', ')}. Enlève : ${[...new Set(mauvaises.map(nomPiece))].join(', ')}.` };
   const v = niveau.verif;
+  if (v.programmes) return verifierProcesseur(niveau, schema, boites);
   if (v.table) {
     // toutes les lignes jusqu'à 12 fils d'entrée ; au-delà, 3 000 cas choisis (le test les fait toutes)
     const lignes = lignesVerite(schema, boites, casDe(niveau), OPTIONS);
