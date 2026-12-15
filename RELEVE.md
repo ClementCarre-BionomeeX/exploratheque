@@ -83,3 +83,11 @@ Cadrage : rayons/robots/CADRAGE-ORDINATEUR.md (tableau des vagues, section 9) ; 
 - [x] Vague 5 (branche logique-programmer, ~/exploratheque-logique-programmer) : gros livre « Programmer mon processeur » (blocs-lignes → octets en direct, 5 défis, LED / 7 segments / petit écran, sur le processeur de l'enfant) et « Du bloc au binaire » (assembleur, compilateur, page de fin : l'arbre complet). Pas encore fusionnée.
 - Tests : tests/robots-logique-check.mjs (Node) et tests/robots-logique.cjs (navigateur, 3 tailles + tablette) ; aussi robots-labo-grand.cjs.
 
+
+## 15/12 — tout fusionné et en ligne (8fe4a01)
+Labo des circuits agrandi (commun/plan-zoom.js) ; planche semi-conducteurs (rayons/robots/puce) ; chantier « du transistor au CPU » vagues 1-5 (rayons/robots/logique, CADRAGE-ORDINATEUR.md) ;
+processeur labyrinthe A (souris, v1) + B/C (CPU v2 2 octets, 256 cases, génération en blocs, « Voir en code machine ») ; images qui suivent le choix (tests/images-suivent-choix.cjs) ; aimants corrigés (tests/robots-aimants.cjs) ;
+💾 Mes projets (commun/projets.js) dans tous les ateliers : migration → « Mon projet » + copie 🔒, exemples jamais sur un projet ; tests/projets.cjs (528) + projets-ateliers.cjs.
+Copie de sécurité des données navigateur d'Iule (Firefox, origine du site) : ~/Documents/sauvegardes-exploratheque/2026-12-15_1718/ (hors dépôt, contient des prénoms : ne jamais publier).
+Tests profils/synchro : serveur sur le dossier PARENT (liens exploratheque + atelier-chimie). Réseau d'Iule capricieux : vérifier le push avec git ls-remote.
+Reste possible : défis A* / onde sur le CPU v2 ; Prim, chasse-et-tue, Kruskal non compilés ; processeur-v2 sans programme à sauvegarder.
