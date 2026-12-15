@@ -33,7 +33,7 @@ function petitPNG() {
     p.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) errs.push(`HTTP ${r.status()}: ${r.url()}`); });
   };
   const cliquer = async (p, x) => { try { if (await x.isVisible() && await x.isEnabled()) { await x.click({ timeout: 1500 }); await p.waitForTimeout(80); return true; } } catch (e) { /* recouvert */ } return false; };
-  const fermerFenetres = (p) => p.evaluate(() => document.querySelectorAll('.bd-fenetre').forEach((f) => f.remove()));
+  const fermerFenetres = (p) => p.evaluate(() => document.querySelectorAll('.bd-fenetre, .projets-fenetre').forEach((f) => f.remove()));
   try {
     // ---------- 1. Toutes les pages, tous les « Montre-moi »
     for (const [W, H] of TAILLES) {
@@ -275,11 +275,13 @@ function petitPNG() {
     }
 
     // Mes BD : les BD sont listées
+    // (« 📚 Mes BD » ouvre la fenêtre commune « 💾 Mes projets » : une carte par BD)
     await p.click('.bd-mes');
-    const nCartes = await p.locator('.bd-carte').count();
+    await p.waitForSelector('.projets-fenetre .projet-carte');
+    const nCartes = await p.locator('.projet-carte').count();
     ok(nCartes >= 3, `Mes BD : ${nCartes} carte(s)`);
     if (dossier) await p.screenshot({ path: `${dossier}/mes-bd.png` });
-    await p.locator('.bd-carte').nth(1).locator('.bd-ouvrir').click();
+    await p.locator('.projet-carte:not(.verrou):not(.courant)').first().locator('.projet-ouvrir').click();
     await p.waitForTimeout(300);
 
     console.log(`atelier (dessin, cases, décor, personnage, bulles, image, déplacer, annuler, sauvegarde, PNG, impression, adresse) : ${errs.length ? errs.join(' | ') : 'aucune erreur'}`);

@@ -390,4 +390,106 @@ async function testerAtelier(b, A, { base, dossier, nouvellePage }) {
   return { echecs, oks };
 }
 
-module.exports = { ATELIERS, testerAtelier, attendre };
+/** L'atelier BD : les BD restent dans IndexedDB ; « 📚 Mes BD » et 💾 ouvrent la fenêtre commune. */
+async function testerBD(b, { base, dossier, nouvellePage }) {
+  let echecs = 0, oks = 0;
+  const ok = (cond, msg) => { if (cond) oks++; else echecs++; console.log(`${cond ? '  ✔' : '  ✘'} [bd] ${msg}`); };
+  const ADR = `${base}/livre.html?l=creer/atelier-bd`;
+  const ouvrir = async (p) => { await p.goto(ADR, { waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app && window.livre.app.doc); await p.waitForTimeout(300); };
+  const docs = (p) => p.evaluate(async () => (await (await import('./rayons/creer/bd/stockage.js')).listeDocs()));
+  const sans = (d) => { const { id, titre, verrou, securite, modifie, ...r } = d; return JSON.stringify(r); };
+  const galerie = async (p) => { await p.click('.projets-bouton'); await p.waitForSelector('.projets-fenetre .projet-carte'); };
+  const carte = (p, nom) => p.locator('.projet-carte').filter({ has: p.locator('.projet-nom', { hasText: new RegExp(`^(🔒 )?${nom.replace(/[()]/g, '\\$&')}$`) }) });
+  const rien = async (p) => { await p.waitForSelector('.projets-fenetre', { state: 'detached' }); await p.waitForTimeout(300); };
+  console.log('Atelier bd (creer/atelier-bd)');
+  const c = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const p = await nouvellePage(c);
+  // Deux BD d'avant (avec une image importée), dans le joueur, avant la nouvelle page
+  await p.goto(`${base}/livre.html?l=labyrinthes/main-sur-le-mur`, { waitUntil: 'networkidle' });
+  const avant = await p.evaluate(async () => {
+    const F = await import('./rayons/creer/bd/format.js');
+    const S = await import('./rayons/creer/bd/stockage.js');
+    await S.ecrire('images', 'img-chat', 'data:image/png;base64,iVBORw0KGgo=');
+    const a = F.nouveauDocument({ titre: 'Le chat pirate', auteur: 'Léa', modele: 3 });
+    a.pages[0].elements.push({ id: 'e1', type: 'bulle', x: 40, y: 40, w: 80, h: 40, texte: 'À l\'abordage !', forme: 'ronde' }, { id: 'e2', type: 'image', x: 10, y: 100, w: 60, h: 60, src: 'idb:img-chat' });
+    const d = F.nouveauDocument({ titre: 'Ma deuxième BD', modele: 6 });
+    await S.ecrire('docs', a.id, { ...a, modifie: Date.now() - 5000 });
+    await S.ecrire('docs', d.id, { ...d, modifie: Date.now() - 9000 });
+    return [a, d];
+  });
+  await ouvrir(p);
+  let l = await docs(p);
+  const secu = l.filter((d) => d.verrou);
+  ok(l.length === 4 && secu.length === 2, `migration : chaque BD garde sa place et reçoit sa copie de sécurité 🔒 (${l.map((d) => d.titre).join(' | ')})`);
+  for (const o of avant) {
+    const x = l.find((d) => d.id === o.id), s2 = l.find((d) => d.securite === o.id);
+    ok(x && s2 && sans(s2) === sans({ ...o, modifie: 0 }), `« ${o.titre} » : la copie de sécurité est identique${s2 && sans(s2) !== sans({ ...o, modifie: 0 }) ? ` ${sans(s2).slice(0, 300)} ≠ ${sans(o).slice(0, 300)}` : ''}`);
+  }
+  ok(await p.evaluate(async () => !!(await (await import('./rayons/creer/bd/stockage.js')).lire('images', 'img-chat'))), 'l\'image importée est toujours là');
+  ok(await p.evaluate(() => { const r = document.querySelector('.barre-livre .retour'); return r.nextElementSibling.classList.contains('projets-bouton'); }), 'bouton 💾 juste après « 📚 Bibliothèque »');
+  await ouvrir(p);
+  ok((await docs(p)).length === 4, 'recharger ne refait pas la migration');
+  // la même fenêtre par « 📚 Mes BD » et par 💾
+  await p.click('.bd-mes'); await p.waitForSelector('.projets-fenetre .projet-carte');
+  ok(await p.locator('.projet-carte').count() === 4 && /Mes BD/.test(await p.textContent('.projets-sous-titre')), '« 📚 Mes BD » ouvre la fenêtre commune (4 cartes)');
+  await p.waitForFunction(() => document.querySelectorAll('.projet-vignette svg').length === 4);
+  if (dossier) await p.screenshot({ path: `${dossier}/bd-galerie-1280x800.png` });
+  await p.click('.projets-fermer');
+  // verrouillée : ouverte en copie
+  const secuChat = (await docs(p)).find((d) => d.securite === avant[0].id);
+  await galerie(p);
+  await carte(p, 'Le chat pirate — copie de sécurité').locator('.projet-ouvrir').click();
+  await rien(p);
+  ok(/^Le chat pirate \(copie\)/.test(await p.evaluate(() => window.livre.app.doc.titre)), `BD verrouillée : ouverte en copie (${await p.evaluate(() => window.livre.app.doc.titre)})`);
+  await p.click('.bd-feuille, .feuille-bd, svg.planche-bd', { position: { x: 30, y: 30 } }).catch(() => {});
+  await p.fill('.bd-titre', 'Le chat pirate, la suite');
+  await p.waitForTimeout(700);
+  ok(JSON.stringify((await docs(p)).find((d) => d.id === secuChat.id)) === JSON.stringify(secuChat), 'la copie de sécurité n\'a pas changé d\'un octet');
+  ok((await docs(p)).some((d) => d.titre === 'Le chat pirate, la suite' && !d.verrou), 'les changements vont dans la copie');
+  // Nouveau, renommer, dupliquer, jeter
+  await galerie(p);
+  await p.click('.projets-nouveau'); await p.fill('.projets-champ', 'Les robots'); await p.click('.projets-oui');
+  await rien(p);
+  ok(await p.evaluate(() => window.livre.app.doc.titre) === 'Les robots' && (await p.textContent('.projets-bouton-nom')) === 'Les robots', 'Nouveau : « Les robots », ouverte, le bouton le dit');
+  await galerie(p);
+  await carte(p, 'Ma deuxième BD').locator('.projet-renommer').click();
+  await p.fill('.projets-champ', 'La forêt'); await p.press('.projets-champ', 'Enter'); await p.waitForTimeout(300);
+  ok((await docs(p)).some((d) => d.titre === 'La forêt') && JSON.stringify((await docs(p)).find((d) => d.titre === 'La forêt').pages) === JSON.stringify(avant[1].pages), 'Renommer');
+  await carte(p, 'La forêt').locator('.projet-dupliquer').click(); await p.waitForTimeout(300);
+  ok((await docs(p)).some((d) => d.titre === 'La forêt (copie)'), 'Dupliquer');
+  await carte(p, 'La forêt (copie)').locator('.projet-supprimer').click(); await p.click('.projets-non');
+  ok((await docs(p)).some((d) => d.titre === 'La forêt (copie)'), 'Jeter → Non');
+  await carte(p, 'La forêt (copie)').locator('.projet-supprimer').click(); await p.click('.projets-oui'); await p.waitForTimeout(300);
+  ok(!(await docs(p)).some((d) => d.titre === 'La forêt (copie)'), 'Jeter → Oui');
+  ok(await carte(p, 'Le chat pirate — copie de sécurité').locator('.projet-supprimer').isDisabled(), 'une BD verrouillée ne se jette pas');
+  await carte(p, 'Le chat pirate').locator('.projet-ouvrir').click();
+  await rien(p);
+  ok(await p.evaluate(() => window.livre.app.doc.titre) === 'Le chat pirate' && await p.evaluate(() => window.livre.app.doc.pages[0].elements.some((e) => e.texte === 'À l\'abordage !')), 'Ouvrir « Le chat pirate » : sa bulle est là');
+  const tout = await docs(p);
+  await ouvrir(p);
+  ok((await docs(p)).length === tout.length && await p.evaluate(() => window.livre.app.doc.titre) === 'Le chat pirate', 'recharger : tout est gardé, la BD ouverte aussi');
+  // deux joueurs
+  const a = await p.evaluate(() => Profils.actif().id);
+  await p.evaluate(() => { const j = Profils.creer({ nom: 'Bob' }); Profils.choisir(j.id); });
+  await ouvrir(p);
+  ok(!(await docs(p)).some((d) => /chat pirate/.test(d.titre)), 'Bob : pas les BD d\'Alice');
+  await p.evaluate((id) => Profils.choisir(id), a);
+  await ouvrir(p);
+  ok((await docs(p)).length === tout.length, 'Alice : ses BD sont là');
+  await c.close();
+  for (const [w, h, doigt] of [[1024, 768, true], [800, 1200, false]]) {
+    const cx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: doigt });
+    const q = await nouvellePage(cx);
+    await ouvrir(q);
+    if (doigt) await q.tap('.projets-bouton'); else await q.click('.projets-bouton');
+    await q.waitForSelector('.projets-fenetre .projet-carte');
+    await q.waitForTimeout(300);
+    const g = await q.evaluate(() => { const r = document.querySelector('.projets-boite').getBoundingClientRect(); return { dedans: r.left >= 0 && r.right <= innerWidth + 0.5, petits: [...document.querySelectorAll('.projets-fenetre button')].filter((x) => x.getBoundingClientRect().height < 44).map((x) => x.textContent) }; });
+    ok(g.dedans && !g.petits.length, `${w}x${h} : la galerie tient dans l'écran, boutons ≥ 44 px ${JSON.stringify(g)}`);
+    if (dossier) await q.screenshot({ path: `${dossier}/bd-galerie-${w}x${h}.png` });
+    await cx.close();
+  }
+  return { echecs, oks };
+}
+
+module.exports = { ATELIERS, testerAtelier, testerBD, attendre };

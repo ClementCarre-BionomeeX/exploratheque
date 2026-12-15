@@ -20,7 +20,7 @@ const dossier = process.argv[3] || null;
 // 3e argument (facultatif) : les ateliers à tester, séparés par des virgules (labyrinthes, des, …) ; sinon tous
 const seulement = process.argv[4] ? process.argv[4].split(',') : null;
 const choisi = (id) => !seulement || seulement.includes(id);
-const { ATELIERS, testerAtelier } = require('./projets-ateliers.cjs');
+const { ATELIERS, testerAtelier, testerBD } = require('./projets-ateliers.cjs');
 if (dossier) fs.mkdirSync(dossier, { recursive: true });
 const ATELIER = `${base}/livre.html?l=labyrinthes/atelier-blocs`;
 const CLE_FAB = 'exploratheque.projets.labyrinthes-blocs';
@@ -346,6 +346,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
       const r = await testerAtelier(b, A, { base, dossier, nouvellePage });
       echecs += r.echecs; oks += r.oks;
     }
+    if (choisi('bd')) { const r = await testerBD(b, { base, dossier, nouvellePage }); echecs += r.echecs; oks += r.oks; }
   } catch (x) {
     echecs++;
     console.log('ERREUR', x);

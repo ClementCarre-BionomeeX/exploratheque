@@ -13,6 +13,7 @@ import { AUTOCOLLANTS, svgAutocollant } from './autocollants.js';
 import { CHOIX_PERSO } from './personnage.js';
 import { ouvrirFabrique, vignettePerso } from './fabrique.js';
 import * as stock from './stockage.js';
+import { ouvrirGalerie } from '../../../commun/projets.js';
 import { telechargerPNG, imprimer, preparerImpression } from './export.js';
 import { elementBadge, badgeSVG, dernierBadge, phraseBadge, cleLicence, RATIO_BADGE } from '../droits/badge.js';
 import { LICENCES as LICENCES_CC } from '../droits/licences.js';
@@ -49,6 +50,7 @@ const TEXTE = new Set(['bulle', 'recitatif', 'onomatopee']);
 const MAX_HISTOIRE = 80;
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
+const COPIE_SECURITE = ' — copie de sécurité';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export async function creerAtelier(zone, livre) {
@@ -126,13 +128,25 @@ export async function creerAtelier(zone, livre) {
   function refaire() { if (!E.futur.length) return; E.histoire.push(JSON.stringify({ doc: E.doc, page: E.page })); restaurer(E.futur.pop()); }
 
   let minuteur = null, sauvegarde = Promise.resolve();
+  let sale = false; // un changement pas encore gardé
   function sauverBientot() {
+    sale = true;
     etat.textContent = '…';
     clearTimeout(minuteur);
     minuteur = setTimeout(sauverMaintenant, 400);
   }
   function sauverMaintenant() {
     clearTimeout(minuteur);
+    if (E.doc && E.doc.verrou) {
+      // BD verrouillée 🔒 : jamais écrite ; un changement part dans une copie, qui devient la BD ouverte
+      if (!sale) return sauvegarde;
+      const avant = E.doc.titre || 'Ma BD';
+      E.doc = copieDe(E.doc, `${avant.replace(COPIE_SECURITE, '')} (copie)`);
+      titre.value = E.doc.titre;
+      dire(`🔒 « ${avant} » est verrouillée : tes changements sont dans une nouvelle BD, <b>« ${E.doc.titre} »</b>.`, 'bon');
+    }
+    sale = false;
+    if (projets.surChange) projets.surChange();
     sauvegarde = stock.garderDoc(E.doc).then(() => { etat.textContent = '✔ Gardé'; etat.title = 'Ta BD est gardée dans cet appareil (rien n\'est envoyé sur Internet).'; });
     try { livre?.garder('derniere', E.doc.id); } catch { /* rien */ }
     return sauvegarde;
@@ -887,9 +901,11 @@ export async function creerAtelier(zone, livre) {
         if (d) E.images.set(e.src.slice(4), d);
       }
     }
+    sale = false;
     toutRedessiner();
-    if (garder) await sauverMaintenant();
+    if (garder) { sale = true; await sauverMaintenant(); }
     try { livre?.garder('derniere', E.doc.id); } catch { /* rien */ }
+    if (projets.surChange) projets.surChange();
   }
   function toutRedessiner() {
     titre.value = E.doc.titre; auteur.value = E.doc.auteur;
@@ -901,44 +917,105 @@ export async function creerAtelier(zone, livre) {
     await ouvrirDoc(nouveauDocument({ titre: t, auteur: E.doc?.auteur || '', orientation, modele }), { garder: true });
   }
 
+  // « 📚 Mes BD » = la même fenêtre « 💾 Mes projets » que les autres ateliers (commun/projets.js). Une BD = un projet,
+  // gardée comme avant dans IndexedDB (docs ; images et personnages à part, partagés). Verrou 🔒 : doc.verrou.
+  const projets = {
+    titre: '🎨 Mes BD', icone: '🎨',
+    get idCourant() { return E.doc ? E.doc.id : null; },
+    courant: () => (E.doc ? versProjet(E.doc) : null),
+    nomAffiche: () => (E.doc ? E.doc.titre || 'Ma BD' : 'Ma BD'),
+    liste: async () => (await stock.listeDocs()).map(versProjet),
+    avantDeChanger: async () => { await sauverMaintenant(); await sauvegarde; },
+    async nouveau(nom) { await nouvelleBD({ orientation: choixNouvelle.orientation, modele: Number(choixNouvelle.modele) || choixNouvelle.modele, titre: (nom || '').trim() || 'Ma BD' }); return true; },
+    async ouvrirProjet(id) {
+      await sauverMaintenant();
+      const d = await stock.lire('docs', id);
+      if (!d) return false;
+      // une BD verrouillée s'ouvre en copie : elle, ne change jamais
+      if (d.verrou) await ouvrirDoc(copieDe(d, `${String(d.titre || 'Ma BD').replace(COPIE_SECURITE, '')} (copie)`), { garder: true });
+      else await ouvrirDoc(d);
+      return true;
+    },
+    async enregistrerMaintenant() { await sauverMaintenant(); return projets.courant(); },
+    async enregistrerSous(nom) {
+      await sauverMaintenant();
+      await ouvrirDoc(copieDe(E.doc, (nom || '').trim() || `${E.doc.titre} 2`), { garder: true });
+      return true;
+    },
+    async renommer(id, nom) {
+      const t = String(nom || '').trim().slice(0, 120);
+      if (!t) return;
+      if (E.doc && E.doc.id === id) { if (E.doc.verrou) return; E.doc.titre = t; titre.value = t; await sauverMaintenant(); return; }
+      const d = await stock.lire('docs', id);
+      if (d && !d.verrou) await stock.garderDoc({ ...d, titre: t });
+    },
+    async dupliquer(id) {
+      await sauverMaintenant();
+      const d = await stock.lire('docs', id);
+      if (d) await stock.garderDoc(copieDe(d, `${String(d.titre || 'Ma BD').replace(COPIE_SECURITE, '')} (copie)`));
+    },
+    async verrouiller(id, oui) {
+      await sauverMaintenant();
+      const d = await stock.lire('docs', id);
+      if (!d) return;
+      await stock.ecrire('docs', id, { ...d, verrou: !!oui });
+      if (E.doc && E.doc.id === id) E.doc.verrou = !!oui;
+    },
+    async supprimer(id) {
+      const d = await stock.lire('docs', id);
+      if (!d || d.verrou) return false;
+      await stock.effacer('docs', id);
+      if (E.doc && E.doc.id === id) {
+        const reste = (await stock.listeDocs()).filter((x) => !x.verrou);
+        if (reste.length) await ouvrirDoc(reste[0]); else await nouvelleBD();
+      }
+      return true;
+    },
+    async vignetteDe(p) {
+      const d = await stock.lire('docs', p.id);
+      if (!d) return null;
+      const n = normaliserDocument(d);
+      return `<div class="bd-carte-vignette ${n.pages[0].orientation}">${svgPage(n, { page: 0, images: E.images, prefixe: `m${n.id}` })}</div>`;
+    },
+    // le choix de la nouvelle BD (portrait, paysage, modèle de cases), au-dessus des cartes
+    entete() {
+      const z = el('div', { class: 'bd-nouvelle' });
+      const dessiner = () => z.replaceChildren(
+        el('div', { class: 'etiquette' }, 'Pour ✨ Nouveau :'),
+        boutonChoix('▯ Portrait', choixNouvelle.orientation === 'portrait', () => { choixNouvelle.orientation = 'portrait'; dessiner(); }),
+        boutonChoix('▭ Paysage', choixNouvelle.orientation === 'paysage', () => { choixNouvelle.orientation = 'paysage'; dessiner(); }),
+        ...['1', '3', '4', '6', 'bande3'].map((m) => boutonChoix(MODELES[m].nom, choixNouvelle.modele === m, () => { choixNouvelle.modele = m; dessiner(); })));
+      dessiner();
+      return z;
+    },
+    galerie: () => ouvrirGalerie(projets),
+  };
+  const choixNouvelle = { orientation: 'portrait', modele: '4' };
+  const versProjet = (d) => ({ id: d.id, nom: d.titre || 'Ma BD', cree: d.cree || d.modifie || 0, maj: d.modifie || 0, verrou: !!d.verrou });
+  function copieDe(d, t) {
+    const c = normaliserDocument({ ...copie(d), id: undefined, titre: t, verrou: false });
+    c.id = nouvelId('bd'); delete c.verrou; delete c.source;
+    return c;
+  }
   async function ouvrirMesBD() {
     await sauverMaintenant();
+    const g = ouvrirGalerie(projets);
+    await g.pret;
+    return g;
+  }
+  /** Migration (une fois par joueur) : chaque BD d'avant reste une BD, et reçoit sa copie de sécurité 🔒 */
+  async function migrerBD() {
+    const CLE = 'exploratheque.projets.creer-bd';
+    let fait = null;
+    try { fait = JSON.parse(localStorage.getItem(CLE)); } catch { /* rien */ }
+    if (fait && fait.migre) return;
     const docs = await stock.listeDocs();
-    let orientation = 'portrait', modele = '4';
-    const fenetre = el('div', { class: 'bd-fenetre mes-bd', role: 'dialog', 'aria-label': 'Mes BD' });
-    const fermer = () => fenetre.remove();
-    const choixNouvelle = el('div', { class: 'bd-nouvelle' });
-    const dessinerNouvelle = () => choixNouvelle.replaceChildren(
-      el('div', { class: 'etiquette' }, 'Nouvelle BD :'),
-      boutonChoix('▯ Portrait', orientation === 'portrait', () => { orientation = 'portrait'; dessinerNouvelle(); }),
-      boutonChoix('▭ Paysage', orientation === 'paysage', () => { orientation = 'paysage'; dessinerNouvelle(); }),
-      ...['1', '3', '4', '6', 'bande3'].map((m) => boutonChoix(MODELES[m].nom, modele === m, () => { modele = m; dessinerNouvelle(); })),
-      el('button', { type: 'button', class: 'principal bd-creer', onclick: async () => { fermer(); await nouvelleBD({ orientation, modele }); } }, '✨ Commencer'));
-    dessinerNouvelle();
-    const cartes = docs.map((d) => {
-      const n = normaliserDocument(d);
-      const vignette = el('div', { class: `bd-carte-vignette ${n.pages[0].orientation}` });
-      vignette.innerHTML = svgPage(n, { page: 0, images: E.images, prefixe: `m${n.id}` });
-      let sur = false;
-      const jeter = el('button', { type: 'button', class: 'bd-jeter', onclick: async () => {
-        if (!sur) { sur = true; jeter.textContent = '⚠ Vraiment ?'; return; }
-        await stock.effacer('docs', d.id);
-        carte.remove();
-        if (E.doc.id === d.id) { const reste = await stock.listeDocs(); if (reste.length) await ouvrirDoc(reste[0]); else await nouvelleBD(); }
-      } }, '🗑 Jeter');
-      const carte = el('div', { class: `bd-carte${d.id === E.doc.id ? ' actif' : ''}` }, vignette,
-        el('strong', {}, n.titre), el('small', {}, `${n.auteur ? `par ${n.auteur} · ` : ''}${n.pages.length} page${n.pages.length > 1 ? 's' : ''}`),
-        el('div', { class: 'bd-carte-boutons' },
-          el('button', { type: 'button', class: 'principal bd-ouvrir', onclick: async () => { fermer(); await ouvrirDoc(d); } }, '📖 Ouvrir'),
-          el('button', { type: 'button', onclick: async () => { const c = normaliserDocument({ ...copie(d), id: undefined, titre: `${n.titre} (copie)` }); c.id = nouvelId('bd'); await stock.garderDoc(c); fermer(); await ouvrirDoc(c); } }, '⧉ Copier'),
-          jeter));
-      return carte;
-    });
-    fenetre.append(el('div', { class: 'bd-fenetre-boite' },
-      el('h3', {}, '📚 Mes BD'), el('p', { class: 'bd-aide' }, 'Elles sont gardées dans cet appareil, rien n\'est envoyé sur Internet.'),
-      choixNouvelle, el('div', { class: 'bd-cartes' }, ...cartes),
-      el('div', { class: 'bd-fenetre-boutons' }, el('button', { type: 'button', onclick: fermer }, '✖ Fermer'))));
-    racine.append(fenetre);
+    for (const d of docs) {
+      if (d.verrou || d.securite) continue;
+      const c = { ...copie(d), id: nouvelId('bd'), titre: `${d.titre || 'Ma BD'}${COPIE_SECURITE}`, verrou: true, securite: d.id, modifie: (d.modifie || 1) - 1 };
+      await stock.ecrire('docs', c.id, c);
+    }
+    try { localStorage.setItem(CLE, JSON.stringify({ migre: { quand: Date.now(), bd: docs.length } })); } catch { /* rien */ }
   }
 
   // ------------------------------------------------------------------ Exporter
@@ -985,6 +1062,7 @@ export async function creerAtelier(zone, livre) {
       history.replaceState(null, '', `${location.pathname}?${params}`);
     }
   } catch (e) { console.warn('BD reçue illisible', e); }
+  await migrerBD();
   if (!depart) {
     const docs = await stock.listeDocs();
     const derniere = livre?.lire ? livre.lire('derniere', null) : null;
@@ -1011,7 +1089,7 @@ export async function creerAtelier(zone, livre) {
     get doc() { return E.doc; },
     get etat() { return E; },
     get page() { return E.page; },
-    choisirOutil, allerPage, ajouterPage, nouvelleBD, ouvrirMesBD, ouvrirDoc, annuler, refaire, fabriquer, appliquerModele,
+    projets, choisirOutil, allerPage, ajouterPage, nouvelleBD, ouvrirMesBD, ouvrirDoc, annuler, refaire, fabriquer, appliquerModele,
     sauver: sauverMaintenant, exporterPNG, lancerImpression,
     choisir(id) { E.selection = id; E.selectionCase = null; dessinerSurcouche(); dessinerOptions(); },
     regler(o) { Object.assign(E, o); dessinerOptions(); },

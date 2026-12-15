@@ -337,7 +337,9 @@ export function creerProjets({ atelier, titre = 'Mes projets', livre = null, lir
 
 // ---------- La fenêtre « 💾 Mes projets » ----------
 let ouverte = null;
-function ouvrirGalerie(P) {
+/** La fenêtre « 💾 Mes projets ». P : un gestionnaire (creerProjets) ou tout objet qui a les mêmes gestes, même
+ *  asynchrones (ex. les BD, gardées dans IndexedDB) ; P.entete() (facultatif) : un élément mis au-dessus des cartes. */
+export function ouvrirGalerie(P) {
   if (ouverte) ouverte.fermer();
   const zoneQuestion = el('div', { class: 'projets-question', hidden: true });
   const zoneCourant = el('p', { class: 'projets-courant', 'aria-live': 'polite' });
@@ -391,35 +393,35 @@ function ouvrirGalerie(P) {
       const nom = await demander({ texte: 'Le nom du nouveau projet :', champ: '', oui: '✨ Créer' });
       if (nom === null) return;
       await P.avantDeChanger();
-      if (P.nouveau(nom)) fermer();
+      if (await P.nouveau(nom)) fermer();
     } else if (quoi === 'enregistrer') {
-      const c = P.enregistrerMaintenant();
-      if (c) { dessiner(); zoneCourant.append(el('b', { class: 'projets-ok' }, ' ✓ Enregistré !')); }
+      const c = await P.enregistrerMaintenant();
+      if (c) { await dessiner(); zoneCourant.append(el('b', { class: 'projets-ok' }, ' ✓ Enregistré !')); }
     } else if (quoi === 'sous') {
-      const nom = await demander({ texte: 'Enregistrer ce que tu as dans l\'atelier dans un <b>nouveau</b> projet, qui s\'appelle :', champ: `${P.nomAffiche().replace(COPIE_SECURITE, '')} 2`.slice(0, NOM_MAX), oui: '📄 Enregistrer' });
+      const nom = await demander({ texte: 'Enregistrer ce que tu as dans l\'atelier dans un <b>nouveau</b> projet, qui s\'appelle :', champ: `${(await P.nomAffiche()).replace(COPIE_SECURITE, '')} 2`.slice(0, NOM_MAX), oui: '📄 Enregistrer' });
       if (nom === null) return;
-      if (P.enregistrerSous(nom)) dessiner();
+      if (await P.enregistrerSous(nom)) await dessiner();
     } else if (quoi === 'ouvrir') {
       if (p.id === P.idCourant) { fermer(); return; }
       await P.avantDeChanger();
-      if (P.ouvrirProjet(p.id)) fermer();
+      if (await P.ouvrirProjet(p.id)) fermer();
     } else if (quoi === 'renommer') {
       const nom = await demander({ texte: `Nouveau nom pour « ${esc(p.nom)} » :`, champ: p.nom, oui: '✏️ Renommer' });
       if (nom === null) return;
-      P.renommer(p.id, nom); dessiner();
+      await P.renommer(p.id, nom); await dessiner();
     } else if (quoi === 'dupliquer') {
-      P.dupliquer(p.id); dessiner();
+      await P.dupliquer(p.id); await dessiner();
     } else if (quoi === 'verrouiller') {
-      P.verrouiller(p.id, true); dessiner();
+      await P.verrouiller(p.id, true); await dessiner();
     } else if (quoi === 'deverrouiller') {
       const oui = await demander({ texte: `Déverrouiller « ${esc(p.nom)} » ? Ensuite, il pourra changer ou être jeté.`, oui: '🔓 Déverrouiller' });
       if (!oui) return;
-      P.verrouiller(p.id, false); dessiner();
+      await P.verrouiller(p.id, false); await dessiner();
     } else if (quoi === 'supprimer') {
       const oui = await demander({ texte: `Jeter le projet « ${esc(p.nom)} » ? On ne pourra pas le retrouver.`, oui: '🗑 Oui, le jeter', non: 'Non, le garder', danger: true });
       if (!oui) return;
       if (p.id === P.idCourant) await P.avantDeChanger();
-      P.supprimer(p.id); dessiner();
+      await P.supprimer(p.id); await dessiner();
     }
   }
 
@@ -442,28 +444,29 @@ function ouvrirGalerie(P) {
         b('projet-supprimer', '🗑 Jeter', p.verrou ? 'Déverrouille-le d\'abord' : 'Jeter ce projet', () => geste('supprimer', p), { disabled: p.verrou })));
   }
 
-  function dessiner() {
-    const c = P.courant();
+  async function dessiner() {
+    const c = await P.courant();
     zoneCourant.innerHTML = c
       ? `Tu travailles sur <b>« ${esc(c.nom)} »</b>. Il s'enregistre tout seul.`
-      : `Tu regardes <b>${esc(P.nomAffiche())}</b> : ce n'est pas encore un projet. Dès que tu le changes (ou avec <b>💾 Enregistrer</b>), il devient un nouveau projet. Tes autres projets ne bougent pas.`;
-    const liste = P.liste();
+      : `Tu regardes <b>${esc(await P.nomAffiche())}</b> : ce n'est pas encore un projet. Dès que tu le changes (ou avec <b>💾 Enregistrer</b>), il devient un nouveau projet. Tes autres projets ne bougent pas.`;
+    const liste = await P.liste();
     cartes.replaceChildren(...(liste.length ? liste.map(carte) : [el('p', { class: 'projets-vide' }, 'Pas encore de projet ici.')]));
     // Les petits dessins, un par un, sans bloquer la fenêtre
     clearTimeout(suiteVignettes);
     const reste = liste.slice();
-    const suivante = () => {
+    const suivante = async () => {
       const p = reste.shift();
       if (!p || !fenetre.isConnected) return;
       const v = cartes.querySelector(`.projet-carte[data-id="${p.id}"] .projet-vignette`);
-      const svg = P.vignetteDe(p);
+      const svg = await P.vignetteDe(p);
       if (v && svg) v.innerHTML = svg;
       else if (v && !v.firstChild) v.append(el('span', { class: 'projet-icone' }, P.icone));
       suiteVignettes = setTimeout(suivante, 0);
     };
     suiteVignettes = setTimeout(suivante, 30);
   }
-  dessiner();
+  if (P.entete) boite.insertBefore(P.entete(), cartes);
+  ouverte.pret = dessiner();
   document.body.append(fenetre);
   btnFermer.focus();
   return ouverte;
