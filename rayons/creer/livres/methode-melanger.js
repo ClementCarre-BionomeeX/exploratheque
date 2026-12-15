@@ -138,6 +138,8 @@ const rubrique = (id, extra) => ({ entree(app) { app.aller(id); }, ...extra });
 export default preparer({
   titre: 'Mélanger les méthodes : mon carnet d\'écrivain',
   sousTitre: 'ta façon à toi d\'écrire, et tout ce que tu inventes au même endroit',
+  // 💾 Mes projets (commun/projets.js) : un projet = tout un carnet d'écrivain (recette, idées, personnages…)
+  projets: { atelier: 'creer-carnet', titre: '📔 Mon carnet d\'écrivain', icone: '📔', brutes: [K.CLE_CARNET] },
   monter,
   pages: [
     rubrique('recette', {
@@ -160,7 +162,7 @@ export default preparer({
         <p>À droite, touche les ingrédients pour composer <b>ta</b> recette, dans l'ordre où tu aimerais les utiliser. Tu peux aussi écrire une étape à toi (« je dessine d'abord le héros », « j'écris dans le jardin »…).</p>
         <button class="montre" data-action="exemple">Montre-moi une recette d'exemple</button>
         <p>Essaie une recette pour ta prochaine histoire. Ensuite, garde ce qui a marché, change le reste. C'est comme ça qu'on trouve <b>sa</b> méthode : en essayant.</p>`,
-      actions: { exemple(app) { app.n = (app.n ?? -1) + 1; app.recetteExemple(app.n); } },
+      actions: { exemple(app, livre) { app.n = (app.n ?? -1) + 1; if (livre.projets) livre.projets.exemple('Une recette d\'exemple'); app.recetteExemple(app.n); } },
     }),
     rubrique('idees', {
       chapitre: 'Mon carnet',
