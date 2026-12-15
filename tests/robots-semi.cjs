@@ -79,6 +79,24 @@ async function gestes(p, id) {
     await p.click('.appli [data-lumiere]'); await p.waitForTimeout(300);
     if (!(await p.evaluate(() => window.livre.app.jonction.etat.lumiere && /autre sens/.test(document.querySelector('.appli svg.jonction-puce').textContent)))) e.push('photodiode : la lumière ne fait pas de courant');
   }
+  if (id === 'transistor') {
+    const ouvrir = async (uA) => { await p.locator('.appli input[type=range]').first().fill(String(uA)); await p.waitForTimeout(80); return p.evaluate(() => ({ ...window.livre.app.npn.etat, A: null })); };
+    await aller(1);
+    await p.click('.boite-pari-sci button[data-pari="non"]');
+    if (!(await signale('pari'))) e.push('transistor : le pari ne s\'affiche pas');
+    if (await p.evaluate(() => window.livre.app.npn.etat.Ic) !== 0) e.push('transistor robinet fermé : du courant passe');
+    await aller(2);
+    let t = await ouvrir(50);
+    if (Math.abs(t.Ic - 0.005) > 1e-9) e.push(`transistor 50 µA : Ic = ${t.Ic} (attendu 5 mA = 100 × 50 µA)`);
+    t = await ouvrir(150);
+    if (!(t.Ic > 0.011 && t.Ic < 0.0115)) e.push(`transistor grand ouvert : Ic = ${t.Ic} (attendu le plafond, environ 11,4 mA)`);
+    await aller(5);
+    t = await ouvrir(150);
+    if (t.Ic !== 0) e.push(`base trop épaisse : Ic = ${t.Ic} (attendu 0)`);
+    await aller(6);
+    await p.click('.appli [data-grille]');
+    if (!(await p.evaluate(() => window.livre.app.mosfet.etat.grille))) e.push('MOSFET : la grille ne s\'allume pas');
+  }
   return e;
 }
 

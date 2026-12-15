@@ -18,7 +18,7 @@ export default {
       { id: 'semi-conducteurs', titre: 'Conducteurs, isolants… et entre les deux', couleur: '#3a6a8a', icone: '🔬' },
       { id: 'dopage', titre: 'Le dopage : N et P', couleur: '#33607e' },
       { id: 'jonction-pn', titre: 'La jonction PN : la diode', couleur: '#2d5672' },
-      { id: 'transistor', titre: 'Le transistor, un robinet à électrons', couleur: '#284d66', bientot: true },
+      { id: 'transistor', titre: 'Le transistor, un robinet à électrons', couleur: '#284d66' },
       { id: 'atelier-puce', titre: 'Construis tes composants', couleur: '#22445a', gros: true, icone: '🧱', bientot: true },
       { id: 'fabriquer-puce', titre: 'Comment on fabrique une puce', couleur: '#1d3b4e', bientot: true },
     ] },

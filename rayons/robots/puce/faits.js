@@ -70,6 +70,7 @@ export const F = {
   mosfetCommun: { v: null, src: MOS, cite: 'The MOSFET is by far the most common transistor in digital circuits, as billions may be included in a memory chip or microprocessor.' },
   mosfetGrille: { v: null, src: MOS, cite: 'It has an insulated gate, the voltage of which determines the conductivity of the device.' },
   mosfetIsolant: { v: null, src: MOS, cite: 'The gate is separated from the channel by a thin insulating layer, traditionally of silicon dioxide and later of silicon oxynitride.' },
+  cmos: { v: null, src: MOS, cite: 'complementary pairs of MOS transistors can be used to make switching circuits with very low power consumption, in the form of CMOS logic.' },
   mosfetCanal: { v: null, src: MOS, cite: 'When a voltage is applied between the gate and the source, the electric field generated penetrates through the oxide and creates an inversion layer or channel at the semiconductor-insulator interface.' },
   transistorsM3: { v: [2025, 184, 3], src: TC, cite: 'The highest transistor count in a consumer microprocessor as of March 2025 is 184 billion transistors, in Apple\'s ARM-based dual-die M3 Ultra SoC, which is fabricated using TSMC\'s 3 nm semiconductor manufacturing process.' },
   transistorsRecord: { v: [2026, 336], src: TC, cite: 'As of 2026, the GPU with the highest transistor count is Nvidia\'s Rubin accelerator, built on TSMC\'s custom N3P process node and totaling 336 billion MOSFETs.' },

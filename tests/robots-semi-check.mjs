@@ -141,6 +141,15 @@ vrai('le silicium ne fait pas de lumière (gap indirect, sourcé), les deux autr
   proche('zone vide : ∝ racine de (V_barrière − V) (à l\'envers sous 2,25 V : 2 fois plus large qu\'à 0 si V_barrière = 0,75)', J.largeurZone(-2.25, 0.65), 2 * J.largeurZone(0, 0.65), 1e-9);
 }
 
+{
+  const T = await imp('rayons/robots/livres/transistor.js');
+  egal('compter 184 milliards à un par seconde : 5 831 ans', T.ANNEES_COMPTER, Math.round(184e9 / (365.25 * 86400)));
+  egal('… et c\'est bien 5 831', T.ANNEES_COMPTER, 5831);
+  const { F: Fc } = await imp('rayons/robots/circuits/faits.js');
+  egal('la pile du transistor = la pile plate sourcée (4,5 V)', K.PILE_TRANSISTOR, Fc.pilePlate.v);
+  proche('plafond du transistor du livre ≈ 11 mA (arrondi affiché)', T.PLAFOND * 1000, 11.36, 0.01);
+}
+
 // ---------- 4. Les défis de l'atelier ----------
 {
   const etat = (cases, materiau, essais = {}, base = {}) => ({ A: K.analyser(barre(cases), materiau), essais, base });
@@ -174,6 +183,11 @@ const EXPLIQUES = {
     22: '5 × 10^22 atomes par cm³ (sourcé : 5×1022, l\'exposant a perdu sa mise en forme)', 500000: 'calculé : 5 × 10^22 ÷ 100 millions = 5 × 10^14 = 500 000 milliards (vérifié plus haut)',
     3: 'le bore (colonne 13) a 3 électrons dehors : couches(5) = 2, 3', 13: 'colonne du bore et du gallium (tableau)', 15: 'colonne du phosphore et de l\'arsenic (tableau)', 4: '4 électrons dehors, 4 liaisons ; (3 + 5) ÷ 2 = 4',
     2: 'couches du bore (2, 3) ; « deux fois » ≈ 1 000 ÷ 450', 8: 'couches du phosphore (2, 8, 5)',
+  },
+  transistor: {
+    4.5: 'pile plate de 4,5 V (sourcée dans la planche ⚡ : circuits/faits.js pilePlate, vérifié ci-dessous)', 1: '1 électron sur 100 sort par la base (1 / β)', 50: 'un réglage du robinet choisi pour l\'exemple',
+    5: 'calculé : 100 × 50 µA = 5 mA (vérifié plus haut)', 11: 'calculé : le plafond (4,5 − 0,2 − 1,8) ÷ 220 ≈ 11 mA (vérifié plus haut)', 220: 'R_CHARGE = 220 Ω, réglage du modèle annoncé comme tel',
+    5831: 'calculé : 184 milliards de secondes ÷ (365,25 × 24 × 3 600) ≈ 5 831 ans (vérifié ci-dessous)',
   },
   'jonction-pn': {
     1.8: 'seuil de la LED rouge du labo (circuits/pieces.js), vérifié dans la fourchette sourcée plus haut', 3: 'seuil de la LED bleue du labo (circuits/pieces.js), vérifié dans la fourchette sourcée',

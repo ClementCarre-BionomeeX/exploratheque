@@ -17,7 +17,7 @@ function banc(app, livre, titre, { robinet = true, transistor = TRANSISTOR_LIVRE
   app.vider(); app.titre(titre);
   const info = phrase('');
   const T = creerNPN(app.corps, { transistor, quand: (ev, d) => {
-    info.innerHTML = `Courant de base : <b>${micro(d.Ib)}</b> → courant du collecteur : <b>${milli(d.Ic)}</b>${d.Ib > 0 && d.Ic > 0 ? ` (${nombre(d.Ic / d.Ib, 0)} fois plus)` : ''}. ${d.allume ? '💡 La LED est allumée.' : 'La LED est éteinte.'}`;
+    info.innerHTML = `Courant de base : <b>${micro(d.Ib)}</b> → courant du collecteur : <b>${milli(d.Ic)}</b>${d.Ib > 0 && d.Ic > 0 ? (d.Ic < PLAFOND - 1e-9 ? ` (${nombre(d.Ic / d.Ib, 0)} fois plus)` : ' (le maximum : le robinet est grand ouvert, c\'est la pile et la LED qui limitent)') : ''}. ${d.allume ? '💡 La LED est allumée.' : 'La LED est éteinte.'}`;
     if (d.Ib === 0) livre.signaler('ferme'); else if (d.allume) livre.signaler('ouvert', d);
     if (app.graphe) app.graphe.point(d.Ib, d.Ic);
   } });
@@ -132,7 +132,7 @@ export default {
       texte: `<p>Dans les puces des ordinateurs, on utilise surtout un autre transistor : le <b>MOSFET</b> ${src('mosfetCommun')}.</p>
 <p>Deux zones N dans du silicium P. Au-dessus, une <b>grille</b> en métal, séparée du silicium par une couche <b>isolante</b> très fine ${src('mosfetIsolant')}.</p>
 <p>Quand on met une tension sur la grille, elle attire des électrons juste sous l'isolant : un <b>canal</b> N apparaît et relie les deux zones N ${src('mosfetCanal')}. Le courant passe !</p>
-<p>Ici, le robinet n'est pas un courant mais une <b>tension</b> ${src('mosfetGrille')} : la grille étant isolée, il n'y entre (presque) pas de courant. C'est pour ça qu'on peut en mettre des milliards sans que la puce chauffe trop.</p>
+<p>Ici, le robinet n'est pas un courant mais une <b>tension</b> ${src('mosfetGrille')} : la grille étant isolée, il n'y entre (presque) pas de courant. Et en les associant par paires, on fabrique des circuits qui consomment très peu d'énergie ${src('cmos')} : une des raisons pour lesquelles on peut en mettre autant sur une puce.</p>
 <button class="montre" data-action="grille">Montre-moi</button>`,
       entree(app, livre) {
         app.vider(); app.titre('Un MOSFET à canal N');

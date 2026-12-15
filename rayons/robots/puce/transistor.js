@@ -6,7 +6,7 @@
 // Les électrons dessinés sont des « paquets » : leur nombre suit le courant, ils ne sont pas comptés un par un.
 import { el, hasardGraine } from '../../../commun/outils.js';
 import { s } from '../../science/modeles/dessins.js';
-import { analyser, courantCollecteur, BETA } from './composant.js';
+import { analyser, courantCollecteur, BETA, R_CHARGE } from './composant.js';
 
 export const TRANSISTOR_LIVRE = analyser('nnnnpnnnnn'.split(''));
 export const IB_MAX = 150e-6; // le robinet va jusqu'à 150 µA
@@ -36,7 +36,9 @@ export function creerNPN(parent, { quand = () => {}, transistor = TRANSISTOR_LIV
     s('rect', { x: 440, y: 230, width: 40, height: 50, rx: 4, fill: '#f2c40f', stroke: '#5a4a00', 'stroke-width': 2 }),
     s('text', { x: 460, y: 260, 'text-anchor': 'middle', class: 'etiquette', texte: '4,5 V' }),
     s('text', { x: 486, y: 236, class: 'borne-puce plus', texte: '+' }), led,
-    s('text', { x: 460, y: 196, 'text-anchor': 'middle', class: 'etiquette', texte: 'LED' }));
+    s('text', { x: 460, y: 196, 'text-anchor': 'middle', class: 'etiquette', texte: 'LED' }),
+    s('rect', { x: 451, y: 56, width: 18, height: 44, fill: '#e8d3a8', stroke: '#a88a5a', 'stroke-width': 2 }),
+    s('text', { x: 444, y: 84, 'text-anchor': 'end', class: 'etiquette', style: 'font-size:13px', texte: `${R_CHARGE} Ω` }));
   // la base : un fil vers la gauche et le robinet
   const robinet = s('g', { transform: 'translate(70 173)' });
   const poignee = s('rect', { x: -6, y: -34, width: 12, height: 34, rx: 4, fill: '#d0312d' });
@@ -95,8 +97,10 @@ export function creerMOSFET(parent, { quand = () => {} } = {}) {
   const grille = s('rect', { x: 180, y: 70, width: 160, height: 38, fill: '#999', stroke: '#444', 'stroke-width': 2 });
   const texteGrille = s('text', { x: 260, y: 95, 'text-anchor': 'middle', class: 'etiquette', texte: 'grille' });
   const canal = s('rect', { x: 186, y: 122, width: 148, height: 14, fill: '#ffcf33', opacity: 0 });
-  const led = s('circle', { cx: 260, cy: 26, r: 14, fill: '#5a1a18', stroke: '#333', 'stroke-width': 2 });
-  g.append(s('path', { d: 'M130,120 V26 H246 M274,26 H390 V120', class: 'fil' }), led, grille, texteGrille, canal);
+  const led = s('circle', { cx: 210, cy: 26, r: 14, fill: '#5a1a18', stroke: '#333', 'stroke-width': 2 });
+  g.append(s('path', { d: 'M130,120 V26 H196 M224,26 H290 M330,26 H390 V120', class: 'fil' }), led, grille, texteGrille, canal,
+    s('rect', { x: 290, y: 12, width: 40, height: 28, rx: 4, fill: '#f2c40f', stroke: '#5a4a00', 'stroke-width': 2 }), s('text', { x: 310, y: 31, 'text-anchor': 'middle', class: 'etiquette', style: 'font-size:12px', texte: 'pile' }),
+    s('text', { x: 210, y: 58, 'text-anchor': 'middle', class: 'etiquette', style: 'font-size:12px', texte: 'LED' }));
   const gE = s('g');
   S.append(g, gE);
   const points = [];
@@ -105,6 +109,7 @@ export function creerMOSFET(parent, { quand = () => {} } = {}) {
     for (let k = points.length - 1; k >= 0; k--) { const p = points[k]; p.x += 5; p.n.setAttribute('cx', p.x); p.n.setAttribute('cy', p.y); if (p.x > 332) { p.n.remove(); points.splice(k, 1); } }
   });
   function maj() {
+    if (!etat.grille) { for (const p of points) p.n.remove(); points.length = 0; }
     canal.setAttribute('opacity', etat.grille ? 0.9 : 0);
     grille.setAttribute('fill', etat.grille ? '#d0312d' : '#999');
     texteGrille.textContent = etat.grille ? 'grille : + (tension)' : 'grille : rien';

@@ -10,11 +10,11 @@ const virg = (x, d = 1) => nombre(x, d);
  * courbeIV({ Vmin, Vmax, Imax (mA), courant: (V) → ampères, aide, titreX, titreY })
  * Renvoie { boite, point(V) (place le point « tu es ici »), retracer(courant) }.
  */
-export function courbeIV({ Vmin = -4.5, Vmax = 4.5, Imin = 0, Imax = 30, courant, aide, titreX = 'tension de la pile (volts) ; à gauche de 0 : pile retournée', titreY = 'courant (milliampères)', formatI = (i) => virg(i, 0) }) {
-  const G = graphe({ largeur: 560, hauteur: 300, x: { min: Vmin, max: Vmax, titre: titreX, format: (v) => virg(v, 1) }, y: { min: Imin, max: Imax, titre: titreY, format: formatI }, aide });
+export function courbeIV({ Vmin = -4.5, Vmax = 4.5, Imin = 0, Imax = 30, courant, aide, titreX = 'tension de la pile (volts) ; à gauche de 0 : pile retournée', titreY = 'courant (milliampères)', formatI = (i) => virg(i, 0), formatX = (v) => virg(v, 1), pasX = 0.1, lire = null }) {
+  const G = graphe({ largeur: 560, hauteur: 300, x: { min: Vmin, max: Vmax, titre: titreX, format: formatX }, y: { min: Imin, max: Imax, titre: titreY, format: formatI }, aide });
   const trace = s('path', { fill: 'none', stroke: '#2f6db5', 'stroke-width': 3.5, 'stroke-linejoin': 'round' });
   const point = s('circle', { r: 8, fill: '#d0312d', stroke: '#fff', 'stroke-width': 2.5 });
-  const zero = s('line', { x1: G.X(0), x2: G.X(0), y1: G.Y(Imin), y2: G.Y(Imax), stroke: '#999', 'stroke-dasharray': '4 4' });
+  const zero = s('line', { x1: G.X(0), x2: G.X(0), y1: G.Y(Imin), y2: G.Y(Imax), stroke: '#999', 'stroke-dasharray': '4 4', display: Vmin < 0 ? null : 'none' });
   G.couche.append(zero, trace, point);
   let f = courant;
   const borne = (i) => Math.max(Imin, Math.min(Imax, i));
@@ -25,6 +25,7 @@ export function courbeIV({ Vmin = -4.5, Vmax = 4.5, Imin = 0, Imax = 30, courant
     trace.setAttribute('d', `M${pts.join(' L')}`);
   }
   function phrase(V) {
+    if (lire) return lire(V, f(V) * 1000);
     const mA = f(V) * 1000;
     const lu = Math.abs(mA) < 0.001 ? 'presque rien ne passe (moins d\'un millième de milliampère)' : `il passe ${virg(Math.abs(mA), Math.abs(mA) < 1 ? 2 : 1)} milliampères${mA < 0 ? ' dans l\'autre sens' : ''}`;
     return `Avec ${virg(Math.abs(V), 1)} V${V < 0 ? ' à l\'envers' : ''}, ${lu}${mA > Imax ? ' (plus haut que le graphique)' : ''}.`;
@@ -36,7 +37,7 @@ export function courbeIV({ Vmin = -4.5, Vmax = 4.5, Imin = 0, Imax = 30, courant
     const q = p.matrixTransform(G.S.getScreenCTM().inverse());
     let a = Vmin, b = Vmax;
     for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (G.X(m) < q.x) a = m; else b = m; }
-    const V = Math.round(a * 10) / 10;
+    const V = Math.round(a / pasX) * pasX;
     if (V < Vmin || V > Vmax) return;
     G.lire(`👆 ${phrase(V)}`);
   });
