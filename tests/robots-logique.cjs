@@ -404,8 +404,8 @@ async function gestes(p, id, doigt) {
     ]);
     // la boîte BUS de l'enfant marche dans la page d'essai
     await aller(3);
-    await clic('.appli [data-piece="e-PA"]');
-    await clic('.appli [data-piece="e-PB"]');
+    await toucherPiece('e-PA');
+    await toucherPiece('e-PB');
     if (await p.evaluate(() => window.livre.app.plan.sim.lampe('s-CONFLIT')) !== 1) e.push('essai du bus : PA et PB levés, CONFLIT ne s\'allume pas');
   }
   if (id === 'memoire-vive') {
