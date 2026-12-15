@@ -31,6 +31,7 @@ import { el } from './outils.js';
 import { progressionLivre, majLivre } from './progression.js';
 import './zoom-image.js';
 import { demarrer as demarrerSynchro } from './synchro.js';
+import { brancherProjets, boutonProjets } from './projets.js';
 
 // Dossier de la famille : seulement si un parent a branché l'appareil (sinon aucun appel réseau)
 if (window.Profils) demarrerSynchro();
@@ -102,6 +103,19 @@ class Livre {
     this.zoneTexte.addEventListener('click', (e) => this.clicTexte(e));
     document.addEventListener('keydown', (e) => this.clavier(e));
 
+    // « 💾 Mes projets » (commun/projets.js) : les clés de l'atelier vont dans le projet courant, avant que l'appli les lise
+    if (d.projets && window.Profils) {
+      const cfg = typeof d.projets === 'function' ? d.projets(this) : d.projets;
+      if (cfg) {
+        this.projets = brancherProjets(this, cfg, {
+          lireOrig: (cle, defaut) => { const x = progressionLivre(this.cle).donnees; return cle in x ? x[cle] : defaut; },
+          garderOrig: (cle, valeur) => majLivre(this.cle, (a) => ({ donnees: { ...a.donnees, [cle]: valeur } })),
+          toutesCles: () => Object.keys(progressionLivre(this.cle).donnees),
+        });
+        this.boutonProjets = boutonProjets(this, () => this.projets);
+        this.projets.abonner(() => this.boutonProjets.maj());
+      }
+    }
     this.app = d.monter ? await d.monter(this.zoneAppli, this) : null;
     if (!this.pages.length) this.gauche.classList.add('cache');
 
@@ -174,6 +188,7 @@ class Livre {
       const nom = b.dataset.action;
       const p = this.pages[this.page];
       const f = (p.actions && p.actions[nom]) || (this.def.actions && this.def.actions[nom]);
+      this.dernierMontre = b.textContent; // le nom d'un exemple (commun/projets.js)
       if (f) {
         f(this.app, this, b.dataset);
         if (this.double.classList.contains('texte-replie') === false && window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches) {

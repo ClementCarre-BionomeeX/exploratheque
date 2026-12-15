@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// « 💾 Mes projets », phase 2 : le même test pour chaque atelier branché par ses clés (commun/projets.js, brancherProjets).
+// Utilisé par tests/projets.cjs. Pour chaque atelier :
+//  1. on fabrique un vrai travail dans un appareil jetable (fabriquer), puis on le met dans un appareil neuf comme AVANT
+//     les projets (clés du livre dans exploratheque.progression.v1, clés brutes du joueur) ;
+//  2. migration : « Mon projet » + « Mon projet — copie de sécurité » 🔒 identiques au travail d'avant ; l'atelier le montre ;
+//     les anciennes clés ne bougent pas ; une seule fois ;
+//  3. un Montre-moi (exemple) ne change aucun projet ; un geste de l'enfant (changer) va dans le projet courant ;
+//  4. Nouveau, Ouvrir (rechargement), Renommer, Dupliquer, Jeter (confirmation), projet verrouillé ouvert en copie ;
+//  5. rechargement ; deux joueurs ; 1280×800, 1024×768 au doigt, 800×1200 (galerie dans l'écran, boutons ≥ 44 px).
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((c) => [c, x[c]])) : x));
+const egal = (a, b) => canon(a) === canon(b);
+
+/** Les ateliers. livre : chemin du livre ; cle : nom de l'atelier dans exploratheque.projets.<cle>.
+ *  fabriquer(p) : dans un appareil jetable, met un vrai travail dans l'atelier (par l'appli) ;
+ *  montre(p) → ce que l'atelier affiche (texte), pour vérifier qu'il montre bien le projet ;
+ *  changer(p) : un vrai geste de l'enfant qui change le travail ; exemple(p) : un Montre-moi qui met un exemple. */
+const ATELIERS = [
+  {
+    id: 'des', livre: 'probabilites/atelier-blocs', cle: 'probabilites-des',
+    pret: () => window.livre && window.livre.app && window.livre.app.ws && document.querySelector('.atelier-ligne') && document.querySelector('.atelier-ligne').textContent.length > 0,
+    fabriquer: async (p) => {
+      await p.evaluate(async () => {
+        const i = window.livre.pages.findIndex((x) => typeof x.texte === 'string' && x.texte.includes('data-prog="quatreD6"'));
+        window.livre.allerA(i);
+      });
+      await p.click('.texte button[data-prog="quatreD6"]');
+      await p.waitForTimeout(300);
+    },
+    montre: (p) => p.textContent('.atelier-ligne'),
+    changer: async (p) => {
+      // un vrai geste : on touche l'espace des blocs, puis un nombre change (par Blockly)
+      await p.click('.atelier-espace', { position: { x: 5, y: 5 } });
+      await p.evaluate(() => {
+        // le premier champ nombre (le nombre de dés) : un de plus
+        for (const b of window.livre.app.ws.getAllBlocks(true)) for (const i of b.inputList) for (const f of i.fieldRow) {
+          if (f.name && /^\d+$/.test(String(f.getValue()))) { f.setValue(String(Number(f.getValue()) + 1)); return; }
+        }
+      });
+      await p.waitForTimeout(400);
+    },
+    exemple: async (p) => {
+      await p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => typeof x.texte === 'string' && x.texte.includes('data-prog="six"'))));
+      await p.click('.texte button[data-prog="six"]');
+      await p.waitForTimeout(300);
+    },
+  },
+];
+
+async function testerAtelier(b, A, { base, dossier, nouvellePage }) {
+  let echecs = 0, oks = 0;
+  const ok = (cond, msg) => { if (cond) oks++; else echecs++; console.log(`${cond ? '  ✔' : '  ✘'} [${A.id}] ${msg}`); };
+  const adresse = `${base}/livre.html?l=${A.livre}`;
+  const CLE = `exploratheque.projets.${A.cle}`;
+  const ouvrir = async (p, extra = '') => {
+    await p.goto(`${adresse}${extra}`, { waitUntil: 'networkidle' });
+    await p.waitForFunction(A.pret, null, { timeout: 30000 });
+    await p.waitForTimeout(250);
+  };
+  const etat = (p) => p.evaluate((k) => JSON.parse(localStorage.getItem(k)), CLE);
+  const projets = async (p) => Object.values(((await etat(p)) || { projets: {} }).projets);
+  const parNom = async (p, nom) => (await projets(p)).find((x) => x.nom === nom);
+  const nomBouton = (p) => p.textContent('.projets-bouton-nom');
+  const galerie = async (p) => { await p.click('.projets-bouton'); await p.waitForSelector('.projets-fenetre'); };
+  const carte = (p, nom) => p.locator('.projet-carte').filter({ has: p.locator('.projet-nom', { hasText: new RegExp(`^(🔒 )?${nom.replace(/[()]/g, '\\$&')}$`) }) });
+  const rechargee = async (p, f) => { await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle' }), f()]); await p.waitForFunction(A.pret, null, { timeout: 30000 }); await p.waitForTimeout(250); };
+  const anciennes = (p) => p.evaluate(([livre, brutes]) => ({
+    livre: (JSON.parse(localStorage.getItem('exploratheque.progression.v1') || '{}')[livre] || {}).donnees || {},
+    brut: Object.fromEntries(brutes.map((k) => [k, localStorage.getItem(k)]).filter(([, v]) => v !== null)),
+  }), [A.livre, A.brutes || []]);
+
+  console.log(`Atelier ${A.id} (${A.livre})`);
+  // ---- 1. Un vrai travail, fabriqué par l'appli dans un appareil jetable
+  let travail, vu;
+  {
+    const c = await b.newContext({ viewport: { width: 1280, height: 800 } });
+    const p = await nouvellePage(c);
+    await ouvrir(p);
+    await A.fabriquer(p);
+    travail = await p.evaluate(() => window.livre.projets.travail());
+    vu = await A.montre(p);
+    await c.close();
+  }
+  ok(Object.keys(travail.livre).length + Object.keys(travail.brut).length > 0, `un travail fabriqué (${Object.keys(travail.livre).concat(Object.keys(travail.brut)).join(', ')})`);
+
+  // ---- 2. Appareil d'avant les projets, puis la nouvelle page
+  const c = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const p = await nouvellePage(c);
+  await p.goto(`${base}/livre.html?l=labyrinthes/main-sur-le-mur`, { waitUntil: 'networkidle' });
+  await p.evaluate(([livre, t]) => {
+    const prog = JSON.parse(localStorage.getItem('exploratheque.progression.v1') || '{}');
+    prog[livre] = { pagesVues: [0, 1], dernierePage: 1, termine: false, reussites: {}, donnees: { ...((prog[livre] || {}).donnees || {}), ...t.livre } };
+    localStorage.setItem('exploratheque.progression.v1', JSON.stringify(prog));
+    for (const [k, v] of Object.entries(t.brut)) localStorage.setItem(k, v);
+  }, [A.livre, travail]);
+  const avant = await anciennes(p);
+  const joueurA = await p.evaluate(() => Profils.actif().id);
+  await ouvrir(p);
+  let l = await projets(p);
+  const mon = l.find((x) => x.nom === 'Mon projet'), secu = l.find((x) => x.nom === 'Mon projet — copie de sécurité');
+  const attendu = { livre: Object.fromEntries(Object.entries(avant.livre).filter(([k]) => k in travail.livre)), brut: avant.brut };
+  ok(l.length === 2 && mon && secu, `migration : deux projets (${l.map((x) => x.nom).join(' | ')})`);
+  ok(mon && egal(mon.donnees, attendu) && secu && egal(secu.donnees, attendu), 'les deux sont identiques au travail d\'avant');
+  ok(secu && secu.verrou && !mon.verrou && (await etat(p)).courant === mon.id, 'la copie de sécurité est verrouillée ; « Mon projet » est ouvert');
+  ok((await A.montre(p)) === vu, `l'atelier montre le travail d'avant (${String(vu).slice(0, 60)})`);
+  ok(await p.evaluate(() => { const r = document.querySelector('.barre-livre .retour'); return !!(r && r.nextElementSibling && r.nextElementSibling.classList.contains('projets-bouton')); }), 'bouton 💾 juste après « 📚 Bibliothèque »');
+  await p.waitForTimeout(700);
+  ok(egal((await parNom(p, 'Mon projet')).donnees, attendu), 'ouvrir l\'atelier n\'a rien changé dans « Mon projet »');
+  ok(egal(await anciennes(p), avant) || A.miroir, 'les anciennes clés n\'ont pas bougé');
+  await ouvrir(p);
+  ok((await projets(p)).length === 2, 'recharger ne refait pas la migration');
+
+  // ---- 3. Exemple puis geste
+  if (A.exemple) {
+    await A.exemple(p);
+    await p.waitForTimeout(600);
+    ok((await projets(p)).length === 2 && egal((await parNom(p, 'Mon projet')).donnees, attendu), 'Montre-moi : aucun projet changé ni créé');
+    ok(/^Exemple/.test(await nomBouton(p)), `le bouton dit l'exemple (${await nomBouton(p)})`);
+    await ouvrir(p);
+    ok((await nomBouton(p)) === 'Mon projet' && (await A.montre(p)) === vu, 'recharger : de retour dans « Mon projet », tel quel');
+  }
+  await A.changer(p);
+  await p.waitForTimeout(700);
+  const change = await parNom(p, 'Mon projet');
+  ok(!egal(change.donnees, attendu), 'un geste de l\'enfant va dans « Mon projet »');
+  ok(egal((await parNom(p, 'Mon projet — copie de sécurité')).donnees, attendu), 'la copie de sécurité ne bouge pas');
+  const vuChange = await A.montre(p);
+
+  // ---- 4. Galerie
+  await galerie(p);
+  await p.click('.projets-nouveau');
+  await p.fill('.projets-champ', 'Tout neuf');
+  await rechargee(p, () => p.click('.projets-oui'));
+  ok((await nomBouton(p)) === 'Tout neuf' && (await projets(p)).length === 3, 'Nouveau : « Tout neuf », la page repart de zéro');
+  ok((await A.montre(p)) !== vuChange || vuChange === vu, `l'atelier est vide de l'autre travail (${String(await A.montre(p)).slice(0, 50)})`);
+  await galerie(p);
+  await rechargee(p, () => carte(p, 'Mon projet').locator('.projet-ouvrir').click());
+  ok((await nomBouton(p)) === 'Mon projet' && (await A.montre(p)) === vuChange, `Ouvrir « Mon projet » : son travail revient (${await A.montre(p)} / ${vuChange})`);
+  await galerie(p);
+  await carte(p, 'Tout neuf').locator('.projet-renommer').click();
+  await p.fill('.projets-champ', 'Essai');
+  await p.press('.projets-champ', 'Enter');
+  await p.waitForTimeout(100);
+  ok(!!(await parNom(p, 'Essai')), 'Renommer');
+  await carte(p, 'Mon projet').locator('.projet-dupliquer').click();
+  ok(egal((await parNom(p, 'Mon projet (copie)')).donnees, change.donnees) || egal((await parNom(p, 'Mon projet (copie)')).donnees, (await parNom(p, 'Mon projet')).donnees), 'Dupliquer : une copie identique');
+  await carte(p, 'Essai').locator('.projet-supprimer').click();
+  await p.click('.projets-non');
+  ok(!!(await parNom(p, 'Essai')), 'Jeter → Non : il reste');
+  await carte(p, 'Essai').locator('.projet-supprimer').click();
+  await p.click('.projets-oui');
+  ok(!(await parNom(p, 'Essai')) && Object.keys((await etat(p)).tombes).length >= 1, 'Jeter → Oui : jeté, avec une tombe');
+  ok(await carte(p, 'Mon projet — copie de sécurité').locator('.projet-supprimer').isDisabled(), 'un projet verrouillé ne se jette pas');
+  const secuAvant = await parNom(p, 'Mon projet — copie de sécurité');
+  await rechargee(p, () => carte(p, 'Mon projet — copie de sécurité').locator('.projet-ouvrir').click());
+  ok(/^Mon projet \(copie\)/.test(await nomBouton(p)) && (await A.montre(p)) === vu, `verrouillé : ouvert en copie (${await nomBouton(p)}), avec le travail d'avant`);
+  await A.changer(p);
+  await p.waitForTimeout(700);
+  ok(egal(await parNom(p, 'Mon projet — copie de sécurité'), secuAvant), 'la copie de sécurité n\'a pas changé d\'un octet');
+  const avantRecharge = await etat(p);
+  await ouvrir(p);
+  ok(egal(await etat(p), avantRecharge), 'recharger : tout est gardé');
+
+  // ---- 5. Deux joueurs
+  await p.evaluate(() => { const j = Profils.creer({ nom: 'Bob' }); Profils.choisir(j.id); });
+  await ouvrir(p);
+  ok((await projets(p)).every((x) => !/Mon projet —/.test(x.nom)) && (await projets(p)).length <= 1, 'Bob : pas les projets d\'Alice');
+  await p.evaluate((id) => Profils.choisir(id), joueurA);
+  await ouvrir(p);
+  ok(egal(await etat(p), avantRecharge), 'Alice : ses projets sont là');
+  await c.close();
+
+  // ---- 6. Tailles
+  for (const [w, h, doigt] of [[1280, 800, false], [1024, 768, true], [800, 1200, false]]) {
+    const cx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: doigt });
+    const q = await nouvellePage(cx);
+    await q.goto(`${base}/livre.html?l=labyrinthes/main-sur-le-mur`, { waitUntil: 'networkidle' });
+    await q.evaluate(([livre, t]) => {
+      localStorage.setItem('exploratheque.progression.v1', JSON.stringify({ [livre]: { donnees: t.livre } }));
+      for (const [k, v] of Object.entries(t.brut)) localStorage.setItem(k, v);
+    }, [A.livre, travail]);
+    await ouvrir(q);
+    const nom = `${w}x${h}`;
+    ok(await q.evaluate(() => { const r = document.querySelector('.projets-bouton').getBoundingClientRect(); return r.width > 40 && r.height >= 44 && r.right <= innerWidth; }), `${nom} : bouton 💾 visible et gros`);
+    if (doigt) await q.tap('.projets-bouton'); else await q.click('.projets-bouton');
+    await q.waitForSelector('.projets-fenetre');
+    await q.waitForTimeout(200);
+    ok(await q.evaluate(() => { const r = document.querySelector('.projets-boite').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 0.5; }), `${nom} : la galerie tient dans l'écran`);
+    ok(await q.evaluate(() => [...document.querySelectorAll('.projets-fenetre button')].every((x) => x.getBoundingClientRect().height >= 44)), `${nom} : boutons ≥ 44 px`);
+    if (dossier) await q.screenshot({ path: `${dossier}/${A.id}-galerie-${nom}.png` });
+    if (doigt) {
+      await rechargee(q, () => q.locator('.projet-carte').filter({ hasText: 'copie de sécurité' }).locator('.projet-ouvrir').tap());
+      ok(/^Mon projet \(copie\)/.test(await q.textContent('.projets-bouton-nom')), `${nom} : au doigt, ouvrir une copie du projet verrouillé`);
+      if (dossier) await q.screenshot({ path: `${dossier}/${A.id}-atelier-${nom}.png` });
+    }
+    await cx.close();
+  }
+  return { echecs, oks };
+}
+
+module.exports = { ATELIERS, testerAtelier, attendre };

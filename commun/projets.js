@@ -92,7 +92,7 @@ const quand = (t) => {
 };
 
 // ---------- Le gestionnaire d'un atelier ----------
-export function creerProjets({ atelier, titre = 'Mes projets', livre = null, lire, ouvrir, vide, vignette = null, sauverMaintenant = null }) {
+export function creerProjets({ atelier, titre = 'Mes projets', livre = null, lire, ouvrir, vide, vignette = null, sauverMaintenant = null, avantDeChanger = null, icone = '💾' }) {
   if (!/^[a-z0-9-]+$/.test(atelier)) throw new Error(`nom d'atelier invalide : ${atelier}`);
   const CLE = PREFIXE + atelier;
   let idCourant = null;
@@ -128,7 +128,9 @@ export function creerProjets({ atelier, titre = 'Mes projets', livre = null, lir
   }
 
   const P = {
-    atelier, titre, cle: CLE,
+    atelier, titre, cle: CLE, icone,
+    /** (galerie) à attendre avant d'ouvrir un autre projet : laisser l'atelier finir d'enregistrer */
+    avantDeChanger: avantDeChanger || (async () => {}),
     get idCourant() { return idCourant; },
     get enAttente() { return attente ? { ...attente } : null; },
     /** Le projet courant (copie), ou null quand on regarde un exemple */
@@ -143,10 +145,11 @@ export function creerProjets({ atelier, titre = 'Mes projets', livre = null, lir
      * « Mon projet » (courant) + « Mon projet — copie de sécurité » 🔒, identiques. L'ancienne clé n'est jamais touchée.
      * Plus tard, si l'ancienne clé a changé (une page d'avant restée en cache), le programme est retrouvé dans un nouveau projet.
      */
-    migrer(ancien) {
+    migrer(ancien, { retrouver = true } = {}) {
       const existant = lireEtat(CLE);
       const e = existant || etatVide();
       const emp = ancien ? empreinte(json(ancien)) : null;
+      if (existant && e.migre && !retrouver) return 'deja';
       if (existant && e.migre) {
         if (emp && emp !== e.migre.empreinte && !Object.values(e.projets).some((p) => json(p.donnees) === json(ancien))) {
           creer(e, nomLibre(e, 'Programme retrouvé'), ancien);
@@ -387,6 +390,7 @@ function ouvrirGalerie(P) {
     if (quoi === 'nouveau') {
       const nom = await demander({ texte: 'Le nom du nouveau projet :', champ: '', oui: '✨ Créer' });
       if (nom === null) return;
+      await P.avantDeChanger();
       if (P.nouveau(nom)) fermer();
     } else if (quoi === 'enregistrer') {
       const c = P.enregistrerMaintenant();
@@ -397,6 +401,7 @@ function ouvrirGalerie(P) {
       if (P.enregistrerSous(nom)) dessiner();
     } else if (quoi === 'ouvrir') {
       if (p.id === P.idCourant) { fermer(); return; }
+      await P.avantDeChanger();
       if (P.ouvrirProjet(p.id)) fermer();
     } else if (quoi === 'renommer') {
       const nom = await demander({ texte: `Nouveau nom pour « ${esc(p.nom)} » :`, champ: p.nom, oui: '✏️ Renommer' });
@@ -413,6 +418,7 @@ function ouvrirGalerie(P) {
     } else if (quoi === 'supprimer') {
       const oui = await demander({ texte: `Jeter le projet « ${esc(p.nom)} » ? On ne pourra pas le retrouver.`, oui: '🗑 Oui, le jeter', non: 'Non, le garder', danger: true });
       if (!oui) return;
+      if (p.id === P.idCourant) await P.avantDeChanger();
       P.supprimer(p.id); dessiner();
     }
   }
@@ -452,6 +458,7 @@ function ouvrirGalerie(P) {
       const v = cartes.querySelector(`.projet-carte[data-id="${p.id}"] .projet-vignette`);
       const svg = P.vignetteDe(p);
       if (v && svg) v.innerHTML = svg;
+      else if (v && !v.firstChild) v.append(el('span', { class: 'projet-icone' }, P.icone));
       suiteVignettes = setTimeout(suivante, 0);
     };
     suiteVignettes = setTimeout(suivante, 30);
@@ -474,4 +481,111 @@ export function boutonProjets(livre, choisir) {
   if (retour) retour.after(b); else if (barre) barre.prepend(b);
   maj();
   return { el: b, maj };
+}
+
+// ---------- Brancher un atelier « par ses clés » (phase 2 : tous les autres ateliers) ----------
+// Le projet = les valeurs des clés de mémoire du livre (livre.lire / livre.garder) et, au besoin, de clés du localStorage
+// (brutes). L'atelier ne change presque pas : ses lectures et écritures de ces clés vont au TRAVAIL du projet courant.
+// Ouvrir un autre projet recharge la page (l'atelier relit tout, comme au premier jour).
+//   def.projets = { atelier, titre, icone, cles: [..] | RegExp | (cle) => bool, brutes: [..], miroir, utile(ancien), vignette(donnees), recharger }
+//     miroir : les clés brutes continuent d'être écrites aussi à leur ancienne place (d'autres livres les lisent)
+//   livre.projets.exemple(nom)   à appeler juste avant de mettre un exemple dans l'atelier (Montre-moi, adresse…)
+// Règle : un exemple ne devient un projet que si l'enfant touche l'atelier ensuite ; rien n'écrase jamais un autre projet.
+export function brancherProjets(livre, cfg, { lireOrig, garderOrig, toutesCles }) {
+  const estCle = Array.isArray(cfg.cles) ? (k) => cfg.cles.includes(k)
+    : cfg.cles instanceof RegExp ? (k) => cfg.cles.test(k)
+      : typeof cfg.cles === 'function' ? cfg.cles : () => false;
+  const brutes = cfg.brutes || [];
+  const copie = (v) => (v === undefined ? undefined : JSON.parse(json(v)));
+  // L'ancien état (avant les projets)
+  const lireBrut = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const S = Storage.prototype;
+  const ancien = { livre: {}, brut: {} };
+  for (const k of toutesCles()) if (estCle(k)) { const v = lireOrig(k, undefined); if (v !== undefined && v !== null) ancien.livre[k] = v; }
+  for (const k of brutes) { const v = lireBrut(k); if (v !== null) ancien.brut[k] = v; }
+  const vide = () => ({ livre: {}, brut: {} });
+  const aQuelqueChose = Object.keys(ancien.livre).length + Object.keys(ancien.brut).length > 0 && (!cfg.utile || cfg.utile(ancien));
+  let travail = vide();
+  let gel = false;      // on change de projet : plus rien n'est écrit
+  let touche = true;    // l'enfant a touché l'atelier depuis le dernier exemple
+  let depuisExemple = false;
+
+  const P = creerProjets({
+    atelier: cfg.atelier, titre: cfg.titre || 'Mes projets', icone: cfg.icone || '💾', livre,
+    lire: () => copie(travail),
+    vide,
+    vignette: cfg.vignette || null,
+    ouvrir: (d) => { gel = true; travail = d; (cfg.recharger || recharger)(); return true; },
+    avantDeChanger: () => new Promise((ok) => setTimeout(ok, 500)), // les enregistrements différés de l'atelier arrivent encore dans le projet quitté
+  });
+  P.migrer(aQuelqueChose ? ancien : null, { retrouver: !cfg.miroir });
+  const d = P.demarrer();
+  travail = d ? copie(d) : vide();
+  if (!travail.livre) travail.livre = {};
+  if (!travail.brut) travail.brut = {};
+
+  function enregistrer() {
+    if (gel) return;
+    if (!P.courant() && depuisExemple && !touche) return; // un exemple qu'on n'a pas encore changé
+    depuisExemple = false;
+    P.enregistrer(copie(travail));
+  }
+
+  // ----- Les clés du livre
+  livre.lire = (cle, defaut) => (estCle(cle) ? (cle in travail.livre ? copie(travail.livre[cle]) : defaut) : lireOrig(cle, defaut));
+  livre.garder = (cle, valeur) => {
+    if (!estCle(cle)) return garderOrig(cle, valeur);
+    if (gel) return;
+    travail.livre[cle] = copie(valeur);
+    enregistrer();
+  };
+  // ----- Les clés brutes du localStorage (déjà préfixées par joueur par commun/profils.js)
+  if (brutes.length) {
+    const get = S.getItem, set = S.setItem, rem = S.removeItem;
+    const ici = (st, k) => st === window.localStorage && brutes.includes(k);
+    S.getItem = function (k) { return ici(this, k) ? (k in travail.brut ? travail.brut[k] : null) : get.call(this, k); };
+    S.setItem = function (k, v) {
+      if (!ici(this, k)) return set.call(this, k, v);
+      if (cfg.miroir && !gel) set.call(this, k, v);
+      if (gel) return undefined;
+      travail.brut[k] = String(v);
+      enregistrer();
+      return undefined;
+    };
+    S.removeItem = function (k) {
+      if (!ici(this, k)) return rem.call(this, k);
+      if (cfg.miroir && !gel) rem.call(this, k);
+      if (gel) return undefined;
+      delete travail.brut[k];
+      enregistrer();
+      return undefined;
+    };
+    // miroir : l'ancienne place reçoit le projet ouvert (les autres livres le lisent)
+    if (cfg.miroir) for (const k of brutes) { if (k in travail.brut) set.call(localStorage, k, travail.brut[k]); else rem.call(localStorage, k); }
+  }
+  // Un geste de l'enfant dans le livre (pas la barre, pas la navigation, pas la galerie)
+  const geste = (e) => {
+    const t = e.target;
+    if (!t || !t.closest || t.closest('.projets-fenetre, .barre-livre, .nav-pages, .chapitres')) return;
+    if (t.closest('.double-page, .blocklyWidgetDiv, .blocklyDropDownDiv')) touche = true;
+  };
+  for (const ev of ['pointerdown', 'keydown', 'input', 'change']) document.addEventListener(ev, geste, true);
+
+  P.exemple = ((exemple) => (nom, opts) => {
+    const n = nom || (livre.dernierMontre ? livre.dernierMontre.replace(/^\s*(👉\s*)?(Montre-moi|Montre)\s*/i, '').trim() : '') || 'exemple';
+    exemple(n.charAt(0).toUpperCase() + n.slice(1), opts);
+    touche = false; depuisExemple = true;
+  })(P.exemple);
+  P.travail = () => copie(travail);
+  return P;
+}
+
+/** Recharger le livre sur le projet courant (sans les demandes d'exemple de l'adresse) */
+function recharger() {
+  const p = new URLSearchParams(location.search);
+  const garde = new URLSearchParams();
+  for (const k of ['l', 'cle']) if (p.get(k)) garde.set(k, p.get(k));
+  // (même adresse avec un #… : replace() ne recharge pas ; on nettoie l'adresse puis on recharge)
+  history.replaceState(null, '', `${location.pathname}?${garde}${location.hash}`);
+  location.reload();
 }

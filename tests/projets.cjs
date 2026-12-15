@@ -9,13 +9,18 @@
 //     Supprimer (confirmation, tombe), projet verrouillé (ouvert en copie, jamais écrit ; déverrouiller avec confirmation) ;
 //  4. le mode 🐭 Sortir a sa propre galerie ; deux joueurs séparés ; tout est gardé après rechargement ;
 //  5. fusion de la synchronisation (reunirProjets) ; captures 1280×800, 1024×768 tactile, 800×1200 ; aucune erreur console.
+//  6. phase 2 : chaque autre atelier (tests/projets-ateliers.cjs) : migration identique, exemple, gestes, 2 joueurs, tailles.
 // Le serveur peut servir le dépôt ou le dossier PARENT (comme tests/profils.cjs) ; donner l'adresse du dépôt :
-//   node tests/projets.cjs http://127.0.0.1:8847/exploratheque [dossier-captures]
+//   node tests/projets.cjs http://127.0.0.1:8847/exploratheque [dossier-captures] [atelier,atelier…]
 const { chromium } = require('playwright');
 const fs = require('fs');
 
 const base = process.argv[2] || 'http://127.0.0.1:8847/exploratheque';
 const dossier = process.argv[3] || null;
+// 3e argument (facultatif) : les ateliers à tester, séparés par des virgules (labyrinthes, des, …) ; sinon tous
+const seulement = process.argv[4] ? process.argv[4].split(',') : null;
+const choisi = (id) => !seulement || seulement.includes(id);
+const { ATELIERS, testerAtelier } = require('./projets-ateliers.cjs');
 if (dossier) fs.mkdirSync(dossier, { recursive: true });
 const ATELIER = `${base}/livre.html?l=labyrinthes/atelier-blocs`;
 const CLE_FAB = 'exploratheque.projets.labyrinthes-blocs';
@@ -52,6 +57,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   const nomBouton = (p) => p.textContent('.projets-bouton-nom');
 
   try {
+    if (choisi('labyrinthes')) {
     // ======================================================================
     // 1. MIGRATION d'un vrai programme en cours
     // ======================================================================
@@ -330,6 +336,15 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
         ok((await q.textContent('.projets-bouton-nom')) === 'Mon projet (copie)', `${nom} : au doigt, ouvrir une copie du projet verrouillé`);
       }
       await c.close();
+    }
+    }
+    // ======================================================================
+    // Phase 2 : tous les autres ateliers, par le même test (tests/projets-ateliers.cjs)
+    // ======================================================================
+    for (const A of ATELIERS) {
+      if (!choisi(A.id)) continue;
+      const r = await testerAtelier(b, A, { base, dossier, nouvellePage });
+      echecs += r.echecs; oks += r.oks;
     }
   } catch (x) {
     echecs++;
