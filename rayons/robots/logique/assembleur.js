@@ -15,11 +15,11 @@
 //                               instructions, donnees, libres, texte (le programme en « langage d'assemblage ») }
 //   versBlocs(lignes)         → le JSON Blockly de ce programme (exemples des livres, tests)
 //   ligne(type, valeur, case) des raccourcis pour écrire un programme : L.charger(14), L.etiquette('boucle')…
-import { coder, INSTRUCTIONS } from './instructions.js';
+import { coder, jeu, COTES_REGARD } from './instructions.js';
 
 export const TAILLE = 16;
 /** Les noms d'étiquettes proposés dans les menus */
-export const ETIQUETTES = ['boucle', 'fin', 'début', 'encore', 'suite', 'sortie'];
+export const ETIQUETTES = ['boucle', 'fin', 'début', 'encore', 'suite', 'sortie', 'droite', 'avance'];
 export const DEPART = 'p_debut';
 
 /**
@@ -35,6 +35,12 @@ export const BLOCS_LIGNES = {
   p_si_zero: { code: 6, champ: 'ETIQ', texte: '❓ si zéro, aller à', court: 'siZero' },
   p_afficher: { code: 7, texte: '📺 afficher', court: 'afficher' },
   p_stop: { code: 0, texte: '⏹️ stop', court: 'stop' },
+  // le processeur labyrinthe (codes 8 à 11) : mêmes mots que l'atelier à blocs des labyrinthes
+  p_avancer: { code: 8, texte: '🐭 avancer d\'une case', court: 'avancer', souris: true },
+  p_gauche: { code: 9, texte: '↺ tourner à gauche', court: 'gauche', souris: true },
+  p_droite: { code: 10, texte: '↻ tourner à droite', court: 'droite', souris: true },
+  p_regarder: { code: 11, champ: 'COTE', texte: '👀 regarder', court: 'regarder', souris: true },
+  p_fromage: { code: 11, adresse: 3, texte: '🧀 suis-je sur le fromage ?', court: 'fromage', souris: true },
 };
 export const ETIQUETTE = 'p_etiquette';
 export const DONNEE = 'p_donnee';
@@ -49,12 +55,18 @@ export const L = {
   siZero: (e) => ({ type: 'p_si_zero', ETIQ: e }),
   afficher: () => ({ type: 'p_afficher' }),
   stop: () => ({ type: 'p_stop' }),
+  avancer: () => ({ type: 'p_avancer' }),
+  gauche: () => ({ type: 'p_gauche' }),
+  droite: () => ({ type: 'p_droite' }),
+  /** cote : 0 devant, 1 à droite, 2 à gauche (ou 'devant', 'droite', 'gauche') */
+  regarder: (cote) => ({ type: 'p_regarder', COTE: typeof cote === 'number' ? cote : { devant: 0, droite: 1, gauche: 2 }[cote] }),
+  fromage: () => ({ type: 'p_fromage' }),
   etiquette: (e) => ({ type: ETIQUETTE, ETIQ: e }),
   donnee: (v, k) => ({ type: DONNEE, VALEUR: v, CASE: k }),
 };
 
 /** Les champs d'un bloc qui comptent pour l'assembleur */
-const CHAMPS = ['VALEUR', 'CASE', 'ETIQ'];
+const CHAMPS = ['VALEUR', 'CASE', 'ETIQ', 'COTE'];
 const entier = (v, min, max, defaut = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : defaut; };
 
 /**
@@ -78,8 +90,9 @@ export function lignesDe(json) {
   return { lignes, orphelins, depart: !!depart };
 }
 
-/** Le nom d'une instruction comme dans le livre « Programmer en octets » (CHARGER 14…) */
-const nomInstr = (code, a) => (INSTRUCTIONS[code].adresse ? `${INSTRUCTIONS[code].nom} ${a}` : INSTRUCTIONS[code].nom);
+/** Le nom d'une instruction comme dans le livre « Programmer en octets » (CHARGER 14…, REGARDER 1 (à droite)) */
+const JEU = jeu(true);
+export const nomInstr = (code, a) => (code === 11 ? `REGARDER ${a} (${COTES_REGARD[a & 3]})` : JEU[code].adresse ? `${JEU[code].nom} ${a}` : JEU[code].nom);
 
 /** La traduction : voir l'en-tête du fichier */
 export function assembler(lignes) {
@@ -111,6 +124,8 @@ export function assembler(lignes) {
     const d = BLOCS_LIGNES[l.type];
     let a = 0;
     if (d.champ === 'CASE') a = entier(l.CASE, 0, 15);
+    if (d.champ === 'COTE') a = entier(l.COTE, 0, 2);
+    if (d.adresse !== undefined) a = d.adresse;
     if (d.champ === 'ETIQ') {
       const nom = String(l.ETIQ || '');
       if (!(nom in etiquettes)) dire(l, `« ${d.texte.replace(/^\S+ /, '')} ${nom} » : il n'y a pas d'étiquette 📍 ${nom} dans ton programme. Pose-la juste avant l'instruction où il faut sauter.`);
@@ -142,7 +157,7 @@ export function assembler(lignes) {
 /** Une ligne en mots, sans la mémoire (pour une ligne de trop) */
 function nomLigne(l) {
   const d = BLOCS_LIGNES[l.type];
-  return d.champ === 'CASE' ? nomInstr(d.code, entier(l.CASE, 0, 15)) : d.champ === 'ETIQ' ? `${INSTRUCTIONS[d.code].nom} ${l.ETIQ}` : INSTRUCTIONS[d.code].nom;
+  return d.champ === 'CASE' ? nomInstr(d.code, entier(l.CASE, 0, 15)) : d.champ === 'ETIQ' ? `${JEU[d.code].nom} ${l.ETIQ}` : nomInstr(d.code, d.champ === 'COTE' ? entier(l.COTE, 0, 2) : d.adresse || 0);
 }
 
 /** Le JSON Blockly (une pile sous le chapeau) d'un programme écrit en lignes */
@@ -151,7 +166,7 @@ export function versBlocs(lignes, { x = 20, y = 20 } = {}) {
   for (let i = lignes.length - 1; i >= 0; i--) {
     const l = lignes[i];
     const fields = {};
-    for (const c of CHAMPS) if (c in l) fields[c] = c === 'VALEUR' ? l[c] : String(l[c]);
+    for (const c of CHAMPS) if (c in l && l[c] !== undefined) fields[c] = c === 'VALEUR' ? l[c] : String(l[c]);
     const b = { type: l.type, ...(Object.keys(fields).length ? { fields } : {}) };
     if (suite) b.next = { block: suite };
     suite = b;

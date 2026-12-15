@@ -23,7 +23,7 @@
 // }
 // Les entrées sont posées à gauche, les sorties à droite, et ne bougent pas (ce sont les « broches » de la future boîte).
 
-import { LIGNES, SIGNAUX, decodeurAttendu, ucAttendu, sequenceurApres, lampesSequenceur, PROGRAMMES } from './emulateur.js';
+import { LIGNES, SIGNAUX, decodeurAttendu, ucAttendu, sequenceurApres, lampesSequenceur, PROGRAMMES, PROGRAMMES_SOURIS, SIGNAUX_SOURIS, LIGNES_SOURIS, decodeurSourisAttendu, ucSourisAttendu } from './emulateur.js';
 
 export const ETAGES = [
   { id: 'portes', titre: 'Les portes', icone: '🚪' },
@@ -33,6 +33,7 @@ export const ETAGES = [
   { id: 'memoire-vive', titre: 'Le bus et la mémoire vive', icone: '🗂️' },
   { id: 'programme', titre: 'Suivre un programme', icone: '👉' },
   { id: 'ordinateur', titre: 'L\'ordinateur', icone: '💻' },
+  { id: 'souris', titre: 'Le processeur labyrinthe', icone: '🐭' },
 ];
 
 const bit = (x, k) => (x >> k) & 1;
@@ -391,6 +392,23 @@ export const NIVEAUX = [
     donne: { boite: 'PROCESSEUR', icone: '💻' }, verif: { programmes: PROGRAMMES.map((x) => x.id) },
     consigne: 'Assemble tout : SÉQUENCEUR, UC, CP, RAM-16 (le programme ET les nombres), RI, ACU, le BUS, un aiguilleur pour l\'adresse et un REGISTRE-8 pour l\'écran. R remet le processeur au début. ÉCRAN montre le dernier nombre affiché, AFF s\'allume pendant qu\'on affiche, ARRÊT quand le programme est fini. Le juge range 6 programmes dans ta RAM-16 et regarde ce qu\'ils affichent.',
     indices: ['Le bus : la RAM parle sur son entrée A (PA ← PR de l\'UC), ACC sur son entrée B (PB ← PA de l\'UC). Tout ce qui écoute (RI, ACU, la RAM, l\'écran) prend le BUS.', 'L\'adresse de la RAM : pendant T0 c\'est CP, sinon c\'est ADR (l\'adresse écrite dans l\'instruction). Un aiguilleur de bus commandé par T0.', 'Chaque signal de l\'UC va sur la broche qui porte le même rôle : EI → C de RI, AV → A de CP, SA → S de CP (son N reçoit ADR), EA → E de l\'ACU, ER → E de la RAM, EE → C du registre de l\'écran, STOP → STOP du séquenceur. R va au séquenceur ET au CP.'] },
+  // ---------- Étage 8 : le processeur labyrinthe (étape A, choix C-L60 à C-L64) ----------
+  // Le périphérique LABYRINTHE est une boîte d'usine scellée (solutions.js boiteLabyrinthe), offerte dans cet étage.
+  { id: 'decodeur-souris', etage: 'souris', xSorties: 760, ySorties: 120, titre: 'Le décodeur de la souris', icone: '🧭', livre: 'souris-processeur', apres: ['decodeur-instr'],
+    entrees: [{ nom: 'CODE', largeur: 4 }], sorties: LIGNES_SOURIS.map((nom) => ({ nom })),
+    donne: { boite: 'DÉCODEUR-SOURIS', icone: '🧭' }, verif: { table: decodeurSourisAttendu },
+    consigne: `Quatre codes libres deviennent les ordres de la souris : 8 → AVANCER, 9 → GAUCHE, 10 → DROITE, 11 → REGARDER. Une lampe par ordre : seule celle du CODE s'allume (pour les autres codes, aucune).`,
+    indices: ['Les codes 8 à 11 s\'écrivent 10xx : le grand fil (8) allumé, le fil 4 éteint. Les deux petits fils disent lequel des quatre.', 'Ton DÉCODEUR (2 fils → 4 lignes) s\'occupe des deux petits fils ; il reste à vérifier « fil 8 ET NON fil 4 ».', 'Une porte ET par ligne : la ligne du décodeur ET « c\'est bien un code de la souris ».'] },
+  { id: 'uc-souris', etage: 'souris', xSorties: 900, ySorties: 120, titre: 'L\'unité de contrôle de la souris', icone: '🎻', livre: 'souris-processeur', apres: ['uc', 'decodeur-souris'],
+    entrees: [{ nom: 'CODE', largeur: 4 }, { nom: 'Z' }, { nom: 'T0' }, { nom: 'T2' }], sorties: SIGNAUX_SOURIS.map((x) => ({ nom: x.nom, largeur: x.largeur })),
+    donne: { boite: 'UC-SOURIS', icone: '🎻' }, verif: { table: ucSourisAttendu },
+    consigne: 'Ton unité de contrôle, avec quatre signaux de plus pour le périphérique labyrinthe. Pendant T2 : AVANCER allume MAV, GAUCHE allume MTG, DROITE allume MTD. REGARDER fait parler le labyrinthe sur le bus (PL) et fait écouter ACC, qui prend le nombre tel quel (EA et P, comme pour CHARGER). Tout le reste comme avant.',
+    indices: ['Ne refais pas tout : ta boîte UC donne déjà les 11 signaux d\'avant. Il suffit d\'en changer deux et d\'en ajouter quatre.', 'MAV, MTG, MTD, PL : chacun, c\'est « T2 ET une ligne de ton DÉCODEUR-SOURIS ».', 'EA : celui de l\'UC, OU (T2 ET REGARDER). P : celui de l\'UC, OU REGARDER.'] },
+  { id: 'processeur-souris', etage: 'souris', xSorties: 1500, titre: 'Le processeur labyrinthe', icone: '🐭', livre: 'souris-processeur', apres: ['processeur', 'uc-souris'], horloge: true, souris: true,
+    entrees: [{ nom: 'R' }], sorties: [{ nom: 'ÉCRAN', largeur: 8 }, { nom: 'AFF' }, { nom: 'ARRÊT' }],
+    donne: { boite: 'PROCESSEUR-SOURIS', icone: '🐭' }, verif: { programmes: [...PROGRAMMES, ...PROGRAMMES_SOURIS].map((x) => x.id) },
+    consigne: 'Ton processeur, avec l\'UC-SOURIS à la place de l\'UC, et le périphérique LABYRINTHE (boîte d\'usine 🔒, dans la réserve) branché dessus. Ses broches : AV, TG, TD (les ordres, pris au tic), Q (la question : 0 devant, 1 à droite, 2 à gauche, 3 le fromage) et S (la réponse, 1 = mur). Le juge joue les 6 programmes d\'avant ET 3 programmes de souris, et regarde aussi où finit la souris.',
+    indices: ['Pars de ton montage du processeur : seule l\'UC change, et une pièce s\'ajoute.', 'La réponse du labyrinthe doit arriver dans ACC : elle passe par le BUS, qui a encore une place libre (C, avec sa parole PC).', 'La question, c\'est l\'adresse écrite dans l\'instruction : REGARDER 1 = « à droite ». Branche ADR de RI sur Q. Et MAV → AV, MTG → TG, MTD → TD.'] },
 ];
 
 export const niveau = (id) => NIVEAUX.find((n) => n.id === id);

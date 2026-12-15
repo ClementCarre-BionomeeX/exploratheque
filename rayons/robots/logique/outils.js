@@ -4,7 +4,7 @@ import { appli as appliSci } from '../../science/modeles/dessins.js';
 import { charger } from './bibliotheque.js';
 import { fermerFenetres, monterNiveau } from './jeu.js';
 import { niveau as trouverNiveau, NIVEAUX } from './niveaux.js';
-import { boiteUsine } from './solutions.js';
+import { boiteUsine, boiteLabyrinthe } from './solutions.js';
 import { el } from '../../../commun/outils.js';
 import { creerPlan } from './plan.js';
 import { creerChrono } from './chrono.js';
@@ -102,6 +102,7 @@ export function planAvecChrono(app, schema, { signaux, hauteur = 'min(36vh, 320p
 export function boitesCompletes(etat) {
   const b = { ...etat.boites };
   for (const n of NIVEAUX) if (n.donne && n.donne.boite && !b[n.donne.boite]) { const u = boiteUsine(n.id); if (u) b[n.donne.boite] = u; }
+  b.LABYRINTHE = boiteLabyrinthe();
   return b;
 }
 

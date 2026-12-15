@@ -4,7 +4,7 @@
 // Gardée dans localStorage (clé CLE) : commun/profils.js y ajoute tout seul le préfixe du joueur actif,
 // donc chaque joueur a sa propre bibliothèque, et la synchronisation de la famille la reprend comme le reste.
 //
-//   etatVide() / charger() / sauver(etat)
+//   etatVide() / charger() / sauver(etat) ; avecPeripheriques(etat) : le périphérique LABYRINTHE (étage souris ouvert)
 //   ouvert(etat, niveau)        le niveau peut-il être joué ? (niveaux d'avant réussis, ou mode libre)
 //   reussi(etat, id)
 //   reussirDans(etat, niveau, schema?)   note la réussite ; range la boîte de l'enfant (definirBoite) si le niveau en donne une
@@ -14,14 +14,26 @@
 //   ajouterBoiteLibre(etat, nom, schema)  « Mettre en boîte » un montage libre
 import { NIVEAUX, niveau as trouver } from './niveaux.js';
 import { definirBoite } from './moteur.js';
-import { boiteUsine } from './solutions.js';
+import { boiteUsine, boiteLabyrinthe } from './solutions.js';
 
 export const CLE = 'exploratheque.logique.v1';
 
 export const etatVide = () => ({ reussis: {}, boites: {}, libre: false, montages: {} });
 
 export function charger() {
-  try { const e = JSON.parse(localStorage.getItem(CLE)); return e ? { ...etatVide(), ...e } : etatVide(); } catch { return etatVide(); }
+  let e;
+  try { const x = JSON.parse(localStorage.getItem(CLE)); e = x ? { ...etatVide(), ...x } : etatVide(); } catch { e = etatVide(); }
+  return avecPeripheriques(e);
+}
+
+/**
+ * Le périphérique LABYRINTHE (boîte d'usine scellée, choix C-L62) arrive dans la bibliothèque quand l'étage du
+ * processeur labyrinthe s'ouvre (ou en mode libre). Il est refait à chaque chargement (sa définition peut changer).
+ */
+export function avecPeripheriques(etat) {
+  const n = NIVEAUX.find((x) => x.id === 'decodeur-souris');
+  if (n && ouvert(etat, n)) etat.boites.LABYRINTHE = boiteLabyrinthe();
+  return etat;
 }
 export function sauver(etat) {
   try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch { /* stockage plein ou bloqué : tant pis */ }
@@ -57,7 +69,7 @@ export function toutDebloquerDans(etat) {
     const b = boiteUsine(n.id);
     if (b) etat.boites[n.donne.boite] = b;
   }
-  return etat;
+  return avecPeripheriques(etat);
 }
 
 /** Une boîte libre : le nom est mis en majuscules, sans espace au bout ; on refuse les noms des niveaux */

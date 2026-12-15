@@ -18,3 +18,16 @@ export const SOLUTIONS_BLOCS = {
   rebours: [L.charger(15), L.etiquette('boucle'), L.afficher(), L.siZero('fin'), L.enlever(14), L.aller('boucle'), L.etiquette('fin'), L.stop(),
     L.donnee(1, 14), L.donnee(5, 15)],
 };
+
+/** Les défis de « Ma souris a un processeur » (le processeur labyrinthe, étape A) */
+export const SOLUTIONS_SOURIS = {
+  couloir: [L.etiquette('boucle'), L.fromage(), L.siZero('fin'), L.avancer(), L.aller('boucle'), L.etiquette('fin'), L.stop()],
+  virage: [L.etiquette('boucle'), L.fromage(), L.siZero('fin'), L.regarder('devant'), L.siZero('avance'), L.droite(), L.etiquette('avance'), L.avancer(), L.aller('boucle'),
+    L.etiquette('fin'), L.stop()],
+  // la main droite sur le mur : 12 cases
+  'main-droite': [L.etiquette('boucle'), L.fromage(), L.siZero('fin'), L.regarder('droite'), L.siZero('droite'), L.regarder('devant'), L.siZero('avance'), L.gauche(), L.aller('boucle'),
+    L.etiquette('droite'), L.droite(), L.etiquette('avance'), L.avancer(), L.aller('boucle'), L.etiquette('fin'), L.stop()],
+  // compter ses pas dans un couloir ou un virage : 13 instructions + 2 données = 15 cases
+  compter: [L.etiquette('boucle'), L.fromage(), L.siZero('fin'), L.regarder('devant'), L.siZero('avance'), L.droite(), L.etiquette('avance'), L.avancer(),
+    L.charger(14), L.ajouter(15), L.ranger(14), L.aller('boucle'), L.etiquette('fin'), L.charger(14), L.afficher(), L.stop(), L.donnee(0, 14), L.donnee(1, 15)],
+};

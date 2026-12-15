@@ -16,7 +16,8 @@ import { portes as portesDebloquees, reussirDans, sauver, reussi } from './bibli
 import { PORTES } from './moteur.js';
 import { dessinTransistors } from './transistor.js';
 import { symbolePorte } from './dessins.js';
-import { PROGRAMMES, executer as executerReference } from './emulateur.js';
+import { PROGRAMMES, PROGRAMMES_SOURIS, executer as executerReference } from './emulateur.js';
+import { FIXES } from './labyrinthe5.js';
 
 export function reserveDe(etat, nv, { toutesPortes = false } = {}) {
   if (nv.seulement) return nv.seulement.slice();
@@ -25,7 +26,8 @@ export function reserveDe(etat, nv, { toutesPortes = false } = {}) {
   // pas la boîte de ce niveau, ni celles des niveaux d'après (en mode libre elles sont là, mais l'UAL dans l'UAL…)
   const ici = NIVEAUX.findIndex((x) => x.id === nv.id);
   const apres = new Set(ici < 0 ? [] : NIVEAUX.slice(ici).map((x) => x.id));
-  const boites = Object.entries(etat.boites).filter(([nom, d]) => !(nv.donne && nv.donne.boite === nom) && d.niveau !== nv.id && !apres.has(d.niveau));
+  // (un périphérique d'usine, le LABYRINTHE, ne sert qu'à l'étage du processeur labyrinthe)
+  const boites = Object.entries(etat.boites).filter(([nom, d]) => !(nv.donne && nv.donne.boite === nom) && d.niveau !== nv.id && !apres.has(d.niveau) && (!d.peripherique || nv.etage === 'souris'));
   for (const [, d] of boites) for (const w of Object.values(d.largeurs || {})) larges.push(w);
   for (const w of [2, 4, 6, 8]) if (larges.includes(w)) r.push(`separer${w}`, `regrouper${w}`);
   for (const [nom] of boites) r.push(`boite:${nom}`);
@@ -62,9 +64,9 @@ export function tableHTML(nv, lignes) {
 /** Les programmes d'essai du processeur : ce qu'ils doivent afficher, et ce qu'a affiché le montage (s'il a été jugé) */
 export function programmesHTML(nv, essais) {
   const liste = (t) => (t.length ? t.join(', ') : 'rien');
-  const lignes = PROGRAMMES.filter((p) => nv.verif.programmes.includes(p.id)).map((p) => {
+  const lignes = [...PROGRAMMES, ...PROGRAMMES_SOURIS].filter((p) => nv.verif.programmes.includes(p.id)).map((p) => {
     const e = essais && essais.find((x) => x.programme.id === p.id);
-    const ref = executerReference(p.octets);
+    const ref = executerReference(p.octets, 300, nv.souris ? { souris: FIXES[p.plan || 'couloir']() } : {});
     const fait = e ? `<td>${liste(e.obtenu.affiches.slice(0, 8))}${e.obtenu.arret ? ' ⏹️' : ' (pas d\'arrêt)'} ${e.ok ? '✔️' : '✘'}</td>` : essais ? '<td>pas encore essayé</td>' : '';
     return `<tr class="${e ? (e.ok ? 'bon' : 'faux') : ''}"><td><b>${p.titre}</b><br><small>${p.phrase}</small></td><td>${liste(ref.affiches)} ⏹️</td>${fait}</tr>`;
   }).join('');
@@ -103,6 +105,10 @@ export function ouvrirBoite(p, boites) {
   const d = boites[p.boite];
   titre.textContent = `🔍 Dans la boîte ${p.boite}`;
   if (!d) { contenu.append(el('p', {}, 'Cette boîte n\'est plus dans ta bibliothèque.')); return fen; }
+  if (d.peripherique) {
+    contenu.append(el('p', { html: `🔒 <b>Un périphérique d'usine.</b> Comme l'afficheur 7 segments ou un vrai écran : on l'achète tout fait et on le branche. Dedans, un petit labyrinthe de 5 × 5 cases et une souris. Ses broches : <b>AV</b>, <b>TG</b>, <b>TD</b> (avancer, tourner à gauche, à droite : au tic), <b>Q</b> (la question : 0 devant, 1 à droite, 2 à gauche, 3 le fromage) et <b>S</b> (la réponse, tout de suite : 1 = un mur, 0 = un passage ; pour le fromage, 0 = « j'y suis »). Il s'essaie dans <a href="livre.html?l=robots/souris-processeur">« Ma souris a un processeur »</a>.` }));
+    return fen;
+  }
   if (d.scellee) {
     contenu.append(el('p', { html: '🔒 <b>Boîte d\'usine, scellée.</b> Elle vient du mode libre : elle marche, mais on ne peut pas regarder dedans (ce serait donner la solution du niveau !). Fabrique la tienne dans l\'arbre de l\'atelier, et tu pourras l\'ouvrir.' }));
     return fen;

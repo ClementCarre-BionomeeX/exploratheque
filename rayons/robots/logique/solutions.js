@@ -6,7 +6,7 @@
 // Les livres ne les montrent jamais.
 import { niveau as trouverNiveau, piecesFixes } from './niveaux.js';
 import { definirBoite } from './moteur.js';
-import { LIGNES } from './emulateur.js';
+import { LIGNES, LIGNES_SOURIS } from './emulateur.js';
 
 /**
  * Petit langage de montage : pieces = { id: 'type' | ['boite', 'NOM'] | ['regrouper', 4] },
@@ -127,13 +127,38 @@ const S = {
       'e-T2>a5.A', 'dc.RANGER>a5.B', 'a5>s-ER', 'e-T2>a6.A', 'dc.AFF>a6.B', 'a6>s-EE', 'e-T2>a7.A', 'dc.STOP>a7.B', 'a7>s-STOP']),
   // le processeur : tout autour du bus
   processeur: () => monter('processeur', { seq: ['boite', 'SÉQUENCEUR'], uc: ['boite', 'UC'], cp: ['boite', 'CP'], ad: ['boite', 'AIGUILLEUR-4'], ram: ['boite', 'RAM-16'],
-    bus: ['boite', 'BUS'], ri: ['boite', 'RI'], acu: ['boite', 'ACU'], ecr: ['boite', 'REGISTRE-8'] },
-  ['e-R>seq.R', 'e-R>cp.R', 'uc.STOP>seq.STOP', 'seq.T0>uc.T0', 'seq.T2>uc.T2', 'seq.ARRÊT>s-ARRÊT', 'ri.CODE>uc.CODE', 'acu.Z>uc.Z',
-    'cp.CP>ad.B', 'ri.ADR>ad.A', 'seq.T0>ad.C', 'ad.S>ram.AD', 'ri.ADR>cp.N', 'uc.AV>cp.A', 'uc.SA>cp.S',
-    'ram.S>bus.A', 'uc.PR>bus.PA', 'acu.ACC>bus.B', 'uc.PA>bus.PB', 'bus.BUS>ri.I', 'uc.EI>ri.C',
-    'bus.BUS>acu.N', 'uc.OP>acu.OP', 'uc.P>acu.P', 'uc.EA>acu.E', 'bus.BUS>ram.D', 'uc.ER>ram.E', 'bus.BUS>ecr.D', 'uc.EE>ecr.C', 'ecr.Q>s-ÉCRAN', 'uc.EE>s-AFF']),
+    bus: ['boite', 'BUS'], ri: ['boite', 'RI'], acu: ['boite', 'ACU'], ecr: ['boite', 'REGISTRE-8'] }, FILS_PROCESSEUR),
+  // ---------- le processeur labyrinthe (étape A) ----------
+  // le décodeur de la souris : codes 10xx → les 2 petits fils dans un DÉCODEUR, ET « fil 8 ET NON fil 4 »
+  'decodeur-souris': () => monter('decodeur-souris', { sc: ['separer', 4], dec: ['boite', 'DÉCODEUR'], n4: 'non', en: 'et', ...Object.fromEntries(k4.map((k) => [`g${k}`, 'et'])) },
+    ['e-CODE>sc.A', 'sc.1>dec.X', 'sc.0>dec.Y', 'sc.2>n4.A', 'sc.3>en.A', 'n4>en.B', ...k4.flatMap((k) => [`dec.S${k}>g${k}.A`, `en>g${k}.B`, `g${k}>s-${LIGNES_SOURIS[k]}`])]),
+  // l'UC de la souris : l'UC d'avant, deux signaux modifiés (EA, P) et quatre nouveaux
+  'uc-souris': () => monter('uc-souris', { uc: ['boite', 'UC'], ds: ['boite', 'DÉCODEUR-SOURIS'], a1: 'et', o1: 'ou', o2: 'ou', a2: 'et', a3: 'et', a4: 'et' },
+    ['e-CODE>uc.CODE', 'e-Z>uc.Z', 'e-T0>uc.T0', 'e-T2>uc.T2', 'e-CODE>ds.CODE',
+      ...['PR', 'PA', 'EI', 'AV', 'SA', 'OP', 'ER', 'EE', 'STOP'].map((x) => `uc.${x}>s-${x}`),
+      'e-T2>a1.A', 'ds.REGARDER>a1.B', 'uc.EA>o1.A', 'a1>o1.B', 'o1>s-EA', 'a1>s-PL', 'uc.P>o2.A', 'ds.REGARDER>o2.B', 'o2>s-P',
+      'e-T2>a2.A', 'ds.AVANCER>a2.B', 'a2>s-MAV', 'e-T2>a3.A', 'ds.GAUCHE>a3.B', 'a3>s-MTG', 'e-T2>a4.A', 'ds.DROITE>a4.B', 'a4>s-MTD']),
+  // le processeur labyrinthe : le processeur, l'UC-SOURIS, et le périphérique sur la 3e place du bus
+  'processeur-souris': () => monter('processeur-souris', { seq: ['boite', 'SÉQUENCEUR'], uc: ['boite', 'UC-SOURIS'], cp: ['boite', 'CP'], ad: ['boite', 'AIGUILLEUR-4'], ram: ['boite', 'RAM-16'],
+    bus: ['boite', 'BUS'], ri: ['boite', 'RI'], acu: ['boite', 'ACU'], ecr: ['boite', 'REGISTRE-8'], lab: ['boite', 'LABYRINTHE'] },
+  [...FILS_PROCESSEUR, 'lab.S>bus.C', 'uc.PL>bus.PC', 'ri.ADR>lab.Q', 'uc.MAV>lab.AV', 'uc.MTG>lab.TG', 'uc.MTD>lab.TD']),
 };
 export const SOLUTIONS = S;
+/** Les fils du processeur (le labyrinthe les reprend tous) */
+const FILS_PROCESSEUR = ['e-R>seq.R', 'e-R>cp.R', 'uc.STOP>seq.STOP', 'seq.T0>uc.T0', 'seq.T2>uc.T2', 'seq.ARRÊT>s-ARRÊT', 'ri.CODE>uc.CODE', 'acu.Z>uc.Z',
+  'cp.CP>ad.B', 'ri.ADR>ad.A', 'seq.T0>ad.C', 'ad.S>ram.AD', 'ri.ADR>cp.N', 'uc.AV>cp.A', 'uc.SA>cp.S',
+  'ram.S>bus.A', 'uc.PR>bus.PA', 'acu.ACC>bus.B', 'uc.PA>bus.PB', 'bus.BUS>ri.I', 'uc.EI>ri.C',
+  'bus.BUS>acu.N', 'uc.OP>acu.OP', 'uc.P>acu.P', 'uc.EA>acu.E', 'bus.BUS>ram.D', 'uc.ER>ram.E', 'bus.BUS>ecr.D', 'uc.EE>ecr.C', 'ecr.Q>s-ÉCRAN', 'uc.EE>s-AFF'];
+
+/**
+ * Le périphérique « labyrinthe 5 × 5 » : une boîte d'usine scellée, comme un afficheur qu'on achète. Dedans, pas de
+ * portes : un petit modèle (logique/souris.js, choix C-L62). Ses broches : AV, TG, TD, Q (4 fils) → S (8 fils).
+ */
+export function boiteLabyrinthe() {
+  const pieces = [['AV', 1], ['TG', 1], ['TD', 1], ['Q', 4]].map(([nom, largeur], k) => ({ id: `e-${nom}`, type: 'interrupteur', nom, largeur, x: 20, y: 40 + k * 90, fixe: true }));
+  pieces.push({ id: 's-S', type: 'lampe', nom: 'S', largeur: 8, x: 300, y: 40, fixe: true });
+  return definirBoite('LABYRINTHE', { pieces, fils: [] }, { icone: '🐭', scellee: true, peripherique: true, modele: { type: 'labyrinthe' } });
+}
 
 /**
  * Une RAM de 2^ad cases faite de 4 mémoires de 2^(ad−2) : les petits fils de AD vont à toutes ; les 2 grands
