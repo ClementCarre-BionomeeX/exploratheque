@@ -72,7 +72,7 @@
 
 ### État au 15/12
 - **Livres faits (publiés) :** semi-conducteurs, dopage, jonction-pn, transistor, atelier-puce (gros livre), fabriquer-puce.
-- **Fichiers :** `puce/faits.js` (≈ 80 citations exactes + révisions), `puce/composant.js` (le banc d'essai, sans DOM), `puce/cristal.js` (le cristal animé), `puce/jonction.js`, `puce/transistor.js`, `puce/courbe.js` (courbe courant–tension expliquée), `puce/atelier.js`, `puce/litho.js`, `puce/dessins.js` ; `puce/donnees/{telecharger.py, revisions.py, images.py, SOURCES.md, brut/}` (29 textes Wikipédia + 2 extraits de wikitexte) ; `puce/images/` (9 photos Commons ≤ 640 px, `CREDITS.md`).
+- **Fichiers :** `puce/faits.js` (79 citations exactes + révisions), `puce/composant.js` (le banc d'essai, sans DOM), `puce/cristal.js` (le cristal animé), `puce/jonction.js`, `puce/transistor.js`, `puce/courbe.js` (courbe courant–tension expliquée), `puce/atelier.js`, `puce/litho.js`, `puce/dessins.js` ; `puce/donnees/{telecharger.py, revisions.py, images.py, SOURCES.md, brut/}` (28 textes Wikipédia + 2 extraits de wikitexte) ; `puce/images/` (9 photos Commons ≤ 640 px, `CREDITS.md`).
 - **Tests :** `tests/robots-semi.cjs` (chaque page et chaque Montre-moi aux 3 tailles, gestes de chaque livre, défis de l'atelier joués au doigt) et `tests/robots-semi-check.mjs` (faits, photos, physique du banc contre la main, logique de l'atelier, chaque nombre des textes).
 
 ### Choix appliqués (à revoir si besoin)
