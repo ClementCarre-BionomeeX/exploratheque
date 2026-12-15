@@ -317,7 +317,8 @@ const PAGES_SOURIS = [
       </ul>
       <p>${montre('sourisDroite', 'Montre-moi la main droite')} ${montre('sourisGauche', 'Et la main gauche')}</p>
       <p>Dans un labyrinthe <b>parfait</b>, ça marche à tous les coups : tous les murs se tiennent entre eux et touchent le bord, la main finit donc par longer <b>tous</b> les couloirs (voir <a href="livre.html?l=labyrinthes/main-sur-le-mur">le livre de la main sur le mur</a>).</p>
-      <p>${montre('sourisCourte', 'Montre-moi la main droite en 5 blocs')} La même méthode, écrite autrement : « tourner à droite, puis tant qu'il y a un mur devant, tourner à gauche, et avancer ». Compare les deux programmes : font-ils exactement les mêmes pas ?</p>`,
+      <p>${montre('sourisCourte', 'Montre-moi la main droite en 5 blocs')} La même méthode, écrite autrement : « tourner à droite, puis tant qu'il y a un mur devant, tourner à gauche, et avancer ». Compare les deux programmes : font-ils exactement les mêmes pas ?</p>
+      <p>🐭💻 <b>Le même algorithme, mais sur TON processeur</b> : dans <a href="livre.html?l=robots/souris-programmer">« Ma souris a un processeur »</a>, chaque « si » devient une question au capteur et un saut, et la main droite tient dans 12 octets.</p>`,
     actions: {
       sourisDroite: (app, livre) => montrerSouris(app, livre, 'main-droite', { sorte: 'parfait', taille: 7, depart: 'coin' }),
       sourisGauche: (app, livre) => montrerSouris(app, livre, 'main-gauche', { sorte: 'parfait', taille: 7, depart: 'coin' }),

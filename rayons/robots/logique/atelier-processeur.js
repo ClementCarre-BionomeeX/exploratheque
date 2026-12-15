@@ -5,15 +5,19 @@
 // processeur de l'enfant (celui du labo, sinon celui de l'usine), tic par tic, avec trois sorties : 8 LED, un
 // afficheur 7 segments, un petit écran. Les défis sont jugés par jugerProgramme (emulateur.js).
 //
-//   const A = await creerAtelierProcesseur(zone, livre)
+//   const A = await creerAtelierProcesseur(zone, livre, { souris })
+//     souris: true   le processeur labyrinthe (« Ma souris a un processeur ») : les blocs de la souris en plus, le
+//                    labyrinthe 5 × 5 à côté de la mémoire (avec le choix du labyrinthe), les défis DEFIS_SOURIS
+//                    (couloir, virage, main-droite, compter) jugés par jugerSouris ; A.plan(p) ; A.plans
 //   A.choisir(mode)        mode = 'exemple' | 'libre' | un défi de DEFIS (compter, somme, liste, multiplier, rebours)
 //   A.charger(lignes)      remplace le programme (lignes de logique/assembleur.js)
 //   A.traduction           la dernière traduction (assembler) ; A.juger() ; A.indice() ; A.vue (vue-cpu.js) ; A.ws
 import { el } from '../../../commun/outils.js';
 import { chargerBlockly, creerEspace, lireEspace, chargerEspace } from '../cerveau/espace.js';
-import { RESERVE, definirBlocs } from './blocs-processeur.js';
+import { RESERVE, RESERVE_SOURIS, definirBlocs } from './blocs-processeur.js';
 import { lignesDe, assembler, versBlocs, L, DEPART, DONNEE, ETIQUETTE } from './assembleur.js';
-import { DEFIS, jugerProgramme } from './emulateur.js';
+import { DEFIS, jugerProgramme, DEFIS_SOURIS, jugerSouris } from './emulateur.js';
+import { FIXES, parfait5, tirage } from './labyrinthe5.js';
 import { binaire } from './instructions.js';
 import { creerVueCPU } from './vue-cpu.js';
 import { creerSorties } from './sorties.js';
@@ -26,13 +30,18 @@ export const EXEMPLE = [L.charger(14), L.afficher(), L.aller('fin'), L.ajouter(1
 export const EXEMPLE_LIBRE = [L.charger(15), L.ajouter(15), L.ranger(14), L.charger(14), L.afficher(), L.stop(), L.donnee(21, 15)];
 
 const octetHTML = (x) => `<span class="code-instr">${binaire(x >> 4, 4)}</span> <span class="adr-instr">${binaire(x & 15, 4)}</span>`;
-/** Le programme de départ d'un mode : le chapeau seul, avec les données du défi */
-const departDe = (mode) => (DEFIS[mode] ? Object.entries(DEFIS[mode].depart).map(([k, v]) => L.donnee(v, +k)) : []);
+/** Le programme d'exemple du processeur labyrinthe : quelques pas, un virage, une question */
+export const EXEMPLE_SOURIS = [L.avancer(), L.avancer(), L.avancer(), L.droite(), L.regarder('devant'), L.afficher(), L.avancer(), L.fromage(), L.afficher(), L.stop()];
+/** Les labyrinthes du mode libre : les tout faits, puis des parfaits (🎲 en tire d'autres) */
+const plansLibres = () => [FIXES.couloir(), FIXES.virage(), FIXES.serpent(), FIXES.spirale(), ...tirage(6, 1)];
 
-export async function creerAtelierProcesseur(zone, livre) {
+export async function creerAtelierProcesseur(zone, livre, { souris = false } = {}) {
   const B = await chargerBlockly();
   definirBlocs(B);
-  const A = { livre, mode: null, traduction: null, nIndices: 0 };
+  const DEFS = souris ? DEFIS_SOURIS : DEFIS;
+  /** Le programme de départ d'un mode : le chapeau seul, avec les données du défi */
+  const departDe = (mode) => (DEFS[mode] && DEFS[mode].depart ? Object.entries(DEFS[mode].depart).map(([k, v]) => L.donnee(v, +k)) : []);
+  const A = { livre, mode: null, traduction: null, nIndices: 0, souris };
   const titre = el('div', { class: 'ap-titre' });
   const zoneBlocs = el('div', { class: 'ab-blocs ap-blocs' });
   const compteur = el('div', { class: 'ap-compteur', 'aria-live': 'polite' });
@@ -48,24 +57,46 @@ export async function creerAtelierProcesseur(zone, livre) {
   const quelProc = el('div', { class: 'ap-proc' });
   const zoneSorties = el('div');
   const zoneVue = el('div', { class: 'ap-vue' });
-  A.el = el('div', { class: 'atelier-proc' },
+  // le processeur labyrinthe : le labyrinthe à côté de la mémoire, et le choix du labyrinthe
+  const choixPlan = el('select', { class: 'ap-choix-plan', 'aria-label': 'le labyrinthe', 'data-choix-plan': '1', onchange: () => A.plan(A.plans[+choixPlan.value]) });
+  const bAutre = el('button', { class: 'petit', 'data-autre-plan': '1', title: 'Un autre labyrinthe parfait, tiré au hasard', onclick: () => { const p = parfait5(Math.floor(Math.random() * 9999) + 1, ['backtracker', 'prim', 'kruskal', 'wilson', 'arbre-binaire', 'sidewinder'][Math.floor(Math.random() * 6)]); A.plans.push(p); remplirChoix(); A.plan(p); } }, '🎲 Un autre');
+  const zoneLab = el('div', { class: 'ap-labyrinthe' });
+  const colLab = souris ? el('div', { class: 'ap-col-lab' }, el('div', { class: 'rangee ap-plans' }, choixPlan, bAutre), zoneLab) : null;
+  A.el = el('div', { class: `atelier-proc${souris ? ' atelier-souris-cpu' : ''}` },
     titre,
-    el('div', { class: 'ap-haut' }, el('div', { class: 'ap-gauche' }, zoneBlocs, lien), el('div', { class: 'ap-memoire' }, compteur, table, erreurs)),
+    el('div', { class: 'ap-haut' }, el('div', { class: 'ap-gauche' }, zoneBlocs, lien), el('div', { class: 'ap-memoire' }, compteur, table, erreurs), colLab),
     barreDefi, verdict, indices,
     el('h4', { class: 'ap-sous-titre' }, '▶ Faire tourner le programme'), quelProc, zoneSorties, zoneVue);
   zone.append(A.el);
 
-  A.ws = creerEspace(zoneBlocs, { reserve: RESERVE, depart: DEPART, replier: false, dire: (h) => livre.dire(h, 'attention'),
+  A.ws = creerEspace(zoneBlocs, { reserve: souris ? RESERVE_SOURIS : RESERVE, depart: DEPART, replier: false, dire: (h) => livre.dire(h, 'attention'),
     surChangement: () => { if (!A.chargement) { A.traduire(); A.garder(); } } });
   A.sorties = creerSorties(zoneSorties);
   const boites = boitesCompletes(chargerBibliotheque());
-  A.vue = creerVueCPU(zoneVue, { boites, octets: [], edition: false, chrono: false, memoire: false, quand: (ev, e) => {
+  A.plans = plansLibres();
+  A.vue = creerVueCPU(zoneVue, { boites, octets: [], edition: false, chrono: false, memoire: false, souris, plan: A.plans[0], zoneLabyrinthe: zoneLab, quand: (ev, e) => {
     A.suivre(e);
     if (ev === 'arret') livre.signaler('arret', e);
   } });
-  quelProc.innerHTML = A.vue.usine
-    ? '🔒 Ton programme tourne sur le <b>processeur de l\'usine</b> : tu n\'as pas encore fabriqué le tien dans <a href="livre.html?l=robots/labo-logique">le labo de logique</a> (ou il lui manque une pièce).'
-    : '💻 Ton programme tourne sur <b>TON processeur</b>, celui que tu as construit dans le labo, porte après porte !';
+  quelProc.innerHTML = souris
+    ? (A.vue.usine ? '🔒 Ton programme tourne sur le <b>processeur labyrinthe de l\'usine</b> : tu n\'as pas encore fabriqué le tien (niveaux 🐭 de <a href="livre.html?l=robots/labo-logique">l\'arbre du labo</a>).'
+      : '💻 Ton programme tourne sur <b>TON processeur labyrinthe</b>, avec l\'UC-SOURIS que tu as construite !')
+    : A.vue.usine
+      ? '🔒 Ton programme tourne sur le <b>processeur de l\'usine</b> : tu n\'as pas encore fabriqué le tien dans <a href="livre.html?l=robots/labo-logique">le labo de logique</a> (ou il lui manque une pièce).'
+      : '💻 Ton programme tourne sur <b>TON processeur</b>, celui que tu as construit dans le labo, porte après porte !';
+  function remplirChoix() {
+    choixPlan.replaceChildren(...A.plans.map((p, k) => el('option', { value: k }, `${k + 1}. ${p.nom}`)));
+  }
+  /** Le labyrinthe où tourne le programme (la souris revient au départ) */
+  A.plan = (p) => {
+    if (!souris || !p) return;
+    const k = A.plans.indexOf(p);
+    if (k >= 0) choixPlan.value = String(k);
+    A.vue.plan(p);
+    A.sorties.montrer([]);
+    A.suivre(A.vue.etat);
+  };
+  if (souris) remplirChoix();
 
   /** Choisir un bloc du programme (un seul choisi à la fois) */
   const choisirBloc = (b) => { if (B.common && B.common.setSelected) B.common.setSelected(b); else b.select(); A.ws.ab.selection = b; };
@@ -131,6 +162,7 @@ export async function creerAtelierProcesseur(zone, livre) {
     A.lierBloc(sel && !sel.isDisposed() ? sel.id : null);
     A.vue.charger(r.octets);
     A.sorties.montrer([]);
+    if (souris) A.el.dataset.libres = String(r.libres);
     A.ws.highlightBlock(null);
     return r;
   };
@@ -149,30 +181,40 @@ export async function creerAtelierProcesseur(zone, livre) {
   A.choisir = (mode) => {
     A.mode = mode;
     A.nIndices = 0;
-    const d = DEFIS[mode];
-    titre.innerHTML = d ? `<b>🎯 ${d.titre}</b> <span>${d.consigne} <small>(le juge essaie aussi d'autres nombres dans ${d.cases.map((k) => `la case ${k}`).join(', ')})</small></span>`
-      : mode === 'libre' ? '<b>🌍 Mode libre</b> <span>Ton programme à toi : 16 cases, 8 instructions, à toi de jouer !</span>'
-        : '<b>🧩 Des blocs aux octets</b> <span>Touche un bloc : sa case s\'allume dans la mémoire (et l\'inverse).</span>';
+    const d = DEFS[mode];
+    titre.innerHTML = d ? `<b>🎯 ${d.titre}</b> <span>${d.consigne} ${d.cases ? `<small>(le juge essaie aussi d'autres nombres dans ${d.cases.map((k) => `la case ${k}`).join(', ')})</small>` : '<small>(la souris ne doit jamais se cogner)</small>'}</span>`
+      : mode === 'libre' ? `<b>🌍 Mode libre</b> <span>Ton programme à toi : 16 cases, ${souris ? '12 instructions, et le labyrinthe de ton choix' : '8 instructions'}, à toi de jouer !</span>`
+        : souris ? '<b>🐭 La souris et ses octets</b> <span>Les blocs de la souris deviennent des octets, comme les autres : touche un bloc, sa case s\'allume.</span>'
+          : '<b>🧩 Des blocs aux octets</b> <span>Touche un bloc : sa case s\'allume dans la mémoire (et l\'inverse).</span>';
+    if (souris) {
+      A.plans = d ? d.plans() : mode === 'exemple' ? [FIXES.virage(), FIXES.couloir()] : plansLibres();
+      remplirChoix();
+      bAutre.classList.toggle('cache', !!d);
+    }
     barreDefi.classList.toggle('cache', !d);
     verdict.replaceChildren(); indices.replaceChildren();
     bIndice.textContent = '💡 Un indice';
     const garde = livre.lire(`prog-${mode}`, null);
-    if (garde && garde.blocks) { A.chargement = true; chargerEspace(A.ws, garde); A.chargement = false; A.traduire(); } else A.charger(mode === 'exemple' ? EXEMPLE : departDe(mode));
+    if (souris) A.vue.plan(A.plans[0]);
+    if (garde && garde.blocks) { A.chargement = true; chargerEspace(A.ws, garde); A.chargement = false; A.traduire(); } else A.charger(mode === 'exemple' ? (souris ? EXEMPLE_SOURIS : EXEMPLE) : departDe(mode));
+    if (souris) A.plan(A.plans[0]);
   };
   A.effacer = () => { A.charger(departDe(A.mode)); A.garder(); verdict.replaceChildren(); };
   A.indice = () => {
-    const d = DEFIS[A.mode];
+    const d = DEFS[A.mode];
     if (!d) return;
     if (A.nIndices < d.indices.length) indices.append(el('li', {}, d.indices[A.nIndices++]));
     bIndice.textContent = A.nIndices < d.indices.length ? `💡 Un autre indice (${A.nIndices}/${d.indices.length})` : '💡 Plus d\'indice';
   };
   A.juger = () => {
     const r = A.traduire();
-    const d = DEFIS[A.mode];
+    const d = DEFS[A.mode];
     let res;
     if (!r.ok) res = { ok: false, phrase: 'Ton programme a une erreur (en rouge, sous la mémoire) : corrige-la d\'abord.' };
     else if (!r.instructions) res = { ok: false, phrase: 'Ton programme est vide : accroche des blocs sous 🏁 « mon programme ».' };
-    else res = jugerProgramme(A.mode, r.octets);
+    else res = souris ? jugerSouris(A.mode, r.octets) : jugerProgramme(A.mode, r.octets);
+    // (la souris : on montre le labyrinthe où ça a raté, pour le regarder tourner)
+    if (souris && !res.ok && res.essais && res.essais.length) A.plan(A.plans[res.essais.length - 1]);
     verdict.innerHTML = `<div class="bulle-logique ${res.ok ? 'bon' : 'erreur'}">${res.ok ? '🎉 ' : '🤔 '}${res.phrase}${res.ok ? ' Touche ⏯ Jouer pour le voir tourner sur le processeur.' : ''}</div>`;
     if (res.ok) { livre.reussir(`defi-${A.mode}`); livre.signaler('reussi', { defi: A.mode, titre: d.titre }); }
     return res;

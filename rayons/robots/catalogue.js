@@ -63,6 +63,8 @@ export default {
       { id: 'programmer-octets', titre: 'Programmer en octets', couleur: '#191a46' },
       { id: 'programmer-processeur', titre: 'Programmer mon processeur', couleur: '#2b2a6a', gros: true, icone: '🧩' },
       { id: 'du-bloc-au-binaire', titre: 'Du bloc au binaire', couleur: '#171842' },
+      { id: 'souris-processeur', titre: 'Le processeur labyrinthe', couleur: '#203a4a' },
+      { id: 'souris-programmer', titre: 'Ma souris a un processeur', couleur: '#24506a', gros: true, icone: '🐭' },
       { id: 'labo-logique', titre: 'Le labo de logique', couleur: '#252a5c', gros: true, icone: '🧠' },
     ] },
     { titre: '🛠️ À fabriquer pour de vrai', livres: [

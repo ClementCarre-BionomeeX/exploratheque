@@ -11,10 +11,16 @@
 //   quand(ev, d)  'tic' (d = état), 'arret' (d = état), 'case' ({ k, v }) quand une case est changée à la main
 //   vue.charger(octets) / vue.recommencer() / vue.tic() / vue.instruction() / vue.jouer(oui) / vue.vitesse(k)
 //   vue.ordi (logique/ordinateur.js) ; vue.octets (le programme, modifié par le tableau) ; vue.detruire()
+//   souris: true   le processeur labyrinthe (PROCESSEUR-SOURIS de l'enfant, sinon celui de l'usine) avec son
+//                  périphérique dessiné (vue-labyrinthe.js) dans zoneLabyrinthe (sinon sous le dessin du processeur) ;
+//                  plan : le labyrinthe de départ ; vue.plan(p) en change (la souris revient au départ)
 import { el } from '../../../commun/outils.js';
 import { creerOrdinateur, rolesDe } from './ordinateur.js';
-import { SIGNAUX, PHASES } from './emulateur.js';
-import { INSTRUCTIONS, decoder, coder, binaire } from './instructions.js';
+import { SIGNAUX, SIGNAUX_PERIPH, PHASES } from './emulateur.js';
+import { decoder, coder, binaire, jeu, COTES_REGARD } from './instructions.js';
+import { creerVueLabyrinthe } from './vue-labyrinthe.js';
+import { FIXES } from './labyrinthe5.js';
+import { reponse } from './souris.js';
 import { creerChrono, AIDE_CHRONO } from './chrono.js';
 import { aideLecture, phraseLecture } from '../../graphiques/lecture.js';
 import { boiteUsine } from './solutions.js';
@@ -22,12 +28,13 @@ import { boiteUsine } from './solutions.js';
 const NS = 'http://www.w3.org/2000/svg';
 /** Les vitesses : tics par seconde (Infinity = à fond : autant que l'ordinateur peut, en gardant l'écran vivant) */
 export const VITESSES = [{ nom: '🐢 1 tic/s', tps: 1 }, { nom: '🚶 3 tics/s', tps: 3 }, { nom: '🐇 12 tics/s', tps: 12 }, { nom: '🚀 à fond', tps: Infinity }];
-const LIGNES_CHRONO = [{ nom: 'T0' }, { nom: 'T1' }, { nom: 'T2' }, ...SIGNAUX.filter((s) => s.nom !== 'P' && s.nom !== 'OP').map((s) => ({ nom: s.nom })), { nom: 'BUS', largeur: 8 }, { nom: 'CP', largeur: 4 }];
+const lignesChrono = (souris) => [{ nom: 'T0' }, { nom: 'T1' }, { nom: 'T2' }, ...[...SIGNAUX, ...(souris ? SIGNAUX_PERIPH : [])].filter((s) => s.nom !== 'P' && s.nom !== 'OP').map((s) => ({ nom: s.nom })), { nom: 'BUS', largeur: 8 }, { nom: 'CP', largeur: 4 }];
 
-/** La mnémonique d'un octet lu comme une instruction : « CHARGER 14 », « AFFICHER », « (code libre) » */
-export function mnemonique(x) {
-  const { adr, instr } = decoder(x);
+/** La mnémonique d'un octet lu comme une instruction : « CHARGER 14 », « AFFICHER », « (code libre) » ; souris : le processeur labyrinthe */
+export function mnemonique(x, souris = false) {
+  const { adr, instr } = decoder(x, souris);
   if (!instr) return '(code libre)';
+  if (instr.code === 11) return `REGARDER ${adr}${adr < 4 ? ` (${COTES_REGARD[adr]})` : ''}`;
   return instr.adresse ? `${instr.nom} ${adr}` : instr.nom;
 }
 const octetHTML = (x) => `<span class="code-instr">${binaire(x >> 4, 4)}</span> <span class="adr-instr">${binaire(x & 15, 4)}</span>`;
@@ -36,22 +43,24 @@ const octetHTML = (x) => `<span class="code-instr">${binaire(x >> 4, 4)}</span> 
  * Le processeur à faire tourner : celui de l'enfant (s'il l'a fabriqué, et qu'on y reconnaît toutes les pièces),
  * sinon celui de l'usine. → { schema, boites, usine }
  */
-export function choisirProcesseur(boites) {
-  const d = boites.PROCESSEUR;
-  const complet = (sch) => { const r = rolesDe(sch); return ['ram', 'cp', 'ri', 'acu', 'bus', 'uc', 'seq'].every((k) => r[k]); };
+export function choisirProcesseur(boites, souris = false) {
+  const d = boites[souris ? 'PROCESSEUR-SOURIS' : 'PROCESSEUR'];
+  const complet = (sch) => { const r = rolesDe(sch); return ['ram', 'cp', 'ri', 'acu', 'bus', 'uc', 'seq', ...(souris ? ['lab'] : [])].every((k) => r[k]) && (!souris || r.ucSouris); };
   if (d && !d.scellee && complet(d.schema)) return { schema: d.schema, usine: false };
-  const u = d && d.scellee ? d : boiteUsine('processeur');
+  const u = d && d.scellee ? d : boiteUsine(souris ? 'processeur-souris' : 'processeur');
   return { schema: u.schema, usine: true };
 }
 
 /** Ce qui se passe pendant le temps en cours, en mots */
 export function phraseTemps(e) {
   if (e.arret) return '⏹️ <b>Arrêté</b> : le programme a rencontré STOP. Touche ↺ pour recommencer.';
-  const instr = INSTRUCTIONS[e.code];
-  const nom = mnemonique(e.ri);
+  const souris = !!e.souris;
+  const instr = jeu(souris)[e.code];
+  const nom = mnemonique(e.ri, souris);
   if (e.phase === 0) return `<b>T0 · chercher</b> : CP vaut ${e.cp}, donc la RAM montre la case ${e.cp} (${octetHTML(e.mem[e.cp])}) et la dit sur le bus. Au tic, RI la range, et CP avance à ${(e.cp + 1) % 16}.`;
   if (e.phase === 1) {
     if (!instr) return `<b>T1 · décoder</b> : RI contient ${octetHTML(e.ri)}, un code libre (${e.code}) : aucune ligne du décodeur ne s'allume, il n'y aura rien à faire.`;
+    if (instr.souris) return `<b>T1 · décoder</b> : RI contient ${octetHTML(e.ri)} = <b>${nom}</b>. Le décodeur de la souris allume sa ligne ${instr.nom}. Au tic, rien n'est rangé.`;
     return `<b>T1 · décoder</b> : RI contient ${octetHTML(e.ri)} = <b>${nom}</b>. Le décodeur allume la ligne ${instr.nom}${instr.adresse ? ` ; l'adresse de la RAM vient maintenant de l'instruction : la case ${e.adr} (elle contient ${e.mem[e.adr]})` : ''}. Au tic, rien n'est rangé.`;
   }
   const v = e.mem[e.adr];
@@ -65,8 +74,13 @@ export function phraseTemps(e) {
     case 5: return `${debut}au tic, CP prend ${e.adr} : la prochaine instruction sera celle de la case ${e.adr}.`;
     case 6: return e.z ? `${debut}ACC vaut 0 (Z allumé) : au tic, CP prend ${e.adr}, on saute.` : `${debut}ACC vaut ${e.acc}, pas 0 (Z éteint) : on ne saute pas, CP reste à ${e.cp}.`;
     case 7: return `${debut}ACC dit ${e.acc} sur le bus ; au tic, l'écran le prend et l'affiche.`;
-    default: return `${debut}code libre : rien à faire.`;
+    case 8: if (souris) return `${debut}MAV s'allume : au tic, la souris avance d'une case${e.souris.devant ? ' … mais il y a un mur devant elle : bonk ! Elle ne bougera pas' : ''}.`; break;
+    case 9: if (souris) return `${debut}MTG s'allume : au tic, la souris tourne d'un quart de tour vers la gauche.`; break;
+    case 10: if (souris) return `${debut}MTD s'allume : au tic, la souris tourne d'un quart de tour vers la droite.`; break;
+    case 11: if (souris) return `${debut}la question ${e.adr} (${COTES_REGARD[e.adr & 3] || 'rien'}) arrive au labyrinthe, qui répond <b>${e.souris.reponse}</b> sur le bus (${e.adr === 3 ? (e.souris.reponse ? 'pas encore le fromage' : 'je suis sur le fromage !') : e.adr < 3 ? (e.souris.reponse ? 'un mur' : 'un passage') : 'question inconnue'}) ; au tic, ACC le prend.`; break;
+    default: break;
   }
+  return `${debut}code libre : rien à faire.`;
 }
 
 /** Le dessin du processeur (SVG, refait à chaque tic) */
@@ -103,14 +117,23 @@ function dessinCPU(e, { usine }) {
     return `<circle cx="572" cy="${152 + k * 21}" r="6" class="led-cpu${v ? ' un' : ''}"/>${t(584, 157 + k * 21, `${x.nom}${x.nom === 'OP' ? ` ${v ? '−' : '+'}` : ''}`, `mini-cpu${v ? ' allume' : ''}`, 'start')}`;
   }).join('');
   g += boite(550, 20, 150, 360, '🎼 UC', temps + sig + (e.arret ? t(625, 378, '⏹️ ARRÊT', 'moyen-cpu arret-cpu') : ''));
-  g += t(20, 396, usine ? 'processeur de l\'usine 🔒' : 'ton processeur 💻', 'mini-cpu', 'start');
+  if (e.souris) {
+    // le périphérique labyrinthe, sur la 3e place du bus : il parle quand PL ; ses ordres MAV, MTG, MTD
+    const m = e.souris;
+    g += patte('M95,262 V214', s.PL);
+    const ordres = ['MAV', 'MTG', 'MTD', 'PL'].map((nm, k) => `<circle cx="${41 + k * 36}" cy="350" r="6" class="led-cpu${s[nm] ? ' un' : ''}"/>${t(41 + k * 36, 371, nm, `mini-cpu${s[nm] ? ' allume' : ''}`)}`).join('');
+    g += boite(20, 262, 150, 118, '🐭 LABYRINTHE', t(95, 304, `Q = ${m.q}${m.q < 4 ? ` (${COTES_REGARD[m.q]})` : ''}`, 'mini-cpu') + t(95, 330, `S = ${m.reponse}`, 'moyen-cpu') + ordres, s.PL ? ' parle' : s.MAV || s.MTG || s.MTD ? ' ecoute' : '');
+  }
+  g += t(20, 396, usine ? `processeur${e.souris ? ' labyrinthe' : ''} de l'usine 🔒` : `ton processeur${e.souris ? ' labyrinthe' : ''} 💻`, 'mini-cpu', 'start');
   return g;
 }
+/** Un mur devant la souris ? (pour annoncer le bonk avant le tic) */
+const murDevant = (m) => (m ? reponse(m, 0) : 0);
 /** Un octet en deux couleurs, dans un texte SVG */
 const octetHTMLsvg = (x) => `<tspan class="code-cpu">${binaire(x >> 4, 4)}</tspan> <tspan class="adr-cpu">${binaire(x & 15, 4)}</tspan>`;
 
 /** Le tableau de la mémoire : une ligne par case ; toucher une ligne ouvre l'éditeur de la case (si edition) */
-function tableMemoire(zone, { lire, ecrire, edition }) {
+function tableMemoire(zone, { lire, ecrire, edition, souris = false }) {
   let enBinaire = true, choisie = -1;
   const table = el('table', { class: 'table-verite table-memoire-cpu' });
   const bBase = el('button', { class: 'petit', 'data-base': '1', onclick: () => { enBinaire = !enBinaire; bBase.textContent = enBinaire ? '🔟 Voir en décimal' : '0️⃣1️⃣ Voir en binaire'; dessiner(); } }, '🔟 Voir en décimal');
@@ -121,15 +144,16 @@ function tableMemoire(zone, { lire, ecrire, edition }) {
     const m = st.mem;
     table.replaceChildren(el('tr', {}, el('th', {}, 'case'), el('th', {}, enBinaire ? 'octet (binaire)' : 'octet (décimal)'), el('th', {}, 'lu comme une instruction')),
       ...m.map((x, k) => el('tr', { 'data-case': k, class: `${k === st.adresse && !st.arret ? 'adressee' : ''}${k === choisie ? ' choisie' : ''}`, onclick: edition ? () => choisir(k) : null },
-        el('td', {}, `${k === st.cp && !st.arret ? '👉 ' : ''}${k}`), el('td', { html: enBinaire ? octetHTML(x) : String(x) }), el('td', {}, mnemonique(x)))));
+        el('td', {}, `${k === st.cp && !st.arret ? '👉 ' : ''}${k}`), el('td', { html: enBinaire ? octetHTML(x) : String(x) }), el('td', {}, mnemonique(x, souris)))));
   }
   function choisir(k) {
     choisie = k;
     const m = lire().mem;
     const x = m[k];
-    const d = decoder(x);
-    const selInstr = el('select', { 'aria-label': 'instruction', 'data-instr': '1' }, ...INSTRUCTIONS.map((i) => el('option', { value: i.code, selected: d.code === i.code || null }, i.nom)),
-      el('option', { value: 'n', selected: d.code > 7 || null }, '(un nombre)'));
+    const d = decoder(x, souris);
+    const instrs = jeu(souris);
+    const selInstr = el('select', { 'aria-label': 'instruction', 'data-instr': '1' }, ...instrs.map((i) => el('option', { value: i.code, selected: d.code === i.code || null }, i.nom)),
+      el('option', { value: 'n', selected: d.code >= instrs.length || null }, '(un nombre)'));
     const selAdr = el('select', { 'aria-label': 'adresse', 'data-adr': '1' }, ...Array.from({ length: 16 }, (_, a) => el('option', { value: a, selected: d.adr === a || null }, `case ${a}`)));
     const nombre = el('input', { type: 'number', min: 0, max: 255, value: x, 'aria-label': 'le nombre de la case', 'data-nombre': '1', class: 'nombre-case' });
     const fils = el('div', { class: 'octet-instr' });
@@ -145,17 +169,19 @@ function tableMemoire(zone, { lire, ecrire, edition }) {
     nombre.onchange = () => { const v = Math.max(0, Math.min(255, Math.round(+nombre.value || 0))); poser(v); };
     editeur.replaceChildren(el('div', { class: 'q-sci' }, el('b', {}, `Case ${k} : `), selInstr, ' ', selAdr, el('span', { class: 'petit-texte' }, ' ou le nombre '), nombre,
       el('button', { class: 'petit', 'data-fermer-case': '1', onclick: () => { choisie = -1; editeur.replaceChildren(); dessiner(); } }, '✔ Fini')), fils,
-    el('p', { class: 'petit-texte', html: `= ${octetHTML(x)} = ${x} → lu comme une instruction : <b>${mnemonique(x)}</b>` }));
+    el('p', { class: 'petit-texte', html: `= ${octetHTML(x)} = ${x} → lu comme une instruction : <b>${mnemonique(x, souris)}</b>` }));
     dessiner();
   }
   dessiner();
   return { dessiner, choisir, get binaire() { return enBinaire; } };
 }
 
-export function creerVueCPU(zone, { boites, octets = [], edition = true, chrono: avecChrono = true, memoire: avecMemoire = true, memoireDabord = false, quand = () => {} } = {}) {
-  const proc = choisirProcesseur(boites);
+export function creerVueCPU(zone, { boites, octets = [], edition = true, chrono: avecChrono = true, memoire: avecMemoire = true, memoireDabord = false, quand = () => {},
+  souris = false, plan = null, zoneLabyrinthe = null } = {}) {
+  const proc = choisirProcesseur(boites, souris);
   const ordi = creerOrdinateur(proc.schema, boites);
-  const vue = { ordi, octets: octets.slice(0, 16).concat(new Array(16).fill(0)).slice(0, 16), usine: proc.usine };
+  const vue = { ordi, octets: octets.slice(0, 16).concat(new Array(16).fill(0)).slice(0, 16), usine: proc.usine, souris: !!ordi.souris };
+  let lePlan = plan || FIXES.couloir();
   let joue = false, vitesse = 1, anim = 0, dernier = 0, reserve = 0;
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 720 402'); svg.setAttribute('class', 'dessin-cpu'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'le processeur et son bus');
@@ -173,8 +199,15 @@ export function creerVueCPU(zone, { boites, octets = [], edition = true, chrono:
   // pour écrire un programme, la mémoire d'abord ; pour regarder tourner, le dessin d'abord
   if (memoireDabord) zone.append(zoneMem, commandes, affiches, svg, phrase, zoneChrono);
   else zone.append(commandes, svg, phrase, affiches, zoneMem, zoneChrono);
+  let labVue = null;
+  if (vue.souris) {
+    const zl = zoneLabyrinthe || el('div', { class: 'sorties-cpu' });
+    if (!zoneLabyrinthe) svg.after(zl);
+    labVue = creerVueLabyrinthe(zl);
+    vue.labyrinthe = labVue;
+  }
   const memoire = avecMemoire ? tableMemoire(zoneMem, {
-    lire: () => ordi.etat(), edition,
+    lire: () => ordi.etat(), edition, souris: vue.souris,
     ecrire(k, v) { vue.octets[k] = v; const c = ordi.sim.memoire(ordi.roles.ram); if (c) { c[k] = v; ordi.sim.aFaire = null; ordi.sim.stabiliser(); } rendre(); quand('case', { k, v }); },
   }) : { dessiner() {}, choisir() {} };
   if (avecMemoire) zoneMem.append(aideLecture([
@@ -185,11 +218,11 @@ export function creerVueCPU(zone, { boites, octets = [], edition = true, chrono:
   ], { titre: 'Comment lire le tableau de la mémoire' }));
   let chrono = null, instants = [];
   if (avecChrono) {
-    chrono = creerChrono(zoneChrono, { signaux: LIGNES_CHRONO, titre: 'Le chronogramme des signaux de commande (une colonne par tic)' });
+    chrono = creerChrono(zoneChrono, { signaux: lignesChrono(vue.souris), titre: 'Le chronogramme des signaux de commande (une colonne par tic)' });
     zoneChrono.append(aideLecture([
       ...AIDE_CHRONO.slice(0, 5),
       'T0, T1, T2 : les trois temps (chercher, décoder, exécuter). Un seul est allumé à la fois : regarde-les monter en escalier.',
-      ...SIGNAUX.filter((s) => s.nom !== 'P' && s.nom !== 'OP').map((s) => `<b>${s.nom}</b> : ${s.phrase}.`),
+      ...[...SIGNAUX, ...(vue.souris ? SIGNAUX_PERIPH : [])].filter((s) => s.nom !== 'P' && s.nom !== 'OP').map((s) => `<b>${s.nom}</b> : ${s.phrase}.`),
       'BUS : le nombre qui passe sur le bus pendant ce temps. CP : le numéro de la prochaine case à lire.',
       'Une colonne = l\'état PENDANT un temps : ce qui est allumé là sera pris par les pièces au tic suivant.',
     ], { titre: 'Comment lire le chronogramme du processeur' }));
@@ -197,6 +230,7 @@ export function creerVueCPU(zone, { boites, octets = [], edition = true, chrono:
   const instant = (e) => ({ T0: +(e.phase === 0), T1: +(e.phase === 1), T2: +(e.phase === 2), ...e.signaux, BUS: e.bus, CP: e.cp });
   function rendre() {
     const e = ordi.etat();
+    if (e.souris) { e.souris.devant = murDevant(ordi.souris); if (labVue) labVue.montrer(ordi.souris); }
     svg.innerHTML = dessinCPU(e, proc);
     phrase.innerHTML = phraseTemps(e);
     affiches.innerHTML = `📺 Affichés : ${ordi.affiches.length ? ordi.affiches.slice(-12).map((x) => `<b>${x}</b>`).join(', ') : '(rien encore)'}${ordi.affiches.length > 12 ? ' …' : ''}`;
@@ -208,7 +242,9 @@ export function creerVueCPU(zone, { boites, octets = [], edition = true, chrono:
   }
   function noter() { if (chrono) { instants.push(instant(ordi.etat())); if (instants.length > 200) instants = instants.slice(-40); } }
   vue.charger = (oct) => { vue.octets = oct.slice(0, 16).concat(new Array(16).fill(0)).slice(0, 16); return vue.recommencer(); };
-  vue.recommencer = () => { vue.jouer(false); ordi.charger(vue.octets); instants = []; noter(); return rendre(); };
+  vue.recommencer = () => { vue.jouer(false); ordi.charger(vue.octets, vue.souris ? lePlan : null); instants = []; noter(); return rendre(); };
+  /** Un autre labyrinthe (processeur labyrinthe) : la souris revient au départ, le programme aussi */
+  vue.plan = (p) => { if (p) lePlan = p; return vue.recommencer(); };
   /** Un tic (sans redessiner si `muet`) */
   function unTic(muet) {
     if (ordi.arrete) return false;

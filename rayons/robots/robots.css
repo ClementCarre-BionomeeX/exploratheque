@@ -744,3 +744,38 @@ button.bouton-camera { font-size: 1.05em; }
 .traduction-pas .ligne-trad.pas-faite { color: #c9c0b0; }
 @media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) { .traduction-pas { grid-template-columns: 1fr; } }
 /* ===== LOGIQUE : fin ===== */
+
+/* --- le processeur labyrinthe (étape A) : le périphérique 5 × 5 (logique/vue-labyrinthe.js), l'atelier de la souris --- */
+.lab5 { flex: 0 1 340px; max-width: 360px; margin: 0; background: #2b2620; border-radius: 12px; padding: .5em; display: flex; flex-direction: column; gap: .3em; }
+.lab5 figcaption { color: #efe5cf; font-size: .8em; text-align: center; }
+.lab5-dessin { background: #f6efdc; border-radius: 8px; }
+.lab5-svg { width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
+.lab5-case { fill: #f6efdc; }
+.lab5-case.vue { fill: #e5f2d6; }
+.lab5-mur { stroke: #3b2a1a; stroke-width: 5; stroke-linecap: round; fill: none; }
+.lab5-trace { fill: none; stroke: #6fa86a; stroke-width: 4; stroke-dasharray: 2 6; stroke-linecap: round; stroke-linejoin: round; }
+.lab5-fromage { font-size: 26px; }
+.lab5-maison { font-size: 13px; }
+.lab5-bonk { font-size: 24px; }
+.lab5-souris.bonk .souris-corps { fill: #e0a0a0; }
+.lab5 .souris-dessin { pointer-events: none; }
+.lab5 .souris-corps, .lab5 .souris-tete, .lab5 .souris-oreille { fill: #9a9aa2; stroke: #4a4a52; stroke-width: 1.2; }
+.lab5 .souris-oreille-in { fill: #f2a7b8; }
+.lab5 .souris-oeil { fill: #1d1d22; }
+.lab5 .souris-nez { fill: #e86a8a; }
+.lab5 .souris-queue { stroke: #c97f95; stroke-width: 2; stroke-linecap: round; fill: none; }
+.lab5 .souris-moustache { stroke: #4a4a52; stroke-width: .6; }
+.lab5-compteurs { color: #efe5cf; font-size: .85em; display: flex; flex-wrap: wrap; gap: .2em .7em; justify-content: center; }
+.lab5-compteurs .lab5-ou { flex-basis: 100%; text-align: center; color: #d8ccb2; }
+.lab5-bosses.bonk { color: #ff8a7a; }
+.ap-col-lab { min-width: 0; display: flex; flex-direction: column; gap: .3em; }
+.ap-plans select { min-width: 0; flex: 1 1 8em; max-width: 100%; }
+.atelier-souris-cpu .ap-haut { grid-template-columns: minmax(0, 1fr) minmax(210px, 26%) minmax(210px, 26%); }
+@container (max-width: 1100px) {
+  .atelier-souris-cpu .ap-haut { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .atelier-souris-cpu .ap-gauche { grid-column: 1 / -1; }
+}
+@container (max-width: 560px) {
+  .atelier-souris-cpu .ap-haut { grid-template-columns: minmax(0, 1fr); }
+}
+.table-souris td, .table-souris th { padding: .15em .4em; }

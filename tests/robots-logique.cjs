@@ -6,7 +6,7 @@
 // usage : node tests/robots-logique.cjs http://127.0.0.1:8862 [largeur hauteur | -] [dossier-captures]
 //         LIVRES=porte-transistor,portes-logiques pour n'en tester que certains
 const { chromium } = require('playwright');
-const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'bus', 'memoire-vive', 'suivre-programme', 'unite-controle', 'processeur', 'programmer-octets', 'programmer-processeur', 'du-bloc-au-binaire', 'labo-logique'];
+const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'bus', 'memoire-vive', 'suivre-programme', 'unite-controle', 'processeur', 'programmer-octets', 'programmer-processeur', 'du-bloc-au-binaire', 'labo-logique', 'souris-processeur', 'souris-programmer'];
 const LIVRES = (process.env.LIVRES || TOUS.join(',')).split(',');
 const A_EVITER = ['Tout enlever', 'Recommencer', 'Tout débloquer', 'Tout oublier', 'Plein écran'];
 
@@ -548,7 +548,52 @@ async function gestes(p, id, doigt, dossier) {
     await clic('.appli [data-juger]');
     if (!(await reussi(p, 'defi-rebours'))) e.push(`défi compte à rebours : refusé (${(await p.textContent('.appli .bulle-logique')) || ''})`);
   }
-  if (id === 'programmer-processeur') {
+  if (id === 'souris-processeur') {
+    // le périphérique tout seul : AV + un tic
+    await aller(0);
+    await clic('.texte [data-action="montrer"]');
+    const s0 = await p.evaluate(() => ({ c: window.livre.app.plan.sim.peripherique('b').c, vue: document.querySelector('.appli .lab5').dataset.case }));
+    if (s0.c !== 2 || s0.vue !== '2') e.push(`périphérique : deux tics avec AV devraient amener la souris en C1 (${JSON.stringify(s0)})`);
+    // les trois niveaux de l'étage, par de vrais gestes
+    await niveauxAvant(p, 'decodeur-souris');
+    await jouerNiveaux(p, e, doigt, [
+      [2, 'decodeur-souris', [['sc', 'separer4', 200, 100], ['dec', 'boite:DÉCODEUR', 380, 120], ['n4', 'non', 330, 330], ['en', 'et', 480, 330], ...k4.map((k) => [`g${k}`, 'et', 620, 123 + 80 * k])],
+        ['e-CODE>sc.A', 'sc.1>dec.X', 'sc.0>dec.Y', 'sc.2>n4.A', 'sc.3>en.A', 'n4>en.B', ...k4.flatMap((k) => [`dec.S${k}>g${k}.A`, `en>g${k}.B`, `g${k}>s-${['AVANCER', 'GAUCHE', 'DROITE', 'REGARDER'][k]}`])], [-10, -60, 900, 520]],
+      [3, 'uc-souris', [['uc', 'boite:UC', 330, 330], ['ds', 'boite:DÉCODEUR-SOURIS', 330, 1000], ['a1', 'et', 600, 600], ['o1', 'ou', 760, 500], ['o2', 'ou', 760, 640], ['a2', 'et', 620, 1000], ['a3', 'et', 620, 1090], ['a4', 'et', 620, 1180]],
+        ['e-CODE>uc.CODE', 'e-Z>uc.Z', 'e-T0>uc.T0', 'e-T2>uc.T2', 'e-CODE>ds.CODE', ...['PR', 'PA', 'EI', 'AV', 'SA', 'OP', 'ER', 'EE', 'STOP'].map((x) => `uc.${x}>s-${x}`),
+          'e-T2>a1.A', 'ds.REGARDER>a1.B', 'uc.EA>o1.A', 'a1>o1.B', 'o1>s-EA', 'a1>s-PL', 'uc.P>o2.A', 'ds.REGARDER>o2.B', 'o2>s-P',
+          'e-T2>a2.A', 'ds.AVANCER>a2.B', 'a2>s-MAV', 'e-T2>a3.A', 'ds.GAUCHE>a3.B', 'a3>s-MTG', 'e-T2>a4.A', 'ds.DROITE>a4.B', 'a4>s-MTD'], [-10, -60, 1060, 1340]],
+      [4, 'processeur-souris', [['seq', 'boite:SÉQUENCEUR', 200, 330], ['uc', 'boite:UC-SOURIS', 450, 520], ['cp', 'boite:CP', 700, 140], ['ri', 'boite:RI', 700, 600], ['ad', 'boite:AIGUILLEUR-4', 950, 140],
+        ['acu', 'boite:ACU', 950, 600], ['ram', 'boite:RAM-16', 1200, 140], ['bus', 'boite:BUS', 1200, 480], ['ecr', 'boite:REGISTRE-8', 1400, 760], ['lab', 'boite:LABYRINTHE', 950, 900]],
+      ['e-R>seq.R', 'e-R>cp.R', 'uc.STOP>seq.STOP', 'seq.T0>uc.T0', 'seq.T2>uc.T2', 'seq.ARRÊT>s-ARRÊT', 'ri.CODE>uc.CODE', 'acu.Z>uc.Z',
+        'cp.CP>ad.B', 'ri.ADR>ad.A', 'seq.T0>ad.C', 'ad.S>ram.AD', 'ri.ADR>cp.N', 'uc.AV>cp.A', 'uc.SA>cp.S',
+        'ram.S>bus.A', 'uc.PR>bus.PA', 'acu.ACC>bus.B', 'uc.PA>bus.PB', 'bus.BUS>ri.I', 'uc.EI>ri.C',
+        'bus.BUS>acu.N', 'uc.OP>acu.OP', 'uc.P>acu.P', 'uc.EA>acu.E', 'bus.BUS>ram.D', 'uc.ER>ram.E', 'bus.BUS>ecr.D', 'uc.EE>ecr.C', 'ecr.Q>s-ÉCRAN', 'uc.EE>s-AFF',
+        'lab.S>bus.C', 'uc.PL>bus.PC', 'ri.ADR>lab.Q', 'uc.MAV>lab.AV', 'uc.MTG>lab.TG', 'uc.MTD>lab.TD'], [-10, -60, 1640, 1100]],
+    ]);
+    if (dossier) await p.screenshot({ path: `${dossier}/souris-processeur-monte-${doigt ? 'doigt' : 'souris'}.png` });
+    // tic par tic : le processeur construit au geste conduit la souris au bout du couloir
+    await aller(5);
+    if (await p.evaluate(() => window.livre.app.cpu.usine)) e.push('tic par tic : le processeur labyrinthe construit au geste n\'est pas celui qui tourne');
+    await clic('.appli [data-recommencer-cpu]');
+    for (let k = 0; k < 2; k++) await clic('.appli [data-tic]');
+    const t2 = await p.evaluate(() => window.livre.app.cpu.etat);
+    if (t2.phase !== 2 || !t2.signaux.PL || !t2.signaux.EA || t2.bus !== 1) e.push(`tic par tic : REGARDER 3 (T2) devrait faire parler le labyrinthe (1 sur le bus) (${JSON.stringify({ phase: t2.phase, bus: t2.bus, PL: t2.signaux.PL })})`);
+    await p.selectOption('.appli [data-vitesse]', '3');
+    await clic('.appli [data-jouer]');
+    await p.waitForFunction(() => window.livre.app.cpu.etat.arret, null, { timeout: 8000 }).catch(() => {});
+    const fin = await p.evaluate(() => ({ aff: window.livre.app.cpu.ordi.affiches.join(), arrivee: document.querySelector('.appli .lab5').dataset.arrivee, pas: document.querySelector('.appli .lab5').dataset.pas }));
+    if (fin.aff !== '0' || fin.arrivee !== 'true' || fin.pas !== '4') e.push(`tic par tic : la souris devrait arriver au fromage en 4 pas et afficher 0 (${JSON.stringify(fin)})`);
+    // bonk : le programme continue
+    await aller(6);
+    await p.selectOption('.appli [data-vitesse]', '3');
+    await clic('.appli [data-jouer]');
+    await p.waitForFunction(() => window.livre.app.cpu.etat.arret, null, { timeout: 8000 }).catch(() => {});
+    const bonk = await p.evaluate(() => ({ bosses: document.querySelector('.appli .lab5').dataset.bosses, c: document.querySelector('.appli .lab5').dataset.case, arret: window.livre.app.cpu.etat.arret }));
+    if (bonk.bosses !== '1' || bonk.c !== '12' || !bonk.arret) e.push(`bonk : une bosse, la souris en C3, et le programme va au bout (${JSON.stringify(bonk)})`);
+  }
+  if (id === 'programmer-processeur' || id === 'souris-programmer') {
+    const SOURIS = id === 'souris-programmer';
     // l'enfant a fabriqué son processeur (tous les niveaux réussis avec les montages de référence) : c'est lui qui tourne
     await p.evaluate(async () => {
       const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js');
@@ -561,7 +606,9 @@ async function gestes(p, id, doigt, dossier) {
     await p.reload({ waitUntil: 'networkidle' });
     if (await p.evaluate(() => window.livre.app.vue.usine)) e.push('atelier : le processeur fabriqué par l\'enfant n\'est pas celui qui tourne');
     if (!/TON processeur/.test(await p.textContent('.appli .ap-proc'))) e.push('atelier : il ne dit pas que c\'est TON processeur');
-    const { SOLUTIONS_BLOCS } = await import('./robots-programmes-blocs.mjs');
+    const { SOLUTIONS_BLOCS: BLOCS_NOMBRES, SOLUTIONS_SOURIS } = await import('./robots-programmes-blocs.mjs');
+    const SOLUTIONS_BLOCS = SOURIS ? SOLUTIONS_SOURIS : BLOCS_NOMBRES;
+    const TEXTE_MENU = { COTE: { 0: 'devant', 1: 'à droite', 2: 'à gauche' } };
     const { assembler } = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '../rayons/robots/logique/assembleur.js')).href);
     const A = 'window.livre.app';
     const tapper = async (x, y) => { if (doigt) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); await p.waitForTimeout(doigt ? 450 : 120); };
@@ -616,7 +663,8 @@ async function gestes(p, id, doigt, dossier) {
           const ed = p.locator('.blocklyHtmlInput');
           if (await ed.count()) { await ed.fill(String(valeur)); await ed.press('Enter'); await p.waitForTimeout(150); }
         } else {
-          const item = p.locator('.blocklyDropDownDiv .blocklyMenuItem', { hasText: new RegExp(`^${String(valeur)}$`) }).first();
+          const texte = (TEXTE_MENU[champ] || {})[valeur] ?? String(valeur);
+          const item = p.locator('.blocklyDropDownDiv .blocklyMenuItem', { hasText: new RegExp(`^${texte}$`) }).first();
           if (await item.isVisible().catch(() => false)) { if (doigt) await item.tap(); else await item.click(); }
           await p.waitForTimeout(doigt ? 650 : 120);
         }
@@ -625,11 +673,11 @@ async function gestes(p, id, doigt, dossier) {
       const v = await p.evaluate(`String(${A}.ws.getBlockById(${JSON.stringify(idBloc)}).getFieldValue(${JSON.stringify(champ)}))`);
       if (v !== String(valeur)) throw new Error(`le champ ${champ} vaut ${v} au lieu de ${valeur} après le geste`);
     };
-    const pages = { compter: 1, somme: 2, liste: 3, multiplier: 4, rebours: 5 };
+    const pages = SOURIS ? { couloir: 1, virage: 2, 'main-droite': 3, compter: 4 } : { compter: 1, somme: 2, liste: 3, multiplier: 4, rebours: 5 };
     for (const [defi, k] of Object.entries(pages)) {
       await aller(k);
       await p.evaluate(`document.querySelector('.appli .ap-blocs').scrollIntoView({ block: 'start' })`);
-      const depart = await p.evaluate(async (d) => { const { DEFIS } = await import('./rayons/robots/logique/emulateur.js'); return DEFIS[d].depart; }, defi);
+      const depart = SOURIS ? {} : await p.evaluate(async (d) => { const { DEFIS } = await import('./rayons/robots/logique/emulateur.js'); return DEFIS[d].depart; }, defi);
       try {
         let dernier = await p.evaluate(`${A}.ws.ab.selection.id`);
         for (const l of SOLUTIONS_BLOCS[defi]) {
@@ -638,7 +686,7 @@ async function gestes(p, id, doigt, dossier) {
           await poserBloc(l.type);
           const idBloc = await p.evaluate(`${A}.ws.ab.selection.id`);
           dernier = idBloc;
-          for (const c of ['VALEUR', 'CASE', 'ETIQ']) if (c in l) await regler(idBloc, c, l[c]);
+          for (const c of ['VALEUR', 'CASE', 'ETIQ', 'COTE']) if (c in l) await regler(idBloc, c, l[c]);
           if (process.env.BAVARD) console.log(defi, l.type, await p.evaluate(`${A}.lignes.map((x) => x.type.slice(2) + (x.CASE ?? x.ETIQ ?? '')).join(' ')`));
         }
       } catch (x) { e.push(`défi ${defi} : ${x.message.split('\n')[0]}`); continue; }
@@ -648,7 +696,36 @@ async function gestes(p, id, doigt, dossier) {
       await p.evaluate(`document.querySelector('.appli [data-juger]').scrollIntoView({ block: 'center' })`);
       await clic('.appli [data-juger]');
       if (!(await reussi(p, `defi-${defi}`))) e.push(`défi ${defi} : le programme posé au geste est refusé (${(await p.textContent('.appli .ap-verdict')) || ''})`);
-      if (doigt && dossier) await p.screenshot({ path: `${dossier}/geste-${defi}.png` });
+      if (doigt && dossier) await p.screenshot({ path: `${dossier}/geste-${SOURIS ? 'souris-' : ''}${defi}.png` });
+    }
+    if (SOURIS) {
+      // la main droite tourne sur le processeur labyrinthe de l'enfant, dans un labyrinthe parfait tiré au hasard (🎲)
+      await aller(5);
+      await p.evaluate(() => document.querySelector('.appli .ap-blocs').scrollIntoView({ block: 'start' }));
+      const W = await p.evaluate(async (l) => { const A = await import('./rayons/robots/logique/assembleur.js'); window.livre.app.charger(l); return A.assembler(l).octets; }, SOLUTIONS_BLOCS['main-droite']);
+      await p.evaluate(() => document.querySelector('.appli [data-autre-plan]').scrollIntoView({ block: 'center' }));
+      await clic('.appli [data-autre-plan]');
+      const nPlans = await p.evaluate(() => document.querySelectorAll('.appli [data-choix-plan] option').length);
+      if (nPlans < 11) e.push(`mode libre : 🎲 n'ajoute pas de labyrinthe au menu (${nPlans})`);
+      await p.selectOption('.appli [data-vitesse]', '3');
+      await clic('.appli [data-jouer]');
+      await p.waitForFunction(() => window.livre.app.vue.etat.arret, null, { timeout: 30000 }).catch(() => {});
+      const fin = await p.evaluate(() => ({ arrivee: document.querySelector('.appli .lab5').dataset.arrivee, bosses: document.querySelector('.appli .lab5').dataset.bosses, arret: window.livre.app.vue.etat.arret, usine: window.livre.app.vue.usine }));
+      if (fin.arrivee !== 'true' || fin.bosses !== '0' || !fin.arret || fin.usine) e.push(`main droite sur le processeur de l'enfant, labyrinthe 🎲 : ${JSON.stringify(fin)} (${W.length} octets)`);
+      if (dossier) { await p.evaluate(() => document.querySelector('.appli .lab5').scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${dossier}/souris-main-droite-${doigt ? 'doigt' : 'souris'}.png` }); }
+      // le menu des labyrinthes : en choisir un autre remet la souris au départ
+      await p.selectOption('.appli [data-choix-plan]', '3');
+      await p.waitForTimeout(150);
+      const dep = await p.evaluate(() => ({ c: document.querySelector('.appli .lab5').dataset.case, pas: document.querySelector('.appli .lab5').dataset.pas }));
+      if (dep.c !== '12' && dep.c !== '0') e.push(`menu des labyrinthes : la souris n'est pas revenue au départ (${JSON.stringify(dep)})`);
+      // un mauvais programme : le juge montre le labyrinthe où ça rate
+      await aller(3);
+      await p.evaluate(async (l) => { window.livre.app.charger(l); }, SOLUTIONS_BLOCS.virage);
+      await p.evaluate(() => document.querySelector('.appli [data-juger]').scrollIntoView({ block: 'center' }));
+      await clic('.appli [data-juger]');
+      const v = await p.evaluate(() => ({ verdict: document.querySelector('.appli .ap-verdict').textContent, choix: document.querySelector('.appli [data-choix-plan]').value }));
+      if (!/Dans le labyrinthe \d+ sur/.test(v.verdict) || v.choix === '') e.push(`juge : un programme faux ne dit pas dans quel labyrinthe (${JSON.stringify(v)})`);
+      return e;
     }
     // le compte à rebours tourne sur le processeur de l'enfant : l'afficheur 7 segments descend jusqu'à 0
     await p.selectOption('.appli [data-vitesse]', '3');

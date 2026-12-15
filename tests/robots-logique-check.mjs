@@ -21,6 +21,11 @@
 //      données, erreurs, cases libres), chaque défi : la solution de référence (tests/robots-programmes-blocs.mjs) passe
 //      le juge, puis tourne sur le processeur monté de boîtes, porte par porte ET en boîtes rapides, avec les nombres de
 //      chaque essai, exactement comme sur l'ordinateur de référence ; des programmes faux sont refusés.
+//  11. le processeur labyrinthe (étape A) : le périphérique (capteurs, ordres, bonk), les labyrinthes parfaits 5 × 5,
+//      les 4 nouvelles instructions (codes 8 à 11) sur le processeur monté de boîtes (UC-SOURIS + LABYRINTHE) comparé
+//      tic par tic à la référence (souris comprise), porte par porte ET en boîtes rapides ; les blocs de la souris ;
+//      chaque défi de la souris (solution de référence jugée, et rejouée sur le processeur en portes) ; la main droite
+//      sur des centaines de labyrinthes parfaits ; ce qui ne tient pas dans 16 cases ; le juge refuse les faux.
 // usage : node tests/robots-logique-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -30,7 +35,7 @@ const imp = (f) => import(pathToFileURL(path.join(RACINE, f)));
 const M = await imp('rayons/robots/logique/moteur.js');
 const { NIVEAUX, niveau, casDe, suiteAcu, ualAttendu, combinaisons, busAttendu, suiteMemoire, cycles } = await imp('rayons/robots/logique/niveaux.js');
 const I = await imp('rayons/robots/logique/instructions.js');
-const { SOLUTIONS, monter } = await imp('rayons/robots/logique/solutions.js');
+const { SOLUTIONS, monter, boiteLabyrinthe } = await imp('rayons/robots/logique/solutions.js');
 const { verifierNiveau } = await imp('rayons/robots/logique/verifier.js');
 const B = await imp('rayons/robots/logique/bibliotheque.js');
 
@@ -101,7 +106,7 @@ egal('entrée sans fil = 0 (NON sans fil donne 1)', M.tableVerite({ pieces: [{ i
 
 // ---------- 3. Tout l'arbre, niveau après niveau ----------
 for (const rapide of [false, true]) {
-  const bib = {};
+  const bib = { LABYRINTHE: boiteLabyrinthe() };
   for (const nv of NIVEAUX) {
     if (nv.bientot || nv.transistors) continue;
     vrai(`niveau ${nv.id} : a un montage de référence`, !!SOLUTIONS[nv.id]);
@@ -465,7 +470,7 @@ for (const rapide of [false, true]) {
   const E = await imp('rayons/robots/logique/emulateur.js');
   const O = await imp('rayons/robots/logique/ordinateur.js');
   const { hasard } = await imp('rayons/robots/logique/niveaux.js');
-  const bib = {};
+  const bib = { LABYRINTHE: boiteLabyrinthe() };
   for (const nv of NIVEAUX) if (!nv.bientot && !nv.transistors && nv.donne.boite) bib[nv.donne.boite] = boiteDe(nv, SOLUTIONS[nv.id]());
   vrai('l\'étage « ordinateur » est ouvert : plus de niveau « bientôt »', NIVEAUX.every((x) => !x.bientot));
 
@@ -583,7 +588,7 @@ for (const rapide of [false, true]) {
   const A = await imp('rayons/robots/logique/assembleur.js');
   const { SOLUTIONS_BLOCS } = await imp('tests/robots-programmes-blocs.mjs');
   const { L } = A;
-  const bib = {};
+  const bib = { LABYRINTHE: boiteLabyrinthe() };
   for (const nv of NIVEAUX) if (!nv.bientot && !nv.transistors && nv.donne.boite) bib[nv.donne.boite] = boiteDe(nv, SOLUTIONS[nv.id]());
   const octetsDe = (lignes) => A.assembler(A.lignesDe(A.versBlocs(lignes)).lignes);
 
@@ -593,6 +598,7 @@ for (const rapide of [false, true]) {
   {
     let ok = true;
     for (const [type, d] of Object.entries(A.BLOCS_LIGNES)) for (let c = 0; c < 16; c++) {
+      if (d.souris) continue; // (les blocs de la souris : partie 11)
       const l = d.champ === 'CASE' ? [{ type, CASE: c }] : d.champ === 'ETIQ' ? [...Array.from({ length: c }, () => L.afficher()), L.etiquette('ici'), { type, ETIQ: 'ici' }].slice(-16) : [{ type }];
       if (l.length > 16 || (d.champ === 'ETIQ' && c > 14)) continue;
       const r = A.assembler(l);
@@ -667,6 +673,192 @@ for (const rapide of [false, true]) {
   ];
   vrai('défis : les phrases du juge ne donnent pas de programme', !js.some((j) => /CHARGER|AJOUTER|aller à/.test(j.phrase)));
   vrai('défis : chaque défi a des indices', Object.values(E.DEFIS).every((d) => Array.isArray(d.indices) && d.indices.length >= 2));
+}
+
+// ---------- 11. Le processeur labyrinthe (étape A) ----------
+{
+  const E = await imp('rayons/robots/logique/emulateur.js');
+  const O = await imp('rayons/robots/logique/ordinateur.js');
+  const A = await imp('rayons/robots/logique/assembleur.js');
+  const S5 = await imp('rayons/robots/logique/souris.js');
+  const L5 = await imp('rayons/robots/logique/labyrinthe5.js');
+  const { hasard } = await imp('rayons/robots/logique/niveaux.js');
+  const { SOLUTIONS_SOURIS } = await imp('tests/robots-programmes-blocs.mjs');
+  const { L } = A;
+  const bib = { LABYRINTHE: boiteLabyrinthe() };
+  for (const nv of NIVEAUX) if (!nv.bientot && !nv.transistors && nv.donne.boite) bib[nv.donne.boite] = boiteDe(nv, SOLUTIONS[nv.id]());
+
+  // les instructions
+  egal('souris : le jeu d\'instructions du processeur labyrinthe (12 codes)', I.jeu(true).map((x) => `${x.code}:${x.nom}`).slice(8), ['8:AVANCER', '9:TOURNER À GAUCHE', '10:TOURNER À DROITE', '11:REGARDER']);
+  vrai('souris : pour le processeur d\'avant, les codes 8 à 11 restent libres', I.decoder(0x80).instr === null && I.decoder(0xb1, true).instr.nom === 'REGARDER' && I.INSTRUCTIONS.length === 8);
+  vrai('souris : les codes 12 à 15 restent libres', [12, 13, 14, 15].every((c) => I.decoder(c << 4, true).instr === null));
+
+  // le périphérique
+  {
+    const p = L5.FIXES.virage(); // A1 → D1 puis D1 → D5
+    const s = S5.creerSouris(p);
+    egal('périphérique : au départ du virage, devant passage (0), droite mur, gauche mur, pas le fromage (1)', [0, 1, 2, 3].map((q) => S5.reponse(s, q)), [0, 1, 1, 1]);
+    S5.agir(s, { TG: 1 }); S5.agir(s, { AV: 1 });
+    egal('périphérique : contre un mur, AVANCER ne bouge pas (bonk) et compte une bosse', [s.c, s.r, s.pas, s.bosses, s.dernier], [0, 0, 0, 1, 'bonk']);
+    S5.agir(s, { TD: 1 }); for (let k = 0; k < 3; k++) S5.agir(s, { AV: 1 });
+    egal('périphérique : trois pas vers l\'est, en D1', [S5.nomCase(s.c), s.pas, S5.reponse(s, 0), S5.reponse(s, 1)], ['D1', 3, 1, 0]);
+    S5.agir(s, { TD: 1 }); for (let k = 0; k < 4; k++) S5.agir(s, { AV: 1 });
+    egal('périphérique : au fromage, le capteur 3 répond 0', [S5.nomCase(s.c), S5.reponse(s, 3), S5.reponse(s, 9)], ['D5', 0, 0]);
+    egal('périphérique : 40 murs intérieurs dans une grille 5 × 5', S5.mursInterieurs(p).length, 40);
+  }
+  // les labyrinthes
+  {
+    const t = L5.tirage(300, 3);
+    vrai('labyrinthes : 300 tirages de toutes les fabriques sont parfaits (24 passages, tout relié)', t.every(L5.estParfait));
+    vrai('labyrinthes : la spirale et le serpent sont parfaits', L5.estParfait(L5.spirale()) && L5.estParfait(L5.serpent()));
+    vrai('labyrinthes : les tirages sont variés', new Set(t.map((p) => p.ouverts.join())).size > 250);
+  }
+  // les signaux de l'UC-SOURIS : les mêmes que l'UC pour les codes 0 à 7
+  {
+    let ok = true;
+    for (let c = 0; c < 16; c++) for (const z of [0, 1]) for (const [t0, t2] of [[1, 0], [0, 0], [0, 1]]) {
+      const a = E.signauxDe(c, z, t0, t2), b = E.signauxDe(c, z, t0, t2, true);
+      if (c < 8 && Object.keys(a).some((k) => a[k] !== b[k])) ok = false;
+      if (c < 8 && (b.MAV || b.MTG || b.MTD || b.PL)) ok = false;
+      if (c >= 12 && t2 && Object.values(b).some((v) => v)) ok = false;
+    }
+    vrai('signaux : l\'UC-SOURIS fait comme l\'UC pour les codes 0 à 7, rien pour 12 à 15', ok);
+    const r = E.signauxDe(11, 0, 0, 1, true);
+    vrai('signaux : REGARDER (T2) = PL, EA, P (ACC prend la réponse telle quelle), la RAM se tait', r.PL && r.EA && r.P && !r.PR && !r.OP);
+  }
+
+  // le processeur labyrinthe monté de boîtes contre la référence, tic par tic, souris comprise
+  const pareil = (o, r) => { const e = o.etat(); const a = JSON.stringify(S5.resume(o.souris)), b = JSON.stringify(S5.resume(r.souris)); return e.cp === r.cp && e.ri === r.ri && e.acc === r.acc && e.phase === r.phase && e.ecran === r.ecran && e.mem.join() === r.mem.join() && o.affiches.join() === r.affiches.join() && a === b; };
+  const decrire = (o, r) => { const e = o.etat(); return `montage cp ${e.cp} acc ${e.acc} phase ${e.phase} souris ${JSON.stringify(S5.resume(o.souris))} / référence cp ${r.cp} acc ${r.acc} phase ${r.phase} souris ${JSON.stringify(S5.resume(r.souris))}`; };
+  function comparer(ordi, octets, plan, tics) {
+    ordi.charger(octets, plan);
+    const e0 = ordi.etat();
+    const r = E.creerReference(octets, { souris: plan }); r.acc = e0.acc; r.ri = e0.ri; r.ecran = e0.ecran;
+    if (!pareil(ordi, r)) return `au départ : ${decrire(ordi, r)}`;
+    for (let k = 0; k < tics; k++) {
+      ordi.tic(); E.tic(r);
+      if (!pareil(ordi, r)) return `après ${k + 1} tic(s) : ${decrire(ordi, r)}`;
+    }
+    return null;
+  }
+  const plans = L5.tirage(40, 5);
+  for (const [rapide, contextes, tics] of [[true, [0, 1, 255], 60], [false, [0, 7], 30]]) {
+    const ordi = O.creerOrdinateur(bib['PROCESSEUR-SOURIS'].schema, bib, { rapide });
+    vrai(`processeur labyrinthe (${rapide ? 'rapide' : 'portes'}) : le périphérique et l'UC-SOURIS sont reconnus`, !!ordi.souris && ordi.roles.ucSouris && ordi.signaux.length === 15);
+    const h = hasard(rapide ? 61 : 67);
+    const fautes = [];
+    let essais = 0;
+    for (let b = 0; b < 256; b++) for (const a of contextes) {
+      const m = Array.from({ length: 16 }, () => Math.floor(h() * 256));
+      m[0] = I.coder(1, 15); m[1] = b; m[2] = b; m[15] = a;
+      const plan = { ...plans[(b + a) % plans.length] };
+      plan.depart = Math.floor(h() * 25); plan.regard = Math.floor(h() * 4);
+      const f = comparer(ordi, m, plan, tics); essais++;
+      if (f) fautes.push(`octet ${b} (${I.lire(b, true)}), ACC = ${a} : ${f}`);
+    }
+    for (let k = 0; k < (rapide ? 300 : 40); k++) {
+      const m = Array.from({ length: 16 }, () => (h() < 0.8 ? I.coder(Math.floor(h() * 12), Math.floor(h() * 16)) : Math.floor(h() * 256)));
+      const f = comparer(ordi, m, plans[k % plans.length], 90); essais++;
+      if (f) fautes.push(`programme au hasard ${k} : ${f}`);
+    }
+    vrai(`processeur labyrinthe (${rapide ? 'boîtes rapides' : 'porte par porte'}) : tic par tic comme la référence, souris comprise, ${essais} essais (${fautes.slice(0, 2).join(' ; ')})`, !fautes.length);
+    egal(`processeur labyrinthe (${rapide ? 'rapide' : 'portes'}) : aucun instant instable`, ordi.instables, 0);
+  }
+  // le processeur d'avant ne bouge pas la souris (codes libres) : les programmes de souris ne font rien de plus
+  vrai('processeur d\'avant : AVANCER est un code libre (aucun signal)', Object.values(E.signauxDe(8, 0, 0, 1)).every((v) => !v));
+
+  // bonk : la souris se cogne, le programme continue
+  {
+    const ordi = O.creerOrdinateur(bib['PROCESSEUR-SOURIS'].schema, bib);
+    ordi.charger(A.assembler([L.gauche(), L.avancer(), L.avancer(), L.fromage(), L.afficher(), L.stop()]).octets, L5.FIXES.couloir());
+    ordi.executer();
+    egal('bonk : deux fois contre le mur du nord, la souris reste en A3 et le programme va jusqu\'au bout', [S5.nomCase(ordi.souris.c), ordi.souris.bosses, ordi.affiches, ordi.arrete], ['A3', 2, [1], true]);
+  }
+
+  // les blocs de la souris → octets
+  {
+    const r = A.assembler([L.avancer(), L.gauche(), L.droite(), L.regarder('devant'), L.regarder('droite'), L.regarder('gauche'), L.fromage(), L.stop()]);
+    egal('blocs souris : chaque bloc donne son octet', r.octets.slice(0, 8), [0x80, 0x90, 0xa0, 0xb0, 0xb1, 0xb2, 0xb3, 0x00]);
+    egal('blocs souris : les noms en langage d\'assemblage', r.cases.slice(0, 7).map((c) => c.nom), ['AVANCER', 'TOURNER À GAUCHE', 'TOURNER À DROITE', 'REGARDER 0 (devant)', 'REGARDER 1 (à droite)', 'REGARDER 2 (à gauche)', 'REGARDER 3 (le fromage)']);
+    for (const [id, l] of Object.entries(SOLUTIONS_SOURIS)) egal(`blocs souris (${id}) : JSON Blockly → lignes → mêmes lignes`, A.lignesDe(A.versBlocs(l)).lignes.map(({ id: _x, ...x }) => x), l);
+  }
+
+  // les défis
+  const octetsDe = (lignes) => A.assembler(A.lignesDe(A.versBlocs(lignes)).lignes);
+  const procs = [['boîtes rapides', O.creerOrdinateur(bib['PROCESSEUR-SOURIS'].schema, bib, { rapide: true })], ['porte par porte', O.creerOrdinateur(bib['PROCESSEUR-SOURIS'].schema, bib, { rapide: false })]];
+  for (const [id, lignes] of Object.entries(SOLUTIONS_SOURIS)) {
+    vrai(`défi souris ${id} : il existe`, !!E.DEFIS_SOURIS[id]);
+    const r = octetsDe(lignes);
+    vrai(`défi souris ${id} : la solution s'assemble (${r.instructions + r.donnees} cases)`, r.ok);
+    const j = E.jugerSouris(id, r.octets);
+    vrai(`défi souris ${id} : la solution passe le juge (${j.phrase})`, j.ok);
+    for (const [nom, ordi] of procs) {
+      const fautes = [];
+      for (const plan of E.DEFIS_SOURIS[id].plans()) {
+        const ref = E.promenade(r.octets, plan);
+        ordi.charger(r.octets, plan);
+        while (!ordi.arrete && ordi.tics < ref.o.tics + 9) ordi.tic();
+        const a = [ordi.affiches, ordi.arrete, ordi.tics, S5.resume(ordi.souris)], b = [ref.o.affiches, true, ref.o.tics, S5.resume(ref.souris)];
+        if (JSON.stringify(a) !== JSON.stringify(b)) fautes.push(`${plan.nom} : ${JSON.stringify(a)} au lieu de ${JSON.stringify(b)}`);
+      }
+      vrai(`défi souris ${id} sur le processeur labyrinthe ${nom} : chaque labyrinthe du juge, comme la référence (${fautes.slice(0, 1).join('')})`, !fautes.length);
+    }
+  }
+  egal('défi souris : la main droite tient en 12 cases, compter en 15', ['main-droite', 'compter'].map((id) => { const r = octetsDe(SOLUTIONS_SOURIS[id]); return r.instructions + r.donnees; }), [12, 15]);
+  // la main droite sur beaucoup de labyrinthes parfaits, avec un budget de pas
+  {
+    const W = octetsDe(SOLUTIONS_SOURIS['main-droite']).octets;
+    let pire = 0, ok = 0;
+    const t = L5.tirage(500, 101);
+    for (const plan of t) {
+      const r = E.promenade(W, plan, 2000);
+      if (r.fin === 'stop' && r.souris.c === plan.sortie && r.souris.pas <= 48) ok++;
+      pire = Math.max(pire, r.instructions);
+    }
+    egal(`main droite : sort des 500 labyrinthes parfaits en au plus 48 pas (2 × 24 couloirs), pire cas ${pire} instructions`, ok, 500);
+    vrai('main droite : même en partant au milieu, regard au nord', t.slice(0, 100).every((p) => { const q = { ...p, depart: 12, regard: 0 }; const r = E.promenade(W, q, 2000); return r.fin === 'stop' && r.souris.c === q.sortie; }));
+  }
+  // ce qui ne tient pas dans 16 cases (la leçon de mémoire)
+  {
+    const trop = [...SOLUTIONS_SOURIS['main-droite'].filter((l) => !(l.type === 'p_stop')).slice(0, -1), L.charger(14), L.ajouter(15), L.ranger(14), L.aller('boucle'), L.etiquette('fin'), L.charger(14), L.afficher(), L.stop(), L.donnee(0, 14), L.donnee(1, 15)];
+    const r = A.assembler(trop);
+    vrai(`mémoire : la main droite + compter ses pas ne tient pas dans 16 cases (${r.instructions} instructions + ${r.donnees} données)`, !r.ok && r.instructions + 2 > 16);
+  }
+  // le juge refuse des programmes faux (et ne donne pas la solution)
+  const faux = (id, lignes, nom) => { const j = E.jugerSouris(id, A.assembler(lignes).octets); vrai(`défi souris ${id} : refuse ${nom} (${j.phrase})`, !j.ok); return j; };
+  const sansLigne = (id, test) => SOLUTIONS_SOURIS[id].filter((l) => !test(l));
+  const js = [
+    faux('couloir', [L.avancer(), L.avancer(), L.avancer(), L.avancer(), L.stop()], 'quatre pas écrits à la main'),
+    faux('couloir', sansLigne('couloir', (l) => l.type === 'p_si_zero'), 'une boucle sans sortie'),
+    faux('virage', SOLUTIONS_SOURIS.couloir, 'le programme du couloir (il se cogne au virage)'),
+    faux('main-droite', SOLUTIONS_SOURIS.virage, 'le programme du virage'),
+    faux('main-droite', [L.etiquette('boucle'), L.fromage(), L.siZero('fin'), L.regarder('droite'), L.siZero('droite'), L.regarder('devant'), L.siZero('avance'), L.gauche(), L.etiquette('avance'), L.avancer(), L.aller('boucle'), L.etiquette('droite'), L.droite(), L.avancer(), L.aller('boucle'), L.etiquette('fin'), L.stop()], 'avancer juste après avoir tourné à gauche'),
+    faux('main-droite', sansLigne('main-droite', (l) => l.type === 'p_fromage'), 'oublier de regarder le fromage'),
+    faux('compter', SOLUTIONS_SOURIS.virage, 'arriver sans rien afficher'),
+    faux('compter', sansLigne('compter', (l) => l.type === 'p_ranger'), 'un compteur jamais rangé'),
+  ];
+  vrai('défis souris : les phrases du juge ne donnent pas de programme', !js.some((j) => /REGARDER|AVANCER|aller à|tourne à droite/.test(j.phrase)));
+  vrai('défis souris : chaque défi a des indices', Object.values(E.DEFIS_SOURIS).every((d) => d.indices.length >= 3));
+
+  // les niveaux : le juge refuse les montages faux
+  const refus = (id, sch, motif) => { const r = verifierNiveau(niveau(id), sch, bib); vrai(`juge (${id}) : ${motif} est refusé (${r.phrase})`, !r.ok); return r; };
+  const sans = (id, garder) => { const s = SOLUTIONS[id](); s.fils = s.fils.filter(garder); return s; };
+  refus('decodeur-souris', sans('decodeur-souris', (f) => f.de[0] !== 'n4'), 'un décodeur qui ne regarde pas le fil 4 (codes 12 à 15)');
+  refus('uc-souris', sans('uc-souris', (f) => !(f.vers[0] === 'o1' && f.vers[1] === 'B')), 'une UC où ACC n\'écoute pas REGARDER');
+  refus('uc-souris', sans('uc-souris', (f) => f.vers[0] !== 'a2' || f.vers[1] !== 'A'), 'une UC où la souris avance à chaque temps');
+  refus('processeur-souris', sans('processeur-souris', (f) => f.vers[0] !== 'lab' || f.vers[1] !== 'Q'), 'un processeur qui pose toujours la question 0');
+  refus('processeur-souris', sans('processeur-souris', (f) => !(f.de[0] === 'lab')), 'un processeur où la réponse du labyrinthe n\'arrive pas au bus');
+  refus('processeur-souris', (() => { const s = SOLUTIONS['processeur-souris'](); s.pieces = s.pieces.filter((p) => p.id !== 'lab'); s.fils = s.fils.filter((f) => f.de[0] !== 'lab' && f.vers[0] !== 'lab'); return s; })(), 'un processeur sans périphérique');
+  refus('processeur-souris', SOLUTIONS.processeur(), 'le processeur d\'avant (UC sans souris)');
+  // la bibliothèque : le périphérique arrive avec l'étage, et seulement dans ses niveaux
+  {
+    const e = B.etatVide();
+    vrai('bibliothèque : pas de LABYRINTHE tant que l\'étage souris est fermé', !B.avecPeripheriques(e).boites.LABYRINTHE);
+    B.toutDebloquerDans(e);
+    vrai('bibliothèque : le mode libre apporte le LABYRINTHE (scellé) et PROCESSEUR-SOURIS', e.boites.LABYRINTHE && e.boites.LABYRINTHE.scellee && e.boites['PROCESSEUR-SOURIS']);
+    const { reserveDe } = await imp('rayons/robots/logique/jeu.js').catch(() => ({}));
+    if (reserveDe) vrai('réserve : le LABYRINTHE seulement à l\'étage souris', reserveDe(e, niveau('processeur-souris')).includes('boite:LABYRINTHE') && !reserveDe(e, niveau('processeur')).includes('boite:LABYRINTHE'));
+  }
 }
 
 console.log(erreurs.length ? erreurs.join('\n') : '');
