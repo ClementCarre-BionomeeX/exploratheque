@@ -41,9 +41,8 @@ export const MOTS = {
 export const LIENS = {
   livre: (id, titre) => `<a href="livre.html?l=robots/${id}">« ${titre} »</a>`,
   atelier: '<a href="livre.html?l=robots/labo-logique">l\'atelier « Le labo de logique »</a>',
-  // la planche des semi-conducteurs (autre agent, branche semi-conducteurs) : ses identifiants ne sont pas encore
-  // connus, on renvoie au rayon (choix C-L6)
-  semi: '<a href="./#robots">la planche des semi-conducteurs, dans le rayon Les robots</a>',
+  // la planche « Dans la puce : les semi-conducteurs » : le livre du transistor
+  semi: '<a href="livre.html?l=robots/transistor">« Le transistor, un robinet à électrons »</a>',
   circuits: '<a href="livre.html?l=robots/labo-circuits">« Le labo des circuits »</a>',
 };
 
