@@ -823,3 +823,30 @@ button.bouton-camera { font-size: 1.05em; }
 .legende-f { display: inline-block; border-left: 6px solid; padding: 0 .35em; margin: .1em 0; }
 .legende-f.f-base { border-color: #2f6db5; } .legende-f.f-nombres { border-color: #1f7f8c; } .legende-f.f-x { border-color: #7a4bb0; }
 .legende-f.f-hasard { border-color: #8f6a00; } .legende-f.f-pile { border-color: #c2477f; } .legende-f.f-labyrinthe { border-color: #d07a00; }
+
+/* ---------- Mon processeur fabrique des labyrinthes (étape C) : atelier-generateur.js ---------- */
+.atelier-gen .gen-haut { grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 1050px) { .atelier-gen .gen-haut { grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); } }
+.gen-bas { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: .6em; align-items: start; }
+@media (max-width: 900px) { .gen-bas { grid-template-columns: minmax(0, 1fr); } }
+.listing-gen { max-height: clamp(220px, 40vh, 560px); font-size: .8em; }
+@container (min-width: 1050px) { .listing-gen { max-height: clamp(300px, 58vh, 560px); } }
+.listing-gen li { grid-template-columns: 2.2em 4.2em 1fr; cursor: pointer; }
+.listing-gen li small { color: var(--encre-douce); font-family: var(--police-texte); }
+.listing-gen li.liee { background: #d9ecff; box-shadow: inset 4px 0 0 var(--accent); }
+.listing-gen li.routine { background: #f7f1fb; }
+.listing-gen li.routine.liee, .listing-gen li.en-cours { background: #ffe9a6; }
+.listing-gen li.etiquette-gen { display: block; background: #efe5cf; font-family: var(--police-texte); font-weight: 800; color: var(--bois-fonce); cursor: default; }
+.ap-bilan { font-size: .92em; }
+.gen-graphe { background: #fffdf6; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .5em; }
+.gen-graphe h4 { margin: .1em 0 .3em; }
+.graphe-compteur { width: 100%; max-width: 640px; height: auto; display: block; }
+.graphe-compteur .barre-graphe { fill: var(--accent); }
+.graphe-compteur .barre-compteur:hover .barre-graphe { fill: #1d4c85; }
+.graphe-compteur .grille-graphe { stroke: #e6dcc6; stroke-width: 1; }
+.graphe-compteur .axe-graphe { font: 600 11px var(--police-texte); fill: var(--encre-douce); }
+.graphe-compteur .nom-graphe { font: 800 13px var(--police-texte); fill: var(--encre); }
+.graphe-compteur .valeur-graphe { font: 800 13px var(--police-code); fill: var(--encre); }
+.graphe-compteur .etendue-graphe { stroke: var(--encre-douce); stroke-width: 2; }
+.memoire-cpu2 { overflow-x: auto; }
+.memoire-cpu2 .grille-mem2 { min-width: 500px; }

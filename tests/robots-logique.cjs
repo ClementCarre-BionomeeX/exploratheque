@@ -6,7 +6,7 @@
 // usage : node tests/robots-logique.cjs http://127.0.0.1:8862 [largeur hauteur | -] [dossier-captures]
 //         LIVRES=porte-transistor,portes-logiques pour n'en tester que certains
 const { chromium } = require('playwright');
-const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'bus', 'memoire-vive', 'suivre-programme', 'unite-controle', 'processeur', 'programmer-octets', 'programmer-processeur', 'du-bloc-au-binaire', 'labo-logique', 'souris-processeur', 'souris-programmer', 'processeur-v2'];
+const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'bus', 'memoire-vive', 'suivre-programme', 'unite-controle', 'processeur', 'programmer-octets', 'programmer-processeur', 'du-bloc-au-binaire', 'labo-logique', 'souris-processeur', 'souris-programmer', 'processeur-v2', 'processeur-generateur'];
 const LIVRES = (process.env.LIVRES || TOUS.join(',')).split(',');
 const A_EVITER = ['Tout enlever', 'Recommencer', 'Tout débloquer', 'Tout oublier', 'Plein écran'];
 
@@ -810,6 +810,114 @@ async function gestes(p, id, doigt, dossier) {
     await aller(10); await clic('.texte [data-action="montrer"]');
     const l2 = await p.evaluate(() => ({ ...document.querySelector('.appli .lab2').dataset }));
     if (l2.passages !== '1') e.push(`labyrinthe-2 : Montre-moi devrait casser un mur (${JSON.stringify(l2)})`);
+  }
+  if (id === 'processeur-generateur') {
+    const A = 'window.livre.app';
+    const tapper = async (x, y) => { if (doigt) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); await p.waitForTimeout(doigt ? 450 : 120); };
+    const SCENE = '.appli .ap-blocs .ab-scene';
+    const choisirBloc = async (idBloc) => {
+      for (let essai = 0; essai < 3; essai++) {
+        if (await p.evaluate(`${A}.ws.ab.selection && ${A}.ws.ab.selection.id === ${JSON.stringify(idBloc)}`)) return;
+        const r = await p.evaluate(`(() => { const ws = ${A}.ws; const b = ws.getBlockById(${JSON.stringify(idBloc)}); const sc = document.querySelector('${SCENE}').getBoundingClientRect();
+          let z = b.getSvgRoot().getBoundingClientRect(); const dy = z.top + 14 > sc.bottom - 30 ? sc.bottom - 60 - z.top : z.top < sc.top + 10 ? sc.top + 30 - z.top : 0;
+          if (dy) { ws.scroll(ws.scrollX, ws.scrollY + dy); z = b.getSvgRoot().getBoundingClientRect(); } return { x: z.left + 6, y: z.top + 12 }; })()`);
+        await tapper(r.x, r.y);
+      }
+      throw new Error('un bloc du programme ne se laisse pas choisir');
+    };
+    /** Toucher dans la réserve le bloc de ce type (et ces menus) : il se pose sous le bloc choisi, ou dans son C vide */
+    const poserGen = async (type, champs = {}) => {
+      const avant = await p.evaluate(`${A}.ws.getAllBlocks(false).length`);
+      for (let essai = 0, defile = 0; essai < 3; essai++) {
+        const r = await p.evaluate(`(() => { const f = ${A}.ws.getFlyout(); const ch = ${JSON.stringify(champs)};
+          const b = f.getWorkspace().getTopBlocks(false).find((x) => x.type === ${JSON.stringify(type)} && Object.entries(ch).every(([k, v]) => x.getFieldValue(k) === v));
+          if (!b) return null; const z = b.getSvgRoot().getBoundingClientRect(); const s = document.querySelector('${SCENE}').getBoundingClientRect();
+          return { x: z.left + 8, y: z.top + Math.min(z.height / 2, 16), haut: Math.max(0, s.top), bas: Math.min(innerHeight, s.bottom) }; })()`);
+        if (!r) throw new Error(`réserve : pas de bloc ${type} ${JSON.stringify(champs)}`);
+        if (r.y < r.haut + 4 || r.y > r.bas - 30) {
+          await p.mouse.move(r.x + 30, (r.haut + r.bas) / 2);
+          await p.mouse.wheel(0, r.y > r.bas - 30 ? Math.min(400, r.y - r.bas + 120) : -Math.min(400, r.haut - r.y + 120));
+          await p.waitForTimeout(200); essai--; if (++defile > 12) throw new Error(`réserve : ${type} introuvable`); continue;
+        }
+        await tapper(r.x, r.y);
+        if (await p.evaluate(`${A}.ws.getAllBlocks(false).length`) > avant) { await p.keyboard.press('Escape').catch(() => {}); return p.evaluate(`${A}.ws.ab.selection.id`); }
+      }
+      throw new Error(`réserve : toucher ${type} ne pose rien`);
+    };
+    const TEXTES = { grille: 'grille', case: 'case courante', 'reste-non-visitees': 'a encore des cases non visitées', 'pas-visitee': 'n\'est pas visitée' };
+    const regler = async (idBloc, champ, valeur) => {
+      for (let essai = 0; essai < 3; essai++) {
+        const r = await p.evaluate(`(() => { const ws = ${A}.ws; const f = ws.getBlockById(${JSON.stringify(idBloc)}).getField(${JSON.stringify(champ)}); if (f.getValue() === ${JSON.stringify(valeur)}) return null;
+          const sc = document.querySelector('${SCENE}').getBoundingClientRect(); let z = f.getSvgRoot().getBoundingClientRect();
+          const dx = z.right > sc.right - 24 ? sc.right - 40 - z.right : 0, dy = z.bottom > sc.bottom - 24 ? sc.bottom - 40 - z.bottom : z.top < sc.top + 10 ? sc.top + 30 - z.top : 0;
+          if (dx || dy) { ws.scroll(ws.scrollX + dx, ws.scrollY + dy); z = f.getSvgRoot().getBoundingClientRect(); }
+          return { x: z.left + z.width / 2, y: z.top + z.height / 2 }; })()`);
+        if (!r) return;
+        await tapper(r.x, r.y);
+        const item = p.locator('.blocklyDropDownDiv .blocklyMenuItem', { hasText: TEXTES[valeur] }).first();
+        if (await item.count()) { await item.scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(100); if (doigt) await item.tap(); else await item.click(); }
+        await p.waitForTimeout(doigt ? 600 : 150);
+        await p.keyboard.press('Escape').catch(() => {});
+      }
+      throw new Error(`le menu ${champ} ne passe pas à ${valeur}`);
+    };
+    // la promenade au hasard, posée bloc par bloc au geste
+    await aller(4);
+    await clic('.appli [data-effacer]');
+    await p.evaluate(() => document.querySelector('.appli .ap-blocs').scrollIntoView({ block: 'start' }));
+    try {
+      await choisirBloc(await p.evaluate(`${A}.ws.getTopBlocks(true)[0].id`));
+      await poserGen('g_aller', { LIEU: 'depart' });
+      await poserGen('g_marquer');
+      const tq = await poserGen('g_tant_que');
+      await regler(tq, 'SUJET', 'grille'); await regler(tq, 'COND', 'reste-non-visitees');
+      await choisirBloc(tq);
+      await poserGen('g_aller', { LIEU: 'voisin' });
+      const si = await poserGen('g_si');
+      await regler(si, 'SUJET', 'case'); await regler(si, 'COND', 'pas-visitee');
+      await choisirBloc(si);
+      await poserGen('g_casser', { MUR: 'avant' });
+      await poserGen('g_marquer');
+    } catch (x) { e.push(`promenade au geste : ${x.message.split('\n')[0]}`); }
+    const { SOLUTIONS_GEN } = await import('./robots-programmes-generateur.mjs');
+    const voulu = await p.evaluate(async (j) => { const C = await import('./rayons/robots/logique/compilateur.js'); return C.compiler2(j).octets.join(); }, SOLUTIONS_GEN['aldous-broder']());
+    if ((await p.evaluate(`${A}.compilation.octets.join()`)) !== voulu) e.push('promenade au geste : les blocs posés ne donnent pas le code machine de la méthode officielle');
+    await p.evaluate(() => document.querySelector('.appli [data-juger]').scrollIntoView({ block: 'center' }));
+    await clic('.appli [data-juger]');
+    if (!(await reussi(p, 'gen-aldous-broder'))) e.push(`promenade au geste : refusée (${await p.textContent('.appli .ap-verdict')})`);
+    if (dossier) await p.screenshot({ path: `${dossier}/gen-promenade-${doigt ? 'doigt' : 'souris'}.png` });
+    // elle tourne sur le processeur v2, à fond : un labyrinthe parfait
+    await p.selectOption('.appli [data-vitesse]', '3');
+    await clic('.appli [data-jouer]');
+    await p.waitForFunction(() => window.livre.app.vue.etat.arret, null, { timeout: 30000 }).catch(() => {});
+    const lab = await p.evaluate(() => ({ ...document.querySelector('.appli .lab2').dataset, instr: document.querySelector('.appli .atelier-gen').dataset.instructions }));
+    if (lab.parfait !== 'true' || lab.passages !== '24' || !(+lab.instr > 1000)) e.push(`promenade sur le processeur : ${JSON.stringify(lab)}`);
+    if (dossier) { await p.evaluate(() => document.querySelector('.appli .lab2').scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${dossier}/gen-promenade-lab-${doigt ? 'doigt' : 'souris'}.png` }); }
+    // Trémaux : la solution chargée, jugée, puis le chemin surligné
+    await aller(6);
+    await p.evaluate((j) => window.livre.app.charger(j), SOLUTIONS_GEN.tremaux());
+    await p.evaluate(() => document.querySelector('.appli [data-juger]').scrollIntoView({ block: 'center' }));
+    await clic('.appli [data-juger]');
+    if (!(await reussi(p, 'gen-tremaux'))) e.push(`Trémaux : refusé (${await p.textContent('.appli .ap-verdict')})`);
+    await p.selectOption('.appli [data-vitesse]', '3');
+    await clic('.appli [data-jouer]');
+    await p.waitForFunction(() => window.livre.app.vue.etat.arret, null, { timeout: 30000 }).catch(() => {});
+    if (!(await p.$('.appli .lab2 .lab5-case.chemin'))) e.push('Trémaux : le chemin n\'est pas surligné à la fin');
+    if (dossier) { await p.evaluate(() => document.querySelector('.appli .lab2').scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${dossier}/gen-tremaux-${doigt ? 'doigt' : 'souris'}.png` }); }
+    // un programme faux : le juge le dit, et montre la graine où ça rate
+    await aller(2);
+    await clic('.appli [data-effacer]');
+    await clic('.appli [data-juger]');
+    if (!/vide|parfait/.test(await p.textContent('.appli .ap-verdict'))) e.push('arbre binaire : un programme vide n\'est pas refusé');
+    // le compteur d'instructions : 4 barres
+    await aller(7);
+    if ((await p.$$('.appli .barre-compteur')).length !== 4) e.push('compteur : il manque des barres');
+    if (dossier) { await p.evaluate(() => document.querySelector('.appli .gen-graphe').scrollIntoView({ block: 'start' })); await p.screenshot({ path: `${dossier}/gen-compteur-${doigt ? 'doigt' : 'souris'}.png` }); }
+    // le lien bloc ↔ instructions : toucher une instruction choisit son bloc
+    await aller(0);
+    await clic('.appli .listing-gen li[data-adresse="8"]');
+    const lie = await p.evaluate(() => ({ type: window.livre.app.ws.ab.selection && window.livre.app.ws.ab.selection.type, n: document.querySelectorAll('.appli .listing-gen li.liee').length }));
+    if (lie.type !== 'g_pour_chaque' || lie.n !== 10) e.push(`lien instruction → bloc : ${JSON.stringify(lie)}`);
   }
   if (id === 'labo-logique') {
     await aller(0);

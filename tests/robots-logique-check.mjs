@@ -31,6 +31,11 @@
 //      comparé tic par tic à l'ordinateur de référence (emulateur2.js) pour CHACUN des 256 codes (avec ACC, X, la
 //      retenue, la pile, le labyrinthe et le dé au hasard) et des programmes au hasard, en boîtes rapides ET porte par
 //      porte ; la pile, APPELER / RETOUR ; le juge refuse les montages faux ; la vitesse (instructions par seconde).
+//  13. fabriquer des labyrinthes sur le processeur v2 (étape C) : le petit compilateur (blocs → instructions, chaque
+//      bloc ↔ ses instructions, sous-programmes, erreurs gentilles), chaque défi : la solution de référence
+//      (tests/robots-programmes-generateur.mjs) donne des labyrinthes PARFAITS sur 200 graines du dé (Trémaux : le
+//      bon chemin dans 200 labyrinthes), et tourne pareil sur le PROCESSEUR-2 monté de boîtes ; des programmes faux
+//      sont refusés ; le compteur d'instructions.
 // usage : node tests/robots-logique-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -43,6 +48,7 @@ const I = await imp('rayons/robots/logique/instructions.js');
 const { SOLUTIONS, monter, boiteLabyrinthe, boiteDe: boiteDe2, boiteLabyrinthe2 } = await imp('rayons/robots/logique/solutions.js');
 const { verifierNiveau } = await imp('rayons/robots/logique/verifier.js');
 const B = await imp('rayons/robots/logique/bibliotheque.js');
+const { murs2 } = await imp('rayons/robots/logique/peripheriques2.js');
 
 let n = 0; const erreurs = [];
 /** La boîte d'un niveau (avec son modèle de mémoire rapide s'il en a un, comme quand l'enfant le réussit) */
@@ -1034,6 +1040,68 @@ for (const rapide of [false, true]) {
   }
   { const t0 = performance.now(); let n = 0; while (performance.now() - t0 < 300) { n += E2.executer2(E2.programme2('v2-x').octets).instructions; }
     console.log(`vitesse : l'ordinateur de référence v2 (JavaScript) : ${Math.round(n / ((performance.now() - t0) / 1000))} instructions par seconde`); }
+}
+
+// ---------- 13. Fabriquer des labyrinthes sur le processeur v2 (étape C) ----------
+{
+  const C = await imp('rayons/robots/logique/compilateur.js');
+  const D = await imp('rayons/robots/logique/defis-generateur.js');
+  const E2 = await imp('rayons/robots/logique/emulateur2.js');
+  const O2 = await imp('rayons/robots/logique/ordinateur2.js');
+  const G = await imp('rayons/robots/logique/blocs-generateur.js');
+  const L5 = await imp('rayons/robots/logique/labyrinthe5.js');
+  const { programme, X } = await imp('rayons/labyrinthes/blocs/ecrire.js');
+  const { SOLUTIONS_GEN, FAUX_GEN } = await import(pathToFileURL(path.join(RACINE, 'tests/robots-programmes-generateur.mjs')));
+  // le compilateur
+  { const r = C.compiler2(programme([X.pourChaque('toutes', [X.marquer(), X.casser('est')])]));
+    const pc = r.parBloc.b2 || [];
+    egal('compilateur : « pour chaque case » devient 10 instructions (compteur, X ← K, K + 1, K = 25 ?, sauts)', pc.length, 10);
+    egal('compilateur : « casser le mur de l\'est » = CHARGER LE NOMBRE 1, CASSER', (r.parBloc.b4 || []).map((a) => r.lignes.find((l) => l.adresse === a).nom), ['CHARGER LE NOMBRE 1', 'CASSER']);
+    vrai('compilateur : « marquer » appelle un sous-programme écrit une fois (APPELER … RETOUR)', r.routines.includes('marquer') && r.lignes.some((l) => l.nom.startsWith('APPELER')) && r.lignes.some((l) => l.routine === 'marquer' && l.nom === 'RETOUR'));
+    vrai('compilateur : le programme commence par X ← 0 et finit par STOP avant les sous-programmes', r.lignes[0].nom === 'CHARGER LE NOMBRE 0' && r.lignes[1].nom === 'ACC → X' && r.lignes.find((l) => !l.bloc && l.routine).adresse > r.lignes.find((l) => l.nom === 'STOP').adresse);
+    vrai('compilateur : les cases de travail juste après le programme', r.variables[0].adresse === r.taille && r.octets.slice(0, r.taille).some(Boolean));
+    const o = E2.executer2(r.octets);
+    egal('compilateur : les couloirs donnent 20 passages et 25 cases marquées', [murs2(o.lab).length, Array.from(o.lab.marques).filter(Boolean).length, L5.estParfait(o.lab.plan)], [20, 25, false]);
+    const g = C.compiler2(G.versGen(programme([X.pourChaque('toutes', [X.marquer(), X.casser('est')])])));
+    egal('compilateur : les blocs « g_ » donnent les mêmes octets que ceux de l\'atelier des labyrinthes', g.octets, r.octets);
+    const e1 = C.compiler2(programme([X.casserFamilles()])), e2 = C.compiler2(programme([X.pourChaqueEnsemble('toutes', [X.marquer()])])), e3 = C.compiler2({ blocks: { blocks: [] } }), e4 = C.compiler2(programme([X.sortir()]));
+    vrai(`compilateur : erreurs gentilles (${[e1, e2, e3, e4].map((x) => x.erreurs[0] && x.erreurs[0].phrase.slice(0, 50)).join(' | ')})`, [e1, e2, e3, e4].every((x) => !x.ok && x.erreurs.length));
+    const long = C.compiler2(programme(Array.from({ length: 60 }, () => X.aller('voisin'))));
+    vrai('compilateur : un programme trop long pour 256 cases est refusé', !long.ok && /trop long/.test(long.erreurs[0].phrase));
+  }
+  // chaque défi : la solution de référence, sur 200 graines
+  const bibG = { LABYRINTHE: boiteLabyrinthe(), 'DÉ': boiteDe2(), 'LABYRINTHE-2': boiteLabyrinthe2() };
+  for (const nv of NIVEAUX) if (!nv.transistors && nv.donne.boite) bibG[nv.donne.boite] = boiteDe(nv, SOLUTIONS[nv.id]());
+  const ordi = O2.creerOrdinateur2(bibG['PROCESSEUR-2'].schema, bibG);
+  for (const [id, f] of Object.entries(SOLUTIONS_GEN)) {
+    const r = C.compiler2(f());
+    vrai(`défi ${id} : la solution se compile (${r.instructions} instructions, ${r.finDonnees} cases + pile ${r.pile} ≤ 256 ; ${r.erreurs.map((e) => e.phrase).join(' ')})`, r.ok);
+    const j = D.jugerGeneration(id, r.octets, { essais: 200 });
+    vrai(`défi ${id} : 200 graines → ${j.phrase}`, j.ok);
+    const jg = C.compiler2(G.versGen(f()));
+    egal(`défi ${id} : mêmes octets avec les blocs « g_ » de l'atelier`, jg.octets, r.octets);
+    // sur le processeur monté de boîtes : 3 graines, comme la référence (affichages, labyrinthe, nombre d'instructions)
+    let pareil = true;
+    for (const g of [1, 2, 3]) {
+      const plan = D.DEFIS_GEN[id].sorte === 'chercher' ? D.planChercher(g) : null;
+      const ref = E2.executer2(r.octets, D.MAX_INSTRUCTIONS, { plan, graine: g });
+      ordi.charger(r.octets, { plan, graine: g }).executer(D.MAX_INSTRUCTIONS);
+      if (ordi.affiches.join() !== ref.affiches.join() || ordi.lab.plan.ouverts.join() !== ref.lab.plan.ouverts.join() || ordi.instructions !== ref.instructions || !ordi.arrete) pareil = false;
+    }
+    vrai(`défi ${id} : sur le PROCESSEUR-2 monté de boîtes, exactement comme la référence (3 graines)`, pareil);
+  }
+  for (const [id, liste] of Object.entries(FAUX_GEN)) for (const [nom, f] of liste) {
+    const r = C.compiler2(f());
+    const j = r.ok ? D.jugerGeneration(id, r.octets, { essais: 40 }) : { ok: false, phrase: 'ne se compile pas' };
+    vrai(`défi ${id} : refuse un programme ${nom} (${j.phrase.slice(0, 110)})`, !j.ok);
+  }
+  vrai('défis : chacun a 3 indices et un lien vers son livre du rayon Labyrinthes', Object.values(D.DEFIS_GEN).every((d) => d.indices.length >= 3 && d.lien));
+  // le compteur d'instructions : l'arbre binaire travaille le moins, la promenade au hasard varie le plus
+  const m = Object.fromEntries(['arbre-binaire', 'sidewinder', 'backtracker', 'aldous-broder'].map((id) => [id, D.mesurer(C.compiler2(SOLUTIONS_GEN[id]()).octets, 'fabriquer', 30)]));
+  console.log(`compteur d'instructions (30 graines) : ${Object.entries(m).map(([k, v]) => `${k} ${v.moyenne} (${v.min} à ${v.max})`).join(' ; ')}`);
+  vrai('compteur : l\'arbre binaire < le serpentin < le fil d\'Ariane < la promenade au hasard', m['arbre-binaire'].moyenne < m.sidewinder.moyenne && m.sidewinder.moyenne < m.backtracker.moyenne && m.backtracker.moyenne < m['aldous-broder'].moyenne);
+  vrai('compteur : la promenade au hasard varie le plus', m['aldous-broder'].max - m['aldous-broder'].min > m.backtracker.max - m.backtracker.min);
+  vrai('blocs : mêmes couleurs que l\'atelier des labyrinthes', G.BLOCS_GEN.find((b) => b.type === 'g_casser').colour === G.COULEURS.murs && G.BLOCS_GEN.find((b) => b.type === 'g_pour_chaque').colour === G.COULEURS.controle);
 }
 
 console.log(erreurs.length ? erreurs.join('\n') : '');

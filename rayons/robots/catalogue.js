@@ -66,6 +66,7 @@ export default {
       { id: 'souris-processeur', titre: 'Le processeur labyrinthe', couleur: '#203a4a' },
       { id: 'souris-programmer', titre: 'Ma souris a un processeur', couleur: '#24506a', gros: true, icone: '🐭' },
       { id: 'processeur-v2', titre: 'Le processeur labyrinthe v2', couleur: '#2a4a3a', icone: '🧭' },
+      { id: 'processeur-generateur', titre: 'Mon processeur fabrique des labyrinthes', couleur: '#2f5e44', gros: true, icone: '🏗️' },
       { id: 'labo-logique', titre: 'Le labo de logique', couleur: '#252a5c', gros: true, icone: '🧠' },
     ] },
     { titre: '🛠️ À fabriquer pour de vrai', livres: [
