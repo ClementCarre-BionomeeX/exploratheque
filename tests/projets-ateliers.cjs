@@ -15,7 +15,7 @@ const egal = (a, b) => canon(a) === canon(b);
 /** Les ateliers. livre : chemin du livre ; cle : nom de l'atelier dans exploratheque.projets.<cle>.
  *  fabriquer(p) : dans un appareil jetable, met un vrai travail dans l'atelier (par l'appli) ;
  *  montre(p) → ce que l'atelier affiche (texte), pour vérifier qu'il montre bien le projet ;
- *  changer(p) : un vrai geste de l'enfant qui change le travail ; exemple(p) : un Montre-moi qui met un exemple. */
+ *  changer(p) : un vrai geste de l'enfant qui change le travail ; exemple : { page(p) : aller à la page, clic(p) : le Montre-moi }. */
 const ATELIERS = [
   {
     id: 'des', livre: 'probabilites/atelier-blocs', cle: 'probabilites-des',
@@ -40,10 +40,9 @@ const ATELIERS = [
       });
       await p.waitForTimeout(400);
     },
-    exemple: async (p) => {
-      await p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => typeof x.texte === 'string' && x.texte.includes('data-prog="six"'))));
-      await p.click('.texte button[data-prog="six"]');
-      await p.waitForTimeout(300);
+    exemple: {
+      page: (p) => p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => typeof x.texte === 'string' && x.texte.includes('data-prog="six"')))),
+      clic: async (p) => { await p.click('.texte button[data-prog="six"]'); await p.waitForTimeout(300); },
     },
   },
   {
@@ -60,10 +59,9 @@ const ATELIERS = [
     },
     montre: (p) => p.evaluate(() => { const a = window.livre.app; if (a.mode !== 'science') a.choisirMode('science'); return `${a.labo.machine && a.labo.machine.id} : ${a.labo.essais.map((e) => e.t.join('-')).join(' ')}`; }),
     changer: async (p) => { await p.click('.at-labo', { position: { x: 10, y: 10 } }); await p.evaluate(() => window.livre.app.labo.tester([3, 5, 7])); await p.waitForTimeout(300); },
-    exemple: async (p) => {
-      await p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => x.id === 'science')));
-      await p.click('.texte button[data-action="wason"]');
-      await p.waitForTimeout(300);
+    exemple: {
+      page: (p) => p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => x.id === 'science'))),
+      clic: async (p) => { await p.click('.texte button[data-action="wason"]'); await p.waitForTimeout(300); },
     },
   },
   {
@@ -75,6 +73,26 @@ const ATELIERS = [
     },
     montre: (p) => p.evaluate(() => window.livre.app.liste.map((e) => e.titre).join(' | ')),
     changer: async (p) => { await p.click('.cn-barre button:has-text("Nouvelle expérience")'); await p.waitForTimeout(500); },
+  },
+  {
+    id: 'robot', livre: 'robots/atelier-robot', cle: 'robots-atelier',
+    pret: () => window.livre && window.livre.app && window.livre.app.ws && window.livre.app.id,
+    fabriquer: async (p) => {
+      await p.evaluate(async () => {
+        const { mission } = await import('./rayons/robots/cerveau/missions.js');
+        const A = window.livre.app;
+        A.choisir('drapeau'); A.charger(mission('drapeau').exemple()); A.garder();
+        A.choisir('libre'); A.mondeLibre.murs.push([10, 10, 60, 10], [60, 10, 60, 70]); A.garderMonde();
+      });
+      await p.waitForTimeout(300);
+    },
+    // (sans rien toucher : le programme gardé de la mission du drapeau, et le monde dessiné affiché)
+    montre: (p) => p.evaluate(() => { const A = window.livre.app; const j = window.livre.lire('prog-drapeau', null); return `drapeau : ${j ? JSON.stringify(j).match(/"type"/g).length : 0} blocs ; mon monde : ${(A.mondeLibre.murs || []).length} murs`; }),
+    changer: async (p) => { await p.click('.at-terrain', { position: { x: 5, y: 5 } }); await p.evaluate(() => { const A = window.livre.app; (A.mondeLibre.murs = A.mondeLibre.murs || []).push([100, 100, 150, 100]); A.garderMonde(); }); await p.waitForTimeout(300); },
+    exemple: {
+      page: (p) => p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => typeof x.texte === 'string' && x.texte.includes('data-action="exemple"')))),
+      clic: async (p) => { await p.click('.texte button[data-action="exemple"]'); await p.waitForTimeout(300); },
+    },
   },
 ];
 
@@ -143,9 +161,12 @@ async function testerAtelier(b, A, { base, dossier, nouvellePage }) {
 
   // ---- 3. Exemple puis geste
   if (A.exemple) {
-    await A.exemple(p);
+    await A.exemple.page(p);
     await p.waitForTimeout(600);
-    ok((await projets(p)).length === 2 && egal((await parNom(p, 'Mon projet')).donnees, attendu), 'Montre-moi : aucun projet changé ni créé');
+    const avantExemple = await etat(p);
+    await A.exemple.clic(p);
+    await p.waitForTimeout(600);
+    ok(egal(await etat(p), avantExemple) && (await projets(p)).length === 2, 'Montre-moi : aucun projet changé ni créé');
     ok(/^Exemple/.test(await nomBouton(p)), `le bouton dit l'exemple (${await nomBouton(p)})`);
     await ouvrir(p);
     ok((await nomBouton(p)) === 'Mon projet' && (await A.montre(p)) === vu, 'recharger : de retour dans « Mon projet », tel quel');
