@@ -5,7 +5,7 @@
 import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, planAvecChrono } from '../logique/outils.js';
 import { ETAGES, NIVEAUX, niveau } from '../logique/niveaux.js';
-import { charger, sauver, ouvert, reussi, portes, toutDebloquerDans, ajouterBoiteLibre, etatVide } from '../logique/bibliotheque.js';
+import { charger, sauver, ouvert, reussi, portes, toutDebloquerDans, ajouterBoiteLibre, etatVide, CLE } from '../logique/bibliotheque.js';
 import { monterNiveau, ouvrirBoite } from '../logique/jeu.js';
 import { compterPortes } from '../logique/moteur.js';
 
@@ -94,6 +94,13 @@ export default {
   titre: 'Le labo de logique',
   sousTitre: 'l\'atelier qui grandit, du transistor au processeur',
   appliLarge: true,
+  // 💾 Mes projets (commun/projets.js) : un projet = les plans (le plan libre et les montages en cours des niveaux) ;
+  // la bibliothèque des boîtes et les niveaux réussis restent au joueur, partagés par tous ses projets
+  projets: {
+    atelier: 'robots-logique', titre: '🔀 Le labo de logique', icone: '🔀',
+    brutes: [{ cle: CLE, champs: ['montages'] }],
+    utile: (a) => { try { return Object.keys(JSON.parse(a.brut[CLE]).montages || {}).length > 0; } catch { return false; } },
+  },
   monter(zone) { return appli(zone); },
   pages: [
     {

@@ -489,20 +489,31 @@ export function boutonProjets(livre, choisir) {
 // Ouvrir un autre projet recharge la page (l'atelier relit tout, comme au premier jour).
 //   def.projets = { atelier, titre, icone, cles: [..] | RegExp | (cle) => bool, brutes: [..], miroir, utile(ancien), vignette(donnees), recharger }
 //     miroir : les clés brutes continuent d'être écrites aussi à leur ancienne place (d'autres livres les lisent)
+//     brutes: [{ cle, champs: [..] }] : seulement ces champs d'une clé brute JSON vont au projet ; le reste de la clé
+//       (ex. la bibliothèque de boîtes du labo de logique) reste au joueur, à sa place, partagé par tous les projets
 //   livre.projets.exemple(nom)   à appeler juste avant de mettre un exemple dans l'atelier (Montre-moi, adresse…)
 // Règle : un exemple ne devient un projet que si l'enfant touche l'atelier ensuite ; rien n'écrase jamais un autre projet.
 export function brancherProjets(livre, cfg, { lireOrig, garderOrig, toutesCles }) {
   const estCle = Array.isArray(cfg.cles) ? (k) => cfg.cles.includes(k)
     : cfg.cles instanceof RegExp ? (k) => cfg.cles.test(k)
       : typeof cfg.cles === 'function' ? cfg.cles : () => false;
-  const brutes = cfg.brutes || [];
+  const brutes = (cfg.brutes || []).filter((b) => typeof b === 'string');
+  const parChamps = Object.fromEntries((cfg.brutes || []).filter((b) => b && b.cle).map((b) => [b.cle, b.champs]));
+  const lireJ = (t) => { try { const o = JSON.parse(t); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } };
+  const garderChamps = (o, champs) => Object.fromEntries(champs.filter((c) => c in o).map((c) => [c, o[c]]));
+  const sansChamps = (o, champs) => Object.fromEntries(Object.entries(o).filter(([c]) => !champs.includes(c)));
   const copie = (v) => (v === undefined ? undefined : JSON.parse(json(v)));
   // L'ancien état (avant les projets)
   const lireBrut = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
   const S = Storage.prototype;
+  const vrai = { get: S.getItem, set: S.setItem, rem: S.removeItem }; // (déjà avec le préfixe du joueur)
   const ancien = { livre: {}, brut: {} };
   for (const k of toutesCles()) if (estCle(k)) { const v = lireOrig(k, undefined); if (v !== undefined && v !== null) ancien.livre[k] = v; }
   for (const k of brutes) { const v = lireBrut(k); if (v !== null) ancien.brut[k] = v; }
+  for (const [k, champs] of Object.entries(parChamps)) {
+    const o = garderChamps(lireJ(lireBrut(k)), champs);
+    if (Object.keys(o).length) ancien.brut[k] = json(o);
+  }
   const vide = () => ({ livre: {}, brut: {} });
   const aQuelqueChose = Object.keys(ancien.livre).length + Object.keys(ancien.brut).length > 0 && (!cfg.utile || cfg.utile(ancien));
   let travail = vide();
@@ -515,7 +526,13 @@ export function brancherProjets(livre, cfg, { lireOrig, garderOrig, toutesCles }
     lire: () => copie(travail),
     vide,
     vignette: cfg.vignette || null,
-    ouvrir: (d) => { gel = true; travail = d; (cfg.recharger || recharger)(); return true; },
+    ouvrir: (d) => {
+      gel = true; travail = d;
+      // miroir : l'ancienne place reçoit tout de suite le projet qu'on ouvre (sinon il serait pris pour un changement venu d'ailleurs)
+      if (cfg.miroir) for (const k of brutes) { if (d.brut && k in d.brut) vrai.set.call(localStorage, k, d.brut[k]); else vrai.rem.call(localStorage, k); }
+      (cfg.recharger || recharger)();
+      return true;
+    },
     avantDeChanger: () => new Promise((ok) => setTimeout(ok, 500)), // les enregistrements différés de l'atelier arrivent encore dans le projet quitté
   });
   P.migrer(aQuelqueChose ? ancien : null, { retrouver: !cfg.miroir });
@@ -540,6 +557,27 @@ export function brancherProjets(livre, cfg, { lireOrig, garderOrig, toutesCles }
     enregistrer();
   };
   // ----- Les clés brutes du localStorage (déjà préfixées par joueur par commun/profils.js)
+  if (Object.keys(parChamps).length) {
+    // clés partagées champ par champ : les champs du projet viennent du travail, le reste reste à sa place
+    const get = S.getItem, set = S.setItem;
+    const ici = (st, k) => st === window.localStorage && k in parChamps;
+    S.getItem = function (k) {
+      if (!ici(this, k)) return get.call(this, k);
+      const vrai = get.call(this, k);
+      if (vrai === null && !(k in travail.brut)) return null;
+      return json({ ...sansChamps(lireJ(vrai), parChamps[k]), ...lireJ(travail.brut[k] || '{}') });
+    };
+    S.setItem = function (k, v) {
+      if (!ici(this, k)) return set.call(this, k, v);
+      const o = lireJ(v), champs = parChamps[k];
+      // le reste de la clé à sa place ; les champs du projet, là-bas, ne changent pas (copie de secours d'avant les projets)
+      set.call(this, k, json({ ...sansChamps(o, champs), ...garderChamps(lireJ(get.call(this, k)), champs) }));
+      if (gel) return undefined;
+      travail.brut[k] = json(garderChamps(o, champs));
+      enregistrer();
+      return undefined;
+    };
+  }
   if (brutes.length) {
     const get = S.getItem, set = S.setItem, rem = S.removeItem;
     const ici = (st, k) => st === window.localStorage && brutes.includes(k);
@@ -560,8 +598,17 @@ export function brancherProjets(livre, cfg, { lireOrig, garderOrig, toutesCles }
       enregistrer();
       return undefined;
     };
-    // miroir : l'ancienne place reçoit le projet ouvert (les autres livres le lisent)
-    if (cfg.miroir) for (const k of brutes) { if (k in travail.brut) set.call(localStorage, k, travail.brut[k]); else rem.call(localStorage, k); }
+    // miroir : l'ancienne place porte le projet ouvert (les autres livres la lisent ET l'écrivent : une fiche faite dans
+    // un autre livre y arrive). Ce qu'un autre livre y a changé depuis est repris dans le projet ouvert ; sinon on l'y met.
+    if (cfg.miroir) {
+      let change = false;
+      for (const k of brutes) {
+        const ailleurs = get.call(localStorage, k);
+        if (ailleurs !== null && ailleurs !== (k in travail.brut ? travail.brut[k] : null)) { travail.brut[k] = ailleurs; change = true; }
+        else if (ailleurs === null && k in travail.brut) set.call(localStorage, k, travail.brut[k]);
+      }
+      if (change) enregistrer();
+    }
   }
   // Un geste de l'enfant dans le livre (pas la barre, pas la navigation, pas la galerie)
   const geste = (e) => {
