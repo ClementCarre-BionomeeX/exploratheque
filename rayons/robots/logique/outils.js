@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Petits morceaux partagés par les livres de la planche « Comment pense un ordinateur ».
+import { appli as appliSci } from '../../science/modeles/dessins.js';
+import { charger } from './bibliotheque.js';
+import { fermerFenetres } from './jeu.js';
+
+/** Une appli vide qu'on remplit à chaque page ; vider() arrête aussi le plan ou le niveau en cours. */
+export function appli(zone) {
+  const a = appliSci(zone);
+  a.corps.classList.add('corps-logique');
+  const viderSci = a.vider.bind(a);
+  a.vider = function vider() {
+    for (const k of ['plan', 'niveau', 'transistors']) if (this[k]) { this[k].detruire(); this[k] = null; }
+    fermerFenetres();
+    viderSci();
+  };
+  a.etat = charger();
+  return a;
+}
+
+/** <span class="mot"> : un mot expliqué dans une bulle */
+export const mot = (m, def) => `<span class="mot" data-def="${def.replace(/"/g, '&quot;')}">${m}</span>`;
+export const modele = (html) => `<div class="modele-elec">${html}</div>`;
+
+export const MOTS = {
+  transistor: mot('transistor', 'Un interrupteur minuscule, sans pièce qui bouge, que l\'électricité ouvre et ferme toute seule. Il y en a des milliards dans une puce.'),
+  bit: mot('bit', 'Un chiffre qui ne peut valoir que 0 ou 1 : éteint ou allumé. C\'est le plus petit morceau d\'information.'),
+  table: mot('table de vérité', 'Un tableau qui donne la sortie d\'une porte pour TOUTES les façons de régler ses entrées.'),
+  porte: mot('porte logique', 'Un petit circuit qui regarde ses entrées (0 ou 1) et décide de sa sortie (0 ou 1) selon une règle toujours la même.'),
+  chronogramme: mot('chronogramme', 'Un dessin qui montre comment des fils passent de 0 à 1 au fil du temps (le temps avance vers la droite).'),
+  horloge: mot('horloge', 'Un fil qui passe tout seul de 0 à 1 puis de 1 à 0, encore et encore, très régulièrement : le chef d\'orchestre de l\'ordinateur.'),
+  bus: mot('bus', 'Plusieurs fils rangés ensemble, qui portent un nombre écrit en 0 et en 1 (4 fils : de 0 à 15 ; 8 fils : de 0 à 255).'),
+  octet: mot('octet', 'Un paquet de 8 bits : de quoi écrire un nombre de 0 à 255.'),
+};
+
+/** Liens vers les autres livres (on ne recopie pas : on renvoie) */
+export const LIENS = {
+  livre: (id, titre) => `<a href="livre.html?l=robots/${id}">« ${titre} »</a>`,
+  atelier: '<a href="livre.html?l=robots/labo-logique">l\'atelier « Le labo de logique »</a>',
+  // la planche des semi-conducteurs (autre agent, branche semi-conducteurs) : ses identifiants ne sont pas encore
+  // connus, on renvoie au rayon (choix C-L6)
+  semi: '<a href="./#robots">la planche des semi-conducteurs, dans le rayon Les robots</a>',
+  circuits: '<a href="livre.html?l=robots/labo-circuits">« Le labo des circuits »</a>',
+};

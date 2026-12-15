@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Jouer un niveau de l'arbre (dans un livre ou dans l'atelier) : la consigne, le plan de travail avec les broches de la
+// future boîte, les indices (un à la fois, jamais le montage), « ✅ Vérifier » (table de vérité ou chronogramme),
+// et la boîte rangée dans la bibliothèque du joueur quand c'est réussi.
+//
+//   monterNiveau(zone, niveau, { livre, etat, apres, hauteur }) → { plan, verifier(), indice(), detruire() }
+//   reserveDe(etat, niveau)        ce qu'on peut poser dans ce niveau
+//   ouvrirBoite(piece, boites)     la fenêtre « 🔍 dedans » (une boîte → son montage ; une porte → ses transistors)
+//   tableHTML(niveau, lignes)      la table de vérité (attendue + ton circuit)
+import { el } from '../../../commun/outils.js';
+import { creerPlan } from './plan.js';
+import { creerChrono, etiquettesHorloge } from './chrono.js';
+import { verifierNiveau, attenduDe } from './verifier.js';
+import { schemaDepart, combinaisons } from './niveaux.js';
+import { portes as portesDebloquees, reussirDans, sauver, reussi } from './bibliotheque.js';
+import { PORTES } from './moteur.js';
+import { dessinTransistors } from './transistor.js';
+import { symbolePorte } from './dessins.js';
+
+export function reserveDe(etat, nv) {
+  if (nv.seulement) return nv.seulement.slice();
+  const r = portesDebloquees(etat);
+  if (reussi(etat, 'oux') || etat.libre) r.push('oux');
+  const larges = [...(nv.entrees || []), ...(nv.sorties || [])].map((x) => x.largeur || 1);
+  const boites = Object.entries(etat.boites).filter(([nom, d]) => !(nv.donne && nv.donne.boite === nom) && d.niveau !== nv.id);
+  for (const [, d] of boites) for (const w of Object.values(d.largeurs || {})) larges.push(w);
+  if (larges.includes(4)) r.push('separer4', 'regrouper4');
+  if (larges.includes(8)) r.push('separer8', 'regrouper8');
+  for (const [nom] of boites) r.push(`boite:${nom}`);
+  return r;
+}
+
+/** Les signaux d'un niveau pour le chronogramme : entrées, horloge, sorties */
+const signauxDe = (nv) => [...(nv.entrees || []).map((e) => ({ nom: e.nom, largeur: e.largeur })), ...(nv.horloge ? [{ nom: 'H' }] : []), ...(nv.sorties || []).map((s) => ({ nom: s.nom, largeur: s.largeur }))];
+
+export function tableHTML(nv, lignes) {
+  const ent = nv.entrees.map((e) => e.nom), sor = nv.sorties.map((s) => s.nom);
+  const combis = combinaisons(nv);
+  const tete = `<tr>${ent.map((x) => `<th class="entree-table">${x}</th>`).join('')}${sor.map((x) => `<th class="attendu-table">${x} attendu</th>`).join('')}${lignes ? sor.map((x) => `<th>${x} de ton circuit</th>`).join('') : ''}</tr>`;
+  const corps = combis.slice(0, 32).map((e, k) => {
+    const a = nv.verif.table(e), l = lignes && lignes[k];
+    const bon = l && l.stable && sor.every((x) => l.sorties[x] === a[x]);
+    return `<tr class="${l ? (bon ? 'bon' : 'faux') : ''}">${ent.map((x) => `<td>${e[x]}</td>`).join('')}${sor.map((x) => `<td>${a[x]}</td>`).join('')}${l ? sor.map((x) => `<td>${l.stable ? l.sorties[x] : '〰️'} ${bon ? '✔️' : '✘'}</td>`).join('') : ''}</tr>`;
+  }).join('');
+  const reste = combis.length > 32 ? `<p class="petit-texte">(${combis.length} lignes en tout : on n'en montre que 32, le juge les vérifie toutes.)</p>` : '';
+  return `<table class="table-verite">${tete}${corps}</table>${reste}`;
+}
+
+// ---------- la fenêtre « dedans » ----------
+const pileFenetres = [];
+export function ouvrirBoite(p, boites) {
+  const fermer = el('button', { class: 'petit principal', onclick: () => fen.fermer() }, '✖ Fermer');
+  const contenu = el('div', { class: 'contenu-fenetre' });
+  const titre = el('h3', {});
+  const cadre = el('div', { class: 'fenetre-logique', role: 'dialog', 'aria-modal': 'true' }, el('div', { class: 'tete-fenetre' }, titre, fermer), contenu);
+  const voile = el('div', { class: 'voile-logique' }, cadre);
+  document.body.append(voile);
+  let plan = null;
+  const fen = { voile, fermer() { if (plan) plan.detruire(); voile.remove(); pileFenetres.splice(pileFenetres.indexOf(fen), 1); } };
+  pileFenetres.push(fen);
+  voile.addEventListener('click', (e) => { if (e.target === voile) fen.fermer(); });
+  if (PORTES[p.type]) {
+    titre.textContent = `🔍 Dans une porte ${PORTES[p.type].nom}`;
+    const m = { non: 'non', nonet: 'nonet', nonou: 'nonou', et: 'nonet', ou: 'nonou', oux: null }[p.type];
+    contenu.append(el('div', { class: 'symbole-geant', html: symbolePorte(p.type, { taille: 170 }) }));
+    if (m) {
+      contenu.append(el('p', { html: `Dedans, il y a ${m === 'non' ? 'un transistor' : 'deux transistors'}${p.type === 'et' || p.type === 'ou' ? ', puis une porte NON (encore un transistor) qui retourne tout' : ''} : ce sont des interrupteurs commandés par l'électricité. Touche A${m === 'non' ? '' : ' et B'} pour essayer.` }));
+      const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svgEl.setAttribute('viewBox', '0 0 430 330'); svgEl.setAttribute('class', 'dessin-transistors');
+      const v = { A: 0, B: 0 };
+      const dess = () => { svgEl.innerHTML = dessinTransistors(m, v.A, v.B).svg; };
+      svgEl.addEventListener('click', (e) => { const c = e.target.closest('[data-entree]'); if (c) { v[c.getAttribute('data-entree')] ^= 1; dess(); } });
+      dess();
+      contenu.append(svgEl);
+    } else contenu.append(el('p', { html: 'Le OU exclusif est une boîte faite de portes : ouvre la tienne dans l\'atelier.' }));
+    return fen;
+  }
+  const d = boites[p.boite];
+  titre.textContent = `🔍 Dans la boîte ${p.boite}`;
+  if (!d) { contenu.append(el('p', {}, 'Cette boîte n\'est plus dans ta bibliothèque.')); return fen; }
+  if (d.scellee) {
+    contenu.append(el('p', { html: '🔒 <b>Boîte d\'usine, scellée.</b> Elle vient du mode libre : elle marche, mais on ne peut pas regarder dedans (ce serait donner la solution du niveau !). Fabrique la tienne dans l\'arbre de l\'atelier, et tu pourras l\'ouvrir.' }));
+    return fen;
+  }
+  contenu.append(el('p', { html: `Le montage qui est caché dans la boîte. Tu peux toucher ses interrupteurs pour l'essayer, et ouvrir les boîtes qu'il contient (🔍) : on peut descendre comme ça jusqu'aux transistors.` }));
+  plan = creerPlan(contenu, { schema: d.schema, boites, lectureSeule: true, hauteur: 'min(60vh, 520px)', quand: (ev, q) => { if (ev === 'ouvrir') ouvrirBoite(q, boites); } });
+  return fen;
+}
+export const fermerFenetres = () => { while (pileFenetres.length) pileFenetres[pileFenetres.length - 1].fermer(); };
+
+// ---------- un niveau ----------
+export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, hauteur } = {}) {
+  let nIndice = 0;
+  const consigne = el('div', { class: 'q-sci consigne-logique', html: `<b>${nv.icone} ${nv.titre}</b> — ${nv.consigne}${nv.seulement ? ` <i>(seulement des ${nv.seulement.map((t) => PORTES[t].nom).join(', ')})</i>` : ''}${reussi(etat, nv.id) ? ' <span class="deja">✔️ déjà réussi</span>' : ''}` });
+  const zoneIndices = el('div', { class: 'indices-logique' });
+  const resultat = el('div', { class: 'resultat-logique', 'aria-live': 'polite' });
+  const bVerifier = el('button', { class: 'principal', 'data-verifier': '1', onclick: () => verifier() }, '✅ Vérifier');
+  const bIndice = el('button', { class: 'petit', onclick: () => indice() }, '💡 Un indice');
+  const bRecommencer = el('button', { class: 'petit', onclick: () => { plan.charger(schemaDepart(nv)); resultat.replaceChildren(); } }, '↺ Recommencer');
+  const zonePlan = el('div');
+  const zoneChrono = el('div');
+  zone.append(consigne, el('div', { class: 'rangee' }, bVerifier, nv.indices && nv.indices.length ? bIndice : null, bRecommencer), zoneIndices, zonePlan, resultat, zoneChrono);
+  const depart = etat.montages && etat.montages[nv.id] && etat.montages[nv.id].pieces ? etat.montages[nv.id] : schemaDepart(nv);
+  let chrono = null;
+  const plan = creerPlan(zonePlan, {
+    schema: depart, boites: etat.boites, reserve: reserveDe(etat, nv), hauteur,
+    quand: (ev, d) => {
+      if (ev === 'change') { etat.montages = etat.montages || {}; etat.montages[nv.id] = d.schema; sauver(etat); }
+      if (ev === 'ouvrir') ouvrirBoite(d, etat.boites);
+      if (chrono && (ev === 'tic' || ev === 'bascule')) chrono.ajouter(instantDe(), ev === 'tic' ? (d.H ? '⏫' : '⏬') : '');
+      if (livre && ev === 'relie') livre.signaler('relie', d);
+    },
+  });
+  function instantDe() {
+    const v = {};
+    for (const p of plan.schema.pieces) {
+      if (p.type === 'interrupteur' || p.type === 'horloge') v[p.type === 'horloge' ? 'H' : p.nom] = p.v || 0;
+      if (p.type === 'lampe') v[p.nom] = plan.sim.lampe(p.id);
+    }
+    return v;
+  }
+  if (nv.verif.table) resultat.innerHTML = `<details class="aide-lire"><summary>📋 La table de vérité attendue</summary>${tableHTML(nv, null)}</details>`;
+  if (nv.verif.suite) {
+    chrono = creerChrono(zoneChrono, { signaux: signauxDe(nv), titre: 'Ton chronogramme (chaque tic ⏭️ ou chaque interrupteur ajoute un instant)' });
+    chrono.ajouter(instantDe());
+  }
+
+  function indice() {
+    if (nIndice >= nv.indices.length) { zoneIndices.append(el('p', { class: 'indice' }, 'Plus d\'indice : à toi de chercher ! (tu peux toujours essayer, le juge te dira quelle ligne cloche)')); bIndice.disabled = true; return; }
+    zoneIndices.append(el('p', { class: 'indice' }, `💡 ${nv.indices[nIndice++]}`));
+  }
+  function verifier() {
+    const r = verifierNiveau(nv, plan.schema, etat.boites);
+    resultat.replaceChildren();
+    if (nv.verif.table) resultat.innerHTML = tableHTML(nv, r.lignes);
+    if (nv.verif.suite && r.instants) {
+      const liste = r.instants.map((x, k) => ({ ...nv.verif.suite[k], ...x.sorties }));
+      chrono.remplir(liste, etiquettesHorloge(nv.verif.suite));
+      chrono.attendre(attenduDe(nv.verif, r.instants));
+    }
+    resultat.prepend(el('div', { class: `bulle-logique ${r.ok ? 'bon' : 'erreur'}`, html: `${r.ok ? '🎉 ' : '🤔 '}${r.phrase}` }));
+    if (r.ok) {
+      const nouveau = !reussi(etat, nv.id);
+      reussirDans(etat, nv, plan.schema);
+      sauver(etat);
+      if (livre) livre.reussir(nv.id);
+      const cadeau = nv.donne && nv.donne.boite ? `🎁 <b>Ta boîte ${nv.donne.boite} est prête</b> : elle t'attend dans la réserve de l'atelier (et des niveaux suivants). Touche-la puis 🔍 pour revoir dedans.` : '🏅 Niveau réussi !';
+      resultat.append(el('div', { class: 'bulle-logique bon', html: cadeau }));
+      apres({ niveau: nv, nouveau });
+      if (livre) livre.signaler('reussi', { id: nv.id });
+    } else if (livre) livre.signaler('essai', { id: nv.id });
+    return r;
+  }
+  return { plan, verifier, indice, get chrono() { return chrono; }, detruire() { plan.detruire(); } };
+}

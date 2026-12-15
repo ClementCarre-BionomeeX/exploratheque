@@ -4,7 +4,7 @@ export default {
   id: 'robots',
   titre: 'Les robots',
   couleur: 'var(--rayon-robots)',
-  description: 'De la pile au robot qui suit une ligne : électricité, moteurs, capteurs et petit cerveau.',
+  description: 'De la pile au robot qui suit une ligne : électricité, moteurs, capteurs, petit cerveau, et comment pense un ordinateur.',
   planches: [
     { titre: '⚡ L\'électricité', livres: [
       { id: 'electricite', titre: 'C\'est quoi, l\'électricité ?', couleur: '#b07a12', icone: '⚡' },
@@ -33,6 +33,16 @@ export default {
       { id: 'roues-pattes', titre: 'Roues, chenilles ou pattes ?', couleur: '#2a5f52' },
       { id: 'bras-robot', titre: 'Le bras qui attrape', couleur: '#24584a' },
       { id: 'atelier-robot', titre: 'L\'atelier du robot', couleur: '#1f5045', gros: true, icone: '🤖' },
+    ] },
+    { titre: '🧠 Comment pense un ordinateur', livres: [
+      { id: 'porte-transistor', titre: 'Une porte NON avec un transistor', couleur: '#3a4a8a', icone: '🔁' },
+      { id: 'portes-logiques', titre: 'Les portes logiques', couleur: '#34437e', bientot: true },
+      { id: 'non-et', titre: 'NON-ET, la porte qui sait tout faire', couleur: '#2f3d74', bientot: true },
+      { id: 'aiguillages', titre: 'Aiguilleurs et bus', couleur: '#2b386b', bientot: true },
+      { id: 'horloge', titre: 'L\'horloge et le chronogramme', couleur: '#3d3f80', bientot: true },
+      { id: 'memoire', titre: 'La mémoire : des portes qui se tiennent la main', couleur: '#363775', bientot: true },
+      { id: 'registres', titre: 'Registres et compteur', couleur: '#30316a', bientot: true },
+      { id: 'labo-logique', titre: 'Le labo de logique', couleur: '#252a5c', gros: true, icone: '🧠', bientot: true },
     ] },
     { titre: '🛠️ À fabriquer pour de vrai', livres: [
       { id: 'securite', titre: 'Avant de bricoler : la sécurité', couleur: '#a03a2a', icone: '⚠️' },
