@@ -108,6 +108,123 @@ const ATELIERS = [
     montre: (p) => p.evaluate(() => { if (window.livre.page !== 0) window.livre.allerA(0); return window.livre.app.bac.plan().map((x) => x.type).sort().join(' '); }),
     changer: async (p) => { await p.evaluate(() => { if (window.livre.page !== 0) window.livre.allerA(0); }); await p.click('.appli', { position: { x: 5, y: 5 } }); await p.evaluate(() => window.livre.app.bac.poser({ type: 'pile', pile: 'aa', de: [12, 8], vers: [13, 8] })); await p.waitForTimeout(300); },
   },
+  {
+    id: 'logique', livre: 'robots/labo-logique', cle: 'robots-logique', brutes: [{ cle: 'exploratheque.logique.v1', champs: ['montages'] }],
+    pret: () => window.livre && window.livre.app && window.livre.app.corps,
+    fabriquer: async (p) => {
+      await p.evaluate(() => { window.livre.allerA(1); const pl = window.livre.app.plan; pl.poser('interrupteur'); pl.poser('lampe'); });
+      await p.waitForTimeout(300);
+    },
+    montre: (p) => p.evaluate(() => { if (window.livre.page !== 1) window.livre.allerA(1); return window.livre.app.plan.schema.pieces.map((x) => x.type).sort().join(' '); }),
+    changer: async (p) => { await p.evaluate(() => { if (window.livre.page !== 1) window.livre.allerA(1); }); await p.click('.appli', { position: { x: 5, y: 5 } }); await p.evaluate(() => window.livre.app.plan.poser('interrupteur')); await p.waitForTimeout(300); },
+    // la bibliothèque (niveaux réussis, mode libre, boîtes) reste au joueur, pour tous ses projets
+    avantNouveau: (p) => p.evaluate(() => { const k = 'exploratheque.logique.v1'; const e = JSON.parse(localStorage.getItem(k)); e.libre = true; e.reussis = { ...e.reussis, oux: true }; localStorage.setItem(k, JSON.stringify(e)); }),
+    apresNouveau: async (p) => {
+      const r = await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('exploratheque.logique.v1')); return { libre: e.libre, oux: !!e.reussis.oux, pieces: Object.values(e.montages || {}).reduce((n, m) => n + ((m && m.pieces) || []).length, 0) }; });
+      return [r.libre && r.oux && r.pieces === 0, `la bibliothèque reste au joueur dans le nouveau projet, sans les plans de l'autre (${JSON.stringify(r)})`];
+    },
+  },
+  {
+    id: 'processeur', livre: 'robots/programmer-processeur', cle: 'robots-processeur',
+    pret: () => window.livre && window.livre.app && window.livre.app.ws && window.livre.app.mode,
+    fabriquer: async (p) => {
+      await p.evaluate(async () => {
+        const M = await import('./rayons/robots/logique/atelier-processeur.js');
+        const A = window.livre.app;
+        A.choisir('libre'); A.charger(M.EXEMPLE_LIBRE); A.garder();
+      });
+      await p.waitForTimeout(300);
+    },
+    montre: (p) => p.evaluate(() => { const j = window.livre.lire('prog-libre', null); return `libre : ${j ? JSON.stringify(j).match(/"type"/g).length : 0} blocs`; }),
+    changer: async (p) => { await p.click('.appli', { position: { x: 5, y: 5 } }); await p.evaluate(() => { const A = window.livre.app; A.choisir('libre'); const ws = A.ws; const h = ws.getTopBlocks(true).find((b) => !b.getPreviousBlock() && b.getNextBlock()); const d = h.getNextBlock(); d.dispose(true); }); await p.waitForTimeout(400); },
+    exemple: {
+      page: (p) => p.evaluate(() => window.livre.allerA(0)),
+      clic: async (p) => { await p.click('.texte button[data-action="montrer"]'); await p.waitForTimeout(300); },
+    },
+  },
+  {
+    id: 'souris-processeur', livre: 'robots/souris-programmer', cle: 'robots-souris-processeur',
+    pret: () => window.livre && window.livre.app && window.livre.app.ws && window.livre.app.mode,
+    fabriquer: async (p) => {
+      await p.evaluate(async () => {
+        const M = await import('./rayons/robots/logique/atelier-processeur.js');
+        const A = window.livre.app;
+        A.choisir('libre'); A.charger(M.EXEMPLE_SOURIS); A.garder();
+      });
+      await p.waitForTimeout(300);
+    },
+    montre: (p) => p.evaluate(() => { const j = window.livre.lire('prog-libre', null); return `libre : ${j ? JSON.stringify(j).match(/"type"/g).length : 0} blocs`; }),
+    changer: async (p) => { await p.click('.appli', { position: { x: 5, y: 5 } }); await p.evaluate(() => { const A = window.livre.app; A.choisir('libre'); const ws = A.ws; const h = ws.getTopBlocks(true).find((b) => !b.getPreviousBlock() && b.getNextBlock()); const d = h.getNextBlock(); d.dispose(true); }); await p.waitForTimeout(400); },
+    exemple: {
+      page: (p) => p.evaluate(() => window.livre.allerA(0)),
+      clic: async (p) => { await p.click('.texte button[data-action="montrer"]'); await p.waitForTimeout(300); },
+    },
+  },
+  {
+    id: 'composants', livre: 'robots/atelier-puce', cle: 'robots-composants',
+    pret: () => window.livre && window.livre.app && window.livre.app.atelier && document.querySelector('.case-puce'),
+    fabriquer: async (p) => { await p.evaluate(() => window.livre.app.atelier.construire('ppppinnnnn', 'rouge')); await p.waitForTimeout(200); },
+    montre: (p) => p.evaluate(() => `${[...document.querySelectorAll('.case-puce')].map((g) => g.getAttribute('class').split(' ')[1]).join('')} ${document.querySelector('.nom-materiau').textContent}`),
+    changer: async (p) => { await p.click('.appli', { position: { x: 5, y: 5 } }); await p.evaluate(() => window.livre.app.atelier.construire('pppppppppp')); await p.waitForTimeout(200); },
+    exemple: {
+      page: (p) => p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => typeof x.texte === 'string' && x.texte.includes('data-action="exemple"')))),
+      clic: async (p) => { await p.click('.texte button[data-action="exemple"]'); await p.waitForTimeout(300); },
+    },
+  },
+  {
+    id: 'carnet-ecrivain', livre: 'creer/methode-melanger', cle: 'creer-carnet', brutes: ['exploratheque.creer.carnet'],
+    pret: () => window.livre && window.livre.app && window.livre.app.c,
+    fabriquer: async (p) => {
+      await p.evaluate(() => window.livre.app.aller('idees'));
+      await p.fill('[data-champ="idee"]', 'Et si les chats volaient ?');
+      await p.press('[data-champ="idee"]', 'Enter');
+      await p.waitForTimeout(200);
+    },
+    montre: (p) => p.evaluate(() => `${window.livre.app.c.idees.map((x) => x.texte).join(' | ')} / recette : ${window.livre.app.c.recette.length}`),
+    changer: async (p) => { await p.evaluate(() => window.livre.app.aller('idees')); await p.fill('[data-champ="idee"]', 'Une deuxième idée'); await p.press('[data-champ="idee"]', 'Enter'); await p.waitForTimeout(300); },
+    exemple: {
+      page: (p) => p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => x.titre === 'Fabrique ta recette'))),
+      clic: async (p) => { await p.click('.texte button[data-action="exemple"]'); await p.waitForTimeout(300); },
+    },
+  },
+  {
+    id: 'plan', livre: 'creer/histoire-libre', cle: 'creer-plan', brutes: ['exploratheque.creer.histoire.plan'],
+    pret: () => window.livre && window.livre.app && window.livre.app.plan,
+    fabriquer: async (p) => {
+      await p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => x.titre === 'Mon plan d\'histoire')));
+      await p.fill('[data-cle="titre"]', 'Le dragon timide');
+      await p.fill('textarea[data-etape="si"]', 'Il était une fois un dragon qui avait peur du feu.');
+      await p.waitForTimeout(200);
+    },
+    montre: (p) => p.evaluate(() => `${window.livre.app.plan.titre || ''} : ${Object.values(window.livre.app.plan.textes || {}).join(' | ')}`),
+    changer: async (p) => { await p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => x.titre === 'Mon plan d\'histoire'))); await p.fill('[data-cle="titre"]', 'Le dragon courageux'); await p.waitForTimeout(300); },
+  },
+  {
+    id: 'personnages', livre: 'creer/perso-fabrique', cle: 'creer-personnages', brutes: ['exploratheque.creer.histoire.fiches'], miroir: true,
+    pret: () => window.livre && window.livre.app && window.livre.app.fiches,
+    fabriquer: async (p) => {
+      await p.evaluate(() => window.livre.allerA(0));
+      await p.click('[data-role="nouvelle"]');
+      await p.fill('[data-cle="nom"]', 'Capitaine Moustache');
+      await p.waitForTimeout(300);
+    },
+    montre: (p) => p.evaluate(() => window.livre.app.fiches.map((f) => f.nom || 'sans nom').join(' | ')),
+    changer: async (p) => { await p.click('[data-role="nouvelle"]'); await p.fill('[data-cle="nom"]', 'Plume'); await p.waitForTimeout(300); },
+    // miroir : la clé des fiches porte le projet ouvert ; une fiche faite dans un autre livre arrive dans le projet ouvert
+    apresNouveau: async (p) => {
+      const r = await p.evaluate(() => Profils.brut.get(`${Profils.prefixe(Profils.actif().id)}exploratheque.creer.histoire.fiches`));
+      return [!r || !/Moustache|Plume/.test(r), `nouveau projet : la clé partagée des fiches n'a plus les fiches de l'autre projet (${String(r).slice(0, 40)})`];
+    },
+    enPlus: async (p, ok, { base, ouvrir, etat }) => {
+      await p.goto(`${base}/livre.html?l=creer/histoire-heros`, { waitUntil: 'networkidle' });
+      await p.evaluate(async () => { const H = await import('./rayons/creer/histoire/commun.js'); const f = H.lireFiches(); f.push({ ...H.nouvelleFiche(), nom: 'Zéphyr' }); H.garderFiches(f); });
+      await ouvrir(p);
+      const e = await etat(p);
+      const courant = e.projets[e.courant];
+      ok(/Zéphyr/.test(courant.donnees.brut['exploratheque.creer.histoire.fiches'] || '') && /Zéphyr/.test(await p.evaluate(() => window.livre.app.fiches.map((f) => f.nom).join())), `une fiche faite dans « Le héros » arrive dans le projet ouvert (${courant.nom})`);
+      ok(Object.values(e.projets).filter((x) => /Zéphyr/.test(JSON.stringify(x.donnees))).length === 1, '… et seulement dans lui');
+    },
+  },
 ];
 
 async function testerAtelier(b, A, { base, dossier, nouvellePage }) {
@@ -129,7 +246,13 @@ async function testerAtelier(b, A, { base, dossier, nouvellePage }) {
   const rechargee = async (p, f) => { await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle' }), f()]); await p.waitForFunction(A.pret, null, { timeout: 30000 }); await p.waitForTimeout(250); };
   const anciennes = (p) => p.evaluate(([livre, brutes]) => ({
     livre: (JSON.parse(localStorage.getItem('exploratheque.progression.v1') || '{}')[livre] || {}).donnees || {},
-    brut: Object.fromEntries(brutes.map((k) => [k, localStorage.getItem(k)]).filter(([, v]) => v !== null)),
+    // une clé brute entière, ou seulement certains de ses champs ({ cle, champs })
+    brut: Object.fromEntries(brutes.map((b) => {
+      if (typeof b === 'string') return [b, localStorage.getItem(b)];
+      const o = JSON.parse(localStorage.getItem(b.cle) || 'null');
+      const g = o ? Object.fromEntries(b.champs.filter((c) => c in o).map((c) => [c, o[c]])) : {};
+      return [b.cle, Object.keys(g).length ? JSON.stringify(g) : null];
+    }).filter(([, v]) => v !== null)),
   }), [A.livre, A.brutes || []]);
 
   console.log(`Atelier ${A.id} (${A.livre})`);
@@ -193,11 +316,13 @@ async function testerAtelier(b, A, { base, dossier, nouvellePage }) {
   const vuChange = await A.montre(p);
 
   // ---- 4. Galerie
+  if (A.avantNouveau) await A.avantNouveau(p);
   await galerie(p);
   await p.click('.projets-nouveau');
   await p.fill('.projets-champ', 'Tout neuf');
   await rechargee(p, () => p.click('.projets-oui'));
   ok((await nomBouton(p)) === 'Tout neuf' && (await projets(p)).length === 3, 'Nouveau : « Tout neuf », la page repart de zéro');
+  if (A.apresNouveau) { const [c, m] = await A.apresNouveau(p); ok(c, m); }
   ok((await A.montre(p)) !== vuChange || vuChange === vu, `l'atelier est vide de l'autre travail (${String(await A.montre(p)).slice(0, 50)})`);
   await galerie(p);
   await rechargee(p, () => carte(p, 'Mon projet').locator('.projet-ouvrir').click());
@@ -234,6 +359,7 @@ async function testerAtelier(b, A, { base, dossier, nouvellePage }) {
   await p.evaluate((id) => Profils.choisir(id), joueurA);
   await ouvrir(p);
   ok(egal(await etat(p), avantRecharge), 'Alice : ses projets sont là');
+  if (A.enPlus) await A.enPlus(p, ok, { base, ouvrir, projets, etat });
   await c.close();
 
   // ---- 6. Tailles

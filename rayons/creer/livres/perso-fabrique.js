@@ -214,6 +214,9 @@ export default avecLisMoi({
   titre: 'Fabrique ton personnage',
   sousTitre: 'la fiche complète, à imprimer et à mettre en BD',
   appliLarge: true,
+  // 💾 Mes projets (commun/projets.js) : un projet = un jeu de fiches personnage. Les autres livres (héros, mythes, BD…)
+  // lisent et écrivent la même clé : elle porte toujours le projet ouvert (miroir), et ce qu'ils y ajoutent y est repris.
+  projets: { atelier: 'creer-personnages', titre: '🧑‍🎨 Fabrique ton personnage', icone: '🧑‍🎨', cles: ['courante'], brutes: ['exploratheque.creer.histoire.fiches'], miroir: true },
   monter,
   pages: [
     {
