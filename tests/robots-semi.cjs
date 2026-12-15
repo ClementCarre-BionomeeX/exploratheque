@@ -50,6 +50,35 @@ async function gestes(p, id) {
     c = await p.evaluate(() => window.livre.app.cristal.compter());
     if (c.trous !== 0 || c.electrons !== 4) e.push(`remplacer 4 bores par 4 phosphores : ${JSON.stringify(c)} (attendu : 0 trou, 4 électrons libres : chaque échange apporte 2 électrons)`);
   }
+  if (id === 'jonction-pn') {
+    const regler = async (V) => { await p.locator('.appli input[type=range]').first().fill(String(V)); await p.waitForTimeout(80); return p.evaluate(() => ({ ...window.livre.app.jonction.etat })); };
+    await aller(0);
+    await p.click('.texte button[data-action=former]'); await p.waitForTimeout(2600);
+    if (!(await signale('forme'))) e.push('jonction : la zone vide ne se forme pas');
+    await aller(1);
+    let j = await regler(0.3);
+    if (j.I > 1e-5) e.push(`jonction sous 0,3 V : ${j.I} A (attendu presque rien)`);
+    const w03 = j.w;
+    j = await regler(2);
+    if (!(j.I > 0.005 && j.w < w03)) e.push(`jonction sous 2 V : I = ${j.I} A, zone ${j.w} (attendu : le courant passe, la zone rétrécit)`);
+    if (!(await signale('passe'))) e.push('jonction : le texte « passe » ne s\'affiche pas');
+    await aller(2);
+    j = await regler(-4.5);
+    if (!(Math.abs(j.I) < 1e-9 && j.w > w03)) e.push(`jonction à l'envers : I = ${j.I} A, zone ${j.w} (attendu : rien ne passe, la zone s'élargit)`);
+    if (!(await signale('bloque'))) e.push('jonction : le texte « bloque » ne s\'affiche pas');
+    await aller(4);
+    await p.click('.appli [data-materiau="rouge"]');
+    j = await regler(1.5);
+    if (await p.evaluate(() => /brille/.test(document.querySelector('.appli .q-sci')?.textContent || ''))) e.push('LED rouge sous 1,5 V : brille (attendu : éteinte, sous son seuil)');
+    j = await regler(3);
+    if (!(await signale('lumiere'))) e.push('LED rouge sous 3 V : ne brille pas');
+    await p.click('.appli [data-materiau="silicium"]');
+    j = await regler(3);
+    if (await p.evaluate(() => /brille/.test(document.querySelector('.appli .q-sci')?.textContent || ''))) e.push('silicium sous 3 V : brille (attendu : pas de lumière)');
+    await aller(5);
+    await p.click('.appli [data-lumiere]'); await p.waitForTimeout(300);
+    if (!(await p.evaluate(() => window.livre.app.jonction.etat.lumiere && /autre sens/.test(document.querySelector('.appli svg.jonction-puce').textContent)))) e.push('photodiode : la lumière ne fait pas de courant');
+  }
   return e;
 }
 

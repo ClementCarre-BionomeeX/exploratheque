@@ -131,6 +131,16 @@ vrai('le silicium ne fait pas de lumière (gap indirect, sourcé), les deux autr
   proche('électrons ÷ trous ≈ 2,2', Dp.RAPPORT_VITESSES, 2.22, 0.01);
 }
 
+{
+  const { SEUILS_LED } = await imp('rayons/robots/circuits/pieces.js');
+  vrai('LED rouge du labo dans la fourchette sourcée', SEUILS_LED.rouge >= F.ledRouge.v[0] && SEUILS_LED.rouge <= F.ledRouge.v[1]);
+  vrai('LED bleue du labo dans la fourchette sourcée', SEUILS_LED.bleue >= F.ledBleue.v[0] && SEUILS_LED.bleue <= F.ledBleue.v[1]);
+  const J = await imp('rayons/robots/puce/jonction.js');
+  egal('R_JONCTION = 100 Ω (le texte le dit)', J.R_JONCTION, 100);
+  vrai('zone vide : plus large à l\'envers, plus mince dans le sens passant', J.largeurZone(-4.5, 0.65) > J.largeurZone(0, 0.65) && J.largeurZone(0.6, 0.65) < J.largeurZone(0, 0.65));
+  proche('zone vide : ∝ racine de (V_barrière − V) (à l\'envers sous 2,25 V : 2 fois plus large qu\'à 0 si V_barrière = 0,75)', J.largeurZone(-2.25, 0.65), 2 * J.largeurZone(0, 0.65), 1e-9);
+}
+
 // ---------- 4. Les défis de l'atelier ----------
 {
   const etat = (cases, materiau, essais = {}, base = {}) => ({ A: K.analyser(barre(cases), materiau), essais, base });
@@ -164,6 +174,10 @@ const EXPLIQUES = {
     22: '5 × 10^22 atomes par cm³ (sourcé : 5×1022, l\'exposant a perdu sa mise en forme)', 500000: 'calculé : 5 × 10^22 ÷ 100 millions = 5 × 10^14 = 500 000 milliards (vérifié plus haut)',
     3: 'le bore (colonne 13) a 3 électrons dehors : couches(5) = 2, 3', 13: 'colonne du bore et du gallium (tableau)', 15: 'colonne du phosphore et de l\'arsenic (tableau)', 4: '4 électrons dehors, 4 liaisons ; (3 + 5) ÷ 2 = 4',
     2: 'couches du bore (2, 3) ; « deux fois » ≈ 1 000 ÷ 450', 8: 'couches du phosphore (2, 8, 5)',
+  },
+  'jonction-pn': {
+    1.8: 'seuil de la LED rouge du labo (circuits/pieces.js), vérifié dans la fourchette sourcée plus haut', 3: 'seuil de la LED bleue du labo (circuits/pieces.js), vérifié dans la fourchette sourcée',
+    1: '« le livre 1 »', 100: 'R_JONCTION = 100 Ω, réglage du modèle annoncé comme tel', 0.7: 'seuil de la diode du labo (circuits/pieces.js : 0,7 V), dans la fourchette sourcée 0,6–0,7 V',
   },
 };
 const LIVRES = Object.keys(EXPLIQUES);

@@ -400,7 +400,7 @@ button.appuye { background: #1d4c85; }
 .tableau-mini > div.col13 { background: #d7f0d4; } .tableau-mini > div.col15 { background: #fbd9b8; }
 .tableau-mini > div.titre-col { border: none; background: none; font-size: 13px; color: var(--encre-douce); }
 /* la jonction */
-.jonction-puce { width: 100%; height: auto; max-height: 40vh; display: block; }
+.jonction-puce { width: 100%; height: auto; max-height: 34vh; display: block; }
 .jonction-puce .zone-p { fill: #e6f4e4; } .jonction-puce .zone-n { fill: #fdeedd; }
 .jonction-puce .zone-vide { fill: #fff; stroke: #888; stroke-dasharray: 4 3; }
 .jonction-puce .ion-plus { fill: #a0521d; font: 800 16px var(--police-texte); }
