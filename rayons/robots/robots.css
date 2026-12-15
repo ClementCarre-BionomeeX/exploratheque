@@ -586,4 +586,52 @@ button.bouton-camera { font-size: 1.05em; }
 .compteur-km span.un { background: #e8a400; color: #222; }
 .lecture-km { text-align: center; }
 .temps-porte { font-weight: 800; }
+/* vague 3 : le bus et la mémoire vive */
+.bus-anime { width: 100%; max-width: 620px; height: auto; display: block; margin: 0 auto; font-family: var(--police-texte); }
+.bus-anime .trait-bus { fill: var(--accent-doux); stroke: var(--accent); stroke-width: 3; }
+.bus-anime .trait-bus.conflit { fill: var(--erreur-doux); stroke: var(--erreur); animation: conflit-bus .5s steps(2) infinite; }
+.bus-anime .flux-bus { fill: none; stroke: var(--attention); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 4 12; animation: flux-bus .6s linear infinite; }
+.bus-anime .piece-bus { cursor: pointer; }
+.bus-anime .piece-bus rect { fill: #fff; stroke: var(--trait); stroke-width: 3; }
+.bus-anime .piece-bus.parle rect { fill: var(--bon-doux); stroke: var(--bon); }
+.bus-anime .patte-bus { stroke: #8d8577; stroke-width: 5; }
+.bus-anime .robinet-bus { fill: #c9c0b0; stroke: #555; stroke-width: 2; }
+.bus-anime .parle .robinet-bus { fill: var(--bon); }
+.bus-anime .nom-bus { font: 800 15px var(--police-texte); fill: var(--encre); }
+.bus-anime .nombre-bus { font: 800 26px var(--police-code); fill: #1d4c85; }
+.bus-anime .parole-bus { font: 700 13px var(--police-texte); fill: var(--encre-douce); }
+.bus-anime .valeur-bus-anime { font: 800 16px var(--police-texte); fill: #1d4c85; }
+.bus-anime .conflit-bus-anime { font: 800 20px var(--police-texte); fill: var(--erreur); }
+.bus-anime .ecran-bus { fill: #222; }
+.bus-anime .nom-ecran-bus { font: 700 12px var(--police-texte); fill: #ddd; }
+.bus-anime .nombre-ecran-bus { font: 800 24px var(--police-code); fill: #7dff9b; }
+@keyframes flux-bus { to { stroke-dashoffset: -16; } }
+@keyframes conflit-bus { 50% { fill: #fff; } }
+@media (prefers-reduced-motion: reduce) { .bus-anime .flux-bus, .bus-anime .trait-bus.conflit { animation: none; } }
+.grille-ram { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3em; max-width: 520px; width: 100%; align-self: center; }
+.case-ram { border: 2px solid var(--trait); border-radius: 10px; background: #fff; padding: .15em .3em; text-align: center; font: inherit; min-height: 44px; cursor: pointer; touch-action: manipulation; }
+.case-ram small { display: block; color: var(--encre-douce); font-size: .72em; }
+.case-ram b { font: 800 1.15em var(--police-code); }
+.case-ram.choisie { border-color: var(--accent); background: var(--accent-doux); box-shadow: 0 0 0 2px var(--accent); }
+.case-ram.ecrite { animation: case-ecrite .8s ease-out; }
+@keyframes case-ecrite { from { background: #ffe9a6; } }
+@media (prefers-reduced-motion: reduce) { .case-ram.ecrite { animation: none; } }
+.grande-ram { border-collapse: collapse; font-family: var(--police-code); font-size: .7em; align-self: center; touch-action: manipulation; }
+.grande-ram th { font-weight: 700; color: var(--encre-douce); padding: 0 .15em; }
+.grande-ram td { width: 1.9em; height: 1.9em; border: 1px solid #e3d8c0; text-align: center; cursor: pointer; padding: 0; }
+.grande-ram td.choisie { outline: 3px solid var(--accent); outline-offset: -2px; }
+.octet-instr { display: flex; gap: .25em; flex-wrap: wrap; justify-content: center; }
+.octet-instr button { min-width: 40px; min-height: 44px; font: 800 1.1em var(--police-code); border-radius: 8px; border: 2px solid var(--trait); background: #fff; touch-action: manipulation; }
+.octet-instr button.un { background: #ffe9a6; }
+.octet-instr button.code { border-color: var(--violet); }
+.octet-instr button.adr { border-color: var(--accent); }
+.octet-instr .milieu { width: .6em; }
+.table-programme td:nth-child(2) { white-space: nowrap; }
+.table-programme td.pointe { background: #ffe9a6; font-weight: 800; }
+.table-programme td:last-child { text-align: left; font-family: var(--police-texte); font-size: .9em; }
+.table-instructions td { font-family: var(--police-texte); }
+.table-instructions td:first-child { white-space: nowrap; font-family: var(--police-code); }
+.table-instructions td:last-child { text-align: left; }
+.code-instr { color: var(--violet); font-weight: 800; }
+.adr-instr { color: var(--accent); font-weight: 800; }
 /* ===== LOGIQUE : fin ===== */

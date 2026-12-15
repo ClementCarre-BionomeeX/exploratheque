@@ -66,7 +66,7 @@ function libre(app, livre) {
     el('div', { class: 'rangee' }, nom, bBoite), message);
   const depart = etat.montages && etat.montages.libre ? etat.montages.libre : { pieces: [], fils: [] };
   const signaux = () => (app.plan ? app.plan.schema.pieces.filter((p) => ['interrupteur', 'horloge', 'lampe'].includes(p.type)).map((p) => ({ nom: p.type === 'horloge' ? 'H' : p.nom, largeur: p.largeur })) : []);
-  planAvecChrono(app, depart, { reserve, hauteur: 'min(58vh, 560px)', signaux, quand: (ev, d) => {
+  planAvecChrono(app, depart, { reserve, boites: etat.boites, hauteur: 'min(58vh, 560px)', signaux, quand: (ev, d) => {
     if (ev === 'change') { etat.montages = etat.montages || {}; etat.montages.libre = d.schema; sauver(etat); }
     if (ev === 'ouvrir') ouvrirBoite(d, etat.boites);
   } });
@@ -99,9 +99,9 @@ export default {
     {
       chapitre: 'L\'arbre', titre: 'L\'atelier qui grandit',
       texte: `<p>Voici ton atelier. On y construit un ordinateur <b>en partant d'en bas</b> :</p>
-<ol><li>des transistors font des <b>portes</b> ;</li><li>des portes font des <b>aiguillages</b> et des <b>mémoires</b> ;</li><li>des portes et des boîtes font de quoi <b>calculer</b> : additionner, soustraire, comparer, jusqu'à l'UAL et son accumulateur ;</li><li>bientôt : un vrai petit <b>ordinateur</b>.</li></ol>
+<ol><li>des transistors font des <b>portes</b> ;</li><li>des portes font des <b>aiguillages</b> et des <b>mémoires</b> ;</li><li>des portes et des boîtes font de quoi <b>calculer</b> : additionner, soustraire, comparer, jusqu'à l'UAL et son accumulateur ;</li><li>puis un <b>bus</b> où l'on parle chacun son tour, la <b>mémoire vive</b> (de 4 à 256 cases), et de quoi <b>suivre un programme</b> ;</li><li>bientôt : un vrai petit <b>ordinateur</b>.</li></ol>
 <p>Chaque niveau réussi devient une <b>boîte</b> 🎁 qui sert aux niveaux du dessus. Touche un niveau de l'arbre pour le jouer (en bleu : ouvert ; en vert : réussi ; 🔒 : il faut d'abord réussir ceux d'en dessous).</p>
-<p>Chaque niveau a son livre qui l'explique : ${LIENS.livre('porte-transistor', 'le transistor')}, ${LIENS.livre('portes-logiques', 'les portes')}, ${LIENS.livre('non-et', 'NON-ET')}, ${LIENS.livre('aiguillages', 'les aiguilleurs')}, ${LIENS.livre('horloge', 'l\'horloge')}, ${LIENS.livre('memoire', 'la mémoire')}, ${LIENS.livre('registres', 'les registres')}, ${LIENS.livre('additionneur', 'l\'additionneur')}, ${LIENS.livre('soustraction', 'la soustraction')}, ${LIENS.livre('operations', 'ET, OU et décalage')}, ${LIENS.livre('ual', 'l\'UAL')}.</p>
+<p>Chaque niveau a son livre qui l'explique : ${LIENS.livre('porte-transistor', 'le transistor')}, ${LIENS.livre('portes-logiques', 'les portes')}, ${LIENS.livre('non-et', 'NON-ET')}, ${LIENS.livre('aiguillages', 'les aiguilleurs')}, ${LIENS.livre('horloge', 'l\'horloge')}, ${LIENS.livre('memoire', 'la mémoire')}, ${LIENS.livre('registres', 'les registres')}, ${LIENS.livre('additionneur', 'l\'additionneur')}, ${LIENS.livre('soustraction', 'la soustraction')}, ${LIENS.livre('operations', 'ET, OU et décalage')}, ${LIENS.livre('ual', 'l\'UAL')}, ${LIENS.livre('bus', 'le bus')}, ${LIENS.livre('memoire-vive', 'la mémoire vive')}, ${LIENS.livre('suivre-programme', 'suivre un programme')}.</p>
 <p data-quand="reussi" class="cache">🎉 Niveau réussi ! Touche ⬅️ Retour à l'arbre pour voir ce qui s'est ouvert.</p>`,
       entree(app, livre) { arbre(app, livre); },
       quand: { reussi(d, livre) { livre.majTexte(); } },
@@ -119,7 +119,7 @@ export default {
     {
       chapitre: 'Mes boîtes', titre: 'Ta bibliothèque',
       texte: `<p>Toutes tes boîtes, avec le nombre de <b>portes de base</b> qu'il y a dedans quand on ouvre tout.</p>
-<p>Remarque comme ça grimpe vite : une bascule D, c'est une dizaine de portes ; un registre de 8 bits, plus d'une centaine ; ton UAL, près de 300, et ton accumulateur plus de 400 ! Un vrai processeur, c'est des milliards de transistors. C'est pour ça qu'on range tout dans des boîtes.</p>
+<p>Remarque comme ça grimpe vite : une bascule D, c'est une dizaine de portes ; un registre de 8 bits, plus d'une centaine ; ton UAL, près de 300, ton accumulateur plus de 400, et ta RAM de 256 cases plus de 30 000 ! Un vrai processeur, c'est des milliards de transistors. C'est pour ça qu'on range tout dans des boîtes.</p>
 <p>Ta bibliothèque est gardée sur cet appareil, pour toi seul (chaque joueur a la sienne).</p>`,
       entree(app) { bibliotheque(app); },
     },

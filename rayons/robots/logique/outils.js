@@ -68,7 +68,7 @@ export function niveauDansLivre(app, livre, id, { hauteur = 'min(50vh, 460px)' }
  * Un plan de travail avec son chronogramme vivant : chaque tic d'horloge ou chaque interrupteur touché ajoute un instant.
  * signaux : [{ nom, largeur }] (les noms des interrupteurs, « H » pour l'horloge, les noms des lampes).
  */
-export function planAvecChrono(app, schema, { signaux, hauteur = 'min(36vh, 320px)', reserve, quand, lectureSeule = false } = {}) {
+export function planAvecChrono(app, schema, { signaux, hauteur = 'min(36vh, 320px)', reserve, quand, lectureSeule = false, boites } = {}) {
   const zonePlan = el('div'), zoneChrono = el('div');
   app.corps.append(zonePlan, zoneChrono);
   // signaux peut être une fonction (plan libre) : le chronogramme est refait quand le montage change
@@ -85,7 +85,7 @@ export function planAvecChrono(app, schema, { signaux, hauteur = 'min(36vh, 320p
     return v;
   };
   app.plan = null;
-  app.plan = creerPlan(zonePlan, { schema, hauteur, reserve, lectureSeule, agrandir: undefined, quand: (ev, d) => {
+  app.plan = creerPlan(zonePlan, { schema, hauteur, reserve, lectureSeule, boites, agrandir: undefined, quand: (ev, d) => {
     if (app.plan && (ev === 'tic' || ev === 'bascule')) chrono.ajouter(instant(), ev === 'tic' ? (d.H ? '⏫' : '⏬') : '');
     if (app.plan && ev === 'change') { if (typeof signaux === 'function') refaire(); else chrono.effacer(); chrono.ajouter(instant()); }
     if (quand) quand(ev, d);

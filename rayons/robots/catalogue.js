@@ -55,6 +55,9 @@ export default {
       { id: 'soustraction', titre: 'Soustraire et comparer', couleur: '#312c62' },
       { id: 'operations', titre: 'ET, OU et décalage', couleur: '#2d295c' },
       { id: 'ual', titre: 'L\'UAL et l\'accumulateur', couleur: '#292556' },
+      { id: 'bus', titre: 'Le bus : chacun son tour', couleur: '#2a2f62' },
+      { id: 'memoire-vive', titre: 'La mémoire vive', couleur: '#26295a' },
+      { id: 'suivre-programme', titre: 'Suivre un programme', couleur: '#222454' },
       { id: 'labo-logique', titre: 'Le labo de logique', couleur: '#252a5c', gros: true, icone: '🧠' },
     ] },
     { titre: '🛠️ À fabriquer pour de vrai', livres: [

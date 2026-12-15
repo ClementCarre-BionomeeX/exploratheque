@@ -437,6 +437,8 @@ export function creerPlan(zone, o = {}) {
     basculer(id, v) { const p = piece(id); if (!p) return; if (v === undefined) toucherPiece(p); else { p.v = v; sim.regler(id, v); calmer(true); quand('bascule', p); } },
     horloge(v) { const hs = schema.pieces.filter((p) => p.type === 'horloge'); if (hs.length && (hs[0].v || 0) !== v) tic(); },
     choisir(c) { choix = c; dessiner(); },
+    /** Restabilise et redessine (après avoir rempli une mémoire par sim.remplirMemoire, par exemple) */
+    rafraichir() { calmer(); },
     plusieurs(v = true) { plusieurs = v; choix = v ? { pieces: new Set() } : null; dessiner(); },
     get choix() { return choix && choix.pieces ? [...choix.pieces] : choix; },
     /** Coordonnées écran d'une broche (pour les tests de gestes) */

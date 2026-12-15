@@ -41,7 +41,7 @@ ${modele('À l\'allumage, tes bascules peuvent partir de n\'importe quel nombre 
       chapitre: 'Et après ?', titre: 'L\'étage d\'au-dessus',
       texte: `<p>Tu as construit l'étage de la <b>mémoire</b> : des nombres qui restent, et un compteur qui avance tout seul.</p>
 <p>L'étage suivant : additionner deux nombres avec des portes (tes OU-X vont resservir !), soustraire, comparer, jusqu'à une petite unité de calcul. Ça commence par ${LIENS.livre('binaire', 'Compter en binaire')} et ${LIENS.livre('additionneur', 'L\'additionneur')}.</p>
-<p>Et bientôt : une mémoire avec des cases numérotées (ton décodeur !), et enfin un processeur qui suit un programme.</p>
+<p>Puis une mémoire avec des cases numérotées (ton décodeur !) dans ${LIENS.livre('memoire-vive', 'La mémoire vive')}, ton compteur devenu « compteur de programme » dans ${LIENS.livre('suivre-programme', 'Suivre un programme')}, et bientôt un processeur.</p>
 <p>Ton arbre de progression est dans ${LIENS.atelier}.</p>`,
       entree(app) {
         app.vider(); app.titre('Ton étage « mémoire »');

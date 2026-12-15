@@ -51,7 +51,8 @@
 //   sim.regler(id, v) / sim.horloge(v) / sim.reglerNoms({A: 1, H: 0})
 //   sim.pas() → nombre de nœuds changés ; sim.stabiliser(max) → { stable, pas }
 //   sim.lire(id, broche) (nombre) ; sim.lampe(id) ; sim.lampes() → {S: 1, Q: 9} ; sim.valeursFils()
-//   sim.memoire(id) : les cases (Uint8Array) d'une boîte à mémoire rapide posée sur le plan (sinon null)
+//   sim.memoire(id) : les cases (Uint8Array) d'une boîte à mémoire rapide posée sur le plan (sinon null) ;
+//   sim.remplirMemoire(id, valeurs) : les remplit (puis stabiliser)
 //   tableVerite(def, boites) ; derouler(def, boites, suite) ; compterPortes(def, boites) ; premiereErreur(lignes, f)
 //   lignesVerite(def, boites, cas, options) : comme tableVerite, mais seulement pour la liste de cas donnée
 //   evaluateur(def, boites) : pour une boîte sans boucle, une fonction (entrees) → sorties calculée d'une traite
@@ -373,6 +374,8 @@ export class Simulation {
   lampe(id) { return this.lire(id, 'A'); }
   /** Les cases d'une boîte à mémoire rapide posée sur le plan (id de la pièce) ; null si elle n'est pas rapide */
   memoire(id) { const k = (this.net.memoiresHaut || {})[id]; return k === undefined ? null : this.mems[k].cases; }
+  /** Remplit les cases d'une mémoire rapide (un programme tout prêt…) ; au prochain pas, tout est recalculé */
+  remplirMemoire(id, valeurs) { const c = this.memoire(id); if (!c) return false; c.set(valeurs.slice(0, c.length)); this.aFaire = null; return true; }
   /** Pour dessiner : la valeur (nombre) portée par chaque fil, dans l'ordre de schema.fils */
   valeursFils() { return this.net.fils.map((ks) => nombreDe(this.v, ks)); }
   /** Les lampes du haut, par nom : { S: 1, Q: 9 } */

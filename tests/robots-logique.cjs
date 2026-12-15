@@ -6,7 +6,7 @@
 // usage : node tests/robots-logique.cjs http://127.0.0.1:8862 [largeur hauteur | -] [dossier-captures]
 //         LIVRES=porte-transistor,portes-logiques pour n'en tester que certains
 const { chromium } = require('playwright');
-const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'labo-logique'];
+const TOUS = ['porte-transistor', 'portes-logiques', 'non-et', 'aiguillages', 'horloge', 'memoire', 'registres', 'binaire', 'additionneur', 'soustraction', 'operations', 'ual', 'bus', 'memoire-vive', 'suivre-programme', 'labo-logique'];
 const LIVRES = (process.env.LIVRES || TOUS.join(',')).split(',');
 const A_EVITER = ['Tout enlever', 'Recommencer', 'Tout débloquer', 'Tout oublier', 'Plein écran'];
 
@@ -113,6 +113,15 @@ function deuxMoities(boite, levier) {
   ['e-A>sa.A', 'e-B>sb.A', ...k4.flatMap((i) => [`sa.${i}>al.${i}`, `sa.${i + 4}>ah.${i}`, `sb.${i}>bl.${i}`, `sb.${i + 4}>bh.${i}`, `sl.${i}>r.${i}`, `sh.${i}>r.${i + 4}`]),
     'al>lo.A', 'bl>lo.B', 'ah>hi.A', 'bh>hi.B', ...(levier === 'Re' ? ['e-Re>lo.Re', 'lo.Rs>hi.Re', 'hi.Rs>s-Rs'] : ['e-C>lo.C', 'e-C>hi.C']), 'lo.S>sl.A', 'hi.S>sh.A', 'r>s-S'],
   [-10, -60, 1100, 600]];
+}
+/** Une RAM de 2^ad cases faite de 4 mémoires plus petites (même plan à chaque étage) : pièces, fils, vue */
+function ramGestes(ad, sous) {
+  const q = ad - 2;
+  return [[['sa', `separer${ad}`, 260, 60 + 12 * ad], ['lo', `regrouper${q}`, 390, 70 + 12 * q], ['hi', 'regrouper2', 390, 320], ['dec', 'boite:DÉCODEUR', 500, 530],
+    ...k4.map((i) => [`w${i}`, 'et', 660, 430 + 70 * i]), ...k4.map((i) => [`m${i}`, `boite:${sous}`, 830, 90 + 140 * i]), ['sel', 'boite:SÉLECTEUR', 1030, 330]],
+  ['e-AD>sa.A', ...Array.from({ length: q }, (_, i) => `sa.${i}>lo.${i}`), `sa.${q}>hi.0`, `sa.${q + 1}>hi.1`, `sa.${q + 1}>dec.X`, `sa.${q}>dec.Y`,
+    ...k4.flatMap((i) => [`dec.S${i}>w${i}.A`, `e-E>w${i}.B`, `lo>m${i}.AD`, `e-D>m${i}.D`, `w${i}>m${i}.E`]), 'm0.S>sel.A', 'm1.S>sel.B', 'm2.S>sel.C', 'm3.S>sel.D', 'hi>sel.OP', 'sel.S>s-S'],
+  [-10, -60, 1300, 760]];
 }
 /** ET-8 ou OU-8 : 8 portes */
 const bitABit = (porte) => [[['sa', 'separer8', 250, 140], ['sb', 'separer8', 250, 400], ...k8.map((i) => [`g${i}`, porte, 420, 30 + i * 64]), ['r', 'regrouper8', 600, 250]],
@@ -376,6 +385,76 @@ async function gestes(p, id, doigt) {
     await clic('.appli [data-moins]');
     if (!(await reussi(p, 'calculatrice'))) e.push('calculatrice : 4 − 4 ne lève pas le drapeau Z');
   }
+  if (id === 'bus') {
+    await aller(0);
+    await clic('.appli [data-parole="A"]');
+    let b = await p.evaluate(() => window.livre.app.bus.etat);
+    if (b.bus !== 12 || b.conflit) e.push(`bus animé : A seul parle, le bus devrait porter 12 sans conflit (${JSON.stringify(b)})`);
+    await clic('.appli [data-donner="B"]');
+    b = await p.evaluate(() => window.livre.app.bus.etat);
+    if (b.bus !== (12 | 200) || !b.conflit || !(await reussi(p, 'bus-conflit'))) e.push(`bus animé : A et B parlent, pas de conflit (${JSON.stringify(b)})`);
+    if (!/conflit/.test(await p.textContent('.appli svg.bus-anime'))) e.push('bus animé : « conflit ! » n\'est pas écrit sur le dessin');
+    await niveauxAvant(p, 'robinet');
+    await jouerNiveaux(p, e, doigt, [
+      [1, 'robinet', [['r', 'regrouper8', 250, 150], ['et', 'boite:ET-8', 430, 100]], [...k8.map((i) => `e-P>r.${i}`), 'e-D>et.A', 'r>et.B', 'et.S>s-S'], [-10, -60, 860, 520]],
+      [2, 'bus', [['ra', 'boite:ROBINET-8', 300, 60], ['rb', 'boite:ROBINET-8', 300, 280], ['rc', 'boite:ROBINET-8', 300, 500], ['o1', 'boite:OU-8', 520, 170], ['o2', 'boite:OU-8', 700, 300],
+        ['g1', 'et', 500, 470], ['g2', 'et', 500, 570], ['g3', 'et', 500, 670], ['u1', 'ou', 660, 520], ['u2', 'ou', 800, 620]],
+      ['e-A>ra.D', 'e-PA>ra.P', 'e-B>rb.D', 'e-PB>rb.P', 'e-C>rc.D', 'e-PC>rc.P', 'ra.S>o1.A', 'rb.S>o1.B', 'o1.S>o2.A', 'rc.S>o2.B', 'o2.S>s-BUS',
+        'e-PA>g1.A', 'e-PB>g1.B', 'e-PA>g2.A', 'e-PC>g2.B', 'e-PB>g3.A', 'e-PC>g3.B', 'g1>u1.A', 'g2>u1.B', 'u1>u2.A', 'g3>u2.B', 'u2>s-CONFLIT'], [-10, -60, 1120, 780]],
+    ]);
+    // la boîte BUS de l'enfant marche dans la page d'essai
+    await aller(3);
+    await clic('.appli [data-piece="e-PA"]');
+    await clic('.appli [data-piece="e-PB"]');
+    if (await p.evaluate(() => window.livre.app.plan.sim.lampe('s-CONFLIT')) !== 1) e.push('essai du bus : PA et PB levés, CONFLIT ne s\'allume pas');
+  }
+  if (id === 'memoire-vive') {
+    await niveauxAvant(p, 'case');
+    await jouerNiveaux(p, e, doigt, [
+      [0, 'case', [['reg', 'boite:REGISTRE-8', 300, 100], ['rob', 'boite:ROBINET-8', 480, 230]], ['e-D>reg.D', 'e-E>reg.C', 'reg.Q>rob.D', 'e-L>rob.P', 'rob.S>s-S'], [-10, -60, 860, 520]],
+      [1, 'ram4', [['so', 'separer2', 170, 60], ['dec', 'boite:DÉCODEUR', 320, 160], ...k4.map((i) => [`w${i}`, 'et', 480, 80 + 140 * i]), ...k4.map((i) => [`c${i}`, 'boite:CASE', 650, 80 + 140 * i]),
+        ['o1', 'boite:OU-8', 840, 200], ['o2', 'boite:OU-8', 840, 470], ['o3', 'boite:OU-8', 1000, 330]],
+      ['e-AD>so.A', 'so.1>dec.X', 'so.0>dec.Y', ...k4.flatMap((i) => [`dec.S${i}>w${i}.A`, `e-E>w${i}.B`, `w${i}>c${i}.E`, `e-D>c${i}.D`, `dec.S${i}>c${i}.L`]),
+        'c0.S>o1.A', 'c1.S>o1.B', 'c2.S>o2.A', 'c3.S>o2.B', 'o1.S>o3.A', 'o2.S>o3.B', 'o3.S>s-S'], [-10, -60, 1200, 720]],
+      [2, 'ram', ...ramGestes(4, 'RAM-4')],
+    ]);
+    // essayer la RAM de 16 cases : choisir la case 5, écrire 8, aller voir la case 9, revenir
+    await aller(3);
+    await clic('.appli [data-case="5"]');
+    await clic('.appli [data-piece="e-D"] [data-bit="3"]');
+    await clic('.appli [data-ecrire]');
+    await clic('.appli [data-case="9"]');
+    await clic('.appli [data-case="5"]');
+    const r = await p.evaluate(() => ({ s: window.livre.app.ram.lire(), c: window.livre.app.ram.cases()[5], usine: !!window.livre.app.plan.sim.memoire('b') }));
+    if (r.s !== 8 || r.c !== 8 || !(await reussi(p, 'ram-lire'))) e.push(`essai de la RAM : écrire 8 dans la case 5 puis la relire ne donne pas 8 (${JSON.stringify(r)})`);
+    if (!r.usine) e.push('essai de la RAM : la RAM-16 de l\'enfant n\'est pas une mémoire rapide');
+    await jouerNiveaux(p, e, doigt, [[4, 'ram64', ...ramGestes(6, 'RAM-16')], [5, 'ram256', ...ramGestes(8, 'RAM-64')]]);
+    const lib = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.logique.v1')).boites['RAM-256']);
+    if (!lib || !lib.modele || lib.scellee) e.push('RAM-256 : la boîte de l\'enfant n\'est pas rangée (avec son modèle de mémoire rapide)');
+    await aller(6);
+    await clic('.appli [data-remplir]');
+    await clic('.appli .grande-ram [data-case="119"]');
+    const g = await p.evaluate(() => ({ lu: window.livre.app.grande.lire(119), t: document.querySelector('.appli .phrase-lecture, .appli [aria-live]') && document.querySelector('.appli').textContent }));
+    if (g.lu !== 255 || !/Case 119/.test(g.t) || !(await reussi(p, 'ram256-remplie'))) e.push(`grande mémoire : la case 119 (dans le cœur) ne contient pas 255 (${g.lu})`);
+  }
+  if (id === 'suivre-programme') {
+    await niveauxAvant(p, 'cp');
+    await jouerNiveaux(p, e, doigt, [
+      [0, 'cp', [['add', 'boite:ADD-4', 300, 110], ['un', 'non', 180, 640], ['m1', 'boite:AIGUILLEUR-4', 480, 220], ['m2', 'boite:AIGUILLEUR-4', 660, 330], ['o1', 'ou', 300, 420], ['o2', 'ou', 480, 520], ['reg', 'boite:REGISTRE-4', 820, 480]],
+        ['reg.Q>add.A', 'un>add.Re', 'add.S>m1.A', 'e-N>m1.B', 'e-S>m1.C', 'm1.S>m2.A', 'e-R>m2.C', 'm2.S>reg.D', 'e-A>o1.A', 'e-S>o1.B', 'o1>o2.A', 'e-R>o2.B', 'o2>reg.C', 'reg.Q>s-CP'], [-10, -60, 1060, 760]],
+    ]);
+    await aller(1);
+    for (const k of [4, 3, 2, 1]) await clic(`.appli [data-fil="${k}"]`);
+    if (!(await reussi(p, 'lire-instruction'))) e.push('octet d\'instruction : 0001 1110 ne se lit pas CHARGER 14');
+    await jouerNiveaux(p, e, doigt, [
+      [2, 'ri', [['reg', 'boite:REGISTRE-8', 330, 110], ['sp', 'separer8', 500, 170], ['hi', 'regrouper4', 640, 90], ['lo', 'regrouper4', 640, 300]],
+        ['e-I>reg.D', 'e-C>reg.C', 'reg.Q>sp.A', ...k4.flatMap((i) => [`sp.${i}>lo.${i}`, `sp.${i + 4}>hi.${i}`]), 'hi>s-CODE', 'lo>s-ADR'], [-10, -60, 960, 520]],
+    ]);
+    await aller(3);
+    for (let k = 0; k < 3; k++) await clic('.appli [data-suivante]');
+    const c = await p.evaluate(async () => { const I = await import('./rayons/robots/logique/instructions.js'); return { cp: window.livre.app.chercher.cp, ri: window.livre.app.chercher.ri, attendu: I.PROGRAMME_EXEMPLE[2] }; });
+    if (c.cp !== 3 || c.ri !== c.attendu || !(await reussi(p, 'chercher'))) e.push(`chercher : après 3 tics, CP devrait valoir 3 et RI l'octet de la case 2 (${JSON.stringify(c)})`);
+  }
   if (id === 'labo-logique') {
     await aller(0);
     await clic('.appli [data-niveau="nand-non"]');
@@ -423,6 +502,9 @@ async function gestes(p, id, doigt) {
     if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="registre8"]'))) e.push('mode libre : le registre de 8 bits n\'est pas ouvert');
     if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="acu"]'))) e.push('mode libre : l\'accumulateur n\'est pas ouvert');
     if (!etat.boites.UAL || !etat.boites.UAL.scellee || !etat.boites.ACU) e.push('mode libre : pas d\'UAL ni d\'ACU d\'usine');
+    if (!(await p.$('.appli .noeud-logique.ouvert[data-niveau="ram256"]')) || !(await p.$('.appli .noeud-logique.ouvert[data-niveau="ri"]'))) e.push('mode libre : la RAM de 256 cases ou le registre d\'instruction n\'est pas ouvert');
+    if (!(await p.$('.appli .noeud-logique.ferme[data-niveau="processeur"]'))) e.push('le processeur devrait rester « bientôt »');
+    if (!etat.boites['RAM-256'] || !etat.boites['RAM-256'].modele || !etat.boites.CP || !etat.boites.RI) e.push('mode libre : pas de RAM-256 (mémoire rapide), de CP ni de RI d\'usine');
     // l'accumulateur se joue dans l'atelier avec les boîtes d'usine : on le pose, le juge le reconnaît
     await clic('.appli [data-niveau="acu"]');
     const juge = await p.evaluate(async () => { const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js'); const n = window.livre.app.niveau; n.plan.charger(SOLUTIONS.acu()); return n.verifier().ok; });
