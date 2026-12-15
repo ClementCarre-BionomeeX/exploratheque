@@ -14,6 +14,14 @@ export default {
       { id: 'lire-schema', titre: 'Lire un schéma', couleur: '#6f501a' },
       { id: 'labo-circuits', titre: 'Le labo des circuits', couleur: '#6a4a0a', gros: true, icone: '🔌' },
     ] },
+    { titre: '🔬 Dans la puce : les semi-conducteurs', livres: [
+      { id: 'semi-conducteurs', titre: 'Conducteurs, isolants… et entre les deux', couleur: '#3a6a8a', icone: '🔬' },
+      { id: 'dopage', titre: 'Le dopage : N et P', couleur: '#33607e' },
+      { id: 'jonction-pn', titre: 'La jonction PN : la diode', couleur: '#2d5672' },
+      { id: 'transistor', titre: 'Le transistor, un robinet à électrons', couleur: '#284d66' },
+      { id: 'atelier-puce', titre: 'Construis tes composants', couleur: '#22445a', gros: true, icone: '🧱' },
+      { id: 'fabriquer-puce', titre: 'Comment on fabrique une puce', couleur: '#1d3b4e' },
+    ] },
     { titre: '⚙️ Faire bouger', livres: [
       { id: 'electroaimant', titre: 'L\'aimant qu\'on allume', couleur: '#3a5a7a' },
       { id: 'moteur', titre: 'Comment tourne un moteur', couleur: '#2f4f6f', icone: '⚙️' },

@@ -375,3 +375,75 @@ button.bouton-camera { font-size: 1.05em; }
 .symbole-geant { display: flex; justify-content: center; }
 .symbole-geant .svg-symbole { width: 100%; max-width: 280px; }
 /* ===== CIRCUITS : fin ===== */
+
+/* ===== PUCE (planche 🔬 Dans la puce : les semi-conducteurs) : début ===== */
+.boite-cristal { background: #f7f9fc; border: 2px solid var(--trait); border-radius: var(--rayon); padding: 4px; }
+.cristal-puce { width: 100%; height: auto; max-height: 46vh; display: block; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.liaison-puce { stroke: #b8c2d0; stroke-width: 3; }
+.electron-lie { fill: #2f6db5; }
+.trou-puce { fill: #fff; stroke: #d0312d; stroke-width: 2; stroke-dasharray: 2 1.5; }
+.electron-libre { fill: #ffcf33; stroke: #1d4c85; stroke-width: 2; }
+.atome-puce circle { fill: #cfd6e0; stroke: #5a6a80; stroke-width: 2; }
+.atome-puce text { font: 800 13px var(--police-texte); fill: #233; pointer-events: none; }
+.atome-puce[role="button"] { cursor: pointer; }
+.atome-puce[role="button"]:hover circle { stroke: var(--accent); stroke-width: 3; }
+.atome-puce.P circle { fill: #f6b26b; stroke: #a0521d; }
+.atome-puce.B circle { fill: #9fd39a; stroke: #2e7d32; }
+.atome-puce text.charge-puce { font-size: 15px; fill: #8a1f1b; }
+.atome-puce.B text.charge-puce { fill: #1d4c85; }
+.borne-puce { font: 900 26px var(--police-titre); }
+.borne-puce.plus { fill: #d0312d; } .borne-puce.moins { fill: #222; }
+.compteurs-puce { display: flex; flex-wrap: wrap; gap: .4em; }
+.compteurs-puce > div { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .15em .6em; font-size: .9em; color: var(--encre-douce); font-weight: 700; }
+.compteurs-puce b { font-family: var(--police-titre); font-size: 1.25em; color: var(--encre); }
+.outils-puce { display: flex; flex-wrap: wrap; gap: .35em; align-items: center; }
+.outils-puce button { min-height: 44px; }
+.outils-puce button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: #1d4c85; }
+.reglette-puce { display: flex; align-items: center; gap: .5em; flex-wrap: wrap; font-weight: 700; }
+.reglette-puce input[type=range] { flex: 1 1 160px; min-height: 36px; }
+.couches-puce { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+.noyau-puce { fill: #d0312d; } .sym-puce { font: 800 14px var(--police-texte); fill: #fff; }
+.orbite-puce { fill: none; stroke: #b8c2d0; stroke-width: 2; }
+.electron-puce { fill: #2f6db5; transform-box: fill-box; transform-origin: center; } .electron-puce.dehors { fill: #ffcf33; stroke: #1d4c85; stroke-width: 2; }
+.atomes-puce { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5em; }
+.atomes-puce > div { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .3em; text-align: center; font-size: .9em; }
+.tableau-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 420px; margin: 0 auto; }
+.tableau-mini > div { border: 2px solid var(--trait); border-radius: 8px; text-align: center; font: 800 22px var(--police-texte); padding: .3em 0; background: #fff; }
+.tableau-mini > div.vide { visibility: hidden; }
+.tableau-mini > div.col14 { background: #ffe9a8; border-color: #b07a12; }
+.tableau-mini > div.col13 { background: #d7f0d4; } .tableau-mini > div.col15 { background: #fbd9b8; }
+.tableau-mini > div.titre-col { border: none; background: none; font-size: 13px; color: var(--encre-douce); }
+/* la jonction */
+.jonction-puce { width: 100%; height: auto; max-height: 34vh; display: block; }
+.jonction-puce .zone-p { fill: #e6f4e4; } .jonction-puce .zone-n { fill: #fdeedd; }
+.jonction-puce .zone-vide { fill: #fff; stroke: #888; stroke-dasharray: 4 3; }
+.jonction-puce .ion-plus { fill: #a0521d; font: 800 16px var(--police-texte); }
+.jonction-puce .ion-moins { fill: #2e7d32; font: 800 16px var(--police-texte); }
+.jonction-puce .etiquette { font: 800 15px var(--police-texte); fill: var(--encre); }
+.jonction-puce .flash { fill: #ffe14d; }
+.jonction-puce .fil { stroke: #555; stroke-width: 4; fill: none; }
+/* le transistor */
+.transistor-puce { width: 100%; height: auto; max-height: 44vh; display: block; }
+.transistor-puce text { font: 800 15px var(--police-texte); fill: var(--encre); }
+/* l'atelier : la barre */
+.barre-puce { width: 100%; height: auto; display: block; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.case-puce { cursor: pointer; }
+.case-puce rect { stroke: #5a6a80; stroke-width: 2; }
+.case-puce.i rect { fill: #e3e8ef; } .case-puce.n rect { fill: #f6b26b; } .case-puce.p rect { fill: #9fd39a; }
+.case-puce text { font: 800 18px var(--police-texte); fill: #233; pointer-events: none; }
+.contact-puce { fill: #8a8a8a; }
+.verdict-puce { background: #fff; border: 3px solid var(--accent); border-radius: var(--rayon); padding: .4em .7em; font-weight: 700; }
+.verdict-puce b { font-family: var(--police-titre); font-size: 1.2em; }
+.lampe-puce { display: inline-block; width: 1.6em; height: 1.6em; border-radius: 50%; border: 2px solid #555; vertical-align: middle; background: #ddd; }
+.boite-defis-puce { background: var(--papier); border-radius: var(--rayon); padding: .4em .6em; display: flex; flex-direction: column; gap: .3em; }
+.defis-puce { display: flex; flex-wrap: wrap; gap: .3em; }
+.defis-puce button { text-align: left; min-height: 44px; }
+.defis-puce button.reussi { background: var(--bon-doux); border-color: var(--bon); }
+.defis-puce button.reussi::after { content: ' ✔️'; }
+.defis-puce button[aria-pressed="true"] { outline: 3px solid var(--accent); }
+/* la photolithographie */
+.litho-puce { width: 100%; max-width: 600px; height: auto; display: block; margin: 0 auto; }
+.etapes-puce { display: flex; flex-wrap: wrap; gap: .3em; }
+.etapes-puce button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .electron-libre { transition: none; } }
+/* ===== PUCE : fin ===== */
