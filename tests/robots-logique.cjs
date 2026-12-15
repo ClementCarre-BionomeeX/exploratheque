@@ -29,8 +29,12 @@ const PLAN = "(window.livre.app.niveau ? window.livre.app.niveau.plan : window.l
 /** Pose une pièce depuis la réserve, puis la glisse pour que son centre soit en (cx, cy) sur le plan ; renvoie son id */
 async function poser(p, cle, cx, cy, doigt) {
   const b = p.locator(`.appli [data-reserve="${cle}"]`).first();
+  if (!(await b.count())) throw new Error(`réserve : pas de « ${cle} »`);
   if (doigt) await b.tap(); else await b.click();
   await p.waitForTimeout(doigt ? 400 : 80);
+  // toucher la réserve a fait défiler la page vers elle : on remet le plan au milieu de l'écran
+  await p.evaluate(`${PLAN}.svg.scrollIntoView({ block: 'center' })`);
+  await p.waitForTimeout(60);
   const id = await p.evaluate(`(() => { const s = ${PLAN}.schema; return s.pieces[s.pieces.length - 1].id; })()`);
   const [x1, y1] = await p.evaluate(`${PLAN}.ecranPiece(${JSON.stringify(id)})`);
   const [x2, y2] = await p.evaluate(`${PLAN}.camera.versEcran(${cx}, ${cy})`);
@@ -49,6 +53,8 @@ async function poser(p, cle, cx, cy, doigt) {
 /** Construit un montage par de vrais gestes : pieces = [[nom, clé de réserve, cx, cy]] (centre sur le plan), fils = ['a.S>b.A'] ;
  *  vue = la partie du plan à montrer pendant la construction */
 async function construire(p, pieces, fils, doigt, vue = [-10, -50, 560, 470]) {
+  await p.evaluate(`${PLAN}.svg.scrollIntoView({ block: 'center' })`);
+  await p.waitForTimeout(100);
   await p.evaluate(`${PLAN}.camera.voir(${JSON.stringify(vue)})`);
   const ids = {};
   for (const [nom, cle, cx, cy] of pieces) ids[nom] = await poser(p, cle, cx, cy, doigt);
@@ -57,7 +63,10 @@ async function construire(p, pieces, fils, doigt, vue = [-10, -50, 560, 470]) {
   for (const f of fils) {
     const [a, b] = f.split('>');
     const [ida, bra = 'S'] = a.split('.'), [idb, brb = 'A'] = b.split('.');
-    await fil(p, `${reel(ida)}|${bra}|s`, `${reel(idb)}|${brb}|e`, doigt);
+    const de = [reel(ida), bra], vers = [reel(idb), brb];
+    await fil(p, `${de[0]}|${de[1]}|s`, `${vers[0]}|${vers[1]}|e`, doigt);
+    const ok = await p.evaluate(`${PLAN}.schema.fils.some((x) => x.de.join() === ${JSON.stringify(de.join())} && x.vers.join() === ${JSON.stringify(vers.join())})`);
+    if (!ok) { if (process.env.ECHEC) await p.screenshot({ path: process.env.ECHEC }); throw new Error(`le fil ${f} n'a pas été posé par le geste`); }
   }
 }
 const reussi = (p, id) => p.evaluate((x) => x in window.livre.reussites(), id);
@@ -184,6 +193,36 @@ async function gestes(p, id, doigt) {
     await clic('.appli button:has-text("Ouvrir")');
     if (!(await p.$('.fenetre-logique .plan-logique'))) e.push('🔍 Ouvrir un VERROU ne montre pas son montage');
     await clic('.fenetre-logique button.principal');
+  }
+  if (id === 'registres') {
+    // les boîtes des étages d'avant, comme si l'enfant les avait fabriquées (montages de référence, non scellés)
+    await p.evaluate(async () => {
+      const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js');
+      const { niveau } = await import('./rayons/robots/logique/niveaux.js');
+      const B = await import('./rayons/robots/logique/bibliotheque.js');
+      const etat = B.charger();
+      for (const id of ['t-non', 't-et', 't-ou', 'nand-non', 'nand-et', 'nand-ou', 'oux', 'mux', 'mux4', 'rs', 'verrou', 'bascule-d']) B.reussirDans(etat, niveau(id), SOLUTIONS[id] ? SOLUTIONS[id]() : undefined);
+      B.sauver(etat);
+    });
+    await p.reload({ waitUntil: 'networkidle' });
+    const niveaux = [
+      [0, 'registre4', [['m', 'boite:AIGUILLEUR-4', 200, 130], ['sm', 'separer4', 310, 130], ['b0', 'boite:BASCULE-D', 430, 150], ['b1', 'boite:BASCULE-D', 430, 240], ['b2', 'boite:BASCULE-D', 430, 330], ['b3', 'boite:BASCULE-D', 430, 420], ['r', 'regrouper4', 580, 260]],
+        ['r>m.A', 'e-D>m.B', 'e-C>m.C', 'm>sm.A', ...[0, 1, 2, 3].flatMap((i) => [`sm.${i}>b${i}.D`, `b${i}.Q>r.${i}`]), 'r>s-Q'], [-10, -60, 660, 540]],
+      [1, 'registre8', [['sd', 'separer8', 130, 220], ['bas', 'regrouper4', 230, 130], ['haut', 'regrouper4', 230, 310], ['r1', 'boite:REGISTRE-4', 350, 130], ['r2', 'boite:REGISTRE-4', 350, 310], ['s1', 'separer4', 480, 180], ['s2', 'separer4', 480, 330], ['q', 'regrouper8', 620, 260]],
+        ['e-D>sd.A', ...[0, 1, 2, 3].flatMap((i) => [`sd.${i}>bas.${i}`, `sd.${i + 4}>haut.${i}`, `s1.${i}>q.${i}`, `s2.${i}>q.${i + 4}`]), 'bas>r1.D', 'haut>r2.D', 'e-C>r1.C', 'e-C>r2.C', 'r1.Q>s1.A', 'r2.Q>s2.A', 'q>s-Q'], [-10, -60, 720, 520]],
+      [2, 'compteur', [['b0', 'boite:BASCULE-D', 180, 120], ['b1', 'boite:BASCULE-D', 180, 210], ['b2', 'boite:BASCULE-D', 180, 300], ['b3', 'boite:BASCULE-D', 180, 390], ['n0', 'non', 330, 110],
+        ['x1', 'boite:OU-X', 330, 210], ['x2', 'boite:OU-X', 330, 320], ['x3', 'boite:OU-X', 330, 430], ['a1', 'et', 480, 270], ['a2', 'et', 480, 380], ['r', 'regrouper4', 610, 200]],
+        ['b0.Q>n0.A', 'n0>b0.D', 'b1.Q>x1.A', 'b0.Q>x1.B', 'x1.S>b1.D', 'b0.Q>a1.A', 'b1.Q>a1.B', 'b2.Q>x2.A', 'a1>x2.B', 'x2.S>b2.D', 'a1>a2.A', 'b2.Q>a2.B', 'b3.Q>x3.A', 'a2>x3.B', 'x3.S>b3.D', ...[0, 1, 2, 3].map((i) => `b${i}.Q>r.${i}`), 'r>s-N'], [-10, -50, 700, 540]],
+    ];
+    for (const [page, nv, pieces, fils, vue] of niveaux) {
+      await aller(page);
+      try { await construire(p, pieces, fils, doigt, vue); } catch (x) { e.push(`${nv} : ${x.message.split('\n')[0]}`); continue; }
+      await verifier(p, doigt);
+      if (!(await reussi(p, nv))) e.push(`${nv} : montage construit au geste refusé (${(await p.textContent('.resultat-logique')).slice(0, 160)})`);
+    }
+    // le compteur compte vraiment au tic
+    const n = await p.evaluate(() => { const pl = window.livre.app.niveau.plan; const a = pl.sim.lampe('s-N'); pl.tic(); pl.tic(); return (pl.sim.lampe('s-N') - a + 16) % 16; });
+    if (n !== 1) e.push(`compteur : un tic-tac devrait avancer de 1 (${n})`);
   }
   return e;
 }

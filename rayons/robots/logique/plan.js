@@ -207,6 +207,9 @@ export function creerPlan(zone, o = {}) {
     schema.pieces.push(p);
     choix = { piece: p.id };
     recompiler();
+    // si le plan est sorti de l'écran (grande réserve au-dessus), on le ramène pour voir la pièce arriver
+    const r = svg.getBoundingClientRect();
+    if (svg.scrollIntoView && (r.bottom > innerHeight || r.top < 0)) svg.scrollIntoView({ block: 'nearest' });
     quand('pose', p);
     return p;
   }
