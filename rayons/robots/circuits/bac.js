@@ -13,6 +13,7 @@
 // Une pièce du circuit : { type, de: [i, j], vers: [i, j], pile?, couleur?, R?, ferme?, … } ;
 // l'inverseur : { type: 'inverseur', en: [i, j], axe: 'h' | 'v', ferme: 'haut' | 'bas' } (« haut » = gauche ou haut).
 import { el } from '../../../commun/outils.js';
+import { creerCamera } from '../../../commun/plan-zoom.js';
 import { symbole, dessin, NOMS } from './symboles.js';
 import { resoudre } from './solveur.js';
 import { PILES, VALEURS_R, SEUILS_LED, versSolveur, reaction, ohms, volts, amperes } from './pieces.js';
@@ -408,167 +409,67 @@ export function creerBac(zone, o = {}) {
     majChoix();
   }
 
-  // ---------- la vue qui bouge et qui zoome (grand plan de travail) ----------
-  const cam = { x: 0, y: 0, k: 1, pret: false };
-  let observateur = null, surPleinEcran = null;
-  const boutonsCam = {};
+  // ---------- la vue qui bouge et qui zoome (grand plan de travail) : commun/plan-zoom.js ----------
+  let cam = null;
   function installerCamera() {
     S.classList.add('grand');
-    S.setAttribute('preserveAspectRatio', 'xMinYMin meet');
     const coucheRect = svg('g'); S.append(coucheRect);
-    const taille = () => [S.clientWidth || 1, S.clientHeight || 1];
-    const kPour = ([, , w, h]) => { const [cw, ch] = taille(); return Math.max(w / cw, h / ch); };
-    const kMax = () => kPour([0, 0, largeur, hauteur]) * 1.15, kMin = 0.3;
-    const borner = () => {
-      const [cw, ch] = taille();
-      cam.k = Math.min(kMax(), Math.max(kMin, cam.k));
-      const w = cw * cam.k, h = ch * cam.k;
-      // le centre de la vue reste sur le plan de travail
-      cam.x = Math.min(largeur - w / 2, Math.max(-w / 2, cam.x));
-      cam.y = Math.min(hauteur - h / 2, Math.max(-h / 2, cam.y));
-      S.setAttribute('viewBox', `${cam.x} ${cam.y} ${w} ${h}`);
-    };
-    const voir = (r) => {
-      const [cw, ch] = taille();
-      cam.k = Math.min(kMax(), Math.max(kMin, kPour(r)));
-      cam.x = r[0] + r[2] / 2 - cw * cam.k / 2; cam.y = r[1] + r[3] / 2 - ch * cam.k / 2;
-      borner();
-    };
-    const versSvg = (cx, cy) => { const m = S.getScreenCTM(); if (!m) return [0, 0]; const p = new DOMPoint(cx, cy).matrixTransform(m.inverse()); return [p.x, p.y]; };
-    function zoomer(f, cx, cy) { // f > 1 : on s'approche ; (cx, cy) : le point de l'écran qui ne bouge pas
-      if (cx === undefined) { const r = S.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; }
-      const [sx, sy] = versSvg(cx, cy), k = cam.k;
-      cam.k = Math.min(kMax(), Math.max(kMin, k / f));
-      cam.x = sx - (sx - cam.x) * cam.k / k; cam.y = sy - (sy - cam.y) * cam.k / k;
-      borner();
-    }
-    function toutVoir() {
+    const bornes = () => [0, 0, largeur, hauteur];
+    const kPour = ([, , w, h]) => Math.max(w / (S.clientWidth || 1), h / (S.clientHeight || 1));
+    function contenu() {
       const pts = etat.pieces.flatMap(pointsDe).map(XY);
-      if (!pts.length) { voir([0, 0, largeur, hauteur]); return; }
-      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      if (!pts.length) return null;
+      const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
       const x1 = Math.min(...xs) - PAS * 0.7, y1 = Math.min(...ys) - PAS * 0.7;
-      voir([x1, y1, Math.max(...xs) + PAS * 0.7 - x1, Math.max(...ys) + PAS * 0.7 - y1]);
+      return [x1, y1, Math.max(...xs) + PAS * 0.7 - x1, Math.max(...ys) + PAS * 0.7 - y1];
     }
-    // au départ : la taille de l'ancien plan (7 × 5 points), ou tout le circuit s'il y en a un
-    const depart = () => (etat.pieces.length ? toutVoir() : voir([0, 0, 2 * MARGE + 6 * PAS, 2 * MARGE + 4 * PAS]));
-    observateur = new ResizeObserver(() => {
-      if (!S.clientWidth) return;
-      if (!cam.pret) { cam.pret = true; depart(); return; }
-      borner();
-    });
-    observateur.observe(S);
-
-    // les gestes : un doigt (ou la souris) qui glisse = déplacer la vue ; deux doigts = zoom ; la molette = zoom autour de la flèche.
-    // Avec « ⬚ Choisir » : glisser depuis une pièce = déplacer les pièces choisies ; glisser ailleurs = rectangle de choix.
-    const doigts = new Map();
-    let geste = null, rect = null;
-    const SEUIL = 8;
-    const pieceSous = (t) => { const k = t && t.dataset && t.dataset.arete; return k ? etat.pieces.find((p) => aretesDe(p).includes(k)) : null; };
+    let rect = null;
     function finRect() { if (rect) { rect.remove(); rect = null; } }
-    S.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      doigts.set(e.pointerId, [e.clientX, e.clientY]);
-      if (doigts.size === 1) {
-        etat.aGlisse = false;
-        geste = { type: 'peut-etre', id: e.pointerId, x0: e.clientX, y0: e.clientY, cam0: { ...cam }, svg0: versSvg(e.clientX, e.clientY), piece: pieceSous(e.target), shift: e.shiftKey };
-      } else if (doigts.size === 2) {
-        const [[ax, ay], [bx, by]] = [...doigts.values()];
-        const m = [(ax + bx) / 2, (ay + by) / 2];
-        if (etat.decalage) { etat.decalage = null; dessinerPieces(); }
-        finRect();
-        etat.aGlisse = true;
-        geste = { type: 'pince', d0: Math.hypot(bx - ax, by - ay) || 1, m0: m, cam0: { ...cam }, s0: versSvg(...m) };
-      }
-    });
-    S.addEventListener('pointermove', (e) => {
-      if (!doigts.has(e.pointerId)) return;
-      doigts.set(e.pointerId, [e.clientX, e.clientY]);
-      if (!geste) return;
-      if (geste.type === 'pince' && doigts.size >= 2) {
-        const [[ax, ay], [bx, by]] = [...doigts.values()];
-        const m = [(ax + bx) / 2, (ay + by) / 2], d = Math.hypot(bx - ax, by - ay) || 1;
-        const { cam0, s0, m0 } = geste;
-        cam.k = Math.min(kMax(), Math.max(kMin, cam0.k * geste.d0 / d));
-        const px = (s0[0] - cam0.x) / cam0.k + (m[0] - m0[0]), py = (s0[1] - cam0.y) / cam0.k + (m[1] - m0[1]);
-        cam.x = s0[0] - px * cam.k; cam.y = s0[1] - py * cam.k;
-        borner();
-        return;
-      }
-      if (e.pointerId !== geste.id) return;
-      const dx = e.clientX - geste.x0, dy = e.clientY - geste.y0;
-      if (geste.type === 'peut-etre') {
-        if (Math.hypot(dx, dy) < SEUIL) return;
-        etat.aGlisse = true;
-        try { S.setPointerCapture(e.pointerId); } catch (x) { /* déjà relâché */ }
-        if (etat.outil === 'choisir' && geste.piece) {
-          if (!etat.choix.has(geste.piece.id)) { etat.choix.clear(); etat.choix.add(geste.piece.id); majReglage(); }
-          geste.type = 'deplace';
-        } else if (etat.outil === 'choisir') {
-          geste.type = 'rectangle';
-          rect = svg('rect', { class: 'rect-choix' }); coucheRect.append(rect);
-        } else geste.type = 'vue';
-      }
-      if (geste.type === 'vue') {
-        cam.x = geste.cam0.x - dx * cam.k; cam.y = geste.cam0.y - dy * cam.k; borner();
-      } else if (geste.type === 'deplace') {
-        const [sx, sy] = versSvg(e.clientX, e.clientY);
-        const di = Math.round((sx - geste.svg0[0]) / PAS), dj = Math.round((sy - geste.svg0[1]) / PAS);
-        if (!etat.decalage || etat.decalage[0] !== di || etat.decalage[1] !== dj) {
-          etat.decalage = Object.assign([di, dj], { ok: (!di && !dj) || deplacerChoix(di, dj, true) });
-          dessinerPieces();
+    const pieceSous = (t) => { const k = t && t.dataset && t.dataset.arete; return k ? etat.pieces.find((p) => aretesDe(p).includes(k)) : null; };
+    cam = creerCamera(S, {
+      bornes,
+      kMax: () => kPour(bornes()) * 1.15,
+      contenu,
+      // au départ : la taille de l'ancien plan (7 × 5 points), ou tout le circuit s'il y en a un
+      depart: () => (etat.pieces.length ? contenu() : [0, 0, 2 * MARGE + 6 * PAS, 2 * MARGE + 4 * PAS]),
+      pince: () => { if (etat.decalage) { etat.decalage = null; dessinerPieces(); } finRect(); },
+      // avec « ⬚ Choisir » : glisser depuis une pièce = déplacer les pièces choisies ; glisser ailleurs = rectangle de choix
+      glisser(debut) {
+        if (etat.outil !== 'choisir') return null;
+        const piece = pieceSous(debut.cible);
+        if (piece) {
+          if (!etat.choix.has(piece.id)) { etat.choix.clear(); etat.choix.add(piece.id); majReglage(); }
+          return {
+            bouger(e, [sx, sy]) {
+              const di = Math.round((sx - debut.svg0[0]) / PAS), dj = Math.round((sy - debut.svg0[1]) / PAS);
+              if (!etat.decalage || etat.decalage[0] !== di || etat.decalage[1] !== dj) {
+                etat.decalage = Object.assign([di, dj], { ok: (!di && !dj) || deplacerChoix(di, dj, true) });
+                dessinerPieces();
+              }
+            },
+            finir(e, annule) {
+              if (!etat.decalage) return;
+              const [di, dj] = etat.decalage; const ok = etat.decalage.ok;
+              etat.decalage = null;
+              if (!annule && ok && (di || dj) && !deplacerChoix(di, dj)) info.textContent = 'Pas de place pour que les fils suivent : essaie un autre endroit.';
+              else if (!annule && !ok) info.textContent = 'Il y a déjà une pièce là, ou on sort du plan de travail.';
+              dessinerPieces();
+            },
+          };
         }
-      } else if (geste.type === 'rectangle') {
-        const [sx, sy] = versSvg(e.clientX, e.clientY), [ox, oy] = geste.svg0;
-        for (const [k, v] of Object.entries({ x: Math.min(sx, ox), y: Math.min(sy, oy), width: Math.abs(sx - ox), height: Math.abs(sy - oy) })) rect.setAttribute(k, v);
-        geste.svg1 = [sx, sy];
-      }
+        rect = svg('rect', { class: 'rect-choix' }); coucheRect.append(rect);
+        let fin = null;
+        return {
+          bouger(e, [sx, sy]) {
+            const [ox, oy] = debut.svg0;
+            for (const [k, v] of Object.entries({ x: Math.min(sx, ox), y: Math.min(sy, oy), width: Math.abs(sx - ox), height: Math.abs(sy - oy) })) rect.setAttribute(k, v);
+            fin = [sx, sy];
+          },
+          finir(e, annule) { if (!annule && fin) choisirDansRectangle(debut.svg0, fin, debut.shift); finRect(); },
+        };
+      },
     });
-    const fin = (e) => {
-      if (!doigts.has(e.pointerId)) return;
-      doigts.delete(e.pointerId);
-      if (!geste) return;
-      if (geste.type === 'pince') { if (!doigts.size) geste = null; return; }
-      if (e.pointerId !== geste.id) return;
-      const annule = e.type === 'pointercancel';
-      if (geste.type === 'deplace' && etat.decalage) {
-        const [di, dj] = etat.decalage; const ok = etat.decalage.ok;
-        etat.decalage = null;
-        if (!annule && ok && (di || dj) && !deplacerChoix(di, dj)) info.textContent = 'Pas de place pour que les fils suivent : essaie un autre endroit.';
-        else if (!annule && !ok) info.textContent = 'Il y a déjà une pièce là, ou on sort du plan de travail.';
-        dessinerPieces();
-      } else if (geste.type === 'rectangle') {
-        if (!annule && geste.svg1) choisirDansRectangle(geste.svg0, geste.svg1, geste.shift);
-        finRect();
-      }
-      geste = null;
-    };
-    S.addEventListener('pointerup', fin);
-    S.addEventListener('pointercancel', fin);
-    // après un glissé, le « clic » qui suit ne pose pas de pièce
-    S.addEventListener('click', (e) => { if (etat.aGlisse) { e.stopPropagation(); e.preventDefault(); etat.aGlisse = false; } }, true);
-    S.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      zoomer(Math.exp(-d * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
-    }, { passive: false });
-
-    // les boutons de la vue
-    const cible = o.pleinEcran || boite;
-    const enPleinEcran = () => document.fullscreenElement === cible;
-    function pleinEcran() {
-      if (enPleinEcran()) { document.exitFullscreen(); return; }
-      if (cible.requestFullscreen && document.fullscreenEnabled) cible.requestFullscreen().catch(() => o.agrandir && o.agrandir());
-      else if (o.agrandir) o.agrandir();
-    }
-    const bouton = (nom, texte, aria, faire) => (boutonsCam[nom] = el('button', { class: 'petit bouton-camera', 'data-camera': nom, title: aria, 'aria-label': aria, onclick: faire }, texte));
-    camera.append(
-      bouton('plus', '＋', 'Zoomer (s\'approcher)', () => zoomer(1.4)),
-      bouton('moins', '−', 'Dézoomer (voir plus loin)', () => zoomer(1 / 1.4)),
-      bouton('tout', '🔍 Tout voir', 'Voir tout le circuit', toutVoir),
-      bouton('plein', '⛶ Plein écran', 'Plein écran', pleinEcran));
-    surPleinEcran = () => { boutonsCam.plein.textContent = enPleinEcran() ? '↙ Sortir du plein écran' : '⛶ Plein écran'; cible.classList.toggle('plein-ecran-bac', enPleinEcran()); };
-    document.addEventListener('fullscreenchange', surPleinEcran);
-    Object.assign(cam, { zoomer, toutVoir, voir, versSvg });
+    camera.append(...cam.boutons({ cible: o.pleinEcran || boite, agrandir: o.agrandir }).childNodes);
   }
 
   // ---------- départ ----------
@@ -580,12 +481,12 @@ export function creerBac(zone, o = {}) {
   return {
     boite, S, etat,
     get pieces() { return etat.pieces; },
+    get camera() { return cam; },
     get resultat() { return etat.resultat; },
     bilan,
     charger(circuit) { etat.pieces = []; etat.n = 0; etat.choix.clear(); for (const p of circuit) ajouter({ ...p }); etat.sondes = []; etat.mesure = null; dessinerSondes(); calculer(); },
     /** Le circuit à garder (sans les numéros ni les minuteurs) : se recharge avec charger(), quelle que soit la taille du plan. */
     plan() { return etat.pieces.map(({ id, minuteur, ...p }) => (p.type === 'poussoir' ? { ...p, ferme: false } : p)); },
-    camera: cam,
     choisir(ids) { etat.choix = new Set(ids); majChoix(); }, deplacerChoix, enleverChoix,
     get choix() { return [...etat.choix]; },
     taille: { colonnes: C, lignes: Lg },
@@ -595,6 +496,6 @@ export function creerBac(zone, o = {}) {
     reveler() { etat.secret = false; calculer(); },
     electrons(v) { etat.electrons = v; majBoutons(); },
     trouver(type) { return etat.pieces.filter((p) => p.type === type); },
-    detruire() { cancelAnimationFrame(etat.anim); for (const p of etat.pieces) clearTimeout(p.minuteur); if (observateur) observateur.disconnect(); if (surPleinEcran) document.removeEventListener('fullscreenchange', surPleinEcran); boite.remove(); },
+    detruire() { cancelAnimationFrame(etat.anim); for (const p of etat.pieces) clearTimeout(p.minuteur); if (cam) cam.detruire(); boite.remove(); },
   };
 }

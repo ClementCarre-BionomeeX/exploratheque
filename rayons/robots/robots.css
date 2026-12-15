@@ -384,7 +384,7 @@ button.bouton-camera { font-size: 1.05em; }
 .reserve-logique .porte-reserve { font-weight: 800; letter-spacing: .02em; }
 .outils-logique, .horloge-logique { flex-wrap: wrap; gap: .3em; }
 .horloge-logique input[type=range] { width: 8em; }
-.cadre-logique { background: #fffdf6; border: 2px solid var(--trait); border-radius: var(--rayon); overflow: hidden; }
+.cadre-logique { position: relative; background: #fffdf6; border: 2px solid var(--trait); border-radius: var(--rayon); overflow: hidden; }
 .plan-logique { width: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; color: #2b2620; cursor: grab; min-height: 260px;
   background-image: radial-gradient(circle, #e3d8c0 1px, transparent 1.2px); background-size: 20px 20px; }
 .fond-logique { fill: transparent; }
@@ -481,4 +481,6 @@ button.bouton-camera { font-size: 1.05em; }
 .mes-boites > div { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .35em .5em; }
 .devine-logique { display: flex; flex-direction: column; gap: .5em; align-items: flex-start; }
 .mystere-logique { font-size: 1.1em; }
+.boite-logique button, .corps-logique button, .dessin-transistors { touch-action: manipulation; }
+.plein-ecran-bac .plan-logique { height: max(300px, calc(100vh - 230px)) !important; }
 /* ===== LOGIQUE : fin ===== */
