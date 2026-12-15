@@ -23,26 +23,39 @@ function deuxAimants(app, livre) {
   const S = schema(s('svg', { class: 'dessin-rob', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'deux aimants posés sur une table' }), W, H);
   const aimant = (gaucheNord) => s('g', {}, s('rect', { x: -60, y: -20, width: 60, height: 40, class: gaucheNord ? 'nord-rob' : 'sud-rob' }), s('rect', { x: 0, y: -20, width: 60, height: 40, class: gaucheNord ? 'sud-rob' : 'nord-rob' }),
     s('text', { x: -30, y: 7, 'text-anchor': 'middle', class: 'lettre-aimant', texte: gaucheNord ? 'N' : 'S' }), s('text', { x: 30, y: 7, 'text-anchor': 'middle', class: 'lettre-aimant', texte: gaucheNord ? 'S' : 'N' }));
-  const g1 = aimant(true); g1.setAttribute('transform', 'translate(140 100)');
+  const g1c = s('g');
   const g2c = s('g');
-  S.append(s('line', { x1: 0, y1: 122, x2: W, y2: 122, stroke: '#7a5230', 'stroke-width': 3 }), g1, g2c);
-  const etat = { retourne: false, x: 330 };
+  S.append(s('line', { x1: 0, y1: 122, x2: W, y2: 122, stroke: '#7a5230', 'stroke-width': 3 }), g1c, g2c);
+  // Un seul état, d'où viennent le dessin, la physique et le texte : chaque aimant est « N S » (normal) ou « S N » (retourné)
+  const etat = { retourneG: false, retourne: false, x: 330 };
   const info = el('p', { class: 'q-rob', 'aria-live': 'polite' });
-  function dessiner() { g2c.replaceChildren(aimant(etat.retourne)); g2c.firstChild.setAttribute('transform', `translate(${etat.x} 100)`); }
+  const nomPole = { N: 'nord', S: 'sud' };
+  /** Les deux pôles qui se font face : bout droit de l'aimant de gauche, bout gauche de l'aimant de droite */
+  const face = () => ({ gauche: etat.retourneG ? 'N' : 'S', droite: etat.retourne ? 'S' : 'N' });
+  function dessiner() {
+    g1c.replaceChildren(aimant(!etat.retourneG)); g1c.firstChild.setAttribute('transform', 'translate(140 100)');
+    g2c.replaceChildren(aimant(!etat.retourne)); g2c.firstChild.setAttribute('transform', `translate(${etat.x} 100)`);
+    S.dataset.face = `${face().gauche}-${face().droite}`;
+  }
   function approcher() {
-    // le bout droit de l'aimant 1 est S ; le bout gauche de l'aimant 2 est N (normal) ou S (retourné)
-    const attire = !etat.retourne;
+    const f = face();
+    const attire = f.gauche !== f.droite;
     const cible = attire ? 260 : 420;
     const pas = () => { etat.x += (cible - etat.x) * 0.2; dessiner(); if (Math.abs(cible - etat.x) > 0.5) app.anim = requestAnimationFrame(pas); else { etat.x = cible; dessiner(); } };
     etat.x = 330; cancelAnimationFrame(app.anim); pas();
-    info.innerHTML = attire ? '<b>Clac !</b> Un sud et un nord face à face : ils <b>s\'attirent</b> et se collent.' : 'Deux sud face à face : ils <b>se repoussent</b>. L\'aimant de droite glisse et s\'éloigne.';
+    info.innerHTML = attire
+      ? `<b>Clac !</b> Un ${nomPole[f.gauche]} et un ${nomPole[f.droite]} face à face : ils <b>s'attirent</b> et se collent.`
+      : `Deux ${nomPole[f.gauche]} face à face : ils <b>se repoussent</b>. L'aimant de droite glisse et s'éloigne.`;
+    S.dataset.resultat = attire ? 'attire' : 'repousse';
     livre.signaler(attire ? 'attire' : 'repousse');
   }
+  const retourner = (cote) => { if (cote === 'gauche') etat.retourneG = !etat.retourneG; else etat.retourne = !etat.retourne; etat.x = 330; dessiner(); info.textContent = `Aimant de ${cote} retourné. Approche-les !`; };
   const b1 = el('button', { class: 'principal', onclick: () => approcher() }, '🤏 Approcher');
-  const b2 = el('button', { onclick: () => { etat.retourne = !etat.retourne; etat.x = 330; dessiner(); info.textContent = 'Aimant de droite retourné. Approche-le !'; } }, '🔄 Retourner l\'aimant de droite');
+  const b0 = el('button', { onclick: () => retourner('gauche') }, '🔄 Retourner l\'aimant de gauche');
+  const b2 = el('button', { onclick: () => retourner('droite') }, '🔄 Retourner l\'aimant de droite');
   dessiner();
-  app.corps.append(S, el('div', { class: 'rangee' }, b1, b2), info);
-  app.aimants = { approcher, retourner() { etat.retourne = !etat.retourne; etat.x = 330; dessiner(); } };
+  app.corps.append(S, el('div', { class: 'rangee' }, b1, b0, b2), info);
+  app.aimants = { approcher, retourner() { retourner('droite'); }, retournerGauche() { retourner('gauche'); }, face };
 }
 
 // ====================================================================
