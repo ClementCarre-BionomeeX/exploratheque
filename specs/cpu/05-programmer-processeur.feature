@@ -1,0 +1,183 @@
+# language: fr
+# Planche « 🧠 Comment pense un ordinateur » — le gros livre « Programmer mon processeur » (vague 5).
+# Code : rayons/robots/livres/programmer-processeur.js, logique/atelier-processeur.js (l'atelier),
+#        logique/blocs-processeur.js (les blocs), logique/assembleur.js (blocs → octets), logique/emulateur.js (le juge).
+# Les solutions de référence des défis restent dans tests/robots-programmes-blocs.mjs : le site ne les donne jamais.
+
+@navigateur
+Fonctionnalité: Programmer mon processeur en blocs
+  L'enfant écrit un programme avec des blocs-lignes, comme dans Scratch : un bloc = une instruction = un octet.
+  Chaque bloc est traduit en direct dans le tableau des 16 cases de la mémoire, puis le programme tourne
+  sur le processeur qu'il a fabriqué dans le labo (sinon sur celui de l'usine).
+
+  Règle: Le binaire suit les blocs, en direct
+
+    Scénario: Poser un bloc écrit son octet dans la case 0
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
+      Et le compteur dit « 0 instruction + 0 donnée = 0 case sur 16 · 16 libres »
+      Quand je touche le bloc « 📥 charger la case » dans la réserve
+      Alors la case 0 de la mémoire contient l'octet 0001 1110, c'est-à-dire « CHARGER 14 »
+      Quand je règle la case de ce bloc sur 5
+      Alors la case 0 de la mémoire contient l'octet 0001 0101, c'est-à-dire « CHARGER 5 »
+      Et le compteur dit « 1 instruction + 0 donnée = 1 case sur 16 · 15 libres »
+
+    Scénario: Une étiquette ne prend pas de case, elle nomme la case suivante
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Des blocs aux octets »
+      Alors la case 2 de la mémoire contient l'octet 0101 0101, c'est-à-dire « SAUTER 5 »
+      Et la case 5 de la mémoire contient l'octet 0000 0000, c'est-à-dire « STOP »
+      Et la case 14 de la mémoire contient le nombre 7
+      Et la case 9 de la mémoire est vide
+      Et le compteur dit « 6 instructions + 1 donnée = 7 cases sur 16 · 9 libres »
+
+    Scénario: Toucher une case de la mémoire choisit son bloc, et l'inverse
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Des blocs aux octets »
+      Quand je touche la case 2 dans le tableau de la mémoire
+      Alors le bloc choisi est « ↪️ aller à fin »
+      Et la ligne de la case 2 est allumée
+      Et le lien dit « bloc touché → case 2 »
+
+    Scénario: Un bloc posé au milieu décale les cases d'après
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Des blocs aux octets »
+      Quand je touche la case 2 dans le tableau de la mémoire
+      Et je touche le bloc « 📺 afficher » dans la réserve
+      Alors la case 3 de la mémoire contient l'octet 0111 0000, c'est-à-dire « AFFICHER »
+      Et la case 2 de la mémoire contient l'octet 0101 0110, c'est-à-dire « SAUTER 6 »
+      Et le compteur dit « 7 instructions + 1 donnée = 8 cases sur 16 · 8 libres »
+
+  Règle: Les erreurs sont dites avec des mots d'enfant, sous la mémoire
+
+    Scénario: Sauter vers une étiquette qui n'existe pas
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
+      Quand j'écris le programme en blocs :
+        """
+        ↪️ aller à fin
+        """
+      Alors sous la mémoire il est écrit « « aller à fin » : il n'y a pas d'étiquette 📍 fin dans ton programme. Pose-la juste avant l'instruction où il faut sauter. »
+
+    Scénario: Une donnée dans une case déjà prise par une instruction
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
+      Quand j'écris le programme en blocs :
+        """
+        📥 charger la case 14
+        ⏹️ stop
+        🔢 donnée 5 → case 1
+        """
+      Alors sous la mémoire il est écrit « La donnée 5 veut la case 1, mais une instruction y est déjà (les instructions prennent les cases 0 à 1). Choisis une case plus bas dans la mémoire. »
+
+    Scénario: La même étiquette posée deux fois
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
+      Quand j'écris le programme en blocs :
+        """
+        📍 étiquette boucle
+        📺 afficher
+        📍 étiquette boucle
+        ⏹️ stop
+        """
+      Alors sous la mémoire il est écrit « L'étiquette 📍 boucle est posée deux fois : un saut ne saurait pas où aller. Change le nom de l'une des deux. »
+
+    Scénario: Plus de 16 instructions
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
+      Quand j'écris un programme de 17 blocs « 📺 afficher »
+      Alors sous la mémoire il est écrit « Trop d'instructions : la mémoire n'a que 16 cases (de 0 à 15), et il en faut aussi pour les nombres. »
+
+    Scénario: Un bloc qui n'est pas accroché sous 🏁 ne compte pas
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
+      Quand je pose un bloc « 📺 afficher » à côté, sans l'accrocher
+      Alors sous la mémoire il est écrit « 🧩 1 bloc n'est pas accroché sous 🏁 : il ne compte pas. »
+      Et le compteur dit « 0 instruction + 0 donnée = 0 case sur 16 · 16 libres »
+
+  Règle: Cinq défis, jugés avec plusieurs nombres de départ
+
+    Plan du scénario: La solution de référence réussit chaque défi
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « <page> »
+      Quand j'écris la solution de référence du défi « <defi> »
+      Et je touche le bouton « ✅ Vérifier mon programme »
+      Alors le verdict dit « 🎉 Ton programme marche avec <essais> jeux de nombres différents ! »
+      Et le défi « <defi> » est coché comme réussi
+
+      Exemples:
+        | page                                  | defi       | essais |
+        | Défi : compter jusqu'à 5              | compter    | 4      |
+        | Défi : la somme                       | somme      | 4      |
+        | Défi : additionner une liste          | liste      | 5      |
+        | Défi : multiplier par des additions   | multiplier | 6      |
+        | Défi : le compte à rebours            | rebours    | 5      |
+
+    Scénario: Un programme qui donne un mauvais résultat
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
+      Quand j'écris le programme en blocs :
+        """
+        📥 charger la case 14
+        📺 afficher
+        ⏹️ stop
+        """
+      Et je touche le bouton « ✅ Vérifier mon programme »
+      Alors le verdict dit « 🤔 Avec case 14 = 30, case 15 = 12, ton programme affiche 30 au lieu de 42. »
+      Et le défi « somme » n'est pas coché
+
+    Scénario: Un programme qui affiche le bon nombre mais ne s'arrête jamais
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
+      Quand j'écris le programme en blocs :
+        """
+        📥 charger la case 14
+        ➕ ajouter la case 15
+        📺 afficher
+        📍 étiquette boucle
+        ↪️ aller à boucle
+        """
+      Et je touche le bouton « ✅ Vérifier mon programme »
+      Alors le verdict dit « 🤔 Avec case 14 = 30, case 15 = 12, ton programme affiche bien 42, mais il ne s'arrête jamais (il manque un STOP au bon endroit ?). »
+
+    Scénario: Vérifier un programme vide
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
+      Quand je touche le bouton « ✅ Vérifier mon programme »
+      Alors le verdict dit « 🤔 Ton programme est vide : accroche des blocs sous 🏁 « mon programme ». »
+
+    Scénario: Vérifier un programme qui a une erreur
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
+      Quand j'écris le programme en blocs :
+        """
+        ↪️ aller à fin
+        """
+      Et je touche le bouton « ✅ Vérifier mon programme »
+      Alors le verdict dit « 🤔 Ton programme a une erreur (en rouge, sous la mémoire) : corrige-la d'abord. »
+
+    Scénario: Les indices arrivent un par un, sans donner le programme
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : multiplier par des additions »
+      Quand je touche le bouton « 💡 Un indice »
+      Alors 1 indice est montré
+      Et le bouton des indices dit « 💡 Un autre indice (1/ »
+      Quand je touche les indices jusqu'au dernier
+      Alors le bouton des indices dit « 💡 Plus d'indice »
+
+  Règle: Le programme tourne sur le processeur, avec ses sorties
+
+    Scénario: Faire tourner la somme réussie : 42 sur l'écran, les LED et l'afficheur
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
+      Quand j'écris la solution de référence du défi « somme »
+      Et je choisis la vitesse « 🚀 à fond »
+      Et je touche le bouton « ⏯ Jouer »
+      Alors le processeur finit par s'arrêter et l'écran a affiché 42
+      Et le petit écran montre 42
+      Et les LED allumées forment 42 en binaire : 0010 1010
+
+    Scénario: Sans processeur fabriqué, le programme tourne sur celui de l'usine
+      Étant donné une bibliothèque du labo toute neuve
+      Et le livre « robots/programmer-processeur » ouvert à la page « Des blocs aux octets »
+      Alors l'atelier dit « Ton programme tourne sur le processeur de l'usine »
+
+    Scénario: Avec tout l'arbre réussi, le programme tourne sur MON processeur
+      Étant donné une bibliothèque du labo où tout l'arbre est réussi avec les montages de référence
+      Et le livre « robots/programmer-processeur » ouvert à la page « Des blocs aux octets »
+      Alors l'atelier dit « Ton programme tourne sur TON processeur »
+      Et ce n'est pas le processeur de l'usine qui tourne
+
+  Règle: Le programme de chaque page est gardé
+
+    Scénario: Après rechargement, je retrouve mon programme
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Ton programme à toi »
+      Quand je touche le bloc « 📥 charger la case » dans la réserve
+      Et je règle la case de ce bloc sur 15
+      Et j'attends l'enregistrement automatique
+      Et je recharge la page
+      Alors la case 0 de la mémoire contient l'octet 0001 1111, c'est-à-dire « CHARGER 15 »
