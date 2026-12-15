@@ -145,13 +145,15 @@ function grandVoyage(app, livre) {
   app.vider(); app.titre('De la porte NON au programme');
   const etat = chargerBibliotheque();
   const reussites = progressionLivre('robots/programmer-processeur').reussites;
-  const nv = NIVEAUX.filter((x) => !x.bientot);
+  // (l'étage du processeur labyrinthe est une suite : le voyage s'arrête au programme)
+  const suites = new Set(ETAGES.filter((x) => x.suite).map((x) => x.id));
+  const nv = NIVEAUX.filter((x) => !x.bientot && !suites.has(x.etage));
   const r = nv.filter((x) => reussi(etat, x.id)).length;
   const d = DEFIS_BLOCS.filter((id) => `defi-${id}` in reussites).length;
   const tout = r === nv.length && d === DEFIS_BLOCS.length;
   const arbre = el('div', { class: 'arbre-logique arbre-fin' });
   const noeud = (ok, txt) => el('span', { class: `noeud-logique ${ok ? 'reussi' : 'ouvert'}` }, `${ok ? '✔️' : '◻️'} ${txt}`);
-  for (const et of ETAGES) {
+  for (const et of ETAGES.filter((x) => !x.suite)) {
     const liste = nv.filter((x) => x.etage === et.id);
     const fini = liste.every((x) => reussi(etat, x.id));
     arbre.append(el('div', { class: `etage-logique${fini ? ' couronne' : ''}`, 'data-etage': et.id }, el('h4', {}, `${et.icone} ${et.titre}`), el('p', { class: 'petit-texte' }, RECIT[et.id] || ''),

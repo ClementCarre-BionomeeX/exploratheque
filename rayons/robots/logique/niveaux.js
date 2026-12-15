@@ -33,7 +33,8 @@ export const ETAGES = [
   { id: 'memoire-vive', titre: 'Le bus et la mémoire vive', icone: '🗂️' },
   { id: 'programme', titre: 'Suivre un programme', icone: '👉' },
   { id: 'ordinateur', titre: 'L\'ordinateur', icone: '💻' },
-  { id: 'souris', titre: 'Le processeur labyrinthe', icone: '🐭' },
+  // (une suite : le grand voyage « du transistor au programme » de « Du bloc au binaire » s'arrête avant)
+  { id: 'souris', titre: 'Le processeur labyrinthe', icone: '🐭', suite: true },
 ];
 
 const bit = (x, k) => (x >> k) & 1;
