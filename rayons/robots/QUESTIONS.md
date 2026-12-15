@@ -67,3 +67,21 @@
 
 ## Réserve de blocs de l'atelier du robot (13/12, branche blocs-restes)
 - **R-1 — deux blocs sur deux lignes :** « roue gauche ▾ / roue droite ▾ » et « ⏳ attendre jusqu'à ce que / [capteur ▾] [condition ▾] » : ils étaient si larges que la réserve devenait illisible à 1024 px. Règle commune de la réserve : voir `rayons/labyrinthes/QUESTIONS.md`, R1-R4. *Choix appliqué.*
+
+## 🔬 Planche « Dans la puce : les semi-conducteurs » (agent SEMI-CONDUCTEURS)
+
+### État au 15/12
+- **Livres faits (publiés) :** semi-conducteurs, dopage, jonction-pn, transistor, atelier-puce (gros livre), fabriquer-puce.
+- **Fichiers :** `puce/faits.js` (≈ 80 citations exactes + révisions), `puce/composant.js` (le banc d'essai, sans DOM), `puce/cristal.js` (le cristal animé), `puce/jonction.js`, `puce/transistor.js`, `puce/courbe.js` (courbe courant–tension expliquée), `puce/atelier.js`, `puce/litho.js`, `puce/dessins.js` ; `puce/donnees/{telecharger.py, revisions.py, images.py, SOURCES.md, brut/}` (29 textes Wikipédia + 2 extraits de wikitexte) ; `puce/images/` (9 photos Commons ≤ 640 px, `CREDITS.md`).
+- **Tests :** `tests/robots-semi.cjs` (chaque page et chaque Montre-moi aux 3 tailles, gestes de chaque livre, défis de l'atelier joués au doigt) et `tests/robots-semi-check.mjs` (faits, photos, physique du banc contre la main, logique de l'atelier, chaque nombre des textes).
+
+### Choix appliqués (à revoir si besoin)
+- S1. **NPN plutôt que MOSFET pour le « robinet »** : le NPN se construit en empilant N-P-N dans la barre de l'atelier (même geste que la diode), et son « courant de base × 100 » se lit sur une courbe simple. Le MOSFET (celui des puces) a sa page à lui, avec la grille et le canal, sans calcul.
+- S2. **Ordre de la planche** : les 4 cours, puis l'atelier, puis « Comment on fabrique une puce » en dernier (demandé par le coordinateur).
+- S3. **Réglages du modèle (dits dans les livres)** : case N = 20 Ω, case P = 40 Ω (rapport des mobilités 1 000 / 450 sourcé, arrondi à 2), case pure = 1 MΩ, β = 100 (sourcé : « usually 100 or more »), base « fine » = 1 ou 2 cases, seuils Si 0,65 V / GaAsP 1,8 V / InGaN 3,0 V (dans les fourchettes sourcées), LED témoin du transistor = pile plate 4,5 V + 220 Ω. La jonction suit la vraie loi de Shockley.
+- S4. **Silicium pur entre P et N (diode PIN) et 4 couches ou plus (thyristor)** : l'atelier dit qu'ils existent mais ne les calcule pas, plutôt que de donner un résultat faux.
+- S5. **Envoyer un transistor construit au Labo des circuits : pas fait** (travail futur). Le labo est en cours d'agrandissement sur la branche labo-grand, et `circuits/bac.js` ne devait pas être touché. Piste : une pièce `transistor` (3 pattes) dans `circuits/pieces.js` + `solveur.js` (modèle Ic = β·Ib plafonné, ou interrupteur commandé), puis un bouton « Envoyer au labo » dans l'atelier qui passe `{ sorte, beta }` par `livre.garder`. À coordonner avec le futur « Labo de logique » (porte NON à transistor).
+- S6. **Photo de salle blanche** : celle de Commons montre une salle blanche de laboratoire de physique (Jefferson Lab), pas une usine de puces ; la légende le dit.
+- S7. **Ordre de grandeur du dopage** : la source donne 1 pour 100 millions (léger) à 1 pour 10 000 (fort) ; c'est ce qui est écrit (et pas « 1 pour un million »).
+- S8. **« Neuf 9 » et dopage** : 99,9999999 % = 1 impureté pour 1 milliard, 10 fois moins que le dopage léger (calculé, vérifié par le test).
+- S9. Le livre 1 relie le silicium à la colonne 14, au modèle de Bohr (couches calculées 2, 8, 4) et au cristal du diamant (lien vers « Formes et cristaux » de l'Atelier de chimie) ; le livre 2 boucle vers la chimie avec les matériaux « 13 + 15 » (GaAs…), ceux des LED.
