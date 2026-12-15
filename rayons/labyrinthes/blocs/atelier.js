@@ -24,7 +24,7 @@ const DELAIS = [1000, 550, 260, 110, 35, 0];       // vitesse 1 (tortue) … 6 (
 const NOMS_VITESSE = ['très lent', 'lent', 'moyen', 'rapide', 'très rapide', 'fusée'];
 const TAILLES = [[3, 3], [4, 4], [5, 5], [6, 6], [7, 7], [8, 8], [10, 10], [12, 8]];
 
-export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}) {
+export async function creerAtelierBlocs({ livre, sauvegarde = 'programme', enregistrer = null } = {}) {
   await chargerBlockly();
   let colonnes = 6; let lignes = 6;
   let ws = null;
@@ -208,10 +208,13 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
     if (encore) { afficher(); image = requestAnimationFrame(boucleLecture); }
   }
 
+  // Enregistrement automatique (400 ms après le dernier changement) : dans le projet courant (enregistrer, commun/projets.js)
+  // ou, sans gestionnaire de projets, dans la mémoire du livre (clé « sauvegarde », comme avant les projets)
+  const garder = () => { sauver.t = null; const d = { v: 2, json: a.lire(), colonnes, lignes }; if (enregistrer) enregistrer(d); else if (livre) livre.garder(sauvegarde, d); };
   function sauver() {
-    if (!livre || !ws) return;
+    if ((!livre && !enregistrer) || !ws) return;
     clearTimeout(sauver.t);
-    sauver.t = setTimeout(() => livre.garder(sauvegarde, { v: 2, json: a.lire(), colonnes, lignes }), 400);
+    sauver.t = setTimeout(garder, 400);
   }
 
   const a = {
@@ -243,15 +246,20 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
     },
     lire() { return ws ? lireEspace(ws) : { blocks: { languageVersion: 0, blocks: [] } }; },
     /** Met un programme dans l'espace. taille : { colonnes, lignes } (facultatif) */
-    charger(json, taille = null, { garderAvant = true } = {}) {
+    // sauver: false : ouvrir un projet ou un exemple, sans l'enregistrer (rien n'a encore changé)
+    charger(json, taille = null, { garderAvant = true, sauver: aSauver = true } = {}) {
       if (garderAvant && ws) precedent = { json: a.lire(), taille: { colonnes, lignes } };
       charge = true;
       try { chargerEspace(ws, json); } finally { charge = false; }
       requestAnimationFrame(() => a.ajuster());
       if (taille && taille.colonnes) { colonnes = taille.colonnes; lignes = taille.lignes; }
       a.recommencer(false);
-      sauver();
+      if (aSauver) sauver(); else { clearTimeout(sauver.t); sauver.t = null; }
     },
+    /** L'enregistrement en attente, tout de suite (avant de changer de projet, en quittant la page) */
+    sauverMaintenant() { if (sauver.t) { clearTimeout(sauver.t); garder(); } },
+    /** Le travail de l'atelier, comme il est enregistré */
+    donnees() { return { v: 2, json: a.lire(), colonnes, lignes }; },
     lecture() {
       if (etat === 'fini' || etat === 'pret' || !gen) { if (!demarrer()) return; afficher(); }
       etat = 'lecture'; majBoutons();
@@ -300,6 +308,8 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme' } = {}
     quitter() { if (etat === 'lecture') a.pause(); },
     ajuster() { if (ws) { window.Blockly.svgResize(ws); ajuster(ws); } },
   };
+  window.addEventListener('pagehide', () => a.sauverMaintenant());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') a.sauverMaintenant(); });
   majBoutons();
   afficher(false);
   return a;

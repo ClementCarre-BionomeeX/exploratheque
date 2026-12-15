@@ -17,6 +17,9 @@ import { SOURIS, programmeSouris } from '../blocs/programmes/souris.js';
 import { sceneSouris, lancerSouris, verdictSouris, compterSouris, sceneIle } from '../blocs/interprete-souris.js';
 import { programme as programmeVide } from '../blocs/ecrire.js';
 import { etoile } from '../chemins/chercheurs.js';
+import { projetsLabyrinthes, programmeFabriquer } from '../blocs/projets-laby.js';
+import { REGLAGES_DEPART } from '../blocs/atelier-souris.js';
+import { boutonProjets } from '../../../commun/projets.js';
 
 const {
   pourChaque, pourChaqueEnsemble, aller, casser, repeter, marquer, avancer, tantQue, siSinon, colorier, empiler, depiler,
@@ -87,10 +90,24 @@ const PETITS = {
     ]),
   ]) },
 };
+// ---------- « 💾 Mes projets » (commun/projets.js, blocs/projets-laby.js) ----------
+// Un exemple (Montre-moi, « Voir en blocs », programme de départ) ne remplace JAMAIS un projet : il devient un nouveau
+// projet « Exemple : … » seulement si on le change. « ↩ Programme d'avant » ramène au projet quitté.
+/** Met un exemple dans l'atelier « Fabriquer » */
+function exempleFabriquer(app, json, taille, nom) {
+  app.projets.fabriquer.exemple(nom);
+  app.atelier.charger(json, taille, { sauver: false });
+}
+/** Met un exemple dans l'atelier de la souris */
+function exempleSouris(app, json, reglages, nom) {
+  app.projets.souris.exemple(nom);
+  app.souris.charger(json, reglages, { sauver: false });
+}
+
 function chargerPetit(app, livre, cle, lire = true) {
   if (app.passer) app.passer('fabriquer');
   const p = PETITS[cle];
-  app.atelier.charger(p.prog(), { colonnes: p.taille[0], lignes: p.taille[1] });
+  exempleFabriquer(app, p.prog(), { colonnes: p.taille[0], lignes: p.taille[1] }, p.titre);
   if (lire) { app.atelier.vitesse(p.vitesseFixe || Math.min(Number(livre.lire('vitesse', 3)) || 3, p.vitesse || 4)); app.atelier.lecture(); }
 }
 
@@ -177,27 +194,48 @@ const reussi = (livre, cle) => (livre.reussites()[`defi-${cle}`] ? '<p class="en
 
 /** Un programme de départ : le chapeau et une boucle vide « tant que je ne suis pas sur le fromage » */
 const departSouris = () => programmeVide([{ type: 's_tant_que', fields: { SUJET: 'moi', COND: 'pas-fromage' } }]);
+const NOM_DEPART = 'Mon projet';
+
+/** Ouvre un projet « Fabriquer » dans l'atelier (traduit dans les blocs d'aujourd'hui s'il le faut) : { ok, traduit } */
+function ouvrirFabriquer(app, d) {
+  const p = programmeFabriquer(d);
+  if (!p || !p.json) return { ok: false, traduit: p ? p.traduit : null };
+  // traduit : la traduction est enregistrée dans le projet (la copie de sécurité 🔒 garde l'original)
+  app.atelier.charger(p.json, { colonnes: d.colonnes, lignes: d.lignes }, { garderAvant: false, sauver: !!p.traduit });
+  return { ok: true, traduit: p.traduit };
+}
+/** Ouvre un projet de la souris dans son atelier */
+function ouvrirSouris(app, d) {
+  if (!d || !d.json || typeof d.json !== 'object') return false;
+  app.souris.charger(d.json, d.reglages || null, { sauver: false });
+  return true;
+}
 
 /** Passe d'un mode à l'autre (l'atelier de la souris est fabriqué la première fois qu'on en a besoin) */
 async function passerMode(app, livre, cadre, mode) {
   if (mode === 'sortir' && !app.souris) {
     if (!app.fabriqueSouris) {
       app.fabriqueSouris = (async () => {
-        const s = await creerAtelierSouris({ livre, sauvegarde: 'programme-souris' });
+        const s = await creerAtelierSouris({ livre, enregistrer: (d) => app.projets.souris.enregistrer(d) });
         cadre.append(s.el);
         s.demarrerEspace();
-        const sauve = livre.lire('programme-souris', null);
-        if (sauve && sauve.json && chapeaux(sauve.json).length) s.charger(sauve.json, sauve.reglages || null);
-        else s.charger(departSouris());
         app.souris = s;
+        // le projet courant de la souris (la migration de donnees['programme-souris'] est faite à l'ouverture du livre)
+        const d = app.projets.souris.demarrer();
+        if (!d || !ouvrirSouris(app, d)) {
+          if (d) app.projets.souris.exemple(NOM_DEPART, { brut: true });
+          s.charger(departSouris(), null, { sauver: false });
+        }
+        app.boutonProjets.maj();
       })();
     }
     await app.fabriqueSouris;
   }
-  if (mode === app.mode && (mode === 'fabriquer' || app.souris)) { majModes(app, cadre); return; }
+  if (mode === app.mode && (mode === 'fabriquer' || app.souris)) { majModes(app, cadre); app.boutonProjets.maj(); return; }
   app.mode = mode;
   if (mode === 'sortir') app.atelier.quitter(); else if (app.souris) app.souris.quitter();
   majModes(app, cadre);
+  app.boutonProjets.maj();
   requestAnimationFrame(() => { if (mode === 'sortir') app.souris.ajuster(); else app.atelier.ajuster(); });
 }
 function majModes(app, cadre) {
@@ -211,7 +249,7 @@ function majModes(app, cadre) {
 async function montrerSouris(app, livre, id, reglages = null, vitesse = 4) {
   await app.passer('sortir');
   const s = SOURIS.find((x) => x.id === id);
-  app.souris.charger(programmeSouris(id), reglages);
+  exempleSouris(app, programmeSouris(id), reglages, s.titre);
   app.souris.vitesse(Math.max(vitesse, Number(livre.lire('vitesse', 3)) || 3));
   livre.dire(`<b>${s.titre}</b> : ${s.explication}`);
   app.souris.lecture();
@@ -372,7 +410,7 @@ const PAGES_SOURIS = [
       ${montre('verifierSourisTresse', '✔ Vérifie mon programme')}
       ${reussi(livre, 'souris-tresse')}`,
     actions: {
-      chargerMainDroite: async (app) => { await app.passer('sortir'); app.souris.charger(programmeSouris('main-droite'), { sorte: 'tresse', depart: 'milieu', taille: 7 }); },
+      chargerMainDroite: async (app) => { await app.passer('sortir'); exempleSouris(app, programmeSouris('main-droite'), { sorte: 'tresse', depart: 'milieu', taille: 7 }, 'La main droite'); },
       verifierSourisTresse: (app, livre) => verifierSouris(app, livre, 'souris-tresse'),
     },
   },
@@ -415,7 +453,7 @@ export default {
   sousTitre: 'programme tes propres méthodes',
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
   async monter(zone, livre) {
-    const atelier = await creerAtelierBlocs({ livre, sauvegarde: 'programme' });
+    const atelier = await creerAtelierBlocs({ livre, enregistrer: (d) => app.projets.fabriquer.enregistrer(d) });
     // Deux modes : « 🔨 Fabriquer » (l'atelier d'avant) et « 🐭 Sortir » (la souris), choisis en haut ou par &mode=sortir
     const btnFabriquer = el('button', { class: 'ab-mode', 'data-mode': 'fabriquer', 'aria-pressed': 'true' }, '🔨 Fabriquer un labyrinthe');
     const btnSortir = el('button', { class: 'ab-mode', 'data-mode': 'sortir', 'aria-pressed': 'false' }, '🐭 Sortir du labyrinthe');
@@ -424,27 +462,38 @@ export default {
     zone.append(cadre);
     atelier.demarrerEspace();
     const app = { atelier, annonce: null, souris: null, mode: 'fabriquer' };
+    // 💾 Mes projets : une galerie par mode ; le travail gardé avant les projets devient « Mon projet » + sa copie de sécurité 🔒
+    // (donnees.programme et donnees['programme-souris'] restent là où ils sont, sans changer)
+    app.projets = projetsLabyrinthes(app, livre, {
+      videFabriquer: () => ({ v: 2, json: programmeVide([]), colonnes: 6, lignes: 6 }),
+      videSouris: () => ({ v: 1, json: departSouris(), reglages: { ...REGLAGES_DEPART } }),
+      ouvrirFabriquer: (d) => ouvrirFabriquer(app, d).ok,
+      ouvrirSouris: (d) => ouvrirSouris(app, d), // (la galerie de la souris ne s'ouvre qu'en mode Sortir)
+    });
+    const ancien = livre.lire('programme', null);
+    app.projets.fabriquer.migrer(ancien && ancien.json && chapeaux(ancien.json).length ? ancien : null);
+    const ancienSouris = livre.lire('programme-souris', null);
+    app.projets.souris.migrer(ancienSouris && ancienSouris.json && chapeaux(ancienSouris.json).length ? ancienSouris : null);
+    app.boutonProjets = boutonProjets(livre, () => (app.mode === 'sortir' && app.souris ? app.projets.souris : app.projets.fabriquer));
+    for (const P of Object.values(app.projets)) P.abonner(() => app.boutonProjets.maj());
     app.passer = (mode) => passerMode(app, livre, cadre, mode);
     btnFabriquer.onclick = () => app.passer('fabriquer');
     btnSortir.onclick = () => app.passer('sortir');
     const id = livre.params.get('programme');
-    let sauve = livre.lire('programme', null);
     let traduit = null;
-    // Un programme gardé avec les anciens blocs (avant le 09/12) : on le traduit si on peut
-    if (sauve && sauve.json && chapeaux(sauve.json).length && !estAJour(sauve.json)) {
-      const m = migrer(sauve.json);
-      traduit = m ? (m.perdus ? 'perdus' : 'ok') : 'non';
-      sauve = m ? { ...sauve, json: m.json } : null;
-    }
+    const d = app.projets.fabriquer.demarrer();
     if (id && programmeExiste(id)) {
       const p = await lireProgramme(id);
-      atelier.charger(p.blocs, { colonnes: p.colonnes, lignes: p.lignes });
-      app.annonce = `Voici <b>${p.titre}</b> écrit en blocs. ${p.explication}<br>Appuie sur <b>▶ Lecture</b> pour le regarder construire, ou sur <b>⏭ Pas à pas</b>.`;
-    } else if (sauve && sauve.json && chapeaux(sauve.json).length) {
-      atelier.charger(sauve.json, { colonnes: sauve.colonnes, lignes: sauve.lignes }, { garderAvant: false });
-      if (id) app.annonce = 'Je ne connais pas ce programme. Voici ton programme à toi.';
+      exempleFabriquer(app, p.blocs, { colonnes: p.colonnes, lignes: p.lignes }, p.titre);
+      app.annonce = `Voici <b>${p.titre}</b> écrit en blocs. ${p.explication}<br>Appuie sur <b>▶ Lecture</b> pour le regarder construire, ou sur <b>⏭ Pas à pas</b>.<br><small>Ton projet à toi n'a pas bougé : il est dans <b>💾 Mes projets</b>.</small>`;
     } else {
-      atelier.charger(PETITS.couloirs.prog(), { colonnes: 5, lignes: 5 }, { garderAvant: false });
+      const r = d ? ouvrirFabriquer(app, d) : { ok: false };
+      traduit = r.traduit || null;
+      if (!r.ok) {
+        if (d) app.projets.fabriquer.exemple(NOM_DEPART, { brut: true });
+        atelier.charger(PETITS.couloirs.prog(), { colonnes: 5, lignes: 5 }, { garderAvant: false, sauver: false });
+      }
+      if (id) app.annonce = 'Je ne connais pas ce programme. Voici ton programme à toi.';
     }
     if (traduit && !app.annonce) {
       app.annonce = {
@@ -459,7 +508,7 @@ export default {
       if (k >= 0 && !/^#p\d+$/.test(location.hash)) history.replaceState(null, '', `${location.pathname}${location.search}#p${k + 1}`);
       await app.passer('sortir');
       const s = SOURIS.find((x) => x.id === livre.params.get('souris'));
-      if (s) { app.souris.charger(programmeSouris(s.id)); app.annonce = `Voici <b>${s.titre}</b> écrite en blocs. ${s.explication}<br>Appuie sur <b>▶ Lecture</b> pour regarder la souris.`; }
+      if (s) { exempleSouris(app, programmeSouris(s.id), null, s.titre); app.annonce = `Voici <b>${s.titre}</b> écrite en blocs. ${s.explication}<br>Appuie sur <b>▶ Lecture</b> pour regarder la souris.`; }
       else if (!app.annonce) app.annonce = '🐭 <b>Mode Sortir</b> : écris ta méthode pour faire sortir la souris du labyrinthe ! La page <b>« La souris »</b> explique les blocs.';
     }
     return app;
@@ -470,7 +519,7 @@ export default {
       app.passer('fabriquer');
       const p = await lireProgramme(d.id);
       if (!p) return;
-      app.atelier.charger(p.blocs, { colonnes: p.colonnes, lignes: p.lignes });
+      exempleFabriquer(app, p.blocs, { colonnes: p.colonnes, lignes: p.lignes }, p.titre);
       livre.dire(`<b>${p.titre}</b> : ${p.explication}<br>Appuie sur <b>▶ Lecture</b> ou <b>⏭ Pas à pas</b>.`);
     },
   },

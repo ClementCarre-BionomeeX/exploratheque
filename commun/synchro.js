@@ -9,6 +9,7 @@
 // (un joueur = exactement le fichier de « Sauver un joueur » de qui-joue.js, plus son id et sa date « maj »).
 // Fusion clé par clé (dates tenues par commun/profils.js dans « @dates ») : la plus fraîche gagne ; la progression
 // (pages vues, livre fini, réussites, étoiles, records, découvertes de l'Atelier de chimie) se réunit : rien ne se perd.
+// Projets des ateliers (« exploratheque.projets.<atelier> ») : réunis projet par projet (le plus récent), tombes pour les jetés.
 // BD (IndexedDB) : entrée par entrée (la plus fraîche par « modifie ») ; les entrées trop lourdes restent sur l'appareil.
 // Joueurs supprimés : tombes { "profil/<id>": date } ; entrées de BD effacées : tombes « idb/<id>/<base>/<magasin>/<clé> ».
 //
@@ -16,6 +17,7 @@
 //   branche()             l'appareil a-t-il une clé ?   connecter(jeton) / debrancher() / lancer() / lien() / qr()
 //   avantChangement()     synchroniser (au plus quelques secondes) avant de changer de joueur
 import { nomsBases, ouvrirBrut, emballer, deballer, req } from './qui-joue.js';
+import { reunirProjets } from './projets.js';
 
 const Pr = () => window.Profils;
 export const DEPOT = 'exploratheque-donnees';
@@ -212,10 +214,12 @@ const PROGRESSION = {
   'exploratheque.progression.v1': reunirProgression,
   'lego-atomes': reunir, 'mol-builder': reunir, 'jeux-chimie': reunir, 'cours-quiz': reunir, 'cours-chimie': reunir,
 };
+// « 💾 Mes projets » des ateliers (commun/projets.js) : projet par projet, le plus récent gagne, tombes pour les projets jetés
+const reunisseur = (k) => PROGRESSION[k] || (k.startsWith('exploratheque.projets.') ? reunirProjets : null);
 function fusionnerCle(k, l, r) {
   // l, r : { v: texte ou null (effacée), d: date (0 si inconnue) }
-  if (l.v !== null && r.v !== null && l.v !== r.v && PROGRESSION[k]) {
-    try { return { v: json(PROGRESSION[k](JSON.parse(l.v), JSON.parse(r.v), l.d >= r.d)), d: Math.max(l.d, r.d) }; } catch { /* pas du JSON : comme les autres */ }
+  if (l.v !== null && r.v !== null && l.v !== r.v && reunisseur(k)) {
+    try { return { v: json(reunisseur(k)(JSON.parse(l.v), JSON.parse(r.v), l.d >= r.d)), d: Math.max(l.d, r.d) }; } catch { /* pas du JSON : comme les autres */ }
   }
   if (l.d !== r.d) return l.d > r.d ? l : r;
   if (l.v === r.v) return l;

@@ -80,6 +80,7 @@ class Livre {
       window.Profils ? window.Profils.bouton('./') : null,
       el('h1', {}, titre, sousTitre ? el('small', {}, sousTitre) : null),
       this.btnAgrandir);
+    this.barre = barre; // les ateliers y ajoutent « 💾 Mes projets » (commun/projets.js)
 
     this.zoneChapitres = el('nav', { class: 'chapitres' });
     this.zoneTexte = el('article', { class: 'texte', tabindex: '-1' });

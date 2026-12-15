@@ -357,3 +357,50 @@ body.qui-joue-ouvert { overflow: hidden; }
 .famille-qr-image svg { width: min(260px, 70vw); height: auto; background: #fff; border-radius: 8px; }
 .famille-qr input { width: 100%; font: .8em var(--police-code); padding: .4em; margin-top: .5em; border: 1px solid var(--trait); border-radius: 8px; text-align: left; }
 .qui-joue input[data-champ=parent] { width: 6em; }
+
+/* ======================================================================
+   « 💾 MES PROJETS » (commun/projets.js) : emplacements de sauvegarde des ateliers
+   ====================================================================== */
+.barre-livre .projets-bouton {
+  display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; line-height: 1.1;
+  min-height: 44px; padding: .2em .8em; background: #fff3dc; font-weight: 800; max-width: 13em; flex: none;
+}
+.projets-bouton-titre { white-space: nowrap; font-size: 1.02rem; }
+.projets-bouton-nom { font-weight: 600; font-size: .74rem; opacity: .8; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 860px) { .barre-livre .projets-bouton { max-width: 9.5em; } }
+.projets-fenetre {
+  position: fixed; inset: 0; z-index: 900; background: rgba(43, 38, 32, .5);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.projets-boite {
+  background: var(--papier); border-radius: 16px; box-shadow: var(--ombre-forte); width: min(980px, 100%);
+  max-height: 100%; overflow: auto; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.projets-tete { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
+.projets-tete h2 { margin: 0; color: var(--bois-fonce); font-size: 1.5rem; }
+.projets-sous-titre { color: var(--encre-douce); font-weight: 700; flex: 1; min-width: 8em; }
+.projets-fermer { min-height: 44px; }
+.projets-courant { margin: 0; }
+.projets-ok { color: var(--bon); }
+.projets-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.projets-actions button { min-height: 48px; font-size: 1.05rem; }
+.projets-question { background: var(--attention-doux); border: 2px solid var(--attention); border-radius: 12px; padding: 10px 12px; }
+.projets-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.projets-champ { font: inherit; font-size: 1.2rem; padding: .35em .6em; border: 2px solid var(--bois-fonce); border-radius: 10px; width: min(100%, 22em); }
+.projets-form-boutons { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.projets-form-boutons button { min-height: 48px; }
+.projets-form button.danger { background: #b43c2c; border-color: #6e2016; box-shadow: 0 2px 0 #6e2016; color: #fff; }
+.projets-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.projet-carte { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.projet-carte.courant { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-doux); }
+.projet-carte.verrou { background: #fbf3e2; }
+.projet-vignette { aspect-ratio: 4 / 3; background: var(--papier-ombre); border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.projet-vignette svg { width: 100%; height: 100%; display: block; }
+.projet-nom { font-size: 1.05rem; overflow-wrap: anywhere; }
+.projet-date { color: var(--encre-douce); }
+.projet-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
+.projet-boutons button { min-height: 44px; padding: .2em .4em; font-size: .92rem; }
+.projet-boutons .projet-ouvrir { grid-column: 1 / -1; }
+.projet-boutons .projet-ouvrir.deja { background: var(--bon-doux); color: var(--bon); border-color: var(--bon); box-shadow: none; }
+.projets-aide { margin: 0; font-size: .88rem; color: var(--encre-douce); }
+.projets-vide { color: var(--encre-douce); }

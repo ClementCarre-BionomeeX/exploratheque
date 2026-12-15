@@ -29,7 +29,7 @@ const T = 40; // taille d'une case dans dessin.js
 
 export const REGLAGES_DEPART = { sorte: 'parfait', fabrique: 'backtracker', taille: 7, depart: 'coin', graine: 1 };
 
-export async function creerAtelierSouris({ livre, sauvegarde = 'programme-souris' } = {}) {
+export async function creerAtelierSouris({ livre, sauvegarde = 'programme-souris', enregistrer = null } = {}) {
   await chargerBlockly();
   let reglages = { ...REGLAGES_DEPART };
   let S = sceneSouris({ ...reglages, colonnes: reglages.taille, lignes: reglages.taille });
@@ -171,10 +171,13 @@ export async function creerAtelierSouris({ livre, sauvegarde = 'programme-souris
     while (encore && performance.now() - t0 < 14) encore = unPas();
     if (encore) { afficher(); image = requestAnimationFrame(boucleLecture); }
   }
+  // Enregistrement automatique (400 ms après le dernier changement) : dans le projet courant (enregistrer, commun/projets.js)
+  // ou, sans gestionnaire de projets, dans la mémoire du livre (clé « sauvegarde », comme avant les projets)
+  const garder = () => { sauver.t = null; const d = { v: 1, json: a.lire(), reglages }; if (enregistrer) enregistrer(d); else if (livre) livre.garder(sauvegarde, d); };
   function sauver() {
-    if (!livre || !ws) return;
+    if ((!livre && !enregistrer) || !ws) return;
     clearTimeout(sauver.t);
-    sauver.t = setTimeout(() => livre.garder(sauvegarde, { v: 1, json: a.lire(), reglages }), 400);
+    sauver.t = setTimeout(garder, 400);
   }
 
   const a = {
@@ -201,14 +204,19 @@ export async function creerAtelierSouris({ livre, sauvegarde = 'programme-souris
       });
     },
     lire() { return ws ? lireEspace(ws) : { blocks: { languageVersion: 0, blocks: [] } }; },
-    charger(json, r = null) {
+    // sauver: false : ouvrir un projet ou un exemple, sans l'enregistrer (rien n'a encore changé)
+    charger(json, r = null, { sauver: aSauver = true } = {}) {
       charge = true;
       try { chargerEspace(ws, json); } finally { charge = false; }
       requestAnimationFrame(() => a.ajuster());
       if (r) { reglages = { ...reglages, ...r }; nouvelleScene(); }
       a.recommencer(false);
-      sauver();
+      if (aSauver) sauver(); else { clearTimeout(sauver.t); sauver.t = null; }
     },
+    /** L'enregistrement en attente, tout de suite (avant de changer de projet, en quittant la page) */
+    sauverMaintenant() { if (sauver.t) { clearTimeout(sauver.t); garder(); } },
+    /** Le travail de l'atelier, comme il est enregistré */
+    donnees() { return { v: 1, json: a.lire(), reglages }; },
     lecture() {
       if (etat === 'fini' || etat === 'pret' || !gen) { if (!demarrer()) return; afficher(); }
       etat = 'lecture'; majBoutons(); boucleLecture();
@@ -249,6 +257,8 @@ export async function creerAtelierSouris({ livre, sauvegarde = 'programme-souris
     quitter() { if (etat === 'lecture') a.pause(); },
     ajuster() { if (ws) { window.Blockly.svgResize(ws); ajuster(ws); } },
   };
+  window.addEventListener('pagehide', () => a.sauverMaintenant());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') a.sauverMaintenant(); });
   majBoutons();
   afficher(false);
   return a;
