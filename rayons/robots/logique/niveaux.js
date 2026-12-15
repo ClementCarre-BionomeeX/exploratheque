@@ -23,6 +23,7 @@
 // }
 // Les entrées sont posées à gauche, les sorties à droite, et ne bougent pas (ce sont les « broches » de la future boîte).
 
+import { LIGNES2, SIGNAUX2, PLACES8, decodeur2Attendu, ucAttendu2, adresseAttendue, bus8Attendu, suiteCP8, suiteACU2, suitePile, PROGRAMMES2 } from './emulateur2.js';
 import { LIGNES, SIGNAUX, decodeurAttendu, ucAttendu, sequenceurApres, lampesSequenceur, PROGRAMMES, PROGRAMMES_SOURIS, SIGNAUX_SOURIS, LIGNES_SOURIS, decodeurSourisAttendu, ucSourisAttendu } from './emulateur.js';
 
 export const ETAGES = [
@@ -35,6 +36,8 @@ export const ETAGES = [
   { id: 'ordinateur', titre: 'L\'ordinateur', icone: '💻' },
   // (une suite : le grand voyage « du transistor au programme » de « Du bloc au binaire » s'arrête avant)
   { id: 'souris', titre: 'Le processeur labyrinthe', icone: '🐭', suite: true },
+  // (étape B : un processeur plus grand, qui sait FABRIQUER des labyrinthes)
+  { id: 'souris2', titre: 'Le processeur labyrinthe v2', icone: '🧭', suite: true },
 ];
 
 const bit = (x, k) => (x >> k) & 1;
@@ -410,6 +413,48 @@ export const NIVEAUX = [
     donne: { boite: 'PROCESSEUR-SOURIS', icone: '🐭' }, verif: { programmes: [...PROGRAMMES, ...PROGRAMMES_SOURIS].map((x) => x.id) },
     consigne: 'Ton processeur, avec l\'UC-SOURIS à la place de l\'UC, et le périphérique LABYRINTHE (boîte d\'usine 🔒, dans la réserve) branché dessus. Ses broches : AV, TG, TD (les ordres, pris au tic), Q (la question : 0 devant, 1 à droite, 2 à gauche, 3 le fromage) et S (la réponse, 1 = mur). Le juge joue les 6 programmes d\'avant ET 3 programmes de souris, et regarde aussi où finit la souris.',
     indices: ['Pars de ton montage du processeur : seule l\'UC change, et une pièce s\'ajoute.', 'La réponse du labyrinthe doit arriver dans ACC : elle passe par le BUS, qui a encore une place libre (C, avec sa parole PC).', 'La question, c\'est l\'adresse écrite dans l\'instruction : REGARDER 1 = « à droite ». Branche ADR de RI sur Q. Et MAV → AV, MTG → TG, MTD → TD.'] },
+  // ---------- Étage 9 : le processeur labyrinthe v2 (étape B, choix C-L67 à C-L72) ----------
+  // Deux périphériques d'usine scellés arrivent avec cet étage : le DÉ et le LABYRINTHE-2 (solutions.js).
+  { id: 'cp8', etage: 'souris2', xSorties: 900, titre: 'Le compteur de programme de 8 fils', icone: '👉', livre: 'processeur-v2', apres: ['cp', 'add8', 'mux8'], horloge: true,
+    entrees: [{ nom: 'N', largeur: 8 }, { nom: 'A' }, { nom: 'S' }, { nom: 'R' }], sorties: [{ nom: 'CP', largeur: 8 }],
+    donne: { boite: 'CP-8', icone: '👉' }, verif: suiteCP8(),
+    consigne: 'Le même compteur de programme que CP, mais avec 8 fils : il compte de 0 à 255 (après 255 : 0). Au tic : R remet à 0 ; sinon S prend N ; sinon A avance de 1 ; sinon rien.',
+    indices: ['Exactement le plan de ton CP, en plus large : un REGISTRE-8 garde le nombre.', 'CP + 1 : ton ADD-8, avec une retenue d\'entrée (Re) qui vaut toujours 1.', 'Deux AIGUILLEUR-8 : le premier choisit entre CP + 1 et N (avec S), le second entre ça et 0 (avec R). Le registre charge si R, S ou A.'] },
+  { id: 'acu2', etage: 'souris2', xSorties: 900, titre: 'L\'accumulateur qui garde la retenue', icone: '🏺', livre: 'processeur-v2', apres: ['acu', 'bascule-d', 'mux'], horloge: true,
+    entrees: [{ nom: 'N', largeur: 8 }, { nom: 'OP', largeur: 2 }, { nom: 'P' }, { nom: 'E' }], sorties: [{ nom: 'ACC', largeur: 8 }, { nom: 'Z' }, { nom: 'Rs' }],
+    donne: { boite: 'ACU-2', icone: '🏺' }, verif: suiteACU2(),
+    consigne: 'Ton accumulateur, avec une lampe de plus : Rs, la RETENUE gardée. Au tic, quand ACC calcule (E vaut 1 et P vaut 0), Rs prend la retenue de l\'UAL : pour +, 1 si on a dépassé 255 ; pour −, 1 si ACC était plus grand ou égal à N. Quand ACC prend N tel quel (P), ou n\'écoute pas, Rs garde sa valeur.',
+    indices: ['Pour ACC et Z, rien ne change : refais (ou recopie) ton accumulateur avec ses boîtes REGISTRE-8, UAL, AIGUILLEUR-8, ZÉRO.', 'La retenue se garde dans une BASCULE-D : au tic, elle prend ce qu\'il y a sur son D.', 'Sur le D de la bascule : un AIGUILLEUR qui choisit entre l\'ancienne retenue (la sortie de la bascule) et la retenue Rs de l\'UAL, quand « E ET NON P ».'] },
+  { id: 'pile', etage: 'souris2', xSorties: 900, titre: 'Le pointeur de pile', icone: '📚', livre: 'processeur-v2', apres: ['registre8', 'add8', 'mux8'], horloge: true,
+    entrees: [{ nom: 'M' }, { nom: 'D' }, { nom: 'R' }], sorties: [{ nom: 'HAUT', largeur: 8 }, { nom: 'LIBRE', largeur: 8 }],
+    donne: { boite: 'PILE', icone: '📚' }, verif: suitePile(),
+    consigne: 'La pile est rangée tout en haut de la mémoire, et descend. HAUT est la case du dernier nombre posé ; LIBRE = HAUT − 1, la case où ira le prochain. Au tic : R remet HAUT à 0 (pile vide) ; sinon M fait monter HAUT de 1 (on a enlevé un nombre) ; sinon D le fait descendre de 1 (on en a posé un). Après 255 vient 0, avant 0 vient 255.',
+    indices: ['HAUT est gardé dans un REGISTRE-8, qui charge quand M, D ou R vaut 1.', 'HAUT + 1 : un ADD-8 avec Re = 1. HAUT − 1 : un ADD-8 qui ajoute 255 (huit fils allumés) : 255, c\'est −1 quand on n\'a que 8 fils !', 'LIBRE, c\'est HAUT − 1 : la même boîte sert deux fois. Puis deux AIGUILLEUR-8 : M choisit entre −1 et +1, R choisit 0.'] },
+  { id: 'adresse', etage: 'souris2', xSorties: 900, titre: 'Le calculateur d\'adresse', icone: '🧮', livre: 'processeur-v2', apres: ['robinet', 'add8', 'mux8'],
+    entrees: [{ nom: 'CP', largeur: 8 }, { nom: 'RA', largeur: 8 }, { nom: 'X', largeur: 8 }, { nom: 'HAUT', largeur: 8 }, { nom: 'LIBRE', largeur: 8 }, { nom: 'AF' }, { nom: 'AX' }, { nom: 'AP' }, { nom: 'AH' }],
+    sorties: [{ nom: 'AD', largeur: 8 }], donne: { boite: 'ADRESSE', icone: '🧮' }, verif: { table: adresseAttendue },
+    consigne: 'Quelle case la RAM doit-elle montrer ? Si AF vaut 1 : CP (on cherche l\'instruction). Sinon, si AP vaut 1 : la pile (HAUT si AH vaut 1, sinon LIBRE). Sinon : RA, l\'adresse écrite dans l\'instruction… plus X si AX vaut 1 (« la case RA + X »).',
+    indices: ['RA + X : ton ADD-8. Mais X ne doit compter que si AX vaut 1 : un ROBINET-8 devant.', 'Ensuite, une cascade d\'aiguilleurs : AH choisit entre LIBRE et HAUT, AP entre RA (+ X) et la pile, AF entre tout ça et CP.', 'Le dernier aiguilleur avant AD est celui qui gagne toujours : AF.'] },
+  { id: 'grand-bus', etage: 'souris2', xSorties: 1000, titre: 'Le grand bus : huit places', icone: '🚌', livre: 'processeur-v2', apres: ['bus'],
+    entrees: PLACES8.flatMap((x) => [{ nom: x, largeur: 8 }, { nom: `P${x}` }]), sorties: [{ nom: 'BUS', largeur: 8 }, { nom: 'CONFLIT' }],
+    donne: { boite: 'BUS-8', icone: '🚌' }, verif: { table: bus8Attendu },
+    consigne: 'Le processeur v2 a sept pièces qui veulent parler sur le bus (la RAM, ACC, RA, X, CP, le labyrinthe, le dé) : il faut un bus à huit places, A à H. Seul celui qui a la parole parle ; deux ou plus à la fois : CONFLIT.',
+    indices: ['Tu as déjà un BUS à trois places. Trois BUS font neuf places…', 'Chaque petit BUS dit son CONFLIT. Mais deux nombres de DEUX petits bus différents, c\'est aussi un conflit : réunis les trois petits bus dans un quatrième BUS !', 'La parole d\'un petit bus pour le quatrième : « l\'un des siens parle » (des OU). CONFLIT : l\'un des quatre conflits (des OU).'] },
+  { id: 'decodeur2', etage: 'souris2', xSorties: 900, ySorties: 120, titre: 'Le décodeur v2 : 26 instructions', icone: '🔍', livre: 'processeur-v2', apres: ['decodeur-instr'],
+    entrees: [{ nom: 'CODE', largeur: 8 }], sorties: LIGNES2.map((nom) => ({ nom })),
+    donne: { boite: 'DÉCODEUR-2', icone: '🔍' }, verif: { table: decodeur2Attendu },
+    consigne: `Le code a maintenant 8 fils. Une lampe par instruction : ${LIGNES2.map((x, k) => `${k} → ${x}`).join(', ')}. Seule la lampe du CODE s'allume ; pour les codes 26 à 255, aucune.`,
+    indices: ['Trois DÉCODEUR (2 fils → 4 lignes) : un pour les fils 1 et 2, un pour 4 et 8, un pour 16 et 32. Les fils 64 et 128 doivent être éteints (un NON-OU).', 'Une grille : chaque lampe est « une ligne de chaque décodeur ET les grands fils éteints ». 25 = 16 + 8 + 1.', 'Pour aller plus vite : 16 portes ET pour les petits fils (une par case de la grille 4 × 4), puis une porte ET de plus par lampe.'] },
+  { id: 'uc2', etage: 'souris2', xSorties: 1000, ySorties: 120, titre: 'L\'unité de contrôle v2', icone: '🎼', livre: 'processeur-v2', apres: ['decodeur2', 'uc'],
+    entrees: [{ nom: 'CODE', largeur: 8 }, { nom: 'Z' }, { nom: 'Rs' }, { nom: 'T0' }, { nom: 'T1' }, { nom: 'T2' }], sorties: SIGNAUX2.map((x) => ({ nom: x.nom, largeur: x.largeur })),
+    donne: { boite: 'UC-2', icone: '🎼' }, verif: { table: ucAttendu2 },
+    consigne: 'Le chef d\'orchestre du processeur v2 : 29 signaux. Pendant T0 : AF, PR, EI, AV (chercher le code). Pendant T1 : AF, PR, EV, AV (chercher le 2e octet). Pendant T2 : les signaux de l\'instruction, comme dans la table de commande du livre.',
+    indices: ['Comme pour ton UC : chaque signal de T2, c\'est « T2 ET (une ou plusieurs lignes de ton DÉCODEUR-2) ». AF et AV : T0 OU T1.', 'SA (CP saute) : T2 ET (SAUT, APPEL, RETOUR, SAUTZ ET Z, SAUTR ET Rs). P : les instructions où ACC prend le nombre tel quel. OP : SOUS ou SOUSN (le petit fil).', 'LQ (2 fils) : le petit fil = MUR, le grand = MARQUE. La table de commande du livre donne chaque signal.'] },
+  { id: 'processeur2', etage: 'souris2', xSorties: 1700, titre: 'Le processeur labyrinthe v2', icone: '🧭', livre: 'processeur-v2', apres: ['processeur', 'ram256', 'cp8', 'acu2', 'pile', 'adresse', 'grand-bus', 'uc2'], horloge: true, v2: true,
+    entrees: [{ nom: 'R' }], sorties: [{ nom: 'ÉCRAN', largeur: 8 }, { nom: 'AFF' }, { nom: 'ARRÊT' }],
+    donne: { boite: 'PROCESSEUR-2', icone: '🧭' }, verif: { programmes2: PROGRAMMES2.map((x) => x.id) },
+    consigne: 'Assemble le processeur v2 : SÉQUENCEUR, UC-2, CP-8, RAM-256, ADRESSE, BUS-8, ACU-2, PILE, quatre REGISTRE-8 (RI le code, RA le 2e octet, X, et l\'écran), un AIGUILLEUR-8 pour les sauts, et les deux périphériques d\'usine 🔒 : le DÉ et le LABYRINTHE-2. Le juge range 7 programmes dans ta RAM-256 et compare tout : affichages, arrêt, mémoire, labyrinthe.',
+    indices: ['Tout ce qui écoute prend le BUS : RI (C ← EI), RA (C ← EV), X (C ← EX), ACC, la RAM, l\'écran. Sur le bus parlent : la RAM (PR), ACC (PA), RA (PV), X (PX), CP (PC), le labyrinthe (PL), le dé (PD).', 'ADRESSE reçoit CP, RA, X, HAUT et LIBRE de la PILE, et les signaux AF, AX, AP, AH ; sa sortie va sur AD de la RAM-256. CP saute à RA, sauf pour RETOUR (SB) : un AIGUILLEUR-8 devant N de CP-8.', 'Le labyrinthe : C ← X, A ← ACC, Q ← LQ, CA ← LC, MQ ← LM. Le dé : N ← RA, T ← DT. R remet le SÉQUENCEUR, CP-8 et la PILE.'] },
 ];
 
 export const niveau = (id) => NIVEAUX.find((n) => n.id === id);

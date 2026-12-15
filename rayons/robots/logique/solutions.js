@@ -7,6 +7,7 @@
 import { niveau as trouverNiveau, piecesFixes } from './niveaux.js';
 import { definirBoite } from './moteur.js';
 import { LIGNES, LIGNES_SOURIS } from './emulateur.js';
+import { LIGNES2 } from './emulateur2.js';
 
 /**
  * Petit langage de montage : pieces = { id: 'type' | ['boite', 'NOM'] | ['regrouper', 4] },
@@ -142,8 +143,93 @@ const S = {
   'processeur-souris': () => monter('processeur-souris', { seq: ['boite', 'SÉQUENCEUR'], uc: ['boite', 'UC-SOURIS'], cp: ['boite', 'CP'], ad: ['boite', 'AIGUILLEUR-4'], ram: ['boite', 'RAM-16'],
     bus: ['boite', 'BUS'], ri: ['boite', 'RI'], acu: ['boite', 'ACU'], ecr: ['boite', 'REGISTRE-8'], lab: ['boite', 'LABYRINTHE'] },
   [...FILS_PROCESSEUR, 'lab.S>bus.C', 'uc.PL>bus.PC', 'ri.ADR>lab.Q', 'uc.MAV>lab.AV', 'uc.MTG>lab.TG', 'uc.MTD>lab.TD']),
+  // ---------- le processeur labyrinthe v2 (étape B) ----------
+  cp8: () => monter('cp8', { reg: ['boite', 'REGISTRE-8'], add: ['boite', 'ADD-8'], un: 'non', m1: ['boite', 'AIGUILLEUR-8'], m2: ['boite', 'AIGUILLEUR-8'], o1: 'ou', o2: 'ou' },
+    ['reg.Q>add.A', 'un>add.Re', 'add.S>m1.A', 'e-N>m1.B', 'e-S>m1.C', 'm1.S>m2.A', 'e-R>m2.C', 'm2.S>reg.D', 'e-A>o1.A', 'e-S>o1.B', 'o1>o2.A', 'e-R>o2.B', 'o2>reg.C', 'reg.Q>s-CP']),
+  // l'accumulateur, et une bascule qui garde la retenue de l'UAL quand ACC calcule (E ET NON P)
+  acu2: () => monter('acu2', { reg: ['boite', 'REGISTRE-8'], u: ['boite', 'UAL'], m: ['boite', 'AIGUILLEUR-8'], z: ['boite', 'ZÉRO'], np: 'non', ch: 'et', mr: ['boite', 'AIGUILLEUR'], br: ['boite', 'BASCULE-D'] },
+    ['reg.Q>u.A', 'e-N>u.B', 'e-OP>u.OP', 'u.S>m.A', 'e-N>m.B', 'e-P>m.C', 'm.S>reg.D', 'e-E>reg.C', 'reg.Q>s-ACC', 'reg.Q>z.A', 'z.Z>s-Z',
+      'e-P>np.A', 'e-E>ch.A', 'np>ch.B', 'br.Q>mr.A', 'u.Rs>mr.B', 'ch>mr.C', 'mr.S>br.D', 'br.Q>s-Rs']),
+  // le pointeur de pile : HAUT dans un registre ; +1 (Re = 1) ; −1 (ajouter 255) qui est aussi LIBRE
+  pile: () => monter('pile', { reg: ['boite', 'REGISTRE-8'], plus: ['boite', 'ADD-8'], moins: ['boite', 'ADD-8'], un: 'non', g: ['regrouper', 8], m1: ['boite', 'AIGUILLEUR-8'], m2: ['boite', 'AIGUILLEUR-8'], o1: 'ou', o2: 'ou' },
+    ['reg.Q>plus.A', 'un>plus.Re', 'reg.Q>moins.A', ...k8.map((i) => `un>g.${i}`), 'g>moins.B', 'moins.S>m1.A', 'plus.S>m1.B', 'e-M>m1.C', 'm1.S>m2.A', 'e-R>m2.C', 'm2.S>reg.D',
+      'e-M>o1.A', 'e-D>o1.B', 'o1>o2.A', 'e-R>o2.B', 'o2>reg.C', 'reg.Q>s-HAUT', 'moins.S>s-LIBRE']),
+  // l'adresse : RA (+ X si AX) ; la pile (HAUT si AH, sinon LIBRE) si AP ; CP si AF
+  adresse: () => monter('adresse', { rob: ['boite', 'ROBINET-8'], add: ['boite', 'ADD-8'], mp: ['boite', 'AIGUILLEUR-8'], m1: ['boite', 'AIGUILLEUR-8'], m2: ['boite', 'AIGUILLEUR-8'] },
+    ['e-X>rob.D', 'e-AX>rob.P', 'e-RA>add.A', 'rob.S>add.B', 'e-LIBRE>mp.A', 'e-HAUT>mp.B', 'e-AH>mp.C', 'add.S>m1.A', 'mp.S>m1.B', 'e-AP>m1.C', 'm1.S>m2.A', 'e-CP>m2.B', 'e-AF>m2.C', 'm2.S>s-AD']),
+  // le grand bus : trois petits BUS, réunis dans un quatrième ; CONFLIT = l'un des quatre conflits
+  'grand-bus': () => monter('grand-bus', { g1: ['boite', 'BUS'], g2: ['boite', 'BUS'], g3: ['boite', 'BUS'], g: ['boite', 'BUS'], a1: 'ou', a2: 'ou', b1: 'ou', b2: 'ou', c1: 'ou', k1: 'ou', k2: 'ou', k3: 'ou' },
+    ['e-A>g1.A', 'e-PA>g1.PA', 'e-B>g1.B', 'e-PB>g1.PB', 'e-C>g1.C', 'e-PC>g1.PC', 'e-D>g2.A', 'e-PD>g2.PA', 'e-E>g2.B', 'e-PE>g2.PB', 'e-F>g2.C', 'e-PF>g2.PC',
+      'e-G>g3.A', 'e-PG>g3.PA', 'e-H>g3.B', 'e-PH>g3.PB', 'e-PA>a1.A', 'e-PB>a1.B', 'a1>a2.A', 'e-PC>a2.B', 'e-PD>b1.A', 'e-PE>b1.B', 'b1>b2.A', 'e-PF>b2.B', 'e-PG>c1.A', 'e-PH>c1.B',
+      'g1.BUS>g.A', 'a2>g.PA', 'g2.BUS>g.B', 'b2>g.PB', 'g3.BUS>g.C', 'c1>g.PC', 'g.BUS>s-BUS',
+      'g1.CONFLIT>k1.A', 'g2.CONFLIT>k1.B', 'k1>k2.A', 'g3.CONFLIT>k2.B', 'k2>k3.A', 'g.CONFLIT>k3.B', 'k3>s-CONFLIT']),
+  // le décodeur v2 : une grille 4 × 4 pour les 4 petits fils (16 ET), puis « ET les grands fils » (16 et 32 ; 64 et 128 éteints)
+  decodeur2: () => {
+    const pieces = { sc: ['separer', 8], lo: ['boite', 'DÉCODEUR'], mi: ['boite', 'DÉCODEUR'], hi: ['boite', 'DÉCODEUR'], nz: 'nonou', h0: 'et', h1: 'et' };
+    const fils = ['e-CODE>sc.A', 'sc.1>lo.X', 'sc.0>lo.Y', 'sc.3>mi.X', 'sc.2>mi.Y', 'sc.5>hi.X', 'sc.4>hi.Y', 'sc.6>nz.A', 'sc.7>nz.B', 'hi.S0>h0.A', 'nz>h0.B', 'hi.S1>h1.A', 'nz>h1.B'];
+    for (let k = 0; k < 16; k++) { pieces[`q${k}`] = 'et'; fils.push(`lo.S${k & 3}>q${k}.A`, `mi.S${k >> 2}>q${k}.B`); }
+    LIGNES2.forEach((nm, k) => { pieces[`g${k}`] = 'et'; fils.push(`q${k & 15}>g${k}.A`, `h${k >> 4}>g${k}.B`, `g${k}>s-${nm}`); });
+    return monter('decodeur2', pieces, fils);
+  },
+  uc2: () => ucV2(),
+  processeur2: () => monter('processeur2', { seq: ['boite', 'SÉQUENCEUR'], uc: ['boite', 'UC-2'], cp: ['boite', 'CP-8'], ram: ['boite', 'RAM-256'], bus: ['boite', 'BUS-8'], adr: ['boite', 'ADRESSE'],
+    ri: ['boite', 'REGISTRE-8'], ra: ['boite', 'REGISTRE-8'], x: ['boite', 'REGISTRE-8'], acu: ['boite', 'ACU-2'], pile: ['boite', 'PILE'], ecr: ['boite', 'REGISTRE-8'], mcp: ['boite', 'AIGUILLEUR-8'],
+    de: ['boite', 'DÉ'], lab: ['boite', 'LABYRINTHE-2'] }, FILS_PROCESSEUR2),
 };
 export const SOLUTIONS = S;
+
+/** Les fils du processeur v2 : tout autour du grand bus */
+export const FILS_PROCESSEUR2 = ['e-R>seq.R', 'e-R>cp.R', 'e-R>pile.R', 'uc.STOP>seq.STOP', 'seq.T0>uc.T0', 'seq.T1>uc.T1', 'seq.T2>uc.T2', 'seq.ARRÊT>s-ARRÊT',
+  'ri.Q>uc.CODE', 'acu.Z>uc.Z', 'acu.Rs>uc.Rs',
+  'cp.CP>adr.CP', 'ra.Q>adr.RA', 'x.Q>adr.X', 'pile.HAUT>adr.HAUT', 'pile.LIBRE>adr.LIBRE', 'uc.AF>adr.AF', 'uc.AX>adr.AX', 'uc.AP>adr.AP', 'uc.AH>adr.AH', 'adr.AD>ram.AD',
+  'ra.Q>mcp.A', 'bus.BUS>mcp.B', 'uc.SB>mcp.C', 'mcp.S>cp.N', 'uc.AV>cp.A', 'uc.SA>cp.S',
+  'ram.S>bus.A', 'uc.PR>bus.PA', 'acu.ACC>bus.B', 'uc.PA>bus.PB', 'ra.Q>bus.C', 'uc.PV>bus.PC', 'x.Q>bus.D', 'uc.PX>bus.PD', 'cp.CP>bus.E', 'uc.PC>bus.PE',
+  'lab.S>bus.F', 'uc.PL>bus.PF', 'de.S>bus.G', 'uc.PD>bus.PG',
+  'bus.BUS>ri.D', 'uc.EI>ri.C', 'bus.BUS>ra.D', 'uc.EV>ra.C', 'bus.BUS>x.D', 'uc.EX>x.C',
+  'bus.BUS>acu.N', 'uc.OP>acu.OP', 'uc.P>acu.P', 'uc.EA>acu.E', 'bus.BUS>ram.D', 'uc.ER>ram.E', 'bus.BUS>ecr.D', 'uc.EE>ecr.C', 'ecr.Q>s-ÉCRAN', 'uc.EE>s-AFF',
+  'uc.SM>pile.M', 'uc.SD>pile.D', 'x.Q>lab.C', 'acu.ACC>lab.A', 'uc.LQ>lab.Q', 'uc.LC>lab.CA', 'uc.LM>lab.MQ', 'ra.Q>de.N', 'uc.DT>de.T'];
+
+/**
+ * L'unité de contrôle v2 : chaque signal de T2 = T2 ET (le OU de quelques lignes du DÉCODEUR-2), comme l'UC d'avant.
+ * (Écrite par un petit programme : des portes OU en chaîne, une porte ET avec T2.)
+ */
+function ucV2() {
+  const pieces = { dc: ['boite', 'DÉCODEUR-2'], rq: ['regrouper', 2], ro: ['regrouper', 2] };
+  const fils = ['e-CODE>dc.CODE'];
+  let n = 0;
+  const porte = (t, a, b) => { const g = `g${n++}`; pieces[g] = t; fils.push(`${a}>${g}.A`, `${b}>${g}.B`); return g; };
+  const ou = (srcs) => srcs.reduce((a, b) => porte('ou', a, b));
+  const d = (...noms) => noms.map((x) => `dc.${x}`);
+  const t2 = (...noms) => porte('et', 'e-T2', ou(d(...noms)));
+  const af = porte('ou', 'e-T0', 'e-T1');
+  const pr2 = t2('CHARGER', 'ADD', 'SOUS', 'CHX', 'DEP', 'RETOUR');
+  const prend = ou(d('CHARGER', 'CHN', 'CHX', 'DEX', 'HASARD', 'DEP', 'VOISIN', 'MUR', 'MARQUE'));
+  const sous = ou(d('SOUS', 'SOUSN'));
+  const ah = t2('DEP', 'RETOUR'), pd = t2('HASARD');
+  const sa = porte('et', 'e-T2', ou([...d('SAUT', 'APPEL', 'RETOUR'), porte('et', 'dc.SAUTZ', 'e-Z'), porte('et', 'dc.SAUTR', 'e-Rs')]));
+  fils.push(`${sous}>ro.0`, 'dc.MUR>rq.0', 'dc.MARQUE>rq.1');
+  const sig = {
+    AF: af, AX: t2('CHX', 'RGX'), AP: t2('EMP', 'DEP', 'APPEL', 'RETOUR'), AH: ah, PR: porte('ou', af, pr2), PA: t2('RANGER', 'AFF', 'RGX', 'VERSX', 'EMP'),
+    PV: t2('CHN', 'ADDN', 'SOUSN'), PX: t2('DEX'), PC: t2('APPEL'), PL: t2('VOISIN', 'MUR', 'MARQUE'), PD: pd, EI: 'e-T0', EV: 'e-T1', AV: af, SA: sa, SB: t2('RETOUR'),
+    EA: porte('et', 'e-T2', ou([prend, ...d('ADD', 'SOUS', 'ADDN', 'SOUSN')])), P: prend, OP: 'ro', ER: t2('RANGER', 'RGX', 'EMP', 'APPEL'), EE: t2('AFF'), EX: t2('VERSX'),
+    SM: ah, SD: t2('EMP', 'APPEL'), LQ: 'rq', LC: t2('CASSER'), LM: t2('MARQUER'), DT: pd, STOP: t2('STOP'),
+  };
+  for (const [nm, src] of Object.entries(sig)) fils.push(`${src}>s-${nm}`);
+  return monter('uc2', pieces, fils);
+}
+
+/**
+ * Les deux périphériques d'usine du processeur v2 (choix C-L69, C-L70) : des boîtes scellées dont l'intérieur est un petit
+ * modèle (logique/peripheriques2.js), comme le LABYRINTHE de l'étape A.
+ *   DÉ : N (8 fils), T → S (8 fils)        LABYRINTHE-2 : C (8), A (8), Q (2), CA, MQ → S (8)
+ */
+function boitePeripherique(nom, entrees, modele, icone) {
+  const pieces = entrees.map(([n, largeur], k) => ({ id: `e-${n}`, type: 'interrupteur', nom: n, largeur, x: 20, y: 40 + k * 90, fixe: true }));
+  pieces.push({ id: 's-S', type: 'lampe', nom: 'S', largeur: 8, x: 300, y: 40, fixe: true });
+  return definirBoite(nom, { pieces, fils: [] }, { icone, scellee: true, peripherique: true, etage: 'souris2', modele });
+}
+export const boiteDe = () => boitePeripherique('DÉ', [['N', 8], ['T', 1]], { type: 'de' }, '🎲');
+export const boiteLabyrinthe2 = () => boitePeripherique('LABYRINTHE-2', [['C', 8], ['A', 8], ['Q', 2], ['CA', 1], ['MQ', 1]], { type: 'labyrinthe2' }, '🧭');
 /** Les fils du processeur (le labyrinthe les reprend tous) */
 const FILS_PROCESSEUR = ['e-R>seq.R', 'e-R>cp.R', 'uc.STOP>seq.STOP', 'seq.T0>uc.T0', 'seq.T2>uc.T2', 'seq.ARRÊT>s-ARRÊT', 'ri.CODE>uc.CODE', 'acu.Z>uc.Z',
   'cp.CP>ad.B', 'ri.ADR>ad.A', 'seq.T0>ad.C', 'ad.S>ram.AD', 'ri.ADR>cp.N', 'uc.AV>cp.A', 'uc.SA>cp.S',
@@ -157,7 +243,7 @@ const FILS_PROCESSEUR = ['e-R>seq.R', 'e-R>cp.R', 'uc.STOP>seq.STOP', 'seq.T0>uc
 export function boiteLabyrinthe() {
   const pieces = [['AV', 1], ['TG', 1], ['TD', 1], ['Q', 4]].map(([nom, largeur], k) => ({ id: `e-${nom}`, type: 'interrupteur', nom, largeur, x: 20, y: 40 + k * 90, fixe: true }));
   pieces.push({ id: 's-S', type: 'lampe', nom: 'S', largeur: 8, x: 300, y: 40, fixe: true });
-  return definirBoite('LABYRINTHE', { pieces, fils: [] }, { icone: '🐭', scellee: true, peripherique: true, modele: { type: 'labyrinthe' } });
+  return definirBoite('LABYRINTHE', { pieces, fils: [] }, { icone: '🐭', scellee: true, peripherique: true, etage: 'souris', modele: { type: 'labyrinthe' } });
 }
 
 /**

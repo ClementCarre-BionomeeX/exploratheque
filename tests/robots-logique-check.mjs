@@ -26,6 +26,16 @@
 //      tic par tic à la référence (souris comprise), porte par porte ET en boîtes rapides ; les blocs de la souris ;
 //      chaque défi de la souris (solution de référence jugée, et rejouée sur le processeur en portes) ; la main droite
 //      sur des centaines de labyrinthes parfaits ; ce qui ne tient pas dans 16 cases ; le juge refuse les faux.
+//  12. le processeur labyrinthe v2 (étape B) : format sur deux octets, les périphériques (dé, labyrinthe-2), les
+//      niveaux (CP-8, ACU-2, PILE, ADRESSE, BUS-8, DÉCODEUR-2, UC-2 : toutes les lignes), le PROCESSEUR-2 monté de boîtes
+//      comparé tic par tic à l'ordinateur de référence (emulateur2.js) pour CHACUN des 256 codes (avec ACC, X, la
+//      retenue, la pile, le labyrinthe et le dé au hasard) et des programmes au hasard, en boîtes rapides ET porte par
+//      porte ; la pile, APPELER / RETOUR ; le juge refuse les montages faux ; la vitesse (instructions par seconde).
+//  13. fabriquer des labyrinthes sur le processeur v2 (étape C) : le petit compilateur (blocs → instructions, chaque
+//      bloc ↔ ses instructions, sous-programmes, erreurs gentilles), chaque défi : la solution de référence
+//      (tests/robots-programmes-generateur.mjs) donne des labyrinthes PARFAITS sur 200 graines du dé (Trémaux : le
+//      bon chemin dans 200 labyrinthes), et tourne pareil sur le PROCESSEUR-2 monté de boîtes ; des programmes faux
+//      sont refusés ; le compteur d'instructions.
 // usage : node tests/robots-logique-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -35,9 +45,10 @@ const imp = (f) => import(pathToFileURL(path.join(RACINE, f)));
 const M = await imp('rayons/robots/logique/moteur.js');
 const { NIVEAUX, niveau, casDe, suiteAcu, ualAttendu, combinaisons, busAttendu, suiteMemoire, cycles } = await imp('rayons/robots/logique/niveaux.js');
 const I = await imp('rayons/robots/logique/instructions.js');
-const { SOLUTIONS, monter, boiteLabyrinthe } = await imp('rayons/robots/logique/solutions.js');
+const { SOLUTIONS, monter, boiteLabyrinthe, boiteDe: boiteDe2, boiteLabyrinthe2 } = await imp('rayons/robots/logique/solutions.js');
 const { verifierNiveau } = await imp('rayons/robots/logique/verifier.js');
 const B = await imp('rayons/robots/logique/bibliotheque.js');
+const { murs2 } = await imp('rayons/robots/logique/peripheriques2.js');
 
 let n = 0; const erreurs = [];
 /** La boîte d'un niveau (avec son modèle de mémoire rapide s'il en a un, comme quand l'enfant le réussit) */
@@ -106,7 +117,7 @@ egal('entrée sans fil = 0 (NON sans fil donne 1)', M.tableVerite({ pieces: [{ i
 
 // ---------- 3. Tout l'arbre, niveau après niveau ----------
 for (const rapide of [false, true]) {
-  const bib = { LABYRINTHE: boiteLabyrinthe() };
+  const bib = { LABYRINTHE: boiteLabyrinthe(), 'DÉ': boiteDe2(), 'LABYRINTHE-2': boiteLabyrinthe2() };
   for (const nv of NIVEAUX) {
     if (nv.bientot || nv.transistors) continue;
     vrai(`niveau ${nv.id} : a un montage de référence`, !!SOLUTIONS[nv.id]);
@@ -165,7 +176,8 @@ for (const rapide of [false, true]) {
   vrai('mode libre : boîtes d\'usine scellées', Object.values(libre.boites).every((d) => d.scellee) && libre.boites['COMPTEUR']);
   vrai('mode libre : le compteur d\'usine compte', M.derouler(libre.boites.COMPTEUR.schema, libre.boites, [{ H: 0 }, { H: 1 }, { H: 0 }, { H: 1 }], { rapide: true }).map((x) => x.sorties.N).every((x, k, t) => k < 3 || x === (t[1] + 1) % 16));
   const taille = JSON.stringify(libre.boites).length;
-  vrai(`toutes les boîtes d'usine tiennent en quelques Ko (${(taille / 1024).toFixed(1)} Ko)`, taille < 80000);
+  // (le processeur v2 en ajoute environ 30 Ko : son UC-2 et son décodeur ont beaucoup de portes ; choix C-L72)
+  vrai(`toutes les boîtes d'usine tiennent en quelques dizaines de Ko (${(taille / 1024).toFixed(1)} Ko)`, taille < 150000);
 }
 
 // ---------- 6. La vitesse ----------
@@ -859,6 +871,237 @@ for (const rapide of [false, true]) {
     const { reserveDe } = await imp('rayons/robots/logique/jeu.js').catch(() => ({}));
     if (reserveDe) vrai('réserve : le LABYRINTHE seulement à l\'étage souris', reserveDe(e, niveau('processeur-souris')).includes('boite:LABYRINTHE') && !reserveDe(e, niveau('processeur')).includes('boite:LABYRINTHE'));
   }
+}
+
+// ---------- 12. Le processeur labyrinthe v2 (étape B) ----------
+{
+  const I2 = await imp('rayons/robots/logique/instructions2.js');
+  const E2 = await imp('rayons/robots/logique/emulateur2.js');
+  const P2 = await imp('rayons/robots/logique/peripheriques2.js');
+  const O2 = await imp('rayons/robots/logique/ordinateur2.js');
+  const S5 = await imp('rayons/robots/logique/souris.js');
+  const L5 = await imp('rayons/robots/logique/labyrinthe5.js');
+  const { hasard } = await imp('rayons/robots/logique/niveaux.js');
+  const bib = { LABYRINTHE: boiteLabyrinthe(), 'DÉ': boiteDe2(), 'LABYRINTHE-2': boiteLabyrinthe2() };
+  for (const nv of NIVEAUX) if (!nv.transistors && nv.donne.boite) bib[nv.donne.boite] = boiteDe(nv, SOLUTIONS[nv.id]());
+
+  // le format
+  egal('v2 : 26 instructions, codes 0 à 25 dans l\'ordre', I2.INSTRUCTIONS2.map((x, k) => x.code === k).every(Boolean) && I2.NB_INSTRUCTIONS2, 26);
+  egal('v2 : les 8 instructions d\'avant gardent leur code', I2.INSTRUCTIONS2.slice(0, 8).map((x) => x.nom), I.INSTRUCTIONS.map((x) => x.nom));
+  egal('v2 : noms courts', [I2.nom2(1, 14), I2.nom2(12, 200), I2.nom2(8, 3), I2.nom2(16, 3), I2.nom2(23), I2.nom2(99)], ['CHARGER 14', 'CHARGER 200 +X', 'CHARGER LE NOMBRE 3', 'HASARD 3', 'CASSER', '(code libre 99)']);
+  egal('v2 : une instruction = deux octets', I2.assembler2([['CHARGER', 200], ['AFFICHER'], ['STOP']]).slice(0, 6), [1, 200, 7, 0, 0, 0]);
+  vrai('v2 : le processeur d\'avant ne change pas (16 cases, un octet)', I.INSTRUCTIONS.length === 8 && I.decoder(0x80).instr === null);
+
+  // le dé
+  { const a = P2.creerDe(5), b = P2.creerDe(5), t = [], u = [];
+    for (let k = 0; k < 50; k++) { t.push(P2.valeurDe(a, 5)); P2.tirer(a); u.push(P2.valeurDe(b, 5)); P2.tirer(b); }
+    egal('dé : même graine, mêmes tirages', t, u);
+    vrai('dé : de 0 à n', t.every((x) => x >= 0 && x <= 5));
+    const c = new Array(4).fill(0); const d = P2.creerDe(9); for (let k = 0; k < 40000; k++) { c[P2.valeurDe(d, 3)]++; P2.tirer(d); }
+    vrai(`dé : à peu près équitable (${c.join(', ')})`, c.every((x) => Math.abs(x - 10000) < 400));
+    vrai('dé : une autre graine, d\'autres tirages', JSON.stringify(t) !== JSON.stringify((() => { const e = P2.creerDe(6); return Array.from({ length: 50 }, () => { const v = P2.valeurDe(e, 5); P2.tirer(e); return v; }); })()));
+  }
+  // le labyrinthe-2
+  { const l = P2.creerLab2();
+    egal('labyrinthe-2 : voisins de A1 (nord, est, sud, ouest)', [0, 1, 2, 3].map((d) => P2.reponse2(l, 0, d, 0)), [255, 1, 5, 255]);
+    egal('labyrinthe-2 : voisins de C3', [0, 1, 2, 3].map((d) => P2.reponse2(l, 12, d, 0)), [7, 13, 17, 11]);
+    egal('labyrinthe-2 : tout fermé au départ (le bord compte comme un mur)', [0, 1, 2, 3].map((d) => P2.reponse2(l, 12, d, 1)), [1, 1, 1, 1]);
+    P2.agir2(l, { c: 12, a: 1, CA: 1 }); P2.agir2(l, { c: 0, a: 0, CA: 1 }); P2.agir2(l, { c: 4, a: 1, CA: 1 });
+    egal('labyrinthe-2 : casser C3 → est ouvre les deux côtés ; au bord, rien', [P2.reponse2(l, 12, 1, 1), P2.reponse2(l, 13, 3, 1), l.casses, P2.murs2(l)], [0, 0, 1, [[12, 13]]]);
+    P2.agir2(l, { c: 7, a: 99, MQ: 1 });
+    egal('labyrinthe-2 : une marque par case', [P2.reponse2(l, 7, 0, 2), P2.reponse2(l, 8, 0, 2), P2.reponse2(l, 30, 0, 2), P2.reponse2(l, 30, 0, 0)], [99, 0, 0, 255]);
+    const p = L5.FIXES.couloir(); const l2 = P2.creerLab2(p); P2.agir2(l2, { c: 0, a: 2, CA: 1 });
+    vrai('labyrinthe-2 : casser ne touche pas le plan d\'origine', p.ouverts[0] === 0 && l2.plan.ouverts[0] === 4);
+  }
+  // les programmes de référence
+  const aff = (id) => { const p = E2.programme2(id); return E2.executer2(p.octets, 3000, E2.optionsDe2(p)).affiches; };
+  egal('v2 référence : les 8 d\'avant sur 256 cases', aff('v2-base'), [42, 3, 2, 1]);
+  egal('v2 référence : nombres et retenue', aff('v2-nombres'), [44, 252, 252]);
+  egal('v2 référence : le registre X (somme d\'une liste, case 220 + X)', aff('v2-x'), [150, 9, 3]);
+  egal('v2 référence : la pile et les sous-programmes', aff('v2-pile'), [3, 2, 1, 7, 7]);
+  egal('v2 référence : le labyrinthe', aff('v2-labyrinthe'), [7, 0, 1, 255, 0, 0, 42]);
+  egal('v2 référence : code libre et grand saut', aff('v2-libres'), [9]);
+  vrai('v2 référence : chaque instruction prend 3 tics', E2.executer2(E2.programme2('v2-base').octets).tics % 3 === 0);
+  { const o = E2.executer2(E2.programme2('v2-pile').octets);
+    vrai('v2 référence : la pile est rangée tout en haut (cases 253 à 255 ; l\'adresse de retour 28 dans la case 255) et revient vide', o.sp === 0 && o.mem[255] === 28 && o.mem[254] === 2 && o.mem[253] === 3); }
+  { // les signaux : T0 et T1 cherchent (pour tous les codes), un code libre ne fait rien pendant T2
+    let ok = true;
+    for (let c = 0; c < 256; c++) for (const z of [0, 1]) for (const r of [0, 1]) {
+      const t0 = E2.signauxDe2(c, z, r, 1, 0, 0), t1 = E2.signauxDe2(c, z, r, 0, 1, 0);
+      const vrais = (s) => Object.entries(s).filter(([k, v]) => v && k !== 'P' && k !== 'OP' && k !== 'LQ').map(([k]) => k).sort().join();
+      if (vrais(t0) !== 'AF,AV,EI,PR' || vrais(t1) !== 'AF,AV,EV,PR') ok = false;
+      if (c >= 26 && vrais(E2.signauxDe2(c, z, r, 0, 0, 1))) ok = false;
+    }
+    vrai('signaux v2 : T0 = chercher le code, T1 = chercher le 2e octet ; codes 26 à 255 : rien en T2', ok);
+    vrai('signaux v2 : SAUTER SI RETENUE ne saute que si Rs', E2.signauxDe2(11, 0, 1, 0, 0, 1).SA === 1 && E2.signauxDe2(11, 1, 0, 0, 0, 1).SA === 0);
+  }
+
+  // les niveaux combinatoires : TOUTES les lignes (ou beaucoup) avec l'évaluateur de la boîte de référence
+  const toutes = (id, cas, f) => {
+    const ev = M.evaluateur(bib[niveau(id).donne.boite], bib);
+    let faux = null;
+    for (const e of cas) { const a = f(e), o = ev(e); if (Object.entries(a).some(([k, v]) => o[k] !== v)) { faux = { e, a, o }; break; } }
+    vrai(`${id} : ${cas.length} lignes justes${faux ? ` (faux : ${JSON.stringify(faux)})` : ''}`, !faux);
+  };
+  toutes('decodeur2', Array.from({ length: 256 }, (_, k) => ({ CODE: k })), E2.decodeur2Attendu);
+  { const cas = []; for (let c = 0; c < 256; c++) for (let b = 0; b < 32; b++) cas.push({ CODE: c, Z: b & 1, Rs: (b >> 1) & 1, T0: (b >> 2) & 1, T1: (b >> 3) & 1, T2: (b >> 4) & 1 });
+    toutes('uc2', cas, E2.ucAttendu2); }
+  { const h = hasard(77); const cas = []; for (let k = 0; k < 20000; k++) cas.push({ CP: Math.floor(h() * 256), RA: Math.floor(h() * 256), X: Math.floor(h() * 256), HAUT: Math.floor(h() * 256), LIBRE: Math.floor(h() * 256), AF: +(h() < 0.3), AX: +(h() < 0.5), AP: +(h() < 0.4), AH: +(h() < 0.5) });
+    toutes('adresse', cas, E2.adresseAttendue); }
+  { const h = hasard(78); const cas = []; for (let k = 0; k < 20000; k++) { const e = {}; for (const x of E2.PLACES8) { e[x] = Math.floor(h() * 256); e[`P${x}`] = +(h() < 0.2); } cas.push(e); }
+    toutes('grand-bus', cas, E2.bus8Attendu); }
+
+  // le PROCESSEUR-2 monté de boîtes contre la référence, tic par tic
+  const etatRef = (r) => [r.cp, r.ri, r.ra, r.x, r.acc, r.rs, r.sp, r.phase, r.ecran, r.mem.join(), r.affiches.join(), r.lab.plan.ouverts.join(), Array.from(r.lab.marques).join(), r.de.x].join('|');
+  const etatMontage = (o) => { const e = o.etat(); return [e.cp, e.ri, e.ra, e.x, e.acc, e.rs, e.sp, e.phase, e.ecran, e.mem.join(), o.affiches.join(), o.lab.plan.ouverts.join(), Array.from(o.lab.marques).join(), o.de.x].join('|'); };
+  function comparer2(ordi, octets, tics, opt) {
+    ordi.charger(octets, opt);
+    const e0 = ordi.etat();
+    const r = E2.creerReference2(octets, opt);
+    Object.assign(r, { ri: e0.ri, ra: e0.ra, x: e0.x, acc: e0.acc, rs: e0.rs, ecran: e0.ecran }); // ce que R ne remet pas à zéro
+    if (etatMontage(ordi) !== etatRef(r)) return `au départ : ${etatMontage(ordi).slice(0, 60)} / ${etatRef(r).slice(0, 60)}`;
+    for (let k = 0; k < tics; k++) {
+      ordi.tic(); E2.tic2(r);
+      const a = etatMontage(ordi), b = etatRef(r);
+      if (a !== b) { const i = a.split('|').findIndex((x, j) => x !== b.split('|')[j]); return `après ${k + 1} tic(s), champ ${['cp', 'ri', 'ra', 'x', 'acc', 'rs', 'sp', 'phase', 'écran', 'mem', 'affichés', 'murs', 'marques', 'dé'][i]} : ${a.split('|')[i].slice(0, 40)} au lieu de ${b.split('|')[i].slice(0, 40)}`; }
+    }
+    return null;
+  }
+  for (const [rapide, parCode, nProg] of [[true, 3, 150], [false, 1, 12]]) {
+    const ordi = O2.creerOrdinateur2(bib['PROCESSEUR-2'].schema, bib, { rapide });
+    const h = hasard(rapide ? 51 : 53);
+    const fautes = [];
+    let essais = 0;
+    // chacun des 256 codes, avec X, ACC et la retenue au hasard, un 2e octet au hasard, une mémoire au hasard, un labyrinthe
+    for (let c = 0; c < 256; c++) for (let k = 0; k < parCode; k++) {
+      const m = Array.from({ length: 256 }, () => Math.floor(h() * 256));
+      const xv = h() < 0.7 ? Math.floor(h() * 25) : Math.floor(h() * 256), p = Math.floor(h() * 256), q = Math.floor(h() * 256);
+      const av = c >= 21 && c <= 24 && h() < 0.7 ? Math.floor(h() * 4) : null;
+      const debut = [8, xv, 14, 0, 8, p, 9, q, ...(av === null ? [] : [8, av]), c, c === 16 ? Math.floor(h() * 8) : Math.floor(h() * 256)];
+      debut.forEach((v, i) => { m[i] = v; });
+      const opt = { plan: E2.planEssai2(Math.floor(h() * 1000) + 1), graine: Math.floor(h() * 1000) + 1 };
+      const f = comparer2(ordi, m, 3 * (debut.length / 2) + 9, opt); essais++;
+      if (f) fautes.push(`code ${c} (${I2.nom2(c)}) : ${f}`);
+    }
+    for (let k = 0; k < nProg; k++) {
+      const m = E2.programmeAuHasard2(1000 + k + (rapide ? 0 : 500));
+      const f = comparer2(ordi, m, rapide ? 240 : 120, { plan: E2.planEssai2(k + 1), graine: k + 1 }); essais++;
+      if (f) fautes.push(`programme au hasard ${k} : ${f}`);
+    }
+    vrai(`processeur v2 (${rapide ? 'boîtes rapides' : 'porte par porte'}) : tic par tic comme la référence, ${essais} essais (${fautes.slice(0, 2).join(' ; ')})`, !fautes.length);
+    egal(`processeur v2 (${rapide ? 'rapide' : 'portes'}) : aucun instant instable`, ordi.instables, 0);
+  }
+  { // l'API
+    const ordi = O2.creerOrdinateur2(bib['PROCESSEUR-2'].schema, bib);
+    egal('v2 API : les rôles sont reconnus (les 4 registres par leur signal)', Object.keys(ordi.roles).sort(), ['acu', 'adr', 'bus', 'cp', 'de', 'ecran', 'lab', 'pile', 'ra', 'ram', 'ri', 'seq', 'uc', 'x']);
+    ordi.charger(E2.programme2('v2-pile').octets).executer();
+    egal('v2 API : la pile sur le processeur de boîtes', [ordi.affiches, ordi.arrete], [[3, 2, 1, 7, 7], true]);
+    ordi.charger(E2.programme2('v2-x').octets); ordi.tic(); ordi.tic();
+    const e = ordi.etat();
+    vrai('v2 API : après deux tics, RI = 8 (CHARGER LE NOMBRE), RA = 0, CP = 2, on est au temps « exécuter »', e.ri === 8 && e.ra === 0 && e.cp === 2 && e.phase === 2);
+  }
+
+  // le juge refuse les montages faux (sans donner le montage)
+  const refus = (id, sch, motif) => { const r = verifierNiveau(niveau(id), sch, bib); vrai(`juge v2 (${id}) : ${motif} est refusé (${r.phrase.slice(0, 120)})`, !r.ok); return r; };
+  const sans = (id, garder) => { const s = SOLUTIONS[id](); s.fils = s.fils.filter(garder); return s; };
+  const rs = [
+    refus('cp8', sans('cp8', (f) => f.de[0] !== 'un'), 'un CP-8 qui n\'avance pas'),
+    refus('acu2', sans('acu2', (f) => f.de[0] !== 'np'), 'une retenue prise même quand ACC prend N tel quel'),
+    refus('pile', sans('pile', (f) => !(f.de[0] === 'e-M' && f.vers[0] === 'm1')), 'une pile qui descend toujours'),
+    refus('adresse', sans('adresse', (f) => f.de[0] !== 'e-AX'), 'une adresse qui n\'ajoute jamais X'),
+    refus('grand-bus', sans('grand-bus', (f) => !(f.de[0] === 'g' && f.de[1] === 'CONFLIT')), 'un grand bus qui ne voit pas les conflits entre deux petits bus'),
+    refus('decodeur2', sans('decodeur2', (f) => f.de[0] !== 'nz'), 'un décodeur qui oublie les fils 64 et 128'),
+    refus('uc2', sans('uc2', (f) => f.de[0] !== 'e-Rs'), 'une UC-2 où SAUTER SI RETENUE ne regarde pas la retenue'),
+    refus('processeur2', sans('processeur2', (f) => !(f.de[0] === 'uc' && f.de[1] === 'SB')), 'un processeur dont RETOUR saute au mauvais endroit'),
+    refus('processeur2', sans('processeur2', (f) => !(f.de[0] === 'x' && f.vers[0] === 'adr')), 'un processeur sans adressage indexé'),
+    refus('processeur2', sans('processeur2', (f) => !(f.de[0] === 'uc' && f.de[1] === 'LC')), 'un processeur qui ne casse jamais de mur'),
+    refus('processeur2', sans('processeur2', (f) => !(f.de[0] === 'uc' && f.de[1] === 'DT')), 'un processeur dont le dé ne roule jamais'),
+    refus('processeur2', SOLUTIONS.processeur(), 'le processeur d\'avant'),
+  ];
+  vrai('juge v2 : ses phrases ne donnent pas le montage', !rs.some((r) => /AIGUILLEUR|REGISTRE|BASCULE|porte (ET|OU|NON)|ROBINET/.test(r.phrase)));
+  { // la bibliothèque : le DÉ et le LABYRINTHE-2 arrivent avec l'étage v2, et seulement là dans la réserve
+    const e = B.etatVide();
+    vrai('bibliothèque v2 : pas de DÉ tant que l\'étage v2 est fermé', !B.avecPeripheriques(e).boites['DÉ']);
+    B.toutDebloquerDans(e);
+    vrai('bibliothèque v2 : le mode libre apporte le DÉ, le LABYRINTHE-2 (scellés) et PROCESSEUR-2', e.boites['DÉ'].scellee && e.boites['LABYRINTHE-2'].scellee && e.boites['PROCESSEUR-2']);
+    const { reserveDe } = await imp('rayons/robots/logique/jeu.js').catch(() => ({}));
+    if (reserveDe) vrai('réserve v2 : le DÉ seulement à l\'étage v2, le LABYRINTHE (souris) pas à l\'étage v2', reserveDe(e, niveau('processeur2')).includes('boite:DÉ') && !reserveDe(e, niveau('processeur-souris')).includes('boite:DÉ') && !reserveDe(e, niveau('processeur2')).includes('boite:LABYRINTHE'));
+  }
+  // la vitesse
+  for (const [rapide, mini] of [[true, 800], [false, 20]]) {
+    const ordi = O2.creerOrdinateur2(bib['PROCESSEUR-2'].schema, bib, { rapide });
+    const p = E2.programme2('v2-x').octets;
+    let n = 0;
+    const t0 = performance.now();
+    while (performance.now() - t0 < 800) { ordi.charger(p).executer(); n += ordi.instructions; }
+    const parS = Math.round(n / ((performance.now() - t0) / 1000));
+    console.log(`vitesse : le processeur v2 (${rapide ? 'boîtes rapides' : 'porte par porte, sauf la RAM'}, ${ordi.sim.net.portes.length} portes à calculer) : ${parS} instructions par seconde (${parS * 3} tics)`);
+    vrai(`vitesse : processeur v2 (${rapide ? 'rapide' : 'portes'}) au moins ${mini} instructions par seconde (${parS})`, parS >= mini);
+  }
+  { const t0 = performance.now(); let n = 0; while (performance.now() - t0 < 300) { n += E2.executer2(E2.programme2('v2-x').octets).instructions; }
+    console.log(`vitesse : l'ordinateur de référence v2 (JavaScript) : ${Math.round(n / ((performance.now() - t0) / 1000))} instructions par seconde`); }
+}
+
+// ---------- 13. Fabriquer des labyrinthes sur le processeur v2 (étape C) ----------
+{
+  const C = await imp('rayons/robots/logique/compilateur.js');
+  const D = await imp('rayons/robots/logique/defis-generateur.js');
+  const E2 = await imp('rayons/robots/logique/emulateur2.js');
+  const O2 = await imp('rayons/robots/logique/ordinateur2.js');
+  const G = await imp('rayons/robots/logique/blocs-generateur.js');
+  const L5 = await imp('rayons/robots/logique/labyrinthe5.js');
+  const { programme, X } = await imp('rayons/labyrinthes/blocs/ecrire.js');
+  const { SOLUTIONS_GEN, FAUX_GEN } = await import(pathToFileURL(path.join(RACINE, 'tests/robots-programmes-generateur.mjs')));
+  // le compilateur
+  { const r = C.compiler2(programme([X.pourChaque('toutes', [X.marquer(), X.casser('est')])]));
+    const pc = r.parBloc.b2 || [];
+    egal('compilateur : « pour chaque case » devient 10 instructions (compteur, X ← K, K + 1, K = 25 ?, sauts)', pc.length, 10);
+    egal('compilateur : « casser le mur de l\'est » = CHARGER LE NOMBRE 1, CASSER', (r.parBloc.b4 || []).map((a) => r.lignes.find((l) => l.adresse === a).nom), ['CHARGER LE NOMBRE 1', 'CASSER']);
+    vrai('compilateur : « marquer » appelle un sous-programme écrit une fois (APPELER … RETOUR)', r.routines.includes('marquer') && r.lignes.some((l) => l.nom.startsWith('APPELER')) && r.lignes.some((l) => l.routine === 'marquer' && l.nom === 'RETOUR'));
+    vrai('compilateur : le programme commence par X ← 0 et finit par STOP avant les sous-programmes', r.lignes[0].nom === 'CHARGER LE NOMBRE 0' && r.lignes[1].nom === 'ACC → X' && r.lignes.find((l) => !l.bloc && l.routine).adresse > r.lignes.find((l) => l.nom === 'STOP').adresse);
+    vrai('compilateur : les cases de travail juste après le programme', r.variables[0].adresse === r.taille && r.octets.slice(0, r.taille).some(Boolean));
+    const o = E2.executer2(r.octets);
+    egal('compilateur : les couloirs donnent 20 passages et 25 cases marquées', [murs2(o.lab).length, Array.from(o.lab.marques).filter(Boolean).length, L5.estParfait(o.lab.plan)], [20, 25, false]);
+    const g = C.compiler2(G.versGen(programme([X.pourChaque('toutes', [X.marquer(), X.casser('est')])])));
+    egal('compilateur : les blocs « g_ » donnent les mêmes octets que ceux de l\'atelier des labyrinthes', g.octets, r.octets);
+    const e1 = C.compiler2(programme([X.casserFamilles()])), e2 = C.compiler2(programme([X.pourChaqueEnsemble('toutes', [X.marquer()])])), e3 = C.compiler2({ blocks: { blocks: [] } }), e4 = C.compiler2(programme([X.sortir()]));
+    vrai(`compilateur : erreurs gentilles (${[e1, e2, e3, e4].map((x) => x.erreurs[0] && x.erreurs[0].phrase.slice(0, 50)).join(' | ')})`, [e1, e2, e3, e4].every((x) => !x.ok && x.erreurs.length));
+    const long = C.compiler2(programme(Array.from({ length: 60 }, () => X.aller('voisin'))));
+    vrai('compilateur : un programme trop long pour 256 cases est refusé', !long.ok && /trop long/.test(long.erreurs[0].phrase));
+  }
+  // chaque défi : la solution de référence, sur 200 graines
+  const bibG = { LABYRINTHE: boiteLabyrinthe(), 'DÉ': boiteDe2(), 'LABYRINTHE-2': boiteLabyrinthe2() };
+  for (const nv of NIVEAUX) if (!nv.transistors && nv.donne.boite) bibG[nv.donne.boite] = boiteDe(nv, SOLUTIONS[nv.id]());
+  const ordi = O2.creerOrdinateur2(bibG['PROCESSEUR-2'].schema, bibG);
+  for (const [id, f] of Object.entries(SOLUTIONS_GEN)) {
+    const r = C.compiler2(f());
+    vrai(`défi ${id} : la solution se compile (${r.instructions} instructions, ${r.finDonnees} cases + pile ${r.pile} ≤ 256 ; ${r.erreurs.map((e) => e.phrase).join(' ')})`, r.ok);
+    const j = D.jugerGeneration(id, r.octets, { essais: 200 });
+    vrai(`défi ${id} : 200 graines → ${j.phrase}`, j.ok);
+    const jg = C.compiler2(G.versGen(f()));
+    egal(`défi ${id} : mêmes octets avec les blocs « g_ » de l'atelier`, jg.octets, r.octets);
+    // sur le processeur monté de boîtes : 3 graines, comme la référence (affichages, labyrinthe, nombre d'instructions)
+    let pareil = true;
+    for (const g of [1, 2, 3]) {
+      const plan = D.DEFIS_GEN[id].sorte === 'chercher' ? D.planChercher(g) : null;
+      const ref = E2.executer2(r.octets, D.MAX_INSTRUCTIONS, { plan, graine: g });
+      ordi.charger(r.octets, { plan, graine: g }).executer(D.MAX_INSTRUCTIONS);
+      if (ordi.affiches.join() !== ref.affiches.join() || ordi.lab.plan.ouverts.join() !== ref.lab.plan.ouverts.join() || ordi.instructions !== ref.instructions || !ordi.arrete) pareil = false;
+    }
+    vrai(`défi ${id} : sur le PROCESSEUR-2 monté de boîtes, exactement comme la référence (3 graines)`, pareil);
+  }
+  for (const [id, liste] of Object.entries(FAUX_GEN)) for (const [nom, f] of liste) {
+    const r = C.compiler2(f());
+    const j = r.ok ? D.jugerGeneration(id, r.octets, { essais: 40 }) : { ok: false, phrase: 'ne se compile pas' };
+    vrai(`défi ${id} : refuse un programme ${nom} (${j.phrase.slice(0, 110)})`, !j.ok);
+  }
+  vrai('défis : chacun a 3 indices et un lien vers son livre du rayon Labyrinthes', Object.values(D.DEFIS_GEN).every((d) => d.indices.length >= 3 && d.lien));
+  // le compteur d'instructions : l'arbre binaire travaille le moins, la promenade au hasard varie le plus
+  const m = Object.fromEntries(['arbre-binaire', 'sidewinder', 'backtracker', 'aldous-broder'].map((id) => [id, D.mesurer(C.compiler2(SOLUTIONS_GEN[id]()).octets, 'fabriquer', 30)]));
+  console.log(`compteur d'instructions (30 graines) : ${Object.entries(m).map(([k, v]) => `${k} ${v.moyenne} (${v.min} à ${v.max})`).join(' ; ')}`);
+  vrai('compteur : l\'arbre binaire < le serpentin < le fil d\'Ariane < la promenade au hasard', m['arbre-binaire'].moyenne < m.sidewinder.moyenne && m.sidewinder.moyenne < m.backtracker.moyenne && m.backtracker.moyenne < m['aldous-broder'].moyenne);
+  vrai('compteur : la promenade au hasard varie le plus', m['aldous-broder'].max - m['aldous-broder'].min > m.backtracker.max - m.backtracker.min);
+  vrai('blocs : mêmes couleurs que l\'atelier des labyrinthes', G.BLOCS_GEN.find((b) => b.type === 'g_casser').colour === G.COULEURS.murs && G.BLOCS_GEN.find((b) => b.type === 'g_pour_chaque').colour === G.COULEURS.controle);
 }
 
 console.log(erreurs.length ? erreurs.join('\n') : '');

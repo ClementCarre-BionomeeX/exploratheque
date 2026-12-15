@@ -18,6 +18,7 @@ import { dessinTransistors } from './transistor.js';
 import { symbolePorte } from './dessins.js';
 import { PROGRAMMES, PROGRAMMES_SOURIS, executer as executerReference } from './emulateur.js';
 import { FIXES } from './labyrinthe5.js';
+import { PROGRAMMES2, executer2, optionsDe2 } from './emulateur2.js';
 
 export function reserveDe(etat, nv, { toutesPortes = false } = {}) {
   if (nv.seulement) return nv.seulement.slice();
@@ -27,7 +28,8 @@ export function reserveDe(etat, nv, { toutesPortes = false } = {}) {
   const ici = NIVEAUX.findIndex((x) => x.id === nv.id);
   const apres = new Set(ici < 0 ? [] : NIVEAUX.slice(ici).map((x) => x.id));
   // (un périphérique d'usine, le LABYRINTHE, ne sert qu'à l'étage du processeur labyrinthe)
-  const boites = Object.entries(etat.boites).filter(([nom, d]) => !(nv.donne && nv.donne.boite === nom) && d.niveau !== nv.id && !apres.has(d.niveau) && (!d.peripherique || nv.etage === 'souris'));
+  // (et le DÉ, le LABYRINTHE-2 : seulement à l'étage du processeur v2)
+  const boites = Object.entries(etat.boites).filter(([nom, d]) => !(nv.donne && nv.donne.boite === nom) && d.niveau !== nv.id && !apres.has(d.niveau) && (!d.peripherique || nv.etage === (d.etage || 'souris')));
   for (const [, d] of boites) for (const w of Object.values(d.largeurs || {})) larges.push(w);
   for (const w of [2, 4, 6, 8]) if (larges.includes(w)) r.push(`separer${w}`, `regrouper${w}`);
   for (const [nom] of boites) r.push(`boite:${nom}`);
@@ -64,9 +66,10 @@ export function tableHTML(nv, lignes) {
 /** Les programmes d'essai du processeur : ce qu'ils doivent afficher, et ce qu'a affiché le montage (s'il a été jugé) */
 export function programmesHTML(nv, essais) {
   const liste = (t) => (t.length ? t.join(', ') : 'rien');
-  const lignes = [...PROGRAMMES, ...PROGRAMMES_SOURIS].filter((p) => nv.verif.programmes.includes(p.id)).map((p) => {
+  const ids = nv.verif.programmes || nv.verif.programmes2;
+  const lignes = [...PROGRAMMES, ...PROGRAMMES_SOURIS, ...PROGRAMMES2].filter((p) => ids.includes(p.id)).map((p) => {
     const e = essais && essais.find((x) => x.programme.id === p.id);
-    const ref = executerReference(p.octets, 300, nv.souris ? { souris: FIXES[p.plan || 'couloir']() } : {});
+    const ref = nv.verif.programmes2 ? executer2(p.octets, 3000, optionsDe2(p)) : executerReference(p.octets, 300, nv.souris ? { souris: FIXES[p.plan || 'couloir']() } : {});
     const fait = e ? `<td>${liste(e.obtenu.affiches.slice(0, 8))}${e.obtenu.arret ? ' ⏹️' : ' (pas d\'arrêt)'} ${e.ok ? '✔️' : '✘'}</td>` : essais ? '<td>pas encore essayé</td>' : '';
     return `<tr class="${e ? (e.ok ? 'bon' : 'faux') : ''}"><td><b>${p.titre}</b><br><small>${p.phrase}</small></td><td>${liste(ref.affiches)} ⏹️</td>${fait}</tr>`;
   }).join('');
@@ -105,6 +108,11 @@ export function ouvrirBoite(p, boites) {
   const d = boites[p.boite];
   titre.textContent = `🔍 Dans la boîte ${p.boite}`;
   if (!d) { contenu.append(el('p', {}, 'Cette boîte n\'est plus dans ta bibliothèque.')); return fen; }
+  if (d.peripherique && d.etage === 'souris2') {
+    contenu.append(el('p', { html: d.nom === 'DÉ' ? '🔒 <b>Un périphérique d\'usine : le dé.</b> Ses broches : <b>N</b> (8 fils : le plus grand nombre voulu) et <b>T</b> (tirer, au tic) → <b>S</b> (8 fils) : un nombre au hasard de 0 à N. Dedans, un registre qui mélange ses bits à chaque tirage. Il s\'essaie dans <a href="livre.html?l=robots/processeur-v2">« Le processeur labyrinthe v2 »</a>.'
+      : '🔒 <b>Un périphérique d\'usine : le labyrinthe-2.</b> Une grille de 5 × 5 cases dont on peut casser les murs, et une marque par case. Ses broches : <b>C</b> (la case), <b>A</b> (la direction ou la marque), <b>Q</b> (la question : 0 voisin, 1 mur, 2 marque), <b>CA</b> (casser, au tic), <b>MQ</b> (marquer, au tic) → <b>S</b> (la réponse). Il s\'essaie dans <a href="livre.html?l=robots/processeur-v2">« Le processeur labyrinthe v2 »</a>.' }));
+    return fen;
+  }
   if (d.peripherique) {
     contenu.append(el('p', { html: `🔒 <b>Un périphérique d'usine.</b> Comme l'afficheur 7 segments ou un vrai écran : on l'achète tout fait et on le branche. Dedans, un petit labyrinthe de 5 × 5 cases et une souris. Ses broches : <b>AV</b>, <b>TG</b>, <b>TD</b> (avancer, tourner à gauche, à droite : au tic), <b>Q</b> (la question : 0 devant, 1 à droite, 2 à gauche, 3 le fromage) et <b>S</b> (la réponse, tout de suite : 1 = un mur, 0 = un passage ; pour le fromage, 0 = « j'y suis »). Il s'essaie dans <a href="livre.html?l=robots/souris-processeur">« Ma souris a un processeur »</a>.` }));
     return fen;
@@ -152,7 +160,7 @@ export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, h
     return v;
   }
   if (nv.verif.table) resultat.innerHTML = `<details class="aide-lire"><summary>📋 La table de vérité attendue</summary>${tableHTML(nv, null)}</details>`;
-  if (nv.verif.programmes) resultat.innerHTML = `<details class="aide-lire"><summary>📋 Les programmes d'essai du juge</summary>${programmesHTML(nv, null)}</details>`;
+  if (nv.verif.programmes || nv.verif.programmes2) resultat.innerHTML = `<details class="aide-lire"><summary>📋 Les programmes d'essai du juge</summary>${programmesHTML(nv, null)}</details>`;
   if (nv.verif.suite) {
     chrono = creerChrono(zoneChrono, { signaux: signauxDe(nv), titre: 'Ton chronogramme (chaque tic ⏭️ ou chaque interrupteur ajoute un instant)' });
     chrono.ajouter(instantDe());
@@ -166,7 +174,7 @@ export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, h
     const r = verifierNiveau(nv, plan.schema, etat.boites);
     resultat.replaceChildren();
     if (nv.verif.table) resultat.innerHTML = tableHTML(nv, r.lignes);
-    if (nv.verif.programmes) resultat.innerHTML = programmesHTML(nv, r.essais);
+    if (nv.verif.programmes || nv.verif.programmes2) resultat.innerHTML = programmesHTML(nv, r.essais);
     if (nv.verif.suite && r.instants) {
       const liste = r.instants.map((x, k) => ({ ...nv.verif.suite[k], ...x.sorties }));
       chrono.remplir(liste, etiquettesHorloge(nv.verif.suite));
