@@ -543,7 +543,10 @@ button.bouton-camera { font-size: 1.05em; }
 .base-transistor { stroke: currentColor; stroke-width: 4.5; }
 .fleche-transistor { fill: currentColor; }
 .canal-transistor { stroke: #e8a400; stroke-width: 5; stroke-linecap: round; }
+.canal-transistor.attend { stroke: #9a8a6a; filter: none; } /* passage ouvert, mais rien ne passe : rien en dessous vers le − */
 .resistance-logique { fill: #fff; stroke: currentColor; stroke-width: 2.4; }
+.resistance-logique.petite { stroke-width: 2; }
+.dessin-transistors .patte.fin.passe { stroke-width: 2.4; }
 .commande-logique { cursor: pointer; }
 .fond-commande { fill: #eee8dc; stroke: currentColor; stroke-width: 2; }
 .fond-commande.un { fill: #ffe9a6; }

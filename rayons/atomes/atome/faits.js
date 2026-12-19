@@ -7,6 +7,7 @@
 export const REVISIONS = {
   'wikipedia-en-ammonia.txt': 'https://en.wikipedia.org/w/index.php?oldid=1390652300',
   'wikipedia-en-atmosphere-of-earth.txt': 'https://en.wikipedia.org/w/index.php?oldid=1391890605',
+  'wikipedia-en-atomic-theory.txt': 'https://en.wikipedia.org/w/index.php?oldid=1392065560',
   'wikipedia-en-atomic-nucleus.txt': 'https://en.wikipedia.org/w/index.php?oldid=1391540351',
   'wikipedia-en-atomic-number.txt': 'https://en.wikipedia.org/w/index.php?oldid=1392062113',
   'wikipedia-en-atom.txt': 'https://en.wikipedia.org/w/index.php?oldid=1386107569',
@@ -17,14 +18,20 @@ export const REVISIONS = {
   'wikipedia-en-electron-shell.txt': 'https://en.wikipedia.org/w/index.php?oldid=1390368445',
   'wikipedia-en-electron.txt': 'https://en.wikipedia.org/w/index.php?oldid=1391803657',
   'wikipedia-en-hair.txt': 'https://en.wikipedia.org/w/index.php?oldid=1387689862',
+  'wikipedia-en-james-chadwick.txt': 'https://en.wikipedia.org/w/index.php?oldid=1389439557',
   'wikipedia-en-ion.txt': 'https://en.wikipedia.org/w/index.php?oldid=1383597540',
   'wikipedia-en-isotope.txt': 'https://en.wikipedia.org/w/index.php?oldid=1391540441',
+  'wikipedia-en-list-of-nuclides-extrait.txt': 'https://en.wikipedia.org/w/index.php?oldid=1389725391',
   'wikipedia-en-methane.txt': 'https://en.wikipedia.org/w/index.php?oldid=1390423146',
+  'wikipedia-en-neutron-proton-ratio.txt': 'https://en.wikipedia.org/w/index.php?oldid=1347772492',
   'wikipedia-en-neutron.txt': 'https://en.wikipedia.org/w/index.php?oldid=1391301971',
+  'wikipedia-en-nuclear-force.txt': 'https://en.wikipedia.org/w/index.php?oldid=1387331599',
   'wikipedia-en-octet-rule.txt': 'https://en.wikipedia.org/w/index.php?oldid=1386459544',
   'wikipedia-en-proton.txt': 'https://en.wikipedia.org/w/index.php?oldid=1392260601',
+  'wikipedia-en-rutherford-scattering-experiments.txt': 'https://en.wikipedia.org/w/index.php?oldid=1387631348',
   'wikipedia-en-sand.txt': 'https://en.wikipedia.org/w/index.php?oldid=1390356234',
   'wikipedia-en-valence-electron.txt': 'https://en.wikipedia.org/w/index.php?oldid=1377696157',
+  'wikipedia-en-valley-of-stability.txt': 'https://en.wikipedia.org/w/index.php?oldid=1387371265',
 };
 
 export const F = {
@@ -54,6 +61,45 @@ export const F = {
   rutherford1911: { v: [1911, 1909], src: 'wikipedia-en-atomic-nucleus.txt', cite: 'The atomic nucleus is the small, dense region consisting of protons and neutrons at the center of an atom, discovered in 1911 by Ernest Rutherford at the University of Manchester based on the 1909 Geiger–Marsden gold foil experiment.' },
   proton1920: { v: 1920, src: 'wikipedia-en-proton.txt', cite: 'The word proton is Greek for "first", and the name was given to the hydrogen nucleus by Ernest Rutherford in 1920.' },
   chadwick1932: { v: 1932, src: 'wikipedia-en-neutron.txt', cite: 'The neutron was discovered by James Chadwick in 1932' },
+  // ---- La frise : comment chaque découverte a été faite, et ce qu'elle a changé ----
+  thomsonVide: { v: null, src: 'wikipedia-en-atomic-theory.txt', cite: 'Thomson had encountered a similar problem in his work on cathode rays, which he solved by creating a near-perfect vacuum in his instruments.' },
+  thomsonDevie: { v: 1897, src: 'wikipedia-en-atom.txt', cite: 'In 1897, J. J. Thomson discovered that cathode rays can be deflected by electric and magnetic fields, which meant that cathode rays are not a form of light but made of electrically charged particles, and their charge was negative given the direction the particles were deflected in.' },
+  thomsonLeger: { v: 1400, src: 'wikipedia-en-electron.txt', cite: 'finding a value 1400 times less massive than the least massive ion known: hydrogen.' },
+  thomsonCorpuscules: { v: null, src: 'wikipedia-en-atom.txt', cite: 'He called these new particles corpuscles but they were later renamed electrons since these are the particles that carry electricity.' },
+  thomsonCassable: { v: null, src: 'wikipedia-en-atom.txt', cite: 'This in turn meant that atoms were not indivisible as scientists thought.' },
+  thomsonBoule: { v: null, src: 'wikipedia-en-atomic-nucleus.txt', cite: 'In his plum pudding model, Thomson suggested that an atom consisted of negative electrons randomly scattered within a sphere of positive charge.' },
+  orMince: { v: null, src: 'wikipedia-en-rutherford-scattering-experiments.txt', cite: 'For the metal foil, they tested a variety of metals, but favoured gold because they could make the foil very thin, as gold is the most malleable metal.' },
+  toutDroit: { v: null, src: 'wikipedia-en-rutherford-scattering-experiments.txt', cite: "According to Thomson's model, all the alpha particles should have gone straight through." },
+  rebonds: { v: null, src: 'wikipedia-en-atom.txt', cite: 'They spotted a small number of alpha particles being deflected by angles greater than 90°.' },
+  coeurMinuscule: { v: null, src: 'wikipedia-en-atom.txt', cite: 'Rutherford proposed that the positive charge of the atom is concentrated in a tiny volume at the center of the atom and that the electrons surround this nucleus in a diffuse cloud.' },
+  coeurLourd: { v: null, src: 'wikipedia-en-atom.txt', cite: "This nucleus carried almost all of the atom's mass." },
+  azote: { v: null, src: 'wikipedia-en-proton.txt', cite: 'In previous years, Rutherford had discovered that the hydrogen nucleus (known to be the lightest nucleus) could be extracted from the nuclei of nitrogen by atomic collisions.' },
+  brique: { v: null, src: 'wikipedia-en-proton.txt', cite: 'Protons were therefore a candidate to be a fundamental or elementary particle, and hence a building block of nitrogen and all other heavier atomic nuclei.' },
+  penetrant: { v: null, src: 'wikipedia-en-neutron.txt', cite: 'found that if alpha particle radiation from polonium fell on beryllium, boron, or lithium, an unusually penetrating radiation was produced.' },
+  sansCharge: { v: null, src: 'wikipedia-en-neutron.txt', cite: 'Chadwick quickly performed a series of experiments that showed that the new radiation consisted of uncharged particles with about the same mass as the proton.' },
+  nobel1935: { v: 1935, src: 'wikipedia-en-james-chadwick.txt', cite: 'Sir James Chadwick (20 October 1891 – 24 July 1974) was a British experimental physicist who received the Nobel Prize in Physics in 1935 for his discovery of the neutron.' },
+  deuxBilles: { v: null, src: 'wikipedia-en-neutron.txt', cite: 'Models for an atomic nucleus consisting of protons and neutrons were quickly developed by Werner Heisenberg and others.' },
+  // ---- Combien de neutrons ? (la vallée de stabilité) ----
+  egaux: { v: null, src: 'wikipedia-en-valley-of-stability.txt', cite: 'Most stable nuclides have roughly equal numbers of protons and neutrons, so the line for which Z = N forms a rough initial line defining stable nuclides.' },
+  jusquauCalcium: { v: 20, src: 'wikipedia-en-neutron-proton-ratio.txt', cite: 'For many elements with atomic number Z small enough to occupy only the first three nuclear shells, that is up to that of calcium (Z = 20), there exists a stable isotope with N/Z ratio of one.' },
+  plusDeNeutrons: { v: null, src: 'wikipedia-en-valley-of-stability.txt', cite: 'The greater the number of protons, the more neutrons are required to stabilize a nuclide; nuclides with larger values for Z require an even larger number of neutrons, N > Z, to be stable.' },
+  ratioMonte: { v: null, src: 'wikipedia-en-neutron-proton-ratio.txt', cite: 'Among stable nuclei and naturally occurring nuclei, this ratio generally increases with increasing atomic number.' },
+  hydrogeneSansNeutron: { v: null, src: 'wikipedia-en-atom.txt', cite: 'For example, all hydrogen atoms admit exactly one proton, but isotopes exist with no neutrons (hydrogen-1, by far the most common form, also called protium), one neutron (deuterium), two neutrons (tritium) and more than two neutrons.' },
+  repoussent: { v: null, src: 'wikipedia-en-valley-of-stability.txt', cite: 'Protons have a positive charge, hence within a nuclide with many protons there are large repulsive forces between protons arising from the Coulomb force.' },
+  colle: { v: null, src: 'wikipedia-en-nuclear-force.txt', cite: 'Since protons have charge +1 e, they experience an electric force that tends to push them apart, but at short range the attractive nuclear force is strong enough to overcome the electrostatic force.' },
+  colleTous: { v: null, src: 'wikipedia-en-nuclear-force.txt', cite: 'The discovery of the neutron in 1932 revealed that atomic nuclei were made of protons and neutrons, held together by an attractive force.' },
+  radioactif: { v: null, src: 'wikipedia-en-isotope.txt', cite: 'Some isotopes/nuclides are radioactive, and are therefore called radioisotopes or radionuclides, whereas others have never been observed to decay radioactively and are called stable isotopes or stable nuclides.' },
+  carbone14: { v: [14, 12, 13], src: 'wikipedia-en-isotope.txt', cite: 'For example, 14C is a radioactive form of carbon, while 12C and 13C are stable isotopes.' },
+  uraniumRatio: { v: [238, 1.587], src: 'wikipedia-en-neutron-proton-ratio.txt', cite: 'Uranium-238 has the highest N/Z ratio of any primordial nuclide at 1.587, while mercury-204 has the highest N/Z ratio of any known stable isotope at 1.55.' },
+  // une ligne du tableau des noyaux (masse, protons, neutrons)
+  noyauHelium: { v: [4, 2, 2], src: 'wikipedia-en-list-of-nuclides-extrait.txt', cite: '[[Helium-4|<sup>4</sup>He]]||4||2||2' },
+  noyauCarbone: { v: [12, 6, 6], src: 'wikipedia-en-list-of-nuclides-extrait.txt', cite: '[[Carbon-12|<sup>12</sup>C]]||12||6||6' },
+  noyauOxygene: { v: [16, 8, 8], src: 'wikipedia-en-list-of-nuclides-extrait.txt', cite: '[[Oxygen-16|<sup>16</sup>O]]||16||8||8' },
+  noyauCalcium: { v: [40, 20, 20], src: 'wikipedia-en-list-of-nuclides-extrait.txt', cite: '[[isotopes of calcium|<sup>40</sup>Ca]]|| 40||20|| 20' },
+  noyauFer: { v: [56, 26, 30], src: 'wikipedia-en-list-of-nuclides-extrait.txt', cite: '[[Iron-56|<sup>56</sup>Fe]]||56||26||30' },
+  noyauOr: { v: [197, 79, 118], src: 'wikipedia-en-list-of-nuclides-extrait.txt', cite: '[[isotopes of gold|<sup>197</sup>Au]]||197||79||118' },
+  noyauPlomb: { v: [208, 82, 126], src: 'wikipedia-en-list-of-nuclides-extrait.txt', cite: '[[isotopes of lead|<sup>208</sup>Pb]]||208||82||126' },
+  noyauUranium: { v: [238, 92, 146], src: 'wikipedia-en-list-of-nuclides-extrait.txt', cite: '[[Uranium-238|<sup>238</sup>U]]|| 238 || 92 || 146' },
   // ---- Le nombre de protons, les ions, les neutrons ----
   sodiumCuivre: { v: [11, 29], src: 'wikipedia-en-atom.txt', cite: 'For example, any atom that contains 11 protons is sodium, and any atom that contains 29 protons is copper.' },
   numeroAtomique: { v: null, src: 'wikipedia-en-proton.txt', cite: 'The number of protons in the nucleus is the defining property of an element, and is referred to as the atomic number (represented by the symbol Z).' },
@@ -109,8 +155,11 @@ export const V = {
   masseProton: F.masseProton.v,
 };
 
+/** Un texte mis dans un attribut HTML (les citations du tableau des noyaux contiennent des < >) */
+export const attribut = (x) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 /** Petit lien « source » à mettre après une phrase : [source] */
 export function src(cle, texte = 'source') {
   const f = F[cle];
-  return `<a class="source-sci" href="${f.url}" target="_blank" rel="noopener" title="${f.cite.replace(/"/g, '&quot;')}">[${texte}]</a>`;
+  return `<a class="source-sci" href="${f.url}" target="_blank" rel="noopener" title="${attribut(f.cite)}">[${texte}]</a>`;
 }

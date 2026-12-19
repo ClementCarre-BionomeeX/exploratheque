@@ -3,7 +3,7 @@
 // allumer-éteindre très vite (MLI) et la tension moyenne, l'inertie qui lisse, un défi, puis le pont en H
 // (quatre interrupteurs, la table de vérité, le court-circuit interdit) et les deux ensemble.
 import { el, nombre, pourcent } from '../../../commun/outils.js';
-import { appli, schema, securite, grands, graphe, s, mot, fixe, symboleMoteur } from '../moteurs/dessins.js';
+import { appli, schema, securite, grands, graphe, s, mot, fixe, symboleMoteur, symbolePile } from '../moteurs/dessins.js';
 import { F, V, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -166,13 +166,17 @@ function pont(app, livre, { table = false, joystick = false } = {}) {
   function dessiner() {
     const r = resultat();
     const actif = (chemin) => ((r === 'avant' && chemin === 'av') || (r === 'arriere' && chemin === 'ar') || (r === 'court-circuit' && chemin === 'cc'));
+    // la batterie à gauche (+ en haut) : chaque chemin du courant part de son + et revient à son −
     fils.replaceChildren(
-      s('path', { d: 'M140 40 H380 M260 34 V40', class: 'fil-rob' }), s('path', { d: 'M140 300 H380 M260 300 V306', class: 'fil-rob' }),
+      s('path', { d: 'M60 40 H380 M60 300 H380 M60 40 V166 M60 174 V300', class: 'fil-rob' }),
       s('path', { d: 'M140 40 V90 M140 130 V210 M140 250 V300 M380 40 V90 M380 130 V210 M380 250 V300', class: 'fil-rob' }),
-      s('path', { d: 'M140 170 H232 M288 170 H380', class: 'fil-rob' }));
+      s('path', { d: 'M140 170 H232 M288 170 H380', class: 'fil-rob' }),
+      symbolePile(60, 170, { horizontal: false, courant: r === 'avant' || r === 'arriere' || r === 'court-circuit' }),
+      s('text', { x: 60, y: 214, 'text-anchor': 'middle', class: 'etiq-rob petit', texte: 'batterie' }));
     // le chemin du courant
-    const chemins = { av: 'M140 40 V170 H380 V300', ar: 'M380 40 V170 H140 V300', cc: etat.S1 && etat.S2 ? 'M140 40 V300' : 'M380 40 V300' };
-    for (const k of ['av', 'ar', 'cc']) if (actif(k)) fils.append(s('path', { d: chemins[k], class: `fil-rob courant${k === 'cc' ? ' danger-rob' : ''}` }));
+    const chemins = { av: ['M60 166 V40 H140 V170 H380 V300 H60 V174'], ar: ['M60 166 V40 H380 V170 H140 V300 H60 V174'],
+      cc: [etat.S1 && etat.S2 && 'M60 166 V40 H140 V300 H60 V174', etat.S3 && etat.S4 && 'M60 166 V40 H380 V300 H60 V174'].filter(Boolean) };
+    for (const k of ['av', 'ar', 'cc']) if (actif(k)) for (const d of chemins[k]) fils.append(s('path', { d, class: `fil-rob courant${k === 'cc' ? ' danger-rob' : ''}` }));
     centre.replaceChildren(symboleMoteur(260, 170, 26));
     if (r === 'avant' || r === 'arriere') centre.append(s('path', { d: r === 'avant' ? 'M240 130 A 34 34 0 0 1 284 134 l -2 -10 M284 134 l -10 2' : 'M280 130 A 34 34 0 0 0 236 134 l 2 -10 M236 134 l 10 2', fill: 'none', stroke: 'var(--bon)', 'stroke-width': 4, 'stroke-linecap': 'round' }));
     if (r === 'court-circuit') centre.append(s('text', { x: 260, y: 120, 'text-anchor': 'middle', class: 'danger-texte', texte: '🔥 court-circuit !' }));

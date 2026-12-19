@@ -7,7 +7,7 @@ import { el, nombre } from '../../../commun/outils.js';
 import { adresseFiche } from '../atomes.js';
 import { F, src } from '../atome/faits.js';
 import * as C from '../atome/calculs.js';
-import { appli, zoom, combien, photos, visite, balance, frise, constructeur, couchesAppli, mainsJeu, donner, modele, bilan, E } from '../atome/applis.js';
+import { appli, zoom, combien, photos, visite, balance, frise, constructeur, vallee, hypothese, couchesAppli, mainsJeu, donner, modele, bilan, E } from '../atome/applis.js';
 
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
 const fiche = (z, texte) => `<a href="${adresseFiche(z)}">${texte || E(z).nom}</a>`;
@@ -27,6 +27,8 @@ const ION = mot('ion', 'Un atome qui a gagné ou perdu des électrons : il n\'es
 const ISOTOPE = mot('isotopes', 'Des atomes du même élément (même nombre de protons) mais avec un nombre de neutrons différent.');
 const COUCHE = mot('couches', 'Un « étage » autour du noyau où les électrons se rangent. Chaque couche n\'a qu\'un nombre limité de places.');
 const MOLECULE = mot('molécule', 'Des atomes accrochés ensemble, qui forment un tout. L\'eau, par exemple, c\'est un oxygène et deux hydrogènes.');
+const COLLE = mot('force nucléaire', 'La « colle » du noyau : elle attire les protons et les neutrons les uns vers les autres, mais seulement quand ils se touchent presque.');
+const RADIOACTIF = mot('radioactif', 'Un noyau radioactif n\'est pas stable : un jour, il se transforme tout seul en un autre noyau. Certains le font en une seconde, d\'autres en des milliards d\'années.');
 const MODELE = mot('modèle', 'Une façon simplifiée de se représenter une chose, pour la comprendre et prédire ce qu\'elle va faire. Elle oublie volontairement des détails.');
 
 const NB = C.atomesSur(1e-3); // atomes sur 1 mm
@@ -89,9 +91,9 @@ export default {
       chapitre: 'Tout petit', titre: 'Combien d\'atomes côte à côte ?',
       texte: `<p><b>Pari</b> : un cheveu fait combien d'atomes de large ?</p>
         <p class="rangee"><button class="montre" data-action="cheveu" data-n="mille">mille</button> <button class="montre" data-action="cheveu" data-n="million">un million</button> <button class="montre" data-action="cheveu" data-n="milliard">un milliard</button></p>
-        <div data-quand="cheveu" class="cache"><p>Un cheveu fait environ <b>un million</b> d'atomes de carbone de large ${src('cheveuAtomes')} !</p></div>
-        <p>On peut le calculer : on <b>divise</b> la longueur par la taille d'un atome (100 picomètres). Sur un grain de sable de 1 mm, on aligne ${nombre(NB)} atomes : <b>dix millions</b>.</p>
-        <p>Touche les objets de l'appli pour faire le calcul.</p>`,
+        <div data-quand="cheveu" class="cache"><p>Un cheveu fait environ <b>un million</b> d'atomes de carbone de large ${src('cheveuAtomes')} !</p>
+        <p>On peut le calculer : on <b>divise</b> la largeur par la taille d'un atome (100 picomètres). Un cheveu d'environ 0,1 mm : 0,1 mm ÷ 100 picomètres = <b>un million</b> d'atomes. Un grain de sable de 1 mm est 10 fois plus large : on y aligne ${nombre(NB)} atomes, <b>dix millions</b>.</p>
+        <p>Touche les objets de l'appli pour faire le calcul.</p></div>`,
       entree(app, livre) { combien(app, livre); },
       actions: { cheveu(app, livre, d) { livre.dire(d.n === 'million' ? 'Bien vu !' : 'Non… regarde la réponse.', d.n === 'million' ? 'bon' : 'attention'); livre.signaler('cheveu'); } },
     },
@@ -115,12 +117,22 @@ export default {
       chapitre: 'Dedans', titre: 'Un noyau minuscule… et lourd',
       texte: `<p>Le noyau est <b>entre ${nombre(F.noyauPetit.v[0])} et ${nombre(F.noyauPetit.v[1])} fois plus petit</b> que l'atome ${src('noyauPetit')}.</p>
         <p>Imagine un atome grand comme un terrain de foot (${C.TERRAIN} m) : son noyau mesurerait entre ${nombre(TERRAIN.min, 1)} et ${nombre(TERRAIN.max, 1)} mm, à peu près un gros grain de sable au milieu du terrain. Tout le reste : les électrons, et beaucoup de vide !</p>
-        <p>Pourtant, plus de 99,94 % de la masse de l'atome est dans le noyau ${src('masseNoyau')}. Un proton pèse environ <b>${nombre(F.masseProton.v)} fois</b> plus qu'un électron ${src('masseProton')}.</p>
-        <p><b>Défi</b> : mets juste assez d'électrons sur la balance pour équilibrer un seul proton.</p>
+        <p>Pourtant, plus de 99,94 % de la masse de l'atome est dans le noyau ${src('masseNoyau')}.</p>
+        <p><b>Ton hypothèse d'abord</b> : combien d'électrons faut-il pour peser autant qu'un seul proton ?</p>
+        <p class="rangee"><button class="montre" data-action="parier" data-n="10">10 électrons</button> <button class="montre" data-action="parier" data-n="100">100 électrons</button> <button class="montre" data-action="parier" data-n="2000">environ 2 000 électrons</button> <button class="montre" data-action="parier" data-n="1000000">un million d'électrons</button></p>
+        <div data-quand="pari-balance" class="cache"><p>Réponse : un proton pèse environ <b>${nombre(F.masseProton.v)} fois</b> plus qu'un électron ${src('masseProton')}.</p>
+        <p><b>Défi</b> : mets juste assez d'électrons sur la balance pour équilibrer un seul proton.</p></div>
         <button class="montre" data-action="presque">Montre-moi : presque</button>
         <div data-quand="balance" class="cache encadre retiens">${nombre(F.masseProton.v)} électrons pour un seul proton ! Les électrons sont très légers : presque tout le poids est dans le noyau.</div>`,
       entree(app, livre) { balance(app, livre); },
-      actions: { presque(app, livre) { app.balanceRegler(1800); livre.dire('1 800 électrons : presque ! Il en manque encore quelques-uns.', 'attention'); } },
+      actions: {
+        parier(app, livre, d) {
+          if (livre.lire('pari-balance', null) === null) livre.garder('pari-balance', Number(d.n));
+          const n = livre.lire('pari-balance'), bon = n === 2000;
+          livre.dire(bon ? `Ton hypothèse : environ 2 000. Bien vu, c'est ${nombre(F.masseProton.v)} !` : `Ton hypothèse : ${nombre(n)}. La nature dit ${nombre(F.masseProton.v)} : ${n < 2000 ? 'beaucoup plus' : 'beaucoup moins'} ! Vérifie avec la balance.`, bon ? 'bon' : 'attention');
+          livre.signaler('pari-balance');
+        },
+        presque(app, livre) { app.balanceRegler(1800); livre.dire('1 800 électrons : presque ! Il en manque encore quelques-uns.', 'attention'); } },
     },
     {
       chapitre: 'Dedans', titre: 'Qui a trouvé quoi ?',
@@ -129,7 +141,8 @@ export default {
         <li>${F.rutherford1911.v[0]} : le <b>noyau</b> ${src('rutherford1911')}.</li>
         <li>${F.proton1920.v} : le mot <b>proton</b> ${src('proton1920')}.</li>
         <li>${F.chadwick1932.v} : le <b>neutron</b> ${src('chadwick1932')}.</li></ul>
-        <p>Comment Thomson et Rutherford s'y sont pris : lis les pages <a href="${MODELES}#p10">Thomson</a> et <a href="${MODELES}#p11">Rutherford</a> de « Tous les modèles sont faux… ».</p>`,
+        <p>Touche chaque point de la frise : l'appli raconte <b>comment</b> la découverte a été faite, et <b>ce qu'elle a changé</b> dans le dessin de l'atome, avec la photo du savant.</p>
+        <p>Pour essayer toi-même : lis les pages <a href="${MODELES}#p10">Thomson</a> et <a href="${MODELES}#p11">Rutherford</a> de « Tous les modèles sont faux… ».</p>`,
       entree(app, livre) { frise(app, livre); },
     },
     // ------------------------------------------------------------------ Construire
@@ -157,11 +170,31 @@ export default {
       quand: { atome(a, livre) { if (a.p === 11 && a.e === 10) { livre.reussir('ion'); livre.signaler('ion'); } } },
     },
     {
+      chapitre: 'Construire', titre: 'Combien de neutrons ?',
+      texte: `<p>Y a-t-il une règle pour le nombre de neutrons ? Oui, à peu près ! Regarde les noyaux <b>stables</b>, ceux qui ne se défont jamais ${src('radioactif')}.</p>
+        <ul><li><b>Petits atomes</b> : à peu près <b>autant de neutrons que de protons</b> ${src('egaux')}. Hélium 2 + 2 ${src('noyauHelium')}, carbone 6 + 6 ${src('noyauCarbone')}, oxygène 8 + 8 ${src('noyauOxygene')}, calcium 20 + 20 ${src('noyauCalcium')}. Jusqu'au calcium, beaucoup d'éléments ont un noyau stable comme ça ${src('jusquauCalcium')}.</li>
+        <li><b>Gros atomes</b> : plus il y a de protons, plus il faut de neutrons <b>en plus</b> ${src('plusDeNeutrons')}. Fer : 26 protons, 30 neutrons ${src('noyauFer')}. Or : 79 et 118 ${src('noyauOr')}. Plomb : 82 et 126 ${src('noyauPlomb')}. Uranium : 92 et 146 ${src('noyauUranium')}. Pour les plus gros, c'est <b>environ 1,5 fois</b> plus de neutrons que de protons ${src('uraniumRatio')}.</li>
+        <li><b>L'exception</b> : l'hydrogène ordinaire n'a <b>aucun neutron</b>, juste un proton ${src('hydrogeneSansNeutron')}.</li></ul>
+        <p><b>Pourquoi ?</b> Les protons ont tous une charge + : ils se <b>repoussent</b> ${src('repoussent')}. Mais une « colle » très forte, la ${COLLE}, attache les protons et les neutrons quand ils se touchent presque ; de tout près, elle gagne contre la poussée ${src('colle')} ${src('colleTous')}. Les neutrons apportent de la colle <b>sans pousser</b>, puisqu'ils n'ont pas de charge. Plus il y a de protons qui se repoussent, plus il faut de neutrons pour tenir le noyau.</p>
+        <p>Avec trop peu ou trop de neutrons, le noyau n'est pas stable : il finit par se transformer tout seul, on dit qu'il est ${RADIOACTIF} ${src('radioactif')}. Le carbone 14 est radioactif, le carbone 12 et le carbone 13 sont stables ${src('carbone14')}.</p>
+        <p class="rangee"><button class="montre" data-action="noyau" data-z="6">Montre-moi le carbone</button> <button class="montre" data-action="noyau" data-z="26">Montre-moi le fer</button> <button class="montre" data-action="noyau" data-z="82">Montre-moi le plomb</button></p>`,
+      entree(app, livre) { vallee(app, livre); },
+      actions: { noyau(app, livre, d) { app.valleeMontrer(Number(d.z)); } },
+    },
+    {
+      chapitre: 'Construire', titre: 'Ton hypothèse : combien de neutrons ?',
+      texte: `<p>Un élément est tiré au sort. <b>Avant</b> de regarder la réponse, fais une <b>hypothèse</b>, comme un scientifique : avec les règles de la page d'avant, combien de neutrons a son noyau ?</p>
+        <ol><li>Choisis la règle que tu utilises.</li><li>Écris ton nombre (tu peux calculer sur un papier).</li><li>Touche <b>🔎 Je vérifie</b> : une seule réponse par élément. Ensuite, on regarde ce que fait la nature.</li></ol>
+        <p>Se tromper n'est pas grave : une hypothèse sert à être <b>vérifiée</b>. Si elle rate, on apprend quelle règle marche le mieux, et où.</p>
+        <div data-quand="hypotheses" class="cache encadre retiens">Trois hypothèses vérifiées ! Petits atomes : autant de neutrons que de protons. Gros atomes : de plus en plus, jusqu'à environ 1,5 fois.</div>`,
+      entree(app, livre) { hypothese(app, livre); },
+    },
+    {
       chapitre: 'Construire', titre: 'Les neutrons : même élément, autre poids',
       texte: `<p>Change le nombre de <b>neutrons</b> : l'élément ne change pas ! Ce sont des ${ISOTOPE} : même nombre de protons, mais pas le même nombre de neutrons ${src('isotopes')}.</p>
         <p>Par exemple, il existe du carbone 12, du carbone 13 et du carbone 14 ${src('carbones')} : 6 protons, avec 6, 7 ou 8 neutrons.</p>
         <p class="rangee"><button class="montre" data-action="carbone" data-n="6">Carbone 12</button> <button class="montre" data-action="carbone" data-n="7">Carbone 13</button> <button class="montre" data-action="carbone" data-n="8">Carbone 14</button></p>
-        <p>Attention : avec trop ou trop peu de neutrons, un noyau ne tient pas longtemps. Pour savoir lesquels tiennent debout, essaie le <a href="${LEGO}">Lego d'atomes</a> de l'Atelier de chimie.</p>`,
+        <p>Sous le dessin, l'appli te dit si ton noyau est <b>comme dans la nature</b> (stable), ou s'il a <b>un peu</b> ou <b>bien trop</b> (ou trop peu) de neutrons. Pour aller plus loin, essaie le <a href="${LEGO}">Lego d'atomes</a> de l'Atelier de chimie.</p>`,
       entree(app, livre) { constructeur(app, livre, { titre: 'Les neutrons' }); },
       actions: { carbone(app, livre, d) { app.regler(6, Number(d.n), 6); livre.dire(`Carbone ${6 + Number(d.n)} : 6 protons + ${d.n} neutrons = ${6 + Number(d.n)} billes dans le noyau.`, 'bon'); } },
     },

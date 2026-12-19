@@ -7,12 +7,16 @@
 //   frise(app, livre)         qui a trouvé quoi (1897, 1911, 1920, 1932)
 //   constructeur(app, livre)  ajouter des protons, des neutrons, des électrons : quel élément, neutre ou pas
 //   couchesAppli(app, livre)  les électrons rangés en couches (2, 8, 8…) et le petit tableau des 20 premiers
+//   vallee(app, livre)        combien de neutrons ? un point par noyau stable (protons → neutrons), la ligne « autant »
+//   hypothese(app, livre)     un élément tiré au sort : ton hypothèse d'abord (règle + nombre), puis la réponse sur le graphique
 //   mainsJeu(app, livre)      le jeu « qui se tient la main » : partager les électrons du dehors
 import { el, nombre } from '../../../commun/outils.js';
 import { chargerElements, adresseFiche } from '../atomes.js';
 import * as C from './calculs.js';
-import { F, V } from './faits.js';
+import { F, V, src } from './faits.js';
+import { dessinAtome as dessinModeleScience } from '../../science/modeles/dessins.js';
 import CREDITS from './images/credits.js';
+import { aideLecture } from '../../graphiques/lecture.js';
 
 const ELEMENTS = await chargerElements();
 export const E = (z) => ELEMENTS[z - 1];
@@ -227,7 +231,7 @@ export function zoom(app, livre) {
 // ====================================================================
 export const OBJETS_COMBIEN = [
   { id: 'grain', icone: '⏺️', nom: 'un grain de sable de 1 mm', taille: 1e-3, txt: '1 mm' },
-  { id: 'cheveu', icone: '〰️', nom: 'un cheveu de 0,08 mm', taille: 8e-5, txt: '0,08 mm' },
+  { id: 'cheveu', icone: '〰️', nom: 'un cheveu de 0,1 mm', taille: 1e-4, txt: '0,1 mm' },
   { id: 'bacterie', icone: '🦠', nom: 'une bactérie de 2 micromètres', taille: 2e-6, txt: '0,002 mm' },
 ];
 export function combien(app, livre) {
@@ -347,30 +351,57 @@ export function balance(app, livre) {
 // ====================================================================
 //  La frise : qui a trouvé quoi
 // ====================================================================
+const MODELES = 'livre.html?l=science/modeles';
+// comment : comment ça a été trouvé ; change : ce que ça change dans l'image de l'atome ; modele : le petit dessin de l'époque
 export const FRISE = [
-  { an: F.thomson1897.v, qui: 'J. J. Thomson', quoi: 'L\'<b>électron</b> : des grains de charge − qui sortent des atomes.', fait: 'thomson1897' },
-  { an: F.rutherford1911.v[0], qui: 'Ernest Rutherford', quoi: 'Le <b>noyau</b> : toute la charge + est dans un tout petit cœur. (L\'expérience sur une feuille d\'or date de ' + F.rutherford1911.v[1] + '.)', fait: 'rutherford1911' },
-  { an: F.proton1920.v, qui: 'Ernest Rutherford', quoi: 'Le nom <b>proton</b> (« premier » en grec) pour les billes + du noyau.', fait: 'proton1920' },
-  { an: F.chadwick1932.v, qui: 'James Chadwick', quoi: 'Le <b>neutron</b> : la bille sans charge du noyau.', fait: 'chadwick1932' },
+  { an: F.thomson1897.v, qui: 'J. J. Thomson', photo: 'thomson', quoi: 'L\'<b>électron</b> : des grains de charge − qui sortent des atomes.', fait: 'thomson1897',
+    comment: `Il fait passer des rayons dans un tube de verre presque vide d'air ${src('thomsonVide')}. Un aimant ou de l'électricité courbe ces rayons : ils sont donc faits de grains qui ont une charge, et cette charge est − ${src('thomsonDevie')}. Chaque grain est environ <b>1 400 fois plus léger</b> que l'atome le plus léger, l'hydrogène ${src('thomsonLeger')}. Thomson les appelle des « corpuscules » ; on dira plus tard des <b>électrons</b> ${src('thomsonCorpuscules')}.`,
+    change: `On croyait l'atome impossible à casser : il a donc des morceaux ${src('thomsonCassable')} ! Thomson l'imagine comme une boule de charge +, avec les électrons éparpillés dedans ${src('thomsonBoule')}.`,
+    modele: 'thomson', page: 10, nomModele: 'Thomson' },
+  { an: F.rutherford1911.v[0], qui: 'Ernest Rutherford', photo: 'rutherford', quoi: 'Le <b>noyau</b> : toute la charge + est dans un tout petit cœur. (L\'expérience sur une feuille d\'or date de ' + F.rutherford1911.v[1] + '.)', fait: 'rutherford1911',
+    comment: `En ${F.rutherford1911.v[1]}, ses élèves Geiger et Marsden lancent de toutes petites billes, très vite, sur une feuille d'<b>or</b> très fine ${src('orMince')} ${src('rutherford1911')}. Avec l'atome de Thomson, elles auraient toutes dû passer tout droit ${src('toutDroit')}. Mais un petit nombre repartent presque <b>en arrière</b> ${src('rebonds')} ! Il faut quelque chose de très dur et très petit pour les renvoyer.`,
+    change: `Toute la charge + est serrée dans un <b>tout petit cœur</b> au milieu, le noyau, et les électrons sont autour ${src('coeurMinuscule')}. Ce cœur porte presque tout le poids de l'atome ${src('coeurLourd')}. Le reste est presque vide.`,
+    modele: 'rutherford', page: 11, nomModele: 'Rutherford' },
+  { an: F.proton1920.v, qui: 'Ernest Rutherford', photo: 'rutherford', quoi: 'Le nom <b>proton</b> (« premier » en grec) pour les billes + du noyau.', fait: 'proton1920',
+    comment: `Les années d'avant, en cognant des atomes d'azote, Rutherford en a fait sortir des noyaux d'hydrogène, le noyau le plus léger ${src('azote')}. Ces noyaux d'hydrogène sont donc une <b>brique</b> de l'azote, et de tous les noyaux plus lourds ${src('brique')}. Il leur donne le nom de <b>proton</b>, « premier » en grec ${src('proton1920')}.`,
+    change: `Le noyau est un tas de protons. À cette époque, on dessine l'atome de Niels Bohr (${F.bohr1913.v}) : le noyau au milieu, les électrons rangés en couches autour ${src('bohr1913')}.`,
+    modele: 'bohr', page: 12, nomModele: 'Bohr' },
+  { an: F.chadwick1932.v, qui: 'James Chadwick', photo: 'chadwick', quoi: 'Le <b>neutron</b> : la bille sans charge du noyau.', fait: 'chadwick1932',
+    comment: `On avait remarqué qu'en lançant de toutes petites billes sur un métal, le béryllium, il en sortait un rayonnement nouveau qui traverse presque tout ${src('penetrant')}. Chadwick montre qu'il est fait de grains <b>sans charge</b>, à peu près aussi lourds qu'un proton ${src('sansCharge')} : les <b>neutrons</b>. Il reçoit le prix Nobel de physique en ${F.nobel1935.v} ${src('nobel1935')}.`,
+    change: `Le noyau a deux sortes de billes : des protons et des neutrons ${src('deuxBilles')}. C'est le dessin de ce livre (ici, l'hélium : 2 protons, 2 neutrons, 2 électrons).`,
+    modele: 'livre', page: 8, nomModele: 'les cinq modèles' },
 ];
+/** Le petit dessin du modèle d'une carte de la frise */
+function dessinModele(f) {
+  return f.modele === 'livre' ? dessinAtome(2, 2, 2, { taille: 110 }) : dessinModeleScience(f.modele, 110);
+}
 export function frise(app, livre) {
   app.vider(); app.titre('Qui a trouvé quoi ?');
   const min = 1890, max = 1940, X = (a) => 30 + ((a - min) / (max - min)) * 340;
   const S = s('svg', { class: 'atm-frise', viewBox: '0 0 400 90', role: 'img', 'aria-label': 'une frise du temps de 1890 à 1940' });
   S.append(s('line', { x1: 20, x2: 380, y1: 50, y2: 50, stroke: '#6b6052', 'stroke-width': 3 }));
   for (let a = min; a <= max; a += 10) S.append(s('line', { x1: X(a), x2: X(a), y1: 44, y2: 56, stroke: '#6b6052' }), s('text', { x: X(a), y: 76, 'text-anchor': 'middle', class: 'atm-frise-an', texte: String(a) }));
-  const info = el('div', { class: 'carte-appli atm-resultat', 'aria-live': 'polite' }, 'Touche un point de la frise.');
+  const info = el('div', { class: 'carte-appli atm-resultat atm-carte-frise', 'aria-live': 'polite' }, 'Touche un point de la frise.');
   const vus = new Set();
-  FRISE.forEach((f, i) => {
-    S.append(s('g', { class: 'atm-frise-pt', onclick: () => montrer(i) }, s('circle', { cx: X(f.an), cy: 50, r: 11 }), s('text', { x: X(f.an), y: 30, 'text-anchor': 'middle', texte: String(f.an) })));
+  const points = FRISE.map((f, i) => {
+    const g = s('g', { class: 'atm-frise-pt', 'data-i': i, onclick: () => montrer(i) }, s('circle', { cx: X(f.an), cy: 50, r: 11 }), s('text', { x: X(f.an), y: 30, 'text-anchor': 'middle', texte: String(f.an) }));
+    S.append(g); return g;
   });
   function montrer(i) {
     const f = FRISE[i]; vus.add(i);
-    info.innerHTML = `<b>${f.an} — ${f.qui}</b><br>${f.quoi}`;
+    points.forEach((g, k) => g.classList.toggle('choisi', k === i));
+    const lien = el('a', { href: `${MODELES}#p${f.page}` }, f.modele === 'livre' ? '« Tous les modèles sont faux… » : les cinq modèles' : `« Tous les modèles sont faux… » : le modèle de ${f.nomModele}`);
+    info.replaceChildren(
+      el('div', { class: 'atm-frise-tete' }, figure(f.photo, f.qui), el('div', {},
+        el('h4', { html: `${f.an} — ${f.qui}` }), el('p', { html: f.quoi }))),
+      el('h5', {}, '🔬 Comment il l\'a trouvé'), el('p', { class: 'atm-frise-comment', html: f.comment }),
+      el('h5', {}, '🎨 Ce que ça change dans le dessin de l\'atome'),
+      el('div', { class: 'atm-frise-modele' }, el('div', { class: 'atm-frise-dessin' }, dessinModele(f)), el('div', {}, el('p', { html: f.change }), el('p', {}, '📖 ', lien))));
     if (vus.size === FRISE.length) livre.signaler('frise');
   }
   app.friseMontrer = montrer;
-  app.corps.append(S, info, phrase('De gauche à droite, les années. Chaque point est une découverte : touche-les tous.', 'etiquette'));
+  app.corps.append(S, phrase('De gauche à droite, les années. Chaque point est une découverte : touche-les tous.', 'etiquette'), info);
+  montrer(0);
 }
 
 // ====================================================================
@@ -406,8 +437,13 @@ export function constructeur(app, livre, { titre = 'Construis un atome', defi = 
       const charge = q === 0 ? '<span class="atm-neutre">⚖️ neutre</span> : autant d\'électrons que de protons.'
         : q > 0 ? `<span class="atm-ion">un ion positif (+${q})</span> : il manque ${q} électron${q > 1 ? 's' : ''}.`
           : `<span class="atm-ion">un ion négatif (−${-q})</span> : ${-q} électron${-q > 1 ? 's' : ''} en trop.`;
-      const neutrons = n === nc ? `${n} neutron${n > 1 ? 's' : ''} : comme les atomes ${voyelle(x.nom) ? 'd\'' : 'de '}${x.nom} de la nature, en moyenne, à peu près.`
-        : `Dans la nature, ${le(x.nom)} a en moyenne à peu près ${nc} neutron${nc > 1 ? 's' : ''}. Avec ${n}, c'est toujours ${du(x.nom)}, en plus ${n > nc ? 'lourd' : 'léger'}.`;
+      const av = C.avisNeutrons(p, n);
+      const s_ = (k) => (k > 1 ? 's' : '');
+      const radio = 'ce noyau n\'est pas stable : il finit par se transformer tout seul (on dit qu\'il est radioactif)';
+      const avis = av.avis === 'nature' ? `<span class="atm-neutre">✔️ comme dans la nature</span> : avec ${n} neutron${s_(n)}, ce noyau est stable.`
+        : av.avis === 'un-peu' ? `<span class="atm-ion">un peu trop${av.sens === 'peu' ? ' peu' : ''} de neutrons</span> : ${radio}. Le noyau stable le plus proche a ${av.proche} neutron${s_(av.proche)}.`
+          : av.avis === 'bien' ? `<span class="atm-ion">bien trop${av.sens === 'peu' ? ' peu' : ''} de neutrons</span> : ${radio}, et très vite. Le noyau stable le plus proche a ${av.proche} neutron${s_(av.proche)}.` : '';
+      const neutrons = `${avis} ${n === nc ? '' : `En moyenne, ${le(x.nom)} de la nature a à peu près ${nc} neutron${s_(nc)} ; avec ${n}, c'est toujours ${du(x.nom)}, en plus ${n > nc ? 'lourd' : 'léger'}.`}`;
       info.innerHTML = `<div class="atm-element"><span class="atm-symbole">${x.symbole}</span><span><b>${p} proton${p > 1 ? 's' : ''} : c'est ${du(x.nom)}</b> (n° ${p})<br>
         <a href="${adresseFiche(p)}">📖 la fiche ${du(x.nom)}</a></span></div>
         <p>${charge}</p><p class="etiquette">${neutrons}</p>`;
@@ -417,6 +453,143 @@ export function constructeur(app, livre, { titre = 'Construis un atome', defi = 
   app.regler = regler;
   app.etatAtome = etat;
   maj();
+}
+
+
+// ====================================================================
+//  Combien de neutrons ? La vallée de stabilité
+// ====================================================================
+const VAL = { zMax: 95, nMax: 150, x0: 44, y0: 292, larg: 340, haut: 268 };
+const VX = (z) => VAL.x0 + (z / VAL.zMax) * VAL.larg;
+const VY = (n) => VAL.y0 - (n / VAL.nMax) * VAL.haut;
+/** L'angle (en degrés, à l'écran) de la ligne « neutrons = k × protons » */
+const angle = (k) => (Math.atan2(k * VAL.haut / VAL.nMax, VAL.larg / VAL.zMax) * 180) / Math.PI;
+/** Le graphique : un point par noyau stable (et les radioactifs très lents), la ligne « autant que de protons » et la ligne « 1,5 fois » */
+export function grapheVallee({ cache = false, toucher = null } = {}) {
+  const S = s('svg', { class: 'atm-vallee', viewBox: '0 0 400 330', role: 'img', 'aria-label': 'un point par noyau : ses protons vers la droite, ses neutrons vers le haut' });
+  for (let z = 0; z <= 80; z += 20) S.append(s('line', { x1: VX(z), x2: VX(z), y1: VY(0), y2: VY(VAL.nMax), class: 'atm-vallee-grille' }), s('text', { x: VX(z), y: VY(0) + 16, 'text-anchor': 'middle', class: 'atm-vallee-n', texte: String(z) }));
+  for (let n = 0; n <= 140; n += 20) S.append(s('line', { x1: VX(0), x2: VX(VAL.zMax), y1: VY(n), y2: VY(n), class: 'atm-vallee-grille' }), s('text', { x: VX(0) - 6, y: VY(n) + 4, 'text-anchor': 'end', class: 'atm-vallee-n', texte: String(n) }));
+  S.append(s('text', { x: VX(VAL.zMax), y: VY(0) + 32, 'text-anchor': 'end', class: 'atm-vallee-axe', texte: 'protons →' }),
+    s('text', { x: 6, y: VY(VAL.nMax) - 8, class: 'atm-vallee-axe', texte: '↑ neutrons' }),
+    s('line', { x1: VX(0), y1: VY(0), x2: VX(VAL.nMax * 0.95), y2: VY(VAL.nMax * 0.95), class: 'atm-vallee-autant' }),
+    s('text', { x: VX(62), y: VY(62) + 13, 'text-anchor': 'middle', transform: `rotate(${-angle(1)} ${VX(62)} ${VY(62) + 13})`, class: 'atm-vallee-legende-autant', texte: 'autant de neutrons que de protons' }),
+    s('line', { x1: VX(0), y1: VY(0), x2: VX(VAL.nMax / C.REGLE_GROS), y2: VY(VAL.nMax), class: 'atm-vallee-gros' }),
+    s('text', { x: VX(28), y: VY(28 * C.REGLE_GROS) - 5, 'text-anchor': 'middle', transform: `rotate(${-angle(C.REGLE_GROS)} ${VX(28)} ${VY(28 * C.REGLE_GROS) - 5})`, class: 'atm-vallee-legende-gros', texte: '1,5 fois plus de neutrons' }));
+  const points = s('g', { class: cache ? 'atm-vallee-points cache' : 'atm-vallee-points' });
+  for (const [z, n] of C.LENTS) points.append(s('circle', { cx: VX(z), cy: VY(n), r: 2.4, class: 'atm-lent', 'data-z': z, 'data-n': n }));
+  for (const [z, n] of C.STABLES) points.append(s('circle', { cx: VX(z), cy: VY(n), r: 2.4, class: 'atm-stable', 'data-z': z, 'data-n': n }));
+  const marques = s('g');
+  S.append(points, marques);
+  if (toucher) S.addEventListener('click', (ev) => {
+    const m = S.getScreenCTM(); if (!m) return;
+    const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m.inverse());
+    let meilleur = null, d = 14;
+    for (const c of points.children) { const dd = Math.hypot(c.cx.baseVal.value - pt.x, c.cy.baseVal.value - pt.y); if (dd < d) { d = dd; meilleur = c; } }
+    if (meilleur) toucher(Number(meilleur.dataset.z), Number(meilleur.dataset.n));
+  });
+  return {
+    S,
+    montrerPoints() { points.classList.remove('cache'); },
+    surligner(z, n = null) {
+      for (const c of points.children) c.classList.toggle('choisi', Number(c.dataset.z) === z && (n === null || Number(c.dataset.n) === n));
+      for (const c of points.children) c.classList.toggle('meme', Number(c.dataset.z) === z);
+    },
+    estimation(z, n) {
+      marques.replaceChildren(s('path', { d: `M${VX(z)},${VY(n) - 8} L${VX(z) + 2.4},${VY(n) - 2.5} L${VX(z) + 7.6},${VY(n) - 2.5} L${VX(z) + 3.4},${VY(n) + 1} L${VX(z) + 5},${VY(n) + 6.5} L${VX(z)},${VY(n) + 3} L${VX(z) - 5},${VY(n) + 6.5} L${VX(z) - 3.4},${VY(n) + 1} L${VX(z) - 7.6},${VY(n) - 2.5} L${VX(z) - 2.4},${VY(n) - 2.5} Z`, class: 'atm-vallee-etoile' }));
+    },
+  };
+}
+const LIRE_VALLEE = [
+  'Chaque <b>point</b> est un noyau qui existe. Plus il est à <b>droite</b>, plus il a de <b>protons</b> ; plus il est <b>haut</b>, plus il a de <b>neutrons</b>.',
+  'Les points <b>bleus</b> sont les noyaux <b>stables</b> : ils ne se défont jamais. Les points <b>orange</b> se défont très, très lentement (en plus de 100 millions d\'années).',
+  'La ligne <b>grise</b> : là où il y aurait <b>autant de neutrons que de protons</b>. Au début, les points sont dessus ; ensuite, ils montent <b>au-dessus</b> : il y a plus de neutrons.',
+  'La ligne <b>pointillée</b> : 1,5 fois plus de neutrons que de protons. Les plus gros noyaux s\'en approchent.',
+  'Touche un point pour savoir quel noyau c\'est.',
+];
+const s_ = (k) => (k > 1 ? 's' : '');
+function phraseNoyau(z, n) {
+  const x = E(z), st = C.neutronsStables(z), lent = !st.includes(n);
+  return `<b>${x.nom[0].toUpperCase() + x.nom.slice(1)}</b> (${x.symbole}) : <b>${z} proton${s_(z)}</b> et <b>${n} neutron${s_(n)}</b>, donc ${z + n} billes dans le noyau. ${lent ? 'Il se défait très, très lentement.' : 'Il est stable.'}`
+    + (st.length > 1 ? ` ${le(x.nom)[0].toUpperCase() + le(x.nom).slice(1)} a ${st.length} noyaux stables : ${st.join(', ')} neutrons.` : '');
+}
+export function vallee(app, livre) {
+  app.vider(); app.titre('Combien de neutrons ?');
+  const info = el('div', { class: 'carte-appli atm-resultat', 'aria-live': 'polite' }, 'Touche un point du graphique.');
+  const g = grapheVallee({ toucher: (z, n) => montrer(z, n) });
+  // sans nombre de neutrons : le noyau le plus proche de la moyenne de la nature (masse − protons)
+  const courant = (z) => { const l = C.neutronsStables(z).length ? C.neutronsStables(z) : C.neutronsLents(z), m = C.neutronsCourants(z, E(z).masse); return l.reduce((a, x) => (Math.abs(x - m) < Math.abs(a - m) ? x : a)); };
+  function montrer(z, n = courant(z)) {
+    g.surligner(z, n); info.innerHTML = phraseNoyau(z, n);
+    livre.signaler('noyau', { z, n });
+  }
+  app.valleeMontrer = montrer;
+  app.corps.append(g.S, aideLecture(LIRE_VALLEE), info);
+}
+
+// ---------- Ton hypothèse : un élément tiré au sort, l'estimation d'abord, la réponse ensuite ----------
+const CHOIX_REGLE = [
+  ['egal', 'Petit atome : autant de neutrons que de protons'],
+  ['gros', 'Gros atome : environ 1,5 fois plus de neutrons'],
+  ['autre', 'Une autre idée'],
+];
+export function hypothese(app, livre) {
+  app.vider(); app.titre('Ton hypothèse : combien de neutrons ?');
+  const etat = { z: null, regle: null, fini: false, compte: livre.lire('hypotheses', 0) };
+  const tete = el('div', { class: 'atm-hypo-tete' });
+  const regles = CHOIX_REGLE.map(([cle, t]) => el('button', { class: 'atm-hypo-regle', 'data-regle': cle, 'aria-pressed': 'false', onclick: () => { if (etat.fini) return; etat.regle = cle; for (const b of regles) b.setAttribute('aria-pressed', String(b.dataset.regle === cle)); maj(); } }, t));
+  const champ = el('input', { type: 'number', inputmode: 'numeric', min: '0', max: '200', class: 'atm-hypo-nombre', 'aria-label': 'ton nombre de neutrons', oninput: () => maj() });
+  const pas = (d) => el('button', { class: 'atm-hypo-pas', 'aria-label': `${d > 0 ? 'ajouter' : 'enlever'} ${Math.abs(d)}`, onclick: () => { if (etat.fini) return; champ.value = String(Math.max(0, Math.min(200, (Number(champ.value) || 0) + d))); maj(); } }, d > 0 ? `+${d}` : `−${-d}`);
+  const verifier = el('button', { class: 'principal atm-hypo-verifier', disabled: true, onclick: () => reveler() }, '🔎 Je vérifie');
+  const autre = el('button', { class: 'atm-hypo-autre', onclick: () => tirer() }, '🎲 Un autre élément');
+  const avant = el('div', { class: 'atm-hypo-avant' },
+    el('p', { class: 'atm-hypo-q' }, el('b', {}, '1. '), 'Quelle règle utilises-tu ?'), el('div', { class: 'atm-hypo-regles' }, ...regles),
+    el('p', { class: 'atm-hypo-q' }, el('b', {}, '2. '), 'Ton nombre de neutrons :'),
+    el('div', { class: 'rangee atm-hypo-saisie' }, pas(-10), pas(-1), champ, pas(1), pas(10)),
+    el('div', { class: 'rangee' }, verifier));
+  const g = grapheVallee({ cache: true });
+  const reponse = el('div', { class: 'carte-appli atm-resultat atm-hypo-reponse', 'aria-live': 'polite' }, 'Le graphique de la nature s\'affichera quand tu auras donné ton hypothèse.');
+  app.corps.append(tete, avant, reponse, el('div', { class: 'atm-hypo-graphe' }, g.S), el('div', { class: 'rangee' }, autre));
+  function maj() {
+    verifier.disabled = etat.fini || !etat.regle || champ.value === '' || !(Number(champ.value) >= 0);
+  }
+  function tirer(z = null) {
+    const liste = C.ELEMENTS_STABLES.filter((x) => x !== etat.z);
+    etat.z = z ?? liste[Math.floor(Math.random() * liste.length)];
+    etat.regle = null; etat.fini = false; champ.value = ''; champ.disabled = false;
+    for (const b of regles) { b.setAttribute('aria-pressed', 'false'); b.disabled = false; }
+    const x = E(etat.z);
+    tete.innerHTML = `<span class="atm-symbole">${x.symbole}</span><span>L'élément tiré au sort : <b>${le(x.nom)}</b>, avec <b>${etat.z} proton${s_(etat.z)}</b>.<br>Combien de neutrons dans son noyau ?</span>`;
+    reponse.innerHTML = 'Le graphique de la nature s\'affichera quand tu auras donné ton hypothèse.';
+    g.surligner(-1); g.estimation(-50, -50);
+    g.S.closest('.atm-hypo-graphe')?.classList.add('cache');
+    autre.classList.add('cache');
+    maj();
+  }
+  function reveler() {
+    if (etat.fini) return;
+    const z = etat.z, est = Math.round(Number(champ.value)), x = E(z);
+    etat.fini = true; champ.disabled = true; for (const b of regles) b.disabled = true; maj();
+    const j = C.jugerHypothese(z, est);
+    const vrais = j.vrais.length === 1 ? `${j.vrais[0]}` : `${j.vrais.slice(0, -1).join(', ')} ou ${j.vrais.at(-1)} (${j.vrais.length} noyaux stables)`;
+    const nom = le(x.nom);
+    let txt = j.juste ? `Tu as dit <b>${est}</b>, la nature en met <b>${vrais}</b> : ta règle marche bien ici !`
+      : `Tu as dit <b>${est}</b>, la nature en met <b>${vrais}</b>${j.pres ? ' : tout près !' : '.'}`;
+    const R = C.REGLES, m = j.meilleure, calc = R[m].calcul(z);
+    if (etat.regle === 'autre') txt += ` Avec les règles du livre : « autant » donnerait ${R.egal.calcul(z)}, « 1,5 fois » donnerait ${R.gros.calcul(z)}. Ici, c'est « ${R[m].nom} » qui marche le mieux.`;
+    else if (etat.regle === m) txt += j.juste ? '' : ` Ta règle était la bonne idée pour cet atome${j.pres ? '' : ` : elle donne ${calc}`}.`;
+    else txt += m === 'gros' ? ` Pour un gros atome comme ${nom} (${z} protons), la règle « 1,5 fois » marche mieux : elle donne ${calc}.` : ` Pour un petit atome comme ${nom} (${z} protons), la règle « autant que de protons » marche mieux : elle donne ${calc}.`;
+    if (Math.min(j.distances.egal, j.distances.gros) > Math.max(1, Math.round(z / 10))) txt += ' Ici, la nature est <b>entre les deux règles</b> : plus l\'atome est gros, plus on s\'approche de 1,5 fois.';
+    reponse.innerHTML = `<p>${txt}</p><p class="etiquette">Sur le graphique : ⭐ ton hypothèse, les gros points ${du(x.nom)} de la nature.</p>`;
+    g.S.closest('.atm-hypo-graphe').classList.remove('cache');
+    g.montrerPoints(); g.surligner(z); g.estimation(z, Math.min(est, VAL.nMax));
+    autre.classList.remove('cache');
+    etat.compte += 1; livre.garder('hypotheses', etat.compte);
+    livre.signaler('hypothese', { z, est, ...j });
+    if (etat.compte >= 3) { livre.reussir('hypothese'); livre.signaler('hypotheses'); }
+  }
+  app.hypoTirer = tirer;
+  app.hypoEtat = etat;
+  tirer();
 }
 
 // ====================================================================
@@ -618,6 +791,7 @@ export const REUSSITES = [
   ['particules', '⚛️ Trouver proton, neutron et électron'],
   ['balance', '⚖️ Équilibrer un proton avec des électrons'],
   ['ion', '➕ Fabriquer un ion de sodium'],
+  ['hypothese', '⭐ Faire trois hypothèses sur les neutrons'],
   ['constructeur', '🧱 Réussir les trois défis du constructeur'],
   ['un-dehors', '🟡 Trouver les 4 éléments à un seul électron dehors'],
   ['mains', '🤝 Finir tous les niveaux de « qui se tient la main »'],

@@ -304,6 +304,17 @@
 .atm-frise-pt { cursor: pointer; }
 .atm-frise-pt circle { fill: var(--accent); stroke: #1d4c85; stroke-width: 2; }
 .atm-frise-pt text { font-size: 12px; font-weight: 800; fill: var(--encre); }
+.atm-frise-pt.choisi circle { fill: var(--bois-fonce, #8a5a2b); stroke-width: 3; }
+.atm-carte-frise h4 { margin: 0 0 .2em; font-size: 1.15rem; color: var(--bois-fonce); }
+.atm-carte-frise h5 { margin: .6em 0 .15em; font-size: 1rem; }
+.atm-carte-frise p { margin: .2em 0; }
+.atm-frise-tete { display: flex; gap: .7em; align-items: flex-start; }
+.atm-frise-tete .atm-figure { flex: 0 0 128px; margin: 0; padding: .25em; }
+.atm-frise-tete .atm-figure img { max-height: 150px; }
+.atm-frise-tete .atm-figure figcaption { font-size: .75em; }
+.atm-frise-modele { display: flex; gap: .7em; align-items: center; }
+.atm-frise-dessin { flex: 0 0 110px; }
+.atm-frise-dessin svg { display: block; width: 110px; height: 110px; }
 .atm-constructeur { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; justify-content: center; }
 .atm-commandes { display: flex; flex-direction: column; gap: .4em; }
 .atm-ligne { display: grid; grid-template-columns: 7.5em 44px 2.4em 44px; align-items: center; gap: .3em; }
@@ -353,3 +364,27 @@
 .atm-bilan li.fait { color: var(--bon); font-weight: 700; }
 .atm-garde { fill: #fbe9a0; stroke: #c9a43a; pointer-events: none; }
 .atm-rangee { width: 100%; max-width: 400px; display: block; margin: 0 auto; }
+
+/* Combien de neutrons ? la vallée de stabilité et le défi « ton hypothèse » */
+.atm-vallee { width: 100%; max-width: 470px; display: block; margin: 0 auto; touch-action: manipulation; cursor: pointer; }
+.atm-vallee-grille { stroke: var(--trait); stroke-width: .6; }
+.atm-vallee-n { font-size: 10px; fill: var(--encre-douce); }
+.atm-vallee-axe { font-size: 12px; font-weight: 800; fill: var(--encre); }
+.atm-vallee-autant { stroke: #8a8378; stroke-width: 2; }
+.atm-vallee-gros { stroke: #8a8378; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.atm-vallee-legende-autant, .atm-vallee-legende-gros { font-size: 10.5px; font-weight: 700; fill: #6b6052; }
+.atm-stable { fill: #2f6db5; }
+.atm-lent { fill: #e08a1e; }
+.atm-vallee-points circle.meme { r: 4; stroke: #1b2a44; stroke-width: 1; }
+.atm-vallee-points circle.choisi { r: 6; stroke: #111; stroke-width: 2; }
+.atm-vallee-etoile { fill: #ffd23f; stroke: #8a5a00; stroke-width: 1.2; }
+.atm-hypo-tete { display: flex; gap: .6em; align-items: center; }
+.atm-hypo-q { margin: .45em 0 .2em; }
+.atm-hypo-regles { display: flex; flex-wrap: wrap; gap: .35em; }
+.atm-hypo-regle { flex: 1 1 12em; min-height: 44px; text-align: left; }
+.atm-hypo-regle[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.atm-hypo-saisie { align-items: center; }
+.atm-hypo-pas { min-width: 48px; min-height: 44px; font-weight: 800; }
+.atm-hypo-nombre { width: 4.5em; min-height: 44px; font-size: 1.3em; text-align: center; border: 2px solid var(--trait); border-radius: 8px; }
+.atm-hypo-reponse { margin-top: .5em; }
+.atm-hypo-graphe.cache, .atm-hypo-autre.cache { display: none; }

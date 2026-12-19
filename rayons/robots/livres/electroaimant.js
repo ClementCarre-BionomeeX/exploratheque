@@ -2,7 +2,7 @@
 // Livre « L'aimant qu'on allume » : l'électroaimant. La grue à ferraille, la boussole d'Ørsted, la bobine et ses trombones
 // (modèle jouet : champ ∝ tours × courant, jusqu'à la saturation), le clou de fer, l'histoire (Sturgeon, Henry), la sonnette.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, figure, schema, securite, essai, grands, pari, graphe, s, mot, symbolePile } from '../moteurs/dessins.js';
+import { appli, figure, schema, securite, essai, grands, pari, graphe, s, mot, symbolePile, piece, parcourir } from '../moteurs/dessins.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -76,10 +76,15 @@ function boussole(app, livre) {
   app.vider(); app.titre(`L'expérience d'Ørsted (${F.oersted.v})`);
   const W = 520, H = 280;
   const S = schema(s('svg', { class: 'dessin-rob', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'une boussole posée sous un fil relié à une pile' }), W, H);
-  const fil = s('path', { d: 'M60 120 H460 V230 H300', class: 'fil-rob' });
-  const fil2 = s('path', { d: 'M60 120 V230 H220', class: 'fil-rob' });
-  S.append(fil, fil2, symbolePile(260, 230, { etiquette: 'pile' }));
-  const inter = s('line', { x1: 220, y1: 230, x2: 244, y2: 230, stroke: '#4a4036', 'stroke-width': 3 });
+  // la boucle : pile (en bas à droite) → interrupteur → fil à gauche → au-dessus de la boussole → retour au − de la pile
+  const fil = s('path', { d: 'M60 120 H460 V230 H384', class: 'fil-rob' });
+  const fil2 = s('path', { d: 'M60 120 V230 H140', class: 'fil-rob' });
+  const fil3 = s('path', { d: 'M180 230 H376', class: 'fil-rob' });
+  const pile = symbolePile(380, 230, { etiquette: 'pile' });
+  S.append(fil, fil2, fil3, pile);
+  const lame = s('line', { x1: 140, y1: 230, x2: 176, y2: 212, stroke: '#4a4036', 'stroke-width': 3, 'stroke-linecap': 'round' });
+  const inter = piece(s('g', {}, s('circle', { cx: 140, cy: 230, r: 3.5, fill: '#4a4036' }), s('circle', { cx: 180, cy: 230, r: 3.5, fill: '#4a4036' }), lame,
+    s('text', { x: 160, y: 258, 'text-anchor': 'middle', class: 'etiq-rob petit', texte: 'interrupteur' })), 'interrupteur', '140,230 180,230');
   S.append(s('circle', { cx: 260, cy: 160, r: 52, fill: '#fff', stroke: '#4a4036', 'stroke-width': 3 }),
     s('text', { x: 260, y: 122, 'text-anchor': 'middle', class: 'etiq-rob', texte: 'N' }));
   const aiguille = s('g', {}, s('polygon', { points: '260,118 252,160 268,160', class: 'nord-rob' }), s('polygon', { points: '260,202 252,160 268,160', fill: '#bbb' }));
@@ -93,16 +98,18 @@ function boussole(app, livre) {
     aiguille.setAttribute('transform', `rotate(${etat.angle} 260 160)`);
     if (Math.abs(c - etat.angle) > 0.3) app.anim = requestAnimationFrame(tourner);
   };
-  const majFil = () => { for (const f of [fil, fil2]) { f.classList.toggle('courant', etat.allume); f.classList.toggle('envers', etat.sens < 0); } };
+  const majFil = () => {
+    for (const f of [fil, fil2, fil3]) { f.classList.toggle('courant', etat.allume); f.classList.toggle('envers', etat.sens < 0); }
+    parcourir(inter, etat.allume); parcourir(pile, etat.allume);
+  };
   const b1 = el('button', { class: 'principal', onclick: () => fermer() }, '⚡ Fermer l\'interrupteur');
   const b2 = el('button', { onclick: () => retourner() }, '🔄 Retourner la pile');
   function fermer(v = !etat.allume) {
     etat.allume = v; b1.textContent = v ? '⭘ Ouvrir l\'interrupteur' : '⚡ Fermer l\'interrupteur';
-    inter.setAttribute('y2', v ? 230 : 214); majFil(); cancelAnimationFrame(app.anim); tourner();
+    lame.setAttribute('x2', v ? 180 : 176); lame.setAttribute('y2', v ? 230 : 212); majFil(); cancelAnimationFrame(app.anim); tourner();
     if (v) livre.signaler('devie', { sens: etat.sens });
   }
   function retourner() { etat.sens = -etat.sens; majFil(); cancelAnimationFrame(app.anim); tourner(); if (etat.allume) livre.signaler('inverse'); }
-  inter.setAttribute('y2', 214);
   app.corps.append(S, el('div', { class: 'rangee' }, b1, b2),
     el('p', { class: 'q-rob' }, 'Le fil n\'est pas un aimant, il n\'y a pas de fer. Pourtant l\'aiguille bouge quand le courant passe !'),
     figure('oersted', 'Hans Christian Ørsted, physicien danois.'));
@@ -127,18 +134,22 @@ function bobine(app, livre, { avecPari = false, avecClouChoix = true } = {}) {
     if (etat.clou) zone.append(s('rect', { x: 150, y: 74, width: 220, height: 16, rx: 3, class: 'fer-rob' }), s('polygon', { points: '370,74 392,82 370,90', class: 'fer-rob' }), s('rect', { x: 140, y: 68, width: 12, height: 28, rx: 2, class: 'fer-rob' }));
     // les tours de fil (un trait par tour, au plus 60 dessinés)
     const dessines = Math.min(etat.tours, 60);
+    const allume = etat.piles > 0 && etat.tours > 0;
+    const spires = piece(s('g'), 'bobine', '170,98 350,98', allume);
     for (let k = 0; k < dessines; k++) {
       const x = 170 + (k + 0.5) * (180 / Math.max(dessines, 1));
-      zone.append(s('ellipse', { cx: x, cy: 82, rx: 3.2, ry: 17, class: 'cuivre-rob' }));
+      spires.append(s('ellipse', { cx: x, cy: 82, rx: 3.2, ry: 17, class: 'cuivre-rob' }));
     }
+    zone.append(spires);
     if (etat.tours > 60) zone.append(s('text', { x: 260, y: 50, 'text-anchor': 'middle', class: 'etiq-rob petit', texte: `(${etat.tours} tours : on n'en dessine que 60)` }));
     // fils vers les piles
-    const allume = etat.piles > 0 && etat.tours > 0;
-    zone.append(s('path', { d: 'M170 98 V250 H220', class: `fil-rob${allume ? ' courant' : ''}` }), s('path', { d: 'M350 98 V250 H300', class: `fil-rob${allume ? ' courant envers' : ''}` }));
+    zone.append(s('path', { d: 'M170 98 V250 H226', class: `fil-rob${allume ? ' courant' : ''}` }), s('path', { d: 'M350 98 V250 H294', class: `fil-rob${allume ? ' courant envers' : ''}` }));
+    const boitier = piece(s('g'), 'piles', '226,250 294,250', allume, true); // le boîtier de piles : le courant le traverse
     for (let p = 0; p < 3; p++) {
       const x = 236 + p * 24;
-      zone.append(s('rect', { x: x - 10, y: 236, width: 20, height: 30, rx: 3, fill: p < etat.piles ? '#e2b13c' : '#eee', stroke: p < etat.piles ? '#8a6a10' : '#bbb', 'stroke-width': 1.5 }));
+      boitier.append(s('rect', { x: x - 10, y: 236, width: 20, height: 30, rx: 3, fill: p < etat.piles ? '#e2b13c' : '#eee', stroke: p < etat.piles ? '#8a6a10' : '#bbb', 'stroke-width': 1.5 }));
     }
+    zone.append(boitier);
     zone.append(s('text', { x: 260, y: 286, 'text-anchor': 'middle', class: 'etiq-rob petit', texte: etat.piles ? `${etat.piles} pile${etat.piles > 1 ? 's' : ''}` : 'aucune pile' }));
     // les trombones accrochés en chaîne sous le clou
     for (let k = 0; k < n; k++) {

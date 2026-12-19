@@ -1,0 +1,617 @@
+Source : Wikipédia (en), « List of nuclides », révision 1389725391 du 2026-12-05T08:04:06Z
+https://en.wikipedia.org/w/index.php?oldid=1389725391
+Licence : CC BY-SA 4.0 — extrait du wikitexte téléchargé le 2026-12-19
+
+===Theoretically stable nuclides===
+{{Main|Stable nuclide}}
+These are the theoretically stable nuclides, ordered by "energy".
+
+{{Row numbers|{| class{{=}}"wikitable sortable" data-sort-type{{=}}"number"
+! No. !! Nuclide !! ''A'' !! ''Z'' !! ''N'' !! Energy<br />(MeV)
+|-
+||_row_count||[[Iron-56|<sup>56</sup>Fe]]||56||26||30||{{val|9.153589}}
+|-
+||_row_count||[[Nickel-62|<sup>62</sup>Ni]]||62||28||34||{{val|9.147873}}
+|-
+||_row_count||[[isotopes of nickel|<sup>60</sup>Ni]]||60||28||32||{{val|9.145871}}
+|-
+||_row_count||[[isotopes of iron|<sup>58</sup>Fe]]||58||26||32||{{val|9.142961}}
+|-
+||_row_count||[[isotopes of chromium|<sup>52</sup>Cr]]||52||24||28||{{val|9.137078}}
+|-
+||_row_count||[[isotopes of iron|<sup>57</sup>Fe]]||57||26||31||{{val|9.127143}}
+|-
+||_row_count||[[isotopes of cobalt|<sup>59</sup>Co]]||59||27||32||{{val|9.126060}}
+|-
+||_row_count||[[isotopes of chromium|<sup>54</sup>Cr]]||54||24||30||{{val|9.125677}}
+|-
+||_row_count||[[isotopes of nickel|<sup>61</sup>Ni]]||61||28||33||{{val|9.124138}}
+|-
+||_row_count||[[isotopes of manganese|<sup>55</sup>Mn]]||55||25||30||{{val|9.120637}}
+|-
+||_row_count||[[isotopes of nickel|<sup>64</sup>Ni]]||64||28||36||{{val|9.119740}}
+|-
+||_row_count||[[isotopes of zinc|<sup>66</sup>Zn]]||66||30||36||{{val|9.11525}}
+|-
+||_row_count||[[isotopes of chromium|<sup>53</sup>Cr]]||53||24||29||{{val|9.114481}}
+|-
+||_row_count||[[isotopes of copper|<sup>63</sup>Cu]]||63||29||34||{{val|9.112269}}
+|-
+||_row_count||[[isotopes of copper|<sup>65</sup>Cu]]||65||29||36||{{val|9.106144}}
+|-
+||_row_count||[[isotopes of zinc|<sup>68</sup>Zn]]||68||30||38||{{val|9.10084}}
+|-
+||_row_count||[[isotopes of titanium|<sup>50</sup>Ti]]||50||22||28||{{val|9.099956}}
+|-
+||_row_count||[[isotopes of vanadium|<sup>51</sup>V]]||51||23||28||{{val|9.094908}}
+|-
+||_row_count||[[isotopes of zinc|<sup>67</sup>Zn]]||67||30||37||{{val|9.08446}}
+|-
+||_row_count||[[isotopes of titanium|<sup>48</sup>Ti]]||48||22||26||{{val|9.081588}}
+|-
+||_row_count||[[isotopes of germanium|<sup>72</sup>Ge]]||72||32||40||{{val|9.079456}}
+|-
+||_row_count||[[isotopes of germanium|<sup>70</sup>Ge]]||70||32||38||{{val|9.07935}}
+|-
+||_row_count||[[isotopes of gallium|<sup>69</sup>Ga]]||69||31||38||{{val|9.07607}}
+|-
+||_row_count||[[isotopes of strontium|<sup>88</sup>Sr]]||88||38||50||{{val|9.070428}}
+|-
+||_row_count||[[isotopes of germanium|<sup>74</sup>Ge]]||74||32||42||{{val|9.063513}}
+|-
+||_row_count||[[isotopes of titanium|<sup>49</sup>Ti]]||49||22||27||{{val|9.062420}}
+|-
+||_row_count||[[isotopes of selenium|<sup>76</sup>Se]]||76||34||42||{{val|9.061475}}
+|-
+||_row_count||[[isotopes of gallium|<sup>71</sup>Ga]]||71||31||40||{{val|9.05919}}
+|-
+||_row_count||[[isotopes of selenium|<sup>78</sup>Se]]||78||34||44||{{val|9.058830}}
+|-
+||_row_count||[[isotopes of zirconium|<sup>90</sup>Zr]]||90||40||50||{{val|9.057680}}
+|-
+||_row_count||[[isotopes of yttrium|<sup>89</sup>Y]]||89||39||50||{{val|9.056837}}
+|-
+||_row_count||[[isotopes of strontium|<sup>86</sup>Sr]]||86||38||48||{{val|9.054145}}
+|-
+||_row_count||[[isotopes of krypton|<sup>82</sup>Kr]]||82||36||46||{{val|9.054145}}
+|-
+||_row_count||[[isotopes of krypton|<sup>84</sup>Kr]]||84||36||48||{{val|9.052739}}
+|-
+||_row_count||[[isotopes of germanium|<sup>73</sup>Ge]]||73||32||41||{{val|9.047997}}
+|-
+||_row_count||[[isotopes of strontium|<sup>87</sup>Sr]]||87||38||49||{{val|9.046951}}
+|-
+||_row_count||[[isotopes of arsenic|<sup>75</sup>As]]||75||33||42||{{val|9.04511}}
+|-
+||_row_count||[[isotopes of krypton|<sup>80</sup>Kr]]||80||36||44||{{val|9.044987}}
+|-
+||_row_count||[[isotopes of selenium|<sup>77</sup>Se]]||77||34||43||{{val|9.040143}}
+|-
+||_row_count||[[isotopes of rubidium|<sup>85</sup>Rb]]||85||37||48||{{val|9.037993}}
+|-
+||_row_count||[[isotopes of zirconium|<sup>91</sup>Zr]]||91||40||51||{{val|9.037204}}
+|-
+||_row_count||[[isotopes of krypton|<sup>83</sup>Kr]]||83||36||47||{{val|9.035061}}
+|-
+||_row_count||[[isotopes of bromine|<sup>79</sup>Br]]||79||35||44||{{val|9.03421}}
+|-
+||_row_count||[[isotopes of bromine|<sup>81</sup>Br]]||81||35||46||{{val|9.03400}}
+|-
+||_row_count||[[isotopes of zirconium|<sup>92</sup>Zr]]||92||40||52||{{val|9.032829}}
+|-
+||_row_count||[[isotopes of titanium|<sup>46</sup>Ti]]||46||22||24||{{val|9.030628}}
+|-
+||_row_count||[[isotopes of titanium|<sup>47</sup>Ti]]||47||22||25||{{val|9.027437}}
+|-
+||_row_count||[[isotopes of calcium|<sup>44</sup>Ca]]||44||20||24||{{val|9.013789}}
+|-
+||_row_count||[[isotopes of molybdenum|<sup>94</sup>Mo]]||94||42||52||{{val|9.011893}}
+|-
+||_row_count||[[isotopes of niobium|<sup>93</sup>Nb]]||93||41||52||{{val|9.00909}}
+|-
+||_row_count||[[isotopes of molybdenum|<sup>96</sup>Mo]]||96||42||54||{{val|8.996265}}
+|-
+||_row_count||[[isotopes of molybdenum|<sup>95</sup>Mo]]||95||42||53||{{val|8.994601}}
+|-
+||_row_count||[[isotopes of calcium|<sup>42</sup>Ca]]||42||20||22||{{val|8.989111}}
+|-
+||_row_count||[[isotopes of argon|<sup>38</sup>Ar]]||38||18||20||{{val|8.984866}}
+|-
+||_row_count||[[isotopes of scandium|<sup>45</sup>Sc]]||45||21||24||{{val|8.98404}}
+|-
+||_row_count||[[isotopes of molybdenum|<sup>97</sup>Mo]]||97||42||55||{{val|8.973841}}
+|-
+||_row_count||[[isotopes of ruthenium|<sup>98</sup>Ru]]||98||44||54||{{val|8.97157}}
+|-
+||_row_count||[[isotopes of calcium|<sup>43</sup>Ca]]||43||20||23||{{val|8.964548}}
+|-
+||_row_count||[[isotopes of ruthenium|<sup>100</sup>Ru]]||100||44||56||{{val|8.963592}}
+|-
+||_row_count||[[isotopes of ruthenium|<sup>99</sup>Ru]]||99||44||55||{{val|8.956423}}
+|-
+||_row_count||[[isotopes of sulfur|<sup>34</sup>S]]||34||16||18||{{val|8.951662}}
+|-
+||_row_count||[[isotopes of argon|<sup>40</sup>Ar]]||40||18||22||{{val|8.947316}}
+|-
+||_row_count||[[isotopes of ruthenium|<sup>102</sup>Ru]]||102||44||58||{{val|8.944910}}
+|-
+||_row_count||[[isotopes of ruthenium|<sup>101</sup>Ru]]||101||44||57||{{val|8.942190}}
+|-
+||_row_count||[[isotopes of potassium|<sup>41</sup>K]]||41||19||22||{{val|8.938624}}
+|-
+||_row_count||[[isotopes of potassium|<sup>39</sup>K]]||39||19||20||{{val|8.938169}}
+|-
+||_row_count||[[isotopes of palladium|<sup>104</sup>Pd]]||104||46||58||{{val|8.93089}}
+|-
+||_row_count||[[Chlorine-37|<sup>37</sup>Cl]]||37||17||20||{{val|8.929738}}
+|-
+||_row_count||[[isotopes of rhodium|<sup>103</sup>Rh]]||103||45||58||{{val|8.92599}}
+|-
+||_row_count||[[isotopes of sulfur|<sup>36</sup>S]]||36||16||20||{{val|8.923100}}
+|-
+||_row_count||[[isotopes of palladium|<sup>106</sup>Pd]]||106||46||60||{{val|8.91950}}
+|-
+||_row_count||[[isotopes of palladium|<sup>105</sup>Pd]]||105||46||59||{{val|8.91339}}
+|-
+||_row_count||[[isotopes of chlorine|<sup>35</sup>Cl]]||35||17||18||{{val|8.900276}}
+|-
+||_row_count||[[isotopes of palladium|<sup>108</sup>Pd]]||108||46||62||{{val|8.90025}}
+|-
+||_row_count||[[isotopes of silver|<sup>107</sup>Ag]]||107||47||60||{{val|8.89755}}
+|-
+||_row_count||[[isotopes of cadmium|<sup>110</sup>Cd]]||110||48||62||{{val|8.892664}}
+|-
+||_row_count||[[isotopes of silicon|<sup>30</sup>Si]]||30||14||16||{{val|8.885750}}
+|-
+||_row_count||[[isotopes of silver|<sup>109</sup>Ag]]||109||47||62||{{val|8.88526}}
+|-
+||_row_count||[[isotopes of sulfur|<sup>32</sup>S]]||32||16||16||{{val|8.884304}}
+|-
+||_row_count||[[isotopes of sulfur|<sup>33</sup>S]]||33||16||17||{{val|8.876950}}
+|-
+||_row_count||[[isotopes of phosphorus|<sup>31</sup>P]]||31||15||16||{{val|8.859723}}
+|-
+||_row_count||[[isotopes of silicon|<sup>28</sup>Si]]||28||14||14||{{val|8.838918}}
+|-
+||_row_count||[[isotopes of silicon|<sup>29</sup>Si]]||29||14||15||{{val|8.826321}}
+|-
+||_row_count||[[isotopes of cadmium|<sup>112</sup>Cd]]||112||48||64||{{val|8.880022}}
+|-
+||_row_count||[[isotopes of cadmium|<sup>111</sup>Cd]]||111||48||63||{{val|8.875392}}
+|-
+||_row_count||[[isotopes of tin|<sup>114</sup>Sn]]||114||50||64||{{val|8.865702}}
+|-
+||_row_count||[[isotopes of indium|<sup>113</sup>In]]||113||49||64||{{val|8.862178}}
+|-
+||_row_count||[[isotopes of tin|<sup>116</sup>Sn]]||116||50||66||{{val|8.860335}}
+|-
+||_row_count||[[isotopes of tin|<sup>115</sup>Sn]]||115||50||65||{{val|8.854221}}
+|-
+||_row_count||[[isotopes of tin|<sup>118</sup>Sn]]||118||50||68||{{val|8.848037}}
+|-
+||_row_count||[[isotopes of tin|<sup>117</sup>Sn]]||117||50||67||{{val|8.843948}}
+|-
+||_row_count||[[isotopes of tin|<sup>120</sup>Sn]]||120||50||70||{{val|8.830466}}
+|-
+||_row_count||[[isotopes of tin|<sup>119</sup>Sn]]||119||50||69||{{val|8.828167}}
+|-
+||_row_count||[[isotopes of antimony|<sup>121</sup>Sb]]||121||51||70||{{val|8.81181}}
+|-
+||_row_count||[[isotopes of tellurium|<sup>122</sup>Te]]||122||52||70||{{val|8.81159}}
+|-
+||_row_count||[[isotopes of tellurium|<sup>124</sup>Te]]||124||52||72||{{val|8.80135}}
+|-
+||_row_count||[[isotopes of antimony|<sup>123</sup>Sb]]||123||51||72||{{val|8.79671}}
+|-
+||_row_count||[[isotopes of tellurium|<sup>126</sup>Te]]||126||52||74||{{val|8.78611}}
+|-
+||_row_count||[[isotopes of tellurium|<sup>125</sup>Te]]||125||52||73||{{val|8.78349}}
+|-
+||_row_count||[[isotopes of xenon|<sup>128</sup>Xe]]||128||54||74||{{val|8.773354}}
+|-
+||_row_count||[[isotopes of iodine|<sup>127</sup>I]]||127||53||74||{{val|8.77197}}
+|-
+||_row_count||[[isotopes of xenon|<sup>130</sup>Xe]]||130||54||76||{{val|8.762706}}
+|-
+||_row_count||[[isotopes of xenon|<sup>129</sup>Xe]]||129||54||75||{{val|8.758885}}
+|-
+||_row_count||[[isotopes of xenon|<sup>132</sup>Xe]]||132||54||78||{{val|8.747674}}
+|-
+||_row_count||[[isotopes of xenon|<sup>131</sup>Xe]]||131||54||77||{{val|8.746231}}
+|-
+||_row_count||[[isotopes of barium|<sup>134</sup>Ba]]||134||56||78||{{val|8.735124}}
+|-
+||_row_count||[[isotopes of caesium|<sup>133</sup>Cs]]||133||55||78||{{val|8.733506}}
+|-
+||_row_count||[[isotopes of barium|<sup>136</sup>Ba]]||136||56||80||{{val|8.724900}}
+|-
+||_row_count||[[isotopes of barium|<sup>135</sup>Ba]]||135||56||79||{{val|8.722064}}
+|-
+||_row_count||[[isotopes of barium|<sup>137</sup>Ba]]||137||56||81||{{val|8.711620}}
+|-
+||_row_count||[[isotopes of barium|<sup>138</sup>Ba]]||138||56||82||{{val|8.710896}}
+|-
+||_row_count||[[isotopes of aluminium|<sup>27</sup>Al]]||27||13||14||{{val|8.708239}}
+|-
+||_row_count||[[isotopes of cerium|<sup>140</sup>Ce]]||140||58||82||{{val|8.700420}}
+|-
+||_row_count||[[isotopes of lanthanum|<sup>139</sup>La]]||139||57||82||{{val|8.698817}}
+|-
+||_row_count||[[isotopes of magnesium|<sup>26</sup>Mg]]||26||12||14||{{val|8.694954}}
+|-
+||_row_count||[[isotopes of praseodymium|<sup>141</sup>Pr]]||141||59||82||{{val|8.68135}}
+|-
+||_row_count||[[isotopes of neodymium|<sup>142</sup>Nd]]||142||60||82||{{val|8.676600}}
+|-
+||_row_count||[[isotopes of magnesium|<sup>24</sup>Mg]]||24||12||12||{{val|8.651884}}
+|-
+||_row_count||[[isotopes of magnesium|<sup>25</sup>Mg]]||25||12||13||{{val|8.599029}}
+|-
+||_row_count||[[isotopes of gadolinium|<sup>156</sup>Gd]]||156||64||92||{{val|8.536288}}
+|-
+||_row_count||[[isotopes of gadolinium|<sup>157</sup>Gd]]||157||64||93||{{val|8.522426}}
+|-
+||_row_count||[[isotopes of gadolinium|<sup>158</sup>Gd]]||158||64||94||{{val|8.518723}}
+|-
+||_row_count||[[isotopes of terbium|<sup>159</sup>Tb]]||159||65||94||{{val|8.508630}}
+|-
+||_row_count||[[isotopes of sodium|<sup>23</sup>Na]]||23||11||12||{{val|8.485660}}
+|-
+||_row_count||[[isotopes of dysprosium|<sup>163</sup>Dy]]||163||66||97||{{val|8.478563}}
+|-
+||_row_count||[[isotopes of dysprosium|<sup>164</sup>Dy]]||164||66||98||{{val|8.473560}}
+|-
+||_row_count||[[isotopes of neon|<sup>22</sup>Ne]]||22||10||12||{{val|8.436078}}
+|-
+||_row_count||[[isotopes of neon|<sup>20</sup>Ne]]||20||10||10||{{val|8.423415}}
+|-
+||_row_count||[[Oxygen-16|<sup>16</sup>O]]||16||8||8||{{val|8.367381}}
+|-
+||_row_count||[[isotopes of neon|<sup>21</sup>Ne]]||21||10||11||{{val|8.344260}}
+|-
+||_row_count||[[isotopes of fluorine|<sup>19</sup>F]]||19||9||10||{{val|8.149605}}
+|-
+||_row_count||[[Oxygen-17|<sup>17</sup>O]]||17||8||9||{{val|8.118892}}
+|-
+||_row_count||[[Oxygen-18|<sup>18</sup>O]]||18||8||10||{{val|8.114808}}
+|-
+||_row_count||[[Carbon-12|<sup>12</sup>C]]||12||6||6||{{val|8.071318}}
+|-
+||_row_count||[[Nitrogen-15|<sup>15</sup>N]]||15||7||8||{{val|8.064556}}
+|-
+||_row_count||[[Nitrogen-14|<sup>14</sup>N]]||14||7||7||{{val|7.866788}}
+|-
+||_row_count||[[Carbon-13|<sup>13</sup>C]]||13||6||7||{{val|7.830933}}
+|-
+||_row_count||[[Helium-4|<sup>4</sup>He]]||4||2||2||{{val|7.465089}}
+|-
+||_row_count||[[isotopes of boron|<sup>11</sup>B]]||11||5||6||{{val|7.283345}}
+|-
+||_row_count||[[isotopes of boron|<sup>10</sup>B]]||10||5||5||{{val|6.866257}}
+|-
+||_row_count||[[isotopes of beryllium|<sup>9</sup>Be]]||9||4||5||{{val|6.810379}}
+|-
+||_row_count||[[Lithium-7|<sup>7</sup>Li]]||7||3||4||{{val|5.941732}}
+|-
+||_row_count||[[Lithium-6|<sup>6</sup>Li]]||6||3||3||{{val|5.723505}}
+|-
+||_row_count||[[Helium-3|<sup>3</sup>He]]||3||2||1||{{val|3.094245}}
+|-
+||_row_count||[[Deuterium|<sup>2</sup>H]]||2||1||1||{{val|1.503457}}
+|-
+||_row_count||[[isotopes of hydrogen|<sup>1</sup>H]]||1||1||0||{{val|0.782347}}
+|}
+}}
+
+===Observationally stable nuclides having theoretical decay modes other than spontaneous fission (no lower bounds)===
+
+Ordered by "energy".
+
+{{Row numbers|index=147|{| class{{=}}"wikitable sortable" data-sort-type{{=}}"number"
+! No. !! Nuclide !! ''A'' !! ''Z'' !! ''N'' !! Energy !! Decay mode !! Decay energy<br />(MeV)
+|-
+||_row_count||[[isotopes of selenium|<sup>80</sup>Se]]|| 80||34|| 46||{{val|9.04331}}||align{{=}}center|{{blue|(β<sup>−</sup>β<sup>−</sup>)}} ||align{{=}}center|0.134
+|-
+||_row_count||[[isotopes of krypton|<sup>86</sup>Kr]]|| 86||36|| 50||{{val|9.039524}}||align{{=}}center|{{blue|(β<sup>−</sup>β<sup>−</sup>)}} ||align{{=}}center|1.257
+|-
+||_row_count||[[isotopes of strontium|<sup>84</sup>Sr]]|| 84||38|| 46||{{val|9.03143}}||align{{=}}center|{{blue|(β<sup>+</sup>β<sup>+</sup>)}} ||align{{=}}center|1.790
+|-
+||_row_count||[[isotopes of palladium|<sup>102</sup>Pd]]||102||46|| 56||{{val|8.933112}}||align{{=}}center|{{blue|(β<sup>+</sup>β<sup>+</sup>)}} ||align{{=}}center|1.203
+|-
+||_row_count||[[isotopes of argon|<sup>36</sup>Ar]]|| 36||18|| 18||{{val|8.911083}}||align{{=}}center|{{blue|(β<sup>+</sup>β<sup>+</sup>)}} ||align{{=}}center|0.433
+|-
+||_row_count||[[isotopes of tin|<sup>122</sup>Sn]]||122||50|| 72||{{val|8.80853}}||align{{=}}center|{{blue|(β<sup>−</sup>β<sup>−</sup>)}} ||align{{=}}center|0.373
+|-
+||_row_count||[[isotopes of samarium|<sup>150</sup>Sm]]||150||62|| 88||{{val|8.584993}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|1.450
+|-
+||_row_count||[[isotopes of samarium|<sup>152</sup>Sm]]||152||62|| 90||{{val|8.563180}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.220
+|-
+||_row_count||[[isotopes of gadolinium|<sup>154</sup>Gd]]||154||64|| 90||{{val|8.549931}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.920
+|-
+||_row_count||[[isotopes of gadolinium|<sup>155</sup>Gd]]||155||64|| 91||{{val|8.536288}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.081
+|-
+||_row_count||[[isotopes of erbium|<sup>164</sup>Er]]||164||68|| 96||{{val|8.473407}}||align{{=}}center|{{blue|(β<sup>+</sup>β<sup>+</sup>, α)}} ||align{{=}}center|0.025, 1.305
+|-
+||_row_count||[[isotopes of holmium|<sup>165</sup>Ho]]||165||67|| 98||{{val|8.464639}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.139
+|-
+||_row_count||[[isotopes of erbium|<sup>166</sup>Er]]||166||68|| 98||{{val|8.462427}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.832
+|-
+||_row_count||[[isotopes of erbium|<sup>167</sup>Er]]||167||68|| 99||{{val|8.450296}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.667
+|-
+||_row_count||[[isotopes of erbium|<sup>168</sup>Er]]||168||68||100||{{val|8.446254}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.553
+|-
+||_row_count||[[isotopes of thulium|<sup>169</sup>Tm]]||169||69||100||{{val|8.433890}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|1.198
+|-
+||_row_count||[[isotopes of ytterbium|<sup>170</sup>Yb]]||170||70||100||{{val|8.428753}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|1.735
+|-
+||_row_count||[[isotopes of ytterbium|<sup>171</sup>Yb]]||171||70||101||{{val|8.418142}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|1.558
+|-
+||_row_count||[[isotopes of ytterbium|<sup>172</sup>Yb]]||172||70||102||{{val|8.415827}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|1.309
+|-
+||_row_count||[[isotopes of ytterbium|<sup>173</sup>Yb]]||173||70||103||{{val|8.403984}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.945
+|-
+||_row_count||[[isotopes of ytterbium|<sup>174</sup>Yb]]||174||70||104||{{val|8.398585}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.738
+|-
+||_row_count||[[isotopes of lutetium|<sup>175</sup>Lu]]||175||71||104||{{val|8.386551}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|1.620
+|-
+||_row_count||[[isotopes of tantalum|<sup>181</sup>Ta]]||181||73||108||{{val|8.338937}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|1.520
+|-
+||_row_count||[[isotopes of rhenium|<sup>185</sup>Re]]||185||75||110||{{val|8.308178}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|2.195
+|-
+||_row_count||[[isotopes of iridium|<sup>191</sup>Ir]]||191||77||114||{{val|8.263511}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|2.083
+|-
+||_row_count||[[isotopes of platinum|<sup>194</sup>Pt]]||194||78||116||{{val|8.250494}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|1.523
+|-
+||_row_count||[[isotopes of iridium|<sup>193</sup>Ir]]||193||77||116||{{val|8.250263}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|1.018
+|-
+||_row_count||[[isotopes of platinum|<sup>195</sup>Pt]]||195||78||117||{{val|8.239492}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|1.176
+|-
+||_row_count||[[isotopes of platinum|<sup>196</sup>Pt]]||196||78||118||{{val|8.237872}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.813
+|-
+||_row_count||[[isotopes of gold|<sup>197</sup>Au]]||197||79||118||{{val|8.229388}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.972
+|-
+||_row_count||[[isotopes of mercury|<sup>198</sup>Hg]]||198||80||118||{{val|8.227653}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|1.381
+|-
+||_row_count||[[isotopes of mercury|<sup>199</sup>Hg]]||199||80||119||{{val|8.219791}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.823
+|-
+||_row_count||[[isotopes of mercury|<sup>200</sup>Hg]]||200||80||120||{{val|8.218835}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.716
+|-
+||_row_count||[[isotopes of mercury|<sup>201</sup>Hg]]||201||80||121||{{val|8.208942}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.332
+|-
+||_row_count||[[isotopes of mercury|<sup>202</sup>Hg]]||202||80||122||{{val|8.206691}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.134
+|-
+||_row_count||[[isotopes of thallium|<sup>203</sup>Tl]]||203||81||122||{{val|8.198221}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.908
+|-
+||_row_count||[[isotopes of mercury|<sup>204</sup>Hg]]||204||80||124||{{val|8.192348}}||align{{=}}center|{{blue|(β<sup>−</sup>β<sup>−</sup>)}} ||align{{=}}center|0.420
+|-
+||_row_count||[[isotopes of thallium|<sup>205</sup>Tl]]||205||81||124||{{val|8.187517}}||align{{=}}center|{{blue|(α)}} ||align{{=}}center|0.155
+|}
+}}
+
+===Observationally stable nuclides having theoretical decay modes other than spontaneous fission, for which those decays have experimental lower bounds===
+
+Ordered by the given lower bound on half-life. These should not be considered authoritative without consulting the original source (footnote, or if none, that given in <ref name="nubase" />) as exactly what was measured and how are not reflected here, and some of the values may be misinterpretations. Further, in all cases, this is not an indicator of the probable half-life, which may be much longer (especially for [[Geiger-Nuttall law|alpha decay]]), but only the experiment's ability to measure it.
+
+{{Row numbers|index=185|{| class{{=}}"wikitable sortable" data-sort-type{{=}}"number"
+! No. !! Nuclide !! ''A'' !! ''Z'' !! ''N'' !! Energy !! Half-life<br />(seconds) !! Half-life<br />(years){{efn|name=tropical|Note that NUBASE2020 uses the <em>tropical</em> year to convert between years and other units of time, not the [[Gregorian year]]. The relationship between years and other time units in NUBASE2020 is as follows: {{nowrap|1=1 y = 365.2422 d = 31 556 926 s}} }} !! Decay mode !! Decay energy<br />(MeV)
+|-
+||_row_count||[[isotopes of xenon|<sup>134</sup>Xe]]||134||54|| 80||{{val|8.728974}}||<span style{{=}}"color:blue";>&gt; {{val|8.8|e=29}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.8|e=22}}</span><ref name="134Xe2024">{{cite journal |last1=Yan |first1=X. |last2=Cheng |first2=Z. |last3=Abdukerim |first3=A. |display-authors=etal |title=Searching for two-neutrino and neutrinoless double beta decay of <sup>134</sup>Xe with the PandaX-4T experiment |journal=Physical Review Letters |volume=132 |number=152502 |date=2024 |article-number=152502 |doi=10.1103/PhysRevLett.132.152502|pmid=38682998 |arxiv=2312.15632 |bibcode=2024PhRvL.132o2502Y }}</ref> ||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>) ||align{{=}}center|0.824
+|-
+||_row_count||[[isotopes of calcium|<sup>40</sup>Ca]]|| 40||20|| 20||{{val|8.942478}}||<span style{{=}}"color:blue";>&gt; {{val|3.1|e=29}}</span>||<span style{{=}}"color:blue";>&gt; {{val|9.9|e=21}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|0.193
+|-
+||_row_count||[[isotopes of tungsten|<sup>184</sup>W]]||184||74||110||{{val|8.319718}}||<span style{{=}}"color:blue";>&gt; {{val|2.8|e=29}}</span>||<span style{{=}}"color:blue";>&gt; {{val|8.9|e=21}}</span>||align{{=}}center|(α) ||align{{=}}center|1.649
+|-
+||_row_count||[[isotopes of tungsten|<sup>182</sup>W]]||182||74||108||{{val|8.336407}}||<span style{{=}}"color:blue";>&gt; {{val|2.4|e=29}}</span>||<span style{{=}}"color:blue";>&gt; {{val|7.7|e=21}}</span>||align{{=}}center|(α) ||align{{=}}center|1.764
+|-
+||_row_count||[[isotopes of lead|<sup>208</sup>Pb]]||208||82||126||{{val|8.175878}}||<span style{{=}}"color:blue";>&gt; {{val|8.2|e=28}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.6|e=21}}</span>||align{{=}}center|(α) ||align{{=}}center|0.517
+|-
+||_row_count||[[isotopes of lead|<sup>206</sup>Pb]]||206||82||124||{{val|8.186782}}||<span style{{=}}"color:blue";>&gt; {{val|7.9|e=28}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.5|e=21}}</span>||align{{=}}center|(α) ||align{{=}}center|1.135
+|-
+||_row_count||[[isotopes of xenon|<sup>126</sup>Xe]]||126||54|| 72||{{val|8.77883}}||<span style{{=}}"color:blue";>&gt; {{val|6.0|e=28}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.9|e=21}}</span><ref>{{cite journal | last=Akerib | first=D S |display-authors=etal| title=Search for two neutrino double electron capture of <sup>124</sup>Xe and <sup>126</sup>Xe in the full exposure of the LUX detector | journal=Journal of Physics G: Nuclear and Particle Physics | volume=47 | issue=10 | date=2020-10-01 | issn=0954-3899 | doi=10.1088/1361-6471/ab9c2d | page=105105| arxiv=1912.02742 | bibcode=2020JPhG...47j5105A }}</ref>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>)||align{{=}}center|0.918
+|-
+||_row_count||[[isotopes of lead|<sup>207</sup>Pb]]||207||82||125||{{val|8.179782}}||<span style{{=}}"color:blue";>&gt; {{val|6.0|e=28}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.9|e=21}}</span>||align{{=}}center|(α) ||align{{=}}center|0.392
+|-
+||_row_count||[[isotopes of tellurium|<sup>120</sup>Te]]||120||52|| 68||{{val|8.81599}}||<span style{{=}}"color:blue";>&gt; {{val|5.0|e=28}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.6|e=21}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|1.736
+|-
+||_row_count||[[isotopes of cadmium|<sup>106</sup>Cd]]||106||48|| 58||{{val|8.89332}}||<span style{{=}}"color:blue";>&gt; {{val|3.5|e=28}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.1|e=21}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|2.775
+|-
+||_row_count||[[isotopes of nickel|<sup>58</sup>Ni]]|| 58||28|| 30||{{val|9.109747}}||<span style{{=}}"color:blue";>&gt; {{val|2.2|e=28}}</span>||<span style{{=}}"color:blue";>&gt; {{val|7.0|e=20}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|1.926
+|-
+||_row_count||[[isotopes of tungsten|<sup>183</sup>W]]||183||74||109||{{val|8.324683}}||<span style{{=}}"color:blue";>&gt; {{val|2.1|e=28}}</span>||<span style{{=}}"color:blue";>&gt; {{val|6.7|e=20}}</span>||align{{=}}center|(α) ||align{{=}}center|1.672
+|-
+||_row_count||[[isotopes of ruthenium|<sup>104</sup>Ru]]||104||44|| 60||{{val|8.91839}} ||<span style{{=}}"color:blue";>&gt; {{val|2.0|e=28}}</span>||<span style{{=}}"color:blue";>&gt; {{val|6.5|e=20}}</span><ref>{{cite journal | last1=Belli | first1=P. | last2=Bernabei | first2=R. | last3=Cappella | first3=F. | last4=Cerulli | first4=R. | last5=Danevich | first5=F. A. | last6=d'Angelo | first6=S. | last7=Incicchitti | first7=A. | last8=Kovtun | first8=G. P. | last9=Kovtun | first9=N. G. | last10=Laubenstein | first10=M. | last11=Poda | first11=D. V. | last12=Polischuk | first12=O. G. | last13=Shcherban | first13=A. P. | last14=Solopikhin | first14=D. A. | last15=Suhonen | first15=J. | last16=Tretyak | first16=V. I. | title=Search for 2 β decays of 96 Ru and 104 Ru by ultralow-background HPGe γ spectrometry at LNGS: Final results | journal=Physical Review C | volume=87 | issue=3 | date=2013-03-06 | article-number=034607 | issn=0556-2813 | doi=10.1103/PhysRevC.87.034607| arxiv=1302.7134 }}</ref> ||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>)||align{{=}}center|1.299
+|-
+||_row_count||[[isotopes of iron|<sup>54</sup>Fe]]|| 54||26|| 28||{{val|9.113070}}||<span style{{=}}"color:blue";>&gt; {{val|1.4|e=28}}</span>||<span style{{=}}"color:blue";>&gt; {{val|4.4|e=20}}</span><ref>{{cite journal | last1=Bikit | first1=I. | last2=Krmar | first2=M. | last3=Slivka | first3=J. | last4=Vesković | first4=M. | last5=Čonkić | first5=Lj. | last6=Aničin | first6=I. | title=New results on the double β decay of iron | journal=Physical Review C | volume=58 | issue=4 | date=1998-10-01 | issn=0556-2813 | doi=10.1103/PhysRevC.58.2566 | pages=2566–2567| bibcode=1998PhRvC..58.2566B }}</ref> ||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|0.681
+|-
+||_row_count||[[isotopes of barium|<sup>132</sup>Ba]]||132||56|| 76||{{val|8.741279}}||<span style{{=}}"color:blue";>&gt; {{val|9.5|e=27}}</span>||<span style{{=}}"color:blue";>&gt; {{val|3.0|e=20}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|0.844
+|-
+||_row_count||[[isotopes of palladium|<sup>110</sup>Pd]]||110||46|| 64||{{val|8.874326}}||<span style{{=}}"color:blue";>&gt; {{val|9.1|e=27}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.9|e=20}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>) ||align{{=}}center|2.017
+|-
+||_row_count||[[isotopes of molybdenum|<sup>92</sup>Mo]]|| 92||42|| 50||{{val|9.014890}}||<span style{{=}}"color:blue";>&gt; {{val|6.0|e=27}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.9|e=20}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|1.650
+|-
+||_row_count||[[isotopes of lead|<sup>204</sup>Pb]]||204||82||122||{{val|8.194405}}||<span style{{=}}"color:blue";>&gt; {{val|4.4|e=27}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.4|e=20}}</span><ref>{{cite journal | last1=Beeman | first1=J. W. | last2=Bellini | first2=F. | last3=Cardani | first3=L. | last4=Casali | first4=N. | last5=Di Domizio | first5=S. | last6=Fiorini | first6=E. | last7=Gironi | first7=L. | last8=Nagorny | first8=S. S. | last9=Nisi | first9=S. | last10=Orio | first10=F. | last11=Pattavina | first11=L. | last12=Pessina | first12=G. | last13=Piperno | first13=G. | last14=Pirro | first14=S. | last15=Previtali | first15=E. | last16=Rusconi | first16=C. | last17=Tomei | first17=C. | last18=Vignati | first18=M. | title=New experimental limits on the α decays of lead isotopes | journal=The European Physical Journal A | volume=49 | issue=4 | date=2013 | page=50 | issn=1434-6001 | doi=10.1140/epja/i2013-13050-7| arxiv=1212.2422 | bibcode=2013EPJA...49...50B }}</ref>  ||align{{=}}center|(α) ||align{{=}}center|1.969
+|-
+||_row_count||[[isotopes of tin|<sup>112</sup>Sn]]||112||50|| 62||{{val|8.862881}}||<span style{{=}}"color:blue";>&gt; {{val|3.1|e=27}}</span>||<span style{{=}}"color:blue";>&gt; {{val|9.7|e=19}}</span><ref>{{cite journal | last1=Barabash | first1=A. S. | last2=Hubert | first2=Ph. | last3=Marquet | first3=Ch. | last4=Nachab | first4=A. | last5=Konovalov | first5=S. I. | last6=Perrot | first6=F. | last7=Piquemal | first7=F. | last8=Umatov | first8=V. | title=Improved limits on β<sup>+</sup> EC and ECEC processes in <sup>112</sup>Sn | journal=Physical Review C | volume=83 | issue=4 | date=2011-04-21 | article-number=045503 | issn=0556-2813 | doi=10.1103/PhysRevC.83.045503}}</ref>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|1.920
+|-
+||_row_count||[[isotopes of ruthenium|<sup>96</sup>Ru]]|| 96||44|| 52||{{val|8.967989}}||<span style{{=}}"color:blue";>&gt; {{val|2.5|e=27}}</span>||<span style{{=}}"color:blue";>&gt; {{val|8.0|e=19}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|2.715
+|-
+||_row_count||[[isotopes of osmium|<sup>192</sup>Os]]||192||76||116||{{val|8.25821}}||<span style{{=}}"color:blue";>&gt; {{val|1.7|e=27}}</span>||<span style{{=}}"color:blue";>&gt; {{val|5.3|e=19}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>, α) ||align{{=}}center|0.406, 0.361
+|-
+||_row_count||[[isotopes of platinum|<sup>198</sup>Pt]]||198||78||120||{{val|8.22235}}||<span style{{=}}"color:blue";>&gt; {{val|1.0|e=27}}</span>||<span style{{=}}"color:blue";>&gt; {{val|3.2|e=19}}</span><ref>{{cite journal | last1=Danevich | first1=F. A. | last2=Hult | first2=M. | last3=Junghans | first3=A. | last4=Kasperovych | first4=D. V. | last5=Kropivyansky | first5=B. N. | last6=Lutter | first6=G. | last7=Marissens | first7=G. | last8=Polischuk | first8=O. G. | last9=Romaniuk | first9=M. V. | last10=Stroh | first10=H. | last11=Tessalina | first11=S. | last12=Tretyak | first12=V. I. | last13=Ware | first13=B. | title=New limits on double-beta decay of <sup>190</sup>Pt and <sup>198</sup>Pt | journal=The European Physical Journal C | volume=82 | issue=1 | date=2022 | issn=1434-6044 | doi=10.1140/epjc/s10052-022-09989-1 | doi-access=free| arxiv=2201.06555 }}</ref> ||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>, α) ||align{{=}}center|1.050, 0.106
+|-
+||_row_count||[[isotopes of gadolinium|<sup>160</sup>Gd]]||160||64|| 96||{{val|8.495956}}||<span style{{=}}"color:blue";>&gt; {{val|9.8|e=26}}</span>||<span style{{=}}"color:blue";>&gt; {{val|3.1|e=19}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>) ||align{{=}}center|1.730
+|-
+||_row_count||[[isotopes of tungsten|<sup>186</sup>W]]||186||74||112||{{val|8.299859}}||<span style{{=}}"color:blue";>&gt; {{val|7.3|e=26}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.3|e=19}}</span><ref name="zinctungsten">{{cite journal | last1=Belli | first1=P | last2=Bernabei | first2=R | last3=Cappella | first3=F | last4=Cerulli | first4=R | last5=Danevich | first5=F A | last6=d'Angelo | first6=S | last7=Incicchitti | first7=A | last8=Kobychev | first8=V V | last9=Poda | first9=D V | last10=Tretyak | first10=V I | title=Final results of an experiment to search for 2β processes in zinc and tungsten with the help of radiopure ZnWO<sub>4</sub> crystal scintillators | journal=Journal of Physics G: Nuclear and Particle Physics | volume=38 | issue=11 | date=2011-11-01 | issn=0954-3899 | doi=10.1088/0954-3899/38/11/115107 | article-number=115107| arxiv=1110.3923 | bibcode=2011JPhG...38k5107B }}</ref> ||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>, α) ||align{{=}}center|0.491, 1.116
+|-
+||_row_count||[[isotopes of samarium|<sup>144</sup>Sm]]||144||62|| 82||{{val|8.64052}}||<span style{{=}}"color:blue";>&gt; {{val|4.4|e=26}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.4|e=19}}</span><ref>{{cite journal | last1=Belli | first1=P. | last2=Bernabei | first2=R. | last3=Boiko | first3=R. S. | last4=Cappella | first4=F. | last5=Caracciolo | first5=V. | last6=Cerulli | first6=R. | last7=Danevich | first7=F. A. | last8=Di Marco | first8=A. | last9=Incicchitti | first9=A. | last10=Kropivyansky | first10=B. N. | last11=Laubenstein | first11=M. | last12=Nisi | first12=S. | last13=Poda | first13=D. V. | last14=Polischuk | first14=O. G. | last15=Tretyak | first15=V. I. | title=First direct search for 2ϵ and ϵβ<sup>+</sup> of <sup>144</sup>Sm and 2β<sup>−</sup> decay of <sup>154</sup>Sm | journal=The European Physical Journal A | volume=55 | issue=11 | date=2019 | issn=1434-6001 | doi=10.1140/epja/i2019-12911-3| arxiv=1910.02262 }}</ref>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>)||align{{=}}center|1.782
+|-
+||_row_count||[[isotopes of osmium|<sup>190</sup>Os]]||190||76||114||{{val|8.275043}}||<span style{{=}}"color:blue";>&gt; {{val|3.8|e=26}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.2|e=19}}</span><ref name="osmium">{{cite journal | last1=Belli | first1=P. | last2=Bernabei | first2=R. | last3=Cappella | first3=F. | last4=Caracciolo | first4=V. | last5=Cerulli | first5=R. | last6=Danevich | first6=F. A. | last7=Incicchitti | first7=A. | last8=Kasperovych | first8=D. V. | last9=Kobychev | first9=V. V. | last10=Kovtun | first10=G. P. | last11=Kovtun | first11=N. G. | last12=Laubenstein | first12=M. | last13=Poda | first13=D. V. | last14=Polischuk | first14=O. G. | last15=Shcherban | first15=A. P. | last16=Tessalina | first16=S. | last17=Tretyak | first17=V. I. | title=Search for α decay of naturally occurring osmium nuclides accompanied by γ quanta | journal=Physical Review C | volume=102 | issue=2 | date=2020-08-05 | article-number=024605 | issn=2469-9985 | doi=10.1103/PhysRevC.102.024605| arxiv=2009.01508 | bibcode=2020PhRvC.102b4605B }}</ref> ||align{{=}}center|(α) ||align{{=}}center|1.376
+|-
+||_row_count||[[isotopes of zinc|<sup>64</sup>Zn]]|| 64||30|| 34||{{val|9.102631}}||<span style{{=}}"color:blue";>&gt; {{val|3.5|e=26}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.1|e=19}}</span><ref name="zinctungsten"/> ||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|1.095
+|-
+||_row_count||[[isotopes of selenium|<sup>74</sup>Se]]|| 74||34|| 40||{{val|9.047172}}||<span style{{=}}"color:blue";>&gt; {{val|2.2|e=26}}</span>||<span style{{=}}"color:blue";>&gt; {{val|7.0|e=18}}</span><ref>{{cite journal | last1=Lehnert | first1=B | last2=Wester | first2=T | last3=Degering | first3=D | last4=Sommer | first4=D | last5=Wagner | first5=L | last6=Zuber | first6=K | title=Double electron capture searches in <sup>74</sup>Se | journal=Journal of Physics G: Nuclear and Particle Physics | volume=43 | issue=8 | date=2016-08-01 | issn=0954-3899 | doi=10.1088/0954-3899/43/8/085201 | article-number=085201| arxiv=1605.05976 | bibcode=2016JPhG...43h5201L }}</ref>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>)||align{{=}}center|1.209
+|-
+||_row_count||[[isotopes of zinc|<sup>70</sup>Zn]]|| 70||30|| 40||{{val|9.06510}}||<span style{{=}}"color:blue";>&gt; {{val|1.2|e=26}}</span>||<span style{{=}}"color:blue";>&gt; {{val|3.8|e=18}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>) ||align{{=}}center|0.997
+|-
+||_row_count||[[isotopes of osmium|<sup>188</sup>Os]]||188||76||112||{{val|8.290134}}||<span style{{=}}"color:blue";>&gt; {{val|1.0|e=26}}</span>||<span style{{=}}"color:blue";>&gt; {{val|3.3|e=18}}</span><ref name="osmium"/>||align{{=}}center|(α) ||align{{=}}center|2.143
+|-
+||_row_count||[[isotopes of neodymium|<sup>143</sup>Nd]]||143||60|| 83||{{val|8.658747}}||<span style{{=}}"color:blue";>&gt; {{val|9.8|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|3.1|e=18}}</span>||align{{=}}center|(α) ||align{{=}}center|0.530
+|-
+||_row_count||[[isotopes of neodymium|<sup>148</sup>Nd]]||148||60|| 88||{{val|8.59435}}||<span style{{=}}"color:blue";>&gt; {{val|9.5|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|3.0|e=18}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>, α) ||align{{=}}center|1.928, 0.599
+|-
+||_row_count||[[isotopes of cerium|<sup>142</sup>Ce]]||142||58|| 84||{{val|8.66662}}||<span style{{=}}"color:blue";>&gt; {{val|9.1|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.9|e=18}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>, α) ||align{{=}}center|1.417, 1.304
+|-
+||_row_count||[[isotopes of hafnium|<sup>179</sup>Hf]]||179||72||107||{{val|8.353234}}||<span style{{=}}"color:blue";>&gt; {{val|8.5|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.7|e=18}}</span><ref name="hafnium">{{cite journal | last1=Broerman | first1=B. | last2=Laubenstein | first2=M. | last3=Nagorny | first3=S. | last4=Song | first4=N. | last5=Vincent | first5=A.C. | title=A search for rare and induced nuclear decays in hafnium | journal=Nuclear Physics A | volume=1012 | date=2021 | doi=10.1016/j.nuclphysa.2021.122212 | article-number=122212| arxiv=2012.08339 | bibcode=2021NuPhA101222212B }}</ref>||align{{=}}center|(α) ||align{{=}}center|1.808
+|-
+||_row_count||[[isotopes of mercury|<sup>196</sup>Hg]]||196||80||116||{{val|8.23370}}||<span style{{=}}"color:blue";>&gt; {{val|7.9|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.5|e=18}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>, α) ||align{{=}}center|0.819, 2.038
+|-
+||_row_count||[[isotopes of samarium|<sup>154</sup>Sm]]||154||62|| 92||{{val|8.541809}}||<span style{{=}}"color:blue";>&gt; {{val|7.3|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.3|e=18}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>) ||align{{=}}center|1.251
+|-
+||_row_count||[[isotopes of neodymium|<sup>146</sup>Nd]]||146||60|| 86||{{val|8.625605}}||<span style{{=}}"color:blue;">&gt; {{val|5.0|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.6|e=18}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>, α) ||align{{=}}center|0.070, 1.182
+|-
+||_row_count||[[isotopes of chromium|<sup>50</sup>Cr]]|| 50||24|| 26||{{val|9.076545}}||<span style{{=}}"color:blue";>&gt; {{val|4.1|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.3|e=18}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|1.171
+|-
+||_row_count||[[isotopes of hafnium|<sup>178</sup>Hf]]||178||72||106||{{val|8.365899}}||<span style{{=}}"color:blue";>&gt; {{val|4.1|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.3|e=18}}</span><ref name="hafnium"/>||align{{=}}center|(α) ||align{{=}}center|2.084
+|-
+||_row_count||[[isotopes of hafnium|<sup>177</sup>Hf]]||177||72||105||{{val|8.370079}}||<span style{{=}}"color:blue";>&gt; {{val|3.5|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.1|e=18}}</span><ref name="hafnium"/>||align{{=}}center|(α) ||align{{=}}center|2.246
+|-
+||_row_count||[[isotopes of dysprosium|<sup>156</sup>Dy]]||156||66|| 90||{{val|8.523430}}||<span style{{=}}"color:blue";>&gt; {{val|3.2|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.0|e=18}}</span>{{refn|group="n"|Nubase value, for alpha decay only. [[Double electron capture]] limited only to {{val|6.1|e=14}} (ground state) by <ref name="dysprosium"/>}}||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>, α) ||align{{=}}center|2.006, 1.753
+|-
+||_row_count||[[isotopes of europium|<sup>153</sup>Eu]]||153||63|| 90||{{val|8.550844}}||<span style{{=}}"color:blue";>&gt; {{val|1.8|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|5.5|e=17}}</span>||align{{=}}center|(α)||align{{=}}center|0.272
+|-
+||_row_count||[[isotopes of hafnium|<sup>180</sup>Hf]]||180||72||108||{{val|8.347871}}||<span style{{=}}"color:blue";>&gt; {{val|1.5|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|4.6|e=17}}</span><ref name="hafnium"/>||align{{=}}center|(α)||align{{=}}center|1.287
+|-
+||_row_count||[[isotopes of cadmium|<sup>108</sup>Cd]]||108||48|| 60||{{val|8.89773}}||<span style{{=}}"color:blue";>&gt; {{val|1.3|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|4.1|e=17}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|0.272
+|-
+||_row_count||[[isotopes of erbium|<sup>170</sup>Er]]||170||68||102||{{val|8.424892}}||<span style{{=}}"color:blue";>&gt; {{val|1.3|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|4.1|e=17}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>, α) ||align{{=}}center|0.656, 0.052
+|-
+||_row_count||[[isotopes of cerium|<sup>138</sup>Ce]]||138||58|| 80||{{val|8.705854}}||<span style{{=}}"color:blue";>&gt; {{val|1.3|e=25}}</span>||<span style{{=}}"color:blue";>&gt; {{val|4.0|e=17}}</span><ref name="cerium">{{cite journal | last1=Belli | first1=P. | last2=Bernabei | first2=R. | last3=Boiko | first3=R.S. | last4=Cappella | first4=F. | last5=Cerulli | first5=R. | last6=Danevich | first6=F.A. | last7=Incicchitti | first7=A. | last8=Kropivyansky | first8=B.N. | last9=Laubenstein | first9=M. | last10=Poda | first10=D.V. | last11=Polischuk | first11=O.G. | last12=Tretyak | first12=V.I. | title=Search for double beta decay of <sup>136</sup>Ce and <sup>138</sup>Ce with HPGe gamma detector | journal=Nuclear Physics A | volume=930 | date=2014 | doi=10.1016/j.nuclphysa.2014.08.072 | pages=195–208| arxiv=1409.2734 | bibcode=2014NuPhA.930..195B }}</ref>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|0.696
+|-
+||_row_count||[[isotopes of tantalum|<sup>180<span style{{=}}"color:red">m</span></sup>Ta]]||180||73||107||{{val|8.342753}}||<span style{{=}}"color:blue";>&gt; {{val|9.1|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.9|e=17}}</span><ref name="180mTa_2023">{{Cite journal|last1=Arnquist|first1=I. J.|last2=Avignone III|first2=F. T.|last3=Barabash|first3=A. S.|last4=Barton|first4=C. J.|last5=Bhimani|first5=K. H.|last6=Blalock|first6=E.|last7=Bos|first7=B.|last8=Busch|first8=M.|last9=Buuck|first9=M.|last10=Caldwell|first10=T. S.|last11=Christofferson|first11=C. D.|last12=Chu|first12=P.-H.|last13=Clark|first13=M. L.|last14=Cuesta|first14=C.|last15=Detwiler|first15=J. A.|last16=Efremenko|first16=Yu.|last17=Ejiri|first17=H.|last18=Elliott|first18=S. R.|last19=Giovanetti|first19=G. K.|last20=Goett|first20=J.|last21=Green|first21=M. P.|last22=Gruszko|first22=J.|last23=Guinn|first23=I. S.|last24=Guiseppe|first24=V. E.|last25=Haufe|first25=C. R.|last26=Henning|first26=R.|last27=Aguilar|first27=D. Hervas|last28=Hoppe|first28=E. W.|last29=Hostiuc|first29=A.|last30=Kim|first30=I.|last31=Kouzes|first31=R. T.|last32=Lannen V.|first32=T. E.|last33=Li|first33=A.|last34=López-Castaño|first34=J. M.|last35=Massarczyk|first35=R.|last36=Meijer|first36=S. J.|last37=Meijer|first37=W.|last38=Oli|first38=T. K.|last39=Paudel|first39=L. S.|last40=Pettus|first40=W.|last41=Poon|first41=A. W. P.|last42=Radford|first42=D. C.|last43=Reine|first43=A. L.|last44=Rielage|first44=K.|last45=Rouyer|first45=A.|last46=Ruof|first46=N. W.|last47=Schaper|first47=D. C.|last48=Schleich|first48=S. J.|last49=Smith-Gandy|first49=T. A.|last50=Tedeschi|first50=D.|last51=Thompson|first51=J. D.|last52=Varner|first52=R. L.|last53=Vasilyev|first53=S.|last54=Watkins|first54=S. L.|last55=Wilkerson|first55=J. F.|last56=Wiseman|first56=C.|last57=Xu|first57=W.|last58=Yu|first58=C.-H.|date=13 October 2023|title=Constraints on the Decay of <sup>180m</sup>Ta|arxiv=2306.01965|doi=10.1103/PhysRevLett.131.152501|volume=131|issue=15|article-number=152501|journal=Phys. Rev. Lett.|pmid=37897780 }}</ref>||align{{=}}center|(β<sup>−</sup>, ε, IT, α) ||align{{=}}center|0.778, 0.921, 0.075, 2.099
+|-
+||_row_count||[[isotopes of hafnium|<sup>176</sup>Hf]]||176||72||104||{{val|8.381411}}||<span style{{=}}"color:blue";>&gt; {{val|8.5|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.7|e=17}}</span><ref name="hafnium"/>||align{{=}}center|(α) ||align{{=}}center|2.254
+|-
+||_row_count||[[isotopes of calcium|<sup>46</sup>Ca]]|| 46||20|| 26||{{val|9.00914}}||<span style{{=}}"color:blue";>&gt; {{val|5.7|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.8|e=17}}</span><ref>{{cite journal | last1=Belli | first1=P. | last2=Bernabei | first2=R. | last3=Dai | first3=C.J. | last4=Grianti | first4=F. | last5=He | first5=H.L. | last6=Ignesti | first6=G. | last7=Incicchitti | first7=A. | last8=Kuang | first8=H.H. | last9=Ma | first9=J.M. | last10=Montecchia | first10=F. | last11=Ponkratenko | first11=O.A. | last12=Prosperi | first12=D. | last13=Tretyak | first13=V.I. | last14=Zdesenko | first14=Yu.G. | title=New limits on spin-dependent coupled WIMPs and on 2β processes in <sup>40</sup>Ca and <sup>46</sup>Ca by using low radioactive CaF<sub>2</sub>(Eu) crystal scintillators | journal=Nuclear Physics B | volume=563 | issue=1–2 | date=1999 | doi=10.1016/S0550-3213(99)00618-5 | pages=97–106| bibcode=1999NuPhB.563...97B | doi-access=free }}</ref>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>) ||align{{=}}center|0.987
+|-
+||_row_count||[[isotopes of ytterbium|<sup>176</sup>Yb]]||176||70||106||{{val|8.375246}}||<span style{{=}}"color:blue";>&gt; {{val|5.0|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.6|e=17}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>, α) ||align{{=}}center|1.085, 0.567
+|-
+||_row_count||[[isotopes of zirconium|<sup>94</sup>Zr]]|| 94||40|| 54||{{val|8.999715}}||<span style{{=}}"color:blue";>&gt; {{val|3.5|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.1|e=17}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>) ||align{{=}}center|1.145
+|-
+||_row_count||[[isotopes of tin|<sup>124</sup>Sn]]||124||50|| 74||{{val|8.78286}}||<span style{{=}}"color:blue";>&gt; {{val|3.2|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.0|e=17}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>) ||align{{=}}center|2.293
+|-
+||_row_count||[[isotopes of dysprosium|<sup>162</sup>Dy]]||162||66|| 96||{{val|8.492190}}||<span style{{=}}"color:blue";>&gt; {{val|3.2|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.0|e=17}}</span><ref name="dysprosium">{{cite journal | last1=Belli | first1=P. | last2=Bernabei | first2=R. | last3=Cappella | first3=F. | last4=Cerulli | first4=R. | last5=Danevich | first5=F.A. | last6=dʼAngelo | first6=S. | last7=Di Vacri | first7=M.L. | last8=Incicchitti | first8=A. | last9=Laubenstein | first9=M. | last10=Nagorny | first10=S.S. | last11=Nisi | first11=S. | last12=Tolmachev | first12=A.V. | last13=Tretyak | first13=V.I. | last14=Yavetskiy | first14=R.P. | title=First search for double β decay of dysprosium | journal=Nuclear Physics A | volume=859 | issue=1 | date=2011 | doi=10.1016/j.nuclphysa.2011.04.003 | pages=126–139| arxiv=1103.5359 | bibcode=2011NuPhA.859..126B }}</ref>||align{{=}}center|(α) ||align{{=}}center|0.084
+|-
+||_row_count||[[isotopes of cerium|<sup>136</sup>Ce]]||136||58|| 78||{{val|8.707410}}||<span style{{=}}"color:blue";>&gt; {{val|3.0|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|9.6|e=16}}</span><ref name="cerium"/>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>) ||align{{=}}center|2.379
+|-
+||_row_count||[[isotopes of cadmium|<sup>114</sup>Cd]]||114||48|| 66||{{val|8.860923}}||<span style{{=}}"color:blue";>&gt; {{val|2.9|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|9.2|e=16}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>) ||align{{=}}center|0.545
+|-
+||_row_count||[[isotopes of tellurium|<sup>123</sup>Te]]||123||52|| 71||{{val|8.79629}}||<span style{{=}}"color:blue";>&gt; {{val|2.9|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|9.2|e=16}}</span><ref>{{cite journal |author=A. Alessandrello |display-authors=etal |title=New Limits on Naturally Occurring Electron Capture of <sup>123</sup>Te |journal=Physical Review C |volume=67 |issue=1 |article-number=014323 |date=January 2003 |arxiv=hep-ex/0211015 |doi=10.1103/PhysRevC.67.014323|bibcode=2003PhRvC..67a4323A |s2cid=119523039 }}</ref>||align{{=}}center|(ε) ||align{{=}}center|0.052
+|-
+||_row_count||[[isotopes of neodymium|<sup>145</sup>Nd]]||145||60|| 85||{{val|8.632918}}||<span style{{=}}"color:blue";>&gt; {{val|1.9|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|6.0|e=16}}</span>||align{{=}}center|(α) ||align{{=}}center|1.574
+|-
+||_row_count||[[isotopes of platinum|<sup>192</sup>Pt]]||192||78||114||{{val|8.26032}}||<span style{{=}}"color:blue";>&gt; {{val|1.9|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|6.0|e=16}}</span>||align{{=}}center|(α) ||align{{=}}center|2.424
+|-
+||_row_count||[[isotopes of dysprosium|<sup>161</sup>Dy]]||161||66|| 95||{{val|8.494023}}||<span style{{=}}"color:blue";>&gt; {{val|1.1|e=24}}</span>||<span style{{=}}"color:blue";>&gt; {{val|3.5|e=16}}</span><ref name="dysprosium"/>||align{{=}}center|(α) ||align{{=}}center|0.343
+|-
+||_row_count||[[isotopes of dysprosium|<sup>160</sup>Dy]]||160||66|| 94||{{val|8.506771}}||<span style{{=}}"color:blue";>&gt; {{val|2.7|e=23}}</span>||<span style{{=}}"color:blue";>&gt; {{val|8.5|e=15}}</span><ref name="dysprosium"/>||align{{=}}center|(α) ||align{{=}}center|0.438
+|-
+||_row_count||[[isotopes of osmium|<sup>189</sup>Os]]||189||76||113||{{val|8.277597}}||<span style{{=}}"color:blue";>&gt; {{val|1.1|e=23}}</span>||<span style{{=}}"color:blue";>&gt; {{val|3.5|e=15}}</span><ref name="osmium"/>||align{{=}}center|(α)||align{{=}}center|1.976
+|-
+||_row_count||[[isotopes of osmium|<sup>187</sup>Os]]||187||76||111||{{val|8.291741}}||<span style{{=}}"color:blue";>&gt; {{val|1.0|e=23}}</span>||<span style{{=}}"color:blue";>&gt; {{val|3.2|e=15}}</span><ref name="osmium"/>||align{{=}}center|(α) ||align{{=}}center|2.722
+|-
+||_row_count||[[isotopes of samarium|<sup>149</sup>Sm]]||149||62|| 87||{{val|8.589009}}||<span style{{=}}"color:blue";>&gt; {{val|6.3|e=22}}</span>||<span style{{=}}"color:blue";>&gt; {{val|2.0|e=15}}</span>||align{{=}}center|(α) ||align{{=}}center|1.871
+|-
+||_row_count||[[isotopes of dysprosium|<sup>158</sup>Dy]]||158||66|| 92||{{val|8.51693}}||<span style{{=}}"color:blue";>&gt; {{val|3.2|e=22}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.0|e=15}}</span><ref name="dysprosium"/>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>, α) ||align{{=}}center|0.283, 0.874
+|-
+||_row_count||[[isotopes of erbium|<sup>162</sup>Er]]||162||68|| 94||{{val|8.480788}}||<span style{{=}}"color:blue";>&gt; {{val|4.4|e=21}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.4|e=14}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>, α) ||align{{=}}center|1.847, 1.648
+|-
+||_row_count||[[isotopes of ytterbium|<sup>168</sup>Yb]]||168||70|| 98||{{val|8.437865}}||<span style{{=}}"color:blue";>&gt; {{val|4.1|e=21}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.3|e=14}}</span>||align{{=}}center|(β<sup>+</sup>β<sup>+</sup>, α) ||align{{=}}center|1.409, 1.938
+|-
+||_row_count||[[isotopes of molybdenum|<sup>98</sup>Mo]]|| 98||42|| 56||{{val|8.970461}}||<span style{{=}}"color:blue";>&gt; {{val|3.2|e=21}}</span>||<span style{{=}}"color:blue";>&gt; {{val|1.0|e=14}}</span>||align{{=}}center|(β<sup>−</sup>β<sup>−</sup>) ||align{{=}}center|0.109
+|}
+}}
+
+{{reflist|group=n}}
+
+===Primordial radioactive nuclides (half-life > 10<sup>8</sup> years)===
+{{Main|Primordial nuclide}}
+
+Ordered by half-life.
+
+{{Row numbers|index=252|{| class{{=}}"wikitable sortable" data-sort-type{{=}}"number"
+! No. !! Nuclide !! ''A'' !! ''Z'' !! ''N'' !! Energy !! Half-life<br />(seconds) !! Half-life<br />(years){{efn|name=tropical}} !! Decay mode !! Decay energy<br />(MeV)
+|-
+||_row_count||[[isotopes of tellurium|<sup>128</sup>Te]]|| 128 || 52 || 76||{{val|8.766582}}||{{val|7.10|e=31}}||{{val|2.25|e=24}}||align{{=}}center|β<sup>−</sup>β<sup>−</sup> ||align{{=}}center|0.867
+|-
+||_row_count||[[isotopes of xenon|<sup>124</sup>Xe]]|| 124 || 54 || 70||{{val|8.77829}}||{{val|3.47|e=29}}||{{val|1.1|e=22}}<ref name="Aprile2022">{{cite journal |display-authors=3|last1=Aprile |first1=E. |last2=Abe |first2=K. |last3=Agostini |first3=F. |last4=Ahmed Maouloud |first4=S. |last5=Alfonsi |first5=M. |last6=Althueser |first6=L. |last7=Andrieu |first7=B. |last8=Angelino |first8=E. |last9=Angevaare |first9=J. R. |last10=Antochi |first10=V. C. |last11=Antón Martin |first11=D. |last12=Arneodo |first12=F. |last13=Baudis |first13=L. |last14=Baxter |first14=A. L. |last15=Bellagamba |first15=L. |last16=Biondi |first16=R. |last17=Bismark |first17=A. |last18=Brown |first18=A. |last19=Bruenner |first19=S. |last20=Bruno |first20=G. |last21=Budnik |first21=R. |last22=Cai |first22=C. |last23=Capelli |first23=C. |last24=Cardoso |first24=J. M. R. |last25=Cichon |first25=D. |last26=Clark |first26=M. |last27=Colijn |first27=A. P. |last28=Conrad |first28=J. |last29=Cuenca-García |first29=J. J. |last30=Cussonneau |first30=J. P. |last31=D'Andrea |first31=V. |last32=Decowski |first32=M. P. |last33=Di Gangi |first33=P. |last34=Di Pede |first34=S. |last35=Di Giovanni |first35=A. |last36=Di Stefano |first36=R. |last37=Diglio |first37=S. |last38=Eitel |first38=K. |last39=Elykov |first39=A. |last40=Farrell |first40=S. |last41=Ferella |first41=A. D. |last42=Fischer |first42=H. |last43=Fulgione |first43=W. |last44=Gaemers |first44=P. |last45=Gaior |first45=R. |last46=Gallo Rosso |first46=A. |last47=Galloway |first47=M. |last48=Gao |first48=F. |last49=Glade-Beucke |first49=R. |last50=Grandi |first50=L. |last51=Grigat |first51=J. |last52=Guida |first52=M. |last53=Higuera |first53=A. |last54=Hils |first54=C. |last55=Hoetzsch |first55=L. |last56=Howlett |first56=J. |last57=Iacovacci |first57=M. |last58=Itow |first58=Y. |last59=Jakob |first59=J. |last60=Joerg |first60=F. |last61=Joy |first61=A. |last62=Kato |first62=N. |last63=Kara |first63=M. |last64=Kavrigin |first64=P. |last65=Kazama |first65=S. |last66=Kobayashi |first66=M. |last67=Koltman |first67=G. |last68=Kopec |first68=A. |last69=Landsman |first69=H. |last70=Lang |first70=R. F. |last71=Levinson |first71=L. |last72=Li |first72=I. |last73=Li |first73=S. |last74=Liang |first74=S. |last75=Lindemann |first75=S. |last76=Lindner |first76=M. |last77=Liu |first77=K. |last78=Loizeau |first78=J. |last79=Lombardi |first79=F. |last80=Long |first80=J. |last81=Lopes |first81=J. A. M. |last82=Ma |first82=Y. |last83=Macolino |first83=C. |last84=Mahlstedt |first84=J. |last85=Mancuso |first85=A. |last86=Manenti |first86=L. |last87=Manfredini |first87=A. |last88=Marignetti |first88=F. |last89=Marrodán Undagoitia |first89=T. |last90=Martens |first90=K. |last91=Masbou |first91=J. |last92=Masson |first92=D. |last93=Masson |first93=E. |last94=Mastroianni |first94=S. |last95=Messina |first95=M. |last96=Miuchi |first96=K. |last97=Mizukoshi |first97=K. |last98=Molinario |first98=A. |last99=Moriyama |first99=S. |last100=Morå |first100=K. |last101=Mosbacher |first101=Y. |last102=Murra |first102=M. |last103=Müller |first103=J. |last104=Ni |first104=K. |last105=Oberlack |first105=U. |last106=Paetsch |first106=B. |last107=Palacio |first107=J. |last108=Peres |first108=R. |last109=Pienaar |first109=J. |last110=Pierre |first110=M. |last111=Pizzella |first111=V. |last112=Plante |first112=G. |last113=Qi |first113=J. |last114=Qin |first114=J. |last115=Ramírez García |first115=D. |last116=Reichard |first116=S. |last117=Rocchetti |first117=A. |last118=Rupp |first118=N. |last119=Sanchez |first119=L. |last120=dos Santos |first120=J. M. F. |last121=Sarnoff |first121=I. |last122=Sartorelli |first122=G. |last123=Schreiner |first123=J. |last124=Schulte |first124=D. |last125=Schulte |first125=P. |last126=Schulze Eißing |first126=H. |last127=Schumann |first127=M. |last128=Scotto Lavina |first128=L. |last129=Selvi |first129=M. |last130=Semeria |first130=F. |last131=Shagin |first131=P. |last132=Shi |first132=S. |last133=Shockley |first133=E. |last134=Silva |first134=M. |last135=Simgen |first135=H. |last136=Takeda |first136=A. |last137=Tan |first137=P.-L. |last138=Terliuk |first138=A. |last139=Thers |first139=D. |last140=Toschi |first140=F. |last141=Trinchero |first141=G. |last142=Tunnell |first142=C. |last143=Tönnies |first143=F. |last144=Valerius |first144=K. |last145=Volta |first145=G. |last146=Wei |first146=Y. |last147=Weinheimer |first147=C. |last148=Weiss |first148=M. |last149=Wenz |first149=D. |last150=Wittweg |first150=C. |last151=Wolf |first151=T. |last152=Xu |first152=Z. |last153=Yamashita |first153=M. |last154=Yang |first154=L. |last155=Ye |first155=J. |last156=Yuan |first156=L. |last157=Zavattini |first157=G. |last158=Zerbo |first158=S. |last159=Zhong |first159=M. |last160=Zhu |first160=T. |title=Double-weak decays of Xe 124 and Xe 136 in the XENON1T and XENONnT experiments |journal=Physical Review C |date=26 August 2022 |volume=106 |issue=2 |doi=10.1103/PhysRevC.106.024328|arxiv=2205.04158 }}</ref>||align{{=}}center|εε ||align{{=}}center|2.857
+|-
+||_row_count||[[isotopes of krypton|<sup>78</sup>Kr]]|| 78 || 36 || 42||{{val|9.022322}}||{{val|2.90|e=29}}||{{val|9.2|e=21}}||align{{=}}center|εε ||align{{=}}center|2.848
+|-
+||_row_count||[[isotopes of xenon|<sup>136</sup>Xe]]|| 136 || 54 || 82||{{val|8.692917}}||{{val|6.88|e=28}}||{{val|2.18|e=21}}||align{{=}}center|β<sup>−</sup>β<sup>−</sup> ||align{{=}}center|2.458
+|-
+||_row_count||[[isotopes of germanium|<sup>76</sup>Ge]]|| 76 || 32 || 44||{{val|9.034646}}||{{val|6.375|e=28}}||{{val|2.02|e=21}}||align{{=}}center|β<sup>−</sup>β<sup>−</sup> ||align{{=}}center|2.039
+|-
+||_row_count||[[isotopes of barium|<sup>130</sup>Ba]]|| 130 || 56 || 74||{{val|8.742524}}||{{val|3.2|e=28}} ||{{val|1|e=21}}{{refn|group=n|The two experimental values<ref>{{cite journal |last=Meshik |first=A.P. |last2=Hohenberg |first2=C.M. |last3=Pravdivtseva |first3=O.V. |last4=Kapusta |first4=Y.S. |title=Weak decay of <sup>130</sup>Ba and <sup>132</sup>Ba: Geochemical measurements |date=2001 |journal=Physical Review C |volume=64 |issue=3 |pages=035205–1–035205–6 |doi=10.1103/PhysRevC.64.035205|url=https://zenodo.org/record/1063702 |bibcode=2001PhRvC..64c5205M }}</ref><ref>{{cite journal |author=M. Pujol |author2=B. Marty |author3=P. Burnard |author4=P. Philippot |year=2009|title=Xenon in Archean barite: Weak decay of <sup>130</sup>Ba, mass-dependent isotopic fractionation and implication for barite formation |journal=[[Geochimica et Cosmochimica Acta]] |volume=73|issue=22 |pages=6834–6846 |doi=10.1016/j.gca.2009.08.002|bibcode = 2009GeCoA..73.6834P }}</ref> are discordant, with a total range of (0.5–2.7)×10<sup>21</sup> years; the value in the table is a rough average.}}||align{{=}}center|εε ||align{{=}}center|2.624
+|-
+||_row_count||[[isotopes of tellurium|<sup>130</sup>Te]]|| 130 || 52 || 78||{{val|8.743264}}||{{val|2.496|e=28}}||{{val|7.9|e=20}}||align{{=}}center|β<sup>−</sup>β<sup>−</sup> ||align{{=}}center|2.528
+|-
+||_row_count||[[isotopes of selenium|<sup>82</sup>Se]]|| 82 || 34 || 48||{{val|9.017585}}||{{val|2.764|e=27}}||{{val|8.76|e=19}}||align{{=}}center|β<sup>−</sup>β<sup>−</sup> ||align{{=}}center|2.998
+|-
+||_row_count||[[Calcium-48|<sup>48</sup>Ca]]|| 48 || 20 || 28||{{val|8.992670}}||{{val|1.767|e=27}}||{{val|5.6|e=19}}||align{{=}}center|β<sup>−</sup>β<sup>−</sup><!--, β<sup>−</sup>-->||align{{=}}center|4.268 <!--, 0.279-->
+|-
+||_row_count||[[isotopes of cadmium|<sup>116</sup>Cd]]|| 116 || 48 || 68||{{val|8.836081}}||{{val|8.489|e=26}}||{{val|2.69|e=19}}||align{{=}}center|β<sup>−</sup>β<sup>−</sup> ||align{{=}}center|2.813
+|-
+||_row_count||[[isotopes of zirconium|<sup>96</sup>Zr]]|| 96 || 40 || 56||{{val|8.961306}}||{{val|6.627|e=26}}||{{val|2.1|e=19}}||align{{=}}center|β<sup>−</sup>β<sup>−</sup> <small>(91)</small>, β<sup>−</sup> <small>(9)</small><ref name=Barabash>{{cite arXiv |first1=A. S. |last1=Barabash |first2=S. |last2=Evseev |first3=D. |last3=Filosofov |first4=Yu. M. |last4=Gavrilyuk |first5=A. M. |last5=Gangapshev |first6=N. |last6=Gorshkov |first7=V. V. |last7=Kazalov |first8=S. |last8=Kazartsev |first9=T. |last9=Khussainov |first10=V. V. |last10=Kuzminov |first11=A. |last11=Lubashevskiy |first12=D. V. |last12=Ponomarev |first13=S. |last13=Rozov |first14=N. |last14=Temerbulatova |first15=S. |last15=Vasilyev |first16=E. A. |last16=Yakushev |first17=V. I. |last17=Yumatov |date=19 May 2026 |title=First observation of single beta decay of <sup>96</sup>Zr |arxiv=2605.18344 |class=nucl-ex}}</ref>||align{{=}}center|3.356, 0.164
+|-
+||_row_count||[[Bismuth-209|<sup>209</sup>Bi]]|| 209 || 83 || 126||{{val|8.158680}}||{{val|6.343|e=26}}||{{val|2.01|e=19}}||align{{=}}center|α ||align{{=}}center|3.137
+|-
+||_row_count||[[isotopes of neodymium|<sup>150</sup>Nd]]|| 150 || 60 || 90||{{val|8.562518}}||{{val|2.935|e=26}}||{{val|9.3|e=18}}||align{{=}}center|β<sup>−</sup>β<sup>−</sup> ||align{{=}}center|3.371
+|-
+||_row_count||[[isotopes of molybdenum|<sup>100</sup>Mo]]|| 100 || 42 || 58||{{val|8.933248}}||{{val|2.231|e=26}}||{{val|7.07|e=18}}||align{{=}}center|β<sup>−</sup>β<sup>−</sup> ||align{{=}}center|3.034
+|-
+||_row_count||[[isotopes of europium|<sup>151</sup>Eu]]|| 151 || 63 || 88||{{val|8.565709}}||{{val|1.452|e=26}}||{{val|4.6|e=18}}||align{{=}}center|α ||align{{=}}center|1.964
+|-
+||_row_count||[[isotopes of tungsten|<sup>180</sup>W]]|| 180 || 74 || 106||{{val|8.347075}}||{{val|5.018|e=25}}||{{val|1.59|e=18}}<ref>{{cite journal |last1=Münster |first1=A. |last2=Sivers |first2=M. v. |last3=Angloher |first3=G. |last4=Bento |first4=A. |last5=Bucci |first5=C. |last6=Canonica |first6=L. |last7=Erb |first7=A. |last8=Feilitzsch |first8=F. v. |last9=Gorla |first9=P. |last10=Gütlein |first10=A. |last11=Hauff |first11=D. |last12=Jochum |first12=J. |last13=Kraus |first13=H. |last14=Lanfranchi |first14=J. -C. |last15=Laubenstein |first15=M. |last16=Loebell |first16=J. |last17=Ortigoza |first17=Y. |last18=Petricca |first18=F. |last19=Potzel |first19=W. |last20=Pröbst |first20=F. |last21=Puimedon |first21=J. |last22=Reindl |first22=F. |last23=Roth |first23=S. |last24=Rottler |first24=K. |last25=Sailer |first25=C. |last26=Schäffner |first26=K. |last27=Schieck |first27=J. |last28=Scholl |first28=S. |last29=Schönert |first29=S. |last30=Seidel |first30=W. |last31=Stodolsky |first31=L. |last32=Strandhagen |first32=C. |last33=Strauss |first33=R. |last34=Tanzke |first34=A. |last35=Uffinger |first35=M. |last36=Ulrich |first36=A. |last37=Usherov |first37=I. |last38=Wawoczny |first38=S. |last39=Willers |first39=M. |last40=Wüstrich |first40=M. |last41=Zöller |first41=A. |title=Radiopurity of CaWO<sub>4</sub> crystals for direct dark matter search with CRESST and EURECA |date=May 2014 |journal=Journal of Cosmology and Astroparticle Physics |issue=5 |page=018 |id=018 |doi=10.1088/1475-7516/2014/05/018 |bibcode=2014JCAP...05..018M |arxiv=1403.5114}}</ref>||align{{=}}center|α ||align{{=}}center|2.515
+|-
+||_row_count||[[isotopes of vanadium|<sup>50</sup>V]]|| 50 || 23 || 27||{{val|9.055783}}||{{val|8.552|e=24}}||{{val|2.71|e=17}}||align{{=}}center|β<sup>+</sup><!--, β<sup>−</sup>--><ref group="n">Also theoretically capable of β<sup>−</sup> decay</ref> ||align{{=}}center|2.209 <!--, 1.038-->
+|-
+||_row_count||[[isotopes of hafnium|<sup>174</sup>Hf]]|| 174 || 72 || 102||{{val|8.39226}}||{{val|1.199|e=24}}||{{val|3.8|e=16}}<ref name=belli2024>{{cite journal |last1=Belli |first1=P. |last2=Bernabei |first2=R. |last3=Cappella |first3=F. |last4=Caracciolo |first4=V. |last5=Cerulli |first5=R. |last6=Incicchitti |first6=A. |last7=Laubenstein |first7=M. |last8=Leoncini |first8=A. |last9=Merlo |first9=V. |last10=Nagorny |first10=S.S. |last11=Nahorna |first11=V.V. |last12=Nisi |first12=S. |last13=Wang |first13=P. |title=A new measurement of 174Hf alpha decay |journal=Nuclear Physics A |date=January 2025 |volume=1053 |article-number=122976 |doi=10.1016/j.nuclphysa.2024.122976}}</ref>||align{{=}}center|α ||align{{=}}center|2.494
+|-
+||_row_count||[[isotopes of cadmium|<sup>113</sup>Cd]]|| 113 || 48 || 65||{{val|8.859312}}||{{val|2.537|e=23}}||{{val|8.04|e=15}}||align{{=}}center|β<sup>−</sup> ||align{{=}}center|0.324
+|-
+||_row_count||[[isotopes of samarium|<sup>148</sup>Sm]]|| 148 || 62 || 86||{{val|8.607373}}||{{val|1.988|e=23}}||{{val|6.3|e=15}}||align{{=}}center|α ||align{{=}}center|1.987
+|-
+||_row_count||[[isotopes of neodymium|<sup>144</sup>Nd]]|| 144 || 60 || 84||{{val|8.651026}}||{{val|7.227|e=22}}||{{val|2.29|e=15}}||align{{=}}center|α ||align{{=}}center|1.901
+|-
+||_row_count||[[isotopes of osmium|<sup>186</sup>Os]]|| 186 || 76 || 110||{{val|8.302501}}||{{val|6.3|e=22}}||{{val|2.0|e=15}}||align{{=}}center|α ||align{{=}}center|2.821
+|-
+||_row_count||[[isotopes of indium|<sup>115</sup>In]]|| 115 || 49 || 66||{{val|8.849895}}||{{val|1.392|e=22}}||{{val|4.41|e=14}}||align{{=}}center|β<sup>−</sup> ||align{{=}}center|0.497
+|-
+||_row_count||[[isotopes of gadolinium|<sup>152</sup>Gd]]|| 152 || 64 || 88||{{val|8.562813}}||{{val|3.408|e=21}}||{{val|1.08|e=14}}||align{{=}}center|α ||align{{=}}center|2.204
+|-
+||_row_count||[[isotopes of osmium|<sup>184</sup>Os]]|| 184 || 76 || 108||{{val|8.311821}}||{{val|3.53|e=20}}||{{val|1.12|e=13}}||align{{=}}center|α ||align{{=}}center|2.959
+|-
+||_row_count||[[isotopes of platinum|<sup>190</sup>Pt]]|| 190 || 78 || 112||{{val|8.267668}}||{{val|1.524|e=19}}||{{val|4.83|e=11}}||align{{=}}center|α ||align{{=}}center|3.269
+|-
+||_row_count||[[Samarium-147|<sup>147</sup>Sm]]|| 147 || 62 || 85||{{val|8.610543}}||{{val|3.364|e=18}}||{{val|1.066|e=11}}||align{{=}}center|α ||align{{=}}center|2.311
+|-
+||_row_count||[[isotopes of lanthanum|<sup>138</sup>La]]|| 138 || 57 || 81||{{val|8.698227}}||{{val|3.250|e=18}}||{{val|1.03|e=11}}||align{{=}}center|β<sup>+</sup> <small>(65)</small>, β<sup>−</sup> <small>(35)</small>||align{{=}}center|1.748, 1.053
+|-
+||_row_count||[[Rubidium-87|<sup>87</sup>Rb]]|| 87 || 37 || 50||{{val|9.043707}}||{{val|1.568|e=18}}||{{val|4.97|e=10}}||align{{=}}center|β<sup>−</sup> ||align{{=}}center|0.282
+|-
+||_row_count||[[isotopes of rhenium|<sup>187</sup>Re]]|| 187 || 75 || 112||{{val|8.291727}}||{{val|1.313|e=18}}||{{val|4.16|e=10}}||align{{=}}center|β<sup>−</sup> ||align{{=}}center|0.0026
+|-
+||_row_count||[[isotopes of lutetium|<sup>176</sup>Lu]]|| 176 || 71 || 105||{{val|8.374627}}||{{val|1.168|e=18}}||{{val|3.70|e=10}}||align{{=}}center|β<sup>−</sup>{{refn|group=n|Theoretically capable of electron capture<ref>{{cite journal |last1=Nozzoli |first1=Francesco |last2=Ghezzer |first2=Luigi Ernesto |last3=Nicolaidis |first3=Riccardo |last4=Iuppa |first4=Roberto |last5=Zuccon |first5=Paolo |title= Investigation of Electron Capture in <sup>176</sup>Lu with a LYSO crystal scintillator |journal=EPJ Web of Conf |collaboration=European Nuclear Physics Conference (EuNPC 2022) |date=8 December 2023 |volume=290 |number=1002 |page=01002 |doi=10.1051/epjconf/202329001002 |arxiv=2211.15203|bibcode=2023EPJWC.29001002N }}</ref>}} ||align{{=}}center|1.194
+|-
+||_row_count||[[Thorium-232|<sup>232</sup>Th]]|| 232 || 90 || 142||{{val|7.918531}}||{{val|4.418|e=17}}||{{val|1.40|e=10}}||align{{=}}center|α, SF<!--, β<sup>−</sup>β<sup>−</sup>-->||align{{=}}center|4.083<!--, 0.837-->
+|-
+||_row_count||[[Uranium-238|<sup>238</sup>U]]|| 238 || 92 || 146||{{val|7.872546}}||{{val|1.408|e=17}}||{{val|4.463|e=9}}||align{{=}}center|α, SF, β<sup>−</sup>β<sup>−</sup>||align{{=}}center|4.270, 1.145
+|-
+||_row_count||[[Potassium-40|<sup>40</sup>K]]|| 40 || 19 || 21||{{val|8.909706}}||{{val|3.938|e=16}}||{{val|1.248|e=9}}||align{{=}}center|β<sup>−</sup> <small>(89)</small>, β<sup>+</sup> <small>(11)</small>||align{{=}}center|1.311, 1.504
+|-
+||_row_count||[[Uranium-235|<sup>235</sup>U]]|| 235 || 92 || 143||{{val|7.897196}}||{{val|2.222|e=16}}||{{val|7.04|e=8}}||align{{=}}center|α, SF ||align{{=}}center|4.679
+|}
+}}
+
+{{reflist|group=n}}
+
