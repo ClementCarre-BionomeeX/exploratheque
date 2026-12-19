@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: LGPL-3.0-or-later */
 /* Styles du rayon probabilites (jeux de dés) */
+@import url("fractions/fractions.css");
 
 .rayon-probabilites { --proba-exact: var(--encre); --proba-obs: var(--accent); --proba-surligne: var(--bon); --proba-pari: var(--attention); }
 

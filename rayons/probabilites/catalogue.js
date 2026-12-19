@@ -6,6 +6,9 @@ export default {
   couleur: 'var(--rayon-probabilites)',
   description: 'Un lancer est imprévisible… mais beaucoup de lancers, eux, sont prévisibles !',
   planches: [
+    { titre: 'Pour commencer', livres: [
+      { id: 'fractions', titre: 'Fractions et pourcentages', couleur: '#d0702f', icone: '🍕', resume: '« 1 chance sur 6 », 2/12 = 1/6, quel pari est meilleur, et « 25 % » sur une grille de 100 cases.' },
+    ] },
     { titre: 'Jeux de dés', livres: [
       { id: 'somme-deux-des', titre: 'La somme de deux dés', couleur: '#b8432f', icone: '🎲', resume: 'Deux dés, 36 cases : pourquoi le 7 sort plus que le 2 ou le 12.' },
       { id: 'au-moins', titre: 'Faire au moins…', couleur: '#c45a2a', resume: 'La chance de faire au moins un nombre, avec un ou deux dés.' },
