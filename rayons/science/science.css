@@ -668,3 +668,39 @@ button.actif { outline: 3px solid var(--accent); outline-offset: 1px; }
 .vu-bravo { background: var(--bon-doux); }
 @media (max-width: 700px) { .vu-deux { grid-template-columns: 1fr; } .vu-barre-l { grid-template-columns: 1fr auto; } .vu-barre-l span { grid-column: 1 / -1; } }
 /* ===== Livre « Vrai ou utile ? » — fin ===== */
+
+/* ---------- 🧪 Plan d'expérience (methode/plan-ui.js) ---------- */
+.pl-plan > .carte-appli, .pl-plan > .encadre { margin-bottom: .6em; }
+.pl-regle { display: inline-flex; align-items: center; gap: .3em; margin: .15em .3em .15em 0; padding: .2em .35em; border-radius: 10px; background: #d07a00; vertical-align: middle; max-width: 100%; }
+.pl-regle .at-exemple-bloc { white-space: normal; }
+.pl-machine { font-size: 1.1rem; }
+.pl-liste-rivales { margin: .35em 0; display: flex; flex-wrap: wrap; gap: .25em; }
+.pl-idees { display: flex; flex-wrap: wrap; gap: .35em; margin: .4em 0; }
+.pl-choix-idee button.actif, .pl-pari button.actif { background: var(--accent); color: #fff; }
+.pl-lignes { list-style: none; padding: 0; margin: .5em 0; display: flex; flex-direction: column; gap: .35em; }
+.pl-ligne { border: 2px solid var(--bois-clair, #d9c7a6); border-radius: 10px; padding: .35em .5em; background: #fffdf7; }
+.pl-ligne.a-valider { border-style: dashed; border-color: var(--attention); }
+.pl-ligne.cherche-non { border-left: 6px solid var(--accent); }
+.pl-ligne-haut { display: flex; flex-wrap: wrap; align-items: center; gap: .4em .8em; }
+.pl-essai { flex: 1 1 10em; min-width: 0; }
+.pl-pari { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3em; }
+.pl-pari button { min-width: 4.6em; }
+.pl-pari button.propose { outline: 3px dashed var(--attention); outline-offset: 1px; }
+.pl-aide { margin-top: .3em; font-size: .92rem; }
+.pl-aide.faible { color: #6b5d48; }
+.pl-compteurs { font-weight: 700; }
+.pl-non { margin: .4em 0; border-radius: 8px; padding: .3em .55em; }
+.pl-non.bon { background: var(--bon-doux); }
+.pl-non.attention { background: var(--attention-doux); }
+.pl-limite { font-size: .92rem; }
+.pl-tableau-boite { overflow-x: auto; max-width: 100%; }
+.pl-tableau, .pl-exemple { border-collapse: collapse; width: 100%; }
+.pl-tableau th, .pl-tableau td, .pl-exemple th, .pl-exemple td { border-bottom: 1px solid #e3d6bd; padding: .25em .4em; text-align: left; vertical-align: middle; }
+.pl-tableau tr.ok .pl-marque { color: var(--bon); font-weight: 900; font-size: 1.2rem; }
+.pl-tableau tr.rate { background: var(--erreur-doux); }
+.pl-tableau tr.rate .pl-marque { color: var(--erreur); font-weight: 900; font-size: 1.2rem; }
+.pl-liste-histoire li { margin-bottom: .45em; }
+.pl-liste-histoire li.rate { border-left: 4px solid var(--erreur); padding-left: .4em; }
+.pl-liste-histoire li.ok { border-left: 4px solid var(--bon); padding-left: .4em; }
+.pl-liens { font-size: .95rem; }
+.pl-exemple td:first-child { white-space: nowrap; }

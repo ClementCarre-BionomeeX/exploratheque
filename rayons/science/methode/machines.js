@@ -91,6 +91,67 @@ export function bilan(tests) {
   };
 }
 
+// =====================================================================
+// Le PLAN D'EXPÉRIENCE (demande de Clément, 19/12) : on prépare toute une série d'essais AVANT d'en lancer un seul,
+// et pour chacun on dit ce que la machine devrait répondre si l'idée marche (le « pari »). Puis on lance tout d'un coup.
+// Un plan = [{ t: essai, pari: true|false }, …]. Rien ici ne suppose un petit intervalle de nombres (la boîte magique
+// va de 0 à 99 ; valable() accepte de -999 à 999). Les fonctions ne regardent la machine que dans evaluerPlan.
+// =====================================================================
+
+/** Combien de lignes compte un plan (bornes conseillées) */
+export const PLAN = { min: 5, max: 10 };
+
+/** Lance tout le plan : { lignes: [{ t, pari, oui, ok }], refutee, refutantes: [indices des lignes ✘] } (ok = pari === oui) */
+export function evaluerPlan(niv, plan) {
+  const lignes = plan.map(({ t, pari }) => { const oui = repondre(niv, t); return { t, pari, oui, ok: pari === oui }; });
+  const refutantes = lignes.map((l, i) => (l.ok ? -1 : i)).filter((i) => i >= 0);
+  return { lignes, refutee: refutantes.length > 0, refutantes };
+}
+
+/**
+ * AVANT de lancer, sans regarder la machine : les idées de la liste (niv.idees) qui prédisent exactement les paris du
+ * plan (et OUI pour l'exemple de départ). Comme ideesVivantes, mais avec pari au lieu de oui.
+ * Sert à dire « 3 autres idées donneraient les mêmes réponses » : le plan ne saurait pas les départager.
+ */
+export function ideesCompatibles(niv, plan) {
+  return ideesVivantes(niv, plan.map(({ t, pari }) => ({ t, oui: pari })));
+}
+
+/** Combien de lignes du plan où l'idée prédit NON (« cherche le NON » : on essaie de piéger son idée) */
+export const nbNonPredits = (plan) => plan.filter((l) => l.pari === false).length;
+
+/** Deux règles disent-elles OUI et NON exactement aux mêmes essais (tous les cas du monde, ou la grille du livre) ? */
+function memesReponses(niv, f, g) {
+  if (niv.monde) return !desaccord(essaisDe(niv.monde), f, g);
+  for (const t of tousLesEssais(niv)) if (f(t) !== g(t)) return false;
+  return true;
+}
+
+/**
+ * L'analyse du plan, AVANT de le lancer et sans regarder la machine (demande de Clément, 19/12 : c'est le PLAN que l'on
+ * juge). idee = un id de niv.idees, ou une fonction (une règle écrite avec les blocs) ; plan = [{ t }, …] : les paris
+ * se déduisent de l'idée. Seules comptent les idées de la liste qui disent OUI à l'exemple de départ (les « idées en
+ * jeu ») ; l'idée elle-même est mise de côté (et, pour une fonction, les idées de la liste qui disent exactement pareil).
+ *   rivales   : les idées en jeu qui prédisent la même chose que l'idée sur tout le plan (le plan ne les sépare pas)
+ *   concluant : rivales.length === 0 (« ce plan suffit à départager toutes les idées de cette machine »)
+ *   lignes    : [{ t, pari, separe: [idées en jeu dont la prédiction diffère ici], inutile: separe vide,
+ *                  doublon: enlever cette ligne ne change pas les rivales }]
+ * L'analyse ne connaît que les idées de la liste : une idée à laquelle personne n'a pensé pourrait encore marcher.
+ */
+export function analyserPlan(niv, idee, plan) {
+  const f = fIdee(niv, idee);
+  const R = reglesDe(niv);
+  const enJeu = ideesCompatibles(niv, []).filter((id) => (typeof idee === 'function' ? !memesReponses(niv, f, R[id].f) : id !== idee));
+  const paris = plan.map(({ t }) => f(t));
+  const rivalesSans = (k) => enJeu.filter((id) => plan.every(({ t }, i) => i === k || R[id].f(t) === paris[i]));
+  const rivales = rivalesSans(-1);
+  const lignes = plan.map(({ t }, i) => {
+    const separe = enJeu.filter((id) => R[id].f(t) !== paris[i]);
+    return { t, pari: paris[i], separe, inutile: separe.length === 0, doublon: rivalesSans(i).length === rivales.length };
+  });
+  return { rivales, concluant: rivales.length === 0, lignes };
+}
+
 // Des essais « parlants » essayés d'abord quand on cherche un contre-exemple, puis une grille.
 const ESSAIS_NOMBRES = [[6, 4, 2], [1, 2, 3], [1, 2, 50], [11, 12, 19], [3, 2, 1], [5, 5, 5], [2, 4, 8], [4, 8, 2], [1, 3, 5], [20, 10, 30], [7, 9, 3], [2, 9, 9]];
 function* tousLesEssais(niv) {

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-// L'appli de « L'atelier des machines mystères » : sept façons de jouer autour du même panneau de jeu.
+// L'appli de « L'atelier des machines mystères » : huit façons de jouer autour du même panneau de jeu.
 //   🎲 au hasard · 🗺 parcours · ⏱ défi en peu d'essais · 📅 machine du jour · 🛠 fabrique · 👥 à deux
 //   🔬 scientifique (labo-ui.js : sans liste ni indice, le modèle en blocs mis à l'épreuve par de nouvelles questions)
+//   🧪 plan d'expérience (plan-ui.js : l'idée, puis tous les tests et leurs prédictions, jugés AVANT de lancer)
 // Mémoire du livre (livre.garder) : etoiles (bibliothèque), jour (machines du jour), records (défi), machines (fabriquées),
-// labo et laboRecords (mode scientifique).
+// labo et laboRecords (mode scientifique), plans (plans d'expérience : en cours + histoire).
 import { el, echapper } from '../../../commun/outils.js';
 import { monterPanneau, monterEntree, ecrire, ouiNon } from './machine-ui.js';
 import { monterBriques, partOui, regleDeDepart } from './briques-ui.js';
@@ -11,6 +12,7 @@ import { MONDES, ORDRE_MONDES, NIVEAUX_ATELIER, texteRegle, compiler, coder, dec
 import { BIBLIOTHEQUE, machineDeBibliotheque, machineInventee, machineDuJour, versMachine, parMonde, entree, scoreDefi, planDuJour } from './atelier-regles.js';
 import { bilan } from './machines.js';
 import { monterLabo } from './labo-ui.js';
+import { monterPlan } from './plan-ui.js';
 import { machineParId, machineWason } from './labo.js';
 
 export const MODES = [
@@ -21,6 +23,7 @@ export const MODES = [
   { id: 'fabrique', icone: '🛠', nom: 'Fabrique' },
   { id: 'deux', icone: '👥', nom: 'À deux' },
   { id: 'science', icone: '🔬', nom: 'Scientifique' },
+  { id: 'plan', icone: '🧪', nom: 'Plan d\'expérience' },
 ];
 const NIV = (n) => NIVEAUX_ATELIER[n - 1];
 const etiquetteNiveau = (n) => `${NIV(n).icone} ${NIV(n).nom}`;
@@ -41,7 +44,8 @@ export function monterAtelier(zone, livre) {
   const zonePanneau = el('div', { class: 'at-panneau' });
   const zoneApres = el('div', { class: 'at-apres' });
   const zoneLabo = el('div', { class: 'at-labo cache' });
-  racine.append(onglets, zoneMode, zonePanneau, zoneLabo, zoneApres);
+  const zonePlan = el('div', { class: 'at-plan cache' });
+  racine.append(onglets, zoneMode, zonePanneau, zoneLabo, zonePlan, zoneApres);
   const dessinerOnglets = () => onglets.replaceChildren(...MODES.map((m) => el('button', {
     class: `petit${app.mode === m.id ? ' actif' : ''}`, 'data-mode': m.id, onclick: () => app.choisirMode(m.id),
   }, `${m.icone} ${m.nom}`)));
@@ -401,7 +405,7 @@ export function monterAtelier(zone, livre) {
     if (m.id.startsWith('fab-')) return m.nom ? m.nom.replace(/^👥 /, '') : 'Machine fabriquée';
     return `${MONDES[m.monde].icone} Machine inventée`;
   };
-  const labo = monterLabo(zoneLabo, livre, { nommer: nomMachine, versGuide: (m) => app.versGuide(m) });
+  const labo = monterLabo(zoneLabo, livre, { nommer: nomMachine, versGuide: (m) => app.versGuide(m), versPlan: (m) => app.versPlan(m) });
   app.labo = labo;
   MODE.science = {
     dessiner() {
@@ -442,6 +446,38 @@ export function monterAtelier(zone, livre) {
     app.dessinerMode();
   };
 
+  // ----- 🧪 le plan d'expérience -----
+  const plan = monterPlan(zonePlan, livre, { nommer: nomMachine, versScientifique: (m) => app.choisirMode('science', { machine: machineParId(m.id) || m }) });
+  app.plan = plan;
+  MODE.plan = {
+    dessiner() {
+      zonePanneau.classList.add('cache');
+      zoneMode.replaceChildren(el('div', { class: 'carte-appli at-plan-choix' },
+        el('div', { class: 'titre-appli' }, '🧪 Plan d\'expérience'),
+        el('p', {}, 'Écris ton idée, prépare TOUS tes tests et tes prédictions, regarde si ton plan peut piéger ton idée… et seulement ensuite, lance tout d\'un coup.'),
+        choixMonde(() => app.dessinerMode()), choixNiveau(() => app.dessinerMode()),
+        el('div', { class: 'rangee' },
+          el('button', { class: 'principal at-plan-biblio', onclick: () => app.planBibliotheque() }, '🎲 Une machine de la bibliothèque'),
+          el('button', { class: 'at-plan-gen', onclick: () => app.planInventee() }, '∞ Une machine inventée'),
+          el('button', { class: 'petit at-plan-wason', onclick: () => plan.charger(machineWason()) }, '🔍 La machine 2 – 4 – 6'))));
+    },
+    entrer(o = {}) {
+      zonePlan.classList.remove('cache');
+      // (la même machine qu'en cours : on garde le plan préparé)
+      if (o.machine && !(plan.machine && plan.machine.id === o.machine.id && !o.neuf)) plan.charger(o.machine);
+      else if (!plan.machine && !plan.reprendre()) plan.charger(machineWason());
+    },
+    sortir() { zonePlan.classList.add('cache'); },
+  };
+  app.planBibliotheque = () => {
+    const choix = BIBLIOTHEQUE.filter((e) => e.m === app.monde && e.niv === app.niveau);
+    const parmi = choix.filter((e) => !plan.machine || e.id !== plan.machine.id);
+    return plan.charger(machineDeBibliotheque(parmi[Math.floor(Math.random() * parmi.length)] || choix[0]));
+  };
+  app.planInventee = (graine = 1 + Math.floor(Math.random() * 1e9)) => plan.charger(machineInventee(app.monde, app.niveau, graine));
+  /** Du mode scientifique (ou d'ailleurs) au plan d'expérience, avec la même machine */
+  app.versPlan = (m) => { const x = m && (machineParId(m.id) || m); if (x && x.idees.length) app.choisirMode('plan', { machine: x }); };
+
   // =====================================================================
   app.dessinerMode = () => { dessinerOnglets(); MODE[app.mode].dessiner(); };
   app.choisirMode = (id, o = {}) => {
@@ -457,6 +493,7 @@ export function monterAtelier(zone, livre) {
   app.fab = fab;
   Object.defineProperty(app, 'editeurFabrique', { get: () => fab.editeur }); // (pour les tests et les « Montre-moi »)
   Object.defineProperty(app, 'editeurLabo', { get: () => labo.editeur });
+  Object.defineProperty(app, 'editeurPlan', { get: () => plan.editeur });
   app.choisirMode('hasard');
   return app;
 }

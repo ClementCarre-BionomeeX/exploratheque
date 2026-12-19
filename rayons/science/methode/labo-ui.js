@@ -31,7 +31,7 @@ export const LIVRES_LIES = `📚 Pour aller plus loin, dans le rayon : <a href="
   , <a href="livre.html?l=science/vrai-ou-utile">Vrai ou utile ?</a> (un modèle est toujours un peu faux, mais il peut être très utile)
   et <a href="livre.html?l=science/etre-sur">Comment être sûr ?</a>`;
 
-export function monterLabo(zone, livre, { nommer = (m) => m.nom || 'Machine mystère', versGuide = null } = {}) {
+export function monterLabo(zone, livre, { nommer = (m) => m.nom || 'Machine mystère', versGuide = null, versPlan = null } = {}) {
   const labo = { machine: null, essais: [], versions: [], brouillon: null, ronde: null, tri: 'ordre', editeur: null };
   const racine = el('div', { class: 'lb-labo' });
   zone.append(racine);
@@ -55,6 +55,8 @@ export function monterLabo(zone, livre, { nommer = (m) => m.nom || 'Machine myst
   const defis = el('div', { class: 'carte-appli lb-defis cache' });
   const versions = el('div', { class: 'carte-appli lb-versions' });
   const btnGuide = versGuide ? el('button', { class: 'petit lb-vers-guide', onclick: () => versGuide(labo.machine) }, '🧭 Cette machine en mode guidé') : null;
+  // (plan d'expérience : seulement pour une machine qui a une liste d'idées, que l'analyse du plan utilise)
+  const btnPlan = versPlan ? el('button', { class: 'petit lb-vers-plan', onclick: () => versPlan(labo.machine) }, '🧪 Cette machine en plan d\'expérience') : null;
 
   racine.append(
     el('div', { class: 'carte-appli mt-machine' }, titre, sousTitre, exemple, ecran),
@@ -62,7 +64,7 @@ export function monterLabo(zone, livre, { nommer = (m) => m.nom || 'Machine myst
     carnet,
     el('div', { class: 'carte-appli lb-modele' }, titreModele,
       el('p', { class: 'lb-consigne' }, 'Écris ta règle avec les blocs : c\'est ton modèle. La machine va le mettre à l\'épreuve avec des questions nouvelles.'),
-      zoneModele, el('div', { class: 'rangee' }, btnSoumettre, btnAbandon, btnGuide), verdict),
+      zoneModele, el('div', { class: 'rangee' }, btnSoumettre, btnAbandon, btnGuide, btnPlan), verdict),
     questions, defis, versions,
     el('div', { class: 'encadre lb-liens', html: LIVRES_LIES }));
 
@@ -315,6 +317,7 @@ export function monterLabo(zone, livre, { nommer = (m) => m.nom || 'Machine myst
     labo.tri = (e && e.tri) || 'ordre';
     labo.ronde = null;
     titre.textContent = `🔬 ${nommer(machine)}`;
+    if (btnPlan) btnPlan.classList.toggle('cache', !(machine.idees && machine.idees.length));
     sousTitre.textContent = 'Mode scientifique : pas de liste d\'idées, pas d\'indice. À toi de jouer, chercheur !';
     exemple.innerHTML = `Exemple donné au départ : ${html(machine.exemple)} → ${ouiNon(true)}`;
     ecran.className = 'mt-ecran attend'; ecran.textContent = 'La machine attend ton essai…';

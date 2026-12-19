@@ -53,6 +53,7 @@ function tableauHonneur(livre) {
     <table class="at-honneur"><thead><tr><th>Monde</th>${NIVEAUX_ATELIER.map((n) => `<th>${n.icone}<br><small>${n.nom}</small></th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table>
     <p>🏆 Records du défi : ${listeRecs ? `</p><ul>${listeRecs}</ul>` : 'pas encore de record.</p>'}
     <p>📅 Machines du jour trouvées : <b>${jours}</b> · 🛠 Machines fabriquées et gardées : <b>${machines}</b></p>
+    <p>🧪 Plans d'expérience lancés : <b>${(livre.lire('plans', {}).historique || []).length}</b>, dont <b>${(livre.lire('plans', {}).historique || []).filter((x) => !x.refutee).length}</b> où l'idée a résisté.</p>
     <p>🔬 Mode scientifique : <b>${labo.filter((x) => x.solide).length}</b> modèle${labo.filter((x) => x.solide).length > 1 ? 's' : ''} utile${labo.filter((x) => x.solide).length > 1 ? 's' : ''}, dont <b>${labo.filter((x) => x.simple).length}</b> 🏅 le plus simple.</p>`;
 }
 
@@ -61,8 +62,8 @@ export default {
   sousTitre: `${NB} machines, une infinité d'inventées, et les tiennes`,
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
   // 💾 Mes projets (commun/projets.js) : un projet = les machines fabriquées + la séance du mode scientifique (carnet de
-  // laboratoire, versions du modèle). Les étoiles, records et machines du jour restent au joueur (sa progression).
-  projets: { atelier: 'science-machines', titre: '🛠 Atelier des machines mystères', icone: '🛠', cles: ['machines', 'labo'] },
+  // laboratoire, versions du modèle) + les plans d'expérience (le plan en cours et l'histoire des plans). Les étoiles, records et machines du jour restent au joueur (sa progression).
+  projets: { atelier: 'science-machines', titre: '🛠 Atelier des machines mystères', icone: '🛠', cles: ['machines', 'labo', 'plans'] },
 
   monter(zone, livre) {
     const app = monterAtelier(zone, livre);
@@ -81,6 +82,12 @@ export default {
       const page = this.pages.findIndex((p) => p.id === 'science');
       history.replaceState(null, '', `${location.pathname}${location.search}#p${page + 1}`);
     }
+    // « …#plan » (depuis « Vrai ou utile ? ») : le mode plan d'expérience, sur sa page
+    if (location.hash === '#plan') {
+      app.choisirMode('plan');
+      const page = this.pages.findIndex((p) => p.id === 'plan');
+      history.replaceState(null, '', `${location.pathname}${location.search}#p${page + 1}`);
+    }
     return app;
   },
 
@@ -90,7 +97,7 @@ export default {
       titre: 'Bienvenue dans l\'atelier',
       texte: `
         <p>Tu as aimé <a href="livre.html?l=science/boite-noire">la machine mystère</a> ? Ici, il y en a <b>${NB}</b>, rangées du plus facile au plus dur, dans <b>cinq mondes</b> : nombres, formes et couleurs, mots, cartes à jouer et dés. Et quand tu les auras toutes trouvées, l'ordinateur sait en <b>inventer</b> sans fin.</p>
-        <p>En haut de l'appli, sept façons de jouer :</p>
+        <p>En haut de l'appli, huit façons de jouer :</p>
         <ul>${MODES.map((m) => `<li>${m.icone} <b>${m.nom}</b></li>`).join('')}</ul>
         <p>Toutes marchent pareil : la machine cache une règle, tu fais des essais, et tu cherches la règle. Commence par une machine facile :</p>
         <button class="montre" data-action="premiere">Montre-moi une machine 🌱 facile</button>
@@ -288,6 +295,7 @@ export default {
           <li><b>Utile pour l'instant</b> : un modèle qui prédit toutes les nouvelles questions est « utile pour l'instant ». Jamais « vrai » ni « prouvé » : une question nouvelle peut toujours le mettre en défaut.</li>
           <li><b>Plus utile, plus simple</b> : un modèle est <b>plus utile</b> s'il prédit plus de cas. Et si deux modèles écrits différemment prédisent les mêmes cas, on garde le <b>plus simple</b>, celui qui a le moins de blocs : c'est le ${mot('rasoir d\'Ockham', 'Une vieille règle des savants (Guillaume d\'Ockham, au Moyen Âge) : entre deux explications qui prédisent aussi bien, on garde la plus simple.')}.</li>
         </ol>
+        <p>Tu as tendance à changer d'idée à chaque essai ? Essaie le mode 🧪 <b>Plan d'expérience</b> (deux pages plus loin) : tu prépares tous tes tests avant de lancer.</p>
         <button class="montre" data-action="wason">Montre-moi la machine 2 – 4 – 6 en mode scientifique</button>
         <div class="encadre defi">À toi : obtiens un modèle utile pour toutes les questions <b>et</b> le plus simple 🏅, dans le monde que tu veux.</div>
         <div data-quand="tombe" class="cache encadre">Ton modèle n'a pas su prédire un cas ? Bonne nouvelle : tu viens d'apprendre quelque chose que tu ne savais pas. Regarde le contre-exemple dans ton carnet, et fais une nouvelle version.</div>
@@ -297,6 +305,69 @@ export default {
           solide(d, livre) { if (d.simple) { livre.reussir('defi-science'); livre.signaler('gagne-science'); } },
         },
         actions: { wason(app, livre) { if (livre.projets) livre.projets.exemple('La machine 2 – 4 – 6'); app.choisirMode('science', { machine: machineWason() }); } },
+      }),
+    },
+    {
+      id: 'plan-quoi',
+      chapitre: 'Essayer',
+      titre: 'Qu\'est-ce qu\'un plan d\'expérience ?',
+      texte: `
+        <p>Quand on cherche une règle, on a envie de faire <b>un</b> essai, de regarder la réponse, de changer d'idée, de refaire <b>un</b> essai… On saute d'idée en idée, et on ne va jamais au bout d'aucune.</p>
+        <p>Les scientifiques font autrement. Avant de toucher à la machine, ils écrivent un ${mot('plan d\'expérience', 'La liste de toutes les expériences qu\'on va faire, préparée AVANT de commencer, avec ce qu\'on s\'attend à voir pour chacune.')} :</p>
+        <ol>
+          <li><b>Mon idée</b> : la règle que je crois deviner.</li>
+          <li><b>Mon plan</b> : 5 à 10 tests, et pour chacun ce que la machine répondra <b>si mon idée marche</b> (« OUI ici, NON là »).</li>
+          <li><b>Je regarde mon plan</b> : est-ce qu'il peut <b>piéger</b> mon idée ? Un test où toutes les idées disent la même chose ne sert à rien.</li>
+          <li><b>Je lance tout</b>, et je compare : ✔ la machine a répondu comme prévu, ✘ elle m'a surpris.</li>
+        </ol>
+        <p><b>Un exemple</b> avec la machine 2 – 4 – 6. Mon idée : « chaque nombre = celui d'avant + 2 ». Mon plan :</p>
+        <table class="pl-exemple">
+          <thead><tr><th>Test</th><th>Mon idée prédit</th><th>Pourquoi ce test ?</th></tr></thead>
+          <tbody>
+            <tr><td>8 – 10 – 12</td><td>OUI</td><td>pour voir si ça marche ailleurs</td></tr>
+            <tr><td>20 – 22 – 24</td><td>OUI</td><td>♻ le test d'avant fait déjà ce travail</td></tr>
+            <tr><td>5 – 5 – 17</td><td>NON</td><td>💤 ne sert pas : toutes les idées disent NON ici</td></tr>
+            <tr><td>1 – 2 – 3</td><td>NON 🎯</td><td>un piège : « ça monte » dirait OUI</td></tr>
+            <tr><td>4 – 8 – 12</td><td>NON 🎯</td><td>un piège : « trois nombres pairs » dirait OUI</td></tr>
+            <tr><td>3 – 5 – 7</td><td>OUI</td><td>des nombres impairs, pour changer</td></tr>
+          </tbody>
+        </table>
+        <button class="montre" data-action="montrerPlan">Montre-moi ce plan dans l'atelier</button>
+        <div data-quand="plan-montre" class="cache encadre">Regarde l'étape 3 : la machine juge ton <b>plan</b> avant de le lancer. Puis touche « 🚀 Lancer tout le plan ».</div>
+        <div data-quand="plan-lance" class="cache encadre">Les deux pièges 🎯 ont marché : 1 – 2 – 3 et 4 – 8 – 12 font dire OUI à la machine. L'idée « +2 » est contredite : il faut la changer. Sans ces deux tests « dangereux », on aurait cru à notre idée !</div>
+        <div class="encadre retiens">Un bon plan contient des tests où ton idée dit <b>NON</b> : on n'essaie pas de confirmer son idée, on essaie de la <b>piéger</b>. Et si elle résiste à tous les pièges, elle n'est pas « vraie » pour autant : elle est <b>utile pour l'instant</b> (voir <a href="livre.html?l=science/vrai-ou-utile">Vrai ou utile ?</a>).</div>`,
+      entree(app) { if (app.mode !== 'plan') app.choisirMode('plan'); },
+      actions: {
+        montrerPlan(app, livre) {
+          if (livre.projets) livre.projets.exemple('Le plan de la machine 2 – 4 – 6');
+          app.choisirMode('plan', { machine: machineWason(), neuf: true });
+          app.plan.choisirIdee('idee1');
+          for (const [t, pari] of [[[8, 10, 12], true], [[20, 22, 24], true], [[5, 5, 17], false], [[1, 2, 3], false], [[4, 8, 12], false], [[3, 5, 7], true]]) {
+            app.plan.ajouter(t); app.plan.parier(app.plan.lignes.length - 1, pari);
+          }
+          livre.signaler('plan-montre');
+        },
+      },
+    },
+    {
+      id: 'plan',
+      ...pageMode('plan', 'Le mode plan d\'expérience', `
+        <p>Dans l'onglet 🧪 <b>Plan d'expérience</b>, pas de test isolé : tu prépares tout, puis tu lances tout.</p>
+        <ol>
+          <li><b>Mon idée</b> : écris-la avec les blocs (ou choisis une idée toute prête).</li>
+          <li><b>Mon plan</b> : ajoute 5 à 10 tests. Pour chacun, l'appli te dit ce que ton idée prédit ; à toi de le confirmer (OUI ou NON).</li>
+          <li><b>La machine juge ton plan</b>, sans rien dévoiler : « si tout se passe comme ton idée le prédit, est-ce que ça la départagera des autres idées ? ». Elle te montre les idées que ton plan ne sépare pas, les tests qui ne servent à rien 💤 et ceux qui font le même travail qu'un autre ♻. Mais c'est toi qui cherches les bons tests : elle ne t'en proposera jamais.</li>
+          <li><b>Tout d'un coup</b> : le tableau des réponses ✔ / ✘, puis la conclusion. Tes plans restent dans 📜 <b>Mes plans d'expérience</b> (et dans 💾 Mes projets).</li>
+        </ol>
+        <div class="encadre defi">À toi : un plan d'au moins 6 tests, avec au moins un test où ton idée dit NON 🎯, que la machine juge suffisant pour départager toutes les idées.</div>
+        <div data-quand="gagne-plan" class="cache encadre retiens">Défi réussi : un plan qui pouvait vraiment piéger ton idée !</div>
+        <p>Envie d'aller plus loin ? Le mode 🔬 <b>scientifique</b> (bouton sous les résultats) met ton idée à l'épreuve sans aucune liste d'idées.</p>`, {
+        quand: {
+          'plan-lance'(d, livre) {
+            const r = d.resultat;
+            if (r.lignes.length >= 6 && r.lignes.some((l) => l.pari === false) && !r.rivales.length) { livre.reussir('defi-plan'); livre.signaler('gagne-plan'); }
+          },
+        },
       }),
     },
     {
