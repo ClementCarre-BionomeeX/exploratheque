@@ -62,8 +62,7 @@ export default {
   'robots/atelier-robot': [
     p('robots/vehicules', 'les quatre cas des petits véhicules'),
     p('robots/suiveur-ligne', 'le défi de la ligne noire'),
-    p('robots/ultrason', 'le défi du mur'),
-  ],
+    p('robots/ultrason', 'le défi du mur'), p('robots/programmer-blocs', 'les blocs : répéter, si, tant que, la boîte qui garde un nombre')],
 
   // ---------- Robots : à fabriquer ----------
   'robots/fabriquer-led': [
@@ -113,19 +112,17 @@ export default {
   'robots/unite-controle': [p('robots/suivre-programme', 'chercher, décoder, exécuter l\'instruction suivie')],
   'robots/processeur': [p('robots/unite-controle', 'le chef d\'orchestre plus la mémoire, l\'UAL et le bus')],
   'robots/programmer-octets': [p('robots/processeur', 'on écrit le programme dans la mémoire du processeur')],
-  'robots/programmer-processeur': [p('robots/programmer-octets', 'chaque bloc devient un octet')],
+  'robots/programmer-processeur': [p('robots/programmer-octets', 'chaque bloc devient un octet'), p('robots/programmer-blocs', 'les blocs : répéter, si, tant que, la boîte qui garde un nombre')],
   'robots/du-bloc-au-binaire': [p('robots/programmer-processeur', 'ce que fait l\'assembleur de l\'atelier')],
   'robots/souris-processeur': [p('robots/programmer-processeur', 'le même processeur, avec quatre instructions de plus pour la souris')],
   'robots/souris-programmer': [
     p('robots/souris-processeur', 'le processeur labyrinthe qu\'on programme'),
-    p('labyrinthes/main-sur-le-mur', 'le grand défi : la main droite sur le mur'),
-  ],
+    p('labyrinthes/main-sur-le-mur', 'le grand défi : la main droite sur le mur')],
   'robots/processeur-v2': [p('robots/souris-processeur', 'on agrandit le processeur labyrinthe')],
   'robots/processeur-generateur': [
     p('robots/processeur-v2', 'le programme tourne sur le processeur v2'),
     p('robots/souris-programmer', 'les blocs de la souris, déjà traduits en octets'),
-    p('labyrinthes/atelier-blocs', 'les mêmes blocs que l\'atelier des labyrinthes'),
-  ],
+    p('labyrinthes/atelier-blocs', 'les mêmes blocs que l\'atelier des labyrinthes')],
 
   // ---------- Labyrinthes ----------
   'labyrinthes/arbre-binaire': [p('labyrinthes/secret', 'pourquoi la méthode donne un labyrinthe parfait')],
@@ -165,8 +162,7 @@ export default {
     p('labyrinthes/prim', 'grandir depuis une case'),
     p('labyrinthes/kruskal', 'les familles en blocs'),
     p('labyrinthes/tremaux', 'la souris : main sur le mur, Pledge et Trémaux'),
-    p('labyrinthes/tresse', 'le défi du labyrinthe tressé'),
-  ],
+    p('labyrinthes/tresse', 'le défi du labyrinthe tressé'), p('robots/programmer-blocs', 'les blocs : répéter, si, tant que, la boîte qui garde un nombre')],
 
   // ---------- Villes et réseaux ----------
   'villes/relier': [p('labyrinthes/secret', 'le même compteur que les labyrinthes parfaits')],
@@ -191,7 +187,7 @@ export default {
   'probabilites/classiques': [p('probabilites/meilleur-de-deux', '4D6 sans le plus petit, avantage du D20')],
   'probabilites/non-transitifs': [p('probabilites/somme-deux-des', 'comparer deux dés case par case')],
   'probabilites/forme-des': [p('probabilites/somme-deux-des', 'un dé juste : chaque face a la même chance')],
-  'probabilites/atelier-blocs': [p('probabilites/classiques', 'les règles des classiques, refaites en blocs')],
+  'probabilites/atelier-blocs': [p('probabilites/classiques', 'les règles des classiques, refaites en blocs'), p('robots/programmer-blocs', 'les blocs : répéter, si, tant que, la boîte qui garde un nombre')],
 
   // ---------- Probabilités : les cartes ----------
   'cartes/compter': [p('probabilites/fractions', '13 cartes sur 52 = 1 sur 4 = 25 % : fractions et pourcentages')],
@@ -203,7 +199,7 @@ export default {
   'cartes/pieges': [p('cartes/jeu-juste', 'compter les cas avant de parier')],
 
   // ---------- Faire de la science ----------
-  'science/atelier-machines': [p('science/boite-noire', 'deviner la règle d\'une machine mystère')],
+  'science/atelier-machines': [p('science/boite-noire', 'deviner la règle d\'une machine mystère'), p('robots/programmer-blocs', 'les blocs : répéter, si, tant que, la boîte qui garde un nombre')],
   'science/bonne-experience': [p('science/boite-noire', 'tester une idée en changeant une seule chose')],
   'science/cause-ou-hasard': [p('science/bonne-experience', 'une expérience honnête pour séparer cause et hasard')],
   'science/carnet': [p('science/cause-ou-hasard', 'noter et juger ses propres expériences')],
