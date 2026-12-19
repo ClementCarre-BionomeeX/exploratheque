@@ -48,19 +48,20 @@ export default {
   monter(zone) { return appli(zone); },
   pages: [
     {
-      chapitre: 'Le transistor', titre: 'Un interrupteur sans doigt',
+      chapitre: 'Le transistor', titre: 'D\'abord, le transistor tout seul',
       texte: `<p>Dans ${LIENS.circuits}, c'est <b>ton doigt</b> qui ferme les interrupteurs. Un ordinateur, lui, n'a pas de doigts : il lui faut des interrupteurs que <b>l'électricité elle-même</b> ouvre et ferme.</p>
 <p>C'est le ${MOTS.transistor}. Il a trois pattes :</p>
 <ul><li>deux pattes où le courant <b>peut</b> passer (en haut et en bas) ;</li>
 <li>une patte de <b>commande</b> (à gauche) : quand un petit courant y arrive, le passage s'ouvre.</li></ul>
-<p>Dans l'appli, la LED est à la file avec le transistor. Touche l'interrupteur <b>A</b> : c'est lui qui envoie (ou pas) le petit courant de commande.</p>
+<p>Dans l'appli, la LED est à la file avec le transistor. Ce n'est <b>pas encore une porte NON</b> : d'abord, on regarde le transistor tout seul. Touche l'interrupteur <b>A</b> : c'est lui qui envoie (ou pas) le petit courant de commande.</p>
+<p>Sur le chemin de commande, il y a une petite ${mot('résistance', 'Une pièce qui freine le courant.')} : elle protège le transistor (sans elle, trop de courant entrerait par sa patte de commande).</p>
 <button class="montre" data-action="allumer">Montre-moi</button>
-<p data-quand="bascule" class="cache">Quand A vaut <b>1</b>, le transistor laisse passer : la LED s'allume (le chemin jaune fait tout le tour). Quand A vaut <b>0</b>, il bloque : plus rien ne passe. Un interrupteur commandé, sans aucune pièce qui bouge !</p>
+<p data-quand="bascule" class="cache">Quand A vaut <b>1</b>, deux chemins jaunes font le tour, chacun du <b>+</b> de la pile jusqu'à son <b>−</b> : le petit courant de commande (en pointillés : interrupteur, résistance, transistor) et le gros courant (résistance, LED, transistor). La LED s'allume. Quand A vaut <b>0</b>, le transistor bloque : plus rien ne passe. Un interrupteur commandé, sans aucune pièce qui bouge !</p>
 <p>Pourquoi il fait ça (le silicium, les « trous » et les électrons) est raconté dans ${LIENS.semi}. Ici, on s'en sert comme d'un interrupteur.</p>`,
       entree(app, livre) {
         app.vider(); app.titre('Le transistor commande la LED');
         app.transistors = creerTransistors(app.corps, { montage: 'oui', quand: (ev, d) => livre.signaler('bascule', d) });
-        app.corps.append(el('div', { class: 'q-sci', html: 'Les traits <b>jaunes</b> montrent par où passe le courant. Les pointillés : le petit courant de commande.' }));
+        app.corps.append(el('div', { class: 'q-sci', html: 'Les traits <b>jaunes</b> montrent par où passe le courant : toujours une boucle, du + de la pile à son −. Les pointillés : le petit courant de commande.' }));
       },
       actions: { allumer(app) { app.transistors.basculer('A'); } },
     },
@@ -116,6 +117,7 @@ ${modele(`Ici, le transistor est un interrupteur <b>parfait</b> : tout ouvert ou
       chapitre: 'Deux transistors', titre: 'À la file : NON-ET',
       texte: `<p>Mettons <b>deux</b> transistors l'un au-dessous de l'autre, à la file. Le raccourci vers le − ne marche que si le courant traverse les <b>deux</b> : il faut A = 1 <b>et</b> B = 1.</p>
 <p>Alors la LED s'éteint seulement quand A <b>et</b> B valent 1 ; le reste du temps, elle est allumée. C'est la porte <b>NON-ET</b> (« ET, puis on retourne tout »).</p>
+<p>Regarde quand <b>seul A</b> vaut 1 : T1 est prêt à laisser passer, mais T2 bloque juste en dessous. Aucun chemin vers le − : rien ne passe dans T1, pas même le petit courant de A.</p>
 <button class="montre" data-action="deux">Montre-moi</button>
 <div class="symboles-logique">${symbolePorte('nonet', { taille: 140 })}${symbolePorte('et', { taille: 140 })}</div>
 <p>Et la porte <b>ET</b> (S = 1 seulement si A <b>et</b> B valent 1) ? C'est un NON-ET suivi d'un NON qui re-retourne tout : trois transistors.</p>

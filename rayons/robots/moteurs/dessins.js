@@ -75,12 +75,28 @@ export function etapes(liste, livre, cle, quandTout) {
 /** Bouton « imprimer la fiche » (les fiches à fabriquer s'emportent à l'atelier) */
 export const boutonImprimer = () => el('button', { class: 'petit imprimer-rob', onclick: () => window.print() }, '🖨️ Imprimer la fiche');
 
+// ---------- Les pièces d'un dessin de circuit ----------
+// Règle du rayon : ce qui est allumé (fil « courant ») forme toujours une boucle fermée qui passe par une pile.
+// Une pièce dit où sont ses deux bornes (dans son propre repère) et si le courant la traverse en ce moment ;
+// tests/chemins-courant.cjs s'en sert pour vérifier que rien d'allumé ne s'arrête en plein chemin.
+/** Marque g comme une pièce (nom, bornes « x1,y1 x2,y2 », traversée ou pas, pile = source) ; renvoie g */
+export function piece(g, nom, bornes, courant = false, source = false) {
+  g.setAttribute('data-composant', nom); g.setAttribute('data-bornes', bornes);
+  if (source) g.setAttribute('data-source', '');
+  return parcourir(g, courant);
+}
+/** Le courant traverse (ou plus) la pièce g */
+export function parcourir(g, courant) { g.setAttribute('data-aretes', courant ? g.getAttribute('data-bornes') : ''); return g; }
+
 // ---------- Symboles électroniques simples (dessinés ici, en attendant le module partagé du rayon) ----------
 /** Une pile verticale ou horizontale au point (x, y) : grand trait = +, petit trait = − */
-export function symbolePile(x, y, { horizontal = true, etiquette = '' } = {}) {
-  const g = s('g', { class: 'symbole-rob', transform: `translate(${x} ${y})${horizontal ? '' : ' rotate(90)'}` });
-  g.append(s('line', { x1: -4, y1: -16, x2: -4, y2: 16, class: 'plus' }), s('line', { x1: 4, y1: -9, x2: 4, y2: 9, class: 'moins' }),
+export function symbolePile(x, y, { horizontal = true, etiquette = '', courant = false } = {}) {
+  // horizontale : + à gauche ; verticale : + en haut (les signes restent droits, lisibles)
+  const g = piece(s('g', { class: 'symbole-rob', transform: `translate(${x} ${y})` }), 'pile', horizontal ? '-4,0 4,0' : '0,-4 0,4', courant, true);
+  if (horizontal) g.append(s('line', { x1: -4, y1: -16, x2: -4, y2: 16, class: 'plus' }), s('line', { x1: 4, y1: -9, x2: 4, y2: 9, class: 'moins' }),
     s('text', { x: -12, y: -18, class: 'signe', texte: '+' }), s('text', { x: 8, y: -12, class: 'signe', texte: '−' }));
+  else g.append(s('line', { x1: -16, y1: -4, x2: 16, y2: -4, class: 'plus' }), s('line', { x1: -9, y1: 4, x2: 9, y2: 4, class: 'moins' }),
+    s('text', { x: 18, y: -6, class: 'signe', texte: '+' }), s('text', { x: 12, y: 14, class: 'signe', texte: '−' }));
   if (etiquette) g.append(s('text', { x: 0, y: 32, 'text-anchor': 'middle', class: 'etiq-symbole', texte: etiquette }));
   return g;
 }
