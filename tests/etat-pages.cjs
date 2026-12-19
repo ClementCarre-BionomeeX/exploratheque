@@ -94,7 +94,10 @@ async function ouvrir(p, adresse, page, graine) {
 // Différences connues dues au hasard (pas des fuites) : la remise à zéro de l'atelier des machines tire une
 // machine au hasard, et seules certaines ont une aide « 📖 » ; les chargements neufs du test peuvent ne pas en tirer.
 const HASARD_CONNU = [/\bmt-aides?\b/];
-const hasardConnu = (d) => HASARD_CONNU.some((re) => re.test(String(d.apres)) || re.test(String(d.neuf)));
+// Une animation qui tourne sans fin (engrenages…) : seul l'angle de rotate() change selon le moment où l'on regarde.
+const sansAngle = (x) => String(x).replace(/rotate\(-?[\d.]+/g, 'rotate(·');
+const rotationContinue = (d) => /rotate\(/.test(String(d.apres)) && sansAngle(d.apres) === sansAngle(d.neuf);
+const hasardConnu = (d) => rotationContinue(d) || HASARD_CONNU.some((re) => re.test(String(d.apres)) || re.test(String(d.neuf)));
 
 function comparer(a, refs) {
   const cles = new Set([...Object.keys(a), ...refs.flatMap((r) => Object.keys(r))]);

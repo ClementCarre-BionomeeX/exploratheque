@@ -107,6 +107,16 @@ function lireDessins() {
     for (let k = 0; k < nb; k++) {
       await p.evaluate((i) => window.livre.allerA(i), k);
       await p.waitForTimeout(250);
+      // « hypothèse d'abord » : on répond aux hypothèses de la page (première carte, ou 1), sinon l'appli reste bloquée
+      for (const r of await p.$$('.texte [data-hypothese-id]')) {
+        if (await r.$('.hyp-comparaison')) continue;
+        const carte = await r.$('.hyp-carte');
+        if (carte) await carte.click().catch(() => {});
+        else { const ch = await r.$('.hyp-champ'); if (ch) { await ch.fill('1').catch(() => {}); await ch.press('Enter').catch(() => {}); } }
+        const v = await r.$('.hyp-verrou');
+        if (v) await v.click().catch(() => {});
+        await p.waitForTimeout(300);
+      }
       const ou = `${id} page ${k + 1}`;
       if (await verifier(ou)) avecCourant++;
       // les interrupteurs des transistors et du pont en H
