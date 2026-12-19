@@ -10,6 +10,9 @@
 const p = (id, pourquoi) => ({ id, pourquoi });
 
 export default {
+  'vivant/couleurs-insectes': [p('atomes/lumiere-couleurs', 'les couleurs sans peinture : la structure')],
+  'atomes/lumiere-couleurs': [p('science/modeles', 'un électron qui change de marche donne une couleur (modèle de Bohr)')],
+  'atomes/atelier-chimie': [p('atomes/atome', 'protons, neutrons et électrons : ce qu\'on assemble dans le Lego d\'atomes')],
   // ---------- Atomes ----------
   'atomes/tableau': [p('atomes/atelier-chimie', 'les atomes et leurs électrons du dehors, qu\'on assemble dans l\'atelier, expliquent la forme du tableau')],
   'atomes/duel': [p('atomes/tableau', 'les cartes comparent les propriétés des éléments qu\'on colorie dans le tableau')],
@@ -27,13 +30,11 @@ export default {
   // ---------- Robots : dans la puce ----------
   'robots/semi-conducteurs': [
     p('robots/electricite', 'les conducteurs et les isolants, déjà rangés en deux familles'),
-    p('atomes/tableau', 'le silicium et ses voisins de colonne, avec leurs 4 électrons du dehors'),
-  ],
+    p('atomes/tableau', 'le silicium et ses voisins de colonne, avec leurs 4 électrons du dehors')],
   'robots/dopage': [p('robots/semi-conducteurs', 'on ajoute des intrus au cristal de silicium')],
   'robots/jonction-pn': [
     p('robots/dopage', 'une zone N touche une zone P'),
-    p('robots/labo-circuits', 'la diode et la LED du labo, et leur seuil, enfin expliqués'),
-  ],
+    p('robots/labo-circuits', 'la diode et la LED du labo, et leur seuil, enfin expliqués'), p('atomes/lumiere-couleurs', 'la couleur d\'une LED dépend de son matériau')],
   'robots/transistor': [p('robots/jonction-pn', 'un transistor, ce sont deux jonctions dos à dos')],
   'robots/atelier-puce': [p('robots/transistor', 'on dope soi-même résistance, diode, LED et transistor')],
   'robots/fabriquer-puce': [p('robots/transistor', 'comment on grave des milliards de transistors')],
@@ -49,7 +50,7 @@ export default {
   'robots/engrenages': [p('robots/vitesse-sens', 'même modèle de moteur que « Plus vite, moins vite »')],
 
   // ---------- Robots : sentir et décider ----------
-  'robots/capteurs': [p('robots/composants', 'la photorésistance et le bouton de la boîte des composants')],
+  'robots/capteurs': [p('robots/composants', 'la photorésistance et le bouton de la boîte des composants'), p('atomes/lumiere-couleurs', 'la lumière libère des électrons dans un capteur')],
   'robots/suiveur-ligne': [p('robots/capteurs', 'un capteur de lumière qui voit le noir')],
   'robots/ultrason': [p('robots/capteurs', 'le capteur d\'écho')],
   'robots/sentir-decider-agir': [
@@ -67,8 +68,7 @@ export default {
   // ---------- Robots : à fabriquer ----------
   'robots/fabriquer-led': [
     p('robots/securite', 'les règles avant de bricoler'),
-    p('robots/composants', 'la résistance qui protège la LED'),
-  ],
+    p('robots/composants', 'la résistance qui protège la LED'), p('atomes/lumiere-couleurs', 'la couleur d\'une LED')],
   'robots/fabriquer-electroaimant': [
     p('robots/securite', 'les règles avant de bricoler'),
     p('robots/electroaimant', 'ce qu\'on fabrique pour de vrai'),
@@ -204,7 +204,7 @@ export default {
   'science/cause-ou-hasard': [p('science/bonne-experience', 'une expérience honnête pour séparer cause et hasard')],
   'science/carnet': [p('science/cause-ou-hasard', 'noter et juger ses propres expériences')],
   'science/mesurer': [p('science/bonne-experience', 'mesurer plusieurs fois, comme on répète une expérience')],
-  'science/modeles': [p('science/mesurer', 'un modèle se compare aux mesures')],
+  'science/modeles': [p('science/mesurer', 'un modèle se compare aux mesures'), p('atomes/atome', 'les particules de l\'atome, avant ses modèles')],
   'science/vrai-ou-utile': [
     p('science/modeles', 'tous les modèles sont faux… mais certains sont utiles'),
     p('science/atelier-machines', 'le mode scientifique des machines mystères'),
@@ -219,7 +219,7 @@ export default {
   // ---------- Le vivant ----------
   'vivant/duel-especes': [p('vivant/arbre-du-vivant', 'les espèces des cartes, rangées dans l\'arbre')],
   'vivant/qui-suis-je-vivant': [p('vivant/arbre-du-vivant', 'les indices sont les branches de l\'arbre')],
-  'vivant/couleurs-abysses': [p('vivant/descente', 'la lumière disparaît en descendant')],
+  'vivant/couleurs-abysses': [p('vivant/descente', 'la lumière disparaît en descendant'), p('atomes/lumiere-couleurs', 'la lumière blanche et les couleurs qui disparaissent dans l\'eau')],
   'vivant/bioluminescence': [p('vivant/couleurs-abysses', 'dans le noir, le rouge est invisible')],
   'vivant/neige-marine': [p('vivant/descente', 'ce qui tombe de la surface vers le fond')],
   'vivant/sources-chaudes': [p('vivant/descente', 'tout au fond, sans soleil')],

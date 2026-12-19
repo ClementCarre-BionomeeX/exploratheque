@@ -42,3 +42,6 @@ atelier-bd ← raconter-images ← histoire-chemin (ce qui ferait un vrai parcou
    robots/electricite, moteur.
 7. **Les aimants** (pôles, attirer et repousser) — robots/electroaimant et moteur les supposent en partie (à vérifier).
 8. **La moyenne** — attendre-le-6 l'explique, mais science/mesurer et vivant/compter-insectes s'en servent sans prérequis.
+
+## Mise à jour du 19/12
+Les 5 livres des trous principaux sont écrits et branchés dans prerequis.js : atomes/atome, robots/programmer-blocs, probabilites/fractions, atomes/lumiere-couleurs, creer/raconter-images (+ parcours « Faire sa BD »).
