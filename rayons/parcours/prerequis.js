@@ -180,9 +180,11 @@ export default {
     p('villes/panne', 'les méthodes sur ta carte : moins de fil et pannes'),
     p('villes/grand-tour', 'les méthodes sur ta carte : chemins et grand tour'),
     p('villes/sans-lever', 'les méthodes sur ta carte : sans lever le crayon'),
+    p('probabilites/fractions', '« 30 % de trop » : un pourcentage plus grand que 100'),
   ],
 
   // ---------- Probabilités : les dés ----------
+  'probabilites/somme-deux-des': [p('probabilites/fractions', '6 cases sur 36, c\'est 1 chance sur 6 : simplifier une fraction')],
   'probabilites/au-moins': [p('probabilites/somme-deux-des', 'le tableau des 36 cases')],
   'probabilites/meilleur-de-deux': [p('probabilites/somme-deux-des', 'le tableau des 36 cases')],
   'probabilites/attendre-le-6': [p('probabilites/au-moins', 'la chance d\'avoir au moins un 6')],
@@ -192,6 +194,7 @@ export default {
   'probabilites/atelier-blocs': [p('probabilites/classiques', 'les règles des classiques, refaites en blocs')],
 
   // ---------- Probabilités : les cartes ----------
+  'cartes/compter': [p('probabilites/fractions', '13 cartes sur 52 = 1 sur 4 = 25 % : fractions et pourcentages')],
   'cartes/et-ou-sauf': [p('cartes/compter', 'compter les cartes qui gagnent')],
   'cartes/je-sais-deja': [p('cartes/et-ou-sauf', 'combiner deux conditions')],
   'cartes/deux-cartes': [p('cartes/je-sais-deja', 'la 2e carte : on sait déjà la 1re')],
@@ -212,7 +215,10 @@ export default {
   ],
   'science/intuitions': [p('science/modeles', 'quand on se fie à son modèle dans la tête')],
   'science/remise-en-question': [p('science/bonne-experience', 'les savants corrigés par les expériences')],
-  'science/etre-sur': [p('science/remise-en-question', 'on peut avoir tort : alors comment être sûr ?')],
+  'science/etre-sur': [
+    p('science/remise-en-question', 'on peut avoir tort : alors comment être sûr ?'),
+    p('probabilites/fractions', 'lire « 36 % » : combien sur 100'),
+  ],
 
   // ---------- Le vivant ----------
   'vivant/duel-especes': [p('vivant/arbre-du-vivant', 'les espèces des cartes, rangées dans l\'arbre')],
