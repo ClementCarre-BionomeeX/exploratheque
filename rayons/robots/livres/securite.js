@@ -50,10 +50,10 @@ function courtCircuit(app, livre) {
   app.vider(); app.titre('Le court-circuit, en dessin');
   const W = 480, H = 240;
   const S = schema(s('svg', { class: 'dessin-rob', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'une pile et un fil' }), W, H);
-  const fil = s('path', { d: 'M200 160 H80 V60 H400 V160 H280', class: 'fil-rob' });
+  const fil = s('path', { d: 'M236 160 H80 V60 H400 V160 H244', class: 'fil-rob' }); // de la borne + de la pile à sa borne −
   const lampe = s('g', {}, s('circle', { cx: 240, cy: 60, r: 18, fill: '#fff8c0', stroke: '#8a6a10', 'stroke-width': 2 }), s('text', { x: 240, y: 30, 'text-anchor': 'middle', class: 'etiq-rob petit', texte: 'LED + résistance' }));
   const chaleur = s('rect', { x: 205, y: 130, width: 70, height: 60, rx: 8, fill: '#ff5a2a', opacity: 0 });
-  S.append(chaleur, fil, lampe, symbolePile(240, 160, { etiquette: 'pile' }));
+  S.append(chaleur, fil, lampe, symbolePile(240, 160, { etiquette: 'pile', courant: true }));
   const etat = { court: false, t: 0 };
   const jauge = el('div', { class: 'jauge-rob' }, el('div', { class: 'aiguille-jauge' }));
   const info = el('p', { class: 'q-rob', 'aria-live': 'polite' });

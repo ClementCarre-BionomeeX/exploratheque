@@ -27,6 +27,39 @@ const XY = ([i, j]) => [MARGE + i * PAS, MARGE + j * PAS];
 
 export const ICONES = { fil: '〰️', pile: '🔋', lampe: '💡', led: '🔴', resistance: '▭', interrupteur: '🔘', poussoir: '👆', inverseur: '🔀', moteur: '⚙️', buzzer: '🔔', diode: '▶', photoresistance: '🌗', potentiometre: '🎚️', amperemetre: 'Ⓐ' };
 
+/** Les deux sorties d'un inverseur (en points de la grille) */
+export function sortiesInverseur(p) {
+  const [i, j] = p.en;
+  return p.axe === 'v' ? [[i, j - 1], [i, j + 1]] : [[i - 1, j], [i + 1, j]];
+}
+/** Le calcul d'un circuit du bac (pur, testable) ; une pièce qui grille est marquée (p.grillee) et renvoyée dans grillees :
+ *  il faut alors recalculer (elle ne conduit plus). */
+export function calculerCircuit(pieces) {
+  const pourSolveur = pieces.map((p) => (p.type === 'inverseur'
+    ? { id: p.id, type: 'inverseur', a: cle(p.en), b: cle(sortiesInverseur(p)[0]), c: cle(sortiesInverseur(p)[1]), ferme: p.ferme }
+    : versSolveur(p, cle(p.de), cle(p.vers))));
+  let r;
+  try { r = resoudre(pourSolveur); } catch (e) { r = { V: {}, I: {}, U: {}, passant: {}, courtCircuit: [] }; }
+  const grillees = [];
+  for (const p of pieces) {
+    const re = reaction(p, r.U[p.id] || 0, r.I[p.id] || 0);
+    if (re.grille && !p.grillee) { p.grillee = true; grillees.push(p); }
+  }
+  return { r, grillees };
+}
+export const I_VISIBLE = 1e-5; // ampères : en dessous, on ne dessine pas de points qui avancent
+/** Les morceaux où le courant passe (pur, testable) : { de, vers, I, source, id } en points de la grille ; I > 0 de « de » vers « vers ». */
+export function aretesCourant(pieces, I) {
+  const out = [];
+  for (const p of pieces) {
+    const i = I[p.id] || 0;
+    if (Math.abs(i) < I_VISIBLE) continue;
+    if (p.type === 'inverseur') out.push({ de: p.en, vers: sortiesInverseur(p)[p.ferme === 'bas' ? 1 : 0], I: i, id: p.id });
+    else out.push({ de: p.de, vers: p.vers, I: p.type === 'pile' ? -i : i, source: p.type === 'pile', id: p.id }); // dans la pile, le courant va du − au +
+  }
+  return out;
+}
+
 export function creerBac(zone, o = {}) {
   const C = o.colonnes || 6, Lg = o.lignes || 4;
   const etat = {
@@ -76,10 +109,6 @@ export function creerBac(zone, o = {}) {
 
   // ---------- les pièces ----------
   const aretesDe = (p) => (p.type === 'inverseur' ? sortiesInverseur(p).map((q) => cleArete(p.en, q)) : [cleArete(p.de, p.vers)]);
-  function sortiesInverseur(p) {
-    const [i, j] = p.en;
-    return p.axe === 'v' ? [[i, j - 1], [i, j + 1]] : [[i - 1, j], [i + 1, j]];
-  }
   const dansGrille = ([i, j]) => i >= 0 && j >= 0 && i < C && j < Lg;
   function ajouter(p) {
     p.id = p.id || `p${++etat.n}`;
@@ -154,17 +183,7 @@ export function creerBac(zone, o = {}) {
 
   // ---------- le calcul ----------
   function calculer() {
-    const pourSolveur = etat.pieces.map((p) => (p.type === 'inverseur'
-      ? { id: p.id, type: 'inverseur', a: cle(p.en), b: cle(sortiesInverseur(p)[0]), c: cle(sortiesInverseur(p)[1]), ferme: p.ferme }
-      : versSolveur(p, cle(p.de), cle(p.vers))));
-    let r;
-    try { r = resoudre(pourSolveur); } catch (e) { r = { V: {}, I: {}, U: {}, passant: {}, courtCircuit: [] }; }
-    // une pièce qui grille ne conduit plus : on refait le calcul sans elle
-    const grillees = [];
-    for (const p of etat.pieces) {
-      const re = reaction(p, r.U[p.id] || 0, r.I[p.id] || 0);
-      if (re.grille && !p.grillee) { p.grillee = true; grillees.push(p); }
-    }
+    const { r, grillees } = calculerCircuit(etat.pieces);
     if (grillees.length) { calculer(); quand('grille', grillees); return; }
     etat.resultat = r;
     dessinerPieces();
@@ -235,34 +254,28 @@ export function creerBac(zone, o = {}) {
   }
 
   // le courant : des points qui avancent le long de chaque pièce traversée
+  // (pendant un déplacement, le courant attend partout : une boucle à moitié déplacée ne s'arrête pas en plein chemin)
   function segments() {
-    const r = etat.resultat;
-    const out = [];
-    for (const p of etat.pieces) {
-      const I = r.I[p.id] || 0;
-      if (Math.abs(I) < 1e-5 || (etat.decalage && etat.choix.has(p.id))) continue; // pendant un déplacement, le courant attend
-      if (p.type === 'inverseur') {
-        const s = sortiesInverseur(p)[p.ferme === 'bas' ? 1 : 0];
-        out.push({ de: XY(p.en), vers: XY(s), I });
-      } else out.push({ de: XY(p.de), vers: XY(p.vers), I: p.type === 'pile' ? -I : I }); // dans la pile, le courant va du − au +
-    }
-    return out;
+    if (etat.decalage && etat.choix.size) return [];
+    return aretesCourant(etat.pieces, etat.resultat.I).map((sg) => ({ ...sg, de: XY(sg.de), vers: XY(sg.vers) }));
   }
   let derniere = performance.now();
   function animer(t) {
     const dt = Math.min(0.1, (t - derniere) / 1000); derniere = t;
     etat.phase += dt;
     coucheCourant.replaceChildren();
-    if (etat.resultat && !etat.secret) {
-      for (const sg of segments()) {
-        const v = 14 + 30 * Math.log10(1 + Math.abs(sg.I) / 1e-4); // vitesse d'affichage : plus de courant = plus vite (échelle tassée)
-        const sens = Math.sign(sg.I) * (etat.electrons ? -1 : 1);
-        const [x1, y1] = sg.de, [x2, y2] = sg.vers;
-        const L = Math.hypot(x2 - x1, y2 - y1), n = Math.round(L / 22);
-        for (let k = 0; k < n; k++) {
-          let f = ((k / n) + sens * etat.phase * v / L) % 1; if (f < 0) f += 1;
-          coucheCourant.append(svg('circle', { cx: x1 + (x2 - x1) * f, cy: y1 + (y2 - y1) * f, r: 3.2, class: etat.electrons ? 'grain electron' : 'grain' }));
-        }
+    const segs = etat.resultat && !etat.secret ? segments() : [];
+    // pour le test des chemins du courant (tests/chemins-courant.cjs) : les morceaux parcourus, en pixels du dessin
+    const chemins = JSON.stringify(segs.map((sg) => ({ a: sg.de, b: sg.vers, source: !!sg.source, nom: sg.id })));
+    if (coucheCourant.getAttribute('data-chemins') !== chemins) coucheCourant.setAttribute('data-chemins', chemins);
+    for (const sg of segs) {
+      const v = 14 + 30 * Math.log10(1 + Math.abs(sg.I) / 1e-4); // vitesse d'affichage : plus de courant = plus vite (échelle tassée)
+      const sens = Math.sign(sg.I) * (etat.electrons ? -1 : 1);
+      const [x1, y1] = sg.de, [x2, y2] = sg.vers;
+      const L = Math.hypot(x2 - x1, y2 - y1), n = Math.round(L / 22);
+      for (let k = 0; k < n; k++) {
+        let f = ((k / n) + sens * etat.phase * v / L) % 1; if (f < 0) f += 1;
+        coucheCourant.append(svg('circle', { cx: x1 + (x2 - x1) * f, cy: y1 + (y2 - y1) * f, r: 3.2, class: etat.electrons ? 'grain electron' : 'grain' }));
       }
     }
     etat.anim = requestAnimationFrame(animer);

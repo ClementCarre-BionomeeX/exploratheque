@@ -2,7 +2,7 @@
 // « Pour aller plus loin » : un petit cerveau pour son robot (micro:bit, Arduino, Raspberry Pi Pico, présentés à égalité),
 // brancher un moteur sans abîmer la carte, l'impression 3D (avec la Ender-3 S1 de la maison) et des idées de projets.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, figure, schema, securite, grands, s, mot, fixe } from '../moteurs/dessins.js';
+import { appli, figure, schema, securite, grands, s, mot, fixe, piece } from '../moteurs/dessins.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -39,9 +39,11 @@ function brancher(app) {
   const W = 520, H = 220;
   const S = schema(s('svg', { class: 'dessin-rob', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'la carte envoie un petit signal au pilote de moteur, qui envoie le gros courant des piles au moteur' }), W, H);
   const boite = (x, t, sous, cls) => s('g', {}, s('rect', { x, y: 70, width: 120, height: 70, rx: 10, class: cls }), s('text', { x: x + 60, y: 102, 'text-anchor': 'middle', class: 'etiq-rob', texte: t }), s('text', { x: x + 60, y: 120, 'text-anchor': 'middle', class: 'etiq-rob petit', texte: sous }));
-  S.append(boite(20, 'la carte', '(le cerveau)', 'boite-carte'), boite(200, 'pilote', '(un pont en H)', 'boite-pilote'),
+  // le pilote envoie au moteur le courant des piles : il sort par un fil et revient par l'autre (une boucle)
+  S.append(boite(20, 'la carte', '(le cerveau)', 'boite-carte'), piece(boite(200, 'pilote', '(un pont en H)', 'boite-pilote'), 'pilote', '320,95 320,115', true, true),
     s('path', { d: 'M140 105 H200', class: 'fil-rob fin-rob' }), s('text', { x: 170, y: 96, 'text-anchor': 'middle', class: 'etiq-rob petit', texte: 'signal' }),
-    s('path', { d: 'M320 105 H400', class: 'fil-rob gros-rob courant' }), s('circle', { cx: 440, cy: 105, r: 34, fill: '#fff', stroke: '#333', 'stroke-width': 2.5 }), s('text', { x: 440, y: 111, 'text-anchor': 'middle', class: 'lettre-symbole', 'font-size': 18, 'font-weight': 800, texte: 'M' }),
+    s('path', { d: 'M320 95 H408', class: 'fil-rob gros-rob courant' }), s('path', { d: 'M408 115 H320', class: 'fil-rob gros-rob courant' }),
+    piece(s('circle', { cx: 440, cy: 105, r: 34, fill: '#fff', stroke: '#333', 'stroke-width': 2.5 }), 'moteur', '408,95 408,115', true), s('text', { x: 440, y: 111, 'text-anchor': 'middle', class: 'lettre-symbole', 'font-size': 18, 'font-weight': 800, texte: 'M' }),
     s('path', { d: 'M260 70 V30 H360', class: 'fil-rob gros-rob' }), s('text', { x: 366, y: 34, class: 'etiq-rob petit', texte: 'piles des moteurs' }));
   app.corps.append(S);
 }
