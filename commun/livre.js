@@ -123,6 +123,8 @@ class Livre {
     const depuisAdresse = /^#p(\d+)$/.exec(location.hash);
     const depart = depuisAdresse ? Number(depuisAdresse[1]) - 1 : prog.dernierePage;
     this.allerA(Math.min(Math.max(depart, 0), Math.max(this.pages.length - 1, 0)), { premiere: true });
+    // Sa place dans les parcours (commun/parcours-livre.js) : bouton 🧭 en haut, « avant / après » à la dernière page
+    if (this.pages.length) import('./parcours-livre.js').then((m) => m.brancher(this)).catch((e) => console.warn('parcours :', e));
   }
 
   // ---------- Navigation ----------
@@ -156,6 +158,7 @@ class Livre {
     const p = this.pages[this.page];
     const texte = typeof p.texte === 'function' ? p.texte(this, this.app) : (p.texte || '');
     this.zoneTexte.innerHTML = (p.titre ? `<h2>${p.titre}</h2>` : '') + texte;
+    if (this.finDeLivre && this.page === this.pages.length - 1) this.zoneTexte.append(this.finDeLivre());
     for (const n of this.zoneTexte.querySelectorAll('[data-quand]')) {
       if (this.signauxRecus.has(n.dataset.quand)) n.classList.remove('cache');
     }

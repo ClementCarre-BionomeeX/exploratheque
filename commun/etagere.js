@@ -5,6 +5,7 @@ import { toutesProgressions } from './progression.js';
 import { rayons } from '../rayons/catalogue.js';
 import { ouvrirQuiJoue } from './qui-joue.js';
 import { demarrer as demarrerSynchro } from './synchro.js';
+import { parcours, arbre, nombreLus, suivant, livres as tousLivres, parcoursChoisi } from './parcours-graphe.js';
 
 // Joueur actif (commun/profils.js) : bouton en haut, et écran « Qui joue ? » au premier lancement,
 // à chaque visite s'il y a plusieurs joueurs, ou avec ?joueur dans l'adresse (bouton des applis).
@@ -46,6 +47,24 @@ function montrerFiche(dos, livre) {
   fiche.style.top = `${Math.max(8, r.top - f.height - 24)}px`;
 }
 function cacherFiche() { fiche?.remove(); fiche = null; }
+
+// « 🧭 Parcours » : avant les rayons, des chemins de livres guidés (parcours.html) ; on rappelle celui du joueur.
+{
+  const choisi = parcoursChoisi();
+  let texte = [`${parcours.length} chemins de livres, des premiers jusqu'à un livre-but : de l'atome au processeur, les labyrinthes, le hasard, la science…`];
+  let adresseParcours = 'parcours.html';
+  if (choisi && tousLivres.has(choisi.but)) {
+    const a = arbre(choisi);
+    const s = suivant(a, progressions);
+    texte = [el('b', {}, `${choisi.icone} ${choisi.titre}`), ` : ${nombreLus(a, progressions)} / ${a.cles.size} livres`,
+      s ? ` · 👉 suivant : ${tousLivres.get(s).livre.titre}` : ' · 🎉 fini !'];
+    adresseParcours = `parcours.html?p=${choisi.id}`;
+  }
+  meuble.append(el('a', { class: 'entree-parcours', href: adresseParcours, id: 'entree-parcours' },
+    el('span', { class: 'entree-titre' }, '🧭 Parcours'),
+    el('span', { class: 'entree-texte' }, ...texte),
+    el('span', { class: 'entree-bouton' }, choisi ? 'Continuer ▶' : 'Choisir un parcours ▶')));
+}
 
 for (const rayon of rayons) {
   const section = el('section', { class: 'rayon', id: rayon.id },

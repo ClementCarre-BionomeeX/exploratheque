@@ -19,6 +19,14 @@ Ce ne sont pas des erreurs : ils ont souvent des prérequis (et leurs pages de f
   bd-lire, atelier-bd.
 
 ## Trous : notions utilisées sans livre qui les explique
+**En cours (19/12, validé par Clément, écrits sur d'autres branches)** : les trous 1 à 5 deviennent des livres —
+atomes/atome (« C'est quoi, un atome ? »), robots/programmer-blocs (« Programmer avec des blocs », id à confirmer),
+probabilites/fractions (« Fractions et pourcentages »), « La lumière et les couleurs » (rayon science ou atomes, à fixer),
+creer/raconter-images (« Raconter en images »). Ils seront branchés dans prerequis.js après la fusion (pas avant : ils ne sont
+pas encore dans les catalogues de cette branche). Suggestions de branchement : tableau et electricite ← atome ; les 6 ateliers à
+blocs ← programmer-blocs ; somme-deux-des ← fractions ; couleurs-abysses, couleurs-insectes, jonction-pn ← lumière ;
+atelier-bd ← raconter-images ← histoire-chemin (ce qui ferait un vrai parcours « Créer et raconter » jusqu'à la BD).
+
 1. **C'est quoi, un atome ?** (noyau, électrons du dehors, couches) — utilisé par robots/electricite, semi-conducteurs, dopage,
    atomes/tableau, vivant/bioluminescence. Aujourd'hui : l'Atelier de chimie (gros livre à part, sans « lu ») et le modèle de Bohr
    dans science/modeles. Proposition : un livre court atomes/atome, prérequis de tableau et electricite.

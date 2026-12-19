@@ -14,12 +14,13 @@ for (const rayon of rayons) for (const planche of rayon.planches) for (const liv
   livres.set(cle, { cle, rayon, livre, planche, ordre: livres.size });
 }
 
-/** Prérequis directs d'un livre (clés) */
-export const avant = (cle) => (prerequis[cle] || []).map((p) => p.id);
+/** Prérequis directs d'un livre (clés). Un id pas (encore) dans les catalogues est ignoré ici : l'appli ne casse pas,
+ * et tests/parcours-check.mjs le signale (il lit prerequis directement). */
+export const avant = (cle) => (prerequis[cle] || []).map((p) => p.id).filter((id) => livres.has(id));
 /** Livres qui ont ce livre comme prérequis direct (clés) */
 export function apres(cle) {
   const t = [];
-  for (const [k, ps] of Object.entries(prerequis)) if (ps.some((p) => p.id === cle)) t.push(k);
+  for (const [k, ps] of Object.entries(prerequis)) if (livres.has(k) && ps.some((p) => p.id === cle)) t.push(k);
   return t.sort((a, b) => (livres.get(a)?.ordre ?? 0) - (livres.get(b)?.ordre ?? 0));
 }
 export const pourquoi = (cle, avantCle) => (prerequis[cle] || []).find((p) => p.id === avantCle)?.pourquoi || '';
@@ -70,7 +71,7 @@ export function arbre(def) {
 
 export const trouverParcours = (id) => parcours.find((p) => p.id === id);
 /** Les parcours qui contiennent ce livre */
-export const parcoursDe = (cle) => parcours.filter((p) => fermeture(p.but).has(cle));
+export const parcoursDe = (cle) => parcours.filter((p) => livres.has(p.but) && fermeture(p.but).has(cle));
 
 /** Adresse d'un livre (comme sur l'étagère) */
 export function adresse(cle) {

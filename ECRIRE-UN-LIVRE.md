@@ -27,6 +27,11 @@ tests/verif.cjs            vérification dans Chromium (erreurs console + captur
 
 Pour publier un livre : l'écrire, puis enlever `bientot: true` dans le catalogue du rayon.
 
+**Prérequis et parcours (🧭)** : si le livre se sert d'une idée ou d'un atelier expliqué dans un autre livre, l'ajouter dans
+`rayons/parcours/prerequis.js` (`'rayon/id': [{ id: 'rayon/autre', pourquoi: 'une ligne' }]`, prérequis directs seulement).
+Les parcours (`rayons/parcours.js`) se recalculent tout seuls, et la dernière page du livre affiche « Avant ce livre / Après
+ce livre ». Vérifier : `node tests/parcours-check.mjs`.
+
 ## Forme d'un livre
 
 ```js
