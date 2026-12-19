@@ -689,7 +689,6 @@ button.actif { outline: 3px solid var(--accent); outline-offset: 1px; }
 .hi-frise-posee li.fausse::after { content: " 💡"; }
 .hi-atelier .hypothese.hyp-compacte { background: #f7f1fd; }
 /* ====================================================================== fin « hypothèse d'abord » */
-=======
 /* ---------- 🧪 Plan d'expérience (methode/plan-ui.js) ---------- */
 .pl-plan > .carte-appli, .pl-plan > .encadre { margin-bottom: .6em; }
 .pl-regle { display: inline-flex; align-items: center; gap: .3em; margin: .15em .3em .15em 0; padding: .2em .35em; border-radius: 10px; background: #d07a00; vertical-align: middle; max-width: 100%; }

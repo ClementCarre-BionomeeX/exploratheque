@@ -139,6 +139,7 @@ class Livre {
     const ancienne = this.pages[this.page];
     if (!premiere && ancienne && ancienne.sortie) ancienne.sortie(this.app, this);
     this.page = i;
+    this.hypothesesPlacees = null; // nouvelle page : ses boîtes « Mon hypothèse » seront placées par son entree()
     this.taire();
     this.signauxRecus.clear();
     this.dessinerTexte();
@@ -164,6 +165,9 @@ class Livre {
     const texte = typeof p.texte === 'function' ? p.texte(this, this.app) : (p.texte || '');
     this.zoneTexte.innerHTML = (p.titre ? `<h2>${p.titre}</h2>` : '') + texte;
     if (this.finDeLivre && this.page === this.pages.length - 1) this.zoneTexte.append(this.finDeLivre());
+    // les boîtes « Mon hypothèse » placées sur cette page (commun/hypothese.js) survivent à majTexte()
+    const placees = this.hypothesesPlacees && this.hypothesesPlacees.page === this.page ? this.hypothesesPlacees.boites : null;
+    if (placees) for (const n of this.zoneTexte.querySelectorAll('[data-hypothese]')) { const b = placees.get(n.dataset.hypothese); if (b) n.replaceChildren(b); }
     for (const n of this.zoneTexte.querySelectorAll('[data-quand]')) {
       if (this.signauxRecus.has(n.dataset.quand)) n.classList.remove('cache');
     }

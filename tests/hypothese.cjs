@@ -116,6 +116,17 @@ const TAILLES = [[1280, 800], [1024, 768], [800, 1200]];
     if ((await p.evaluate(() => window.livre.lire('hypotheses', []).length)) !== 3) e.push('mémoire : remontrer ne doit pas ajouter d\'entrée');
     await p.click(`${H} .hyp-refaire`);
     if (await p.locator(`${H} .hyp-curseur`).isDisabled()) e.push('↺ Refaire ne rouvre pas la question');
+    // --- 6. livre.majTexte() redessine le texte : la boîte placée revient, avec sa manche ---
+    await p.goto(`${base}/livre.html?l=atomes/tableau#p6`, { waitUntil: 'networkidle' });
+    await p.reload({ waitUntil: 'networkidle' }); // même adresse, seul le # change : il faut recharger
+    await p.waitForFunction(() => window.livre && window.livre.app);
+    await p.click('[data-hypothese-id=liquides] .hyp-verrou');
+    await p.waitForSelector('[data-hypothese-id=liquides] .hyp-comparaison');
+    await p.evaluate(() => window.livre.majTexte());
+    if (!(await p.$('.texte [data-hypothese="liquides"] .hyp-comparaison'))) e.push('majTexte : la boîte « Mon hypothèse » disparaît');
+    // --- 7. l'unité s'accorde : 1 ligne, 2 lignes, 1 fois ---
+    const acc = await p.evaluate(async () => { const m = await import('/commun/hypothese.js'); return [m.accorder('lignes', 1), m.accorder('lignes', 3), m.accorder('fois sur 100', 1), m.avecUnite('1', 'électrons', 1), m.ecartNombre(1, 3, { echelle: 'lin', unite: 'lignes', tolerance: 0 }).html]; });
+    if (acc[0] !== 'ligne' || acc[1] !== 'lignes' || acc[2] !== 'fois sur 100' || acc[3] !== '1 électron' || !/2 lignes d'écart/.test(acc[4]) || /1 lignes/.test(acc[4])) e.push(`accord de l'unité : ${JSON.stringify(acc)}`);
     for (const x of e) erreurs.push(`[${w}×${h}] ${x}`);
     await p.close();
   }

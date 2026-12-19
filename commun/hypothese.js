@@ -25,7 +25,7 @@
 //
 //     // --- soit un NOMBRE ---
 //     nombre: { min: 10, max: 1e12, echelle: 'log',      // 'log' (ordres de grandeur) ou 'lin' (défaut)
-//               pas: 1, depart: 1000, unite: 'atomes',
+//               pas: 1, depart: 1000, unite: 'atomes', // pluriel (accordé : « 1 atome ») ou ['cheval', 'chevaux']
 //               reperes: [{ v: 1e3, t: 'mille' }, { v: 1e6, t: 'un million' }],  // raccourcis (facultatif)
 //               format: (v) => '…' },                    // (facultatif) écriture du nombre
 //     // --- soit des CHOIX (cartes) ---
@@ -71,9 +71,23 @@ import { el, nombre, echapper } from './outils.js';
 
 const CLE = 'hypotheses';
 
-/** « 1 million » + « atomes » → « 1 million d'atomes » ; « 2 000 » + « atomes » → « 2 000 atomes » */
-export function avecUnite(texte, unite) {
+const INVARIABLES = new Set(['fois', 'mois', 'pas', 'nm', 'cm', 'mm', 'km', 'kg', 'g', 's', 'pm', 'gaz', 'prix', 'choix', 'cas']);
+/**
+ * L'unité accordée au nombre : 1 ligne, 0,5 ligne, 2 lignes. `unite` est un mot au pluriel (« lignes », « fois sur 100 »)
+ * ou une paire [singulier, pluriel] pour les cas irréguliers. Sous 2, le premier mot perd son « s » (sauf « fois », « cm »…).
+ */
+export function accorder(unite, v) {
+  if (!unite) return '';
+  if (Array.isArray(unite)) return Math.abs(v) < 2 ? unite[0] : unite[1];
+  if (v === undefined || Math.abs(v) >= 2) return unite;
+  return unite.replace(/^(\S+)/, (mot) => (INVARIABLES.has(mot) || !/[^s]s$/.test(mot) ? mot : mot.slice(0, -1)));
+}
+
+/** « 1 million » + « atomes » → « 1 million d'atomes » ; « 2 000 » + « atomes » → « 2 000 atomes » ; « 1 » + « lignes » → « 1 ligne » */
+export function avecUnite(texte, unite, v) {
   if (!unite) return texte;
+  if (Array.isArray(unite)) unite = unite[1];
+  if (v !== undefined && !/(mille|millions?|milliards?)$/.test(texte)) unite = accorder(unite, v);
   if (/(mille|millions?|milliards?)$/.test(texte) && !/^mille$/.test(texte)) return `${texte} ${/^[aeiouyéèêh]/i.test(unite) ? 'd\'' : 'de '}${unite}`.replace("d' ", "d'");
   return `${texte} ${unite}`;
 }
@@ -122,15 +136,15 @@ function facteurLisible(r) {
  * renvoie { html, proche, rapport, difference }
  */
 export function ecartNombre(pari, vrai, { echelle = 'log', tolerance, unite = '', format = joliNombre, formatEcart = format } = {}) {
-  const u = unite ? ` ${unite}` : '';
-  const dit = `Ton hypothèse : <b>${avecUnite(format(pari), unite)}</b>. Le résultat : <b>${avecUnite(format(vrai), unite)}</b>.`;
+  const u = (x) => (unite ? ` ${accorder(unite, x)}` : '');
+  const dit = `Ton hypothèse : <b>${avecUnite(format(pari), unite, pari)}</b>. Le résultat : <b>${avecUnite(format(vrai), unite, vrai)}</b>.`;
   if (echelle === 'lin' || vrai === 0 || pari === 0 || Math.sign(pari) !== Math.sign(vrai)) {
     const d = pari - vrai;
     const tol = tolerance ?? Math.max(Math.abs(vrai) * 0.1, 1e-9);
     const proche = Math.abs(d) <= tol;
     const mot = d === 0 ? 'Pile la bonne valeur !'
-      : proche ? `Tu étais proche : seulement ${formatEcart(Math.abs(d))}${u} d'écart.`
-        : `Il y a ${formatEcart(Math.abs(d))}${u} d'écart : le résultat est ${d < 0 ? 'plus grand' : 'plus petit'} que ce que tu pensais.`;
+      : proche ? `Tu étais proche : seulement ${formatEcart(Math.abs(d))}${u(Math.abs(d))} d'écart.`
+        : `Il y a ${formatEcart(Math.abs(d))}${u(Math.abs(d))} d'écart : le résultat est ${d < 0 ? 'plus grand' : 'plus petit'} que ce que tu pensais.`;
     return { html: `${dit} ${mot}`, proche, difference: d, rapport: vrai ? pari / vrai : null };
   }
   const r = pari / vrai;
@@ -216,7 +230,7 @@ export function hypothese(options) {
   const fmt = (v) => (o.nombre && o.nombre.format ? o.nombre.format(v) : joliNombre(v));
 
   const texteChoix = (v) => { const c = (o.choix || []).find((x) => x.v === v); return c ? `${c.icone ? `${c.icone} ` : ''}${c.t}` : String(v); };
-  const ecrire = (v) => (o.nombre ? avecUnite(fmt(v), o.nombre.unite) : texteChoix(v));
+  const ecrire = (v) => (o.nombre ? avecUnite(fmt(v), o.nombre.unite, v) : texteChoix(v));
 
   function etape(n, titre, ...contenu) {
     return el('div', { class: `hyp-etape hyp-etape-${n}` }, el('div', { class: 'hyp-num', 'aria-hidden': 'true' }, String(n)),
@@ -366,8 +380,9 @@ export function hypothese(options) {
     const reponse = typeof o.reponse === 'function' ? o.reponse(null) : o.reponse;
     choisi = null;
     h.etat = 'montre';
-    h.bilan = { pari: null, reponse, proche: false, html: `👀 La réponse : <b>${echapper(ecrire(reponse))}</b>.${o.expliquer ? ` ${o.expliquer(reponse)}` : ''}`, htmlRaison: '' };
+    h.bilan = { pari: null, reponse, proche: false, montre: true, html: `👀 La réponse : <b>${echapper(ecrire(reponse))}</b>.${o.expliquer ? ` ${o.expliquer(reponse)}` : ''}`, htmlRaison: '' };
     dessiner();
+    livre.signaler(`hypothese-${o.id}`, h.bilan); // la réponse écrite (data-quand) apparaît aussi
   };
   h.parier = (v, r = null) => { if (h.etat !== 'question') return Promise.resolve(false); choisi = v; raison = r; return verrouiller().then(() => true); };
   h.recommencer = () => { h.etat = 'question'; choisi = null; raison = null; h.bilan = null; enCours.delete(cle); if (o.recommencer) o.recommencer(); dessiner(); };
@@ -386,6 +401,9 @@ export function placerHypothese(livre, options) {
   const place = livre.zoneTexte && livre.zoneTexte.querySelector(`[data-hypothese="${options.id}"]`);
   const h = hypothese({ dansTexte: true, ...options, livre });
   if (place) place.replaceChildren(h.el);
+  // livre.majTexte() redessine le texte : livre.js remet ces boîtes à leur place (même page, même id)
+  if (!livre.hypothesesPlacees || livre.hypothesesPlacees.page !== livre.page) livre.hypothesesPlacees = { page: livre.page, boites: new Map() };
+  livre.hypothesesPlacees.boites.set(options.id, h.el);
   return h;
 }
 

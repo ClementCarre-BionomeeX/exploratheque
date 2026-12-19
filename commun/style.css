@@ -595,6 +595,5 @@ div.hyp-rappel { padding-left: 0; }
 .hyp-carte.juste::after { content: "👀 résultat"; font-size: .75em; font-weight: 700; color: var(--bon); }
 .hyp-carte.choisie.juste::after { color: #fff; }
 .hyp-comparaison.montree { border-color: var(--encre-douce); }
-=======
 /* La barre du haut a beaucoup de boutons (bibliothèque, joueur, projets, parcours, agrandir) : elle passe à la ligne dès qu'il le faut, à toutes les largeurs */
 .barre-livre { flex-wrap: wrap; row-gap: 4px; }
