@@ -390,6 +390,33 @@ for (const e of BIB) {
   console.log(`Inventaire : ${U.total} règles (${U.L} lignes, ${U.C} paires, ${U.extras.length} de la bibliothèque) ; analyse ${tAnalyse.toFixed(1)} ms, chargement ${tCharge.toFixed(0)} ms`);
 }
 
+// ---------- 11. API utilisée par la boîte magique (boite/) : formes FIGÉES — ne pas casser ----------
+// Si ce test tombe, la boîte magique (branche boite-magique) risque de casser : ajouter des champs, oui ; en enlever ou
+// en changer le type, non. Voir RELEVE.md « API utilisée par boite/ ».
+{
+  const LB = await imp('rayons/science/methode/labo.js');
+  const forme = (x, k = '') => (k === 'regle' ? typeof x : Array.isArray(x) ? (x.length ? [forme(x[0])] : []) : x === null ? 'null'
+    : typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((c) => [c, forme(x[c], c)])) : typeof x);
+  const egal = (nom, x, attendu) => vrai(`API boîte : forme de ${nom} (${JSON.stringify(forme(x))})`, JSON.stringify(forme(x)) === JSON.stringify(attendu));
+  const U = await M.chargerUnivers();
+  const w = LB.machineWason(), w0 = M.NIVEAUX[0];
+  const P = [[-99, 0, 99], [1, 2, 3], [3, 2, 1], [5, 5, 5]];
+  const ligneT = { t: ['number'] };
+  egal('evaluerPlan', M.evaluerPlan(w, P.map((t) => ({ t, pari: true }))), { lignes: [{ ok: 'boolean', oui: 'boolean', pari: 'boolean', ...ligneT }], refutantes: ['number'], refutee: 'boolean' });
+  const regleU = { k: 'number', regle: 'object', taille: 'number', texte: 'string' };
+  egal('analyserPlan (avec l\'inventaire)', M.analyserPlan(w, 'idee1', P.map((t) => ({ t })), U), {
+    collent: 'number', concluant: 'boolean', inventaire: 'number',
+    lignes: [{ doublon: 'boolean', inutile: 'boolean', pari: 'boolean', separe: ['string'], ...ligneT }],
+    nbRivalesSimples: 'number', rivales: ['string'], rivalesCompliquees: { exemples: [regleU], n: 'number' }, rivalesSimples: [regleU], tailleIdee: 'number',
+  });
+  egal('analyserPlan (sans inventaire)', M.analyserPlan(w0, 'plus2', P.map((t) => ({ t }))), { concluant: 'boolean', lignes: [{ doublon: 'boolean', inutile: 'boolean', pari: 'boolean', separe: ['string'], ...ligneT }], rivales: ['string'] });
+  egal('nbNonPredits', M.nbNonPredits([{ t: [1, 2, 3], pari: false }]), 'number');
+  egal('contreExemple', M.contreExemple(w0, 'plus2', []), { deja: 'boolean', idee: 'boolean', machine: 'boolean', ...ligneT });
+  vrai('API boîte : contreExemple de la bonne règle = null', M.contreExemple(w0, 'monte', []) === null);
+  egal('bilan', M.bilan([{ t: [1, 2, 3], oui: true, pari: false }]), { chercheNon: 'number', n: 'number', nonRecus: 'number', surprises: 'number' });
+  vrai('API boîte : signatures', M.evaluerPlan.length === 2 && M.nbNonPredits.length === 1 && M.contreExemple.length === 3 && M.bilan.length === 1 && M.analyserPlan.length >= 3 && typeof M.chargerUnivers === 'function');
+}
+
 // répartition (pour le rapport)
 console.log('Règles par monde et niveau (🌱 🌿 🌶️ 🔥) :');
 for (const m of B.ORDRE_MONDES) console.log(`  ${m.padEnd(8)} ${repartition[m].join(' / ')}  = ${repartition[m].reduce((a, b) => a + b)}`);

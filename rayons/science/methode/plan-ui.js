@@ -312,6 +312,8 @@ export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine myst
     return machine;
   };
   /** Reprend le plan gardé ; null s'il n'y en a pas */
+  /** Oublie la machine en cours (après un « Montre-moi ») : le prochain passage dans le mode reprend la mémoire, comme un chargement neuf */
+  P.oublier = () => { P.machine = null; P.idee = null; P.lignes = []; P.resultat = null; P.brouillon = null; P.editeur = null; saisie = null; };
   P.reprendre = () => {
     const e = memoire().encours;
     const x = e && machineParId(e.id);

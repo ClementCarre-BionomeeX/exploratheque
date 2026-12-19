@@ -538,7 +538,17 @@ export function monterAtelier(zone, livre) {
     livre.signaler('mode', { mode: id });
   };
   /** Retour à l'atelier d'un chargement neuf : une machine 🌱 des nombres au hasard, liste d'idées ouverte (après un « Montre-moi ») */
+  // Avant le 1er « Montre-moi » d'une page : la mémoire du plan d'expérience et du labo telle que l'enfant l'a laissée
+  // (ce qu'il a fait lui-même). remettre() la remet, et les deux modes la relisent comme à un chargement neuf.
+  // (Les projets de 💾 Mes projets ne bougent pas : un exemple n'y est rangé que si l'enfant le change.)
+  const MEMOIRES_MODES = { plans: { encours: null, historique: [] }, paillasse: { encours: null, anciennes: [] } };
+  app.instantane = () => Object.fromEntries(Object.keys(MEMOIRES_MODES).map((k) => [k, livre.lire(k, null)]));
   app.remettre = () => {
+    if (app.avantMontreMoi) {
+      for (const [k, vide] of Object.entries(MEMOIRES_MODES)) livre.garder(k, app.avantMontreMoi[k] || vide);
+      app.avantMontreMoi = null;
+    }
+    plan.oublier(); paillasse.oublier();
     app.monde = 'nombres'; app.niveau = 1; app.machine = null;
     panneau.montrerIdees(true); // ouverte d'office dans l'atelier
     app.choisirMode('hasard');

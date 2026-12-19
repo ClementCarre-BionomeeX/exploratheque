@@ -181,6 +181,8 @@ export function monterPaillasse(zone, livre, { nommer = (m) => m.nom || 'Machine
     sauver(); dessiner();
     return machine;
   };
+  /** Oublie la machine en cours (après un « Montre-moi ») : le prochain passage dans le mode reprend la mémoire */
+  pa.oublier = () => { pa.machine = null; pa.series = []; pa.regleVue = false; saisie = null; };
   pa.reprendre = () => {
     const e = memoire().encours;
     const x = e && machineParId(e.id);

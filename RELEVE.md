@@ -97,7 +97,11 @@ Module PUR (sans page) : le site ET la « boîte magique » (Raspberry Pi) l'imp
 signatures existantes (`repondre(niv, t)`, `valable(niv, t)`, `ideesVivantes(niv, tests)`, `eliminees(niv, avant, test)`,
 `bilan(tests)`, `contreExemple(niv, idee, tests)`…), on AJOUTE seulement. Tests : `node tests/science-machines-check.mjs` (section 9).
 Une machine `niv` : `{ exemple, regle, idees: [ids], regles?: { id: { texte, f } }, f?, monde? }` (`NIVEAUX` du livre, ou `versMachine` de l'atelier).
-Un essai `t` = `[a, b, c]` (nombres entiers ; la boîte va de 0 à 99, `valable` accepte −999…999 : rien ne suppose un petit intervalle).
+Un essai `t` = `[a, b, c]` (nombres entiers ; la boîte va de −99 à +99, `valable` accepte −999…999 : rien ne suppose un petit intervalle).
+
+**API utilisée par boite/ (la boîte magique, branche boite-magique), à ne pas casser** : `evaluerPlan`, `analyserPlan`
+(avec l'inventaire : `chargerUnivers`), `nbNonPredits`, `contreExemple`, `bilan`. Leurs formes de sortie (clés et types)
+sont figées par `tests/science-machines-check.mjs`, section 11 : on peut AJOUTER des champs, jamais en enlever ni en changer le type.
 
 ### Plan d'expérience (19/12)
 Un plan = `[{ t, pari }]` (`pari` = ce que l'idée de l'enfant prédit, comme le `pari` des tests).

@@ -414,6 +414,7 @@ const livreAtelier = {
     {
       chapitre: 'À retenir',
       titre: 'Le tableau d\'honneur',
+      etatGarde: 'le tableau d\'honneur se lit à gauche : l\'atelier reste dans le mode où l\'enfant travaillait (rien de « Montre-moi » : la page d\'avant n\'en a pas)',
       texte: (livre) => `
         ${tableauHonneur(livre)}
         <div class="encadre retiens">
@@ -435,7 +436,10 @@ const livreAtelier = {
 // joué lui-même, sans « Montre-moi », reste : c'est son atelier.
 for (const page of livreAtelier.pages) {
   for (const [nom, action] of Object.entries(page.actions || {})) {
-    page.actions[nom] = (app, livre, d) => { const r = action(app, livre, d); if (app) app.parMontreMoi = true; return r; };
+    page.actions[nom] = (app, livre, d) => {
+      if (app && !app.parMontreMoi && app.instantane) app.avantMontreMoi = app.instantane(); // le travail de l'enfant, avant l'exemple
+      const r = action(app, livre, d); if (app) app.parMontreMoi = true; return r;
+    };
   }
   const entreePage = page.entree;
   page.entree = (app, livre) => {
