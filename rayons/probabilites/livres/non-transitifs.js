@@ -169,10 +169,14 @@ export default {
         <button class="montre" data-action="quatre">4 courses de 1 000 duels</button>
         <p data-quand="beaucoup" class="cache">Les quatre courses ont toutes l'ordinateur devant : sur beaucoup de duels, le dé qui bat le tien finit toujours par gagner.</p>`,
       entree(app) { app.regler({ jeu: 'rond', toi: 0 }); app.sim.mettreCourses(1); },
-      sortie(app) { app.sim.mettreCourses(1); },
+      sortie(app) { app.course = null; app.sim.mettreCourses(1); }, // arrête les 1 000 duels en cours
       actions: {
         un(app) { app.sim.mettreCourses(1); app.sim.lancer(1); },
-        async quatre(app) { app.sim.mettreCourses(4); for (let i = 0; i < 10; i++) await app.sim.lancer(100); },
+        async quatre(app) {
+          const course = app.course = {};
+          app.sim.mettreCourses(4);
+          for (let i = 0; i < 10 && app.course === course; i++) await app.sim.lancer(100);
+        },
       },
       quand: {
         duel(i, livre) {
@@ -189,6 +193,7 @@ export default {
         <p>Les trois dés ont tous ${moyDe(ROUGE)} de moyenne. Pourtant, en duel, ils ne se valent pas deux à deux.</p>
         <p>Le <b style="color:${ROUGE.couleur}">Rouge</b> a un très gros 9, mais aussi deux petits 2. Le <b style="color:${VERT.couleur}">Vert</b> est « sage » : 3, 5, 7. Contre le Rouge, le Vert gagne souvent un peu, et perd rarement de beaucoup… mais dans un duel, gagner de beaucoup ne rapporte pas plus !</p>
         <div class="encadre retiens">Dans un duel, ce qui compte, c'est <b>combien de fois</b> on gagne, pas <b>de combien</b>.</div>`,
+      entree(app) { app.regler({ jeu: 'rond', toi: 0 }); }, // la case allumée par le dernier duel s'éteint
     },
     {
       chapitre: 'Efron',

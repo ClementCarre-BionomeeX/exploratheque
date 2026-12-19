@@ -59,6 +59,8 @@ export function creerOrdinateur2(schema, boites, { rapide = true } = {}) {
     charger(octets, { plan = null, graine = 1 } = {}) {
       const poser = () => { if (lab) poserPlan2(lab, plan || planVide('tout fermé')); if (de) graineDe(de, graine); sim.aFaire = null; };
       poser();
+      // la RAM vidée AVANT le R : le battement d'horloge du R ne relit pas le programme d'avant (RI comme neuf)
+      if (roles.ram) sim.remplirMemoire(roles.ram, new Array(256).fill(0));
       sim.reglerNoms({ R: 1, H: 0 }); calmer();
       sim.horloge(1); calmer(); sim.horloge(0); calmer();
       sim.reglerNoms({ R: 0 }); calmer();

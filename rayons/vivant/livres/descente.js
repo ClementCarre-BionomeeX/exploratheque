@@ -114,7 +114,18 @@ function monter(zone, livre) {
     app.majTableau();
     livre.signaler('bete', id);
   };
+  // retour à la surface sans animal choisi (état d'un chargement neuf), sans prévenir le texte
+  app.effacer = () => {
+    app.choisie = null;
+    for (const b of eau.querySelectorAll('.aby-nom-bete.actif, .aby-bete.actif')) b.classList.remove('actif');
+    app.aller(0, false);
+    lireProfondeur();
+  };
+  // La page de gauche change de taille juste après l'entrée d'une page : on recentre la profondeur voulue
+  // une fois la mise en page faite (sinon le centre de la colonne se décale de quelques mètres).
+  app.recentrer = () => { if (app.cible != null) app.aller(app.cible, false); };
   app.aller = (z, doux = true) => {
+    app.cible = doux ? null : z;
     colonne.scrollTo({ top: yDe(z) - colonne.clientHeight / 2, behavior: doux ? 'smooth' : 'auto' });
   };
   app.majTableau = () => {
@@ -148,20 +159,24 @@ function monter(zone, livre) {
       el('p', { class: 'aby-note' }, 'Lumière : absorption de l\'eau pure mesurée par Pope et Fry (1997). La vraie mer, avec ses poussières et son plancton, est plus trouble : la lumière s\'y éteint plus vite.'));
   };
   let prevu = 0;
-  colonne.addEventListener('scroll', () => {
+  // la profondeur sous le trait jaune (toujours au milieu de la colonne)
+  function lireProfondeur(signaler = true) {
     const z = Math.min(FOND, zDe(colonne.scrollTop + colonne.clientHeight / 2));
     app.z = Math.round(z);
     curseur.querySelector('span').textContent = `${nb(app.z)} m`;
     cancelAnimationFrame(prevu);
-    prevu = requestAnimationFrame(() => { app.majTableau(); livre.signaler('profondeur', app.z); });
-  });
+    prevu = requestAnimationFrame(() => { app.majTableau(); if (signaler) livre.signaler('profondeur', app.z); });
+  }
+  colonne.addEventListener('scroll', () => lireProfondeur());
   app.majTableau();
+  // dès que la colonne a sa taille : la vraie profondeur sous le trait (et pas « 0 m » d'office)
+  requestAnimationFrame(() => lireProfondeur(false));
   return app;
 }
 
 const allerA = (z) => (app) => app.aller(z);
 
-export default {
+const livreDescente = {
   titre: 'La grande descente',
   sousTitre: 'de la surface au fond de la fosse des Mariannes',
   monter,
@@ -251,3 +266,17 @@ export default {
     },
   ],
 };
+
+// En changeant de page, on remonte à la surface et l'animal choisi par un « Montre-moi » est oublié
+// (puis la page va où elle veut, ex. le Trieste).
+for (const page of livreDescente.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => {
+    if (!app || !app.effacer) return entreePage && entreePage(app, livre);
+    app.effacer();
+    if (entreePage) entreePage(app, livre);
+    requestAnimationFrame(() => app.recentrer());
+  };
+}
+
+export default livreDescente;

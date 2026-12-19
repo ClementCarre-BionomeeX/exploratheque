@@ -101,8 +101,9 @@ function construire(zone, livre) {
         n.style.top = `${8 + rang * ligneH}px`;
         n.lastChild.textContent = `${o.icone} ${o.nom} · ${o.colonie ? `${String(o.surface).replace('.', ',')} km²` : longueur(o.taille)}${o.debout ? ' (hauteur)' : ''}`;
         n.classList.toggle('etiq-dedans', w > W * 0.55);
-        if (!n.isConnected) scene.append(n);
       }
+      // les barres dans l'ordre du dessin (du plus petit au plus grand), quel que soit le zoom d'avant
+      for (const o of choisis) scene.append(formes.get(o.id).n);
       liste.innerHTML = choisis.length ? choisis.map(ligneObjet).join('') : '<li>Rien de nos fiches à cette taille exacte : zoome ou dézoome !</li>';
     },
   };

@@ -142,7 +142,11 @@ export function monterJardin(zone, livre) {
   function dessinerNuage(res) {
     nuage.replaceChildren();
     nuage.nextElementSibling.replaceChildren();
-    if (!res) { bilanRes.innerHTML = 'Lance l\'expérience pour voir les résultats.'; lectureNuage.innerHTML = ''; return; }
+    if (!res) {
+      // pas de résultat : ni axe, ni juge d'une expérience d'avant (sinon il restait affiché sur la page suivante)
+      nuage.classList.remove('avec-axe'); juge.className = 'je-juge'; juge.innerHTML = '';
+      bilanRes.innerHTML = 'Lance l\'expérience pour voir les résultats.'; lectureNuage.innerHTML = ''; return;
+    }
     const groupes = app.r.temoin ? [['avec engrais', true], ['sans engrais (témoin)', false]] : [['avec engrais (toutes)', true]];
     const max = Math.max(16, ...res.pots.map((p) => p.mesure));
     poserAxe(nuage, { max, format: (x) => `${nombre(x)} cm` });
@@ -173,7 +177,7 @@ export function monterJardin(zone, livre) {
   // ---------- histogramme des 100 expériences ----------
   function dessinerHisto(ecarts) {
     histo.replaceChildren();
-    if (!ecarts) { bilanHisto.innerHTML = app.r.temoin ? 'Touche « Refaire 100 fois » : on verra si le résultat change d\'une fois sur l\'autre.' : 'Sans témoin, il n\'y a pas d\'écart à calculer.'; lectureHisto.innerHTML = ''; return; }
+    if (!ecarts) { histo.classList.remove('avec-axe'); bilanHisto.innerHTML = app.r.temoin ? 'Touche « Refaire 100 fois » : on verra si le résultat change d\'une fois sur l\'autre.' : 'Sans témoin, il n\'y a pas d\'écart à calculer.'; lectureHisto.innerHTML = ''; return; }
     const lo = Math.min(-6, Math.floor(Math.min(...ecarts))), hi = Math.max(8, Math.ceil(Math.max(...ecarts)));
     const compte = {};
     for (const e of ecarts) { const b = Math.round(e); compte[b] = (compte[b] || 0) + 1; }
@@ -253,6 +257,7 @@ export function monterJardin(zone, livre) {
   app.reglerTout = (r, { choixMoi = [], couleurSoleil = false } = {}) => {
     app.choixMoi = choixMoi; app.couleurSoleil = couleurSoleil;
     app.resultat = null; app.ecarts = null;
+    etagere.classList.remove('pousse');
     app.regler({ ...REGLAGES_HONNETES, engrais: 'superpousse', ...r });
   };
   app.ASSEZ = ASSEZ;

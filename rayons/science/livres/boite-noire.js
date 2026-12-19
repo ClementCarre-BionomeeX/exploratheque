@@ -27,7 +27,8 @@ function pageMachine(i, titre, intro) {
         <p>Tu peux ouvrir « 📋 Voir les idées possibles » pour suivre les idées qui tombent… ou jouer sans, comme Wason.</p>
         ${m && m.trouve ? `<p class="mt-fait">${m.prouvee ? '⭐⭐ Trouvée et prouvée' : '⭐ Trouvée (mais pas encore prouvée)'} — ${m.tests} test${m.tests > 1 ? 's' : ''}, dont ${m.chercheNon} qui cherchai${m.chercheNon > 1 ? 'ent' : 't'} le NON.</p>` : ''}`;
     },
-    entree(app) { if (app.niv.id !== niv.id) app.charger(niv.id); },
+    // une nouvelle machine arrive liste d'idées fermée (« ou jouer sans ») : la page « Chercher le NON » l'avait ouverte
+    entree(app) { if (app.niv.id !== niv.id) app.charger(niv.id, { voirIdees: false }); },
     quand: {
       test(d, livre) { remarquePari(d.bilan, livre); },
       regle(r, livre) { if (r.ok) livre.majTexte(); },
@@ -122,6 +123,7 @@ export default {
     {
       chapitre: 'À retenir',
       titre: 'Ce que la machine nous apprend',
+      etatGarde: 'le bilan laisse sous les yeux la dernière machine jouée, avec tes tests',
       texte: (livre) => {
         const m = livre.lire('niveaux', {});
         const faits = NIVEAUX.filter((n) => m[n.id] && m[n.id].trouve);

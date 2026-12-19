@@ -126,9 +126,13 @@ function pageDefi({ cle, titre, enonce, indice }) {
   };
 }
 
-export default {
+const livreAtelier = {
   titre: 'Atelier à blocs des dés',
   sousTitre: 'fabrique tes propres règles',
+  // Les règles A et B sont le travail de l'enfant (gardé dans 💾 Mes projets) : elles restent d'une page à l'autre,
+  // même quand un « Montre-moi » y a chargé un exemple. Ce qui ne reste pas : la comparaison ouverte par un
+  // « Montre-moi » et une série de lancers en cours (voir la boucle en bas du fichier).
+  etatGarde: 'atelier : les règles en blocs sont le travail de l\'enfant et continuent de page en page',
   // 💾 Mes projets (commun/projets.js) : un projet = les deux règles (et les blocs d'avant le 09/12, pas encore recopiés)
   projets: { atelier: 'probabilites-des', titre: '🎲 Atelier à blocs des dés', icone: '🎲', cles: ['pileA', 'pileB', 'etatA', 'etatB'] },
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
@@ -141,7 +145,7 @@ export default {
     // --- Barre : règle A / règle B, comparer ---
     const ongletA = el('button', { class: 'petit onglet-regle', 'data-regle': 'A', onclick: () => app.montrerRegle('A') }, 'Règle A');
     const ongletB = el('button', { class: 'petit onglet-regle', 'data-regle': 'B', onclick: () => app.montrerRegle('B') }, 'Règle B');
-    const btnComparer = el('button', { class: 'petit', 'data-comparer': '', onclick: () => app.mettreComparaison(!app.comparer) }, '⚖ Comparer deux règles');
+    const btnComparer = el('button', { class: 'petit', 'data-comparer': '', onclick: () => { app.comparaisonMontree = false; app.mettreComparaison(!app.comparer); } }, '⚖ Comparer deux règles');
     const bandeau = el('div', { class: 'atelier-bandeau cache' });
     const codeLigne = el('code', { class: 'atelier-ligne', title: 'Ta règle écrite en une ligne' });
     const espace = el('div', { class: 'atelier-espace' });
@@ -551,7 +555,7 @@ export default {
         <ul><li>3D6 gagne : ${tc(DUEL_3D6_4D6.a)} ;</li><li>4D6 sans le plus petit gagne : ${tc(DUEL_3D6_4D6.b)} ;</li><li>égalité : ${tc(DUEL_3D6_4D6.egal)}.</li></ul>
         <p>Touche une colonne pour comparer « faire ce nombre » et « au moins ce nombre ».</p>`,
       actions: {
-        comparer(app) { if (!app.charger) return; app.charger(P.troisD6, 'A'); app.charger(P.quatreD6, 'B'); },
+        comparer(app) { if (!app.charger) return; app.charger(P.troisD6, 'A'); app.charger(P.quatreD6, 'B'); app.comparaisonMontree = true; },
       },
     },
     pageDefi({
@@ -590,3 +594,16 @@ export default {
     },
   ],
 };
+
+// En changeant de page : la comparaison ouverte par le « Montre-moi » de la page « Deux règles face à face »
+// se referme (la règle B reste gardée), et une série de lancers en cours s'arrête.
+for (const page of livreAtelier.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => {
+    if (app && app.sim) app.sim.arreter();
+    if (app && app.comparaisonMontree) { app.comparaisonMontree = false; if (app.comparer) app.mettreComparaison(false); }
+    if (entreePage) entreePage(app, livre);
+  };
+}
+
+export default livreAtelier;

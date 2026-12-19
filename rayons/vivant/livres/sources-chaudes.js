@@ -196,6 +196,7 @@ export default {
         <li>Au fond, des sources crachent une eau jusqu'à ${F('fumeur_400')} °C, qui ne bout pas à cause de l'énorme pression.</li>
         <li>Des bactéries y fabriquent de la nourriture avec la chimie du soufre, sans soleil : la chimiosynthèse.</li>
         <li>Toute une communauté vit d'elles : vers géants, vers de Pompéi, escargots, crabes…</li></ul></div>`,
+      entree(app) { app.onglet('chaine'); }, // le bilan finit sur « qui nourrit qui ? », qu'on arrive de la page d'avant ou pas
     },
   ],
 };

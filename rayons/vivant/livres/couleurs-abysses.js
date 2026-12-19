@@ -120,14 +120,19 @@ function monter(zone, livre) {
       : (premier ? `Vu par ${etat.yeux === 'dragon' ? 'le poisson-dragon' : etat.yeux === 'profond' ? 'un poisson des profondeurs' : 'nous'}, l'animal <b>${etat.animal}</b> disparaît dès <b>${nb(premier.x, 1)} m</b> de la lampe.` : 'L\'animal reste visible à toutes ces distances.');
     livre.signaler('change', { ...etat, cache50: vu('soleil', 'blanche', etat.animal, 50).rapport < SEUIL_CACHE, premier: premier && premier.x });
   }
-  const app = { etat, regler(o) { Object.assign(etat, o); dessiner(); } };
+  const app = {
+    etat,
+    regler(o) { Object.assign(etat, o); dessiner(); },
+    // le réglage du départ (celui d'un chargement neuf) : ce qu'un « Montre-moi » a choisi ne passe pas à la page suivante
+    effacer() { app.regler({ source: 'soleil', lumiere: 'blanche', animal: 'rouge', yeux: 'humain' }); },
+  };
   dessiner();
   return app;
 }
 
 const z1 = (c) => nb(profondeurOuReste(c, 0.01));
 
-export default {
+const livreCouleurs = {
   titre: 'Rouge dans le noir',
   sousTitre: 'pourquoi les animaux des abysses sont rouges ou noirs',
   monter,
@@ -200,3 +205,11 @@ export default {
     },
   ],
 };
+
+// En changeant de page, le labo revient au réglage du départ (puis la page règle ce qu'elle veut montrer).
+for (const page of livreCouleurs.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => { if (app && app.effacer) app.effacer(); if (entreePage) entreePage(app, livre); };
+}
+
+export default livreCouleurs;

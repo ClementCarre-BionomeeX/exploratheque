@@ -29,6 +29,9 @@
 .at-proprietes { display: flex; flex-wrap: wrap; gap: 4px; }
 .at-proprietes button { font-size: .8em; }
 .at-info { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: .3em; padding: .3em .6em; margin-top: .4em; background: var(--papier); border-radius: 8px; border: 1px solid var(--trait); }
+.at-info-ligne { display: flex; flex-wrap: wrap; align-items: stretch; gap: .4em; margin-top: .4em; }
+.at-info-ligne .at-info { flex: 1 1 18em; margin-top: 0; }
+.at-effacer { min-height: 48px; min-width: 48px; padding: .3em .9em; }
 .at-info .bouton { text-decoration: none; padding: .2em .6em; min-height: 0; }
 .at-legende { display: flex; flex-wrap: wrap; gap: .3em .9em; font-size: .85em; align-items: center; }
 .at-leg { display: inline-flex; align-items: center; gap: .3em; }

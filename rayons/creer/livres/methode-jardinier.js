@@ -59,14 +59,21 @@ function monter(zone, livre) {
   for (const [cote, n] of [['jardinier', jardin], ['architecte', plan]]) n.addEventListener('click', () => app.ouvrir(cote));
 
   /** Fait pousser le jardin ou construire la maison, étape par étape */
+  // Renvoie false si l'animation a été arrêtée en route (changement de page : app.nouvellePage)
   app.animer = async (cote) => {
+    const jeton = app.jeton;
     app.ouverte = cote;
     for (let i = 0; i <= 4; i++) {
       if (cote === 'jardinier') app.etapeJardin = i; else app.etapePlan = i;
       app.dessiner();
       await new Promise((r) => setTimeout(r, 450));
+      if (app.jeton !== jeton) return false;
     }
+    return true;
   };
+  /** Arrivée sur une page (methodes/commun.js) : arrête une animation en cours et remet les deux dessins entiers */
+  app.jeton = 0;
+  app.nouvellePage = () => { app.jeton++; app.etapeJardin = 4; app.etapePlan = 4; };
 
   // ---------- Le quiz ----------
   app.quiz = (depuisDebut) => { app.mode = 'quiz'; if (depuisDebut) { app.choix = {}; app.q = 0; livre.garder('choix', {}); } else app.q = Math.min(Object.keys(app.choix).length, QUESTIONS.length); app.dessiner(); };
@@ -118,7 +125,7 @@ export default preparer({
         <button class="montre" data-action="lesDeux">Montre-moi les deux familles</button>
         ${libre('Ce sont des façons de faire, pas des règles. Chaque écrivain a la sienne : tu peux les mélanger, ou inventer la tienne.')}`,
       entree(app) { app.mode = 'scene'; app.ouverte = null; app.dessiner(); },
-      actions: { async lesDeux(app) { await app.animer('jardinier'); await app.animer('architecte'); app.ouvrir(null); } },
+      actions: { async lesDeux(app) { if (await app.animer('jardinier') && await app.animer('architecte')) app.ouvrir(null); } },
     },
     {
       titre: 'L\'architecte prépare tout',
@@ -129,7 +136,7 @@ export default preparer({
         <button class="montre" data-action="architecte">Montre-moi l'architecte</button>
         <p>Regarde ses forces et ses pièges sous le dessin. Le livre <a href="livre.html?l=creer/methode-fin">Partir de la fin</a> et <a href="livre.html?l=creer/methode-flocon">la méthode du flocon</a> sont des outils d'architecte.</p>`,
       entree(app) { app.mode = 'scene'; app.etapePlan = 4; app.ouvrir('architecte'); },
-      actions: { async architecte(app) { await app.animer('architecte'); app.ouvrir('architecte'); } },
+      actions: { async architecte(app) { if (await app.animer('architecte')) app.ouvrir('architecte'); } },
     },
     {
       titre: 'Le jardinier fait pousser',
@@ -140,7 +147,7 @@ export default preparer({
         <button class="montre" data-action="jardinier">Montre-moi le jardinier</button>
         <p>Et Martin, lui ? Il a dit : « Je suis bien plus jardinier qu'architecte. » ${source('martinLui')} Le livre <a href="livre.html?l=creer/methode-debut">Partir du début et déambuler</a> est fait pour les jardiniers.</p>`,
       entree(app) { app.mode = 'scene'; app.etapeJardin = 4; app.ouvrir('jardinier'); },
-      actions: { async jardinier(app) { await app.animer('jardinier'); app.ouvrir('jardinier'); } },
+      actions: { async jardinier(app) { if (await app.animer('jardinier')) app.ouvrir('jardinier'); } },
     },
     {
       titre: 'Personne n\'est tout l\'un ou tout l\'autre',

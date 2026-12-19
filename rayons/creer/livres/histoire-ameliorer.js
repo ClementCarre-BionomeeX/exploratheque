@@ -83,6 +83,7 @@ export default avecLisMoi({
         <div class="encadre retiens">Un problème, un but clair, montrer plutôt que dire, des dialogues vivants, une fin qui vient du héros, un rythme qui ralentit au bon moment : <b>des idées pour s'aider</b>, pas des règles.</div>
         ${JAMAIS_OBLIGE}`,
       entree(app) { app.paire(app.actuelle || 'probleme'); },
+      etatGarde: 'on garde la dernière paire de BD regardée : c\'est celle que l\'enfant va transformer',
     },
   ],
 });

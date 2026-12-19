@@ -62,6 +62,9 @@ Chaque question a reçu un choix par défaut, déjà appliqué. À valider ou à
 43. **Pigment, structure ou lumière** : la plume de paon est comptée « structure » (son bleu et son vert), la phrase rappelle son pigment brun. La bulle de savon n'y est pas (le livre des insectes la traite déjà, lien donné).
 44. **Lis-moi** : pas de bouton 🔊 (pas demandé, et les pages sont courtes).
 
+## Un Montre-moi ne déborde pas sur la page suivante (19/12, branche etat-pages)
+
+45. **Fiche d'élément, « Lourd ou léger ? »** : le cube plongé par le Montre-moi remonte à sa place quand on quitte la page (et en y arrivant), au lieu de rester au fond du bac sur « Est-ce que je conduis ? ». *Choix appliqué* (`dens.remettre()`, `livres/element.js`).
 ## « Qui a trouvé quoi ? » : des cartes plus riches (19/12, demande de Clément)
 
 45. **Une carte par découverte** (toucher un point de la frise) : la photo du savant (Commons, ≤ 640 px, crédit dessous, s'ouvre en grand), « 🔬 Comment il l'a trouvé » (3-4 phrases), « 🎨 Ce que ça change » avec le petit dessin du modèle et un lien vers la bonne page de « Tous les modèles sont faux… ». La carte de 1897 est ouverte d'office ; il faut toujours toucher les 4 points.

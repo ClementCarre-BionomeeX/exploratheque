@@ -58,7 +58,7 @@ function tableauHonneur(livre) {
     <p>🔬 Mode scientifique : <b>${labo.filter((x) => x.solide).length}</b> modèle${labo.filter((x) => x.solide).length > 1 ? 's' : ''} utile${labo.filter((x) => x.solide).length > 1 ? 's' : ''}, dont <b>${labo.filter((x) => x.simple).length}</b> 🏅 le plus simple.</p>`;
 }
 
-export default {
+const livreAtelier = {
   titre: 'L\'atelier des machines mystères',
   sousTitre: `${NB} machines, une infinité d'inventées, et les tiennes`,
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
@@ -429,3 +429,19 @@ export default {
     },
   ],
 };
+
+// Ce qu'un « Montre-moi » a mis dans l'atelier (machine d'exemple, tests joués, blocs ouverts, mode) ne passe pas
+// à la page suivante : on y revient à l'atelier d'un chargement neuf (retour de Clément, 19/12). Ce que l'enfant a
+// joué lui-même, sans « Montre-moi », reste : c'est son atelier.
+for (const page of livreAtelier.pages) {
+  for (const [nom, action] of Object.entries(page.actions || {})) {
+    page.actions[nom] = (app, livre, d) => { const r = action(app, livre, d); if (app) app.parMontreMoi = true; return r; };
+  }
+  const entreePage = page.entree;
+  page.entree = (app, livre) => {
+    if (app && app.parMontreMoi) { app.parMontreMoi = false; app.remettre(); }
+    if (entreePage) entreePage(app, livre);
+  };
+}
+
+export default livreAtelier;

@@ -66,7 +66,7 @@ export default {
         const h = 120 * souche; const l = 90;
         ctx.fillStyle = '#8a5a33'; ctx.fillRect(70, sol - h, l, h + 6);
         ctx.fillStyle = '#c9a27a'; ctx.beginPath(); ctx.ellipse(70 + l / 2, sol - h, l / 2, 12, 0, 0, 2 * Math.PI); ctx.fill();
-        ctx.strokeStyle = '#8a5a33'; for (let r = 4; r < l / 2; r += 7) { ctx.beginPath(); ctx.ellipse(70 + l / 2, sol - h, r, r * 0.25, 0, 0, 2 * Math.PI); ctx.stroke(); }
+        ctx.strokeStyle = '#8a5a33'; ctx.lineWidth = 1; for (let r = 4; r < l / 2; r += 7) { ctx.beginPath(); ctx.ellipse(70 + l / 2, sol - h, r, r * 0.25, 0, 0, 2 * Math.PI); ctx.stroke(); }
         if (S.champignons && S.annee > 1 && souche < 0.98) { ctx.font = '22px system-ui, "Noto Color Emoji"'; ctx.fillStyle = '#000'; ctx.fillText('🍄', 52, sol - h * 0.4); ctx.fillText('🍄', 150, sol - h * 0.7); }
       }
       // branche
