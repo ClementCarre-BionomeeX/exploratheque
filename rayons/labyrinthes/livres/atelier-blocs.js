@@ -135,15 +135,20 @@ function ouvrirDepartSouris(app) {
 function remettreAtelier(app) {
   const { atelier, souris } = app;
   atelier.sauverMaintenant();
-  if (app.exempleMontre.fabriquer && !app.projets.fabriquer.courant()) ouvrirDepartFabriquer(app);
+  // Un exemple de « Montre-moi » est remplacé par le travail de l'enfant (plateau remis à zéro).
+  // La course de l'enfant, elle, garde son plateau et son verdict quand il tourne la page (c'est son travail) :
+  // on met seulement en pause une course en train de tourner.
+  const exempleF = app.exempleMontre.fabriquer;
+  if (exempleF && !app.projets.fabriquer.courant()) ouvrirDepartFabriquer(app);
   app.exempleMontre.fabriquer = false;
-  atelier.recommencer(false);
+  if (exempleF) atelier.recommencer(false); else atelier.pause();
   atelier.oublierAvant();
   if (souris) {
     souris.sauverMaintenant();
-    if (app.exempleMontre.souris && !app.projets.souris.courant()) ouvrirDepartSouris(app);
+    const exempleS = app.exempleMontre.souris;
+    if (exempleS && !app.projets.souris.courant()) ouvrirDepartSouris(app);
     app.exempleMontre.souris = false;
-    souris.recommencer(false);
+    if (exempleS) souris.recommencer(false); else souris.pause();
   }
   app.boutonProjets.maj();
 }
@@ -489,7 +494,7 @@ const PAGES_SOURIS = [
   },
 ];
 
-export default {
+const livreAtelierBlocs = {
   titre: 'Atelier à blocs',
   sousTitre: 'programme tes propres méthodes',
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
@@ -744,6 +749,13 @@ export default {
     sortie(app) { remettreAtelier(app); },
   })),
 };
+
+// Pages 14, 15 et 22 : leur « Montre-moi » lance ou règle la course de l'enfant (pas un exemple) ; en tournant
+// la page, sa course garde son plateau et son verdict (c'est son travail — décision du 19/12).
+for (const n of [13, 14, 21]) {
+  if (livreAtelierBlocs.pages[n]) livreAtelierBlocs.pages[n].etatGarde = 'la course de l\'enfant garde son plateau et son verdict quand on tourne la page (c\'est son travail)';
+}
+export default livreAtelierBlocs;
 
 /** Le message « Voici le programme de… » (après « Voir en blocs ») : dit une seule fois, sur la première page ouverte */
 function annoncer(app, livre) {
