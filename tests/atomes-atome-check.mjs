@@ -10,7 +10,7 @@ const DOSSIER = path.join(RACINE, 'rayons/atomes/atome');
 const imp = (f) => import(pathToFileURL(path.join(RACINE, f)));
 // le rayon charge elements.json avec fetch : ici, on lit le fichier
 globalThis.fetch = async (u) => ({ json: async () => JSON.parse(readFileSync(fileURLToPath(String(u)), 'utf8')) });
-const { F, V, REVISIONS } = await imp('rayons/atomes/atome/faits.js');
+const { F, V, REVISIONS, attribut } = await imp('rayons/atomes/atome/faits.js');
 const C = await imp('rayons/atomes/atome/calculs.js');
 const A = await imp('rayons/atomes/atome/applis.js');
 const LIVRE = await imp('rayons/atomes/livres/atome.js');
@@ -134,11 +134,53 @@ for (let z = 1; z <= 20; z++) vrai(`${E(z).nom} : nombre de neutrons « de la na
 egal('balance : 1 000 + 8 × 100 + 3 × 10 + 6 × 1 = 1 836', 1000 + 800 + 30 + 6, F.masseProton.v);
 pareil('frise : les années des sources', A.FRISE.map((f) => f.an), [F.thomson1897.v, F.rutherford1911.v[0], F.proton1920.v, F.chadwick1932.v]);
 vrai('frise : années dans l\'ordre', A.FRISE.every((f, i) => !i || f.an > A.FRISE[i - 1].an));
+for (const f of A.FRISE) {
+  vrai(`frise ${f.an} : photo du savant créditée`, !!CREDITS[f.photo] && md.includes(CREDITS[f.photo].fichier));
+  vrai(`frise ${f.an} : « comment » et « ce que ça change », chaque phrase avec sa source`, ['comment', 'change'].every((k) => f[k] && (f[k].match(/source-sci/g) || []).length >= 1));
+  vrai(`frise ${f.an} : chaque source de la carte est un fait vérifié`, [...(f.comment + f.change).matchAll(/title="([^"]*)"/g)].every((m) => Object.values(F).some((x) => attribut(x.cite) === m[1])));
+  vrai(`frise ${f.an} : un dessin de modèle connu`, ['thomson', 'rutherford', 'bohr', 'livre'].includes(f.modele));
+}
+vrai('frise : pas de fission ni d\'arme dans les cartes', !/fission|weapon|bomb|arme|bombe|polonium|radium/i.test(A.FRISE.map((f) => f.comment + f.change).join(' ').replace(/title="[^"]*"/g, '')));
+
+// ---------- 6 bis. Combien de neutrons ? ----------
+{
+  const NOY = await imp('rayons/atomes/atome/noyaux.js');
+  const texte = brut('wikipedia-en-list-of-nuclides-extrait.txt');
+  const LIGNE = /\|\|_row_count\|\|\[\[[^\]]*\]\]\|\|\s*(\d+)\s*\|\|\s*(\d+)\s*\|\|\s*(\d+)\s*\|\|/g;
+  const i = texte.indexOf('===Primordial radioactive');
+  const lire = (t) => [...t.matchAll(LIGNE)].map((m) => [Number(m[2]), Number(m[3])]);
+  const cle = (l) => JSON.stringify([...new Set(l.map((x) => x.join(',')))].sort());
+  const stables = lire(texte.slice(0, i));
+  pareil('noyaux.js : les noyaux stables = ceux du tableau téléchargé', cle(NOY.STABLES.map((x) => [...x])), cle(stables));
+  pareil('noyaux.js : les radioactifs très lents = ceux du tableau (sauf les stables)', cle(NOY.LENTS.map((x) => [...x])), cle(lire(texte.slice(i)).filter((x) => !stables.some((y) => y.join() === x.join()))));
+  egal('251 noyaux stables', NOY.STABLES.length, 251);
+  for (const m of texte.matchAll(/\|\|_row_count\|\|\[\[[^\]]*\]\]\|\|\s*(\d+)\s*\|\|\s*(\d+)\s*\|\|\s*(\d+)/g)) if (Number(m[1]) !== Number(m[2]) + Number(m[3])) erreurs.push(`ligne ${m[0]} : masse ≠ protons + neutrons`);
+  for (const k of ['noyauHelium', 'noyauCarbone', 'noyauOxygene', 'noyauCalcium', 'noyauFer', 'noyauOr', 'noyauPlomb']) {
+    const [, z, nn] = F[k].v;
+    vrai(`${k} : ${z} protons + ${nn} neutrons est un noyau stable`, C.neutronsStables(z).includes(nn));
+  }
+  vrai('uranium 92 + 146 : radioactif très lent (pas stable)', C.neutronsLents(92).includes(146) && !C.neutronsStables(92).length);
+  vrai('petits atomes : autant de neutrons que de protons (hélium, carbone, oxygène, calcium)', ['noyauHelium', 'noyauCarbone', 'noyauOxygene', 'noyauCalcium'].every((k) => F[k].v[1] === F[k].v[2]));
+  for (const k of ['noyauOr', 'noyauPlomb', 'noyauUranium']) { const r = F[k].v[2] / F[k].v[1]; vrai(`${k} : ${F[k].v[2]} ÷ ${F[k].v[1]} = ${r.toFixed(2)}, « environ 1,5 fois »`, r >= 1.45 && r <= 1.6); }
+  vrai('hydrogène ordinaire : 0 neutron, stable', C.neutronsStables(1).includes(0));
+  pareil('carbone 12 et 13 stables, 14 non (fait carbone14)', [6, 7, 8].map((nn) => C.neutronsStables(6).includes(nn)), [true, true, false]);
+  vrai('le défi n\'a que des éléments avec un noyau stable (pas le technétium 43, ni le prométhium 61)', C.ELEMENTS_STABLES.every((z) => C.neutronsStables(z).length) && !C.ELEMENTS_STABLES.includes(43) && !C.ELEMENTS_STABLES.includes(61));
+  vrai('jusqu\'au calcium, chaque élément a un noyau stable (le constructeur)', [...Array(C.Z_MAX)].every((_, k) => C.neutronsStables(k + 1).length));
+  pareil('constructeur : carbone 6, 8 et 12 neutrons', [6, 8, 12].map((nn) => C.avisNeutrons(6, nn).avis), ['nature', 'un-peu', 'bien']);
+  pareil('constructeur : carbone 3 neutrons = bien trop peu', [C.avisNeutrons(6, 3).avis, C.avisNeutrons(6, 3).sens], ['bien', 'peu']);
+  pareil('constructeur : défis hélium 2, oxygène 8, chlore 18 = comme dans la nature', [[2, 2], [8, 8], [17, 18]].map(([z, nn]) => C.avisNeutrons(z, nn).avis), ['nature', 'nature', 'nature']);
+  pareil('hypothèse : fer, « autant » (26) est la meilleure règle', C.jugerHypothese(26, 26).meilleure, 'egal');
+  pareil('hypothèse : or, « 1,5 fois » (119) est la meilleure règle', [C.jugerHypothese(79, 79).meilleure, C.REGLES.gros.calcul(79)], ['gros', 119]);
+  vrai('hypothèse : fer 30 = juste', C.jugerHypothese(26, 30).juste);
+  vrai('hypothèse : or 119 = tout près, pas juste', C.jugerHypothese(79, 119).pres && !C.jugerHypothese(79, 119).juste);
+  // pour chaque élément du défi, au moins une des deux règles est à moins de 30 % du vrai
+  for (const z of C.ELEMENTS_STABLES) { const j = C.jugerHypothese(z, z); vrai(`hypothèse ${z} : une règle du livre approche la nature`, Math.min(j.distances.egal, j.distances.gros) <= Math.max(2, 0.3 * z)); }
+}
 
 // ---------- 7. Chaque nombre écrit dans le livre ----------
 const EXPLIQUES = {
   '1,7': 'calculé : 100 m ÷ 60 000', '3,7': 'calculé : 100 m ÷ 27 000', 10000000: 'calculé : 1 mm ÷ 100 pm', 1800: 'bouton « presque »', '1 800': '',
-  '2,5': 'ADN : milieu de 2,2–2,6 nm (fait adn)', 20: 'les 20 premiers éléments (Z_MAX)', 14: 'silicium n° 14', 17: 'chlore n° 17', 18: 'chlore : 18 neutrons, argon 18', 100: 'fait taille ; terrain de 100 m',
+  '1,5': 'combien de neutrons : arrondi de 118/79, 126/82, 146/92 (vérifié plus haut)', 2000: 'hypothèse de la balance : « environ 2 000 » pour 1 836', '2,5': 'ADN : milieu de 2,2–2,6 nm (fait adn)', 20: 'les 20 premiers éléments (Z_MAX)', 14: 'silicium n° 14', 17: 'chlore n° 17', 18: 'chlore : 18 neutrons, argon 18', 100: 'fait taille ; terrain de 100 m',
   1000: '1 000 milliards (définition du picomètre)', 13: 'carbone 13 (fait carbones)', 21: 'arrondi de 20,95 % (fait air)', 78: 'arrondi de 78,08 % (fait air)', '0,08': 'cheveu dessiné de 0,08 mm (fait cheveu)', '0,002': 'bactérie de 2 µm', 118: 'les 118 éléments du tableau',
 };
 const valeursFaits = new Set();
@@ -148,7 +190,7 @@ const livreFaux = { lire: (k, d) => d, params: new URLSearchParams() };
 const def = LIVRE.default;
 let texte = '';
 for (const p of def.pages) texte += ' ' + (typeof p.texte === 'function' ? p.texte(livreFaux, {}) : p.texte) + ' ' + (p.titre || '');
-texte += ' ' + def.titre + ' ' + (def.sousTitre || '') + ' ' + C.NIVEAUX.map((x) => x.dit + ' ' + x.nom).join(' ') + ' ' + A.OBJETS_COMBIEN.map((o) => o.nom + ' ' + o.txt).join(' ') + ' ' + A.FRISE.map((f) => f.quoi).join(' ');
+texte += ' ' + def.titre + ' ' + (def.sousTitre || '') + ' ' + C.NIVEAUX.map((x) => x.dit + ' ' + x.nom).join(' ') + ' ' + A.OBJETS_COMBIEN.map((o) => o.nom + ' ' + o.txt).join(' ') + ' ' + A.FRISE.map((f) => `${f.quoi} ${f.comment} ${f.change}`).join(' ');
 const lisible = texte.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/data-def="[^"]*"/g, ' ').replace(/livre\.html\?\S+/g, ' ').replace(/[A-Z][a-z]?[₂₃₄]/g, ' ');
 const nombres = lisible.match(/\d[\d   ]*(?:,\d+)?/g) || [];
 for (const brutN of nombres) {
