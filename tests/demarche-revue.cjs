@@ -7,6 +7,7 @@
 // livres['rayon/id'].note : une remarque sur tout le livre.
 const conv = (c, note, statut) => ({ c, note, statut: `converti : ${statut}` });
 const garde = (c, note, statut) => ({ c, note, statut: `gardé : ${statut}` });
+const plan = (c, note) => ({ c, note, statut: 'autre branche : traité par le mode « Plan d\'expérience »' });
 const montre = (note = '« Montre-moi » qui montre, sans question') => garde('c', note, 'un « Montre-moi » montre, il ne pose pas de question');
 
 module.exports = {
@@ -109,8 +110,99 @@ module.exports = {
     },
     'atomes/atelier-chimie': { note: 'Gros livre à part (gros-livres/atelier-chimie) : hors de cet audit, à relire séparément.' },
     // ------------------------------------------------------------------ Faire de la science
-    'science/boite-noire': { note: '⏸️ **Traité par le mode Plan d\'expérience** (autre agent) : non modifié ici. Déjà fondé sur « parier OUI / NON avant chaque test ».' },
-    'science/atelier-machines': { note: '⏸️ **Traité par le mode Plan d\'expérience** (autre agent) ; le mode scientifique prédit déjà avant de révéler.' },
+    'science/boite-noire': {
+      note: '⏸️ **Traité par le mode Plan d\'expérience** (autre agent) : non modifié ici. Déjà fondé sur « parier OUI / NON avant chaque test ».',
+      pages: {
+        1: plan('c', 'présentation, premier essai'), 2: plan('a', 'parier OUI / NON avant chaque test'), 3: plan('b', 'annoncer la règle : une fausse idée donne un contre-exemple, on peut réessayer'),
+        4: plan('c', 'l\'expérience de Wason racontée'), 5: plan('c', 'chercher le NON (Montre-moi)'),
+        6: plan('b', 'machine n° 2 : tester puis annoncer, réessais possibles'), 7: plan('b', 'machine n° 3, idem'), 8: plan('b', 'machine n° 4, idem'), 9: plan('b', 'machine à formes, idem'),
+        10: plan('c', 'bilan'),
+      },
+    },
+    'science/atelier-machines': {
+      note: '⏸️ **Traité par le mode Plan d\'expérience** (autre agent) ; le mode scientifique prédit déjà avant de révéler.',
+      pages: {
+        1: plan('c', 'accueil'), 2: plan('c', 'règles du jeu (Montre-moi)'), 3: plan('c', 'chercher le NON (Montre-moi)'), 4: plan('c', 'écrire une règle en blocs'), 5: plan('c', 'les cinq mondes'),
+        6: plan('b', 'machine au hasard : tester jusqu\'à deviner'), 7: plan('b', 'parcours de machines'), 8: plan('b', 'défi en peu d\'essais'), 9: plan('b', 'machine du jour'),
+        10: plan('c', 'fabriquer sa machine'), 11: plan('c', 'une bonne machine'), 12: plan('b', 'à deux : piéger papa'),
+        13: plan('a', 'mode scientifique : prédire avant de révéler'), 14: plan('c', 'tableau d\'honneur'),
+      },
+    },
+    'science/bonne-experience': {
+      pages: {
+        1: montre(), 2: montre(), 3: montre(), 4: montre(), 5: montre(), 6: montre(),
+        7: garde('c', 'réglages du jardin (placebo)', 'exploration expliquée'),
+        8: conv('b', 'défi du tricheur : régler et refaire 100 fois jusqu\'à 90 sur 100', 'on règle, on PRÉDIT combien de fois sur 100 (+ quel piège), la prédiction lance les 100 expériences ; « Refaire 100 fois » bloqué avant'),
+        9: conv('b', 'conclusion en 3 boutons recliquables', 'une conclusion verrouillée, seulement après avoir lancé l\'expérience (+ parce que : écart / tremblement / défaut)'),
+        10: conv('b', 'conclusion en 3 boutons recliquables', 'idem mission 1'),
+        11: { c: '-', note: 'récapitulatif' },
+      },
+    },
+    'science/cause-ou-hasard': {
+      pages: {
+        1: conv('b', 'pari oui / non / je ne sais pas en boutons du texte, recliquable', 'Mon hypothèse (+ parce que), verrouillée ; « on ne peut pas encore savoir » est la réponse du scientifique'),
+        2: { c: '-', note: 'lecture' }, 3: montre(), 4: montre(), 5: montre(),
+        6: conv('b', 'cause cachée : on recliquait jusqu\'à « l\'âge »', 'on teste ses idées en coloriant, puis UNE réponse (+ parce que), comparaison qui explique chaque fausse piste'),
+        7: garde('c', 'courbes au hasard (2, 10, 500)', 'simulation qui montre, après l\'explication'),
+        8: { c: '-', note: 'récapitulatif' },
+      },
+    },
+    'science/carnet': {
+      note: 'Le carnet fait déjà écrire une hypothèse et une prédiction AVANT l\'expérience (pages 3 et 4).',
+      pages: {
+        1: montre(), 2: garde('a', 'écrire sa question', 'déjà la démarche'), 3: garde('a', 'écrire son hypothèse « je pense que… parce que… »', 'déjà la démarche'), 4: garde('a', 'écrire sa prédiction avant', 'déjà la démarche'),
+        5: garde('a', 'protocole', 'déjà la démarche'),
+        6: conv('b', 'repère l\'erreur : 3 questions recliquables', 'une réponse verrouillée par expérience ratée, explication dessous'),
+        7: garde('a', 'résultats mesurés', 'déjà la démarche'), 8: garde('a', 'conclusion', 'déjà la démarche'), 9: garde('a', 'ce que je ferais autrement', 'déjà la démarche'),
+        10: garde('c', 'six idées d\'expériences à choisir', 'choisir une idée, pas une question'),
+        11: garde('a', 'vérifier et imprimer le carnet', 'vérification d\'un travail raisonné'), 12: { c: '-', note: 'récapitulatif' },
+      },
+    },
+    'science/mesurer': {
+      pages: {
+        1: montre(), 2: garde('c', 'chronométrer une balle', 'mesure, pas une question'), 3: montre(), 4: montre(),
+        5: conv('b', 'mesure bizarre : « cherche encore » jusqu\'à la bonne', 'un seul soupçon ; si c\'est une autre, on montre la bizarre et l\'astuce (la plus loin du tas)'),
+        6: garde('c', 'jeu du feu vert (temps de réaction)', 'mesure de soi'), 7: montre(),
+        8: conv('a', 'pari « combien de chiffres » verrouillé, sans pourquoi', 'Mon hypothèse + parce que (le chiffre qui tremble), comparaison'),
+        9: garde('c', 'barre d\'erreur au curseur, vraie durée révélée à la fin', 'on règle sa barre (son estimation) puis on révèle : déjà « estimer puis vérifier »'),
+        10: { c: '-', note: 'récapitulatif' },
+      },
+    },
+    'science/modeles': {
+      pages: {
+        1: { c: '-', note: 'lecture' }, 2: garde('c', 'mesurer un pendule', 'mesure'),
+        3: conv('a', 'pari « quelle recette va gagner » (pendule), sans pourquoi', 'Mon hypothèse + parce que (mes points s\'alignent / se courbent), la mesure de la corde de 2 m donne la réponse'),
+        4: montre(),
+        5: conv('a', 'pari règle / serpent, sans pourquoi', 'Mon hypothèse + parce que (coller aux erreurs de mesure)'),
+        6: conv('b', 'défi : toucher les générations jusqu\'à la bonne (« plus loin », « plus tôt »)', 'prédire la génération AVANT de compter la suite (curseur), puis on compte et on compare'),
+        7: conv('a', 'pari tout droit / par le tour ; le bouton « terrain » montrait la réponse avant', 'rappel de la recette des randonneurs, parce que, « terrain » bloqué jusqu\'au pari'),
+        8: garde('c', 'frise des modèles de l\'atome', 'navigation'), 9: { c: '-', note: 'lecture' }, 10: { c: '-', note: 'lecture' },
+        11: garde('c', 'tirer des particules sur l\'atome de Thomson ou de Rutherford', 'simulation qui compare deux modèles, après le texte ; à convertir en « prédis le rebond » si Clément le veut'),
+        12: garde('c', 'barreaux de Bohr : trouver les 4 couleurs', 'exploration'), 13: montre(), 14: { c: '-', note: 'lecture' }, 15: { c: '-', note: 'récapitulatif' },
+      },
+    },
+    'science/vrai-ou-utile': {
+      pages: {
+        1: montre(), 2: montre(), 3: montre(), 4: montre(), 5: montre(), 6: montre(), 7: montre(), 8: montre(),
+        9: { c: '-', note: 'lecture' }, 10: { c: '-', note: 'lecture' }, 11: montre(),
+        12: garde('a', 'jeu des modèles : une réponse par tâche, verrouillée, expliquée, points', 'déjà une seule réponse par tâche avec l\'explication'),
+        13: { c: '-', note: 'lecture' }, 14: { c: '-', note: 'récapitulatif' },
+      },
+    },
+    'science/intuitions': {
+      note: 'Livre déjà construit sur « parier → tester → expliquer » ; les paris gagnent le rappel, le « parce que » et la comparaison.',
+      pages: {
+        1: garde('c', 'tableau de ses paris', 'bilan'),
+        2: conv('a', 'pari fer / bois ; « Relancer » montrait la course avant le pari', 'rappel, parce que, comparaison ; « Relancer » seulement après'),
+        3: conv('a', 'pari de Galilée', 'parce que (les deux raisons) et comparaison : les deux se défendent, donc l\'idée de départ est fausse'),
+        4: conv('a', 'trois paris feuille / livre', 'chacun avec parce que (l\'air, la forme, l\'abri) et comparaison'),
+        5: conv('a', 'pari de la ficelle', 'rappel (tour = 6,28 × rayon), parce que, comparaison'),
+        6: conv('a', 'pari des scarabées dorés ; on pouvait compter avant de parier', 'rappel, parce que, « Étape suivante » bloquée avant le pari'),
+        7: conv('b', 'à toi de compter : « Vérifier » recliquable avec indices', 'une seule vérification, puis le calcul complet expliqué'),
+        8: conv('a', 'pari des champions ; « Un autre tournoi » montrait la réponse avant', 'rappel (adresse + chance), parce que, autre tournoi après le pari'),
+        9: { c: '-', note: 'lecture' }, 10: { c: '-', note: 'récapitulatif' },
+      },
+    },
     'science/remise-en-question': {
       pages: {
         1: garde('c', 'sommaire des enquêtes', 'navigation'),

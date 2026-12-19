@@ -4,6 +4,7 @@
 // une petite appli à cases (titre, corps, message), des cartes à trier, une frise.
 // Les textes des livres n'écrivent jamais un nombre historique à la main : ils passent par n(), an() ou v().
 import { el, nombre, echapper } from '../../../commun/outils.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 
 async function charger(nom) {
   const r = await fetch(new URL(`./donnees/${nom}`, import.meta.url));
@@ -109,8 +110,8 @@ export function trier(zone, { cartes, bacs, quandFini, quandRange }) {
       b.classList.remove('choisie');
       b.classList.add(juste ? 'juste' : 'fausse');
       b.disabled = true;
-      contenu.append(el('div', { class: `hi-rangee ${juste ? 'juste' : 'fausse'}` }, juste ? '✓ ' : '✗ ', c.t));
-      explication.innerHTML = `${juste ? '✓ Oui.' : `✗ Pas tout à fait : elle va plutôt dans « ${bacs.find((x) => x.id === (Array.isArray(c.bac) ? c.bac[0] : c.bac)).t} ».`} ${c.pourquoi || ''}`;
+      contenu.append(el('div', { class: `hi-rangee ${juste ? 'juste' : 'fausse'}` }, juste ? '✓ ' : '💡 ', c.t));
+      explication.innerHTML = `${juste ? '👍 Ton classement tient.' : `🤔 Surprise : elle va plutôt dans « ${bacs.find((x) => x.id === (Array.isArray(c.bac) ? c.bac[0] : c.bac)).t} ».`} ${c.pourquoi || ''}`;
       if (quandRange) quandRange(c, juste);
       if (Object.keys(place).length === cartes.length && quandFini) {
         const justes = cartes.filter((x) => x.bac === place[x.id] || (Array.isArray(x.bac) && x.bac.includes(place[x.id]))).length;
@@ -138,22 +139,67 @@ export function frise(evenements, { titre = '' } = {}) {
   return boite;
 }
 
-/** Une question à choix : options = [{ id, t, juste, pourquoi }] ; quand(option) est appelé au choix */
-export function question(zone, { intitule, options, quand, multiple = false }) {
+/**
+ * Une question à choix, « hypothèse d'abord » (règle de Clément du 19/12) : UNE seule réponse, verrouillée.
+ * options = [{ id, t, juste, pourquoi }] (juste : true / false, ou absent pour un pari sans bonne réponse ici).
+ * raisons = [{ id, t }] (facultatif) : « parce que… » ; on choisit alors une option, une raison, puis on verrouille.
+ * deja = { id, raison } : réponse déjà donnée (on la remontre verrouillée, sans rappeler quand).
+ * livre + idHyp : la réponse va dans « 📒 Tes hypothèses » (commun/hypothese.js).
+ * quand(option, raison) est appelé au verrou. Renvoie la boîte, avec boite.repondre(id, raison) (pour « Montre-moi »).
+ */
+export function question(zone, { intitule, options, quand, raisons, deja, livre, idHyp }) {
   const boite = el('div', { class: 'hi-question' });
   boite.append(el('div', { class: 'hi-intitule', html: intitule }));
   const rangee = el('div', { class: 'hi-options' });
+  const raisonsBoite = el('div', { class: 'hi-raisons-pari' });
+  const btn = el('button', { class: 'principal hi-verrou', disabled: true }, '🔒 Je verrouille ma réponse');
   const retour = el('div', { class: 'hi-pourquoi', 'aria-live': 'polite' });
-  for (const o of options) {
-    const b = el('button', { class: 'hi-option', 'data-option': o.id, onclick: () => {
-      if (!multiple) for (const x of rangee.children) x.classList.remove('juste', 'fausse', 'choisie');
-      b.classList.add(o.juste === undefined ? 'choisie' : o.juste ? 'juste' : 'fausse');
-      retour.innerHTML = o.pourquoi || '';
-      if (quand) quand(o);
-    } }, el('span', { html: o.t }));
-    rangee.append(b);
+  let choisie = null, raison = null, verrou = false;
+  const bonne = options.find((o) => o.juste === true);
+  const boutons = options.map((o) => el('button', { class: 'hi-option', 'data-option': o.id, onclick: () => {
+    if (verrou) return;
+    choisie = o;
+    for (const b of boutons) b.classList.toggle('choisie', b.dataset.option === o.id);
+    if (raisons) btn.disabled = false; else verrouiller();
+  } }, el('span', { html: o.t })));
+  const puces = (raisons || []).map((r) => el('button', { class: 'petit hi-raison-pari', 'data-raison': r.id, onclick: () => {
+    if (verrou) return;
+    raison = raison && raison.id === r.id ? null : r;
+    for (const b of puces) b.classList.toggle('choisie', !!raison && b.dataset.raison === raison.id);
+  } }, r.t));
+  function verrouiller(restaure = false) {
+    if (verrou || !choisie) return;
+    verrou = true;
+    for (const b of [...boutons, ...puces]) b.disabled = !b.classList.contains('choisie');
+    btn.remove();
+    const o = choisie;
+    if (o.juste !== undefined) {
+      boutons.find((b) => b.dataset.option === o.id).classList.add(o.juste ? 'juste' : 'fausse');
+      if (!o.juste && bonne) { const b = boutons.find((x) => x.dataset.option === bonne.id); b.classList.add('juste', 'montree'); }
+    }
+    const tienne = raison ? ` <i>(parce que : ${raison.t})</i>` : '';
+    retour.innerHTML = o.juste === undefined ? `🔒 Ta réponse : « ${o.t} »${tienne}.`
+      : o.juste ? `👍 Ton hypothèse tient${tienne}. ${o.pourquoi || ''}`
+        : `🤔 Ta réponse : « ${o.t} »${tienne}. ${o.pourquoi || ''}${bonne && bonne.pourquoi ? `<br>💡 « ${bonne.t} » : ${bonne.pourquoi}` : ''}`;
+    if (!restaure) {
+      if (livre && idHyp && bonne) {
+        noterHypothese(livre, { id: idHyp, question: intitule, pari: o.t, reponse: bonne.t, proche: !!o.juste, raison: raison ? raison.t : '' });
+      }
+      if (quand) quand(o, raison);
+    }
   }
-  boite.append(rangee, retour);
+  btn.addEventListener('click', () => verrouiller());
+  rangee.append(...boutons);
+  boite.append(rangee);
+  if (raisons) boite.append(el('div', { class: 'hi-sous' }, '🧠 Parce que… ', el('small', {}, '(facultatif)')), raisonsBoite, btn);
+  raisonsBoite.append(...puces);
+  boite.append(retour);
   zone.append(boite);
+  boite.repondre = (id, idRaison) => { if (verrou) return; choisie = options.find((o) => o.id === id); raison = (raisons || []).find((r) => r.id === idRaison) || null; verrouiller(); };
+  if (deja && deja.id) {
+    choisie = options.find((o) => o.id === deja.id) || null;
+    raison = (raisons || []).find((r) => r.id === deja.raison) || null;
+    if (choisie) { boutons.find((b) => b.dataset.option === choisie.id).classList.add('choisie'); if (raison) puces.find((b) => b.dataset.raison === raison.id)?.classList.add('choisie'); verrouiller(true); }
+  }
   return boite;
 }

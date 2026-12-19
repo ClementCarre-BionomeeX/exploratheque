@@ -37,13 +37,21 @@ async function parcours(p, base) {
   await p.click('.je-choix button[data-v=fenetre]');
   await p.click('text=plus d\'eau pour celles avec engrais');
   await p.click('text=👀 sait lesquelles ont l\'engrais');
-  await p.click('.appli button:has-text("Refaire 100 fois")');
-  await p.waitForTimeout(200);
-  if (!(await p.evaluate(() => window.livre.reussites().tricheur))) e.push(`défi du tricheur non réussi : ${await p.textContent('.bulle')}`);
+  if (!(await p.locator('.appli button:has-text("Refaire 100 fois")').isDisabled())) e.push('tricheur : on peut lancer les 100 expériences avant la prédiction');
+  await p.fill('[data-hypothese-id=tricheur] .hyp-champ', '95'); await p.press('[data-hypothese-id=tricheur] .hyp-champ', 'Enter');
+  await p.click('[data-hypothese-id=tricheur] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=tricheur] .hyp-comparaison');
+  if (!(await p.evaluate(() => window.livre.reussites().tricheur))) e.push(`défi du tricheur non réussi : ${await p.textContent('[data-hypothese-id=tricheur] .hyp-comparaison')}`);
+  if (!/fois sur 100/.test(await p.textContent('[data-hypothese-id=tricheur] .hyp-comparaison'))) e.push('tricheur : la prédiction n\'est pas comparée');
   await p.evaluate(() => window.livre.allerA(8));
+  await p.click('[data-hypothese-id=mission-superpousse] .hyp-carte[data-v=rien]');
+  await p.click('[data-hypothese-id=mission-superpousse] .hyp-verrou');
+  if (await p.locator('[data-hypothese-id=mission-superpousse] .hyp-comparaison').count()) e.push('mission : on peut conclure avant d\'avoir lancé l\'expérience');
   await p.evaluate(() => { const a = window.livre.app; a.reglerTout({}); a.lancer(21); });
-  await p.click('.texte button[data-r=rien]');
-  if (!/bonne façon|✔/.test(await p.textContent('.bulle'))) e.push(`mission SuperPousse : conclusion « rien » refusée : ${await p.textContent('.bulle')}`);
+  await p.click('[data-hypothese-id=mission-superpousse] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=mission-superpousse] .hyp-comparaison');
+  if (!/bonne façon|✔/.test(await p.textContent('[data-hypothese-id=mission-superpousse] .hyp-comparaison'))) e.push(`mission SuperPousse : conclusion « rien » refusée : ${await p.textContent('[data-hypothese-id=mission-superpousse] .hyp-comparaison')}`);
+  if (!(await p.evaluate(() => window.livre.reussites()['mission-superpousse']))) e.push('mission SuperPousse : pas réussie');
   // choisir soi-même : il faut toucher la moitié des pots
   await p.evaluate(() => window.livre.app.reglerTout({ n: 6, repartition: 'moi' }));
   for (const i of [0, 1, 2]) await p.click(`.je-pot[data-i="${i}"]`);
@@ -52,7 +60,11 @@ async function parcours(p, base) {
 
   // --- Ensemble ne veut pas dire « à cause de » : la cause cachée et le hasard ---
   await p.goto(`${base}/livre.html?l=science/cause-ou-hasard#p6`, { waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
-  await p.click('.texte button[data-r=age]');
+  await p.click('[data-hypothese-id=cause] .hyp-carte[data-v=mois]');
+  await p.click('[data-hypothese-id=cause] .hyp-carte[data-v=age]'); // on peut changer d'avis avant le verrou
+  await p.click('[data-hypothese-id=cause] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=cause] .hyp-comparaison');
+  if (!(await p.locator('[data-hypothese-id=cause] .hyp-carte[data-v=mois]').isDisabled())) e.push('pieds : on peut répondre une 2e fois');
   if (!(await p.evaluate(() => window.livre.reussites().pieds))) e.push('pieds : « l\'âge » non accepté');
   await p.click('.mt-pt >> nth=3');
   if (!/ans/.test(await p.textContent('.lecture-phrase'))) e.push('pieds : toucher un point n\'écrit pas sa phrase');

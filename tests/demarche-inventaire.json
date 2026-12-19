@@ -20866,9 +20866,9 @@
         "celles près de la fenêtre"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
+       "hypothese": 1,
        "pariAppli": 0,
-       "motsPari": 0,
+       "motsPari": 4,
        "motsDefi": 1,
        "appliDefi": false,
        "question": true,
@@ -20878,26 +20878,8 @@
        "n": 9,
        "titre": "Mission 1 : SuperPousse",
        "chapitre": "Essayer",
-       "actions": [
-        {
-         "a": "conclure",
-         "t": "SuperPousse fait pousser plus",
-         "d": 1
-        },
-        {
-         "a": "conclure",
-         "t": "On ne voit pas de différence",
-         "d": 1
-        },
-        {
-         "a": "conclure",
-         "t": "Je ne peux pas savoir",
-         "d": 1
-        }
-       ],
-       "choixMultiples": [
-        "conclure"
-       ],
+       "actions": [],
+       "choixMultiples": [],
        "autresBoutonsTexte": [],
        "boutonsAppli": 19,
        "exemplesAppli": [
@@ -20913,9 +20895,9 @@
         "celles près de la fenêtre"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
+       "hypothese": 1,
        "pariAppli": 0,
-       "motsPari": 0,
+       "motsPari": 3,
        "motsDefi": 0,
        "appliDefi": false,
        "question": false,
@@ -20925,26 +20907,8 @@
        "n": 10,
        "titre": "Mission 2 : l'engrais mystère",
        "chapitre": "Essayer",
-       "actions": [
-        {
-         "a": "conclure",
-         "t": "l'engrais mystère fait pousser plus",
-         "d": 1
-        },
-        {
-         "a": "conclure",
-         "t": "On ne voit pas de différence",
-         "d": 1
-        },
-        {
-         "a": "conclure",
-         "t": "Je ne peux pas savoir",
-         "d": 1
-        }
-       ],
-       "choixMultiples": [
-        "conclure"
-       ],
+       "actions": [],
+       "choixMultiples": [],
        "autresBoutonsTexte": [],
        "boutonsAppli": 19,
        "exemplesAppli": [
@@ -20960,9 +20924,9 @@
         "celles près de la fenêtre"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
+       "hypothese": 1,
        "pariAppli": 0,
-       "motsPari": 0,
+       "motsPari": 3,
        "motsDefi": 1,
        "appliDefi": false,
        "question": true,
@@ -21013,26 +20977,9 @@
          "a": "nuage",
          "t": "Montre-moi le nuage",
          "d": 0
-        },
-        {
-         "a": "pari",
-         "t": "Oui",
-         "d": 1
-        },
-        {
-         "a": "pari",
-         "t": "Non",
-         "d": 1
-        },
-        {
-         "a": "pari",
-         "t": "Je ne sais pas",
-         "d": 1
         }
        ],
-       "choixMultiples": [
-        "pari"
-       ],
+       "choixMultiples": [],
        "autresBoutonsTexte": [],
        "boutonsAppli": 8,
        "exemplesAppli": [
@@ -21046,9 +20993,9 @@
         "🔬 Expérience : fermer le marchand de glaces"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
+       "hypothese": 1,
        "pariAppli": 0,
-       "motsPari": 0,
+       "motsPari": 3,
        "motsDefi": 0,
        "appliDefi": false,
        "question": true,
@@ -21194,31 +21141,9 @@
          "a": "pieds",
          "t": "Montre-moi les enfants",
          "d": 0
-        },
-        {
-         "a": "cause",
-         "t": "l'âge",
-         "d": 1
-        },
-        {
-         "a": "cause",
-         "t": "le mois de naissance",
-         "d": 1
-        },
-        {
-         "a": "cause",
-         "t": "la couleur du cartable",
-         "d": 1
-        },
-        {
-         "a": "cause",
-         "t": "pas de cause cachée : les pieds aident à lire",
-         "d": 1
         }
        ],
-       "choixMultiples": [
-        "cause"
-       ],
+       "choixMultiples": [],
        "autresBoutonsTexte": [],
        "boutonsAppli": 14,
        "exemplesAppli": [
@@ -21234,10 +21159,10 @@
         "7 ans"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
+       "hypothese": 1,
        "pariAppli": 0,
-       "motsPari": 0,
-       "motsDefi": 2,
+       "motsPari": 3,
+       "motsDefi": 1,
        "appliDefi": false,
        "question": true,
        "aEntree": true
@@ -21467,56 +21392,8 @@
        "n": 6,
        "titre": "Repère l'erreur",
        "chapitre": "",
-       "actions": [
-        {
-         "a": "piege",
-         "t": "Deux choses changent en même temps : le sel et la ",
-         "d": 2
-        },
-        {
-         "a": "piege",
-         "t": "Il faudrait plus de sel.",
-         "d": 2
-        },
-        {
-         "a": "piege",
-         "t": "Il n'y a pas de glaçon sans sel.",
-         "d": 2
-        },
-        {
-         "a": "piege",
-         "t": "Il fallait un avion plus lourd.",
-         "d": 2
-        },
-        {
-         "a": "piege",
-         "t": "Un seul essai chacun : le hasard d'un lancer peut ",
-         "d": 2
-        },
-        {
-         "a": "piege",
-         "t": "Il fallait lancer dehors.",
-         "d": 2
-        },
-        {
-         "a": "piege",
-         "t": "Il fallait chanter.",
-         "d": 2
-        },
-        {
-         "a": "piege",
-         "t": "5 plantes, c'est trop.",
-         "d": 2
-        },
-        {
-         "a": "piege",
-         "t": "Les plantes ne sont pas tirées au sort, et celui q",
-         "d": 2
-        }
-       ],
-       "choixMultiples": [
-        "piege"
-       ],
+       "actions": [],
+       "choixMultiples": [],
        "autresBoutonsTexte": [],
        "boutonsAppli": 14,
        "exemplesAppli": [
@@ -21532,7 +21409,7 @@
         "fausse"
        ],
        "champsAppli": 26,
-       "hypothese": 0,
+       "hypothese": 3,
        "pariAppli": 0,
        "motsPari": 0,
        "motsDefi": 2,
@@ -21963,16 +21840,11 @@
        "actions": [],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 4,
-       "exemplesAppli": [
-        "0,6342 s",
-        "0,634 s",
-        "0,63 s",
-        "0,6 s"
-       ],
+       "boutonsAppli": 0,
+       "exemplesAppli": [],
        "champsAppli": 0,
-       "hypothese": 0,
-       "pariAppli": 5,
+       "hypothese": 1,
+       "pariAppli": 1,
        "motsPari": 0,
        "motsDefi": 0,
        "appliDefi": false,
@@ -22140,15 +22012,13 @@
        "actions": [],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 3,
+       "boutonsAppli": 1,
        "exemplesAppli": [
-        "📏 La règle",
-        "🐍 Le serpent",
         "🌱 Un autre haricot"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
-       "pariAppli": 3,
+       "hypothese": 1,
+       "pariAppli": 1,
        "motsPari": 0,
        "motsDefi": 0,
        "appliDefi": false,
@@ -22168,18 +22038,17 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 3,
+       "boutonsAppli": 2,
        "exemplesAppli": [
         "+1 génération",
-        "Jusqu'au bout",
-        "🎯 Défi"
+        "Jusqu'au bout"
        ],
-       "champsAppli": 0,
-       "hypothese": 0,
+       "champsAppli": 2,
+       "hypothese": 1,
        "pariAppli": 0,
        "motsPari": 0,
        "motsDefi": 0,
-       "appliDefi": true,
+       "appliDefi": false,
        "question": true,
        "aEntree": true
       },
@@ -22190,16 +22059,14 @@
        "actions": [],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 4,
+       "boutonsAppli": 2,
        "exemplesAppli": [
         "🗺️ La carte",
-        "⛰️ Le terrain",
-        "Tout droit (le plus court)",
-        "Par le tour"
+        "⛰️ Le terrain"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
-       "pariAppli": 3,
+       "hypothese": 1,
+       "pariAppli": 1,
        "motsPari": 0,
        "motsDefi": 0,
        "appliDefi": false,
@@ -22834,16 +22701,13 @@
        "actions": [],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 4,
+       "boutonsAppli": 1,
        "exemplesAppli": [
-        "Le fer arrive bien avant",
-        "Presque ensemble",
-        "Le bois arrive avant",
         "↻ Relancer"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
-       "pariAppli": 4,
+       "hypothese": 1,
+       "pariAppli": 1,
        "motsPari": 1,
        "motsDefi": 0,
        "appliDefi": false,
@@ -22857,14 +22721,11 @@
        "actions": [],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 2,
-       "exemplesAppli": [
-        "Moins vite que 8",
-        "Plus vite que 8"
-       ],
+       "boutonsAppli": 0,
+       "exemplesAppli": [],
        "champsAppli": 0,
-       "hypothese": 0,
-       "pariAppli": 3,
+       "hypothese": 1,
+       "pariAppli": 1,
        "motsPari": 0,
        "motsDefi": 0,
        "appliDefi": false,
@@ -22878,14 +22739,11 @@
        "actions": [],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 2,
-       "exemplesAppli": [
-        "Le livre d'abord",
-        "Ensemble"
-       ],
+       "boutonsAppli": 0,
+       "exemplesAppli": [],
        "champsAppli": 0,
-       "hypothese": 0,
-       "pariAppli": 3,
+       "hypothese": 1,
+       "pariAppli": 1,
        "motsPari": 0,
        "motsDefi": 0,
        "appliDefi": false,
@@ -22899,18 +22757,15 @@
        "actions": [],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 6,
+       "boutonsAppli": 3,
        "exemplesAppli": [
-        "Moins d'un mètre",
-        "Des kilomètres",
-        "Des milliers de kilomètres",
         "un gobelet",
         "une table ronde",
         "la Terre"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
-       "pariAppli": 4,
+       "hypothese": 1,
+       "pariAppli": 1,
        "motsPari": 1,
        "motsDefi": 0,
        "appliDefi": false,
@@ -22924,16 +22779,13 @@
        "actions": [],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 4,
+       "boutonsAppli": 1,
        "exemplesAppli": [
-        "Environ 9 sur 10",
-        "Environ 1 sur 2",
-        "Moins de 1 sur 10",
         "Étape suivante ▶"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
-       "pariAppli": 4,
+       "hypothese": 1,
+       "pariAppli": 1,
        "motsPari": 1,
        "motsDefi": 0,
        "appliDefi": false,
@@ -22949,7 +22801,7 @@
        "autresBoutonsTexte": [],
        "boutonsAppli": 1,
        "exemplesAppli": [
-        "Vérifier"
+        "🔒 Vérifier mon calcul"
        ],
        "champsAppli": 2,
        "hypothese": 0,
@@ -22967,16 +22819,13 @@
        "actions": [],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 4,
+       "boutonsAppli": 1,
        "exemplesAppli": [
-        "Mieux",
-        "Pareil",
-        "Moins bien",
         "🎲 Un autre tournoi"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
-       "pariAppli": 4,
+       "hypothese": 1,
+       "pariAppli": 1,
        "motsPari": 0,
        "motsDefi": 0,
        "appliDefi": true,
@@ -23101,7 +22950,7 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 10,
+       "boutonsAppli": 18,
        "exemplesAppli": [
         "1. Les savants de l'AcadémiePour la plupart des sa",
         "2. Ce que disent les gensQuand des gens racontent ",
@@ -23171,7 +23020,7 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 9,
+       "boutonsAppli": 17,
        "exemplesAppli": [
         "1. Un puzzle géantSur une carte, l'Amérique du Sud",
         "2. Pas le premier à le voirUn géographe, Abraham O",
@@ -23181,7 +23030,8 @@
         "6. Qui parle ?Wegener étudie le temps qu'il fait (",
         "🧩 Oui, ils ont bougé : autrefois ils étaient coll",
         "🎲 Non, la ressemblance des côtes est un hasard",
-        "🌉 Non, un pont de terre reliait les continents"
+        "🌉 Non, un pont de terre reliait les continents",
+        "l'indice 1 : Un puzzle géant"
        ],
        "champsAppli": 0,
        "hypothese": 0,
@@ -23240,7 +23090,7 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 8,
+       "boutonsAppli": 15,
        "exemplesAppli": [
         "1. La découvertePluton est découverte en 1930. On ",
         "2. Plus petite que prévuEn 1978, on découvre sa lu",
@@ -23249,7 +23099,9 @@
         "5. Une dixième planète ?Au début, on appelle Éris ",
         "🪐 Pluton reste une planète, et Éris aussi",
         "🫘 On invente une autre catégorie pour Pluton et É",
-        "🤷 On ne décide rien"
+        "🤷 On ne décide rien",
+        "l'indice 1 : La découverte",
+        "l'indice 2 : Plus petite que prévu"
        ],
        "champsAppli": 0,
        "hypothese": 0,
@@ -23308,14 +23160,18 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 6,
+       "boutonsAppli": 12,
        "exemplesAppli": [
         "1. La grande idéeDepuis 1697, beaucoup de chimiste",
         "2. Le boisPour eux, le bois, c'est de la cendre pl",
         "3. La bougie sous la clocheUne flamme sous une clo",
         "4. Un détail gênantMais quand on chauffe certains ",
         "💨 Ce qui brûle perd quelque chose (le phlogistiqu",
-        "🫧 Ce qui brûle prend quelque chose dans l'air"
+        "🫧 Ce qui brûle prend quelque chose dans l'air",
+        "l'indice 1 : La grande idée",
+        "l'indice 2 : Le bois",
+        "l'indice 3 : La bougie sous la cloche",
+        "l'indice 4 : Un détail gênant"
        ],
        "champsAppli": 0,
        "hypothese": 0,
@@ -23339,11 +23195,8 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 8,
+       "boutonsAppli": 5,
        "exemplesAppli": [
-        "⬇️ plus lourd",
-        "⬆️ plus léger",
-        "⚖️ pareil",
         "🔎 De nouvelles preuves",
         "🧪 Une expérience bien pensée",
         "📏 De meilleures mesures",
@@ -23351,7 +23204,7 @@
         "📖 Une nouvelle définition"
        ],
        "champsAppli": 0,
-       "hypothese": 0,
+       "hypothese": 1,
        "pariAppli": 0,
        "motsPari": 0,
        "motsDefi": 0,
@@ -23372,7 +23225,7 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 7,
+       "boutonsAppli": 14,
        "exemplesAppli": [
         "1. Une très vieille idéeDepuis l'Antiquité, on pen",
         "2. L'expérience de RediEn 1668, Francesco Redi cou",
@@ -23380,7 +23233,10 @@
         "4. Et l'air ?Lazzaro Spallanzani ferme ses bouillo",
         "5. Le grand débatEn 1859, Félix Pouchet affirme qu",
         "✨ La vie apparaît toute seule dans le bouillon",
-        "💨 Les petits êtres viennent de dehors, portés par"
+        "💨 Les petits êtres viennent de dehors, portés par",
+        "l'indice 1 : Une très vieille idée",
+        "l'indice 2 : L'expérience de Redi",
+        "l'indice 3 : Le bouillon de Needham"
        ],
        "champsAppli": 0,
        "hypothese": 0,
@@ -23404,7 +23260,7 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 13,
+       "boutonsAppli": 16,
        "exemplesAppli": [
         "🌫️ trouble",
         "💧 clair",
@@ -23412,10 +23268,10 @@
         "💧 clair",
         "🌫️ trouble",
         "💧 clair",
-        "⏳ Laisser passer des jours",
-        "↺ Recommencer",
-        "🔎 De nouvelles preuves",
-        "🧪 Une expérience bien pensée"
+        "Ce sont les poussières de l'air qui apportent la v",
+        "L'air seul suffit à faire naître la vie",
+        "Le bouillon fabrique la vie tout seul",
+        "🔒 Je verrouille mes 3 prévisions et j'attends"
        ],
        "champsAppli": 0,
        "hypothese": 0,
@@ -23439,7 +23295,7 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 7,
+       "boutonsAppli": 13,
        "exemplesAppli": [
         "1. Une planète récenteUranus a été découverte en 1",
         "2. Des tablesEn 1821, Alexis Bouvard calcule avec ",
@@ -23447,7 +23303,10 @@
         "4. Trois explications possiblesSoit la loi de Newt",
         "📕 La loi de Newton est fausse là-bas",
         "📏 Les mesures sont mal faites",
-        "🪐 Une planète cachée tire sur Uranus"
+        "🪐 Une planète cachée tire sur Uranus",
+        "l'indice 1 : Une planète récente",
+        "l'indice 2 : Des tables",
+        "l'indice 3 : Ça ne colle pas"
        ],
        "champsAppli": 0,
        "hypothese": 0,
@@ -23502,7 +23361,7 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 7,
+       "boutonsAppli": 13,
        "exemplesAppli": [
         "1. Ce que tout le monde croitPendant des dizaines ",
         "2. Une observationEn 1979, Robin Warren, qui étudi",
@@ -23510,7 +23369,10 @@
         "4. Ça ne pousse pasWarren et Barry Marshall essaie",
         "😰 Le stress et les plats épicés",
         "🦠 Une bactérie",
-        "🧪 Juste trop d'acide"
+        "🧪 Juste trop d'acide",
+        "l'indice 1 : Ce que tout le monde croit",
+        "l'indice 2 : Une observation",
+        "l'indice 3 : Mais…"
        ],
        "champsAppli": 0,
        "hypothese": 0,
@@ -23544,8 +23406,8 @@
         "🧮 Un calcul qui prédit",
         "📖 Une nouvelle définition"
        ],
-       "champsAppli": 1,
-       "hypothese": 0,
+       "champsAppli": 3,
+       "hypothese": 1,
        "pariAppli": 0,
        "motsPari": 0,
        "motsDefi": 0,
@@ -23566,15 +23428,17 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 7,
+       "boutonsAppli": 9,
        "exemplesAppli": [
         "🔥 Lavoisier pèse le métal dans un bocal fermé",
+        "🧩 les rayures du fond de l'océan sont expliquées",
         "🔭 Neptune est vue là où Le Verrier l'avait calcul",
-        "🍲 Pasteur reçoit un prix pour ses ballons",
+        "☄️ Biot enquête sur les pierres de L'Aigle",
         "🪐 Pluton devient une planète naine",
         "🦠 l'expérience de Marshall est publiée",
-        "🧩 les rayures du fond de l'océan sont expliquées",
-        "☄️ Biot enquête sur les pierres de L'Aigle"
+        "🍲 Pasteur reçoit un prix pour ses ballons",
+        "🔒 Je vérifie ma frise",
+        "↺ Recommencer"
        ],
        "champsAppli": 0,
        "hypothese": 0,
@@ -23678,10 +23542,10 @@
         "🔁 Un autre labo refait (12 lancers)",
         "🏭 Un grand labo (600 lancers)"
        ],
-       "champsAppli": 0,
-       "hypothese": 0,
+       "champsAppli": 2,
+       "hypothese": 1,
        "pariAppli": 0,
-       "motsPari": 0,
+       "motsPari": 1,
        "motsDefi": 1,
        "appliDefi": false,
        "question": true,
@@ -23700,11 +23564,15 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 3,
+       "boutonsAppli": 7,
        "exemplesAppli": [
         "Newton",
         "Einstein",
-        "Aucun des deux"
+        "Aucun des deux",
+        "La théorie de Newton marche depuis des siècles",
+        "La théorie d'Einstein est plus récente et va plus ",
+        "Les mesures d'une éclipse sont difficiles : ni l'u",
+        "🔒 Je verrouille ma réponse"
        ],
        "champsAppli": 0,
        "hypothese": 0,
@@ -23728,13 +23596,15 @@
        ],
        "choixMultiples": [],
        "autresBoutonsTexte": [],
-       "boutonsAppli": 5,
+       "boutonsAppli": 7,
        "exemplesAppli": [
         "« L'engrais Superpousse fait pousser les plantes p",
         "Nous avons essayé une seule fois, sur une seule pl",
         "La plante a grandi de 5 cm en une semaine.",
         "Nous ne l'avons pas comparée à une plante sans eng",
-        "Donc Superpousse rend toutes les plantes géantes."
+        "Donc Superpousse rend toutes les plantes géantes.",
+        "🔒 Je rends mon avis",
+        "↺ Relire un autre exemplaire"
        ],
        "champsAppli": 0,
        "hypothese": 0,
@@ -23794,12 +23664,12 @@
        "autresBoutonsTexte": [],
        "boutonsAppli": 6,
        "exemplesAppli": [
-        "Valider",
-        "Valider",
-        "Valider",
-        "Valider",
-        "Valider",
-        "Valider"
+        "🔒 Valider",
+        "🔒 Valider",
+        "🔒 Valider",
+        "🔒 Valider",
+        "🔒 Valider",
+        "🔒 Valider"
        ],
        "champsAppli": 6,
        "hypothese": 0,

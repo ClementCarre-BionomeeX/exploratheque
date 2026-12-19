@@ -27,10 +27,10 @@ comparaison expliquée sans juger. Les « Montre-moi » qui ne font que montrer 
 | Atomes | 69 | 1 | 22 | 46 | 69 | 15 |
 | Villes et réseaux | 43 | 0 | 22 | 21 | 0 | 0 |
 | Le vivant | 165 | 0 | 42 | 123 | 0 | 0 |
-| Faire de la science | 119 | 6 | 55 | 58 | 26 | 19 |
+| Faire de la science | 114 | 24 | 37 | 53 | 114 | 38 |
 | Les robots | 323 | 5 | 122 | 196 | 0 | 0 |
 | Créer et raconter | 202 | 0 | 19 | 183 | 0 | 0 |
-| **tout le site** | 1258 | 26 | 406 | 826 | 95 | 34 |
+| **tout le site** | 1253 | 44 | 388 | 821 | 183 | 53 |
 
 ### Où on en est
 
@@ -1121,7 +1121,7 @@ Un seul modèle pour les 118 fiches : les deux hypothèses ne s'affichent que si
 
 Relu à la main le 19/12. L'atelier des machines et la machine mystère (boite-noire) sont repris par un autre agent (mode « Plan d'expérience ») : listés, pas modifiés ici.
 
-119 pages avec interaction : a = 6, b = 55, c = 58 · revues à la main : 26 · converties : 19
+114 pages avec interaction : a = 24, b = 37, c = 53 · revues à la main : 114 · converties : 38
 
 #### La machine mystère (`science/boite-noire`)
 
@@ -1129,16 +1129,16 @@ Relu à la main le 19/12. L'atelier des machines et la machine mystère (boite-n
 
 | p. | page | classe | ce qu'on y fait | conversion / statut |
 |---|---|---|---|---|
-| 1 | Une machine qui cache une règle | **c** (auto) | « Montre-moi » (1) |  |
-| 2 | Parier avant de tester | **c** (auto) | exploration libre dans l'appli |  |
-| 3 | Annoncer la règle | **c** (auto) | exploration libre dans l'appli |  |
-| 4 | 1960 : l'expérience de Peter Wason | **c** (auto) | « Montre-moi » (1) |  |
-| 5 | Chercher le NON | **c** (auto) | « Montre-moi » (2) |  |
-| 6 | Machine n° 2 | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 7 | Machine n° 3 : attention au piège | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 8 | Machine n° 4 | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 9 | La machine à formes | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 10 | Ce que la machine nous apprend | **c** (auto) | exploration libre dans l'appli |  |
+| 1 | Une machine qui cache une règle | **c** | présentation, premier essai | autre branche : traité par le mode « Plan d'expérience » |
+| 2 | Parier avant de tester | **a** | parier OUI / NON avant chaque test | autre branche : traité par le mode « Plan d'expérience » |
+| 3 | Annoncer la règle | **b** | annoncer la règle : une fausse idée donne un contre-exemple, on peut réessayer | autre branche : traité par le mode « Plan d'expérience » |
+| 4 | 1960 : l'expérience de Peter Wason | **c** | l'expérience de Wason racontée | autre branche : traité par le mode « Plan d'expérience » |
+| 5 | Chercher le NON | **c** | chercher le NON (Montre-moi) | autre branche : traité par le mode « Plan d'expérience » |
+| 6 | Machine n° 2 | **b** | machine n° 2 : tester puis annoncer, réessais possibles | autre branche : traité par le mode « Plan d'expérience » |
+| 7 | Machine n° 3 : attention au piège | **b** | machine n° 3, idem | autre branche : traité par le mode « Plan d'expérience » |
+| 8 | Machine n° 4 | **b** | machine n° 4, idem | autre branche : traité par le mode « Plan d'expérience » |
+| 9 | La machine à formes | **b** | machine à formes, idem | autre branche : traité par le mode « Plan d'expérience » |
+| 10 | Ce que la machine nous apprend | **c** | bilan | autre branche : traité par le mode « Plan d'expérience » |
 
 #### L'atelier des machines mystères (`science/atelier-machines`)
 
@@ -1146,124 +1146,123 @@ Relu à la main le 19/12. L'atelier des machines et la machine mystère (boite-n
 
 | p. | page | classe | ce qu'on y fait | conversion / statut |
 |---|---|---|---|---|
-| 1 | Bienvenue dans l'atelier | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 2 | Les règles du jeu | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 3 | L'astuce du scientifique : cherche le NON | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 4 | Écrire une règle avec des blocs | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 5 | Les cinq mondes | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 6 | Une machine au hasard | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 7 | Le parcours | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 8 | Le défi en peu d'essais | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 9 | La machine du jour | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 10 | Fabrique ta machine | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 11 | Une bonne machine | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 12 | À deux : piège papa ! | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 13 | Le mode scientifique | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 14 | Le tableau d'honneur | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
+| 1 | Bienvenue dans l'atelier | **c** | accueil | autre branche : traité par le mode « Plan d'expérience » |
+| 2 | Les règles du jeu | **c** | règles du jeu (Montre-moi) | autre branche : traité par le mode « Plan d'expérience » |
+| 3 | L'astuce du scientifique : cherche le NON | **c** | chercher le NON (Montre-moi) | autre branche : traité par le mode « Plan d'expérience » |
+| 4 | Écrire une règle avec des blocs | **c** | écrire une règle en blocs | autre branche : traité par le mode « Plan d'expérience » |
+| 5 | Les cinq mondes | **c** | les cinq mondes | autre branche : traité par le mode « Plan d'expérience » |
+| 6 | Une machine au hasard | **b** | machine au hasard : tester jusqu'à deviner | autre branche : traité par le mode « Plan d'expérience » |
+| 7 | Le parcours | **b** | parcours de machines | autre branche : traité par le mode « Plan d'expérience » |
+| 8 | Le défi en peu d'essais | **b** | défi en peu d'essais | autre branche : traité par le mode « Plan d'expérience » |
+| 9 | La machine du jour | **b** | machine du jour | autre branche : traité par le mode « Plan d'expérience » |
+| 10 | Fabrique ta machine | **c** | fabriquer sa machine | autre branche : traité par le mode « Plan d'expérience » |
+| 11 | Une bonne machine | **c** | une bonne machine | autre branche : traité par le mode « Plan d'expérience » |
+| 12 | À deux : piège papa ! | **b** | à deux : piéger papa | autre branche : traité par le mode « Plan d'expérience » |
+| 13 | Le mode scientifique | **a** | mode scientifique : prédire avant de révéler | autre branche : traité par le mode « Plan d'expérience » |
+| 14 | Le tableau d'honneur | **c** | tableau d'honneur | autre branche : traité par le mode « Plan d'expérience » |
 
 #### Une expérience honnête (`science/bonne-experience`)
 
 | p. | page | classe | ce qu'on y fait | conversion / statut |
 |---|---|---|---|---|
-| 1 | Est-ce que ça marche vraiment ? | **c** (auto) | « Montre-moi » (1) |  |
-| 2 | Le témoin | **c** (auto) | « Montre-moi » (1) |  |
-| 3 | Le soleil, caché derrière | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 4 | Tirer au sort | **c** (auto) | « Montre-moi » (1) |  |
-| 5 | Combien de plantes ? | **c** (auto) | « Montre-moi » (2) |  |
-| 6 | En aveugle : le cheval qui savait compter | **c** (auto) | « Montre-moi » (1) |  |
-| 7 | Le placebo | **c** (auto) | exploration libre dans l'appli |  |
-| 8 | Le défi du tricheur | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 9 | Mission 1 : SuperPousse | **c** (auto) | « Montre-moi » (3) |  |
-| 10 | Mission 2 : l'engrais mystère | **b** (auto) | question à choix en boutons du texte (conclure) : on peut tout cliquer |  |
-| 11 | La recette de l'expérience honnête | **c** (auto) | exploration libre dans l'appli |  |
+| 1 | Est-ce que ça marche vraiment ? | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 2 | Le témoin | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 3 | Le soleil, caché derrière | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 4 | Tirer au sort | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 5 | Combien de plantes ? | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 6 | En aveugle : le cheval qui savait compter | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 7 | Le placebo | **c** | réglages du jardin (placebo) | gardé : exploration expliquée |
+| 8 | Le défi du tricheur | **b** | défi du tricheur : régler et refaire 100 fois jusqu'à 90 sur 100 | converti : on règle, on PRÉDIT combien de fois sur 100 (+ quel piège), la prédiction lance les 100 expériences ; « Refaire 100 fois » bloqué avant |
+| 9 | Mission 1 : SuperPousse | **b** | conclusion en 3 boutons recliquables | converti : une conclusion verrouillée, seulement après avoir lancé l'expérience (+ parce que : écart / tremblement / défaut) |
+| 10 | Mission 2 : l'engrais mystère | **b** | conclusion en 3 boutons recliquables | converti : idem mission 1 |
 
 #### Ensemble ne veut pas dire « à cause de » (`science/cause-ou-hasard`)
 
 | p. | page | classe | ce qu'on y fait | conversion / statut |
 |---|---|---|---|---|
-| 1 | Les glaces et les coups de soleil | **b** (auto) | question à choix en boutons du texte (pari) : on peut tout cliquer |  |
-| 2 | La force du lien | **c** (auto) | exploration libre dans l'appli |  |
-| 3 | La cause cachée | **c** (auto) | « Montre-moi » (2) |  |
-| 4 | À température égale | **c** (auto) | « Montre-moi » (1) |  |
-| 5 | Tester une cause : l'expérience | **c** (auto) | « Montre-moi » (1) |  |
-| 6 | Grands pieds, bons lecteurs ? | **b** (auto) | question à choix en boutons du texte (cause) : on peut tout cliquer |  |
-| 7 | Rien que le hasard | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 8 | Ensemble, ce n'est pas « à cause de » | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
+| 1 | Les glaces et les coups de soleil | **b** | pari oui / non / je ne sais pas en boutons du texte, recliquable | converti : Mon hypothèse (+ parce que), verrouillée ; « on ne peut pas encore savoir » est la réponse du scientifique |
+| 3 | La cause cachée | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 4 | À température égale | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 5 | Tester une cause : l'expérience | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 6 | Grands pieds, bons lecteurs ? | **b** | cause cachée : on recliquait jusqu'à « l'âge » | converti : on teste ses idées en coloriant, puis UNE réponse (+ parce que), comparaison qui explique chaque fausse piste |
+| 7 | Rien que le hasard | **c** | courbes au hasard (2, 10, 500) | gardé : simulation qui montre, après l'explication |
 
 #### Mon carnet d'expériences (`science/carnet`)
 
+Le carnet fait déjà écrire une hypothèse et une prédiction AVANT l'expérience (pages 3 et 4).
+
 | p. | page | classe | ce qu'on y fait | conversion / statut |
 |---|---|---|---|---|
-| 1 | Un carnet de scientifique | **c** (auto) | « Montre-moi » (1) |  |
-| 2 | La question | **c** (auto) | exploration libre dans l'appli |  |
-| 3 | L'hypothèse | **c** (auto) | exploration libre dans l'appli |  |
-| 4 | La prédiction | **c** (auto) | exploration libre dans l'appli |  |
-| 5 | Le protocole | **c** (auto) | exploration libre dans l'appli |  |
-| 6 | Repère l'erreur | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 7 | Les résultats | **c** (auto) | « Montre-moi » (1) |  |
-| 8 | La conclusion | **c** (auto) | exploration libre dans l'appli |  |
-| 9 | Ce que je ferais autrement | **c** (auto) | exploration libre dans l'appli |  |
-| 10 | Six idées d'expériences | **b** (auto) | question à choix en boutons du texte (idee) : on peut tout cliquer |  |
-| 11 | Vérifier et imprimer | **c** (auto) | exploration libre dans l'appli |  |
-| 12 | Le chemin d'une expérience | **c** (auto) | exploration libre dans l'appli |  |
+| 1 | Un carnet de scientifique | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 2 | La question | **a** | écrire sa question | gardé : déjà la démarche |
+| 3 | L'hypothèse | **a** | écrire son hypothèse « je pense que… parce que… » | gardé : déjà la démarche |
+| 4 | La prédiction | **a** | écrire sa prédiction avant | gardé : déjà la démarche |
+| 5 | Le protocole | **a** | protocole | gardé : déjà la démarche |
+| 6 | Repère l'erreur | **b** | repère l'erreur : 3 questions recliquables | converti : une réponse verrouillée par expérience ratée, explication dessous |
+| 7 | Les résultats | **a** | résultats mesurés | gardé : déjà la démarche |
+| 8 | La conclusion | **a** | conclusion | gardé : déjà la démarche |
+| 9 | Ce que je ferais autrement | **a** | ce que je ferais autrement | gardé : déjà la démarche |
+| 10 | Six idées d'expériences | **c** | six idées d'expériences à choisir | gardé : choisir une idée, pas une question |
+| 11 | Vérifier et imprimer | **a** | vérifier et imprimer le carnet | gardé : vérification d'un travail raisonné |
 
 #### Mesurer, c'est se tromper un peu (`science/mesurer`)
 
 | p. | page | classe | ce qu'on y fait | conversion / statut |
 |---|---|---|---|---|
-| 1 | Cinq enfants, un crayon | **c** (auto) | « Montre-moi » (1) |  |
-| 2 | Chronomètre une balle | **c** (auto) | « Montre-moi » (1) |  |
-| 3 | Les mesures s'étalent | **c** (auto) | « Montre-moi » (1) |  |
-| 4 | Pourquoi la moyenne est meilleure | **c** (auto) | « Montre-moi » (1) |  |
-| 5 | Une mesure bizarre | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 6 | Le jeu du feu vert | **c** (auto) | « Montre-moi » (1) |  |
-| 7 | Les chronos à la main se trompent | **c** (auto) | « Montre-moi » (1) |  |
-| 8 | Combien de chiffres écrire ? | **b?** (auto) | pari dans l'appli (à vérifier : verrouillé ? « pourquoi » ? comparaison ?) |  |
-| 9 | La barre d'erreur | **c** (auto) | « Montre-moi » (1) |  |
-| 10 | Ce qu'on a appris | **c** (auto) | exploration libre dans l'appli |  |
+| 1 | Cinq enfants, un crayon | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 2 | Chronomètre une balle | **c** | chronométrer une balle | gardé : mesure, pas une question |
+| 3 | Les mesures s'étalent | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 4 | Pourquoi la moyenne est meilleure | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 5 | Une mesure bizarre | **b** | mesure bizarre : « cherche encore » jusqu'à la bonne | converti : un seul soupçon ; si c'est une autre, on montre la bizarre et l'astuce (la plus loin du tas) |
+| 6 | Le jeu du feu vert | **c** | jeu du feu vert (temps de réaction) | gardé : mesure de soi |
+| 7 | Les chronos à la main se trompent | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 8 | Combien de chiffres écrire ? | **a** | pari « combien de chiffres » verrouillé, sans pourquoi | converti : Mon hypothèse + parce que (le chiffre qui tremble), comparaison |
+| 9 | La barre d'erreur | **c** | barre d'erreur au curseur, vraie durée révélée à la fin | gardé : on règle sa barre (son estimation) puis on révèle : déjà « estimer puis vérifier » |
 
 #### Tous les modèles sont faux… (`science/modeles`)
 
 | p. | page | classe | ce qu'on y fait | conversion / statut |
 |---|---|---|---|---|
-| 2 | Mesurer un pendule | **c** (auto) | « Montre-moi » (1) |  |
-| 3 | Deux recettes, un pari | **c** (auto) | « Montre-moi » (1) |  |
-| 4 | Bonus : la vraie loi | **c** (auto) | exploration libre dans l'appli |  |
-| 5 | La règle et le serpent | **b?** (auto) | pari dans l'appli (à vérifier : verrouillé ? « pourquoi » ? comparaison ?) |  |
-| 6 | Les scarabées qui doublent | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 7 | La carte n'est pas le terrain | **b?** (auto) | pari dans l'appli (à vérifier : verrouillé ? « pourquoi » ? comparaison ?) |  |
-| 8 | Une chose que personne ne voit | **c** (auto) | exploration libre dans l'appli |  |
-| 11 | Rutherford : tirer sur l'or | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 12 | Bohr : les barreaux | **c** (auto) | exploration libre dans l'appli |  |
-| 13 | Le nuage | **c** (auto) | « Montre-moi » (1) |  |
-| 14 | Alors, Bohr avait tort ? | **c** (auto) | exploration libre dans l'appli |  |
+| 2 | Mesurer un pendule | **c** | mesurer un pendule | gardé : mesure |
+| 3 | Deux recettes, un pari | **a** | pari « quelle recette va gagner » (pendule), sans pourquoi | converti : Mon hypothèse + parce que (mes points s'alignent / se courbent), la mesure de la corde de 2 m donne la réponse |
+| 4 | Bonus : la vraie loi | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 5 | La règle et le serpent | **a** | pari règle / serpent, sans pourquoi | converti : Mon hypothèse + parce que (coller aux erreurs de mesure) |
+| 6 | Les scarabées qui doublent | **b** | défi : toucher les générations jusqu'à la bonne (« plus loin », « plus tôt ») | converti : prédire la génération AVANT de compter la suite (curseur), puis on compte et on compare |
+| 7 | La carte n'est pas le terrain | **a** | pari tout droit / par le tour ; le bouton « terrain » montrait la réponse avant | converti : rappel de la recette des randonneurs, parce que, « terrain » bloqué jusqu'au pari |
+| 8 | Une chose que personne ne voit | **c** | frise des modèles de l'atome | gardé : navigation |
+| 11 | Rutherford : tirer sur l'or | **c** | tirer des particules sur l'atome de Thomson ou de Rutherford | gardé : simulation qui compare deux modèles, après le texte ; à convertir en « prédis le rebond » si Clément le veut |
+| 12 | Bohr : les barreaux | **c** | barreaux de Bohr : trouver les 4 couleurs | gardé : exploration |
+| 13 | Le nuage | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
 
 #### Vrai ou utile ? (`science/vrai-ou-utile`)
 
 | p. | page | classe | ce qu'on y fait | conversion / statut |
 |---|---|---|---|---|
-| 1 | Deux questions différentes | **c** (auto) | « Montre-moi » (1) |  |
-| 2 | La Terre plate… pour ton jardin | **c** (auto) | « Montre-moi » (2) |  |
-| 3 | La boule, pour voir loin | **c** (auto) | « Montre-moi » (2) |  |
-| 4 | La boule un peu aplatie, pour le GPS | **c** (auto) | « Montre-moi » (1) |  |
-| 5 | Newton, le modèle de tous les jours | **c** (auto) | « Montre-moi » (1) |  |
-| 6 | Plus vite, toujours plus vite | **b?** (auto) | défi / à toi / score : essai-erreur possible (à vérifier) |  |
-| 7 | Lire le graphique pas à pas | **c** (auto) | « Montre-moi » (4) |  |
-| 8 | Le GPS a besoin d'Einstein | **c** (auto) | « Montre-moi » (2) |  |
-| 11 | Qu'est-ce qu'un modèle utile ? | **c** (auto) | « Montre-moi » (1) |  |
-| 12 | Jeu : quel modèle pour quelle tâche ? | **c** (auto) | « Montre-moi » (1) |  |
+| 1 | Deux questions différentes | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 2 | La Terre plate… pour ton jardin | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 3 | La boule, pour voir loin | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 4 | La boule un peu aplatie, pour le GPS | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 5 | Newton, le modèle de tous les jours | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 6 | Plus vite, toujours plus vite | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 7 | Lire le graphique pas à pas | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 8 | Le GPS a besoin d'Einstein | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 11 | Qu'est-ce qu'un modèle utile ? | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 12 | Jeu : quel modèle pour quelle tâche ? | **a** | jeu des modèles : une réponse par tâche, verrouillée, expliquée, points | gardé : déjà une seule réponse par tâche avec l'explication |
 
 #### Quand l'intuition se trompe (`science/intuitions`)
 
+Livre déjà construit sur « parier → tester → expliquer » ; les paris gagnent le rappel, le « parce que » et la comparaison.
+
 | p. | page | classe | ce qu'on y fait | conversion / statut |
 |---|---|---|---|---|
-| 2 | Lourd ou léger ? | **a?** (auto) | pari dans l'appli (à vérifier : verrouillé ? « pourquoi » ? comparaison ?) |  |
-| 3 | Les deux pierres attachées | **b?** (auto) | pari dans l'appli (à vérifier : verrouillé ? « pourquoi » ? comparaison ?) |  |
-| 4 | La feuille et le livre | **b?** (auto) | pari dans l'appli (à vérifier : verrouillé ? « pourquoi » ? comparaison ?) |  |
-| 5 | La ficelle autour de la Terre | **a?** (auto) | pari dans l'appli (à vérifier : verrouillé ? « pourquoi » ? comparaison ?) |  |
-| 6 | Les scarabées dorés | **a?** (auto) | pari dans l'appli (à vérifier : verrouillé ? « pourquoi » ? comparaison ?) |  |
-| 7 | À toi de compter | **c** (auto) | exploration libre dans l'appli |  |
-| 8 | Les champions du premier tour | **b?** (auto) | pari dans l'appli (à vérifier : verrouillé ? « pourquoi » ? comparaison ?) |  |
+| 1 | Parier d'abord | **c** | tableau de ses paris | gardé : bilan |
+| 2 | Lourd ou léger ? | **a** | pari fer / bois ; « Relancer » montrait la course avant le pari | converti : rappel, parce que, comparaison ; « Relancer » seulement après |
+| 3 | Les deux pierres attachées | **a** | pari de Galilée | converti : parce que (les deux raisons) et comparaison : les deux se défendent, donc l'idée de départ est fausse |
+| 4 | La feuille et le livre | **a** | trois paris feuille / livre | converti : chacun avec parce que (l'air, la forme, l'abri) et comparaison |
+| 5 | La ficelle autour de la Terre | **a** | pari de la ficelle | converti : rappel (tour = 6,28 × rayon), parce que, comparaison |
+| 6 | Les scarabées dorés | **a** | pari des scarabées dorés ; on pouvait compter avant de parier | converti : rappel, parce que, « Étape suivante » bloquée avant le pari |
+| 7 | À toi de compter | **b** | à toi de compter : « Vérifier » recliquable avec indices | converti : une seule vérification, puis le calcul complet expliqué |
+| 8 | Les champions du premier tour | **a** | pari des champions ; « Un autre tournoi » montrait la réponse avant | converti : rappel (adresse + chance), parce que, autre tournoi après le pari |
 
 #### Les savants qui avaient tort (`science/remise-en-question`)
 

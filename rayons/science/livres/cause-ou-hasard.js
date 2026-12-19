@@ -4,6 +4,7 @@ import { monterCorrelation, forcePct } from '../methode/correlation-ui.js';
 import { ville, enfants, fermerGlacier, lien, paires, UNE_SUR, ANNEES, TRANCHE } from '../methode/correlation.js';
 import { fractionHTML, pourcent, nombre } from '../../../commun/outils.js';
 import { source } from '../methode/faits.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
 // Les nombres écrits dans le texte sont recalculés à partir des données (mêmes fonctions que l'appli)
@@ -40,15 +41,28 @@ export default {
         </ol>
         <button class="montre" data-action="nuage">Montre-moi le nuage</button>
         <p>Les semaines où l'on vend beaucoup de glaces sont aussi celles où il y a beaucoup de coups de soleil. <b>Alors, à ton avis : les glaces donnent-elles des coups de soleil ?</b></p>
-        <div class="rangee"><button data-action="pari" data-r="oui">Oui</button><button data-action="pari" data-r="non">Non</button><button data-action="pari" data-r="sais">Je ne sais pas</button></div>`,
-      entree(app) { app.aller('glaces', { vue: 'nuage', couleurTemp: false, tranche: false, experience: null }); },
+        <div data-hypothese="glaces"></div>`,
+      entree(app, livre) {
+        app.aller('glaces', { vue: 'nuage', couleurTemp: false, tranche: false, experience: null });
+        const retours = {
+          oui: 'C\'est ce que les points ont l\'air de dire… Mais méfie-toi : on va enquêter. Une glace à la vanille qui brûle la peau, ce serait étrange, non ?',
+          non: 'Tu as sans doute raison… mais pourquoi, alors, vont-ils toujours ensemble ? C\'est ce qu\'on va découvrir.',
+          sais: 'Réponse de scientifique : avec ce seul graphique, on ne peut pas encore savoir. Enquêtons !',
+        };
+        placerHypothese(livre, {
+          id: 'glaces', question: 'Les glaces donnent-elles des coups de soleil ?',
+          choix: [{ v: 'oui', t: 'Oui', icone: '🍦' }, { v: 'non', t: 'Non', icone: '🙅' }, { v: 'sais', t: 'On ne peut pas encore savoir', icone: '🤔' }],
+          pourquoi: [
+            { v: 'ensemble', t: 'Ils montent toujours ensemble' },
+            { v: 'bizarre', t: 'Une glace ne peut pas brûler la peau' },
+            { v: 'autre', t: 'Une autre chose fait peut-être bouger les deux', juste: true },
+          ],
+          reponse: () => 'sais', motResultat: 'Ce qu\'un scientifique dirait',
+          comparer: (v) => `${retours[v]} Les pages suivantes vont chercher la cause cachée.`,
+        });
+      },
       actions: {
         nuage(app) { app.aller('glaces', { vue: 'nuage', couleurTemp: false, tranche: false, experience: null }); },
-        pari(app, livre, d) {
-          livre.dire(d.r === 'oui' ? 'C\'est ce que les points ont l\'air de dire… Mais méfie-toi : on va enquêter. Une glace à la vanille qui brûle la peau, ce serait étrange, non ?'
-            : d.r === 'non' ? 'Tu as sans doute raison… mais pourquoi, alors, vont-ils toujours ensemble ? C\'est ce qu\'on va découvrir.'
-              : 'Bonne réponse de scientifique : avec ce seul graphique, on ne peut pas encore savoir. Enquêtons !', d.r === 'oui' ? 'attention' : 'bon');
-        },
       },
     },
     {
@@ -107,25 +121,31 @@ export default {
         <p>Dans une école, on a mesuré le <b>pied</b> de 60 enfants et compté combien de <b>mots</b> chacun lit en une minute (données inventées).</p>
         <button class="montre" data-action="pieds">Montre-moi les enfants</button>
         <p>Surprise : les enfants qui ont les plus grands pieds lisent mieux ! Force du lien : <b>${forcePct(rPieds)}</b>. Faut-il acheter de grandes chaussures pour mieux lire ? 😄</p>
-        <div class="encadre defi">À toi : trouve la <b>cause cachée</b>. Essaie les boutons « Colorier par » dans l'appli, puis réponds :</div>
-        <div class="rangee cc-reponses">
-          <button data-action="cause" data-r="age">l'âge</button>
-          <button data-action="cause" data-r="mois">le mois de naissance</button>
-          <button data-action="cause" data-r="cartable">la couleur du cartable</button>
-          <button data-action="cause" data-r="pieds">pas de cause cachée : les pieds aident à lire</button>
-        </div>
-        ${livre.reussites().pieds ? `<p class="mt-fait">✔ Trouvé : l'âge. Les enfants plus âgés ont de plus grands pieds <b>et</b> lisent mieux. Regarde seulement les 8 ans : force du lien ${forcePct(rPieds8)}.</p>` : ''}`,
-      entree(app) { app.aller('pieds', { couleur: 'rien', age: null }); },
+        <div class="encadre defi">À toi : trouve la <b>cause cachée</b>. Teste tes idées avec les boutons « Colorier par » dans l'appli (une cause cachée range les points en paquets de couleur), puis donne <b>une</b> réponse :</div>
+        <div data-hypothese="cause"></div>
+        <div data-quand="hypothese-cause" class="cache"><p class="mt-fait">L'âge : les enfants plus âgés ont de plus grands pieds <b>et</b> lisent mieux. Regarde seulement les 8 ans : force du lien ${forcePct(rPieds8)}.</p></div>`,
+      entree(app, livre) {
+        app.aller('pieds', { couleur: 'rien', age: null });
+        placerHypothese(livre, {
+          id: 'cause', question: 'Quelle est la cause cachée ?',
+          choix: [{ v: 'age', t: 'l\'âge' }, { v: 'mois', t: 'le mois de naissance' }, { v: 'cartable', t: 'la couleur du cartable' }, { v: 'pieds', t: 'pas de cause cachée : les pieds aident à lire' }],
+          pourquoi: [
+            { v: 'paquets', t: 'Colorié par cette chose, le nuage se range en paquets', juste: true },
+            { v: 'grandir', t: 'Cette chose fait grandir les pieds ET lire mieux' },
+            { v: 'chaussure', t: 'De grands pieds aident vraiment à lire' },
+          ],
+          pourquoiLibre: true,
+          reponse: 'age', motResultat: 'La cause cachée',
+          reveler: () => app.aller('pieds', { couleur: 'age', age: null }),
+          comparer: (v, vrai, { defaut }) => (v === 'age'
+            ? `${defaut} Colorié par âge, le nuage se range en paquets : les 6 ans en bas à gauche, les 11 ans en haut à droite. Essaie « Montrer : 8 ans » : à âge égal, le lien disparaît presque.`
+            : v === 'pieds' ? `${defaut} Une chaussure plus grande ne t'apprendrait pas à lire ! Colorié par âge, le nuage se range en paquets : c'est l'âge qui fait grandir les deux.`
+              : `${defaut} Colorié par ${v === 'mois' ? 'mois de naissance' : 'couleur du cartable'}, les couleurs sont mélangées partout : cette chose ne range pas les points. Colorié par âge, ils se rangent en paquets.`),
+          apres: (b) => { if (b.proche) livre.reussir('pieds'); },
+        });
+      },
       actions: {
         pieds(app) { app.aller('pieds', { couleur: 'rien', age: null }); },
-        cause(app, livre, d) {
-          if (d.r === 'age') {
-            livre.reussir('pieds'); livre.majTexte();
-            app.aller('pieds', { couleur: 'age', age: null });
-            livre.dire('Bravo ! Colorié par âge, le nuage se range en paquets : les 6 ans en bas à gauche, les 11 ans en haut à droite. En grandissant, les pieds poussent… et on lit de mieux en mieux. Essaie « Montrer : 8 ans » : à âge égal, le lien disparaît presque.', 'bon');
-          } else if (d.r === 'pieds') livre.dire('Vraiment ? Une chaussure plus grande ne t\'apprendra pas à lire plus vite ! Cherche une troisième chose qui fait grandir les deux.', 'attention');
-          else livre.dire(`Colorie par ${d.r === 'mois' ? 'mois de naissance' : 'couleur du cartable'} : les couleurs sont mélangées partout dans le nuage. Cette chose-là ne range pas les points. Essaie une autre couleur.`, 'attention');
-        },
       },
     },
     {

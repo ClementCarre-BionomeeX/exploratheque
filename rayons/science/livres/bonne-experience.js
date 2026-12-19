@@ -3,6 +3,7 @@
 import { monterJardin, cm } from '../methode/jardin-ui.js';
 import { ENGRAIS, EFFETS, ASSEZ, repeter, tremblement, REGLAGES_HONNETES } from '../methode/jardin.js';
 import { FAITS, source } from '../methode/faits.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 
 const F = (k) => FAITS[k].v;
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
@@ -22,19 +23,26 @@ function mission(engrais, titre, intro) {
     titre,
     texte: (livre) => `${intro}
       <div class="encadre defi">À toi : règle une expérience <b>honnête</b> (le juge sous le graphique doit dire ✔), lance-la, puis conclus :</div>
-      <div class="rangee je-reponses">
-        <button data-action="conclure" data-r="oui">${ENGRAIS[engrais].nom} fait pousser plus</button>
-        <button data-action="conclure" data-r="rien">On ne voit pas de différence</button>
-        <button data-action="conclure" data-r="savoir">Je ne peux pas savoir</button>
-      </div>
-      ${livre.reussites()[`mission-${engrais}`] ? '<p class="mt-fait">✔ Mission réussie.</p>' : ''}`,
-    entree(app) { app.reglerTout({ engrais, temoin: false, n: 6, repartition: 'fenetre', aveugle: false }); },
-    actions: {
-      conclure(app, livre, d) {
-        const r = app.conclure(d.r);
-        livre.dire(r.texte, r.ok ? 'bon' : r.bonneIdee ? '' : 'attention');
-        if (r.ok) { livre.reussir(`mission-${engrais}`); livre.majTexte(); livre.dire(r.texte, 'bon'); }
-      },
+      <div data-hypothese="mission-${engrais}"></div>`,
+    entree(app, livre) {
+      app.reglerTout({ engrais, temoin: false, n: 6, repartition: 'fenetre', aveugle: false });
+      const CONCLUSIONS = ['oui', 'rien', 'savoir'];
+      placerHypothese(livre, {
+        id: `mission-${engrais}`, memoire: false, rejouer: '↺ Nouvelle expérience',
+        question: 'Ta conclusion (une seule) :',
+        rappel: 'Regarde le juge sous le graphique (✔ = expérience honnête), puis compare l\'écart au « tremblement du hasard ».',
+        choix: [{ v: 'oui', t: `${ENGRAIS[engrais].nom} fait pousser plus` }, { v: 'rien', t: 'On ne voit pas de différence' }, { v: 'savoir', t: 'Je ne peux pas savoir' }],
+        pourquoi: [
+          { v: 'depasse', t: 'L\'écart dépasse le tremblement du hasard' },
+          { v: 'dedans', t: 'L\'écart reste dans le tremblement du hasard' },
+          { v: 'defaut', t: 'Mon expérience a un défaut (le juge le dit)' },
+        ],
+        pret: () => (app.resultat ? true : 'Lance d\'abord ton expérience : on conclut sur un résultat, pas avant !'),
+        reponse: () => CONCLUSIONS.find((x) => app.conclure(x).ok) || (app.conclure('savoir').bonneIdee ? 'savoir' : null),
+        motResultat: 'La conclusion qui colle aux mesures',
+        comparer: (v) => app.conclure(v).texte,
+        apres: (b) => { if (app.conclure(b.pari).ok) livre.reussir(`mission-${engrais}`); },
+      });
     },
   };
 }
@@ -136,15 +144,39 @@ export default {
       titre: 'Le défi du tricheur',
       texte: (livre) => `
         <p>Maintenant que tu connais les pièges, joue le rôle d'un <b>vendeur malhonnête</b> : SuperPousse ne fait rien, mais tu veux qu'il ait l'air de marcher.</p>
-        <div class="encadre defi">À toi : règle l'expérience pour que SuperPousse ait l'air de marcher <b>au moins 90 fois sur 100</b> (bouton « 🔁 Refaire 100 fois »).</div>
+        <div class="encadre defi">À toi : règle l'expérience pour que SuperPousse ait l'air de marcher <b>au moins 90 fois sur 100</b>.</div>
         <p>Tu verras ainsi comment une expérience mal faite peut « prouver » n'importe quoi. Quand tu entends « c'est prouvé par une expérience ! », tu pourras demander : <b>y avait-il un témoin ? un tirage au sort ? combien ? en aveugle ?</b></p>
+        <p>Règle ton expérience truquée, puis <b>prédis</b> combien de fois sur 100 elle fera « marcher » SuperPousse : la prédiction lance les 100 expériences.</p>
+        <div data-hypothese="tricheur"></div>
         ${livre.reussites().tricheur ? '<p class="mt-fait">✔ Défi réussi : tu sais maintenant repérer ces pièges.</p>' : ''}`,
-      entree(app) { app.reglerTout({}); },
+      entree(app, livre) {
+        app.reglerTout({});
+        app.bloquerCent(true);
+        let dernier = null;
+        app.surCent = (loin) => { dernier = loin; };
+        placerHypothese(livre, {
+          id: 'tricheur', memoire: false, rejouer: '↺ Un autre réglage',
+          question: 'Avec ton réglage, combien de fois sur 100 SuperPousse aura-t-il l\'air de marcher ?',
+          rappel: 'Les pièges : pas de témoin, les plantes avec engrais au soleil, très peu de plantes, un mesureur qui sait.',
+          nombre: { min: 0, max: 100, pas: 5, depart: 50, unite: 'fois sur 100' }, tolerance: 15,
+          pourquoi: [
+            { v: 'soleil', t: 'J\'ai mis les plantes avec engrais au soleil' },
+            { v: 'mesureur', t: 'Le mesureur sait lesquelles ont l\'engrais' },
+            { v: 'peu', t: 'Avec très peu de plantes, le hasard décide' },
+            { v: 'honnete', t: 'Mon expérience est honnête' },
+          ],
+          pret: () => (app.r.engrais === 'superpousse' ? true : 'Pour ce défi, teste SuperPousse (premier réglage).'),
+          reveler: () => { app.refaire100(); return dernier; },
+          comparer: (pari, vrai, { defaut }) => `${defaut} ${vrai >= 90 ? 'Ton expérience truquée « prouve » qu\'un engrais qui ne fait rien marche !' : 'Quel réglage pourrait donner un avantage caché aux plantes avec engrais ?'} Le juge sous le graphique dit ce qui cloche.`,
+          recommencer: () => app.bloquerCent(true),
+        });
+      },
+      sortie(app) { app.bloquerCent(false); app.surCent = null; },
       quand: {
-        cent(d, livre) {
-          if (d.r.engrais !== 'superpousse') { livre.dire('Pour ce défi, teste SuperPousse (premier réglage).', 'attention'); return; }
-          if (d.loin >= 90) { livre.reussir('tricheur'); livre.majTexte(); livre.dire(`Défi réussi : ${d.loin} fois sur 100, un engrais qui ne fait <b>rien</b> a l'air de marcher. Le juge sous le graphique dit pourquoi.`, 'bon'); }
-          else livre.dire(`${d.loin} fois sur 100 seulement. Quel réglage pourrait donner un avantage caché aux plantes avec engrais ?`, '');
+        cent(d, livre, app) {
+          if (app.surCent) app.surCent(d.loin);
+          if (d.r.engrais !== 'superpousse') return;
+          if (d.loin >= 90) livre.reussir('tricheur');
         },
       },
     },

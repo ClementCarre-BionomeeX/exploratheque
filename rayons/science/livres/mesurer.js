@@ -5,6 +5,7 @@ import { el, nombre, hasardGraine } from '../../../commun/outils.js';
 import { appli, histoJetons, graphe, s, fixe, virgule, pari } from '../modeles/dessins.js';
 import { F, V, src } from '../modeles/faits.js';
 import * as C from '../modeles/calculs.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 
 const T = C.dureeChute(); // la vraie durée de chute depuis 2 m
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
@@ -162,18 +163,30 @@ function bizarre(app, livre) {
   // une série fixe : la graine 204 donne une seule étourderie, bien visible (vérifié par le test)
   const serie = C.serieChute(12, SERIE_BIZARRE.graine, { distraction: SERIE_BIZARRE.distraction });
   const zone = el('div', { class: 'mesures-sci' });
-  const info = el('div', { class: 'q-sci' }, 'Une de ces mesures ne ressemble pas aux autres. Touche-la.');
+  const info = el('div', { class: 'q-sci' }, 'Une de ces mesures ne ressemble pas aux autres. Compare-les, puis touche celle que tu soupçonnes : une seule fois !');
   serie.forEach((m, i) => zone.append(el('button', { class: 'mesure-btn', 'data-i': i, onclick: (e) => choisir(i, e.currentTarget) }, `${fixe(m.valeur, 2)} s`)));
-  function choisir(i, b) {
+  let fait = false;
+  function choisir(i, b, montre = false) {
+    if (fait) return;
+    fait = true;
+    for (const x of zone.children) x.disabled = true;
+    const k = serie.findIndex((m) => m.etourderie);
+    if (!montre) noterHypothese(livre, { id: 'bizarre', question: 'Quelle mesure est bizarre ?', pari: `${fixe(serie[i].valeur, 2)} s`, reponse: `${fixe(serie[k].valeur, 2)} s`, proche: i === k });
     if (serie[i].etourderie) {
       b.classList.add('barree');
       const autres = serie.filter((m) => !m.etourderie).map((m) => m.valeur);
       info.innerHTML = `Bien vu ! <b>${fixe(serie[i].valeur, 2)} s</b>, c'est beaucoup plus que les autres (de ${fixe(Math.min(...autres), 2)} à ${fixe(Math.max(...autres), 2)} s). Ici on sait pourquoi : <b>on avait cligné des yeux</b>. On peut la barrer, <b>en écrivant pourquoi</b>. Moyenne avec elle : ${fixe(C.moyenne(serie.map((m) => m.valeur)), 2)} s ; sans elle : ${fixe(C.moyenne(autres), 2)} s.`;
-      livre.reussir('bizarre'); livre.signaler('trouve', {});
-    } else { b.classList.add('pas-celle'); info.textContent = `${fixe(serie[i].valeur, 2)} s ressemble aux autres : cherche encore.`; }
+      if (!montre) livre.reussir('bizarre');
+      livre.signaler('trouve', {});
+    } else {
+      b.classList.add('pas-celle'); zone.children[k].classList.add('barree');
+      const autres = serie.filter((m) => !m.etourderie).map((m) => m.valeur);
+      info.innerHTML = `Ton soupçon : <b>${fixe(serie[i].valeur, 2)} s</b>. Elle est dans le tas des autres (de ${fixe(Math.min(...autres), 2)} à ${fixe(Math.max(...autres), 2)} s). La bizarre était <b>${fixe(serie[k].valeur, 2)} s</b> : la plus loin de toutes. L'astuce : chercher la plus grande et la plus petite, et regarder laquelle est loin du tas. Ici, on avait cligné des yeux.`;
+      livre.signaler('trouve', {});
+    }
   }
   app.corps.append(zone, info);
-  app.bizarre = { serie, choisir: (i) => choisir(i, zone.children[i]) };
+  app.bizarre = { serie, choisir: (i, montre = true) => choisir(i, zone.children[i], montre) };
 }
 export const SERIE_BIZARRE = { graine: 204, distraction: 0.1 };
 
@@ -238,7 +251,14 @@ function chiffres(app, livre) {
   app.vider(); app.titre('Le chronomètre affiche 0,6342 s');
   const ecart = C.ecartType(C.serieChute(400, 8).map((m) => m.valeur));
   const info = el('div', { class: 'q-sci' });
-  const boite = pari('Tes mesures à la main s\'étalent d\'environ ' + fixe(ecart, 2) + ' s. Qu\'écris-tu dans ton carnet ?', CHOIX_CHIFFRES, (d) => juger(d));
+  const boite = pari('Tes mesures à la main s\'étalent d\'environ ' + fixe(ecart, 2) + ' s. Qu\'écris-tu dans ton carnet ?', CHOIX_CHIFFRES, (d) => juger(d),
+    { livre, id: 'chiffres', reponse: C.decimalesUtiles(ecart), motResultat: 'Ce qu\'un scientifique écrit',
+      rappel: `Ta main se trompe d'environ ${fixe(ecart, 2)} s d'une mesure à l'autre.`,
+      pourquoi: [
+        { v: 'tout', t: 'Le chronomètre affiche tous ces chiffres, donc ils sont justes', retour: 'Le chronomètre affiche ce qu\'il veut : c\'est ta main qui décide de la précision.' },
+        { v: 'tremble', t: 'On garde le premier chiffre qui tremble, pas ceux d\'après', juste: true },
+        { v: 'prudent', t: 'Moins de chiffres, c\'est plus prudent' },
+      ] });
   function juger(d) {
     const bon = C.decimalesUtiles(ecart);
     if (d === bon) { info.innerHTML = `Oui ! Les mesures tremblent dès les <b>centièmes</b> (le 2<sup>e</sup> chiffre après la virgule). On garde ce chiffre qui tremble, et on jette ceux d'après : ils ne veulent rien dire.`; livre.reussir('chiffres'); }

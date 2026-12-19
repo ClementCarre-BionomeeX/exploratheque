@@ -668,3 +668,25 @@ button.actif { outline: 3px solid var(--accent); outline-offset: 1px; }
 .vu-bravo { background: var(--bon-doux); }
 @media (max-width: 700px) { .vu-deux { grid-template-columns: 1fr; } .vu-barre-l { grid-template-columns: 1fr auto; } .vu-barre-l span { grid-column: 1 / -1; } }
 /* ===== Livre « Vrai ou utile ? » — fin ===== */
+
+/* ======================================================================
+   Planche Histoire : « hypothèse d'abord » (19/12) — paris verrouillés, « parce que », frise à vérifier
+   ====================================================================== */
+.hi-verdict.surprise { border-color: var(--violet); background: #efe3fa; }
+.hi-sous { font-weight: 700; }
+.hi-sous small { font-weight: 400; color: var(--encre-douce); }
+.hi-raisons-pari { display: flex; flex-wrap: wrap; gap: .35em; }
+.hi-raison-pari { min-height: 44px; font-weight: 600; text-align: left; }
+.hi-raison-pari.choisie { background: var(--violet); color: #fff; border-color: #4f2f80; box-shadow: 0 2px 0 #4f2f80; opacity: 1; }
+.hi-verrou { align-self: flex-start; min-height: 48px; }
+.hi-option:disabled.choisie, .hi-option.montree, .hi-raison-pari:disabled.choisie { opacity: 1; }
+.hi-option.montree::after { content: " 👀"; }
+.hi-phrase.marquee { background: #efe3fa; border: 2px solid var(--violet); }
+.hi-phrase.ratee { border: 2px dashed var(--attention); }
+.hi-phrase:disabled { opacity: 1; }
+.hi-carte.posee { border-style: dashed; opacity: .75; }
+.hi-carte[data-rang]:not([data-rang=""])::before { content: attr(data-rang) ". "; font-weight: 800; }
+.hi-frise-posee li.juste { color: var(--bon); }
+.hi-frise-posee li.fausse::after { content: " 💡"; }
+.hi-atelier .hypothese.hyp-compacte { background: #f7f1fd; }
+/* ====================================================================== fin « hypothèse d'abord » */

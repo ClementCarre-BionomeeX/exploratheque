@@ -3,6 +3,7 @@
 // les scarabées qui doublent, la carte et la colline, et les modèles de l'atome (Dalton, Thomson, Rutherford, Bohr, le nuage).
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';
 import { appli, graphe, s, fixe, virgule, pari, figure } from '../modeles/dessins.js';
+import { hypothese } from '../../../commun/hypothese.js';
 import { F, V, src } from '../modeles/faits.js';
 import * as C from '../modeles/calculs.js';
 
@@ -96,16 +97,25 @@ function pendule(app, livre, { avecModeles = false, avecLoi = false } = {}) {
     if (points.length < 3) { info.textContent = `Mesure au moins 3 longueurs différentes (tu en as ${points.length}).`; return; }
     const d = C.ajusterDroite(points).f(LONGUEUR_TEST), r = C.ajusterRacine(points).f(LONGUEUR_TEST);
     info.innerHTML = `Pour la corde de 2 m du préau : la règle droite prédit <b>${fixe(d, 2)} s</b>, la racine prédit <b>${fixe(r, 2)} s</b>.`;
-    zonePari.append(pari('Quelle recette va gagner ?', [{ v: 'droite', t: '📏 La règle droite' }, { v: 'racine', t: '🌱 La racine' }], (choix) => reveler(choix)));
+    zonePari.append(pari('Quelle recette va gagner ?', [{ v: 'droite', t: '📏 La règle droite' }, { v: 'racine', t: '🌱 La racine' }], (choix) => reveler(choix),
+      { livre, id: 'pendule', // la réponse sort de la mesure : reveler() renvoie la recette gagnante
+        rappel: 'Regarde tes points : sont-ils alignés comme sur une règle, ou se courbent-ils de plus en plus doucement ? La corde de 2 m est bien plus loin que tes mesures.',
+        pourquoi: [
+          { v: 'alignes', t: 'Mes points sont presque alignés', retour: 'Sur un petit morceau, une courbe ressemble à une droite… mais loin de tes mesures, l\'écart grandit.' },
+          { v: 'courbe', t: 'Mes points se courbent : ils montent de moins en moins vite', juste: true },
+          { v: 'simple', t: 'La recette la plus simple gagne toujours' },
+        ],
+        comparer: (choix, gagnant, { defaut }) => `${defaut} Une recette qui colle bien à tes mesures peut se tromper beaucoup <b>loin</b> de tes mesures : c'est là qu'on voit si elle a compris la forme.` }));
   }
   function reveler(choix) {
     const vrai = C.mesurePeriode(LONGUEUR_TEST, a);
     etat.revele = vrai; dessiner();
     const d = C.ajusterDroite(points).f(LONGUEUR_TEST), r = C.ajusterRacine(points).f(LONGUEUR_TEST);
     const gagnant = C.ecartRelatif(r, vrai) < C.ecartRelatif(d, vrai) ? 'racine' : 'droite';
-    info.innerHTML = `On mesure la corde de 2 m : <b>${fixe(vrai, 2)} s</b>. La règle droite se trompe de ${nombre(C.ecartRelatif(d, vrai) * 100, 0)} %, la racine de ${nombre(C.ecartRelatif(r, vrai) * 100, 0)} %. ${choix === gagnant ? '🎉 Bien parié !' : 'Raté, mais tu as appris quelque chose !'}`;
+    info.innerHTML = `On mesure la corde de 2 m : <b>${fixe(vrai, 2)} s</b>. La règle droite se trompe de ${nombre(C.ecartRelatif(d, vrai) * 100, 0)} %, la racine de ${nombre(C.ecartRelatif(r, vrai) * 100, 0)} %.`;
     if (choix === gagnant) livre.reussir('pendule');
     livre.signaler('revele', { gagnant, choix });
+    return gagnant;
   }
   const commandes = el('div', { class: 'pendule-commandes' },
     el('label', { class: 'rangee' }, 'Longueur :', curseur, etiquetteL),
@@ -156,14 +166,20 @@ function serpent(app, livre) {
   function nouveau(g = etat.graine + 1) {
     etat.graine = g; etat.revele = false; d = C.duel(g);
     info.innerHTML = `Sur les 6 jours connus, la règle se trompe en moyenne de ${virgule(d.erreurConnusRegle, 1)} cm. Le serpent : de ${virgule(d.erreurConnusSerpent, 1)} cm (il passe pile par chaque point !).`;
-    zonePari.replaceChildren(pari('Qui prédira le mieux les jours 7 et 8 ?', [{ v: 'regle', t: '📏 La règle' }, { v: 'serpent', t: '🐍 Le serpent' }], reveler));
+    zonePari.replaceChildren(pari('Qui prédira le mieux les jours 7 et 8 ?', [{ v: 'regle', t: '📏 La règle' }, { v: 'serpent', t: '🐍 Le serpent' }], reveler,
+      { livre, id: `serpent-${g}`, reponse: () => (d.erreurRegle < d.erreurSerpent ? 'regle' : 'serpent'),
+        rappel: 'Le serpent passe pile par chaque point mesuré, même par les petites erreurs de mesure. La règle passe au milieu.',
+        pourquoi: [
+          { v: 'pile', t: 'Le serpent colle à tous les points : il est le plus juste', retour: 'Coller à tous les points, c\'est aussi coller aux erreurs de mesure : après le dernier point, le serpent part n\'importe où.' },
+          { v: 'tendance', t: 'La règle suit la tendance sans suivre les petites erreurs', juste: true },
+        ] }));
     dessiner();
   }
   function reveler(choix) {
     etat.revele = true;
     const gagnant = d.erreurRegle < d.erreurSerpent ? 'regle' : 'serpent';
     etat.score[gagnant]++; livre.garder('serpent', etat.score);
-    info.innerHTML = `Jours 7 et 8 : la règle se trompe en moyenne de <b>${virgule(d.erreurRegle, 1)} cm</b>, le serpent de <b>${virgule(d.erreurSerpent, 1)} cm</b>. ${choix === gagnant ? '🎉 Bien parié !' : 'Surprise !'}`;
+    info.innerHTML = `Jours 7 et 8 : la règle se trompe en moyenne de <b>${virgule(d.erreurRegle, 1)} cm</b>, le serpent de <b>${virgule(d.erreurSerpent, 1)} cm</b>.`;
     if (choix === gagnant && gagnant === 'regle') livre.reussir('serpent');
     dessiner(); livre.signaler('serpent', { gagnant });
   }
@@ -198,7 +214,7 @@ function scarabees(app, livre) {
   function toucher(g) {
     etat.choisi = g; dessiner();
     G.lire(`Génération ${g} : ${g <= etat.vus ? `on compte <b>${nombre(compte[g], 0)}</b> scarabées` : 'pas encore comptée'} ; la recette ×2 dit <b>${nombre(C.modeleDouble(g), 0)}</b> ; la recette « nourriture » dit ${nombre(C.modeleLimite(g), 0)}.`);
-    if (etat.vus >= N && etat.defi) juger(g);
+
   }
   function juger(g) {
     const bonne = C.premiereGrosseErreur(compte);
@@ -207,11 +223,28 @@ function scarabees(app, livre) {
     else info.innerHTML = `Génération ${g} : c'est bien plus que le double… mais ça commence avant. Regarde plus tôt.`;
     livre.signaler('defi', { g, bonne });
   }
-  const avancer = (k) => { etat.vus = Math.min(N, etat.vus + k); dessiner(); info.innerHTML = etat.vus >= N ? 'Toutes les générations sont comptées.' : `Comptées jusqu'à la génération ${etat.vus}.`; livre.signaler('avance', { vus: etat.vus }); };
-  app.corps.append(el('div', { class: 'rangee' }, el('button', { class: 'principal', onclick: () => avancer(1) }, '+1 génération'), el('button', { onclick: () => avancer(N) }, 'Jusqu\'au bout'),
-    el('button', { class: 'vert', onclick: () => { avancer(N); etat.defi = true; info.innerHTML = 'Défi : touche la <b>première</b> génération où la recette ×2 annonce plus du double de ce qu\'on compte.'; } }, '🎯 Défi')), G.boite, info);
+  const avancer = (k) => { etat.vus = Math.min(N, etat.vus + k); dessiner(); info.innerHTML = etat.vus >= N ? 'Toutes les générations sont comptées.' : `Comptées jusqu'à la génération ${etat.vus}.`; livre.signaler('avance', { vus: etat.vus }); if (etat.vus >= N) { boutons.forEach((b) => { b.disabled = true; }); } };
+  // Le défi : prédire AVANT de compter la suite (plus de « touche jusqu'à trouver »)
+  const bonne = C.premiereGrosseErreur(compte);
+  const prediction = hypothese({
+    livre, id: 'scarabees', memoire: false, rejouer: false,
+    question: '🎯 À partir de quelle génération la recette ×2 annoncera-t-elle <b>plus du double</b> de ce qu\'on compte ?',
+    rappel: ['Au début, chaque génération double : la recette ×2 marche très bien.', `La boîte n'a pas de place ni de nourriture pour des milliers de scarabées : environ ${nombre(Math.round(C.modeleLimite(N) / 100) * 100, 0)} au plus.`],
+    nombre: { min: etat.vus + 1, max: N, pas: 1, depart: Math.min(N, etat.vus + 6), unite: '' , format: (v) => `génération ${nombre(v, 0)}` },
+    tolerance: 1,
+    pourquoi: [
+      { v: 'nourriture', t: 'Quand la boîte est presque pleine, ils ne peuvent plus doubler', juste: true },
+      { v: 'jamais', t: 'Ça double toujours, la recette ne se trompera jamais', retour: 'Rien ne double pour toujours dans une boîte : la nourriture et la place finissent par manquer.' },
+    ],
+    reponse: bonne,
+    reveler: () => { avancer(N); etat.choisi = bonne; dessiner(); },
+    comparer: (pari, vrai, { defaut }) => `${defaut} À la génération ${vrai}, la recette ×2 dit ${nombre(C.modeleDouble(vrai), 0)} mais on en compte ${nombre(compte[vrai], 0)}. Avant, elle était très bonne !`,
+    apres: (b) => { if (b.proche) livre.reussir('scarabees'); livre.signaler('defi', { g: b.pari, bonne }); },
+  });
+  const boutons = [el('button', { class: 'principal', onclick: () => avancer(1) }, '+1 génération'), el('button', { onclick: () => avancer(N) }, 'Jusqu\'au bout')];
+  app.corps.append(prediction.el, el('div', { class: 'rangee' }, ...boutons), G.boite, info);
   dessiner();
-  app.scarabees = { avancer, toucher, compte, defi() { avancer(N); etat.defi = true; } };
+  app.scarabees = { avancer, toucher, compte, prediction, bonne };
 }
 
 // ====================================================================
@@ -237,12 +270,20 @@ function colline(app, livre) {
   const tCol = C.minutesMarche(C.ROUTES.colline.km, C.ROUTES.colline.montee), tTour = C.minutesMarche(C.ROUTES.tour.km, C.ROUTES.tour.montee);
   function reveler(choix) {
     etat.vue = 'terrain'; dessiner();
-    info.innerHTML = `Sur le terrain, il y a une colline ! Avec la recette des randonneurs : tout droit = ${nombre(C.ROUTES.colline.km * 12, 0)} min de marche + ${nombre(C.ROUTES.colline.montee / 10, 0)} min de montée = <b>${nombre(tCol, 0)} min</b>. Par le tour : <b>${nombre(tTour, 0)} min</b>. ${choix === 'tour' ? '🎉 Bien vu !' : 'La carte quadrillée nous a trompés !'}`;
+    info.innerHTML = `Sur le terrain, il y a une colline ! Avec la recette des randonneurs : tout droit = ${nombre(C.ROUTES.colline.km * 12, 0)} min de marche + ${nombre(C.ROUTES.colline.montee / 10, 0)} min de montée = <b>${nombre(tCol, 0)} min</b>. Par le tour : <b>${nombre(tTour, 0)} min</b>.`;
+    btnTerrain.disabled = false;
     if (choix === 'tour') livre.reussir('colline');
     livre.signaler('colline', { choix });
   }
-  app.corps.append(S, el('div', { class: 'rangee' }, el('button', { class: 'petit', onclick: () => { etat.vue = 'carte'; dessiner(); } }, '🗺️ La carte'), el('button', { class: 'petit', onclick: () => { etat.vue = 'terrain'; dessiner(); } }, '⛰️ Le terrain')),
-    pari('À pied, quel chemin est le plus rapide ?', [{ v: 'droit', t: 'Tout droit (le plus court)' }, { v: 'tour', t: 'Par le tour' }], reveler), info);
+  const btnTerrain = el('button', { class: 'petit', disabled: true, onclick: () => { etat.vue = 'terrain'; dessiner(); } }, '⛰️ Le terrain');
+  app.corps.append(S, el('div', { class: 'rangee' }, el('button', { class: 'petit', onclick: () => { etat.vue = 'carte'; dessiner(); } }, '🗺️ La carte'), btnTerrain),
+    pari('À pied, quel chemin est le plus rapide ?', [{ v: 'droit', t: 'Tout droit (le plus court)' }, { v: 'tour', t: 'Par le tour' }], reveler,
+      { livre, id: 'colline', reponse: 'tour',
+        rappel: 'La recette des randonneurs : 12 minutes par kilomètre, plus 1 minute pour chaque 10 m de montée. La carte quadrillée ne montre que les distances.',
+        pourquoi: [
+          { v: 'court', t: 'Le chemin le plus court est le plus rapide', retour: 'Sur une carte plate, oui. Mais la carte ne dit pas tout du terrain : les montées comptent aussi.' },
+          { v: 'cache', t: 'La carte ne montre peut-être pas tout (les montées)', juste: true },
+        ] }), info);
   dessiner();
   app.colline = { reveler };
 }

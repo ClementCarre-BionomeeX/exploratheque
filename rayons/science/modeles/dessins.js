@@ -5,6 +5,7 @@
 //   histoJetons(options) un histogramme qui se construit jeton par jeton (une mesure = un jeton)
 //   figure(id, legende)  une image de Commons avec son crédit
 //   virgule(x, d)        un nombre à la française
+import { hypothese } from '../../../commun/hypothese.js';
 import { el, nombre } from '../../../commun/outils.js';
 import { pasJoli, aideLecture, phraseLecture } from '../../graphiques/lecture.js';
 import CREDITS from './images/credits.js';
@@ -168,7 +169,20 @@ export function histoJetons({ min, max, pas, titreX, unite = '', format = (v) =>
 }
 
 /** Un petit choix « pari » : des gros boutons ; quand(valeur) est appelé une fois */
-export function pari(question, choix, quand) {
+/**
+ * Un pari avant de voir. Sans `hyp` : boutons verrouillés au premier clic (ancien comportement).
+ * Avec `hyp = { livre, id, reponse, pourquoi, rappel, comparer, expliquer, … }` : le composant « 🔬 Mon hypothèse »
+ * (commun/hypothese.js) — « parce que », verrou, puis `quand(choix)` montre le résultat (peut renvoyer une promesse),
+ * puis la comparaison sans juger.
+ */
+export function pari(question, choix, quand, hyp = null) {
+  if (hyp && hyp.livre) {
+    const h = hypothese({ memoire: false, rejouer: false, ...hyp, question, choix,
+      reveler: (v, x) => { const suite = h.el.nextElementSibling; if (suite && suite.scrollIntoView) suite.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return quand(v, x); } });
+    h.el.classList.add('boite-pari-sci');
+    h.el.hypothese = h;
+    return h.el;
+  }
   const boutons = choix.map((c) => el('button', { class: 'pari-sci', 'data-pari': c.v, onclick: () => { for (const b of boutons) { b.disabled = true; b.setAttribute('aria-pressed', String(b === boutons[choix.indexOf(c)])); } quand(c.v); } }, c.t));
   return el('div', { class: 'boite-pari-sci' }, el('div', { class: 'q-sci' }, '🤔 ', question), el('div', { class: 'rangee' }, ...boutons));
 }

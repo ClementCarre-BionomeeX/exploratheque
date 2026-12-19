@@ -6,6 +6,7 @@ import { el, nombre, pourcent, fractionHTML } from '../../../commun/outils.js';
 import { appli, graphe, s, fixe, virgule, pari } from '../modeles/dessins.js';
 import { F, V, src } from '../modeles/faits.js';
 import * as C from '../modeles/calculs.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
 const INTUITION = mot('intuition', 'Ce que ton cerveau devine tout de suite, sans calculer. C\'est très utile pour aller vite… mais ça se trompe parfois.');
@@ -73,12 +74,24 @@ function course(app, objets, h, { ralenti = 3, quand } = {}) {
 function lourd(app, livre) {
   app.vider(); app.titre('Lourd ou léger : qui touche le sol en premier ?');
   const info = el('div', { class: 'q-sci' });
+  let fini = null;
+  const relancer = el('button', { disabled: true, onclick: () => c.lancer() }, '↻ Relancer');
   const c = course(app, ['fer', 'bois'], H_CHUTE, { quand: (d) => {
+    if (fini) { fini(); fini = null; }
+    relancer.disabled = false;
     info.innerHTML = `Écart : <b>${fixe(Math.abs(d[1] - d[0]), 2)} s</b> seulement, alors que la boule de fer est ${nombre(C.OBJETS.fer.masse / C.OBJETS.bois.masse, 0)} fois plus lourde ! Sans air, l'écart serait exactement zéro.`;
     livre.signaler('course', { d });
   } });
-  const boite = pari('Deux boules de même taille, une en fer (lourde), une en bois (légère), lâchées ensemble de 10 m :', [{ v: 'fer', t: 'Le fer arrive bien avant' }, { v: 'ensemble', t: 'Presque ensemble' }, { v: 'bois', t: 'Le bois arrive avant' }], (v) => { noterPari(livre, 'lourd', v === 'ensemble'); c.lancer(); });
-  app.corps.append(boite, c.S, el('div', { class: 'rangee' }, el('button', { onclick: () => c.lancer() }, '↻ Relancer')), c.resultat, info);
+  const boite = pari('Deux boules de même taille, une en fer (lourde), une en bois (légère), lâchées ensemble de 10 m :', [{ v: 'fer', t: 'Le fer arrive bien avant' }, { v: 'ensemble', t: 'Presque ensemble' }, { v: 'bois', t: 'Le bois arrive avant' }],
+    (v) => { noterPari(livre, 'lourd', v === 'ensemble'); return new Promise((ok) => { fini = ok; c.lancer(); }); },
+    { livre, id: 'lourd', reponse: 'ensemble',
+      rappel: `La boule de fer est ${nombre(C.OBJETS.fer.masse / C.OBJETS.bois.masse, 0)} fois plus lourde. Les deux ont la même taille, donc l'air les freine pareil.`,
+      pourquoi: [
+        { v: 'lourd', t: 'Plus c\'est lourd, plus ça tombe vite', retour: 'C\'est ce que pensait Aristote… et c\'est ce que la course dément : 10 fois plus lourd, et presque le même temps.' },
+        { v: 'pareil', t: 'Sans l\'air, tout tombe à la même vitesse', juste: true },
+        { v: 'air', t: 'L\'air freine un peu plus le bois, plus léger', retour: 'Bien vu : c\'est pour ça que le bois arrive un tout petit peu après, quelques centièmes de seconde.' },
+      ] });
+  app.corps.append(boite, c.S, el('div', { class: 'rangee' }, relancer), c.resultat, info);
   app.lourd = c;
 }
 
@@ -97,7 +110,11 @@ function galilee(app, livre) {
     raisons.innerHTML = (k >= 1 ? `<div class="carte-appli">${r1}</div>` : '') + (k >= 2 ? `<div class="carte-appli">${r2}</div><div class="carte-appli fin">🤯 Moins vite <b>et</b> plus vite que ${grande} en même temps : impossible ! L'idée de départ (« plus lourd = plus rapide ») est donc fausse. Toutes tombent à la même vitesse (si l'air ne les gêne pas).</div>` : '');
     if (k >= 2) livre.signaler('contradiction', {});
   };
-  const boite = pari(`Si « plus lourd = plus rapide », que fait la paire attachée ?`, [{ v: 'moins', t: `Moins vite que ${grande}` }, { v: 'plus', t: `Plus vite que ${grande}` }], (v) => { noterPari(livre, 'galilee', true); montrer(1); setTimeout(() => montrer(2), 600); });
+  const boite = pari(`Si « plus lourd = plus rapide », que fait la paire attachée ?`, [{ v: 'moins', t: `Moins vite que ${grande}` }, { v: 'plus', t: `Plus vite que ${grande}` }],
+    (v) => { noterPari(livre, 'galilee', true); montrer(1); return new Promise((ok) => setTimeout(() => { montrer(2); ok(); }, 600)); },
+    { livre, id: 'galilee', reponse: (v) => v,
+      pourquoi: [{ v: 'freine', t: 'La petite pierre, plus lente, freine la grande' }, { v: 'lourde', t: 'Attachées, elles font une pierre plus lourde' }],
+      comparer: (v) => `Ton hypothèse : <b>${v === 'moins' ? 'moins vite' : 'plus vite'}</b>. Elle se défend très bien… et l'autre réponse aussi ! Deux raisonnements justes qui donnent deux réponses opposées : c'est l'idée de départ, « plus lourd = plus rapide », qui est fausse. C'est le raisonnement de Galilée.` });
   app.corps.append(S, boite, raisons);
   app.galilee = { montrer };
 }
@@ -116,12 +133,24 @@ function feuille(app, livre) {
   function etape() {
     const e = essais[k];
     const c = course(app, e.objets, H_TABLE, { ralenti: 4, quand: (d) => {
+      if (c.quandFinPari) c.quandFinPari();
       info.innerHTML = `${C.OBJETS[e.objets[0]].nom} : ${fixe(d[0], 2)} s ; ${C.OBJETS[e.objets[1]].nom} : ${fixe(d[1], 2)} s. ${k < essais.length - 1 ? '' : 'Sur le livre, la feuille ne touche plus l\'air : le livre lui ouvre le chemin !'}`;
       livre.signaler('feuille', { k });
       if (k < essais.length - 1) zone.append(el('button', { class: 'principal', onclick: () => { k++; etape(); } }, 'Expérience suivante ▶'));
       else { noterPari(livre, 'feuille', bons === essais.length); livre.signaler('feuille-fin', { bons }); }
     } });
-    zone.replaceChildren(pari(e.q, e.choix, (v) => { if (v === e.bon) bons++; c.lancer(); }), c.S, c.resultat);
+    let fini = null;
+    const quandFin = () => { if (fini) { fini(); fini = null; } };
+    zone.replaceChildren(pari(e.q, e.choix, (v) => { if (v === e.bon) bons++; return new Promise((ok) => { fini = ok; c.lancer(); }); },
+      { livre, id: `feuille-${e.id}`, reponse: e.bon,
+        rappel: k === 0 ? 'L\'air freine ce qui tombe, surtout les objets larges et légers.' : null,
+        pourquoi: [
+          { v: 'poids', t: 'Le livre est plus lourd', retour: k === 0 ? 'Le poids n\'est pas la raison : c\'est l\'air qui freine la feuille. Regarde la suite : la même feuille, froissée…' : 'Le poids n\'a pas changé… et pourtant le résultat, si : c\'est l\'air qui compte.' },
+          { v: 'air', t: 'L\'air freine la feuille, large et légère', juste: e.id === 'plate' },
+          { v: 'forme', t: 'Froissée, elle a moins d\'air à pousser', juste: e.id === 'boulette' },
+          { v: 'abri', t: 'Le livre pousse l\'air devant elle', juste: e.id === 'dessus' },
+        ] }), c.S, c.resultat);
+    c.quandFinPari = quandFin;
     info.textContent = '';
   }
   app.corps.append(zone, info);
@@ -150,7 +179,14 @@ function ficelle(app, livre) {
   }
   const boutons = RONDS.map((r) => el('button', { class: 'petit', onclick: () => { etat.rond = r.id; dessiner(); livre.signaler('rond', { id: r.id }); } }, r.nom));
   app.corps.append(pari(`On serre une ficelle autour de la Terre (environ ${nombre(V.terreKm, 0)} km de tour). Puis on veut l'écarter de 10 cm du sol, partout. Combien de ficelle faut-il ajouter ?`,
-    [{ v: 'cm', t: 'Moins d\'un mètre' }, { v: 'km', t: 'Des kilomètres' }, { v: 'mille', t: 'Des milliers de kilomètres' }], (v) => { noterPari(livre, 'ficelle', v === 'cm'); etat.revele = true; dessiner(); livre.signaler('ficelle', { v }); }),
+    [{ v: 'cm', t: 'Moins d\'un mètre' }, { v: 'km', t: 'Des kilomètres' }, { v: 'mille', t: 'Des milliers de kilomètres' }], (v) => { noterPari(livre, 'ficelle', v === 'cm'); etat.revele = true; dessiner(); livre.signaler('ficelle', { v }); },
+    { livre, id: 'ficelle', reponse: 'cm',
+      rappel: 'Le tour d\'un rond = 2 × π × son rayon, à peu près 6,28 × le rayon.',
+      pourquoi: [
+        { v: 'enorme', t: 'La Terre est énorme : il faut beaucoup de ficelle', retour: 'C\'est l\'intuition de presque tout le monde ! Mais la taille de la Terre ne compte pas : seul l\'écart de 10 cm compte.' },
+        { v: 'calcul', t: 'Le rayon grandit de 10 cm, donc le tour de 6,28 × 10 cm', juste: true },
+      ],
+      expliquer: () => `6,28 × 10 cm = <b>62,8 cm</b>, quelle que soit la taille du rond.` }),
   S, el('div', { class: 'rangee' }, 'Essaie aussi avec :', ...boutons), info);
   dessiner();
   app.ficelle = { choisir(id) { etat.rond = id; etat.revele = true; dessiner(); } };
@@ -190,7 +226,16 @@ function dores(app, livre) {
     dessiner(); info.innerHTML = textes[etat.etape];
     if (etat.etape === 3) { suivant.disabled = true; livre.signaler('compte', R); }
   }
-  const boite = pari('Un scarabée fait biper le détecteur. Quelle est la chance qu\'il soit vraiment doré ?', [{ v: 90, t: 'Environ 9 sur 10' }, { v: 50, t: 'Environ 1 sur 2' }, { v: 8, t: 'Moins de 1 sur 10' }], (v) => { noterPari(livre, 'dores', v === 8); info.innerHTML = `${textes[etat.etape]}<br>Pari noté ! Maintenant, comptons : touche « Étape suivante ».`; });
+  suivant.disabled = true; // on compte APRÈS avoir parié
+  const boite = pari('Un scarabée fait biper le détecteur. Quelle est la chance qu\'il soit vraiment doré ?', [{ v: 90, t: 'Environ 9 sur 10' }, { v: 50, t: 'Environ 1 sur 2' }, { v: 8, t: 'Moins de 1 sur 10' }],
+    (v) => { noterPari(livre, 'dores', v === 8); suivant.disabled = false; info.innerHTML = `${textes[etat.etape]}<br>Pari verrouillé ! Maintenant, comptons : touche « Étape suivante ».`; },
+    { livre, id: 'dores', reponse: 8,
+      rappel: '1 scarabée sur 100 est doré. Le détecteur bipe pour 9 dorés sur 10… et, par erreur, pour 1 normal sur 10.',
+      pourquoi: [
+        { v: 'fiable', t: 'Le détecteur a raison 9 fois sur 10', retour: 'C\'est le piège : il a raison 9 fois sur 10 pour les dorés, mais les normaux sont 99 fois plus nombreux… et 1 sur 10 bipe aussi.' },
+        { v: 'rares', t: 'Les dorés sont si rares que la plupart des bips viennent des normaux', juste: true },
+      ],
+      comparer: (v, vrai, { defaut }) => `${defaut} Le compte avec les jetons (« Étape suivante ») va montrer pourquoi : environ ${R.bipsDores} dorés sur ${R.bips} bips.` });
   app.corps.append(boite, S, info, el('div', { class: 'rangee' }, suivant));
   dessiner(); info.innerHTML = textes[0];
   app.dores = { avancer, R };
@@ -200,15 +245,22 @@ function doresDefi(app, livre) {
   const R = C.detecteur(1000, 50, 9, 1);
   const champs = { bips: el('input', { type: 'number', min: 0, max: 1000, 'aria-label': 'nombre de bips en tout' }), dores: el('input', { type: 'number', min: 0, max: 1000, 'aria-label': 'nombre de dorés parmi les bips' }) };
   const info = el('div', { class: 'q-sci' });
+  // Une seule réponse (on calcule d'abord, on vérifie ensuite), puis le calcul complet est montré
+  let bouton;
   function verifier() {
     const b = +champs.bips.value, d = +champs.dores.value;
-    if (b === R.bips && d === R.bipsDores) { info.innerHTML = `🎉 Exact ! ${d} dorés sur ${b} bips : ${fractionHTML(d, b)} ≈ ${pourcent(R.chance, 0)}. Plus de dorés dans la prairie… et le bip devient plus fiable.`; livre.reussir('dores'); }
-    else if (d === R.bipsDores) info.innerHTML = `Les dorés qui bipent, c'est juste (${d}). Pour le total, n'oublie pas les normaux qui bipent par erreur : combien de normaux, et 1 sur 10 d'entre eux…`;
-    else info.innerHTML = `Pas encore. Commence par compter les dorés : 1 sur 50, sur 1 000 scarabées. Puis 9 sur 10 d'entre eux bipent.`;
-    livre.signaler('defi', { ok: b === R.bips && d === R.bipsDores });
+    if (!champs.bips.value || !champs.dores.value) { info.textContent = 'Écris tes deux nombres avant de vérifier.'; return; }
+    for (const x of [champs.bips, champs.dores, bouton]) x.disabled = true;
+    const ok = b === R.bips && d === R.bipsDores;
+    const calcul = `Le calcul : 1 000 ÷ 50 = <b>${R.dores}</b> dorés, dont 9 sur 10 bipent : <b>${R.bipsDores}</b>. Les ${1000 - R.dores} normaux : 1 sur 10 bipe, ça fait <b>${R.bipsNormaux}</b>. En tout <b>${R.bips}</b> bips, dont ${R.bipsDores} dorés : ${fractionHTML(R.bipsDores, R.bips)} ≈ ${pourcent(R.chance, 0)}.`;
+    info.innerHTML = ok ? `🎉 Exact ! ${calcul} Plus de dorés dans la prairie… et le bip devient plus fiable.`
+      : `Ton compte : ${b} bips dont ${d} dorés. ${d === R.bipsDores ? 'Les dorés qui bipent, c\'est juste. ' : ''}${b !== R.bips ? 'Le total des bips ' + (b < R.bips ? 'oubliait sans doute les normaux qui bipent par erreur. ' : 'était trop grand. ') : ''}${calcul}`;
+    if (ok) livre.reussir('dores');
+    noterHypothese(livre, { id: 'dores-defi', question: 'Compter les bips et les dorés (1 sur 50)', pari: `${b} bips, ${d} dorés`, reponse: `${R.bips} bips, ${R.bipsDores} dorés`, proche: ok });
+    livre.signaler('defi', { ok });
   }
   app.corps.append(el('div', { class: 'carte-appli' }, el('p', {}, 'Une autre prairie : ', el('b', {}, '1 scarabée sur 50'), ' est doré. Le même détecteur (bipe pour 9 dorés sur 10, et par erreur pour 1 normal sur 10). On teste 1 000 scarabées.'),
-    el('label', { class: 'rangee' }, 'Combien de bips en tout ?', champs.bips), el('label', { class: 'rangee' }, 'Combien de dorés parmi eux ?', champs.dores), el('button', { class: 'vert', onclick: verifier }, 'Vérifier')), info);
+    el('label', { class: 'rangee' }, 'Combien de bips en tout ?', champs.bips), el('label', { class: 'rangee' }, 'Combien de dorés parmi eux ?', champs.dores), (bouton = el('button', { class: 'vert', onclick: verifier }, '🔒 Vérifier mon calcul'))), info);
   app.defi = { verifier, champs, R };
 }
 
@@ -243,8 +295,16 @@ function champions(app, livre) {
     if (choix) noterPari(livre, 'champions', choix === 'moins');
     livre.signaler('manche2', { ok });
   }
-  app.corps.append(pari('Les 5 meilleurs de la manche 1 rejouent. À la manche 2, en moyenne, ils feront…', [{ v: 'mieux', t: 'Mieux' }, { v: 'pareil', t: 'Pareil' }, { v: 'moins', t: 'Moins bien' }], reveler),
-    G.boite, info, el('div', { class: 'rangee' }, el('button', { onclick: () => { nouveau(etat.graine + 1); reveler(); } }, '🎲 Un autre tournoi')));
+  const autre = el('button', { disabled: true, onclick: () => { nouveau(etat.graine + 1); reveler(); } }, '🎲 Un autre tournoi');
+  app.corps.append(pari('Les 5 meilleurs de la manche 1 rejouent. À la manche 2, en moyenne, ils feront…', [{ v: 'mieux', t: 'Mieux' }, { v: 'pareil', t: 'Pareil' }, { v: 'moins', t: 'Moins bien' }], (v) => { reveler(v); autre.disabled = false; },
+    { livre, id: 'champions', reponse: 'moins',
+      rappel: 'Score = adresse du joueur + deux dés (la chance).',
+      pourquoi: [
+        { v: 'forts', t: 'Ce sont les meilleurs : ils resteront les meilleurs', retour: 'Ils restent bons (leur adresse ne change pas)… mais une partie de leur score venait de la chance, et la chance ne se répète pas.' },
+        { v: 'chance', t: 'Ils ont aussi eu de la chance aux dés, et elle ne se répète pas', juste: true },
+        { v: 'fatigue', t: 'Ils seront fatigués' },
+      ] }),
+    G.boite, info, el('div', { class: 'rangee' }, autre));
   nouveau(9);
   app.champions = { reveler, nouveau };
 }

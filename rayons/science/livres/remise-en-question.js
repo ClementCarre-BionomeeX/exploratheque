@@ -5,6 +5,7 @@
 import { el, nombre, melanger, hasardGraine } from '../../../commun/outils.js';
 import { poserAxe, titreAxe, aideLecture, phraseLecture } from '../../graphiques/lecture.js';
 import { v, n, an, src, photoHTML, appliSimple, svg, trier, frise, question } from '../histoire/histoire.js';
+import { hypothese, noterHypothese, historique } from '../../../commun/hypothese.js';
 
 const mot = (m, d) => `<span class="mot" data-def="${d.replace(/"/g, '&quot;')}">${m}</span>`;
 
@@ -215,20 +216,20 @@ function sceneEnquete(app, livre, h) {
     return c;
   });
   app.corps.append(indices);
-  const dejaPari = (etat(livre)[h.id] || {}).pari;
-  question(app.corps, {
-    intitule: `🎲 <b>Ton pari</b> : qu'est-ce qui est vrai, d'après toi ?`,
-    options: h.paris.map((p) => ({ ...p })),
-    quand: (o) => {
+  const deja = etat(livre)[h.id] || {};
+  // Le pari : UNE réponse verrouillée, et l'indice sur lequel on s'appuie (règle « hypothèse d'abord », 19/12)
+  app.pari = question(app.corps, {
+    intitule: `🎲 <b>Ton pari</b> : qu'est-ce qui est vrai, d'après toi ? Choisis, dis sur quel indice tu t'appuies, puis verrouille.`,
+    options: h.paris.map((p) => ({ id: p.id, t: p.t })),
+    raisons: [...h.indices.map(([titre], i) => ({ id: `i${i}`, t: `l'indice ${i + 1} : ${titre}` })), { id: 'intuition', t: 'mon intuition' }],
+    deja: deja.pari ? { id: deja.pari, raison: deja.appui } : null,
+    quand: (o, r) => {
       noter(livre, h.id, 'pari', o.id);
-      app.info(`Pari noté : « ${o.t} ». Tu sauras à la page suivante si tu avais raison… et si les savants avaient raison !`);
+      if (r) noter(livre, h.id, 'appui', r.id);
+      app.info(`Pari verrouillé : « ${o.t} ». Tu sauras à la page suivante ce qui s'est passé… et si les savants de l'époque avaient vu juste !`);
       livre.signaler('pari', o.id);
     },
   });
-  if (dejaPari) {
-    const b = app.corps.querySelector(`.hi-option[data-option="${dejaPari}"]`);
-    if (b) b.classList.add('choisie');
-  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -237,24 +238,30 @@ function sceneEnquete(app, livre, h) {
 function sceneResultat(app, livre, h) {
   app.vider();
   app.titre(`${h.icone} ${h.titre} : ce qui s'est passé`);
-  const pari = (etat(livre)[h.id] || {}).pari;
+  const e = etat(livre)[h.id] || {};
+  const pari = e.pari;
   const bon = h.paris.find((p) => p.id === h.vrai);
   const tonPari = h.paris.find((p) => p.id === pari);
-  app.corps.append(el('div', { class: `hi-verdict ${pari ? (pari === h.vrai ? 'juste' : 'fausse') : ''}`, html:
-    pari ? (pari === h.vrai ? `🎉 Ton pari « ${tonPari.t} » était le bon. Mais à l'époque, beaucoup de savants pariaient autrement !`
-      : `Ton pari : « ${tonPari.t} ». C'est ce que pensaient beaucoup de savants de l'époque ! La réponse : « ${bon.t} ». Se tromper avec de bons indices, ce n'est pas bête : c'est comme ça que la science avance.`)
-      : `Tu n'as pas encore parié (page précédente). La réponse : « ${bon.t} ».` }));
+  const appui = e.appui === 'intuition' ? 'ton intuition' : e.appui ? `l'indice ${Number(e.appui.slice(1)) + 1} (« ${h.indices[Number(e.appui.slice(1))][0]} »)` : '';
+  app.corps.append(el('div', { class: `hi-verdict ${pari ? (pari === h.vrai ? 'juste' : 'surprise') : ''}`, html:
+    pari ? (pari === h.vrai ? `👍 Ton pari « ${tonPari.t} » tient${appui ? `, et tu t'appuyais sur ${appui}` : ''}. Mais à l'époque, beaucoup de savants pariaient autrement, avec les mêmes indices !`
+      : `🤔 Ton pari : « ${tonPari.t} »${appui ? `, en t'appuyant sur ${appui}` : ''}. C'est ce que pensaient beaucoup de savants de l'époque ! Ce qui s'est passé : « ${bon.t} ». Se tromper avec de bons indices, ce n'est pas bête : c'est comme ça que la science avance. Regarde ci-dessous ce qui a fait changer d'avis.`)
+      : `Tu n'as pas encore parié : reviens à la page précédente pour faire ton hypothèse avant de lire la suite. Ce qui s'est passé : « ${bon.t} ».` }));
+  if (pari && !historique(livre).some((x) => x.id === `enquete-${h.id}`)) {
+    noterHypothese(livre, { id: `enquete-${h.id}`, question: h.question, pari: tonPari.t, raison: appui, reponse: bon.t, proche: pari === h.vrai });
+  }
   const atelier = el('div', { class: 'hi-atelier' });
   app.corps.append(atelier);
   app.experience = EXPERIENCES[h.id](atelier, livre, h);
   const raisonsBoite = el('div', { class: 'hi-raisons' });
   app.corps.append(raisonsBoite);
-  question(raisonsBoite, {
-    intitule: '🤔 <b>Qu\'est-ce qui a fait changer d\'avis ?</b> (touche ce qui te semble le plus important)',
-    options: RAISONS.map((r) => ({ id: r.id, t: r.t, juste: h.justes.includes(r.id), pourquoi: `${h.justes.includes(r.id) ? '✓' : '✗'} ${h.raisons[r.id]}` })),
-    quand: (o) => {
-      if (o.juste) { noter(livre, h.id, 'raison', o.id); livre.reussir(h.id); livre.signaler('raison', o.id); }
-    },
+  // Une seule réponse : on la verrouille, puis on explique (la bonne raison est montrée si ce n'était pas elle)
+  app.raison = question(raisonsBoite, {
+    intitule: '🤔 <b>Qu\'est-ce qui a fait changer d\'avis ?</b> Fais l\'expérience au-dessus, puis choisis ce qui te semble le plus important (une seule réponse).',
+    options: RAISONS.map((r) => ({ id: r.id, t: r.t, juste: h.justes.includes(r.id), pourquoi: h.raisons[r.id] })),
+    deja: e.raison ? { id: e.raison } : null,
+    livre, idHyp: `raison-${h.id}`,
+    quand: (o) => { noter(livre, h.id, 'raison', o.id); livre.reussir(h.id); livre.signaler('raison', o.id); },
   });
   app.corps.append(frise(h.frise, { titre: '📅 Les dates de cette histoire' }));
 }
@@ -347,7 +354,8 @@ const EXPERIENCES = {
       el('div', { class: 'rangee' }, el('button', { onclick: avancer, 'data-role': 'epoque' }, '⏩ Faire passer une époque'),
         el('button', { onclick: () => { for (let i = 0; i < 6; i++) avancer(); } }, '⏩ ×6')));
     question(zone, {
-      intitule: 'Que remarques-tu sur les rayures ?',
+      livre, idHyp: 'rayures',
+      intitule: 'Que remarques-tu sur les rayures ? (une seule réponse : fais d\'abord passer quelques époques)',
       options: [
         { id: 'miroir', t: 'Elles sont pareilles des deux côtés, comme dans un miroir', juste: true, pourquoi: `Oui ! C'est ce qu'on a mesuré au fond des vrais océans. ${src('symetrie')} Ça s'explique seulement si le fond s'écarte des deux côtés de la dorsale… et emporte les continents.` },
         { id: 'hasard', t: 'Elles sont au hasard', juste: false, pourquoi: 'Regarde encore : chaque rayure de gauche a une jumelle à droite, à la même distance de la dorsale.' },
@@ -373,6 +381,7 @@ const EXPERIENCES = {
     const tableau = el('div', { class: 'hi-astres' });
     const fiche = el('div', { class: 'hi-fiche' });
     const faits = new Set();
+    const repondus = new Map();
     let courant = null;
     const coche = (x) => (x ? '✓' : '✗');
     for (const o of OBJETS) {
@@ -390,9 +399,16 @@ const EXPERIENCES = {
         const o = courant, juste = o.rep === id;
         const b = tableau.querySelector(`[data-astre="${o.id}"]`);
         b.classList.remove('choisie'); b.classList.add(juste ? 'juste' : 'fausse');
-        fiche.innerHTML = juste ? `✓ ${o.t} : ${id === 'planete' ? 'planète' : id === 'naine' ? 'planète naine (règles ① et ② seulement)' : `ni planète ni planète naine (${o.note})`}. ${src(o.s)}`
-          : `✗ Regarde ses règles : ① ${coche(o.soleil)} ② ${coche(o.rond)} ③ ${coche(o.nettoye)}. ${o.rep === 'planete' ? 'Les trois règles : c\'est une planète.' : o.rep === 'naine' ? 'Règles ① et ② mais pas ③ : planète naine.' : o.note}.`;
-        if (juste) { faits.add(o.id); if (faits.size === OBJETS.length) livre.signaler('astres'); }
+        b.disabled = true; // une seule réponse par astre
+        fiche.innerHTML = juste ? `👍 ${o.t} : ${id === 'planete' ? 'planète' : id === 'naine' ? 'planète naine (règles ① et ② seulement)' : `ni planète ni planète naine (${o.note})`}. ${src(o.s)}`
+          : `🤔 Surprise. Relis ses règles : ① ${coche(o.soleil)} ② ${coche(o.rond)} ③ ${coche(o.nettoye)}. ${o.rep === 'planete' ? 'Les trois règles : c\'est une planète.' : o.rep === 'naine' ? 'Règles ① et ② mais pas ③ : planète naine.' : o.note}.`;
+        repondus.set(o.id, juste);
+        if (juste) faits.add(o.id);
+        if (repondus.size === OBJETS.length) {
+          fiche.innerHTML += `<br>${faits.size} astre${faits.size > 1 ? 's' : ''} sur ${OBJETS.length} rangés comme l'Union astronomique.`;
+          noterHypothese(livre, { id: 'astres', question: 'Ranger sept astres avec les trois règles', pari: `${faits.size} sur ${OBJETS.length} comme l'UAI`, reponse: `${OBJETS.length} sur ${OBJETS.length}`, proche: faits.size === OBJETS.length });
+          livre.signaler('astres');
+        }
         courant = null;
         verdicts.classList.add('cache');
       } }, t));
@@ -429,7 +445,7 @@ const EXPERIENCES = {
     };
     const deja = livre.lire('vote', null);
     if (deja) { graphe.classList.remove('cache'); dessinerVote(deja); }
-    return { auto() { for (const o of OBJETS) { if (faits.has(o.id)) continue; tableau.querySelector(`[data-astre="${o.id}"]`).click(); verdicts.querySelector(`[data-verdict="${o.rep}"]`).click(); } voter(livre.lire('vote', null) || 'pour'); } };
+    return { auto() { for (const o of OBJETS) { if (repondus.has(o.id)) continue; tableau.querySelector(`[data-astre="${o.id}"]`).click(); verdicts.querySelector(`[data-verdict="${o.rep}"]`).click(); } voter(livre.lire('vote', null) || 'pour'); } };
   },
 
   // ----- La balance de Lavoisier -----
@@ -477,24 +493,38 @@ const EXPERIENCES = {
     let etape = 0;
     const choix = el('div', { class: 'rangee' });
     const titre = el('div', { class: 'hi-consigne' });
+    let hyp = null;
     const montrer = () => {
       const e = ETAPES[etape];
-      titre.innerHTML = e.titre;
+      titre.innerHTML = '';
       e.dessin(); pencher(0);
-      message.innerHTML = `Ce que prédit la théorie du phlogistique : ${e.phlogistique}. Et toi ?`;
-      choix.replaceChildren(...[['lourd', '⬇️ plus lourd'], ['leger', '⬆️ plus léger'], ['pareil', '⚖️ pareil']].map(([id, t]) => el('button', { 'data-pese': id, onclick: () => peser(id) }, t)));
-    };
-    const peser = (id) => {
-      const e = ETAPES[etape];
-      pencher(e.penche);
-      message.innerHTML = `${id === e.vrai ? '✓ Bien vu.' : '✗ Ce n\'est pas ce que dit la balance.'} ${e.explication}`;
+      message.innerHTML = '';
+      hyp = hypothese({
+        livre, id: `balance-${etape}`, compact: true, memoire: false,
+        question: e.titre,
+        rappel: `Ce que prédit la théorie du phlogistique : ${e.phlogistique}.`,
+        choix: [{ v: 'lourd', t: '⬇️ plus lourd' }, { v: 'leger', t: '⬆️ plus léger' }, { v: 'pareil', t: '⚖️ pareil' }],
+        pourquoi: [
+          { v: 'phlo', t: 'Le phlogistique s\'en va en brûlant' },
+          { v: 'air', t: 'Le métal prend quelque chose à l\'air' },
+          { v: 'ferme', t: 'Rien n\'entre ni ne sort d\'un bocal fermé' },
+        ],
+        reponse: e.vrai,
+        reveler: () => pencher(e.penche),
+        comparer: (pari, vrai) => `${pari === vrai ? '👍 Ton hypothèse tient.' : '🤔 Surprise : la balance dit autre chose.'} ${e.explication}`,
+        apres: () => {
+          choix.replaceChildren();
+          if (etape < ETAPES.length - 1) choix.append(el('button', { class: 'principal', onclick: () => { etape++; montrer(); } }, 'Pesée suivante ▶'));
+          else { livre.signaler('balance'); choix.append(el('button', { onclick: () => { etape = 0; montrer(); } }, '↺ Recommencer les pesées')); }
+        },
+      });
+      titre.replaceChildren(hyp.el);
       choix.replaceChildren();
-      if (etape < ETAPES.length - 1) choix.append(el('button', { class: 'principal', onclick: () => { etape++; montrer(); } }, 'Pesée suivante ▶'));
-      else { livre.signaler('balance'); choix.append(el('button', { onclick: () => { etape = 0; montrer(); } }, '↺ Recommencer les pesées')); }
     };
-    zone.append(el('div', { class: 'hi-consigne', html: '⚖️ <b>La balance de Lavoisier.</b> Dessin : la balance penche du côté le plus lourd.' }), S, titre, choix, message);
+    const peser = (id) => hyp.parier(id);
+    zone.append(el('div', { class: 'hi-consigne', html: '⚖️ <b>La balance de Lavoisier.</b> Dessin : la balance penche du côté le plus lourd. Pour chaque pesée, fais ton hypothèse avant de regarder.' }), S, titre, choix, message);
     montrer();
-    return { auto() { etape = 0; montrer(); peser('lourd'); etape = 1; montrer(); peser('pareil'); } };
+    return { auto() { etape = 0; montrer(); hyp.montrer(); pencher(ETAPES[0].penche); etape = 1; montrer(); hyp.montrer(); pencher(ETAPES[1].penche); livre.signaler('balance'); } };
   },
 
   // ----- Les ballons de Pasteur -----
@@ -529,15 +559,31 @@ const EXPERIENCES = {
     for (const b of BALLONS) {
       lignes.append(el('div', { class: 'hi-ligne-ballon' }, el('b', {}, b.t), ' : ',
         ...[['trouble', '🌫️ trouble'], ['clair', '💧 clair']].map(([id, t]) => el('button', { class: 'petit', 'data-ballon': b.id, 'data-pari': id, onclick: (e) => {
+          if (fini) return;
           paris[b.id] = id;
           for (const x of e.currentTarget.parentElement.querySelectorAll('button')) x.classList.toggle('choisie', x === e.currentTarget);
+          majAttendre();
         } }, t))));
     }
+    // « parce que » : ce qui trouble le bouillon, d'après toi
+    const RAISONS_BALLONS = [['poussieres', 'Ce sont les poussières de l\'air qui apportent la vie'], ['air', 'L\'air seul suffit à faire naître la vie'], ['bouillon', 'Le bouillon fabrique la vie tout seul']];
+    let raisonBallons = null;
+    const puces = RAISONS_BALLONS.map(([id, t]) => el('button', { class: 'petit hi-raison-pari', 'data-raison': id, onclick: (e) => {
+      if (fini) return;
+      raisonBallons = raisonBallons === id ? null : id;
+      for (const x of puces) x.classList.toggle('choisie', x.dataset.raison === raisonBallons);
+    } }, t));
+    lignes.append(el('div', { class: 'hi-sous' }, '🧠 Parce que… ', el('small', {}, '(facultatif)')), el('div', { class: 'hi-raisons-pari' }, ...puces));
+    const majAttendre = () => { boutonAttendre.disabled = fini || Object.keys(paris).length < BALLONS.length; };
     const message = el('div', { class: 'hi-lecture' });
     let fini = false;
+    // « Montre-moi » : ce qui se passe, sans prévisions (rien n'est noté)
+    const montrerSansPari = () => { for (const b of BALLONS) paris[b.id] = 'x'; attendre(); for (const k of Object.keys(paris)) delete paris[k]; };
     const attendre = () => {
-      if (fini) return;
+      if (fini || Object.keys(paris).length < BALLONS.length) return;
       fini = true;
+      for (const x of lignes.querySelectorAll('button')) x.disabled = !x.classList.contains('choisie');
+      majAttendre();
       // les poussières tombent : elles entrent dans le col droit, restent collées dans le creux des cols de cygne
       const hasard = hasardGraine(3);
       for (let i = 0; i < 18; i++) {
@@ -553,14 +599,18 @@ const EXPERIENCES = {
       setTimeout(() => {
         for (const b of BALLONS) liquides[b.id].classList.toggle('trouble', b.trouble);
         const justes = BALLONS.filter((b) => paris[b.id] === (b.trouble ? 'trouble' : 'clair')).length;
-        message.innerHTML = BALLONS.map((b) => `${b.trouble ? '🌫️' : '💧'} <b>${b.t}</b> : ${b.trouble ? 'trouble' : 'clair'}, car ${b.pourquoi}.`).join('<br>')
-          + `<br>${Object.keys(paris).length ? `Tes paris : ${justes} bons sur 3.` : ''} ${src('colDeCygne')}`;
+        const montre = Object.keys(paris).length === 0;
+        message.innerHTML = BALLONS.map((b) => `${b.trouble ? '🌫️' : '💧'} <b>${b.t}</b> : ${b.trouble ? 'trouble' : 'clair'}${paris[b.id] ? ` (tu avais prévu : ${paris[b.id]})` : ''}, car ${b.pourquoi}.`).join('<br>')
+          + `<br>${montre ? '' : `Tes prévisions : ${justes} sur 3 confirmées. ${raisonBallons === 'poussieres' ? 'Ta raison, les poussières, est exactement l\'idée de Pasteur.' : raisonBallons ? 'Regarde le col de cygne : l\'air y passe, et pourtant le bouillon reste clair. Ce sont donc les poussières qui comptent, pas l\'air.' : ''}`} ${src('colDeCygne')}`;
+        if (!montre) noterHypothese(livre, { id: 'ballons', question: 'Les trois ballons de Pasteur : trouble ou clair ?', pari: BALLONS.map((b) => paris[b.id]).join(', '), reponse: BALLONS.map((b) => (b.trouble ? 'trouble' : 'clair')).join(', '), proche: justes === 3 });
         livre.signaler('ballons', justes);
       }, 1400);
     };
-    zone.append(S, lignes, el('div', { class: 'rangee' }, el('button', { class: 'principal', 'data-role': 'attendre', onclick: attendre }, '⏳ Laisser passer des jours'),
-      el('button', { onclick: () => { fini = false; poussieres.replaceChildren(); S.querySelector('[data-ballon="penche"]').classList.remove('penche'); for (const b of BALLONS) liquides[b.id].classList.remove('trouble'); message.innerHTML = ''; } }, '↺ Recommencer')), message);
-    return { auto() { for (const b of BALLONS) lignes.querySelector(`[data-ballon="${b.id}"][data-pari="${b.trouble ? 'trouble' : 'clair'}"]`).click(); attendre(); } };
+    const boutonAttendre = el('button', { class: 'principal', 'data-role': 'attendre', disabled: true, onclick: attendre }, '🔒 Je verrouille mes 3 prévisions et j\'attends');
+    zone.append(S, lignes, el('div', { class: 'rangee' }, boutonAttendre,
+      el('button', { onclick: () => { fini = false; for (const k of Object.keys(paris)) delete paris[k]; raisonBallons = null; for (const x of lignes.querySelectorAll('button')) { x.disabled = false; x.classList.remove('choisie'); } majAttendre(); poussieres.replaceChildren(); S.querySelector('[data-ballon="penche"]').classList.remove('penche'); for (const b of BALLONS) liquides[b.id].classList.remove('trouble'); message.innerHTML = ''; } }, '↺ Recommencer')), message);
+    // « Montre-moi » : on montre ce qui se passe, sans paris (rien n'est noté)
+    return { auto() { if (!fini) montrerSansPari(); } };
   },
 
   // ----- Neptune : retrouver où est la planète cachée à partir des écarts d'Uranus -----
@@ -635,8 +685,22 @@ const EXPERIENCES = {
         el('button', { onclick: () => { jours.value = JOURS_JETEE; dessiner(); } }, `🗑️ Comme les ${n('trente', 0)} premières`),
         el('button', { onclick: () => { jours.value = JOURS_OUBLI; dessiner(); } }, `🗓️ La ${n('jeudiLundi')}e, oubliée`)))),
     el('div', { class: 'hi-legende', html: `Boîte imaginaire : on sait seulement que la bactérie pousse plus lentement que les ${n('deuxJours')} jours habituels ${src('lente')}, et qu'elle est apparue dans la boîte restée de jeudi à lundi.` }));
+    // Hypothèse d'abord : combien de jours attendre ? Le curseur s'ouvre ensuite (expérience libre)
+    jours.disabled = true;
+    const h = hypothese({
+      livre, id: 'jours-ulcere', compact: true,
+      question: '🤔 Avant d\'essayer : au bout de combien de jours la bactérie se voit-elle dans la boîte ?',
+      rappel: `Le laboratoire jetait les boîtes au bout de ${n('deuxJours')} jours, comme pour les autres bactéries, et les ${n('trente', 0)} premières boîtes n'ont rien donné.`,
+      nombre: { min: 1, max: 6, pas: 1, depart: 2, unite: 'jours' },
+      tolerance: 0,
+      pourquoi: [{ v: 'habitude', t: 'Comme les autres bactéries : 2 jours' }, { v: 'lente', t: 'Elle pousse peut-être plus lentement', juste: true }],
+      reponse: JOURS_OUBLI,
+      reveler: () => { jours.disabled = false; jours.value = JOURS_OUBLI; dessiner(); },
+      comparer: (pari, vrai, { defaut }) => `${defaut} C'est la boîte oubliée de jeudi à lundi qui l'a montré : elle pousse plus lentement que les autres.`,
+    });
+    zone.insertBefore(h.el, zone.querySelector('.hi-petri-boite'));
     dessiner();
-    return { auto() { jours.value = JOURS_OUBLI; dessiner(); } };
+    return { auto() { if (h.etat === 'question') h.montrer(); jours.disabled = false; jours.value = JOURS_OUBLI; dessiner(); } };
   },
 };
 
@@ -684,34 +748,44 @@ export function modeleUranus() {
 function sceneFrise(app, livre) {
   app.vider();
   app.titre('📅 Le grand jeu de la frise');
-  app.corps.append(el('div', { class: 'hi-consigne', html: 'Touche les cartes <b>de la plus ancienne à la plus récente</b>. Chaque carte est le moment où une idée a changé.' }));
+  app.corps.append(el('div', { class: 'hi-consigne', html: 'Touche les cartes <b>de la plus ancienne à la plus récente</b> (touche une carte posée pour la retirer), puis vérifie ta frise en une fois. Chaque carte est le moment où une idée a changé.' }));
   const ordre = [...CARTES_FRISE].sort((a, b) => a.annee - b.annee);
   const posees = el('ol', { class: 'hi-frise-posee' });
   const tas = el('div', { class: 'hi-tas' });
-  let k = 0, erreurs = 0, montre = false; // « Montre-moi » donne la solution : ce n'est alors pas une réussite
-  for (const c of melanger(CARTES_FRISE)) {
+  const mien = [];
+  let verifie = false;
+  const btn = el('button', { class: 'principal', disabled: true, onclick: () => verifier() }, '🔒 Je vérifie ma frise');
+  const cartes = melanger(CARTES_FRISE).map((c) => {
     const h = HISTOIRES.find((x) => x.id === c.id);
-    tas.append(el('button', { class: 'hi-carte', 'data-frise': c.id, onclick: (e) => {
-      const b = e.currentTarget;
-      if (ordre[k].id === c.id) {
-        b.remove();
-        posees.append(el('li', {}, el('b', {}, String(c.annee)), ` ${h.icone} ${c.t}`));
-        k++;
-        if (k === ordre.length) {
-          app.info(montre ? 'Voici l\'ordre. À toi de le refaire sans aide : reviens sur cette page plus tard !' : erreurs === 0 ? '🏆 Parfait, sans une seule erreur !' : `🏆 Frise complète ! (${erreurs} essai${erreurs > 1 ? 's' : ''} raté${erreurs > 1 ? 's' : ''} en route)`, 'bon');
-          if (!montre) livre.reussir('frise');
-          livre.signaler('frise', erreurs);
-        } else app.info('✓ Oui ! Quelle est la suivante ?');
-      } else {
-        erreurs++;
-        b.classList.add('secoue');
-        setTimeout(() => b.classList.remove('secoue'), 400);
-        app.info('Pas encore : il y a une carte plus ancienne. Indice : relis les dates de chaque histoire.', 'attention');
-      }
-    } }, `${h.icone} ${c.t}`));
+    return el('button', { class: 'hi-carte', 'data-frise': c.id, onclick: () => {
+      if (verifie) return;
+      const k = mien.indexOf(c);
+      if (k >= 0) mien.splice(k, 1); else mien.push(c);
+      maj();
+    } }, `${h.icone} ${c.t}`);
+  });
+  const ligne = (c, extra = '', classe = '') => { const h = HISTOIRES.find((x) => x.id === c.id); return el('li', { class: classe, html: `${extra}${h.icone} ${c.t}` }); };
+  function maj() {
+    for (const b of cartes) { const k = mien.findIndex((c) => c.id === b.dataset.frise); b.classList.toggle('posee', k >= 0); b.dataset.rang = k >= 0 ? k + 1 : ''; b.disabled = verifie; }
+    if (!verifie) posees.replaceChildren(...mien.map((c) => ligne(c)));
+    btn.disabled = verifie || mien.length < ordre.length;
   }
-  app.corps.append(tas, posees);
-  app.auto = () => { montre = true; for (const c of ordre) { const b = tas.querySelector(`[data-frise="${c.id}"]`); if (b) b.click(); } };
+  function verifier(montre = false) {
+    verifie = true;
+    const bien = mien.filter((c, k) => c === ordre[k]).length;
+    posees.replaceChildren(...ordre.map((c, k) => ligne(c, `<b>${c.annee}</b> `, montre ? '' : mien[k] === c ? 'juste' : 'fausse')));
+    if (montre) app.info('Voici l\'ordre. À toi de le refaire sans aide : reviens sur cette page plus tard !');
+    else {
+      app.info(bien === ordre.length ? '🏆 Ta frise est exactement dans l\'ordre !' : `${bien} carte${bien > 1 ? 's' : ''} sur ${ordre.length} à la bonne place. Les dates, maintenant écrites, disent pourquoi chaque carte est à sa place : relis les enquêtes qui t'ont surpris.`, bien === ordre.length ? 'bon' : '');
+      noterHypothese(livre, { id: 'frise', question: 'Ranger les sept changements d\'avis dans le temps', pari: `${bien} sur ${ordre.length} à la bonne place`, reponse: `${ordre.length} sur ${ordre.length}`, proche: bien === ordre.length });
+      if (bien === ordre.length) livre.reussir('frise');
+    }
+    livre.signaler('frise', ordre.length - bien);
+    maj();
+  }
+  tas.append(...cartes);
+  app.corps.append(tas, el('div', { class: 'rangee' }, btn, el('button', { class: 'petit', onclick: () => sceneFrise(app, livre) }, '↺ Recommencer')), posees);
+  app.auto = () => { if (verifie) return; mien.splice(0, mien.length, ...ordre); verifier(true); };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -866,7 +940,7 @@ export default {
       chapitre: 'Comprendre', titre: 'Comment marche une enquête',
       texte: `<p>Chaque enquête se passe en deux pages :</p>
         <ol><li><b>Les indices.</b> Tu reçois ce que savaient les savants <i>à l'époque</i>, pas ce qu'on sait aujourd'hui. Essaie d'oublier ce que tu sais déjà !</li>
-        <li><b>Ton pari.</b> D'après ces indices, qu'est-ce qui est vrai ? Il n'y a pas de honte à se tromper : les meilleurs savants de l'époque se sont trompés aussi.</li>
+        <li><b>Ton pari.</b> D'après ces indices, qu'est-ce qui est vrai ? Dis sur quel indice tu t'appuies, puis verrouille : une seule réponse. Il n'y a pas de honte à se tromper : les meilleurs savants de l'époque se sont trompés aussi.</li>
         <li><b>Ce qui s'est passé.</b> Tu refais une petite expérience, un calcul ou un tri.</li>
         <li><b>Qu'est-ce qui a fait changer d'avis ?</b> Tu choisis dans la liste de l'appli.</li></ol>
         <p>Chaque fait est suivi de sa source, entre crochets : <a class="hi-source" href="#" onclick="return false">[Wikipédia…]</a>. Touche-la pour voir d'où vient l'information.</p>
@@ -878,7 +952,7 @@ export default {
     {
       chapitre: 'À retenir', titre: 'Le grand jeu de la frise',
       texte: `<p>Tu as fait les sept enquêtes (ou presque !). Elles se sont passées à des époques très différentes.</p>
-        <div class="encadre defi">Remets dans l'ordre, de la plus ancienne à la plus récente, les sept fois où les savants ont changé d'avis.</div>
+        <div class="encadre defi">Remets dans l'ordre, de la plus ancienne à la plus récente, les sept fois où les savants ont changé d'avis. Range toute ta frise, puis vérifie-la une seule fois.</div>
         <button class="montre" data-action="frise">Montre-moi l'ordre</button>
         <div class="encadre retiens cache" data-quand="frise">La science se corrige depuis des siècles… et elle continue aujourd'hui ! Certaines idées d'aujourd'hui seront peut-être corrigées demain.</div>`,
       entree(app, livre) { sceneFrise(app, livre); },

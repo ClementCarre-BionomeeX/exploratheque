@@ -5,6 +5,7 @@
 import { el, nombre, pourcent, hasardGraine } from '../../../commun/outils.js';
 import { poserAxe, titreAxe, aideLecture, phraseLecture } from '../../graphiques/lecture.js';
 import { v, n, an, src, appliSimple, svg, trier, question } from '../histoire/histoire.js';
+import { hypothese, noterHypothese } from '../../../commun/hypothese.js';
 
 const mot = (m, d) => `<span class="mot" data-def="${d.replace(/"/g, '&quot;')}">${m}</span>`;
 
@@ -90,18 +91,30 @@ function sceneLabos(app, livre) {
   const phrase = phraseLecture();
   const boutons = el('div', { class: 'rangee' },
     el('button', { 'data-role': 'petit', onclick: () => ajouter(LANCERS_PETIT) }, `🔁 Un autre labo refait (${LANCERS_PETIT} lancers)`),
-    el('button', { 'data-role': 'grand', onclick: () => ajouter(LANCERS_GRAND) }, `🏭 Un grand labo (${nombre(LANCERS_GRAND)} lancers)`));
+    el('button', { 'data-role': 'grand', disabled: true, title: 'Fais d\'abord ton estimation', onclick: () => ajouter(LANCERS_GRAND) }, `🏭 Un grand labo (${nombre(LANCERS_GRAND)} lancers)`));
+  // Hypothèse d'abord : si le dé est normal, combien de 6 sur 600 lancers ? Le grand labo répond.
+  const estimation = hypothese({
+    livre, id: 'grand-labo', compact: true,
+    question: `🤔 Avant le grand labo : si le dé est <b>normal</b>, combien de 6 devrait-il obtenir sur ${nombre(LANCERS_GRAND)} lancers ?`,
+    rappel: 'Un dé a six faces : un dé normal donne un 6 environ une fois sur six.',
+    nombre: { min: 0, max: LANCERS_GRAND, pas: 10, depart: 250, unite: 'six' },
+    tolerance: 20,
+    pourquoi: [{ v: 'sixieme', t: `Un sixième de ${nombre(LANCERS_GRAND)}`, juste: true }, { v: 'labo1', t: `Comme le labo 1 : ${SIX_DU_PREMIER} sur ${LANCERS_PETIT}, en plus grand` }],
+    reveler: () => { const l = ajouter(LANCERS_GRAND); boutons.querySelector('[data-role="grand"]').disabled = false; return l.six; },
+    comparer: (pari, vrai, { defaut }) => `${defaut} Un sixième de ${nombre(LANCERS_GRAND)}, c'est ${nombre(LANCERS_GRAND / 6)} : le grand labo tombe tout près. ${Math.abs(pari - SIX_DU_PREMIER / LANCERS_PETIT * LANCERS_GRAND) < 30 ? `Le labo 1, en grand, aurait donné ${nombre(SIX_DU_PREMIER / LANCERS_PETIT * LANCERS_GRAND)} : bien trop.` : ''}`,
+  });
   const verdict = el('div', { class: 'cache' });
   question(verdict, {
-    intitule: '⚖️ <b>À toi de juger :</b> ce dé est-il truqué ?',
+    livre, idHyp: 'de-truque',
+    intitule: '⚖️ <b>À toi de juger :</b> ce dé est-il truqué ? (une seule réponse)',
     options: [
       { id: 'truque', t: '😈 Oui, truqué', juste: false, pourquoi: 'Regarde les autres labos : leurs barres tournent autour du trait pointillé. Le labo 1 a sans doute eu de la chance.' },
-      { id: 'normal', t: '🎲 Non, il a l\'air normal', juste: true, pourquoi: 'Bien jugé ! Ce dé était ordinaire. Le labo 1 a eu un coup de chance : avec peu de lancers, ça arrive souvent. Refaire l\'expérience l\'a montré.' },
+      { id: 'normal', t: '🎲 Non, il a l\'air normal', juste: true, pourquoi: 'Ce dé était ordinaire. Le labo 1 a eu un coup de chance : avec peu de lancers, ça arrive souvent. Refaire l\'expérience l\'a montré.' },
       { id: 'savoir', t: '🤷 On ne peut pas savoir', juste: false, pourquoi: 'Avec un seul petit labo, c\'était vrai ! Mais avec le grand labo et tous les autres, on en sait beaucoup plus.' },
     ],
-    quand: (o) => { if (o.juste) { livre.reussir('de'); livre.signaler('verdict'); } },
+    quand: (o) => { if (o.juste) livre.reussir('de'); livre.signaler('verdict'); },
   });
-  app.corps.append(graphe, phrase, boutons, verdict);
+  app.corps.append(graphe, phrase, boutons, estimation.el, verdict);
   const MAX = 0.5;
   const dessiner = () => {
     graphe.replaceChildren();
@@ -127,9 +140,10 @@ function sceneLabos(app, livre) {
     if (labos.length >= 4) verdict.classList.remove('cache');
     if (lancers === LANCERS_GRAND) livre.signaler('grand');
     livre.signaler('replique', labos.length);
+    return labos[labos.length - 1];
   };
   dessiner();
-  app.auto = () => { for (let i = 0; i < 3; i++) ajouter(LANCERS_PETIT); ajouter(LANCERS_GRAND); };
+  app.auto = () => { for (let i = 0; i < 3; i++) ajouter(LANCERS_PETIT); if (estimation.etat === 'question') { estimation.montrer(); ajouter(LANCERS_GRAND); boutons.querySelector('[data-role="grand"]').disabled = false; } else ajouter(LANCERS_GRAND); };
 }
 
 function scenePrediction(app, livre) {
@@ -150,11 +164,20 @@ function scenePrediction(app, livre) {
   const message = el('div', { class: 'hi-lecture' });
   const etapes = el('div', { class: 'rangee cache' });
   let mesures = [];
+  const RAISONS_1919 = [
+    { id: 'ancien', t: 'La théorie de Newton marche depuis des siècles' },
+    { id: 'nouveau', t: 'La théorie d\'Einstein est plus récente et va plus loin' },
+    { id: 'mesure', t: 'Les mesures d\'une éclipse sont difficiles : ni l\'un ni l\'autre pile' },
+  ];
+  const deja = livre.lire('pari1919', null);
   question(app.corps, {
-    intitule: `🎲 <b>Ton pari</b> : Newton dit ${n('newton083')} seconde d'arc, Einstein dit ${n('deviation')}. Qui aura raison ?`,
+    intitule: `🎲 <b>Ton pari</b> : Newton dit ${n('newton083')} seconde d'arc, Einstein dit ${n('deviation')}. Qui aura raison ? Verrouille ton pari avant les mesures.`,
     options: [{ id: 'newton', t: 'Newton' }, { id: 'einstein', t: 'Einstein' }, { id: 'aucun', t: 'Aucun des deux' }],
-    quand: (o) => { livre.garder('pari1919', o.id); etapes.classList.remove('cache'); message.innerHTML = 'Pari noté. Maintenant, les mesures !'; },
+    raisons: RAISONS_1919,
+    deja: deja ? { id: deja, raison: livre.lire('raison1919', null) } : null,
+    quand: (o, r) => { livre.garder('pari1919', o.id); livre.garder('raison1919', r ? r.id : null); etapes.classList.remove('cache'); message.innerHTML = 'Pari verrouillé. Maintenant, les mesures !'; },
   });
+  if (deja) etapes.classList.remove('cache');
   const ETAPES = [
     { id: '1919', t: `📷 ${an('eclipse1919', 1)} : l'éclipse`, m: { a: v('deviation') + 0.12, y: 22, c: 'm1919', t: an('eclipse1919', 1) },
       dire: () => `En ${an('eclipse1919', 1)}, les photos les plus nettes donnent un peu plus que la prédiction d'Einstein ${src('auDessus')}. Mais un autre télescope a donné des images floues, mises de côté ${src('flou')} : ce n'était pas encore une certitude.` },
@@ -163,7 +186,7 @@ function scenePrediction(app, livre) {
     { id: 'radio', t: '📡 Avec des ondes radio', m: { a: v('deviation'), y: 126, c: 'mradio', t: 'radio' },
       dire: () => `Ce sont des mesures avec des ondes radio, à la fin des années ${an('radio1960')}, qui montrent de façon certaine la valeur d'Einstein ${src('radio1960')}.` },
   ];
-  let k = 0;
+  let k = 0, mesuresNotees = false;
   const suivante = () => {
     if (k >= ETAPES.length) return;
     const e = ETAPES[k++];
@@ -174,7 +197,10 @@ function scenePrediction(app, livre) {
     bouton.disabled = k >= ETAPES.length;
     if (k >= ETAPES.length) {
       const p = livre.lire('pari1919', null);
-      message.innerHTML += `<br>${p === 'einstein' ? '🎉 Ton pari était le bon.' : p ? 'Ton pari a raté… comme celui de beaucoup de physiciens de l\'époque !' : ''}`;
+      const r = RAISONS_1919.find((x) => x.id === livre.lire('raison1919', null));
+      const noms = { newton: 'Newton', einstein: 'Einstein', aucun: 'aucun des deux' };
+      message.innerHTML += `<br>${p === 'einstein' ? '👍 Ton pari tient : les mesures tombent sur la valeur d\'Einstein.' : p ? `🤔 Ton pari : ${noms[p]}. Les mesures, de plus en plus précises, tombent sur la valeur d'Einstein : c'est aussi ce qui a surpris beaucoup de physiciens de l'époque !` : ''}${r ? ` Ta raison : « ${r.t} ». ${r.id === 'ancien' ? 'Une théorie qui marche depuis longtemps peut quand même être dépassée : il suffit d\'une mesure qui aurait pu la confirmer et qui ne le fait pas.' : r.id === 'mesure' ? 'Bonne prudence : la première mesure ne suffisait pas, il a fallu la refaire.' : 'Plus récente ne veut pas dire plus juste : ce sont les mesures qui ont tranché.'}` : ''}`;
+      if (p && !mesuresNotees) { mesuresNotees = true; noterHypothese(livre, { id: 'eclipse', question: 'Éclipse de 1919 : Newton ou Einstein ?', pari: noms[p], raison: r ? r.t : '', reponse: 'Einstein', proche: p === 'einstein' }); }
       livre.signaler('mesures');
     }
   };
@@ -182,7 +208,7 @@ function scenePrediction(app, livre) {
   etapes.append(bouton);
   app.corps.append(S, etapes, message, el('div', { class: 'hi-legende' }, 'Points de couleur : les mesures. Leur position est dessinée d\'après les phrases des sources (« un peu au-dessus », « confirmé »), pas des valeurs exactes.'));
   dessiner();
-  app.auto = () => { if (!livre.lire('pari1919', null)) app.corps.querySelector('[data-option="einstein"]').click(); etapes.classList.remove('cache'); while (k < ETAPES.length) suivante(); };
+  app.auto = () => { etapes.classList.remove('cache'); while (k < ETAPES.length) suivante(); };
 }
 
 export const ARTICLE = [
@@ -196,24 +222,43 @@ export const ARTICLE = [
 function sceneRelecture(app, livre) {
   app.vider();
   app.titre('🧐 Tu es relecteur');
-  app.corps.append(el('div', { class: 'hi-consigne', html: `Un chercheur (imaginaire) envoie son article à une revue. Tu es l'un des ${mot('pairs', 'Un pair : quelqu\'un du même métier, qui s\'y connaît autant.')} qui le relisent. <b>Trouve les 3 problèmes</b> : touche les phrases qui posent problème.` }));
+  app.corps.append(el('div', { class: 'hi-consigne', html: `Un chercheur (imaginaire) envoie son article à une revue. Tu es l'un des ${mot('pairs', 'Un pair : quelqu\'un du même métier, qui s\'y connaît autant.')} qui le relisent. <b>Il y a 3 problèmes.</b> Marque les phrases qui posent problème (touche encore pour enlever une marque), puis rends ton avis : une seule fois, comme un vrai relecteur.` }));
   const feuille = el('div', { class: 'hi-article' });
-  const trouves = new Set();
+  const marquees = new Set();
+  let rendu = false;
   const message = el('div', { class: 'hi-lecture' });
   const nbFautes = ARTICLE.filter((x) => x.faute).length;
+  const rendre = el('button', { class: 'principal', disabled: true, onclick: () => avis() }, '🔒 Je rends mon avis');
   for (const p of ARTICLE) {
     feuille.append(el('button', { class: 'hi-phrase', 'data-phrase': p.id, onclick: (e) => {
-      const b = e.currentTarget;
-      if (p.faute) { b.classList.add('juste'); trouves.add(p.id); message.innerHTML = `✓ Bien vu : ${p.pourquoi}`; }
-      else { b.classList.add('rien'); message.innerHTML = 'Cette phrase-là ne pose pas de problème : elle dit juste ce qu\'on a fait ou ce qu\'on cherche.'; }
-      if (trouves.size === nbFautes) {
-        message.innerHTML += `<br>🎉 Les ${nbFautes} problèmes sont trouvés ! Ton avis de relecteur : « À refaire, avec beaucoup de plantes et un groupe sans engrais. »`;
-        livre.reussir('relecture'); livre.signaler('relu');
-      }
+      if (rendu) return;
+      if (marquees.has(p.id)) marquees.delete(p.id); else marquees.add(p.id);
+      e.currentTarget.classList.toggle('marquee', marquees.has(p.id));
+      rendre.disabled = marquees.size === 0;
+      rendre.textContent = `🔒 Je rends mon avis (${marquees.size} phrase${marquees.size > 1 ? 's' : ''} marquée${marquees.size > 1 ? 's' : ''})`;
     } }, el('span', { html: p.t })));
   }
-  app.corps.append(feuille, message);
-  app.auto = () => { for (const p of ARTICLE) if (p.faute && !trouves.has(p.id)) feuille.querySelector(`[data-phrase="${p.id}"]`).click(); };
+  function avis(montre = false) {
+    rendu = true; rendre.disabled = true;
+    let trouves = 0, fausses = 0;
+    const lignes = [];
+    for (const p of ARTICLE) {
+      const b = feuille.querySelector(`[data-phrase="${p.id}"]`);
+      b.disabled = true; b.classList.remove('marquee');
+      const m = montre ? p.faute : marquees.has(p.id);
+      if (p.faute && m) { trouves++; b.classList.add('juste'); lignes.push(`✓ ${p.pourquoi}`); }
+      else if (p.faute) { b.classList.add('ratee'); lignes.push(`💡 Problème non vu : ${p.pourquoi}`); }
+      else if (m) { fausses++; b.classList.add('rien'); }
+    }
+    message.innerHTML = `${montre ? 'Voici les 3 problèmes.' : `Tu as trouvé ${trouves} problème${trouves > 1 ? 's' : ''} sur ${nbFautes}${fausses ? `, et marqué ${fausses} phrase${fausses > 1 ? 's' : ''} qui ne pos${fausses > 1 ? 'ent' : 'e'} pas de problème (elle${fausses > 1 ? 's disent' : ' dit'} juste ce qu'on a fait ou ce qu'on cherche)` : ''}.`}<br>${lignes.join('<br>')}<br>L'avis du relecteur : « À refaire, avec beaucoup de plantes et un groupe sans engrais. »`;
+    if (!montre) {
+      noterHypothese(livre, { id: 'relecture', question: 'Trouver les 3 problèmes de l\'article', pari: `${trouves} trouvés, ${fausses} fausse${fausses > 1 ? 's' : ''} alerte${fausses > 1 ? 's' : ''}`, reponse: `${nbFautes} problèmes`, proche: trouves === nbFautes && fausses === 0 });
+      if (trouves === nbFautes && fausses === 0) livre.reussir('relecture');
+    }
+    livre.signaler('relu');
+  }
+  app.corps.append(feuille, el('div', { class: 'rangee' }, rendre, el('button', { class: 'petit', onclick: () => sceneRelecture(app, livre) }, '↺ Relire un autre exemplaire')), message);
+  app.auto = () => { if (!rendu) avis(true); };
 }
 
 export const PAS_ENCORE = [
@@ -248,40 +293,60 @@ function scenePasEncore(app, livre) {
   app.titre('🤔 « Je ne sais pas encore »');
   app.corps.append(el('div', { class: 'hi-consigne', html: 'Pour chaque question, choisis la réponse la plus <b>honnête</b>.' }));
   const bons = new Set();
-  PAS_ENCORE.forEach((x, i) => question(app.corps, {
+  const repondues = new Set();
+  const boites = PAS_ENCORE.map((x, i) => question(app.corps, {
+    livre, idHyp: `pas-encore-${i}`,
     intitule: `<b>${i + 1}.</b> ${x.q}`, options: x.options,
-    quand: (o) => { if (o.juste) bons.add(i); if (bons.size === PAS_ENCORE.length) { app.info('🎉 Trois réponses honnêtes !', 'bon'); livre.reussir('pas-encore'); livre.signaler('honnete'); } },
+    quand: (o) => {
+      repondues.add(i);
+      if (o.juste) bons.add(i);
+      if (repondues.size === PAS_ENCORE.length) {
+        app.info(bons.size === PAS_ENCORE.length ? '🎉 Trois réponses honnêtes !' : `${bons.size} réponse${bons.size > 1 ? 's' : ''} honnête${bons.size > 1 ? 's' : ''} sur ${PAS_ENCORE.length}. Relis les explications : la réponse honnête dit ce qu'on sait <b>et</b> ce qu'on ne sait pas encore.`, bons.size === PAS_ENCORE.length ? 'bon' : '');
+        if (bons.size === PAS_ENCORE.length) livre.reussir('pas-encore');
+        livre.signaler('honnete');
+      }
+    },
   }));
-  app.auto = () => { app.corps.querySelectorAll('.hi-question').forEach((q) => q.querySelector('[data-option="honnete"]').click()); };
+  app.auto = () => { boites.forEach((q) => q.repondre('honnete')); };
 }
 
 function sceneConfiance(app, livre) {
   app.vider();
   app.titre('🎚️ Sûr à combien ?');
-  app.corps.append(el('div', { class: 'hi-consigne', html: 'Pour chaque phrase, règle le curseur : à quel point peut-on en être sûr ? Puis touche « Valider ». (Nos zones sont des <b>estimations</b>, pas des mesures : on accepte une large marge.)' }));
+  app.corps.append(el('div', { class: 'hi-consigne', html: 'Pour chaque phrase, règle le curseur : à quel point peut-on en être sûr ? Puis touche « Valider » : une seule estimation par phrase, réfléchis avant. (Nos zones sont des <b>estimations</b>, pas des mesures : on accepte une large marge.)' }));
   const atteintes = new Set();
+  const valides = new Set();
   for (const c of CONFIANCE) {
     const sortie = el('b', {}, '50 %');
     const r = el('input', { type: 'range', min: 0, max: 100, step: 5, value: 50, 'aria-label': c.t });
     const retour = el('div', { class: 'hi-pourquoi' });
     const zone = el('div', { class: 'hi-zone cache', style: { left: `${c.zone[0]}%`, width: `${c.zone[1] - c.zone[0]}%` } });
     r.addEventListener('input', () => { sortie.textContent = `${r.value} %`; });
+    let valide = false;
     const valider = () => {
+      if (valide) return;
+      valide = true; r.disabled = true; bouton.disabled = true; // une seule estimation par phrase
       const x = Number(r.value), dedans = x >= c.zone[0] && x <= c.zone[1];
       zone.classList.remove('cache');
-      retour.innerHTML = `${dedans ? '✓ Bien réglé.' : `Nous, on dirait plutôt entre ${c.zone[0]} et ${c.zone[1]} % (la zone verte).`} ${c.pourquoi}`;
+      retour.innerHTML = `${dedans ? `👍 Ton estimation (${x} %) tombe dans notre zone.` : `Ton estimation : ${x} %. Nous, on dirait plutôt entre ${c.zone[0]} et ${c.zone[1]} % (la zone verte) : ${x < c.zone[0] ? 'on peut en être plus sûr que ça' : 'on peut en être moins sûr que ça'}.`} ${c.pourquoi}`;
+      noterHypothese(livre, { id: `confiance-${c.id}`, question: `Sûr à combien ? ${c.t}`, pari: `${x} %`, reponse: `${c.zone[0]} à ${c.zone[1]} %`, proche: dedans });
       if (dedans) atteintes.add(c.id);
-      if (atteintes.size >= CONFIANCE_REUSSITE) { livre.reussir('confiance'); livre.signaler('confiance'); }
+      valides.add(c.id);
+      if (atteintes.size >= CONFIANCE_REUSSITE) livre.reussir('confiance');
+      if (valides.size === CONFIANCE.length || atteintes.size >= CONFIANCE_REUSSITE) livre.signaler('confiance');
     };
+    const bouton = el('button', { class: 'petit', 'data-role': 'valider', onclick: valider }, '🔒 Valider');
     app.corps.append(el('div', { class: 'hi-confiance', 'data-confiance': c.id },
       el('div', {}, c.t),
       el('div', { class: 'hi-curseur' }, el('span', {}, 'pas sûr'), el('div', { class: 'hi-piste' }, zone, r), el('span', {}, 'sûr'), sortie,
-        el('button', { class: 'petit', 'data-role': 'valider', onclick: valider }, 'Valider')), retour));
+        bouton), retour));
   }
   app.auto = () => {
     for (const c of CONFIANCE) {
       const b = app.corps.querySelector(`[data-confiance="${c.id}"]`);
-      const r = b.querySelector('input'); r.value = Math.round((c.zone[0] + c.zone[1]) / 2 / 5) * 5; r.dispatchEvent(new Event('input'));
+      const r = b.querySelector('input');
+      if (r.disabled) continue;
+      r.value = Math.round((c.zone[0] + c.zone[1]) / 2 / 5) * 5; r.dispatchEvent(new Event('input'));
       b.querySelector('[data-role="valider"]').click();
     }
   };
@@ -348,7 +413,7 @@ export default {
     {
       chapitre: 'Comprendre', titre: 'Refais l\'expérience !',
       texte: `<p>Un seul résultat, même bien mesuré, peut être un <b>coup de chance</b>. C'est pour ça que les savants demandent toujours : « est-ce que d'autres ont retrouvé la même chose ? ». Ça s'appelle la ${mot('réplication', 'Refaire une expérience, souvent dans un autre laboratoire, pour voir si on retrouve le même résultat.')}.</p>
-        <p>Essaie avec le dé de l'appli : ajoute des laboratoires, puis un grand.</p>
+        <p>Essaie avec le dé de l'appli : ajoute des laboratoires. Avant le grand labo, estime ce qu'il devrait trouver si le dé est normal.</p>
         <button class="montre" data-action="auto">Montre-moi</button>
         <div class="cache" data-quand="grand"><p>Avec peu de lancers, les résultats sautent beaucoup ; avec beaucoup de lancers, on s'approche de un sur six. C'est la même idée que dans <a href="livre.html?l=probabilites/somme-deux-des">La somme de deux dés</a> : un lancer est imprévisible, beaucoup de lancers sont prévisibles.</p></div>
         <p><b>Une vraie histoire.</b> En ${an('fusion1989')}, deux chimistes annoncent qu'ils produisent de l'énergie nucléaire sur une table, sans chaleur énorme : la « fusion froide » ${src('fusion1989')}. Partout dans le monde, des laboratoires essaient de refaire l'expérience… et échouent ${src('fusionRatee')}. À la fin de l'année, presque plus personne n'y croit ${src('fusionFin')}.</p>
@@ -369,7 +434,7 @@ export default {
     {
       chapitre: 'Comprendre', titre: 'Les relecteurs',
       texte: `<p>Avant qu'un savant publie sa découverte dans une revue scientifique, d'autres savants du même domaine la relisent et la critiquent : c'est l'<b>évaluation par les pairs</b> ${src('pairs')}. Souvent, l'auteur ne sait même pas qui l'a relu ${src('pairsAnonyme')}. Ça existe depuis longtemps : on en trouve une trace dès ${an('oldenburg1665')} ${src('oldenburg1665')}.</p>
-        <p>Les relecteurs posent des questions comme : « avez-vous essayé assez de fois ? », « avez-vous comparé ? », « votre conclusion n'est-elle pas trop grande ? ». À toi de jouer : relis l'article de l'appli.</p>
+        <p>Les relecteurs posent des questions comme : « avez-vous essayé assez de fois ? », « avez-vous comparé ? », « votre conclusion n'est-elle pas trop grande ? ». À toi de jouer : relis l'article de l'appli, marque les problèmes, puis rends ton avis.</p>
         <button class="montre" data-action="auto">Montre-moi les problèmes</button>
         <div class="encadre attention cache" data-quand="relu">Les relecteurs ne refont pas l'expérience : ils ne peuvent pas tout voir. C'est pour ça qu'on a <b>aussi</b> besoin de la réplication (page 2).</div>`,
       entree(app, livre) { sceneRelecture(app, livre); },
@@ -387,7 +452,7 @@ export default {
       chapitre: 'Comprendre', titre: 'Sûr à combien ?',
       texte: `<p>Entre « je suis sûr » et « je n'en sais rien », il y a toute une échelle. Les savants parlent de ${mot('degré de confiance', 'À quel point on est sûr de quelque chose : un peu, beaucoup, presque complètement.')}.</p>
         <p>On n'est jamais sûr à 100 % de tout, mais on peut être <b>presque</b> sûr que la Terre est ronde, et seulement un peu sûr de la météo de demain.</p>
-        <div class="encadre defi">Règle les curseurs de l'appli. Défi : au moins ${CONFIANCE_REUSSITE} réglages sur ${CONFIANCE.length} dans la zone verte.</div>
+        <div class="encadre defi">Règle chaque curseur, puis valide : une seule estimation par phrase. Défi : au moins ${CONFIANCE_REUSSITE} estimations sur ${CONFIANCE.length} dans la zone verte.</div>
         <button class="montre" data-action="auto">Montre-moi</button>
         <div class="encadre retiens cache" data-quand="confiance">Plus il y a de preuves différentes qui vont dans le même sens, plus on peut être sûr. Mais on garde toujours une petite porte ouverte : de nouvelles preuves peuvent tout changer (c'est arrivé souvent !).</div>`,
       entree(app, livre) { sceneConfiance(app, livre); },

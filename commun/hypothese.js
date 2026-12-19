@@ -39,8 +39,10 @@
 //     reveler: async (pari, { raison, restaure }) => { … },   // (facultatif) le livre MONTRE le résultat ;
 //                                             // peut renvoyer la réponse (si elle sort d'une simulation)
 //     comparer: (pari, reponse, { raison, proche }) => 'html…', // (facultatif) remplace la comparaison par défaut
+//     motResultat: 'Ce qui se passe',        // (facultatif) choix : comment annoncer la réponse dans la comparaison
 //     tolerance: 2,                           // nombre : « proche » si l'écart est d'au plus ce facteur (défaut 2 ;
 //                                             //   en 'lin' : différence maximale, défaut 10 % de l'étendue)
+//     pret: () => true | 'message',           // (facultatif) avant le verrou : true, ou ce qu'il manque (« lance d'abord… »)
 //     apres: (bilan) => { … },                // (facultatif) après la comparaison : { pari, raison, reponse, proche }
 //     rejouer: 'Une autre manche',            // (facultatif) texte du bouton qui relance une manche (défaut « ↺ Refaire »)
 //     memoire: true,                          // (défaut) en revenant sur la page, la dernière manche est remontrée
@@ -119,7 +121,7 @@ function facteurLisible(r) {
  * options : { echelle: 'log'|'lin', tolerance, unite, format }
  * renvoie { html, proche, rapport, difference }
  */
-export function ecartNombre(pari, vrai, { echelle = 'log', tolerance, unite = '', format = joliNombre } = {}) {
+export function ecartNombre(pari, vrai, { echelle = 'log', tolerance, unite = '', format = joliNombre, formatEcart = format } = {}) {
   const u = unite ? ` ${unite}` : '';
   const dit = `Ton hypothèse : <b>${avecUnite(format(pari), unite)}</b>. Le résultat : <b>${avecUnite(format(vrai), unite)}</b>.`;
   if (echelle === 'lin' || vrai === 0 || pari === 0 || Math.sign(pari) !== Math.sign(vrai)) {
@@ -127,8 +129,8 @@ export function ecartNombre(pari, vrai, { echelle = 'log', tolerance, unite = ''
     const tol = tolerance ?? Math.max(Math.abs(vrai) * 0.1, 1e-9);
     const proche = Math.abs(d) <= tol;
     const mot = d === 0 ? 'Pile la bonne valeur !'
-      : proche ? `Tu étais proche : seulement ${format(Math.abs(d))}${u} d'écart.`
-        : `Il y a ${format(Math.abs(d))}${u} d'écart : le résultat est ${d < 0 ? 'plus grand' : 'plus petit'} que ce que tu pensais.`;
+      : proche ? `Tu étais proche : seulement ${formatEcart(Math.abs(d))}${u} d'écart.`
+        : `Il y a ${formatEcart(Math.abs(d))}${u} d'écart : le résultat est ${d < 0 ? 'plus grand' : 'plus petit'} que ce que tu pensais.`;
     return { html: `${dit} ${mot}`, proche, difference: d, rapport: vrai ? pari / vrai : null };
   }
   const r = pari / vrai;
@@ -145,10 +147,10 @@ export function ecartNombre(pari, vrai, { echelle = 'log', tolerance, unite = ''
 }
 
 /** Comparaison par défaut pour des choix */
-function ecartChoix(pari, vrai, choix) {
+function ecartChoix(pari, vrai, choix, mot = 'Ce qui se passe') {
   const t = (v) => { const c = choix.find((x) => x.v === v); return c ? c.t : String(v); };
   if (pari === vrai) return { html: `Ton hypothèse : <b>${echapper(t(pari))}</b>. C'est bien ce qui se passe !`, proche: true };
-  return { html: `Ton hypothèse : <b>${echapper(t(pari))}</b>. Ce qui se passe : <b>${echapper(t(vrai))}</b>. Une surprise : c'est comme ça qu'on apprend quelque chose de nouveau.`, proche: false };
+  return { html: `Ton hypothèse : <b>${echapper(t(pari))}</b>. ${mot} : <b>${echapper(t(vrai))}</b>. Une surprise : c'est comme ça qu'on apprend quelque chose de nouveau.`, proche: false };
 }
 
 function texteRaison(o, raison) {
@@ -265,6 +267,7 @@ export function hypothese(options) {
 
   function saisieRaison(verrou) {
     if (!o.pourquoi && !o.pourquoiLibre) return null;
+    if (verrou) return null; // une fois verrouillée, la raison choisie est rappelée dans la ligne « 🔒 »
     const puces = (o.pourquoi || []).map((r) => el('button', {
       type: 'button', class: `hyp-raison${raison && raison.v === r.v ? ' choisie' : ''}`, 'aria-pressed': String(!!(raison && raison.v === r.v)), disabled: verrou,
       onclick: () => { raison = raison && raison.v === r.v ? null : { v: r.v }; dessiner(); },
@@ -283,6 +286,7 @@ export function hypothese(options) {
   async function verrouiller(restaure = null) {
     if (h.etat !== 'question') return;
     if (choisi === null) return;
+    if (o.pret && !restaure) { const m = o.pret(); if (m !== true) { livre.dire(m, 'attention'); return; } }
     h.etat = 'verrouille';
     enCours.set(cle, { choisi, raison });
     dessiner();
@@ -294,10 +298,10 @@ export function hypothese(options) {
     let bilan;
     if (o.nombre) {
       const n = { echelle: 'lin', ...o.nombre };
-      const e = ecartNombre(choisi, reponse, { echelle: n.echelle, tolerance: o.tolerance, unite: n.unite, format: fmt });
+      const e = ecartNombre(choisi, reponse, { echelle: n.echelle, tolerance: o.tolerance, unite: n.unite, format: fmt, formatEcart: n.formatEcart || (n.format ? joliNombre : fmt) });
       bilan = { pari: choisi, raison, reponse, proche: e.proche, html: e.html };
     } else {
-      const e = ecartChoix(choisi, reponse, o.choix);
+      const e = ecartChoix(choisi, reponse, o.choix, o.motResultat);
       bilan = { pari: choisi, raison, reponse, proche: e.proche, html: e.html };
     }
     if (o.expliquer) bilan.html += ` ${o.expliquer(reponse)}`;

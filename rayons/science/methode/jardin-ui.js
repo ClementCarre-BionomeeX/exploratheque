@@ -232,6 +232,8 @@ export function monterJardin(zone, livre) {
   };
   app.montrerSoleil = (v) => { app.couleurSoleil = v; app.regler({}, { garderResultat: true }); };
   /** Le juge de la conclusion : reponse = 'oui' | 'rien' | 'savoir' */
+  /** Le bouton « Refaire 100 fois » attend une prédiction (défi du tricheur) */
+  app.bloquerCent = (oui) => { btnCent.disabled = !!oui; btnCent.title = oui ? 'Fais d\'abord ta prédiction (à gauche)' : ''; };
   app.conclure = (reponse) => {
     const res = app.resultat;
     if (!res) return { ok: false, texte: 'Lance d\'abord ton expérience !' };
@@ -251,6 +253,7 @@ export function monterJardin(zone, livre) {
     return { ok: false, texte: `Pas si vite : l'écart (${cm(res.ecart)}) reste dans le tremblement du hasard (±${cm(tremblement(app.r.n))}). Le hasard seul peut faire ça.` };
   };
   app.reglerTout = (r, { choixMoi = [], couleurSoleil = false } = {}) => {
+    app.bloquerCent(false);
     app.choixMoi = choixMoi; app.couleurSoleil = couleurSoleil;
     app.resultat = null; app.ecarts = null;
     app.regler({ ...REGLAGES_HONNETES, engrais: 'superpousse', ...r });

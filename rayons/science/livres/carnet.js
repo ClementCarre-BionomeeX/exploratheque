@@ -2,6 +2,7 @@
 // Gros livre : « Mon carnet d'expériences » — un carnet guidé pour de vraies expériences à la maison.
 import { monterCarnet } from '../methode/carnet-ui.js';
 import { IDEES, PIEGES, moyenneLigne } from '../methode/carnet-modele.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 
 // Les mesures d'exemple du « Montre-moi » des résultats (inventées), et leurs moyennes citées dans le texte
 export const EXEMPLE = [{ valeur: 'pointu', essais: ['420', '510', '465'] }, { valeur: 'planeur', essais: ['530', '600', '560'] }, { valeur: 'ailes larges', essais: ['300', '380', '350'] }];
@@ -72,25 +73,23 @@ export default {
       <p>Et un secret de scientifique : fais <b>plusieurs essais</b> (le carnet en prévoit 3). Un lancer peut être raté par hasard ; la moyenne de 3, beaucoup moins. Si tu dois choisir quels objets reçoivent quoi, <b>tire au sort</b> (voir <a href="livre.html?l=science/bonne-experience">Une expérience honnête</a>).</p>`),
     {
       titre: 'Repère l\'erreur',
-      texte: (livre) => {
-        const fait = livre.lire('pieges', {});
-        return `<p>Voici trois expériences ratées. À chaque fois, trouve <b>ce qui ne va pas</b>.</p>
+      texte: () => `<p>Voici trois expériences ratées. À chaque fois, trouve <b>ce qui ne va pas</b>. Une seule réponse par expérience : demande-toi d'abord ce qui pourrait expliquer le résultat, à part ce qu'on teste.</p>
         <div class="encadre defi">À toi : trouve l'erreur des trois expériences.</div>
-        ${PIEGES.map((p, i) => `<div class="cn-piege"><p><b>${i + 1}.</b> ${p.texte}</p><div class="cn-piege-choix">${p.choix.map(([k, t]) => `<button data-action="piege" data-i="${i}" data-k="${k}" class="${fait[i] === k ? 'actif' : ''}">${t}</button>`).join('')}</div>${fait[i] === p.bon ? `<p class="mt-fait">✔ ${p.explication}</p>` : ''}</div>`).join('')}`;
-      },
-      entree(app) { if (!app.exp()) app.creer('avion'); },
-      actions: {
-        piege(app, livre, d) {
-          const i = Number(d.i), p = PIEGES[i];
-          const fait = { ...livre.lire('pieges', {}), [i]: d.k };
-          livre.garder('pieges', fait);
-          livre.majTexte();
-          if (d.k === p.bon) {
-            const tous = PIEGES.every((q, j) => fait[j] === q.bon);
-            if (tous) { livre.reussir('pieges'); livre.dire('Les trois erreurs trouvées ! Tu sais maintenant relire un protocole comme un vrai scientifique.', 'bon'); }
-            else livre.dire('Bien vu ! Passe à la suivante.', 'bon');
-          } else livre.dire('Ce n\'est pas l\'erreur principale. Demande-toi : qu\'est-ce qui pourrait expliquer le résultat, à part ce qu\'on teste ?', 'attention');
-        },
+        ${PIEGES.map((p, i) => `<div class="cn-piege"><p><b>${i + 1}.</b> ${p.texte}</p><div data-hypothese="piege-${i}"></div></div>`).join('')}`,
+      entree(app, livre) {
+        if (!app.exp()) app.creer('avion');
+        const bons = {};
+        PIEGES.forEach((p, i) => placerHypothese(livre, {
+          id: `piege-${i}`, compact: true, question: '',
+          choix: p.choix.map(([k, t]) => ({ v: k, t })),
+          reponse: p.bon,
+          comparer: (v) => `${v === p.bon ? '👍 Bien vu :' : '🤔 Ce n\'était pas l\'erreur principale :'} ${p.explication}`,
+          expliquer: () => p.explication,
+          apres: (b) => {
+            bons[i] = b.proche;
+            if (PIEGES.every((q, j) => bons[j])) { livre.reussir('pieges'); livre.dire('Les trois erreurs trouvées ! Tu sais maintenant relire un protocole comme un vrai scientifique.', 'bon'); }
+          },
+        }));
       },
     },
     etape('resultats', 'Les résultats', `

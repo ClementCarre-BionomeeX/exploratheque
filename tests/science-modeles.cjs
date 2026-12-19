@@ -44,15 +44,18 @@ async function gestes(p, id) {
     await p.evaluate(() => localStorage.clear());
     await aller(2);
     await p.click('.texte button[data-action=preparer]');
-    await p.click('.boite-pari-sci button[data-pari=racine]');
+    await p.click('.boite-pari-sci .hyp-carte[data-v=racine]'); await p.click('.boite-pari-sci .hyp-verrou');
+    await p.waitForSelector('.boite-pari-sci .hyp-comparaison');
     if (!(await p.evaluate(() => 'pendule' in window.livre.reussites()))) e.push('pendule : parier sur la racine devrait gagner');
     await aller(4);
-    await p.click('.boite-pari-sci button[data-pari=regle]');
+    await p.click('.boite-pari-sci .hyp-carte[data-v=regle]'); await p.click('.boite-pari-sci .hyp-verrou');
+    await p.waitForSelector('.boite-pari-sci .hyp-comparaison');
     if (!(await p.$('.point-vrai'))) e.push('serpent : les jours 7 et 8 ne sont pas montrés');
     await aller(5);
-    await p.click('.appli button:has-text("Défi")');
     const g = await p.evaluate(() => { const C = window.livre.app.scarabees.compte; return C.findIndex((c, k) => 2 * 2 ** k > 2 * c); });
-    await p.click(`.zone-gen[data-g="${g}"]`, { force: true });
+    await p.fill('[data-hypothese-id=scarabees] .hyp-champ', String(g)); await p.press('[data-hypothese-id=scarabees] .hyp-champ', 'Enter');
+    await p.click('[data-hypothese-id=scarabees] .hyp-verrou');
+    await p.waitForSelector('[data-hypothese-id=scarabees] .hyp-comparaison');
     if (!(await p.evaluate(() => 'scarabees' in window.livre.reussites()))) e.push('scarabées : le défi n\'est pas réussi');
     await aller(10);
     await p.click('.texte button[data-action=tirer]');
@@ -69,6 +72,9 @@ async function gestes(p, id) {
   if (id === 'intuitions') {
     await p.evaluate(() => localStorage.clear());
     await aller(5);
+    if (!(await p.locator('.appli button:has-text("Étape suivante")').isDisabled())) e.push('scarabées dorés : on compte avant d\'avoir parié');
+    await p.click('.boite-pari-sci .hyp-carte[data-v="8"]'); await p.click('.boite-pari-sci .hyp-raison >> nth=1'); await p.click('.boite-pari-sci .hyp-verrou');
+    await p.waitForSelector('.boite-pari-sci .hyp-comparaison');
     for (let k = 0; k < 3; k++) await p.click('.appli button:has-text("Étape suivante")');
     if (!/108/.test(await p.textContent('.corps-sci > .q-sci'))) e.push('scarabées dorés : 108 bips attendus');
     await aller(6);
@@ -77,7 +83,8 @@ async function gestes(p, id) {
     await p.click('.appli button:has-text("Vérifier")');
     if (!(await p.evaluate(() => 'dores' in window.livre.reussites()))) e.push('défi des scarabées dorés : 116 et 18 refusés');
     await aller(4);
-    await p.click('.boite-pari-sci button[data-pari=cm]');
+    await p.click('.boite-pari-sci .hyp-carte[data-v=cm]'); await p.click('.boite-pari-sci .hyp-verrou');
+    await p.waitForSelector('.boite-pari-sci .hyp-comparaison');
     if (!/62,8 cm/.test(await p.textContent('.corps-sci > .q-sci'))) e.push('ficelle : 62,8 cm attendu');
     await aller(0);
     if (!(await p.textContent('.liste-paris')).includes('✔️')) e.push('tableau des paris : le pari de la ficelle n\'apparaît pas');
