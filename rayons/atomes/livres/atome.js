@@ -90,7 +90,7 @@ export default {
       texte: `<p><b>Pari</b> : un cheveu fait combien d'atomes de large ?</p>
         <p class="rangee"><button class="montre" data-action="cheveu" data-n="mille">mille</button> <button class="montre" data-action="cheveu" data-n="million">un million</button> <button class="montre" data-action="cheveu" data-n="milliard">un milliard</button></p>
         <div data-quand="cheveu" class="cache"><p>Un cheveu fait environ <b>un million</b> d'atomes de carbone de large ${src('cheveuAtomes')} !</p></div>
-        <p>On peut le calculer : on <b>divise</b> la longueur par la taille d'un atome (100 picomètres). Sur un grain de sable de 1 mm, on aligne ${nombre(NB)} atomes : <b>dix millions</b>.</p>
+        <p>On peut le calculer : on <b>divise</b> la largeur par la taille d'un atome (100 picomètres). Un cheveu d'environ 0,1 mm : 0,1 mm ÷ 100 picomètres = <b>un million</b> d'atomes. Un grain de sable de 1 mm est 10 fois plus large : on y aligne ${nombre(NB)} atomes, <b>dix millions</b>.</p>
         <p>Touche les objets de l'appli pour faire le calcul.</p>`,
       entree(app, livre) { combien(app, livre); },
       actions: { cheveu(app, livre, d) { livre.dire(d.n === 'million' ? 'Bien vu !' : 'Non… regarde la réponse.', d.n === 'million' ? 'bon' : 'attention'); livre.signaler('cheveu'); } },

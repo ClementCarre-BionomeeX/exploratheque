@@ -227,7 +227,7 @@ export function zoom(app, livre) {
 // ====================================================================
 export const OBJETS_COMBIEN = [
   { id: 'grain', icone: '⏺️', nom: 'un grain de sable de 1 mm', taille: 1e-3, txt: '1 mm' },
-  { id: 'cheveu', icone: '〰️', nom: 'un cheveu de 0,08 mm', taille: 8e-5, txt: '0,08 mm' },
+  { id: 'cheveu', icone: '〰️', nom: 'un cheveu de 0,1 mm', taille: 1e-4, txt: '0,1 mm' },
   { id: 'bacterie', icone: '🦠', nom: 'une bactérie de 2 micromètres', taille: 2e-6, txt: '0,002 mm' },
 ];
 export function combien(app, livre) {
