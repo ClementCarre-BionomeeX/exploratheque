@@ -1,0 +1,254 @@
+Source : Wikipédia (en), « Flame test », révision 1385097951 du 2026-11-11T21:29:10Z
+https://en.wikipedia.org/w/index.php?oldid=1385097951
+Licence : CC BY-SA 4.0 — extrait du wikitexte téléchargé le 2026-12-19
+
+{| class="wikitable"
+!Symbol
+!Name
+!Color<ref name="Helmenstine-2022" />
+!Image
+|-
+|Al
+|[[Aluminium]]
+|[[charel (color)|Silver-white]], in very high temperatures such as an electric arc, light blue
+|
+|-
+|As
+|[[Arsenic]]
+|Blue
+|[[File:FlammenfärbungAs.jpg|30px]]
+|-
+|B
+|[[Boron]]
+|Bright green
+|[[File:FlammenfärbungB.png|30px]]
+|-
+|Ba
+|[[Barium]]
+|Light apple green
+|[[File:BaCl Flame colour.jpg|40px|Flame resulting from Barium Chloride combustion in a Bunsen burner]]
+|-
+|Be
+|[[Beryllium]]
+|White
+|
+|-
+|Bi
+|[[Bismuth]]
+|[[Azure (color)|Azure blue]]
+|
+|-
+|Ca
+|[[Calcium]]
+|Brick/orange red; light green as seen through blue glass.
+|[[File:FlammenfärbungCa.png|30px]]
+|-
+|Cd
+|[[Cadmium]]
+|Brick red
+|
+|-
+|Ce
+|[[Cerium]]
+|Yellow
+|
+|-
+|Co
+|[[Cobalt]]
+|Silvery white
+|[[File:CobaltFlameTestOxyHydrogen.png|100px]]
+|-
+|Cr
+|[[Chromium]]
+|Silvery white 
+|[[File:ChromiumFlameTestOxyHydrogen.png|100px|]]
+|-
+|Cs
+|[[Caesium]]
+|[[Blue-violet]]
+|[[File:CaesiumFlameTestOxyHydrogen.png|100px|]]
+|-
+|Cu(I)
+|[[Copper]](I)
+|Blue-green
+|
+|-
+|Cu(II)
+|Copper(II) (non-[[halide]])
+|Green
+|[[File:Flametest--Cu.swn.jpg|30px|Flame test on copper sulfate]]
+|-
+|Cu(II)
+|Copper(II) (halide)
+|[[Blue-green]]
+|
+|-
+|Fe(II)
+|[[Iron]](II)
+|[[Gold (color)|Gold]], when very hot such as an electric arc, bright [[blue]], or green turning to orange-brown
+|
+|-
+|Fe(III)
+|[[Iron]](III)
+|Orange-brown
+|[[File:Iron III Flame Thermite Reaction.jpg|50px|An iron (III) flame, generated using the thermite reaction]]
+|-
+|Ge
+|[[Germanium]]
+|Pale blue
+|
+|-
+|H
+|[[Hydrogen]]
+|Pale blue
+|
+|-
+|Hf
+|[[Hafnium]]
+|White
+|
+|-
+|Hg
+|[[Mercury (element)|Mercury]]
+|Red
+|
+|-
+|In
+|[[Indium]]
+|[[Indigo blue]]
+|[[File:Flammenfärbung Indium (In).jpg|48px]]
+|-
+|K
+|[[Potassium]]
+|[[Lilac (color)|Lilac]] invisible through [[cobalt blue glass]] ([[purple]])
+|[[File:FlammenfärbungK.png|30px]]
+|-
+|Li
+|[[Lithium]]
+|[[Carmine (color)|Carmine red]]; invisible through [[green glass]]
+|[[File:FlammenfärbungLi.png|30px]]
+|-
+|Mg
+|[[Magnesium]]
+|Colorless due to magnesium oxide layer, but burning Mg metal gives an intense [[white]]
+|
+|-
+|Mn(II)
+|[[Manganese]](II)
+|[[Green-yellow|Yellowish green]]
+|[[File:ManganeseFlameTestOxyHydrogen.png|100px]]
+|-
+|Mo
+|[[Molybdenum]]
+|[[Green-yellow|Yellowish green]]
+|
+|-
+|Na
+|[[Sodium]]
+|Bright yellow; Golden; invisible through [[cobalt blue glass]]. See also [[Sodium-vapor lamp]]
+|[[File:Flametest--Na.swn.jpg|30px]]
+|-
+|Nb
+|[[Niobium]]
+|Green or blue
+|
+|-
+|Ni
+|[[Nickel]]
+|Colorless to silver-white
+|[[File:NickelFlameTestOxyHydrogen.png|100px]]
+|-
+|P
+|[[Phosphorus]]
+|[[Turquoise|Pale blue-green]]
+|
+|-
+|Pb
+|[[Lead]]
+|Blue-white
+|[[File:FlammenfärbungPb.png|30px]]
+|-
+|Ra
+|[[Radium]]
+|Crimson red
+|-
+|Rb
+|[[Rubidium]]
+|Violet red
+|[[File:Die Flammenfärbung des Rubidium.jpg|30px]]
+|-
+|S
+|[[Sulfur]]
+|Blue
+|[[File:Sulfur-burning-at-night.png|30px]]
+|-
+|Sb
+|[[Antimony]]
+|Pale green
+|[[File:FlammenfärbungSb.png|30px]]
+|-
+|Sc
+|[[Scandium]]
+|[[Orange (colour)|Orange]]
+|
+|-
+|Se
+|[[Selenium]]
+|[[Azure (color)|Azure]] blue
+|
+|-
+|Sn
+|[[Tin]]
+|Blue-white
+|
+|-
+|Sr
+|[[Strontium]]
+|Crimson to scarlet red
+|[[File:FlammenfärbungSr.png|30px]]
+|-
+|Ta
+|[[Tantalum]]
+|Blue
+|
+|-
+|Te
+|[[Tellurium]]
+|Pale green
+|
+|-
+|Ti
+|[[Titanium]]
+|Silver-white
+|
+|-
+|Tl
+|[[Thallium]]
+|Pure green
+|
+|-
+|V
+|[[Vanadium]]
+|Yellowish green
+|
+|-
+|W
+|[[Tungsten]]
+|Green
+|
+|-
+|Y
+|[[Yttrium]]
+|Carmine, crimson, or scarlet red
+|
+|-
+|Zn
+|[[Zinc]]
+|Colorless to blue-green
+|[[File:Zinc burning.JPG|100px]]
+|-
+|Zr
+|[[Zirconium]]
+|Mild/dull red
+|
+|}
