@@ -1,0 +1,268 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Livre « C'est quoi, un atome ? » : tout est fait d'atomes (le grand zoom du grain de sable au noyau),
+// le noyau (protons, neutrons) et les électrons, le nombre de protons qui fait l'élément, les ions, les neutrons,
+// les couches d'électrons (2, 8, 8…), les électrons du dehors et le jeu « qui se tient la main », puis l'honnêteté du modèle.
+// Faits sourcés : rayons/atomes/atome/faits.js (vérifiés par tests/atomes-atome-check.mjs).
+import { el, nombre } from '../../../commun/outils.js';
+import { adresseFiche } from '../atomes.js';
+import { F, src } from '../atome/faits.js';
+import * as C from '../atome/calculs.js';
+import { appli, zoom, combien, photos, visite, balance, frise, constructeur, couchesAppli, mainsJeu, donner, modele, bilan, E } from '../atome/applis.js';
+
+const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
+const fiche = (z, texte) => `<a href="${adresseFiche(z)}">${texte || E(z).nom}</a>`;
+const TABLEAU = 'livre.html?l=atomes/tableau';
+const COLONNES = `${TABLEAU}#p4`;
+const LEGO = 'gros-livres/atelier-chimie/#atomes';
+const MOLECULES = 'gros-livres/atelier-chimie/#molecules';
+const MODELES = 'livre.html?l=science/modeles';
+const VRAI_UTILE = 'livre.html?l=science/vrai-ou-utile';
+const SEMI = 'livre.html?l=robots/semi-conducteurs#p3';
+const DEMOCRITE = 'livre.html?l=atomes/materiaux-anciens#p9';
+const PM = mot('picomètres', 'Un picomètre, c\'est un milliardième de millimètre. Il en faut 1 000 milliards bout à bout pour faire un mètre.');
+const MICRO = mot('micromètres', 'Un micromètre, c\'est un millième de millimètre. Il en faut mille pour faire un millimètre.');
+const NANO = mot('nanomètres', 'Un nanomètre, c\'est un millionième de millimètre.');
+const CHARGE = mot('charge électrique', 'Une sorte d\'« étiquette » + ou −. Le + et le − s\'attirent ; deux + (ou deux −) se repoussent, comme des aimants.');
+const ION = mot('ion', 'Un atome qui a gagné ou perdu des électrons : il n\'est plus neutre, il a une charge + ou −.');
+const ISOTOPE = mot('isotopes', 'Des atomes du même élément (même nombre de protons) mais avec un nombre de neutrons différent.');
+const COUCHE = mot('couches', 'Un « étage » autour du noyau où les électrons se rangent. Chaque couche n\'a qu\'un nombre limité de places.');
+const MOLECULE = mot('molécule', 'Des atomes accrochés ensemble, qui forment un tout. L\'eau, par exemple, c\'est un oxygène et deux hydrogènes.');
+const MODELE = mot('modèle', 'Une façon simplifiée de se représenter une chose, pour la comprendre et prédire ce qu\'elle va faire. Elle oublie volontairement des détails.');
+
+const NB = C.atomesSur(1e-3); // atomes sur 1 mm
+const ZOOMS = C.zoomsEntre(C.CHOSES[0].dessin, C.CHOSES[4].dessin); // du grain à l'atome
+const TERRAIN = C.noyauSiTerrain();
+const SI = C.couches(14);
+
+// défis du constructeur (page « Trois défis »)
+export const DEFIS = [
+  { id: 'helium', texte: 'Un atome d\'<b>hélium</b> neutre avec 2 neutrons.', ok: (a) => a.p === 2 && a.n === 2 && a.e === 2 },
+  { id: 'oxygene', texte: 'Un atome d\'<b>oxygène</b> neutre avec 8 neutrons.', ok: (a) => a.p === 8 && a.n === 8 && a.e === 8 },
+  { id: 'chlore', texte: 'Un <b>ion négatif de chlore</b> (−1) avec 18 neutrons.', ok: (a) => a.p === 17 && a.n === 18 && a.e === 18 },
+];
+function boiteDefis(livre) {
+  const faits = new Set(livre.lire('defis', []));
+  const boite = el('div', { class: 'encadre defi atm-defis' });
+  const dessiner = () => boite.replaceChildren(el('ol', {}, ...DEFIS.map((d) => el('li', { class: faits.has(d.id) ? 'fait' : '', html: `${faits.has(d.id) ? '✔️ ' : ''}${d.texte}` }))));
+  boite.verifier = (a) => {
+    for (const d of DEFIS) if (d.ok(a) && !faits.has(d.id)) { faits.add(d.id); livre.garder('defis', [...faits]); livre.dire(`Bravo, défi réussi : ${d.texte}`, 'bon'); }
+    if (faits.size === DEFIS.length) { livre.reussir('constructeur'); livre.signaler('defis'); }
+    dessiner();
+  };
+  dessiner();
+  return boite;
+}
+
+export default {
+  titre: 'C\'est quoi, un atome ?',
+  sousTitre: 'le noyau, les électrons, et comment les atomes se tiennent la main',
+  monter(zone) { return appli(zone); },
+  pages: [
+    // ------------------------------------------------------------------ Tout petit
+    {
+      chapitre: 'Tout petit', titre: 'Tout est fait d\'atomes',
+      texte: `<p>Ton corps, l'air, l'eau, ce livre, les étoiles : tout est fait de grains minuscules, les <b>atomes</b>. Ce sont les briques de toute la matière ${src('briques')}.</p>
+        <p>Le mot vient du grec <i>atomos</i> : « qu'on ne peut pas couper » ${src('atomos')}. Un savant grec, Démocrite, avait eu l'idée il y a très longtemps, sans pouvoir la prouver (lis <a href="${DEMOCRITE}">« Avant les atomes »</a>).</p>
+        <p>Mais un atome, c'est petit comment ? Partons d'un grain de sable, et zoomons.</p>
+        <button class="montre" data-action="plonger">Montre-moi : zoome jusqu'à l'atome</button>`,
+      entree(app, livre) { zoom(app, livre); },
+      actions: { plonger(app) { app.zoomAller(-10); } },
+    },
+    {
+      chapitre: 'Tout petit', titre: 'Le grand zoom',
+      texte: `<p>À chaque appui sur <b>🔍 Zoomer ×10</b>, la fenêtre devient <b>10 fois plus petite</b> : on voit 10 fois plus en détail.</p>
+        <p>Un grain de sable mesure entre 0,0625 et 2 mm ${src('sable')}. Un cheveu, entre 0,017 et 0,18 mm ${src('cheveu')}. Une bactérie, de 0,5 à 5 ${MICRO} ${src('bacterie')}. Le fil d'ADN, environ 2,5 ${NANO} de large ${src('adn')}. Et un atome, environ 100 ${PM} ${src('taille')}.</p>
+        <p><b>Pari</b> : combien de fois faut-il zoomer ×10 pour passer d'une fenêtre grande comme un grain de sable de 1 mm à une fenêtre grande comme un atome ?</p>
+        <p class="rangee"><button class="montre" data-action="pari" data-n="3">3 fois</button> <button class="montre" data-action="pari" data-n="${ZOOMS}">${ZOOMS} fois</button> <button class="montre" data-action="pari" data-n="20">20 fois</button></p>
+        <div data-quand="zoom-atome" class="cache encadre retiens">Du grain de sable à l'atome : <b>${ZOOMS} zooms ×10</b>. 1 mm, c'est 10 × 10 × 10 × 10 × 10 × 10 × 10 fois 100 picomètres.</div>`,
+      entree(app, livre) { zoom(app, livre); },
+      actions: {
+        pari(app, livre, d) {
+          const n = Number(d.n);
+          livre.dire(n === ZOOMS ? `Oui ! ${ZOOMS} zooms. Regarde.` : `Pas ${n}… Compte les zooms en regardant.`, n === ZOOMS ? 'bon' : 'attention');
+          app.zoomAller(-3); setTimeout(() => app.zoomAller(-10), 900);
+        },
+      },
+      quand: { zoom(d, livre) { if (d.k <= -10) { livre.signaler('zoom-atome'); livre.reussir('zoom'); } } },
+    },
+    {
+      chapitre: 'Tout petit', titre: 'Combien d\'atomes côte à côte ?',
+      texte: `<p><b>Pari</b> : un cheveu fait combien d'atomes de large ?</p>
+        <p class="rangee"><button class="montre" data-action="cheveu" data-n="mille">mille</button> <button class="montre" data-action="cheveu" data-n="million">un million</button> <button class="montre" data-action="cheveu" data-n="milliard">un milliard</button></p>
+        <div data-quand="cheveu" class="cache"><p>Un cheveu fait environ <b>un million</b> d'atomes de carbone de large ${src('cheveuAtomes')} !</p></div>
+        <p>On peut le calculer : on <b>divise</b> la longueur par la taille d'un atome (100 picomètres). Sur un grain de sable de 1 mm, on aligne ${nombre(NB)} atomes : <b>dix millions</b>.</p>
+        <p>Touche les objets de l'appli pour faire le calcul.</p>`,
+      entree(app, livre) { combien(app, livre); },
+      actions: { cheveu(app, livre, d) { livre.dire(d.n === 'million' ? 'Bien vu !' : 'Non… regarde la réponse.', d.n === 'million' ? 'bon' : 'attention'); livre.signaler('cheveu'); } },
+    },
+    {
+      chapitre: 'Tout petit', titre: 'Peut-on voir un atome ?',
+      texte: `<p>Pas avec un microscope ordinaire : un atome est des milliers de fois plus petit que les vagues de la lumière (400 à 700 ${NANO}) ${src('microscope')}. La lumière « passe à côté » sans le montrer.</p>
+        <p>Mais un microscope spécial, le <b>microscope à effet tunnel</b>, promène une pointe très fine au ras d'une surface et « sent » les atomes un par un ${src('stm')}. Avec lui, on peut faire des images d'atomes : regarde la 3<sup>e</sup> photo.</p>
+        <p>Touche une photo pour l'agrandir.</p>`,
+      entree(app) { photos(app); },
+    },
+    // ------------------------------------------------------------------ Dedans
+    {
+      chapitre: 'Dedans', titre: 'Un noyau et des électrons',
+      texte: `<p>Un atome n'est pas une bille pleine. Au centre, il y a un <b>noyau</b>, fait de <b>protons</b> et (presque toujours) de <b>neutrons</b>. Autour, un essaim d'<b>électrons</b> ${src('noyauElectrons')}.</p>
+        <p>Les protons ont une ${CHARGE} <b>+</b>, les neutrons n'en ont pas : le noyau est donc + ${src('charges')}. Les électrons sont <b>−</b> : le + et le − s'attirent, c'est ce qui garde les électrons autour du noyau ${src('attire')}.</p>
+        <p>Touche les billes du dessin : trouve un proton, un neutron et un électron.</p>
+        <div data-quand="particules" class="cache encadre retiens">Proton : <b>+</b>, dans le noyau. Neutron : <b>pas de charge</b>, dans le noyau. Électron : <b>−</b>, autour.</div>`,
+      entree(app, livre) { visite(app, livre); },
+    },
+    {
+      chapitre: 'Dedans', titre: 'Un noyau minuscule… et lourd',
+      texte: `<p>Le noyau est <b>entre ${nombre(F.noyauPetit.v[0])} et ${nombre(F.noyauPetit.v[1])} fois plus petit</b> que l'atome ${src('noyauPetit')}.</p>
+        <p>Imagine un atome grand comme un terrain de foot (${C.TERRAIN} m) : son noyau mesurerait entre ${nombre(TERRAIN.min, 1)} et ${nombre(TERRAIN.max, 1)} mm, à peu près un gros grain de sable au milieu du terrain. Tout le reste : les électrons, et beaucoup de vide !</p>
+        <p>Pourtant, plus de 99,94 % de la masse de l'atome est dans le noyau ${src('masseNoyau')}. Un proton pèse environ <b>${nombre(F.masseProton.v)} fois</b> plus qu'un électron ${src('masseProton')}.</p>
+        <p><b>Défi</b> : mets juste assez d'électrons sur la balance pour équilibrer un seul proton.</p>
+        <button class="montre" data-action="presque">Montre-moi : presque</button>
+        <div data-quand="balance" class="cache encadre retiens">${nombre(F.masseProton.v)} électrons pour un seul proton ! Les électrons sont très légers : presque tout le poids est dans le noyau.</div>`,
+      entree(app, livre) { balance(app, livre); },
+      actions: { presque(app, livre) { app.balanceRegler(1800); livre.dire('1 800 électrons : presque ! Il en manque encore quelques-uns.', 'attention'); } },
+    },
+    {
+      chapitre: 'Dedans', titre: 'Qui a trouvé quoi ?',
+      texte: `<p>Il a fallu des expériences très astucieuses pour découvrir ce qu'il y a dans un atome qu'on ne voit pas.</p>
+        <ul><li>${F.thomson1897.v} : l'<b>électron</b> ${src('thomson1897')}.</li>
+        <li>${F.rutherford1911.v[0]} : le <b>noyau</b> ${src('rutherford1911')}.</li>
+        <li>${F.proton1920.v} : le mot <b>proton</b> ${src('proton1920')}.</li>
+        <li>${F.chadwick1932.v} : le <b>neutron</b> ${src('chadwick1932')}.</li></ul>
+        <p>Comment Thomson et Rutherford s'y sont pris : lis les pages <a href="${MODELES}#p10">Thomson</a> et <a href="${MODELES}#p11">Rutherford</a> de « Tous les modèles sont faux… ».</p>`,
+      entree(app, livre) { frise(app, livre); },
+    },
+    // ------------------------------------------------------------------ Construire
+    {
+      chapitre: 'Construire', titre: 'Le nombre de protons décide de tout',
+      texte: `<p>C'est le <b>nombre de protons</b> qui dit de quel élément il s'agit ${src('numeroAtomique')}. Tout atome à 11 protons est du <b>sodium</b>, tout atome à 29 protons est du <b>cuivre</b> ${src('sodiumCuivre')}.</p>
+        <p>C'est aussi le numéro de sa case dans <a href="${TABLEAU}#p2">le tableau des éléments</a>.</p>
+        <p>Ajoute et enlève des protons avec les boutons + et −. L'appli te dit quel élément tu as fabriqué (jusqu'à 20 protons).</p>
+        <button class="montre" data-action="sodium">Montre-moi le sodium</button>
+        <p data-quand="carbone" class="cache encadre retiens">6 protons : du carbone, toujours, quel que soit le reste. Voir ${fiche(6, 'la fiche du carbone')}.</p>
+        <p class="etiquette">Défi : fabrique du <b>carbone</b>.</p>`,
+      entree(app, livre) { constructeur(app, livre); },
+      actions: { sodium(app) { app.regler(11, 12, 11); } },
+      quand: { atome(a, livre) { if (a.p === 6) livre.signaler('carbone'); } },
+    },
+    {
+      chapitre: 'Construire', titre: 'Neutre ou ion ?',
+      texte: `<p>Quand il y a <b>autant d'électrons que de protons</b>, les + et les − s'annulent : l'atome est <b>neutre</b> ${src('neutre')}. C'est le cas d'habitude.</p>
+        <p>Un atome qui a une charge s'appelle un ${ION} ${src('ion')}. Plus d'électrons que de protons : <b>ion négatif</b> ${src('ionNegatif')}. Moins d'électrons : <b>ion positif</b> ${src('ionPositif')}. Le mot a été inventé par Michael Faraday en ${F.faraday.v} ${src('faraday')}.</p>
+        <p><b>Défi</b> : fabrique un <b>ion positif de sodium</b> (+1).</p>
+        <button class="montre" data-action="neutre">Montre-moi un sodium neutre</button>
+        <div data-quand="ion" class="cache encadre retiens">11 protons, 10 électrons : il manque un électron, l'atome a une charge <b>+1</b>. C'est toujours du sodium !</div>`,
+      entree(app, livre) { constructeur(app, livre, { titre: 'Neutre ou ion ?' }); },
+      actions: { neutre(app) { app.regler(11, 12, 11); } },
+      quand: { atome(a, livre) { if (a.p === 11 && a.e === 10) { livre.reussir('ion'); livre.signaler('ion'); } } },
+    },
+    {
+      chapitre: 'Construire', titre: 'Les neutrons : même élément, autre poids',
+      texte: `<p>Change le nombre de <b>neutrons</b> : l'élément ne change pas ! Ce sont des ${ISOTOPE} : même nombre de protons, mais pas le même nombre de neutrons ${src('isotopes')}.</p>
+        <p>Par exemple, il existe du carbone 12, du carbone 13 et du carbone 14 ${src('carbones')} : 6 protons, avec 6, 7 ou 8 neutrons.</p>
+        <p class="rangee"><button class="montre" data-action="carbone" data-n="6">Carbone 12</button> <button class="montre" data-action="carbone" data-n="7">Carbone 13</button> <button class="montre" data-action="carbone" data-n="8">Carbone 14</button></p>
+        <p>Attention : avec trop ou trop peu de neutrons, un noyau ne tient pas longtemps. Pour savoir lesquels tiennent debout, essaie le <a href="${LEGO}">Lego d'atomes</a> de l'Atelier de chimie.</p>`,
+      entree(app, livre) { constructeur(app, livre, { titre: 'Les neutrons' }); },
+      actions: { carbone(app, livre, d) { app.regler(6, Number(d.n), 6); livre.dire(`Carbone ${6 + Number(d.n)} : 6 protons + ${d.n} neutrons = ${6 + Number(d.n)} billes dans le noyau.`, 'bon'); } },
+    },
+    {
+      chapitre: 'Construire', titre: 'Trois défis',
+      texte: `<p>À toi de construire ! Les défis sont dans l'appli, sous les boutons.</p>
+        <p>Rappel : les <b>protons</b> choisissent l'élément, les <b>électrons</b> disent s'il est neutre ou ion, les <b>neutrons</b> changent seulement le poids.</p>
+        <p>Pour trouver un élément, regarde son numéro dans <a href="${TABLEAU}">le tableau</a> : hélium 2, oxygène 8, chlore 17.</p>
+        <div data-quand="defis" class="cache encadre retiens">Trois défis réussis : tu sais lire un atome comme un chimiste !</div>`,
+      entree(app, livre) { const b = boiteDefis(livre); constructeur(app, livre, { titre: 'Trois défis', defi: b }); app.boiteDefis = b; },
+      quand: { atome(a, livre, app) { app.boiteDefis?.verifier(a); } },
+    },
+    // ------------------------------------------------------------------ Les couches
+    {
+      chapitre: 'Les couches', titre: 'Les électrons se rangent en couches',
+      texte: `<p>En ${F.bohr1913.v}, Niels Bohr propose que les électrons se rangent en ${COUCHE} autour du noyau ${src('bohr1913')}.</p>
+        <p>La 1<sup>re</sup> couche n'a que <b>2</b> places, la 2<sup>e</sup> en a <b>8</b> ${src('couches')}. Dans ce livre, la 3<sup>e</sup> en prend 8 aussi, puis on passe à la 4<sup>e</sup> : c'est vrai jusqu'au calcium (n° 20) ${src('couchesTard')}. Après, c'est plus compliqué.</p>
+        <button class="montre" data-action="remplir">Montre-moi le sodium, électron par électron</button>
+        <div data-quand="rempli" class="cache"><p>Sodium : 2 + 8 + 1. Le 11<sup>e</sup> électron n'a plus de place dans les deux premières couches : il commence la 3<sup>e</sup>.</p></div>`,
+      entree(app, livre) { couchesAppli(app, livre); },
+      actions: { remplir(app) { app.choisirZ(11); app.animer(); } },
+    },
+    {
+      chapitre: 'Les couches', titre: 'Les électrons du dehors',
+      texte: `<p>Les électrons les plus importants sont ceux de la <b>dernière couche</b>, celle du dehors : ce sont eux qui servent à s'accrocher aux autres atomes ${src('dehors')}. Ils sont en <span class="atm-jaune">jaune</span> sur le dessin.</p>
+        <p>Regarde le petit tableau : dans une même colonne, tous ont <b>le même nombre d'électrons dehors</b>. Voilà pourquoi les éléments d'<a href="${COLONNES}">une colonne du tableau</a> se ressemblent !</p>
+        <p><b>Défi</b> : trouve les 4 éléments qui n'ont qu'<b>un seul</b> électron dehors.</p>
+        <div data-quand="un-dehors" class="cache encadre retiens">Hydrogène, lithium, sodium, potassium : la 1<sup>re</sup> colonne. Le sodium et le potassium sont des métaux qui réagissent très fort, justement parce qu'ils n'ont qu'un électron dehors ${src('alcalins')}.</div>`,
+      entree(app, livre) { couchesAppli(app, livre, { mode: 'dehors' }); },
+    },
+    {
+      chapitre: 'Les couches', titre: 'Une couche pleine : tranquille',
+      texte: `<p>Les atomes « aiment » avoir une couche du dehors <b>pleine</b> : <b>8</b> électrons ${src('octet')}, ou <b>2</b> pour ceux qui n'ont qu'une couche, comme l'hélium ${src('duet')}.</p>
+        <p>L'hélium, le néon et l'argon ont déjà leur couche pleine. Ce sont les <b>gaz nobles</b> : ils ne réagissent presque avec rien ${src('gazNobles')}.</p>
+        <p class="rangee"><button class="montre" data-action="voir" data-z="2">Hélium</button> <button class="montre" data-action="voir" data-z="10">Néon</button> <button class="montre" data-action="voir" data-z="18">Argon</button></p>
+        <p>Les autres doivent se débrouiller pour <b>compléter</b> leur couche… en se tenant la main !</p>`,
+      entree(app, livre) { couchesAppli(app, livre); },
+      actions: { voir(app, livre, d) { app.choisirZ(Number(d.z)); } },
+    },
+    // ------------------------------------------------------------------ Se tenir la main
+    {
+      chapitre: 'La main', titre: 'Partager pour compléter',
+      texte: `<p>Deux atomes peuvent <b>partager</b> des électrons : une paire d'électrons, un de chaque côté, appartient aux deux à la fois ${src('partage')}. Grâce à ce partage, chacun peut compléter sa couche du dehors ${src('coucheComplete')}.</p>
+        <p>Gilbert Lewis l'a expliqué en ${F.lewis1916.v} ${src('lewis1916')}. Il dessinait les électrons du dehors comme des <b>points</b> autour du symbole ${src('points')}.</p>
+        <p>Dans ce livre, on appelle <b>mains</b> les électrons qui manquent à un atome : l'hydrogène a 1 main, l'oxygène 2 (6 dehors, il lui en manque 2), l'azote 3, le carbone 4.</p>
+        <p>Touche un hydrogène, puis l'autre : ils se donnent la main.</p>`,
+      entree(app, livre) { mainsJeu(app, livre, { niveau: 0 }); },
+    },
+    {
+      chapitre: 'La main', titre: 'Le jeu : qui se tient la main ?',
+      texte: `<p>Des atomes qui se tiennent la main forment une ${MOLECULE}. Relie-les pour qu'<b>aucune main ne reste libre</b>. Chaque trait est une paire d'électrons partagée.</p>
+        <p>Parfois, deux atomes partagent <b>deux ou trois paires</b> : ce sont des liaisons doubles ou triples ${src('doubles')}.</p>
+        <p>Dans le méthane, le carbone partage ses 4 électrons du dehors avec 4 hydrogènes : il se retrouve entouré de 8 électrons ${src('methaneQuatre')}.</p>
+        <p><b>Défi</b> : finis les ${C.NIVEAUX.length} niveaux sans le bouton 💡.</p>
+        <div data-quand="tous" class="cache encadre retiens">Tous les niveaux ! Pour construire des molécules bien plus grosses, va dans le <a href="${MOLECULES}">Constructeur de molécules</a> de l'Atelier de chimie.</div>`,
+      entree(app, livre) { mainsJeu(app, livre); },
+      quand: {
+        molecule(d, livre) {
+          const n = C.NIVEAUX[C.NIVEAUX.findIndex((x) => x.id === d.id)];
+          if (n.fait) livre.dire(`${n.formule} : ${n.dit} ${src(n.fait)}`, 'bon');
+          const r = livre.reussites();
+          if (C.NIVEAUX.every((x) => r[`mains-${x.id}`])) { livre.reussir('mains'); livre.signaler('tous'); }
+        },
+      },
+    },
+    {
+      chapitre: 'La main', titre: 'Le silicium : 4 mains, comme le carbone',
+      texte: `<p>Le ${fiche(14, 'silicium')} (n° 14) range ses électrons en ${SI.join(' + ')}. Il a donc <b>${SI[SI.length - 1]} électrons dehors</b>, et 4 mains, comme le ${fiche(6, 'carbone')} juste au-dessus de lui dans le tableau.</p>
+        <p>Dans un morceau de silicium, chaque atome tient la main à 4 voisins. C'est avec ce silicium qu'on fabrique les puces des ordinateurs : lis <a href="${SEMI}">« Conducteurs, isolants… et entre les deux »</a> dans le rayon Robots.</p>
+        <button class="montre" data-action="compare" data-z="6">Montre-moi le carbone</button> <button class="montre" data-action="compare" data-z="14">Montre-moi le silicium</button>`,
+      entree(app, livre) { couchesAppli(app, livre); app.choisirZ(14); },
+      actions: { compare(app, livre, d) { app.choisirZ(Number(d.z)); } },
+    },
+    {
+      chapitre: 'La main', titre: 'Donner au lieu de partager',
+      texte: `<p>Le sodium n'a qu'<b>1</b> électron dehors ; le chlore en a <b>7</b>. Au lieu de partager, le sodium <b>donne</b> son électron au chlore ${src('naDonne')}.</p>
+        <p>Le sodium devient un ion <b>+</b>, le chlore un ion <b>−</b>. Le + et le − s'attirent : ensemble, ils forment le chlorure de sodium… le <b>sel de cuisine</b> ${src('selCuisine')} !</p>
+        <p>Les savants disent que cette idée d'un électron donné est une <b>approximation utile</b> ${src('transfert')} : pas tout à fait exacte, mais pratique.</p>
+        <button class="montre" data-action="donne">Montre-moi</button>`,
+      entree(app, livre) { donner(app, livre); },
+      actions: { donne(app) { app.donner(); } },
+    },
+    // ------------------------------------------------------------------ Un modèle
+    {
+      chapitre: 'Un modèle', titre: 'Un modèle utile',
+      texte: `<p>Attention : les cercles et les billes de ce livre sont un ${MODELE}, pas une photo.</p>
+        <p>En vrai, les électrons ne tournent pas sur des cercles. Chacun forme plutôt un <b>nuage</b> : on sait seulement où il a des chances de se trouver ${src('nuage')}. Et les couches simples 2, 8, 8 ne marchent bien que pour les 20 premiers éléments ${src('couchesTard')}. Même la règle des 8 électrons est une « règle du pouce » qui a des exceptions ${src('regleDuPouce')}.</p>
+        <p>Alors, faux ? Non : <b>utile</b>. Ce modèle explique les colonnes du tableau, les mains, le sel, le silicium.</p>
+        <p>Pour aller plus loin : <a href="${MODELES}#p12">le modèle de Bohr</a>, <a href="${MODELES}#p13">le nuage</a>, et <a href="${VRAI_UTILE}">« Vrai ou utile ? »</a>.</p>`,
+      entree(app) { modele(app); },
+    },
+    {
+      chapitre: 'Un modèle', titre: 'Ce qu\'on a appris',
+      texte: `<ul>
+        <li>Tout est fait d'<b>atomes</b>, d'environ 100 picomètres : dix millions côte à côte sur un grain de sable de 1 mm.</li>
+        <li>Au centre, un <b>noyau</b> minuscule et lourd : des <b>protons</b> (+) et des <b>neutrons</b>. Autour, des <b>électrons</b> (−).</li>
+        <li>Le <b>nombre de protons</b> décide de l'élément. Autant d'électrons que de protons : <b>neutre</b> ; sinon, c'est un <b>ion</b>.</li>
+        <li>Les électrons se rangent en <b>couches</b> : 2, puis 8, puis 8…</li>
+        <li>Les électrons <b>du dehors</b> font tenir les atomes ensemble : ils se <b>partagent</b> ou se <b>donnent</b>.</li></ul>
+        <p>La suite : <a href="${TABLEAU}">le tableau des 118 éléments</a>, le <a href="${LEGO}">Lego d'atomes</a>, et les <a href="${SEMI}">semi-conducteurs</a>.</p>`,
+      entree(app, livre) { bilan(app, livre); },
+    },
+  ],
+};

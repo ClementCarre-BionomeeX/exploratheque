@@ -7,6 +7,7 @@ export default {
   description: 'Les briques de tout ce qui existe : les assembler, et faire connaissance avec chacune.',
   planches: [
     { titre: 'Les atomes', livres: [
+      { id: 'atome', titre: 'C\'est quoi, un atome ?', couleur: '#3566a8', icone: '⚛️', resume: 'Du grain de sable au noyau : protons, neutrons, électrons en couches, et les atomes qui se tiennent la main.' },
       { id: 'atelier-chimie', titre: 'L\'atelier de chimie', couleur: '#2a6fb0', gros: true, icone: '⚗️', url: 'gros-livres/atelier-chimie/', resume: 'Assembler des atomes comme des Lego, construire des molécules, des cristaux…' },
       { id: 'tableau', titre: 'Le tableau des 118 éléments', couleur: '#1f5a94', gros: true, icone: '🧪', resume: 'Pourquoi le tableau a cette forme, le colorier propriété par propriété, et une fiche pour chacun des 118 éléments.' },
       { id: 'duel', titre: 'Le duel des éléments', couleur: '#3a7fc0', resume: 'Un jeu de cartes : quel élément fond le plus chaud, pèse le plus lourd… Cartes à imprimer.' },
