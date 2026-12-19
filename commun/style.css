@@ -522,3 +522,6 @@ body.page-parcours { min-height: 100%; }
 .fin-parcours .lien-livre { white-space: nowrap; }
 .fin-parcours .bouton.principal { background: var(--accent); color: #fff; border-color: #1d4c85; box-shadow: 0 2px 0 #1d4c85; margin-top: .3em; white-space: normal; }
 @media (max-width: 700px) { .barre-livre .vers-parcours .vers-parcours-texte { display: none; } }
+
+/* La barre du haut a beaucoup de boutons (bibliothèque, joueur, projets, parcours, agrandir) : elle passe à la ligne dès qu'il le faut, à toutes les largeurs */
+.barre-livre { flex-wrap: wrap; row-gap: 4px; }
