@@ -206,6 +206,33 @@ for (let g = 1; g <= 30; g++) {
   vrai('livre panne : variante villes possible', G.resisteAUneVille(6, G.reseauSolideBrut(D.PANNE_PETIT, { panne: 'ville' }).fils));
 }
 
+// ---------- Les réponses des hypothèses (« hypothèse d'abord », 19/12) ----------
+{
+  const arbre = G.kruskal(D.PANNE).fils.map(({ a, b }) => ({ a, b }));
+  egal('hypothèse panne « secours » : 3 fils restent indispensables avec D–E', G.filsIndispensables(7, [...arbre, { a: 3, b: 4 }]).length, 3);
+  egal('hypothèse panne « saboteur » : les 6 fils de l\'arbre sont indispensables', G.filsIndispensables(7, arbre).length, 6);
+  const b = G.reseauSolideBrut(D.PANNE);
+  egal('hypothèse panne « combien » : le meilleur réseau solide a autant de fils que de villes', b.fils.length, D.PANNE.length);
+  vrai('hypothèse panne « combien » : chaque ville a au moins 2 fils dans tout réseau solide', G.degres(7, b.fils).every((d) => d >= 2));
+  const bv = G.reseauSolideBrut(D.PANNE_PETIT, { panne: 'ville' });
+  vrai('hypothèse panne « ville-fil » : résister aux villes ⇒ résister aux fils', G.resisteAUnFil(6, bv.fils));
+  for (let g = 1; g <= 20; g++) {
+    const V = D.villesAuHasard(4 + (g % 3), 5000 + g); const R = D.routesPour(V, { extra: 0.6 });
+    if (G.resisteAUneVille(V.length, R)) vrai(`hypothèse « ville-fil » carte ${g}`, G.resisteAUnFil(V.length, R));
+  }
+  const nn = G.plusProcheVoisin(D.TOUR); const bt = G.meilleurTour(D.TOUR);
+  vrai('hypothèse grand-tour « voisin » : moins de 10 % de trop (réponse « un peu plus long »)', nn.longueur > bt.longueur + 1e-9 && nn.longueur < 1.1 * bt.longueur);
+  egal('hypothèse grand-tour « nb5 » : 12 tours', Number(G.nbTours(5)), 12);
+  const ans25 = Number(G.nbTours(25)) / 1e9 / 3600 / 24 / 365.25;
+  vrai('hypothèse grand-tour « 25 villes » : entre 1 et 66 millions d\'années (« à peine 7 fois » les dinosaures)', ans25 > 1e6 && 66e6 / ans25 > 6 && 66e6 / ans25 < 7.5);
+  const d = G.dijkstra(D.ROUTES_VILLES, D.ROUTES, 0).dist[8];
+  vrai('hypothèse chemin « court » : plus long que les 10 km à vol d\'oiseau', d > G.dist(D.ROUTES_VILLES[0], D.ROUTES_VILLES[8]) && proche(G.dist(D.ROUTES_VILLES[0], D.ROUTES_VILLES[8]), 10));
+  egal('hypothèse chemin « chemins » : 18 chemins de A à I', G.compterChemins(9, D.ROUTES, 0, 8), 18);
+  vrai('hypothèse carrefour « plus-court » : le carrefour raccourcit', G.fermat(...D.TRIANGLE).total < G.total(D.TRIANGLE, G.kruskal(D.TRIANGLE).fils));
+  egal('hypothèse maison : les deux points impairs sont les coins du bas', G.impairs(5, D.EULER.maison.routes).join(','), '0,1');
+  vrai('hypothèse maison : les coins du bas sont bien en bas', D.EULER.maison.villes[0].y > D.EULER.maison.villes[2].y && D.EULER.maison.villes[1].y > D.EULER.maison.villes[3].y);
+}
+
 console.log(erreurs.length ? erreurs.join('\n') : '');
 console.log(`${n} vérifications, ${erreurs.length ? `${erreurs.length} erreur(s)` : 'aucune erreur'}`);
 process.exit(erreurs.length ? 1 : 0);

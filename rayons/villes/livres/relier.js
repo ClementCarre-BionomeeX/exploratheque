@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre 1 : relier toutes les villes avec le moins de fils possible → pas de boucle, et fils = villes − 1.
 import { hasardGraine } from '../../../commun/outils.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { creerAppli } from '../carte.js';
 import { SIX, SEPT, villesAuHasard } from '../donnees.js';
 import { kruskal } from '../geo.js';
-import { analyser, sceneReseau, modeRelier, pastille, pluriel, nomFil } from '../jeu.js';
+import { analyser, sceneReseau, modeRelier, pastille, pluriel, nomFil, ATTENDS, essaiAttendu } from '../jeu.js';
 
 /** Fils pris au hasard, mais seulement entre deux familles différentes (comme le livre des labyrinthes) */
 function reseauAuHasard(V, graine) {
@@ -37,6 +38,26 @@ function pageRelier(app, livre, V, fils, { boucles = true, signal = null } = {})
   return etat;
 }
 
+const COUPE = [{ a: 0, b: 1 }, { a: 0, b: 3 }, { a: 2, b: 4 }, { a: 4, b: 5 }];
+const BOUCLE = [{ a: 0, b: 1 }, { a: 1, b: 4 }, { a: 3, b: 4 }, { a: 0, b: 3 }, { a: 2, b: 4 }, { a: 4, b: 5 }];
+
+/** Trois réseaux au hasard de 10 villes (le résultat de l'hypothèse « et pour 10 villes ? ») ; finit quand le 3e est dessiné */
+function trois(app, livre) {
+  const V = villesAuHasard(10, 4);
+  return new Promise((fini) => {
+    let k = 0;
+    const un = () => {
+      const r = reseauAuHasard(V, 11 + k * 17);
+      app.titre(`Réseau au hasard n° ${k + 1}`);
+      app.carte.dessiner(sceneReseau(V, r.fils.map(({ a, b }) => ({ a, b })), { longueurs: false }));
+      app.info(pastille(pluriel(r.fils.length, 'fil'), 'bon') + pastille('tout est relié', 'bon') + pastille('pas de boucle', 'bon'));
+      k++;
+      if (k < 3) app.plus(1400, un); else { livre.signaler('trois'); fini(); }
+    };
+    un();
+  });
+}
+
 export default {
   titre: 'Relier toutes les villes',
   sousTitre: 'avec le moins de fils possible',
@@ -55,88 +76,132 @@ export default {
     {
       chapitre: 'Comprendre', titre: 'Règle 1 : tout est relié',
       texte: `<p>Si on n'a pas mis assez de fils, le pays est coupé en <b>morceaux</b> : un message ne peut pas passer d'un morceau à l'autre.</p>
-        <button class="montre" data-action="coupe">Montre-moi un pays coupé</button>
-        <div data-quand="coupe" class="cache"><p>Deux couleurs = deux <b>familles</b> = deux morceaux. Ajoute <b>un seul</b> fil entre une ville d'une couleur et une ville de l'autre couleur : tout devient d'une seule couleur !</p></div>
+        <p>Sur la carte, un pays coupé : deux couleurs = deux <b>familles</b> = deux morceaux.</p>
+        <div data-hypothese="morceaux"></div>
+        <div data-quand="hypothese-morceaux" class="cache"><p>Vérifie sur la carte : ajoute <b>un seul</b> fil entre une ville d'une couleur et une ville de l'autre couleur.</p>
+        <button class="montre" data-action="coupe">Remontre-moi le pays coupé</button></div>
         <div data-quand="relie" class="cache"><p class="regle">✔ Une seule famille : tout est relié.</p></div>`,
-      entree(app) { app.reinit(); app.titre('Un pays'); app.carte.dessiner(sceneReseau(SIX, [])); app.info(''); },
+      entree(app, livre) {
+        app.reinit(); app.titre('Deux morceaux');
+        app.carte.dessiner(sceneReseau(SIX, COUPE)); app.info(ATTENDS);
+        placerHypothese(livre, {
+          id: 'morceaux', question: 'Combien de fils faut-il <b>ajouter</b>, au moins, pour que tout soit relié ?',
+          rappel: ['Un message peut passer par plusieurs fils et traverser d\'autres villes.', 'Même couleur = même famille : ces villes sont déjà reliées entre elles.'],
+          nombre: { min: 1, max: 9, pas: 1, depart: 3, unite: 'fils' }, tolerance: 0,
+          pourquoi: [
+            { v: 'un', t: 'Un fil entre les deux morceaux suffit : le message traverse ensuite les villes', juste: true },
+            { v: 'chaque', t: 'Il faut relier chaque ville d\'un morceau à une ville de l\'autre' },
+            { v: 'trois', t: 'Chaque morceau a trois villes, il faut trois fils' },
+          ],
+          reponse: 1,
+          comparer: (pari, vrai, { defaut }) => `${defaut} Un seul fil, n'importe lequel entre une ville d'une couleur et une ville de l'autre : les deux familles fusionnent, et tout le monde reçoit les messages en passant par les autres villes.`,
+          reveler: () => { pageRelier(app, livre, SIX, COUPE.map((f) => ({ ...f })), { signal: 'change' }); },
+        });
+      },
       actions: {
-        coupe(app, livre) {
-          const fils = [{ a: 0, b: 1 }, { a: 0, b: 3 }, { a: 2, b: 4 }, { a: 4, b: 5 }];
-          app.titre('Deux morceaux');
-          pageRelier(app, livre, SIX, fils, { signal: 'change' });
-          livre.signaler('coupe');
-        },
+        coupe(app, livre) { app.titre('Deux morceaux'); pageRelier(app, livre, SIX, COUPE.map((f) => ({ ...f })), { signal: 'change' }); },
       },
       quand: { change(a, livre) { if (a.relie) livre.signaler('relie'); } },
     },
     {
       chapitre: 'Comprendre', titre: 'Règle 2 : pas de boucle',
       texte: `<p>Une <b>boucle</b>, c'est quand on peut partir d'une ville, suivre des fils et revenir au départ <b>sans repasser par le même fil</b>.</p>
-        <button class="montre" data-action="boucle">Montre-moi une boucle</button>
-        <div data-quand="boucle" class="cache"><p>Les fils en <b>rouge</b> forment une boucle. Coupe <b>n'importe lequel</b> d'entre eux (touche-le) : tout reste relié ! Le message fait simplement le tour par l'autre côté.</p>
-        <p>Un fil sur une boucle ne sert donc à rien pour relier : c'est un <b>fil de trop</b>.</p></div>
+        <p>Sur la carte, les fils en <b>rouge</b> forment une boucle.</p>
+        <div data-hypothese="boucle"></div>
+        <div data-quand="hypothese-boucle" class="cache"><p>Vérifie : coupe <b>n'importe lequel</b> des fils rouges (touche-le). Le message fait simplement le tour par l'autre côté.</p>
+        <p>Un fil sur une boucle ne sert donc à rien pour relier : c'est un <b>fil de trop</b>.</p>
+        <button class="montre" data-action="boucle">Remontre-moi la boucle</button></div>
         <div data-quand="sansboucle" class="cache"><p class="regle">✔ Plus de boucle, et tout est encore relié.</p></div>`,
-      entree(app) { app.reinit(); app.titre('Un pays'); app.carte.dessiner(sceneReseau(SIX, [])); },
+      entree(app, livre) {
+        app.reinit(); app.titre('Une boucle');
+        app.carte.dessiner(sceneReseau(SIX, BOUCLE, { boucles: true })); app.info(ATTENDS);
+        placerHypothese(livre, {
+          id: 'boucle', question: 'Si on coupe <b>un</b> des fils rouges, que se passe-t-il ?',
+          rappel: 'Un message peut passer par plusieurs fils et traverser d\'autres villes.',
+          choix: [{ v: 'relie', t: 'Tout reste relié', icone: '🔗' }, { v: 'coupe', t: 'Le pays est coupé en deux', icone: '✂️' }, { v: 'depend', t: 'Ça dépend du fil rouge coupé', icone: '🤔' }],
+          pourquoi: [
+            { v: 'tour', t: 'Le message peut faire le tour par l\'autre côté de la boucle', juste: true },
+            { v: 'chemin', t: 'Chaque fil est le seul chemin entre ses deux villes' },
+          ],
+          reponse: 'relie', motResultat: 'Ce qui se passe',
+          comparer: (pari, vrai, { defaut }) => `${defaut} Quel que soit le fil rouge coupé, ses deux villes restent reliées par le reste de la boucle.`,
+          reveler: () => { pageRelier(app, livre, SIX, BOUCLE.map((f) => ({ ...f })), { signal: 'change' }); },
+        });
+      },
       actions: {
-        boucle(app, livre) {
-          const fils = [{ a: 0, b: 1 }, { a: 1, b: 4 }, { a: 3, b: 4 }, { a: 0, b: 3 }, { a: 2, b: 4 }, { a: 4, b: 5 }];
-          app.titre('Une boucle');
-          pageRelier(app, livre, SIX, fils, { signal: 'change' });
-          livre.signaler('boucle');
-        },
+        boucle(app, livre) { app.titre('Une boucle'); pageRelier(app, livre, SIX, BOUCLE.map((f) => ({ ...f })), { signal: 'change' }); },
       },
       quand: { change(a, livre) { if (a.relie && !a.boucle.length) livre.signaler('sansboucle'); } },
     },
     // ---------------- Essayer ----------------
     {
       chapitre: 'Essayer', titre: 'À toi : le moins de fils',
-      texte: `<p>Relie les <b>7 villes</b> avec <b>le moins de fils possible</b>. Tout doit être relié !</p>
+      texte: `<p>Il faut relier les <b>7 villes</b> avec <b>le moins de fils possible</b>. Tout doit être relié !</p>
         <p>Ne t'occupe pas de la longueur des fils pour l'instant : on compte seulement <b>combien</b> il y en a.</p>
-        <p>Quand tu as fini, appuie sur <b>✔ J'ai fini</b> sous la carte.</p>
+        <div data-hypothese="sept"></div>
+        <p>Après ton hypothèse : relie les villes sur la carte, puis appuie sur <b>✔ J'ai fini</b>.</p>
         <div data-quand="gagne" class="cache encadre retiens">Tout relié, sans boucle : <b>6 fils pour 7 villes</b>. Avec moins, impossible de tout relier ; avec plus, il y aurait forcément une boucle.</div>`,
       entree(app, livre) {
         app.reinit(); app.titre('Relie les 7 villes');
-        const etat = pageRelier(app, livre, SEPT, livre.lire('essai', []));
-        app.boutons([
-          { texte: '✔ J\'ai fini', classe: 'vert', action: () => {
-            livre.garder('essai', etat.fils);
-            const a = analyser(SEPT, etat.fils);
-            if (!a.relie) livre.dire(`Pas encore : ton pays est en <b>${a.morceaux} morceaux</b> (${a.morceaux} couleurs). Ajoute un fil entre deux couleurs différentes.`, 'attention');
-            else if (a.boucle.length) livre.dire(`Tout est relié, bravo ! Mais il y a une <b>boucle</b> (les fils rouges) : un de ces fils est de trop. Tu as ${a.nbFils} fils, on peut faire avec moins.`, 'attention');
-            else { livre.dire(`Parfait ! Tout est relié avec <b>${a.nbFils} fils</b>, sans boucle. Impossible de faire mieux.`, 'bon'); livre.reussir('relier7'); livre.signaler('gagne'); }
-          } },
-          { texte: '↺ Tout enlever', action: () => { etat.fils.length = 0; livre.garder('essai', []); livre.allerA(livre.page); } },
-        ]);
+        const essai = essaiAttendu();
+        const demarrer = () => {
+          const etat = pageRelier(app, livre, SEPT, livre.lire('essai', []));
+          app.boutons([
+            { texte: '✔ J\'ai fini', classe: 'vert', action: () => {
+              livre.garder('essai', etat.fils);
+              const a = analyser(SEPT, etat.fils);
+              if (!a.relie) livre.dire(`Pas encore tout relié : ton pays est en <b>${a.morceaux} morceaux</b> (${a.morceaux} couleurs). Ajoute un fil entre deux couleurs différentes.`, 'attention');
+              else if (a.boucle.length) livre.dire(`Tout est relié ! Mais il y a une <b>boucle</b> (les fils rouges) : un de ces fils est de trop. Tu as ${a.nbFils} fils, on peut faire avec moins.`, 'attention');
+              else { livre.dire(`Tout est relié avec <b>${a.nbFils} fils</b>, sans boucle. Impossible de faire mieux.`, 'bon'); livre.reussir('relier7'); livre.signaler('gagne'); essai.finir(a.nbFils); }
+            } },
+            { texte: '↺ Tout enlever', action: () => { etat.fils.length = 0; livre.garder('essai', []); livre.allerA(livre.page); } },
+          ]);
+        };
+        app.carte.dessiner(sceneReseau(SEPT, [])); app.info(ATTENDS);
+        placerHypothese(livre, {
+          id: 'sept', question: 'Combien de fils faut-il, au moins, pour relier les 7 villes ?',
+          rappel: ['Règle 1 : tout doit être relié (une seule famille).', 'Règle 2 : un fil sur une boucle est un fil de trop.'],
+          nombre: { min: 1, max: 21, pas: 1, depart: 10, unite: 'fils' }, tolerance: 0,
+          pourquoi: [
+            { v: 'fusion', t: 'Chaque fil utile réunit deux familles : de 7 familles à 1, il faut 6 réunions', juste: true },
+            { v: 'chaque', t: 'Une ville, un fil : 7 fils' },
+            { v: 'tous', t: 'Il faut relier chaque ville à toutes les autres' },
+          ],
+          reponse: 6,
+          comparer: (pari, vrai, { defaut }) => `${defaut} Ton réseau le montre : 7 villes, 6 fils, sans boucle. Les pages « Pourquoi » expliquent que c'est <b>toujours</b> villes − 1.`,
+          reveler: (pari, { restaure }) => {
+            demarrer();
+            if (restaure) return undefined;
+            livre.dire('🔒 Hypothèse verrouillée. À toi de vérifier : relie les 7 villes avec le moins de fils possible, puis <b>✔ J\'ai fini</b>.');
+            return essai.attendre();
+          },
+        });
       },
     },
     // ---------------- Parier ----------------
     {
       chapitre: 'Parier', titre: 'Parie : et pour 10 villes ?',
-      texte: (livre) => {
-        const pari = livre.lire('pari10', null);
-        return `<p>Imagine maintenant <b>10 villes</b>. On les relie <b>au hasard</b>, en évitant seulement les boucles, jusqu'à ce que tout soit relié.</p>
-        <p>Combien de fils y aura-t-il à la fin ?</p>
-        <div class="paris">${['5', '9', '10', '45', 'ça dépend du hasard'].map((p) => `<button class="petit" data-action="parier" data-pari="${p}" aria-pressed="${pari === p}">${p}</button>`).join('')}</div>
-        ${pari ? '<button class="montre" data-action="essayer">Montre-moi trois réseaux au hasard</button>' : ''}
-        <div data-quand="trois" class="cache"><p>Trois réseaux tout différents… et chaque fois <b>9 fils</b> ! ${pari === '9' ? 'Tu avais bien parié.' : 'Surprenant, non ?'} Les pages suivantes expliquent pourquoi c'est <b>toujours</b> 9.</p></div>`;
+      texte: `<p>Imagine maintenant <b>10 villes</b>. On les relie <b>au hasard</b>, en évitant seulement les boucles, jusqu'à ce que tout soit relié.</p>
+        <div data-hypothese="dix"></div>
+        <div data-quand="hypothese-dix" class="cache"><p>Trois réseaux tout différents… et chaque fois <b>9 fils</b> ! Les pages suivantes expliquent pourquoi c'est <b>toujours</b> 9.</p>
+        <button class="montre" data-action="essayer">Remontre-moi trois réseaux au hasard</button></div>`,
+      entree(app, livre) {
+        app.reinit(); app.titre('10 villes'); app.carte.dessiner({ villes: villesAuHasard(10, 4), fils: [] });
+        placerHypothese(livre, {
+          id: 'dix', question: 'Combien de fils y aura-t-il à la fin ?',
+          rappel: ['Pour 7 villes, tout relié sans boucle : 6 fils.'],
+          choix: ['5', '9', '10', '45'].map((v) => ({ v, t: `${v} fils` })).concat([{ v: 'hasard', t: 'Ça dépend du hasard', icone: '🎲' }]),
+          pourquoi: [
+            { v: 'moins1', t: 'Comme pour 7 villes : une de moins que les villes', juste: true },
+            { v: 'hasard', t: 'Le hasard ne pose jamais les mêmes fils' },
+            { v: 'tous', t: 'On relie chaque ville à toutes les autres' },
+          ],
+          reponse: '9', motResultat: 'Ce qu\'on trouve',
+          comparer: (pari, vrai, { defaut }) => `${defaut}${pari === 'hasard' ? ' Le hasard change <b>quels</b> fils sont posés, mais pas <b>combien</b>.' : ''}`,
+          reveler: (pari, { restaure }) => (restaure ? undefined : trois(app, livre)),
+        });
       },
-      entree(app) { app.reinit(); app.titre('10 villes'); app.carte.dessiner({ villes: villesAuHasard(10, 4), fils: [] }); },
-      actions: {
-        parier(app, livre, d) { livre.garder('pari10', d.pari); livre.majTexte(); },
-        essayer(app, livre) {
-          const V = villesAuHasard(10, 4);
-          let k = 0;
-          const un = () => {
-            const r = reseauAuHasard(V, 11 + k * 17);
-            app.titre(`Réseau au hasard n° ${k + 1}`);
-            app.carte.dessiner(sceneReseau(V, r.fils.map(({ a, b }) => ({ a, b })), { longueurs: false }));
-            app.info(pastille(pluriel(r.fils.length, 'fil'), 'bon') + pastille('tout est relié', 'bon') + pastille('pas de boucle', 'bon'));
-            k++;
-            if (k < 3) app.plus(1400, un); else livre.signaler('trois');
-          };
-          un();
-        },
-      },
+      actions: { essayer(app, livre) { trois(app, livre); } },
     },
     // ---------------- Regarder ----------------
     {

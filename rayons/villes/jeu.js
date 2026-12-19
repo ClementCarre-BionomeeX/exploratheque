@@ -12,6 +12,22 @@ export const N = (i, V) => nomVille(i, V);
 export const nomFil = (f, V) => `${N(f.a, V)}–${N(f.b, V)}`;
 export const pluriel = (n, mot, mots = `${mot}s`) => `${n} ${n > 1 ? mots : mot}`;
 
+/** « Hypothèse d'abord » (commun/hypothese.js) : tant que l'hypothèse n'est pas verrouillée, la carte attend */
+export const ATTENDS = pastille('🔬 D\'abord ton hypothèse, sur la page de gauche : ensuite, à toi de jouer ici', 'attention');
+
+/**
+ * Le résultat d'une hypothèse qui sort d'un essai de l'enfant dans l'appli (relier, tracer, construire) :
+ * reveler renvoie essai.attendre() ; l'appli appelle essai.finir(valeur) quand l'essai donne son résultat.
+ */
+export function essaiAttendu() {
+  let ok = null;
+  return {
+    attendre() { return new Promise((r) => { ok = r; }); },
+    finir(v) { if (ok) { const f = ok; ok = null; f(v); } },
+    get enCours() { return ok !== null; },
+  };
+}
+
 /** Ce qu'on sait d'un réseau : nombre de morceaux, fils en boucle */
 export function analyser(villes, fils) {
   const n = villes.length;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-// Parcourt chaque page de chaque livre du rayon Villes : clique les boutons du texte (« Montre-moi », paris…),
+// Parcourt chaque page de chaque livre du rayon Villes : verrouille les hypothèses, clique les boutons du texte (« Montre-moi »…),
 // avance les films, touche des villes et des fils, fait glisser un point, essaie les boutons de l'appli,
 // et relève les erreurs de la console.
 // usage : node tests/villes-pages.cjs http://127.0.0.1:8803 [largeur hauteur] [dossier-captures]
@@ -23,6 +23,12 @@ const A_EVITER = ['Recommencer', 'Enlever', 'hasard', 'Tout enlever'];
       for (let i = 0; i < n; i++) {
         await p.evaluate((k) => window.livre.allerA(k), i);
         await p.waitForTimeout(80);
+        // « Hypothèse d'abord » : on verrouille chaque hypothèse de la page (1re carte, ou le nombre proposé)
+        for (const boite of await p.$$('.texte .hypothese')) {
+          const carte = await boite.$('.hyp-carte:not([disabled])'); if (carte) await toucher(p, carte);
+          const verrou = await boite.$('.hyp-verrou:not([disabled])'); if (verrou) await toucher(p, verrou);
+          await p.waitForTimeout(120);
+        }
         // quelques gestes sur la carte : des villes (pose un fil, avance…), un fil
         const villes = await p.$$('.carte-svg .ville');
         for (const k of [0, 1, 2, 1]) if (villes[k]) { await toucher(p, villes[k]); await p.waitForTimeout(40); }
