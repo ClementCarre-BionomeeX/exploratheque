@@ -2,12 +2,15 @@
 // Les « briques » d'appli du rayon cartes, partagées par les 7 livres :
 //   grilleCartes  — le paquet en 4 × 13 (choisir, griser, surligner, petites pastilles)
 //   afficheFraction — la fraction qui se simplifie toute seule + le pourcentage
-//   pari          — « parie d'abord » : quelques boutons, puis on dévoile
+//   pari          — « parie d'abord » : avec { livre, id… } c'est le composant « 🔬 Mon hypothèse » (commun/hypothese.js) :
+//                   « parce que », verrou, résultat montré par l'appli, comparaison sans juger
+//   predireSimulation — « combien sur 1 000 tirages ? » verrouillé AVANT que les boutons du simulateur s'ouvrent
 //   simulateur    — ×1 ×10 ×100 ×10 000, simulé contre calculé, l'écart en mots
 //   arbre         — l'arbre des chances qui pousse étape par étape
 //   panneau, carteMini — petits morceaux d'affichage
 
 import { el, nombre, pourcent, simplifier } from '../../commun/outils.js';
+import { hypothese, placerHypothese } from '../../commun/hypothese.js';
 import { aideLecture, phraseLecture } from '../graphiques/lecture.js';
 import { PAQUET, FAMILLES, VALEURS, carteParId, brute, simple, phraseChance, ecartEnMots } from './jeu.js';
 
@@ -174,8 +177,34 @@ export function afficheFraction({ gagne = 'carte qui gagne', gagnent = 'cartes q
 // =====================================================================
 // Parie d'abord
 // =====================================================================
-export function pari({ question, choix, quandPari }) {
+// Sans `livre` : l'ancien pari (boutons verrouillés au premier clic, reveler(bonId) dévoile).
+// Avec `livre` : « 🔬 Mon hypothèse ». Chaque page pose sa question par
+//   p.definir(question, choix, { id, reponse, rappel, pourquoi, comparer, expliquer, reveler })
+// (choix : [{ id, texte }]) ; au verrou, `reveler(v)` de la page MONTRE le résultat dans l'appli (grille, arbre…),
+// puis vient la comparaison. livre.signaler('pari', v) est envoyé au verrou, 'hypothese-<id>' après la comparaison.
+export function pari({ question, choix, quandPari, livre = null }) {
   const racine = el('div', { class: 'pari' });
+  if (livre) {
+    const p = { element: racine, choisi: null, h: null, quandPari };
+    p.definir = (question2, choix2, hyp = {}) => {
+      const { reveler, ...reste } = hyp;
+      p.choisi = null;
+      p.h = hypothese({
+        livre, memoire: true, rejouer: false, ...reste, question: question2,
+        choix: choix2.map((c) => ({ v: c.id, t: c.texte, icone: c.icone })),
+        reveler: async (v, x) => {
+          p.choisi = v;
+          if (p.quandPari) p.quandPari(v);
+          return reveler ? reveler(v, x) : undefined;
+        },
+      });
+      racine.replaceChildren(p.h.el);
+    };
+    p.reinit = () => {};
+    p.reveler = () => false;
+    if (question) p.definir(question, choix || []);
+    return p;
+  }
   const q = el('div', { class: 'question' });
   const boutons = el('div', { class: 'rangee choix' });
   const etat = el('div', { class: 'etat' });
@@ -206,7 +235,7 @@ export function pari({ question, choix, quandPari }) {
       }
       const ok = p.choisi === bonId;
       etat.innerHTML = !p.choisi ? 'Tu n\'avais pas parié : la bonne réponse est en vert.'
-        : ok ? '✔ Ton pari était juste !' : '✘ Ton pari était faux… et c\'est très bien : c\'est comme ça qu\'on apprend à se méfier de son intuition.';
+        : ok ? '✔ Ton pari était juste !' : 'Ton pari n\'était pas le résultat… et c\'est très bien : c\'est comme ça qu\'on apprend à se méfier de son intuition.';
       return ok;
     },
     reinit() { p.definir(q.innerHTML, choix); },
@@ -214,6 +243,33 @@ export function pari({ question, choix, quandPari }) {
   };
   p.definir(question, choix);
   return p;
+}
+
+/** Une hypothèse compacte (une ligne de questionnaire) dans la page de gauche : <div data-hypothese="id"></div> */
+export function questionCompacte(livre, options) {
+  return placerHypothese(livre, { compact: true, rejouer: false, ...options });
+}
+
+/**
+ * « Avant de lancer » : l'enfant prédit ce que la simulation va donner (un nombre de réussites, un bilan…),
+ * en s'appuyant sur le calcul ; les boutons du simulateur restent bloqués jusqu'au verrou. Au verrou, la simulation
+ * fait `essais` tirages, puis la comparaison ; ensuite le simulateur est libre. Place : <div data-hypothese="id"></div>.
+ * options : { id, question, rappel, essais = 1000, mesure: (sim) => nombre, nombre: { min, max, pas, unite }, tolerance,
+ *             pourquoi, expliquer, comparer }
+ */
+export function predireSimulation(livre, sim, { essais = 1000, mesure = (s) => s.series[0].ok, ...options }) {
+  sim.bloquer(true);
+  const h = placerHypothese(livre, {
+    memoire: false, rejouer: '↺ Une autre prédiction', ...options,
+    reveler: () => {
+      sim.bloquer(false);
+      sim.reinit();
+      sim.lancer(essais);
+      return mesure(sim);
+    },
+    recommencer: () => { sim.reinit(); sim.bloquer(true); },
+  });
+  return h;
 }
 
 // =====================================================================
@@ -246,7 +302,14 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
     ...[1, 10, 100, 10000].map((n) => el('button', { class: n === 1 ? 'principal' : '', onclick: () => s.lancer(n) }, `× ${nombre(n)}`)),
     el('button', { class: 'petit', onclick: () => s.reinit() }, '↺ Recommencer'));
   const loupe = el('div', { class: 'loupe-jauge cache' });
-  racine.append(el('div', { class: 'titre-sim' }, titre), legende, loupe, boutons, lignes, dessin, lecture, aide);
+  const verrou = el('div', { class: 'sim-verrou cache' }, '🔒 Fais d\'abord ta prédiction (dans le texte) : la simulation s\'ouvre ensuite.');
+  racine.append(el('div', { class: 'titre-sim' }, titre), legende, loupe, verrou, boutons, lignes, dessin, lecture, aide);
+  /** Bloque les boutons tant que la prédiction n'est pas verrouillée */
+  s.bloquer = (oui) => {
+    for (const b of boutons.querySelectorAll('button')) b.disabled = !!oui;
+    verrou.classList.toggle('cache', !oui);
+    racine.classList.toggle('bloque', !!oui);
+  };
   // Échelle de la jauge : 100 % d'habitude ; une « loupe » (0 à 2 %, 0 à 5 %…) quand tout est minuscule
   s.echelle = 1;
   function choisirEchelle() {
@@ -308,6 +371,7 @@ export function simulateur({ titre = 'Simulation', series = [], mode = 'chance',
 
   s.definir = (nouvelles) => {
     lue = null;
+    s.bloquer(false);
     s.series = nouvelles.map(ligneSerie);
     choisirEchelle();
     lignes.replaceChildren(...s.series.map((o) => o.el));

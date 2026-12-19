@@ -2,7 +2,7 @@
 // Livre 6 : est-ce un jeu juste ? (on compte « la partie parfaite » : chaque carte sort une fois)
 import { el, nombre, simplifier } from '../../../commun/outils.js';
 import { PAQUET, CONDITIONS as C, MOTS, mot, brute, simple, tirerUne } from '../jeu.js';
-import { grilleCartes, pari, simulateur, panneau, vues } from '../widgets.js';
+import { grilleCartes, pari, simulateur, panneau, vues, questionCompacte, predireSimulation } from '../widgets.js';
 
 const MOYENNE = mot('en moyenne', 'Si on partage le total entre toutes les parties, chaque partie en reçoit autant : c\'est la moyenne.');
 const JUSTE = mot('juste', 'Un jeu est juste quand, si on joue très longtemps, personne ne gagne ni ne perd en moyenne : ni le joueur, ni l\'organisateur.');
@@ -39,15 +39,15 @@ export default {
     app.curseur = el('input', { type: 'range', min: 1, max: 52, value: 3, 'aria-label': 'jetons reçus', oninput: () => app.majEdition() });
     app.edition = false;
     app.zoneEdition = el('div', { class: 'cache' }, el('div', { class: 'consigne' }, 'Touche les cartes qui gagnent, puis règle le prix :'), app.curseur);
-    app.pari = pari({ question: '', choix: [], quandPari: (id) => livre.signaler('pari', id) });
+    app.pari = pari({ question: '', choix: [], livre, quandPari: (id) => livre.signaler('pari', id) });
     app.sim = simulateur({ titre: 'On joue, encore et encore', mode: 'gain' });
     app.vue = vues(zone, {
-      jeu: panneau('Le jeu', app.regle, app.zoneEdition, app.grille.element, app.compteur),
       pari: panneau('Parie d\'abord', app.pari.element),
+      jeu: panneau('Le jeu', app.regle, app.zoneEdition, app.grille.element, app.compteur),
       sim: panneau(null, app.sim.element),
     });
 
-    app.arreter = () => { if (app.timer) clearInterval(app.timer); app.timer = null; };
+    app.arreter = () => { if (app.timer) clearInterval(app.timer); app.timer = null; if (app.finParfaite) { const f = app.finParfaite; app.finParfaite = null; f(); } };
     app.poser = (jeu) => {
       app.arreter();
       app.jeu = jeu;
@@ -64,6 +64,8 @@ export default {
         + ` &nbsp; Par partie, ${MOYENNE} : ${parPartieHTML(b.net)}</div>`;
       return b;
     };
+    /** La partie parfaite d'un jeu, en promesse (pour « Mon hypothèse ») : se tient quand le bilan est écrit */
+    app.parfaitePuis = (jeu) => new Promise((ok) => { app.poser(jeu); app.partieParfaite(() => ok()); app.finParfaite = ok; });
     /** La partie parfaite, carte par carte */
     app.partieParfaite = (fin) => {
       app.arreter();
@@ -75,7 +77,7 @@ export default {
         app.grille.caseDe(c.id).classList.add('marque-a');
         i++;
         app.compteur.innerHTML = `<div>Partie ${i} sur 52 : ${c.nom}. Payé : <b>${i}</b> jeton${i > 1 ? 's' : ''}, reçu : <b>${recu}</b>.</div>`;
-        if (i >= 52) { app.arreter(); const b = app.ecrireBilan(app.jeu); if (fin) fin(b); }
+        if (i >= 52) { app.finParfaite = null; app.arreter(); const b = app.ecrireBilan(app.jeu); if (fin) fin(b); }
       }, 45);
     };
     app.majEdition = () => {
@@ -91,6 +93,7 @@ export default {
     app.remettre = () => {
       app.arreter(); app.edition = false;
       app.zoneEdition.classList.add('cache');
+      app.zoneEdition.classList.remove('attend-hypothese');
       app.grille.toutRemettre(); app.grille.actif = false;
       app.vue.montrer('jeu');
       app.poser(JEUX.coeur3);
@@ -106,8 +109,22 @@ export default {
 <div class="encadre">Tu paies <b>1 jeton</b> pour jouer. Tu tires une carte. Si c'est un <b>cœur</b>, tu reçois <b>3 jetons</b>.</div>
 <p>À droite, les cartes qui rapportent ont un fond orange et une pastille « +3 ».</p>
 <p>Est-ce un jeu ${JUSTE} ? Autrement dit : si tu joues très, très longtemps, est-ce que tu finis avec autant de jetons qu'au début ?</p>
-<p>Gagner 3 jetons pour 1 payé, ça a l'air intéressant… Mais tu ne gagnes pas à chaque fois !</p>`,
-      entree(app) { app.remettre(); },
+<p>Gagner 3 jetons pour 1 payé, ça a l'air intéressant… Mais tu ne gagnes pas à chaque fois !</p>
+<div data-hypothese="stand"></div>
+<p data-quand="hypothese-stand" class="cache">Comment en être sûr ? Les pages suivantes le vérifient : d'abord quelques parties, puis la « partie parfaite ».</p>`,
+      entree(app, livre) {
+        app.remettre();
+        questionCompacte(livre, {
+          id: 'stand', question: 'Si tu joues très longtemps à ce stand, qui est avantagé ?',
+          choix: [{ v: 'joueur', t: 'le joueur' }, { v: 'juste', t: 'personne : c\'est juste' }, { v: 'forain', t: 'le forain' }],
+          pourquoi: [
+            { v: 'trois', t: 'On reçoit 3 jetons pour 1 payé', retour: 'Oui, mais seulement quand on tire un cœur : 1 fois sur 4. Les 3 autres fois, on perd son jeton.' },
+            { v: 'quart', t: 'On ne gagne que 1 fois sur 4, et on ne reçoit que 3 jetons', juste: true },
+          ],
+          reponse: 'forain', motResultat: 'Le calcul (page 3)',
+          expliquer: () => 'Sur 52 parties où chaque carte sort une fois, tu paies 52 jetons et tu en reçois 13 × 3 = 39.',
+        });
+      },
     },
     {
       chapitre: 'Comprendre', titre: 'Quelques parties',
@@ -125,23 +142,42 @@ export default {
     {
       chapitre: 'Comprendre', titre: 'La partie parfaite',
       texte: `<p>Voici l'astuce : imagine <b>52 parties</b> où chaque carte du paquet sort <b>exactement une fois</b>. C'est une « partie parfaite » : chaque carte a sa juste part.</p>
-<button class="montre" data-action="parfaite">Montre-moi les 52 parties</button>
-<ul><li>Tu paies 1 jeton par partie : <b>52 jetons</b>.</li>
-<li>Les 13 cœurs te rapportent 3 jetons chacun : 13 × 3 = <b>39 jetons</b>.</li></ul>
-<p>Bilan : 39 − 52 = <b>−13</b>. Tu as perdu 13 jetons en 52 parties.</p>
-<p>Par partie : ${brute(13, 52)} = ${simple(13, 52)} de jeton perdu, ${MOYENNE}. Le jeu n'est <b>pas juste</b> : il avantage le forain.</p>`,
-      entree(app) { app.remettre(); },
+<ul><li>Tu paies 1 jeton par partie : combien en tout ?</li>
+<li>Les 13 cœurs te rapportent 3 jetons chacun : combien en tout ?</li></ul>
+<div data-hypothese="bilan-coeur3"></div>
+<div data-quand="hypothese-bilan-coeur3" class="cache"><button class="montre" data-action="parfaite">Montre-moi encore les 52 parties</button>
+<p>Tu paies <b>52 jetons</b> ; tu reçois 13 × 3 = <b>39 jetons</b>. Bilan : 39 − 52 = <b>−13</b>. Tu as perdu 13 jetons en 52 parties.</p>
+<p>Par partie : ${brute(13, 52)} = ${simple(13, 52)} de jeton perdu, ${MOYENNE}. Le jeu n'est <b>pas juste</b> : il avantage le forain.</p></div>`,
+      entree(app, livre) {
+        app.remettre();
+        questionCompacte(livre, {
+          id: 'bilan-coeur3', question: 'Sur la partie parfaite (52 parties), quel est ton bilan ? (négatif = tu perds)',
+          nombre: { min: -52, max: 104, pas: 1, depart: 0, unite: 'jetons' }, tolerance: 3, reponse: -13,
+          reveler: () => app.parfaitePuis(JEUX.coeur3),
+          expliquer: () => '39 reçus − 52 payés = −13.',
+        });
+      },
       actions: { parfaite(app) { app.poser(JEUX.coeur3); app.partieParfaite(); } },
       sortie(app) { app.arreter(); },
     },
     {
       chapitre: 'Comprendre', titre: 'Rendre le jeu juste',
       texte: `<p>Que faudrait-il pour que le jeu soit juste ? Il faudrait recevoir autant qu'on paie : <b>52 jetons</b> sur la partie parfaite.</p>
-<p>Avec 13 cœurs : 13 × <b>?</b> = 52. Le prix doit être <b>4 jetons</b>.</p>
-<button class="montre" data-action="quatre">Montre-moi avec 4 jetons</button>
-<p>Remarque : un cœur sort 1 fois sur 4… et le prix est 4 fois la mise. Ce n'est pas un hasard !</p>
+<p>Avec 13 cœurs : 13 × <b>?</b> = 52.</p>
+<div data-hypothese="prix-juste"></div>
+<div data-quand="hypothese-prix-juste" class="cache"><p>Le prix doit être <b>4 jetons</b> : 13 × 4 = 52.</p>
+<button class="montre" data-action="quatre">Montre-moi encore avec 4 jetons</button>
+<p>Remarque : un cœur sort 1 fois sur 4… et le prix est 4 fois la mise. Ce n'est pas un hasard !</p></div>
 <div class="encadre">Un jeu est juste quand <b>ce qu'on reçoit sur la partie parfaite</b> est égal à <b>ce qu'on paie</b>.</div>`,
-      entree(app) { app.remettre(); app.poser(JEUX.coeur4); },
+      entree(app, livre) {
+        app.remettre(); app.poser(JEUX.coeur3);
+        questionCompacte(livre, {
+          id: 'prix-juste', question: 'Combien de jetons un cœur doit-il rapporter pour que le jeu soit juste ?',
+          nombre: { min: 1, max: 20, pas: 1, depart: 3, unite: 'jetons' }, tolerance: 0, reponse: 4,
+          reveler: () => app.parfaitePuis(JEUX.coeur4),
+          expliquer: () => '13 cœurs × 4 jetons = 52 jetons reçus, autant que les 52 payés : bilan 0.',
+        });
+      },
       actions: { quatre(app) { app.poser(JEUX.coeur4); app.partieParfaite(); } },
       sortie(app) { app.arreter(); },
     },
@@ -149,12 +185,25 @@ export default {
       chapitre: 'Comprendre', titre: 'Plusieurs prix',
       texte: `<p>Un autre stand est plus généreux :</p>
 <div class="encadre">Tu paies 1 jeton. Un <b>as</b> rapporte 10 jetons. Une <b>figure</b> rapporte 2 jetons.</div>
-<p>Partie parfaite :</p>
+<div data-hypothese="bilan-deux-prix"></div>
+<div data-quand="hypothese-bilan-deux-prix" class="cache"><p>Partie parfaite :</p>
 <ul><li>4 as × 10 = <b>40</b> jetons ;</li><li>12 figures × 2 = <b>24</b> jetons ;</li><li>en tout : 40 + 24 = <b>64</b> jetons reçus, pour 52 payés.</li></ul>
 <p>Bilan : 64 − 52 = <b>+12</b>. Par partie : ${brute(12, 52)} = ${simple(12, 52)} de jeton gagné ${MOYENNE}.</p>
 <p>Ce stand perd de l'argent : il avantage <b>le joueur</b> ! (Les vrais forains ne font jamais ça…)</p>
-<button class="montre" data-action="deux">Montre-moi</button>`,
-      entree(app) { app.remettre(); app.poser(JEUX.deuxPrix); },
+<button class="montre" data-action="deux">Montre-moi encore</button></div>`,
+      entree(app, livre) {
+        app.remettre(); app.poser(JEUX.deuxPrix);
+        questionCompacte(livre, {
+          id: 'bilan-deux-prix', question: 'Sur la partie parfaite (52 parties), quel est ton bilan à ce stand ?',
+          nombre: { min: -52, max: 104, pas: 1, depart: 0, unite: 'jetons' }, tolerance: 3, reponse: 12,
+          pourquoi: [
+            { v: 'compte', t: '4 as × 10, plus 12 figures × 2, moins les 52 payés', juste: true },
+            { v: 'rare', t: 'On gagne rarement, donc on perd', retour: 'On gagne 16 fois sur 52, mais les prix sont gros : c\'est le total reçu qui compte.' },
+          ],
+          reveler: () => app.parfaitePuis(JEUX.deuxPrix),
+          expliquer: () => '40 + 24 = 64 reçus − 52 payés = +12.',
+        });
+      },
       actions: { deux(app) { app.poser(JEUX.deuxPrix); app.partieParfaite(); } },
       sortie(app) { app.arreter(); },
     },
@@ -166,11 +215,13 @@ export default {
 <li>Un jeu juste où <b>4 cartes</b> gagnent.</li>
 <li>Un jeu juste où <b>26 cartes</b> gagnent.</li>
 <li>Un jeu juste où <b>une seule carte</b> gagne.</li></ol></div>
+<p>D'abord, <b>calcule</b> chaque prix (sur la partie parfaite, tu paies 52 jetons). Le labo s'ouvre ensuite pour vérifier.</p>
+<div data-hypothese="juste-4"></div><div data-hypothese="juste-26"></div><div data-hypothese="juste-1"></div>
 <p data-quand="juste4" class="cache">✔ 4 cartes : prix 13 (4 × 13 = 52).</p>
 <p data-quand="juste26" class="cache">✔ 26 cartes : prix 2 (26 × 2 = 52).</p>
 <p data-quand="juste1" class="cache">✔ 1 carte : prix 52 ! Une chance sur 52 de gagner 52 jetons.</p>
 <p>As-tu remarqué ? Moins il y a de cartes gagnantes, plus le prix doit être gros.</p>`,
-      entree(app) {
+      entree(app, livre) {
         app.remettre();
         app.edition = true;
         app.zoneEdition.classList.remove('cache');
@@ -178,6 +229,21 @@ export default {
         app.grille.effacerMarques();
         app.curseur.value = 3;
         app.majEdition();
+        const hs = [];
+        const ouvrir = () => {
+          const pret = hs.length === 3 && hs.every((h) => h.etat === 'revele');
+          app.grille.actif = pret; app.grille.element.classList.toggle('inactive', !pret);
+          app.zoneEdition.classList.toggle('attend-hypothese', !pret);
+        };
+        for (const [k, rep] of [[4, 13], [26, 2], [1, 52]]) {
+          hs.push(questionCompacte(livre, {
+            id: `juste-${k}`, question: `${k} carte${k > 1 ? 's gagnent' : ' gagne'} : quel prix rend le jeu juste ?`,
+            nombre: { min: 1, max: 60, pas: 1, depart: 5, unite: 'jetons' }, tolerance: 0, reponse: rep,
+            expliquer: () => `${k} × ${rep} = 52 : on reçoit autant qu'on paie.`,
+            apres: () => setTimeout(ouvrir),
+          }));
+        }
+        ouvrir();
       },
       quand: {
         edition({ n, net }, livre) {
@@ -194,24 +260,28 @@ export default {
       chapitre: 'Parier', titre: 'Parie : la proposition du forain',
       texte: `<p>Le forain te fait une offre qui a l'air formidable :</p>
 <div class="encadre">« Tu paies 1 jeton. Si tu tires un <b>as</b>, je te donne <b>12 jetons</b> ! Douze fois ta mise ! »</div>
-<p>Qui est avantagé si on joue longtemps ? Parie à droite.</p>
-<div data-quand="pari" class="cache"><p>Calculons la partie parfaite :</p>
-<button class="montre" data-action="parfaite">Montre-moi</button>
-<p>4 as × 12 = <b>48</b> jetons reçus, pour 52 payés. Bilan : <b>−4</b>. Par partie : ${brute(4, 52)} = ${simple(4, 52)} de jeton perdu.</p>
-<button class="montre" data-action="reveler">Dévoile la réponse</button></div>`,
+<p>Qui est avantagé si on joue longtemps ? Parie à droite, et dis sur quoi tu t'appuies.</p>
+<div data-quand="hypothese-forain" class="cache"><p>La partie parfaite :</p>
+<button class="montre" data-action="parfaite">Montre-moi encore</button>
+<p>4 as × 12 = <b>48</b> jetons reçus, pour 52 payés. Bilan : <b>−4</b>. Par partie : ${brute(4, 52)} = ${simple(4, 52)} de jeton perdu.</p></div>`,
       entree(app) {
         app.remettre();
         app.vue.montrer('pari', 'jeu');
         app.poser(JEUX.forain);
         app.pari.definir('Avec « as → 12 jetons », qui est avantagé ?', [
-          { id: 'joueur', texte: 'Le joueur' }, { id: 'juste', texte: 'Personne : c\'est juste' }, { id: 'forain', texte: 'Le forain' }]);
+          { id: 'joueur', texte: 'Le joueur' }, { id: 'juste', texte: 'Personne : c\'est juste' }, { id: 'forain', texte: 'Le forain' }], {
+          id: 'forain', reponse: 'forain', motResultat: 'La partie parfaite dit',
+          rappel: 'Un as sort 4 fois sur 52, c\'est-à-dire 1 fois sur 13. Sur la partie parfaite, tu paies 52 jetons.',
+          pourquoi: [
+            { v: 'douze', t: '12 fois la mise, c\'est énorme', retour: '12 fois la mise… mais un as ne sort que 1 fois sur 13 : il faudrait 13 fois la mise pour que ce soit juste.' },
+            { v: 'parfaite', t: '4 as × 12 = 48 jetons, moins que les 52 payés', juste: true },
+          ],
+          reveler: () => app.parfaitePuis(JEUX.forain),
+          expliquer: () => 'Pour que ce soit juste, un as devrait rapporter 13 jetons (1 chance sur 13 → 13 fois la mise). Avec 12, le forain garde un petit bout à chaque partie.',
+        });
       },
       actions: {
         parfaite(app) { app.poser(JEUX.forain); app.partieParfaite(); },
-        reveler(app, livre) {
-          app.pari.reveler('forain');
-          livre.dire('Le forain ! Pour que ce soit juste, un as devrait rapporter 13 jetons (1 chance sur 13 → 13 fois la mise). Avec 12, il garde un petit bout à chaque partie.', 'bon');
-        },
       },
       sortie(app) { app.arreter(); },
     },
@@ -220,7 +290,9 @@ export default {
       texte: `<p>Vérifions par la simulation. Deux stands :</p>
 <ul><li>celui du forain : as → 12 jetons. Le calcul dit : ${simple(4, 52)} de jeton perdu par partie, environ −0,077 ;</li>
 <li>un stand honnête : as → 13 jetons. Le calcul dit : 0.</li></ul>
-<p>Joue quelques parties d'abord : avec un peu de chance, tu peux être gagnant chez le forain ! Puis lance <b>× 10 000</b>.</p>
+<p>D'abord, prédis :</p>
+<div data-hypothese="sim-forain"></div>
+<p>Ensuite, joue quelques parties : avec un peu de chance, tu peux être gagnant chez le forain ! Puis lance <b>× 10 000</b>.</p>
 <p data-quand="beaucoup" class="cache">Sur des milliers de parties, le forain gagne <b>à coup sûr</b> : chaque partie lui rapporte en moyenne un petit bout de jeton, et ces petits bouts s'additionnent. C'est comme ça que gagnent les casinos !</p>`,
       entree(app, livre) {
         app.vue.montrer('sim');
@@ -230,6 +302,17 @@ export default {
           { nom: 'Stand honnête : as → 13 jetons', exact: 0, exactHTML: '0', essai: essai(JEUX.asJuste) },
         ]);
         app.sim.quandLot = (s) => { if (s.series[0].essais >= 10000) livre.signaler('beaucoup'); };
+        predireSimulation(livre, app.sim, {
+          id: 'sim-forain', essais: 10000, mesure: (s) => s.series[0].somme,
+          question: 'Après <b>10 000</b> parties chez le forain, quel sera ton bilan ? (négatif = tu perds)',
+          rappel: 'Chez le forain, tu perds en moyenne 1/13 de jeton par partie (environ 0,077).',
+          nombre: { min: -3000, max: 1000, pas: 10, depart: 0, unite: 'jetons' }, tolerance: 400,
+          pourquoi: [
+            { v: 'calcul', t: '10 000 parties × un petit bout perdu (1/13)', juste: true },
+            { v: 'chance', t: 'Ça dépend de la chance, on ne peut rien prévoir', retour: 'Pour une partie, oui. Mais sur 10 000 parties, les petits bouts s\'additionnent : la chance ne compense presque plus.' },
+          ],
+          expliquer: () => 'Le calcul prévoyait environ <b>−770</b> (10 000 ÷ 13). Le hasard fait bouger de quelques centaines, mais le bilan reste négatif presque à chaque fois.',
+        });
       },
       sortie(app) { app.sim.quandLot = null; },
     },

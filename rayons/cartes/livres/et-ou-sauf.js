@@ -2,7 +2,7 @@
 // Livre 2 : et, ou, sauf — et le piège du double compte.
 import { el } from '../../../commun/outils.js';
 import { PAQUET, CONDITIONS as C, MOTS, mot, calcul, brute, simple, tirerUne, compter } from '../jeu.js';
-import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues } from '../widgets.js';
+import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues, questionCompacte, predireSimulation } from '../widgets.js';
 
 const LISTE = ['coeur', 'pique', 'rouge', 'noire', 'figure', 'as', 'roi', 'dame', 'pair', 'petite'];
 const OPS = { et: 'ET', ou: 'OU', sauf: 'SAUF' };
@@ -42,12 +42,12 @@ export default {
       el('button', { 'data-op': '', onclick: () => { app.op = null; app.maj(); } }, 'rien'));
 
     app.quiz = el('div', { class: 'cache' });
-    app.pari = pari({ question: '', choix: [], quandPari: (id) => livre.signaler('pari', id) });
+    app.pari = pari({ question: '', choix: [], livre, quandPari: (id) => livre.signaler('pari', id) });
     app.sim = simulateur({ titre: 'On tire une carte au hasard, encore et encore', tirer: () => tirerUne() });
     app.vue = vues(zone, {
       choix: panneau('Les deux conditions', app.choixA, app.choixB, app.choixOp),
-      grille: panneau(null, app.grille.element, app.comptes, app.fraction.element, app.quiz),
       pari: panneau('Parie d\'abord', app.pari.element),
+      grille: panneau(null, app.grille.element, app.comptes, app.fraction.element, app.quiz),
       sim: panneau(null, app.sim.element),
     });
 
@@ -123,10 +123,24 @@ export default {
       texte: `<p>On gagne maintenant si la carte est un cœur <b>OU</b> une figure.</p>
 <p>Attention au sens du mot. En mathématiques, « OU » veut dire : <b>au moins une</b> des deux conditions. Si la carte a les deux, ça gagne aussi !</p>
 <p>(Ce n'est pas le « ou » du restaurant, « fromage ou dessert », où on n'a pas le droit aux deux.)</p>
-<button class="montre" data-action="ou">Montre-moi</button>
-<p>Les cartes qui gagnent : tous les cœurs, plus toutes les figures.</p>
-<p>Combien y en a-t-il ? Essaie de compter sur la grille avant de tourner la page…</p>`,
-      entree(app) { app.remettre(); },
+<p>Les cartes qui gagnent : tous les cœurs, plus toutes les figures. Combien y en a-t-il ? Regarde la grille (cadres bleus, fonds orange), compte dans ta tête, puis verrouille ton nombre.</p>
+<div data-hypothese="coeur-ou-figure"></div>
+<div data-quand="hypothese-coeur-ou-figure" class="cache"><button class="montre" data-action="ou">Montre-moi encore</button>
+<p>La page suivante explique le piège qui attend presque tout le monde ici.</p></div>`,
+      entree(app, livre) {
+        app.remettre();
+        questionCompacte(livre, {
+          id: 'coeur-ou-figure', question: 'Cœur OU figure : combien de cartes gagnent ?',
+          nombre: { min: 0, max: 52, pas: 1, depart: 20, unite: 'cartes' }, tolerance: 1,
+          pourquoi: [
+            { v: 'somme', t: '13 cœurs + 12 figures', retour: 'C\'est le calcul de presque tout le monde… mais 3 cartes sont à la fois cœur et figure : on les a comptées deux fois.' },
+            { v: 'double', t: 'Des cartes sont à la fois cœur et figure : je ne les compte qu\'une fois', juste: true },
+          ],
+          reponse: 22,
+          reveler: () => app.regler('coeur', 'figure', 'ou'),
+          expliquer: () => 'Le valet, la dame et le roi de cœur sont cœur <b>et</b> figure : ils ne comptent qu\'une fois.',
+        });
+      },
       actions: { ou(app) { app.regler('coeur', 'figure', 'ou'); } },
     },
     {
@@ -198,81 +212,96 @@ export default {
     {
       chapitre: 'Essayer', titre: 'Le laboratoire',
       texte: `<p>À toi de jouer ! En haut à droite, choisis la condition A, la condition B, puis ce qu'on veut : ET, OU, ou SAUF.</p>
-<p>L'appli colorie la grille et écrit le calcul.</p>
+<p>Avant de voir le résultat, <b>prédis</b> combien de cartes gagnent (la grille montre A en cadre bleu et B en fond orange). L'appli colorie ensuite la grille et écrit le calcul.</p>
+<div data-hypothese="labo"></div>
 <div class="encadre defi"><ol>
 <li>Trouve deux conditions pour lesquelles « A OU B » n'a <b>aucun</b> double compte.</li>
 <li>Trouve deux conditions pour lesquelles « A ET B » ne donne <b>aucune</b> carte.</li>
 <li>Trouve A et B pour que « A OU B » donne exactement A (rien de plus) !</li></ol></div>
 <p data-quand="trouve1" class="cache">✔ Défi 1 réussi.</p><p data-quand="trouve2" class="cache">✔ Défi 2 réussi.</p><p data-quand="trouve3" class="cache">✔ Défi 3 réussi : quand toutes les cartes de B sont déjà dans A, « A OU B » = A.</p>`,
-      entree(app) { app.remettre(); app.vue.montrer('choix', 'grille'); app.regler('coeur', 'figure', 'ou'); },
-      quand: {
-        change(app, livre) {
+      entree(app, livre) {
+        app.remettre(); app.vue.montrer('choix', 'grille');
+        app.verifierDefis = () => {
           const e = app.ensembles();
           if (!app.op || app.op === 'sauf' || app.a === app.b) return;
           if (app.op === 'ou' && e.nAB === 0) { livre.signaler('trouve1'); livre.dire('Aucune carte n\'a les deux : pas de double compte !', 'bon'); }
           if (app.op === 'et' && e.n === 0) { livre.signaler('trouve2'); livre.dire('Aucune carte n\'a les deux : « A ET B » est impossible.', 'bon'); }
           if (app.op === 'ou' && e.n === e.nA && e.nB > 0) { livre.signaler('trouve3'); livre.dire('« A OU B » donne exactement A !', 'bon'); livre.reussir('labo'); }
-        },
+        };
+        // Chaque réglage = une prédiction : le résultat reste caché tant qu'elle n'est pas verrouillée
+        app.poserLabo = () => {
+          app.regler(app.a, app.b, app.op, { resultat: false });
+          const place = livre.zoneTexte.querySelector('[data-hypothese="labo"]');
+          if (!app.op) { if (place) place.innerHTML = '<p class="etiquette">Choisis ET, OU ou SAUF à droite.</p>'; return; }
+          const n = app.ensembles().n;
+          questionCompacte(livre, {
+            id: 'labo', memoire: false, question: `Combien de cartes pour ${nomOp(app.op, app.a, app.b)} ?`,
+            nombre: { min: 0, max: 52, pas: 1, depart: 13, unite: 'cartes' }, tolerance: 1, reponse: n,
+            reveler: () => { app.montrerResultat = true; app.maj(); },
+            apres: () => app.verifierDefis(),
+          });
+        };
+        app.a = 'coeur'; app.b = 'figure'; app.op = 'ou';
+        app.poserLabo();
       },
+      quand: { change(app) { if (app.poserLabo) app.poserLabo(); } },
+      sortie(app) { app.poserLabo = null; },
     },
     {
       chapitre: 'Essayer', titre: 'Calcule avant de voir',
       texte: `<p>Cette fois, l'appli ne montre que les cadres (A) et les fonds orange (B). C'est à toi de calculer <b>combien de cartes gagnent</b>.</p>
-<p>Écris ton nombre à droite, puis touche « Vérifier ».</p>
+<p>Calcule, verrouille ton nombre (une seule réponse par question), puis la grille montre les cartes qui gagnent.</p>
+<div data-hypothese="quiz"></div>
 <p>Pense à la règle : A OU B = A + B − les deux. Et méfie-toi du dernier !</p>`,
       entree(app, livre) {
         app.remettre();
         app.vue.montrer('grille');
         app.numQuiz = 0;
-        const champ = el('input', { type: 'number', min: 0, max: 52, inputmode: 'numeric', 'aria-label': 'nombre de cartes' });
-        const question = el('div', { class: 'consigne' });
-        const suite = el('button', { class: 'vert cache', onclick: () => { app.numQuiz = (app.numQuiz + 1) % QUIZ.length; poser(); } }, 'Question suivante ▶');
-        const verifier = () => {
-          const q = QUIZ[app.numQuiz];
-          if (Number(champ.value) === q.rep) {
-            app.regler(q.a, q.b, q.op);
-            livre.dire(`Juste ! ${q.aide} Donc ${calcul(q.rep, 52)}`, 'bon');
-            suite.classList.remove('cache');
-            if (app.numQuiz === QUIZ.length - 1) livre.reussir('quiz');
-          } else livre.dire('Pas tout à fait. Compte A, puis B, puis les cartes qui ont les deux.', 'attention');
-        };
+        const question = () => { const q = QUIZ[app.numQuiz]; return `Question ${app.numQuiz + 1} sur ${QUIZ.length} : combien de cartes pour ${nomOp(q.op, q.a, q.b)} ?`; };
         const poser = () => {
           const q = QUIZ[app.numQuiz];
           app.regler(q.a, q.b, null, { resultat: false });
           if (q.op === 'sauf') app.grille.marquer(null, 'marque-b');
-          question.innerHTML = `Question ${app.numQuiz + 1} sur ${QUIZ.length} : combien de cartes pour ${nomOp(q.op, q.a, q.b)} ?`;
-          champ.value = ''; suite.classList.add('cache'); livre.taire();
+          livre.taire();
         };
-        app.quiz.replaceChildren(question, el('div', { class: 'saisie-nombre' }, champ,
-          el('button', { class: 'principal', onclick: verifier }, 'Vérifier'), suite));
-        champ.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifier(); });
-        app.quiz.classList.remove('cache');
+        const h = questionCompacte(livre, {
+          id: 'quiz', memoire: false, question: question(),
+          nombre: { min: 0, max: 52, pas: 1, depart: 20, unite: 'cartes' }, tolerance: 1,
+          reponse: () => QUIZ[app.numQuiz].rep,
+          reveler: () => { const q = QUIZ[app.numQuiz]; app.regler(q.a, q.b, q.op); },
+          expliquer: () => { const q = QUIZ[app.numQuiz]; return `${q.aide} Donc ${calcul(q.rep, 52)}.`; },
+          apres: () => { if (app.numQuiz === QUIZ.length - 1) livre.reussir('quiz'); },
+          rejouer: 'Question suivante ▶',
+          recommencer: () => { app.numQuiz = (app.numQuiz + 1) % QUIZ.length; h.options.question = question(); poser(); },
+        });
         poser();
       },
-      sortie(app) { app.quiz.classList.add('cache'); },
     },
     {
-      chapitre: 'Parier', titre: 'Parie : cœur OU figure',
-      texte: `<p>Imagine un jeu : tu gagnes si tu tires un cœur OU une figure.</p>
-<p>Sans regarder les pages d'avant, parie : combien de cartes du paquet te font gagner ?</p>
-<div data-quand="pari" class="cache"><p>Maintenant, comptons avec la règle :</p>
+      chapitre: 'Parier', titre: 'Parie : roi OU rouge',
+      texte: `<p>Un nouveau jeu : tu gagnes si tu tires un <b>roi</b> OU une <b>carte rouge</b>.</p>
+<p>Sers-toi de la règle du OU, et parie à droite : combien de cartes du paquet te font gagner ?</p>
+<div data-quand="hypothese-roi-ou-rouge" class="cache"><p>Recompte avec la grille :</p>
 <button class="montre" data-action="compter">Compte avec la grille</button>
-<p>13 cœurs + 12 figures − 3 cartes comptées deux fois = <b>22 cartes</b>.</p>
-<button class="montre" data-action="reveler">Dévoile la réponse</button></div>`,
+<p>4 rois + 26 rouges − 2 rois rouges comptés deux fois = <b>28 cartes</b>.</p></div>`,
       entree(app) {
         app.remettre();
         app.vue.montrer('pari', 'grille');
-        app.regler('coeur', 'figure', null, { resultat: false });
-        app.pari.definir('Cœur OU figure : combien de cartes gagnent ?', [
-          { id: '25', texte: '25 cartes' }, { id: '22', texte: '22 cartes' }, { id: '3', texte: '3 cartes' }]);
+        app.regler('roi', 'rouge', null, { resultat: false });
+        app.pari.definir('Roi OU carte rouge : combien de cartes gagnent ?', [
+          { id: '30', texte: '30 cartes' }, { id: '28', texte: '28 cartes' }, { id: '2', texte: '2 cartes' }], {
+          id: 'roi-ou-rouge', reponse: '28', motResultat: 'Le compte',
+          rappel: 'A OU B = cartes de A + cartes de B − cartes qui ont les deux.',
+          pourquoi: [
+            { v: 'somme', t: '4 rois + 26 rouges', retour: 'Le roi de cœur et le roi de carreau sont rois <b>et</b> rouges : en additionnant, on les compte deux fois.' },
+            { v: 'regle', t: '4 + 26 − les rois rouges', juste: true },
+            { v: 'et', t: 'Seulement les rois rouges', retour: 'Ça, ce serait « roi ET rouge ». Avec OU, une seule des deux conditions suffit.' },
+          ],
+          reveler: () => app.regler('roi', 'rouge', 'ou'),
+          expliquer: () => `4 + 26 − 2 = 28, donc ${calcul(28, 52)}.`,
+        });
       },
-      actions: {
-        compter(app) { app.regler('coeur', 'figure', 'ou'); },
-        reveler(app, livre) {
-          app.pari.reveler('22');
-          livre.dire(`22 cartes : ${calcul(22, 52)}. Avec 25, on aurait trouvé ${brute(25, 52)}, trop grand !`, 'bon');
-        },
-      },
+      actions: { compter(app) { app.regler('roi', 'rouge', 'ou'); } },
     },
     {
       chapitre: 'Simuler', titre: 'La simulation tranche',
@@ -280,7 +309,9 @@ export default {
 <ul><li>le bon : 22 cartes sur 52, environ <b>42,3 %</b> ;</li><li>le piégé : 25 cartes sur 52, environ <b>48,1 %</b>.</li></ul>
 <p>La simulation, elle, ne fait pas de calcul : elle tire vraiment des cartes et regarde si c'est un cœur ou une figure. Elle va nous dire qui a raison.</p>
 <p>Les deux lignes à droite tirent les mêmes sortes de cartes ; seul le trait vert (le calcul) change.</p><p class="rappel-jauge">Rappel : chaque ligne a une <b>jauge</b> de 0 % (à gauche) à 100 % (à droite). Le <b style="color:var(--violet)">violet</b> = la part de nos essais réussis, le <b style="color:var(--bon)">trait vert</b> = le calcul. Touche une jauge pour lire ses nombres.</p>
-<p>Lance <b>× 10 000</b> plusieurs fois.</p>
+<p>D'abord, prédis :</p>
+<div data-hypothese="sim-ou"></div>
+<p>Puis lance <b>× 10 000</b> plusieurs fois.</p>
 <p data-quand="beaucoup" class="cache">Le bon calcul est <b>presque collé</b> à la simulation, le calcul piégé reste <b>loin</b>. Le double compte est démasqué !</p>`,
       entree(app, livre) {
         app.vue.montrer('sim');
@@ -290,6 +321,16 @@ export default {
           { nom: 'Calcul piégé : 13 + 12 = 25 cartes', exact: 25 / 52, exactHTML: `${simple(25, 52)} ≈ 48,08 %`, test },
         ]);
         app.sim.quandLot = (s) => { if (s.series[0].essais >= 5000) livre.signaler('beaucoup'); };
+        predireSimulation(livre, app.sim, {
+          id: 'sim-ou', question: 'Sur <b>1 000</b> tirages, combien de fois aura-t-on un cœur OU une figure ?',
+          rappel: 'Bon calcul : 22 cartes sur 52 (environ 42 %). Calcul piégé : 25 sur 52 (environ 48 %).',
+          nombre: { min: 0, max: 1000, pas: 1, depart: 500, unite: 'fois' }, tolerance: 40,
+          pourquoi: [
+            { v: 'bon', t: '22 sur 52 : un peu plus de 4 sur 10', juste: true },
+            { v: 'piege', t: '25 sur 52 : presque la moitié', retour: 'C\'est le calcul piégé : les 3 figures de cœur y sont comptées deux fois.' },
+          ],
+          expliquer: () => 'Le bon calcul prévoyait environ <b>423</b> (1 000 × 22 ÷ 52) ; le calcul piégé, environ 481.',
+        });
       },
       sortie(app) { app.sim.quandLot = null; },
     },

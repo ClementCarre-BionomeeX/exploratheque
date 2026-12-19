@@ -10,11 +10,16 @@ const { chromium } = require('playwright');
   let fautes = 0, total = 0;
   for (const [livre, pages] of [['compter', 12], ['et-ou-sauf', 12], ['je-sais-deja', 12]]) {
     await p.goto(`${base}/livre.html?l=cartes/${livre}`, { waitUntil: 'networkidle' });
+    await p.evaluate(() => localStorage.clear());
     for (let i = 1; i <= pages; i++) {
       await p.evaluate((i) => window.livre.allerA(i - 1), i);
       await p.waitForTimeout(80);
       const sim = await p.$('.simulateur:not(.mode-gain) .boutons-sim button.principal');
       if (!sim || !(await sim.isVisible())) continue;
+      // hypothèse d'abord : la prédiction verrouillée ouvre le simulateur
+      const verrou = await p.$('.texte .hyp-verrou');
+      if (verrou) { await verrou.click(); await p.waitForSelector('.texte .hyp-comparaison'); }
+      if (await sim.isDisabled()) { fautes++; console.log(livre, 'page', i, 'simulateur encore bloqué après la prédiction'); continue; }
       for (let k = 0; k < 60; k++) {
         await sim.click();
         const r = await p.evaluate(() => {

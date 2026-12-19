@@ -2,7 +2,7 @@
 // Livre 4 : deux cartes de suite, avec ou sans remise, et l'arbre des chances.
 import { el } from '../../../commun/outils.js';
 import { PAQUET, CONDITIONS as C, MOTS, mot, calcul, brute, simple, tirer, carteParId } from '../jeu.js';
-import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues, arbre, carteMini } from '../widgets.js';
+import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues, arbre, carteMini, questionCompacte, predireSimulation } from '../widgets.js';
 
 const EVENEMENTS = ['as', 'coeur', 'rouge', 'figure', 'roi'];
 const REMISE = mot('remise', 'On remet la carte dans le paquet et on remélange avant de tirer la suivante.');
@@ -26,6 +26,20 @@ function arbreDeux(evt, avecRemise, gagne = (a, b) => a && b) {
       { n: 52 - k, d: 52, texte: `pas ${nom}`, oui: false, enfants: deuxieme(false) },
     ],
   };
+}
+
+/** L'arbre « deux as » avec remise, le chemin gagnant éclairé et son calcul */
+function arbreAvecRemise(app) {
+  app.avecRemise = true; app.majArbre(3);
+  app.arbre.eclairer((f) => f.gagne);
+  app.arbre.calcul(app.arbre.calculHTML(app.arbre.feuilles.find((x) => x.gagne)));
+}
+/** Les deux chemins « exactement un as », éclairés, et la somme */
+function cheminsUnAs(app) {
+  app.question = 'un'; app.evt = 'as'; app.avecRemise = false; app.majArbre(3);
+  app.arbre.eclairer((f) => f.gagne);
+  const s = app.arbre.somme((f) => f.gagne);
+  app.arbre.calcul(`${s.feuilles.map((f) => { const p = app.arbre.produit(f); return brute(p.n, p.d); }).join(' + ')} = ${simple(s.n, s.d)} ≈ 14,5 %`);
 }
 
 export default {
@@ -57,12 +71,12 @@ export default {
       el('button', { class: 'principal', 'data-essai': '', onclick: () => app.arbre.etape(Math.min(3, app.arbre.etapeVisible + 1)) }, 'Étape suivante ▶'),
       el('span', { class: 'etiquette' }, 'Touche un résultat (à droite de l\'arbre) pour voir le calcul.'));
 
-    app.pari = pari({ question: '', choix: [], quandPari: (id) => livre.signaler('pari', id) });
+    app.pari = pari({ question: '', choix: [], livre, quandPari: (id) => livre.signaler('pari', id) });
     app.sim = simulateur({ titre: 'On tire deux cartes, encore et encore' });
     app.vue = vues(zone, {
+      pari: panneau('Parie d\'abord', app.pari.element),
       table: panneau('Deux cartes sur la table', app.modeTable, app.table, app.consigne, app.grille.element, app.fraction.element),
       arbre: panneau('L\'arbre des chances', app.choixEvt, app.modeArbre, app.etapes, app.arbre.element),
-      pari: panneau('Parie d\'abord', app.pari.element),
       sim: panneau(null, app.sim.element),
     });
 
@@ -108,6 +122,8 @@ export default {
     app.remettre = () => {
       app.question = 'deux'; app.evt = 'as'; app.avecRemise = false;
       app.vue.montrer('table');
+      app.vue.panneaux.arbre.classList.remove('attend-hypothese');
+      app.modeArbre.classList.remove('attend-hypothese');
       app.montrerPremiere(null);
       app.majArbre(0);
     };
@@ -147,12 +163,21 @@ export default {
 <p><b>2e carte</b> : il ne reste que <b>51 cartes</b> dans le paquet, et seulement <b>3 as</b>. La chance devient :</p>
 <p style="text-align:center">${calcul(3, 51)}</p>
 <p>C'est un peu moins que ${simple(4, 52)} : la 1re carte a « mangé » un as. Le 2e tirage <b>dépend</b> du premier.</p>
-<p data-quand="pasAs" class="cache">Et si la 1re carte n'est <b>pas</b> un as ? Alors les 4 as sont encore là, parmi 51 cartes : ${brute(4, 51)}. Un tout petit peu plus que ${simple(4, 52)} !</p>
-<button class="montre" data-action="pasAs">Et si la 1re n'est pas un as ?</button>`,
-      entree(app) { app.remettre(); },
+<p>Et si la 1re carte n'est <b>pas</b> un as (par exemple le 7 de cœur, gardé sur la table) ?</p>
+<div data-hypothese="pas-as"></div>
+<p data-quand="hypothese-pas-as" class="cache">Les 4 as sont encore là, parmi 51 cartes : ${brute(4, 51)}. Un tout petit peu plus que ${simple(4, 52)} !</p>`,
+      entree(app, livre) {
+        app.remettre();
+        questionCompacte(livre, {
+          id: 'pas-as', question: 'La 1re carte n\'est pas un as. Pour la 2e carte, la chance d\'avoir un as est…',
+          choix: [{ v: 'plus', t: 'un peu plus que 4 sur 52' }, { v: 'pareil', t: 'exactement 4 sur 52' }, { v: 'moins', t: 'un peu moins que 4 sur 52' }],
+          reponse: 'plus', motResultat: 'Le calcul',
+          reveler: () => { app.changerMode(false); app.montrerPremiere(carteParId.get('7♥')); livre.signaler('pasAs'); },
+          expliquer: () => `4 as sur 51 cartes : ${brute(4, 51)}. Le paquet a perdu une carte, mais aucun as.`,
+        });
+      },
       actions: {
         asGarde(app) { app.changerMode(false); app.montrerPremiere(carteParId.get('A♠')); },
-        pasAs(app, livre) { app.changerMode(false); app.montrerPremiere(carteParId.get('7♥')); livre.signaler('pasAs'); },
       },
     },
     {
@@ -188,20 +213,32 @@ export default {
     },
     {
       chapitre: 'Comprendre', titre: 'Avec remise, l\'arbre change',
-      texte: `<p>Refaisons l'arbre <b>avec remise</b>. Cette fois, la 2e carte a toujours ses 52 cartes.</p>
+      texte: `<p>Refaisons l'arbre <b>avec remise</b>. Cette fois, la 2e carte a toujours ses 52 cartes. Sans remise, on a trouvé ${simple(1, 221)}.</p>
+<div data-hypothese="remise-arbre"></div>
+<div data-quand="hypothese-remise-arbre" class="cache">
 <button class="montre" data-action="avec">Montre-moi l'arbre avec remise</button>
 <p>Le chemin « as puis as » donne :</p>
 <p style="text-align:center">${brute(4, 52)} × ${brute(4, 52)} = ${brute(16, 2704)} = ${simple(16, 2704)} ≈ 0,59 %</p>
 <p>Comparons :</p>
 <ul><li>sans remise : ${simple(1, 221)} ≈ 0,45 % ;</li><li>avec remise : ${simple(1, 169)} ≈ 0,59 %.</li></ul>
-<p>Avec remise, deux as sont <b>un peu plus fréquents</b> : le premier as retourne dans le paquet, il peut ressortir (on peut même tirer deux fois l'as de pique !).</p>`,
-      entree(app) { app.remettre(); app.vue.montrer('arbre'); app.majArbre(3); },
+<p>Avec remise, deux as sont <b>un peu plus fréquents</b> : le premier as retourne dans le paquet, il peut ressortir (on peut même tirer deux fois l'as de pique !).</p></div>`,
+      entree(app, livre) {
+        app.remettre(); app.vue.montrer('arbre'); app.majArbre(3);
+        app.modeArbre.classList.add('attend-hypothese'); // le mode « avec remise » montrerait la réponse
+        questionCompacte(livre, {
+          id: 'remise-arbre', apres: () => app.modeArbre.classList.remove('attend-hypothese'), question: 'Avec remise, deux as sortent…',
+          choix: [{ v: 'plus', t: 'plus souvent que sans remise' }, { v: 'pareil', t: 'aussi souvent' }, { v: 'moins', t: 'moins souvent' }],
+          pourquoi: [
+            { v: 'revient', t: 'Le 1er as retourne dans le paquet : pour la 2e carte, il y a encore 4 as', juste: true },
+            { v: 'pareil', t: 'Le paquet a toujours 52 cartes, donc rien ne change', retour: 'Pour la 1re carte, rien ne change. Mais pour la 2e, il y a 4 as sur 52 au lieu de 3 sur 51 : un peu plus.' },
+          ],
+          reponse: 'plus', motResultat: 'Ce que dit l\'arbre',
+          reveler: () => arbreAvecRemise(app),
+          expliquer: () => `Avec remise : ${brute(4, 52)} × ${brute(4, 52)} = ${simple(1, 169)} ≈ 0,59 %. Sans remise : ${simple(1, 221)} ≈ 0,45 %.`,
+        });
+      },
       actions: {
-        avec(app) {
-          app.avecRemise = true; app.majArbre(3);
-          app.arbre.eclairer((f) => f.gagne);
-          app.arbre.calcul(app.arbre.calculHTML(app.arbre.feuilles.find((x) => x.gagne)));
-        },
+        avec(app) { arbreAvecRemise(app); },
       },
     },
     {
@@ -229,9 +266,29 @@ export default {
 <li>Deux cœurs sans remise : trouve ${simple(1, 17)}.</li>
 <li>Deux cartes rouges sans remise : la chance est-elle plus ou moins de 1 sur 4 ?</li>
 <li>Pour deux rois, quel mode donne le plus de chances ?</li></ol></div>
+<p>Pour les défis 2 et 3, <b>prédis d'abord</b> (l'arbre s'ouvre ensuite pour vérifier) :</p>
+<div data-hypothese="deux-rouges"></div>
+<div data-hypothese="deux-rois"></div>
 <p data-quand="defi1" class="cache">✔ Deux cœurs : ${brute(13, 52)} × ${brute(12, 51)} = ${brute(156, 2652)} = ${simple(156, 2652)}.</p>
-<p data-quand="defi2" class="cache">✔ Deux rouges : ${brute(26, 52)} × ${brute(25, 51)} = ${simple(650, 2652)} ≈ 24,5 % : un peu <b>moins</b> que 1 sur 4 (25 %), car le 2e tirage n'a plus que 25 rouges sur 51.</p>`,
-      entree(app) { app.remettre(); app.vue.montrer('arbre'); app.majArbre(0); },
+<p data-quand="hypothese-deux-rouges" class="cache">✔ Deux rouges : ${brute(26, 52)} × ${brute(25, 51)} = ${simple(650, 2652)} ≈ 24,5 % : un peu <b>moins</b> que 1 sur 4 (25 %), car le 2e tirage n'a plus que 25 rouges sur 51. Vérifie avec l'arbre !</p>`,
+      entree(app, livre) {
+        app.remettre(); app.vue.montrer('arbre'); app.majArbre(0);
+        const hs = [];
+        const ouvrir = () => app.vue.panneaux.arbre.classList.toggle('attend-hypothese', !(hs.length === 2 && hs.every((h) => h.etat === 'revele')));
+        hs.push(questionCompacte(livre, {
+          id: 'deux-rouges', question: 'Défi 2 : deux cartes rouges sans remise, c\'est…',
+          choix: [{ v: 'plus', t: 'plus que 1 sur 4' }, { v: 'pile', t: 'pile 1 sur 4' }, { v: 'moins', t: 'moins que 1 sur 4' }],
+          reponse: 'moins', motResultat: 'Le calcul', apres: () => setTimeout(ouvrir),
+          expliquer: () => 'Avec remise, ce serait pile 1 sur 2 × 1 sur 2 = 1 sur 4. Sans remise, la 2e carte n\'a plus que 25 rouges sur 51 : un peu moins de la moitié.',
+        }));
+        hs.push(questionCompacte(livre, {
+          id: 'deux-rois', question: 'Défi 3 : pour deux rois, quel mode donne le plus de chances ?',
+          choix: [{ v: 'avec', t: 'avec remise' }, { v: 'pareil', t: 'pareil' }, { v: 'sans', t: 'sans remise' }],
+          reponse: 'avec', motResultat: 'Le calcul', apres: () => setTimeout(ouvrir),
+          expliquer: () => `Avec remise : ${simple(1, 169)}. Sans remise : ${brute(4, 52)} × ${brute(3, 51)} = ${simple(1, 221)}. Comme pour les as : le 1er roi revient dans le paquet.`,
+        }));
+        ouvrir();
+      },
       quand: {
         feuille(f, livre, app) {
           if (!f.gagne) return;
@@ -244,41 +301,53 @@ export default {
     {
       chapitre: 'Essayer', titre: 'Exactement un as',
       texte: `<p>Nouvelle question : quelle est la chance d'avoir <b>exactement un as</b> (pas zéro, pas deux) ?</p>
-<p>Cette fois, <b>deux chemins</b> gagnent : « as puis pas as » et « pas as puis as ».</p>
-<button class="montre" data-action="un">Montre-moi les deux chemins</button>
+<p>Cette fois, <b>deux chemins</b> gagnent : « as puis pas as » et « pas as puis as ». Rappel : un as en 1re carte, c'est ${brute(4, 52)}, environ 7,7 %.</p>
+<div data-hypothese="un-as"></div>
+<div data-quand="hypothese-un-as" class="cache"><button class="montre" data-action="un">Montre-moi les deux chemins</button>
 <p>Quand plusieurs chemins gagnent, on <b>additionne</b> leurs chances (ils ne peuvent pas arriver en même temps) :</p>
 <p style="text-align:center">${brute(192, 2652)} + ${brute(192, 2652)} = ${brute(384, 2652)} = ${simple(384, 2652)} ≈ 14,5 %</p>
-<div class="encadre">Le long d'un chemin, on <b>multiplie</b>. Entre plusieurs chemins, on <b>additionne</b>.</div>`,
-      entree(app) { app.remettre(); app.vue.montrer('arbre'); app.majArbre(3); },
+<div class="encadre">Le long d'un chemin, on <b>multiplie</b>. Entre plusieurs chemins, on <b>additionne</b>.</div></div>`,
+      entree(app, livre) {
+        app.remettre(); app.vue.montrer('arbre'); app.majArbre(3);
+        questionCompacte(livre, {
+          id: 'un-as', question: 'Exactement un as en deux cartes (sans remise) : à peu près…',
+          choix: [{ v: '0,5', t: 'environ 0,5 %' }, { v: '15', t: 'environ 15 %' }, { v: '50', t: 'environ 50 %' }],
+          pourquoi: [
+            { v: 'deux', t: 'Deux chemins, chacun un peu moins de 7,7 %', juste: true },
+            { v: 'rare', t: 'Les as sont rares, comme pour deux as', retour: 'Deux as, c\'est rare : il faut deux fois de la chance. Un seul as, c\'est bien plus facile.' },
+          ],
+          reponse: '15', motResultat: 'Le calcul',
+          reveler: () => cheminsUnAs(app),
+          expliquer: () => `${brute(192, 2652)} + ${brute(192, 2652)} = ${simple(384, 2652)} ≈ 14,5 %.`,
+        });
+      },
       actions: {
-        un(app) {
-          app.question = 'un'; app.evt = 'as'; app.avecRemise = false; app.majArbre(3);
-          app.arbre.eclairer((f) => f.gagne);
-          const s = app.arbre.somme((f) => f.gagne);
-          app.arbre.calcul(`${s.feuilles.map((f) => { const p = app.arbre.produit(f); return brute(p.n, p.d); }).join(' + ')} = ${simple(s.n, s.d)} ≈ 14,5 %`);
-        },
+        un(app) { cheminsUnAs(app); },
       },
       sortie(app) { app.question = 'deux'; },
     },
     {
-      chapitre: 'Parier', titre: 'Parie : avec ou sans remise ?',
+      chapitre: 'Parier', titre: 'Parie : combien de fois ?',
       texte: `<p>Deux joueurs veulent tirer deux as.</p>
-<ul><li>Léa tire <b>sans remise</b>.</li><li>Tom tire <b>avec remise</b>.</li></ul>
-<p>Qui aura deux as le plus souvent ? Parie à droite.</p>
-<div data-quand="pari" class="cache"><p>Les arbres l'ont calculé :</p>
-<ul><li>Léa : ${brute(4, 52)} × ${brute(3, 51)} = ${simple(1, 221)} ≈ 0,45 %</li><li>Tom : ${brute(4, 52)} × ${brute(4, 52)} = ${simple(1, 169)} ≈ 0,59 %</li></ul>
-<button class="montre" data-action="reveler">Dévoile la réponse</button></div>`,
+<ul><li>Léa tire <b>sans remise</b> : ${simple(1, 221)} à chaque essai.</li><li>Tom tire <b>avec remise</b> : ${simple(1, 169)} à chaque essai.</li></ul>
+<p>Chacun fait <b>10 000 essais</b>. Combien de fois Léa aura-t-elle deux as ? Parie à droite : c'est un ordre de grandeur, pas besoin du nombre exact.</p>
+<div data-quand="hypothese-lea" class="cache"><p>Le calcul :</p>
+<ul><li>Léa : 10 000 ÷ 221 ≈ <b>45</b> fois ;</li><li>Tom : 10 000 ÷ 169 ≈ <b>59</b> fois.</li></ul>
+<p>La différence est petite… la simulation va devoir travailler dur pour la voir !</p></div>`,
       entree(app) {
         app.remettre();
-        app.vue.montrer('pari', 'table');
-        app.pari.definir('Qui a le plus souvent deux as ?', [
-          { id: 'sans', texte: 'Léa, sans remise' }, { id: 'avec', texte: 'Tom, avec remise' }, { id: 'pareil', texte: 'Autant l\'un que l\'autre' }]);
-      },
-      actions: {
-        reveler(app, livre) {
-          app.pari.reveler('avec');
-          livre.dire('Tom, avec remise : 1 chance sur 169, contre 1 sur 221 pour Léa. La différence est petite… la simulation va devoir travailler dur !', 'bon');
-        },
+        app.vue.montrer('pari');
+        app.pari.definir('En 10 000 essais, Léa (sans remise) aura deux as…', [
+          { id: '5', texte: 'environ 5 fois' }, { id: '45', texte: 'environ 45 fois' }, { id: '450', texte: 'environ 450 fois' }, { id: '2500', texte: 'environ 2 500 fois' }], {
+          id: 'lea', reponse: '45', motResultat: 'Le calcul',
+          rappel: `Deux as sans remise : ${simple(1, 221)}, c'est-à-dire 1 fois sur 221 en moyenne.`,
+          pourquoi: [
+            { v: 'divise', t: '1 fois sur 221 : je divise 10 000 par 221', juste: true },
+            { v: 'jamais', t: 'C\'est si rare que ça n\'arrivera presque jamais', retour: 'Rare pour un essai, oui. Mais sur 10 000 essais, ce qui arrive 1 fois sur 221 arrive environ 45 fois.' },
+            { v: 'quatre', t: 'Il y a 4 as, donc souvent', retour: '4 as sur 52 cartes, c\'est déjà 1 sur 13 pour UN as ; il en faut deux de suite.' },
+          ],
+          expliquer: () => '10 000 ÷ 221 ≈ 45. Et Tom : 10 000 ÷ 169 ≈ 59.',
+        });
       },
     },
     {
@@ -287,6 +356,7 @@ export default {
 <p>Pour les événements rares, il faut <b>beaucoup</b> d'essais. Appuie plusieurs fois sur <b>× 10 000</b> : les essais s'ajoutent.</p>
 <p>Le calcul : sans remise ${simple(1, 221)} ≈ 0,45 %, avec remise ${simple(1, 169)} ≈ 0,59 %.</p><p class="rappel-jauge">Rappel : chaque ligne a une <b>jauge</b> de 0 % (à gauche) à 100 % (à droite). Le <b style="color:var(--violet)">violet</b> = la part de nos essais réussis, le <b style="color:var(--bon)">trait vert</b> = le calcul. Touche une jauge pour lire ses nombres.</p>
 <p>🔍 Ces chances sont si petites que l'appli met une <b>loupe</b> : les jauges vont seulement de 0 à 2 %. Regarde les nombres écrits sous la jauge.</p>
+<div data-hypothese="sim-tom"></div>
 <p data-quand="beaucoup" class="cache">Avec plus de 50 000 essais, les deux lignes se rapprochent de leur calcul, et on voit que Tom (avec remise) gagne bien plus souvent que Léa.</p>`,
       entree(app, livre) {
         app.vue.montrer('sim');
@@ -296,6 +366,13 @@ export default {
           { nom: 'Tom : deux as avec remise', exact: 1 / 169, exactHTML: `${simple(1, 169)} ≈ 0,59 %`, essai: essai(true) },
         ]);
         app.sim.quandLot = (s) => { if (s.series[0].essais >= 50000) livre.signaler('beaucoup'); };
+        predireSimulation(livre, app.sim, {
+          id: 'sim-tom', essais: 10000, mesure: (s) => s.series[1].ok,
+          question: 'Sur <b>10 000</b> essais, combien de fois Tom (avec remise) aura-t-il deux as ?',
+          rappel: `Avec remise : ${simple(1, 169)} à chaque essai.`,
+          nombre: { min: 0, max: 300, pas: 1, depart: 100, unite: 'fois' }, tolerance: 15,
+          expliquer: () => 'Le calcul prévoyait environ <b>59</b> (10 000 ÷ 169). Pour un événement aussi rare, le hasard peut faire bouger de 10 ou 15.',
+        });
       },
       sortie(app) { app.sim.quandLot = null; },
     },

@@ -216,3 +216,9 @@
 .rayon-cartes .legende-calendrier i { display: inline-block; width: .8em; height: .8em; border-radius: 2px; vertical-align: middle; background: var(--trait); }
 .rayon-cartes .legende-calendrier i.n1 { background: var(--accent); }
 .rayon-cartes .legende-calendrier i.n2 { background: var(--erreur); }
+
+/* Hypothèse d'abord (19/12) : la simulation attend la prédiction ; un panneau attend l'hypothèse */
+.sim-verrou { margin: .3em 0; padding: .35em .6em; border-radius: 8px; background: var(--fond-doux, #f4effa); font-weight: 700; color: var(--encre-douce); }
+.simulateur.bloque .series, .simulateur.bloque .dernier-tirage { opacity: .45; }
+.attend-hypothese { opacity: .35; filter: blur(3px); pointer-events: none; user-select: none; }
+.pari > .hypothese { margin: 0; }
