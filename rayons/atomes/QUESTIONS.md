@@ -48,3 +48,16 @@ Chaque question a reçu un choix par défaut, déjà appliqué. À valider ou à
 31. **Le terrain de foot de 100 m** : repère courant, pas une donnée sourcée ; le noyau (1,7 à 3,7 mm) est comparé à « un gros grain de sable » (le sable va jusqu'à 2 mm, source).
 32. **Le bouton 💡 Solution** du jeu montre une solution mais ne compte pas comme réussite.
 33. **Lien ajouté ailleurs** : une phrase dans la page « Le numéro de chaque case » du tableau renvoie vers ce livre.
+## Livre « La lumière et les couleurs » (19/12)
+
+34. **Où ranger le livre** : rayon Atomes, nouvelle petite planche « 🌈 La lumière » (un seul livre pour l'instant), plutôt que « Faire de la science » (rayon de la méthode, pas des sujets). Raison : le livre parle de photons, d'électrons qui changent de marche, des couleurs de chaque élément (flammes, spectroscope, hélium) et des matériaux des LED, avec des liens vers les fiches des éléments.
+35. **Longueur** : 15 pages en 5 chapitres (La lumière blanche, La couleur des choses, L'énergie, Le vivant, À retenir). Les LED et la photodiode/photorésistance sont dans « L'énergie » (photons) plutôt qu'un chapitre « Électricité » à part, pour garder 5 onglets.
+36. **Lampes, objets et peintures en trois couleurs** (rouge, vert, bleu, chacune « renvoyée » ou « gardée ») : modèle simplifié, écrit sous chaque appli. Fraise, citron, ballon bleu, neige, charbon : objets de tous les jours choisis pour être sans ambiguïté ; seule la feuille a une source (chlorophylle). Le défi « sous la lampe » en découle.
+37. **Le ciel** : le graphique (7 barres, (700/λ)⁴ au milieu de chaque bande) est calculé ; le dessin du ciel (bleu → orange quand le Soleil descend) est un dessin, signalé comme tel. Pourquoi pas violet : on cite la phrase « trois raisons » (spectre du Soleil, diffusion, nos yeux) sans chiffre.
+38. **Photons** : énergie calculée par E = hc/λ avec les constantes exactes ; le test vérifie qu'elle redonne les électronvolts du tableau Wikipédia. L'ultraviolet (300 nm) et l'infrarouge (1 000 nm) du graphique sont des exemples choisis, en barres rayées « invisible ». Pas de « coup de soleil » (pas de source téléchargée qui le relie aux photons UV) : on dit seulement que l'ultraviolet très puissant arrache des électrons aux atomes.
+39. **Flammes** : 7 éléments du tableau « Flame test » (Na, Sr, Li, K, Ba, Cu, B) ; les couleurs de dessin sont choisies à la main d'après les mots du tableau. Pas de feux d'artifice (pas dans nos sources).
+40. **LED** : le tableau Wikipédia donne des plages qui se chevauchent (le vert de 1,9 à 4 V) ; on les affiche telles quelles. Les matériaux sont traduits en atomes (Ga, As, Al, P, In, N, Zn, Se) avec un lien vers leur fiche.
+41. **Capteur** : animation (photons → électrons libérés → compteur) ; l'infrarouge « lointain » est pris à 1 500 nm, hors de la plage du silicium (190-1 100 nm, source Photodiode).
+42. **Lien vers « C'est quoi, un atome ? »** (`atomes/atome`) : livre écrit en parallèle sur une autre branche ; tant qu'il n'est pas fusionné, le lien ouvre « Impossible d'ouvrir ce livre ».
+43. **Pigment, structure ou lumière** : la plume de paon est comptée « structure » (son bleu et son vert), la phrase rappelle son pigment brun. La bulle de savon n'y est pas (le livre des insectes la traite déjà, lien donné).
+44. **Lis-moi** : pas de bouton 🔊 (pas demandé, et les pages sont courtes).

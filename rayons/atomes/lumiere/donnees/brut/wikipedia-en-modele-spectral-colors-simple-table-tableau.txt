@@ -1,0 +1,54 @@
+Source : Wikipédia (en), « Template:Spectral colors simple table », révision 1371101177 du 2026-08-24T15:51:59Z
+https://en.wikipedia.org/w/index.php?oldid=1371101177
+Licence : CC BY-SA 4.0 — extrait du wikitexte téléchargé le 2026-12-19
+
+{| class="wikitable {{{floatposition|floatright}}}" style=text-align:center;white-space:nowrap;
+! colspan="4" style="background:#FFF;" | [[File:Linear visible spectrum.svg|center|300px|sRGB rendering of the spectrum of visible light]]
+|-style=white-space:normal
+![[Colo{{#if:{{{colour|}}}|u}}r]]
+![[Wavelength|Wave{{shy}}length]]<br>([[nanometer|nm]])
+![[Frequency|Fre{{shy}}quen{{shy}}cy]]<br />([[Hertz|THz]])
+![[Photon energy]]<br>([[Electronvolt|eV]])
+|-
+| style="text-align:left" | {{legend|#7f00ff|[[Violet (color)|'''violet''']]}}
+|380–450
+|670–790
+|2.75–3.26
+<!-- Indigo is often omitted from the list of spectral colors
+|-
+| style="text-align:left" | {{legend|#3300FF|'''[[indigo]]'''}}
+|420–450
+|670–714
+|2.75–2.95
+ -->
+|-
+| style="text-align:left" | {{legend|blue|'''[[blue]]'''}}
+|450–485
+|620–670
+|2.56–2.75
+|-
+| style="text-align:left" | {{legend|cyan|'''[[cyan]]'''}}
+|485–500
+|600–620
+|2.48–2.56
+|-
+| style="text-align:left" | {{legend|#00FF00|'''[[green]]'''}}
+|500–565
+|530–600
+|2.19–2.48
+|-
+| style="text-align:left" | {{legend|yellow|'''[[yellow]]'''}}
+|565–590
+|510–530
+|2.10–2.19
+|-
+| style="text-align:left;}}" | {{legend|orange|'''[[Orange (colour)|orange]]'''}}
+|590–625
+|480–510
+|1.98–2.10
+|-
+| style="text-align:left" | {{legend|red|'''[[red]]'''}}
+|625–750
+|400–480
+|1.65–1.98
+|}

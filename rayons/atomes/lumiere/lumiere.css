@@ -1,0 +1,97 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
+/* Livre « La lumière et les couleurs » (rayon Atomes, préfixe lu-) */
+.lu-corps { gap: .55em; }
+.lu-figure img { max-height: 210px; }
+.lu-svg { width: 100%; height: auto; display: block; border-radius: var(--rayon); }
+.lu-svg text { font-family: var(--police-texte); }
+.lu-noir { background: #15161c; }
+.lu-note { font-size: .8em; color: var(--encre-douce); margin: 0; }
+.lu-score { font-weight: 800; color: var(--bois-fonce); }
+.lu-deux-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .5em; }
+.lu-deux-images .figure-sci { margin: 0; }
+
+/* puces de couleur (arc-en-ciel, défis) */
+.lu-puces { display: flex; flex-wrap: wrap; gap: .4em; }
+.lu-puce { min-width: 92px; display: inline-flex; align-items: center; gap: .35em; }
+.lu-puce i { width: 18px; height: 18px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.3); flex: none; }
+.lu-puce.lu-pris { opacity: .35; }
+.lu-defis { display: flex; flex-wrap: wrap; gap: .3em .8em; font-size: .92em; }
+.lu-defis span { padding: .15em .5em; border-radius: 8px; background: var(--papier); }
+.lu-defis span.lu-fait { background: var(--bon-doux); font-weight: 800; }
+.lu-defis span.lu-fait::before { content: "✔ "; color: var(--bon); }
+
+/* la règle des couleurs */
+.lu-curseur { width: 100%; min-height: 40px; accent-color: var(--accent); }
+.lu-regle .grad { font-size: 11px; font-weight: 700; fill: var(--encre-douce); }
+.lu-regle .zone { font-size: 11px; font-weight: 800; fill: #fff; }
+.lu-mesure { display: flex; align-items: center; gap: .6em; font-size: 1.05em; }
+.lu-mesure .lu-pastille { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--trait); flex: none; }
+
+/* barres (ciel, photons) */
+.lu-barres { display: flex; align-items: flex-end; gap: 4px; height: 170px; padding-top: 4px; }
+.lu-barre { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; position: relative; z-index: 1; }
+.lu-barre > i { display: block; border-radius: 6px 6px 0 0; border: 1px solid rgba(0,0,0,.25); transition: height .4s; }
+.lu-barre.lu-invisible > i { background: repeating-linear-gradient(45deg, #9a9a9a 0 5px, #c8c8c8 5px 10px) !important; }
+.lu-barre.actif > i { outline: 3px solid var(--accent); outline-offset: 1px; }
+.lu-noms { display: flex; gap: 4px; margin-left: var(--marge-axe, 2.9em); }
+.lu-noms span { flex: 1 1 0; min-width: 0; text-align: center; font-size: .72rem; font-weight: 800; color: var(--encre-douce); line-height: 1.1; overflow-wrap: anywhere; }
+
+/* le ciel */
+.lu-ciel-scene { position: relative; }
+
+/* les objets sous la lampe */
+.lu-lampes { display: flex; flex-wrap: wrap; gap: .4em; }
+.lu-lampe i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; vertical-align: -2px; margin-right: .3em; border: 1px solid rgba(0,0,0,.4); }
+.lu-objets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4em; padding: .5em; border-radius: var(--rayon); background: #1c1d24; transition: background .3s; }
+.lu-objet { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .2em; padding: .3em; border-radius: 10px; color: #f0ead8; font-weight: 700; font-size: .85em; text-align: center; min-height: 40px; }
+.lu-objet:focus-visible, .lu-objet.actif { outline: 3px solid #ffd36a; }
+.lu-objet svg { width: 100%; max-width: 92px; height: auto; }
+
+/* défis à choix */
+.lu-questions { display: flex; flex-direction: column; gap: .35em; }
+.lu-question { background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); padding: .35em .6em; }
+.lu-question.lu-bon { border-color: var(--bon); background: var(--bon-doux); }
+.lu-question.lu-faux { border-color: var(--attention); background: var(--attention-doux); }
+.lu-question .lu-puces { margin: .25em 0; }
+.lu-pourquoi { font-size: .9em; }
+.lu-pourquoi i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; vertical-align: -2px; border: 1px solid rgba(0,0,0,.4); }
+
+/* l'écran et les peintures */
+.lu-reglages { display: grid; grid-template-columns: auto 1fr auto; gap: .3em .6em; align-items: center; }
+.lu-reglages b { min-width: 3.5em; }
+.lu-reglages input { min-height: 40px; width: 100%; }
+.lu-melange { display: flex; align-items: center; gap: .7em; }
+.lu-melange .lu-pastille { width: 70px; height: 70px; border-radius: 14px; border: 3px solid var(--trait); flex: none; }
+.lu-pots { display: flex; flex-wrap: wrap; gap: .4em; }
+.lu-pot { display: inline-flex; align-items: center; gap: .4em; }
+.lu-pot i { width: 22px; height: 22px; border-radius: 6px 6px 10px 10px; display: inline-block; border: 1px solid rgba(0,0,0,.35); }
+.lu-garde { font-size: .9em; margin: 0; padding-left: 1.2em; }
+
+/* flammes, LED, capteur */
+.lu-choix { display: flex; flex-wrap: wrap; gap: .35em; }
+.lu-carte-info { margin: 0; }
+.lu-carte-info p { margin: .2em 0; }
+.lu-compteur { font-family: var(--police-titre); font-weight: 800; font-size: 1.3em; color: var(--bois-fonce); }
+
+/* le vivant */
+.lu-reaction { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4em; font-weight: 800; }
+.lu-reaction span { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .3em .6em; }
+.lu-reaction .lu-lueur { background: #0f1a2a; color: #7ef0ff; border-color: #2b4a6a; transition: box-shadow .6s, color .6s; }
+.lu-reaction .lu-lueur.allume { box-shadow: 0 0 18px 6px rgba(90, 230, 255, .75); color: #e8ffff; }
+.lu-trois { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .4em; }
+.lu-trois .lu-question { display: flex; flex-direction: column; gap: .2em; }
+.lu-trois img { width: 100%; max-height: 110px; object-fit: cover; border-radius: 8px; }
+.lu-trois .lu-emoji { font-size: 2.6em; line-height: 1.1; text-align: center; }
+
+/* le résumé */
+.lu-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .45em; }
+.lu-carte { display: flex; flex-direction: column; align-items: center; gap: .15em; padding: .55em .4em; min-height: 90px; text-align: center; white-space: normal; }
+.lu-carte small { color: var(--encre-douce); font-size: .8em; }
+.lu-carte.lu-fait { box-shadow: 0 0 0 3px var(--bon); }
+.lu-gros { font-size: 1.6em; line-height: 1; }
+.lu-trois .figure-sci { margin: 0; padding: .2em; }
+.lu-trois .figure-sci img { max-height: 110px; width: 100%; object-fit: cover; }
+/* les scènes dessinées : pas plus larges qu'une tablette (sinon elles mangent toute la page) */
+.lu-svg:not(.lu-large) { max-width: 480px; margin-inline: auto; }
+button.lu-objet.actif { background: rgba(255, 255, 255, .1); border: 0; box-shadow: none; }
+.lu-curseur-regle { width: calc(100% * 520 / 560); margin-inline: calc(100% * 20 / 560); }

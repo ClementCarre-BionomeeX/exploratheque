@@ -16,5 +16,8 @@ export default {
     { titre: '🏺 Avant les atomes', livres: [
       { id: 'materiaux-anciens', titre: 'Les matériaux des Anciens', couleur: '#c0782e', icone: '🏺', resume: 'Bronze, chaux, alun, verre : ce qu\'on fabriquait avant de connaître les éléments, et pourquoi l\'aluminium a été plus cher que l\'or.' },
     ] },
+    { titre: '🌈 La lumière', livres: [
+      { id: 'lumiere-couleurs', titre: 'La lumière et les couleurs', couleur: '#7a4fb0', icone: '🌈', resume: 'Le prisme de Newton, l\'arc-en-ciel, le ciel bleu, pourquoi une fraise est rouge, les écrans et les peintures, les photons, les LED et les papillons bleus.' },
+    ] },
   ],
 };
