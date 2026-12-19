@@ -8,7 +8,7 @@ const parZ = (z) => ELEMENTS[z - 1];
 const prop = (id) => PROPRIETES.find((p) => p.id === id);
 const colonneLarge = (e) => (e.ligne >= 9 ? e.z - (e.ligne === 9 ? 57 : 89) + 3 : e.colonne <= 2 ? e.colonne : e.colonne === 3 ? 17 : e.colonne + 14);
 
-export default {
+const livreTableau = {
   titre: 'Le tableau des 118 éléments',
   sousTitre: 'toutes les briques de l\'Univers, bien rangées',
 
@@ -160,3 +160,12 @@ export default {
     },
   ],
 };
+
+// En changeant de page, on efface les cases surlignées par les boutons « Montre-moi » de la page d'avant
+// (sinon une ligne ou une colonne restait surlignée sans moyen de l'enlever — retour de Clément, 19/12).
+for (const page of livreTableau.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => { if (app && app.marquer) app.marquer([]); if (entreePage) entreePage(app, livre); };
+}
+
+export default livreTableau;
