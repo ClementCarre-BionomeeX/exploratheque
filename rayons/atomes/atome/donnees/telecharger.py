@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-3.0-or-later
+"""Télécharge les sources brutes du livre « C'est quoi, un atome ? » (rayon Atomes).
+usage : python3 telecharger.py [titre…]  → remplit brut/ (textes Wikipédia CC BY-SA avec numéro de révision)."""
+import json, os, sys, time, urllib.parse, urllib.request
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+BRUT = os.path.join(ICI, 'brut')
+UA = {'User-Agent': 'Exploratheque-educatif/1.0 (static educational site)'}
+
+# (langue, titre de page) : texte brut complet
+PAGES = [
+    ('en', 'Atom'),               # tout est fait d'atomes, taille ~100 pm, cheveu = un million d'atomes de carbone, noyau, électrons
+    ('en', 'Atomic nucleus'),     # taille du noyau, protons et neutrons
+    ('en', 'Proton'),             # charge +, masse ≈ 1836 électrons, Rutherford
+    ('en', 'Neutron'),            # pas de charge, Chadwick 1932
+    ('en', 'Electron'),           # charge −, Thomson 1897
+    ('en', 'Atomic number'),      # nombre de protons = élément
+    ('en', 'Electron shell'),     # couches : 2, 8, 18…
+    ('en', 'Valence electron'),   # les électrons du dehors
+    ('en', 'Octet rule'),         # huit dehors, comme un gaz noble
+    ('en', 'Covalent bond'),      # partager des paires d'électrons
+    ('en', 'Ion'),                # atome qui a gagné ou perdu des électrons
+    ('en', 'Sand'),               # taille d'un grain de sable
+    ('en', 'Hair'),               # épaisseur d'un cheveu
+    ('en', 'Bacteria'),           # taille d'une bactérie
+    ('en', 'DNA'),                # largeur de l'ADN
+    ('en', 'Isotope'),            # même élément, neutrons différents
+    ('en', 'Methane'),            # jeu des mains : CH4, gaz naturel
+    ('en', 'Carbon dioxide'),     # jeu des mains : CO2, boissons gazeuses
+    ('en', 'Ammonia'),            # jeu des mains : NH3
+    ('en', 'Atmosphere of Earth'),  # jeu des mains : N2 et O2 dans l'air
+]
+
+WIKITEXTE = []
+
+def get(url, essais=6):
+    for k in range(essais):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40).read()
+        except Exception:
+            if k == essais - 1: raise
+            time.sleep(5 + 10 * k)
+
+def nomFichier(langue, titre):
+    return f"wikipedia-{langue}-{titre.lower().replace(' ', '-').replace('–', '-').replace('(', '').replace(')', '').replace(chr(39), '').replace('é', 'e')}.txt"
+
+def entete(langue, page, rev, quoi='texte'):
+    return (f"Source : Wikipédia ({langue}), « {page['title']} », révision {rev['revid']} du {rev['timestamp']}\n"
+            f"https://{langue}.wikipedia.org/w/index.php?oldid={rev['revid']}\n"
+            f"Licence : CC BY-SA 4.0 — {quoi} téléchargé le {time.strftime('%Y-%m-%d')}\n\n")
+
+def wikipedia(langue, titre):
+    q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'prop': 'extracts|revisions', 'explaintext': 1,
+                                'redirects': 1, 'titles': titre, 'rvprop': 'ids|timestamp'})
+    d = json.loads(get(f'https://{langue}.wikipedia.org/w/api.php?{q}'))
+    page = next(iter(d['query']['pages'].values()))
+    if 'missing' in page: print('   ABSENTE :', titre); return
+    rev = page['revisions'][0]
+    with open(os.path.join(BRUT, nomFichier(langue, titre)), 'w') as f: f.write(entete(langue, page, rev) + page['extract'])
+
+def wikitexte(langue, titre, debut, longueur):
+    q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'prop': 'revisions', 'rvprop': 'content|ids|timestamp',
+                                'rvslots': 'main', 'redirects': 1, 'titles': titre})
+    d = json.loads(get(f'https://{langue}.wikipedia.org/w/api.php?{q}'))
+    page = next(iter(d['query']['pages'].values())); rev = page['revisions'][0]
+    t = rev['slots']['main']['*']; i = t.index(debut)
+    with open(os.path.join(BRUT, nomFichier(langue, titre).replace('.txt', '-extrait.txt')), 'w') as f:
+        f.write(entete(langue, page, rev, 'extrait du wikitexte') + t[i:i + longueur])
+
+if __name__ == '__main__':
+    os.makedirs(BRUT, exist_ok=True)
+    seules = sys.argv[1:]
+    for langue, titre in PAGES:
+        if seules and titre not in seules: continue
+        print(titre); wikipedia(langue, titre); time.sleep(1)
+    for w in WIKITEXTE:
+        if seules and w[1] not in seules: continue
+        print(w[1], '(wikitexte)')
+        try: wikitexte(*w)
+        except ValueError: print('   début introuvable :', w[2])

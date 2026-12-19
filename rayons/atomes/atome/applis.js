@@ -1,0 +1,630 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Les applis du livre « C'est quoi, un atome ? » :
+//   zoom(app, livre)          du grain de sable au noyau, ×10 à chaque pas (tailles des sources)
+//   combien(app, livre)       combien d'atomes côte à côte dans un grain, un cheveu…
+//   visite(app, livre)        un atome de carbone dessiné : toucher une particule pour savoir ce que c'est
+//   balance(app, livre)       un proton contre des électrons sur une balance (1 836)
+//   frise(app, livre)         qui a trouvé quoi (1897, 1911, 1920, 1932)
+//   constructeur(app, livre)  ajouter des protons, des neutrons, des électrons : quel élément, neutre ou pas
+//   couchesAppli(app, livre)  les électrons rangés en couches (2, 8, 8…) et le petit tableau des 20 premiers
+//   mainsJeu(app, livre)      le jeu « qui se tient la main » : partager les électrons du dehors
+import { el, nombre } from '../../../commun/outils.js';
+import { chargerElements, adresseFiche } from '../atomes.js';
+import * as C from './calculs.js';
+import { F, V } from './faits.js';
+import CREDITS from './images/credits.js';
+
+const ELEMENTS = await chargerElements();
+export const E = (z) => ELEMENTS[z - 1];
+
+const NS = 'http://www.w3.org/2000/svg';
+/** Élément SVG : s('circle', {cx, cy, r}) ; texte: '…' pour un <text> */
+export function s(nom, attrs = {}, ...enfants) {
+  const n = document.createElementNS(NS, nom);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'texte') n.textContent = v;
+    else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const e of enfants.flat()) if (e) n.append(e);
+  return n;
+}
+
+/** L'appli de droite : un titre et un corps qu'on remplit à chaque page */
+export function appli(zone) {
+  const titre = el('h3', { class: 'titre-appli' });
+  const corps = el('div', { class: 'corps-sci atm-corps' });
+  zone.append(titre, corps);
+  return {
+    zone, corps,
+    titre(t) { titre.textContent = t; },
+    vider() { clearInterval(this.minuteur); clearTimeout(this.attente); cancelAnimationFrame(this.anim); corps.replaceChildren(); },
+  };
+}
+
+/** Une photo du livre, avec son crédit sous l'image (le zoom d'image le reprend) */
+export function figure(id, legende) {
+  const c = CREDITS[id];
+  return el('figure', { class: 'figure-sci atm-figure' },
+    el('img', { src: `rayons/atomes/atome/images/${c.fichier}`, alt: legende.replace(/<[^>]*>/g, ''), loading: 'lazy' }),
+    el('figcaption', { html: `${legende} <small class="credit">Image : ${c.auteur}, ${c.licence}, <a href="${c.page}" target="_blank" rel="noopener">Wikimedia Commons</a></small>` }));
+}
+
+const phrase = (html, classe = 'atm-phrase') => el('p', { class: classe, html });
+const voyelle = (nom) => /^[aeiouyhéè]/i.test(nom);
+/** « du carbone », « de l'oxygène » */
+export const du = (nom) => (voyelle(nom) ? `de l'${nom}` : `du ${nom}`);
+/** « le carbone », « l'oxygène » */
+export const le = (nom) => (voyelle(nom) ? `l'${nom}` : `le ${nom}`);
+
+// ====================================================================
+//  Le zoom : du grain de sable au noyau
+// ====================================================================
+const COTE = 400; // taille du dessin en pixels
+const VOIT = {
+  '-2': 'Des grains de sable. Le trait sombre en travers : un cheveu posé dessus.',
+  '-3': 'Un seul grain de sable. Le cheveu est bien plus fin que lui.',
+  '-4': 'Le cheveu, tout large. Sur lui, de tout petits grains verts : des bactéries.',
+  '-5': 'Des bactéries posées sur le cheveu.',
+  '-6': 'Une bactérie, toute grande. Dedans, un fil qui serpente : son ADN.',
+  '-7': 'Le fil d\'ADN, dans la bactérie.',
+  '-8': 'L\'ADN : deux fils enroulés l\'un autour de l\'autre, comme une échelle tordue.',
+  '-9': 'Les fils de l\'ADN sont faits de perles : ce sont des atomes !',
+  '-10': 'Un seul atome remplit la fenêtre. On voit son nuage d\'électrons. Le noyau est au centre… encore invisible.',
+  '-11': 'On est dans le nuage d\'électrons. Toujours pas de noyau en vue.',
+  '-12': 'Encore du nuage, presque vide. Le noyau est là, au centre, mais trop petit.',
+  '-13': 'Un petit point au centre : le noyau !',
+  '-14': 'Le noyau de l\'atome. Tout l\'atome est des dizaines de milliers de fois plus grand que lui.',
+};
+// grains de sable autour (centre x, y en mm, rayon en mm) : tous entre 0,0625 et 2 mm de large
+const GRAINS = [[0.25, 0.05, 0.5], [-1.6, -1.9, 0.7], [1.9, -1.7, 0.45], [-2.4, 1.7, 0.6], [2.2, 2.1, 0.8], [-0.3, 3.4, 0.35], [3.6, 0.2, 0.3], [-3.5, -0.4, 0.4], [0.9, -3.4, 0.5], [-1.4, 0.3, 0.25]];
+// bactéries sur le cheveu (centre x, y en µm, angle) : 2 µm de long, 0,7 µm de large
+const BACTERIES = [[0, 0, 0], [-2.6, 2.2, 25], [3, -1.8, -20], [3.4, 2.6, 60], [-3.2, -2.4, 80], [0.4, -3.4, 10], [-4, 0.2, -35], [1.2, 3.6, 15]];
+const COULEURS_ATOMES = ['#5a5a5a', '#d33c3c', '#3a6fd8', '#e08a1e', '#ffffff'];
+
+function blob(cx, cy, r, graine) {
+  // un grain un peu cabossé
+  let d = '';
+  for (let i = 0; i <= 12; i++) {
+    const a = (i / 12) * 2 * Math.PI, rr = r * (0.86 + 0.14 * Math.sin(graine * 3.1 + i * 2.3));
+    d += `${i ? 'L' : 'M'}${(cx + rr * Math.cos(a)).toFixed(2)},${(cy + rr * Math.sin(a)).toFixed(2)}`;
+  }
+  return d + 'Z';
+}
+
+export function zoom(app, livre) {
+  app.vider(); app.titre('Le grand zoom : du grain de sable au noyau');
+  const etat = { k: C.ZOOM_MIN, cible: C.ZOOM_MIN, plusLoin: C.ZOOM_MIN };
+  const S = s('svg', { class: 'atm-zoom', viewBox: `0 0 ${COTE} ${COTE}`, role: 'img', 'aria-label': 'la fenêtre du zoom' });
+  const defs = s('defs', {},
+    s('clipPath', { id: 'atm-cadre' }, s('rect', { x: 0, y: 0, width: COTE, height: COTE })),
+    s('radialGradient', { id: 'atm-nuage' }, s('stop', { offset: '0%', 'stop-color': '#9ec7f2', 'stop-opacity': '.95' }), s('stop', { offset: '70%', 'stop-color': '#cfe3f7', 'stop-opacity': '.7' }), s('stop', { offset: '100%', 'stop-color': '#eef5fc', 'stop-opacity': '0' })));
+  const couche = s('g', { 'clip-path': 'url(#atm-cadre)' });
+  const regle = s('g', { class: 'atm-regle' });
+  S.append(defs, couche, regle);
+  const largeur = el('div', { class: 'atm-largeur' });
+  const voit = el('p', { class: 'atm-voit', 'aria-live': 'polite' });
+  const curseur = el('input', { type: 'range', min: 0, max: C.ZOOM_MIN - C.ZOOM_MAX, step: 0.1, value: 0, 'aria-label': 'zoom',
+    oninput: (e) => { etat.cible = C.ZOOM_MIN - Number(e.target.value); etat.k = etat.cible; dessiner(); } });
+  const plus = el('button', { class: 'principal', onclick: () => aller(Math.round(etat.cible) - 1) }, '🔍 Zoomer ×10');
+  const moins = el('button', { onclick: () => aller(Math.round(etat.cible) + 1) }, '↩ Reculer ×10');
+  app.corps.append(largeur, el('div', { class: 'atm-zoom-boite' }, S), voit, el('div', { class: 'rangee atm-zoom-boutons' }, moins, curseur, plus),
+    phrase('Les tailles sont vraies (d\'après les sources), mais tout est posé l\'un sur l\'autre pour le voyage : un cheveu sur un grain de sable, une bactérie sur le cheveu… C\'est un dessin.', 'etiquette'));
+
+  function aller(k) {
+    etat.cible = Math.max(C.ZOOM_MAX, Math.min(C.ZOOM_MIN, k));
+    cancelAnimationFrame(app.anim);
+    const pas = () => {
+      const d = etat.cible - etat.k;
+      if (Math.abs(d) < 0.02) { etat.k = etat.cible; dessiner(); return; }
+      etat.k += d * 0.25; dessiner(); app.anim = requestAnimationFrame(pas);
+    };
+    pas();
+  }
+  app.zoomAller = aller;
+  app.zoomEtat = etat;
+
+  function dessiner() {
+    const W = 10 ** etat.k, px = COTE / W; // pixels par mètre
+    const X = (x) => COTE / 2 + x * px, Y = (y) => COTE / 2 + y * px;
+    const L = (m) => m * px;
+    couche.replaceChildren(s('rect', { x: 0, y: 0, width: COTE, height: COTE, fill: '#f4efe4' }));
+    const remplit = (cx, cy, r) => Math.hypot(cx, cy) + W * 0.75 < r; // le disque couvre toute la fenêtre
+    // 1. le sable (mm)
+    for (const [i, [gx, gy, gr]] of GRAINS.entries()) {
+      const cx = gx * 1e-3, cy = gy * 1e-3, r = gr * 1e-3;
+      if (remplit(cx, cy, r * 0.86)) couche.append(s('rect', { x: 0, y: 0, width: COTE, height: COTE, fill: '#dcb872' }));
+      else if (L(r) > 0.3 && L(r) < 1e5 && Math.abs(X(cx) - COTE / 2) < COTE + L(r) && Math.abs(Y(cy) - COTE / 2) < COTE + L(r)) {
+        couche.append(s('path', { d: blob(X(cx), Y(cy), L(r), i + 1), fill: i ? '#cfae73' : '#dcb872', stroke: '#a8854a', 'stroke-width': 1.5 }));
+      }
+    }
+    // 2. le cheveu (80 µm de large), couché à l'horizontale
+    const demi = C.CHOSES[1].dessin / 2;
+    if (W * 0.75 < demi) couche.append(s('rect', { x: 0, y: 0, width: COTE, height: COTE, fill: '#6b4a30' }));
+    else if (L(demi) > 0.2) {
+      couche.append(s('rect', { x: -10, y: Y(-demi), width: COTE + 20, height: Math.max(1, L(2 * demi)), fill: '#6b4a30' }));
+      if (L(demi) > 30) for (let k = -6; k <= 6; k++) couche.append(s('path', { d: `M${X(k * 30e-6)},${Y(-demi)} q ${L(8e-6)},${L(demi)} 0,${L(2 * demi)}`, fill: 'none', stroke: '#583b25', 'stroke-width': 1.2 })); // les écailles du cheveu
+    }
+    // 3. les bactéries (µm)
+    for (const [i, [bx, by, ang]] of BACTERIES.entries()) {
+      const lg = C.CHOSES[2].dessin, la = 0.7e-6, cx = bx * 1e-6, cy = by * 1e-6;
+      if (i === 0 && W * 0.75 < la / 2) { couche.append(s('rect', { x: 0, y: 0, width: COTE, height: COTE, fill: '#a8d5ae' })); continue; }
+      if (L(lg) < 0.6 || L(lg) > 1e6) continue;
+      couche.append(s('rect', { x: X(cx) - L(lg) / 2, y: Y(cy) - L(la) / 2, width: L(lg), height: L(la), rx: L(la) / 2, fill: '#a8d5ae', stroke: '#4f8f5c', 'stroke-width': L(lg) > 20 ? 2 : 0.6, transform: `rotate(${ang} ${X(cx)} ${Y(cy)})` }));
+    }
+    // 4. l'ADN dans la première bactérie : deux fils enroulés (largeur 2,4 nm, un tour tous les 3,4 nm pour le dessin)
+    const A = C.CHOSES[3].dessin / 2, P = 3.4e-9, bout = 0.75e-6;
+    const x0 = Math.max(-bout, -W * 0.6), x1 = Math.min(bout, W * 0.6);
+    if (W < 3e-6 && W > 2e-10) {
+      const ond = (x) => Math.sin(x / 0.11e-6) * 0.08e-6;
+      if (L(A) < 0.8) { // de loin : un seul trait qui serpente
+        let d = ''; for (let x = x0; x <= x1; x += (x1 - x0) / 300) d += `${d ? 'L' : 'M'}${X(x).toFixed(1)},${Y(ond(x)).toFixed(1)}`;
+        couche.append(s('path', { d, fill: 'none', stroke: '#7a4fb3', 'stroke-width': 1.6 }));
+      } else {
+        const pas = Math.min(P / 24, (x1 - x0) / 400);
+        const brin = (signe) => { let d = ''; for (let x = x0; x <= x1; x += pas) d += `${d ? 'L' : 'M'}${X(x).toFixed(1)},${Y(ond(x) + signe * A * Math.sin((2 * Math.PI * x) / P)).toFixed(1)}`; return d; };
+        if (W > 4e-9) {
+          for (let x = Math.ceil(x0 / (P / 10)) * (P / 10); x <= x1; x += P / 10) { const h = A * Math.sin((2 * Math.PI * x) / P); couche.append(s('line', { x1: X(x), x2: X(x), y1: Y(ond(x) + h), y2: Y(ond(x) - h), stroke: '#c9a4e8', 'stroke-width': Math.max(0.6, L(0.15e-9)) })); }
+          couche.append(s('path', { d: brin(1), fill: 'none', stroke: '#7a4fb3', 'stroke-width': Math.max(1.2, L(0.3e-9)) }), s('path', { d: brin(-1), fill: 'none', stroke: '#5a3a93', 'stroke-width': Math.max(1.2, L(0.3e-9)) }));
+        }
+        // 5. les atomes : des perles de 100 pm, l'une contre l'autre le long des deux fils
+        const ra = V.atome / 2;
+        if (L(ra) > 0.7) {
+          for (const signe of [1, -1]) {
+            const yDe = (x) => ond(x) + signe * A * Math.sin((2 * Math.PI * x) / P);
+            const perles = signe > 0 ? [[0, 0]] : [];
+            for (const sens of [1, -1]) {
+              let x = 0, prec = [0, yDe(0)], cumul = 0;
+              const h = V.atome / 30, borne = Math.min(bout, W * 0.75);
+              while (Math.abs(x) < borne) {
+                x += sens * h; const y = yDe(x);
+                cumul += Math.hypot(x - prec[0], y - prec[1]); prec = [x, y];
+                if (cumul >= V.atome) { perles.push([x, y]); cumul = 0; }
+              }
+            }
+            perles.forEach(([x, y], j) => {
+              if (Math.abs(X(x) - COTE / 2) > COTE / 2 + L(ra) || Math.abs(Y(y) - COTE / 2) > COTE / 2 + L(ra)) return;
+              const coul = COULEURS_ATOMES[(j * 7 + (signe > 0 ? 0 : 3)) % COULEURS_ATOMES.length];
+              if (L(ra) > 30) couche.append(s('circle', { cx: X(x), cy: Y(y), r: L(ra), fill: 'url(#atm-nuage)' }));
+              else couche.append(s('circle', { cx: X(x), cy: Y(y), r: L(ra), fill: coul, stroke: '#333', 'stroke-width': 0.5, opacity: 0.92 }));
+            });
+          }
+        }
+      }
+    }
+    if (W <= 2e-10) { // dans un seul atome : le nuage d'électrons
+      const ra = V.atome / 2;
+      couche.append(s('rect', { x: 0, y: 0, width: COTE, height: COTE, fill: '#eef5fc' }));
+      if (L(ra) < 1000) couche.append(s('circle', { cx: X(0), cy: Y(0), r: L(ra), fill: 'url(#atm-nuage)' }));
+      else couche.append(s('rect', { x: 0, y: 0, width: COTE, height: COTE, fill: '#a9cdf3', opacity: 0.35 }));
+    }
+    // 6. le noyau (au centre), environ 40 000 fois plus petit que l'atome
+    const rn = C.CHOSES[5].dessin / 2;
+    if (W <= 2e-10 && L(rn) > 1) {
+      couche.append(s('circle', { cx: X(0), cy: Y(0), r: Math.max(1.5, L(rn)), fill: '#d6452f', stroke: '#8b2a1c', 'stroke-width': 1 }));
+      if (L(rn) > 14) couche.append(s('text', { x: X(0), y: Y(0) + L(rn) * 0.3, 'text-anchor': 'middle', class: 'atm-plus', style: `font-size:${Math.min(60, L(rn))}px`, texte: '+' }));
+    }
+    // la règle : un quart de la fenêtre
+    const q = COTE / 4, rx = COTE / 2 - q / 2, ry = COTE - 46;
+    regle.replaceChildren(s('rect', { x: rx - 10, y: ry - 16, width: q + 20, height: 28, rx: 6, fill: '#fff', opacity: 0.85 }),
+      s('line', { x1: rx, x2: rx + q, y1: ry + 4, y2: ry + 4, stroke: '#222', 'stroke-width': 3 }),
+      s('line', { x1: rx, x2: rx, y1: ry - 2, y2: ry + 10, stroke: '#222', 'stroke-width': 2 }),
+      s('line', { x1: rx + q, x2: rx + q, y1: ry - 2, y2: ry + 10, stroke: '#222', 'stroke-width': 2 }),
+      s('text', { x: rx + q / 2, y: ry - 3, 'text-anchor': 'middle', class: 'atm-regle-texte', texte: '¼ de la fenêtre' }));
+    const kr = Math.round(etat.k);
+    largeur.innerHTML = `Largeur de la fenêtre : <b>${C.nomLargeur(kr)}</b><br><small>Zoom ×${nombre(C.grossissement(kr))} depuis le début</small>`;
+    voit.textContent = VOIT[String(kr)];
+    curseur.value = String(C.ZOOM_MIN - etat.k);
+    plus.disabled = etat.cible <= C.ZOOM_MAX; moins.disabled = etat.cible >= C.ZOOM_MIN;
+    if (Math.abs(etat.k - etat.cible) < 0.02 && kr < etat.plusLoin) { etat.plusLoin = kr; livre.signaler('zoom', { k: kr }); }
+  }
+  dessiner();
+}
+
+// ====================================================================
+//  Combien d'atomes côte à côte ?
+// ====================================================================
+export const OBJETS_COMBIEN = [
+  { id: 'grain', icone: '⏺️', nom: 'un grain de sable de 1 mm', taille: 1e-3, txt: '1 mm' },
+  { id: 'cheveu', icone: '〰️', nom: 'un cheveu de 0,08 mm', taille: 8e-5, txt: '0,08 mm' },
+  { id: 'bacterie', icone: '🦠', nom: 'une bactérie de 2 micromètres', taille: 2e-6, txt: '0,002 mm' },
+];
+export function combien(app, livre) {
+  app.vider(); app.titre('Combien d\'atomes côte à côte ?');
+  const zone = el('div', { class: 'atm-combien' });
+  const resultat = el('div', { class: 'carte-appli atm-resultat', 'aria-live': 'polite' }, 'Touche un objet.');
+  for (const o of OBJETS_COMBIEN) {
+    zone.append(el('button', { class: 'atm-objet', onclick: () => {
+      const n = C.atomesSur(o.taille);
+      resultat.innerHTML = `<b>${o.nom}</b> : ${o.txt} ÷ 100 picomètres = <b>${nombre(n)} atomes</b> côte à côte.<br><span class="etiquette">(1 mm = 10 millions de fois 100 picomètres.)</span>`;
+      livre.signaler('combien', { id: o.id, n });
+    } }, el('span', { class: 'atm-icone' }, o.icone), o.nom));
+  }
+  const rangee = s('svg', { class: 'atm-rangee', viewBox: '0 0 400 60', role: 'img', 'aria-label': 'une rangée d\'atomes côte à côte' });
+  for (let i = 0; i < 14; i++) rangee.append(s('circle', { cx: 16 + i * 26, cy: 30, r: 13, fill: COULEURS_ATOMES[i % 4], stroke: '#333', 'stroke-width': 1 }));
+  rangee.append(s('text', { x: 392, y: 36, 'text-anchor': 'end', class: 'atm-regle-texte', texte: '… etc.' }));
+  app.corps.append(zone, resultat, rangee, phrase('Une rangée d\'atomes de 100 picomètres chacun, comme des perles sur un fil. On divise la longueur par la taille d\'un atome.', 'etiquette'));
+}
+
+// ====================================================================
+//  Dessin d'un atome : noyau (protons, neutrons) et électrons en couches
+// ====================================================================
+/**
+ * p protons, n neutrons, e électrons. options : { taille, dehors (couleur pour la couche du dehors), toucher(type) }.
+ * Dessin pas à l'échelle : le noyau est montré énorme pour qu'on voie ses billes.
+ */
+export function dessinAtome(p, n, e, { taille = 300, dehors = true, toucher = null, symbole = '', cadre = null } = {}) {
+  const cs = C.couches(e);
+  const demi = cadre || Math.max(80, 62 + 30 * (cs.length - 1) + 14);
+  const S = s('svg', { class: 'atm-atome', viewBox: `${-demi} ${-demi} ${2 * demi} ${2 * demi}`, width: taille, height: taille, role: 'img',
+    'aria-label': `un atome : ${p} protons, ${n} neutrons, ${e} électrons` });
+  cs.forEach((m, k) => {
+    const r = 62 + k * 30, estDehors = dehors && k === cs.length - 1;
+    S.append(s('circle', { r, class: 'atm-orbite' }));
+    for (let i = 0; i < m; i++) {
+      const a = (i / Math.max(m, 1)) * 2 * Math.PI - Math.PI / 2 + k * 0.35;
+      const g = s('g', { class: `atm-electron${estDehors ? ' dehors' : ''}`, transform: `translate(${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)})`, 'data-type': 'electron', onclick: toucher ? () => toucher('electron') : null },
+        s('circle', { r: 8 }), s('text', { y: 4, 'text-anchor': 'middle', texte: '−' }));
+      S.append(g);
+    }
+  });
+  // le noyau : billes rangées en tournesol, protons et neutrons mélangés
+  const billes = [];
+  let ip = 0, iN = 0;
+  for (let i = 0; i < p + n; i++) {
+    const veutProton = ip < p && (iN >= n || ip * (n || 1) <= iN * (p || 1));
+    billes.push(veutProton ? 'proton' : 'neutron'); if (veutProton) ip++; else iN++;
+  }
+  const rb = p + n > 30 ? 6 : 7.5;
+  billes.forEach((t, i) => {
+    const r = rb * 1.15 * Math.sqrt(i), a = i * 2.39996;
+    S.append(s('g', { class: `atm-${t}`, transform: `translate(${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)})`, 'data-type': t, onclick: toucher ? () => toucher(t) : null },
+      s('circle', { r: rb }), t === 'proton' ? s('text', { y: rb * 0.45, 'text-anchor': 'middle', texte: '+' }) : null));
+  });
+  if (symbole && !p && !n) S.append(s('text', { y: 6, 'text-anchor': 'middle', class: 'atm-vide', texte: symbole }));
+  return S;
+}
+
+// ====================================================================
+//  La visite : toucher une particule
+// ====================================================================
+const PARTICULES = {
+  proton: { nom: 'un proton', dit: 'Dans le noyau. Charge <b>+</b> (positive). Le nombre de protons dit de quel élément il s\'agit.' },
+  neutron: { nom: 'un neutron', dit: 'Dans le noyau. <b>Pas de charge</b>. Il pèse à peu près autant qu\'un proton.' },
+  electron: { nom: 'un électron', dit: 'Autour du noyau. Charge <b>−</b> (négative). Il est attiré par les protons, qui sont +.' },
+};
+export function visite(app, livre) {
+  app.vider(); app.titre('Un atome de carbone, de près');
+  const vus = new Set();
+  const info = el('div', { class: 'carte-appli atm-resultat', 'aria-live': 'polite' }, 'Touche une bille : un proton, un neutron ou un électron.');
+  const dessin = dessinAtome(6, 6, 6, { taille: 320, dehors: false, toucher: (t) => {
+    vus.add(t);
+    info.innerHTML = `<b>C'est ${PARTICULES[t].nom}.</b> ${PARTICULES[t].dit}<br><span class="etiquette">Trouvés : ${vus.size} sur 3</span>`;
+    if (vus.size === 3) { livre.reussir('particules'); livre.signaler('particules'); }
+  } });
+  app.corps.append(el('div', { class: 'atm-dessin' }, dessin), info,
+    el('div', { class: 'atm-legende' }, el('span', { class: 'atm-leg proton' }, 'proton (+)'), el('span', { class: 'atm-leg neutron' }, 'neutron'), el('span', { class: 'atm-leg electron' }, 'électron (−)')),
+    phrase('⚠️ Dessin pas à l\'échelle : à la vraie taille, le noyau serait un point invisible au milieu.', 'etiquette'));
+}
+
+// ====================================================================
+//  La balance : un proton contre des électrons
+// ====================================================================
+export function balance(app, livre) {
+  app.vider(); app.titre('La balance : un proton contre des électrons');
+  const etat = { e: livre.lire('balance', 0) };
+  const S = s('svg', { class: 'atm-balance', viewBox: '0 0 400 230', role: 'img', 'aria-label': 'une balance : un proton à gauche, des électrons à droite' });
+  const fleau = s('g');
+  S.append(s('path', { d: 'M200,70 L180,210 L220,210 Z', fill: '#8a5a33' }), s('rect', { x: 140, y: 208, width: 120, height: 10, rx: 4, fill: '#5e3a1f' }), fleau);
+  const compte = el('div', { class: 'atm-compte', 'aria-live': 'polite' });
+  const boutons = el('div', { class: 'rangee' }, ...[1, 10, 100, 1000].map((k) => el('button', { onclick: () => ajouter(k) }, `+ ${nombre(k)}`)),
+    el('button', { onclick: () => ajouter(-1) }, '− 1'), el('button', { onclick: () => { etat.e = 0; maj(); } }, 'Vider'));
+  app.corps.append(S, compte, boutons, phrase('Chaque petit point bleu à droite, c\'est un électron. Ajoute des électrons jusqu\'à ce que la balance soit bien droite.', 'etiquette'));
+  function ajouter(k) { etat.e = Math.max(0, Math.min(5000, etat.e + k)); maj(); }
+  function maj() {
+    livre.garder('balance', etat.e);
+    const diff = etat.e - V.masseProton;
+    const angle = Math.max(-14, Math.min(14, diff === 0 ? 0 : Math.sign(diff) * (3 + 11 * Math.min(1, Math.abs(diff) / V.masseProton))));
+    const pts = [];
+    const nb = Math.min(etat.e, 400);
+    for (let i = 0; i < nb; i++) pts.push(s('circle', { cx: 300 + ((i % 20) - 9.5) * 3.2, cy: 52 - Math.floor(i / 20) * 3.2, r: 1.4, fill: '#2f6db5' }));
+    fleau.replaceChildren(s('g', { transform: `rotate(${angle} 200 70)` },
+      s('rect', { x: 60, y: 66, width: 280, height: 8, rx: 4, fill: '#b07a48' }),
+      s('path', { d: 'M60,70 L60,58 M340,70 L340,58', stroke: '#5e3a1f', 'stroke-width': 2 }),
+      s('rect', { x: 50, y: 54, width: 60, height: 6, rx: 2, fill: '#5e3a1f' }), s('rect', { x: 268, y: 54, width: 64, height: 6, rx: 2, fill: '#5e3a1f' }),
+      s('circle', { cx: 80, cy: 40, r: 13, fill: '#d6452f', stroke: '#8b2a1c' }), s('text', { x: 80, y: 46, 'text-anchor': 'middle', class: 'atm-plus-petit', texte: '+' }),
+      ...pts));
+    const ou = diff === 0 ? '⚖️ <b>La balance est droite !</b>' : diff < 0 ? 'Le proton est plus lourd : ajoute des électrons.' : 'Trop d\'électrons : ils pèsent plus lourd que le proton.';
+    compte.innerHTML = `À droite : <b>${nombre(etat.e)}</b> électron${etat.e > 1 ? 's' : ''}${etat.e > 400 ? ' (on n\'en dessine que 400)' : ''}. ${ou}`;
+    if (diff === 0) { livre.reussir('balance'); livre.signaler('balance'); }
+  }
+  app.balanceAjouter = ajouter;
+  app.balanceRegler = (n) => { etat.e = n; maj(); };
+  maj();
+}
+
+// ====================================================================
+//  La frise : qui a trouvé quoi
+// ====================================================================
+export const FRISE = [
+  { an: F.thomson1897.v, qui: 'J. J. Thomson', quoi: 'L\'<b>électron</b> : des grains de charge − qui sortent des atomes.', fait: 'thomson1897' },
+  { an: F.rutherford1911.v[0], qui: 'Ernest Rutherford', quoi: 'Le <b>noyau</b> : toute la charge + est dans un tout petit cœur. (L\'expérience sur une feuille d\'or date de ' + F.rutherford1911.v[1] + '.)', fait: 'rutherford1911' },
+  { an: F.proton1920.v, qui: 'Ernest Rutherford', quoi: 'Le nom <b>proton</b> (« premier » en grec) pour les billes + du noyau.', fait: 'proton1920' },
+  { an: F.chadwick1932.v, qui: 'James Chadwick', quoi: 'Le <b>neutron</b> : la bille sans charge du noyau.', fait: 'chadwick1932' },
+];
+export function frise(app, livre) {
+  app.vider(); app.titre('Qui a trouvé quoi ?');
+  const min = 1890, max = 1940, X = (a) => 30 + ((a - min) / (max - min)) * 340;
+  const S = s('svg', { class: 'atm-frise', viewBox: '0 0 400 90', role: 'img', 'aria-label': 'une frise du temps de 1890 à 1940' });
+  S.append(s('line', { x1: 20, x2: 380, y1: 50, y2: 50, stroke: '#6b6052', 'stroke-width': 3 }));
+  for (let a = min; a <= max; a += 10) S.append(s('line', { x1: X(a), x2: X(a), y1: 44, y2: 56, stroke: '#6b6052' }), s('text', { x: X(a), y: 76, 'text-anchor': 'middle', class: 'atm-frise-an', texte: String(a) }));
+  const info = el('div', { class: 'carte-appli atm-resultat', 'aria-live': 'polite' }, 'Touche un point de la frise.');
+  const vus = new Set();
+  FRISE.forEach((f, i) => {
+    S.append(s('g', { class: 'atm-frise-pt', onclick: () => montrer(i) }, s('circle', { cx: X(f.an), cy: 50, r: 11 }), s('text', { x: X(f.an), y: 30, 'text-anchor': 'middle', texte: String(f.an) })));
+  });
+  function montrer(i) {
+    const f = FRISE[i]; vus.add(i);
+    info.innerHTML = `<b>${f.an} — ${f.qui}</b><br>${f.quoi}`;
+    if (vus.size === FRISE.length) livre.signaler('frise');
+  }
+  app.friseMontrer = montrer;
+  app.corps.append(S, info, phrase('De gauche à droite, les années. Chaque point est une découverte : touche-les tous.', 'etiquette'));
+}
+
+// ====================================================================
+//  Le constructeur d'atomes
+// ====================================================================
+export const LIMITES = { p: C.Z_MAX, n: 24, e: C.Z_MAX };
+export function constructeur(app, livre, { titre = 'Construis un atome', defi = null } = {}) {
+  app.vider(); app.titre(titre);
+  const etat = { ...livre.lire('atome', { p: 1, n: 0, e: 1 }) };
+  const dessin = el('div', { class: 'atm-dessin' });
+  const info = el('div', { class: 'carte-appli atm-resultat', 'aria-live': 'polite' });
+  const ligne = (cle, nom, classe) => {
+    const val = el('b', { class: 'atm-val' });
+    const r = el('div', { class: `atm-ligne ${classe}` }, el('span', { class: 'atm-nom' }, el('i', { class: `atm-pastille ${classe}` }), nom),
+      el('button', { 'aria-label': `enlever un ${nom}`, onclick: () => changer(cle, -1) }, '−'), val,
+      el('button', { 'aria-label': `ajouter un ${nom}`, onclick: () => changer(cle, 1) }, '+'));
+    r.val = val; return r;
+  };
+  const lignes = { p: ligne('p', 'proton', 'proton'), n: ligne('n', 'neutron', 'neutron'), e: ligne('e', 'électron', 'electron') };
+  app.corps.append(el('div', { class: 'atm-constructeur' }, dessin, el('div', { class: 'atm-commandes' }, lignes.p, lignes.n, lignes.e)), info);
+  if (defi) app.corps.append(defi);
+  function changer(cle, d) { etat[cle] = Math.max(0, Math.min(LIMITES[cle], etat[cle] + d)); maj(); }
+  function regler(p, n, e) { Object.assign(etat, { p, n, e }); maj(); }
+  function maj() {
+    livre.garder('atome', { ...etat });
+    for (const k of ['p', 'n', 'e']) lignes[k].val.textContent = etat[k];
+    dessin.replaceChildren(dessinAtome(etat.p, etat.n, etat.e, { taille: 270, symbole: 'vide' }));
+    const { p, n, e } = etat;
+    if (!p) {
+      info.innerHTML = '<b>Pas de proton : ce n\'est aucun élément.</b> Ajoute au moins un proton.';
+    } else {
+      const x = E(p), q = C.charge(p, e), nc = C.neutronsCourants(p, x.masse);
+      const charge = q === 0 ? '<span class="atm-neutre">⚖️ neutre</span> : autant d\'électrons que de protons.'
+        : q > 0 ? `<span class="atm-ion">un ion positif (+${q})</span> : il manque ${q} électron${q > 1 ? 's' : ''}.`
+          : `<span class="atm-ion">un ion négatif (−${-q})</span> : ${-q} électron${-q > 1 ? 's' : ''} en trop.`;
+      const neutrons = n === nc ? `${n} neutron${n > 1 ? 's' : ''} : comme les atomes ${voyelle(x.nom) ? 'd\'' : 'de '}${x.nom} de la nature, en moyenne, à peu près.`
+        : `Dans la nature, ${le(x.nom)} a en moyenne à peu près ${nc} neutron${nc > 1 ? 's' : ''}. Avec ${n}, c'est toujours ${du(x.nom)}, en plus ${n > nc ? 'lourd' : 'léger'}.`;
+      info.innerHTML = `<div class="atm-element"><span class="atm-symbole">${x.symbole}</span><span><b>${p} proton${p > 1 ? 's' : ''} : c'est ${du(x.nom)}</b> (n° ${p})<br>
+        <a href="${adresseFiche(p)}">📖 la fiche ${du(x.nom)}</a></span></div>
+        <p>${charge}</p><p class="etiquette">${neutrons}</p>`;
+    }
+    livre.signaler('atome', { ...etat });
+  }
+  app.regler = regler;
+  app.etatAtome = etat;
+  maj();
+}
+
+// ====================================================================
+//  Les couches et le petit tableau des 20 premiers
+// ====================================================================
+// place dans le petit tableau : 8 colonnes (les familles), 4 lignes
+const PLACE = (z) => {
+  if (z === 1) return [1, 1]; if (z === 2) return [8, 1];
+  if (z <= 10) return [z - 2, 2]; if (z <= 18) return [z - 10, 3]; return [z - 18, 4];
+};
+export function couchesAppli(app, livre, { mode = 'couches' } = {}) {
+  app.vider(); app.titre(mode === 'dehors' ? 'Les électrons du dehors' : 'Les électrons se rangent en couches');
+  const etat = { z: livre.lire('z', 11), trouves: new Set() };
+  const dessin = el('div', { class: 'atm-dessin' });
+  const info = el('div', { class: 'carte-appli atm-resultat', 'aria-live': 'polite' });
+  const grille = el('div', { class: 'atm-mini' });
+  for (let z = 1; z <= C.Z_MAX; z++) {
+    const [c, l] = PLACE(z);
+    grille.append(el('button', { class: 'atm-mini-case', 'data-z': z, style: { gridColumn: String(c), gridRow: String(l) }, 'aria-label': `${E(z).nom}, ${z}`, onclick: () => choisir(z) },
+      el('small', {}, z), el('b', {}, E(z).symbole), mode === 'dehors' ? el('span', { class: 'atm-points' }, '•'.repeat(C.dehors(z))) : null));
+  }
+  const remplir = el('button', { onclick: () => animer() }, '▶ Remplir électron par électron');
+  app.corps.append(el('div', { class: 'atm-couches' }, dessin, info), grille,
+    el('div', { class: 'rangee' }, remplir),
+    phrase(mode === 'dehors' ? 'Les points sous chaque symbole : ses électrons du dehors. Regarde les colonnes.' : 'Touche un élément du petit tableau (les 20 premiers).', 'etiquette'));
+  function choisir(z, eDessin = z) {
+    clearInterval(app.minuteur);
+    etat.z = z; livre.garder('z', z);
+    montrer(z, eDessin);
+    if (mode === 'dehors' && C.dehors(z) === 1) {
+      etat.trouves.add(z);
+      if ([1, 3, 11, 19].every((x) => etat.trouves.has(x))) { livre.reussir('un-dehors'); livre.signaler('un-dehors'); }
+    }
+    livre.signaler('element', { z });
+  }
+  function montrer(z, e) {
+    for (const b of grille.children) b.classList.toggle('choisi', Number(b.dataset.z) === z);
+    dessin.replaceChildren(dessinAtome(z, Math.max(0, C.neutronsCourants(z, E(z).masse)), e, { taille: 270 }));
+    const cs = C.couches(e), d = C.dehors(e), m = C.mains(z);
+    const pleine = C.coucheDehorsPleine(e);
+    info.innerHTML = `<b>${E(z).nom}</b> (${z} électrons${e < z ? ` — on en est à ${e}` : ''})<br>
+      Couches : <b>${cs.join(' + ')}</b><br>
+      Dehors : <b class="atm-jaune">${d}</b> électron${d > 1 ? 's' : ''}${pleine ? ' — <b>couche pleine</b> 😌' : ''}<br>
+      ${e === z && !pleine ? (m === null ? '<span class="etiquette">Il préfère donner ses électrons du dehors.</span>' : `<span class="etiquette">Il lui en manque <b>${m}</b> pour une couche pleine.</span>`) : ''}`;
+  }
+  function animer() {
+    clearInterval(app.minuteur);
+    let e = 0;
+    const z = etat.z;
+    app.minuteur = setInterval(() => { e++; montrer(z, e); if (e >= z) { clearInterval(app.minuteur); livre.signaler('rempli', { z }); } }, 450);
+  }
+  app.choisirZ = choisir;
+  app.animer = animer;
+  choisir(etat.z);
+}
+
+// ====================================================================
+//  Le jeu « qui se tient la main »
+// ====================================================================
+const COULEUR = { 1: '#ffffff', 6: '#555555', 7: '#3a6fd8', 8: '#d33c3c', 17: '#4caf50' };
+const TEXTE_CLAIR = { 6: true, 7: true, 8: true };
+function positions(n) {
+  if (n === 2) return [[-80, 0], [80, 0]];
+  if (n === 3) return [[0, 0], [-150, 0], [150, 0]];
+  return [[0, 0], ...Array.from({ length: n - 1 }, (_, i) => { const a = -Math.PI / 2 + (i / (n - 1)) * 2 * Math.PI; return [Math.round(140 * Math.cos(a)), Math.round(115 * Math.sin(a))]; })];
+}
+export function mainsJeu(app, livre, { niveau = null } = {}) {
+  app.vider(); app.titre('Qui se tient la main ?');
+  const etat = { i: niveau ?? livre.lire('niveau', 0), liens: [], choisi: null };
+  const choix = el('div', { class: 'atm-niveaux rangee' });
+  const S = s('svg', { class: 'atm-jeu', viewBox: '-230 -165 460 330', role: 'img', 'aria-label': 'le jeu : des atomes à relier' });
+  const info = el('div', { class: 'carte-appli atm-resultat', 'aria-live': 'polite' });
+  const boutons = el('div', { class: 'rangee' }, el('button', { onclick: () => { etat.liens = []; etat.choisi = null; etat.aide = false; dessiner(); } }, '↺ Recommencer'),
+    el('button', { onclick: () => solution() }, '💡 Solution'));
+  app.corps.append(choix, S, info, boutons, phrase('Les gros points jaunes qui clignotent : les <b>mains libres</b>. Les petits points pâles : les autres électrons du dehors, que l\'atome garde. Touche un atome, puis un autre : ils partagent une paire d\'électrons (une main chacun). Touche un trait pour le défaire. Deux ou trois traits entre les mêmes atomes, c\'est permis !', 'etiquette'));
+  function niveaux() {
+    const r = livre.reussites();
+    choix.replaceChildren(...C.NIVEAUX.map((nv, i) => el('button', { class: i === etat.i ? 'actif' : '', onclick: () => { etat.i = i; etat.liens = []; etat.choisi = null; etat.aide = false; livre.garder('niveau', i); niveaux(); dessiner(); } },
+      r[`mains-${nv.id}`] ? '✔️ ' : '', nv.formule)));
+  }
+  function dessiner() {
+    const nv = C.NIVEAUX[etat.i], zs = nv.atomes, pos = positions(zs.length);
+    const st = C.etatJeu(zs, etat.liens);
+    S.replaceChildren();
+    // les traits (paires partagées)
+    for (const l of etat.liens) {
+      const [ax, ay] = pos[l.a], [bx, by] = pos[l.b];
+      const lg = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / lg, ny = (bx - ax) / lg;
+      const g = s('g', { class: 'atm-lien', onclick: () => { etat.liens = C.lier(etat.liens, l.a, l.b, -1); dessiner(); } });
+      g.append(s('line', { x1: ax, y1: ay, x2: bx, y2: by, class: 'atm-lien-zone' }));
+      for (let k = 0; k < l.n; k++) {
+        const d = (k - (l.n - 1) / 2) * 12;
+        g.append(s('line', { x1: ax + nx * d, y1: ay + ny * d, x2: bx + nx * d, y2: by + ny * d, class: 'atm-lien-trait' }));
+        const mx = (ax + bx) / 2 + nx * d, my = (ay + by) / 2 + ny * d, ux = (bx - ax) / lg, uy = (by - ay) / lg;
+        g.append(s('circle', { cx: mx - ux * 6, cy: my - uy * 6, r: 4, class: 'atm-paire' }), s('circle', { cx: mx + ux * 6, cy: my + uy * 6, r: 4, class: 'atm-paire' }));
+      }
+      S.append(g);
+    }
+    // les atomes, avec leurs mains libres (points jaunes qui battent)
+    zs.forEach((z, i) => {
+      const [x, y] = pos[i];
+      const g = s('g', { class: `atm-pion${etat.choisi === i ? ' choisi' : ''}`, transform: `translate(${x} ${y})`, 'data-i': i, onclick: () => toucher(i) });
+      g.append(s('circle', { r: 30, fill: COULEUR[z], class: 'atm-pion-rond' }),
+        s('text', { y: 9, 'text-anchor': 'middle', class: `atm-pion-sym${TEXTE_CLAIR[z] ? ' clair' : ''}`, texte: E(z).symbole }));
+      // les électrons du dehors (points de Lewis) : les paires qui restent à l'atome, puis les mains libres qui battent
+      const libres = st.libres[i], paires = C.dehors(z) - (C.mains(z) || 0);
+      const places = paires + libres;
+      for (let k = 0; k < places; k++) {
+        const a = -Math.PI / 2 + (k / Math.max(places, 1)) * 2 * Math.PI + 0.4;
+        const x2 = (41 * Math.cos(a)).toFixed(1), y2 = (41 * Math.sin(a)).toFixed(1);
+        if (k < paires) g.append(s('circle', { cx: x2, cy: y2, r: 4.5, class: 'atm-garde' }));
+        else g.append(s('circle', { cx: x2, cy: y2, r: 7, class: 'atm-main' }));
+      }
+      g.append(s('text', { y: 52, 'text-anchor': 'middle', class: 'atm-pion-info', texte: libres ? `${libres} main${libres > 1 ? 's' : ''} libre${libres > 1 ? 's' : ''}` : '✔' }));
+      S.append(g);
+    });
+    if (st.fini && etat.aide) {
+      info.innerHTML = `💡 Voilà une solution : ${nv.formule}, ${nv.molecule}. ${nv.dit} Touche ↺ pour essayer toi-même.`;
+    } else if (st.fini) {
+      info.innerHTML = `🎉 <b>Bravo : ${nv.formule}, ${nv.molecule} !</b> Chaque atome a sa couche du dehors pleine. ${nv.dit}`;
+      livre.reussir(`mains-${nv.id}`); livre.signaler('molecule', { id: nv.id }); niveaux();
+    } else {
+      const reste = st.libres.reduce((a, b) => a + b, 0);
+      info.innerHTML = `<b>${nv.nom}</b> : relie les atomes pour que toutes les mains soient tenues. Mains libres : <b>${reste}</b>.`;
+    }
+  }
+  function toucher(i) {
+    const nv = C.NIVEAUX[etat.i];
+    if (etat.choisi === null) { etat.choisi = i; dessiner(); return; }
+    if (etat.choisi === i) { etat.choisi = null; dessiner(); return; }
+    if (C.peutLier(nv.atomes, etat.liens, etat.choisi, i)) etat.liens = C.lier(etat.liens, etat.choisi, i);
+    else livre.dire('Impossible : un des deux atomes n\'a plus de main libre.', 'attention');
+    etat.choisi = null; dessiner();
+  }
+  function solution() { etat.aide = true; etat.liens = C.resoudre(C.NIVEAUX[etat.i].atomes) || []; etat.choisi = null; dessiner(); }
+  app.jeuToucher = toucher;
+  app.jeuEtat = etat;
+  niveaux(); dessiner();
+}
+
+// ====================================================================
+//  Les photos : ce qu'on peut vraiment voir
+// ====================================================================
+export function photos(app) {
+  app.vider(); app.titre('Trois vraies photos, de plus en plus près');
+  app.corps.append(el('div', { class: 'atm-photos' },
+    figure('sable', 'Des grains de sable du désert de Gobi. La photo fait <b>10 mm</b> de large : c\'est la première fenêtre du zoom.'),
+    figure('bacteries', 'Des bactéries, au microscope électronique (chacune mesure environ 2 micromètres de long).'),
+    figure('atomes-silicium', 'Des <b>atomes de silicium</b>, « vus » par un microscope à effet tunnel : chaque tache claire est un atome.')));
+}
+
+// ====================================================================
+//  Donner au lieu de partager : le sodium et le chlore
+// ====================================================================
+export function donner(app, livre) {
+  app.vider(); app.titre('Le sodium donne, le chlore prend');
+  const etat = { donne: false };
+  const zone = el('div', { class: 'atm-deux' });
+  const info = el('div', { class: 'carte-appli atm-resultat', 'aria-live': 'polite' });
+  const bouton = el('button', { class: 'principal', onclick: () => { etat.donne = !etat.donne; dessiner(); if (etat.donne) livre.signaler('donne'); } });
+  app.corps.append(zone, info, el('div', { class: 'rangee' }, bouton));
+  function dessiner() {
+    const eNa = etat.donne ? 10 : 11, eCl = etat.donne ? 18 : 17;
+    zone.replaceChildren(
+      el('div', { class: 'atm-dessin' }, dessinAtome(11, 12, eNa, { taille: 210 }), el('b', {}, `sodium : ${C.couches(eNa).join(' + ')}`), el('small', {}, C.nomCharge(11, eNa))),
+      el('div', { class: 'atm-fleche' }, etat.donne ? '✔' : '→ 1 électron →'),
+      el('div', { class: 'atm-dessin' }, dessinAtome(17, 18, eCl, { taille: 210 }), el('b', {}, `chlore : ${C.couches(eCl).join(' + ')}`), el('small', {}, C.nomCharge(17, eCl))));
+    info.innerHTML = etat.donne
+      ? 'Le sodium a <b>donné</b> son électron du dehors : il lui reste une couche pleine de 8. Le chlore l\'a <b>pris</b> : sa couche du dehors est pleine, 8 aussi. Les voilà <b>ions</b> : le sodium +, le chlore −. Le + et le − s\'attirent : c\'est le sel de cuisine.'
+      : 'Le sodium a <b>1</b> électron dehors. Le chlore en a <b>7</b> : il lui en manque 1.';
+    bouton.textContent = etat.donne ? '↺ Remettre l\'électron' : '👉 Le sodium donne son électron';
+  }
+  app.donner = () => { if (!etat.donne) bouton.click(); };
+  dessiner();
+}
+
+// ====================================================================
+//  Un modèle : les couches et le nuage
+// ====================================================================
+function nuage(taille) {
+  const S = s('svg', { class: 'atm-atome', viewBox: '-170 -170 340 340', width: taille, height: taille, role: 'img', 'aria-label': 'un atome dessiné comme un nuage flou' });
+  const g = s('radialGradient', { id: 'atm-nuage2' }, s('stop', { offset: '0%', 'stop-color': '#6fa8e8', 'stop-opacity': '.9' }), s('stop', { offset: '55%', 'stop-color': '#a9cdf3', 'stop-opacity': '.6' }), s('stop', { offset: '100%', 'stop-color': '#eef5fc', 'stop-opacity': '0' }));
+  S.append(s('defs', {}, g), s('circle', { r: 160, fill: 'url(#atm-nuage2)' }), s('circle', { r: 5, fill: '#d6452f' }));
+  return S;
+}
+export function modele(app) {
+  app.vider(); app.titre('Deux dessins du même atome');
+  app.corps.append(el('div', { class: 'atm-deux' },
+    el('div', { class: 'atm-dessin' }, dessinAtome(6, 6, 6, { taille: 220 }), el('b', {}, 'Les couches (Bohr)'), el('small', {}, 'simple : on compte les électrons, on voit ceux du dehors')),
+    el('div', { class: 'atm-dessin' }, nuage(220), el('b', {}, 'Le nuage'), el('small', {}, 'plus juste : on ne sait que où l\'électron a des chances d\'être'))),
+  phrase('Aucun des deux n\'est une photo. Ce sont deux <b>modèles</b> : deux façons utiles de se représenter une chose qu\'on ne voit pas.', 'atm-phrase'));
+}
+
+// ====================================================================
+//  Ce qu'on a appris : les réussites
+// ====================================================================
+export const REUSSITES = [
+  ['zoom', '🔍 Zoomer du grain de sable à l\'atome'],
+  ['particules', '⚛️ Trouver proton, neutron et électron'],
+  ['balance', '⚖️ Équilibrer un proton avec des électrons'],
+  ['ion', '➕ Fabriquer un ion de sodium'],
+  ['constructeur', '🧱 Réussir les trois défis du constructeur'],
+  ['un-dehors', '🟡 Trouver les 4 éléments à un seul électron dehors'],
+  ['mains', '🤝 Finir tous les niveaux de « qui se tient la main »'],
+];
+export function bilan(app, livre) {
+  app.vider(); app.titre('Tes réussites dans ce livre');
+  const r = livre.reussites();
+  app.corps.append(el('ul', { class: 'atm-bilan' }, ...REUSSITES.map(([cle, t]) => el('li', { class: r[cle] ? 'fait' : '' }, r[cle] ? '✔️ ' : '⬜ ', t))),
+    dessinAtome(6, 6, 6, { taille: 200 }));
+}

@@ -79,6 +79,7 @@ export default {
       texte: `<p>Chaque case porte un <b>numéro</b>. C'est le nombre de <span class="mot" data-def="De toutes petites billes, au centre de l'atome, qui ont une charge électrique positive.">protons</span> au cœur de l'atome.</p>
 <p>Un proton : l'<b>hydrogène</b> (1). Deux : l'<b>hélium</b> (2). Six : le <b>carbone</b> (6). Et ainsi de suite jusqu'à 118.</p>
 <p>On lit le tableau comme un livre : de gauche à droite, puis on passe à la ligne.</p>
+<p>Protons, neutrons, électrons : tout est expliqué dans <a href="livre.html?l=atomes/atome">« C'est quoi, un atome ? »</a>.</p>
 <button class="montre" data-action="lire">Montre-moi l'ordre de lecture</button>`,
       actions: {
         async lire(app) {

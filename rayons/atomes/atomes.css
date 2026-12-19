@@ -257,3 +257,96 @@
   .an-marche small { grid-column: 1; }
   .an-barreau { grid-template-columns: 2.2em 1fr 1.6em 4.6em; }
 }
+
+/* ---------- Livre « C'est quoi, un atome ? » (préfixe atm-) ---------- */
+.atm-corps { gap: .5em; }
+.atm-phrase { margin: .2em 0; }
+.atm-largeur { font-size: .95em; text-align: center; }
+.atm-largeur small { color: var(--encre-douce); }
+.atm-zoom-boite { display: flex; justify-content: center; }
+.atm-zoom { width: min(100%, 400px, 52vh); height: auto; border: 3px solid var(--bois-fonce); border-radius: 50%; background: #f4efe4; box-shadow: var(--ombre); }
+.atm-voit { min-height: 2.6em; margin: .2em 0; text-align: center; font-weight: 700; }
+.atm-zoom-boutons { justify-content: center; }
+.atm-zoom-boutons input[type=range] { flex: 1 1 120px; min-width: 100px; max-width: 220px; height: 40px; }
+.atm-regle-texte { font-size: 11px; fill: #222; font-weight: 700; }
+.atm-plus { fill: #fff; font-weight: 800; }
+.atm-plus-petit { fill: #fff; font-weight: 800; font-size: 18px; }
+.atm-combien { display: flex; flex-wrap: wrap; gap: .5em; }
+.atm-objet { display: flex; align-items: center; gap: .4em; white-space: normal; text-align: left; flex: 1 1 140px; }
+.atm-icone { font-size: 1.5em; }
+.atm-resultat { margin: 0; }
+.atm-resultat p { margin: .25em 0; }
+.atm-dessin { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2em; }
+.atm-dessin svg { max-width: 100%; height: auto; }
+.atm-atome { overflow: visible; }
+.atm-orbite { fill: none; stroke: #9ab3cf; stroke-width: 1.5; stroke-dasharray: 4 3; }
+.atm-electron circle { fill: #2f6db5; stroke: #1d4c85; }
+.atm-electron text { fill: #fff; font-weight: 800; font-size: 13px; pointer-events: none; }
+.atm-electron.dehors circle { fill: #f2c200; stroke: #a07a0c; }
+.atm-electron.dehors text { fill: #3a2a00; }
+.atm-proton circle { fill: #d6452f; stroke: #8b2a1c; }
+.atm-proton text { fill: #fff; font-weight: 800; font-size: 11px; pointer-events: none; }
+.atm-neutron circle { fill: #b9b2a4; stroke: #6b6052; }
+.atm-vide { fill: var(--encre-douce); font-size: 14px; }
+.atm-atome [data-type] { cursor: pointer; }
+.atm-legende { display: flex; flex-wrap: wrap; gap: .8em; justify-content: center; font-size: .9em; }
+.atm-leg::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: .3em; vertical-align: -2px; }
+.atm-leg.proton::before, .atm-pastille.proton { background: #d6452f; }
+.atm-leg.neutron::before, .atm-pastille.neutron { background: #b9b2a4; }
+.atm-leg.electron::before, .atm-pastille.electron { background: #2f6db5; }
+.atm-balance { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
+.atm-compte { text-align: center; }
+.atm-frise { width: 100%; max-width: 460px; display: block; margin: 0 auto; }
+.atm-frise-an { font-size: 11px; fill: var(--encre-douce); }
+.atm-frise-pt { cursor: pointer; }
+.atm-frise-pt circle { fill: var(--accent); stroke: #1d4c85; stroke-width: 2; }
+.atm-frise-pt text { font-size: 12px; font-weight: 800; fill: var(--encre); }
+.atm-constructeur { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; justify-content: center; }
+.atm-commandes { display: flex; flex-direction: column; gap: .4em; }
+.atm-ligne { display: grid; grid-template-columns: 7.5em 44px 2.4em 44px; align-items: center; gap: .3em; }
+.atm-ligne button { min-height: 44px; padding: 0; font-size: 1.3em; font-weight: 800; }
+.atm-val { text-align: center; font-size: 1.3em; }
+.atm-nom { display: flex; align-items: center; gap: .3em; }
+.atm-pastille { display: inline-block; width: 14px; height: 14px; border-radius: 50%; }
+.atm-element { display: flex; gap: .6em; align-items: center; }
+.atm-symbole { font-family: var(--police-titre); font-weight: 800; font-size: 2em; min-width: 1.8em; text-align: center; background: var(--accent-doux); border: 2px solid var(--accent); border-radius: 10px; padding: 0 .2em; }
+.atm-neutre { color: var(--bon); font-weight: 800; }
+.atm-ion { color: var(--violet); font-weight: 800; }
+.atm-defis ol { margin: .2em 0; padding-left: 1.4em; }
+.atm-defis li.fait { color: var(--bon); }
+.atm-couches { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; justify-content: center; }
+.atm-couches .atm-resultat { flex: 1 1 180px; }
+.atm-jaune { color: #a07a0c; background: #fff2b3; border-radius: 4px; padding: 0 .2em; }
+.atm-mini { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; max-width: 460px; width: 100%; margin: 0 auto; }
+.atm-mini-case { all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #f3ecdc; border: 1px solid rgba(0,0,0,.2); border-radius: 5px; line-height: 1.05; font-size: .8em; }
+.atm-mini-case b { font-size: 1.25em; font-family: var(--police-titre); }
+.atm-mini-case small { font-size: .75em; opacity: .75; }
+.atm-mini-case.choisi { box-shadow: 0 0 0 3px var(--accent); background: var(--accent-doux); }
+.atm-mini-case:focus-visible { outline: 3px solid var(--accent); }
+.atm-points { color: #d4a000; font-size: 1.1em; letter-spacing: -1px; line-height: .8; }
+.atm-niveaux button.actif { background: var(--accent-doux); border-color: var(--accent); }
+.atm-jeu { width: 100%; max-width: 500px; display: block; margin: 0 auto; background: #fff; border: 2px solid var(--trait); border-radius: var(--rayon); touch-action: manipulation; }
+.atm-pion { cursor: pointer; }
+.atm-pion-rond { stroke: #333; stroke-width: 2; }
+.atm-pion.choisi .atm-pion-rond { stroke: var(--accent); stroke-width: 6; }
+.atm-pion-sym { font-family: var(--police-titre); font-weight: 800; font-size: 26px; fill: #222; pointer-events: none; }
+.atm-pion-sym.clair { fill: #fff; }
+.atm-pion-info { font-size: 12px; font-weight: 700; fill: var(--encre-douce); pointer-events: none; }
+.atm-main { fill: #f2c200; stroke: #a07a0c; animation: atm-bat 1.2s ease-in-out infinite; pointer-events: none; }
+@keyframes atm-bat { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .atm-main { animation: none; } }
+.atm-lien { cursor: pointer; }
+.atm-lien-zone { stroke: transparent; stroke-width: 34; }
+.atm-lien-trait { stroke: #555; stroke-width: 4; }
+.atm-paire { fill: #f2c200; stroke: #a07a0c; }
+.atm-deux { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; justify-content: center; }
+.atm-deux small { color: var(--encre-douce); max-width: 220px; }
+.atm-fleche { font-weight: 800; color: var(--violet); }
+.atm-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .5em; }
+.atm-figure img { max-height: 200px; }
+.atm-bilan { list-style: none; padding: 0; margin: 0 0 .5em; }
+.atm-bilan li { padding: .25em 0; color: var(--encre-douce); }
+.atm-bilan li.fait { color: var(--bon); font-weight: 700; }
+.atm-garde { fill: #fbe9a0; stroke: #c9a43a; pointer-events: none; }
+.atm-rangee { width: 100%; max-width: 400px; display: block; margin: 0 auto; }

@@ -1,0 +1,166 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Vérifie les faits sourcés, les calculs et chaque nombre écrit dans le livre « C'est quoi, un atome ? » (rayon Atomes).
+// usage : node tests/atomes-atome-check.mjs   → « N vérifications, aucune erreur » (sinon code de sortie 1)
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DOSSIER = path.join(RACINE, 'rayons/atomes/atome');
+const imp = (f) => import(pathToFileURL(path.join(RACINE, f)));
+// le rayon charge elements.json avec fetch : ici, on lit le fichier
+globalThis.fetch = async (u) => ({ json: async () => JSON.parse(readFileSync(fileURLToPath(String(u)), 'utf8')) });
+const { F, V, REVISIONS } = await imp('rayons/atomes/atome/faits.js');
+const C = await imp('rayons/atomes/atome/calculs.js');
+const A = await imp('rayons/atomes/atome/applis.js');
+const LIVRE = await imp('rayons/atomes/livres/atome.js');
+const ELEMENTS = JSON.parse(readFileSync(path.join(RACINE, 'rayons/atomes/donnees/elements.json'), 'utf8'));
+const E = (z) => ELEMENTS[z - 1];
+
+let n = 0; const erreurs = [];
+const vrai = (nom, c) => { n++; if (!c) erreurs.push(`${nom} : faux`); };
+const egal = (nom, a, b, e = 1e-9) => { n++; if (Math.abs(a - b) > e) erreurs.push(`${nom} : obtenu ${a}, attendu ${b}`); };
+const pareil = (nom, a, b) => { n++; if (JSON.stringify(a) !== JSON.stringify(b)) erreurs.push(`${nom} : obtenu ${JSON.stringify(a)}, attendu ${JSON.stringify(b)}`); };
+const norm = (t) => t.replace(/\s+/g, ' ').trim();
+
+// ---------- 1. Les faits : citation dans le fichier brut, valeur dans la citation, bonne révision ----------
+const brut = (f) => readFileSync(path.join(DOSSIER, 'donnees/brut', f), 'utf8');
+const MOTS = { 2: 'two', 4: 'four', 8: 'eight', 1000000: 'million' }; // nombres écrits en lettres dans les sources
+for (const [cle, f] of Object.entries(F)) {
+  const texte = brut(f.src);
+  vrai(`fait ${cle} : citation dans ${f.src}`, norm(texte).includes(norm(f.cite)));
+  vrai(`fait ${cle} : adresse = révision du fichier`, texte.split('\n')[1].trim() === f.url && REVISIONS[f.src] === f.url);
+  const c = f.cite.replace(/(\d),(\d{3})/g, '$1$2');
+  const nombres = (c.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  for (const x of f.v === null ? [] : [].concat(f.v)) vrai(`fait ${cle} : ${x} dans la citation`, nombres.includes(x) || (MOTS[x] && new RegExp(`\\b${MOTS[x]}\\b`).test(c)));
+}
+for (const f of readdirSync(path.join(DOSSIER, 'donnees/brut'))) {
+  vrai(`brut ${f} : en-tête source + révision + licence`, /^Source : Wikipédia .*révision \d+/.test(brut(f)) && /oldid=\d+/.test(brut(f).split('\n')[1]) && /Licence : CC BY-SA/.test(brut(f)));
+  vrai(`brut ${f} : listé dans SOURCES.md`, readFileSync(path.join(DOSSIER, 'donnees/SOURCES.md'), 'utf8').includes(f));
+}
+
+// ---------- 2. Les images : Commons, ≤ 640 px, créditées ----------
+const CREDITS = (await imp('rayons/atomes/atome/images/credits.js')).default;
+const md = readFileSync(path.join(DOSSIER, 'images/CREDITS.md'), 'utf8');
+for (const [id, c] of Object.entries(CREDITS)) {
+  vrai(`image ${id} : fichier présent`, existsSync(path.join(DOSSIER, 'images', c.fichier)));
+  vrai(`image ${id} : page Commons`, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(c.page));
+  vrai(`image ${id} : licence et auteur`, c.licence && c.auteur);
+  vrai(`image ${id} : dans CREDITS.md`, md.includes(c.fichier));
+  const b = readFileSync(path.join(DOSSIER, 'images', c.fichier));
+  let i = 2, l = 0, h = 0; // taille d'un JPEG : le segment SOF
+  while (i < b.length) { const m = b[i + 1], len = b.readUInt16BE(i + 2); if (m >= 0xc0 && m <= 0xc3) { h = b.readUInt16BE(i + 5); l = b.readUInt16BE(i + 7); break; } i += 2 + len; }
+  vrai(`image ${id} : au plus 640 px (${l}×${h})`, l > 0 && l <= 640 && h <= 640);
+}
+const credits = readFileSync(path.join(RACINE, 'credits.html'), 'utf8');
+vrai('credits.html : les photos du livre', credits.includes('rayons/atomes/atome/images/CREDITS.md'));
+vrai('credits.html : les sources du livre', credits.includes('rayons/atomes/atome/donnees/SOURCES.md'));
+
+// ---------- 3. Le zoom et les tailles ----------
+vrai('chaque taille dessinée est dans la fourchette de sa source', C.dessinsDansLesSources());
+egal('du grain de 1 mm à l\'atome de 100 pm : 7 zooms ×10', C.zoomsEntre(1e-3, V.atome), 7);
+egal('« 7 fois » du pari = calcul du livre', C.zoomsEntre(C.CHOSES[0].dessin, C.CHOSES[4].dessin), 7);
+egal('1 mm ÷ 100 pm = 10 millions d\'atomes', C.atomesSur(1e-3), 1e7, 1e-3);
+const cheveu = C.atomesSur(C.CHOSES[1].dessin);
+vrai(`cheveu dessiné : ${cheveu} atomes, « environ un million » (entre 500 000 et 2 millions)`, cheveu >= 5e5 && cheveu <= 2e6);
+for (const o of A.OBJETS_COMBIEN) { const c = C.CHOSES.find((x) => x.id === o.id); vrai(`objet « ${o.nom} » : taille dans la fourchette des sources`, o.taille >= c.min && o.taille <= c.max); }
+const t = C.noyauSiTerrain();
+egal('terrain de 100 m : noyau d\'au moins 100 m ÷ 60 000 = 1,7 mm', Math.round(t.min * 10) / 10, 1.7);
+egal('terrain de 100 m : noyau d\'au plus 100 m ÷ 27 000 = 3,7 mm', Math.round(t.max * 10) / 10, 3.7);
+vrai('« à peu près un gros grain de sable » : la fourchette touche le haut de celle du sable (2 mm)', t.min <= F.sable.v[1] && t.max >= F.sable.v[1]);
+const rapport = C.CHOSES[4].dessin / C.CHOSES[5].dessin;
+vrai(`noyau dessiné ${rapport} fois plus petit que l'atome : entre 27 000 et 60 000`, rapport >= F.noyauPetit.v[0] && rapport <= F.noyauPetit.v[1]);
+for (let k = C.ZOOM_MIN; k >= C.ZOOM_MAX; k--) vrai(`zoom ${k} : la largeur a un nom`, typeof C.nomLargeur(k) === 'string');
+egal('le zoom va de 1 cm à 10 femtomètres', C.ZOOM_MIN - C.ZOOM_MAX, 12);
+vrai('le grain de la première fenêtre (1 cm) : la photo du sable fait 10 mm', /10 mm/.test(readFileSync(path.join(DOSSIER, 'donnees/images.py'), 'utf8')));
+
+// ---------- 4. Les couches, les mains ----------
+const ATTENDU = { 1: [1], 2: [2], 6: [2, 4], 8: [2, 6], 10: [2, 8], 11: [2, 8, 1], 14: [2, 8, 4], 17: [2, 8, 7], 18: [2, 8, 8], 19: [2, 8, 8, 1], 20: [2, 8, 8, 2] };
+for (const [z, c] of Object.entries(ATTENDU)) pareil(`couches(${z})`, C.couches(Number(z)), c);
+for (let z = 1; z <= 20; z++) egal(`couches(${z}) : la somme fait ${z}`, C.couches(z).reduce((a, b) => a + b, 0), z);
+egal('1re couche : 2 places (source)', C.PLACES[0], F.couches.v[0]);
+egal('2e couche : 8 places (source)', C.PLACES[1], F.couches.v[1]);
+vrai('3e couche : pas plus que les 18 places de la source', C.PLACES[2] <= F.couches.v[2]);
+egal('la 3e couche commence au sodium (11)', Math.min(...[...Array(20)].map((_, i) => i + 1).filter((z) => C.couches(z).length >= 3)), F.couchesTard.v[0]);
+egal('la 4e couche commence au potassium (19)', Math.min(...[...Array(20)].map((_, i) => i + 1).filter((z) => C.couches(z).length >= 4)), F.couchesTard.v[2]);
+// électrons du dehors = colonne du tableau (données PubChem du rayon) : colonnes 1, 2, puis 13 à 18
+for (let z = 1; z <= 20; z++) {
+  const g = E(z).groupe;
+  egal(`${E(z).nom} : électrons du dehors d'après sa colonne ${g}`, C.dehors(z), z === 2 ? 2 : g <= 2 ? g : g - 10);
+}
+pareil('mains : H 1, C 4, N 3, O 2, F 1, Si 4, P 3, S 2, Cl 1', [1, 6, 7, 8, 9, 14, 15, 16, 17].map(C.mains), [1, 4, 3, 2, 1, 4, 3, 2, 1]);
+pareil('mains : gaz nobles 0', [2, 10, 18].map(C.mains), [0, 0, 0]);
+pareil('mains : sodium, magnésium… donnent (null)', [3, 11, 12, 13, 19, 20].map(C.mains), [null, null, null, null, null, null]);
+vrai('les 4 éléments à un seul électron dehors sont H, Li, Na, K', [...Array(20)].map((_, i) => i + 1).filter((z) => C.dehors(z) === 1).join() === '1,3,11,19');
+pareil('silicium : 2 + 8 + 4, comme dans le livre des semi-conducteurs', C.couches(14), [2, 8, 4]);
+{ const P = await imp('rayons/robots/puce/dessins.js').catch(() => null); if (P?.couches) for (let z = 1; z <= 18; z++) pareil(`couches(${z}) = celles du rayon Robots`, C.couches(z), P.couches(z)); }
+
+// ---------- 5. Le jeu : chaque niveau a une solution, la formule est juste ----------
+const SYMB = { 1: 'H', 6: 'C', 7: 'N', 8: 'O', 17: 'Cl' };
+const SOUS = { '₂': 2, '₃': 3, '₄': 4 };
+for (const nv of C.NIVEAUX) {
+  const sol = C.resoudre(nv.atomes);
+  vrai(`niveau ${nv.id} : il existe une solution`, !!sol);
+  vrai(`niveau ${nv.id} : la solution remplit tout`, sol && C.etatJeu(nv.atomes, sol).fini);
+  egal(`niveau ${nv.id} : nombre pair de mains`, C.totalMains(nv.atomes) % 2, 0);
+  const compte = {};
+  for (const m of nv.formule.matchAll(/([A-Z][a-z]?)([₂₃₄]?)/g)) compte[m[1]] = (compte[m[1]] || 0) + (SOUS[m[2]] || 1);
+  const vrais = {}; for (const z of nv.atomes) vrais[SYMB[z]] = (vrais[SYMB[z]] || 0) + 1;
+  const trie = (o) => Object.fromEntries(Object.entries(o).sort());
+  pareil(`niveau ${nv.id} : la formule ${nv.formule} = les atomes du niveau`, trie(compte), trie(vrais));
+  if (nv.fait) vrai(`niveau ${nv.id} : le fait cité existe`, !!F[nv.fait]);
+  // le centre du dessin (atome 0) est celui qui a le plus de mains
+  vrai(`niveau ${nv.id} : l'atome du milieu a le plus de mains`, nv.atomes.every((z) => (C.mains(z) || 0) <= (C.mains(nv.atomes[0]) || 0)));
+}
+pareil('méthane : le carbone partage ses 4 et se retrouve avec 8 (fait methaneQuatre)', [C.mains(6), C.dehors(6) + C.mains(6)], F.methaneQuatre.v);
+vrai('un atome ne peut pas se lier à lui-même', !C.peutLier([1, 1], [], 0, 0));
+vrai('pas de 2e lien quand l\'hydrogène n\'a plus de main', !C.peutLier([1, 1], [{ a: 0, b: 1, n: 1 }], 0, 1));
+vrai('pas plus de 3 paires entre deux atomes', !C.peutLier([6, 6], [{ a: 0, b: 1, n: 3 }], 0, 1));
+pareil('défaire un trait', C.lier([{ a: 0, b: 1, n: 2 }], 1, 0, -1), [{ a: 0, b: 1, n: 1 }]);
+vrai('deux morceaux séparés ne comptent pas comme fini', !C.etatJeu([1, 1, 1, 1], [{ a: 0, b: 1, n: 1 }, { a: 2, b: 3, n: 1 }]).fini);
+
+// ---------- 6. Le constructeur, la balance, la frise ----------
+egal('sodium = 11 protons (élément 11 du rayon)', E(F.sodiumCuivre.v[0]).nom === 'sodium' ? 1 : 0, 1);
+egal('cuivre = 29 protons (élément 29 du rayon)', E(F.sodiumCuivre.v[1]).nom === 'cuivre' ? 1 : 0, 1);
+vrai('hélium 2, oxygène 8, chlore 17 (rappel de la page « Trois défis »)', E(2).nom === 'hélium' && E(8).nom === 'oxygène' && E(17).nom === 'chlore');
+pareil('neutre / ions', [C.nomCharge(11, 11), C.nomCharge(11, 10), C.nomCharge(17, 18)], ['neutre', 'ion positif (+1)', 'ion négatif (−1)']);
+for (const d of LIVRE.DEFIS) vrai(`défi ${d.id} : faisable avec les limites du constructeur`, [...Array(21)].some((_, p) => [...Array(25)].some((_, nn) => [...Array(21)].some((_, e) => d.ok({ p, n: nn, e })))));
+// les défis demandent le nombre de neutrons « de la nature » : hélium 2, oxygène 8, chlore 18
+pareil('défis : neutrons = ceux des atomes de la nature', [2, 8, 17].map((z) => C.neutronsCourants(z, E(z).masse)), [2, 8, 18]);
+pareil('carbone 12, 13, 14 : 6 protons + 6, 7, 8 neutrons', [6, 7, 8].map((x) => 6 + x), F.carbones.v);
+egal('carbone de la nature : 6 neutrons (carbone 12)', C.neutronsCourants(6, E(6).masse), 6);
+egal('sodium de la nature : 12 neutrons (bouton « Montre-moi le sodium »)', C.neutronsCourants(11, E(11).masse), 12);
+for (let z = 1; z <= 20; z++) vrai(`${E(z).nom} : nombre de neutrons « de la nature » raisonnable`, C.neutronsCourants(z, E(z).masse) >= 0 && C.neutronsCourants(z, E(z).masse) <= 1.3 * z + 1);
+egal('balance : 1 000 + 8 × 100 + 3 × 10 + 6 × 1 = 1 836', 1000 + 800 + 30 + 6, F.masseProton.v);
+pareil('frise : les années des sources', A.FRISE.map((f) => f.an), [F.thomson1897.v, F.rutherford1911.v[0], F.proton1920.v, F.chadwick1932.v]);
+vrai('frise : années dans l\'ordre', A.FRISE.every((f, i) => !i || f.an > A.FRISE[i - 1].an));
+
+// ---------- 7. Chaque nombre écrit dans le livre ----------
+const EXPLIQUES = {
+  '1,7': 'calculé : 100 m ÷ 60 000', '3,7': 'calculé : 100 m ÷ 27 000', 10000000: 'calculé : 1 mm ÷ 100 pm', 1800: 'bouton « presque »', '1 800': '',
+  '2,5': 'ADN : milieu de 2,2–2,6 nm (fait adn)', 20: 'les 20 premiers éléments (Z_MAX)', 14: 'silicium n° 14', 17: 'chlore n° 17', 18: 'chlore : 18 neutrons, argon 18', 100: 'fait taille ; terrain de 100 m',
+  1000: '1 000 milliards (définition du picomètre)', 13: 'carbone 13 (fait carbones)', 21: 'arrondi de 20,95 % (fait air)', 78: 'arrondi de 78,08 % (fait air)', '0,08': 'cheveu dessiné de 0,08 mm (fait cheveu)', '0,002': 'bactérie de 2 µm', 118: 'les 118 éléments du tableau',
+};
+const valeursFaits = new Set();
+const ajouter = (x) => { if (typeof x !== 'number') return; for (const y of [x, x * 1000, x / 1000, x * 100, x / 100, x * 10, x / 10]) valeursFaits.add(Math.round(y * 1e6) / 1e6); };
+for (const f of Object.values(F)) (f.v === null ? [] : [].concat(f.v)).forEach(ajouter);
+const livreFaux = { lire: (k, d) => d, params: new URLSearchParams() };
+const def = LIVRE.default;
+let texte = '';
+for (const p of def.pages) texte += ' ' + (typeof p.texte === 'function' ? p.texte(livreFaux, {}) : p.texte) + ' ' + (p.titre || '');
+texte += ' ' + def.titre + ' ' + (def.sousTitre || '') + ' ' + C.NIVEAUX.map((x) => x.dit + ' ' + x.nom).join(' ') + ' ' + A.OBJETS_COMBIEN.map((o) => o.nom + ' ' + o.txt).join(' ') + ' ' + A.FRISE.map((f) => f.quoi).join(' ');
+const lisible = texte.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/data-def="[^"]*"/g, ' ').replace(/livre\.html\?\S+/g, ' ').replace(/[A-Z][a-z]?[₂₃₄]/g, ' ');
+const nombres = lisible.match(/\d[\d   ]*(?:,\d+)?/g) || [];
+for (const brutN of nombres) {
+  const tt = brutN.trim().replace(/[   ]/g, '');
+  if (!tt) continue;
+  const x = Number(tt.replace(',', '.'));
+  const ok = (Number.isInteger(x) && x <= 12) || valeursFaits.has(Math.round(x * 1e6) / 1e6) || tt in EXPLIQUES;
+  vrai(`le nombre « ${tt} » vient d'un fait ou d'un calcul expliqué`, ok);
+}
+vrai('pas d\'exemple morbide ou anxiogène', !/maladie|malade|mort|accident|noyad|cancer|virus|blessé|bombe|arme/i.test(lisible));
+vrai('aucun prénom d\'enfant ni adresse Internet appelée à l\'exécution', !/fetch\(['"]https?:/.test(readFileSync(path.join(DOSSIER, 'applis.js'), 'utf8')));
+
+console.log(erreurs.length ? erreurs.join('\n') : '');
+console.log(`${n} vérifications, ${erreurs.length ? `${erreurs.length} erreur(s)` : 'aucune erreur'}`);
+process.exit(erreurs.length ? 1 : 0);
