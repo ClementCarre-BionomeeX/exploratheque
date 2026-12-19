@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-// L'appli de « L'atelier des machines mystères » : huit façons de jouer autour du même panneau de jeu.
+// L'appli de « L'atelier des machines mystères » : neuf façons de jouer autour du même panneau de jeu.
 //   🎲 au hasard · 🗺 parcours · ⏱ défi en peu d'essais · 📅 machine du jour · 🛠 fabrique · 👥 à deux
 //   🔬 scientifique (labo-ui.js : sans liste ni indice, le modèle en blocs mis à l'épreuve par de nouvelles questions)
 //   🧪 plan d'expérience (plan-ui.js : l'idée, puis tous les tests et leurs prédictions, jugés AVANT de lancer)
+//   🥼 labo (paillasse-ui.js : le même chemin SANS AUCUNE AIDE, un carnet libre, seulement les réponses)
 // Mémoire du livre (livre.garder) : etoiles (bibliothèque), jour (machines du jour), records (défi), machines (fabriquées),
-// labo et laboRecords (mode scientifique), plans (plans d'expérience : en cours + histoire).
+// labo et laboRecords (mode scientifique), plans (plans d'expérience : en cours + histoire), paillasse (🥼 labo : séries et carnet).
 import { el, echapper } from '../../../commun/outils.js';
 import { monterPanneau, monterEntree, ecrire, ouiNon } from './machine-ui.js';
 import { monterBriques, partOui, regleDeDepart } from './briques-ui.js';
@@ -13,6 +14,7 @@ import { BIBLIOTHEQUE, machineDeBibliotheque, machineInventee, machineDuJour, ve
 import { bilan } from './machines.js';
 import { monterLabo } from './labo-ui.js';
 import { monterPlan } from './plan-ui.js';
+import { monterPaillasse } from './paillasse-ui.js';
 import { machineParId, machineWason } from './labo.js';
 
 export const MODES = [
@@ -24,7 +26,10 @@ export const MODES = [
   { id: 'deux', icone: '👥', nom: 'À deux' },
   { id: 'science', icone: '🔬', nom: 'Scientifique' },
   { id: 'plan', icone: '🧪', nom: 'Plan d\'expérience' },
+  { id: 'paillasse', icone: '🥼', nom: 'Labo' },
 ];
+/** Les trois modes « comme un chercheur », du plus aidé au moins aidé (Clément, 19/12) */
+export const PROGRESSION = ['science', 'plan', 'paillasse'];
 const NIV = (n) => NIVEAUX_ATELIER[n - 1];
 const etiquetteNiveau = (n) => `${NIV(n).icone} ${NIV(n).nom}`;
 const aujourdhui = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -45,7 +50,8 @@ export function monterAtelier(zone, livre) {
   const zoneApres = el('div', { class: 'at-apres' });
   const zoneLabo = el('div', { class: 'at-labo cache' });
   const zonePlan = el('div', { class: 'at-plan cache' });
-  racine.append(onglets, zoneMode, zonePanneau, zoneLabo, zonePlan, zoneApres);
+  const zonePaillasse = el('div', { class: 'at-paillasse cache' });
+  racine.append(onglets, zoneMode, zonePanneau, zoneLabo, zonePlan, zonePaillasse, zoneApres);
   const dessinerOnglets = () => onglets.replaceChildren(...MODES.map((m) => el('button', {
     class: `petit${app.mode === m.id ? ' actif' : ''}`, 'data-mode': m.id, onclick: () => app.choisirMode(m.id),
   }, `${m.icone} ${m.nom}`)));
@@ -411,7 +417,7 @@ export function monterAtelier(zone, livre) {
     dessiner() {
       zonePanneau.classList.add('cache');
       zoneMode.replaceChildren(el('div', { class: 'carte-appli at-science' },
-        el('div', { class: 'titre-appli' }, '🔬 Mode scientifique'),
+        el('div', { class: 'titre-appli' }, '🔬 Mode scientifique'), progression('science'),
         el('p', {}, 'Pas de liste d\'idées, pas d\'indice : tu fais des expériences, tu écris ton modèle avec les blocs, et la machine le met à l\'épreuve avec des questions nouvelles.'),
         choixMonde(() => app.dessinerMode()), choixNiveau(() => app.dessinerMode()),
         el('div', { class: 'rangee' },
@@ -453,7 +459,7 @@ export function monterAtelier(zone, livre) {
     dessiner() {
       zonePanneau.classList.add('cache');
       zoneMode.replaceChildren(el('div', { class: 'carte-appli at-plan-choix' },
-        el('div', { class: 'titre-appli' }, '🧪 Plan d\'expérience'),
+        el('div', { class: 'titre-appli' }, '🧪 Plan d\'expérience'), progression('plan'),
         el('p', {}, 'Écris ton idée, prépare TOUS tes tests et tes prédictions, regarde si ton plan peut piéger ton idée… et seulement ensuite, lance tout d\'un coup.'),
         choixMonde(() => app.dessinerMode()), choixNiveau(() => app.dessinerMode()),
         el('div', { class: 'rangee' },
@@ -477,6 +483,47 @@ export function monterAtelier(zone, livre) {
   app.planInventee = (graine = 1 + Math.floor(Math.random() * 1e9)) => plan.charger(machineInventee(app.monde, app.niveau, graine));
   /** Du mode scientifique (ou d'ailleurs) au plan d'expérience, avec la même machine */
   app.versPlan = (m) => { const x = m && (machineParId(m.id) || m); if (x && x.idees.length) app.choisirMode('plan', { machine: x }); };
+
+  // ----- 🥼 le labo (sans aucune aide) -----
+  const paillasse = monterPaillasse(zonePaillasse, livre, { nommer: nomMachine });
+  app.paillasse = paillasse;
+  MODE.paillasse = {
+    dessiner() {
+      zonePanneau.classList.add('cache');
+      zoneMode.replaceChildren(el('div', { class: 'carte-appli at-paillasse-choix' },
+        el('div', { class: 'titre-appli' }, '🥼 Labo : comme dans un vrai laboratoire'), progression('paillasse'),
+        el('p', {}, 'Aucune aide : écris ton idée et tes prédictions dans ton carnet, prépare une série de tests, lance-la. La machine ne montre que ses réponses. À toi de conclure.'),
+        choixMonde(() => app.dessinerMode()), choixNiveau(() => app.dessinerMode()),
+        el('div', { class: 'rangee' },
+          el('button', { class: 'principal at-paillasse-biblio', onclick: () => app.paillasseBibliotheque() }, '🎲 Une machine de la bibliothèque'),
+          el('button', { class: 'at-paillasse-gen', onclick: () => paillasse.charger(machineInventee(app.monde, app.niveau, 1 + Math.floor(Math.random() * 1e9))) }, '∞ Une machine inventée'),
+          el('button', { class: 'petit at-paillasse-wason', onclick: () => paillasse.charger(machineWason()) }, '🔍 La machine 2 – 4 – 6'))));
+    },
+    entrer(o = {}) {
+      zonePaillasse.classList.remove('cache');
+      if (o.machine && !(paillasse.machine && paillasse.machine.id === o.machine.id)) paillasse.charger(o.machine);
+      else if (!paillasse.machine && !paillasse.reprendre()) paillasse.charger(machineWason());
+    },
+    sortir() { zonePaillasse.classList.add('cache'); },
+  };
+  app.paillasseBibliotheque = () => {
+    const choix = BIBLIOTHEQUE.filter((e) => e.m === app.monde && e.niv === app.niveau);
+    const parmi = choix.filter((e) => !paillasse.machine || e.id !== paillasse.machine.id);
+    return paillasse.charger(machineDeBibliotheque(parmi[Math.floor(Math.random() * parmi.length)] || choix[0]));
+  };
+  /** 🔬 → 🧪 → 🥼 : du plus aidé au moins aidé ; on passe d'un mode à l'autre avec la même machine (si elle a une liste d'idées) */
+  function progression(actuel) {
+    const machineDe = { science: () => labo.machine, plan: () => plan.machine, paillasse: () => paillasse.machine };
+    return el('div', { class: 'rangee at-progression', 'aria-label': 'Du plus aidé au moins aidé' }, ...PROGRESSION.flatMap((id, i) => {
+      const md = MODES.find((x) => x.id === id);
+      const b = el('button', { class: `petit${id === actuel ? ' actif' : ''}`, 'data-vers': id, disabled: id === actuel, onclick: () => {
+        const x = machineDe[actuel]();
+        const meme = x && (machineParId(x.id) || x);
+        app.choisirMode(id, meme && (id === 'science' || meme.idees.length) ? { machine: meme } : {});
+      } }, `${md.icone} ${md.nom}`);
+      return i ? [el('span', { class: 'at-fleche', 'aria-hidden': 'true' }, '→'), b] : [b];
+    }), el('small', { class: 'at-progression-aide' }, 'du plus aidé au moins aidé'));
+  }
 
   // =====================================================================
   app.dessinerMode = () => { dessinerOnglets(); MODE[app.mode].dessiner(); };

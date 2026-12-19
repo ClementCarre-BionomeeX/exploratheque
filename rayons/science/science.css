@@ -368,7 +368,7 @@
 
 /* --- L'atelier des machines mystères (atelier-ui.js) --- */
 .at-onglets { display: flex; flex-wrap: wrap; gap: .3em; margin-bottom: .6em; }
-.at-onglets button { flex: 1 1 5.4em; }
+.at-onglets button { flex: 1 1 4.4em; padding-left: .25em; padding-right: .25em; }
 .at-mondes, .at-niveaux { margin: .25em 0; }
 .at-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2em, 1fr)); gap: .35em; margin-top: .4em; }
 .at-case { display: flex; flex-direction: column; align-items: center; min-height: 64px; padding: .2em; gap: 0; }
@@ -704,3 +704,18 @@ button.actif { outline: 3px solid var(--accent); outline-offset: 1px; }
 .pl-liste-histoire li.ok { border-left: 4px solid var(--bon); padding-left: .4em; }
 .pl-liens { font-size: .95rem; }
 .pl-exemple td:first-child { white-space: nowrap; }
+
+/* ---------- 🥼 Labo (methode/paillasse-ui.js) et progression 🔬 → 🧪 → 🥼 ---------- */
+.at-progression { align-items: center; gap: .3em; margin: .2em 0 .4em; }
+.at-progression button:disabled { opacity: 1; background: var(--accent); color: #fff; }
+.at-fleche { font-weight: 900; color: var(--bois-fonce, #6b4a2b); }
+.at-progression-aide { color: #6b5d48; }
+.pa-serie { border: 2px solid #e3d6bd; border-radius: 10px; padding: .4em .6em; margin: .5em 0; background: #fffdf7; }
+.pa-serie.courante { border-color: var(--accent); }
+.pa-titre-serie { margin: .1em 0 .3em; font-size: 1.05rem; }
+.pa-notes, .pa-conclusion { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: .4em .5em; border-radius: 8px; border: 2px solid #d9c7a6; min-height: 4.5em; }
+.pa-essais, .pa-reponses { margin: .4em 0; padding-left: 1.6em; }
+.pa-essais li, .pa-reponses li { margin: .2em 0; }
+.pa-essais li { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
+.pa-texte { margin: .3em 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pa-relecture ul { margin: .3em 0; padding-left: 1.2em; }

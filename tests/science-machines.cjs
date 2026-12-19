@@ -517,6 +517,67 @@ async function parcoursPlan(b, base, W, H, touch, dossier, e = []) {
   return e;
 }
 
+// Le mode 🥼 Labo (sans aucune aide), par de vrais gestes, à une taille donnée
+async function parcoursPaillasse(b, base, W, H, touch, dossier, e = []) {
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: touch });
+  const p = await ctx.newPage();
+  p.on('pageerror', (x) => e.push('pageerror: ' + x.message));
+  p.on('console', (m) => { if (/favicon/.test(m.location().url || '')) return; if (m.type() === 'error' || m.type() === 'warning') e.push(`console ${m.type()}: ${m.text()}`); });
+  const toucher = async (sel) => { const x = p.locator(sel).first(); await x.scrollIntoViewIfNeeded(); if (touch) await x.tap(); else await x.click(); await p.waitForTimeout(120); };
+  const url = `${base}/livre.html?l=science/atelier-machines`;
+  await ouvrir(p, `${url}#p1`);
+  await p.evaluate(() => localStorage.clear());
+  await p.reload({ waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
+  await toucher('.at-onglets button[data-mode=paillasse]');
+  await toucher('.at-paillasse-wason');
+  if (!(await p.$('.at-progression button[data-vers=science]')) || !(await p.$('.at-progression button[data-vers=plan]'))) e.push('labo : pas de progression 🔬 → 🧪 → 🥼');
+  if (await p.$('.at-paillasse .pl-analyse, .at-paillasse .pl-idee, .at-paillasse .pl-pari')) e.push('labo : une aide du plan d\'expérience est là');
+  await p.fill('.pa-serie.courante .pa-notes', 'Mon idée : ça monte. 1-2-3 OUI, 3-2-1 NON, 5-5-5 NON');
+  for (const t of [[1, 2, 3], [3, 2, 1], [5, 5, 5]]) {
+    const c = await p.$$('.pa-serie.courante .mt-champ');
+    for (const [i, v] of t.entries()) await c[i].fill(String(v));
+    await toucher('.pa-ajouter');
+  }
+  if ((await p.$$('.pa-essais li')).length !== 3) e.push('labo : la série n\'a pas 3 tests');
+  if (await p.$('.pa-relire, .pa-voir-regle')) e.push('labo : relecture ou règle avant la conclusion');
+  await toucher('.pa-lancer');
+  const rep = await p.$$eval('.pa-reponses li', (l) => l.map((x) => x.textContent));
+  if (rep.length !== 3 || !/OUI/.test(rep[0]) || !/NON/.test(rep[1])) e.push(`labo : réponses ${JSON.stringify(rep)}`);
+  const vue = await p.textContent('.pa-serie.courante');
+  if (/[✔✘]\s*$|bravo|résist|contredi|réfut|surprise|prédi(t|sait) (OUI|NON)/i.test(vue.replace('✔ J\'ai écrit ma conclusion', '')) || (await p.$('.pa-reponses .pl-marque'))) e.push(`labo : un verdict ou un ✔/✘ est montré : ${vue}`);
+  if (await p.$('.pa-relire, .pa-voir-regle')) e.push('labo : relecture avant la conclusion');
+  await toucher('.pa-conclure');
+  if (!/Écris d'abord ta conclusion/.test(await p.textContent('.pa-msg'))) e.push('labo : conclusion vide acceptée');
+  await p.fill('.pa-conclusion', 'Ça monte : 3-2-1 et 5-5-5 disent NON comme prévu.');
+  await toucher('.pa-conclure');
+  if (dossier) await p.locator('.pa-carnet').screenshot({ path: `${dossier}/labo-carnet-${W}x${H}.png` });
+  // relecture (facultative) : l'idée choisie maintenant, puis la règle si on la demande
+  await toucher('.pa-relire');
+  await toucher('.pa-idee[data-idee=regle]');
+  const rl = await p.textContent('.pa-relecture');
+  if (!/Relecture/.test(rl) || !/n° 1 OUI, n° 2 NON, n° 3 NON/.test(rl) || !/aussi simple|départageait/.test(rl)) e.push(`labo : relecture ${rl}`);
+  await toucher('.pa-voir-regle');
+  if (!/montent/.test(await p.textContent('.pa-regle'))) e.push('labo : la règle n\'est pas montrée');
+  if (dossier) await p.locator('.pa-carnet').screenshot({ path: `${dossier}/labo-relecture-${W}x${H}.png` });
+  // plusieurs séries, gardées dans le projet, reprises après rechargement
+  await toucher('.pa-nouvelle');
+  if ((await p.$$('.pa-serie')).length !== 2) e.push('labo : pas de 2e série');
+  await p.fill('.pa-serie.courante .pa-notes', 'Série 2 : et les négatifs ?');
+  await p.waitForTimeout(200);
+  const projet = await p.evaluate(() => window.livre.projets && window.livre.projets.travail().livre.paillasse);
+  if (!projet || !projet.encours || projet.encours.series.length !== 2) e.push(`labo : pas dans le projet (${JSON.stringify(projet).slice(0, 100)})`);
+  await p.reload({ waitUntil: 'networkidle' }); await p.waitForFunction(() => window.livre && window.livre.app);
+  await toucher('.at-onglets button[data-mode=paillasse]');
+  const repris = await p.evaluate(() => ({ n: document.querySelectorAll('.pa-serie').length, notes: document.querySelector('.pa-serie.courante .pa-notes').value, c: document.querySelector('.pa-serie[data-serie="0"]').textContent }));
+  if (repris.n !== 2 || !/négatifs/.test(repris.notes) || !/Ça monte : 3-2-1/.test(repris.c)) e.push(`labo : après rechargement ${JSON.stringify(repris).slice(0, 160)}`);
+  if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) e.push('labo : déborde en largeur');
+  // la progression : 🥼 → 🧪 avec la même machine
+  await toucher('.at-progression button[data-vers=plan]');
+  if ((await p.evaluate(() => [window.livre.app.mode, window.livre.app.plan.machine.id].join())) !== 'plan,wason') e.push('progression 🥼 → 🧪');
+  await ctx.close();
+  return e;
+}
+
 (async () => {
   const [base, w, h, dossier] = process.argv.slice(2);
   const tailles = process.env.PARCOURS_SEUL || process.env.PLAN_SEUL ? [] : w ? [[+w, +h]] : [[1280, 800], [1024, 768], [800, 1200]];
@@ -560,7 +621,7 @@ async function parcoursPlan(b, base, W, H, touch, dossier, e = []) {
         if (dossier) await p.screenshot({ path: `${dossier}/atelier-p${i + 1}-${W}x${H}.png` });
       }
       // chaque mode, chaque monde, à cette taille
-      for (const mode of ['hasard', 'parcours', 'defi', 'jour', 'fabrique', 'deux', 'science', 'plan']) {
+      for (const mode of ['hasard', 'parcours', 'defi', 'jour', 'fabrique', 'deux', 'science', 'plan', 'paillasse']) {
         await p.click(`.at-onglets button[data-mode=${mode}]`);
         for (const m of ['nombres', 'tuiles', 'mots', 'cartes', 'des']) {
           const bm = await p.$(`.at-mode .at-mondes button[data-monde=${m}]`);
@@ -568,6 +629,7 @@ async function parcoursPlan(b, base, W, H, touch, dossier, e = []) {
           if (mode === 'hasard') { await toucher(await p.$('.at-hasard-gen')); }
           if (mode === 'science') { await toucher(await p.$('.at-labo-gen')); await p.waitForTimeout(300); }
           if (mode === 'plan') { await toucher(await p.$('.at-plan-gen')); await p.waitForTimeout(300); }
+          if (mode === 'paillasse') { await toucher(await p.$('.at-paillasse-gen')); await p.waitForTimeout(200); }
           if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) errs.push(`mode ${mode} / ${m} : déborde en largeur`);
           if (dossier && mode !== 'jour' && mode !== 'deux') await p.screenshot({ path: `${dossier}/atelier-${mode}-${m}-${W}x${H}.png`, fullPage: false });
         }
@@ -585,6 +647,10 @@ async function parcoursPlan(b, base, W, H, touch, dossier, e = []) {
       try { await parcoursPlan(b, base, W, H, touch, dossier, ep); } catch (x) { ep.push(`exception : ${x.message.split('\n')[0]}`); if (process.env.DEBUG) console.log(x.stack); }
       console.log(`plan d'expérience ${W}×${H}${touch ? ' (doigt)' : ''} : ${ep.length ? ep.join(' | ') : 'aucune erreur'}`);
       total += ep.length;
+      const el2 = [];
+      try { await parcoursPaillasse(b, base, W, H, touch, dossier, el2); } catch (x) { el2.push(`exception : ${x.message.split('\n')[0]}`); if (process.env.DEBUG) console.log(x.stack); }
+      console.log(`labo 🥼 ${W}×${H}${touch ? ' (doigt)' : ''} : ${el2.length ? el2.join(' | ') : 'aucune erreur'}`);
+      total += el2.length;
     }
   } finally { await b.close(); }
   console.log(total ? `${total} erreur(s)` : 'aucune erreur');

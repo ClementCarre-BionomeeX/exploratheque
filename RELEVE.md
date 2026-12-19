@@ -143,3 +143,9 @@ const a = analyserPlan(machine, 'regle', [[1, 2, 3], [3, 2, 1], [0, 50, 99]].map
 // a.tailleIdee = 1 ; a.rivalesSimples[0].texte = « Le 1er nombre est plus petit que 3 » ; a.concluant = false
 ```
 Temps mesuré (test) : analyse ≈ 15-25 ms sur un ordinateur, chargement < 10 ms.
+
+### Mode 🥼 Labo (19/12, aucune fonction nouvelle du moteur)
+`methode/paillasse-ui.js` : le chemin du plan d'expérience SANS aide (carnet libre, séries de tests, seulement les réponses
+via `repondre`, conclusion écrite ; relecture facultative = `analyserPlan` après la conclusion). Mémoire du livre `paillasse`
+(`{ encours: { id, series, regleVue }, anciennes }`, dans 💾 Mes projets). Les trois modes « chercheur » se suivent :
+🔬 Scientifique → 🧪 Plan d'expérience → 🥼 Labo (barre `.at-progression`, même machine d'un mode à l'autre).

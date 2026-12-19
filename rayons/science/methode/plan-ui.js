@@ -20,6 +20,7 @@ import { machineParId, memeEssai } from './labo.js';
 
 const nb = (n) => n.toLocaleString('fr-FR');
 const pluriel = (n, mot) => `${nb(n)} ${mot}${n > 1 ? 's' : ''}`;
+const autres = (n, mot) => `${pluriel(n, 'autre')} ${mot}${n > 1 ? 's' : ''}`;
 const RIVALES_MONTREES = 3;
 const HISTOIRE_MAX = 40;
 const jour = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -202,7 +203,7 @@ export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine myst
         const montrees = a.rivales.slice(0, RIVALES_MONTREES);
         enfants.push(el('div', { class: 'encadre attention pl-rivales', html: `🔍 Non : ton plan ne sépare pas ton idée de ${a.rivales.length > 1 ? 'ces idées' : 'cette idée'} :`
           + `<div class="pl-liste-rivales">${montrees.map((id) => enBlocs(R()[id].texte)).join('')}</div>`
-          + (a.rivales.length > montrees.length ? `<small>… et ${pluriel(a.rivales.length - montrees.length, 'autre idée')}.</small><br>` : '')
+          + (a.rivales.length > montrees.length ? `<small>… et ${autres(a.rivales.length - montrees.length, 'idée')}.</small><br>` : '')
           + `Si la machine répond comme tu le prédis, ${a.rivales.length > 1 ? 'elles auraient' : 'elle aurait'} donné les mêmes réponses que ton idée. Cherche un test qui les sépare : un test où ton idée et ${a.rivales.length > 1 ? 'elles' : 'elle'} ne disent pas la même chose.` }));
       }
       const nNon = nbNonPredits(plan().filter((l) => l.pari !== null));
@@ -276,7 +277,7 @@ export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine myst
       el('p', {}, `${nOk} prédiction${nOk > 1 ? 's' : ''} sur ${r.lignes.length} se ${nOk > 1 ? 'sont' : 'est'} vérifiée${nOk > 1 ? 's' : ''}.`),
       r.refutee
         ? el('div', { class: 'encadre attention pl-conclusion', html: `✘ <b>Ces tests contredisent ton idée : laquelle changer ?</b> Regarde ${r.refutantes.length > 1 ? 'les lignes' : 'la ligne'} ✘ (n° ${r.refutantes.map((i) => i + 1).join(', ')}) : la machine n'a pas répondu ce que ton idée prédisait. Ce n'est pas un échec, c'est une découverte ! Change ton idée pour qu'elle prédise aussi ${r.refutantes.length > 1 ? 'ces tests' : 'ce test'}, puis prépare un nouveau plan.` })
-        : el('div', { class: 'encadre retiens pl-conclusion', html: `✔ <b>Ton idée a résisté à tous tes tests</b> (ça ne prouve pas qu'elle est vraie, ça la rend utile pour l'instant).${r.nbRivales ? ` Attention : ton plan ne la séparait pas de ${pluriel(r.nbRivales, 'autre règle')} aussi simple${r.nbRivales > 1 ? 's' : ''}. Un nouveau plan peut essayer de les départager.` : ''}` }),
+        : el('div', { class: 'encadre retiens pl-conclusion', html: `✔ <b>Ton idée a résisté à tous tes tests</b> (ça ne prouve pas qu'elle est vraie, ça la rend utile pour l'instant).${r.nbRivales ? ` Attention : ton plan ne la séparait pas de ${autres(r.nbRivales, 'règle')} aussi simple${r.nbRivales > 1 ? 's' : ''}. Un nouveau plan peut essayer de les départager.` : ''}` }),
       el('div', { class: 'rangee' },
         r.refutee ? el('button', { class: 'principal pl-changer-apres', onclick: () => P.changerIdee() }, '✏ Changer mon idée') : '',
         el('button', { class: `${r.refutee ? 'petit' : 'principal'} pl-nouveau`, onclick: () => P.nouveauPlan() }, '🧪 Un nouveau plan avec cette idée'),

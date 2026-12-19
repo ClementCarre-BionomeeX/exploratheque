@@ -15,6 +15,7 @@ import { PLAN, repondre, valable, analyserPlan, chargerUnivers } from './machine
 import { machineParId, memeEssai } from './labo.js';
 
 const pluriel = (n, mot) => `${n.toLocaleString('fr-FR')} ${mot}${n > 1 ? 's' : ''}`;
+const autres = (n, mot) => `${pluriel(n, 'autre')} ${mot}${n > 1 ? 's' : ''}`;
 const ANCIENNES_MAX = 20;
 const NOTE_MAX = 600;
 const jour = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -122,7 +123,7 @@ export function monterPaillasse(zone, livre, { nommer = (m) => m.nom || 'Machine
       + `<li>Ton idée aurait prédit : ${a.lignes.map((l, i) => `n° ${i + 1} ${l.pari ? 'OUI' : 'NON'}`).join(', ')}. Compare avec les réponses de la machine au-dessus.</li>`
       + `<li>${nonPredits ? `🎯 ${pluriel(nonPredits, 'test')} où ton idée disait NON.` : '🎯 Aucun test où ton idée disait NON : la série ne pouvait pas vraiment la piéger.'}</li>`
       + (inutiles.length ? `<li>💤 ${inutiles.length > 1 ? 'Les tests' : 'Le test'} n° ${inutiles.join(', ')} ne ${inutiles.length > 1 ? 'servaient' : 'servait'} pas : toutes les idées y disaient la même chose.</li>` : '')
-      + `<li>${a.concluant ? '✅ La série départageait ton idée de toutes les règles aussi simples.' : `🔍 La série ne séparait pas ton idée de ${pluriel(a.nbRivales, 'autre règle')} aussi simple${a.nbRivales > 1 ? 's' : ''}${a.rivales.length ? `, par exemple « ${a.rivales.map(echapper).join(' », « ')} »` : ''}.`}</li>`
+      + `<li>${a.concluant ? '✅ La série départageait ton idée de toutes les règles aussi simples.' : `🔍 La série ne séparait pas ton idée de ${autres(a.nbRivales, 'règle')} aussi simple${a.nbRivales > 1 ? 's' : ''}${a.rivales.length ? `, par exemple « ${a.rivales.map(echapper).join(' », « ')} »` : ''}.`}</li>`
       + (a.compliquees ? `<li>🧩 Et ${pluriel(a.compliquees, 'règle')} plus compliquée${a.compliquees > 1 ? 's' : ''} collai${a.compliquees > 1 ? 'ent' : 't'} aussi (c'est toujours le cas).</li>` : '')
       + '</ul>' });
   }

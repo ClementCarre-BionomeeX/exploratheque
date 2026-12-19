@@ -53,6 +53,7 @@ function tableauHonneur(livre) {
     <table class="at-honneur"><thead><tr><th>Monde</th>${NIVEAUX_ATELIER.map((n) => `<th>${n.icone}<br><small>${n.nom}</small></th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table>
     <p>🏆 Records du défi : ${listeRecs ? `</p><ul>${listeRecs}</ul>` : 'pas encore de record.</p>'}
     <p>📅 Machines du jour trouvées : <b>${jours}</b> · 🛠 Machines fabriquées et gardées : <b>${machines}</b></p>
+    <p>🥼 Séries lancées dans le labo : <b>${((livre.lire('paillasse', {}).encours || {}).series || []).filter((s) => s.reponses).length + (livre.lire('paillasse', {}).anciennes || []).reduce((n, x) => n + x.series.filter((s) => s.reponses).length, 0)}</b>.</p>
     <p>🧪 Plans d'expérience lancés : <b>${(livre.lire('plans', {}).historique || []).length}</b>, dont <b>${(livre.lire('plans', {}).historique || []).filter((x) => !x.refutee).length}</b> où l'idée a résisté.</p>
     <p>🔬 Mode scientifique : <b>${labo.filter((x) => x.solide).length}</b> modèle${labo.filter((x) => x.solide).length > 1 ? 's' : ''} utile${labo.filter((x) => x.solide).length > 1 ? 's' : ''}, dont <b>${labo.filter((x) => x.simple).length}</b> 🏅 le plus simple.</p>`;
 }
@@ -62,8 +63,8 @@ export default {
   sousTitre: `${NB} machines, une infinité d'inventées, et les tiennes`,
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
   // 💾 Mes projets (commun/projets.js) : un projet = les machines fabriquées + la séance du mode scientifique (carnet de
-  // laboratoire, versions du modèle) + les plans d'expérience (le plan en cours et l'histoire des plans). Les étoiles, records et machines du jour restent au joueur (sa progression).
-  projets: { atelier: 'science-machines', titre: '🛠 Atelier des machines mystères', icone: '🛠', cles: ['machines', 'labo', 'plans'] },
+  // laboratoire, versions du modèle) + les plans d'expérience (le plan en cours et l'histoire des plans) + le 🥼 labo (séries, carnet). Les étoiles, records et machines du jour restent au joueur (sa progression).
+  projets: { atelier: 'science-machines', titre: '🛠 Atelier des machines mystères', icone: '🛠', cles: ['machines', 'labo', 'plans', 'paillasse'] },
 
   monter(zone, livre) {
     const app = monterAtelier(zone, livre);
@@ -97,7 +98,7 @@ export default {
       titre: 'Bienvenue dans l\'atelier',
       texte: `
         <p>Tu as aimé <a href="livre.html?l=science/boite-noire">la machine mystère</a> ? Ici, il y en a <b>${NB}</b>, rangées du plus facile au plus dur, dans <b>cinq mondes</b> : nombres, formes et couleurs, mots, cartes à jouer et dés. Et quand tu les auras toutes trouvées, l'ordinateur sait en <b>inventer</b> sans fin.</p>
-        <p>En haut de l'appli, huit façons de jouer :</p>
+        <p>En haut de l'appli, neuf façons de jouer :</p>
         <ul>${MODES.map((m) => `<li>${m.icone} <b>${m.nom}</b></li>`).join('')}</ul>
         <p>Toutes marchent pareil : la machine cache une règle, tu fais des essais, et tu cherches la règle. Commence par une machine facile :</p>
         <button class="montre" data-action="premiere">Montre-moi une machine 🌱 facile</button>
@@ -395,6 +396,20 @@ export default {
           },
         },
       }),
+    },
+    {
+      id: 'paillasse',
+      ...pageMode('paillasse', 'Le labo 🥼 : sans aucune aide', `
+        <p>Trois façons de faire de la science avec les machines, <b>du plus aidé au moins aidé</b> :</p>
+        <ol>
+          <li>🔬 <b>Scientifique</b> : tu écris ton modèle, la machine le met à l'épreuve avec ses questions.</li>
+          <li>🧪 <b>Plan d'expérience</b> : tu prépares tes tests et tes prédictions, la machine juge ton plan avant de le lancer.</li>
+          <li>🥼 <b>Labo</b> : comme un vrai chercheur dans son laboratoire. <b>Personne ne t'aide.</b></li>
+        </ol>
+        <p>Dans le labo, la machine ne te demande pas ton idée, ne prend pas tes prédictions et ne juge rien. Tu as un <b>carnet</b> où tu écris ce que tu veux : ton idée, ce que tu crois que la machine va répondre. Tu prépares une série de tests, tu la lances d'un coup, et la machine montre <b>seulement ses réponses</b> : pas de ✔, pas de ✘, pas de « bravo ». C'est toi qui compares avec ce que tu avais écrit, et qui écris ta <b>conclusion</b>.</p>
+        <p>Ensuite, une autre série si tu veux. Et seulement quand ta conclusion est écrite, tu peux demander une 🔍 <b>relecture</b> (ce que l'analyse du plan d'expérience t'aurait dit) ou la règle de la machine.</p>
+        <div class="encadre defi">À toi : trouve une règle dans le labo avec au plus trois séries, et écris dans ta conclusion pourquoi tu y crois.</div>
+        <div class="encadre">Un vrai chercheur écrit ses prédictions AVANT l'expérience : comme ça, il ne peut pas se raconter après coup qu'il « l'avait bien dit ». 📚 <a href="livre.html?l=science/bonne-experience">Une expérience honnête</a></div>`),
     },
     {
       chapitre: 'À retenir',
