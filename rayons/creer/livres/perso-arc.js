@@ -127,7 +127,7 @@ export default avecLisMoi({
         <p>Les grands parlent du <span class="mot" data-def="Ce que le personnage cherche à obtenir pendant l'histoire. C'est le moteur : tant qu'il ne l'a pas, l'histoire continue.">désir</span> du personnage. C'est le <b>moteur</b> de l'histoire.</p>
         <p>Noisette l'écureuil veut construire la plus belle cabane du concours. Tu sais déjà ce qu'elle va faire de ses journées !</p>
         <button class="montre" data-action="voir">Montre-moi d'autres personnages</button>`,
-      entree(app) { app.exemple(app.histoire || 'noisette', { colonne: 'veut' }); },
+      entree(app) { app.exemple('noisette', { colonne: 'veut' }); },
       actions: { voir(app, livre) { const ids = Object.keys(HISTOIRES); app.exemple(ids[(ids.indexOf(app.histoire) + 1) % ids.length], { colonne: 'veut' }); livre.dire('Regarde la colonne 🎯 : chacun veut quelque chose de précis.'); } },
     },
     {
@@ -136,7 +136,7 @@ export default avecLisMoi({
         <p>Il faut un <b>obstacle</b>. Souvent, il vient du <b>dehors</b> : le temps qu'il fait, un pont cassé, un <span class="mot" data-def="Quelqu'un qui veut la même chose que le héros. Ce n'est pas forcément un méchant.">rival</span>, une porte fermée.</p>
         <p>Plus l'obstacle est sérieux, plus on a envie de savoir comment le personnage va s'en sortir.</p>
         <button class="montre" data-action="voir">Montre-moi l'obstacle</button>`,
-      entree(app) { app.exemple(app.histoire || 'noisette', { colonne: 'empeche' }); },
+      entree(app) { app.exemple('noisette', { colonne: 'empeche' }); }, // le texte parle de Noisette
       actions: { voir(app, livre) { app.exemple(app.histoire || 'noisette', { colonne: 'empeche' }); livre.dire('La colonne 🧱 : ce qui se met en travers du chemin.'); } },
     },
     {
@@ -157,7 +157,7 @@ export default avecLisMoi({
         <button class="montre" data-action="noisette">L'arc de Noisette</button>
         <button class="montre" data-action="bip">L'arc de Bip</button>
         <button class="montre" data-action="lou">L'arc de Lou</button>`,
-      entree(app) { app.exemple(app.histoire || 'noisette', { arc: true }); },
+      entree(app) { app.exemple('noisette', { arc: true }); },
       actions: { noisette(app) { app.exemple('noisette', { arc: true }); }, bip(app) { app.exemple('bip', { arc: true }); }, lou(app) { app.exemple('lou', { arc: true }); } },
     },
     {
@@ -166,7 +166,7 @@ export default avecLisMoi({
         <p>Azur le magicien est toujours aussi joyeux et généreux. Ce n'est pas lui qui change : ce sont <b>les autres</b>, autour de lui, qui changent à son contact. Beaucoup de héros de séries sont comme ça : on aime les retrouver pareils d'un épisode à l'autre.</p>
         <p>Ton personnage peut changer beaucoup, un peu, ou pas du tout. C'est toi qui décides.</p>
         ${JAMAIS_OBLIGE}`,
-      entree(app) { app.exemple(app.histoire || 'lou', { arc: true }); },
+      entree(app) { app.exemple('noisette', { arc: true }); },
     },
     {
       chapitre: 'À toi', titre: 'À toi : la machine à arc',

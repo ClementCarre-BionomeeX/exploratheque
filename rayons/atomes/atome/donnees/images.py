@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Télécharge les images du livre (Wikimedia Commons uniquement), réduites à 640 px au plus,
 et écrit ../images/CREDITS.md et ../images/credits.json (auteur, licence, adresse) pour les légendes.
-usage : python3 images.py"""
-import io, json, os, re, time, urllib.parse, urllib.request, html
+usage : python3 images.py [id…]  (sans id : toutes ; avec : seulement celles-là, les autres crédits sont gardés)"""
+import io, json, os, re, sys, time, urllib.parse, urllib.request, html
 from PIL import Image
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +13,9 @@ IMAGES = {  # id : fichier Commons
     'sable': 'Sand from Gobi Desert.jpg',            # fenêtre de 10 mm : des grains de sable
     'bacteries': 'EscherichiaColi NIAID.jpg',        # des bactéries au microscope électronique
     'atomes-silicium': 'Silicium-atomes.png',          # des atomes de silicium vus au microscope à effet tunnel
+    'thomson': 'J.J Thomson.jpg',                    # frise : l'électron (1897)
+    'rutherford': 'Ernest Rutherford LOC.jpg',       # frise : le noyau (1911) et le proton (1920)
+    'chadwick': 'James Chadwick.jpg',                # frise : le neutron (1932)
 }
 
 def get(url, essais=6):
@@ -23,10 +26,15 @@ def get(url, essais=6):
             time.sleep(5 + 10 * k)
 
 def texte(h): return html.unescape(re.sub(r'<[^>]+>', '', h or '')).strip()
-AUTEURS = {'bacteries': 'NIAID'}  # champs Commons trop longs ou vides
+AUTEURS = {'bacteries': 'NIAID', 'thomson': 'auteur non indiqué'}  # champs Commons trop longs ou vides
 
+seules = sys.argv[1:]
+anciens = json.load(open(os.path.join(IMG, 'credits.json'))) if seules and os.path.exists(os.path.join(IMG, 'credits.json')) else {}
 credits = {}
 for id_, fichier in IMAGES.items():
+    if seules and id_ not in seules:
+        if id_ in anciens: credits[id_] = anciens[id_]
+        continue
     q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'prop': 'imageinfo', 'iiprop': 'url|extmetadata',
                                 'iiurlwidth': 640, 'titles': 'File:' + fichier})
     p = next(iter(json.loads(get('https://commons.wikimedia.org/w/api.php?' + q))['query']['pages'].values()))

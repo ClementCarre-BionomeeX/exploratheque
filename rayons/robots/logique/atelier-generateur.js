@@ -188,7 +188,7 @@ export async function creerAtelierGenerateur(zone, livre) {
     A.graineActuelle = 1; infoDe.textContent = 'graine du dé : 1';
     const garde = livre.lire(`gen-${mode}`, null);
     if (garde && garde.blocks) A.charger(garde); else A.charger(EXEMPLES[mode] ? EXEMPLES[mode]() : vide());
-    if (d && d.sorte === 'chercher') A.vue.chemin([], 24);
+    A.vue.chemin([], d && d.sorte === 'chercher' ? 24 : null); // le fromage du défi « chercher » ne reste pas dans les autres modes
   };
   A.effacer = () => { A.charger(vide()); A.garder(); verdict.replaceChildren(); };
   A.indice = () => {

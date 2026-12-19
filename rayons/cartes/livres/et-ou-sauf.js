@@ -87,6 +87,7 @@ export default {
     app.remettre = () => {
       app.quiz.classList.add('cache');
       app.vue.montrer('grille');
+      app.grille.effacerMarques(); // l'éclair d'un « Montre-moi » ne reste pas sur la page suivante
       app.regler('coeur', 'figure', null);
     };
     app.remettre();

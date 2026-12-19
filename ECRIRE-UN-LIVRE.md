@@ -54,6 +54,7 @@ export default {
       sortie(app, livre) { … },
       actions: { montrer7(app, livre, dataset) { … } },
       quand: { lancer(donnees, livre, app) { … } },  // réagit à livre.signaler('lancer', …)
+      // etatGarde: 'raison',      // (rare) la page GARDE exprès ce que la page d'avant a laissé dans l'appli
     },
   ],
 };
@@ -77,6 +78,12 @@ Dans le texte : `<a data-page="3">page 3</a>` saute à une page.
 Un même module peut servir à plusieurs livres : `livre.html?l=atomes/element&z=26&cle=atomes/fer`.
 
 ## Règles de construction
+
+- **Un « Montre-moi » ne déborde pas sur la page suivante** (retour de Clément, 19/12) : ce qu'il allume
+  (cases surlignées, mode, calque, zoom, animation en cours…) est remis à zéro par l'`entree` de la page suivante,
+  ou la page le déclare voulu avec `etatGarde: 'raison'` (au niveau d'une page ou du livre entier, ex. un atelier
+  dont le travail continue). Si l'appli surligne des choses, un bouton pour tout effacer aide aussi.
+  Vérifier : `node tests/etat-pages.cjs http://127.0.0.1:PORT rayon/id`.
 
 - HTML/CSS/JS sans framework, modules ES, pas d'étape de compilation.
 - Les couleurs viennent des jetons de `commun/style.css` (`var(--accent)`…).

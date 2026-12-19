@@ -21,7 +21,7 @@ function photo(id, legende) {
 }
 const chance = (n) => texteChance(calculer([n]).chance(1));
 
-export default {
+const livreFormes = {
   titre: 'La forme des dés',
   sousTitre: 'pourquoi 4, 6, 8, 12, 20… et comment faire un dé à 7 faces',
 
@@ -300,3 +300,11 @@ export default {
   ],
 };
 
+// En changeant de page, la vue 3D revient comme au chargement : un dé tourné par un « Montre-moi »,
+// un pliage ou un lancer en cours ne débordent pas sur la page suivante (ECRIRE-UN-LIVRE.md).
+for (const page of livreFormes.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => { if (app && app.remettre) app.remettre(); if (entreePage) entreePage(app, livre); };
+}
+
+export default livreFormes;

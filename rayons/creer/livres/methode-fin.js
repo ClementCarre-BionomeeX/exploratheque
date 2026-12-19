@@ -23,6 +23,16 @@ function monter(zone, livre) {
   app.ajouter = (texte, avantId) => { const e = C.ajouterAvant(app.fil, texte, { avantId }); if (!e) return null; app.question = C.QUESTIONS_AVANT[0]; garder(); app.dessiner(); livre.signaler('etape', app.fil.etapes.length - 1); if (app.montrerManques) app.verifier(); return e; };
   app.ajouterElement = (t) => { t = String(t || '').trim(); if (!t || app.fil.elements.includes(t)) return; app.fil.elements.push(t); garder(); app.dessiner(); };
 
+  /** Arrivée sur une page (methodes/commun.js) : on range la vérification (✔ et verdict) et la lecture en cours ;
+   *  le fil lui-même, c'est le travail de l'enfant : il reste. */
+  app.jeton = 0;
+  app.nouvellePage = () => {
+    if (app.lecture >= 0) arreterLecture();
+    app.jeton++; app.lecture = -1; app.montrerManques = false;
+    verdict.textContent = ''; verdict.className = 'em-verdict';
+    if (app.fil) app.dessiner();
+  };
+
   app.verifier = () => {
     app.montrerManques = true;
     const m = C.manquants(app.fil);
@@ -38,8 +48,12 @@ function monter(zone, livre) {
 
   app.lireDansLOrdre = async () => {
     const etapes = C.dansLOrdre(app.fil);
+    const jeton = app.jeton;
     if (lectureDisponible()) lireTexte(etapes.map((e) => e.texte).join(' Ensuite… '));
-    for (let i = 0; i < etapes.length; i++) { app.lecture = i; app.dessiner(); await new Promise((r) => setTimeout(r, 900)); }
+    for (let i = 0; i < etapes.length; i++) {
+      app.lecture = i; app.dessiner(); await new Promise((r) => setTimeout(r, 900));
+      if (app.jeton !== jeton) return; // on a changé de page : la lecture s'arrête
+    }
     app.lecture = -1; app.dessiner();
     livre.signaler('lu', etapes.length);
   };

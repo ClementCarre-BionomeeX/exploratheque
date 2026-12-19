@@ -83,6 +83,8 @@ function monter(zone, livre) {
     animal,
     regler(o) { Object.assign(animal, o); maj(); },
     ouvrir(z) { ouvert.zone = z; maj(); },
+    // referme l'explication d'étage ouverte (l'animal, lui, est gardé : c'est le travail de l'enfant)
+    fermer() { if (ouvert.zone) { ouvert.zone = null; maj(); } },
   };
   maj();
   return app;
@@ -98,7 +100,7 @@ function listeRegles(trait) {
 }
 const sourcesRegles = (trait) => [...new Set(REGLES.regles.filter((r) => r.trait === trait).flatMap((r) => r.faits))].map((f) => FAITS[f].source.split(', https')[0]).filter((v, i, t) => t.indexOf(v) === i).join(' ; ');
 
-export default {
+const livreFabrique = {
   titre: 'Fabrique ton animal des abysses',
   sousTitre: 'et découvre où il pourrait vivre',
   monter,
@@ -168,3 +170,11 @@ export default {
     },
   ],
 };
+
+// En changeant de page, l'explication d'étage ouverte par un « Montre-moi » se referme ; l'animal fabriqué reste.
+for (const page of livreFabrique.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => { if (app && app.fermer) app.fermer(); if (entreePage) entreePage(app, livre); };
+}
+
+export default livreFabrique;

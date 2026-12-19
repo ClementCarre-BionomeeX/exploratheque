@@ -32,8 +32,10 @@ function monter(zone, livre) {
   app.lancerDe = async () => {
     if (app.roule) return null;
     app.roule = true;
+    const jeton = app.jeton;
     for (let i = 0; i < 8; i++) { app.face = SURPRISES[hasard(SURPRISES.length)]; app.dessinerDe(); await new Promise((r) => setTimeout(r, 70)); }
     app.roule = false;
+    if (app.jeton !== jeton) { app.face = null; app.dessinerDe(); return null; } // on a changé de page pendant que le dé roulait
     app.face = SURPRISES[hasard(SURPRISES.length)];
     app.ajouterScene(app.face);
     livre.signaler('de', app.face);
@@ -45,6 +47,10 @@ function monter(zone, livre) {
     if (!lectureDisponible() || !lireTexte(t)) livre.dire('Ce navigateur ne sait pas lire à voix haute (ou la lecture est coupée). Lis-le toi-même, tout haut !', 'attention');
     livre.signaler('lu');
   };
+
+  /** Arrivée sur une page (methodes/commun.js) : le dé redevient 🎲 (sa dernière face ne déborde pas) */
+  app.jeton = 0;
+  app.nouvellePage = () => { app.jeton++; app.face = null; };
 
   app.dessinerDe = () => {
     const d = histoire.querySelector('.em-de');

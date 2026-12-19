@@ -153,7 +153,7 @@ export default avecLisMoi({
         <p>Le prudent et le fonceur, le bavard et le silencieux, le rangé et le désordonné… Ils se disputent un peu, ils s'aident beaucoup, et c'est ce qui rend leurs aventures amusantes.</p>
         <p>Regarde les barres : chaque point est un personnage.</p>
         <button class="montre" data-action="autre">Montre-moi un autre duo</button>`,
-      entree(app) { app.duo(app.duoId || 'ours'); },
+      entree(app) { app.duo('ours'); },
       actions: { autre(app) { app.duo(app.duoId === 'ours' ? 'robot' : 'ours'); } },
     },
     {
@@ -161,7 +161,7 @@ export default avecLisMoi({
       texte: `<p>Le contraste se <b>voit</b> aussi : un grand et un petit, un rond et un pointu, une couleur chaude et une couleur froide.</p>
         <p>Fais le test de la silhouette : même en noir, on sait qui est qui. Dans une case de BD, c'est très pratique !</p>
         <button class="montre" data-action="noir">Remplis-les en noir</button>`,
-      entree(app) { app.duo(app.duoId || 'ours'); },
+      entree(app) { app.duo('ours'); },
       actions: { noir(app) { app.duo(app.duoId || 'ours', { noir: true }); } },
     },
     {

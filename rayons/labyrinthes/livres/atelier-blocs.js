@@ -93,15 +93,64 @@ const PETITS = {
 // ---------- « 💾 Mes projets » (commun/projets.js, blocs/projets-laby.js) ----------
 // Un exemple (Montre-moi, « Voir en blocs », programme de départ) ne remplace JAMAIS un projet : il devient un nouveau
 // projet « Exemple : … » seulement si on le change. « ↩ Programme d'avant » ramène au projet quitté.
+// montre : l'exemple vient d'un « Montre-moi » de la page ; en quittant la page, s'il n'a pas été changé,
+// l'atelier reprend le travail de l'enfant (remettreAtelier). Un exemple ouvert par l'adresse (« Voir en blocs ») reste.
 /** Met un exemple dans l'atelier « Fabriquer » */
-function exempleFabriquer(app, json, taille, nom) {
+function exempleFabriquer(app, json, taille, nom, { montre = true } = {}) {
   app.projets.fabriquer.exemple(nom);
   app.atelier.charger(json, taille, { sauver: false });
+  app.exempleMontre.fabriquer = montre;
 }
 /** Met un exemple dans l'atelier de la souris */
-function exempleSouris(app, json, reglages, nom) {
+function exempleSouris(app, json, reglages, nom, { montre = true } = {}) {
   app.projets.souris.exemple(nom);
   app.souris.charger(json, reglages, { sauver: false });
+  app.exempleMontre.souris = montre;
+}
+
+/** Le travail de l'enfant dans l'atelier « Fabriquer », comme à l'ouverture du livre : son projet courant, sinon le programme de départ */
+function ouvrirDepartFabriquer(app) {
+  const d = app.projets.fabriquer.demarrer();
+  const r = d ? ouvrirFabriquer(app, d) : { ok: false };
+  if (!r.ok) {
+    if (d) app.projets.fabriquer.exemple(NOM_DEPART, { brut: true });
+    app.atelier.charger(PETITS.couloirs.prog(), { colonnes: 5, lignes: 5 }, { garderAvant: false, sauver: false });
+  }
+  return r;
+}
+/** Le travail de l'enfant dans l'atelier de la souris : son projet courant, sinon le programme de départ */
+function ouvrirDepartSouris(app) {
+  const d = app.projets.souris.demarrer();
+  if (!d || !ouvrirSouris(app, d)) {
+    if (d) app.projets.souris.exemple(NOM_DEPART, { brut: true });
+    app.souris.charger(departSouris(), { ...REGLAGES_DEPART }, { sauver: false });
+  }
+}
+
+/**
+ * En quittant une page : ce qu'un « Montre-moi » a mis dans l'atelier ne déborde pas sur la page suivante.
+ * Le programme en cours s'arrête et le plateau revient à zéro ; un exemple d'un Montre-moi que l'enfant n'a pas
+ * changé laisse la place à son projet (s'il l'a changé, c'est devenu son projet : il reste).
+ */
+function remettreAtelier(app) {
+  const { atelier, souris } = app;
+  atelier.sauverMaintenant();
+  // Un exemple de « Montre-moi » est remplacé par le travail de l'enfant (plateau remis à zéro).
+  // La course de l'enfant, elle, garde son plateau et son verdict quand il tourne la page (c'est son travail) :
+  // on met seulement en pause une course en train de tourner.
+  const exempleF = app.exempleMontre.fabriquer;
+  if (exempleF && !app.projets.fabriquer.courant()) ouvrirDepartFabriquer(app);
+  app.exempleMontre.fabriquer = false;
+  if (exempleF) atelier.recommencer(false); else atelier.pause();
+  atelier.oublierAvant();
+  if (souris) {
+    souris.sauverMaintenant();
+    const exempleS = app.exempleMontre.souris;
+    if (exempleS && !app.projets.souris.courant()) ouvrirDepartSouris(app);
+    app.exempleMontre.souris = false;
+    if (exempleS) souris.recommencer(false); else souris.pause();
+  }
+  app.boutonProjets.maj();
 }
 
 function chargerPetit(app, livre, cle, lire = true) {
@@ -207,7 +256,8 @@ function ouvrirFabriquer(app, d) {
 /** Ouvre un projet de la souris dans son atelier */
 function ouvrirSouris(app, d) {
   if (!d || !d.json || typeof d.json !== 'object') return false;
-  app.souris.charger(d.json, d.reglages || null, { sauver: false });
+  // les réglages partent de ceux du départ (pas de ceux qu'un exemple a laissés)
+  app.souris.charger(d.json, { ...REGLAGES_DEPART, ...(d.reglages || {}) }, { sauver: false });
   return true;
 }
 
@@ -221,11 +271,7 @@ async function passerMode(app, livre, cadre, mode) {
         s.demarrerEspace();
         app.souris = s;
         // le projet courant de la souris (la migration de donnees['programme-souris'] est faite à l'ouverture du livre)
-        const d = app.projets.souris.demarrer();
-        if (!d || !ouvrirSouris(app, d)) {
-          if (d) app.projets.souris.exemple(NOM_DEPART, { brut: true });
-          s.charger(departSouris(), null, { sauver: false });
-        }
+        ouvrirDepartSouris(app);
         app.boutonProjets.maj();
       })();
     }
@@ -448,7 +494,7 @@ const PAGES_SOURIS = [
   },
 ];
 
-export default {
+const livreAtelierBlocs = {
   titre: 'Atelier à blocs',
   sousTitre: 'programme tes propres méthodes',
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
@@ -461,7 +507,7 @@ export default {
       el('div', { class: 'ab-modes rangee', role: 'group', 'aria-label': 'Mode de l\'atelier' }, btnFabriquer, btnSortir), atelier.el);
     zone.append(cadre);
     atelier.demarrerEspace();
-    const app = { atelier, annonce: null, souris: null, mode: 'fabriquer' };
+    const app = { atelier, annonce: null, souris: null, mode: 'fabriquer', exempleMontre: { fabriquer: false, souris: false } };
     // 💾 Mes projets : une galerie par mode ; le travail gardé avant les projets devient « Mon projet » + sa copie de sécurité 🔒
     // (donnees.programme et donnees['programme-souris'] restent là où ils sont, sans changer)
     app.projets = projetsLabyrinthes(app, livre, {
@@ -481,18 +527,13 @@ export default {
     btnSortir.onclick = () => app.passer('sortir');
     const id = livre.params.get('programme');
     let traduit = null;
-    const d = app.projets.fabriquer.demarrer();
     if (id && programmeExiste(id)) {
+      app.projets.fabriquer.demarrer();
       const p = await lireProgramme(id);
-      exempleFabriquer(app, p.blocs, { colonnes: p.colonnes, lignes: p.lignes }, p.titre);
+      exempleFabriquer(app, p.blocs, { colonnes: p.colonnes, lignes: p.lignes }, p.titre, { montre: false });
       app.annonce = `Voici <b>${p.titre}</b> écrit en blocs. ${p.explication}<br>Appuie sur <b>▶ Lecture</b> pour le regarder construire, ou sur <b>⏭ Pas à pas</b>.<br><small>Ton projet à toi n'a pas bougé : il est dans <b>💾 Mes projets</b>.</small>`;
     } else {
-      const r = d ? ouvrirFabriquer(app, d) : { ok: false };
-      traduit = r.traduit || null;
-      if (!r.ok) {
-        if (d) app.projets.fabriquer.exemple(NOM_DEPART, { brut: true });
-        atelier.charger(PETITS.couloirs.prog(), { colonnes: 5, lignes: 5 }, { garderAvant: false, sauver: false });
-      }
+      traduit = ouvrirDepartFabriquer(app).traduit || null;
       if (id) app.annonce = 'Je ne connais pas ce programme. Voici ton programme à toi.';
     }
     if (traduit && !app.annonce) {
@@ -508,7 +549,7 @@ export default {
       if (k >= 0 && !/^#p\d+$/.test(location.hash)) history.replaceState(null, '', `${location.pathname}${location.search}#p${k + 1}`);
       await app.passer('sortir');
       const s = SOURIS.find((x) => x.id === livre.params.get('souris'));
-      if (s) { exempleSouris(app, programmeSouris(s.id), null, s.titre); app.annonce = `Voici <b>${s.titre}</b> écrite en blocs. ${s.explication}<br>Appuie sur <b>▶ Lecture</b> pour regarder la souris.`; }
+      if (s) { exempleSouris(app, programmeSouris(s.id), null, s.titre, { montre: false }); app.annonce = `Voici <b>${s.titre}</b> écrite en blocs. ${s.explication}<br>Appuie sur <b>▶ Lecture</b> pour regarder la souris.`; }
       else if (!app.annonce) app.annonce = '🐭 <b>Mode Sortir</b> : écris ta méthode pour faire sortir la souris du labyrinthe ! La page <b>« La souris »</b> explique les blocs.';
     }
     return app;
@@ -705,9 +746,16 @@ export default {
   ].map((pg) => ({
     ...pg,
     async entree(app, livre) { if (pg.souris && app.passer) await app.passer('sortir'); annoncer(app, livre); },
-    sortie(app) { app.atelier.quitter(); if (app.souris) app.souris.quitter(); },
+    sortie(app) { remettreAtelier(app); },
   })),
 };
+
+// Pages 14, 15 et 22 : leur « Montre-moi » lance ou règle la course de l'enfant (pas un exemple) ; en tournant
+// la page, sa course garde son plateau et son verdict (c'est son travail — décision du 19/12).
+for (const n of [13, 14, 21]) {
+  if (livreAtelierBlocs.pages[n]) livreAtelierBlocs.pages[n].etatGarde = 'la course de l\'enfant garde son plateau et son verdict quand on tourne la page (c\'est son travail)';
+}
+export default livreAtelierBlocs;
 
 /** Le message « Voici le programme de… » (après « Voir en blocs ») : dit une seule fois, sur la première page ouverte */
 function annoncer(app, livre) {

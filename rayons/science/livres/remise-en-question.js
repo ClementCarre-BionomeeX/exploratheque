@@ -911,7 +911,11 @@ const TEXTES = {
 const pagesHistoires = HISTOIRES.flatMap((h, i) => [
   {
     chapitre: 'Les enquêtes', titre: `${i + 1}. ${h.icone} ${h.titre}`, texte: TEXTES[h.id][0],
-    entree(app, livre) { sceneEnquete(app, livre, h); app.auto = () => app.cartes.forEach((c, k) => setTimeout(() => c.retourner(), k * 250)); },
+    entree(app, livre) {
+      sceneEnquete(app, livre, h);
+      // une carte d'une page quittée ne se retourne plus (sinon son message restait sur la page suivante)
+      app.auto = () => app.cartes.forEach((c, k) => setTimeout(() => { if (c.isConnected) c.retourner(); }, k * 250));
+    },
     actions: { indices(app) { app.auto(); } },
   },
   {

@@ -139,6 +139,7 @@ export default preparer({
   titre: 'Mélanger les méthodes : mon carnet d\'écrivain',
   sousTitre: 'ta façon à toi d\'écrire, et tout ce que tu inventes au même endroit',
   // 💾 Mes projets (commun/projets.js) : un projet = tout un carnet d'écrivain (recette, idées, personnages…)
+  etatGarde: 'le carnet d\'écrivain (recette, idées, plan…) est le travail de l\'enfant : il reste d\'une page à l\'autre, même une recette d\'exemple qu\'il peut changer',
   projets: { atelier: 'creer-carnet', titre: '📔 Mon carnet d\'écrivain', icone: '📔', brutes: [K.CLE_CARNET] },
   monter,
   pages: [

@@ -248,7 +248,7 @@ export default {
         choixTresse(app, livre, reparer) { app.choix = 'tresse'; reparer(); },
         choixCouper(app, livre, reparer) { app.choix = 'couper'; reparer(); },
       }),
-    pageReparation(4, '4) Le chemin',
+    { etatGarde: 'l\'étape 4 répare avec le choix fait à l\'étape 3 (tresse ou couper les boucles)', ...pageReparation(4, '4) Le chemin',
       `<p>Dernière réparation : une <b>entrée</b> en haut, une <b>sortie</b> en bas, et l'assurance qu'il existe un chemin entre les deux.</p>
         <ol class="etapes-algo">
           <li>On ouvre une case du cadre en haut (l'entrée) et une en bas (la sortie).</li>
@@ -256,7 +256,7 @@ export default {
           <li>Comme tout est relié (étape 2), il existe forcément un chemin. On le montre.</li>
         </ol>
         <button class="montre" data-action="reparer">Montre-moi, étape par étape</button>
-        <div data-quand="repare4" class="cache"><p>Enfin un vrai labyrinthe : un cadre, une entrée, une sortie, un chemin, tout relié. Mais il a fallu <b>4 réparations</b>, et chacune a dû regarder <b>tout</b> le labyrinthe.</p></div>`),
+        <div data-quand="repare4" class="cache"><p>Enfin un vrai labyrinthe : un cadre, une entrée, une sortie, un chemin, tout relié. Mais il a fallu <b>4 réparations</b>, et chacune a dû regarder <b>tout</b> le labyrinthe.</p></div>`) },
     // ---------------- Pourquoi ----------------
     {
       chapitre: 'Pourquoi ça ne marche pas ?', titre: 'Personne ne regarde tout le labyrinthe',

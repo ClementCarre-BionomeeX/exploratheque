@@ -214,6 +214,8 @@ export function monterCarnet(zone, livre) {
     s.classList.add('vise');
     s.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  /** Enlève la partie surlignée et la liste « Vérifier » (en changeant de page du livre) */
+  app.effacer = () => { app.surligner(null); verification.innerHTML = ''; };
   app.dessiner = () => { dessinerBarre(); dessinerFormulaire(); verification.innerHTML = ''; };
   app.dessiner();
   return app;

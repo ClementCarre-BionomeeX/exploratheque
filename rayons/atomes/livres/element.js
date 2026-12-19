@@ -220,7 +220,7 @@ function densite(e) {
   const boite = el('div');
   if (dd === null) {
     boite.append(el('p', { html: `Sa lourdeur : ${inc(e)}.` }));
-    return { racine: boite, plonger() {} };
+    return { racine: boite, plonger() {}, remettre() {} };
   }
   const gaz = e.etat === 'gaz';
   const cube = el('div', { class: 'at-cube', style: { background: FAMILLES[e.famille] || '#ccc' } }, e.symbole);
@@ -251,6 +251,8 @@ function densite(e) {
         cube.style.top = gaz ? (dd < AIR ? '-70px' : `${eau - 62}px`) : dd < 1 ? `${eau - 60 + 60 * dd}px` : `${150 - 62}px`;
       }));
     },
+    // Le cube revient à sa place de départ (en quittant la page « Lourd ou léger ? »)
+    remettre() { cube.style.transition = 'none'; cube.style.top = ''; void cube.offsetHeight; cube.style.transition = ''; },
   };
 }
 
@@ -498,7 +500,7 @@ ${E.fusionK !== null ? '<button class="montre" data-action="fondre">Montre-moi q
 <p>Un litre d'eau pèse 1 kg. Et un litre ${de(E)} ?</p>
 ${E.densite === null ? `<p>${inc(E)}.</p>` : E.etat === 'gaz' ? '<button class="montre" data-action="viser" data-carte="densite">Montre-moi combien pèse un litre</button>' : '<div data-hypothese="flotte"></div><div data-quand="hypothese-flotte" class="cache"><button class="montre" data-action="plonger">Replonge-le dans l\'eau</button></div>'}`,
       entree(app, livre) {
-        app.viser('densite');
+        app.dens.remettre(); app.viser('densite');
         if (!HYP_FLOTTE) return;
         app.masquer('densite', true);
         const metal = /^métal|lanthanide|actinide/.test(E.famille);
@@ -517,7 +519,7 @@ ${E.densite === null ? `<p>${inc(E)}.</p>` : E.etat === 'gaz' ? '<button class="
           reveler: () => new Promise((ok) => { app.masquer('densite', false); app.dens.plonger(); setTimeout(ok, 1200); }),
         });
       },
-      sortie(app) { app.masquer('densite', false); },
+      sortie(app) { app.masquer('densite', false); app.dens.remettre(); },
       actions: { plonger(app) { app.dens.plonger(); } },
     },
     {

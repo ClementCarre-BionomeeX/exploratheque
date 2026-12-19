@@ -28,8 +28,9 @@ async function gestes(p) {
   if (!/noyau/.test(await p.textContent('.atm-voit'))) e.push('zoom : le noyau n\'est pas au bout');
   if (!(await p.locator('.appli button:has-text("Zoomer")').isDisabled())) e.push('zoom : on peut zoomer au-delà du noyau');
 
-  // le cheveu : un million
+  // le cheveu : un million (la réponse est cachée avant le pari)
   await aller(2);
+  if (await p.isVisible('.texte [data-quand=cheveu]')) e.push('cheveu : la réponse se voit avant le pari');
   await clic('.texte button[data-n=million]');
   if (!/un million/.test(await p.textContent('.texte [data-quand=cheveu]'))) e.push('cheveu : la réponse n\'apparaît pas');
   await clic('.atm-objet:has-text("grain")');
@@ -40,13 +41,37 @@ async function gestes(p) {
   for (const t of ['proton', 'neutron', 'electron']) await p.locator(`.atm-atome .atm-${t}`).first().click({ force: true });
   if (!(await reussi('particules'))) e.push('particules : pas trouvées');
 
-  // la balance : 1 000 + 8 × 100 + 3 × 10 + 6 × 1 = 1 836
+  // la balance : d'abord l'hypothèse (la réponse est cachée avant), puis 1 000 + 8 × 100 + 3 × 10 + 6 × 1 = 1 836
   await aller(5);
+  if (await p.isVisible('.texte [data-quand="pari-balance"]')) e.push('balance : la réponse se voit avant l\'hypothèse');
+  await clic('.texte button[data-action=parier][data-n="100"]');
+  if (!(await p.isVisible('.texte [data-quand="pari-balance"]'))) e.push('balance : la réponse ne s\'affiche pas après l\'hypothèse');
   await clic('.appli button:has-text("+ 1 000")');
   for (let k = 0; k < 8; k++) await clic('.appli button:has-text("+ 100")');
   for (let k = 0; k < 3; k++) await clic('.appli button:has-text("+ 10"):not(:has-text("+ 100")):not(:has-text("+ 1 000"))');
   for (let k = 0; k < 6; k++) await clic('.appli .rangee button >> text="+ 1"');
   if (!(await reussi('balance'))) e.push(`balance : pas droite (${await p.textContent('.atm-compte')})`);
+
+  // la frise : chaque carte a son texte (comment / ce que ça change), la photo du savant (créditée, agrandissable) et le dessin du modèle
+  await aller(await p.evaluate(() => window.livre.pages.findIndex((x) => x.titre === 'Qui a trouvé quoi ?')));
+  const ans = ['1897', '1911', '1920', '1932'];
+  for (let i = 0; i < ans.length; i++) {
+    await p.locator(`.atm-frise-pt[data-i="${i}"]`).click({ force: true });
+    await p.waitForTimeout(120);
+    const c = await p.evaluate(() => { const x = document.querySelector('.atm-carte-frise'); const img = x.querySelector('.atm-frise-tete img'); return {
+      t: x.textContent, img: !!img && img.complete && img.naturalWidth > 0, credit: !!x.querySelector('figcaption .credit a[href*="commons.wikimedia.org"]'),
+      dessin: !!x.querySelector('.atm-frise-dessin svg circle'), lien: !!x.querySelector('a[href^="livre.html?l=science/modeles#p"]'), sources: x.querySelectorAll('a.source-sci').length,
+      deborde: x.scrollWidth > x.clientWidth + 1 }; });
+    if (!c.t.includes(ans[i]) || !/Comment il l'a trouvé/.test(c.t) || !/Ce que ça change/.test(c.t)) e.push(`frise ${ans[i]} : texte incomplet`);
+    if (!c.img || !c.credit) e.push(`frise ${ans[i]} : photo ou crédit absent`);
+    if (!c.dessin) e.push(`frise ${ans[i]} : pas de dessin du modèle`);
+    if (!c.lien) e.push(`frise ${ans[i]} : pas de lien vers « Tous les modèles sont faux… »`);
+    if (c.sources < 3) e.push(`frise ${ans[i]} : ${c.sources} sources seulement`);
+    if (c.deborde) e.push(`frise ${ans[i]} : la carte déborde`);
+  }
+  await p.locator('.atm-frise-tete img').click();
+  if (!(await p.isVisible('.zoom-image .zoom-image-credit'))) e.push('frise : la photo ne s\'ouvre pas en grand avec son crédit');
+  await p.keyboard.press('Escape');
 
   // le constructeur : régler par les boutons + et −
   const regler = async (cible) => {
@@ -66,24 +91,65 @@ async function gestes(p) {
   await regler({ p: 11, n: 12, e: 10 });
   if (!(await reussi('ion'))) e.push('ion : le sodium +1 n\'est pas reconnu');
   if (!/ion positif \(\+1\)/.test(await p.textContent('.atm-resultat'))) e.push('ion : « ion positif (+1) » non affiché');
+  // combien de neutrons : le graphique (un point par noyau stable), toucher un point
+  await aller(9);
+  const nbPoints = await p.$$eval('.atm-vallee .atm-stable', (c) => c.length);
+  if (nbPoints !== 251) e.push(`vallée : ${nbPoints} points stables au lieu de 251`);
+  if (!(await p.isVisible('.appli .aide-lire summary'))) e.push('vallée : pas de « Comment lire »');
+  await clic('.texte button[data-action=noyau][data-z="26"]');
+  if (!/Fer.*26 protons.*30 neutrons/.test(await p.textContent('.atm-resultat'))) e.push(`vallée : fer → ${await p.textContent('.atm-resultat')}`);
+  const pt = await p.$('.atm-vallee .atm-stable[data-z="79"]');
+  const bb = await pt.boundingBox();
+  await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
+  await p.waitForTimeout(80);
+  if (!/79 protons.*118 neutrons/.test(await p.textContent('.atm-resultat'))) e.push(`vallée : toucher l'or → ${await p.textContent('.atm-resultat')}`);
+  // ton hypothèse : le graphique est caché avant ; une seule réponse ; le commentaire compare à la nature
   await aller(10);
+  if (await p.isVisible('.atm-hypo-graphe')) e.push('hypothèse : le graphique se voit avant l\'hypothèse');
+  if (!(await p.isDisabled('.atm-hypo-verifier'))) e.push('hypothèse : on peut vérifier sans rien avoir dit');
+  const essai = async (z, regle, n, attendu) => {
+    await p.evaluate((x) => window.livre.app.hypoTirer(x), z);
+    await clic(`.atm-hypo-regle[data-regle="${regle}"]`);
+    await p.fill('.atm-hypo-nombre', String(n));
+    await clic('.atm-hypo-verifier');
+    const t = await p.textContent('.atm-hypo-reponse');
+    if (!attendu.test(t)) e.push(`hypothèse ${z}/${n} : « ${t} »`);
+    if (!(await p.isVisible('.atm-hypo-graphe')) || !(await p.$('.atm-vallee-etoile'))) e.push(`hypothèse ${z} : pas de graphique ou pas d'étoile après`);
+    if (!(await p.isDisabled('.atm-hypo-verifier')) || !(await p.isDisabled('.atm-hypo-nombre'))) e.push(`hypothèse ${z} : on peut répondre deux fois`);
+  };
+  await essai(26, 'egal', 30, /Tu as dit 30, la nature en met 28, 30, 31 ou 32.*ta règle marche bien ici/);
+  await essai(79, 'egal', 79, /Tu as dit 79, la nature en met 118.*la règle « 1,5 fois » marche mieux : elle donne 119/);
+  await essai(8, 'autre', 12, /Tu as dit 12.*« autant » donnerait 8/);
+  if (!(await reussi('hypothese'))) e.push('hypothèse : trois essais ne sont pas comptés');
+  if (!(await p.isVisible('.texte [data-quand=hypotheses]'))) e.push('hypothèse : le message des trois essais ne s\'affiche pas');
+  await clic('.atm-hypo-autre');
+  if (await p.isVisible('.atm-hypo-graphe')) e.push('hypothèse : le graphique reste visible pour le nouvel élément');
+
+  // le constructeur dit si le nombre de neutrons est comme dans la nature
+  await aller(11);
+  await regler({ p: 6, n: 8, e: 6 });
+  if (!/un peu trop de neutrons/.test(await p.textContent('.atm-resultat'))) e.push(`constructeur : carbone 14 → ${await p.textContent('.atm-resultat')}`);
+  await regler({ p: 6, n: 6, e: 6 });
+  if (!/comme dans la nature/.test(await p.textContent('.atm-resultat'))) e.push('constructeur : carbone 12 pas « comme dans la nature »');
+
+  await aller(12);
   await regler({ p: 2, n: 2, e: 2 });
   await regler({ p: 8, n: 8, e: 8 });
   await regler({ p: 17, n: 18, e: 18 });
   if (!(await reussi('constructeur'))) e.push(`défis du constructeur : ${await p.textContent('.atm-defis')}`);
 
   // les couches : le sodium rempli électron par électron
-  await aller(11);
+  await aller(13);
   await clic('.texte button[data-action=remplir]');
   await p.waitForTimeout(11 * 450 + 600);
   if (!/2 \+ 8 \+ 1/.test(await p.textContent('.atm-resultat'))) e.push(`couches : sodium ${await p.textContent('.atm-resultat')}`);
   // un seul électron dehors : H, Li, Na, K
-  await aller(12);
+  await aller(14);
   for (const z of [1, 3, 11, 19]) await clic(`.atm-mini-case[data-z="${z}"]`);
   if (!(await reussi('un-dehors'))) e.push('électrons du dehors : les 4 ne sont pas trouvés');
 
   // le jeu : tous les niveaux, avec les vrais touchers
-  await aller(15);
+  await aller(17);
   const nb = await p.$$eval('.atm-niveaux button', (b) => b.length);
   for (let i = 0; i < nb; i++) {
     await p.locator('.atm-niveaux button').nth(i).click();
@@ -100,15 +166,15 @@ async function gestes(p) {
   if (/Bravo/.test(await p.textContent('.atm-resultat'))) e.push('jeu : toucher un trait ne le défait pas');
 
   // donner : le sodium devient +1, le chlore −1
-  await aller(17);
+  await aller(19);
   await clic('.texte button[data-action=donne]');
   const t = await p.textContent('.appli');
   if (!/ion positif \(\+1\)/.test(t) || !/ion négatif \(−1\)/.test(t)) e.push('donner : les ions ne s\'affichent pas');
 
   // le bilan : toutes les réussites cochées
-  await aller(19);
+  await aller(21);
   const coches = await p.$$eval('.atm-bilan li.fait', (l) => l.length);
-  if (coches !== 7) e.push(`bilan : ${coches} réussites sur 7`);
+  if (coches !== 8) e.push(`bilan : ${coches} réussites sur 8`);
 
   // les liens vers les autres livres
   const liens = await p.evaluate(() => { const r = []; for (let i = 0; i < window.livre.pages.length; i++) { window.livre.allerA(i); r.push(...[...document.querySelectorAll('.texte a[href]')].map((a) => a.getAttribute('href'))); } return [...new Set(r)]; });

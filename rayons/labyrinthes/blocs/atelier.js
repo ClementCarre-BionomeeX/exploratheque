@@ -5,6 +5,7 @@
 //   zone.append(a.el);  a.demarrerEspace();        // (Blockly a besoin d'être dans la page)
 //   a.charger(json, { colonnes, lignes })           // un programme (JSON de Blockly) ; garde l'ancien pour « ↩ »
 //   a.lire()                                        // le programme de l'espace
+//   a.oublierAvant()                                // « ↩ Programme d'avant » grisé (en quittant une page du livre)
 //   a.lecture(), a.pas(), a.pause(), a.recommencer(), a.vitesse(k)   (k de 1 à 6)
 //   a.taille(c, l), a.graine = 12 (hasard fixé, sinon un nouveau à chaque lancement)
 //   a.montrer(plateau, decor)                       // montrer un plateau (vérifications des défis)
@@ -310,6 +311,8 @@ export async function creerAtelierBlocs({ livre, sauvegarde = 'programme', enreg
     },
     montrer(p, decor = {}, info = 'Le labyrinthe d\'un essai') { stopper(); gen = null; etat = 'fini'; plateau = p; etabli.montrer(p, { cible: null, ...decor }); etabli.info(info); if (ws) allumer(ws, null); majBoutons(); },
     quitter() { if (etat === 'lecture') a.pause(); },
+    /** Oublie le programme d'avant (« ↩ » grisé), comme à l'ouverture de l'atelier */
+    oublierAvant() { precedent = null; majBoutons(); },
     ajuster() { if (ws) { window.Blockly.svgResize(ws); ajuster(ws); } },
   };
   window.addEventListener('pagehide', () => a.sauverMaintenant());

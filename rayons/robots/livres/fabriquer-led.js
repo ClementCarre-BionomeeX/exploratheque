@@ -4,7 +4,7 @@
 // La LED suit un modèle à seuil (dit dans le livre) : sous sa tension, rien ; au-dessus, elle « prend » sa tension
 // et la résistance fixe le courant. Les tensions des LED sont prises dans les fourchettes sourcées.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, figure, schema, securite, grands, s, mot, fixe, etapes, boutonImprimer, symbolePile } from '../moteurs/dessins.js';
+import { appli, figure, schema, securite, grands, s, mot, fixe, etapes, boutonImprimer, symbolePile, piece } from '../moteurs/dessins.js';
 import { F, V, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -39,14 +39,14 @@ function banc(app, livre, { avecDefi = false } = {}) {
       s('path', { d: `M${xs[0] - 4} 200 H60 V60 H180`, class: cl }), s('path', { d: 'M260 60 H380 V100', class: cl }), s('path', { d: `M380 146 V200 H${xs[xs.length - 1] + 4}`, class: cl }),
       ...xs.slice(1).map((x) => s('path', { d: `M${x - 40} 200 H${x - 4}`, class: cl })),
       // la résistance (rectangle à bandes)
-      s('rect', { x: 180, y: 50, width: 80, height: 20, rx: 8, fill: '#e8d3a6', stroke: '#8a6a3a', 'stroke-width': 2 }),
-      ...[200, 214, 228].map((x) => s('rect', { x, y: 50, width: 6, height: 20, fill: '#7a4a2a' })), s('text', { x: 220, y: 40, 'text-anchor': 'middle', class: 'etiq-rob', texte: `résistance ${nombre(etat.ohms, 0)} Ω` }),
+      piece(s('g', {}, s('rect', { x: 180, y: 50, width: 80, height: 20, rx: 8, fill: '#e8d3a6', stroke: '#8a6a3a', 'stroke-width': 2 }),
+        ...[200, 214, 228].map((x) => s('rect', { x, y: 50, width: 6, height: 20, fill: '#7a4a2a' }))), 'résistance', '180,60 260,60', i > 0), s('text', { x: 220, y: 40, 'text-anchor': 'middle', class: 'etiq-rob', texte: `résistance ${nombre(etat.ohms, 0)} Ω` }),
       // la LED
       s('circle', { cx: 380, cy: 130, r: 34, fill: c.fill, opacity: i > 0 ? Math.min(0.85, 0.15 + i / 30) : 0, class: 'halo-led' }),
-      s('path', { d: 'M366 118 Q366 100 380 100 Q394 100 394 118 V146 H366 Z', fill: c.fill, stroke: '#333', 'stroke-width': 1.5, opacity: i > 0 ? 1 : 0.55 }),
+      piece(s('path', { d: 'M366 118 Q366 100 380 100 Q394 100 394 118 V146 H366 Z', fill: c.fill, stroke: '#333', 'stroke-width': 1.5, opacity: i > 0 ? 1 : 0.55 }), 'LED', '380,100 380,146', i > 0),
       s('text', { x: 340, y: 120, 'text-anchor': 'end', class: 'etiq-rob', texte: etat.retournee ? 'LED (à l\'envers)' : 'LED' }),
       s('text', { x: 340, y: 136, 'text-anchor': 'end', class: 'etiq-rob petit', texte: etat.retournee ? 'patte longue vers le −' : 'patte longue vers le +' }),
-      ...Array.from({ length: etat.piles }, (_, k) => symbolePile(130 + k * 44, 200, { etiquette: k === 0 ? `${etat.piles} pile${etat.piles > 1 ? 's' : ''} : ${fixe(u, 1)} V` : '' })));
+      ...Array.from({ length: etat.piles }, (_, k) => symbolePile(130 + k * 44, 200, { courant: i > 0, etiquette: k === 0 ? `${etat.piles} pile${etat.piles > 1 ? 's' : ''} : ${fixe(u, 1)} V` : '' })));
     sortie.replaceChildren(grands([['piles', `${fixe(u, 1)} V`], ['LED', `${etat.couleur} (${fixe(c.tension, 1)} V)`], ['résistance', `${nombre(etat.ohms, 0)} Ω`], ['courant', `${nombre(i, 1)} mA`]]));
     info.innerHTML = etat.retournee ? 'La LED est à l\'envers : elle ne laisse rien passer. Rien ne s\'allume, mais rien ne casse (avec des piles, la tension reste petite).'
       : i === 0 ? `La pile ne pousse pas assez : il faut plus que le ${SEUIL} de la LED (${fixe(c.tension, 1)} V ici).`

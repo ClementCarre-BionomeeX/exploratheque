@@ -23,9 +23,11 @@ export function preparer(def) {
     livre.majTexte = () => { majTexte(); ajouterBoutonLire(livre); };
     return monter ? monter(zone, livre) : {};
   };
+  // À chaque arrivée sur une page, app.nouvellePage() (si l'appli en a une) efface ce qu'un « Montre-moi » de la page
+  // d'avant a allumé (animation, vérification, dé…) : rien ne déborde sur la page suivante (ECRIRE-UN-LIVRE.md).
   for (const p of def.pages) {
     const entree = p.entree;
-    p.entree = (app, livre) => { ajouterBoutonLire(livre); if (entree) entree(app, livre); };
+    p.entree = (app, livre) => { ajouterBoutonLire(livre); if (app && app.nouvellePage) app.nouvellePage(); if (entree) entree(app, livre); };
   }
   return def;
 }

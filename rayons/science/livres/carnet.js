@@ -19,7 +19,7 @@ function etape(section, titre, texte, extra = {}) {
   };
 }
 
-export default {
+const livreCarnet = {
   titre: 'Mon carnet d\'expériences',
   sousTitre: 'de la question à la conclusion, pour de vraies expériences',
   // 💾 Mes projets (commun/projets.js) : un projet = tout un carnet (ses expériences)
@@ -157,3 +157,12 @@ export default {
     },
   ],
 };
+
+// En changeant de page, on enlève la partie surlignée et la liste « Vérifier » de la page d'avant :
+// chaque page surligne elle-même la partie dont elle parle (retour de Clément, 19/12).
+for (const page of livreCarnet.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => { if (app && app.effacer) app.effacer(); if (entreePage) entreePage(app, livre); };
+}
+
+export default livreCarnet;

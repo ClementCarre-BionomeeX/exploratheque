@@ -17,10 +17,15 @@
 //       entree(app, livre) {…},                  // quand on arrive sur la page
 //       sortie(app, livre) {…},                  // quand on la quitte
 //       actions: { nom(app, livre) {…} },        // <button class="montre" data-action="nom">Montre-moi</button>
-//       quand: { signal(donnees, livre, app) {…} } // réaction aux livre.signaler('signal', donnees)
+//       quand: { signal(donnees, livre, app) {…} }, // réaction aux livre.signaler('signal', donnees)
+//       etatGarde: 'pourquoi',                   // (rare) cette page GARDE exprès l'état laissé par la page d'avant
 //     }, …
 //   ]
 // }
+//
+// Règle : ce qu'un « Montre-moi » allume (cases surlignées, mode, calque, zoom, animation…) ne doit pas rester
+// sur la page suivante. Chaque page remet l'appli dans l'état qu'elle attend (entree), sauf si elle dit
+// etatGarde (ou le livre entier : etatGarde au niveau du livre). Vérifié par tests/etat-pages.cjs.
 //
 // Dans le texte :
 //   <button class="montre" data-action="nom">Montre-moi</button>  → appelle l'action « nom »

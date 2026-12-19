@@ -70,3 +70,13 @@ Choix faits sans attendre de réponse. Chacun peut être changé facilement.
 48. **Plus de 100 %** : le « 30 % de trop » de l'Atelier des villes est montré comme 130 % (deux grilles, règle de 0 à 200 %). *Choix appliqué.*
 49. **Pas de photo** : tout est dessiné (SVG). On pourrait ajouter une photo du papyrus Rhind (Commons) sur la frise. Pas fait.
 50. **Ni « 🔊 Lis-moi » ni « 💾 Mes projets »** : pas de long texte à écouter, pas de projet à garder. *Choix appliqué.*
+
+## Un « Montre-moi » ne déborde pas sur la page suivante (19/12)
+
+51. **Atelier à blocs : garder les règles d'une page à l'autre ?** Un « Montre-moi » charge un exemple dans la règle A (ou B), et la page suivante le montre encore.
+   *Choix appliqué :* c'est le travail de l'enfant (gardé dans 💾 Mes projets) : `etatGarde` sur tout le livre. Mais la **comparaison A/B** ouverte par le « Montre-moi » de « Deux règles face à face » se referme en changeant de page (la règle B reste gardée), et une série de lancers en cours s'arrête.
+52. **Simulations : une série de 10 000 lancers en cours quand on tourne la page.** Elle continuait à remplir le graphique de la page suivante.
+   *Choix appliqué :* `sim.remettre()`, `mettreCourses()` et `changerSource()` arrêtent la série en cours (`moteur/simulation.js`, nouveau `sim.arreter()`). Même chose pour les « 4 courses de 1 000 duels » des dés qui tournent en rond.
+53. **Comparateur : la phrase « Faire 18 → … » restait sous le graphique de la page suivante.** *Choix appliqué :* changer les séries efface la phrase de lecture (`moteur/comparateur.js`).
+54. **La forme des dés : la vue 3D restait tournée (ou continuait un pliage, un lancer de dé long) sur la page suivante.** *Choix appliqué :* à chaque page, la vue revient comme au chargement (orientation de départ, animation arrêtée, la rotation lente attend de nouveau 2,5 s). On pourrait préférer garder l'orientation que l'enfant a choisie au doigt : pas fait, car les pages montrent chacune un autre solide.
+55. **Pages « À retenir » ou sans réglage** (attendre le 6, au moins, meilleur de deux, classiques, dés qui tournent en rond page 5) : elles n'avaient pas d'`entree` et gardaient le dé ou le duel de la page d'avant. *Choix appliqué :* elles remettent l'appli comme au chargement (D6, 2D6 → 1 D6, D20 contre 3D6…).

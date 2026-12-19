@@ -90,6 +90,31 @@ function entierAuHasard(alea, min, max) { return min + Math.floor(alea() * (max 
 
 // ---------- Nombres : trois nombres entiers ----------
 const VALEURS_NOMBRES = [...val([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 50, 100]), ...refs('nombre')];
+// Les briques ajoutées pour l'INVENTAIRE DES RÈGLES (plan d'expérience, 19/12 ; methode/univers.js) : d'autres familles
+// de règles sur trois nombres. Toujours À LA FIN des listes (les codes de partage gardent leurs numéros) et au niveau 5
+// (le générateur ne tire que les niveaux 1 à 4 : les machines inventées et du jour restent les mêmes).
+const chiffresDe = (x) => String(Math.abs(x)).split('').map(Number);
+const PROPS_INVENTAIRE = [
+  { id: 'multDe', t: 'un multiple de… (6 à 9)', type: 'nombre', niv: 5, val: val([6, 7, 8, 9]), f: (x, v) => x % v === 0, dire: (g, vt) => `${ETRE(g)} ${g.plur ? 'des multiples' : 'un multiple'} de ${vt}` },
+  { id: 'vaut', t: 'égal à… (autres nombres)', type: 'nombre', niv: 5, val: val([11, 13, 14, 16, 18, 40, 60, 75, 99]), f: (x, v) => x === v,
+    dire: (g, vt) => `${adjectif('égal', 'égaux', 'égale', 'égales')(g)} à ${vt}` },
+  { id: 'presDeZero', t: 'entre −… et … (près de 0)', type: 'nombre', niv: 5, val: val([1, 2, 3, 5, 10, 20, 50]), f: (x, v) => Math.abs(x) < v,
+    dire: (g, vt) => `${adjectif('compris', 'compris', 'comprise', 'comprises')(g)} entre −${vt} et ${vt} (sans les toucher)` },
+  { id: 'nbChiffres', t: 'a … chiffres', type: 'nombre', niv: 5, val: val([1, 2, 3]), f: (x, v) => chiffresDe(x).length === v,
+    dire: (g, vt) => `${verbe(['a', 'ont', 'n\'a pas', 'n\'ont pas'])(g)} ${vt} chiffre${vt === '1' ? '' : 's'} (sans compter le signe)` },
+  { id: 'sommeChiffres', t: 'a des chiffres qui font … en tout', type: 'nombre', niv: 5, val: val([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15]), f: (x, v) => chiffresDe(x).reduce((a, b) => a + b, 0) === v,
+    dire: (g, vt) => `${verbe(['a', 'ont', 'n\'a pas', 'n\'ont pas'])(g)} des chiffres qui font ${vt} en tout` },
+  phrase('absEgaux12', 'le 1er et le 2e nombre sont pareils sans le signe (comme 5 et −5)', 5, ([a, b]) => Math.abs(a) === Math.abs(b)),
+  phrase('opposes12', 'le 1er et le 2e nombre sont opposés (comme 5 et −5)', 5, ([a, b]) => a === -b),
+  phrase('opposes13', 'le 1er et le 3e nombre sont opposés (comme 5 et −5)', 5, ([a, , c]) => a === -c),
+  phrase('difference3', 'le 3e nombre est le 1er moins le 2e', 5, ([a, b, c]) => c === a - b),
+  phrase('sommeProduit', 'la somme des trois est égale à leur produit', 5, ([a, b, c]) => a + b + c === a * b * c),
+  { id: 'plus12', t: 'le 2e = le 1er + …', type: 'tout', niv: 5, val: val([1, 2, 3, 5, 10]), f: ([a, b], v) => b === a + v, dire: (g, vt) => `le 2e nombre est le 1er + ${vt}` },
+  { id: 'plus23', t: 'le 3e = le 2e + …', type: 'tout', niv: 5, val: val([1, 2, 3, 5, 10]), f: ([, b, c], v) => c === b + v, dire: (g, vt) => `le 3e nombre est le 2e + ${vt}` },
+  { id: 'pasMoins', t: 'on enlève toujours le même nombre…', type: 'tout', niv: 5, val: val([1, 2, 3, 5, 10]), f: ([a, b, c], v) => b === a - v && c === b - v, dire: (g, vt) => `chaque nombre est celui d'avant − ${vt}` },
+  { id: 'fois12', t: 'le 2e = le 1er × …', type: 'tout', niv: 5, val: val([2, 3, 10]), f: ([a, b], v) => b === a * v, dire: (g, vt) => `le 2e nombre est le 1er × ${vt}` },
+];
+
 const NOMBRES = {
   id: 'nombres', nom: 'Nombres', icone: '🔢', element: 'nombre',
   explication: 'trois nombres entiers (entre −999 et 999)',
@@ -102,6 +127,8 @@ const NOMBRES = {
     { id: 'somme', t: 'la somme des trois', fem: true, type: 'nombre', niv: 2, get: (E) => [E[0] + E[1] + E[2]], q: 'tous', borne: [0, 100] },
     { id: 'ecart', t: 'l\'écart entre le plus grand et le plus petit', type: 'nombre', niv: 3, get: (E) => [Math.max(...E) - Math.min(...E)], q: 'tous', borne: [0, 20] },
     TOUT,
+    // (inventaire des règles, 19/12 : niveau 5 = jamais tiré par le générateur, les machines inventées ne changent pas)
+    { id: 'produit', t: 'le produit des trois (1er × 2e × 3e)', type: 'nombre', niv: 5, get: (E) => [E[0] * E[1] * E[2]], q: 'tous' },
   ],
   props: [
     ...propsNombre({ valeurs: VALEURS_NOMBRES }),
@@ -120,6 +147,7 @@ const NOMBRES = {
     phrase('alterne', 'pair et impair alternent (pair, impair, pair ou impair, pair, impair)', 3, ([a, b, c]) => pair(a) !== pair(b) && pair(b) !== pair(c)),
     phrase('maxMilieu', 'le nombre du milieu est le plus grand des trois', 2, ([a, b, c]) => b > a && b > c),
     phrase('ecartsGrandissent', 'l\'écart grandit : du 2e au 3e, on monte plus que du 1er au 2e', 4, ([a, b, c]) => c - b > b - a),
+    ...PROPS_INVENTAIRE,
   ],
   // Les essais pour chercher un contre-exemple : d'abord des triplets « parlants » et petits, puis une grande grille, puis le hasard
   essais() {
@@ -429,6 +457,17 @@ export function lignesDe(regle) {
   const voir = (n) => { if (n.t === 'l') t.push(n.l); else (n.e || []).forEach(voir); };
   voir(regle.a);
   return t;
+}
+
+/**
+ * La taille d'une règle : le nombre de blocs posés dans la machine 🤖 (une condition = 1 bloc, un bloc en C = 1 bloc,
+ * plus ce qu'il contient). Les blocs en C vides ne comptent pas, la machine elle-même non plus.
+ */
+export function tailleRegle(regle) {
+  const a = nettoyerArbre(versArbre(regle).a);
+  if (!a) return 0;
+  const compter = (n) => (n.t === 'l' ? 1 : 1 + n.e.reduce((s, x) => s + compter(x), 0));
+  return a.t === 'et' ? a.e.reduce((s, x) => s + compter(x), 0) : compter(a);
 }
 
 /** Une règle plate (L1 lien L2 lien L3, de gauche à droite) → un arbre de blocs qui dit exactement pareil */

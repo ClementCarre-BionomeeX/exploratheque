@@ -2,6 +2,7 @@
 // Les calculs du livre « C'est quoi, un atome ? » : couches d'électrons, charge, mains libres, zoom, jeu des mains.
 // Fonctions pures (sans page web) : tests/atomes-atome-check.mjs les vérifie une à une.
 import { V } from './faits.js';
+import { STABLES, LENTS } from './noyaux.js';
 
 /** Le plus grand nombre de protons dans les applis : les couches simples (2, 8, 8, puis la 4e) marchent jusqu'au calcium */
 export const Z_MAX = 20;
@@ -165,4 +166,40 @@ export function resoudre(zs) {
     return null;
   };
   return essayer(0, []);
+}
+
+// ---------------------------------------------------------------- combien de neutrons ?
+export { STABLES, LENTS };
+/** Les nombres de neutrons des noyaux stables d'un élément (liste vide : aucun noyau stable) */
+export const neutronsStables = (z) => STABLES.filter(([p]) => p === z).map(([, n]) => n);
+/** … et des noyaux radioactifs très lents (plus de 100 millions d'années) */
+export const neutronsLents = (z) => LENTS.filter(([p]) => p === z).map(([, n]) => n);
+/** Les éléments qui ont au moins un noyau stable : ceux du défi « ton hypothèse » */
+export const ELEMENTS_STABLES = [...new Set(STABLES.map(([z]) => z))].sort((a, b) => a - b);
+/** La distance (en neutrons) au noyau stable le plus proche */
+export const ecartStable = (z, n) => Math.min(...neutronsStables(z).map((x) => Math.abs(x - n)));
+/** Avis du constructeur sur le nombre de neutrons : 'nature' (stable), 'un-peu' (1 ou 2 de trop ou de moins), 'bien' (plus loin), 'aucun' (pas de noyau stable) */
+export const UN_PEU = 2;
+export function avisNeutrons(z, n) {
+  if (!neutronsStables(z).length) return { avis: 'aucun' };
+  const e = ecartStable(z, n);
+  const proche = neutronsStables(z).reduce((a, x) => (Math.abs(x - n) < Math.abs(a - n) ? x : a));
+  return { avis: e === 0 ? 'nature' : e <= UN_PEU ? 'un-peu' : 'bien', sens: n > proche ? 'trop' : 'peu', proche };
+}
+/** Les deux règles du livre : « autant que de protons » (petits atomes) et « environ 1,5 fois » (gros atomes) */
+export const REGLE_GROS = 1.5;
+export const REGLES = {
+  egal: { nom: 'autant de neutrons que de protons', calcul: (z) => z },
+  gros: { nom: 'environ 1,5 fois plus de neutrons que de protons', calcul: (z) => Math.round(REGLE_GROS * z) },
+};
+/** Ce qu'on dit après une hypothèse : la valeur de la nature la plus proche, l'écart, et la règle qui marchait le mieux ici */
+export function jugerHypothese(z, estime) {
+  const vrais = neutronsStables(z);
+  const proche = vrais.reduce((a, x) => (Math.abs(x - estime) < Math.abs(a - estime) ? x : a));
+  const ecart = Math.abs(proche - estime);
+  const distance = (k) => Math.min(...vrais.map((x) => Math.abs(x - REGLES[k].calcul(z))));
+  const meilleure = distance('egal') <= distance('gros') ? 'egal' : 'gros';
+  // « tout près » : dans la liste, ou à moins d'un dixième du nombre de protons (au moins 1)
+  const tolerance = Math.max(1, Math.round(z / 10));
+  return { vrais, proche, ecart, meilleure, distances: { egal: distance('egal'), gros: distance('gros') }, pres: ecart <= tolerance, juste: ecart === 0 };
 }

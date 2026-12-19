@@ -2,7 +2,7 @@
 // Livre « Tous les modèles sont faux, certains sont utiles » : le pendule (droite ou racine ?), la règle et le serpent,
 // les scarabées qui doublent, la carte et la colline, et les modèles de l'atome (Dalton, Thomson, Rutherford, Bohr, le nuage).
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';
-import { appli, graphe, s, fixe, virgule, pari, figure } from '../modeles/dessins.js';
+import { appli, graphe, s, fixe, virgule, pari, figure, dessinAtome, pointNuage } from '../modeles/dessins.js';
 import { hypothese } from '../../../commun/hypothese.js';
 import { F, V, src } from '../modeles/faits.js';
 import * as C from '../modeles/calculs.js';
@@ -298,23 +298,6 @@ const MODELES_ATOME = [
   { id: 'bohr', nom: 'Bohr', an: F.bohr1913.v, titre: 'Les couches (les barreaux)', explique: 'Les couleurs de l\'hydrogène, et les couches de l\'atelier de chimie.', pas: 'L\'hélium et les gros atomes.' },
   { id: 'nuage', nom: 'Schrödinger', an: F.schrodinger.v, titre: 'Le nuage', explique: 'Beaucoup de couleurs que Bohr ne savait pas expliquer.', pas: 'C\'est dur à imaginer… c\'est notre meilleure carte aujourd\'hui.' },
 ];
-/** Petit dessin d'un modèle d'atome (SVG) */
-function dessinAtome(id, taille = 120) {
-  const S = s('svg', { class: 'atome-mini', viewBox: '-60 -60 120 120', width: taille, height: taille, role: 'img', 'aria-label': `dessin du modèle de ${id}` });
-  if (id === 'dalton') S.append(s('circle', { r: 40, class: 'boule-dalton' }), s('circle', { r: 40, cx: -10, cy: -12, class: 'reflet' }));
-  if (id === 'thomson') { S.append(s('circle', { r: 46, class: 'pate-thomson' })); [[-20, -18], [15, -25], [25, 8], [-5, 5], [-28, 18], [8, 30]].forEach(([x, y]) => S.append(s('circle', { cx: x, cy: y, r: 5, class: 'electron' }))); }
-  if (id === 'rutherford') { S.append(s('circle', { r: 46, class: 'vide-atome' }), s('circle', { r: 3, class: 'noyau' })); [[-30, -20], [25, -28], [34, 20], [-18, 32]].forEach(([x, y]) => S.append(s('circle', { cx: x, cy: y, r: 4, class: 'electron' }))); }
-  if (id === 'bohr') { for (const r of [18, 34, 50]) S.append(s('circle', { r, class: 'orbite' })); S.append(s('circle', { r: 6, class: 'noyau' })); [[18, 0], [-18, 0], [0, 34], [0, -34], [34, 0], [-24, 24]].forEach(([x, y]) => S.append(s('circle', { cx: x, cy: y, r: 4, class: 'electron' }))); }
-  if (id === 'nuage') { const a = hasardGraine(3); for (let i = 0; i < 260; i++) { const p = pointNuage(a); S.append(s('circle', { cx: p.x * 14, cy: p.y * 14, r: 1.3, class: 'point-nuage' })); } S.append(s('circle', { r: 3, class: 'noyau' })); }
-  return S;
-}
-/** Un point « où on trouve l'électron » de l'hydrogène (le plus bas barreau), vu à plat. Distances en rayons de Bohr. */
-function pointNuage(a) {
-  const r = -(Math.log(Math.max(a(), 1e-9)) + Math.log(Math.max(a(), 1e-9)) + Math.log(Math.max(a(), 1e-9))) / 2;
-  const cost = 2 * a() - 1, phi = 2 * Math.PI * a(), sint = Math.sqrt(1 - cost * cost);
-  return { x: r * sint * Math.cos(phi), y: r * sint * Math.sin(phi) };
-}
-
 function frise(app, livre, choisi = null) {
   app.vider(); app.titre('Cinq cartes de l\'atome');
   const fiche = el('div', { class: 'carte-appli fiche-modele' });

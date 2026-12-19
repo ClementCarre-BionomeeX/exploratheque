@@ -85,7 +85,7 @@ async function monter(zone, livre) {
   A.ws = creerEspace(zoneBlocs, { reserve: (A.reserve = reserve(DEFIS[0].familles)), depart: DEPART,
     surChangement: () => { if (A.chargement) return; A.garder(); A.recommencer(); }, dire: (h) => livre.dire(h, 'attention') });
 
-  A.voir = (quoi) => { A.el.classList.toggle('cache', quoi !== 'bac'); A.comparer.classList.toggle('cache', quoi !== 'comparer'); if (quoi === 'bac') setTimeout(() => B.svgResize(A.ws), 0); };
+  A.voir = (quoi) => { A.el.classList.toggle('cache', quoi !== 'bac'); A.comparer.classList.toggle('cache', quoi !== 'comparer'); if (quoi === 'bac') { B.svgResize(A.ws); setTimeout(() => B.svgResize(A.ws), 0); } }; // tout de suite : le zoom du programme chargé juste après se calcule sur la vraie largeur
   A.choisir = (id) => {
     A.pause();
     A.voir('bac');

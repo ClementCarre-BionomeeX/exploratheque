@@ -70,7 +70,7 @@ export function creerComparateur(zone, options) {
   }
 
   const api = {
-    changer(series) { o.series = series; dessiner(); },
+    changer(series) { o.series = series; lu = null; dessiner(); }, // nouvelles séries : la phrase de lecture d'avant s'efface
     choisir(v) { choisie = v; if (v !== null && v !== undefined) lu = v; dessiner(); },
     aide,
     zone(t) { test = t; dessiner(); },

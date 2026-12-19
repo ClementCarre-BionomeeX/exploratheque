@@ -179,6 +179,7 @@ export default {
           <li>Pour rater avec l'avantage, il faut que les <b>deux</b> dés ratent : on multiplie les chances de rater.</li>
           <li>Au D20 : au moins 11 passe de ${tc(D20.auMoins(11))} à ${tc(AV20.auMoins(11))} avec l'avantage, et à ${tc(DV20.auMoins(11))} avec le désavantage.</li>
         </ul></div>`,
+      entree(app) { app.regler({ de: 6, mode: 'avantage' }); },
     },
   ],
 };

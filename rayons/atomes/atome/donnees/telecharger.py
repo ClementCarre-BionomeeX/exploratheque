@@ -30,9 +30,19 @@ PAGES = [
     ('en', 'Carbon dioxide'),     # jeu des mains : CO2, boissons gazeuses
     ('en', 'Ammonia'),            # jeu des mains : NH3
     ('en', 'Atmosphere of Earth'),  # jeu des mains : N2 et O2 dans l'air
+    ('en', 'Atomic theory'),      # frise : le tube vidé d'air de Thomson, sa boule avec des grains
+    ('en', 'Rutherford scattering experiments'),  # frise : la feuille d'or, les rebonds
+    ('en', 'James Chadwick'),     # frise : le neutron, prix Nobel 1935
+    ('en', 'Valley of stability'),  # combien de neutrons : la vallée de stabilité
+    ('en', 'Neutron–proton ratio'),  # combien de neutrons : N/Z ≈ 1 pour les petits, plus pour les gros
+    ('en', 'Nuclear force'),      # la « colle » du noyau
 ]
 
-WIKITEXTE = []
+# (langue, titre, début, longueur) : un extrait du wikitexte (les tableaux, que le texte brut perd)
+WIKITEXTE = [
+    # les noyaux stables (Z, N) puis les radioactifs très lents (> 10^8 ans) : le graphique « Combien de neutrons ? »
+    ('en', 'List of nuclides', '===Theoretically stable nuclides===', 66990),
+]
 
 def get(url, essais=6):
     for k in range(essais):

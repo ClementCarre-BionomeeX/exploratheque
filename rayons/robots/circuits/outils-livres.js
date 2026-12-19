@@ -5,12 +5,15 @@ import { appli as appliSci, pari, s } from '../../science/modeles/dessins.js';
 
 export { pari, s };
 
-/** Une appli vide (titre + corps) qu'on remplit à chaque page ; vider() arrête aussi le bac à sable en cours. */
+/** Une appli vide (titre + corps) qu'on remplit à chaque page ; vider() arrête aussi le bac à sable en cours
+ *  et les gestes à retardement lancés par plusTard (un « Montre-moi » en plusieurs temps ne déborde pas sur la page suivante). */
 export function appli(zone) {
   const a = appliSci(zone);
   a.corps.classList.add('corps-elec');
   const viderSci = a.vider.bind(a);
-  a.vider = function vider() { if (this.bac) { this.bac.detruire(); this.bac = null; } viderSci(); };
+  const attentes = new Set();
+  a.plusTard = (f, ms) => { const t = setTimeout(() => { attentes.delete(t); f(); }, ms); attentes.add(t); };
+  a.vider = function vider() { for (const t of attentes) clearTimeout(t); attentes.clear(); if (this.bac) { this.bac.detruire(); this.bac = null; } viderSci(); };
   return a;
 }
 

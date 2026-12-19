@@ -64,6 +64,8 @@ export function creerOrdinateur(schema, boites, { rapide = true } = {}) {
     },
     charger(octets, plan = null) {
       if (souris) { poserPlan(souris, plan || souris.plan); sim.aFaire = null; }
+      // la RAM vidée AVANT le R : le battement d'horloge du R ne relit pas le programme d'avant (RI comme neuf)
+      if (roles.ram) sim.remplirMemoire(roles.ram, new Array(16).fill(0));
       sim.reglerNoms({ R: 1, H: 0 }); calmer();
       sim.horloge(1); calmer(); sim.horloge(0); calmer();
       sim.reglerNoms({ R: 0 }); calmer();
