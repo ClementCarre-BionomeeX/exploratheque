@@ -776,3 +776,70 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .cp-section details { background: #fbf6ea; border: 2px solid var(--trait); border-radius: 12px; padding: 4px 10px; margin-bottom: 10px; }
 .cp-section summary { font-family: var(--police-titre); font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .projets-fenetre .bd-choix { min-height: 44px; }
+
+/* ===== Livre « Raconter en images » (planche 🎨, rayons/creer/images/) — préfixe ri- ===== */
+.ri { display: flex; flex-direction: column; gap: 10px; max-width: 980px; margin: 0 auto; }
+.ri-scene { display: flex; flex-direction: column; gap: 8px; }
+.ri-scene svg.planche-bd { width: 100%; height: auto; box-shadow: var(--ombre); border-radius: 4px; background: #fff; }
+.ri-bande svg.planche-bd { max-height: 42vh; }
+.ri-case-seule svg.planche-bd { max-height: 46vh; max-width: 640px; display: block; margin: 0 auto; }
+.ri-planche svg.planche-bd { max-height: 62vh; width: auto; max-width: 100%; display: block; margin: 0 auto; }
+.ri-outils { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; padding-bottom: 6px; border-bottom: 2px dashed var(--trait); }
+.ri-outils:empty { display: none; }
+.ri-outils > button, .ri-outils .hs-choix button { min-height: 48px; }
+.ri-consigne { font-size: 1.12rem; font-weight: 700; margin: 0; text-align: center; }
+.ri-consigne:empty { display: none; }
+.ri-choix { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.ri-choix > button, .ri-reponses button { min-height: 52px; font-size: 1.02rem; }
+.ri-reponses { justify-content: center; }
+.ri-reponses button.bon, .ri-phrase.bon { background: var(--bon-doux); border-color: var(--bon); }
+.ri-reponses button.faux, .ri-phrase.faux { background: var(--erreur-doux); border-color: var(--erreur); }
+.ri-vide { text-align: center; color: var(--encre-douce); margin: 1em 0; }
+.ri-phrase-grande { font-size: 1.2rem; font-weight: 700; text-align: center; margin: 0; }
+.ri-compte { font-weight: 700; color: var(--encre-douce); }
+.ri-case-jeu { cursor: pointer; }
+.ri-case-jeu:hover { fill: rgba(47,109,181,.12); }
+.ri-deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.ri-carte-texte { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 8px 12px; }
+.ri-histoire { margin: .3em 0 0; padding-left: 1.4em; line-height: 1.45; }
+.ri-histoire li { margin-bottom: .25em; }
+.ri-histoire li.relie { background: #fde3e7; border-radius: 6px; }
+.ri-histoire li.relie::after { content: " → case " attr(data-n); font-weight: 800; color: #e8536a; }
+.ri-phrases { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+.ri-phrase { text-align: left; min-height: 56px; font-size: .95rem; line-height: 1.25; background: #fff; }
+.ri-phrase.choisie { outline: 4px solid var(--accent); outline-offset: -2px; background: var(--accent-doux); }
+.ri-etape { display: inline-block; font-size: .8em; font-weight: 700; color: #fff; background: var(--c, #888); border-radius: 999px; padding: 0 .6em; }
+.ri-pastilles { display: flex; flex-wrap: wrap; gap: 4px; }
+.ri-pastilles button { min-width: 64px; min-height: 48px; }
+.ri-pastilles button.fait { border-color: var(--bon); }
+.ri-plans button { font-size: 1.05rem; padding-left: .8em; padding-right: .8em; }
+.ri-nav { display: flex; gap: 8px; width: 100%; justify-content: center; }
+.ri-nav button { min-height: 48px; }
+.ri-legendes { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-weight: 700; color: var(--encre-douce); max-width: 760px; margin: 0 auto; width: 100%; }
+.ri-grandes { justify-content: center; }
+.ri-grandes button { text-align: left; }
+.ri-editeur { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 12px; align-items: start; }
+.ri-colonne-apercu { position: sticky; top: 0; display: flex; flex-direction: column; gap: 6px; }
+.ri-titre { display: flex; gap: 6px; align-items: center; font-weight: 700; }
+.ri-titre input { flex: 1; min-height: 44px; font-size: 1rem; min-width: 0; }
+.ri-apercu svg.planche-bd { max-height: 70vh; }
+.ri-cartes { display: flex; flex-direction: column; gap: 8px; }
+.ri-carte { background: #fff; border: 2px solid var(--trait); border-radius: 12px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
+.ri-carte.grande { border-color: #d07a00; box-shadow: 0 0 0 3px #f7d9a8; }
+.ri-carte-haut { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ri-carte-haut button { min-width: 48px; min-height: 48px; padding: 0 .4em; }
+.ri-espace { flex: 1; }
+.ri-carte textarea { width: 100%; box-sizing: border-box; font: inherit; min-height: 48px; }
+.ri-petits button { min-height: 44px; padding: .1em .5em; font-size: .95rem; }
+.ri-decor { display: flex; gap: 6px; align-items: center; font-weight: 700; }
+.ri-carte select { min-height: 44px; font-size: 1rem; }
+.ri-textes { display: flex; flex-direction: column; gap: 4px; }
+.ri-ligne-texte { display: flex; gap: 4px; align-items: center; }
+.ri-ligne-texte input { flex: 1; min-width: 0; min-height: 44px; font-size: 1rem; }
+.ri-ligne-texte button, .ri-textes > button { min-height: 44px; min-width: 48px; }
+@media (orientation: portrait) and (max-width: 1100px) {
+  .ri-deux, .ri-editeur { grid-template-columns: 1fr; }
+  .ri-colonne-apercu { position: static; }
+  .ri-planche svg.planche-bd { max-height: 46vh; }
+}
+/* ===== fin du livre « Raconter en images » ===== */
