@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
+/* La boîte magique : écran 7 pouces en paysage (1280 × 720), lu de loin, sans souris. Tout est en vh pour suivre l'écran. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #1b1036; color: #f3eefc; font-family: 'Nunito', system-ui, sans-serif; cursor: none; overflow: hidden; }
+#boite { height: 100vh; display: grid; grid-template-rows: 7vh 1fr 11vh; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 0 2vw; background: #2a1854; font-size: 3.6vh; font-weight: 700; }
+main { display: grid; grid-template-columns: 58fr 42fr; gap: 2vw; padding: 2vh 2vw; min-height: 0; }
+.gauche, .droite { min-height: 0; overflow: hidden; }
+main.seule { grid-template-columns: 1fr; padding-left: 12vw; padding-right: 12vw; }
+main.seule .droite { display: none; }
+.droite { background: #241546; border-radius: 1.5vh; padding: 1.5vh 1.5vw; font-size: 2.7vh; }
+h1 { font-size: 4.6vh; margin: 0 0 2vh; }
+h2 { font-size: 3.4vh; margin: 0 0 1vh; }
+h2 small, .compteurs, .aide { color: #b9a9df; font-weight: 400; }
+.aide { font-size: 2.5vh; }
+.grand { font-size: 3.4vh; }
+.exemple { font-size: 7vh; font-weight: 800; text-align: center; margin: 3vh 0; }
+.menu { list-style: none; padding: 0; margin: 0; font-size: 3.4vh; }
+.menu li { padding: 1vh 1.2vw; border-radius: 1vh; margin-bottom: 0.6vh; border: 0.3vh solid transparent; }
+.menu li small { display: block; font-size: 2.4vh; color: #b9a9df; }
+.menu li.choisi { background: #4a2d8f; border-color: #f5c518; }
+.cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5vw; margin: 1vh 0 3vh; }
+.case { background: #f3eefc; color: #1b1036; border-radius: 2vh; text-align: center; padding: 1.5vh 0 1vh; border: 0.6vh solid transparent; }
+.case.active { border-color: #f5c518; }
+.cases.bloquees .case { opacity: 0.45; }
+.valeur { font-size: 16vh; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.molette { font-size: 2.2vh; color: #6b5a99; }
+.verdict { font-size: 4.2vh; font-weight: 700; margin: 1vh 0; }
+.verdict.attente { font-size: 3vh; font-weight: 400; color: #d6cbf2; }
+.oui { color: #3ddc84; } .non { color: #ff6b6b; }
+.surprise { color: #f5c518; }
+.retour { font-size: 2.9vh; background: #3a2370; padding: 1vh 1vw; border-radius: 1vh; }
+.retour.bon, .bon { color: #3ddc84; }
+.message { font-size: 2.8vh; color: #f5c518; }
+.idee-testee { font-size: 3vh; margin: 0 0 1vh; }
+.solution { font-size: 5vh; font-weight: 800; color: #f5c518; }
+.liste { margin: 0; padding-left: 2.2em; }
+.liste li { margin-bottom: 0.7vh; }
+.liste li small { display: block; font-size: 2.1vh; color: #b9a9df; }
+.tiret { color: #8a78bf; }
+.piece { vertical-align: middle; }
+.valeur .piece { width: 16vh !important; height: 16vh !important; }
+.jugement { margin-top: 1.5vh; border-top: 0.2vh solid #4a2d8f; padding-top: 1vh; font-size: 2.5vh; }
+.jugement p { margin: 0.6vh 0; }
+.legende { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.8vw; padding: 1vh 1vw; background: #2a1854; }
+.bouton { display: flex; align-items: center; gap: 0.6vw; font-size: 2.3vh; line-height: 1.1; }
+.bouton.eteint { opacity: 0.3; }
+.pastille { flex: none; width: 5vh; height: 5vh; border-radius: 50%; border: 0.4vh solid #0006; }
+.vert .pastille { background: #2fbf5b; } .rouge .pastille { background: #e5484d; } .jaune .pastille { background: #f5c518; }
+.bleu .pastille { background: #3e8cf0; } .blanc .pastille { background: #f4f4f4; } .noir .pastille { background: #111; border-color: #888; }

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La boîte magique</title>
+  <link rel="stylesheet" href="boite.css">
+</head>
+<body>
+  <div id="boite"></div>
+  <script type="module">
+    import { demarrer } from './boite.js';
+    demarrer(document.getElementById('boite'));
+  </script>
+</body>
+</html>
