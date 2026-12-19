@@ -53,11 +53,20 @@ export function dessinTransistors(montage, A = 0, B = 0) {
   const haut = 40, bas = 300, xs = 250; // rails + et −, colonne du point S
   const jaunes = (k) => (k ? ' passe' : '');
   const viaLed = r.courant === 'led', viaT = r.courant === 'transistors';
-  let s = `<line x1="40" y1="${haut}" x2="360" y2="${haut}" class="rail plus${jaunes(r.courant !== 'aucun')}"/><text x="24" y="${haut + 6}" class="signe">+</text>
-<line x1="40" y1="${bas}" x2="360" y2="${bas}" class="rail moins${jaunes(r.courant !== 'aucun')}"/><text x="24" y="${bas + 6}" class="signe">−</text>
-<text x="344" y="${(haut + bas) / 2}" class="pile-texte" text-anchor="end"> </text>`;
-  // la pile, à droite, verticale
-  s += `<line x1="360" y1="${haut}" x2="360" y2="155" class="patte"/><line x1="360" y1="185" x2="360" y2="${bas}" class="patte"/>
+  // Le courant principal ne parcourt les rails qu'entre la pile (à droite) et les branches qu'il traverse vraiment :
+  // à gauche de ces branches, les rails ne servent qu'au petit courant de commande (en pointillés).
+  const passe = r.courant !== 'aucun';
+  const xHaut = xs; // en haut, le courant descend toujours par la colonne de S (LED à la file, ou résistance)
+  const xBas = !passe ? 360
+    : montage === 'oui' ? xs
+    : viaLed ? 315
+    : (montage === 'nonou' && r.conduit[0]) ? xs - 70 : xs;
+  const rail = (y, cl, x0) => `<line x1="40" y1="${y}" x2="360" y2="${y}" class="rail ${cl}"/>`
+    + (passe ? `<line x1="${x0}" y1="${y}" x2="360" y2="${y}" class="rail ${cl} passe"/>` : '');
+  let s = `${rail(haut, 'plus', xHaut)}<text x="24" y="${haut + 6}" class="signe">+</text>
+${rail(bas, 'moins', xBas)}<text x="24" y="${bas + 6}" class="signe">−</text>`;
+  // la pile, à droite, verticale : le courant la traverse aussi
+  s += `<line x1="360" y1="${haut}" x2="360" y2="155" class="patte${jaunes(passe)}"/><line x1="360" y1="185" x2="360" y2="${bas}" class="patte${jaunes(passe)}"/>
 <line x1="344" y1="160" x2="376" y2="160" class="patte"/><line x1="352" y1="180" x2="368" y2="180" stroke="currentColor" stroke-width="5"/>
 <text x="380" y="174" class="nom-transistor">pile</text>`;
   const cmd = (nom, y) => {
