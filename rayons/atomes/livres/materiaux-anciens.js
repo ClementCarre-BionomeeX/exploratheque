@@ -8,6 +8,7 @@ import { chargerElements, adresseFiche, ADRESSE_TABLEAU } from '../atomes.js';
 import { F, src, METHODES, methodeDe } from '../anciens/faits.js';
 import { METAUX, ECHELLE, OUTILS, LAVOISIER, EVENEMENTS, CACHES, ARTISAN, MILLIARDS_PAR_GRAMME } from '../anciens/donnees-livre.js';
 import CREDITS from '../anciens/images/credits.js';
+import { hypothese, noterHypothese } from '../../../commun/hypothese.js';
 
 const ELEMENTS = await chargerElements();
 const E = (z) => ELEMENTS[z - 1];
@@ -179,31 +180,27 @@ function verreCouleurs(app) {
 // ====================================================================
 function artisan(app, livre) {
   app.vider(); app.titre('Que pouvait fabriquer un artisan romain ?');
-  const reponses = livre.lire('artisan', {});
   const score = el('div', { class: 'an-score' });
+  const bilans = {};
   const majScore = () => {
-    const n = Object.keys(reponses).length, bons = ARTISAN.filter((o, i) => reponses[i] === o.ok).length;
-    score.textContent = `${bons} bonne${bons > 1 ? 's' : ''} réponse${bons > 1 ? 's' : ''} sur ${n} (${ARTISAN.length} objets)`;
+    const n = Object.keys(bilans).length, bons = Object.values(bilans).filter(Boolean).length;
+    score.textContent = `${n} hypothèse${n > 1 ? 's' : ''} sur ${ARTISAN.length} objets · ${bons} confirmée${bons > 1 ? 's' : ''}`;
     if (n === ARTISAN.length) { livre.signaler('artisan', bons); if (bons === ARTISAN.length) livre.reussir('artisan'); }
   };
+  // Une seule réponse par objet (règle « hypothèse d'abord ») : toucher Oui ou Non verrouille, puis on explique
   const lignes = ARTISAN.map((o, i) => {
-    const pourquoi = el('div', { class: 'an-pourquoi' });
-    const ligne = el('div', { class: 'an-objet' }, el('span', { class: 'an-icone' }, o.icone), el('b', {}, o.nom),
-      el('div', { class: 'an-oui-non' },
-        el('button', { class: 'petit', 'data-rep': 'oui', onclick: () => repondre(true) }, '✔ Oui'),
-        el('button', { class: 'petit', 'data-rep': 'non', onclick: () => repondre(false) }, '✘ Non')), pourquoi);
-    function repondre(oui) {
-      reponses[i] = oui; livre.garder('artisan', reponses);
-      const bon = oui === o.ok;
-      ligne.classList.toggle('an-bon', bon); ligne.classList.toggle('an-faux', !bon);
-      pourquoi.innerHTML = `${bon ? '👍' : '🤔'} ${o.ok ? 'Oui !' : 'Non !'} ${o.pourquoi} ${src(o.fait)}`;
-      majScore();
-    }
-    if (i in reponses) setTimeout(() => repondre(reponses[i]));
-    return ligne;
+    const h = hypothese({
+      livre, id: `artisan-${i}`, compact: true, question: '',
+      choix: [{ v: 'oui', t: '✔ Oui' }, { v: 'non', t: '✘ Non' }],
+      reponse: o.ok ? 'oui' : 'non',
+      comparer: (pari, vrai) => `${pari === vrai ? '👍 Ton hypothèse tient.' : '🤔 Surprise !'} ${o.ok ? 'Oui :' : 'Non :'} ${o.pourquoi} ${src(o.fait)}`,
+      expliquer: () => `${o.pourquoi} ${src(o.fait)}`,
+      apres: (b) => { bilans[i] = b.proche; majScore(); },
+    });
+    return { h, ligne: el('div', { class: 'an-objet', 'data-objet': i }, el('span', { class: 'an-icone' }, o.icone), el('b', {}, o.nom), h.el) };
   });
-  app.toutRepondre = () => ARTISAN.forEach((o, i) => lignes[i].querySelector(`[data-rep=${o.ok ? 'oui' : 'non'}]`).click());
-  app.corps.append(score, el('div', { class: 'an-objets' }, lignes));
+  app.toutRepondre = () => lignes.forEach(({ h }) => h.montrer());
+  app.corps.append(score, el('div', { class: 'an-objets' }, lignes.map((l) => l.ligne)));
   majScore();
 }
 
@@ -252,24 +249,60 @@ function couper(app, livre) {
 function planetes(app, livre) {
   app.vider(); app.titre('Relie chaque métal à sa planète');
   const ordrePlanetes = [3, 0, 5, 1, 6, 2, 4].map((i) => METAUX[i]);
-  let choisi = null; const trouves = new Set(livre.lire('planetes', []));
-  const info = el('p', { class: 'q-sci' }, 'Touche un métal, puis sa planète. Indice : l\'or brille comme le Soleil.');
-  const gauche = METAUX.map((m) => el('button', { class: 'an-relie', 'data-metal': m.z, onclick: () => { choisi = m; maj(); } }, m.nom));
-  const droite = ordrePlanetes.map((m) => el('button', { class: 'an-relie', 'data-planete': m.z, onclick: () => essayer(m) }, `${m.symbole} ${m.planete}`));
-  function essayer(p) {
+  // D'abord les sept paires proposées (on peut changer d'avis), puis on vérifie tout d'un coup : pas d'essai-erreur
+  let choisi = null; let verifie = false;
+  const paires = new Map(); // métal z → planète z
+  const info = el('p', { class: 'q-sci' }, 'Touche un métal, puis la planète que tu lui donnes. Quand les sept paires sont faites, vérifie-les.');
+  const indices = el('ul', { class: 'an-indices' },
+    el('li', {}, '☉ L\'or brille jaune, comme le Soleil.'),
+    el('li', {}, '☽ L\'argent est blanc et pâle, comme la Lune.'),
+    el('li', {}, '♂ Mars est la planète rouge : rouge comme la rouille.'),
+    el('li', {}, '☿ La planète la plus rapide va avec le métal qui coule et file entre les doigts.'),
+    el('li', {}, '♄ Saturne, la plus lente et la plus lointaine, va avec le métal le plus lourd et le plus terne.'),
+    el('li', {}, '♀ Le cuivre venait de l\'île de Chypre, l\'île de la déesse Vénus.'));
+  const gauche = METAUX.map((m) => el('button', { class: 'an-relie', 'data-metal': m.z, onclick: () => { if (verifie) return; choisi = m; maj(); } }, m.nom));
+  const droite = ordrePlanetes.map((m) => el('button', { class: 'an-relie', 'data-planete': m.z, onclick: () => associer(m) }, `${m.symbole} ${m.planete}`));
+  const btnVerifier = el('button', { class: 'principal', onclick: () => verifier() }, '🔒 Je vérifie mes 7 paires');
+  const resultat = el('div', { class: 'an-objets' });
+  function associer(p) {
+    if (verifie) return;
     if (!choisi) { info.textContent = 'Choisis d\'abord un métal à gauche.'; return; }
-    if (p.z === choisi.z) { trouves.add(p.z); livre.garder('planetes', [...trouves]); info.innerHTML = `Oui : <b>${choisi.nom}</b> = ${p.planete} ${p.symbole}.`; }
-    else info.innerHTML = `Pas ${p.planete} pour ${choisi.nom}… essaie encore !`;
-    choisi = null; maj();
-    if (trouves.size === METAUX.length) { info.innerHTML = 'Bravo, les sept sont reliés ! Le mercure porte encore aujourd\'hui le nom de sa planète.'; livre.reussir('planetes'); livre.signaler('planetes'); }
+    for (const [mz, pz] of paires) if (pz === p.z) paires.delete(mz); // une planète ne va qu'avec un métal
+    paires.set(choisi.z, p.z); choisi = null; maj();
+  }
+  function verifier(montrer = false) {
+    verifie = true;
+    const bons = METAUX.filter((m) => paires.get(m.z) === m.z);
+    resultat.replaceChildren(...METAUX.map((m) => {
+      const pz = paires.get(m.z); const p = METAUX.find((x) => x.z === pz);
+      const ok = pz === m.z;
+      return el('div', { class: `an-objet ${montrer ? '' : ok ? 'an-bon' : 'an-faux'}` }, el('b', {}, m.nom),
+        el('span', {}, montrer ? `${m.symbole} ${m.planete}` : `${ok ? '✔️' : '💡'} ${p ? `${p.symbole} ${p.planete}` : '—'}${ok ? '' : ` → ${m.symbole} ${m.planete}`}`));
+    }));
+    if (!montrer) {
+      info.innerHTML = `${bons.length} paire${bons.length > 1 ? 's' : ''} sur 7 comme les alchimistes. ${bons.length === 7 ? 'Tu as bien lu les indices !' : 'Relis les indices pour celles qui t\'ont surpris : chaque paire a sa raison (couleur, vitesse, île de Vénus…).'} Le mercure porte encore aujourd'hui le nom de sa planète.`;
+      noterHypothese(livre, { id: 'planetes', question: 'Relier les sept métaux à leurs planètes', pari: `${bons.length} paires sur 7 justes`, reponse: '7 paires', proche: bons.length === 7 });
+      livre.garder('planetes', [...paires]);
+      if (bons.length === 7) livre.reussir('planetes');
+      livre.signaler('planetes');
+    }
+    maj();
   }
   function maj() {
-    for (const b of gauche) { b.classList.toggle('actif', choisi && +b.dataset.metal === choisi.z); b.classList.toggle('an-trouve', trouves.has(+b.dataset.metal)); }
-    for (const b of droite) b.classList.toggle('an-trouve', trouves.has(+b.dataset.planete));
+    for (const b of gauche) {
+      const z = +b.dataset.metal; const pz = paires.get(z);
+      b.classList.toggle('actif', !!(choisi && z === choisi.z));
+      b.classList.toggle('an-trouve', verifie && pz === z);
+      b.textContent = pz ? `${METAUX.find((m) => m.z === z).nom} → ${METAUX.find((m) => m.z === pz).symbole}` : METAUX.find((m) => m.z === z).nom;
+      b.disabled = verifie;
+    }
+    for (const b of droite) { b.classList.toggle('an-pris', [...paires.values()].includes(+b.dataset.planete)); b.disabled = verifie; }
+    btnVerifier.disabled = verifie || paires.size < METAUX.length;
   }
-  app.toutRelier = () => { for (const m of METAUX) { choisi = m; essayer(m); } };
-  app.corps.append(info, el('div', { class: 'an-relier' }, el('div', {}, gauche), el('div', {}, droite)),
-    el('button', { class: 'petit', onclick: () => { trouves.clear(); livre.garder('planetes', []); maj(); } }, 'Recommencer'));
+  app.toutRelier = () => { if (verifie) return; paires.clear(); for (const m of METAUX) paires.set(m.z, m.z); verifier(true); info.textContent = 'Voici les sept paires des alchimistes.'; };
+  app.corps.append(el('details', { class: 'an-lire', open: true }, el('summary', {}, '📚 Ce qu\'on sait (les indices)'), indices), info,
+    el('div', { class: 'an-relier' }, el('div', {}, gauche), el('div', {}, droite)),
+    el('div', { class: 'rangee' }, btnVerifier, el('button', { class: 'petit', onclick: () => planetes(app, livre) }, 'Recommencer')), resultat);
   maj();
 }
 
@@ -283,31 +316,30 @@ const VERDICTS = {
 };
 function lavoisier(app, livre) {
   app.vider(); app.titre('Lavoisier avait-il raison ?');
-  const rep = livre.lire('lavoisier', {});
   const score = el('div', { class: 'an-score' });
+  const bilans = {};
   const majScore = () => {
-    const bons = LAVOISIER.filter((c, i) => rep[i] === c.verdict).length;
-    score.textContent = `${bons} sur ${LAVOISIER.length}`;
+    const bons = Object.values(bilans).filter(Boolean).length;
+    score.textContent = `${Object.keys(bilans).length} hypothèse${Object.keys(bilans).length > 1 ? 's' : ''} sur ${LAVOISIER.length} · ${bons} confirmée${bons > 1 ? 's' : ''}`;
     if (bons === LAVOISIER.length) { livre.reussir('lavoisier'); livre.signaler('lavoisier'); }
   };
+  const explication = (c) => (c.verdict === 'element' ? `C'est bien un élément : ${fiche(c.z, E(c.z).nom)}.`
+    : c.verdict === 'casse' ? `En ${c.annee}, on en a sorti un métal, le ${fiche(c.z, E(c.z).nom)} (${c.qui}).`
+      : 'La lumière et la chaleur ne sont pas des matières : on ne peut pas les peser.');
+  const hs = [];
   const lignes = LAVOISIER.map((c, i) => {
-    const pourquoi = el('div', { class: 'an-pourquoi' });
-    const ligne = el('div', { class: 'an-objet' }, el('b', {}, c.nom.charAt(0).toUpperCase() + c.nom.slice(1)),
-      el('div', { class: 'an-oui-non' }, Object.entries(VERDICTS).map(([v, d]) => el('button', { class: 'petit', 'data-v': v, onclick: () => choisir(v) }, `${d.icone} ${d.nom}`))), pourquoi);
-    function choisir(v) {
-      rep[i] = v; livre.garder('lavoisier', rep);
-      const bon = v === c.verdict;
-      ligne.classList.toggle('an-bon', bon); ligne.classList.toggle('an-faux', !bon);
-      const exp = c.verdict === 'element' ? `C'est bien un élément : ${fiche(c.z, E(c.z).nom)}.`
-        : c.verdict === 'casse' ? `En ${c.annee}, on en a sorti un métal, le ${fiche(c.z, E(c.z).nom)} (${c.qui}).`
-          : 'La lumière et la chaleur ne sont pas des matières : on ne peut pas les peser.';
-      pourquoi.innerHTML = `${bon ? '👍' : '🤔'} ${exp}`;
-      majScore();
-    }
-    if (i in rep) setTimeout(() => choisir(rep[i]));
-    return ligne;
+    const h = hypothese({
+      livre, id: `lavoisier-${i}`, compact: true, question: '',
+      choix: Object.entries(VERDICTS).map(([v, d]) => ({ v, t: `${d.icone} ${d.nom}` })),
+      reponse: c.verdict,
+      comparer: (pari, vrai) => `${pari === vrai ? '👍 Ton hypothèse tient.' : '🤔 Surprise !'} ${explication(c)}`,
+      expliquer: () => explication(c),
+      apres: (b) => { bilans[i] = b.proche; majScore(); },
+    });
+    hs.push(h);
+    return el('div', { class: 'an-objet', 'data-substance': i }, el('b', {}, c.nom.charAt(0).toUpperCase() + c.nom.slice(1)), h.el);
   });
-  app.toutRepondre = () => LAVOISIER.forEach((c, i) => lignes[i].querySelector(`[data-v=${c.verdict}]`).click());
+  app.toutRepondre = () => hs.forEach((h) => h.montrer());
   app.corps.append(score, el('div', { class: 'an-objets' }, lignes), figure('tableau-lavoisier', 'Le « Tableau des substances simples » de Lavoisier, dans son livre de 1789.'));
   majScore();
 }
@@ -446,22 +478,40 @@ function aluminium(app, livre) {
 function quandAtOnSu(app, livre) {
   app.vider(); app.titre('Quand a-t-on su ? Range du plus ancien au plus récent');
   const melange = [4, 1, 6, 0, 3, 5, 2].map((i) => EVENEMENTS[i]);
-  let rang = 0;
-  const info = el('p', { class: 'q-sci' }, 'Touche d\'abord ce qui s\'est passé en premier.');
+  // L'enfant range tout, puis vérifie une seule fois : on compare son ordre au vrai, sans « essaie encore »
+  const ordre = []; let verifie = false;
+  const info = el('p', { class: 'q-sci' }, 'Touche les moments dans l\'ordre, du plus ancien au plus récent. Touche un moment déjà rangé pour le retirer.');
   const rangee = el('ol', { class: 'an-ordre' });
-  const cartes = melange.map((e) => el('button', { class: 'an-evt', onclick: () => essayer(e) }, `${e.icone} ${e.texte}`));
-  function essayer(e) {
-    if (e === EVENEMENTS[rang]) {
-      cartes[melange.indexOf(e)].disabled = true; cartes[melange.indexOf(e)].classList.add('an-trouve');
-      rangee.append(el('li', { html: `<b>${an(e.an)}</b> · ${e.icone} ${e.texte} ${src(e.fait)}` }));
-      rang++;
-      info.textContent = rang === EVENEMENTS.length ? 'Bravo, tout est dans l\'ordre !' : 'Oui ! Et ensuite ?';
-      if (rang === EVENEMENTS.length) { livre.reussir('quand'); livre.signaler('quand'); }
-    } else info.textContent = 'Pas encore celui-là : il y a quelque chose de plus ancien.';
+  const btn = el('button', { class: 'principal', onclick: () => verifier() }, '🔒 Je vérifie mon ordre');
+  const cartes = melange.map((e) => el('button', { class: 'an-evt', onclick: () => basculer(e) }, `${e.icone} ${e.texte}`));
+  function basculer(e) {
+    if (verifie) return;
+    const k = ordre.indexOf(e);
+    if (k >= 0) ordre.splice(k, 1); else ordre.push(e);
+    maj();
   }
-  app.ranger = () => { for (const e of EVENEMENTS.slice(rang)) essayer(e); };
+  function maj() {
+    cartes.forEach((c, i) => { const k = ordre.indexOf(melange[i]); c.classList.toggle('an-trouve', k >= 0); c.dataset.rang = k >= 0 ? k + 1 : ''; c.disabled = verifie; });
+    if (!verifie) rangee.replaceChildren(...ordre.map((e) => el('li', {}, `${e.icone} ${e.texte}`)));
+    btn.disabled = verifie || ordre.length < EVENEMENTS.length;
+  }
+  function verifier(montrer = false) {
+    verifie = true;
+    const bien = ordre.filter((e, k) => e === EVENEMENTS[k]).length;
+    rangee.replaceChildren(...EVENEMENTS.map((e, k) => el('li', { class: montrer ? '' : ordre[k] === e ? 'an-bon' : 'an-faux', html: `<b>${an(e.an)}</b> · ${e.icone} ${e.texte} ${src(e.fait)}${!montrer && ordre[k] !== e ? ` <small>(tu avais mis ici : ${ordre[k].icone} ${ordre[k].texte})</small>` : ''}` })));
+    if (!montrer) {
+      const avant = ordre.findIndex((e) => e.an > 0) < ordre.findLastIndex((e) => e.an < 0);
+      info.innerHTML = `${bien} moment${bien > 1 ? 's' : ''} sur ${EVENEMENTS.length} à la bonne place. ${bien === EVENEMENTS.length ? 'Tout est dans l\'ordre !' : avant ? 'Indice pour la suite : tout ce qui est « av. J.-C. » vient avant l\'an 1, et 3 500 av. J.-C. est le plus ancien.' : 'Regarde les dates : elles disent pourquoi chaque moment est à sa place.'}`;
+      noterHypothese(livre, { id: 'quand', question: 'Ranger sept moments du plus ancien au plus récent', pari: `${bien} sur ${EVENEMENTS.length} à la bonne place`, reponse: `${EVENEMENTS.length} sur ${EVENEMENTS.length}`, proche: bien === EVENEMENTS.length });
+      if (bien === EVENEMENTS.length) livre.reussir('quand');
+      livre.signaler('quand');
+    } else info.textContent = 'Voici le bon ordre.';
+    maj();
+  }
+  app.ranger = () => { if (verifie) return; ordre.splice(0, ordre.length, ...EVENEMENTS); verifier(true); };
   app.corps.append(info, el('div', { class: 'an-evts' }, cartes), rangee,
-    el('button', { class: 'petit', onclick: () => quandAtOnSu(app, livre) }, 'Recommencer'));
+    el('div', { class: 'rangee' }, btn, el('button', { class: 'petit', onclick: () => quandAtOnSu(app, livre) }, 'Recommencer')));
+  maj();
 }
 
 // ====================================================================
@@ -469,23 +519,27 @@ function quandAtOnSu(app, livre) {
 // ====================================================================
 function caches(app, livre) {
   app.vider(); app.titre('Quel élément se cache dedans ?');
-  const trouves = new Set(livre.lire('caches', []));
   const score = el('div', { class: 'an-score' });
-  const majScore = () => { score.textContent = `${trouves.size} sur ${CACHES.length}`; if (trouves.size === CACHES.length) { livre.reussir('caches'); livre.signaler('caches'); } };
+  const bilans = {};
+  const majScore = () => {
+    const bons = Object.values(bilans).filter(Boolean).length;
+    score.textContent = `${Object.keys(bilans).length} hypothèse${Object.keys(bilans).length > 1 ? 's' : ''} sur ${CACHES.length} · ${bons} confirmée${bons > 1 ? 's' : ''}`;
+    if (bons === CACHES.length) { livre.reussir('caches'); livre.signaler('caches'); }
+  };
+  const hs = [];
   const lignes = CACHES.map((c, i) => {
-    const rep = el('div', { class: 'an-pourquoi' });
-    const ligne = el('div', { class: 'an-objet' }, el('span', { class: 'an-icone' }, c.icone), el('b', {}, c.nom),
-      el('div', { class: 'an-oui-non' }, c.choix.map((z) => el('button', { class: 'petit', 'data-z': z, onclick: () => choisir(z) }, `${E(z).symbole} ${E(z).nom}`))), rep);
-    function choisir(z) {
-      const bon = z === c.z;
-      ligne.classList.toggle('an-bon', bon); ligne.classList.toggle('an-faux', !bon);
-      rep.innerHTML = bon ? `👍 Oui ! Va voir la fiche : ${fiche(c.z)} ${src(c.fait)}` : `🤔 Pas ${E(z).nom}… essaie encore.`;
-      if (bon) { trouves.add(i); livre.garder('caches', [...trouves]); majScore(); }
-    }
-    if (trouves.has(i)) setTimeout(() => choisir(c.z));
-    return ligne;
+    const h = hypothese({
+      livre, id: `cache-${i}`, compact: true, question: '',
+      choix: c.choix.map((z) => ({ v: z, t: `${E(z).symbole} ${E(z).nom}` })),
+      reponse: c.z,
+      comparer: (pari, vrai) => (pari === vrai ? `👍 Ton hypothèse tient : c'est bien le ${fiche(c.z)}. ${src(c.fait)}` : `🤔 Ce n'est pas ${E(pari).nom} : c'est le ${fiche(c.z)}. ${src(c.fait)}`),
+      expliquer: () => `C'est le ${fiche(c.z)}. ${src(c.fait)}`,
+      apres: (b) => { bilans[i] = b.proche; majScore(); },
+    });
+    hs.push(h);
+    return el('div', { class: 'an-objet', 'data-cache': i }, el('span', { class: 'an-icone' }, c.icone), el('b', {}, c.nom), h.el);
   });
-  app.toutTrouver = () => CACHES.forEach((c, i) => lignes[i].querySelector(`[data-z="${c.z}"]`).click());
+  app.toutTrouver = () => hs.forEach((h) => h.montrer());
   app.corps.append(score, el('div', { class: 'an-objets' }, lignes));
   majScore();
 }
@@ -623,8 +677,8 @@ export default {
     {
       chapitre: 'Les matériaux', titre: 'Le défi de l\'artisan romain',
       texte: `<p>Imagine un artisan romain, il y a 2 000 ans. Il connaît les sept métaux, la chaux, l'alun, le natron, l'argile.</p>
-        <p>Pour chaque objet à droite : <b>pouvait-il le fabriquer ?</b></p>
-        <p>Indice : il peut utiliser tout ce qu'on <b>trouve</b> ou qu'on <b>cuit</b> au feu. Mais il n'a pas d'électricité.</p>
+        <p>Pour chaque objet à droite : <b>pouvait-il le fabriquer ?</b> Une seule réponse par objet : réfléchis avant de toucher.</p>
+        <p>Ce qu'on sait : il peut utiliser tout ce qu'on <b>trouve</b> ou qu'on <b>cuit</b> au feu. Mais il n'a pas d'électricité.</p>
         <button class="montre" data-action="tout">Montre-moi les réponses</button>
         <div data-quand="artisan" class="cache encadre">Les objets impossibles ont tous besoin d'un métal qu'on n'a su sortir qu'avec l'électricité… ou de l'électricité elle-même.</div>`,
       entree(app, livre) { artisan(app, livre); },
@@ -655,6 +709,7 @@ export default {
         <p>Pour eux, chacun des sept métaux est lié à l'un des sept astres qu'on voit bouger dans le ciel ${src('planetes')}. L'or va avec le Soleil, l'argent avec la Lune, le plomb avec Saturne ${src('planetesSures')}.</p>
         <p>Il en reste une trace : le <b>mercure</b> porte encore le nom de sa planète ${src('mercureNom')} !</p>
         <p>Ils n'ont jamais réussi. La suite de l'histoire est à la fin de ce livre !</p>
+        <p>À droite : lis les indices, propose les sept paires, puis vérifie-les toutes d'un coup.</p>
         <button class="montre" data-action="relier">Montre-moi les sept paires</button>`,
       entree(app, livre) { planetes(app, livre); },
       actions: { relier(app) { app.toutRelier(); } },
@@ -664,7 +719,7 @@ export default {
       texte: `<p>En <b>1789</b>, le Français <b>Antoine Lavoisier</b> publie un livre de chimie ${src('lavoisier1789')} avec une idée nouvelle : une <b>substance simple</b>, c'est ce qu'aucune méthode connue n'arrive à casser en morceaux plus simples ${src('lavoisierDef')}.</p>
         <p>Il en dresse la liste : <b>33</b> substances. Aujourd'hui, seules 23 sont de vrais éléments ${src('lavoisier33')}. Dans sa liste, il y a… la <b>chaux</b> et la <b>terre d'alun</b> ${src('lavoisierListe')} ! Avec les outils de 1789 (le feu, les acides), personne n'arrivait à les casser.</p>
         <p>Il y a même la lumière et la chaleur ${src('lumiereChaleur')}.</p>
-        <p>À droite : pour chaque substance de sa liste, avait-il raison ?</p>
+        <p>À droite : pour chaque substance de sa liste, avait-il raison ? Une seule réponse par ligne. Demande-toi : peut-on la peser ? Un outil plus fort (la pile électrique, en 1800) aurait-il pu la casser ?</p>
         <button class="montre" data-action="tout">Montre-moi les réponses</button>
         <div data-quand="lavoisier" class="cache encadre retiens">Lavoisier n'avait pas « tort » : il disait honnêtement « on ne sait pas encore la casser ». Quand un nouvel outil est arrivé, la liste a changé.</div>`,
       entree(app, livre) { lavoisier(app, livre); },
@@ -714,7 +769,7 @@ export default {
     },
     {
       chapitre: 'Jeux', titre: 'Quand a-t-on su ?',
-      texte: `<p>Remets ces moments dans l'ordre, du plus ancien au plus récent.</p>
+      texte: `<p>Remets ces moments dans l'ordre, du plus ancien au plus récent, puis vérifie ton ordre en une fois.</p>
         <p>Attention : « av. J.-C. » veut dire <b>avant Jésus-Christ</b>. 3 500 av. J.-C. est donc <b>plus ancien</b> que 450 av. J.-C. !</p>
         <button class="montre" data-action="ranger">Montre-moi le bon ordre</button>
         <div data-quand="quand" class="cache encadre">Plus de 5 000 ans entre le premier bronze et l'aluminium bon marché !</div>`,
@@ -724,7 +779,7 @@ export default {
     {
       chapitre: 'Jeux', titre: 'L\'élément caché',
       texte: `<p>Chaque matériau ancien cache un élément que les Anciens ne connaissaient pas (ou pas comme élément).</p>
-        <p>Trouve-le ! Quand tu as la bonne réponse, un lien t'emmène à sa <b>fiche</b>.</p>
+        <p>Pour chacun, une seule hypothèse : pense à ce que tu as lu dans ce livre (le nom latin, la couleur, la recette). Après ta réponse, un lien t'emmène à sa <b>fiche</b>.</p>
         <button class="montre" data-action="tout">Montre-moi les réponses</button>`,
       entree(app, livre) { caches(app, livre); },
       actions: { tout(app) { app.toutTrouver(); } },

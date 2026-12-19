@@ -350,3 +350,24 @@
 .atm-bilan li.fait { color: var(--bon); font-weight: 700; }
 .atm-garde { fill: #fbe9a0; stroke: #c9a43a; pointer-events: none; }
 .atm-rangee { width: 100%; max-width: 400px; display: block; margin: 0 auto; }
+.at-contre { margin: .3em 0; padding-left: 1.2em; }
+.at-quiz .hypothese .hyp-cartes { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.at-quiz .hyp-carte { text-transform: capitalize; }
+/* Fiche : une carte cachée tant que l'hypothèse n'est pas verrouillée (commun/hypothese.js) */
+.at-fiche .carte-appli.at-masque { position: relative; }
+.at-fiche .carte-appli.at-masque > :not(h3) { filter: blur(9px); pointer-events: none; user-select: none; }
+.at-fiche .carte-appli.at-masque::after {
+  content: "🔬 Fais d'abord ton hypothèse (à gauche)"; position: absolute; inset: 3em 1em auto; text-align: center;
+  font-weight: 800; background: #f7f1fd; border: 2px solid var(--violet); border-radius: 10px; padding: .4em;
+}
+.at-masque-ligne b, .at-masque-ligne:not(:has(b)) { filter: blur(6px); }
+/* Questionnaires « une hypothèse par ligne » (commun/hypothese.js, version compacte) */
+.an-objet .hypothese.hyp-compacte { flex: 1 1 100%; border: none; padding: 0; margin: 0; }
+.an-relie.an-pris { border-style: dashed; }
+.an-evt[data-rang]:not([data-rang=""])::before { content: attr(data-rang) ". "; font-weight: 800; }
+.an-ordre li.an-bon { color: var(--bon); }
+.an-ordre li.an-faux small { color: var(--encre-douce); }
+.an-indices { margin: .2em 0; padding-left: 1.2em; font-size: .95em; }
+.lu-question .hypothese.hyp-compacte { border: none; padding: 0; margin: 0; }
+.lu-question .hyp-carte i { display: inline-block; width: 1em; height: 1em; border-radius: 50%; border: 1px solid #888; vertical-align: middle; }
+.lu-puce[data-rang]:not([data-rang=""])::before { content: attr(data-rang) ". "; font-weight: 800; }

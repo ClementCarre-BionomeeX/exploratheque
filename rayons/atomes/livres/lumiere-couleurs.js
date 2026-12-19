@@ -13,6 +13,7 @@ import {
   PEINTURES, melangerPeintures, nomCouleur, cssRGB, libereSilicium,
 } from '../lumiere/calculs.js';
 import CREDITS from '../lumiere/images/credits.js';
+import { hypothese, placerHypothese, noterHypothese } from '../../../commun/hypothese.js';
 
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
 const virgule = (x, d = 2) => nombre(x, d);
@@ -116,29 +117,46 @@ function prisme(app, livre) {
 const ARC = ['rouge', 'orange', 'jaune', 'vert', 'cyan', 'bleu', 'violet'].map((id) => BANDES.find((b) => b.id === id));
 function arc(app, livre) {
   app.vider(); app.titre('Range les couleurs de l\'arc-en-ciel');
-  let k = 0;
+  // On range les sept couleurs, puis on vérifie une seule fois (pas d'essai-erreur couleur par couleur)
+  const ordre = []; let verifie = false;
   const svg = el('div');
   const info = el('p', { class: 'q-sci' });
   const melange = [4, 1, 6, 0, 3, 5, 2].map((i) => ARC[i]); // un ordre mélangé, toujours le même
-  const puces = melange.map((b) => el('button', { class: 'lu-puce', 'data-c': b.id, onclick: () => toucher(b) }, el('i', { style: { background: b.css } }), b.id === 'cyan' ? 'bleu-vert' : b.nom));
+  const nomDe = (b) => (b.id === 'cyan' ? 'bleu-vert' : b.nom);
+  const puces = melange.map((b) => el('button', { class: 'lu-puce', 'data-c': b.id, onclick: () => toucher(b) }, el('i', { style: { background: b.css } }), nomDe(b)));
+  const btn = el('button', { class: 'principal', onclick: () => verifier() }, '🔒 Je vérifie mon arc');
   function dessiner() {
-    const arcs = ARC.slice(0, k).map((b, i) => `<path d="M ${30 + i * 12} 170 A ${150 - i * 12} ${150 - i * 12} 0 0 1 ${330 - i * 12} 170" stroke="${b.css}" stroke-width="12" fill="none"/>`).join('');
+    const liste = verifie ? ARC : ordre;
+    const arcs = liste.map((b, i) => `<path d="M ${30 + i * 12} 170 A ${150 - i * 12} ${150 - i * 12} 0 0 1 ${330 - i * 12} 170" stroke="${b.css}" stroke-width="12" fill="none"/>`).join('');
     svg.innerHTML = `<svg viewBox="0 0 360 180" class="lu-svg" style="background:linear-gradient(#9cc9ef,#dff0ff)" role="img" aria-label="L'arc-en-ciel que tu construis">
-      ${arcs}<text x="180" y="168" text-anchor="middle" font-size="13" fill="#335">${k === 0 ? 'Touche d\'abord la couleur du dehors de l\'arc' : `${k} couleur${k > 1 ? 's' : ''} sur 7`}</text></svg>`;
+      ${arcs}<text x="180" y="168" text-anchor="middle" font-size="13" fill="#335">${verifie ? 'Le vrai arc-en-ciel' : ordre.length === 0 ? 'Touche d\'abord la couleur du dehors de l\'arc' : `${ordre.length} couleur${ordre.length > 1 ? 's' : ''} sur 7`}</text></svg>`;
+    puces.forEach((p, i) => { const k = ordre.indexOf(melange[i]); p.classList.toggle('lu-pris', k >= 0); p.dataset.rang = k >= 0 ? k + 1 : ''; p.disabled = verifie; });
+    btn.disabled = verifie || ordre.length < 7;
   }
   function toucher(b) {
-    if (k >= 7) return;
-    if (b.id === ARC[k].id) {
-      k++; puces.find((p) => p.dataset.c === b.id).classList.add('lu-pris');
-      info.innerHTML = k === 7 ? '🌈 Bravo ! Le <b>rouge dehors</b>, le <b>violet dedans</b> : chaque goutte de pluie fait comme un petit prisme.' : `Oui, ${b.nom}. Et ensuite ?`;
-      if (k === 7) { livre.reussir('arc'); livre.signaler('arc'); }
-    } else info.innerHTML = k === 0 ? 'Pas tout à fait : regarde la photo, quelle couleur est tout en haut, à l\'extérieur ?' : `Pas ${b.nom} : quelle couleur vient juste après le ${ARC[k - 1].nom} ?`;
+    if (verifie) return;
+    const k = ordre.indexOf(b);
+    if (k >= 0) ordre.splice(k, 1); else ordre.push(b);
     dessiner();
   }
-  app.toutRanger = () => ARC.forEach((b) => toucher(b));
-  dessiner(); info.textContent = 'Touche les couleurs dans l\'ordre, du bord extérieur de l\'arc vers l\'intérieur.';
+  function verifier(montrer = false) {
+    const mien = ordre.slice();
+    verifie = true;
+    const bien = mien.filter((b, k) => b === ARC[k]).length;
+    if (montrer) info.innerHTML = 'Le <b>rouge dehors</b>, le <b>violet dedans</b> : chaque goutte de pluie fait comme un petit prisme.';
+    else {
+      const envers = mien[0] === ARC[6] && mien[6] === ARC[0];
+      info.innerHTML = `Ton arc : ${mien.map(nomDe).join(', ')}.<br>${bien === 7 ? '🌈 Exactement l\'ordre des gouttes de pluie !' : `${bien} couleur${bien > 1 ? 's' : ''} sur 7 à la bonne place. ${envers ? 'Tu l\'as fait à l\'envers : c\'est l\'ordre du deuxième arc, le pâle ! Dans l\'arc principal, le rouge est dehors.' : 'La règle qui aide : les couleurs vont dans l\'ordre des longueurs d\'onde, du rouge (dehors) au violet (dedans).'}`}`;
+      noterHypothese(livre, { id: 'arc', question: 'L\'ordre des couleurs de l\'arc-en-ciel', pari: mien.map(nomDe).join(', '), reponse: ARC.map(nomDe).join(', '), proche: bien === 7 });
+      if (bien === 7) livre.reussir('arc');
+    }
+    livre.signaler('arc');
+    dessiner();
+  }
+  app.toutRanger = () => { if (verifie) return; ordre.splice(0, 7, ...ARC); verifier(true); };
+  dessiner(); info.textContent = 'Touche les couleurs dans l\'ordre, du bord extérieur de l\'arc vers l\'intérieur (touche encore une couleur pour la retirer), puis vérifie.';
   app.corps.append(info, svg, el('div', { class: 'lu-puces' }, puces),
-    el('button', { class: 'petit', onclick: () => arc(app, livre) }, 'Recommencer'),
+    el('div', { class: 'rangee' }, btn, el('button', { class: 'petit', onclick: () => arc(app, livre) }, 'Recommencer')),
     figure('arc-en-ciel', 'Un double arc-en-ciel en Alaska. Dans le grand arc, le rouge est dehors ; dans le second, plus pâle, l\'ordre est à l\'envers.'));
 }
 
@@ -312,31 +330,29 @@ const QUESTIONS_LAMPE = [['fraise', 'verte'], ['feuille', 'rouge'], ['citron', '
 const CHOIX = [['noir', [0, 0, 0]], ['rouge', [1, 0, 0]], ['vert', [0, 1, 0]], ['bleu', [0, 0, 1]], ['jaune', [1, 1, 0]], ['blanc', [1, 1, 1]]];
 function defiLampe(app, livre) {
   app.vider(); app.titre('Défi : quelle couleur sous la lampe ?');
-  const rep = livre.lire('defi-lampe', {});
+  const bilans = {};
   const score = el('div', { class: 'lu-score' });
   const majScore = () => {
-    const bons = QUESTIONS_LAMPE.filter(([o, l], i) => rep[i] === nomCouleur(sousLampe(LAMPES[l].rgb, OBJETS[o].renvoie))).length;
-    score.textContent = `${bons} bonne${bons > 1 ? 's' : ''} réponse${bons > 1 ? 's' : ''} sur ${QUESTIONS_LAMPE.length}`;
+    const n = Object.keys(bilans).length, bons = Object.values(bilans).filter(Boolean).length;
+    score.textContent = `${n} prévision${n > 1 ? 's' : ''} sur ${QUESTIONS_LAMPE.length} · ${bons} confirmée${bons > 1 ? 's' : ''}`;
     if (bons === QUESTIONS_LAMPE.length) { livre.reussir('lampe'); livre.signaler('defi-lampe'); }
   };
+  // Une prévision par question : toucher une couleur la verrouille, puis on explique avec la règle des 3 étapes
+  const hs = [];
   const lignes = QUESTIONS_LAMPE.map(([o, l], i) => {
     const bonne = nomCouleur(sousLampe(LAMPES[l].rgb, OBJETS[o].renvoie));
-    const pourquoi = el('div', { class: 'lu-pourquoi' });
-    const ligne = el('div', { class: 'lu-question', 'data-q': i },
-      el('b', {}, `${OBJETS[o].icone} Sous la lampe ${l}, ${OBJETS[o].nom} paraît…`),
-      el('div', { class: 'lu-puces' }, CHOIX.map(([nom, c]) => el('button', { class: 'lu-puce petit', 'data-rep': nom, onclick: () => repondre(nom) }, el('i', { style: { background: cssRGB(c) } }), nom))), pourquoi);
-    function repondre(nom) {
-      rep[i] = nom; livre.garder('defi-lampe', rep);
-      const bon = nom === bonne;
-      ligne.classList.toggle('lu-bon', bon); ligne.classList.toggle('lu-faux', !bon);
-      for (const b of ligne.querySelectorAll('[data-rep]')) b.classList.toggle('actif', b.dataset.rep === nom);
-      pourquoi.innerHTML = `${bon ? '👍' : '🤔'} ${expliquer(l, o)}`;
-      majScore();
-    }
-    if (i in rep) setTimeout(() => repondre(rep[i]));
-    return ligne;
+    const h = hypothese({
+      livre, id: `lampe-${i}`, compact: true, question: '',
+      choix: CHOIX.map(([nom, c]) => ({ v: nom, t: `${pastille(c)} ${nom}` })),
+      reponse: bonne,
+      comparer: (pari, vrai) => `${pari === vrai ? '👍 Bien prévu.' : `🤔 Tu prévoyais ${pari}.`} ${expliquer(l, o)}`,
+      expliquer: () => expliquer(l, o),
+      apres: (b) => { bilans[i] = b.proche; majScore(); },
+    });
+    hs.push(h);
+    return el('div', { class: 'lu-question', 'data-q': i }, el('b', {}, `${OBJETS[o].icone} Sous la lampe ${l}, ${OBJETS[o].nom} paraît…`), h.el);
   });
-  app.toutRepondre = () => QUESTIONS_LAMPE.forEach(([o, l], i) => lignes[i].querySelector(`[data-rep="${nomCouleur(sousLampe(LAMPES[l].rgb, OBJETS[o].renvoie))}"]`).click());
+  app.toutRepondre = () => hs.forEach((h) => h.montrer());
   app.corps.append(score, el('div', { class: 'lu-questions' }, lignes));
   majScore();
 }
@@ -598,31 +614,30 @@ const COLORES = [
 ];
 function troisFacons(app, livre) {
   app.vider(); app.titre('Pigment, structure ou lumière ?');
-  const rep = livre.lire('trois-facons', {});
+  const bilans = {};
   const score = el('div', { class: 'lu-score' });
   const majScore = () => {
-    const bons = COLORES.filter((c) => rep[c.id] === c.ok).length;
-    score.textContent = `${bons} sur ${COLORES.length}`;
+    const bons = Object.values(bilans).filter(Boolean).length;
+    score.textContent = `${Object.keys(bilans).length} hypothèse${Object.keys(bilans).length > 1 ? 's' : ''} sur ${COLORES.length} · ${bons} confirmée${bons > 1 ? 's' : ''}`;
     if (bons === COLORES.length) { livre.reussir('trois-facons'); livre.signaler('trois-facons'); }
   };
+  const hs = [];
   const cartes = COLORES.map((c) => {
-    const pourquoi = el('div', { class: 'lu-pourquoi' });
-    const carte = el('div', { class: 'lu-question', 'data-id': c.id },
-      c.image ? figure(c.image, `<b>${c.nom}</b>`) : [el('div', { class: 'lu-emoji' }, c.emoji), el('b', {}, c.nom)],
-      el('div', { class: 'lu-puces' }, Object.entries(FACONS).map(([f, t]) => el('button', { class: 'petit', 'data-f': f, onclick: () => choisir(f) }, t))), pourquoi);
-    function choisir(f) {
-      rep[c.id] = f; livre.garder('trois-facons', rep);
-      const bon = f === c.ok;
-      carte.classList.toggle('lu-bon', bon); carte.classList.toggle('lu-faux', !bon);
-      for (const b of carte.querySelectorAll('[data-f]')) b.classList.toggle('actif', b.dataset.f === f);
-      pourquoi.innerHTML = `${bon ? '👍' : '🤔'} ${FACONS[c.ok]} ! ${c.pourquoi}`;
-      majScore();
-    }
-    if (c.id in rep) setTimeout(() => choisir(rep[c.id]));
-    return carte;
+    const h = hypothese({
+      livre, id: `facon-${c.id}`, compact: true, question: '',
+      choix: Object.entries(FACONS).map(([f, t]) => ({ v: f, t })),
+      reponse: c.ok,
+      comparer: (pari, vrai) => `${pari === vrai ? '👍 Ton hypothèse tient :' : '🤔 Surprise :'} ${FACONS[c.ok]} ! ${c.pourquoi}`,
+      expliquer: () => `${FACONS[c.ok]} ! ${c.pourquoi}`,
+      apres: (b) => { bilans[c.id] = b.proche; majScore(); },
+    });
+    hs.push(h);
+    return el('div', { class: 'lu-question', 'data-id': c.id },
+      c.image ? figure(c.image, `<b>${c.nom}</b>`) : [el('div', { class: 'lu-emoji' }, c.emoji), el('b', {}, c.nom)], h.el);
   });
-  app.toutRepondre = () => COLORES.forEach((c, i) => cartes[i].querySelector(`[data-f=${c.ok}]`).click());
+  app.toutRepondre = () => hs.forEach((h) => h.montrer());
   app.corps.append(score, el('div', { class: 'lu-trois' }, cartes));
+  majScore();
 }
 
 // ====================================================================
@@ -671,6 +686,7 @@ export default {
       texte: `<p>Un arc-en-ciel, c'est le même tour que le prisme, fait par des <b>milliards de gouttes de pluie</b> : la lumière du Soleil entre dans chaque goutte, rebondit au fond, et ressort séparée en couleurs ${src('arcGouttes')}.</p>
         <p>Dans l'arc principal, le <b>rouge est dehors</b> et le <b>violet dedans</b> ${src('arcOrdre')}.</p>
         <p>Combien de couleurs ? Newton en a d'abord compté ${F.newtonSix.v} ${src('newtonSix')}, puis il a ajouté l'indigo pour en avoir 7, parce qu'il pensait que 7 était un nombre parfait ${src('newtonIndigo')} ! Aujourd'hui, on dit souvent : rouge, orange, jaune, vert, bleu-vert (cyan), bleu et violet ${src('arcSeptCouleurs')}. En vrai, les couleurs glissent de l'une à l'autre sans frontière.</p>
+        <p>À droite : range les sept couleurs du dehors vers le dedans, puis vérifie ton arc en une fois.</p>
         <button class="montre" data-action="ranger">Montre-moi l'ordre</button>
         <p data-quand="arc" class="cache">🌈 Et au-delà du rouge et du violet, il y a encore des bandes… que nos yeux ne voient pas ${src('arcInvisible')}. Page suivante !</p>`,
       entree(app, livre) { arc(app, livre); },
@@ -681,9 +697,27 @@ export default {
       texte: `<p>La lumière avance comme une vague. La distance entre deux bosses s'appelle la ${LONGUEUR_ONDE}. Elle est minuscule : on la mesure en ${NM}.</p>
         <p>Chaque couleur a sa longueur d'onde : nos yeux voient à peu près de <b>${F.visible.v[0]}</b> nm (violet) à <b>${F.visible.v[1]}</b> nm (rouge) ${src('visible')}. Les couleurs de la règle viennent d'un tableau de Wikipédia ${src('bandes', 'tableau')}.</p>
         <p>Plus court que le violet : l'<b>ultraviolet</b>. Plus long que le rouge : l'<b>infrarouge</b> ${src('infraUltra')}. Ils sont invisibles pour nous. L'infrarouge a été découvert en ${F.herschel.v} par William Herschel ${src('herschel')}.</p>
-        <button class="montre" data-action="vert">Montre-moi le vert</button> <button class="montre" data-action="uv">Et l'ultraviolet</button>
+        <div data-hypothese="vert-nm"></div>
+        <div data-quand="hypothese-vert-nm" class="cache"><button class="montre" data-action="vert">Montre-moi le vert</button> <button class="montre" data-action="uv">Et l'ultraviolet</button></div>
         <p data-quand="regle" class="cache">📏 Les trois défis sont réussis ! Les robots aussi « voient » de l'infrarouge : <a href="${CAPTEURS_LUMIERE}">Les sens des robots</a>.</p>`,
-      entree(app, livre) { regle(app, livre); },
+      entree(app, livre) {
+        regle(app, livre);
+        const vert = BANDES.find((b) => b.id === 'vert');
+        placerHypothese(livre, {
+          id: 'vert-nm', question: 'Avant de chercher sur la règle : le <b>vert</b>, c\'est vers combien de nanomètres ?',
+          rappel: [`Le violet : vers ${F.visible.v[0]} nm. Le rouge : vers ${F.visible.v[1]} nm.`, 'Dans l\'arc-en-ciel, l\'ordre est : rouge, orange, jaune, vert, bleu-vert, bleu, violet.'],
+          nombre: { min: 300, max: 800, pas: 5, depart: 600, unite: 'nm' },
+          tolerance: 35,
+          pourquoi: [
+            { v: 'milieu', t: 'Le vert est au milieu de l\'arc, donc au milieu entre violet et rouge', juste: true },
+            { v: 'proche-rouge', t: 'Le vert est à côté du jaune et du rouge' },
+            { v: 'hasard', t: 'Je n\'ai pas d\'idée, je tente' },
+          ],
+          reponse: Math.round((vert.nm[0] + vert.nm[1]) / 2),
+          comparer: (pari, vrai, { defaut }) => `${defaut} Le vert va de ${vert.nm[0]} à ${vert.nm[1]} nm.${pari >= vert.nm[0] && pari < vert.nm[1] ? ' Ton nombre tombe dans le vert !' : ''}`,
+          reveler: () => { app.aller(Math.round((vert.nm[0] + vert.nm[1]) / 2)); },
+        });
+      },
       actions: { vert(app) { app.aller(530); }, uv(app) { app.aller(340); } },
     },
     {
@@ -722,9 +756,24 @@ export default {
       texte: `<p>Regarde un écran avec une très forte loupe : chaque point est fait de trois petites lampes, <b>rouge, verte et bleue</b> ${src('ecranPixels')}.</p>
         <p>Avec seulement ces trois lumières, l'écran fabrique toutes les couleurs. Quand on <b>ajoute</b> des lumières : rouge + vert = <b>jaune</b> ${src('rgbSecondaires')}, et les trois à fond = <b>blanc</b> ${src('rgbBlanc')}.</p>
         <p>Le savant James Clerk Maxwell est un peu le père de ce mélange de lumières ${src('maxwell')}.</p>
-        <button class="montre" data-action="jaune">Montre-moi le jaune</button> <button class="montre" data-action="blanc">Et le blanc</button>
+        <div data-hypothese="cyan"></div>
+        <div data-quand="hypothese-cyan" class="cache"><p>À toi de fabriquer les autres couleurs avec les curseurs, maintenant que tu connais la règle.</p>
+        <button class="montre" data-action="jaune">Montre-moi le jaune</button> <button class="montre" data-action="blanc">Et le blanc</button></div>
         <p data-quand="ecran" class="cache">🖥️ Surprenant : il n'y a aucune lampe jaune dans l'écran. Le jaune, c'est ton œil qui reçoit du rouge et du vert en même temps !</p>`,
-      entree(app, livre) { ecran(app, livre); },
+      entree(app, livre) {
+        ecran(app, livre);
+        placerHypothese(livre, {
+          id: 'cyan', question: 'Et le <b>bleu-vert</b> (cyan) : quelles lampes de l\'écran faut-il allumer ?',
+          rappel: ['Rouge + vert = jaune. Les trois ensemble = blanc.', 'Dans l\'arc-en-ciel, le bleu-vert est entre le vert et le bleu.'],
+          choix: [{ v: 'rv', t: '🔴 + 🟢' }, { v: 'vb', t: '🟢 + 🔵' }, { v: 'rb', t: '🔴 + 🔵' }, { v: 'tout', t: '🔴 + 🟢 + 🔵' }],
+          pourquoi: [
+            { v: 'entre', t: 'Le bleu-vert est entre le vert et le bleu', juste: true },
+            { v: 'peinture', t: 'Comme en peinture : du bleu et du jaune', retour: 'En peinture, oui ! Mais avec des lumières, on <b>ajoute</b> : et il n\'y a pas de lampe jaune dans l\'écran.' },
+          ],
+          reponse: 'vb',
+          reveler: () => app.regler(0, 100, 100),
+        });
+      },
       actions: { jaune(app) { app.regler(100, 100, 0); }, blanc(app) { app.regler(100, 100, 100); } },
     },
     {
@@ -795,6 +844,7 @@ export default {
         <p>🎨 avec un <b>pigment</b>, qui garde certaines couleurs (la feuille) ;<br>💡 en fabriquant sa <b>propre lumière</b> (la luciole) ;<br>🔬 avec une <b>structure</b> : des couches si fines qu'elles renvoient une seule couleur, sans aucun pigment ${src('structure')}.</p>
         <p>Le bleu du papillon morpho est une couleur de structure, et il change selon l'angle d'où on le regarde ${src('morphoAngle')}. Newton avait déjà réfléchi aux plumes du paon dans <i>Opticks</i> en ${F.newtonPaon.v} ${src('newtonPaon')} !</p>
         <p>Les insectes en détail : <a href="${INSECTES_COULEURS}">Des couleurs sans peinture</a> (la bulle de savon, la cétoine).</p>
+        <p>À droite : pour chacun, une seule hypothèse. Indice : une couleur qui change selon l'angle, c'est une structure ; une couleur qui brille dans le noir, c'est de la lumière.</p>
         <button class="montre" data-action="tout">Montre-moi les réponses</button>`,
       entree(app, livre) { troisFacons(app, livre); },
       actions: { tout(app) { app.toutRepondre(); } },

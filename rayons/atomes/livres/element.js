@@ -8,6 +8,7 @@ import {
   chargerElements, FAMILLES_PLURIEL, adresseFiche, ADRESSE_TABLEAU, ADRESSE_LEGO, inconnu, degres, enC, joli, fois, ORIGINES, FAMILLES,
 } from '../atomes.js';
 import { aideLecture } from '../../graphiques/lecture.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 
 // Photos des êtres vivants nommés dans les textes des éléments (vignettes.js) : champ du texte → numéro → vignettes
 const PHOTOS_VIVANT = {
@@ -371,8 +372,8 @@ function construireFiche(zone, livre) {
     el('div', { class: 'at-entete-texte' },
       el('h2', {}, e.nom),
       el('div', { class: 'famille' }, `${e.famille} · ligne ${e.periode}${e.groupe ? ` · colonne ${e.groupe}` : ''}`),
-      el('div', { html: `État à 20 °C : <b>${e.etat ?? inconnu(e)}</b>${e.etatPrevu ? ' <i>(prévu, jamais observé)</i>' : ''}` }),
-      el('div', { html: `Aspect : ${e.aspect ? echapper(e.aspect) : inc(e)}` })),
+      el('div', { class: 'at-etat-entete', html: `État à 20 °C : <b>${e.etat ?? inconnu(e)}</b>${e.etatPrevu ? ' <i>(prévu, jamais observé)</i>' : ''}` }),
+      el('div', { class: 'at-etat-entete', html: `Aspect : ${e.aspect ? echapper(e.aspect) : inc(e)}` })),
     el('nav', { class: 'at-nav-elements' },
       prec ? el('a', { class: 'bouton', href: adresseFiche(prec.z), title: prec.nom }, `◀ ${prec.symbole}`) : null,
       el('a', { class: 'bouton', href: ADRESSE_TABLEAU }, '▦ Tableau'),
@@ -404,6 +405,11 @@ function construireFiche(zone, livre) {
   zone.append(fiche);
   return {
     thermo, dens,
+    /** Cache une carte de la fiche (sa réponse) tant que l'hypothèse n'est pas faite */
+    masquer(id, oui) {
+      const c = fiche.querySelector(`[data-carte="${id}"]`); if (c) c.classList.toggle('at-masque', oui);
+      if (id === 'thermo') for (const l of fiche.querySelectorAll('.at-etat-entete')) l.classList.toggle('at-masque-ligne', oui);
+    },
     viser(id) {
       for (const c of fiche.querySelectorAll('[data-carte]')) c.classList.toggle('vise', c.dataset.carte === id);
       const c = fiche.querySelector(`[data-carte="${id}"]`);
@@ -413,6 +419,9 @@ function construireFiche(zone, livre) {
 }
 
 // ---------- Les pages de gauche ----------
+// Hypothèse d'abord (règle de Clément, 19/12) : seulement quand les valeurs sont mesurées (pas prévues par le calcul)
+const HYP_ETAT = !!E.etat && !E.etatPrevu && E.fusionK !== null && !E.fusionPrevue && !(E.ebullitionK !== null && E.ebullitionK < E.fusionK);
+const HYP_FLOTTE = E.densite !== null && !E.densitePrevue && E.etat !== 'gaz';
 function phraseEtat(e) {
   if (!e.etat) return `À 20 °C, est-ce un solide, un liquide ou un gaz ? ${inc(e)}.`;
   const t = { solide: 'un <b>solide</b>', liquide: 'un <b>liquide</b>', gaz: 'un <b>gaz</b>' }[e.etat];
@@ -445,13 +454,33 @@ ${lienAnciens(E) ? `<p>${lienAnciens(E)}</p>` : ''}
     },
     {
       chapitre: 'Ce que je suis', titre: 'Solide, liquide ou gaz ?',
-      texte: () => `<p>${phraseEtat(E)}</p>
-<p>Si on me chauffe, je change : un solide <b>fond</b> et devient liquide, puis le liquide <b>bout</b> et devient gaz.</p>
+      texte: () => `${HYP_ETAT ? `<p>Un solide <b>fond</b> et devient liquide ; puis le liquide <b>bout</b> et devient gaz. Chaque élément a sa température de fonte et sa température d'ébullition.</p>
+<div data-hypothese="etat"></div>
+<div data-quand="hypothese-etat" class="cache"><p>${phraseEtat(E)}</p>` : `<p>${phraseEtat(E)}</p>
+<p>Si on me chauffe, je change : un solide <b>fond</b> et devient liquide, puis le liquide <b>bout</b> et devient gaz.</p>`}
 <p>Fais glisser la température 🌡️ sous le thermomètre et regarde ce que je deviens.</p>
 ${E.fusionK !== null ? '<button class="montre" data-action="fondre">Montre-moi quand je fonds</button>' : ''}
 <button class="montre" data-action="ici">Reviens à 20 °C</button>
-<div data-quand="etat" class="cache encadre">Tu as changé mon état ! Regarde la bulle en dessous.</div>`,
-      entree(app) { app.viser('thermo'); },
+<div data-quand="etat" class="cache encadre">Tu as changé mon état ! Regarde la bulle en dessous.</div>${HYP_ETAT ? '</div>' : ''}`,
+      entree(app, livre) {
+        app.viser('thermo');
+        if (!HYP_ETAT) return;
+        app.masquer('thermo', true);
+        placerHypothese(livre, {
+          id: 'etat', question: `À 20 °C (la température d'une pièce), ${le(E)} est-il solide, liquide ou gaz ?`,
+          rappel: [`${Le(E)} fond à <b>${degres(E.fusionK)}</b>${E.ebullitionK !== null && !E.ebullitionPrevue ? ` et bout à <b>${degres(E.ebullitionK)}</b>` : ''}.`, 'Plus froid que sa fonte : solide. Entre sa fonte et son ébullition : liquide. Plus chaud que son ébullition : gaz.'],
+          choix: [{ v: 'solide', t: 'Solide', icone: '🧱' }, { v: 'liquide', t: 'Liquide', icone: '💧' }, { v: 'gaz', t: 'Gaz', icone: '💨' }],
+          pourquoi: [
+            { v: 'solide', t: '20 °C, c\'est plus froid que sa fonte', juste: E.etat === 'solide' },
+            { v: 'liquide', t: '20 °C, c\'est entre sa fonte et son ébullition', juste: E.etat === 'liquide' },
+            { v: 'gaz', t: '20 °C, c\'est plus chaud que son ébullition', juste: E.etat === 'gaz' },
+            { v: 'metal', t: 'Les métaux sont solides', retour: /^métal/.test(E.famille) && E.etat !== 'solide' ? `Pas toujours : ${le(E)} est un métal, et pourtant il n'est pas solide à 20 °C. Ce sont les températures qui décident, pas la famille.` : 'C\'est souvent vrai, mais ce sont les <b>températures</b> qui décident : compare 20 °C à la fonte et à l\'ébullition.' },
+          ],
+          reponse: E.etat,
+          reveler: () => { app.masquer('thermo', false); app.thermo.regler(293.15); },
+        });
+      },
+      sortie(app) { app.masquer('thermo', false); },
       actions: {
         fondre(app) { app.thermo.regler(E.fusionK * (E.ebullitionK && E.ebullitionK < E.fusionK ? 0.98 : 1.02)); },
         ici(app) { app.thermo.regler(293.15); },
@@ -467,9 +496,29 @@ ${E.fusionK !== null ? '<button class="montre" data-action="fondre">Montre-moi q
       chapitre: 'Ce que je suis', titre: 'Lourd ou léger ?',
       texte: () => `<p>Pour comparer, on prend la même taille de chaque chose : un <b>litre</b>, c'est-à-dire un cube de 10 cm de côté.</p>
 <p>Un litre d'eau pèse 1 kg. Et un litre ${de(E)} ?</p>
-${E.densite === null ? `<p>${inc(E)}.</p>` : E.etat === 'gaz' ? '<button class="montre" data-action="viser" data-carte="densite">Montre-moi combien pèse un litre</button>' : '<button class="montre" data-action="plonger">Plonge-le dans l\'eau</button>'}`,
-      entree(app) { app.viser('densite'); },
-      actions: { plonger(app, livre) { app.dens.plonger(); setTimeout(() => livre.dire(E.etat === 'gaz' ? 'Un gaz ne se met pas en cube… mais on peut quand même peser un litre de gaz !' : E.densite < 1 ? 'Il flotte !' : 'Plouf, il coule !', 'bon'), 1400); } },
+${E.densite === null ? `<p>${inc(E)}.</p>` : E.etat === 'gaz' ? '<button class="montre" data-action="viser" data-carte="densite">Montre-moi combien pèse un litre</button>' : '<div data-hypothese="flotte"></div><div data-quand="hypothese-flotte" class="cache"><button class="montre" data-action="plonger">Replonge-le dans l\'eau</button></div>'}`,
+      entree(app, livre) {
+        app.viser('densite');
+        if (!HYP_FLOTTE) return;
+        app.masquer('densite', true);
+        const metal = /^métal|lanthanide|actinide/.test(E.famille);
+        placerHypothese(livre, {
+          id: 'flotte', question: `On pose un cube ${de(E)} dans l'eau. Il flotte ou il coule ?`,
+          rappel: ['Un litre d\'eau pèse 1 kg. Pour la même taille, ce qui pèse <b>moins</b> que l\'eau flotte ; ce qui pèse <b>plus</b> coule.', `${Le(E)} : famille des ${FAMILLES_PLURIEL[E.famille] || E.famille}, numéro ${E.z}${E.z > 20 ? ' (des atomes assez lourds)' : ' (des atomes légers)'}.`],
+          choix: [{ v: 'flotte', t: 'Il flotte', icone: '🛟' }, { v: 'coule', t: 'Il coule', icone: '⚓' }],
+          pourquoi: [
+            { v: 'metal', t: 'C\'est un métal : les métaux sont lourds', retour: metal && E.densite < 1 ? `Surprise : ${le(E)} est un métal… et pourtant plus léger que l'eau ! Ses atomes sont légers et bien espacés.` : metal ? `Oui, et ${le(E)} confirme la règle : ${joli(E.densite)} kg par litre.` : `${Le(E)} n'est pas un métal : ce qui compte, c'est le poids d'un litre comparé à l'eau.` },
+            { v: 'numero', t: 'Son numéro dit si ses atomes sont lourds', retour: `Bonne piste : plus le numéro est grand, plus l'atome est lourd. Mais il faut aussi savoir s'ils sont serrés : un litre ${de(E)} pèse ${joli(E.densite)} kg.` },
+            { v: 'litre', t: 'Un litre de lui pèse plus (ou moins) qu\'un litre d\'eau', juste: true },
+          ],
+          pourquoiLibre: true,
+          reponse: E.densite < 1 ? 'flotte' : 'coule',
+          comparer: (pari, vrai, { defaut }) => `${defaut} Un litre ${de(E)} pèse <b>${joli(E.densite)} kg</b>, ${E.densite < 1 ? 'moins' : 'plus'} qu'un litre d'eau (1 kg).`,
+          reveler: () => new Promise((ok) => { app.masquer('densite', false); app.dens.plonger(); setTimeout(ok, 1200); }),
+        });
+      },
+      sortie(app) { app.masquer('densite', false); },
+      actions: { plonger(app) { app.dens.plonger(); } },
     },
     {
       chapitre: 'Ce que je suis', titre: 'Est-ce que je conduis ?',

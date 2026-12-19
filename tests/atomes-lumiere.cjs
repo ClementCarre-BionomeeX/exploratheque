@@ -27,14 +27,27 @@ async function gestes(p) {
   await p.click('.appli button:has-text("2e prisme")');
   if (!(await reussi('prisme'))) e.push('prisme : le 2e prisme ne fait pas réussir');
   if (!(await p.$('.texte [data-quand=recompose]:not(.cache)'))) e.push('prisme : la conclusion ne se montre pas');
-  // 2. l'arc-en-ciel : le violet d'abord est refusé, puis l'ordre juste
+  // 2. l'arc-en-ciel : on range les sept couleurs, puis on vérifie une seule fois
   await aller(1);
-  await p.click('.lu-puce[data-c=violet]');
-  if ((await p.$$('.lu-puce.lu-pris')).length) e.push('arc : violet accepté en premier');
+  if (!(await p.locator('.appli button:has-text("Je vérifie")').isDisabled())) e.push('arc : on peut vérifier avant d\'avoir rangé les sept');
+  await p.click('.lu-puce[data-c=violet]'); await p.click('.lu-puce[data-c=violet]'); // mis puis retiré
+  if ((await p.$$('.lu-puce.lu-pris')).length) e.push('arc : retirer une couleur ne marche pas');
+  // à l'envers : comparé, et la remarque sur le deuxième arc
+  for (const c of ['violet', 'bleu', 'cyan', 'vert', 'jaune', 'orange', 'rouge']) await p.click(`.lu-puce[data-c=${c}]`);
+  await p.click('.appli button:has-text("Je vérifie")');
+  if (!/envers/.test(await texte('.appli .q-sci'))) e.push('arc : l\'arc à l\'envers n\'est pas expliqué');
+  if (await reussi('arc')) e.push('arc : un arc à l\'envers fait réussir');
+  await p.click('.appli button:has-text("Recommencer")');
   for (const c of ['rouge', 'orange', 'jaune', 'vert', 'cyan', 'bleu', 'violet']) await p.click(`.lu-puce[data-c=${c}]`);
+  await p.click('.appli button:has-text("Je vérifie")');
   if (!(await reussi('arc'))) e.push('arc : l\'ordre juste ne fait pas réussir');
-  // 3. la règle : vert, rouge, ultraviolet en touchant le curseur
+  // 3. la règle : d'abord l'hypothèse « le vert, combien de nm ? », puis vert, rouge, ultraviolet au curseur
   await aller(2);
+  if (await p.isVisible('.texte button[data-action=vert]')) e.push('règle : « Montre-moi le vert » visible avant l\'hypothèse');
+  await p.fill('[data-hypothese-id=vert-nm] .hyp-champ', '700'); await p.press('[data-hypothese-id=vert-nm] .hyp-champ', 'Enter');
+  await p.click('[data-hypothese-id=vert-nm] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=vert-nm] .hyp-comparaison');
+  if (!/500 à 565 nm/.test(await texte('[data-hypothese-id=vert-nm] .hyp-comparaison'))) e.push('règle : la comparaison ne donne pas la bande du vert');
   await toucherCurseur('.appli input[type=range]', 530, 300, 800);
   if (!/vert/.test(await texte('.lu-mesure'))) e.push(`règle : 530 nm n'est pas vert (${await texte('.lu-mesure')})`);
   await toucherCurseur('.appli input[type=range]', 690, 300, 800);
@@ -57,14 +70,21 @@ async function gestes(p) {
   if (!/noir/.test(await texte('.appli .lu-pourquoi'))) e.push('lampe : l\'explication ne dit pas noir');
   await p.click('.lu-lampe[data-lampe=blanche]');
   if (await p.getAttribute('.lu-objet[data-objet=fraise]', 'data-vu') !== 'rouge') e.push('lampe : fraise pas rouge en lumière blanche');
-  // 6. le défi : une erreur, puis les bonnes réponses
+  // 6. le défi : une prévision fausse est verrouillée et expliquée ; puis les bonnes réponses (nouveau joueur)
   await aller(5);
-  await p.click('.lu-question[data-q="0"] [data-rep=rouge]');
-  if (!(await p.$('.lu-question[data-q="0"].lu-faux'))) e.push('défi lampe : fraise sous lampe verte = rouge accepté');
-  for (const [i, r] of ['noir', 'noir', 'rouge', 'vert', 'bleu', 'noir'].entries()) await p.click(`.lu-question[data-q="${i}"] [data-rep=${r}]`);
+  await p.click('.lu-question[data-q="0"] .hyp-carte[data-v=rouge]');
+  if (!(await p.locator('.lu-question[data-q="0"] .hyp-carte[data-v=noir]').isDisabled())) e.push('défi lampe : on peut changer de prévision');
+  if (!/noir/.test(await texte('.lu-question[data-q="0"] .hyp-comparaison'))) e.push('défi lampe : l\'explication ne dit pas noir');
+  await p.evaluate(() => window.livre.garder('hypotheses', window.livre.lire('hypotheses', []).filter((x) => !/^lampe-/.test(x.id))));
+  await aller(4); await aller(5);
+  for (const [i, r] of ['noir', 'noir', 'rouge', 'vert', 'bleu', 'noir'].entries()) await p.click(`.lu-question[data-q="${i}"] .hyp-carte[data-v=${r}]`);
   if (!(await reussi('lampe'))) e.push('défi lampe : six bonnes réponses ne font pas réussir');
-  // 7. l'écran : des curseurs à fond ou à zéro (touches Fin / Début, comme au clavier)
+  // 7. l'écran : d'abord l'hypothèse du bleu-vert, puis des curseurs à fond ou à zéro (touches Fin / Début)
   await aller(6);
+  await p.click('[data-hypothese-id=cyan] .hyp-carte[data-v=vb]'); await p.click('[data-hypothese-id=cyan] .hyp-raison >> nth=0');
+  await p.click('[data-hypothese-id=cyan] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=cyan] .hyp-comparaison');
+  if (!/cyan|bleu-vert/.test(await texte('.lu-melange'))) e.push('écran : l\'hypothèse ne montre pas le bleu-vert');
   const regler = async (r, g, b) => { for (const [c, v] of [['rouge', r], ['vert', g], ['bleu', b]]) { await p.focus(`.appli input[data-c=${c}]`); await p.keyboard.press(v ? 'End' : 'Home'); } await p.waitForTimeout(80); };
   await regler(1, 1, 0);
   if (!/jaune/.test(await texte('.lu-melange'))) e.push('écran : rouge + vert ne fait pas jaune');
@@ -119,9 +139,11 @@ async function gestes(p) {
   if (!(await p.$('.lu-lueur.allume'))) e.push('vivant : la recette ne s\'allume pas');
   // 14. pigment, structure ou lumière
   await aller(13);
-  await p.click('.lu-question[data-id=morpho] [data-f=pigment]');
-  if (!(await p.$('.lu-question[data-id=morpho].lu-faux'))) e.push('trois façons : morpho = pigment accepté');
-  for (const [id, f] of [['feuille', 'pigment'], ['morpho', 'structure'], ['charancon', 'structure'], ['paon', 'structure'], ['luciole', 'lumiere'], ['champignon', 'lumiere']]) await p.click(`.lu-question[data-id=${id}] [data-f=${f}]`);
+  await p.click('.lu-question[data-id=morpho] .hyp-carte[data-v=pigment]');
+  if (!/Surprise/.test(await texte('.lu-question[data-id=morpho] .hyp-comparaison'))) e.push('trois façons : morpho = pigment n\'est pas une surprise expliquée');
+  await p.evaluate(() => window.livre.garder('hypotheses', window.livre.lire('hypotheses', []).filter((x) => !/^facon-/.test(x.id))));
+  await aller(12); await aller(13);
+  for (const [id, f] of [['feuille', 'pigment'], ['morpho', 'structure'], ['charancon', 'structure'], ['paon', 'structure'], ['luciole', 'lumiere'], ['champignon', 'lumiere']]) await p.click(`.lu-question[data-id=${id}] .hyp-carte[data-v=${f}]`);
   if (!(await reussi('trois-facons'))) e.push('trois façons : les bonnes réponses ne font pas réussir');
   // 15. le résumé : les cartes réussies sont marquées, une carte ouvre sa page
   await aller(14);

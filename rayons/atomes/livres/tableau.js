@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Le tableau des 118 éléments : comprendre sa forme, puis le colorier propriété par propriété.
 import { el } from '../../../commun/outils.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { chargerElements, tableauPeriodique, PROPRIETES, legende, texteValeur, adresseFiche } from '../atomes.js';
 
 const ELEMENTS = await chargerElements();
@@ -123,9 +124,28 @@ const livreTableau = {
       texte: `<p>Choisis une propriété au-dessus du tableau : chaque case prend une couleur selon sa valeur.</p>
 <p><b>Comment lire les couleurs</b> : sous le tableau, la <b>légende</b> dit ce que veut dire chaque couleur. Pour une température ou un poids, les couleurs vont du <b>clair</b> (petite valeur) au <b>foncé</b> (grande valeur). Les cases <b>hachurées</b> : personne ne connaît la valeur. Une case avec un <b>?</b> : la valeur est seulement prévue par le calcul. Touche une case pour lire sa valeur exacte.</p>
 <p>Pour l'électricité, la chaleur et la quantité dans la croûte terrestre, la légende est <b>étirée</b> : chaque couleur vaut beaucoup de fois plus que la précédente. La légende le dit.</p>
-<p>Essaie <b>Solide, liquide ou gaz à 20 °C</b> : combien de liquides trouves-tu ?</p>
-<button class="montre" data-action="etat">Montre-moi</button>
-<div data-quand="liquides" class="cache encadre retiens">Seulement deux liquides à 20 °C : le <b>brome</b> et le <b>mercure</b>.</div>`,
+<p>Une question avant de colorier : <b>combien d'éléments sont liquides à 20 °C</b> ?</p>
+<div data-hypothese="liquides"></div>
+<div data-quand="hypothese-liquides" class="cache"><button class="montre" data-action="etat">Montre-moi les liquides</button>
+<div class="encadre retiens">Seulement deux liquides à 20 °C : le <b>brome</b> et le <b>mercure</b>.</div></div>`,
+      entree(app, livre) {
+        if (app.propriete.id === 'etat') app.colorier(prop('famille'));
+        const liquides = ELEMENTS.filter((e) => e.etat === 'liquide');
+        placerHypothese(livre, {
+          id: 'liquides', question: 'Combien des 118 éléments sont liquides à 20 °C ?',
+          rappel: ['Un élément est liquide quand la température est <b>entre</b> sa fonte et son ébullition.', 'L\'eau, elle, est liquide de 0 °C à 100 °C.', 'Plus de 90 éléments sont des métaux. Un morceau de fer fond vers 1 500 °C.'],
+          nombre: { min: 0, max: 40, pas: 1, depart: 10, unite: 'liquides', reperes: [{ v: 2, t: '2' }, { v: 10, t: '10' }, { v: 30, t: '30' }] },
+          tolerance: 1,
+          pourquoi: [
+            { v: 'metaux', t: 'Presque tous les métaux fondent bien plus chaud que 20 °C', juste: true },
+            { v: 'beaucoup', t: 'Il y a beaucoup d\'éléments, donc beaucoup de liquides' },
+            { v: 'gaz', t: 'Il y a à peu près autant de liquides que de gaz' },
+          ],
+          reponse: liquides.length,
+          comparer: (pari, vrai, { defaut }) => `${defaut} Les deux : le brome et le mercure. Tous les autres fondent au-dessus de 20 °C (solides) ou bouillent en dessous (gaz, ${ELEMENTS.filter((e) => e.etat === 'gaz').length} en tout).`,
+          reveler: () => { app.colorier(prop('etat')); app.marquer(liquides.map((e) => e.z)); livre.signaler('liquides'); },
+        });
+      },
       actions: {
         etat(app, livre) {
           app.colorier(prop('etat'));
@@ -137,10 +157,46 @@ const livreTableau = {
     },
     {
       chapitre: 'Explorer', titre: 'Chaud, froid, lourd, léger',
-      texte: `<p>Colorie par <b>température de fonte</b> : le tout foncé, au milieu, fond à plus de 3 000 °C !</p>
-<p>Colorie par <b>lourdeur</b> : les éléments les plus lourds sont regroupés au milieu, en bas.</p>
-<p>Les cases hachurées : personne n'a encore pu mesurer.</p>
-<button class="montre" data-action="voir" data-p="fusion">La fonte</button> <button class="montre" data-action="voir" data-p="densite">La lourdeur</button>`,
+      texte: `<p>Avant de colorier par <b>température de fonte</b>, une hypothèse : <b>où sont les éléments qui fondent le plus chaud</b> ?</p>
+<div data-hypothese="fonte"></div>
+<div data-quand="hypothese-fonte" class="cache"><p>Le tout foncé, au milieu, fond à plus de 3 000 °C ! Les cases hachurées : personne n'a encore pu mesurer.</p>
+<button class="montre" data-action="voir" data-p="fusion">La fonte</button>
+<p>Et maintenant la <b>lourdeur</b> (le poids d'un litre) : où sont les plus lourds ?</p>
+<div data-hypothese="lourd"></div>
+<div data-quand="hypothese-lourd" class="cache"><p>Les éléments les plus lourds sont regroupés au milieu, en bas.</p>
+<button class="montre" data-action="voir" data-p="densite">La lourdeur</button></div></div>`,
+      entree(app, livre) {
+        if (['fusion', 'densite'].includes(app.propriete.id)) app.colorier(prop('famille'));
+        const zones = [{ v: 'gauche', t: 'À gauche (colonnes 1 et 2)', icone: '⬅️' }, { v: 'milieu', t: 'Au milieu', icone: '⏺️' }, { v: 'droite', t: 'À droite (les gaz et leurs voisins)', icone: '➡️' }];
+        placerHypothese(livre, {
+          id: 'fonte', question: 'Les éléments qui fondent le plus chaud sont plutôt…',
+          rappel: ['À droite, il y a les gaz : ils fondent très froid.', 'À gauche, le sodium et le potassium sont des métaux si mous qu\'on les coupe au couteau.', 'Au milieu, le fer, le titane, le tungstène (le fil des vieilles ampoules).'],
+          choix: zones,
+          pourquoi: [
+            { v: 'durs', t: 'Les métaux du milieu sont durs et solides', juste: true },
+            { v: 'gaz', t: 'À droite ce sont des gaz : ils fondent froid' },
+            { v: 'mous', t: 'Les métaux de gauche sont mous' },
+          ],
+          reponse: 'milieu',
+          comparer: (pari, vrai, { defaut }) => `${defaut} Le tungstène fond à plus de 3 400 °C. Une exception : le carbone, un peu à droite du milieu, tient aussi des températures énormes.`,
+          reveler: () => { app.colorier(prop('fusion')); app.marquer([]); },
+        });
+        {
+          placerHypothese(livre, {
+            id: 'lourd', question: 'Les éléments les plus lourds (pour un litre) sont plutôt…',
+            rappel: 'Le numéro d\'un élément grandit quand on descend dans le tableau : en bas, les atomes sont plus lourds.',
+            choix: [{ v: 'haut', t: 'En haut', icone: '⬆️' }, { v: 'bas-milieu', t: 'En bas, au milieu', icone: '⬇️' }, { v: 'droite', t: 'À droite', icone: '➡️' }],
+            pourquoi: [
+              { v: 'numero', t: 'En bas, les atomes sont plus lourds', juste: true },
+              { v: 'metal', t: 'Les métaux du milieu sont serrés et lourds' },
+              { v: 'gaz', t: 'À droite, ce sont des gaz' },
+            ],
+            reponse: 'bas-milieu',
+            comparer: (pari, vrai, { defaut }) => `${defaut} L'osmium et l'iridium sont les champions : un litre pèse plus de 22 kg ! Il faut des atomes lourds (en bas) et bien serrés (au milieu).`,
+            reveler: () => { app.colorier(prop('densite')); app.marquer([]); },
+          });
+        }
+      },
       actions: { voir(app, livre, d) { app.colorier(prop(d.p)); app.marquer([]); } },
     },
     {

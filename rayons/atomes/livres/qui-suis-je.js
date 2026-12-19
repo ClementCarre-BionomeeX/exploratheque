@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Qui suis-je ? Deviner un élément à partir d'indices tirés de sa fiche.
 import { el, melanger, auHasard, echapper } from '../../../commun/outils.js';
+import { hypothese } from '../../../commun/hypothese.js';
 import { chargerElements, FAMILLES_PLURIEL, ORIGINES, degres, joli, adresseFiche } from '../atomes.js';
 
 const ELEMENTS = await chargerElements();
@@ -22,22 +23,33 @@ function masquer(texte, e) {
   return t.replace(new RegExp(`(?<![\\p{L}])${e.symbole}(?![\\p{L}])`, 'gu'), '…');
 }
 
-/** Les indices, du plus difficile au plus facile. Seules les valeurs connues donnent un indice. */
+/** Les indices, du plus difficile au plus facile. Seules les valeurs connues donnent un indice.
+ * Chaque indice sait se redire pour un autre élément (f) : on peut donc dire quel indice ne colle pas avec une hypothèse. */
 function indices(e) {
   const t = [];
-  if (e.etat) t.push(`À 20 °C, je suis ${e.etat === 'gaz' ? 'un gaz' : `un ${e.etat}`}${e.etatPrevu ? ' (du moins, c\'est ce qu\'on pense)' : ''}.`);
-  if (e.origines) t.push(`Mes atomes sont nés ici : ${e.origines.map((o) => `${ORIGINES[o].icone} ${ORIGINES[o].nom}`).join(' ; ')}.`);
-  if (e.fusionK !== null && !e.fusionPrevue) t.push(`Je fonds à ${degres(e.fusionK)}.`);
-  if (e.densite !== null && !e.densitePrevue) t.push(e.densite < 0.01 ? `Un litre de moi pèse ${joli(e.densite * 1000)} g.` : `Un litre de moi pèse ${joli(e.densite)} kg.`);
-  if (e.radioactif) t.push('Je suis radioactif.');
-  if (e.magnetique) t.push(e.aimantFroid ? `Un aimant m'attire, mais ${e.aimantFroid}.` : 'Un aimant m\'attire.');
-  t.push(e.decouverte === 'Antiquité' ? 'On me connaît depuis l\'Antiquité.' : `On m'a découvert ou fabriqué en ${e.decouverte}.`);
-  if (e.usages && e.usages.length) t.push(`On m'utilise pour : ${masquer(auHasard(e.usages), e)}.`);
-  t.push(`Je suis dans la famille des ${FAMILLES_PLURIEL[e.famille] || e.famille}.`);
-  t.push(`Je suis sur la ligne ${e.periode}${e.groupe ? `, colonne ${e.groupe}` : ''} du tableau.`);
-  if (e.origineNom) t.push(`D'où vient mon nom : ${masquer(e.origineNom, e)}`);
-  t.push(`Mon numéro est entre ${Math.max(1, e.z - 3)} et ${Math.min(118, e.z + 3)}.`);
+  const ajouter = (f, verifiable = true) => { const texte = f(e); if (texte) t.push({ t: texte, f, verifiable }); };
+  const etat = (x) => (x.etat ? `À 20 °C, je suis ${x.etat === 'gaz' ? 'un gaz' : `un ${x.etat}`}${x.etatPrevu ? ' (du moins, c\'est ce qu\'on pense)' : ''}.` : null);
+  if (e.etat) ajouter(etat);
+  if (e.origines) ajouter((x) => (x.origines ? `Mes atomes sont nés ici : ${x.origines.map((o) => `${ORIGINES[o].icone} ${ORIGINES[o].nom}`).join(' ; ')}.` : null));
+  if (e.fusionK !== null && !e.fusionPrevue) ajouter((x) => (x.fusionK !== null && !x.fusionPrevue ? `Je fonds à ${degres(x.fusionK)}.` : null));
+  if (e.densite !== null && !e.densitePrevue) ajouter((x) => (x.densite === null || x.densitePrevue ? null : x.densite < 0.01 ? `Un litre de moi pèse ${joli(x.densite * 1000)} g.` : `Un litre de moi pèse ${joli(x.densite)} kg.`));
+  if (e.radioactif) ajouter((x) => (x.radioactif ? 'Je suis radioactif.' : 'Je ne suis pas radioactif.'));
+  if (e.magnetique) ajouter((x) => (x.magnetique ? (x.aimantFroid ? `Un aimant m'attire, mais ${x.aimantFroid}.` : 'Un aimant m\'attire.') : 'Un aimant ne m\'attire pas.'));
+  ajouter((x) => (x.decouverte === 'Antiquité' ? 'On me connaît depuis l\'Antiquité.' : `On m'a découvert ou fabriqué en ${x.decouverte}.`));
+  if (e.usages && e.usages.length) { const u = `On m'utilise pour : ${masquer(auHasard(e.usages), e)}.`; ajouter(() => u, false); }
+  ajouter((x) => `Je suis dans la famille des ${FAMILLES_PLURIEL[x.famille] || x.famille}.`);
+  ajouter((x) => `Je suis sur la ligne ${x.periode}${x.groupe ? `, colonne ${x.groupe}` : ''} du tableau.`);
+  if (e.origineNom) { const o = `D'où vient mon nom : ${masquer(e.origineNom, e)}`; ajouter(() => o, false); }
+  const bas = Math.max(1, e.z - 3); const haut = Math.min(118, e.z + 3);
+  ajouter((x) => (x.z >= bas && x.z <= haut ? `Mon numéro est entre ${bas} et ${haut}.` : `Mon numéro est le ${x.z}.`));
   return t;
+}
+
+const sansPoint = (t) => t.replace(/\.$/, '');
+
+/** Les indices déjà lus qui ne collent pas avec l'élément y */
+function contradictions(lus, y) {
+  return lus.filter((c) => c.verifiable && c.f(y) !== c.t);
 }
 
 export default {
@@ -58,40 +70,57 @@ export default {
         app.fini = false;
         const autres = melanger(liste.filter((e) => e.z !== app.cible.z)).slice(0, 5);
         app.choix = melanger([app.cible, ...autres]);
+        app.manches += 1;
+        app.hyp = null;
         app.dessiner();
       },
+      /** Une seule réponse par élément : l'hypothèse (et l'indice qui a décidé) se verrouille, puis on compare */
+      fabriquerHypothese() {
+        const lus = () => app.indices.slice(0, app.vus);
+        app.hyp = hypothese({
+          livre, id: `qui-${app.manches}`, memoire: false, rejouer: 'Élément suivant ▶',
+          question: 'Qui suis-je ? Choisis l\'élément qui colle avec <b>tous</b> les indices lus.',
+          choix: app.choix.map((e) => ({ v: e.z, t: `${e.symbole} · ${e.nom}` })),
+          pourquoi: lus().map((c, i) => ({ v: i, t: c.t })),
+          reponse: app.cible.z,
+          reveler: () => { app.fini = true; app.figer(); },
+          comparer: (pari, vrai, { raison }) => {
+            const y = ELEMENTS[pari - 1];
+            if (pari === vrai) {
+              const points = Math.max(1, app.indices.length - app.vus + 1);
+              app.score += points;
+              if (app.score > app.record) { app.record = app.score; livre.garder('record', app.record); }
+              livre.signaler('trouve', { indices: app.vus });
+              if (app.vus === 1) livre.reussir('premier-indice');
+              return `C'est bien ${echapper(le(y))}, trouvé avec ${app.vus} indice${app.vus > 1 ? 's' : ''} : +${points} point${points > 1 ? 's' : ''}.`;
+            }
+            const contre = contradictions(lus(), y);
+            const debut = `Ton hypothèse : ${echapper(le(y))}. C'était ${echapper(le(app.cible))}.`;
+            if (contre.length) {
+              return `${debut} Un indice déjà lu ne collait pas avec ${echapper(le(y))} : <ul class="at-contre">${contre.slice(0, 2).map((c) => `<li>« ${echapper(sansPoint(c.t))} » — mais ${echapper(le(y))} : « ${echapper(sansPoint(c.f(y) || 'on ne sait pas'))} »</li>`).join('')}</ul>Un bon détective vérifie que son suspect colle avec <b>tous</b> les indices.`;
+            }
+            const suivant = app.indices[app.vus];
+            return `${debut} Avec les indices lus, les deux étaient possibles : il fallait un indice de plus pour les départager${suivant ? `. Le suivant disait : « ${echapper(sansPoint(suivant.t))} »` : ''}. Quand deux suspects collent, demander un indice vaut mieux que deviner.`;
+          },
+          apres: () => boite.querySelector('.at-fiche-cible').classList.remove('cache'),
+          recommencer: () => app.nouvelle(),
+        });
+        return app.hyp;
+      },
+      figer() { if (app.btnIndice) app.btnIndice.disabled = true; },
       dessiner() {
         const niveaux = el('div', { class: 'rangee' }, el('span', { class: 'etiquette' }, 'Niveau :'),
           ...Object.entries(NIVEAUX).map(([id, n]) => el('button', { class: `petit${id === app.niveau ? ' actif' : ''}`, onclick: () => { app.niveau = id; livre.garder('niveau', id); app.nouvelle(); } }, n.nom)));
-        const liste = el('ol', { class: 'at-indices' }, ...app.indices.slice(0, app.vus).map((t) => el('li', {}, t)));
-        const reponses = el('div', { class: 'at-reponses' }, ...app.choix.map((e) => el('button', {
-          'data-z': e.z,
-          class: app.fini && e.z === app.cible.z ? 'juste' : '',
-          disabled: app.fini || (app.rates || []).includes(e.z),
-          onclick: () => app.repondre(e),
-        }, `${e.symbole} · ${e.nom}`)));
-        const bas = el('div', { class: 'rangee' },
-          app.fini ? el('button', { class: 'principal', onclick: app.nouvelle }, 'Élément suivant ▶') : el('button', { disabled: app.vus >= app.indices.length, onclick: () => { app.vus += 1; app.dessiner(); } }, '💡 Un indice de plus'),
-          app.fini ? el('a', { class: 'bouton', href: adresseFiche(app.cible.z) }, `Fiche : ${app.cible.nom}`) : null,
+        const liste = el('ol', { class: 'at-indices' }, ...app.indices.slice(0, app.vus).map((c) => el('li', {}, c.t)));
+        app.btnIndice = el('button', { disabled: app.fini || app.vus >= app.indices.length, onclick: () => { app.vus += 1; app.dessiner(); } }, '💡 Un indice de plus');
+        const bas = el('div', { class: 'rangee' }, app.btnIndice,
           el('span', { class: 'etiquette' }, `Score : ${app.score} · Record : ${app.record}`));
-        boite.replaceChildren(niveaux, el('div', { class: 'titre-appli' }, 'Qui suis-je ?'), liste, reponses, bas);
+        const h = app.fabriquerHypothese();
+        boite.replaceChildren(niveaux, el('div', { class: 'titre-appli' }, 'Qui suis-je ?'), el('div', { class: 'etiquette' }, '📚 Les indices lus'), liste, bas, h.el,
+          el('a', { class: 'bouton at-fiche-cible cache', href: adresseFiche(app.cible.z) }, `Fiche : ${app.cible.nom}`));
       },
-      repondre(e) {
-        if (e.z === app.cible.z) {
-          const points = Math.max(1, app.indices.length - app.vus + 1 - (app.rates || []).length);
-          app.score += points;
-          if (app.score > app.record) { app.record = app.score; livre.garder('record', app.record); }
-          app.fini = true; app.rates = [];
-          livre.dire(`Bravo, c'est ${echapper(le(e))} ! +${points} point${points > 1 ? 's' : ''}.`, 'bon');
-          livre.signaler('trouve', { indices: app.vus });
-          if (app.vus === 1) livre.reussir('premier-indice');
-        } else {
-          app.rates = [...(app.rates || []), e.z];
-          app.vus = Math.min(app.indices.length, app.vus + 1);
-          livre.dire(`Non, ce n'est pas ${echapper(le(e))}. Voici un indice de plus.`, 'attention');
-        }
-        app.dessiner();
-      },
+      /** Pour les tests : répondre (et verrouiller) */
+      repondre(e, raison = null) { return app.hyp.parier(e.z, raison); },
     };
     app.nouvelle();
     return app;
@@ -101,8 +130,8 @@ export default {
     {
       chapitre: 'Jouer', titre: 'Devine qui je suis',
       texte: `<p>Un élément se cache. Il te donne un premier <b>indice</b> sur lui.</p>
-<p>Tu peux répondre tout de suite, ou demander un indice de plus 💡.</p>
-<p>Moins tu utilises d'indices, plus tu gagnes de points. Une mauvaise réponse donne un indice… mais coûte un point.</p>
+<p>Comme un détective : lis les indices, demande-en un de plus 💡 si plusieurs suspects collent encore, puis donne <b>une seule</b> hypothèse, et dis quel indice t'a décidé.</p>
+<p>Moins tu utilises d'indices, plus tu gagnes de points. Pas de deuxième essai : si tu te trompes, on regarde ensemble quel indice ne collait pas.</p>
 <div data-quand="trouve" class="cache encadre retiens">Trouvé ! Ouvre sa fiche pour en savoir plus, ou passe à l'élément suivant.</div>`,
     },
     {

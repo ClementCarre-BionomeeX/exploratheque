@@ -97,3 +97,32 @@ Une histoire vraie qui touche à la maladie (Semmelweis, l'ulcère) se raconte s
 - Ensuite seulement on donne la réponse, avec un retour sur l'écart (« tu étais proche », « la règle des gros atomes t'aurait aidé ») — jamais un simple « faux, réessaie ».
 - Dans les ateliers où l'on construit, la vérification se fait sur le **résultat raisonné** (un programme, un montage, une prédiction), pas sur un tâtonnement récompensé.
 - Les boutons « Montre-moi » montrent ; les questions font réfléchir. Une question à choix où l'on peut cliquer toutes les réponses jusqu'à la bonne doit demander d'abord le pari, puis l'expliquer.
+
+### Le composant « 🔬 Mon hypothèse » (`commun/hypothese.js`)
+Pour toute question, défi ou pari, utiliser ce composant plutôt que des boutons maison. Il enchaîne :
+1. **Ce qu'on sait** (`rappel`) : les règles ou indices utiles, en une ou deux lignes ;
+2. **Mon hypothèse** : un nombre (`nombre: { min, max, echelle: 'log'|'lin', pas, unite, reperes }`, curseur, ÷10/×10 ou −/+, champ à taper)
+   ou des cartes (`choix: [{ v, t, icone }]`), et un « parce que… » facultatif (`pourquoi: [{ v, t, juste, retour }]`, `pourquoiLibre`).
+   L'enfant **verrouille** : une seule réponse par manche ;
+3. **Le résultat** : le livre le montre dans `reveler(pari, { raison, restaure })` (animation, simulation, coloriage…) ;
+4. **La comparaison** sans juger : par défaut « 500 fois plus grand que ce que tu pensais », « tu étais proche », « une surprise » ;
+   `comparer(pari, reponse, { raison, proche, defaut })` et `expliquer(reponse)` pour la personnaliser ; la règle qui aidait (`juste`) est rappelée.
+
+```js
+import { placerHypothese } from '../../../commun/hypothese.js';
+// texte de la page : `<div data-hypothese="liquides"></div><div data-quand="hypothese-liquides" class="cache">la réponse écrite…</div>`
+entree(app, livre) {
+  placerHypothese(livre, {
+    id: 'liquides', question: 'Combien des 118 éléments sont liquides à 20 °C ?',
+    rappel: ['Un élément est liquide entre sa fonte et son ébullition.'],
+    nombre: { min: 0, max: 40, pas: 1, unite: 'liquides' }, tolerance: 1,
+    pourquoi: [{ v: 'metaux', t: 'Presque tous les métaux fondent bien plus chaud', juste: true }],
+    reponse: 2, reveler: () => app.colorier('etat'),
+  });
+}
+```
+- `compact: true` : une ligne de questionnaire (cartes ; toucher = verrouiller ; explication dessous). `h.montrer()` sert aux « Montre-moi les réponses » (réponse montrée, rien de noté).
+- Chaque hypothèse est gardée (`livre.lire('hypotheses')`) ; « 📒 Tes hypothèses » les liste. En revenant sur la page, la manche est remontrée verrouillée (`memoire: false` pour un jeu à manches).
+- Pour « tout proposer puis vérifier » (ranger dans l'ordre, relier des paires) : faire proposer tout, un bouton « 🔒 Je vérifie », puis `noterHypothese(livre, { id, question, pari, reponse, proche })`.
+- La réponse ne doit pas être visible avant le verrou (texte dans `data-quand="hypothese-<id>"`, carte de l'appli floutée…).
+- Audit de tout le site : `node tests/audit-demarche.cjs <adresse>` écrit `DEMARCHE-SCIENTIFIQUE.md` (revue humaine dans `tests/demarche-revue.cjs`).

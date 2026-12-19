@@ -61,3 +61,12 @@ Chaque question a reçu un choix par défaut, déjà appliqué. À valider ou à
 42. **Lien vers « C'est quoi, un atome ? »** (`atomes/atome`) : livre écrit en parallèle sur une autre branche ; tant qu'il n'est pas fusionné, le lien ouvre « Impossible d'ouvrir ce livre ».
 43. **Pigment, structure ou lumière** : la plume de paon est comptée « structure » (son bleu et son vert), la phrase rappelle son pigment brun. La bulle de savon n'y est pas (le livre des insectes la traite déjà, lien donné).
 44. **Lis-moi** : pas de bouton 🔊 (pas demandé, et les pages sont courtes).
+
+## Hypothèse d'abord, réponse ensuite (règle de Clément, 19/12)
+
+- **D1 — Qui suis-je ? sans deuxième essai** : une seule hypothèse par élément (avec « l'indice qui m'a décidé »). *Choix appliqué :* une erreur rapporte 0 point (au lieu d'un indice de plus et −1 point) ; la comparaison cite l'indice lu qui contredisait l'hypothèse, ou dit qu'il fallait un indice de plus pour départager.
+- **D2 — Fiches : cartes floutées** : sur les pages « Solide, liquide ou gaz ? » et « Lourd ou léger ? », la carte de l'appli (et l'état / l'aspect dans l'en-tête) est floutée jusqu'au verrou, sinon la réponse est sous les yeux. Seulement quand la valeur est mesurée (pas « prévue ») et pas pour les éléments qui passent directement en gaz (carbone, arsenic).
+- **D3 — Questionnaires en lignes** (artisan, Lavoisier, élément caché, défi de la lampe, pigment/structure/lumière) : une réponse verrouillée par ligne, l'explication dessous. « Montre-moi les réponses » montre les lignes non répondues sans les compter comme réussies. Les anciennes réponses gardées (`artisan`, `lavoisier`, `caches`, `defi-lampe`, `trois-facons`) ne sont plus lues : les joueurs repartent de zéro sur ces jeux.
+- **D4 — Ranger / relier** (planètes, « Quand a-t-on su ? », arc-en-ciel) : tout proposer, puis « 🔒 Je vérifie » une seule fois. Pour les planètes, six indices sont donnés (couleur, vitesse, Chypre-Vénus) : toutes les paires se déduisent.
+- **D5 — Gardés tels quels** : le mélangeur de métaux (recettes données juste avant), l'échelle « qui s'accroche à l'oxygène » (le dessin porte la réponse), les questions sur l'annonce de Marathon Fusion (à lire), les peintures (exploration après la règle). Le duel est déjà un pari raisonné.
+- **D6 — Le livre « C'est quoi, un atome ? »** est sur la branche frise-atome (autre agent) : rien n'y est changé ; ses conversions sont listées dans DEMARCHE-SCIENTIFIQUE.md (dont les neutrons : montrer la règle, estimer, puis vérifier).
