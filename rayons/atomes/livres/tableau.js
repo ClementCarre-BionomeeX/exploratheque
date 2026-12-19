@@ -13,12 +13,15 @@ const livreTableau = {
   sousTitre: 'toutes les briques de l\'Univers, bien rangées',
 
   monter(zone, livre) {
-    const app = { propriete: prop(livre.lire('propriete', 'famille')) || PROPRIETES[0], choisi: null, large: false };
+    const app = { propriete: prop(livre.lire('propriete', 'famille')) || PROPRIETES[0], choisi: null, large: false, tour: 0 };
     const selecteur = el('div', { class: 'at-proprietes' });
     for (const p of PROPRIETES) {
       selecteur.append(el('button', { class: 'petit', 'data-prop': p.id, onclick: () => app.colorier(p) }, p.nom));
     }
-    const info = el('div', { class: 'at-info' }, 'Touche un élément pour voir sa valeur, touche-le encore pour ouvrir sa fiche.');
+    const AIDE = 'Touche un élément pour voir sa valeur, touche-le encore pour ouvrir sa fiche.';
+    const info = el('div', { class: 'at-info' }, AIDE);
+    // Enlève tout ce qui est surligné (lignes, colonnes, familles, élément choisi) — retour de Clément, 19/12
+    const btnEffacer = el('button', { class: 'at-effacer', disabled: true, title: 'Enlever les cases surlignées', onclick: () => app.effacer() }, '✖ Effacer la sélection');
     const zoneLegende = el('div');
     const t = tableauPeriodique(ELEMENTS, {
       choix(e) {
@@ -28,7 +31,9 @@ const livreTableau = {
       },
     });
     zone.append(el('div', { class: 'at-appli-tableau' },
-      el('div', { class: 'titre-appli' }, 'Colorier le tableau selon…'), selecteur, info, t.racine, zoneLegende));
+      el('div', { class: 'titre-appli' }, 'Colorier le tableau selon…'), selecteur,
+      el('div', { class: 'at-info-ligne' }, info, btnEffacer), t.racine, zoneLegende));
+    const majEffacer = () => { btnEffacer.disabled = !t.racine.querySelector('.at-case.marque, .at-case.choisi'); };
 
     Object.assign(app, {
       t,
@@ -45,12 +50,22 @@ const livreTableau = {
         app.choisi = z;
         const e = parZ(z);
         t.marquer([z], 'choisi');
+        majEffacer();
         info.replaceChildren(
           el('b', {}, `${e.z} · ${e.symbole} · ${e.nom}`), ' — ', app.propriete.nom.toLowerCase(), ' : ',
           el('span', { html: texteValeur(app.propriete, e) }), ' ',
           el('a', { class: 'bouton', href: adresseFiche(z) }, 'Ouvrir la fiche ▶'));
       },
-      marquer(zs) { t.marquer(zs); },
+      // garderAnimation : appelé par une animation en cours (sinon, marquer arrête l'animation en cours)
+      marquer(zs, garderAnimation = false) { if (!garderAnimation) app.tour++; t.marquer(zs); majEffacer(); },
+      effacer() {
+        app.tour++;
+        app.choisi = null;
+        t.marquer([]);
+        t.marquer([], 'choisi');
+        info.replaceChildren(AIDE);
+        majEffacer();
+      },
       elargir(oui) {
         app.large = oui;
         t.racine.classList.toggle('large', oui);
@@ -72,7 +87,13 @@ const livreTableau = {
 <p>Il n'existe que <b>118 sortes</b> d'atomes. Chaque sorte s'appelle un <b>élément</b>.</p>
 <p>Ce tableau les range tous, du plus léger au plus lourd.</p>
 <button class="montre" data-action="tout">Montre-moi les 118</button>`,
-      actions: { tout(app) { app.marquer(ELEMENTS.map((e) => e.z)); setTimeout(() => app.marquer([]), 1500); } },
+      actions: {
+        tout(app) {
+          const tour = ++app.tour;
+          app.marquer(ELEMENTS.map((e) => e.z), true);
+          setTimeout(() => { if (app.tour === tour) app.marquer([], true); }, 1500);
+        },
+      },
     },
     {
       chapitre: 'Comprendre', titre: 'Le numéro de chaque case',
@@ -83,8 +104,13 @@ const livreTableau = {
 <button class="montre" data-action="lire">Montre-moi l'ordre de lecture</button>`,
       actions: {
         async lire(app) {
-          for (let z = 1; z <= 20; z++) { app.marquer([z]); await new Promise((r) => setTimeout(r, 220)); }
-          app.marquer([]);
+          const tour = ++app.tour; // un autre bouton ou un changement de page arrête l'animation
+          for (let z = 1; z <= 20; z++) {
+            if (app.tour !== tour) return;
+            app.marquer([z], true);
+            await new Promise((r) => setTimeout(r, 220));
+          }
+          if (app.tour === tour) app.marquer([], true);
         },
       },
     },
@@ -163,9 +189,10 @@ const livreTableau = {
 
 // En changeant de page, on efface les cases surlignées par les boutons « Montre-moi » de la page d'avant
 // (sinon une ligne ou une colonne restait surlignée sans moyen de l'enlever — retour de Clément, 19/12).
+// Le bouton « ✖ Effacer la sélection » de l'appli fait la même chose à la demande.
 for (const page of livreTableau.pages) {
   const entreePage = page.entree;
-  page.entree = (app, livre) => { if (app && app.marquer) app.marquer([]); if (entreePage) entreePage(app, livre); };
+  page.entree = (app, livre) => { if (app && app.effacer) app.effacer(); if (entreePage) entreePage(app, livre); };
 }
 
 export default livreTableau;
