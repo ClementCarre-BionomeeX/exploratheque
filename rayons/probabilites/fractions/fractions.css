@@ -1,0 +1,111 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
+/* Livre « Fractions et pourcentages » (rayon Probabilités). Importé par probabilites.css. */
+.frac-app { max-width: 760px; margin: 0 auto; --frac-pris: var(--attention); --frac-pris-doux: var(--attention-doux); }
+.frac-vue { display: flex; flex-direction: column; gap: .45em; }
+.frac-vue .titre-appli { margin: 0; }
+.frac-note { margin: 0; color: var(--encre-douce); font-size: .93em; }
+.frac-reglages { display: flex; flex-wrap: wrap; gap: .4em 1.2em; align-items: center; }
+.frac-reglages .etiquette, .frac-vue .etiquette { font-weight: 800; color: var(--encre-douce); }
+.frac-nb-parts { font-family: var(--police-titre); font-size: 1.4rem; min-width: 1.6em; text-align: center; }
+.frac-outils { gap: .35em; }
+.frac-defi { background: #efe3fa; border: 2px solid var(--violet); border-radius: 10px; padding: .35em .6em; justify-content: space-between; }
+.frac-consigne { flex: 1 1 220px; font-weight: 700; }
+.frac-lecture { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .7em; background: var(--papier); border-radius: 10px; padding: .4em .7em; min-height: 2.6em; }
+.frac-gros { font-family: var(--police-titre); font-size: 1.45rem; font-weight: 800; color: var(--bois-fonce); }
+.frac-gros:empty { display: none; }
+
+/* ---------- Formes découpées ---------- */
+.frac-forme-boite { display: flex; justify-content: center; }
+.frac-forme { display: block; max-width: 100%; height: auto; }
+.frac-forme.barre { width: min(100%, 460px); }
+.frac-forme.pizza { width: min(100%, 230px); }
+.frac-forme .part { fill: #fff; stroke: var(--bois-fonce); stroke-width: 2; transition: fill .15s; }
+.frac-forme.barre .part { fill: #f4e7d2; }
+.frac-forme.pizza .part { fill: #fbe7a8; }
+.frac-forme .part.pris { fill: var(--frac-pris); }
+.frac-forme .croute { fill: #d9a35a; }
+.frac-forme .groupe { stroke: var(--violet); stroke-width: 5; stroke-linecap: round; }
+.frac-forme.touchable .part { cursor: pointer; }
+.frac-forme.petite.barre { width: min(100%, 230px); }
+.frac-forme.petite.pizza { width: 110px; }
+.frac-forme.mini.barre { width: 120px; }
+.frac-forme.mini.pizza { width: 58px; }
+.frac-modele { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; background: var(--papier); border-radius: 10px; padding: .3em .6em; }
+
+/* ---------- Faces de dé ---------- */
+.frac-faces { display: flex; flex-wrap: wrap; gap: .4em; justify-content: center; }
+.frac-face { width: 56px; height: 56px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--police-titre); font-size: 1.3rem; }
+.frac-face.d20 { width: 48px; height: 48px; font-size: 1.1rem; }
+.frac-face.gagne { background: var(--frac-pris); color: #fff; border-color: #8a4f00; box-shadow: 0 2px 0 #8a4f00; }
+.frac-face.gagne:hover:not(:disabled) { background: #e08a10; }
+.frac-points { width: 44px; height: 44px; }
+.frac-points circle { fill: var(--encre); }
+.frac-face.gagne .frac-points circle { fill: #fff; }
+.frac-image-des { display: flex; justify-content: center; }
+
+/* ---------- Comparer deux paris ---------- */
+.frac-paris { display: flex; flex-direction: column; gap: .35em; }
+.frac-pari, .frac-pari-regle { display: flex; gap: .5em; align-items: flex-start; }
+.frac-lettre { flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--bois-fonce); color: #fff; font-family: var(--police-titre); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-top: .1em; }
+.frac-lettre.vide { visibility: hidden; height: 0; }
+.frac-pari-corps { flex: 1; min-width: 0; }
+.frac-pari-titre { font-weight: 800; }
+.frac-pari-detail { font-size: .95em; min-height: 1.3em; }
+.frac-jauge, .frac-regle-jauge { display: block; width: 100%; max-width: 460px; height: auto; }
+.frac-jauge .fond { fill: #fff; }
+.frac-jauge .plein { fill: var(--frac-pris); }
+.frac-jauge .coupe { stroke: var(--bois-fonce); stroke-width: 1; opacity: .55; }
+.frac-jauge .bord { fill: none; stroke: var(--bois-fonce); stroke-width: 2; }
+.frac-pari-jauge.mystere .frac-jauge .fond { fill: var(--papier-ombre); }
+.frac-regle-jauge .axe { stroke: var(--encre-douce); stroke-width: 1.5; }
+.frac-regle-jauge text { font-size: 11px; font-weight: 800; fill: var(--encre-douce); font-family: var(--police-texte); }
+.frac-reponses button { flex: 1 1 120px; }
+.frac-reponses button.bon { background: var(--bon-doux); border-color: var(--bon); opacity: 1; }
+.frac-reponses button.faux { background: var(--erreur-doux); border-color: var(--erreur); opacity: 1; }
+.frac-score { font-weight: 800; color: var(--bois-fonce); flex: 1; }
+.frac-score:empty { display: none; }
+
+/* ---------- Grille de 100 cases ---------- */
+.frac-grilles { display: flex; flex-wrap: wrap; gap: .8em; justify-content: center; }
+.frac-grille { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; width: min(100%, 330px); aspect-ratio: 1; background: var(--bois-fonce); border: 2px solid var(--bois-fonce); border-radius: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.frac-grilles .frac-grille:nth-child(2) { width: min(100%, 330px); }
+.frac-grilles:has(.frac-grille:nth-child(2):not(.cache)) .frac-grille { width: min(48%, 300px); }
+.frac-case { background: #fff; position: relative; overflow: hidden; }
+.frac-case.pleine { background: var(--frac-pris); }
+.frac-case > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--frac-pris); }
+.peinture .frac-case { cursor: pointer; }
+.frac-note-actif { display: none; }
+.peinture .frac-note-actif { display: flex; flex-wrap: wrap; align-items: center; gap: .4em; }
+.frac-regle { display: flex; justify-content: center; }
+.frac-regle-svg { width: 100%; max-width: 480px; height: auto; display: block; }
+.frac-regle-svg .r-nom { font-size: 11px; }
+.frac-regle-svg .axe { stroke: var(--encre); stroke-width: 2; }
+.frac-regle-svg .plein { fill: var(--frac-pris); opacity: .55; }
+.frac-regle-svg .marque { fill: var(--bois-fonce); }
+.frac-regle-svg text { font-family: var(--police-texte); font-weight: 800; font-size: 12px; }
+.frac-regle-svg .r-val { fill: var(--bois-fonce); }
+.r-frac { fill: var(--accent); color: var(--accent); }
+.r-dec { fill: var(--violet); color: var(--violet); }
+.r-pc { fill: var(--bon); color: var(--bon); }
+
+/* ---------- Associer ---------- */
+.frac-associer { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3em .5em; align-items: start; }
+.frac-col-titre { text-align: center; font-weight: 800; color: var(--encre-douce); font-size: .9em; }
+.frac-col { display: flex; flex-direction: column; gap: .4em; }
+.frac-tuile { min-height: 64px; display: flex; align-items: center; justify-content: center; font-family: var(--police-titre); font-size: 1.25rem; padding: .2em; }
+.frac-tuile.choisi { background: var(--accent-doux); border-color: var(--accent); box-shadow: 0 2px 0 var(--accent); }
+.frac-tuile.trouve, .frac-tuile.trouve:disabled { background: var(--bon-doux); border-color: var(--bon); opacity: 1; }
+.frac-tuile .frac-forme { pointer-events: none; }
+
+/* ---------- Frise ---------- */
+.frac-frise { list-style: none; margin: 0; padding: 0 0 0 1.2em; border-left: 4px solid var(--bois-clair); }
+.frac-frise li { position: relative; margin: 0 0 .7em; padding: .4em .6em; background: var(--papier); border-radius: 10px; }
+.frac-frise li::before { content: ""; position: absolute; left: calc(-1.2em - 10px); top: .8em; width: 12px; height: 12px; border-radius: 50%; background: var(--bois-fonce); border: 2px solid #fff; }
+.frac-frise p { margin: .2em 0 0; font-size: .95em; }
+.frac-quand { display: flex; flex-wrap: wrap; gap: .1em .6em; align-items: baseline; }
+.frac-quand b { font-family: var(--police-titre); color: var(--bois-fonce); }
+.frac-quand span { color: var(--encre-douce); font-weight: 700; }
+.frac-ecrit { font-family: var(--police-titre); font-size: 1.3rem; margin-top: .1em; }
+.frac-sans-trait { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: middle; }
+.frac-cento sup, .frac-cento sub { font-size: .7em; }
+.texte .frac-citations li { margin: .45em 0; }
