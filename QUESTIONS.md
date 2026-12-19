@@ -56,3 +56,30 @@ Phase 2 (15/12) : tous les autres ateliers. Choix appliqués :
 - PR17. tests/science-machines.cjs échouait déjà sur main (4991b67) avant cette phase (champ « mot » invisible, page 1) : pas lié aux projets, non corrigé.
 - PR18. tests/robots-cerveau-gestes-atelier-robot.cjs : « un programme vide » vidait le localStorage en pleine page ; le travail ouvert est maintenant en mémoire : le test vide aussi l'espace.
 - PR19. cpu-v2 : « Mon processeur fabrique des labyrinthes » = un projet par jeu de programmes (gen-<défi>, gen-libre) ; un programme importé de l'atelier des labyrinthes (&depuis=atelier) est un exemple. « Le processeur labyrinthe v2 » n'a pas de programme gardé (rien à brancher).
+
+## Parcours (« 🧭 Parcours » : prérequis et sagas) — 19/12
+Fichiers : rayons/parcours/prerequis.js (seule source des prérequis, avec une raison par lien), rayons/parcours.js (les parcours :
+un but chacun, l'arbre se calcule), commun/parcours-graphe.js (calculs), parcours.html + commun/parcours.js (la page),
+commun/parcours-livre.js (« avant / après » dans les livres), rayons/parcours/PROPOSITION.md et TROUS.md, tests/parcours-check.mjs,
+tests/parcours.cjs. Choix appliqués (à revoir si besoin) :
+- PA1. Les prérequis ne sont pas dans les catalogues mais dans un seul fichier (prerequis.js) : une seule source, une raison par lien,
+  les catalogues restent inchangés. Prérequis DIRECTS seulement (le test refuse un doublon déjà impliqué).
+- PA2. Ordre des planches pris comme progression quand le texte le confirme (« la suite », « tu as vu », même atelier) :
+  cartes (compter → … → pièges, en chaîne), électricité (électricité → circuit → tension → composants → schéma → labo),
+  puce, portes → mémoire → calcul → processeur (d'après l'arbre des niveaux du labo de logique, rayons/robots/logique/niveaux.js,
+  simplifié : suivre-programme après la mémoire vive, souris-processeur après « Programmer mon processeur »).
+- PA3. Discutables : atomes/tableau ← Atelier de chimie ; robots/electricite ← Atelier de chimie (les électrons) ;
+  science/mesurer ← bonne-experience et science/modeles ← mesurer (sinon « Faire de la science » n'a pas de chaîne) ;
+  vivant/mycelium ← « On ne goûte jamais » (sécurité d'abord) ; creer/methode-jardinier ← histoire-chemin (savoir ce qu'est une
+  histoire avant de choisir sa méthode) ; robots/aller-plus-loin ← atelier-robot + fabriquer-led ; villes/relier ← labyrinthes/secret.
+- PA4. Pas retenus comme prérequis (simples renvois) : villes/moins-de-fil → labyrinthes/kruskal et prim (le livre réexplique
+  Kruskal et Prim) ; science/intuitions → cartes/pieges ; vivant/compter-insectes et sporee → probabilites/attendre-le-6 ;
+  les renvois des robots vers science/modeles ; creer/atelier-bd → ma-licence (le badge licence renvoie au livre).
+- PA5. Les livres « gros livre à part » (l'Atelier de chimie, adresse gros-livres/) ne gardent pas de progression : depuis le
+  parcours, l'ouvrir le marque « lu » (c'est un atelier libre). L'étagère ne change pas pour eux.
+- PA6. « Le grand chantier » (47 livres) garde le processeur qui fabrique des labyrinthes comme vraie racine des deux grands
+  chemins ; « De l'atome au processeur » s'arrête au processeur labyrinthe (32 livres), comme la chaîne demandée.
+- PA7. Guider sans verrouiller : « plus tard » est seulement grisé, tout s'ouvre. Livre suivant conseillé = un livre commencé dont
+  les prérequis sont lus, sinon le plus bas de l'arbre dont les prérequis sont lus.
+- PA8. Seul état gardé : le parcours choisi (« exploratheque.parcours.choisi », par joueur grâce à la couche des profils, synchronisé
+  comme les autres clés : le plus récent gagne). Le reste se calcule depuis la progression.

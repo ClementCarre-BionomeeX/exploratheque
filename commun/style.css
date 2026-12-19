@@ -411,3 +411,114 @@ body.qui-joue-ouvert { overflow: hidden; }
   .barre-livre { flex-wrap: wrap; row-gap: 4px; }
   .barre-livre .projets-bouton-nom { display: none; }
 }
+
+/* ======================================================================
+   LES PARCOURS (parcours.html, entrée sur l'étagère, « avant / après » dans les livres)
+   ====================================================================== */
+.entree-parcours {
+  display: flex; align-items: center; gap: .4em 1em; flex-wrap: wrap; max-width: 1218px; margin: .8em auto 0; padding: .6em 1em;
+  background: var(--papier); border: 2px solid var(--bois-clair); border-radius: var(--rayon); box-shadow: var(--ombre);
+  text-decoration: none; color: var(--encre);
+}
+.meuble > .entree-parcours { margin: 1em 0 0; }
+.entree-parcours:hover { background: #fff; }
+.entree-parcours .entree-titre { font-family: var(--police-titre); font-weight: 800; font-size: 1.5rem; color: var(--bois-fonce); }
+.entree-parcours .entree-texte { flex: 1 1 20em; color: var(--encre-douce); }
+.entree-parcours .entree-texte b { color: var(--encre); }
+.entree-parcours .entree-bouton { font-weight: 800; color: var(--accent); white-space: nowrap; }
+
+body.page-parcours { min-height: 100%; }
+.barre-parcours { display: flex; align-items: center; gap: .8em; padding: 10px 16px; flex-wrap: wrap; }
+.barre-parcours h1 { margin: 0; flex: 1; color: var(--bois-fonce); font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.barre-parcours .retour { min-height: 40px; padding: .15em .8em; }
+.parcours { max-width: 1250px; margin: 0 auto 3em; padding: 0 16px; }
+.parcours-intro { color: var(--encre-douce); max-width: 50em; margin: 0 0 1em; }
+.cartes-parcours { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+.carte-parcours {
+  --c: var(--bois); display: flex; gap: .8em; align-items: flex-start; padding: .8em 1em; text-decoration: none; color: var(--encre);
+  background: var(--papier); border-radius: var(--rayon); border: 2px solid var(--trait); border-left: 10px solid var(--c); box-shadow: var(--ombre);
+}
+.carte-parcours:hover, .carte-parcours:focus-visible { background: #fff; outline: none; border-color: var(--c); }
+.carte-parcours.choisi { border-color: var(--c); box-shadow: 0 0 0 3px var(--c), var(--ombre); }
+.carte-icone { font-size: 2.2rem; line-height: 1; }
+.carte-corps { display: flex; flex-direction: column; gap: .25em; min-width: 0; flex: 1; }
+.carte-titre { font-family: var(--police-titre); font-size: 1.3rem; line-height: 1.1; color: var(--bois-fonce); }
+.carte-choisi { align-self: flex-start; font-size: .8em; font-weight: 800; color: #fff; background: var(--c); border-radius: 999px; padding: 0 .6em; }
+.carte-pitch { color: var(--encre-douce); font-size: .95em; }
+.carte-but { font-size: .9em; font-weight: 700; }
+.progres-parcours { display: flex; align-items: center; gap: .6em; }
+.progres-jauge { flex: 1; height: 12px; border-radius: 999px; background: var(--papier-ombre); border: 1px solid var(--trait); overflow: hidden; min-width: 80px; }
+.progres-jauge span { display: block; height: 100%; background: var(--bon); }
+.progres-texte { white-space: nowrap; }
+
+.tete-parcours {
+  --c: var(--bois); background: var(--papier); border-radius: var(--rayon); border-left: 10px solid var(--c); box-shadow: var(--ombre);
+  padding: .7em 1em; margin-bottom: .4em; display: flex; flex-direction: column; gap: .4em;
+}
+.tete-parcours h2 { margin: 0; color: var(--bois-fonce); font-size: 1.7rem; display: flex; align-items: center; gap: .3em; }
+.tete-parcours p { margin: 0; color: var(--encre-douce); max-width: 60em; }
+.tete-parcours .tous { align-self: flex-start; }
+.collant-parcours {
+  position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5em 1.2em;
+  padding: .5em 0 .6em; margin-bottom: .6em; background: linear-gradient(#e9d9b8 85%, #e9d9b800);
+}
+.collant-parcours .progres-parcours { flex: 1 1 14em; max-width: 26em; }
+.suivant-conseille { font-size: 1.1rem; min-height: 48px; text-align: left; }
+.parcours-fini { font-weight: 800; color: var(--bon) !important; font-size: 1.15rem; }
+.legende { display: flex; flex-wrap: wrap; gap: .3em 1em; font-size: .9em; color: var(--encre-douce); }
+.pastille-etat { display: inline-flex; align-items: center; gap: .35em; }
+.pastille-etat i, .noeud-etat {
+  font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center;
+  font-weight: 800; font-size: 13px; color: #fff; background: #b9ad96; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); flex: none;
+}
+.pastille-etat.lu i, .noeud-etat.lu { background: #2e9a4a; }
+.pastille-etat.commence i, .noeud-etat.commence { background: #e0a100; font-size: 18px; }
+.pastille-etat.pret i, .noeud-etat.pret { background: var(--accent); }
+
+.arbre-parcours {
+  position: relative; padding: .6em 8px 1em; border-radius: var(--rayon);
+  background: linear-gradient(#e6f0f7, #f3ecd9 60%, #d9c39a); box-shadow: inset 0 0 0 2px var(--trait);
+}
+.fils-arbre { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
+.fils-arbre .fil { fill: none; stroke: #9d8a6a; stroke-width: 2.5; opacity: .55; }
+.fils-arbre .fil.lu { stroke: #2e9a4a; opacity: .8; stroke-width: 3; }
+.etage { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; padding: 12px 0; }
+.etage-titre { display: none; }
+.etage-nom { position: relative; z-index: 1; text-align: center; font-family: var(--police-titre); font-weight: 800; color: var(--bois-fonce); }
+.noeud {
+  --c: var(--bois); position: relative; display: flex; align-items: center; gap: .45em; width: 190px; min-height: 56px; padding: .35em .5em .35em .4em;
+  background: #fffdf6; border-radius: 10px; border: 2px solid var(--c); border-left-width: 8px; box-shadow: var(--ombre);
+  text-decoration: none; color: var(--encre); line-height: 1.15; transition: transform .12s;
+}
+.noeud:hover, .noeud:focus-visible { transform: translateY(-3px); outline: none; box-shadow: var(--ombre-forte); }
+.noeud-icone { font-size: 1.4rem; flex: none; width: 1.5em; text-align: center; }
+.noeud-texte { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.noeud-texte b { font-family: var(--police-titre); font-size: .98rem; }
+.noeud-texte small { color: var(--encre-douce); font-size: .75rem; }
+.noeud .noeud-etat { position: absolute; top: -10px; right: -10px; }
+.noeud.plus-tard { opacity: .55; filter: grayscale(.6); background: #f6f1e4; }
+.noeud.plus-tard .noeud-etat { display: none; }
+.noeud.lu { background: #eef8f0; }
+.noeud.pret { box-shadow: 0 0 0 3px #b9d3f2, var(--ombre); }
+.noeud.but { width: 230px; min-height: 66px; }
+.noeud.but .noeud-texte b { font-size: 1.1rem; }
+.noeud.conseille { box-shadow: 0 0 0 4px #f2b300, var(--ombre-forte); opacity: 1; filter: none; }
+.noeud.conseille::before { content: "👉"; position: absolute; left: -30px; top: 50%; transform: translateY(-50%); font-size: 1.4rem; }
+.noeud.ici { outline: 3px dashed var(--accent); outline-offset: 3px; }
+
+/* Écran étroit : l'arbre devient une liste par étages (le but en haut, les premiers livres en bas) */
+@media (max-width: 700px) {
+  .fils-arbre { display: none; }
+  .etage { flex-direction: column; align-items: stretch; gap: 8px; padding: 6px 0 10px; border-bottom: 2px dashed var(--trait); }
+  .etage-titre { display: block; font-family: var(--police-titre); font-weight: 800; color: var(--encre-douce); }
+  .noeud, .noeud.but { width: auto; margin-left: 30px; }
+}
+
+/* Dans un livre : le bouton du parcours (barre du haut) et « avant / après » à la dernière page */
+.barre-livre .vers-parcours { min-height: 36px; padding: .15em .6em; white-space: nowrap; background: #fff3dc; }
+.fin-parcours { margin: 1.2em 0 .4em; padding: .6em .9em; border-radius: var(--rayon); background: #f3ecd9; border: 2px dashed var(--bois-clair); }
+.fin-parcours h3 { margin: 0 0 .2em; color: var(--bois-fonce); }
+.fin-parcours p { margin: .35em 0; }
+.fin-parcours .lien-livre { white-space: nowrap; }
+.fin-parcours .bouton.principal { background: var(--accent); color: #fff; border-color: #1d4c85; box-shadow: 0 2px 0 #1d4c85; margin-top: .3em; white-space: normal; }
+@media (max-width: 700px) { .barre-livre .vers-parcours .vers-parcours-texte { display: none; } }
