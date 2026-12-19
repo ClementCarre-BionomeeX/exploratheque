@@ -7,6 +7,7 @@ import { el, nombre } from '../../../commun/outils.js';
 import { adresseFiche } from '../atomes.js';
 import { F, src } from '../atome/faits.js';
 import * as C from '../atome/calculs.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { appli, zoom, combien, photos, visite, balance, frise, constructeur, vallee, hypothese, couchesAppli, mainsJeu, donner, modele, bilan, E } from '../atome/applis.js';
 
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
@@ -74,28 +75,50 @@ export default {
       chapitre: 'Tout petit', titre: 'Le grand zoom',
       texte: `<p>À chaque appui sur <b>🔍 Zoomer ×10</b>, la fenêtre devient <b>10 fois plus petite</b> : on voit 10 fois plus en détail.</p>
         <p>Un grain de sable mesure entre 0,0625 et 2 mm ${src('sable')}. Un cheveu, entre 0,017 et 0,18 mm ${src('cheveu')}. Une bactérie, de 0,5 à 5 ${MICRO} ${src('bacterie')}. Le fil d'ADN, environ 2,5 ${NANO} de large ${src('adn')}. Et un atome, environ 100 ${PM} ${src('taille')}.</p>
-        <p><b>Pari</b> : combien de fois faut-il zoomer ×10 pour passer d'une fenêtre grande comme un grain de sable de 1 mm à une fenêtre grande comme un atome ?</p>
-        <p class="rangee"><button class="montre" data-action="pari" data-n="3">3 fois</button> <button class="montre" data-action="pari" data-n="${ZOOMS}">${ZOOMS} fois</button> <button class="montre" data-action="pari" data-n="20">20 fois</button></p>
+        <div data-hypothese="zooms"></div>
         <div data-quand="zoom-atome" class="cache encadre retiens">Du grain de sable à l'atome : <b>${ZOOMS} zooms ×10</b>. 1 mm, c'est 10 × 10 × 10 × 10 × 10 × 10 × 10 fois 100 picomètres.</div>`,
-      entree(app, livre) { zoom(app, livre); },
+      entree(app, livre) {
+        zoom(app, livre);
+        placerHypothese(livre, {
+          id: 'zooms', question: 'Combien de zooms ×10 pour passer d\'une fenêtre grande comme un grain de sable de 1 mm à une fenêtre grande comme un atome ?',
+          rappel: ['1 mm = 1 000 000 000 picomètres (un milliard). Un atome : environ 100 picomètres.', 'Chaque zoom ×10 enlève un zéro à la taille de la fenêtre.'],
+          nombre: { min: 1, max: 20, pas: 1, depart: 3, unite: 'zooms' }, tolerance: 0,
+          pourquoi: [
+            { v: 'zeros', t: 'Je compte les zéros entre 1 mm et 100 picomètres', juste: true },
+            { v: 'petit', t: 'Un atome est si petit qu\'il faut énormément de zooms' },
+            { v: 'peu', t: 'Quelques zooms suffisent, ×10 c\'est beaucoup' },
+          ],
+          reponse: ZOOMS,
+          reveler: () => new Promise((ok) => { app.zoomAller(-3); setTimeout(() => { app.zoomAller(-10); ok(); }, 900); }),
+          comparer: (pari, vrai, { defaut }) => `${defaut} 1 mm ÷ 100 picomètres = 10 000 000 : sept zéros, donc ${vrai} zooms ×10. Regarde la fenêtre rétrécir.`,
+        });
+      },
       actions: {
-        pari(app, livre, d) {
-          const n = Number(d.n);
-          livre.dire(n === ZOOMS ? `Oui ! ${ZOOMS} zooms. Regarde.` : `Pas ${n}… Compte les zooms en regardant.`, n === ZOOMS ? 'bon' : 'attention');
-          app.zoomAller(-3); setTimeout(() => app.zoomAller(-10), 900);
-        },
+        pari(app) { app.zoomAller(-3); setTimeout(() => app.zoomAller(-10), 900); },
       },
       quand: { zoom(d, livre) { if (d.k <= -10) { livre.signaler('zoom-atome'); livre.reussir('zoom'); } } },
     },
     {
       chapitre: 'Tout petit', titre: 'Combien d\'atomes côte à côte ?',
-      texte: `<p><b>Pari</b> : un cheveu fait combien d'atomes de large ?</p>
-        <p class="rangee"><button class="montre" data-action="cheveu" data-n="mille">mille</button> <button class="montre" data-action="cheveu" data-n="million">un million</button> <button class="montre" data-action="cheveu" data-n="milliard">un milliard</button></p>
-        <div data-quand="cheveu" class="cache"><p>Un cheveu fait environ <b>un million</b> d'atomes de carbone de large ${src('cheveuAtomes')} !</p>
+      texte: `<div data-hypothese="cheveu"></div>
+        <div data-quand="hypothese-cheveu" class="cache"><p>Un cheveu fait environ <b>un million</b> d'atomes de carbone de large ${src('cheveuAtomes')} !</p>
         <p>On peut le calculer : on <b>divise</b> la largeur par la taille d'un atome (100 picomètres). Un cheveu d'environ 0,1 mm : 0,1 mm ÷ 100 picomètres = <b>un million</b> d'atomes. Un grain de sable de 1 mm est 10 fois plus large : on y aligne ${nombre(NB)} atomes, <b>dix millions</b>.</p>
         <p>Touche les objets de l'appli pour faire le calcul.</p></div>`,
-      entree(app, livre) { combien(app, livre); },
-      actions: { cheveu(app, livre, d) { livre.dire(d.n === 'million' ? 'Bien vu !' : 'Non… regarde la réponse.', d.n === 'million' ? 'bon' : 'attention'); livre.signaler('cheveu'); } },
+      entree(app, livre) {
+        combien(app, livre);
+        placerHypothese(livre, {
+          id: 'cheveu', question: 'Un cheveu fait combien d\'atomes de large ?',
+          rappel: ['Un cheveu : environ 0,1 mm de large.', 'Un atome : environ 100 picomètres. 1 mm = un milliard de picomètres.'],
+          nombre: { min: 10, max: 1e12, echelle: 'log', depart: 1000, unite: 'atomes', reperes: [{ v: 1e3, t: 'mille' }, { v: 1e6, t: 'un million' }, { v: 1e9, t: 'un milliard' }] },
+          pourquoi: [
+            { v: 'diviser', t: 'On divise la largeur du cheveu par la taille d\'un atome', juste: true },
+            { v: 'fin', t: 'Un cheveu est très fin : pas beaucoup d\'atomes' },
+            { v: 'enorme', t: 'Les atomes sont si petits qu\'il en faut des milliards' },
+          ],
+          reponse: 1e6,
+          reveler: () => livre.signaler('cheveu'),
+        });
+      },
     },
     {
       chapitre: 'Tout petit', titre: 'Peut-on voir un atome ?',
@@ -118,20 +141,26 @@ export default {
       texte: `<p>Le noyau est <b>entre ${nombre(F.noyauPetit.v[0])} et ${nombre(F.noyauPetit.v[1])} fois plus petit</b> que l'atome ${src('noyauPetit')}.</p>
         <p>Imagine un atome grand comme un terrain de foot (${C.TERRAIN} m) : son noyau mesurerait entre ${nombre(TERRAIN.min, 1)} et ${nombre(TERRAIN.max, 1)} mm, à peu près un gros grain de sable au milieu du terrain. Tout le reste : les électrons, et beaucoup de vide !</p>
         <p>Pourtant, plus de 99,94 % de la masse de l'atome est dans le noyau ${src('masseNoyau')}.</p>
-        <p><b>Ton hypothèse d'abord</b> : combien d'électrons faut-il pour peser autant qu'un seul proton ?</p>
-        <p class="rangee"><button class="montre" data-action="parier" data-n="10">10 électrons</button> <button class="montre" data-action="parier" data-n="100">100 électrons</button> <button class="montre" data-action="parier" data-n="2000">environ 2 000 électrons</button> <button class="montre" data-action="parier" data-n="1000000">un million d'électrons</button></p>
-        <div data-quand="pari-balance" class="cache"><p>Réponse : un proton pèse environ <b>${nombre(F.masseProton.v)} fois</b> plus qu'un électron ${src('masseProton')}.</p>
+        <div data-hypothese="balance"></div>
+        <div data-quand="hypothese-balance" class="cache"><p>Réponse : un proton pèse environ <b>${nombre(F.masseProton.v)} fois</b> plus qu'un électron ${src('masseProton')}.</p>
         <p><b>Défi</b> : mets juste assez d'électrons sur la balance pour équilibrer un seul proton.</p></div>
         <button class="montre" data-action="presque">Montre-moi : presque</button>
         <div data-quand="balance" class="cache encadre retiens">${nombre(F.masseProton.v)} électrons pour un seul proton ! Les électrons sont très légers : presque tout le poids est dans le noyau.</div>`,
-      entree(app, livre) { balance(app, livre); },
+      entree(app, livre) {
+        balance(app, livre);
+        placerHypothese(livre, {
+          id: 'balance', question: 'Combien d\'électrons faut-il pour peser autant qu\'un seul proton ?',
+          rappel: 'Plus de 99,94 % de la masse de l\'atome est dans le noyau, et les électrons sont autour.',
+          nombre: { min: 1, max: 1e7, echelle: 'log', depart: 100, unite: 'électrons', reperes: [{ v: 10, t: '10' }, { v: 100, t: '100' }, { v: 2000, t: '2 000' }, { v: 1e6, t: 'un million' }] },
+          pourquoi: [
+            { v: 'noyau', t: 'Presque toute la masse est dans le noyau : un électron pèse très peu', juste: true },
+            { v: 'pareil', t: 'Un électron et un proton, ce sont deux billes de même taille' },
+          ],
+          reponse: F.masseProton.v,
+          reveler: () => livre.signaler('pari-balance'),
+        });
+      },
       actions: {
-        parier(app, livre, d) {
-          if (livre.lire('pari-balance', null) === null) livre.garder('pari-balance', Number(d.n));
-          const n = livre.lire('pari-balance'), bon = n === 2000;
-          livre.dire(bon ? `Ton hypothèse : environ 2 000. Bien vu, c'est ${nombre(F.masseProton.v)} !` : `Ton hypothèse : ${nombre(n)}. La nature dit ${nombre(F.masseProton.v)} : ${n < 2000 ? 'beaucoup plus' : 'beaucoup moins'} ! Vérifie avec la balance.`, bon ? 'bon' : 'attention');
-          livre.signaler('pari-balance');
-        },
         presque(app, livre) { app.balanceRegler(1800); livre.dire('1 800 électrons : presque ! Il en manque encore quelques-uns.', 'attention'); } },
     },
     {

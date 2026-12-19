@@ -24,13 +24,13 @@ comparaison expliquée sans juger. Les « Montre-moi » qui ne font que montrer 
 | Labyrinthes | 170 | 0 | 36 | 134 | 0 | 0 |
 | Probabilités : les dés | 94 | 0 | 29 | 65 | 0 | 0 |
 | Probabilités : les cartes | 73 | 14 | 59 | 0 | 0 | 0 |
-| Atomes | 69 | 1 | 22 | 46 | 69 | 15 |
+| Atomes | 73 | 3 | 17 | 53 | 73 | 18 |
 | Villes et réseaux | 43 | 0 | 22 | 21 | 0 | 0 |
 | Le vivant | 165 | 0 | 42 | 123 | 0 | 0 |
 | Faire de la science | 114 | 24 | 37 | 53 | 114 | 38 |
 | Les robots | 323 | 5 | 122 | 196 | 0 | 0 |
 | Créer et raconter | 202 | 0 | 19 | 183 | 0 | 0 |
-| **tout le site** | 1253 | 44 | 388 | 821 | 183 | 53 |
+| **tout le site** | 1257 | 46 | 383 | 828 | 187 | 56 |
 
 ### Où on en est
 
@@ -600,32 +600,36 @@ comparaison expliquée sans juger. Les « Montre-moi » qui ne font que montrer 
 
 ### Atomes (`atomes`)
 
-Relu à la main le 19/12. Le livre « C'est quoi, un atome ? » est en cours de travail sur la branche frise-atome (autre agent) : seulement listé, conversions prévues à faire après sa fusion.
+Relu à la main le 19/12. « C'est quoi, un atome ? » repris après la fusion de frise-atome.
 
-69 pages avec interaction : a = 1, b = 22, c = 46 · revues à la main : 69 · converties : 15
+73 pages avec interaction : a = 3, b = 17, c = 53 · revues à la main : 73 · converties : 18
 
 #### C'est quoi, un atome ? (`atomes/atome`)
 
-⏸️ **Autre branche** (frise-atome) : non modifié ici. Conversions prévues listées ci-dessous.
+Repris après la fusion de frise-atome (qui avait déjà ajouté l'hypothèse des neutrons et la balance).
 
 | p. | page | classe | ce qu'on y fait | conversion / statut |
 |---|---|---|---|---|
 | 1 | Tout est fait d'atomes | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
-| 2 | Le grand zoom | **b** | pari « combien de zooms ×10 » en 3 boutons, recliquables | prévu : Mon hypothèse (nombre de zooms, curseur 1-20) + « parce que » (1 mm → 100 pm = 7 zéros), puis le zoom |
-| 3 | Combien d'atomes côte à côte ? | **b** | pari « un cheveu = combien d'atomes » en 3 boutons, la réponse est sous les yeux | prévu : Mon hypothèse (nombre, échelle des zéros) avant le calcul 0,1 mm ÷ 100 pm |
-| 5 | Un noyau et des électrons | **c** | trouver proton / neutron / électron en touchant les billes | prévu : garder (repérage), le retenir apparaît après |
-| 6 | Un noyau minuscule… et lourd | **b** | défi balance : ajouter des électrons jusqu'à équilibrer (tâtonnement) | prévu : estimer d'abord « combien d'électrons pour un proton » (nombre, log), puis la balance compare |
-| 8 | Le nombre de protons décide de tout | **b** | constructeur : changer les protons jusqu'à trouver l'élément | prévu : prédire l'élément pour N protons avant de construire |
-| 9 | Neutre ou ion ? | **b** | neutre ou ion : ajouter des électrons jusqu'à neutre | prévu : prédire la charge avant |
-| 10 | Les neutrons : même élément, autre poids | **b** | neutrons : ajouter des neutrons « jusqu'à ce que ça marche » (remarque de Clément) | prévu : montrer la règle (≈ autant de neutrons que de protons pour les légers, plus pour les lourds), estimer le nombre, puis vérifier |
-| 11 | Trois défis | **b** | trois défis du constructeur (tâtonnement possible) | prévu : chaque défi commence par l'estimation chiffrée |
+| 2 | Le grand zoom | **b** | pari « combien de zooms ×10 » en 3 boutons recliquables | converti : Mon hypothèse (nombre de zooms) + parce que (compter les zéros), puis le zoom |
+| 3 | Combien d'atomes côte à côte ? | **b** | pari « un cheveu = combien d'atomes » en 3 boutons | converti : Mon hypothèse en ordres de grandeur avant le calcul 0,1 mm ÷ 100 pm |
+| 4 | Peut-on voir un atome ? | **c** | photos à agrandir | gardé : lecture |
+| 5 | Un noyau et des électrons | **c** | trouver proton / neutron / électron | gardé : repérage, le « à retenir » vient après |
+| 6 | Un noyau minuscule… et lourd | **a** | hypothèse de la balance en 4 boutons (premier pari gardé), sans pourquoi | converti : Mon hypothèse (nombre, ordres de grandeur) + parce que ; puis la balance |
+| 7 | Qui a trouvé quoi ? | **c** | frise des découvertes | gardé : lecture |
+| 8 | Le nombre de protons décide de tout | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 9 | Neutre ou ion ? | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 10 | Les neutrons : même élément, autre poids | **c** | « Montre-moi » carbone / fer / plomb : les règles des neutrons | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 11 | Trois défis | **a** | hypothèse des neutrons : règle + nombre, verrouillés, puis le graphique de la nature (frise-atome) | gardé : déjà la démarche ; maintenant notée dans « Tes hypothèses » |
 | 12 | Les électrons se rangent en couches | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
-| 13 | Les électrons du dehors | **b** | électrons du dehors : compter par essais | prévu : prédire le nombre de la dernière couche avec la règle 2-8-8 |
+| 13 | Les électrons du dehors | **b** | trois défis du constructeur | gardé : on construit un atome demandé : le résultat est vérifié, et les règles viennent d'être montrées ; à convertir en « prédis d'abord » si Clément le veut |
 | 14 | Une couche pleine : tranquille | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
-| 15 | Partager pour compléter | **c** | partager des électrons dans l'appli | gardé : exploration expliquée (autre branche) |
-| 16 | Le jeu : qui se tient la main ? | **b** | jeu « qui se tient la main » : essayer des liaisons | prévu : prédire le nombre de mains avant d'assembler |
-| 17 | Le silicium : 4 mains, comme le carbone | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
-| 18 | Donner au lieu de partager | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 15 | Partager pour compléter | **c** | électrons du dehors | gardé : exploration après la règle |
+| 16 | Le jeu : qui se tient la main ? | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 17 | Le silicium : 4 mains, comme le carbone | **c** | partager des électrons | gardé : exploration |
+| 18 | Donner au lieu de partager | **b** | jeu « qui se tient la main » par niveaux | gardé : à convertir (prédire le nombre de mains avant d'assembler) |
+| 19 | Un modèle utile | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
+| 20 | Ce qu'on a appris | **c** | « Montre-moi » qui montre, sans question | gardé : un « Montre-moi » montre, il ne pose pas de question |
 
 #### L'atelier de chimie (`atomes/atelier-chimie`)
 

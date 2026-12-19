@@ -18,27 +18,27 @@ module.exports = {
   probabilités, cartes, vivant, villes, labyrinthes, robots, créer.
 - Le composant : \`commun/hypothese.js\` (API en tête du fichier et dans ECRIRE-UN-LIVRE.md), testé par \`tests/hypothese.cjs\`.`,
   rayons: {
-    atomes: { note: 'Relu à la main le 19/12. Le livre « C\'est quoi, un atome ? » est en cours de travail sur la branche frise-atome (autre agent) : seulement listé, conversions prévues à faire après sa fusion.' },
+    atomes: { note: 'Relu à la main le 19/12. « C\'est quoi, un atome ? » repris après la fusion de frise-atome.' },
     science: { note: 'Relu à la main le 19/12. L\'atelier des machines et la machine mystère (boite-noire) sont repris par un autre agent (mode « Plan d\'expérience ») : listés, pas modifiés ici.' },
   },
   livres: {
     // ------------------------------------------------------------------ Atomes
     'atomes/atome': {
-      note: '⏸️ **Autre branche** (frise-atome) : non modifié ici. Conversions prévues listées ci-dessous.',
+      note: 'Repris après la fusion de frise-atome (qui avait déjà ajouté l\'hypothèse des neutrons et la balance).',
       pages: {
         1: montre(),
-        2: { c: 'b', note: 'pari « combien de zooms ×10 » en 3 boutons, recliquables', statut: 'prévu : Mon hypothèse (nombre de zooms, curseur 1-20) + « parce que » (1 mm → 100 pm = 7 zéros), puis le zoom' },
-        3: { c: 'b', note: 'pari « un cheveu = combien d\'atomes » en 3 boutons, la réponse est sous les yeux', statut: 'prévu : Mon hypothèse (nombre, échelle des zéros) avant le calcul 0,1 mm ÷ 100 pm' },
-        5: { c: 'c', note: 'trouver proton / neutron / électron en touchant les billes', statut: 'prévu : garder (repérage), le retenir apparaît après' },
-        6: { c: 'b', note: 'défi balance : ajouter des électrons jusqu\'à équilibrer (tâtonnement)', statut: 'prévu : estimer d\'abord « combien d\'électrons pour un proton » (nombre, log), puis la balance compare' },
-        8: { c: 'b', note: 'constructeur : changer les protons jusqu\'à trouver l\'élément', statut: 'prévu : prédire l\'élément pour N protons avant de construire' },
-        9: { c: 'b', note: 'neutre ou ion : ajouter des électrons jusqu\'à neutre', statut: 'prévu : prédire la charge avant' },
-        10: { c: 'b', note: 'neutrons : ajouter des neutrons « jusqu\'à ce que ça marche » (remarque de Clément)', statut: 'prévu : montrer la règle (≈ autant de neutrons que de protons pour les légers, plus pour les lourds), estimer le nombre, puis vérifier' },
-        11: { c: 'b', note: 'trois défis du constructeur (tâtonnement possible)', statut: 'prévu : chaque défi commence par l\'estimation chiffrée' },
-        13: { c: 'b', note: 'électrons du dehors : compter par essais', statut: 'prévu : prédire le nombre de la dernière couche avec la règle 2-8-8' },
-        12: montre(), 14: montre(), 15: garde('c', 'partager des électrons dans l\'appli', 'exploration expliquée (autre branche)'),
-        16: { c: 'b', note: 'jeu « qui se tient la main » : essayer des liaisons', statut: 'prévu : prédire le nombre de mains avant d\'assembler' },
-        17: montre(), 18: montre(),
+        2: conv('b', 'pari « combien de zooms ×10 » en 3 boutons recliquables', 'Mon hypothèse (nombre de zooms) + parce que (compter les zéros), puis le zoom'),
+        3: conv('b', 'pari « un cheveu = combien d\'atomes » en 3 boutons', 'Mon hypothèse en ordres de grandeur avant le calcul 0,1 mm ÷ 100 pm'),
+        4: garde('c', 'photos à agrandir', 'lecture'),
+        5: garde('c', 'trouver proton / neutron / électron', 'repérage, le « à retenir » vient après'),
+        6: conv('a', 'hypothèse de la balance en 4 boutons (premier pari gardé), sans pourquoi', 'Mon hypothèse (nombre, ordres de grandeur) + parce que ; puis la balance'),
+        7: garde('c', 'frise des découvertes', 'lecture'),
+        8: montre(), 9: montre(), 10: montre('« Montre-moi » carbone / fer / plomb : les règles des neutrons'),
+        11: garde('a', 'hypothèse des neutrons : règle + nombre, verrouillés, puis le graphique de la nature (frise-atome)', 'déjà la démarche ; maintenant notée dans « Tes hypothèses »'),
+        12: montre(), 13: garde('b', 'trois défis du constructeur', 'on construit un atome demandé : le résultat est vérifié, et les règles viennent d\'être montrées ; à convertir en « prédis d\'abord » si Clément le veut'),
+        14: montre(), 15: garde('c', 'électrons du dehors', 'exploration après la règle'), 16: montre(), 17: garde('c', 'partager des électrons', 'exploration'),
+        18: garde('b', 'jeu « qui se tient la main » par niveaux', 'à convertir (prédire le nombre de mains avant d\'assembler)'),
+        19: montre(), 20: montre(), 21: garde('c', 'le modèle', 'lecture'), 22: { c: '-', note: 'récapitulatif' },
       },
     },
     'atomes/tableau': {

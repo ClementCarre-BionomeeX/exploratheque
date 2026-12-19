@@ -18,7 +18,12 @@ async function gestes(p) {
 
   // le pari du zoom : 7 fois, puis le zoom va jusqu'à l'atome
   await aller(1);
-  await clic('.texte button[data-action=pari][data-n="7"]');
+  if (await p.isVisible('.texte [data-quand=zoom-atome]')) e.push('zoom : la réponse se voit avant l\'hypothèse');
+  await p.fill('[data-hypothese-id=zooms] .hyp-champ', '3'); await p.press('[data-hypothese-id=zooms] .hyp-champ', 'Enter');
+  await clic('[data-hypothese-id=zooms] .hyp-raison >> nth=0');
+  await clic('[data-hypothese-id=zooms] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=zooms] .hyp-comparaison', { timeout: 5000 });
+  if (!/7 zooms/.test(await p.textContent('[data-hypothese-id=zooms] .hyp-comparaison'))) e.push(`zoom : comparaison ${await p.textContent('[data-hypothese-id=zooms] .hyp-comparaison')}`);
   await p.waitForTimeout(2500);
   if (!(await reussi('zoom'))) e.push('zoom : le pari ne mène pas à l\'atome');
   if (!/100 picomètres/.test(await p.textContent('.atm-largeur'))) e.push(`zoom : fenêtre finale ${await p.textContent('.atm-largeur')}`);
@@ -30,9 +35,12 @@ async function gestes(p) {
 
   // le cheveu : un million (la réponse est cachée avant le pari)
   await aller(2);
-  if (await p.isVisible('.texte [data-quand=cheveu]')) e.push('cheveu : la réponse se voit avant le pari');
-  await clic('.texte button[data-n=million]');
-  if (!/un million/.test(await p.textContent('.texte [data-quand=cheveu]'))) e.push('cheveu : la réponse n\'apparaît pas');
+  if (await p.isVisible('.texte [data-quand=hypothese-cheveu]')) e.push('cheveu : la réponse se voit avant le pari');
+  await clic('[data-hypothese-id=cheveu] .hyp-reperes button:has-text("mille")');
+  await clic('[data-hypothese-id=cheveu] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=cheveu] .hyp-comparaison');
+  if (!/1\s000 fois plus grand/.test(await p.textContent('[data-hypothese-id=cheveu] .hyp-comparaison'))) e.push(`cheveu : comparaison ${await p.textContent('[data-hypothese-id=cheveu] .hyp-comparaison')}`);
+  if (!/un million/.test(await p.textContent('.texte [data-quand=hypothese-cheveu]'))) e.push('cheveu : la réponse n\'apparaît pas');
   await clic('.atm-objet:has-text("grain")');
   if (!/10\s000\s000 atomes/.test((await p.textContent('.atm-resultat')).replace(/[  ]/g, ' '))) e.push(`combien : grain → ${await p.textContent('.atm-resultat')}`);
 
@@ -43,9 +51,12 @@ async function gestes(p) {
 
   // la balance : d'abord l'hypothèse (la réponse est cachée avant), puis 1 000 + 8 × 100 + 3 × 10 + 6 × 1 = 1 836
   await aller(5);
-  if (await p.isVisible('.texte [data-quand="pari-balance"]')) e.push('balance : la réponse se voit avant l\'hypothèse');
-  await clic('.texte button[data-action=parier][data-n="100"]');
-  if (!(await p.isVisible('.texte [data-quand="pari-balance"]'))) e.push('balance : la réponse ne s\'affiche pas après l\'hypothèse');
+  if (await p.isVisible('.texte [data-quand="hypothese-balance"]')) e.push('balance : la réponse se voit avant l\'hypothèse');
+  await clic('[data-hypothese-id=balance] .hyp-reperes button:has-text("100")');
+  await clic('[data-hypothese-id=balance] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=balance] .hyp-comparaison');
+  if (!/fois plus grand/.test(await p.textContent('[data-hypothese-id=balance] .hyp-comparaison'))) e.push('balance : la comparaison manque');
+  if (!(await p.isVisible('.texte [data-quand="hypothese-balance"]'))) e.push('balance : la réponse ne s\'affiche pas après l\'hypothèse');
   await clic('.appli button:has-text("+ 1 000")');
   for (let k = 0; k < 8; k++) await clic('.appli button:has-text("+ 100")');
   for (let k = 0; k < 3; k++) await clic('.appli button:has-text("+ 10"):not(:has-text("+ 100")):not(:has-text("+ 1 000"))');

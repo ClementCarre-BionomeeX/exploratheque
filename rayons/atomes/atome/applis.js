@@ -11,6 +11,7 @@
 //   hypothese(app, livre)     un élément tiré au sort : ton hypothèse d'abord (règle + nombre), puis la réponse sur le graphique
 //   mainsJeu(app, livre)      le jeu « qui se tient la main » : partager les électrons du dehors
 import { el, nombre } from '../../../commun/outils.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 import { chargerElements, adresseFiche } from '../atomes.js';
 import * as C from './calculs.js';
 import { F, V, src } from './faits.js';
@@ -534,7 +535,8 @@ const CHOIX_REGLE = [
 ];
 export function hypothese(app, livre) {
   app.vider(); app.titre('Ton hypothèse : combien de neutrons ?');
-  const etat = { z: null, regle: null, fini: false, compte: livre.lire('hypotheses', 0) };
+  const ancien = livre.lire('hypotheses', 0); // avant le 19/12, le compteur était rangé sous cette clé
+  const etat = { z: null, regle: null, fini: false, compte: livre.lire('hypotheses-neutrons', typeof ancien === 'number' ? ancien : 0) };
   const tete = el('div', { class: 'atm-hypo-tete' });
   const regles = CHOIX_REGLE.map(([cle, t]) => el('button', { class: 'atm-hypo-regle', 'data-regle': cle, 'aria-pressed': 'false', onclick: () => { if (etat.fini) return; etat.regle = cle; for (const b of regles) b.setAttribute('aria-pressed', String(b.dataset.regle === cle)); maj(); } }, t));
   const champ = el('input', { type: 'number', inputmode: 'numeric', min: '0', max: '200', class: 'atm-hypo-nombre', 'aria-label': 'ton nombre de neutrons', oninput: () => maj() });
@@ -583,7 +585,8 @@ export function hypothese(app, livre) {
     g.S.closest('.atm-hypo-graphe').classList.remove('cache');
     g.montrerPoints(); g.surligner(z); g.estimation(z, Math.min(est, VAL.nMax));
     autre.classList.remove('cache');
-    etat.compte += 1; livre.garder('hypotheses', etat.compte);
+    etat.compte += 1; livre.garder('hypotheses-neutrons', etat.compte);
+    noterHypothese(livre, { id: `neutrons-${z}`, question: `Combien de neutrons pour ${le(x.nom)} (${z} protons) ?`, pari: `${est} neutrons`, reponse: `${j.vrais.join(' ou ')} neutrons`, proche: j.juste || j.pres });
     livre.signaler('hypothese', { z, est, ...j });
     if (etat.compte >= 3) { livre.reussir('hypothese'); livre.signaler('hypotheses'); }
   }

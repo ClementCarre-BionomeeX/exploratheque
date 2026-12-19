@@ -82,7 +82,7 @@ const MAX_HISTORIQUE = 200;
 const enCours = new Map(); // manche en cours (pari choisi mais pas encore vu), par livre + id : survit à un retour de page
 
 /** L'historique des hypothèses du joueur dans ce livre (plus récente à la fin) */
-export function historique(livre) { return livre.lire(CLE, []); }
+export function historique(livre) { const h = livre.lire(CLE, []); return Array.isArray(h) ? h : []; }
 
 /** Ajoute une entrée à « 📒 Tes hypothèses » pour une démarche faite sans le composant (ex. ranger dans l'ordre, relier
  * des paires) : { id, question, pari: 'texte', reponse: 'texte', proche: bool } */
