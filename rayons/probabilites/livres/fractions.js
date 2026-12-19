@@ -7,6 +7,7 @@ import { fractionHTML } from '../../../commun/outils.js';
 import { monterAppli, brute } from '../fractions/appli.js';
 import { PARIS, DEFIS_DECOUPE, DEFIS_EGALES, DEFIS_GRILLE, ASSOCIER, CITATIONS, egales, pourcentTexte } from '../fractions/calculs.js';
 import { source } from '../fractions/faits.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 
 const mot = (texte, def) => `<span class="mot" data-def="${def.replace(/"/g, '&quot;')}">${texte}</span>`;
 const MOTS = {
@@ -20,6 +21,9 @@ const MOTS = {
   hasard: mot('au hasard', 'Personne ne choisit : chaque face (ou chaque carte) a exactement la même chance de sortir.'),
 };
 const lien = (chemin, titre) => `<a href="livre.html?l=${chemin}">${titre}</a>`;
+const ecrit = (n, d) => `${n}/${d}`;
+/** Ce qui dit la réponse pendant un défi (la fraction écrite sous la forme, la règle de la grille) : flouté jusqu'à « 🔒 Je vérifie » */
+const voiler = (noeuds, oui) => { for (const n of noeuds) if (n) n.classList.toggle('proba-voile', oui); };
 
 export default {
   titre: 'Fractions et pourcentages',
@@ -66,8 +70,9 @@ export default {
       chapitre: 'Une part', titre: 'Découpe toi-même',
       texte: `<p>À toi ! Lis le défi au-dessus de la forme.</p>
 <ol><li>Choisis <b>en combien de parts</b> couper (boutons − et +) : c'est le nombre du bas ;</li>
-<li>touche les parts à <b>prendre</b> : c'est le nombre du haut.</li></ol>
-<p>Sous la forme, la fraction s'écrit toute seule.</p>
+<li>touche les parts à <b>prendre</b> : c'est le nombre du haut ;</li>
+<li>quand tu es sûr, touche <b>« 🔒 Je vérifie »</b> : une seule vérification par défi.</li></ol>
+<p>La fraction écrite sous la forme se dévoile après la vérification : à toi de compter !</p>
 <div class="encadre">« Moitié » = ${brute(1, 2)}, « tiers » = ${brute(1, 3)}, « quart » = ${brute(1, 4)}, « huitième » = ${brute(1, 8)}…</div>`,
       entree(app, livre) {
         app.montrer('decoupe');
@@ -75,32 +80,35 @@ export default {
         let k = 0;
         const lancer = () => {
           const f = DEFIS_DECOUPE[k];
+          app.decFiger(false);
           app.decRegler({ forme: f.forme, d: 1, pris: [], outils: false });
           D.boite.classList.remove('cache');
           D.texte.innerHTML = `Défi ${k + 1} sur ${DEFIS_DECOUPE.length} : colorie ${f.texte}.`;
-          D.suite.classList.add('cache');
+          D.suite.classList.add('cache'); D.verif.classList.remove('cache');
+          voiler([app.decLecture], true);
           livre.taire();
+        };
+        D.verif.quand = () => {
+          const f = DEFIS_DECOUPE[k], x = { n: app.dec.pris.size, d: app.dec.d };
+          const ok = x.d === f.d && x.n === f.n;
+          app.decFiger(true); voiler([app.decLecture], false);
+          D.verif.classList.add('cache');
+          const memeValeur = !ok && x.n > 0 && egales(x, f);
+          livre.dire(ok
+            ? `Ta découpe : ${x.n} part${x.n > 1 ? 's' : ''} prise${x.n > 1 ? 's' : ''} sur ${x.d} → ${brute(x.n, x.d)}. C'est bien ce que demandait le défi !`
+            : `Ta découpe : ${x.n} part${x.n > 1 ? 's' : ''} sur ${x.d} → ${brute(x.n, x.d)}. Le défi demandait ${brute(f.n, f.d)} : ${memeValeur ? 'c\'est la <b>même quantité</b>, écrite avec d\'autres nombres !' : `couper en <b>${f.d}</b> parts pareilles (le nombre du bas), puis en prendre <b>${f.n}</b> (le nombre du haut).`}`, ok ? 'bon' : '');
+          noterHypothese(livre, { id: `decoupe-${k + 1}`, question: `Colorier ${f.texte}`, pari: ecrit(x.n, x.d), reponse: ecrit(f.n, f.d), proche: ok });
+          D.suite.classList.remove('cache');
+          D.suite.textContent = k === DEFIS_DECOUPE.length - 1 ? 'Recommencer ▶' : 'Défi suivant ▶';
+          if (ok && k === DEFIS_DECOUPE.length - 1) livre.reussir('decoupe');
+          livre.signaler('decoupe-verifiee', { ok });
         };
         D.suite.quand = () => { k = (k + 1) % DEFIS_DECOUPE.length; lancer(); };
         app.defiDecoupe = () => DEFIS_DECOUPE[k];
         app.defiDecoupeNum = () => k;
         lancer();
       },
-      sortie(app) { app.decDefi.boite.classList.add('cache'); app.decRegler({ outils: true }); },
-      quand: {
-        decoupe(x, livre, app) {
-          const f = app.defiDecoupe(), D = app.decDefi;
-          if (x.d === f.d && x.n === f.n) {
-            livre.dire(`Bravo ! ${x.n} part${x.n > 1 ? 's' : ''} sur ${x.d} : ${brute(x.n, x.d)}.`, 'bon');
-            D.suite.classList.remove('cache');
-            D.suite.textContent = app.defiDecoupeNum() === DEFIS_DECOUPE.length - 1 ? 'Recommencer ▶' : 'Défi suivant ▶';
-            if (app.defiDecoupeNum() === DEFIS_DECOUPE.length - 1) livre.reussir('decoupe');
-          } else if (x.d !== f.d && x.n > 0) {
-            livre.dire(`Il y a ${x.d} part${x.d > 1 ? 's' : ''} : est-ce le bon nombre de parts pour ce défi ?`, 'attention');
-            D.suite.classList.add('cache');
-          } else { livre.taire(); D.suite.classList.add('cache'); }
-        },
-      },
+      sortie(app) { app.decDefi.boite.classList.add('cache'); app.decDefi.verif.classList.add('cache'); app.decFiger(false); voiler([app.decLecture], false); app.decRegler({ outils: true }); },
     },
     // ---------------------------------------------------------------- Pareil
     {
@@ -127,7 +135,7 @@ export default {
 <button class="montre" data-action="regrouper">Montre-moi</button>
 <p>On a divisé le haut <b>et</b> le bas par 2. Quand on ne peut plus diviser les deux par un même nombre, la fraction est la plus simple possible : on dit qu'elle est simplifiée.</p>
 <p>Essaie toi-même avec les boutons ✂ et 🧲 sous la forme.</p>
-<div class="encadre defi">Les défis au-dessus de la forme : la même quantité que le modèle, avec plus de parts.</div>
+<div class="encadre defi">Les défis au-dessus de la forme : la même quantité que le modèle, avec plus de parts. Calcule combien de parts colorier, colorie-les, puis « 🔒 Je vérifie ».</div>
 <button class="montre" data-action="defis">Reprends les défis</button>
 <p data-quand="egale" class="cache">Tu as trouvé une fraction égale ! Continue avec « Défi suivant ».</p>`,
       entree(app, livre) {
@@ -136,11 +144,28 @@ export default {
         let k = 0;
         const lancer = () => {
           const f = DEFIS_EGALES[k];
+          app.decFiger(false);
           app.decRegler({ forme: 'barre', d: f.parts, pris: [], modele: { n: f.n, d: f.d } });
           D.boite.classList.remove('cache');
           D.texte.innerHTML = `Défi ${k + 1} sur ${DEFIS_EGALES.length} : colorie <b>autant</b> que le modèle (${brute(f.n, f.d)}), mais avec ${f.parts} parts.`;
-          D.suite.classList.add('cache');
+          D.suite.classList.add('cache'); D.verif.classList.remove('cache');
+          voiler([app.decLecture], true);
           livre.taire();
+        };
+        D.verif.quand = () => {
+          const f = DEFIS_EGALES[k], x = { n: app.dec.pris.size, d: app.dec.d };
+          const voulu = (f.n * f.parts) / f.d;
+          const ok = x.n > 0 && egales(x, f);
+          app.decFiger(true); voiler([app.decLecture], false);
+          D.verif.classList.add('cache');
+          livre.dire(ok
+            ? `${brute(x.n, x.d)} = ${brute(f.n, f.d)} : on a multiplié le haut et le bas par ${x.d / f.d}. Même quantité !`
+            : `Ta part : ${brute(x.n, x.d)}. Le modèle ${brute(f.n, f.d)}, avec ${f.parts} parts, c'est ${brute(voulu, f.parts)} : on multiplie le haut et le bas par ${f.parts / f.d}, donc <b>${voulu}</b> parts à colorier.`, ok ? 'bon' : '');
+          noterHypothese(livre, { id: `egales-${k + 1}`, question: `Autant que ${ecrit(f.n, f.d)}, avec ${f.parts} parts`, pari: ecrit(x.n, x.d), reponse: ecrit(voulu, f.parts), proche: ok });
+          if (ok) livre.signaler('egale');
+          D.suite.classList.remove('cache');
+          D.suite.textContent = k === DEFIS_EGALES.length - 1 ? 'Recommencer ▶' : 'Défi suivant ▶';
+          if (ok && k === DEFIS_EGALES.length - 1) livre.reussir('egales');
         };
         D.suite.quand = () => { k = (k + 1) % DEFIS_EGALES.length; lancer(); };
         app.defiEgale = () => DEFIS_EGALES[k];
@@ -148,25 +173,14 @@ export default {
         app.relancerEgale = lancer;
         lancer();
       },
-      sortie(app) { app.decDefi.boite.classList.add('cache'); app.decRegler({ modele: null }); },
+      sortie(app) { app.decDefi.boite.classList.add('cache'); app.decDefi.verif.classList.add('cache'); app.decFiger(false); voiler([app.decLecture], false); app.decRegler({ modele: null }); },
       actions: {
-        regrouper(app) { app.decRegler({ forme: 'barre', d: 8, pris: [0, 2, 4, 5, 6, 7] }); app.decDefi.boite.classList.add('cache'); app.regrouper(); },
+        regrouper(app) { app.decFiger(false); voiler([app.decLecture], false); app.decRegler({ forme: 'barre', d: 8, pris: [0, 2, 4, 5, 6, 7] }); app.decDefi.boite.classList.add('cache'); app.regrouper(); },
         defis(app) { app.relancerEgale(); },
       },
       quand: {
-        regroupe(x, livre, app) {
+        regroupe(x, livre) {
           if (x) livre.dire(`${brute(x.avant.n, x.avant.d)} → on regroupe par ${x.k} → ${brute(x.apres.n, x.apres.d)}. Les parts orange ont été rangées au début : ça ne change pas combien il y en a.`, 'bon');
-        },
-        decoupe(x, livre, app) {
-          const f = app.defiEgale(), D = app.decDefi;
-          if (D.boite.classList.contains('cache')) return;
-          if (x.n > 0 && egales(x, f)) {
-            livre.dire(`Oui ! ${brute(x.n, x.d)} = ${brute(f.n, f.d)} : on a multiplié le haut et le bas par ${x.d / f.d}.`, 'bon');
-            livre.signaler('egale');
-            D.suite.classList.remove('cache');
-            D.suite.textContent = app.defiEgaleNum() === DEFIS_EGALES.length - 1 ? 'Recommencer ▶' : 'Défi suivant ▶';
-            if (app.defiEgaleNum() === DEFIS_EGALES.length - 1) livre.reussir('egales');
-          } else { livre.taire(); D.suite.classList.add('cache'); }
         },
       },
     },
@@ -189,9 +203,9 @@ export default {
     {
       chapitre: 'Comparer', titre: 'Quel pari est meilleur ?',
       texte: `<p>Un jeu ! On te propose deux paris, avec des dés ou des cartes. Lequel a la meilleure chance de gagner ?</p>
-<ol><li>Choisis : <b>A</b>, <b>B</b> ou <b>pareil</b> ;</li><li>les barres se dévoilent, avec les fractions et les pourcentages ;</li><li>lis l'explication, puis « Pari suivant ».</li></ol>
+<ol><li>Réfléchis avec ce que tu sais (même nombre en bas ? même nombre en haut ?), puis choisis : <b>A</b>, <b>B</b> ou <b>pareil</b>. Un seul choix par pari ;</li><li>les barres se dévoilent, avec les fractions et les pourcentages ;</li><li>lis l'explication, puis « Pari suivant ».</li></ol>
 <p>Rappel : un dé a 6 faces ; un paquet a 52 cartes, en 4 familles de 13 (♥ ♦ rouges, ♣ ♠ noirs), avec 12 figures (valet, dame, roi). Deux dés font 36 cases (6 × 6), comme dans ${lien('probabilites/somme-deux-des', 'La somme de deux dés')}.</p>
-<div class="encadre defi">6 bonnes réponses pour réussir le défi. Certains duels sont piégés : parfois c'est pareil !</div>
+<div class="encadre defi">6 paris tombés juste pour réussir le défi. Certains duels sont piégés : parfois c'est pareil !</div>
 <p data-quand="pari" class="cache">Astuce : quand le haut est le même (${brute(3, 10)} et ${brute(3, 13)}), c'est le plus <b>petit</b> nombre en bas qui gagne.</p>`,
       entree(app, livre) {
         app.montrer('comparer');
@@ -202,8 +216,10 @@ export default {
         lancer();
       },
       quand: {
-        pari(x, livre) {
-          if (x.bonnes >= 6) { livre.reussir('paris'); livre.dire(`Défi réussi : ${x.bonnes} bonnes réponses sur ${x.jouees} !`, 'bon'); }
+        pari(x, livre, app) {
+          const { a, b } = app.cmp;
+          noterHypothese(livre, { id: `pari-${x.jouees}`, question: `${a.texte || ecrit(a.n, a.d)} contre ${b.texte || ecrit(b.n, b.d)}`, pari: x.choix, reponse: x.reponse, proche: x.juste });
+          if (x.bonnes >= 6) { livre.reussir('paris'); livre.dire(`Défi réussi : ${x.bonnes} paris tombés juste sur ${x.jouees} !`, 'bon'); }
         },
       },
     },
@@ -229,6 +245,7 @@ export default {
       chapitre: 'Sur 100', titre: 'Colorie un pourcentage',
       texte: `<p>À toi de colorier ! Touche les cases une à une, ou <b>glisse le doigt</b> pour en colorier plusieurs.</p>
 <p>Le défi est écrit au-dessus de la grille : parfois en %, parfois en fraction. Pour une fraction, cherche d'abord combien ça fait <b>sur 100</b>.</p>
+<p>Le compte des cases se dévoile après <b>« 🔒 Je vérifie »</b> : compte toi-même, par lignes de 10.</p>
 <div class="encadre">Astuce : une ligne de la grille = 10 cases = 10 %. Pour ${brute(1, 5)}, coupe 100 en 5 : 20 cases.</div>
 <p data-quand="grilleOk" class="cache">Les cases peuvent être n'importe où dans la grille : ce qui compte, c'est <b>combien</b> il y en a.</p>`,
       entree(app, livre) {
@@ -240,31 +257,32 @@ export default {
           app.grRegler({ valeur: 0, actif: true });
           D.boite.classList.remove('cache');
           D.texte.innerHTML = `Défi ${k + 1} sur ${DEFIS_GRILLE.length} : colorie <b>${f.dit.startsWith('la fraction') ? `la fraction ${brute(f.n, f.d)}` : f.dit}</b>.`;
-          D.suite.classList.add('cache');
+          D.suite.classList.add('cache'); D.verif.classList.remove('cache');
+          voiler([app.grLecture, app.grRegleBoite], true);
           livre.taire();
+        };
+        D.verif.quand = () => {
+          const f = DEFIS_GRILLE[k];
+          const voulu = (100 * f.n) / f.d;
+          const n = app.grCompte();
+          const ok = n === voulu;
+          app.grFiger(true); voiler([app.grLecture, app.grRegleBoite], false);
+          D.verif.classList.add('cache');
+          livre.dire(ok
+            ? `${voulu} cases sur 100 = ${voulu} % = ${fractionHTML(f.n, f.d)}. C'est bien ça !`
+            : `Tu as colorié <b>${n}</b> case${n > 1 ? 's' : ''}. Il en fallait <b>${voulu}</b> : ${fractionHTML(f.n, f.d)} = ${voulu} sur 100 = ${voulu} %. ${n < voulu ? `Il en manquait ${voulu - n}.` : `${n - voulu} de trop.`}`, ok ? 'bon' : '');
+          noterHypothese(livre, { id: `grille-${k + 1}`, question: `Colorier ${f.dit.startsWith('la fraction') ? ecrit(f.n, f.d) : f.dit}`, pari: `${n} cases`, reponse: `${voulu} cases`, proche: ok });
+          if (ok) livre.signaler('grilleOk');
+          D.suite.classList.remove('cache');
+          D.suite.textContent = k === DEFIS_GRILLE.length - 1 ? 'Recommencer ▶' : 'Défi suivant ▶';
+          if (ok && k === DEFIS_GRILLE.length - 1) livre.reussir('grille');
         };
         D.suite.quand = () => { k = (k + 1) % DEFIS_GRILLE.length; lancer(); };
         app.defiGrille = () => DEFIS_GRILLE[k];
         app.defiGrilleNum = () => k;
         lancer();
       },
-      sortie(app) { app.grDefi.boite.classList.add('cache'); app.grRegler({ valeur: 25 }); },
-      quand: {
-        grille(x, livre, app) {
-          const f = app.defiGrille(), D = app.grDefi;
-          const voulu = (100 * f.n) / f.d;
-          if (x.cases === voulu) {
-            livre.dire(`Bravo ! ${voulu} cases sur 100 = ${voulu} % = ${fractionHTML(f.n, f.d)}.`, 'bon');
-            livre.signaler('grilleOk');
-            D.suite.classList.remove('cache');
-            D.suite.textContent = app.defiGrilleNum() === DEFIS_GRILLE.length - 1 ? 'Recommencer ▶' : 'Défi suivant ▶';
-            if (app.defiGrilleNum() === DEFIS_GRILLE.length - 1) livre.reussir('grille');
-          } else {
-            D.suite.classList.add('cache');
-            livre.dire(`${x.cases} case${x.cases > 1 ? 's' : ''} coloriée${x.cases > 1 ? 's' : ''} : ${x.cases < voulu ? 'pas encore assez' : 'un peu trop'}.`);
-          }
-        },
-      },
+      sortie(app) { app.grDefi.boite.classList.add('cache'); app.grDefi.verif.classList.add('cache'); voiler([app.grLecture, app.grRegleBoite], false); app.grRegler({ valeur: 25 }); },
     },
     {
       chapitre: 'Sur 100', titre: 'Quand ça ne tombe pas juste',
@@ -299,7 +317,8 @@ export default {
     {
       chapitre: 'Sur 100', titre: 'Trouve les trios',
       texte: `<p>Dernier jeu : à droite, des fractions, des dessins et des pourcentages, mélangés.</p>
-<p>Trouve <b>les trois qui valent la même chose</b> : touche une fraction, puis un dessin, puis un pourcentage.</p>
+<p>Trouve <b>les trois qui valent la même chose</b> : touche une fraction, puis un dessin, puis un pourcentage. Le trio est numéroté ; touche une de ses tuiles pour le défaire.</p>
+<p>Quand les 4 trios sont posés, touche <b>« 🔒 Je vérifie »</b> : une seule vérification par manche.</p>
 <p>Attention, certaines fractions ne sont pas simplifiées : ${brute(2, 8)} vaut la même chose que ${brute(1, 4)} !</p>
 <div class="encadre defi">3 manches de 4 trios.</div>`,
       entree(app, livre) {
@@ -311,8 +330,10 @@ export default {
       },
       quand: {
         'trio-manche'(x, livre) {
-          livre.dire(x.manche === ASSOCIER.length - 1 ? 'Bravo, les 3 manches sont finies !' : `Manche ${x.manche + 1} réussie !`, 'bon');
-          if (x.manche === ASSOCIER.length - 1) livre.reussir('trios');
+          const tout = x.bonnes === x.total;
+          livre.dire(`Manche ${x.manche + 1} : ${x.bonnes} trio${x.bonnes > 1 ? 's' : ''} sur ${x.total} valent bien la même chose.${x.manche === ASSOCIER.length - 1 ? ' Les 3 manches sont finies !' : ''}`, tout ? 'bon' : '');
+          noterHypothese(livre, { id: `trios-${x.manche + 1}`, question: `Trouver les ${x.total} trios (manche ${x.manche + 1})`, pari: `${x.total} trios proposés`, reponse: `${x.bonnes} justes`, proche: tout });
+          if (tout && x.manche === ASSOCIER.length - 1) livre.reussir('trios');
         },
       },
     },

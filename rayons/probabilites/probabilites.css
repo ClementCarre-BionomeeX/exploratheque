@@ -279,3 +279,14 @@
 .source-fait::before { content: "📖 "; }
 .formes-sources { font-size: .85em; color: var(--encre-douce); }
 @media (max-width: 560px) { .formes-jauge { flex-direction: column; align-items: flex-start; } }
+
+/* ===============================================================   « Hypothèse d'abord » (moteur/hypothese-des.js, 19/12)
+   Ce qui dirait la réponse est flouté jusqu'au verrou de l'hypothèse. */
+.proba-voile { filter: blur(7px) grayscale(.4); opacity: .75; pointer-events: none; user-select: none; transition: filter .4s, opacity .4s; }
+.proba-voile-exact .sim-exact, .proba-voile-exact .sim-moy-exacte, .proba-voile-exact .courbe-exacte,
+.proba-voile-exact .lecture-phrase, .proba-voile-exact .leg-exact { visibility: hidden; }
+.proba-voile-exact .sim-col { pointer-events: none; }
+button[data-apres]:disabled { opacity: .55; cursor: not-allowed; }
+.texte .hypothese + p, .texte .hypothese + div { margin-top: .5em; }
+.atelier .proba-voile-res { filter: blur(7px) grayscale(.4); opacity: .7; pointer-events: none; user-select: none; }
+.proba-voile-exact .sim-boutons, .proba-voile-exact .sim-bilan { pointer-events: none; opacity: .45; }

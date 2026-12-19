@@ -30,8 +30,10 @@ const { chromium } = require('playwright');
         // la page ne déborde pas en largeur
         const deborde = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
         verifier(!deborde, `page ${i + 1} : pas de défilement horizontal`, errs);
+        // hypothèse d'abord (19/12) : on répond d'abord à « 🔬 Mon hypothèse », les « Montre-moi » de la réponse s'ouvrent ensuite
+        await p.evaluate(async () => { for (const x of document.querySelectorAll('.texte .hypothese')) { const h = x.hypothese; if (h && h.etat === 'question') { const o = h.options; await h.parier(o.nombre ? o.nombre.depart : o.choix[0].v, null); } } });
         for (const bt of await p.$$('.texte button[data-action]')) {
-          if (await bt.isVisible()) { await bt.scrollIntoViewIfNeeded(); await bt.click(); await p.waitForTimeout(250); }
+          if (await bt.isVisible() && await bt.isEnabled()) { await bt.scrollIntoViewIfNeeded(); await bt.click(); await p.waitForTimeout(250); }
         }
         await p.waitForTimeout(400);
         if (dossier) await p.screenshot({ path: `${dossier}/forme-des-p${i + 1}-${L}x${H}.png` });

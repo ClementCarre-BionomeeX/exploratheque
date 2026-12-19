@@ -109,3 +109,10 @@
 .frac-sans-trait { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: middle; }
 .frac-cento sup, .frac-cento sub { font-size: .7em; }
 .texte .frac-citations li { margin: .45em 0; }
+/* Hypothèse d'abord (19/12) : une seule vérification par défi */
+.frac-verif { flex: none; }
+.frac-tuile.faux-trio, .frac-tuile.faux-trio:disabled { background: var(--attention-doux); border-color: var(--attention); opacity: 1; }
+.frac-tuile.propose, .frac-tuile.trouve, .frac-tuile.faux-trio { position: relative; }
+.frac-reponses button.choisi { outline: 3px dashed var(--accent); outline-offset: 2px; }
+.frac-tuile.propose { outline: 3px dashed var(--accent); outline-offset: -4px; }
+.frac-tuile.propose[data-groupe]::after, .frac-tuile.trouve[data-groupe]::after, .frac-tuile.faux-trio[data-groupe]::after { content: attr(data-groupe); position: absolute; top: 2px; right: 6px; font-weight: 800; font-size: .8em; color: var(--accent); }

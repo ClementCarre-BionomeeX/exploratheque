@@ -122,10 +122,12 @@ export function monterAppli(zone, livre) {
   app.montrer = (nom) => { for (const [k, v] of Object.entries(vues)) v.classList.toggle('cache', k !== nom); app.vue = nom; };
 
   // ---------- Consigne commune aux défis ----------
+  // Hypothèse d'abord (19/12) : on fait tout, puis « 🔒 Je vérifie » UNE fois ; pas de « bravo / pas encore » en direct.
   const consigne = () => {
     const texte = el('div', { class: 'consigne frac-consigne' });
+    const verif = el('button', { class: 'principal frac-verif cache', onclick: () => verif.quand && verif.quand() }, '🔒 Je vérifie');
     const suite = el('button', { class: 'vert cache', onclick: () => suite.quand && suite.quand() }, 'Défi suivant ▶');
-    return { boite: el('div', { class: 'rangee frac-defi cache' }, texte, suite), texte, suite };
+    return { boite: el('div', { class: 'rangee frac-defi cache' }, texte, verif, suite), texte, suite, verif };
   };
 
   // ======================= Vue « dés » =======================
@@ -190,7 +192,11 @@ export function monterAppli(zone, livre) {
       el('div', { class: 'frac-reglages' }, formes, parts),
       el('p', { class: 'frac-note' }, 'Touche une part pour la colorier (orange = les parts qu\'on prend).'),
       forme, outils, lecture);
+    app.decLecture = lecture;
+    /** Fige la découpe (après « 🔒 Je vérifie ») : plus de parts à toucher, plus de − / + */
+    app.decFiger = (oui) => { c.fige = oui; app.decDessiner(); };
     app.decParts = (k) => {
+      if (c.fige) return;
       k = Math.max(1, Math.min(12, k));
       c.d = k; c.pris = new Set([...c.pris].filter((i) => i < k)); c.groupes = 1;
       app.decDessiner(); app.decChange();
@@ -223,9 +229,9 @@ export function monterAppli(zone, livre) {
     app.decDessiner = () => {
       for (const b of formes.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.forme === c.forme));
       nb.textContent = String(c.d);
-      moins.disabled = c.d <= 1; plus.disabled = c.d >= 12;
+      moins.disabled = c.fige || c.d <= 1; plus.disabled = c.fige || c.d >= 12;
       forme.replaceChildren(dessinForme({ forme: c.forme, d: c.d, pris: c.pris, groupes: c.groupes || 1,
-        surPart: (i) => { if (c.pris.has(i)) c.pris.delete(i); else c.pris.add(i); c.groupes = 1; app.decDessiner(); app.decChange(); } }));
+        surPart: c.fige ? null : (i) => { if (c.pris.has(i)) c.pris.delete(i); else c.pris.add(i); c.groupes = 1; app.decDessiner(); app.decChange(); } }));
       if (c.modele) {
         modele.classList.remove('cache');
         modele.replaceChildren(el('div', { class: 'frac-note' }, 'Le modèle :'), dessinForme({ forme: c.forme, d: c.modele.d, pris: new Set(Array.from({ length: c.modele.n }, (_, i) => i)), classe: 'petite' }),
@@ -304,13 +310,14 @@ export function monterAppli(zone, livre) {
       for (const bt of reponses.querySelectorAll('button')) {
         bt.disabled = true;
         const bon = (r > 0 && bt.dataset.choix === 'a') || (r < 0 && bt.dataset.choix === 'b') || (r === 0 && bt.dataset.choix === '=');
-        if (bon) bt.classList.add('bon'); else if (bt.dataset.choix === choix) bt.classList.add('faux');
+        if (bon) bt.classList.add('bon'); else if (bt.dataset.choix === choix) bt.classList.add('choisi');
       }
       if (c.jeu) { c.jouees++; if (juste) c.bonnes++; }
-      score.textContent = `Bonnes réponses : ${c.bonnes} sur ${c.jouees}`;
-      explication.innerHTML = `${juste ? '✔ Bien vu ! ' : '✘ Pas cette fois. '}${app.cmpExplication()}`;
+      score.textContent = `Paris tombés juste : ${c.bonnes} sur ${c.jouees}`;
+      const nom = { a: 'A est meilleur', b: 'B est meilleur', '=': 'pareil' }[choix];
+      explication.innerHTML = `Ton pari : <b>${nom}</b>. ${juste ? 'C\'est bien ça. ' : 'Une surprise : '}${app.cmpExplication()}`;
       suite.classList.remove('cache');
-      livre.signaler('pari', { juste, bonnes: c.bonnes, jouees: c.jouees });
+      livre.signaler('pari', { juste, bonnes: c.bonnes, jouees: c.jouees, choix: nom, reponse: { a: 'A est meilleur', b: 'B est meilleur', '=': 'pareil' }[r > 0 ? 'a' : r < 0 ? 'b' : '='] });
     };
     app.cmpSuite = (f) => { c.suite = f; };
     app.cmpRemettreScore = () => { c.bonnes = 0; c.jouees = 0; score.textContent = ''; };
@@ -365,6 +372,9 @@ export function monterAppli(zone, livre) {
       c.classList.toggle('pleine', peindre);
       app.grLire();
     };
+    app.grLecture = lecture; app.grRegleBoite = regle;
+    /** Fige la grille (après « 🔒 Je vérifie ») : les cases ne se colorient plus */
+    app.grFiger = (oui) => { g.actif = !oui; vues.grille.classList.toggle('peinture', !oui); };
     app.grCompte = () => cases.filter((c) => c.classList.contains('pleine')).length;
     /** valeur en cases (peut être décimale : 16,67 → 16 cases pleines et 2/3 de case) ; jusqu'à 200 (deux grilles) */
     app.grRegler = ({ valeur = 0, actif = false, n = null, d = null } = {}) => {
@@ -426,16 +436,17 @@ export function monterAppli(zone, livre) {
     const colonnes = { f: el('div', { class: 'frac-col' }), i: el('div', { class: 'frac-col' }), p: el('div', { class: 'frac-col' }) };
     const lecture = el('div', { class: 'frac-lecture' });
     const suite = el('button', { class: 'vert cache', onclick: () => a.suite && a.suite() }, 'Manche suivante ▶');
+    const verif = el('button', { class: 'principal frac-verif cache', onclick: () => app.asVerifier() }, '🔒 Je vérifie');
     vues.associer = el('section', { class: 'carte-appli frac-vue' },
       el('h3', { class: 'titre-appli' }, 'Trouve les trios'),
-      el('p', { class: 'frac-note' }, 'Touche une fraction, puis le dessin et le pourcentage qui valent la même chose.'),
+      el('p', { class: 'frac-note' }, 'Touche une fraction, puis le dessin et le pourcentage qui valent la même chose. Pose les 4 trios, puis vérifie.'),
       el('div', { class: 'frac-associer' },
         el('div', { class: 'frac-col-titre' }, 'Fraction'), el('div', { class: 'frac-col-titre' }, 'Dessin'), el('div', { class: 'frac-col-titre' }, 'Pourcentage'),
         colonnes.f, colonnes.i, colonnes.p),
-      lecture, suite);
+      lecture, el('div', { class: 'rangee' }, verif, suite));
     app.asManche = (lignes) => {
-      a.lignes = lignes; a.choix = {}; a.trouves = 0;
-      suite.classList.add('cache'); lecture.textContent = '';
+      a.lignes = lignes; a.choix = {}; a.trios = []; a.verifie = false;
+      suite.classList.add('cache'); verif.classList.add('cache'); lecture.textContent = 'Touche une fraction, un dessin et un pourcentage : ils forment un trio (numéroté).';
       const valeur = (x) => x.n / x.d;
       colonnes.f.replaceChildren(...melanger(lignes.map((x, k) => ({ x, k }))).map(({ x, k }) => el('button', { class: 'frac-tuile', 'data-col': 'f', 'data-k': k, html: brute(x.n, x.d), onclick: (e) => app.asChoisir('f', k, e.currentTarget) })));
       colonnes.i.replaceChildren(...melanger(lignes.map((x, k) => ({ x, k }))).map(({ x, k }) => {
@@ -447,24 +458,55 @@ export function monterAppli(zone, livre) {
       colonnes.p.replaceChildren(...melanger(lignes.map((x, k) => ({ x, k }))).map(({ x, k }) => el('button', { class: 'frac-tuile', 'data-col': 'p', 'data-k': k, onclick: (e) => app.asChoisir('p', k, e.currentTarget) }, pourcentTexte(x.n, x.d))));
       a.valeur = valeur;
     };
+    // Hypothèse d'abord (19/12) : un trio complet est PROPOSÉ (numéroté), pas jugé tout de suite.
+    // Toucher une tuile proposée défait son trio. Quand les 4 trios sont posés : « 🔒 Je vérifie », une seule fois.
     app.asChoisir = (col, k, bouton) => {
-      if (bouton.classList.contains('trouve')) return;
+      if (a.verifie || bouton.classList.contains('trouve')) return;
+      if (bouton.classList.contains('propose')) { app.asDefaire(Number(bouton.dataset.groupe)); return; }
       for (const b of colonnes[col].querySelectorAll('.choisi')) b.classList.remove('choisi');
       bouton.classList.add('choisi');
       a.choix[col] = { k, bouton };
       if (a.choix.f && a.choix.i && a.choix.p) {
-        const v = (c) => a.lignes[a.choix[c].k].n / a.lignes[a.choix[c].k].d;
-        const ok = Math.abs(v('f') - v('i')) < 1e-12 && Math.abs(v('f') - v('p')) < 1e-12;
-        const x = a.lignes[a.choix.f.k];
-        for (const c of ['f', 'i', 'p']) { const b = a.choix[c].bouton; b.classList.remove('choisi'); if (ok) { b.classList.add('trouve'); b.disabled = true; } else { b.classList.remove('secoue'); void b.offsetWidth; b.classList.add('secoue'); } }
+        const g = [1, 2, 3, 4, 5, 6].find((x) => !a.trios.some((t) => t.g === x));
+        const trio = { g, f: a.choix.f, i: a.choix.i, p: a.choix.p };
+        for (const c of ['f', 'i', 'p']) { const b = trio[c].bouton; b.classList.remove('choisi'); b.classList.add('propose'); b.dataset.groupe = String(g); }
+        a.trios.push(trio);
         a.choix = {};
-        if (ok) {
-          a.trouves++;
-          lecture.innerHTML = `✔ ${fractionEtSimple(x.n, x.d)} ${pourcentTexte(x.n, x.d).startsWith('≈') ? '' : '='} ${pourcentTexte(x.n, x.d)}.`;
-          if (a.trouves === a.lignes.length) { suite.classList.remove('cache'); livre.signaler('trio-manche', { manche: a.manche }); }
-        } else lecture.innerHTML = '✘ Ces trois-là ne valent pas la même chose. Essaie encore !';
-        livre.signaler('trio', { ok });
+        majVerif();
+        livre.signaler('trio', { propose: a.trios.length });
       }
+    };
+    app.asDefaire = (g) => {
+      const t = a.trios.find((x) => x.g === g);
+      if (!t || a.verifie) return;
+      for (const c of ['f', 'i', 'p']) { const b = t[c].bouton; b.classList.remove('propose'); delete b.dataset.groupe; }
+      a.trios = a.trios.filter((x) => x !== t);
+      majVerif();
+    };
+    function majVerif() {
+      verif.classList.toggle('cache', a.trios.length !== a.lignes.length || a.verifie);
+      lecture.innerHTML = a.verifie ? lecture.innerHTML : `${a.trios.length} trio${a.trios.length > 1 ? 's' : ''} proposé${a.trios.length > 1 ? 's' : ''} sur ${a.lignes.length}. ${a.trios.length === a.lignes.length ? 'Tu es sûr ? Touche « 🔒 Je vérifie ».' : 'Touche une tuile numérotée pour défaire son trio.'}`;
+    }
+    app.asVerifier = () => {
+      if (a.verifie || a.trios.length !== a.lignes.length) return;
+      a.verifie = true;
+      verif.classList.add('cache');
+      const val = (x) => a.lignes[x.k].n / a.lignes[x.k].d;
+      const phrases = [];
+      let bonnes = 0;
+      for (const t of a.trios) {
+        const ok = Math.abs(val(t.f) - val(t.i)) < 1e-12 && Math.abs(val(t.f) - val(t.p)) < 1e-12;
+        if (ok) bonnes++;
+        for (const c of ['f', 'i', 'p']) { const b = t[c].bouton; b.disabled = true; b.classList.add(ok ? 'trouve' : 'faux-trio'); }
+        if (!ok) {
+          const lf = a.lignes[t.f.k], li = a.lignes[t.i.k], lp = a.lignes[t.p.k];
+          const si = simplifier(li.n, li.d);
+          phrases.push(`Trio ${t.g} : ${brute(lf.n, lf.d)} ${pourcentTexte(lf.n, lf.d).startsWith('≈') ? '' : '='} ${pourcentTexte(lf.n, lf.d)}, le dessin montre ${si.n} part${si.n > 1 ? 's' : ''} sur ${si.d} (${pourcentTexte(li.n, li.d)}), et la tuile dit ${pourcentTexte(lp.n, lp.d)}.`);
+        }
+      }
+      lecture.innerHTML = `${bonnes} trio${bonnes > 1 ? 's' : ''} sur ${a.lignes.length} valent bien la même chose.${phrases.length ? ` ${phrases.join(' ')} Une fraction pas simplifiée (comme ${brute(2, 8)}) vaut autant que sa fraction simplifiée (${brute(1, 4)}).` : ''}`;
+      suite.classList.remove('cache');
+      livre.signaler('trio-manche', { manche: a.manche, bonnes, total: a.lignes.length });
     };
     app.asSuite = (f) => { a.suite = f; };
   }

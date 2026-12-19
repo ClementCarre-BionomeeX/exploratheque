@@ -14,6 +14,7 @@ import { texteChance, couleurValeur } from '../moteur/ui.js';
 import { preparer, lire, ligne, duel, utiliseNombre, recetteVersProgramme, ErreurProgramme, MAX_RELANCES, prends, calc, garder, siAlors, test, motif, et, ou } from '../moteur/programme-des.js';
 import { chargerBlockly, creerEspace, lireEspace, chargerProgramme, etatEspace, chargerEtat, signalerBloc, sansId, versEtat, etatActuel, zoomer, ajuster } from '../moteur/atelier-blockly.js';
 import { migrerAncienEtat } from '../moteur/migration-des.js';
+import { hypotheseDes, pagesAvecVoiles } from '../moteur/hypothese-des.js';
 
 // ---------- Petits programmes prêts à charger (des piles de lignes) ----------
 const prog = (des, etapes, relances = []) => ({ des: des.map(([n, faces]) => ({ n, faces })), relances, etapes });
@@ -93,34 +94,62 @@ const DEFIS = {
   },
 };
 
+// Ce que l'enfant prédit pour chaque défi, AVANT de voir les chances de sa règle (hypothèse d'abord, 19/12) :
+// la vérification porte sur ce résultat raisonné, pas sur un tâtonnement récompensé.
+const sur100 = (f) => Math.round(1000 * Number(f.n) / Number(f.d)) / 10;
+const enPourcent = { min: 0, max: 100, pas: 1, depart: 50, unite: '%', format: (v) => nombre(v, Number.isInteger(v) ? 0 : 1), formatEcart: (v) => `${nombre(v, Number.isInteger(v) ? 0 : 1)} points` };
+const PREDICTIONS = {
+  sept: { question: 'Avec <b>ta</b> règle, quel résultat sortira <b>le plus souvent</b> ?', nombre: { min: 0, max: 40, pas: 1, depart: 10 }, tolerance: 0,
+    mesure: (e) => e.res.plusFrequentes()[0], pourquoi: [{ v: 'bosse', t: 'J\'ai cherché où est le milieu de ma règle', juste: true }, { v: 'essai', t: 'Je ne sais pas, je regarde' }] },
+  quinze: { question: 'Avec <b>ta</b> règle, quelle sera la chance de faire <b>au moins 15</b> ?', nombre: enPourcent, tolerance: 3,
+    mesure: (e) => sur100(e.res.auMoins(15)), pourquoi: [{ v: 'compare', t: 'Ma règle tombe plus souvent haut que 3D6', juste: true }, { v: 'essai', t: 'Je ne sais pas, je regarde' }] },
+  douze: { question: 'Avec <b>ta</b> règle, chaque nombre de 1 à 12 aura-t-il <b>la même chance</b> ?', choix: [{ v: 'oui', t: 'Oui, de 1 à 12, tous pareils' }, { v: 'non', t: 'Non, pas encore' }],
+    mesure: (e) => (DEFIS.douze(e).ok ? 'oui' : 'non'), pourquoi: [{ v: 'compter', t: 'J\'ai compté les cases de chaque nombre dans ma tête', juste: true }, { v: 'essai', t: 'Je ne sais pas, je regarde' }] },
+  duel: { question: 'Ta règle contre 3D6 : <b>combien de fois sur 100</b> ta règle fera-t-elle plus ?', nombre: enPourcent, tolerance: 3,
+    mesure: (e) => sur100(duel(e.res, R.troisD6).a), pourquoi: [{ v: 'haut', t: 'Ma règle pousse les résultats vers le haut', juste: true }, { v: 'essai', t: 'Je ne sais pas, je regarde' }] },
+  six: { question: 'Avec <b>ta</b> règle, le 6 sortira <b>combien de fois sur 100</b> ?', nombre: enPourcent, tolerance: 3,
+    mesure: (e) => sur100(e.res.chance(6)), pourquoi: [{ v: 'rater', t: 'Je calcule la chance de rater à chaque relance', juste: true }, { v: 'essai', t: 'Je ne sais pas, je regarde' }] },
+};
+
 function pageDefi({ cle, titre, enonce, indice }) {
+  const P1 = PREDICTIONS[cle];
   return {
     chapitre: 'Défis',
     titre,
     texte: (livre) => `
       <div class="encadre defi">${enonce}</div>
       ${livre.reussites()[cle] ? '<p class="atelier-reussi">✔ Défi déjà réussi !</p>' : ''}
-      <p>Fabrique ta règle avec les blocs. Dès qu'elle marche, le livre te le dit.</p>
-      <button class="montre" data-action="verifier">Vérifier ma règle</button>
+      <ol class="atelier-etapes"><li>Fabrique ta règle avec les blocs : ses chances restent cachées.</li>
+      <li>Prédis ce qu'elle va donner, puis verrouille.</li>
+      <li>Le moteur calcule : on compare ta prédiction, et on voit si le défi est réussi.</li></ol>
+      <div data-hypothese="defi-${cle}"></div>
       <details class="atelier-indice"><summary>Un indice ?</summary>${indice}</details>`,
-    entree(app, livre) { livre.taire(); },
-    actions: {
-      verifier(app, livre) {
-        const e = app.etat();
-        if (!e) { livre.dire('Ta règle n\'est pas encore finie : regarde le message en rouge dans l\'appli.', 'attention'); return; }
-        const r = DEFIS[cle](e);
-        livre.dire(r.msg, r.ok ? 'bon' : 'attention');
-        if (r.ok && !livre.reussites()[cle]) { livre.reussir(cle); }
-      },
+    entree(app, livre) {
+      livre.taire();
+      if (!app || !app.sim) return; // les blocs n'ont pas pu se charger
+      app.hypDefi = hypotheseDes(livre, app, {
+        id: `defi-${cle}`, ...P1, memoire: false, rejouer: '↺ J\'ai changé ma règle : nouvelle prédiction',
+        rappel: 'Ta règle est écrite en français sous les blocs. Les chances exactes, le tableau des cas et la simulation se dévoilent après ta prédiction.',
+        voile: [[app.carteRes, 'proba-voile-res'], [app.carteCas, 'proba-voile-res'], [app.zoneSim, 'proba-voile-res'], [app.carteCmp, 'proba-voile-res']],
+        pret: () => (app.etat() ? true : 'Ta règle n\'est pas encore finie : regarde le message en rouge dans l\'appli.'),
+        reveler: () => {
+          const e = app.etat();
+          const r = DEFIS[cle](e);
+          app.verdictDefi = r;
+          app.regleDefi = ligne(e.prog) + JSON.stringify(e.prog);
+          livre.dire(`${r.ok && !livre.reussites()[cle] ? '🏆 ' : ''}${r.msg}`, r.ok ? 'bon' : '');
+          if (r.ok) livre.reussir(cle);
+          livre.signaler('defi', { cle, ok: r.ok });
+          return P1.mesure(e);
+        },
+        comparer: (pari, rep, { defaut }) => `${defaut} ${app.verdictDefi ? (app.verdictDefi.ok ? '🏆 Défi réussi : ' : 'Le défi : ') + app.verdictDefi.msg : ''}`,
+      });
     },
+    sortie(app) { if (app) app.hypDefi = null; },
     quand: {
-      regle(e, livre) {
-        const r = DEFIS[cle](e);
-        if (r.ok) {
-          const nouveau = !livre.reussites()[cle];
-          livre.reussir(cle);
-          livre.dire(`${nouveau ? '🏆 ' : ''}${r.msg}`, 'bon');
-        }
+      // la règle change après la comparaison : une nouvelle règle demande une nouvelle prédiction
+      regle(e, livre, app) {
+        if (app.hypDefi && app.hypDefi.etat === 'revele' && ligne(e.prog) + JSON.stringify(e.prog) !== app.regleDefi) app.hypDefi.recommencer();
       },
     },
   };
@@ -166,6 +195,7 @@ const livreAtelier = {
     const carteCmp = el('div', { class: 'carte-appli cache atelier-comparaison' }, el('div', { class: 'titre-appli' }, 'Règle A contre règle B'), zoneCmp, zoneDuel);
     const carteRes = el('div', { class: 'carte-appli' }, el('div', { class: 'titre-appli' }, 'Les chances exactes'), resume, chances);
     const carteCas = el('div', { class: 'carte-appli' }, el('div', { class: 'titre-appli' }, 'Le tableau des cas'), zoneCas);
+    Object.assign(app, { carteRes, carteCas, zoneSim, carteCmp }); // voilés pendant une prédiction de défi
     racine.append(
       el('div', { class: 'rangee atelier-barre' }, ongletA, ongletB, btnComparer),
       bandeau,
@@ -184,7 +214,7 @@ const livreAtelier = {
     app.ws = creerEspace(espace, { surChangement: () => { clearTimeout(attente); attente = setTimeout(() => app.relire(), 120); } });
 
     app.sim = creerSimulation(zoneSim, {
-      source: R.deuxD6.source(), titre: 'Simuler la règle', pari: 'Ton pari : quel résultat sortira le plus souvent ?',
+      source: R.deuxD6.source(), titre: 'Simuler la règle', pari: false /* les prédictions se font dans « 🔬 Mon hypothèse » */,
       surLancer: (i) => livre.signaler('lancer', i),
     });
     app.cmp = creerComparateur(zoneCmp, { series: [], surClic: (v) => app.choisir(v) });
@@ -430,7 +460,7 @@ const livreAtelier = {
     lancer1000(app) { app.sim && app.sim.lancer(1000); },
   },
 
-  pages: [
+  pages: pagesAvecVoiles([
     {
       chapitre: 'Les blocs',
       titre: 'L\'atelier',
@@ -519,8 +549,22 @@ const livreAtelier = {
         <p>Pour voir la chance d'une question, une astuce : je prends 0 ; <b>si</b> la question est vraie, je prends 1. La chance du résultat 1, c'est la chance de la question.</p>
         <button class="montre" data-action="charger" data-prog="et6">Montre-moi : le dé n°1 = 6 et le dé n°2 = 6</button>
         <p>Les deux dés font 6 : ${tc(R.et6.chance(1))}. Une seule case sur 36 !</p>
-        <button class="montre" data-action="charger" data-prog="ou6">Montre-moi : le dé n°1 = 6 ou le dé n°2 = 6</button>
-        <p>Au moins un 6 : ${tc(R.ou6.chance(1))}. Pas 12 cases, mais <b>11</b> : la case 6 et 6 est dans les deux questions, on ne la compte qu'une fois. Regarde la grille : une ligne et une colonne, qui se croisent.</p>`,
+        <div data-hypothese="ou-six"></div>
+        <div data-quand="hypothese-ou-six" class="cache">
+        <button class="montre" data-action="charger" data-prog="ou6" data-apres="ou-six">Montre-moi : le dé n°1 = 6 ou le dé n°2 = 6</button>
+        <p>Au moins un 6 : ${tc(R.ou6.chance(1))}. Pas 12 cases, mais <b>11</b> : la case 6 et 6 est dans les deux questions, on ne la compte qu'une fois. Regarde la grille : une ligne et une colonne, qui se croisent.</p></div>`,
+      entree(app, livre) {
+        hypotheseDes(livre, app, {
+          id: 'ou-six', question: '« Le dé n°1 = 6 <b>ou</b> le dé n°2 = 6 » : combien de cases sur 36 ?',
+          rappel: ['Le dé n°1 = 6 : une ligne de la grille, 6 cases.', 'Le dé n°2 = 6 : une colonne, 6 cases.'],
+          nombre: { min: 0, max: 36, pas: 1, depart: 6, unite: 'cases' }, tolerance: 0,
+          pourquoi: [
+            { v: 'croix', t: 'Une ligne et une colonne qui se croisent', juste: true },
+            { v: 'douze', t: '6 + 6 = 12', retour: 'Presque : la case « 6 et 6 » est dans la ligne ET dans la colonne. Comptée deux fois, elle fait 12 au lieu de 11.' },
+          ],
+          reponse: 11,
+        });
+      },
     },
     {
       titre: 'Relancer',
@@ -592,7 +636,7 @@ const livreAtelier = {
         <p>Le D100 (deux D10, dizaines et unités) donne une recette étonnante, ligne par ligne : regarde comment le « 10 » devient 0, et comment « 0 et 0 » devient 100.</p>
         <p>10D10 a 10 milliards de cas : pour la somme, le moteur sait avancer dé par dé. Mais si tu changes la règle, il te dira gentiment que c'est trop de cas.</p>`,
     },
-  ],
+  ]),
 };
 
 // En changeant de page : la comparaison ouverte par le « Montre-moi » de la page « Deux règles face à face »

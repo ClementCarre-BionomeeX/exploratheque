@@ -80,11 +80,27 @@ const { chromium } = require('playwright');
         verifier(forme === f.forme, `découpe ${k + 1} : forme ${f.forme}`);
         for (let j = 1; j < f.d; j++) await toucher('.frac-vue:not(.cache) [aria-label="une part de plus"]');
         for (let j = 0; j < f.n; j++) await toucherPart(j);
+        // hypothèse d'abord : pas de verdict en direct, la fraction écrite reste floutée jusqu'à « 🔒 Je vérifie »
+        verifier(!/bon/.test((await bulle()).ton), `découpe ${k + 1} : pas de « bravo » avant la vérification`);
+        verifier(await p.evaluate(() => document.querySelector('.frac-vue:not(.cache) .frac-lecture').classList.contains('proba-voile')), `découpe ${k + 1} : la fraction écrite est floutée avant la vérification`);
+        await toucher('.frac-vue:not(.cache) .frac-defi .frac-verif');
         const bu = await bulle();
         verifier(/bon/.test(bu.ton), `découpe ${k + 1} (${f.n}/${f.d}) réussie : ${bu.texte}`);
+        verifier(await p.evaluate(() => document.querySelector('.frac-vue:not(.cache) .frac-defi .frac-verif').classList.contains('cache')), `découpe ${k + 1} : une seule vérification`);
+        await toucherPart(0);
+        verifier(await p.evaluate((n) => window.livre.app.dec.pris.size === n, f.n), `découpe ${k + 1} : la forme est figée après la vérification`);
         await toucher('.frac-vue:not(.cache) .frac-defi button.vert');
       }
       verifier(await p.evaluate(() => !!window.livre.reussites().decoupe), 'réussite « decoupe » gardée');
+      // un essai faux (défi 1 de nouveau) : la réponse est expliquée, sans « faux, réessaie »
+      {
+        const f = await p.evaluate(() => window.livre.app.defiDecoupe());
+        for (let j = 1; j < f.d + 1; j++) await toucher('.frac-vue:not(.cache) [aria-label="une part de plus"]');
+        await toucherPart(0);
+        await toucher('.frac-vue:not(.cache) .frac-defi .frac-verif');
+        const bu = await bulle();
+        verifier(!/bon/.test(bu.ton) && /Le défi demandait/.test(bu.texte) && !/faux|réessaie|raté/i.test(bu.texte), `découpe fausse : comparaison expliquée sans juger (${bu.texte})`);
+      }
 
       // ---- 4. page 4 : recouper ----
       await page(3);
@@ -98,6 +114,8 @@ const { chromium } = require('playwright');
         const f = await p.evaluate(() => window.livre.app.defiEgale());
         const prendre = (f.n * f.parts) / f.d;
         for (let j = 0; j < prendre; j++) await toucherPart(j);
+        verifier(!/bon/.test((await bulle()).ton), `égales ${k + 1} : pas de « bravo » avant la vérification`);
+        await toucher('.frac-vue:not(.cache) .frac-defi .frac-verif');
         const bu = await bulle();
         verifier(/bon/.test(bu.ton), `égales ${k + 1} (${prendre}/${f.parts} = ${f.n}/${f.d}) : ${bu.texte}`);
         await toucher('.frac-vue:not(.cache) .frac-defi button.vert');
@@ -115,7 +133,8 @@ const { chromium } = require('playwright');
         const choix = k === 1 ? (juste === 'a' ? 'b' : 'a') : juste;
         await toucher(`.frac-reponses button[data-choix="${choix}"]`);
         const ex = await p.evaluate(() => document.querySelector('.frac-vue:not(.cache) .frac-lecture').textContent);
-        verifier(k === 1 ? ex.startsWith('✘') : ex.startsWith('✔'), `pari ${k + 1} : ${ex.slice(0, 60)}`);
+        verifier((k === 1 ? /Une surprise/.test(ex) : /C'est bien ça/.test(ex)) && ex.startsWith('Ton pari') && !/✘|✔/.test(ex), `pari ${k + 1} : ${ex.slice(0, 60)}`);
+        verifier(await p.evaluate(() => [...document.querySelectorAll('.frac-reponses button')].every((b) => b.disabled)), `pari ${k + 1} : un seul choix`);
         await toucher('.frac-vue:not(.cache) button.vert');
       }
       const sc = await p.evaluate(() => ({ b: window.livre.app.cmp.bonnes, j: window.livre.app.cmp.jouees }));
@@ -142,6 +161,9 @@ const { chromium } = require('playwright');
           for (const c of cases) await toucher(`.frac-grille .frac-case[data-k="${c}"]`);
         }
         const compte = await p.evaluate(() => window.livre.app.grCompte());
+        verifier(!/bon/.test((await bulle()).ton), `grille ${k + 1} : pas de « bravo » avant la vérification`);
+        verifier(await p.evaluate(() => document.querySelector('.frac-vue:not(.cache) .frac-lecture').classList.contains('proba-voile')), `grille ${k + 1} : le compte des cases est flouté avant la vérification`);
+        await toucher('.frac-vue:not(.cache) .frac-defi .frac-verif');
         const bu = await bulle();
         verifier(compte === voulu && /bon/.test(bu.ton), `grille ${k + 1} : ${voulu} cases (${compte}) : ${bu.texte}`);
         await toucher('.frac-vue:not(.cache) .frac-defi button.vert');
@@ -151,13 +173,18 @@ const { chromium } = require('playwright');
       // ---- 8. page 12 : trios (3 manches) ----
       await page(11);
       for (let m = 0; m < 3; m++) {
-        if (m === 0) { // un trio faux d'abord
+        if (m === 0) { // un trio faux d'abord : il est proposé (pas jugé), puis défait
           await toucher('.frac-col button[data-col="f"][data-k="0"]'); await toucher('.frac-col button[data-col="i"][data-k="1"]'); await toucher('.frac-col button[data-col="p"][data-k="0"]');
-          verifier(await p.evaluate(() => document.querySelectorAll('.frac-tuile.trouve').length === 0), 'un trio faux n\'est pas accepté');
+          verifier(await p.evaluate(() => document.querySelectorAll('.frac-tuile.trouve').length === 0 && document.querySelectorAll('.frac-tuile.propose').length === 3), 'un trio est proposé, pas jugé tout de suite');
+          await toucher('.frac-col button[data-col="i"][data-k="1"]');
+          verifier(await p.evaluate(() => document.querySelectorAll('.frac-tuile.propose').length === 0), 'toucher une tuile proposée défait son trio');
         }
         for (let k = 0; k < 4; k++) for (const c of ['f', 'i', 'p']) await toucher(`.frac-col button[data-col="${c}"][data-k="${k}"]`);
-        verifier(await p.evaluate(() => document.querySelectorAll('.frac-tuile.trouve').length === 12), `manche ${m + 1} : 4 trios trouvés`);
-        await toucher('.frac-vue:not(.cache) > button.vert');
+        verifier(await p.evaluate(() => document.querySelectorAll('.frac-tuile.trouve').length === 0), `manche ${m + 1} : rien n'est jugé avant « Je vérifie »`);
+        await toucher('.frac-vue:not(.cache) .frac-verif');
+        verifier(await p.evaluate(() => document.querySelectorAll('.frac-tuile.trouve').length === 12), `manche ${m + 1} : 4 trios justes`);
+        verifier(await p.evaluate(() => document.querySelector('.frac-vue:not(.cache) .frac-verif').classList.contains('cache')), `manche ${m + 1} : une seule vérification`);
+        await toucher('.frac-vue:not(.cache) button.vert:not(.cache)');
       }
       verifier(await p.evaluate(() => !!window.livre.reussites().trios), 'réussite « trios » gardée');
 

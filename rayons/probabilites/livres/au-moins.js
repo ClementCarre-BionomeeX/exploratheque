@@ -5,14 +5,13 @@ import { poserAxe, titreAxe, aideLecture, phraseLecture } from '../../graphiques
 import { calculer, nomDes } from '../moteur/des.js';
 import { creerSimulation, partObservee } from '../moteur/simulation.js';
 import { choixDe, choixBoutons, texteChance } from '../moteur/ui.js';
+import { hypotheseDes, pagesAvecVoiles } from '../moteur/hypothese-des.js';
 
 const D6 = calculer([6]);
 const D20 = calculer([20]);
 const R66 = calculer([6, 6]);
 const am = (res, s) => texteChance(res.auMoins(s));
-
-/** Bouton de pari dans le texte */
-const pari = (action, choix, texte) => `<button class="pari-bouton" data-action="${action}" data-choix="${choix}">${texte}</button>`;
+const pc = (res, s) => Number(res.auMoins(s).n) / Number(res.auMoins(s).d);
 
 export default {
   titre: 'Faire au moins…',
@@ -41,17 +40,18 @@ export default {
       '<b>Touche une marche</b> : elle devient verte et une phrase explique son calcul.',
     ], { titre: 'Comment lire l\'escalier' });
     const zoneSim = el('div');
-    racine.append(
-      el('div', { class: 'carte-appli proba-reglages' }, choixNb, choixA, choixB),
-      el('div', { class: 'carte-appli' },
+    app.zoneSim = zoneSim;
+    // ce qui dit la chance (pour le voile des hypothèses) : la carte de l'escalier et ses réglages
+    app.reglages = el('div', { class: 'carte-appli proba-reglages' }, choixNb, choixA, choixB);
+    app.carteChances = el('div', { class: 'carte-appli' },
         el('div', { class: 'curseur-seuil' }, el('span', {}, 'Au moins'), valeurSeuil, curseur),
         resultat,
         el('div', { class: 'etiquette' }, 'L\'escalier : la chance de faire « au moins » chaque nombre (touche une marche)'),
         titreAxe('chance de réussir, en % (100 % = à tous les coups)', 'y'),
         escalier,
         titreAxe('le nombre à atteindre : « au moins … »', 'x'),
-        lecture, aide),
-      zoneSim);
+        lecture, aide);
+    racine.append(app.reglages, app.carteChances, zoneSim);
 
     app.sim = creerSimulation(zoneSim, {
       source: D6.source(), titre: 'Vérifier avec des lancers', pari: false, axeX: 'résultat du lancer (en vert : ceux qui réussissent)',
@@ -117,7 +117,7 @@ export default {
     lancer10000(app) { app.sim.lancer(10000); },
   },
 
-  pages: [
+  pages: pagesAvecVoiles([
     {
       chapitre: 'Comprendre',
       titre: 'Que veut dire « au moins » ?',
@@ -159,18 +159,26 @@ export default {
       texte: `
         <p>Sur un <b>D20</b> (20 faces), chaque face a ${texteChance(D20.chance(1))} de chance.</p>
         <p>Pour « au moins un nombre », on compte les faces de ce nombre jusqu'à 20. Par exemple, au moins 11 : de 11 à 20, ça fait 10 faces, donc ${am(D20, 11)}. Pile une chance sur deux !</p>
-        <div class="encadre defi">À ton avis : la chance de faire <b>au moins 15</b> sur un D20, c'est plus ou moins que 1 chance sur 3 ?<br>
-          ${pari('parier15', 'plus', 'Plus que 1 sur 3')} ${pari('parier15', 'moins', 'Moins que 1 sur 3')}</div>
-        <div data-quand="repondu" class="cache"><p>De 15 à 20, il y a 6 faces : ${am(D20, 15)}. Et 1 chance sur 3, c'est environ 33,3 %. Donc c'est un peu <b>moins</b>.</p>
-        <button class="montre" data-action="d20s15">Montre-moi au moins 15 sur un D20</button></div>`,
-      entree(app) { app.regler({ nb: 1, a: 20, seuil: 11 }); },
-      actions: {
-        parier15(app, livre, d) {
-          livre.dire(d.choix === 'moins' ? 'Bien vu : c\'est un peu moins !' : 'Pas tout à fait : c\'est un peu moins. Lis l\'explication.', d.choix === 'moins' ? 'bon' : 'attention');
-          livre.signaler('repondu');
-        },
-        d20s15(app) { app.regler({ nb: 1, a: 20, seuil: 15 }); },
+        <div data-hypothese="d20-15"></div>
+        <div data-quand="hypothese-d20-15" class="cache"><p>De 15 à 20, il y a 6 faces : ${am(D20, 15)}. Et 1 chance sur 3, c'est environ 33,3 %. Donc c'est un peu <b>moins</b>.</p>
+        <button class="montre" data-action="d20s15" data-apres="d20-15">Montre-moi au moins 15 sur un D20</button></div>`,
+      entree(app, livre) {
+        app.regler({ nb: 1, a: 20, seuil: 11 });
+        hypotheseDes(livre, app, {
+          id: 'd20-15', question: 'La chance de faire <b>au moins 15</b> sur un D20, c\'est plus ou moins que 1 chance sur 3 ?',
+          rappel: ['Au moins 15 = 15, 16, 17, 18, 19 ou 20.', '1 chance sur 3, c\'est environ 33 %.'],
+          choix: [{ v: 'plus', t: 'Plus que 1 sur 3' }, { v: 'moins', t: 'Moins que 1 sur 3' }],
+          pourquoi: [
+            { v: 'compter', t: 'Je compte les faces de 15 à 20, et je compare au tiers de 20', juste: true },
+            { v: 'grand', t: '15 est un grand nombre, c\'est difficile', retour: 'Bonne intuition : plus le nombre est grand, moins il reste de faces. Ici il en reste 6 sur 20.' },
+            { v: 'moitie', t: 'Le D20 a beaucoup de faces, ça laisse de la place' },
+          ],
+          reponse: 'moins', voile: [app.carteChances],
+          reveler: () => app.regler({ nb: 1, a: 20, seuil: 15 }),
+          expliquer: () => `Au moins 15 sur un D20 : ${am(D20, 15)}, un peu moins que 1 chance sur 3 (33,3 %).`,
+        });
       },
+      actions: { d20s15(app) { app.regler({ nb: 1, a: 20, seuil: 15 }); } },
     },
     {
       titre: 'Avec deux dés',
@@ -181,20 +189,26 @@ export default {
           <li>Au moins 10 : 6 cas sur 36, ${am(R66, 10)}.</li>
           <li>Au moins 12 : un seul cas (6 + 6), ${am(R66, 12)}.</li>
         </ul>
-        <button class="montre" data-action="d66">Montre-moi l'escalier de 2D6</button>
-        <p>Regarde l'escalier : les marches ne sont plus régulières ! Elles sont <b>très hautes au milieu</b> (vers 7) et <b>toutes petites aux bords</b> (2, 3 ou 11, 12). C'est parce que les sommes du milieu ont beaucoup plus de cas.</p>
-        <div class="encadre defi">Au moins 8 avec deux D6 : plus ou moins d'une chance sur deux ?<br>
-          ${pari('parier8', 'plus', 'Plus de la moitié')} ${pari('parier8', 'moins', 'Moins de la moitié')}</div>
-        <p data-quand="repondu" class="cache">Au moins 8 : 15 cas sur 36, ${am(R66, 8)}. C'est <b>moins</b> de la moitié ! Le 7, juste en dessous, est la somme la plus fréquente : il ne compte pas.</p>`,
-      entree(app) { app.regler({ nb: 2, a: 6, b: 6, seuil: 7 }); },
-      actions: {
-        d66(app) { app.regler({ nb: 2, a: 6, b: 6, seuil: 10 }); },
-        parier8(app, livre, d) {
-          app.regler({ nb: 2, a: 6, b: 6, seuil: 8 });
-          livre.dire(d.choix === 'moins' ? 'Oui ! Moins de la moitié.' : 'Raté : c\'est moins de la moitié. Regarde pourquoi.', d.choix === 'moins' ? 'bon' : 'attention');
-          livre.signaler('repondu');
-        },
+        <div data-hypothese="2d6-8"></div>
+        <div data-quand="hypothese-2d6-8" class="cache"><p>Au moins 8 : 15 cas sur 36, ${am(R66, 8)}. C'est <b>moins</b> de la moitié ! Le 7, juste en dessous, est la somme la plus fréquente : il ne compte pas.</p>
+        <button class="montre" data-action="d66" data-apres="2d6-8">Montre-moi l'escalier de 2D6</button>
+        <p>Regarde l'escalier : les marches ne sont plus régulières ! Elles sont <b>très hautes au milieu</b> (vers 7) et <b>toutes petites aux bords</b> (2, 3 ou 11, 12). C'est parce que les sommes du milieu ont beaucoup plus de cas.</p></div>`,
+      entree(app, livre) {
+        app.regler({ nb: 2, a: 6, b: 6, seuil: 7 });
+        hypotheseDes(livre, app, {
+          id: '2d6-8', question: '<b>Au moins 8</b> avec deux D6 : plus ou moins d\'une chance sur deux ?',
+          rappel: [`Au moins 7 : 21 cas sur 36 (un peu plus de la moitié, qui est 18 cas).`, 'Le 7 est la somme qui a le plus de cas : 6 sur 36.'],
+          choix: [{ v: 'plus', t: 'Plus de la moitié' }, { v: 'moins', t: 'Moins de la moitié' }],
+          pourquoi: [
+            { v: 'sept', t: 'Le 7 ne compte plus : j\'enlève ses 6 cas aux 21 cas', juste: true },
+            { v: 'milieu', t: '8 est au milieu de 2 et 12, donc c\'est la moitié', retour: '8 est presque au milieu… mais les cas ne sont pas répartis pareil : le 7, juste avant, en a beaucoup.' },
+            { v: 'facile', t: '8, ce n\'est pas beaucoup avec deux dés' },
+          ],
+          reponse: 'moins', voile: [app.carteChances],
+          reveler: () => app.regler({ nb: 2, a: 6, b: 6, seuil: 8 }),
+        });
       },
+      actions: { d66(app) { app.regler({ nb: 2, a: 6, b: 6, seuil: 10 }); } },
     },
     {
       titre: 'Le truc du contraire',
@@ -212,15 +226,37 @@ export default {
       titre: 'Vérifier avec des lancers',
       texte: `
         <p>On a calculé : au moins 8 avec deux D6, c'est ${am(R66, 8)}. Vérifions avec beaucoup de lancers.</p>
-        <p>Sous le graphique, l'appli compte combien de fois on a fait au moins 8 dans nos lancers.</p>
-        <button class="montre" data-action="lancer10000">Lancer 10 000 fois</button>
+        <div data-hypothese="lancers-8"></div>
+        <div data-quand="hypothese-lancers-8" class="cache"><p>Sous le graphique, l'appli compte combien de fois on a fait au moins 8 dans nos lancers.</p>
         <p>Avec 10 lancers, on peut tomber très loin (parfois 2 réussites, parfois 7). Avec 10 000 lancers, on tombe presque toujours tout près de 41,7 %.</p>
-        <p data-quand="lancer" class="cache">Essaie aussi les <b>4 courses</b> : les quatre séries de lancers finissent toutes près de la même valeur.</p>`,
-      entree(app) { app.regler({ nb: 2, a: 6, b: 6, seuil: 8 }); app.sim.mettreCourses(1); },
+        <button class="montre" data-action="lancer10000" data-apres="lancers-8">Relancer 10 000 fois</button>
+        <p>Essaie aussi les <b>4 courses</b> : les quatre séries de lancers finissent toutes près de la même valeur.</p></div>`,
+      entree(app, livre) {
+        app.regler({ nb: 2, a: 6, b: 6, seuil: 8 }); app.sim.mettreCourses(1);
+        hypotheseDes(livre, app, {
+          id: 'lancers-8', question: 'On lance deux D6 <b>10 000 fois</b>. Combien de fois fera-t-on au moins 8 ?',
+          rappel: [`La chance calculée : ${am(R66, 8)}.`, 'Le hasard ne tombe jamais pile, mais beaucoup de lancers s\'en approchent.'],
+          nombre: { min: 0, max: 10000, pas: 50, depart: 5000, unite: 'fois' }, tolerance: 300,
+          pourquoi: [
+            { v: 'calcul', t: 'Je prends 41,7 % de 10 000', juste: true },
+            { v: 'moitie', t: 'À peu près la moitié des lancers', retour: 'La moitié, ce serait 5 000 : un peu trop, car la chance est 41,7 %, pas 50 %.' },
+            { v: 'hasard', t: 'On ne peut rien prévoir, c\'est le hasard', retour: 'Un lancer est imprévisible… mais 10 000 lancers, presque pas : regarde comme on tombe près du calcul.' },
+          ],
+          voile: [app.zoneSim],
+          reveler: async (v, { restaure }) => {
+            if (restaure) return undefined;
+            await app.sim.lancer(10000);
+            const c = app.sim.courses()[0];
+            return Math.round(partObservee(c, (x) => x >= 8) * c.lancers);
+          },
+          expliquer: () => 'La chance calculée (41,7 %) donnait environ 4 170 fois.',
+        });
+      },
+      actions: { lancer10000(app) { app.sim.remettre(); app.sim.lancer(10000); } },
       quand: {
         lancer(i, livre, app) {
           const parts = i.courses.map((c) => partObservee(c, (v) => v >= app.seuil));
-          livre.dire(`Au moins ${app.seuil} dans nos lancers : ${parts.map((p) => `<b>${pourcent(p)}</b>`).join(' · ')} (exact : ${pourcent(Number(app.res.auMoins(app.seuil).n) / app.res.auMoins(app.seuil).d)}).`);
+          livre.dire(`Au moins ${app.seuil} dans nos lancers : ${parts.map((p) => `<b>${pourcent(p)}</b>`).join(' · ')} (exact : ${pourcent(pc(app.res, app.seuil))}).`);
         },
       },
     },
@@ -229,17 +265,28 @@ export default {
       titre: 'Un D20 ou deux D6 ?',
       texte: `
         <p>Tu dois faire <b>au moins 10</b> pour gagner. Tu as le choix : un <b>D20</b>, ou <b>deux D6</b> additionnés. Lequel prends-tu ?</p>
-        ${pari('choix10', 'd20', 'Le D20')} ${pari('choix10', '2d6', 'Les deux D6')}
-        <div data-quand="choix10" class="cache"><p>Au moins 10 : avec le D20, ${am(D20, 10)} ; avec deux D6, seulement ${am(R66, 10)}. Le <b>D20</b> gagne largement.</p>
+        <div data-hypothese="choix10"></div>
+        <div data-quand="hypothese-choix10" class="cache"><p>Au moins 10 : avec le D20, ${am(D20, 10)} ; avec deux D6, seulement ${am(R66, 10)}. Le <b>D20</b> gagne largement.</p>
         <p>Et pour <b>au moins 5</b> ? Avec le D20 : ${am(D20, 5)}. Avec deux D6 : ${am(R66, 5)}. Cette fois, ce sont <b>les deux D6</b> qui gagnent !</p>
-        <button class="montre" data-action="voirD20">D20, au moins 5</button> <button class="montre" data-action="voir2D6">2D6, au moins 5</button>
+        <button class="montre" data-action="voirD20" data-apres="choix10">D20, au moins 5</button> <button class="montre" data-action="voir2D6" data-apres="choix10">2D6, au moins 5</button>
         <div class="encadre retiens">Pour un nombre facile, les deux dés sont plus sûrs (ils tombent rarement très bas). Pour un nombre difficile, le D20 est meilleur (il monte facilement très haut).</div></div>`,
-      entree(app) { app.regler({ nb: 1, a: 20, seuil: 10 }); },
+      entree(app, livre) {
+        app.regler({ nb: 1, a: 20, seuil: 10 });
+        hypotheseDes(livre, app, {
+          id: 'choix10', question: 'Pour faire <b>au moins 10</b> : le D20, ou deux D6 additionnés ?',
+          rappel: ['D20 : de 1 à 20, chaque face pareille.', 'Deux D6 : de 2 à 12, souvent vers 7 (le toit pointu).'],
+          choix: [{ v: 'd20', t: 'Le D20' }, { v: '2d6', t: 'Les deux D6' }],
+          pourquoi: [
+            { v: 'haut', t: 'Le D20 monte facilement très haut', juste: true },
+            { v: 'milieu', t: 'Les deux D6 tombent souvent vers 7', juste: true },
+            { v: 'deux', t: 'Deux dés, c\'est plus que un', retour: 'Deux dés font plus de cas, mais ils restent souvent au milieu (vers 7) : pour un nombre difficile comme 10, ça n\'aide pas.' },
+          ],
+          reponse: 'd20', voile: [app.carteChances, app.reglages],
+          reveler: () => app.regler({ nb: 1, a: 20, seuil: 10 }),
+          expliquer: () => `Au moins 10 : ${am(D20, 10)} avec le D20, ${am(R66, 10)} avec deux D6.`,
+        });
+      },
       actions: {
-        choix10(app, livre, d) {
-          livre.dire(d.choix === 'd20' ? 'Bon choix pour au moins 10 !' : 'Hum… pour au moins 10, regarde les chiffres.', d.choix === 'd20' ? 'bon' : 'attention');
-          livre.signaler('choix10');
-        },
         voirD20(app) { app.regler({ nb: 1, a: 20, seuil: 5 }); },
         voir2D6(app) { app.regler({ nb: 2, a: 6, b: 6, seuil: 5 }); },
       },
@@ -258,5 +305,5 @@ export default {
         <p>Joue librement : choisis tes dés et ton nombre avec l'appli.</p>`,
       entree(app) { app.regler({ nb: 1, a: 6, b: 6, seuil: 4 }); app.sim.remettre(); },
     },
-  ],
+  ]),
 };

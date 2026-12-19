@@ -98,6 +98,7 @@ export function monterFormes(zone, livre) {
   const zoneSim = el('div', { class: 'formes-sim' });
   racine.append(carteVue, zoneSim);
   app.vue = vue;
+  app.zoneFiche = zoneFiche; app.zoneReglages = zoneReglages; // pour le voile des hypothèses (livre « La forme des dés »)
   /** En changeant de page : la vue 3D revient comme au chargement (orientation, animation de pliage ou de lancer arrêtée) */
   app.remettre = () => { vue.remettre(); if (app.sim) app.sim.remettre(); };
 
@@ -277,7 +278,7 @@ export function monterFormes(zone, livre) {
       zoneReglages.append(app.choixLong, el('div', { class: 'rangee' }, app.btnLancer, app.resultat));
       app.sim = creerSimulation(zoneSim, {
         source: calculer([n]).source(), titre: 'Beaucoup de lancers du dé long', axeX: 'résultat du dé long',
-        pari: 'Ton pari : quel résultat sortira le plus souvent ?', boutons: [1, 10, 100, 10000],
+        pari: false /* les paris se font dans « 🔬 Mon hypothèse » */, boutons: [1, 10, 100, 10000],
         sujet: (v) => `Le <b>${v}</b> est sorti`,
         surLancer: (i) => livre.signaler('lancers', i),
       });

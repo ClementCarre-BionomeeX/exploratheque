@@ -8,9 +8,12 @@ import { monterFormes } from '../formes/appli.js';
 import { source } from '../formes/faits.js';
 import CREDITS from '../formes/images/credits.js';
 import { H_CUBE } from '../formes/polyedres.js';
+import { hypotheseDes, pagesAvecVoiles } from '../moteur/hypothese-des.js';
 
 const IMG = 'rayons/probabilites/formes/images/';
 const montre = (action, texte = 'Montre-moi', extra = '') => `<button class="montre" data-action="${action}" ${extra}>${texte}</button>`;
+/** Un « Montre-moi » bloqué jusqu'au verrou de l'hypothèse `id` */
+const apres = (id, action, texte) => montre(action, texte, `data-apres="${id}"`);
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
 /** Une photo avec sa légende et son crédit (auteur, licence, lien Commons) */
 function photo(id, legende) {
@@ -27,7 +30,7 @@ const livreFormes = {
 
   monter(zone, livre) { return monterFormes(zone, livre); },
 
-  pages: [
+  pages: pagesAvecVoiles([
     // ================= Un dé juste =================
     {
       chapitre: 'Un dé juste',
@@ -107,15 +110,31 @@ const livreFormes = {
     {
       titre: 'Pourquoi pas un sixième ?',
       texte: `
-        <p>Essaie maintenant :</p>
-        ${montre('t6', '6 triangles')} ${montre('c4', '4 carrés')} ${montre('h3', '3 hexagones')} ${montre('p4', '4 pentagones')}
+        <p>À droite : <b>6 triangles</b> posés à plat autour d'un point.</p>
+        <div data-hypothese="six-triangles"></div>
+        <div data-quand="hypothese-six-triangles" class="cache">
+        <p>Essaie aussi : ${apres('six-triangles', 't6', '6 triangles')} ${apres('six-triangles', 'c4', '4 carrés')} ${apres('six-triangles', 'h3', '3 hexagones')} ${apres('six-triangles', 'p4', '4 pentagones')}</p>
         <p><b>6 triangles</b> : 6 × 60° = 360°, c'est un tour complet. Ils remplissent tout le tour bien à plat, <b>sans trou</b> : rien à refermer, donc pas de coin. Pareil pour <b>4 carrés</b> (4 × 90°) et <b>3 hexagones</b> (3 × 120°). Avec plus, ils se chevauchent.</p>
         <div class="encadre">La règle : autour d'un coin, les angles doivent faire <b>moins de 360°</b>. ${source('moins360')}<br>
         Triangles : 3, 4 ou 5 (moins de 360°) ; carrés : 3 ; pentagones : 3. Hexagones et plus : leurs angles font 120° ou plus, déjà 3 font un tour. ${source('hexagones')}<br>
         Ça fait <b>5 façons</b>, donc <b>5 solides</b>, pas un de plus.</div>
         <p>Ce raisonnement a plus de 2 000 ans : le savant grec <b>Euclide</b> l'a écrit dans son livre <i>Les Éléments</i>, vers 300 avant notre ère. ${source('euclideDate')} ${source('euclide18', 'livre XIII, proposition 18')}</p>
-        <p data-quand="plie" class="cache">Le bouton « Plier » ne peut rien faire : il n'y a pas de trou à refermer.</p>`,
-      entree(app) { app.sommet(3, 6); },
+        <p data-quand="plie" class="cache">Le bouton « Plier » ne peut rien faire : il n'y a pas de trou à refermer.</p></div>`,
+      entree(app, livre) {
+        app.sommet(3, 6);
+        hypotheseDes(livre, app, {
+          id: 'six-triangles', question: '6 triangles autour d\'un coin. Si on essaie de plier, que se passe-t-il ?',
+          rappel: ['Un coin de triangle fait 60°. Un tour complet fait 360°.', 'Pour plier un coin, il faut un trou à refermer.'],
+          choix: [{ v: 'coin', t: 'Ça fait un coin pointu, un 6e solide', icone: '🔺' }, { v: 'plat', t: 'Rien : ils restent à plat, sans trou', icone: '⬡' }, { v: 'chevauche', t: 'Ils se chevauchent', icone: '🔀' }],
+          pourquoi: [
+            { v: 'tour', t: 'J\'additionne les angles et je compare à 360°', juste: true },
+            { v: 'plus', t: 'Plus de triangles, plus pointu', retour: 'De 3 à 5 triangles, le coin devient de moins en moins pointu… à 6, il n\'y a plus de trou du tout.' },
+          ],
+          reponse: 'plat', voile: [app.zoneFiche, app.zoneReglages],
+          reveler: () => { app.sommet(3, 6); return app.plier(); },
+          expliquer: () => '6 × 60° = 360° : un tour complet, aucun trou à refermer.',
+        });
+      },
       actions: {
         t6(app) { app.sommet(3, 6); app.plier(); },
         c4(app) { app.sommet(4, 4); app.plier(); },
@@ -127,10 +146,27 @@ const livreFormes = {
       titre: 'Le compte d\'Euler',
       texte: `
         <p>Un dernier secret des solides. Compte les <b>sommets</b> (S), enlève les <b>arêtes</b> (A), ajoute les <b>faces</b> (F) :</p>
-        <div class="encadre">Cube : 8 − 12 + 6 = <b>2</b>. Icosaèdre : 12 − 30 + 20 = <b>2</b>. Ça fait toujours 2 ! C'est la formule d'<b>Euler</b> : S − A + F = 2. ${source('euler')}</div>
+        <div class="encadre">Cube : 8 − 12 + 6 = <b>2</b>. Icosaèdre (D20) : 12 − 30 + 20 = <b>2</b>.</div>
+        <div data-hypothese="euler"></div>
+        <div data-quand="hypothese-euler" class="cache">
+        <div class="encadre">Ça fait toujours 2 ! C'est la formule d'<b>Euler</b> : S − A + F = 2. ${source('euler')}</div>
         <p>La fiche sous chaque dé fait le calcul. Essaie tous les dés de ce livre, même les plus bizarres : tu trouveras toujours 2.</p>
-        ${montre('d20', 'Le D20')} ${montre('d30', 'Le D30')} ${montre('long', 'Un dé long')}`,
-      entree(app) { app.galerie('cube'); },
+        ${apres('euler', 'd20', 'Le D20')} ${apres('euler', 'd30', 'Le D30')} ${apres('euler', 'long', 'Un dé long')}</div>`,
+      entree(app, livre) {
+        app.galerie('cube');
+        hypotheseDes(livre, app, {
+          id: 'euler', question: 'Et pour le <b>D30</b>, un dé bien plus compliqué (30 losanges) : combien fera S − A + F ?',
+          rappel: ['Deux dés très différents, et deux fois le même résultat : 2.'],
+          nombre: { min: -10, max: 40, pas: 1, depart: 30 }, tolerance: 0,
+          pourquoi: [
+            { v: 'regle', t: 'Si c\'est une règle, ça fera encore 2', juste: true },
+            { v: 'faces', t: 'Ça dépend du nombre de faces', retour: 'On pourrait le croire : le D30 a 32 sommets, 60 arêtes et 30 faces… et 32 − 60 + 30 = 2 quand même.' },
+          ],
+          reponse: 2, voile: [app.zoneFiche],
+          reveler: () => app.galerie('d30'),
+          expliquer: () => 'Le D30 : 32 − 60 + 30 = 2.',
+        });
+      },
       actions: {
         d20(app) { app.galerie('icosaedre'); },
         d30(app) { app.galerie('d30'); },
@@ -247,12 +283,27 @@ const livreFormes = {
     {
       titre: 'Pourquoi lire l\'arête du haut ?',
       texte: `
-        <p>Pose un dé long <b>pair</b> (4, 6, 8 faces) : la face du dessus est bien à plat, on la lit.</p>
+        <p>Pose un dé long <b>pair</b> (4, 6, 8 faces) : la face du dessus est bien à plat, on la lit. À droite, le D4 long.</p>
+        <div data-hypothese="arete-haut"></div>
+        <div data-quand="hypothese-arete-haut" class="cache">
         <p>Pose un dé long <b>impair</b> (3, 5, 7 faces) : en haut, il n'y a pas de face, mais une <b>arête</b> ! Un polygone à nombre impair de côtés a toujours un coin en face de chaque côté.</p>
         <div class="encadre">C'est pour ça que sur les dés impairs imprimés à la maison, les points sont gravés <b>le long de l'arête du haut</b> : l'arête opposée à chaque face porte le nombre de la face posée sur la table. ${source('areteImpaire', 'Source')}</div>
-        ${montre('d3', 'Le D3 long')} ${montre('d5', 'Le D5 long')} ${montre('lancer', 'Lance-le')}
-        <p data-quand="lancerLong" class="cache">L'arête orange, tout en haut, porte le résultat.</p>`,
-      entree(app) { app.long(5); },
+        ${apres('arete-haut', 'd3', 'Le D3 long')} ${apres('arete-haut', 'd5', 'Le D5 long')} ${apres('arete-haut', 'lancer', 'Lance-le')}
+        <p data-quand="lancerLong" class="cache">L'arête orange, tout en haut, porte le résultat.</p></div>`,
+      entree(app, livre) {
+        app.long(4);
+        hypotheseDes(livre, app, {
+          id: 'arete-haut', question: 'Un dé long à <b>5 faces</b> est posé sur une de ses faces. En haut, il y a…',
+          rappel: ['Vu par le bout, un dé long à 5 faces est un pentagone (5 côtés).', 'Un carré (D4 long) a un côté en face de chaque côté.'],
+          choix: [{ v: 'face', t: 'Une face bien à plat' }, { v: 'arete', t: 'Une arête (un bord)' }, { v: 'pointe', t: 'Une pointe' }],
+          pourquoi: [
+            { v: 'dessin', t: 'Je dessine un pentagone posé sur un côté : en haut, c\'est un coin', juste: true },
+            { v: 'comme4', t: 'Comme le D4 long : une face', retour: 'Avec 4 côtés, oui. Avec un nombre impair de côtés, il y a toujours un coin en face d\'un côté.' },
+          ],
+          reponse: 'arete', voile: [app.zoneFiche, app.zoneReglages],
+          reveler: () => app.long(5),
+        });
+      },
       actions: {
         d3(app) { app.long(3); },
         d5(app) { app.long(5); },
@@ -261,21 +312,38 @@ const livreFormes = {
     },
     {
       titre: 'Vérifier : chaque face 1 fois sur N',
-      texte: (livre, app) => {
-        const n = app && app.n ? app.n : 7;
-        return `
-        <p>Un dé long juste à <b>${n}</b> faces devrait donner chaque résultat ${chance(n)} du temps : c'est ce que calcule le moteur de dés des autres livres (les contours pointillés).</p>
-        <p>Lance beaucoup de fois avec les boutons du graphique : les barres se rapprochent des contours.</p>
-        ${montre('d7', 'D7 : 10 000 lancers')} ${montre('d3', 'D3 : 10 000 lancers')}
+      texte: `
+        <p>Un dé long juste à <b>7</b> faces devrait donner chaque résultat ${chance(7)} du temps : c'est ce que calcule le moteur de dés des autres livres (les contours pointillés).</p>
+        <div data-hypothese="d7-lancers"></div>
+        <div data-quand="hypothese-d7-lancers" class="cache">
+        <p>Lance encore beaucoup de fois avec les boutons du graphique : les barres se rapprochent des contours.</p>
+        ${apres('d7-lancers', 'd7', 'D7 : 10 000 lancers')} ${apres('d7-lancers', 'd3', 'D3 : 10 000 lancers')}</div>
         <div class="encadre attention">Un dé long trop <b>court</b> pourrait tenir sur un bout. Le D5 ci-dessous est un prisme <b>court</b> : ses bouts (des triangles) comptent aussi. Alors ce n'est plus la symétrie qui le rend juste : il faut régler sa longueur avec soin, par essais. ${source('d5Prisme')} ${source('continuite')}</div>
-        ${photo('d5', 'Un D5 en prisme triangulaire court : 2 triangles et 3 rectangles.')}`;
+        ${photo('d5', 'Un D5 en prisme triangulaire court : 2 triangles et 3 rectangles.')}`,
+      entree(app, livre) {
+        app.long(7);
+        hypotheseDes(livre, app, {
+          id: 'd7-lancers', question: 'On lance le D7 long <b>10 000 fois</b>. Combien de fois sortira le <b>3</b> ?',
+          rappel: ['Un dé long juste : chaque face a la même chance.', 'Le D7 a 7 faces qui comptent.'],
+          nombre: { min: 0, max: 10000, pas: 50, depart: 3000, unite: 'fois' }, tolerance: 150,
+          pourquoi: [
+            { v: 'septieme', t: '10 000 ÷ 7, à peu près', juste: true },
+            { v: 'trois', t: '3 sur 7 des lancers', retour: 'Le 3 est une seule face sur 7 : c\'est 1 sur 7, pas 3 sur 7.' },
+          ],
+          voile: [[app.sim.racine, 'proba-voile-exact'], app.zoneReglages],
+          reveler: async (v, { restaure }) => {
+            app.long(7);
+            if (restaure) return undefined;
+            await app.sim.lancer(10000);
+            return app.sim.courses()[0].comptes.get(3) || 0;
+          },
+          expliquer: () => '10 000 ÷ 7 ≈ 1 429 : le hasard tombe tout près.',
+        });
       },
-      entree(app) { app.long(7); },
       actions: {
-        d7(app, livre) { app.long(7); livre.majTexte(); app.sim.lancer(10000); },
-        d3(app, livre) { app.long(3); livre.majTexte(); app.sim.lancer(10000); },
+        d7(app) { app.long(7); app.sim.remettre(); app.sim.lancer(10000); },
+        d3(app) { app.long(3); app.sim.lancer(10000); },
       },
-      quand: { long(n, livre) { livre.majTexte(); } },
     },
 
     // ================= À retenir =================
@@ -297,7 +365,7 @@ const livreFormes = {
         <p class="formes-sources">Les faits viennent de Wikipédia (révisions exactes dans <code>rayons/probabilites/formes/donnees/SOURCES.md</code>) ; les liens « source » ouvrent la version lue. Photos : Wikimedia Commons (auteur et licence sous chaque photo).</p>`,
       entree(app) { app.galerie('long7'); },
     },
-  ],
+  ]),
 };
 
 // En changeant de page, la vue 3D revient comme au chargement : un dé tourné par un « Montre-moi »,
