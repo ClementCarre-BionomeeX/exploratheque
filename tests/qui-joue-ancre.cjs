@@ -32,6 +32,16 @@ const base = process.argv[2] || 'http://127.0.0.1:8790';
     const actif = await p.evaluate(() => window.Profils.actif().nom);
     if (reste) erreurs.push(`adresse « /${ancre} » : l'écran « Qui joue ? » reste affiché`);
     if (actif !== 'Ancien') erreurs.push(`adresse « /${ancre} » : joueur actif ${actif}, attendu Ancien`);
+    // puis plusieurs bascules de suite, sans recharger à la main : Récent, Ancien, Récent, Ancien
+    for (const nom of ['Récent', 'Ancien', 'Récent', 'Ancien']) {
+      await p.locator('.profil-bouton').first().click();
+      await p.waitForSelector('.joueur-choisir');
+      await p.locator('.joueur-choisir', { hasText: nom }).click();
+      await p.waitForTimeout(2000);
+      const a = await p.evaluate(() => window.Profils.actif().nom);
+      const r = await p.locator('.joueur-choisir').count();
+      if (a !== nom || r) erreurs.push(`adresse « /${ancre} », bascule vers ${nom} : actif ${a}, écran ${r ? 'encore ouvert' : 'fermé'}`);
+    }
     await p.close();
   }
   await b.close();
