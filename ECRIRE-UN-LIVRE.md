@@ -89,3 +89,11 @@ Un même module peut servir à plusieurs livres : `livre.html?l=atomes/element&z
 Pas d'exemples morbides ni anxiogènes : ni morts, ni noyades, ni accidents, ni maladies graves mis en avant.
 Préférer des exemples gais et concrets (glaces et coups de soleil, grands pieds et lecture, scarabées dorés…).
 Une histoire vraie qui touche à la maladie (Semmelweis, l'ulcère) se raconte sobrement, sans chiffres de décès en avant.
+
+## Hypothèse d'abord, réponse ensuite (règle de Clément, 19/12)
+« Il faut que les questions sur tous les livres suivent une démarche qui favorise la pensée scientifique plus que le clic au hasard ou cliquer pour cliquer. »
+- Un défi ou une question n'est jamais un essai-erreur où l'on clique jusqu'à ce que ça marche.
+- On montre d'abord les règles ou les indices, puis l'enfant fait une **estimation ou une hypothèse** (un nombre, un choix, un pari), et dit si possible **sur quoi il s'appuie** (quelle règle, quel indice).
+- Ensuite seulement on donne la réponse, avec un retour sur l'écart (« tu étais proche », « la règle des gros atomes t'aurait aidé ») — jamais un simple « faux, réessaie ».
+- Dans les ateliers où l'on construit, la vérification se fait sur le **résultat raisonné** (un programme, un montage, une prédiction), pas sur un tâtonnement récompensé.
+- Les boutons « Montre-moi » montrent ; les questions font réfléchir. Une question à choix où l'on peut cliquer toutes les réponses jusqu'à la bonne doit demander d'abord le pari, puis l'expliquer.
