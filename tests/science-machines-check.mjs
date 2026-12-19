@@ -273,6 +273,123 @@ for (const e of BIB) {
   vrai('bilan : essais, questions, versions, taille', bl.essais === 1 && bl.questions === 1 && bl.versions === 2 && bl.taille === 1 && bl.solide && bl.simple && !('note' in bl));
 }
 
+// ---------- 9. Le plan d'expérience (machines.js : evaluerPlan, ideesCompatibles, nbNonPredits, analyserPlan) ----------
+{
+  const LB = await imp('rayons/science/methode/labo.js');
+  const w0 = M.NIVEAUX[0]; // 2 – 4 – 6, règle « monte »
+  const T = true, F = false;
+  const P1 = [[8, 10, 12], [1, 3, 5], [1, 2, 3], [10, 8, 6], [0, 50, 99], [97, 98, 99]].map((t, i) => ({ t, pari: [T, T, F, F, F, F][i] }));
+  const r = M.evaluerPlan(w0, P1);
+  vrai('evaluerPlan : une ligne par ligne du plan', r.lignes.length === 6 && r.lignes.every((l, i) => l.t === P1[i].t && l.pari === P1[i].pari));
+  vrai('evaluerPlan : oui = réponse de la machine', r.lignes.map((l) => l.oui).join() === [T, T, T, F, T, T].join());
+  vrai('evaluerPlan : ok = (pari === oui)', r.lignes.every((l) => l.ok === (l.pari === l.oui)));
+  vrai('evaluerPlan : réfutée par les lignes 2, 4, 5', r.refutee && r.refutantes.join() === '2,4,5');
+  const r2 = M.evaluerPlan(w0, [{ t: [0, 1, 99], pari: T }, { t: [99, 98, 0], pari: F }, { t: [42, 42, 42], pari: F }]);
+  vrai('evaluerPlan : plan qui résiste (nombres de 0 à 99)', !r2.refutee && r2.refutantes.length === 0 && r2.lignes.every((l) => l.ok));
+  vrai('evaluerPlan : plan vide', (() => { const x = M.evaluerPlan(w0, []); return x.lignes.length === 0 && !x.refutee; })());
+  vrai('evaluerPlan : ne change pas le plan', P1.every((l) => !('oui' in l)));
+  // idées compatibles : calculées avec les PARIS, sans la machine
+  vrai('ideesCompatibles : plan vide = idées qui marchent avec l\'exemple', M.ideesCompatibles(w0, []).join() === w0.idees.join());
+  vrai('ideesCompatibles : le plan P1 ne laisse que « +2 »', M.ideesCompatibles(w0, P1).join() === 'plus2');
+  const confirme = [{ t: [8, 10, 12], pari: T }, { t: [20, 22, 24], pari: T }];
+  vrai('ideesCompatibles : un plan qui ne fait que confirmer laisse 5 idées', M.ideesCompatibles(w0, confirme).join() === 'plus2,pairs,moyenne,monte,differents');
+  const machineMenteuse = { ...w0, regle: 'pairs' };
+  vrai('ideesCompatibles : ne regarde pas la machine', M.ideesCompatibles(machineMenteuse, P1).join() === M.ideesCompatibles(w0, P1).join());
+  vrai('ideesCompatibles : l\'exemple de départ compte', M.ideesCompatibles({ ...w0, exemple: [1, 2, 50] }, []).join() === 'monte,differents');
+  vrai('ideesCompatibles : nombres de 0 à 99', M.ideesCompatibles(w0, [{ t: [0, 98, 99], pari: T }, { t: [99, 0, 0], pari: F }]).join() === 'monte,differents');
+  // le compteur des NON
+  vrai('nbNonPredits', M.nbNonPredits(P1) === 4 && M.nbNonPredits(confirme) === 0 && M.nbNonPredits([]) === 0);
+  vrai('nbNonPredits = bilan().chercheNon', M.nbNonPredits(P1) === M.bilan(P1).chercheNon);
+  // l'analyse du PLAN, avant de lancer (sans la machine) : rivales, concluant, lignes inutiles / doublons
+  const P3 = [[8, 10, 12], [5, 5, 17], [1, 2, 3], [20, 22, 24]].map((t) => ({ t }));
+  const a3 = M.analyserPlan(w0, 'plus2', P3);
+  vrai('analyserPlan : paris déduits de l\'idée', a3.lignes.map((l) => l.pari).join() === [T, F, F, T].join() && a3.lignes.every((l, i) => l.t === P3[i].t));
+  vrai('analyserPlan : « trois nombres pairs » n\'est pas séparée', a3.rivales.join() === 'pairs' && !a3.concluant);
+  vrai('analyserPlan : 5 – 5 – 17 inutile (toutes les idées disent NON)', a3.lignes[1].inutile && a3.lignes[1].separe.length === 0);
+  vrai('analyserPlan : ce que sépare chaque ligne', a3.lignes[0].separe.join() === 'somme,moins10' && a3.lignes[2].separe.join() === 'moyenne,somme,monte,differents,moins10');
+  vrai('analyserPlan : doublons (8-10-12 et 20-22-24 font le même travail que les autres)', a3.lignes[0].doublon && a3.lignes[3].doublon && !a3.lignes[2].doublon && !a3.lignes[0].inutile);
+  vrai('analyserPlan : l\'idée elle-même n\'est jamais rivale', a3.rivales.every((id) => id !== 'plus2') && a3.lignes.every((l) => !l.separe.includes('plus2')));
+  const a4 = M.analyserPlan(w0, 'plus2', [...P3, { t: [4, 8, 12] }]);
+  vrai('analyserPlan : un test de plus suffit à tout départager', a4.concluant && a4.rivales.length === 0 && a4.lignes[4].separe.includes('pairs') && !a4.lignes[4].doublon);
+  vrai('analyserPlan : plan vide = toutes les idées en jeu sont rivales', M.analyserPlan(w0, 'monte', []).rivales.join() === 'plus2,pairs,moyenne,somme,differents,moins10');
+  vrai('analyserPlan : n\'utilise pas la machine', JSON.stringify(M.analyserPlan({ ...w0, regle: 'pairs' }, 'plus2', P3)) === JSON.stringify(a3));
+  vrai('analyserPlan : nombres de 0 à 99', (() => { const x = M.analyserPlan(w0, 'monte', [{ t: [0, 98, 99] }, { t: [99, 0, 0] }, { t: [0, 1, 2] }]); return x.lignes.map((l) => l.pari).join() === [T, F, T].join() && x.rivales.join() === 'differents'; })());
+  vrai('analyserPlan : l\'exemple de départ compte', M.analyserPlan({ ...w0, exemple: [1, 2, 50] }, 'monte', []).rivales.join() === 'differents');
+  // une machine de l'atelier (briques), nombres de 0 à 99
+  const wa = LB.machineWason();
+  const PA = [[0, 1, 2], [99, 50, 0], [10, 20, 99], [7, 7, 7], [3, 60, 61]].map((t) => ({ t, pari: wa.regles.idee1.f(t) }));
+  const ra = M.evaluerPlan(wa, PA);
+  vrai('atelier : chaque ligne est valable', PA.every((l) => M.valable(wa, l.t)));
+  vrai('atelier : evaluerPlan avec une idée des briques (« +2 »)', ra.refutee && ra.lignes.every((l) => l.oui === wa.f(l.t)) && ra.refutantes.every((i) => wa.f(PA[i].t) !== PA[i].pari));
+  vrai('atelier : l\'idée qui a fait les paris est compatible', M.ideesCompatibles(wa, PA).includes('idee1'));
+  // une idée écrite avec les blocs (une fonction) : les idées de la liste qui disent exactement pareil ne sont pas rivales
+  const ab = M.analyserPlan(wa, B.compiler(B.lire('nombres', 'tout monte')), [{ t: [1, 2, 3] }, { t: [3, 2, 1] }, { t: [0, 50, 99] }]);
+  vrai('atelier : idée en blocs = la règle → la règle n\'est pas une rivale', !ab.rivales.includes('regle') && ab.lignes.every((l) => !l.separe.includes('regle')));
+  vrai('atelier : idée en blocs, paris déduits', ab.lignes.map((l) => l.pari).join() === [T, F, T].join());
+  const ab2 = M.analyserPlan(wa, 'idee1', [{ t: [1, 3, 5] }]);
+  vrai('atelier : idée de la liste, rivales', !ab2.rivales.includes('idee1') && ab2.rivales.length > 0 && !ab2.concluant);
+  // compatibilité : les anciennes fonctions gardent leurs signatures et leurs réponses
+  vrai('anciennes fonctions : mêmes signatures', M.repondre.length === 2 && M.valable.length === 2 && M.ideesVivantes.length === 2 && M.eliminees.length === 3 && M.bilan.length === 1 && M.contreExemple.length === 3);
+  vrai('anciennes fonctions : mêmes réponses', M.repondre(w0, [1, 2, 3]) === true && M.valable(w0, [0, 99, 50]) && !M.valable(w0, [1, 2]) && M.ideesVivantes(w0, [{ t: [1, 2, 3], oui: true }]).join() === 'moyenne,somme,monte,differents,moins10'
+    && M.eliminees(w0, ['plus2', 'monte'], { t: [1, 2, 3], oui: true }).join() === 'plus2' && M.contreExemple(w0, 'monte', []) === null && M.bilan([{ t: [1, 2, 3], oui: true, pari: false }]).surprises === 1);
+}
+
+// ---------- 10. L'inventaire des règles (univers.js, données de tools/univers-regles.mjs) ----------
+{
+  const UV = await imp('rayons/science/methode/univers.js');
+  const LB = await imp('rayons/science/methode/labo.js');
+  let t0 = performance.now();
+  const U = await M.chargerUnivers();
+  const tCharge = performance.now() - t0;
+  vrai(`inventaire : plus de 1 135 lignes simples (${U.L}) et des paires (${U.C})`, U.L >= 1135 && U.C > 1000 && U.total === U.L + U.C + U.extras.length);
+  vrai('inventaire : chargé une seule fois', (await M.chargerUnivers()) === U);
+  // chaque ligne que les blocs peuvent composer (monde nombres) est dans l'inventaire (même réponses sur une grille)
+  const G = []; for (let a = -6; a <= 6; a++) for (let b = -6; b <= 6; b++) for (let c = -6; c <= 6; c++) G.push([a, b, c]);
+  const sigG = (f) => G.map((t) => (f(t) ? '1' : '0')).join('');
+  const dansU = new Set(); for (let k = 0; k < U.L; k++) dansU.add(sigG(UV.regleUnivers(U, k).f));
+  const NB = B.MONDES.nombres; let lignesBlocs = 0, absentes = 0;
+  NB.sujets.forEach((s, si) => { for (const { p, i: pi } of B.propsPour('nombres', si)) for (let vi = 0; vi < (p.val ? p.val.length : 1); vi++) for (const neg of [0, 1]) {
+    lignesBlocs++; const sg = sigG(B.compiler({ m: 'nombres', l: [[si, neg, pi, vi]], c: [] }));
+    if (!/^0+$|^1+$/.test(sg) && !dansU.has(sg)) absentes++;
+  } });
+  vrai(`inventaire : les ${lignesBlocs} lignes des blocs y sont toutes (${absentes} absente(s))`, absentes === 0 && lignesBlocs >= 1824);
+  // les machines existantes : bibliothèque (nombres) et « La machine mystère »
+  const absBib = A.BIBLIOTHEQUE.filter((e) => e.m === 'nombres' && UV.trouverDansUnivers(U, B.compiler(B.lire('nombres', e.r))) < 0).map((e) => e.id);
+  vrai(`inventaire : toutes les règles de la bibliothèque y sont (${absBib.join(', ') || 'oui'})`, absBib.length === 0);
+  const absLivre = Object.keys(M.REGLES).filter((id) => M.NIVEAUX.some((n) => n.genre === 'nombres' && n.idees.includes(id)) && UV.trouverDansUnivers(U, M.REGLES[id].f) < 0);
+  vrai(`inventaire : les règles de « La machine mystère » y sont (${absLivre.join(', ') || 'oui'})`, absLivre.length === 0);
+  vrai('inventaire : une règle hors inventaire → -1', UV.trouverDansUnivers(U, ([a, b, c]) => a * 7 + b === c * 3 + 1) === -1);
+  // chaque règle : une phrase, des blocs, une taille
+  for (const k of [0, U.L - 1, U.L, U.L + U.C - 1, U.total - 1]) {
+    const x = UV.regleUnivers(U, k);
+    vrai(`inventaire : règle n° ${k} lisible et en blocs (« ${x.texte} »)`, /^[A-ZÀ-Ý(]/.test(x.texte) && B.tailleRegle(x.regle) === x.taille && typeof x.f([1, 2, 3]) === 'boolean');
+  }
+  // de 0 à 99 (et -99) : valable, écrit, analysé
+  vrai('0 à 99 : valable et écrit', M.valable(M.NIVEAUX[0], [-99, 0, 99]) && B.MONDES.nombres.valable([-99, 0, 99]) && M.ecrireNombres([0, 50, 99]) === '0 – 50 – 99');
+  // l'analyse avec l'inventaire
+  const w = LB.machineWason();
+  const plan = [[8, 10, 12], [20, 22, 24], [5, 5, 17], [1, 2, 3], [4, 8, 12], [3, 5, 7]].map((t) => ({ t }));
+  const temps = [];
+  let a;
+  for (let i = 0; i < 5; i++) { t0 = performance.now(); a = M.analyserPlan(w, 'idee1', plan, U); temps.push(performance.now() - t0); }
+  const tAnalyse = Math.max(...temps.slice(1));
+  vrai(`analyse avec l'inventaire en moins de 200 ms (${tAnalyse.toFixed(1)} ms ; chargement ${tCharge.toFixed(0)} ms)`, tAnalyse < 200);
+  vrai('analyse : sans l\'inventaire, même réponse qu\'avant', JSON.stringify(M.analyserPlan(w, 'idee1', plan)) === JSON.stringify({ rivales: a.rivales, concluant: a.rivales.length === 0, lignes: a.lignes }));
+  vrai('analyse : taille de l\'idée « +2 » = 1 bloc', a.tailleIdee === 1);
+  vrai('analyse : des rivales aussi simples (« le 2e = le 1er + 2 »…), donc pas concluant', !a.concluant && a.nbRivalesSimples >= 1 && a.rivalesSimples.length <= 3 && a.rivalesSimples.every((x) => x.taille <= 1) && a.rivalesSimples.some((x) => /le 1er \+ 2/.test(x.texte)));
+  vrai('analyse : des règles plus compliquées collent toujours (2 exemples)', a.rivalesCompliquees.n > 0 && a.rivalesCompliquees.exemples.length === 2 && a.rivalesCompliquees.exemples.every((x) => x.taille > 1));
+  vrai('analyse : collent = simples + compliquées, idée exclue', a.collent === a.nbRivalesSimples + a.rivalesCompliquees.n && !a.rivalesSimples.some((x) => /celui d'avant \+ 2$/.test(x.texte)) && a.inventaire === U.total);
+  vrai('analyse : chaque rivale prédit les paris et dit OUI à l\'exemple', [...a.rivalesSimples, ...a.rivalesCompliquees.exemples].every((x) => { const g = UV.regleUnivers(U, x.k).f; return g(w.exemple) && a.lignes.every((l) => g(l.t) === l.pari); }));
+  const fort = [[1, 2, 3], [3, 2, 1], [-5, 0, 99], [10, 9, 50], [5, 5, 6], [0, 1, 0], [-99, -98, -97], [50, 60, 55], [7, 8, 90], [90, 91, 92]].map((t) => ({ t }));
+  const af = M.analyserPlan(w, 'regle', fort, U);
+  vrai(`analyse : un plan de 10 tests départage « monte » de toutes les règles d'un bloc (concluant, ${af.rivalesCompliquees.n} plus compliquées collent)`, af.concluant && af.nbRivalesSimples === 0 && af.rivalesCompliquees.n > 0);
+  const ab = M.analyserPlan(w, B.lire('nombres', 'tout monte et e1 inf:#2'), fort, U);
+  vrai('analyse : une idée en briques (2 blocs, qui dit pareil que « monte ») → taille 2, « monte » n\'est pas une rivale (c\'est la même règle)', ab.tailleIdee === 2 && !ab.rivalesSimples.some((x) => x.texte === 'Les trois nombres montent'));
+  vrai('analyse : une fonction seule = 1 bloc (ou la taille donnée)', M.analyserPlan(w, w.f, fort, U).tailleIdee === 1 && M.analyserPlan(w, w.f, fort, U, { taille: 3 }).tailleIdee === 3);
+  vrai('analyse : l\'inventaire ne s\'applique pas aux autres mondes', !('inventaire' in M.analyserPlan(M.NIVEAUX[4], 'unRond', [{ t: ['rond-bleu', 'carre-bleu', 'carre-bleu'] }], U)));
+  console.log(`Inventaire : ${U.total} règles (${U.L} lignes, ${U.C} paires, ${U.extras.length} de la bibliothèque) ; analyse ${tAnalyse.toFixed(1)} ms, chargement ${tCharge.toFixed(0)} ms`);
+}
+
 // répartition (pour le rapport)
 console.log('Règles par monde et niveau (🌱 🌿 🌶️ 🔥) :');
 for (const m of B.ORDRE_MONDES) console.log(`  ${m.padEnd(8)} ${repartition[m].join(' / ')}  = ${repartition[m].reduce((a, b) => a + b)}`);

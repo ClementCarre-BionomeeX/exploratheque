@@ -572,6 +572,7 @@ export default {
       chapitre: 'À retenir', titre: 'Dans l\'atelier des machines aussi',
       texte: `<p>Dans <a href="${ATELIER}">L'atelier des machines mystères</a>, tu cherches la règle cachée d'une machine.</p>
         <div class="encadre">🔬 <b>Mode scientifique</b> : là aussi, la règle que tu trouves n'est jamais « vraie ». Elle est <b>utile pour l'instant</b> : elle marche sur tous tes essais… jusqu'au prochain essai qui la contredira peut-être. Un vrai scientifique dit « mon modèle marche pour l'instant », jamais « j'ai trouvé la vérité ».</div>
+        <div class="encadre">🧪 <b>Plan d'expérience</b> : tu écris ton idée, tu prépares tous tes tests et ce que ton idée prédit, puis tu lances tout. Si ton idée résiste à tous tes tests, ça ne prouve pas qu'elle est vraie : ça la rend <b>utile pour l'instant</b>. <a href="${ATELIER}#plan">Ouvrir le plan d'expérience</a></div>
         <p><a class="bouton" href="${ATELIER}">🧪 Ouvrir l'atelier des machines</a></p>`,
       entree(app) { bilan(app); },
     },

@@ -91,3 +91,61 @@ processeur labyrinthe A (souris, v1) + B/C (CPU v2 2 octets, 256 cases, généra
 Copie de sécurité des données navigateur d'Iule (Firefox, origine du site) : ~/Documents/sauvegardes-exploratheque/2026-12-15_1718/ (hors dépôt, contient des prénoms : ne jamais publier).
 Tests profils/synchro : serveur sur le dossier PARENT (liens exploratheque + atelier-chimie). Réseau d'Iule capricieux : vérifier le push avec git ls-remote.
 Reste possible : défis A* / onde sur le CPU v2 ; Prim, chasse-et-tue, Kruskal non compilés ; processeur-v2 sans programme à sauvegarder.
+
+## API du moteur des machines (`rayons/science/methode/machines.js`)
+Module PUR (sans page) : le site ET la « boîte magique » (Raspberry Pi) l'importent. Règle : on n'en change jamais les
+signatures existantes (`repondre(niv, t)`, `valable(niv, t)`, `ideesVivantes(niv, tests)`, `eliminees(niv, avant, test)`,
+`bilan(tests)`, `contreExemple(niv, idee, tests)`…), on AJOUTE seulement. Tests : `node tests/science-machines-check.mjs` (section 9).
+Une machine `niv` : `{ exemple, regle, idees: [ids], regles?: { id: { texte, f } }, f?, monde? }` (`NIVEAUX` du livre, ou `versMachine` de l'atelier).
+Un essai `t` = `[a, b, c]` (nombres entiers ; la boîte va de 0 à 99, `valable` accepte −999…999 : rien ne suppose un petit intervalle).
+
+### Plan d'expérience (19/12)
+Un plan = `[{ t, pari }]` (`pari` = ce que l'idée de l'enfant prédit, comme le `pari` des tests).
+- `PLAN` = `{ min: 5, max: 10 }` : bornes conseillées du nombre de lignes.
+- `evaluerPlan(niv, plan)` → `{ lignes: [{ t, pari, oui, ok }], refutee, refutantes: [indices] }` — lance tout ; `oui` = réponse de la machine, `ok = (pari === oui)`.
+- `ideesCompatibles(niv, plan)` → `[ids]` — AVANT de lancer, sans la machine : les idées de `niv.idees` qui prédisent exactement les paris (l'exemple de départ compte comme un OUI). « 3 autres idées donneraient les mêmes réponses ».
+- `nbNonPredits(plan)` → nombre de lignes où `pari === false` (« cherche le NON » ; = `bilan(plan).chercheNon`).
+- `analyserPlan(niv, idee, plan)` avec `plan = [{ t }]` et `idee` = un id de `niv.idees` OU une fonction (règle en blocs) : les paris se déduisent de l'idée.
+  → `{ rivales: [ids], concluant, lignes: [{ t, pari, separe: [ids], inutile, doublon }] }`
+  - idées « en jeu » = celles de la liste qui disent OUI à l'exemple de départ, sauf l'idée elle-même (et, pour une fonction, les idées de la liste qui disent exactement pareil sur tous les cas) ;
+  - `rivales` = idées en jeu qui prédisent comme l'idée sur tout le plan ; `concluant = rivales.length === 0` ;
+  - `separe` = idées en jeu dont la prédiction diffère sur cette ligne ; `inutile = separe.length === 0` ; `doublon` = enlever la ligne ne change pas `rivales`.
+
+```js
+import { NIVEAUX, evaluerPlan, ideesCompatibles, nbNonPredits, analyserPlan } from './machines.js';
+const w = NIVEAUX[0];                                  // 2 – 4 – 6, règle « monte »
+const plan = [[8, 10, 12], [5, 5, 17], [1, 2, 3], [20, 22, 24]].map((t) => ({ t }));
+const a = analyserPlan(w, 'plus2', plan);
+// a.rivales = ['pairs'] (concluant: false) ; a.lignes[1].inutile (toutes les idées disent NON) ; a.lignes[0].separe = ['somme', 'moins10']
+const avecParis = a.lignes.map(({ t, pari }) => ({ t, pari }));
+ideesCompatibles(w, avecParis);                        // ['plus2', 'pairs']
+nbNonPredits(avecParis);                               // 2
+evaluerPlan(w, avecParis);                             // refutee: true, refutantes: [2] (1 – 2 – 3 : la machine dit OUI)
+```
+Dans le site : mode 🧪 « Plan d'expérience » de l'atelier (`methode/plan-ui.js`, mémoire du livre `plans`, dans 💾 Mes projets).
+
+### Inventaire des règles (« univers des règles », 19/12)
+Détails et chiffres : `rayons/science/INVENTAIRE-REGLES.md`. Règles construites d'avance par `node tools/univers-regles.mjs`
+(à relancer quand `briques.js` change) → `methode/donnees/univers-nombres.js` (≈ 140 Ko), lu par `methode/univers.js` (pur).
+- `chargerUnivers()` (machines.js et univers.js) → `Promise<U>` ; `U.total` (≈ 129 000 règles), `U.L` lignes simples, `U.C` paires.
+- `analyserPlan(niv, idee, plan, U, { taille, max = 3 })` : mêmes champs qu'avant, plus (machines à trois nombres seulement) :
+  `tailleIdee` (blocs), `rivalesSimples: [{ k, regle, texte, taille }]` (≤ taille de l'idée, les plus simples d'abord, `max` au plus),
+  `nbRivalesSimples`, `rivalesCompliquees: { n, exemples: [2 règles] }`, `inventaire`, `collent` ;
+  et `concluant` devient « aucune rivale aussi simple ou plus simple que l'idée ». `idee` peut aussi être une règle en briques `{ m, a }`.
+- `regleUnivers(U, k)` → `{ k, regle, texte, taille, f }` ; `trouverDansUnivers(U, f)` → `k` ou `-1` (univers.js).
+- `analyserUnivers(U, f, rangs, { taille, max })` (univers.js) : le cœur de l'analyse, `rangs = [{ t, pari }]` exemple compris.
+- `tailleRegle(regle)` (briques.js) : la taille en blocs (= `tailleModele` de labo.js).
+
+```js
+import { chargerUnivers, analyserPlan } from './machines.js';
+const U = await chargerUnivers();
+const a = analyserPlan(machine, 'regle', [[1, 2, 3], [3, 2, 1], [0, 50, 99]].map((t) => ({ t })), U);
+// a.tailleIdee = 1 ; a.rivalesSimples[0].texte = « Le 1er nombre est plus petit que 3 » ; a.concluant = false
+```
+Temps mesuré (test) : analyse ≈ 15-25 ms sur un ordinateur, chargement < 10 ms.
+
+### Mode 🥼 Labo (19/12, aucune fonction nouvelle du moteur)
+`methode/paillasse-ui.js` : le chemin du plan d'expérience SANS aide (carnet libre, séries de tests, seulement les réponses
+via `repondre`, conclusion écrite ; relecture facultative = `analyserPlan` après la conclusion). Mémoire du livre `paillasse`
+(`{ encours: { id, series, regleVue }, anciennes }`, dans 💾 Mes projets). Les trois modes « chercheur » se suivent :
+🔬 Scientifique → 🧪 Plan d'expérience → 🥼 Labo (barre `.at-progression`, même machine d'un mode à l'autre).
