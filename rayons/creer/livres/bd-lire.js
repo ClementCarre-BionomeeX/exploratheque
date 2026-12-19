@@ -277,7 +277,7 @@ export default {
 <p>Regarde les indices : ce que disent les personnages, leur humeur, ce qui a changé d'une case à l'autre.</p>
 <button class="montre" data-action="autre">Une autre histoire</button>`,
       entree: entree((app) => { app.etat.histoire = 0; jouerOrdre(app); }),
-      actions: { autre(app) { app.etat.histoire = (app.etat.histoire + 1) % HISTOIRES.length; vider(app); jouerOrdre(app); } },
+      actions: { autre(app) { app.etat.histoire = (app.etat.histoire + 1) % HISTOIRES.length; vider(app); jouerOrdre(app, true); } },
     },
     // 4 -------------------------------------------------------------
     {
@@ -368,10 +368,11 @@ export default {
 function caseSous(cases, p) { return cases.find((c) => p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h); }
 
 // ------------------------------------------------------------------ Les petits jeux
-function jouerOrdre(app) {
+// melange : false = le désordre de départ, toujours le même (la page s'ouvre toujours pareil) ; true = au hasard
+function jouerOrdre(app, melange = false) {
   const h = HISTOIRES[app.etat.histoire];
   const places = casesModele(4, 'paysage');
-  const ordre = melanger([0, 1, 2, 3]);
+  const ordre = melange ? melanger([0, 1, 2, 3]) : [2, 0, 3, 1];
   if (ordre.every((v, i) => v === i)) ordre.reverse();
   const elements = [];
   // la case de l'étape ordre[k] est dessinée à la place k
@@ -446,7 +447,9 @@ function jouerBruits(app) {
   if (k >= BRUITS.length) { app.consigne.textContent = '✔ Toutes les cases ont leur bruit !'; app.livre.reussir('bruits'); app.choix.append(el('button', { type: 'button', class: 'bdl-suivant', onclick: () => { app.etat.bruit = 0; vider(app); jouerBruits(app); } }, '↺ Recommencer')); return; }
   numero(app, cs[k], k + 1, '#d07a00');
   const b = BRUITS[k];
-  question(app, `Quel bruit pour la case n° ${k + 1} ?`, melanger([b.bon, ...b.autres]).map((m) => ({ texte: m, bon: m === b.bon, dit: m === b.bon ? 'Oui !' : 'Écoute bien dans ta tête… ce n\'est pas ce bruit-là.' })),
+  // les réponses tournent d'une case à l'autre (pas de hasard : la page s'ouvre toujours pareil)
+  const reponses = [b.bon, ...b.autres]; const r = (k + 1) % reponses.length;
+  question(app, `Quel bruit pour la case n° ${k + 1} ?`, [...reponses.slice(r), ...reponses.slice(0, r)].map((m) => ({ texte: m, bon: m === b.bon, dit: m === b.bon ? 'Oui !' : 'Écoute bien dans ta tête… ce n\'est pas ce bruit-là.' })),
     { suite: () => { if (app.etat.bruit !== k) return; app.etat.bruit++; plusTard(app, () => { if (app.etat.bruit === k + 1) jouerBruits(app); }, 700); } });
 }
 

@@ -280,7 +280,7 @@ export default avecLisMoi({
         <p><b>🎨 Dans l'atelier BD</b> : ton personnage entre en scène dans une nouvelle BD, avec son décor, une bulle pour se présenter et le début de son aventure. À toi de continuer !</p>
         <button class="montre" data-action="imprimer">🖨️ Imprimer ma fiche</button>
         <button class="montre" data-action="bd">🎨 L'envoyer dans l'atelier BD</button>`,
-      entree(app) { if (!app.fiche()) app.exemple(); },
+      entree(app) { if (!app.fiche()) app.exemple(); app.montrer('qui'); }, // l'onglet ouvert à la page d'avant (✏️ dessin…) se referme
       actions: { imprimer(app) { app.imprimer(); }, bd(app) { app.versBD(); } },
     },
   ],

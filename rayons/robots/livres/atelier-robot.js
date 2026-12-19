@@ -43,7 +43,7 @@ async function monter(zone, livre) {
     const m = A.defMission();
     const monde = A.ex ? A.ex.monde : R.creerMonde(m.monde);
     const robot = A.ex ? A.ex.robot : R.creerRobot(m.depart);
-    if (!A.t) { A.t = terrain({ monde, robot, voir: { cone: true, ligne: true, oeils: true }, surToucher: (p, phase) => A.toucher(p, phase) }); zoneTerrain.append(A.t.svg); }
+    if (!A.t) { A.t = terrain({ monde, robot, voir: { cone: true, ligne: true, oeils: true }, surToucher: (p, phase) => A.toucher(p, phase) }); zoneTerrain.append(A.t.svg); A.t.svg.classList.toggle('editable', !!A.outil); }
     A.t.monde = monde; A.t.robot = robot; A.t.voir.cone = A.id === 'mur' || A.id === 'libre'; A.t.dessiner();
     const c = R.capteurs(robot, monde);
     capteurs.replaceChildren(

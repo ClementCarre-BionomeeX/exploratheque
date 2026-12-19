@@ -196,6 +196,7 @@ export default {
           <li>Le dé <b>n'a pas de mémoire</b> : après 5 ratés, c'est toujours ${tc(A6.chanceAuLancer(1))}.</li>
           <li>Sur <b>beaucoup</b> de parties, la moyenne se rapproche du nombre de faces : 6 pour un D6, 20 pour un D20.</li>
         </ul></div>`,
+      entree(app) { app.regler(6); },
     },
   ],
 };

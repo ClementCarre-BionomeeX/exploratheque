@@ -11,7 +11,7 @@ const TRIS = {
   profondeur: { nom: 'profondeur', f: (a, b) => (b.profondeur_m?.max ?? -1) - (a.profondeur_m?.max ?? -1) },
 };
 
-export default {
+const livreFiches = {
   titre: 'Les fiches des espèces',
   sousTitre: `${ESPECES.length} êtres vivants, chacun avec ses sources`,
 
@@ -37,6 +37,8 @@ export default {
       filtrer(p) { etat.planche = p; livre.garder('planche', p); app.dessiner(); },
       chercher(t) { etat.texte = t; recherche.value = t; app.dessiner(); },
       trier(t) { etat.tri = t; tri.value = t; app.dessiner(); },
+      // Remise à zéro en changeant de page : la recherche et le tri d'un « Montre-moi » ne débordent pas (19/12)
+      effacer() { etat.texte = ''; recherche.value = ''; etat.tri = 'nom'; tri.value = 'nom'; app.dessiner(); },
       dessiner() {
         for (const b of boutons.children) b.setAttribute('aria-pressed', String(b.dataset.planche === etat.planche));
         const q = simplifier(etat.texte.trim());
@@ -95,3 +97,12 @@ export default {
     },
   ],
 };
+
+// En changeant de page, la recherche et le tri laissés par un « Montre-moi » s'effacent (la famille choisie reste :
+// elle est gardée exprès d'une visite à l'autre).
+for (const page of livreFiches.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => { if (app && app.effacer) app.effacer(); if (entreePage) entreePage(app, livre); };
+}
+
+export default livreFiches;

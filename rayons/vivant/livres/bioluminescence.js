@@ -21,7 +21,10 @@ function monter(zone, livre) {
   const cJeu = choix([{ v: 'leurre', texte: '🎣 Le leurre' }, { v: 'ombre', texte: '🔦 L\'ombre effacée' }, { v: 'flash', texte: '⚡ Le flash' }], 'leurre', (v) => app.jeu(v));
   zone.append(el('div', { class: 'titre-appli' }, 'Jeux dans le noir'), cJeu, el('div', { class: 'aby-jeu' }, canvas), barre, score,
     sources('biolum_part', 'biolum_reaction', 'contre_illumination', 'leurre'));
-  const h = hasardGraine(7);
+  // Le hasard de chaque partie dépend seulement du jeu et du numéro de la partie de ce jeu (pas de ce qu'on a fait
+  // avant dans un autre jeu) : arriver sur une page donne toujours la même première partie.
+  let h = hasardGraine(7);
+  const parties = {};
   const app = { mode: null, anim: 0 };
   const stop = () => { cancelAnimationFrame(app.anim); app.anim = 0; };
   const lueur = (x, y, r, c, a = 1) => {
@@ -79,7 +82,7 @@ function monter(zone, livre) {
       }
       app.anim = requestAnimationFrame(image);
     }
-    app.anim = requestAnimationFrame(image);
+    image(performance.now()); // la première image tout de suite : le canevas ne garde pas l'image du jeu d'avant
     return j;
   }
 
@@ -114,7 +117,7 @@ function monter(zone, livre) {
       livre.signaler('passe', { vu, z: j.z, ventre: j.ventre });
       j.tour++;
       if (j.tour >= PROFS_OMBRE.length) { j.fini = true; dessiner(vu ? 'vu' : 'cache'); livre.signaler('finOmbre', j.reussis); return; }
-      setTimeout(() => { j.z = j.ordre[j.tour]; dessiner(); }, 900);
+      setTimeout(() => { if (app.j !== j) return; j.z = j.ordre[j.tour]; dessiner(); }, 900); // pas si on a changé de jeu (ou de page)
     }
     j.regler = (v) => { curseur.value = Math.round(v * 100); j.ventre = v; dessiner(); };
     j.passer = passer;
@@ -162,12 +165,14 @@ function monter(zone, livre) {
       else app.anim = 0;
     }
     score.textContent = 'Quelque chose approche dans le noir…';
-    app.anim = requestAnimationFrame(image);
+    image(performance.now()); // la première image tout de suite (pas celle du jeu d'avant)
     return j;
   }
 
   app.jeu = (mode) => {
     stop(); cJeu.poser(mode); app.mode = mode;
+    parties[mode] = (parties[mode] || 0) + 1;
+    h = hasardGraine(7 + 1000 * parties[mode] + { leurre: 0, ombre: 100, flash: 200 }[mode]);
     app.j = mode === 'leurre' ? jeuLeurre() : mode === 'ombre' ? jeuOmbre() : jeuFlash();
     livre.signaler('jeu', mode);
   };
@@ -236,6 +241,7 @@ export default {
         <li>La lumière vient d'une réaction : luciférine + oxygène, aidée par la luciférase.</li>
         <li>Elle sert à <b>attirer</b> (leurre), à <b>se cacher</b> (ventre lumineux) et à <b>se défendre</b> (flash, alarme).</li></ul></div>
         <p>Pour fabriquer ton propre animal lumineux : <a href="livre.html?l=vivant/fabrique-abysses">Fabrique ton animal des abysses</a>.</p>`,
+      entree(app) { app.jeu('leurre'); }, // le jeu de départ, pas la partie de flash de la page d'avant
       sortie(app) { app.arreter(); },
     },
   ],

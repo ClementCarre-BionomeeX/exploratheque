@@ -98,6 +98,8 @@ export function monterFormes(zone, livre) {
   const zoneSim = el('div', { class: 'formes-sim' });
   racine.append(carteVue, zoneSim);
   app.vue = vue;
+  /** En changeant de page : la vue 3D revient comme au chargement (orientation, animation de pliage ou de lancer arrêtée) */
+  app.remettre = () => { vue.remettre(); if (app.sim) app.sim.remettre(); };
 
   function ficheForme(f, { long = false } = {}) {
     const { S, A, F } = P.comptes(f);

@@ -149,10 +149,11 @@ export default avecLecture({
       texte: `<p>Tu as créé une œuvre : un dessin, une histoire, une BD… Elle est déjà protégée.</p>
         <p>Si tu veux que d'autres puissent s'en servir <b>sans te demander</b>, tu peux choisir une ${mot('licence', 'Une permission donnée à l\'avance, à tout le monde, avec tes conditions.')}. Ce livre t'aide à trouver la bonne, en quelques questions.</p>
         <p>Prends ton temps : une licence ne se reprend pas. Et avant de publier sur Internet, parles-en à un adulte.</p>
-        <button class="montre" data-action="aller">Montre-moi les questions</button>
+        <button class="montre" data-action="avant">Montre-moi ce qu'il faut savoir</button>
+        <button class="montre" data-page="2">Aller aux questions ▶</button>
         ${source('ccReflechir')}`,
       entree(app, livre) { sceneAvant(app, livre); },
-      actions: { aller(app, livre) { livre.allerA(1); } },
+      actions: { avant(app) { for (const c of app.corps.querySelectorAll('.carte-moral')) c.classList.add('clignote'); } },
     },
     {
       chapitre: 'Choisir', titre: 'Les questions',

@@ -15,6 +15,7 @@ export default {
   titre: 'Construis tes composants',
   sousTitre: 'dope ta barre de silicium, et teste ce que tu as fabriqué',
   appliLarge: true,
+  etatGarde: 'atelier : la barre dopée, son matériau, le banc d\'essai et le défi choisi restent d\'une page à l\'autre (c\'est le travail de l\'enfant)',
   // 💾 Mes projets (commun/projets.js) : un projet = la barre dopée et son matériau
   projets: { atelier: 'robots-composants', titre: '🧱 L\'atelier des composants', icone: '🧱', cles: ['barre', 'materiau'] },
   monter(zone, livre) {

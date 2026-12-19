@@ -61,3 +61,7 @@ Chaque question a reçu un choix par défaut, déjà appliqué. À valider ou à
 42. **Lien vers « C'est quoi, un atome ? »** (`atomes/atome`) : livre écrit en parallèle sur une autre branche ; tant qu'il n'est pas fusionné, le lien ouvre « Impossible d'ouvrir ce livre ».
 43. **Pigment, structure ou lumière** : la plume de paon est comptée « structure » (son bleu et son vert), la phrase rappelle son pigment brun. La bulle de savon n'y est pas (le livre des insectes la traite déjà, lien donné).
 44. **Lis-moi** : pas de bouton 🔊 (pas demandé, et les pages sont courtes).
+
+## Un Montre-moi ne déborde pas sur la page suivante (19/12, branche etat-pages)
+
+45. **Fiche d'élément, « Lourd ou léger ? »** : le cube plongé par le Montre-moi remonte à sa place quand on quitte la page (et en y arrivant), au lieu de rester au fond du bac sur « Est-ce que je conduis ? ». *Choix appliqué* (`dens.remettre()`, `livres/element.js`).

@@ -11,7 +11,7 @@
 //                       deuxFaces, transparence, cadre: { centre, rayon }, auto, orientation, ombre, couleurFace(i) })
 //  vue.surTourner = f(nombre de glissés)  (appelé à chaque glissé du doigt)
 //  vue.orientation (matrice 3×3) ; vue.fixerOrientation(m) ; vue.animer(duree, f(t)) → Promise
-//  vue.tournerDe(dx, dy) (comme un glissé du doigt) ; vue.etat() (pour les tests)
+//  vue.tournerDe(dx, dy) (comme un glissé du doigt) ; vue.etat() (pour les tests) ; vue.remettre() (comme au chargement)
 // =====================================================================
 import { el } from '../../../commun/outils.js';
 import { sub, dot, cross, unit, centre, norme } from './polyedres.js';
@@ -52,7 +52,8 @@ export function creerVue(zone, { titre = 'Vue en 3D : fais glisser ton doigt pou
   const ctx = canvas.getContext('2d');
 
   let forme = null, opts = {};
-  let orientation = mulM(rotX(-0.45), rotY(0.6));
+  const ORIENTATION_DEPART = mulM(rotX(-0.45), rotY(0.6));
+  let orientation = ORIENTATION_DEPART.slice();
   let auto = true, dernierToucher = 0, animation = null, boucle = null, largeur = 300, hauteur = 240;
   let tours = 0; // nombre de glissés (pour les tests)
 
@@ -224,6 +225,8 @@ export function creerVue(zone, { titre = 'Vue en 3D : fais glisser ton doigt pou
       });
     },
     redessiner: dessiner,
+    /** Comme au chargement : orientation de départ, animation en cours abandonnée, rotation lente qui attend 2,5 s */
+    remettre() { animation = null; orientation = ORIENTATION_DEPART.slice(); dernierToucher = performance.now(); dessiner(); },
     etat: () => ({ forme: forme && forme.id, tours, auto, faces: forme ? forme.faces.length : 0, orientation: orientation.slice() }),
   };
   return api;

@@ -227,6 +227,7 @@ export default {
         </ul></div>
         <p>Simule n'importe quel classique avec les boutons 🎲 de l'appli, ou ouvre-le en blocs avec 🧩 <b>Atelier</b> pour fabriquer ta propre version.</p>
         <p><a href="livre.html?l=probabilites/atelier-blocs">Aller à l'atelier à blocs des dés</a></p>`,
+      entree(app) { app.montrer('d20-3d6'); },
       actions: {},
     },
   ],

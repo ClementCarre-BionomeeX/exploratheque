@@ -59,7 +59,8 @@ function construire(zone, livre) {
   // ----- Vue « arbre » -----
   const vue = el('div', { class: 'vv-vue-arbre' });
   const question = el('div', { class: 'carte-appli vv-question cache' });
-  const info = el('div', { class: 'carte-appli', html: 'Touche <b>deux espèces</b> dans l\'arbre pour trouver leur ancêtre commun le plus proche.' });
+  const AIDE = 'Touche <b>deux espèces</b> dans l\'arbre pour trouver leur ancêtre commun le plus proche.';
+  const info = el('div', { class: 'carte-appli', html: AIDE });
   const conteneur = el('div', { class: 'vv-arbre-zone', style: { maxHeight: '62vh' } });
   let choisies = [];
   const arbre = dessinerArbre(arbreComplet(), { clicFeuille: (n) => app.toucher(n.id), largeur: Math.max(560, (zone.clientWidth || 700) - 40), largeurFeuille: 215, marge: 64 });
@@ -113,7 +114,10 @@ function construire(zone, livre) {
       vue.classList.toggle('cache', m === 'atelier');
       atelier.classList.toggle('cache', m !== 'atelier');
       if (m !== 'cousins') question.classList.add('cache');
+      verdict.classList.add('cache'); // la vérification d'une page ne reste pas ouverte sur la suivante
     },
+    /** l'arbre sans espèce choisie ni question (état d'un chargement neuf) */
+    effacer() { app.q = null; app.montrerPaire([]); },
     // ----- explorer -----
     toucher(id) {
       if (app.q && !app.q.repondu) { app.repondre(id); return; }
@@ -123,7 +127,7 @@ function construire(zone, livre) {
     montrerPaire(ids) {
       choisies = ids;
       arbre.choisir(ids);
-      if (ids.length < 2) { arbre.surligner(ids, null); info.innerHTML = ids.length ? `<b>${echapper(nomDe(ids[0]))}</b> choisi. Touche une deuxième espèce.` : 'Touche <b>deux espèces</b> dans l\'arbre.'; return; }
+      if (ids.length < 2) { arbre.surligner(ids, null); info.innerHTML = ids.length ? `<b>${echapper(nomDe(ids[0]))}</b> choisi. Touche une deuxième espèce.` : AIDE; return; }
       const a = ancetre(ids[0], ids[1]);
       const n = NOEUDS.get(a);
       arbre.surligner(ids, PAR_ID.get(ids[0]).branche === PAR_ID.get(ids[1]).branche ? `${a}` : a);
@@ -135,7 +139,8 @@ function construire(zone, livre) {
     poser(q) {
       app.q = { ...q, repondu: false };
       const c = PAR_ID.get(q.cible);
-      const [x, y] = Math.random() < 0.5 ? [q.a, q.b] : [q.b, q.a];
+      // les deux réponses dans l'ordre alphabétique : rien à voir avec la bonne réponse, et toujours le même ordre
+      const [x, y] = [q.a, q.b].sort((u, v) => nomDe(u).localeCompare(nomDe(v), 'fr'));
       question.classList.remove('cache');
       question.replaceChildren(
         el('div', { html: `Qui est le plus proche cousin <b>${echapper(duDe(q.cible))}</b> ${PLANCHES[c.planche].icone} ?` }),
@@ -246,7 +251,7 @@ export default {
 <p>Ils descendent tous d'ancêtres communs, très très anciens. Les scientifiques dessinent ces cousinages comme un <b>arbre</b> : chaque fourche est un <span class="mot" data-def="Un être vivant disparu depuis longtemps, dont descendent plusieurs groupes d'aujourd'hui.">ancêtre commun</span>, et les branches qui en partent sont ses descendants.</p>
 <p>À droite, l'arbre de toutes nos fiches. Les branches grises n'ont pas encore de fiche.</p>
 <div class="encadre retiens">Plus deux êtres se rejoignent <b>près des feuilles</b>, plus ils sont proches cousins. S'ils se rejoignent près du tronc, ils sont cousins très éloignés.</div>${vigRangee('goliath', 'baudroie-abyssale', 'amanite-tue-mouches', 'chene', 'bacterie-coli')}`,
-      entree(app) { app.mode('arbre'); app.q = null; app.montrerPaire([]); },
+      entree(app) { app.mode('arbre'); app.effacer(); },
     },
     {
       chapitre: 'L\'arbre', titre: 'Toucher deux espèces',
@@ -254,7 +259,7 @@ export default {
 <p>Essaie : <button class="montre" data-action="paire" data-ids="goliath,scarabee-hercule">le goliath et le scarabée hercule</button></p>
 <p>Puis : <button class="montre" data-action="paire" data-ids="goliath,baudroie-abyssale">le goliath et la baudroie</button></p>
 <p data-quand="paire" class="cache">Tu vois ? Les deux scarabées se rejoignent tout près des feuilles. Le goliath et la baudroie, eux, doivent remonter jusqu'aux <b>animaux</b>.</p>${vigRangee('goliath', 'scarabee-hercule', 'baudroie-abyssale')}`,
-      entree(app) { app.mode('arbre'); app.q = null; },
+      entree(app) { app.mode('arbre'); app.effacer(); },
     },
     {
       chapitre: 'L\'arbre', titre: 'Les trois grandes branches',
@@ -264,7 +269,7 @@ export default {
 <li>les <b>eucaryotes</b> : des cellules <b>avec un noyau</b>. Les plantes, les champignons, les animaux… et toi !</li></ul>
 <p><button class="montre" data-action="paire" data-ids="bacterie-coli,humain">Une bactérie et l'humain</button></p>
 ${lien('Source : « Three-domain system »', 'en', 'Three-domain system')}${vigRangee('bacterie-coli', 'archee', 'humain')}`,
-      entree(app) { app.mode('arbre'); app.q = null; },
+      entree(app) { app.mode('arbre'); app.effacer(); },
     },
     {
       chapitre: 'Cousins', titre: 'Surprise n° 1 : le champignon',

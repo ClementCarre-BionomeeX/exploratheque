@@ -303,9 +303,10 @@ function jouerTextes(app, i = 0) {
 
 // ---------- Page 7 : remettre les cases dans l'ordre ----------
 export const ORDRE_IDS = ['c1', 'c3', 'c6', 'c7', 'c8'];
+// Le mélange de départ est fixe : la page s'ouvre toujours sur le même désordre (à remettre dans l'ordre)
+export const ORDRE_MELANGE = ['c6', 'c1', 'c8', 'c3', 'c7'];
 function jouerOrdre(app) {
-  let ordre = melanger(ORDRE_IDS);
-  if (ordre.every((id, k) => id === ORDRE_IDS[k])) ordre = ordre.reverse();
+  let ordre = [...ORDRE_MELANGE];
   app.ordre = ordre;
   let choisie = -1;
   const planche = el('div', { class: 'ri-planche' });
@@ -517,7 +518,8 @@ ${sourceHTML('planGeneral', 'planMoyen', 'grosPlan')}`,
 <p>La posture aussi compte : bras croisés, épaules basses, saut de joie… Elle se voit mieux en plan moyen.</p>
 <p>À droite : que ressent Lou ?</p>
 ${sourceHTML('grosPlan')}`,
-      entree: entree((app) => jouerEmotions(app)),
+      // la 1re émotion est toujours la même à l'arrivée (le reste est tiré au hasard) : la page s'ouvre toujours pareil
+      entree: entree((app) => jouerEmotions(app, 0, ['joyeux', ...melanger(['triste', 'surpris', 'fache', 'peur'])])),
     },
     // 6 -------------------------------------------------------------
     {

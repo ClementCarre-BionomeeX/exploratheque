@@ -168,6 +168,8 @@ export default {
         <p>Rappel de ce que tu as vu (SuperPousse ne fait rien, 100 expériences à chaque fois) : engrais près de la fenêtre → il a l'air de marcher <b>${fauxSucces({ repartition: 'fenetre' })} fois sur 100</b> ; aux plus grandes plantes → <b>${fauxSucces({ repartition: 'grandes' })}</b> ; mesureur qui sait → <b>${fauxSucces({ aveugle: false })}</b> ; expérience honnête → <b>${fauxSucces({})}</b>.</p>
         <p>Les nombres de la simulation (soleil +${EFFETS.soleil} cm, plante déjà grande +${EFFETS.grande} cm…) sont inventés pour le jeu ; les pièges, eux, sont bien réels.</p>
         <p>Suite : <a href="livre.html?l=science/cause-ou-hasard">Ensemble ne veut pas dire « à cause de »</a>, et ton propre <a href="livre.html?l=science/carnet">carnet d'expériences</a>.</p>`,
+      // l'appli montre les réglages de la recette honnête (pas les mauvais réglages de départ de la mission 2)
+      entree(app) { app.reglerTout({}); },
     },
   ],
 };

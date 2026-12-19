@@ -454,6 +454,12 @@ export function monterAtelier(zone, livre) {
     app.dessinerMode();
     livre.signaler('mode', { mode: id });
   };
+  /** Retour à l'atelier d'un chargement neuf : une machine 🌱 des nombres au hasard, liste d'idées ouverte (après un « Montre-moi ») */
+  app.remettre = () => {
+    app.monde = 'nombres'; app.niveau = 1; app.machine = null;
+    panneau.montrerIdees(true); // ouverte d'office dans l'atelier
+    app.choisirMode('hasard');
+  };
   app.fab = fab;
   Object.defineProperty(app, 'editeurFabrique', { get: () => fab.editeur }); // (pour les tests et les « Montre-moi »)
   Object.defineProperty(app, 'editeurLabo', { get: () => labo.editeur });

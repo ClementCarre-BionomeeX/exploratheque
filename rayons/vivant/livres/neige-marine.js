@@ -72,7 +72,7 @@ function monter(zone, livre) {
   // ---- l'animation des flocons ----
   const h = hasardGraine(3);
   let anim = 0;
-  function image() {
+  function image(signaler = true) {
     ctx.fillStyle = '#041020'; ctx.fillRect(0, 0, W, H);
     // dégradé de lumière en haut
     const gr = ctx.createLinearGradient(0, 0, 0, yDe(1000, etat.fond));
@@ -96,8 +96,8 @@ function monter(zone, livre) {
     for (const f of etat.flocons) if (f.mange > 0) { f.mange--; ctx.fillStyle = '#ffcc66'; ctx.beginPath(); ctx.arc(f.x, yDe(f.fin, etat.fond), 4, 0, 7); ctx.fill(); }
     ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif';
     ctx.fillText(`Arrivés au fond : ${etat.arrives} sur ${etat.lances}`, 8, H - 8);
-    if (vivants) anim = requestAnimationFrame(image);
-    else { anim = 0; livre.signaler('fin', { arrives: etat.arrives, lances: etat.lances }); }
+    if (vivants) anim = requestAnimationFrame(() => image());
+    else { anim = 0; if (signaler) livre.signaler('fin', { arrives: etat.arrives, lances: etat.lances }); }
   }
   const app = {
     etat,
@@ -108,16 +108,23 @@ function monter(zone, livre) {
         const fin = Math.min(etat.fond, profondeurFlocon(h(), etat.export));
         etat.flocons.push({ x: 20 + h() * (W - 40), z: -h() * 400, v: 6 + h() * 4, fin });
       }
-      if (!anim) anim = requestAnimationFrame(image);
+      if (!anim) anim = requestAnimationFrame(() => image());
     },
     arreter() { cancelAnimationFrame(anim); anim = 0; },
+    // état d'un chargement neuf : plus de flocons en route, curseurs du départ (sans prévenir le texte que la neige est finie)
+    effacer() {
+      app.arreter();
+      Object.assign(etat, { flocons: [], arrives: 0, lances: 0 });
+      app.regler({ z: 1000, export: F('neige_sortie_surface') });
+      image(false);
+    },
   };
   maj(); image();
   return app;
 }
 
 const g = (z) => neige(z);
-export default {
+const livreNeige = {
   titre: 'La neige marine',
   sousTitre: 'la nourriture qui tombe du ciel… de la mer',
   monter,
@@ -183,3 +190,12 @@ export default {
     },
   ],
 };
+
+// En changeant de page, la neige en train de tomber s'arrête et les curseurs reviennent au départ
+// (puis la page règle ce qu'elle veut montrer).
+for (const page of livreNeige.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => { if (app && app.effacer) app.effacer(); if (entreePage) entreePage(app, livre); };
+}
+
+export default livreNeige;

@@ -105,3 +105,33 @@ Choix faits sans attendre (recommandation appliquée, à relire) :
 6. **Découpage gardé** dans la mémoire du livre (`livre.garder('decoupage')`) : il suit l'enfant de la page 2 à la page 10. Pas de « 💾 Mes projets » : le vrai projet est la BD, qui arrive dans « Mes BD » de l'atelier.
 7. **« 📖 → 🎨 »** : une planche A4 portrait, cases deux par deux, la grande case seule sur sa rangée (1,7 fois plus haute) ; chaque case reçoit décor, personnages (selon le plan), autocollants et textes. Passe par `#bd=` (`adresseDocument`), rien d'autre de partagé n'a changé. « 📥 Mon plan d'histoire » reprend le plan du livre « Toutes les histoires sont permises » (une case par étape écrite, le texte en récitatif, le héros de la fiche s'il y en a un).
 8. **À proposer (hors de mon livre)** : un lien vers ce livre depuis la dernière page de « Comment marche une BD » et la page « Les cases » de l'atelier ; je n'y ai pas touché.
+
+## État des pages : un « Montre-moi » ne déborde pas sur la page suivante (19/12, tests/etat-pages.cjs)
+
+Décisions prises (recommandation appliquée), à relire :
+
+1. **histoire-ameliorer, dernière page « À toi de transformer »** : elle garde la dernière paire de BD regardée (c'est
+   celle que l'enfant va ouvrir dans l'atelier). → `etatGarde` sur cette page, comportement inchangé.
+2. **perso-arc** : les pages 2 (« Si Noisette… »), 4 et 5 gardaient le personnage choisi avant (Bip, Lou). Le texte de la
+   page 2 parle de Noisette. → chaque page repart sur Noisette ; la page 5 aussi (avant : Noisette sauf après un
+   Montre-moi, « Lou » n'était jamais atteint).
+3. **perso-duo, page 3 « Un contraste qui se voit »** : gardait le duo choisi page 2 (Boulon & Pompon). Le texte ne
+   dépend d'aucun duo. → repart sur Bruno & Flèche ; les onglets permettent de changer.
+4. **perso-fabrique, page 9 « Imprimer »** : l'onglet ✏️ Son dessin restait ouvert. → l'éditeur revient sur 🪪 Qui est-ce ?
+   (les fiches, elles, sont le travail de l'enfant et restent).
+5. **methodes/commun.js (`preparer`)** : nouveau crochet `app.nouvellePage()` appelé à chaque arrivée sur une page.
+   Jardinier : arrête l'animation en cours (elle refermait la fiche de la page suivante). Partir du début : le dé redevient
+   🎲 (un dé encore en train de rouler n'ajoute pas de scène sur la page d'après). Partir de la fin : le verdict et les ✔
+   de « Vérifier le fil » s'effacent, la lecture dans l'ordre s'arrête ; le fil reste.
+6. **methode-melanger** : la recette d'exemple (Montre-moi page 2) reste dans le carnet aux pages suivantes. → `etatGarde`
+   au niveau du livre : le carnet est le travail de l'enfant (l'exemple devient un projet s'il le touche, cf. 💾 Mes projets).
+7. **ma-licence, page 1** : « Montre-moi les questions » changeait de page (le test cliquait puis faisait « Suivant », et
+   comparait la page 3 à la page 2). → « Aller aux questions ▶ » devient un lien de page (`data-page="2"`), et le Montre-moi (exigé par
+   tests/creer-droits.cjs) fait clignoter les quatre cartes « à savoir » de la page 1.
+8. **Hasard à l'ouverture d'une page** (raconter-images p. 5 et 7, bd-lire p. 3 et 7) : un tirage différent à chaque
+   ouverture ressemblait à une fuite pour le test. → la page s'ouvre toujours pareil : 1re émotion « joyeux » (la suite
+   au hasard), désordre de départ fixe pour « Le chat de Tom » et pour « Remets les cases dans l'ordre » (« Une autre
+   histoire » reste au hasard), réponses des onomatopées qui tournent d'une case à l'autre au lieu d'être mélangées.
+   À revoir si l'on préfère garder le hasard (il faudrait alors que le test sache l'ignorer).
+9. **atelier-bd** : 💾 Mes projets / 📚 Mes BD et la fabrique de personnages restaient ouverts à la page suivante. → chaque
+   page les ferme par leur propre bouton (✖ Fermer, ✖ Annuler) ; rien dans commun/.

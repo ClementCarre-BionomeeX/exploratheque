@@ -133,7 +133,7 @@ ${SECURITE_BASE}`,
 <button class="montre" data-action="mesurer">Montre-moi</button>
 <p data-quand="mesure" class="cache">Mesure partout : c'est <b>le même courant</b> dans toute la boucle ${src('serieMemeCourant')} ! Les lampes ne mangent pas les électrons : elles prennent de l'<b>énergie</b> (la poussée), et les électrons ressortent aussi nombreux qu'ils sont entrés.</p>`,
       entree(app, livre) { bac(app, livre, 'Mesure des courants', { outils: ['fil'], circuit: PLANS.serie }, (ev, d, l) => { if (ev === 'mesure' && d.type === 'A') l.signaler('mesure'); }); app.bac.outil('mesureA'); },
-      actions: { mesurer(app) { const [a, b] = app.bac.trouver('lampe'); app.bac.mesurerI(a.id); setTimeout(() => app.bac.mesurerI(b.id), 1200); } },
+      actions: { mesurer(app) { const [a, b] = app.bac.trouver('lampe'); app.bac.mesurerI(a.id); app.plusTard(() => app.bac.mesurerI(b.id), 1200); } },
     },
     {
       chapitre: 'La loi d\'Ohm', titre: 'Plus on pousse, plus ça coule',
@@ -144,7 +144,7 @@ ${SECURITE_BASE}`,
 <div data-quand="mesure" class="cache"><p>Les points sont <b>alignés</b>, sur une droite qui part de zéro : 2 fois plus de piles, 2 fois plus de courant ; 3 fois plus de piles, 3 fois plus de courant. On dit que le courant est <b>proportionnel</b> à la tension.</p>
 <p>Essaie avec une autre résistance : 470 Ω, puis 1 000 Ω (1 kΩ). Les points sont toujours alignés, mais la droite monte <b>moins vite</b> : plus la résistance est grande, plus elle freine.</p></div>`,
       entree(app, livre) { ohm(app, livre); },
-      actions: { serie(app) { let k = 0; for (const n of [1, 2, 3, 4, 6]) setTimeout(() => { app.ohm.regler(n, 220); app.ohm.mesurer(); }, 350 * k++); } },
+      actions: { serie(app) { let k = 0; for (const n of [1, 2, 3, 4, 6]) app.plusTard(() => { app.ohm.regler(n, 220); app.ohm.mesurer(); }, 350 * k++); } },
     },
     {
       chapitre: 'La loi d\'Ohm', titre: 'La loi d\'Ohm',
@@ -174,7 +174,7 @@ ${SECURITE_BASE}`,
 <p data-quand="mesure" class="cache">Chaque lampe reçoit à peu près <b>la moitié</b> de la poussée de la pile, et les deux moitiés ensemble font la poussée totale. Sur un tour complet de la boucle, la poussée donnée par la pile est entièrement « dépensée » dans les pièces.</p>
 <p>C'est aussi pour ça qu'on <b>empile</b> les piles à la file pour pousser plus fort : leurs tensions s'ajoutent (souviens-toi de la pile plate : trois éléments de 1,5 V).</p>`,
       entree(app, livre) { bac(app, livre, 'Deux lampes en série', { outils: ['fil'], circuit: PLANS.serie }, (ev, d, l) => { if (ev === 'mesure' && d.type === 'V') l.signaler('mesure'); }); app.bac.outil('mesureV'); },
-      actions: { mesurer(app) { app.bac.mesurerV([1, 0], [2, 0]); setTimeout(() => app.bac.mesurerV([2, 0], [3, 0]), 1300); setTimeout(() => app.bac.mesurerV([0, 1], [0, 2]), 2600); } },
+      actions: { mesurer(app) { app.bac.mesurerV([1, 0], [2, 0]); app.plusTard(() => app.bac.mesurerV([2, 0], [3, 0]), 1300); app.plusTard(() => app.bac.mesurerV([0, 1], [0, 2]), 2600); } },
     },
     {
       chapitre: 'S\'ajouter', titre: 'En parallèle, les courants s\'ajoutent',
@@ -182,7 +182,7 @@ ${SECURITE_BASE}`,
 <button class="montre" data-action="mesurer">Montre-moi</button>
 <p data-quand="mesure" class="cache">Le courant de la pile se <b>partage</b> entre les deux chemins, puis les deux courants se <b>rejoignent</b>. Le courant de la pile, c'est la somme des deux. Rien ne se perd à un croisement : tout ce qui arrive repart.</p>`,
       entree(app, livre) { bac(app, livre, 'Deux lampes en parallèle', { outils: ['fil'], circuit: PLANS.parallele }, (ev, d, l) => { if (ev === 'mesure' && d.type === 'A') l.signaler('mesure'); }); app.bac.outil('mesureA'); },
-      actions: { mesurer(app) { const [a, b] = app.bac.trouver('lampe'); app.bac.mesurerI(a.id); setTimeout(() => app.bac.mesurerI(b.id), 1300); setTimeout(() => app.bac.mesurerI(app.bac.trouver('pile')[0].id), 2600); } },
+      actions: { mesurer(app) { const [a, b] = app.bac.trouver('lampe'); app.bac.mesurerI(a.id); app.plusTard(() => app.bac.mesurerI(b.id), 1300); app.plusTard(() => app.bac.mesurerI(app.bac.trouver('pile')[0].id), 2600); } },
     },
     {
       chapitre: 'Le sens', titre: 'Le courant va du + au −… et les électrons ?',

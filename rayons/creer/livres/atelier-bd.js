@@ -6,9 +6,18 @@ import { ajouterBoutonLire } from '../lire.js';
 import { boutonProjets } from '../../../commun/projets.js';
 
 const outil = (id) => (app) => app.choisirOutil(id);
+/** Les fenêtres qu'un « Montre-moi » a ouvertes (💾 Mes projets / 📚 Mes BD, fabrique de personnages) se ferment
+ *  quand on change de page, par leur propre bouton (la fabrique répond « annulé ») : rien ne déborde. */
+function fermerFenetres() {
+  for (const f of document.querySelectorAll('.projets-fenetre')) { const b = f.querySelector('.projets-fermer'); if (b) b.click(); else f.remove(); }
+  for (const f of document.querySelectorAll('.bd-fenetre')) {
+    const b = [...f.querySelectorAll('.bd-fenetre-boutons button')].find((x) => x.textContent.includes('✖'));
+    if (b) b.click(); else f.remove();
+  }
+}
 const page = (chapitre, titre, texte, id, extra = {}) => ({
   chapitre, titre, texte,
-  entree(app, livre) { ajouterBoutonLire(livre); if (id && app) app.choisirOutil(id); },
+  entree(app, livre) { fermerFenetres(); ajouterBoutonLire(livre); if (id && app) app.choisirOutil(id); },
   ...extra,
 });
 

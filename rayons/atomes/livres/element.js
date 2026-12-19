@@ -219,7 +219,7 @@ function densite(e) {
   const boite = el('div');
   if (dd === null) {
     boite.append(el('p', { html: `Sa lourdeur : ${inc(e)}.` }));
-    return { racine: boite, plonger() {} };
+    return { racine: boite, plonger() {}, remettre() {} };
   }
   const gaz = e.etat === 'gaz';
   const cube = el('div', { class: 'at-cube', style: { background: FAMILLES[e.famille] || '#ccc' } }, e.symbole);
@@ -250,6 +250,8 @@ function densite(e) {
         cube.style.top = gaz ? (dd < AIR ? '-70px' : `${eau - 62}px`) : dd < 1 ? `${eau - 60 + 60 * dd}px` : `${150 - 62}px`;
       }));
     },
+    // Le cube revient à sa place de départ (en quittant la page « Lourd ou léger ? »)
+    remettre() { cube.style.transition = 'none'; cube.style.top = ''; void cube.offsetHeight; cube.style.transition = ''; },
   };
 }
 
@@ -468,7 +470,8 @@ ${E.fusionK !== null ? '<button class="montre" data-action="fondre">Montre-moi q
       texte: () => `<p>Pour comparer, on prend la même taille de chaque chose : un <b>litre</b>, c'est-à-dire un cube de 10 cm de côté.</p>
 <p>Un litre d'eau pèse 1 kg. Et un litre ${de(E)} ?</p>
 ${E.densite === null ? `<p>${inc(E)}.</p>` : E.etat === 'gaz' ? '<button class="montre" data-action="viser" data-carte="densite">Montre-moi combien pèse un litre</button>' : '<button class="montre" data-action="plonger">Plonge-le dans l\'eau</button>'}`,
-      entree(app) { app.viser('densite'); },
+      entree(app) { app.dens.remettre(); app.viser('densite'); },
+      sortie(app) { app.dens.remettre(); },
       actions: { plonger(app, livre) { app.dens.plonger(); setTimeout(() => livre.dire(E.etat === 'gaz' ? 'Un gaz ne se met pas en cube… mais on peut quand même peser un litre de gaz !' : E.densite < 1 ? 'Il flotte !' : 'Plouf, il coule !', 'bon'), 1400); } },
     },
     {

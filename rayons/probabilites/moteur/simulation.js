@@ -26,7 +26,7 @@
 //   dépliant « ❓ Comment lire ce graphique », phrase de lecture quand on touche une colonne,
 //   et les valeurs impossibles entre deux possibles montrées (colonne vide marquée ×).
 //   sim.lancer(n) → Promise   sim.ajouter(tirage)   sim.remettre()   sim.changerSource(source)   sim.mettreCourses(1 | 4)
-//   sim.parier(v)   sim.surligner(fn)   sim.etat()
+//   sim.parier(v)   sim.surligner(fn)   sim.etat()   sim.arreter() (une série de lancers en cours s'arrête)
 // =====================================================================
 import { el, nombre, pourcent } from '../../../commun/outils.js';
 import { dessinDe, texteChance } from './ui.js';
@@ -51,6 +51,7 @@ export function creerSimulation(zone, options) {
   let pari = null;
   let courses = [];
   let occupe = false;
+  let generation = 0; // change à chaque remise à zéro : une série de lancers en cours s'arrête (changement de page…)
   let lue = null; // colonne touchée : sa phrase de lecture reste à jour
   let colonnesVues = [];
 
@@ -294,6 +295,7 @@ export function creerSimulation(zone, options) {
     if (occupe) return;
     occupe = true;
     racine.classList.add('occupe');
+    const gen = generation;
     const etapes = n === 1 ? 1 : n <= 10 ? n : n <= 100 ? 10 : 20;
     const parEtape = Math.ceil(n / etapes);
     let faits = 0;
@@ -303,6 +305,7 @@ export function creerSimulation(zone, options) {
       faits += k;
       dessiner();
       if (faits < n) await new Promise((r) => setTimeout(r, n <= 10 ? 70 : 35));
+      if (gen !== generation) return; // remis à zéro entre-temps (remettre a déjà libéré le widget)
     }
     for (const c of courses) {
       const t = c.noeuds.tirage.firstChild;
@@ -342,13 +345,16 @@ export function creerSimulation(zone, options) {
     zoneMessage.innerHTML = html;
   }
 
+  /** Arrête une série de lancers en cours */
+  function arreter() { generation++; occupe = false; racine.classList.remove('occupe'); }
   function remettre() {
+    arreter();
     lue = null;
     courses = Array.from({ length: courses.length || o.courses }, (_, i) => nouvelleCourse(i));
     zoneMessage.innerHTML = '';
     construire();
   }
-  function mettreCourses(k) { courses = Array.from({ length: k }, (_, i) => nouvelleCourse(i)); zoneMessage.innerHTML = ''; construire(); }
+  function mettreCourses(k) { arreter(); courses = Array.from({ length: k }, (_, i) => nouvelleCourse(i)); zoneMessage.innerHTML = ''; construire(); }
   function changerSource(s, autres = {}) { source = s; Object.assign(o, autres); if (pari !== null && !s.valeurs.includes(pari)) pari = null; remettre(); }
   /** Écrit la phrase de lecture d'une colonne (comme si on l'avait touchée), ou l'efface (null) */
   function lireColonne(v) { lue = v; dessiner(); }
@@ -371,7 +377,7 @@ export function creerSimulation(zone, options) {
   }
 
   const api = {
-    racine, lancer, ajouter, remettre, changerSource, mettreCourses, parier, lireColonne, aide,
+    racine, lancer, arreter, ajouter, remettre, changerSource, mettreCourses, parier, lireColonne, aide,
     surligner(fn) { surligner = fn; dessiner(); },
     reglerMoyenne(m) { o.moyenne = m; dessiner(); },
     etat: () => info(0),

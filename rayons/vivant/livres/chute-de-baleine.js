@@ -93,12 +93,12 @@ function monter(zone, livre) {
       ...(e.n === 3 ? [el('div', { html: vigRangee('moules-profondes') })] : []));
     livre.signaler('temps', { t: etat.t, etape: e.n });
   }
-  const app = { etat, poser, annees: (a) => poser(a * AN) };
+  const app = { etat, poser, annees: (a) => poser(a * AN), effacer: () => poser(3) };
   poser(etat.t);
   return app;
 }
 
-export default {
+const livreBaleine = {
   titre: 'Quand une baleine tombe',
   sousTitre: 'un festin qui dure un siècle',
   monter,
@@ -158,3 +158,12 @@ export default {
     },
   ],
 };
+
+// En changeant de page, le curseur du temps revient au départ (3 jours) : le moment montré par un « Montre-moi »
+// ne déborde pas sur l'étape suivante (chaque page a son propre bouton pour y aller).
+for (const page of livreBaleine.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => { if (app && app.effacer) app.effacer(); if (entreePage) entreePage(app, livre); };
+}
+
+export default livreBaleine;

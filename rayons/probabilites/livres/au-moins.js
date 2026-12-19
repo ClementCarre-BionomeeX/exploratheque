@@ -256,6 +256,7 @@ export default {
           <li>Le meilleur dé dépend du nombre à atteindre !</li>
         </ul></div>
         <p>Joue librement : choisis tes dés et ton nombre avec l'appli.</p>`,
+      entree(app) { app.regler({ nb: 1, a: 6, b: 6, seuil: 4 }); app.sim.remettre(); },
     },
   ],
 };
