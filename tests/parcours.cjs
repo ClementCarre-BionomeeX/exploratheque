@@ -111,6 +111,7 @@ const TAILLES = [
       const ctx = await nouveauContexte(TAILLES[0]);
       const p = await nouvellePage(ctx);
       await p.goto(`${base}/parcours.html?p=labyrinthes-fabriquer`, { waitUntil: 'networkidle' });
+      const N = await p.locator('.noeud[data-livre]').count(); // le nombre de livres du parcours (il grandit quand on ajoute des prérequis)
       const etatDe = (c) => p.getAttribute(`.noeud[data-livre="${c}"]`, 'data-etat');
       ok(await etatDe('labyrinthes/secret') === 'pret', 'départ : « Le secret » est prêt à lire');
       ok(await etatDe('labyrinthes/arbre-binaire') === 'plus-tard', 'départ : « L\'arbre binaire » est pour plus tard (grisé)');
@@ -120,7 +121,7 @@ const TAILLES = [
       ok(await etatDe('labyrinthes/secret') === 'lu', 'après lecture : « Le secret » ✔ lu');
       ok(await etatDe('labyrinthes/arbre-binaire') === 'pret', 'après lecture : « L\'arbre binaire » devient prêt');
       ok(await etatDe('labyrinthes/sidewinder') === 'plus-tard', 'le serpentin attend encore l\'arbre binaire');
-      ok(await p.textContent('.collant-parcours .progres-texte') === '1 / 12 livres', 'progression 1 / 12 livres');
+      ok(await p.textContent('.collant-parcours .progres-texte') === `1 / ${N} livres`, `progression 1 / ${N} livres`);
       await marquer(p, ['labyrinthes/backtracker'], { pagesVues: [0, 1], termine: false });
       await p.reload({ waitUntil: 'networkidle' });
       ok(await etatDe('labyrinthes/backtracker') === 'commence', 'un livre ouvert sans être fini est « commencé »');
@@ -140,10 +141,11 @@ const TAILLES = [
       });
       ok(fin && fin.avant.includes('labyrinthes/secret') && fin.texte.includes('✔'), 'dernière page : « Avant ce livre » (✔ Le secret)');
       ok(fin && fin.apres.includes('labyrinthes/chasse-et-tue') && fin.apres.includes('labyrinthes/atelier-blocs'), 'dernière page : « Après ce livre, tu peux lire » (chasse et tue, atelier)');
-      ok(fin && fin.suivant === 'labyrinthes/arbre-binaire' && fin.texte.includes('2 / 12'), `dernière page : livre suivant du parcours (${fin && fin.suivant}), 2 / 12`);
+      // le livre suivant conseillé : un livre « prêt » du parcours (l'arbre binaire, ou « Programmer avec des blocs », feuille du parcours)
+      ok(fin && ['labyrinthes/arbre-binaire', 'robots/programmer-blocs'].includes(fin.suivant) && fin.texte.includes(`2 / ${N}`), `dernière page : livre suivant du parcours (${fin && fin.suivant}), 2 / ${N}`);
       await capture(p, 'livre-fin-1280x800');
       await p.click('.suivant-parcours');
-      await p.waitForURL(/l=labyrinthes\/arbre-binaire/);
+      await p.waitForURL((u) => u.href.includes(`l=${fin.suivant}`));
       ok(true, '« Livre suivant du parcours » ouvre le bon livre');
       // Un livre hors de tout parcours, avec des prérequis : « avant / après » quand même, pas de 🧭
       await p.goto(`${base}/livre.html?l=labyrinthes/wilson`, { waitUntil: 'networkidle' });
@@ -154,7 +156,7 @@ const TAILLES = [
       // L'étagère rappelle le parcours du joueur
       await p.goto(`${base}/index.html`, { waitUntil: 'networkidle' });
       const entree = await p.textContent('.entree-parcours');
-      ok(entree.includes('Fabriquer des labyrinthes') && entree.includes('/ 12 livres'), 'étagère : rappelle « Fabriquer des labyrinthes » et sa progression');
+      ok(entree.includes('Fabriquer des labyrinthes') && entree.includes(`/ ${N} livres`), 'étagère : rappelle « Fabriquer des labyrinthes » et sa progression');
       ok(await p.getAttribute('.entree-parcours', 'href') === 'parcours.html?p=labyrinthes-fabriquer', 'étagère : l\'entrée mène au parcours du joueur');
       await capture(p, 'etagere-choisi-1280x800');
       // Le gros livre à part (Atelier de chimie) compte comme lu quand on l'ouvre depuis le parcours
