@@ -123,3 +123,23 @@ nbNonPredits(avecParis);                               // 2
 evaluerPlan(w, avecParis);                             // refutee: true, refutantes: [2] (1 – 2 – 3 : la machine dit OUI)
 ```
 Dans le site : mode 🧪 « Plan d'expérience » de l'atelier (`methode/plan-ui.js`, mémoire du livre `plans`, dans 💾 Mes projets).
+
+### Inventaire des règles (« univers des règles », 19/12)
+Détails et chiffres : `rayons/science/INVENTAIRE-REGLES.md`. Règles construites d'avance par `node tools/univers-regles.mjs`
+(à relancer quand `briques.js` change) → `methode/donnees/univers-nombres.js` (≈ 140 Ko), lu par `methode/univers.js` (pur).
+- `chargerUnivers()` (machines.js et univers.js) → `Promise<U>` ; `U.total` (≈ 129 000 règles), `U.L` lignes simples, `U.C` paires.
+- `analyserPlan(niv, idee, plan, U, { taille, max = 3 })` : mêmes champs qu'avant, plus (machines à trois nombres seulement) :
+  `tailleIdee` (blocs), `rivalesSimples: [{ k, regle, texte, taille }]` (≤ taille de l'idée, les plus simples d'abord, `max` au plus),
+  `nbRivalesSimples`, `rivalesCompliquees: { n, exemples: [2 règles] }`, `inventaire`, `collent` ;
+  et `concluant` devient « aucune rivale aussi simple ou plus simple que l'idée ». `idee` peut aussi être une règle en briques `{ m, a }`.
+- `regleUnivers(U, k)` → `{ k, regle, texte, taille, f }` ; `trouverDansUnivers(U, f)` → `k` ou `-1` (univers.js).
+- `analyserUnivers(U, f, rangs, { taille, max })` (univers.js) : le cœur de l'analyse, `rangs = [{ t, pari }]` exemple compris.
+- `tailleRegle(regle)` (briques.js) : la taille en blocs (= `tailleModele` de labo.js).
+
+```js
+import { chargerUnivers, analyserPlan } from './machines.js';
+const U = await chargerUnivers();
+const a = analyserPlan(machine, 'regle', [[1, 2, 3], [3, 2, 1], [0, 50, 99]].map((t) => ({ t })), U);
+// a.tailleIdee = 1 ; a.rivalesSimples[0].texte = « Le 1er nombre est plus petit que 3 » ; a.concluant = false
+```
+Temps mesuré (test) : analyse ≈ 15-25 ms sur un ordinateur, chargement < 10 ms.

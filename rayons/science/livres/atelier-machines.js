@@ -350,6 +350,32 @@ export default {
       },
     },
     {
+      id: 'plan-simple',
+      chapitre: 'Essayer',
+      titre: 'Il y a toujours une règle plus compliquée',
+      texte: `
+        <p>Imagine : ton idée est « les trois nombres montent », et tous tes tests sont d'accord avec elle. Est-ce que c'est sûr ?</p>
+        <p>Non ! Une autre règle dit exactement pareil sur tous tes tests : « les trois nombres montent, <b>sauf si le 1er nombre vaut 37</b> ». Tu n'as pas essayé 37 ? Alors tes tests ne peuvent pas départager ces deux règles. Et on peut en inventer autant qu'on veut : sauf si le 1er vaut 38, 39, 40…</p>
+        <div class="encadre">Avec des tests, on ne peut <b>jamais</b> éliminer toutes les règles possibles : il reste toujours des règles plus compliquées qui collent.</div>
+        <p>Alors que font les scientifiques ? Ils gardent <b>la plus simple qui marche</b>. C'est le ${mot('rasoir d\'Ockham', 'Une vieille règle des savants (Guillaume d\'Ockham, au Moyen Âge) : entre deux explications qui prédisent aussi bien, on garde la plus simple.')} : on « rase » tout ce qui ne sert à rien. Une règle avec un « sauf si le 1er vaut 37 » sans aucune raison, on la jette.</p>
+        <p>Dans l'atelier, une règle est d'autant plus simple qu'elle a <b>moins de blocs</b>. L'appli connaît un grand inventaire de règles sur trois nombres (toutes celles d'un bloc, et les paires de blocs les plus simples). Quand tu prépares un plan, elle cherche les règles <b>aussi simples que ton idée</b> qui donneraient les mêmes réponses : celles-là, ton plan doit les départager. Les plus compliquées, elle te les montre juste pour te rappeler qu'il y en a toujours.</p>
+        <button class="montre" data-action="montrerSimple">Montre-moi un plan qui départage « monte » de toutes les règles d'un bloc</button>
+        <div data-quand="simple-montre" class="cache encadre">Regarde l'étape 3 : aucune règle d'un bloc ne colle, mais des règles plus compliquées, si. C'est normal : ton plan est bon, et « monte » est la plus simple qui marche… pour l'instant !</div>
+        <div class="encadre retiens">Une idée qui résiste à tous les tests n'est pas « vraie » : elle est la plus simple qui marche, donc la plus <b>utile</b> pour l'instant. Pour en savoir plus : <a href="livre.html?l=science/vrai-ou-utile">Vrai ou utile ?</a></div>`,
+      entree(app) { if (app.mode !== 'plan') app.choisirMode('plan'); },
+      actions: {
+        montrerSimple(app, livre) {
+          if (livre.projets) livre.projets.exemple('Le plan « monte » de la machine 2 – 4 – 6');
+          app.choisirMode('plan', { machine: machineWason(), neuf: true });
+          app.plan.choisirIdee('regle');
+          for (const t of [[1, 2, 3], [3, 2, 1], [-5, 0, 99], [10, 9, 50], [5, 5, 6], [0, 1, 0], [-99, -98, -97], [50, 60, 55], [7, 8, 90], [90, 91, 92]]) {
+            app.plan.ajouter(t); app.plan.parier(app.plan.lignes.length - 1, t[0] < t[1] && t[1] < t[2]);
+          }
+          livre.signaler('simple-montre');
+        },
+      },
+    },
+    {
       id: 'plan',
       ...pageMode('plan', 'Le mode plan d\'expérience', `
         <p>Dans l'onglet 🧪 <b>Plan d'expérience</b>, pas de test isolé : tu prépares tout, puis tu lances tout.</p>
@@ -365,7 +391,7 @@ export default {
         quand: {
           'plan-lance'(d, livre) {
             const r = d.resultat;
-            if (r.lignes.length >= 6 && r.lignes.some((l) => l.pari === false) && !r.rivales.length) { livre.reussir('defi-plan'); livre.signaler('gagne-plan'); }
+            if (r.lignes.length >= 6 && r.lignes.some((l) => l.pari === false) && !r.nbRivales) { livre.reussir('defi-plan'); livre.signaler('gagne-plan'); }
           },
         },
       }),

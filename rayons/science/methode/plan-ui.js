@@ -15,10 +15,11 @@ import { el, echapper } from '../../../commun/outils.js';
 import { monterEntree, ecrire, ouiNon } from './machine-ui.js';
 import { monterBriques } from './briques-ui.js';
 import { MONDES, compiler, texteRegle } from './briques.js';
-import { PLAN, evaluerPlan, analyserPlan, nbNonPredits, valable } from './machines.js';
+import { PLAN, evaluerPlan, analyserPlan, nbNonPredits, valable, chargerUnivers } from './machines.js';
 import { machineParId, memeEssai } from './labo.js';
 
-const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+const nb = (n) => n.toLocaleString('fr-FR');
+const pluriel = (n, mot) => `${nb(n)} ${mot}${n > 1 ? 's' : ''}`;
 const RIVALES_MONTREES = 3;
 const HISTOIRE_MAX = 40;
 const jour = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -29,7 +30,7 @@ export const LIENS_PLAN = `📚 Pour aller plus loin : <a href="livre.html?l=sci
   et <a href="livre.html?l=science/bonne-experience">Une expérience honnête</a>.`;
 
 export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine mystère', versScientifique = null } = {}) {
-  const P = { machine: null, idee: null, lignes: [], resultat: null, brouillon: null, choix: 'blocs', confirmeSansNon: false, editeur: null };
+  const P = { univers: null, machine: null, idee: null, lignes: [], resultat: null, brouillon: null, choix: 'blocs', confirmeSansNon: false, editeur: null };
   const racine = el('div', { class: 'pl-plan' });
   zone.append(racine);
 
@@ -50,7 +51,7 @@ export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine myst
   const html = (t) => ecrire(m(), t);
   const R = () => m().regles;
   const fIdee = () => (!P.idee ? null : P.idee.type === 'liste' ? R()[P.idee.id].f : compiler(P.idee.regle));
-  const argIdee = () => (P.idee.type === 'liste' ? P.idee.id : fIdee());
+  const argIdee = () => (P.idee.type === 'liste' ? P.idee.id : P.idee.regle); // (une règle en briques : sa taille en blocs compte)
   const lance = () => !!P.resultat;
   const plan = () => P.lignes.map((l) => ({ t: l.t, pari: l.pari }));
 
@@ -183,7 +184,8 @@ export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine myst
   P.enlever = (i) => { if (lance()) return; P.lignes.splice(i, 1); tout(); };
 
   // ---------- 3. Le plan à la loupe (avant de lancer, sans regarder la machine) ----------
-  P.analyse = () => (P.idee && P.lignes.length ? analyserPlan(m(), argIdee(), P.lignes.map((l) => ({ t: l.t }))) : null);
+  // (machines à trois nombres : avec l'inventaire des règles, methode/univers.js, dès qu'il est chargé)
+  P.analyse = () => (P.idee && P.lignes.length ? analyserPlan(m(), argIdee(), P.lignes.map((l) => ({ t: l.t })), P.univers) : null);
   const btnLancer = el('button', { class: 'vert pl-lancer', onclick: () => P.lancer() }, '🚀 Lancer tout le plan');
   const msgLancer = el('div', { class: 'mt-verdict pl-msg-lancer' });
   function dessinerAnalyse() {
@@ -194,7 +196,8 @@ export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine myst
     if (!a) enfants.push(el('p', {}, `Ajoute des tests à ton plan (au moins ${PLAN.min}).`));
     else {
       enfants.push(el('div', { class: 'etiquette' }, 'Si tout se passe comme ton idée le prédit, est-ce que ça la départagera des autres idées ?'));
-      if (a.concluant) enfants.push(el('div', { class: 'encadre retiens pl-concluant' }, '✅ Oui : ce plan suffit à départager toutes les idées de cette machine.'));
+      if (a.inventaire) enfants.push(...analyseInventaire(a));
+      else if (a.concluant) enfants.push(el('div', { class: 'encadre retiens pl-concluant' }, '✅ Oui : ce plan suffit à départager toutes les idées de cette machine.'));
       else {
         const montrees = a.rivales.slice(0, RIVALES_MONTREES);
         enfants.push(el('div', { class: 'encadre attention pl-rivales', html: `🔍 Non : ton plan ne sépare pas ton idée de ${a.rivales.length > 1 ? 'ces idées' : 'cette idée'} :`
@@ -206,12 +209,31 @@ export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine myst
       enfants.push(el('div', { class: `pl-non ${nNon ? 'bon' : 'attention'}` }, nNon
         ? `🎯 ${pluriel(nNon, 'test')} où ton idée dit NON : tu essaies vraiment de la piéger. Bravo !`
         : '🎯 Aucun test où ton idée dit NON : tu essaies seulement de la confirmer. Un vrai scientifique essaie de PIÉGER son idée : ajoute au moins un test où elle dit NON.'));
-      enfants.push(el('div', { class: 'encadre pl-limite' }, 'ℹ La machine ne connaît que les idées de sa liste. Une idée à laquelle personne n\'a pensé pourrait encore donner les mêmes réponses que la tienne !'));
+      enfants.push(el('div', { class: 'encadre pl-limite' }, a.inventaire
+        ? `ℹ Mon inventaire compte ${nb(a.inventaire)} règles : toutes celles d'un bloc, et les paires de blocs les plus simples. Une règle encore plus compliquée, ou à laquelle personne n'a pensé, pourrait coller aussi !`
+        : 'ℹ La machine ne connaît que les idées de sa liste. Une idée à laquelle personne n\'a pensé pourrait encore donner les mêmes réponses que la tienne !'));
     }
     msgLancer.className = 'mt-verdict pl-msg-lancer'; msgLancer.innerHTML = '';
     btnLancer.textContent = P.confirmeSansNon ? '🚀 Lancer quand même' : '🚀 Lancer tout le plan';
     enfants.push(el('div', { class: 'rangee' }, btnLancer), msgLancer);
     carteAnalyse.replaceChildren(...enfants);
+  }
+
+  /** L'analyse avec l'inventaire des règles : on juge par la simplicité (en blocs) */
+  function analyseInventaire(a) {
+    const b = pluriel(a.tailleIdee, 'bloc');
+    const out = [];
+    if (a.concluant) out.push(el('div', { class: 'encadre retiens pl-concluant', html: `✅ Oui : aucune règle aussi simple que ton idée (${b}) ne donnerait les mêmes réponses. Ce plan départage ton idée de toutes les règles aussi simples de mon inventaire.` }));
+    else {
+      const n = a.nbRivalesSimples;
+      out.push(el('div', { class: 'encadre attention pl-rivales', html: `🔍 Non : ton plan ne sépare pas ton idée de ${n > 1 ? 'ces règles, qui sont' : 'cette règle, qui est'} aussi simple${n > 1 ? 's' : ''} (${n > 1 ? 'au plus ' : ''}${b}) :`
+        + `<div class="pl-liste-rivales">${a.rivalesSimples.map((x) => enBlocs(x.texte)).join('')}</div>`
+        + (n > a.rivalesSimples.length ? `<small>${nb(a.collent)} règles de mon inventaire collent encore, voici les plus simples (et ${pluriel(n - a.rivalesSimples.length, 'autre')} aussi simple${n - a.rivalesSimples.length > 1 ? 's' : ''}).</small><br>` : '')
+        + `Si la machine répond comme tu le prédis, ${n > 1 ? 'elles auraient' : 'elle aurait'} donné les mêmes réponses que ton idée. Cherche un test qui les sépare : un test où ton idée et ${n > 1 ? 'elles' : 'elle'} ne disent pas la même chose.` }));
+    }
+    const c = a.rivalesCompliquees;
+    if (c.n) out.push(el('div', { class: 'encadre pl-compliquees', html: `🧩 Des règles plus compliquées collent aussi (${nb(c.n)}), par exemple :<div class="pl-liste-rivales">${c.exemples.map((x) => enBlocs(x.texte)).join('')}</div>C'est toujours le cas ! Les scientifiques gardent la plus simple qui marche.` }));
+    return out;
   }
 
   // ---------- 4. Lancer tout d'un coup ----------
@@ -229,9 +251,10 @@ export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine myst
     }
     const r = evaluerPlan(m(), plan());
     const a = P.analyse();
-    P.resultat = { ...r, rivales: a ? a.rivales : [], quand: jour() };
+    const rivales = !a ? [] : a.inventaire ? a.rivalesSimples.map((x) => x.texte) : a.rivales.map((id) => R()[id].texte);
+    P.resultat = { ...r, rivales, nbRivales: !a ? 0 : a.inventaire ? a.nbRivalesSimples : a.rivales.length, quand: jour() };
     const x = memoire();
-    x.historique = [{ id: m().id, monde: m().monde, nom: nommer(m()), quand: P.resultat.quand, idee: P.idee.texte, lignes: r.lignes, refutee: r.refutee, rivales: P.resultat.rivales.length },
+    x.historique = [{ id: m().id, monde: m().monde, nom: nommer(m()), quand: P.resultat.quand, idee: P.idee.texte, lignes: r.lignes, refutee: r.refutee, rivales: P.resultat.nbRivales },
       ...(x.historique || [])].slice(0, HISTOIRE_MAX);
     livre.garder('plans', x);
     tout();
@@ -253,7 +276,7 @@ export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine myst
       el('p', {}, `${nOk} prédiction${nOk > 1 ? 's' : ''} sur ${r.lignes.length} se ${nOk > 1 ? 'sont' : 'est'} vérifiée${nOk > 1 ? 's' : ''}.`),
       r.refutee
         ? el('div', { class: 'encadre attention pl-conclusion', html: `✘ <b>Ces tests contredisent ton idée : laquelle changer ?</b> Regarde ${r.refutantes.length > 1 ? 'les lignes' : 'la ligne'} ✘ (n° ${r.refutantes.map((i) => i + 1).join(', ')}) : la machine n'a pas répondu ce que ton idée prédisait. Ce n'est pas un échec, c'est une découverte ! Change ton idée pour qu'elle prédise aussi ${r.refutantes.length > 1 ? 'ces tests' : 'ce test'}, puis prépare un nouveau plan.` })
-        : el('div', { class: 'encadre retiens pl-conclusion', html: `✔ <b>Ton idée a résisté à tous tes tests</b> (ça ne prouve pas qu'elle est vraie, ça la rend utile pour l'instant).${r.rivales.length ? ` Attention : ton plan ne la séparait pas de ${pluriel(r.rivales.length, 'autre idée')}. Un nouveau plan peut essayer de les départager.` : ''}` }),
+        : el('div', { class: 'encadre retiens pl-conclusion', html: `✔ <b>Ton idée a résisté à tous tes tests</b> (ça ne prouve pas qu'elle est vraie, ça la rend utile pour l'instant).${r.nbRivales ? ` Attention : ton plan ne la séparait pas de ${pluriel(r.nbRivales, 'autre règle')} aussi simple${r.nbRivales > 1 ? 's' : ''}. Un nouveau plan peut essayer de les départager.` : ''}` }),
       el('div', { class: 'rangee' },
         r.refutee ? el('button', { class: 'principal pl-changer-apres', onclick: () => P.changerIdee() }, '✏ Changer mon idée') : '',
         el('button', { class: `${r.refutee ? 'petit' : 'principal'} pl-nouveau`, onclick: () => P.nouveauPlan() }, '🧪 Un nouveau plan avec cette idée'),
@@ -269,7 +292,7 @@ export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine myst
       !h.length ? el('p', {}, 'Pas encore de plan lancé.') : el('p', {}, `${pluriel(ici.length, 'plan')} pour cette machine, ${h.length} en tout (les plus récents en haut).`),
       el('ol', { class: 'pl-liste-histoire' }, ...h.slice(0, 12).map((x) => el('li', { class: x.refutee ? 'rate' : 'ok', html:
         `<b>${echapper(x.nom)}</b> <small>(${x.quand})</small><br>💡 Idée : « ${echapper(x.idee)} »<br>🧪 ${x.lignes.map((l) => `${ecrire({ monde: x.monde || machineMonde(x) }, l.t)} ${l.ok ? '✔' : '✘'}`).join(' · ')}<br>`
-        + (x.refutee ? '➜ Contredite : il fallait changer d\'idée.' : `➜ A résisté : utile pour l'instant${x.rivales ? ` (${pluriel(x.rivales, 'idée')} pas encore départagée${x.rivales > 1 ? 's' : ''})` : ''}.`) }))));
+        + (x.refutee ? '➜ Contredite : il fallait changer d\'idée.' : `➜ A résisté : utile pour l'instant${x.rivales ? ` (${pluriel(x.rivales, 'règle')} aussi simple${x.rivales > 1 ? 's' : ''} pas encore départagée${x.rivales > 1 ? 's' : ''})` : ''}.`) }))));
   }
   const machineMonde = (x) => (machineParId(x.id) || m()).monde;
 
@@ -281,6 +304,7 @@ export function monterPlan(zone, livre, { nommer = (m) => m.nom || 'Machine myst
     P.idee = e ? e.idee : null; P.lignes = e ? e.lignes || [] : []; P.resultat = e ? e.resultat || null : null; P.brouillon = e ? e.brouillon || null : null;
     P.choix = 'blocs'; P.confirmeSansNon = false; saisie = null;
     titre.textContent = `🧪 ${nommer(machine)}`;
+    if ((machine.monde || machine.genre) === 'nombres' && !P.univers) chargerUnivers().then((U) => { P.univers = U; if (P.machine && !lance()) dessinerAnalyse(); }).catch(() => {});
     exemple.innerHTML = `Exemple donné au départ : ${html(machine.exemple)} → ${ouiNon(true)}`;
     tout();
     livre.signaler('plan', { machine });

@@ -7,7 +7,7 @@
 // (jamais « vrai », « juste » ni « prouvé » : un modèle est plus ou moins utile ; l'issue interne s'appelle encore 'solide').
 // Puis la science continue : le modèle le plus simple (nombre de blocs), d'autres questions, moins d'essais.
 // Module pur (sans page) : tests/science-machines-check.mjs l'importe tel quel.
-import { MONDES, essaisDe, desaccord, compiler, versArbre, nettoyerArbre, lire, decoder } from './briques.js';
+import { MONDES, essaisDe, desaccord, compiler, versArbre, nettoyerArbre, lire, decoder, tailleRegle } from './briques.js';
 import { entree, machineDeBibliotheque, machineInventee, machineDuJour, versMachine } from './atelier-regles.js';
 
 /** Le nombre de questions d'une mise à l'épreuve */
@@ -19,16 +19,8 @@ const DESACCORDS_MAX = 24;
 /** Combien de tirages au plus pour trouver des questions difficiles */
 const TIRAGES_MAX = 4000;
 
-/**
- * La taille d'un modèle : le nombre de blocs posés dans la machine 🤖 (une condition = 1 bloc, un bloc en C = 1 bloc,
- * plus ce qu'il contient). Les blocs en C vides ne comptent pas, la machine elle-même non plus.
- */
-export function tailleModele(regle) {
-  const a = nettoyerArbre(versArbre(regle).a);
-  if (!a) return 0;
-  const compter = (n) => (n.t === 'l' ? 1 : 1 + n.e.reduce((s, x) => s + compter(x), 0));
-  return a.t === 'et' ? a.e.reduce((s, x) => s + compter(x), 0) : compter(a);
-}
+/** La taille d'un modèle en blocs (déplacée dans briques.js, 19/12 : l'inventaire des règles s'en sert aussi) */
+export const tailleModele = tailleRegle;
 
 /** La taille du modèle de la machine elle-même (le plus simple connu) */
 export const tailleReference = (machine) => tailleModele(machine.briques);

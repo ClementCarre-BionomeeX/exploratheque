@@ -440,6 +440,7 @@ async function parcoursPlan(b, base, W, H, touch, dossier, e = []) {
   await recharger(`${url}#plan`);
   if ((await p.evaluate(() => [window.livre.app.mode, window.livre.pages[window.livre.page].id].join())) !== 'plan,plan') e.push('#plan : pas sur la page du mode plan');
   await toucher('.at-plan-wason');
+  await p.waitForFunction(() => window.livre.app.plan.univers); // l'inventaire des règles (machines à trois nombres)
   if (await p.isVisible('.pl-etape-plan .pl-ajouter')) e.push('plan : on peut ajouter des tests avant d\'avoir écrit son idée');
   // 1. l'idée avec les blocs : toucher le bloc 📜 de la réserve, puis son menu (« le 2e nombre est juste au milieu entre les deux autres »)
   await attendreBlocs(p, PE);
@@ -480,8 +481,11 @@ async function parcoursPlan(b, base, W, H, touch, dossier, e = []) {
   await toucher('.pl-ligne[data-ligne="5"] .pl-enlever');
   await ajouter([1, 2, 4]); await valider();
   const analyse = await p.textContent('.pl-analyse');
-  if (!/ton plan ne sépare pas ton idée de cette idée/.test(analyse) || !/celui d'avant \+ 2/.test(analyse) || !/1 test où ton idée dit NON/.test(analyse) || !/ne connaît que les idées de sa liste/.test(analyse)) e.push(`plan : analyse : ${analyse}`);
-  if (/essaie plutôt|propose/i.test(analyse)) e.push('plan : l\'analyse propose un test à la place de l\'enfant');
+  if (!/ton plan ne sépare pas ton idée de (cette règle, qui est|ces règles, qui sont) aussi simple/.test(analyse) || !/plus compliquées collent aussi \([\d\s\u202f]+\)/.test(analyse) || !/Mon inventaire compte [\d\s\u202f]+ règles/.test(analyse) || !/1 test où ton idée dit NON/.test(analyse) || !/personne n'a pensé/.test(analyse)) e.push(`plan : analyse : ${analyse}`);
+  if (/essaie plutôt|propose|par exemple \d|teste \d/i.test(analyse)) e.push('plan : l\'analyse propose un test à la place de l\'enfant');
+  // le rasoir d'Ockham : la page « Il y a toujours une règle plus compliquée » montre un plan concluant
+  const pageSimple = await p.evaluate(() => window.livre.pages.findIndex((x) => x.id === 'plan-simple'));
+  if (pageSimple < 0 || !/vrai-ou-utile/.test(await p.evaluate((k) => { const t = window.livre.pages[k].texte; return typeof t === 'string' ? t : ''; }, pageSimple))) e.push('page rasoir d\'Ockham absente ou sans lien vers Vrai ou utile ?');
   if (dossier) await p.locator('.pl-analyse').screenshot({ path: `${dossier}/plan-analyse-${W}x${H}.png` });
   // 4. on lance tout : tableau et conclusion
   await toucher('.pl-lancer');
