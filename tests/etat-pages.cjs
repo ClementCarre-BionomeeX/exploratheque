@@ -91,6 +91,11 @@ async function ouvrir(p, adresse, page, graine) {
   await pret(p);
 }
 
+// Différences connues dues au hasard (pas des fuites) : la remise à zéro de l'atelier des machines tire une
+// machine au hasard, et seules certaines ont une aide « 📖 » ; les chargements neufs du test peuvent ne pas en tirer.
+const HASARD_CONNU = [/\bmt-aides?\b/];
+const hasardConnu = (d) => HASARD_CONNU.some((re) => re.test(String(d.apres)) || re.test(String(d.neuf)));
+
 function comparer(a, refs) {
   const cles = new Set([...Object.keys(a), ...refs.flatMap((r) => Object.keys(r))]);
   const diffs = [];
@@ -99,7 +104,7 @@ function comparer(a, refs) {
     if (vals.some((v) => v !== vals[0])) continue; // instable d'un chargement neuf à l'autre : ignoré
     if (a[c] !== vals[0]) diffs.push({ cle: c, apres: a[c], neuf: vals[0] });
   }
-  return diffs;
+  return diffs.filter((d) => !hasardConnu(d));
 }
 
 async function testerLivre(ctx, adresse, rapport) {
