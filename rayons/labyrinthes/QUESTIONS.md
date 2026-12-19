@@ -138,3 +138,4 @@ E3. **Le mode (🔨 / 🐭) n'est pas remis** sur les pages « Fabriquer » : se
 E4. **Automate, réparation 3 → 4** : le choix « tresse » ou « couper les boucles » de l'étape 3 reste pour l'étape 4 (le texte le dit : « L'étape 4 utilisera ton dernier choix ») → `etatGarde` sur la page « 4) Le chemin ». *Choix appliqué.*
 
 - E1 tranché (19/12, en attendant Clément) : la course de l'enfant garde son plateau et son verdict quand on tourne la page ; seuls les exemples des « Montre-moi » sont remis à zéro (etatGarde sur les pages 14, 15, 22).
+- E1 confirmé par Clément (19/12, 15 h 40) : « Oui on garde ».
