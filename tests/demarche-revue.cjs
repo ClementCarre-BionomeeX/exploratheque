@@ -13,9 +13,8 @@ const montre = (note = '« Montre-moi » qui montre, sans question') => garde('c
 module.exports = {
   suite: `### Où on en est
 
-- **Atomes** et **Faire de la science** : relus à la main page par page, conversions faites et testées (voir les statuts).
-- **Autres rayons** : classe automatique « (auto) » seulement, à relire puis convertir rayon par rayon, dans l'ordre :
-  probabilités, cartes, vivant, villes, labyrinthes, robots, créer.
+- **Tous les rayons** ont été relus à la main page par page le 19/12, et les conversions sont faites et testées (voir les statuts).
+  Les quelques lignes « (auto) » restantes sont des pages ajoutées depuis (ex. le mode Plan d'expérience de l'atelier des machines).
 - Le composant : \`commun/hypothese.js\` (API en tête du fichier et dans ECRIRE-UN-LIVRE.md), testé par \`tests/hypothese.cjs\`.`,
   rayons: {
     atomes: { note: 'Relu à la main le 19/12. « C\'est quoi, un atome ? » repris après la fusion de frise-atome.' },
@@ -239,3 +238,6 @@ module.exports = {
     },
   },
 };
+
+// Les rayons relus ensuite ont chacun leur fichier (tests/demarche-revue-<rayon>.cjs)
+for (const r of ['cartes', 'probabilites', 'robots', 'villes', 'vivant', 'creer', 'labyrinthes']) Object.assign(module.exports.livres, require(`./demarche-revue-${r}.cjs`));
