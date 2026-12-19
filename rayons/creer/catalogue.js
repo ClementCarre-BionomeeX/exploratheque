@@ -38,6 +38,7 @@ export default {
     ] },
     { titre: '🎨 La bande dessinée', livres: [
       { id: 'bd-lire', titre: 'Comment marche une BD', couleur: '#d07a00' },
+      { id: 'raconter-images', titre: 'Raconter en images', couleur: '#c47200' },
       { id: 'atelier-bd', titre: 'L\'atelier de bande dessinée', couleur: '#b86a00', gros: true, icone: '🎨' },
     ] },
     { titre: '©️ Ce que je crée m\'appartient', livres: [
