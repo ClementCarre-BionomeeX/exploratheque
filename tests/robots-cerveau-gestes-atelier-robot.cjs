@@ -14,6 +14,23 @@ module.exports = async (p) => {
     const ok = await p.evaluate((c) => c in window.livre.reussites(), id);
     if (!ok) e.push(`mission ${id} : le programme exemple ne réussit pas (${await p.textContent('.at-verdict')})`);
   }
+  // hypothèse d'abord : ▶ Lancer demande d'abord une prédiction ; le robot ne roule qu'après le verrou,
+  // puis la prédiction est comparée à ce qu'a fait le programme
+  await p.evaluate(() => { localStorage.clear(); window.livre.allerA(0); });
+  await p.waitForTimeout(300);
+  await p.click('.texte button[data-action=exemple]');
+  await p.click('.ab-commandes .ab-lecture');
+  await p.waitForTimeout(200);
+  if (!(await p.$('.at-prediction .hyp-carte'))) e.push('prédiction : ▶ Lancer ne demande pas de prédiction');
+  if (await p.evaluate(() => !!window.livre.app.ex)) e.push('prédiction : le robot part avant la prédiction');
+  await p.click('.at-prediction .hyp-carte[data-v=avant]');
+  await p.waitForTimeout(200);
+  if (!(await p.evaluate(() => !!window.livre.app.ex))) e.push('prédiction : le robot ne part pas après le verrou');
+  if (await p.$('.at-prediction .hyp-carte:not([disabled]):not(.choisie)')) e.push('prédiction : on peut changer sa prédiction');
+  await p.evaluate(() => window.livre.app.toutDeSuite());
+  await p.waitForSelector('.at-prediction .hyp-comparaison', { timeout: 5000 });
+  const cmp = await p.textContent('.at-prediction .hyp-comparaison');
+  if (!/dans le cercle/.test(cmp) || !/relis ton programme/.test(cmp)) e.push(`prédiction : la comparaison n'explique pas l'écart (${cmp})`);
   // un programme vide ne réussit pas (le travail ouvert est gardé en mémoire par 💾 Mes projets : on vide aussi l'espace)
   await p.evaluate(() => { localStorage.clear(); window.livre.allerA(0); window.livre.app.charger({ blocks: { languageVersion: 0, blocks: [{ type: 'r_quand_lancer', x: 20, y: 20 }] } }); });
   await p.waitForTimeout(300);

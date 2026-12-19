@@ -5,9 +5,11 @@
 // (Blockly, réserve toujours ouverte, toucher pour poser), pas à pas, avec six défis jugés ; puis « le même si dans
 // chaque atelier » (les blocs des ateliers côte à côte) et les liens vers chaque atelier.
 import { el } from '../../../commun/outils.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { chargerBlockly, creerEspace, lireEspace, chargerEspace, allumer } from '../cerveau/espace.js';
 import { BLOCS, CONDITIONS, AVEC_CONDITION, DEPART, COULEURS as C, reserve } from '../blocs/blocs.js';
 import { etat, executer, compter, departs } from '../blocs/bac.js';
+import { couloir } from '../blocs/defis.js';
 import { DEFIS, defi, verdict, VIDE, prog, b } from '../blocs/defis.js';
 import { NOTIONS, ATELIERS, notion, pileHTML } from '../blocs/comparer.js';
 import { vueGrille } from '../blocs/vue.js';
@@ -144,7 +146,28 @@ async function monter(zone, livre) {
     A.minuteur = setInterval(() => { if (A.unPas()) A.pause(); }, DUREE_PAS / A.vitesse);
     majBoutons();
   };
-  A.pause = () => { clearInterval(A.minuteur); A.minuteur = null; majBoutons(); };
+  A.pause = () => { clearInterval(A.minuteur); A.minuteur = null; clearInterval(A.minuteurDemo); A.minuteurDemo = null; majBoutons(); };
+  /**
+   * « Hypothèse d'abord » : joue un programme du LIVRE (un piège, une boucle sans fin…) sur la grille, sans toucher aux
+   * blocs de l'enfant ; les premiers pas un par un, la suite d'un coup. → Promise de l'état final.
+   */
+  A.jouerSans = (programme, grille = A.grille) => new Promise((fini) => {
+    A.pause(); A.it = null; allumer(A.ws, null);
+    const e = etat(grille), it = executer(programme, e);
+    A.e = e; A.effacerVerdict();
+    let k = 0;
+    A.minuteurDemo = setInterval(() => {
+      let r;
+      for (let n = k++ < 16 ? 1 : 1000; n > 0; n--) { r = it.next(); if (r.done || e.erreur) break; }
+      A.dessiner();
+      if (!(r.done || e.erreur)) return;
+      clearInterval(A.minuteurDemo); A.minuteurDemo = null;
+      const v = A.defi.juger(e);
+      verdictEl.innerHTML = `👀 <b>Le programme du livre :</b> ${v.texte}`;
+      verdictEl.className = `at-verdict ${v.ok ? 'bon' : 'rate'}`;
+      fini(e);
+    }, DUREE_PAS / 3);
+  });
   A.recommencer = () => { A.pause(); A.it = null; A.e = null; allumer(A.ws, null); A.effacerVerdict(); A.dessiner(); };
   /** Tout d'un coup (pour les tests et « Montre-moi ») */
   A.toutDeSuite = () => { A.pause(); if (!A.it || A.e.fini) { A.it = null; if (!A.preparer()) return; } while (!A.unPas()) { /* jusqu'au bout */ } };
@@ -170,12 +193,34 @@ const lien = (k) => `<a href="livre.html?l=${ATELIERS[k].lien}">${ATELIERS[k].no
 const BRAVO = (t) => `<div data-quand="reussi" class="cache"><p>🎉 ${t}</p></div>`;
 
 /** Une page de défi : le texte, le « Montre-moi » de la solution, et d'autres exemples */
-const pageDefi = (id, chapitre, titreP, texte, exemples = {}) => ({
+const pageDefi = (id, chapitre, titreP, texte, exemples = {}, hyp = null) => ({
   chapitre, titre: titreP, texte,
-  entree: (A) => A.choisir(id),
-  actions: { solution: (A) => A.exemple(), ...Object.fromEntries(Object.entries(exemples).map(([k, f]) => [k, (A) => A.exemple(f())])) },
+  entree: (A, livre) => {
+    A.choisir(id);
+    A.hyp = null;
+    if (!hyp) return;
+    const o = hyp(A);
+    A.hyp = placerHypothese(livre, { ...o, reveler: o.reveler && ((v, x) => (x.restaure ? undefined : o.reveler(v, x))) });
+    A.hyp.el.hypothese = A.hyp;
+  },
+  sortie: (A) => { A.hyp = null; },
+  // les « Montre-moi » donneraient la réponse : ils attendent le verrou de l'hypothèse
+  actions: Object.fromEntries(Object.entries({ solution: () => null, ...exemples }).map(([k, f]) => [k, (A, livre) => {
+    if (A.hyp && A.hyp.etat === 'question') { livre.dire('🔬 D\'abord ton hypothèse (dans la page) : verrouille-la, puis je te montre.', 'attention'); return; }
+    A.exemple(f() || undefined);
+  }])),
 });
 const MONTRE = '<button class="montre" data-action="solution">Montre-moi</button>';
+const HYP = (id) => `<div data-hypothese="${id}"></div>`;
+const PIEGE = () => prog(b('b_repeter', { N: '7' }, { FAIRE: [b('b_avancer'), b('b_ramasser')] }));
+const SANS_FIN = () => prog(b('b_tant_que', { SUJET: 'ici', COND: 'pas-etoile' }, { FAIRE: [b('b_tourner', { SENS: 'droite' })] }), b('b_ramasser'));
+const SANS_SINON = () => prog(b('b_tant_que', { SUJET: 'ici', COND: 'pas-etoile' }, { FAIRE: [b('b_si', { SUJET: 'devant', COND: 'passage' }, { ALORS: [b('b_avancer')] })] }), b('b_ramasser'));
+const COMPTE = () => prog(b('b_repeter', { N: '3' }, { FAIRE: [b('b_avancer'), b('b_ajouter', { N: '1' })] }), b('b_ajouter', { N: '1' }));
+/** Ce qui arrive au robot à la fin d'un programme joué : 'tout' (sans erreur) ou le type d'erreur */
+const fin = (e) => (e.erreur ? e.erreur.type : 'tout');
+const CHOIX_FIN = { tout: '⭐ Il ramasse tout, sans erreur', vide: '🫙 Il ramasse du vide et s\'arrête', cogne: '💥 Il se cogne dans un mur', rond: '🔄 Il tourne en rond pour toujours' };
+const choixFin = (...l) => l.map((v) => ({ v, t: CHOIX_FIN[v] }));
+const nSolution = (id) => compter(defi(id).solution());
 
 export default {
   titre: 'Programmer avec des blocs',
@@ -191,57 +236,124 @@ export default {
 <li><b>▶ Lancer</b> fait tout le programme. <b>⏭ Un pas</b> fait un seul bloc : il s'allume en jaune.</li>
 <li>Pour enlever un bloc, glisse-le vers la poubelle 🗑 ou vers la réserve.</li></ul>
 <div class="encadre attention">« Tourner à droite », c'est la droite <b>du robot</b> (du côté de sa flèche), pas forcément la tienne !</div>
+${HYP('blocs-sequence')}
 <div class="encadre defi">Amène le robot sur l'étoile et ramasse-la.</div>
 ${MONTRE}
 ${BRAVO('Bravo ! Ton programme a 10 blocs, faits un par un, de haut en bas.')}
-<div class="encadre-rob">Une suite d'ordres bien précise pour résoudre un problème, c'est un ${mot('algorithme', 'une suite d\'ordres précis, sans rien de flou, qui résout un problème')}${S('algorithme')}. Le mot vient du nom d'al-Khwârizmî${S('motAlgorithme')}, un savant né dans les années ${FAITS.khwarizmi.v[0]} et mort vers ${FAITS.khwarizmi.v[1]} à Bagdad${S('khwarizmi')}. Une recette de cuisine ressemble à un algorithme… sauf qu'elle dit souvent des choses floues, comme « une pincée de sel »${S('recette')}.</div>`),
+<div class="encadre-rob">Une suite d'ordres bien précise pour résoudre un problème, c'est un ${mot('algorithme', 'une suite d\'ordres précis, sans rien de flou, qui résout un problème')}${S('algorithme')}. Le mot vient du nom d'al-Khwârizmî${S('motAlgorithme')}, un savant né dans les années ${FAITS.khwarizmi.v[0]} et mort vers ${FAITS.khwarizmi.v[1]} à Bagdad${S('khwarizmi')}. Une recette de cuisine ressemble à un algorithme… sauf qu'elle dit souvent des choses floues, comme « une pincée de sel »${S('recette')}.</div>`, {},
+    () => ({
+      id: 'blocs-sequence', question: 'Regarde la grille : combien de blocs (sans compter 🏁) faudra-t-il pour aller ramasser l\'étoile ?',
+      rappel: 'Un ordre = un bloc : avancer d\'une case, tourner, ramasser.',
+      nombre: { min: 1, max: 30, pas: 1, depart: 5, unite: 'blocs' }, tolerance: 1,
+      pourquoi: [
+        { v: 'tout', t: 'Je compte les cases du chemin, plus les virages, plus « ramasser »', juste: true },
+        { v: 'cases', t: 'Une case = un bloc', retour: 'Les cases comptent… mais il faut aussi un bloc pour chaque virage, et un pour ramasser.' },
+      ],
+      reponse: nSolution('sequence'),
+      expliquer: () => 'Avancer 3 fois, tourner, avancer 2 fois, tourner, avancer 2 fois, ramasser. À toi de l\'écrire !',
+    })),
 
     pageDefi('repeter', 'Comprendre', 'Répéter', `
 <p>Le robot doit faire le tour d'un carré. Regarde bien : c'est <b>4 fois la même chose</b> — avancer 3 cases, ramasser l'étoile du coin, tourner à droite.</p>
 <p>Au lieu d'écrire 4 fois les mêmes blocs, on les met <b>dans</b> un bloc en forme de C :</p>
 ${blocsTexte([{ c: C.controle, t: 'répéter [4] fois', dans: [{ c: C.bouger, t: '🤖 avancer d\'une case' }] }])}
 <p>Tout ce qui est dans le C est refait 4 fois (change le nombre avec le menu ▾). On peut même mettre un « répéter » <b>dans</b> un autre « répéter ».</p>
+${HYP('blocs-sans-repeter')}
 <div class="encadre defi">Ramasse les 4 étoiles des coins avec <b>7 blocs au plus</b> (🏁 ne compte pas). La case 🧱 compte tes blocs.</div>
 ${MONTRE}
-${BRAVO('Bravo ! Sans « répéter », il aurait fallu 20 blocs. Avec « répéter », le programme est plus court… et plus facile à lire.')}`),
+${BRAVO('Bravo ! Sans « répéter », il aurait fallu 20 blocs. Avec « répéter », le programme est plus court… et plus facile à lire.')}`, {},
+    () => ({
+      id: 'blocs-sans-repeter', question: 'Sans « répéter », avec seulement des blocs avancer, tourner et ramasser, combien de blocs faudrait-il pour les 4 étoiles ?',
+      rappel: 'Pour un côté du carré : avancer 3 fois, ramasser l\'étoile du coin, tourner à droite.',
+      nombre: { min: 4, max: 40, pas: 1, depart: 8, unite: 'blocs' }, tolerance: 1,
+      pourquoi: [
+        { v: 'fois', t: '5 blocs par côté, et 4 côtés', juste: true },
+        { v: 'cases', t: '4 côtés de 3 cases : 12', retour: '12 pour avancer… plus 4 « ramasser » et 4 « tourner ».' },
+      ],
+      reponse: 20, // 4 côtés × (3 avancer + ramasser + tourner) : le texte du bravo le dit aussi
+      expliquer: () => '4 côtés × (3 avancer + 1 ramasser + 1 tourner) = 20 blocs. Avec « répéter », on écrit le côté UNE fois.',
+    })),
 
     pageDefi('si', 'Comprendre', 'Si : faire seulement quand c\'est vrai', `
 <p>Cette fois, les étoiles sont semées <b>au hasard</b> : elles ne sont jamais au même endroit (touche <b>🎲 Une autre grille</b> pour voir). Le robot doit donc <b>regarder</b> avant de ramasser.</p>
 ${blocsTexte([{ c: C.controle, t: 'si [ici] [il y a une étoile ⭐]', dans: [{ c: C.etoile, t: '⭐ ramasser l\'étoile' }] }])}
 <p>Le bloc « si » pose une ${mot('question', 'une condition : une phrase qui est soit vraie, soit fausse')} au robot. Si c'est <b>vrai</b>, il fait ce qu'il y a dans le C. Si c'est <b>faux</b>, il saute le C et passe à la suite.</p>
 <p>Les deux menus ▾ : <b>de quoi on parle</b> (ici, devant, à droite…) puis <b>ce qu'on en dit</b> (il y a un mur, il y a une étoile…).</p>
+${HYP('blocs-piege')}
 <div class="encadre defi">Ramasse toutes les étoiles, sans jamais ramasser du vide. J'essaierai aussi ton programme sur 40 autres couloirs !</div>
 ${MONTRE} <button class="montre" data-action="piege">Montre-moi le piège</button>
 ${BRAVO('Bravo ! Ton programme ne connaît pas la grille à l\'avance : il la regarde. C\'est ça, un programme qui « sent ».')}
 <div data-quand="rate" class="cache"><p>🔧 Regarde le bloc allumé quand le robot s'arrête : c'est là que ça coince.</p></div>`,
-    { piege: () => prog(b('b_repeter', { N: '7' }, { FAIRE: [b('b_avancer'), b('b_ramasser')] })) }),
+    { piege: PIEGE },
+    (A) => ({
+      id: 'blocs-piege', question: `Un programme sans « si » : ${pileHTML([{ c: C.controle, t: 'répéter [7] fois', dans: [{ c: C.bouger, t: '🤖 avancer d\'une case' }, { c: C.etoile, t: '⭐ ramasser l\'étoile' }] }])} Que fait le robot dans ce couloir ?`,
+      choix: choixFin('tout', 'vide', 'cogne'),
+      pourquoi: [
+        { v: 'regarde', t: 'Il ramasse sans regarder s\'il y a une étoile', juste: true },
+        { v: 'sept', t: '7 cases, 7 ramassages : c\'est juste', retour: '7 ramassages pour 7 cases, oui… mais il ne regarde pas : sur une case vide, il ramasse du vide.' },
+      ],
+      motResultat: 'Ce que fait le robot',
+      reveler: () => A.jouerSans(PIEGE()).then(fin),
+    })),
 
     pageDefi('tantQue', 'Comprendre', 'Tant que : quand on ne sait pas combien de fois', `
 <p>L'étoile est au bout du couloir… mais le couloir change de longueur à chaque fois. « Répéter 5 fois » ne marche pas : on ne sait pas <b>combien</b> de fois avancer.</p>
 ${blocsTexte([{ c: C.controle, t: 'tant que [devant] [il y a un passage]', dans: [{ c: C.bouger, t: '🤖 avancer d\'une case' }] }])}
 <p>« Tant que » regarde la condition. Si elle est vraie, il fait l'intérieur, puis il <b>regarde encore</b>… Dès qu'elle est fausse, il passe à la suite.</p>
 <div class="encadre attention">Attention à la ${mot('boucle sans fin', 'une boucle dont la condition ne devient jamais fausse : le programme ne s\'arrête jamais')} : si rien dans le C ne peut rendre la condition fausse, le robot tourne en rond pour toujours. Ici, je l'arrête au bout de 400 pas.</div>
+${HYP('blocs-sans-fin')}
 <div class="encadre defi">Ramasse l'étoile, quelle que soit la longueur du couloir.</div>
 ${MONTRE} <button class="montre" data-action="sansFin">Montre-moi une boucle sans fin</button>
 ${BRAVO('Bravo ! Le même programme marche pour un couloir de 2 cases comme pour un couloir de 9.')}`,
-    { sansFin: () => prog(b('b_tant_que', { SUJET: 'ici', COND: 'pas-etoile' }, { FAIRE: [b('b_tourner', { SENS: 'droite' })] }), b('b_ramasser')) }),
+    { sansFin: SANS_FIN },
+    (A) => ({
+      id: 'blocs-sans-fin', question: `Et ce programme-ci ? ${pileHTML([{ c: C.controle, t: 'tant que [ici] [il n\'y a pas d\'étoile]', dans: [{ c: C.bouger, t: 'tourner [à droite ↻]' }] }, { c: C.etoile, t: '⭐ ramasser l\'étoile' }])} Que fait le robot ?`,
+      choix: choixFin('tout', 'vide', 'rond'),
+      pourquoi: [
+        { v: 'jamais', t: 'Tourner ne le fait pas changer de case : la condition reste vraie', juste: true },
+        { v: 'finit', t: 'Un « tant que » finit toujours par s\'arrêter', retour: 'Seulement si quelque chose dans le C peut rendre la condition fausse. Ici, tourner ne change pas la case : la condition reste vraie pour toujours.' },
+      ],
+      motResultat: 'Ce que fait le robot',
+      reveler: () => A.jouerSans(SANS_FIN()).then(fin),
+    })),
 
     pageDefi('siSinon', 'Comprendre', 'Si… sinon : choisir entre deux chemins', `
 <p>Le couloir tourne, et jamais au même endroit. À chaque pas, le robot a <b>deux</b> choses possibles : avancer s'il peut, <b>sinon</b> tourner.</p>
 ${blocsTexte([{ c: C.controle, t: 'si [devant] [il y a un passage]', dans: [{ c: C.bouger, t: '🤖 avancer d\'une case' }], sinon: [{ c: C.bouger, t: 'tourner [à droite ↻]' }] }])}
 <p>« Si… sinon » fait <b>toujours un des deux</b> morceaux, <b>jamais les deux</b>. Et pour le refaire jusqu'à l'étoile, on le met dans un « tant que ».</p>
+${HYP('blocs-sans-sinon')}
 <div class="encadre defi">Amène le robot jusqu'à l'étoile, quel que soit le couloir (il ne tourne qu'à droite).</div>
 ${MONTRE}
-${BRAVO('Bravo ! Un « si… sinon » dans un « tant que » : c\'est déjà la façon dont la souris des labyrinthes cherche son fromage.')}`),
+${BRAVO('Bravo ! Un « si… sinon » dans un « tant que » : c\'est déjà la façon dont la souris des labyrinthes cherche son fromage.')}`, {},
+    (A) => ({
+      id: 'blocs-sans-sinon', question: `Si on oublie le « sinon » : ${pileHTML([{ c: C.controle, t: 'tant que [ici] [il n\'y a pas d\'étoile]', dans: [{ c: C.controle, t: 'si [devant] [il y a un passage]', dans: [{ c: C.bouger, t: '🤖 avancer d\'une case' }] }] }, { c: C.etoile, t: '⭐ ramasser l\'étoile' }])} Que fait le robot ?`,
+      choix: choixFin('tout', 'cogne', 'rond'),
+      pourquoi: [
+        { v: 'rien', t: 'Devant le mur, le « si » ne fait rien, et rien ne change', juste: true },
+        { v: 'devine', t: 'Il voit bien qu\'il doit tourner', retour: 'Un programme ne devine jamais : sans « sinon », devant un mur, il ne fait rien… encore et encore.' },
+      ],
+      motResultat: 'Ce que fait le robot',
+      reveler: () => A.jouerSans(SANS_SINON()).then(fin),
+    })),
 
     pageDefi('boite', 'Comprendre', 'La boîte qui garde un nombre', `
 <p>Le robot doit dire <b>combien de cases</b> il a avancé. Mais il ne se souvient de rien… sauf si on lui donne une <b>boîte</b> 📦 qui garde un nombre.</p>
 ${blocsTexte([{ c: C.boite, t: 'ajouter [+1] à la boîte 📦' }])}
 <p>Au début, la boîte vaut <b>0</b>. Chaque « ajouter +1 » lui ajoute 1. Tu vois sa valeur à côté de la grille. Les informaticiens appellent une boîte comme ça une ${mot('variable', 'une boîte avec un nom, qui garde un nombre ; le programme peut le changer et le regarder')} : son nombre <b>varie</b> pendant le programme.</p>
 <p>On peut aussi poser une question sur la boîte : « si [la boîte 📦] [vaut 0] ».</p>
+${HYP('blocs-boite')}
 <div class="encadre defi">Va jusqu'au mur et, à la fin, la boîte doit dire exactement combien de cases le robot a avancé.</div>
 ${MONTRE}
-${BRAVO('Bravo ! Ta boîte a compté les pas. Dans la souris des labyrinthes, la même boîte s\'appelle « le compteur de virages ».')}`),
+${BRAVO('Bravo ! Ta boîte a compté les pas. Dans la souris des labyrinthes, la même boîte s\'appelle « le compteur de virages ».')}`, {},
+    (A) => ({
+      id: 'blocs-boite', question: `Au début, la boîte vaut 0. ${pileHTML([{ c: C.controle, t: 'répéter [3] fois', dans: [{ c: C.bouger, t: '🤖 avancer d\'une case' }, { c: C.boite, t: 'ajouter [+1] à la boîte 📦' }] }, { c: C.boite, t: 'ajouter [+1] à la boîte 📦' }])} Que vaut la boîte à la fin ?`,
+      nombre: { min: 0, max: 12, pas: 1, depart: 0, unite: '' }, tolerance: 0,
+      pourquoi: [
+        { v: 'compte', t: '3 fois +1 dans le répéter, puis encore +1', juste: true },
+        { v: 'trois', t: 'Il avance 3 fois, donc 3', retour: 'Il avance 3 fois… mais le dernier « +1 » est hors du répéter : il compte une fois de plus.' },
+      ],
+      reveler: () => A.jouerSans(COMPTE(), couloir(5, { etoile: false })).then((e) => e.boite),
+    })),
 
     {
       chapitre: 'Les ateliers', titre: 'Le même si dans chaque atelier',

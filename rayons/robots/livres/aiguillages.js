@@ -4,6 +4,8 @@
 import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, niveauDansLivre } from '../logique/outils.js';
 import { creerPlan } from '../logique/plan.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant } from '../logique/prediction.js';
 
 /** Un petit tableau : les nombres de 0 à 15 en binaire */
 function tableBinaire(max = 15) {
@@ -39,7 +41,8 @@ export default {
       texte: `<p>Avec un seul fil, on ne dit que 0 ou 1. Avec <b>plusieurs fils</b>, on peut écrire de vrais nombres !</p>
 <p>Chaque fil a une <b>valeur</b> : le premier vaut 1, le suivant 2, puis 4, puis 8 (chaque fois le double). Pour lire le nombre, on <b>additionne</b> les valeurs des fils allumés.</p>
 <p>Exemple : les fils 8 et 2 allumés, les autres éteints → 8 + 2 = <b>10</b>. On l'écrit 1010.</p>
-<p>Avec 4 fils, on va de 0 (tout éteint) à 8 + 4 + 2 + 1 = <b>15</b> (tout allumé). Avec 8 fils (un ${MOTS.octet}), on va jusqu'à <b>255</b>.</p>
+<div data-hypothese="max-4-fils"></div>
+<div data-quand="hypothese-max-4-fils" class="cache"><p>Avec 4 fils, on va de 0 (tout éteint) à 8 + 4 + 2 + 1 = <b>15</b> (tout allumé). Avec 8 fils (un ${MOTS.octet}), on va jusqu'à <b>255</b>.</p></div>
 <p>C'est comme nos chiffres, mais avec seulement deux chiffres au lieu de dix : on dit « en binaire ».</p>
 <p>Dans l'appli : touche les petits carrés de l'interrupteur à 4 fils pour écrire des nombres. Essaie d'écrire 10, puis 15.</p>
 <p data-quand="dix" class="cache">✅ 10 = 8 + 2 : les fils 8 et 2 sont allumés.</p>`,
@@ -50,7 +53,17 @@ export default {
           lectureSeule: true, hauteur: 'min(30vh, 260px)',
           quand: (ev, d) => { if (ev === 'bascule' && d.v === 10) livre.signaler('dix'); },
         });
-        app.corps.append(el('details', { class: 'aide-lire', html: `<summary>📋 Les nombres de 0 à 15 en binaire</summary>${tableBinaire()}` }));
+        const aide = el('details', { class: 'aide-lire', html: `<summary>📋 Les nombres de 0 à 15 en binaire</summary>${tableBinaire()}` });
+        app.corps.append(aide);
+        const debloquer = bloquerAvant(app.plan.boite, aide);
+        placerHypothese(livre, {
+          id: 'max-4-fils', question: 'Avec 4 fils (qui valent 1, 2, 4 et 8), quel est le <b>plus grand</b> nombre qu\'on peut écrire ?',
+          rappel: ['On lit le nombre en additionnant les valeurs des fils allumés.', 'Chaque fil est soit éteint (0), soit allumé (1).'],
+          nombre: { min: 0, max: 32, pas: 1, depart: 8 }, tolerance: 0,
+          pourquoi: [{ v: 'tout', t: 'Tout allumé : on additionne toutes les valeurs', juste: true }, { v: 'gros', t: 'Le plus gros fil, 8', retour: 'Le fil 8 tout seul fait 8… mais on peut allumer les autres en même temps : 8 + 4 + 2 + 1.' }, { v: 'seize', t: '16, car 4 fils font 16 nombres', retour: 'Bien vu : il y a 16 nombres… mais on commence à 0. De 0 à 15, ça fait 16 nombres.' }],
+          reponse: 15,
+          reveler: () => { debloquer(); app.plan.basculer('n', 15); },
+        });
       },
     },
     {

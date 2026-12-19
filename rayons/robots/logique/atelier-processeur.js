@@ -16,7 +16,8 @@ import { el } from '../../../commun/outils.js';
 import { chargerBlockly, creerEspace, lireEspace, chargerEspace } from '../cerveau/espace.js';
 import { RESERVE, RESERVE_SOURIS, definirBlocs } from './blocs-processeur.js';
 import { lignesDe, assembler, versBlocs, L, DEPART, DONNEE, ETIQUETTE } from './assembleur.js';
-import { DEFIS, jugerProgramme, DEFIS_SOURIS, jugerSouris } from './emulateur.js';
+import { DEFIS, jugerProgramme, DEFIS_SOURIS, jugerSouris, compterProgramme, compterSouris } from './emulateur.js';
+import { predictionJuge } from './prediction.js';
 import { FIXES, parfait5, tirage } from './labyrinthe5.js';
 import { binaire } from './instructions.js';
 import { creerVueCPU } from './vue-cpu.js';
@@ -48,12 +49,14 @@ export async function creerAtelierProcesseur(zone, livre, { souris = false } = {
   const table = el('table', { class: 'table-verite table-memoire-cpu ap-ram' });
   const erreurs = el('div', { class: 'ap-erreurs', 'aria-live': 'polite' });
   const lien = el('div', { class: 'ap-lien', 'aria-live': 'polite' });
-  const bVerifier = el('button', { class: 'principal', 'data-juger': '1', onclick: () => A.juger() }, '✅ Vérifier mon programme');
+  // « Hypothèse d'abord » (19/12) : ✅ Vérifier ouvre la prédiction ; le juge passe quand elle est verrouillée
+  const bVerifier = el('button', { class: 'principal', 'data-juger': '1', onclick: () => A.prediction.ouvrir() }, '✅ Vérifier mon programme');
   const bIndice = el('button', { class: 'petit', 'data-indice': '1', onclick: () => A.indice() }, '💡 Un indice');
   const bEffacer = el('button', { class: 'petit', 'data-effacer': '1', onclick: () => A.effacer() }, '🧽 Tout effacer');
   const verdict = el('div', { class: 'ap-verdict', 'aria-live': 'polite' });
   const indices = el('ol', { class: 'ap-indices' });
   const barreDefi = el('div', { class: 'rangee ap-barre' }, bVerifier, bIndice, bEffacer);
+  const zonePrediction = el('div');
   const quelProc = el('div', { class: 'ap-proc' });
   const zoneSorties = el('div');
   const zoneVue = el('div', { class: 'ap-vue' });
@@ -65,7 +68,7 @@ export async function creerAtelierProcesseur(zone, livre, { souris = false } = {
   A.el = el('div', { class: `atelier-proc${souris ? ' atelier-souris-cpu' : ''}` },
     titre,
     el('div', { class: 'ap-haut' }, el('div', { class: 'ap-gauche' }, zoneBlocs, lien), el('div', { class: 'ap-memoire' }, compteur, table, erreurs), colLab),
-    barreDefi, verdict, indices,
+    barreDefi, zonePrediction, verdict, indices,
     el('h4', { class: 'ap-sous-titre' }, '▶ Faire tourner le programme'), quelProc, zoneSorties, zoneVue);
   zone.append(A.el);
 
@@ -192,6 +195,7 @@ export async function creerAtelierProcesseur(zone, livre, { souris = false } = {
       bAutre.classList.toggle('cache', !!d);
     }
     barreDefi.classList.toggle('cache', !d);
+    A.prediction.oublier();
     verdict.replaceChildren(); indices.replaceChildren();
     bIndice.textContent = '💡 Un indice';
     const garde = livre.lire(`prog-${mode}`, null);
@@ -219,6 +223,29 @@ export async function creerAtelierProcesseur(zone, livre, { souris = false } = {
     if (res.ok) { livre.reussir(`defi-${A.mode}`); livre.signaler('reussi', { defi: A.mode, titre: d.titre }); }
     return res;
   };
+  /** La prédiction avant le juge : dans combien de ses essais (nombres de départ, ou labyrinthes) le programme réussit */
+  A.prediction = predictionJuge({
+    livre, id: () => `juge-prog-${souris ? 'souris-' : ''}${A.mode}`, zone: zonePrediction, quoi: 'programme',
+    mesure: () => {
+      const d = DEFS[A.mode];
+      const pret = () => { const r = A.traduire(); return !r.ok ? 'Ton programme a une erreur (en rouge, sous la mémoire) : corrige-la d\'abord.' : !r.instructions ? 'Ton programme est vide : accroche des blocs sous 🏁 « mon programme ».' : true; };
+      if (souris) {
+        const n = d.plans().length;
+        return { total: n, unite: 'labyrinthes', pret, question: `Avant le juge : dans combien des <b>${n}</b> labyrinthes du juge ta souris va-t-elle arriver au fromage${d.compter ? ', afficher ses pas' : ''} et s'arrêter, sans jamais se cogner ?`,
+          rappel: ['Le menu au-dessus du labyrinthe montre tous les labyrinthes du juge : tu peux suivre ton programme dans chacun (⏯ Jouer).', 'Pense aux cas extrêmes : le fromage tout près, le virage tout de suite, ou pas de virage du tout.'] };
+      }
+      const n = d.essais.length;
+      return { total: n, unite: 'essais', pret, question: `Avant le juge : il fait tourner ton programme avec <b>${n}</b> jeux de nombres de départ. Avec combien va-t-il afficher ce qu'il faut, puis s'arrêter ?`,
+        rappel: [`Les nombres du juge : ${d.essais.map((e) => Object.entries(e).map(([k, v]) => `case ${k} = ${v}`).join(', ')).join(' ; ')}.`, 'Suis ton programme ligne par ligne avec ces nombres : que vaut ACC après chaque instruction ? qu\'est-ce qui s\'affiche ?'] };
+    },
+    juger: () => {
+      const res = A.juger();
+      const r = A.traduction;
+      if (!r || !r.ok || !r.instructions) return { justes: 0, ok: res.ok };
+      return { ...(souris ? compterSouris(A.mode, r.octets) : compterProgramme(A.mode, r.octets)), ok: res.ok };
+    },
+  });
+  A.parier = (v, raison) => A.prediction.parier(v, raison);
   A.detruire = () => A.vue.detruire();
   return A;
 }

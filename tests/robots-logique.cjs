@@ -81,7 +81,41 @@ async function construire(p, pieces, fils, doigt, vue = [-10, -50, 560, 470]) {
   }
 }
 const reussi = (p, id) => p.evaluate((x) => x in window.livre.reussites(), id);
-const verifier = async (p, doigt) => { const b = p.locator('.appli [data-verifier]').first(); if (doigt) await b.tap(); else await b.click(); await p.waitForTimeout(150); };
+/** Toucher (doigt) ou cliquer (souris) le premier élément d'un sélecteur */
+const toucherSel = async (p, sel, doigt) => { const x = p.locator(sel).first(); await x.scrollIntoViewIfNeeded(); if (doigt) await x.tap(); else await x.click(); await p.waitForTimeout(doigt ? 450 : 100); };
+/** « Hypothèse d'abord » (19/12) : ✅ Vérifier ouvre la prédiction (combien de lignes / d'instants / d'essais vont
+ *  passer) ; le juge ne parle qu'après le verrou ; la comparaison apparaît ; plus de verrou ensuite (une manche).
+ *  bouton : '[data-verifier]' (les niveaux) ou '[data-juger]' (les ateliers de programmes) */
+async function verifier(p, doigt, bouton = '[data-verifier]', valeur = null) {
+  const verdict = async () => p.evaluate(() => [...document.querySelectorAll('.appli .resultat-logique .bulle-logique, .appli .ap-verdict .bulle-logique, .appli .bulle-logique')].map((x) => x.textContent).join('|'));
+  const avant = await verdict();
+  await toucherSel(p, `.appli ${bouton}`, doigt);
+  if ((await verdict()) !== avant) throw new Error(`${bouton} : le juge a parlé avant la prédiction`);
+  if (!(await p.$('.appli .pred-juge:not(.cache) .hyp-verrou'))) throw new Error(`${bouton} : pas de prédiction à verrouiller`);
+  if (valeur !== null) { await p.fill('.appli .pred-juge .hyp-champ', String(valeur)); await p.press('.appli .pred-juge .hyp-champ', 'Enter'); }
+  // un processeur : « tout va passer » (oui / non, pas de compte)
+  if (await p.$('.appli .pred-juge .hyp-carte')) await toucherSel(p, '.appli .pred-juge .hyp-carte[data-v="tous"]', doigt);
+  await toucherSel(p, '.appli .pred-juge .hyp-verrou', doigt);
+  await p.waitForSelector('.appli .pred-juge .hyp-comparaison', { timeout: 60000 });
+  if (await p.$('.appli .pred-juge .hyp-verrou')) throw new Error(`${bouton} : la prédiction n'est pas verrouillée après le juge`);
+  return p.textContent('.appli .pred-juge .hyp-comparaison');
+}
+/** Répond à l'hypothèse `id` du texte (une carte, ou un nombre tapé), puis verrouille. Vérifie que la réponse écrite
+ *  était cachée et l'appli floue avant (flou: false si rien à flouter), puis que la comparaison apparaît. */
+async function repondre(p, id, v, doigt, { flou = true } = {}) {
+  const r = `.texte [data-hypothese-id="${id}"]`;
+  await p.waitForSelector(r, { timeout: 5000 });
+  const avant = await p.evaluate((id) => ({ flou: !!document.querySelector('.appli .robots-avant-hyp'), cachee: [...document.querySelectorAll(`.texte [data-quand="hypothese-${id}"]`)].every((x) => x.classList.contains('cache')) }), id);
+  if (flou && !avant.flou) throw new Error(`hypothèse ${id} : l'appli n'est pas floue avant le verrou`);
+  if (!avant.cachee) throw new Error(`hypothèse ${id} : la réponse écrite est visible avant le verrou`);
+  if (await p.$(`${r} .hyp-carte`)) await toucherSel(p, `${r} .hyp-carte[data-v="${v}"]`, doigt);
+  else { await p.fill(`${r} .hyp-champ`, String(v)); await p.press(`${r} .hyp-champ`, 'Enter'); }
+  await toucherSel(p, `${r} .hyp-verrou`, doigt);
+  await p.waitForSelector(`${r} .hyp-comparaison`, { timeout: 15000 });
+  if (await p.$(`${r} .hyp-verrou`)) throw new Error(`hypothèse ${id} : encore un verrou après le résultat`);
+  if (await p.$('.appli .robots-avant-hyp')) throw new Error(`hypothèse ${id} : l'appli reste floue après le verrou`);
+  return p.textContent(`${r} .hyp-comparaison`);
+}
 
 /** Les niveaux de l'arbre d'avant `premier` sont réussis, avec les boîtes des montages de référence (non scellées),
  *  comme si l'enfant les avait fabriquées ; puis on recharge la page */
@@ -140,12 +174,15 @@ async function gestes(p, id, doigt, dossier) {
   };
   if (id === 'porte-transistor') {
     await aller(2);
+    await repondre(p, 'non-led', 'eteinte', doigt);
     await clic('.appli [data-entree="A"]');
     if (!(await reussi(p, 't-non'))) e.push('porte NON : basculer A dans les deux sens ne remplit pas la table');
     await aller(5);
+    if (!/3 réglages/.test(await repondre(p, 'nonet-file', 3, doigt))) e.push('NON-ET : la comparaison ne dit pas 3 réglages');
     for (const x of ['A', 'B', 'A']) await clic(`.appli [data-entree="${x}"]`);
     if (!(await reussi(p, 't-et'))) e.push('NON-ET : 4 combinaisons essayées sans débloquer');
     await aller(6);
+    await repondre(p, 'nonou-cote', 1, doigt);
     for (const x of ['A', 'B', 'A']) await clic(`.appli [data-entree="${x}"]`);
     if (!(await reussi(p, 't-ou'))) e.push('NON-OU : 4 combinaisons essayées sans débloquer');
     const lib = await p.evaluate(() => JSON.parse(localStorage.getItem('exploratheque.logique.v1') || '{}'));
@@ -156,20 +193,31 @@ async function gestes(p, id, doigt, dossier) {
     await fil(p, 'a|S|s', 's|A|e', doigt);
     await toucherPiece('a');
     if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('s') === 1))) e.push('page 1 : fil tiré + A basculé, la lampe ne s\'allume pas');
+    // les portes ET et OU : l'hypothèse (combien de lignes allument la lampe) avant d'essayer
+    await aller(2);
+    if (!/1 ligne\b/.test(await repondre(p, 'et-lignes', 1, doigt))) e.push('porte ET : la comparaison ne dit pas « 1 ligne »');
+    await aller(3);
+    await repondre(p, 'ou-lignes', 2, doigt);
     await aller(4);
-    // la boîte mystère : on essaie les 4 combinaisons, puis on remplit la table en touchant les cases
+    // la boîte mystère : on essaie les 4 combinaisons, on remplit la table, 🔒 une seule vérification, puis le nom
+    // de la porte est une hypothèse (une seule carte : plus de « touche jusqu'au bon nom »)
+    const NOMS = { '0,0,0,1': 'et', '0,1,1,1': 'ou', '1,1,1,0': 'nonet', '1,0,0,0': 'nonou', '0,1,1,0': 'oux' };
     for (let tour = 0; tour < 5; tour++) {
       const lignes = await p.evaluate(() => { const pl = window.livre.app.plan; const r = []; for (const [a, c] of [[0, 0], [0, 1], [1, 0], [1, 1]]) { pl.basculer('a', a); pl.basculer('b', c); r.push(pl.sim.lampe('s')); } return r; });
       for (let k = 0; k < 4; k++) { await clic(`.appli [data-ligne="${k}"]`); if (lignes[k] === 0) await clic(`.appli [data-ligne="${k}"]`); }
       await clic('.appli [data-verifier-table]');
-      if (!(await p.$('.appli [data-nom-porte]'))) { e.push(`devine : table juste refusée (${lignes})`); break; }
-      for (const t of ['et', 'ou', 'nonet', 'nonou', 'oux']) {
-        await clic(`.appli [data-nom-porte="${t}"]`);
-        if (await p.$('.appli [data-suivante]')) break;
-      }
+      if (!(await p.evaluate(() => document.querySelector('.appli [data-verifier-table]').disabled))) e.push('devine : on peut vérifier la table une deuxième fois');
+      if (!/Ta table est juste/.test(await p.textContent('.appli .devine-logique'))) { e.push(`devine : table juste refusée (${lignes})`); break; }
+      // au premier tour, on parie volontairement faux : la comparaison explique sans « réessaie »
+      const bon = NOMS[lignes.join()];
+      const pari = tour === 0 ? ['et', 'ou', 'nonet', 'nonou', 'oux'].find((t) => t !== bon) : bon;
+      await clic(`.appli .nommer-porte .hyp-carte[data-v="${pari}"]`);
+      const cmp = await p.textContent('.appli .nommer-porte .hyp-comparaison').catch(() => '');
+      if (!cmp || (tour === 0 && !/Une surprise/.test(cmp))) e.push(`devine : pas de comparaison après le nom (${cmp})`);
+      if ((await p.$$('.appli .nommer-porte .hyp-carte:not([disabled])')).length > 1) e.push('devine : on peut encore toucher d\'autres noms après l\'hypothèse');
       await clic('.appli [data-suivante]');
     }
-    if (!(await reussi(p, 'devine'))) e.push('devine : 5 boîtes devinées sans médaille');
+    if (!(await reussi(p, 'devine'))) e.push('devine : 5 boîtes examinées sans médaille');
     await aller(5);
     await construire(p, [['n', 'non', 180, 200], ['g', 'et', 320, 80]], ['e-O>n.A', 'e-M>g.A', 'n>g.B', 'g>s-R'], doigt);
     await verifier(p, doigt);
@@ -212,9 +260,11 @@ async function gestes(p, id, doigt, dossier) {
       if (!(await reussi(p, nv))) e.push(`${nv} : montage construit au geste refusé (${(await p.textContent('.resultat-logique')).slice(0, 160)})`);
     }
     await aller(2);
-    await clic('.appli [data-piece="n"] [data-bit="3"]');
-    await clic('.appli [data-piece="n"] [data-bit="1"]');
-    if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('l') === 10))) e.push('bus : toucher les chiffres 8 et 2 n\'écrit pas 10');
+    if (!/15/.test(await repondre(p, 'max-4-fils', 15, doigt))) e.push('4 fils : la comparaison ne dit pas 15');
+    // le verrou a tout allumé (15) : on éteint 4 et 1 pour écrire 10
+    await clic('.appli [data-piece="n"] [data-bit="2"]');
+    await clic('.appli [data-piece="n"] [data-bit="0"]');
+    if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('l') === 10))) e.push('bus : éteindre les chiffres 4 et 1 de 15 n\'écrit pas 10');
   }
   if (id === 'horloge') {
     await aller(0);
@@ -225,6 +275,15 @@ async function gestes(p, id, doigt, dossier) {
     await aller(1);
     for (const k of [3, 3, 1]) await clic(`.appli [data-instant="${k}"]`);
     if (!(await reussi(p, 'lire-chrono'))) e.push('lire un chronogramme : les trois bonnes colonnes ne réussissent pas');
+    if (!/3 réponses justes sur 3/.test(await p.textContent('.appli .q-sci'))) e.push('lire un chronogramme : le bilan ne dit pas 3 justes sur 3');
+    // une seule réponse par question : une colonne fausse explique, puis passe à la question suivante
+    await aller(2); await aller(1);
+    await clic('.appli [data-instant="0"]');
+    if (!/Question 2 sur 3/.test(await p.textContent('.appli .q-sci')) || !/Un instant qui va/.test(await p.textContent('.appli'))) e.push('lire un chronogramme : une colonne fausse ne passe pas à la question suivante avec l\'explication');
+    await aller(2);
+    await repondre(p, 'h-et-a', 'clignote', doigt);
+    const hs = await p.evaluate(() => window.livre.app.chrono.instants.map((x) => x.S).join(''));
+    if (!/1/.test(hs) || !/0/.test(hs.slice(1))) e.push(`H ET A : après le verrou, S devrait clignoter dans le chronogramme (${hs})`);
     await aller(3);
     await construire(p, [['n', 'non', 220, 110]], ['h>n.A', 'n>s-G', 'h>s-D'], doigt);
     await verifier(p, doigt);
@@ -232,9 +291,11 @@ async function gestes(p, id, doigt, dossier) {
   }
   if (id === 'memoire') {
     await aller(0);
-    await fil(p, 'n|S|s', 'n|A|e', doigt);
+    // l'hypothèse d'abord ; le verrou montre la boucle (le fil se pose tout seul)
+    await repondre(p, 'non-boucle', 'oscille', doigt);
     if (!(await p.$('.appli .info-logique.alerte'))) e.push('NON rebouclée : pas d\'alerte « oscille »');
     await aller(1);
+    await repondre(p, 'rs-souvenir', 'eteint', doigt);
     for (const x of ['m', 'm']) await toucherPiece(x);
     if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('q') === 1))) e.push('RS toute prête : M puis relâcher, Q ne se souvient pas');
     const niveaux = [
@@ -288,14 +349,22 @@ async function gestes(p, id, doigt, dossier) {
   }
   if (id === 'binaire') {
     await aller(0);
+    if (!/1 lampe\b/.test(await repondre(p, 'sept-plus-un', 1, doigt))) e.push('binaire : 0111 + 1 ne dit pas « 1 lampe »');
+    await clic('.appli button:has-text("Remettre à 0")');
     for (let k = 0; k < 7; k++) await clic('.appli [data-plus]');
     if (!(await p.evaluate(() => window.livre.app.plan.sim.lampe('l') === 7))) e.push('binaire : 7 fois ➕ 1 n\'allume pas 0111');
     await aller(1);
     for (const n of [13, 100, 255]) {
       await clic('.appli button:has-text("Remettre à 0")');
-      for (let k = 7; k >= 0; k--) if ((n >> k) & 1) await clic(`.appli [data-piece="n"] [data-bit="${k}"]`);
+      // le premier nombre est écrit faux exprès (un fil oublié) : la vérification explique et passe au suivant
+      const v = n === 13 ? 12 : n;
+      for (let k = 7; k >= 0; k--) if ((v >> k) & 1) await clic(`.appli [data-piece="n"] [data-bit="${k}"]`);
+      if (await reussi(p, 'binaire-ecrire')) e.push('binaire : la réussite tombe avant 🔒 Je vérifie');
+      await clic('.appli [data-verifier-octet]');
+      if (n === 13 && !/Tu as écrit 00001100/.test(await p.textContent('.appli'))) e.push('binaire : un nombre faux n\'est pas comparé fil par fil');
     }
-    if (!(await reussi(p, 'binaire-ecrire'))) e.push('binaire : écrire 13, 100, 255 en touchant les carrés ne réussit pas');
+    if (!(await reussi(p, 'binaire-ecrire'))) e.push('binaire : écrire 13, 100, 255 puis vérifier ne finit pas le défi');
+    if (!(await p.evaluate(() => document.querySelector('.appli [data-verifier-octet]').disabled))) e.push('binaire : on peut encore vérifier après les 3 nombres');
     await aller(2);
     for (let k = 0; k < 3; k++) {
       const n = await p.evaluate(() => window.livre.app.lecture.n);
@@ -304,6 +373,7 @@ async function gestes(p, id, doigt, dossier) {
     }
     if (!(await reussi(p, 'binaire-lire'))) e.push('binaire : lire 3 nombres ne réussit pas');
     await aller(3);
+    await repondre(p, 'retenues-11-6', 3, doigt);
     await clic('.appli [data-bit-a="2"]');
     if (!(await p.evaluate(() => window.livre.app.addition.etat.A === 15))) e.push('addition posée : toucher le chiffre 4 de A (11) ne donne pas 15');
     for (let k = 0; k < 4; k++) await clic('.appli [data-colonne]');
@@ -321,6 +391,7 @@ async function gestes(p, id, doigt, dossier) {
     ]);
     // la retenue qui voyage : 7 + 1 au ralenti, plusieurs temps de porte avant le calme
     await aller(3);
+    if (!/4 temps de porte/.test(await repondre(p, 'temps-7-plus-1', 4, doigt))) e.push('retenue qui voyage : 7 + 1 ne prend pas 4 temps de porte');
     await clic('.texte [data-action="septPlusUn"]');
     await p.waitForTimeout(700);
     const pendant = await p.evaluate(() => window.livre.app.plan.enCours);
@@ -332,9 +403,12 @@ async function gestes(p, id, doigt, dossier) {
   }
   if (id === 'soustraction') {
     await aller(0);
+    await repondre(p, 'zero-moins-un', 255, doigt);
+    await clic('.appli button:has-text("Revenir à 3")');
     for (let k = 0; k < 6; k++) await clic('.appli [data-reculer]');
     if (!/253 … avec les négatifs, on le lit −3/.test(await p.textContent('.appli')) || !(await reussi(p, 'compteur-arriere'))) e.push('compteur : 3 − 6 ne montre pas 253, lu −3');
     await aller(1);
+    await repondre(p, 'moins-cinq', 251, doigt);
     await clic('.appli [data-bit="1"]');
     if (!/« Moins 7 » s'écrit 249/.test(await p.textContent('.appli'))) e.push('retourné plus 1 : B = 7 ne donne pas 249');
     await niveauxAvant(p, 'non8');
@@ -370,13 +444,16 @@ async function gestes(p, id, doigt, dossier) {
         ['reg.Q>u.A', 'e-N>u.B', 'e-OP>u.OP', 'u.S>m.A', 'e-N>m.B', 'e-P>m.C', 'm.S>reg.D', 'e-E>reg.C', 'reg.Q>s-ACC', 'reg.Q>z.A', 'z.Z>s-Z'], [-10, -60, 1100, 640]],
     ]);
     await aller(3);
+    await repondre(p, 'ual-deborde', 44, doigt);
     await clic('.texte [data-action="deborder"]');
     const u = await p.evaluate(() => ['S', 'Z', 'Rs'].map((x) => window.livre.app.plan.sim.lampe(`s-${x}`)));
     if (u.join() !== '44,0,1') e.push(`essai de l'UAL : 200 + 100 ne donne pas S = 44, Rs = 1 (${u})`);
     // l'UAL de l'essai est celle de l'enfant (fabriquée au geste), pas celle de l'usine
     if (await p.evaluate(() => window.livre.app.plan.schema.pieces.length && (JSON.parse(localStorage.getItem('exploratheque.logique.v1')).boites.UAL || { scellee: true }).scellee)) e.push('essai de l\'UAL : la boîte de l\'enfant est scellée');
     await aller(5);
-    await clic('.appli [data-piece="e-N"] [data-bit="2"]'); // N = 4
+    if (!/1000/.test(await repondre(p, 'acc-et', 8, doigt))) e.push('calculatrice : 12 ET 10 n\'est pas expliqué (1000)');
+    // N valait 10 (1010) : on éteint 8 et 2, on allume 4
+    for (const k of [3, 1, 2]) await clic(`.appli [data-piece="e-N"] [data-bit="${k}"]`); // N = 4
     await clic('.appli [data-prendre]');
     await clic('.appli [data-plus]');
     await clic('.appli [data-moins]');
@@ -387,7 +464,9 @@ async function gestes(p, id, doigt, dossier) {
   }
   if (id === 'bus') {
     await aller(0);
-    await clic('.appli [data-parole="A"]');
+    if (!/conflit/.test(await repondre(p, 'bus-deux', 15, doigt))) e.push('bus animé : la comparaison ne parle pas de conflit');
+    // après le verrou, A et C parlent : on fait taire C
+    await clic('.appli [data-parole="C"]');
     let b = await p.evaluate(() => window.livre.app.bus.etat);
     if (b.bus !== 12 || b.conflit) e.push(`bus animé : A seul parle, le bus devrait porter 12 sans conflit (${JSON.stringify(b)})`);
     await clic('.appli [data-donner="B"]');
@@ -444,8 +523,11 @@ async function gestes(p, id, doigt, dossier) {
         ['reg.Q>add.A', 'un>add.Re', 'add.S>m1.A', 'e-N>m1.B', 'e-S>m1.C', 'm1.S>m2.A', 'e-R>m2.C', 'm2.S>reg.D', 'e-A>o1.A', 'e-S>o1.B', 'o1>o2.A', 'e-R>o2.B', 'o2>reg.C', 'reg.Q>s-CP'], [-10, -60, 1060, 760]],
     ]);
     await aller(1);
-    for (const k of [4, 3, 2, 1]) await clic(`.appli [data-fil="${k}"]`);
+    if (!/16 \+ 8 \+ 4 \+ 2/.test(await repondre(p, 'octet-30', 30, doigt))) e.push('octet d\'instruction : la comparaison n\'additionne pas les fils');
     if (!(await reussi(p, 'lire-instruction'))) e.push('octet d\'instruction : 0001 1110 ne se lit pas CHARGER 14');
+    for (const k of [3, 2, 1]) await clic(`.appli [data-fil="${k}"]`);
+    const x16 = await p.evaluate(() => window.livre.app.octet.x);
+    if (x16 !== 16) e.push(`octet d'instruction : éteindre les fils 8, 4, 2 de 30 ne donne pas 16 (${x16})`);
     await jouerNiveaux(p, e, doigt, [
       [2, 'ri', [['reg', 'boite:REGISTRE-8', 330, 110], ['sp', 'separer8', 500, 170], ['hi', 'regrouper4', 640, 90], ['lo', 'regrouper4', 640, 300]],
         ['e-I>reg.D', 'e-C>reg.C', 'reg.Q>sp.A', ...k4.flatMap((i) => [`sp.${i}>lo.${i}`, `sp.${i + 4}>hi.${i}`]), 'hi>s-CODE', 'lo>s-ADR'], [-10, -60, 960, 520]],
@@ -477,6 +559,7 @@ async function gestes(p, id, doigt, dossier) {
     });
     for (const c of cocher) await clic(`.appli [data-cellule="${c}"]`);
     await clic('.appli [data-verifier-commande]');
+    if (!(await p.evaluate(() => document.querySelector('.appli [data-verifier-commande]').disabled))) e.push('table de commande : on peut vérifier une deuxième fois');
     if (!(await reussi(p, 'table-commande'))) e.push(`table de commande : remplie au doigt, refusée (${(await p.textContent('.appli')).slice(-200)})`);
     await jouerNiveaux(p, e, doigt, [
       [4, 'uc', [['dc', 'boite:DÉCODEUR-CODE', 250, 560], ['o3', 'ou', 450, 230], ['a3', 'et', 450, 380], ['o1', 'ou', 450, 480], ['o2', 'ou', 590, 520], ['o4', 'ou', 590, 410],
@@ -502,6 +585,7 @@ async function gestes(p, id, doigt, dossier) {
     ]);
     // tic par tic : l'addition ; le processeur qui tourne est celui que l'enfant vient de construire
     await aller(2);
+    if (!/12/.test(await repondre(p, 'tics-addition', 12, doigt))) e.push('tic par tic : la comparaison ne dit pas 12 tics');
     if (await p.evaluate(() => window.livre.app.cpu.usine)) e.push('tic par tic : le processeur construit au geste n\'est pas celui qui tourne');
     await clic('.appli [data-recommencer-cpu]');
     await clic('.appli [data-tic]'); await clic('.appli [data-tic]');
@@ -514,6 +598,7 @@ async function gestes(p, id, doigt, dossier) {
     if ((await p.$$('.appli .chrono-logique .colonne-chrono')).length < 12) e.push('tic par tic : le chronogramme n\'a pas une colonne par tic');
     // la boucle : à fond, jusqu'à l'arrêt
     await aller(3);
+    await repondre(p, 'rebours-affiches', 3, doigt);
     await p.selectOption('.appli [data-vitesse]', '3');
     await clic('.appli [data-jouer]');
     await p.waitForFunction(() => window.livre.app.cpu.etat.arret, null, { timeout: 5000 }).catch(() => {});
@@ -529,7 +614,7 @@ async function gestes(p, id, doigt, dossier) {
     };
     await aller(1);
     for (const [k, c, a] of [[0, 1, 14], [1, 3, 15], [2, 7], [3, 0]]) await ecrire(k, c, a);
-    await clic('.appli [data-juger]');
+    await verifier(p, doigt, '[data-juger]');
     if (!(await reussi(p, 'defi-somme'))) e.push(`défi somme : le programme écrit au geste est refusé (${(await p.textContent('.appli .bulle-logique')) || ''})`);
     await clic('.appli [data-jouer]');
     await p.waitForFunction(() => window.livre.app.cpu.etat.arret, null, { timeout: 20000 }).catch(() => {});
@@ -545,7 +630,7 @@ async function gestes(p, id, doigt, dossier) {
     if ((await p.evaluate(() => window.livre.app.cpu.octets[15])) !== 4) e.push('éditeur : le nombre tapé n\'est pas rangé dans la case');
     await clic('.appli [data-base]');
     if ((await p.textContent('.appli [data-case="3"] td:nth-child(2)')).trim() !== '78') e.push('éditeur : « voir en décimal » ne montre pas 78 (SOUSTRAIRE 14)');
-    await clic('.appli [data-juger]');
+    await verifier(p, doigt, '[data-juger]');
     if (!(await reussi(p, 'defi-rebours'))) e.push(`défi compte à rebours : refusé (${(await p.textContent('.appli .bulle-logique')) || ''})`);
   }
   if (id === 'souris-processeur') {
@@ -586,6 +671,7 @@ async function gestes(p, id, doigt, dossier) {
     if (fin.aff !== '0' || fin.arrivee !== 'true' || fin.pas !== '4') e.push(`tic par tic : la souris devrait arriver au fromage en 4 pas et afficher 0 (${JSON.stringify(fin)})`);
     // bonk : le programme continue
     await aller(6);
+    if (!/2 pas et 1 bosse/.test(await repondre(p, 'bonk-pas', 2, doigt))) e.push('bonk : la comparaison ne dit pas 2 pas et 1 bosse');
     await p.selectOption('.appli [data-vitesse]', '3');
     await clic('.appli [data-jouer]');
     await p.waitForFunction(() => window.livre.app.cpu.etat.arret, null, { timeout: 8000 }).catch(() => {});
@@ -605,6 +691,7 @@ async function gestes(p, id, doigt, dossier) {
     });
     await p.reload({ waitUntil: 'networkidle' });
     if (await p.evaluate(() => window.livre.app.vue.usine)) e.push('atelier : le processeur fabriqué par l\'enfant n\'est pas celui qui tourne');
+    if (!SOURIS) { await aller(0); await repondre(p, 'exemple-saut', 1, doigt); }
     if (!/TON processeur/.test(await p.textContent('.appli .ap-proc'))) e.push('atelier : il ne dit pas que c\'est TON processeur');
     const { SOLUTIONS_BLOCS: BLOCS_NOMBRES, SOLUTIONS_SOURIS } = await import('./robots-programmes-blocs.mjs');
     const SOLUTIONS_BLOCS = SOURIS ? SOLUTIONS_SOURIS : BLOCS_NOMBRES;
@@ -694,7 +781,7 @@ async function gestes(p, id, doigt, dossier) {
       const obtenu = await p.evaluate(`${A}.traduction.octets`);
       if (voulu.join() !== obtenu.join()) e.push(`défi ${defi} : les blocs posés au geste donnent ${obtenu.join(',')} au lieu de ${voulu.join(',')}`);
       await p.evaluate(`document.querySelector('.appli [data-juger]').scrollIntoView({ block: 'center' })`);
-      await clic('.appli [data-juger]');
+      await verifier(p, doigt, '[data-juger]');
       if (!(await reussi(p, `defi-${defi}`))) e.push(`défi ${defi} : le programme posé au geste est refusé (${(await p.textContent('.appli .ap-verdict')) || ''})`);
       if (doigt && dossier) await p.screenshot({ path: `${dossier}/geste-${SOURIS ? 'souris-' : ''}${defi}.png` });
     }
@@ -722,7 +809,7 @@ async function gestes(p, id, doigt, dossier) {
       await aller(3);
       await p.evaluate(async (l) => { window.livre.app.charger(l); }, SOLUTIONS_BLOCS.virage);
       await p.evaluate(() => document.querySelector('.appli [data-juger]').scrollIntoView({ block: 'center' }));
-      await clic('.appli [data-juger]');
+      await verifier(p, doigt, '[data-juger]');
       const v = await p.evaluate(() => ({ verdict: document.querySelector('.appli .ap-verdict').textContent, choix: document.querySelector('.appli [data-choix-plan]').value }));
       if (!/Dans le labyrinthe \d+ sur/.test(v.verdict) || v.choix === '') e.push(`juge : un programme faux ne dit pas dans quel labyrinthe (${JSON.stringify(v)})`);
       return e;
@@ -754,6 +841,8 @@ async function gestes(p, id, doigt, dossier) {
     if (!(await p.$('.appli .ligne-trad.ici[data-ligne="7"]'))) e.push('trois langues : le bloc de la case 14 ne s\'allume pas');
     // l'assembleur pas à pas : deux passages, jusqu'au bout
     await aller(1);
+    await repondre(p, 'carnet-fin', 5, doigt);
+    await clic('.appli [data-debut-pas]');
     const total = await p.evaluate(() => window.livre.app.pas.total);
     for (let k = 0; k < total; k++) await clic('.appli [data-pas]');
     const mem = await p.evaluate(() => [...document.querySelectorAll('.appli .traduction-pas > div:last-child .ligne-trad.faite')].length);
@@ -803,6 +892,13 @@ async function gestes(p, id, doigt, dossier) {
     const lab = await p.evaluate(() => ({ ...document.querySelector('.appli .lab2').dataset }));
     if (lab.passages !== '20' || lab.marquees !== '25' || lab.parfait !== 'false') e.push(`tic par tic v2 (couloirs) : 20 passages, 25 marques, pas parfait attendus (${JSON.stringify(lab)})`);
     if (dossier) { await p.evaluate(() => document.querySelector('.appli .lab2').scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${dossier}/v2-couloirs-${doigt ? 'doigt' : 'souris'}.png` }); }
+    // la case 210 + X et la pile d'assiettes : l'hypothèse, puis l'appli
+    await aller(3);
+    await repondre(p, 'case-x', 40, doigt);
+    if (!/ACC prend <b>40<\/b>/.test(await p.innerHTML('.appli'))) e.push('case a + X : X = 3 ne lit pas 40');
+    await aller(7);
+    await repondre(p, 'pile-depiler', 3, doigt);
+    if (!/ACC = <b>3<\/b>/.test(await p.innerHTML('.appli'))) e.push('pile : après 3 EMPILER et 1 DÉPILER, ACC ne vaut pas 3');
     // le dé et le labyrinthe-2 tout seuls
     await aller(6); await clic('.texte [data-action="montrer"]');
     const t = await p.textContent('.appli .affiches-cpu');
@@ -883,7 +979,7 @@ async function gestes(p, id, doigt, dossier) {
     const voulu = await p.evaluate(async (j) => { const C = await import('./rayons/robots/logique/compilateur.js'); return C.compiler2(j).octets.join(); }, SOLUTIONS_GEN['aldous-broder']());
     if ((await p.evaluate(`${A}.compilation.octets.join()`)) !== voulu) e.push('promenade au geste : les blocs posés ne donnent pas le code machine de la méthode officielle');
     await p.evaluate(() => document.querySelector('.appli [data-juger]').scrollIntoView({ block: 'center' }));
-    await clic('.appli [data-juger]');
+    await verifier(p, doigt, '[data-juger]');
     if (!(await reussi(p, 'gen-aldous-broder'))) e.push(`promenade au geste : refusée (${await p.textContent('.appli .ap-verdict')})`);
     if (dossier) await p.screenshot({ path: `${dossier}/gen-promenade-${doigt ? 'doigt' : 'souris'}.png` });
     // elle tourne sur le processeur v2, à fond : un labyrinthe parfait
@@ -897,7 +993,7 @@ async function gestes(p, id, doigt, dossier) {
     await aller(6);
     await p.evaluate((j) => window.livre.app.charger(j), SOLUTIONS_GEN.tremaux());
     await p.evaluate(() => document.querySelector('.appli [data-juger]').scrollIntoView({ block: 'center' }));
-    await clic('.appli [data-juger]');
+    await verifier(p, doigt, '[data-juger]');
     if (!(await reussi(p, 'gen-tremaux'))) e.push(`Trémaux : refusé (${await p.textContent('.appli .ap-verdict')})`);
     await p.selectOption('.appli [data-vitesse]', '3');
     await clic('.appli [data-jouer]');
@@ -907,11 +1003,15 @@ async function gestes(p, id, doigt, dossier) {
     // un programme faux : le juge le dit, et montre la graine où ça rate
     await aller(2);
     await clic('.appli [data-effacer]');
+    // un programme vide : la prédiction ne se verrouille pas (rien à juger), le livre dit pourquoi
     await clic('.appli [data-juger]');
-    if (!/vide|parfait/.test(await p.textContent('.appli .ap-verdict'))) e.push('arbre binaire : un programme vide n\'est pas refusé');
+    await clic('.appli .pred-juge .hyp-verrou');
+    if (await p.$('.appli .pred-juge .hyp-comparaison')) e.push('arbre binaire : un programme vide est jugé');
+    if (!/vide/.test(await p.evaluate(() => document.body.innerText))) e.push('arbre binaire : un programme vide n\'est pas signalé');
     // le compteur d'instructions : 4 barres
     await aller(7);
     if ((await p.$$('.appli .barre-compteur')).length !== 4) e.push('compteur : il manque des barres');
+    await repondre(p, 'methode-plus-chere', 'backtracker', doigt);
     if (dossier) { await p.evaluate(() => document.querySelector('.appli .gen-graphe').scrollIntoView({ block: 'start' })); await p.screenshot({ path: `${dossier}/gen-compteur-${doigt ? 'doigt' : 'souris'}.png` }); }
     // le lien bloc ↔ instructions : toucher une instruction choisit son bloc
     await aller(0);

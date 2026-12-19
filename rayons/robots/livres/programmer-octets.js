@@ -5,7 +5,8 @@
 // DEFIS). La programmation en blocs : « Programmer mon processeur » (vague 5).
 import { el } from '../../../commun/outils.js';
 import { appli, LIENS, modele, boitesCompletes } from '../logique/outils.js';
-import { programme, DEFIS, jugerProgramme } from '../logique/emulateur.js';
+import { programme, DEFIS, jugerProgramme, compterProgramme } from '../logique/emulateur.js';
+import { predictionJuge } from '../logique/prediction.js';
 import { creerVueCPU } from '../logique/vue-cpu.js';
 
 /** L'atelier : la mémoire à écrire et le processeur qui la joue. octets : le départ (sinon le programme gardé) */
@@ -17,9 +18,18 @@ function atelier(app, livre, { cle, depart, defi = null }) {
   const resultat = el('div', { 'aria-live': 'polite' });
   if (defi) {
     const d = DEFIS[defi];
+    // « Hypothèse d'abord » (19/12) : ✅ Vérifier ouvre la prédiction ; le juge passe quand elle est verrouillée
+    const zonePrediction = el('div');
     app.corps.append(el('div', { class: 'q-sci consigne-logique', html: `<b>🎯 ${d.titre}</b> — ${d.consigne} <small>(le juge essaie d'autres nombres dans ${d.cases.map((k) => `la case ${k}`).join(' et ')})</small>` }),
-      el('div', { class: 'rangee' }, el('button', { class: 'principal', 'data-juger': '1', onclick: () => juger() }, '✅ Vérifier mon programme'),
-        el('button', { class: 'petit', 'data-effacer': '1', onclick: () => { app.cpu.charger(depart); livre.garder(cle, depart); resultat.replaceChildren(); } }, '🧽 Tout effacer')), resultat);
+      el('div', { class: 'rangee' }, el('button', { class: 'principal', 'data-juger': '1', onclick: () => app.prediction.ouvrir() }, '✅ Vérifier mon programme'),
+        el('button', { class: 'petit', 'data-effacer': '1', onclick: () => { app.cpu.charger(depart); livre.garder(cle, depart); resultat.replaceChildren(); } }, '🧽 Tout effacer')), zonePrediction, resultat);
+    app.prediction = predictionJuge({
+      livre, id: `juge-octets-${defi}`, zone: zonePrediction, quoi: 'programme',
+      mesure: () => ({ total: d.essais.length, unite: 'essais',
+        question: `Avant le juge : il fait tourner ton programme avec <b>${d.essais.length}</b> jeux de nombres de départ. Avec combien va-t-il afficher ce qu'il faut, puis s'arrêter ?`,
+        rappel: [`Les nombres du juge : ${d.essais.map((e) => Object.entries(e).map(([k, v]) => `case ${k} = ${v}`).join(', ')).join(' ; ')}.`, 'Suis tes octets case par case avec ces nombres : que vaut ACC après chaque instruction ? qu\'est-ce qui s\'affiche ?'] }),
+      juger: () => ({ ...compterProgramme(defi, app.cpu.octets), ok: juger().ok }),
+    });
   }
   app.cpu = creerVueCPU(app.corps, { boites, octets, chrono: false, memoireDabord: true, quand: (ev, e) => {
     if (ev === 'case') livre.garder(cle, app.cpu.octets);
@@ -31,7 +41,7 @@ function atelier(app, livre, { cle, depart, defi = null }) {
     if (r.ok) { livre.reussir(`defi-${defi}`); livre.signaler('reussi', { defi }); }
     return r;
   }
-  app.programme = { juger, charger(o) { app.cpu.charger(o); livre.garder(cle, app.cpu.octets); } };
+  app.programme = { juger, parier: (v, r) => app.prediction.parier(v, r), charger(o) { app.cpu.charger(o); livre.garder(cle, app.cpu.octets); } };
 }
 
 const vide = (nombres = {}) => { const m = new Array(16).fill(0); for (const [k, v] of Object.entries(nombres)) m[+k] = v; return m; };

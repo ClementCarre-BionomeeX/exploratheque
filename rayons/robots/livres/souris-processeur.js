@@ -6,13 +6,15 @@
 // dans 16 cases (Trémaux, A*…). La programmation en blocs est dans « Ma souris a un processeur » (souris-programmer).
 import { el } from '../../../commun/outils.js';
 import { appli, LIENS, niveauDansLivre, modele, planBoite, boitesCompletes } from '../logique/outils.js';
-import { programmeSouris } from '../logique/emulateur.js';
+import { programmeSouris, PROGRAMMES_SOURIS, promenade } from '../logique/emulateur.js';
 import { binaire, INSTRUCTIONS_SOURIS } from '../logique/instructions.js';
 import { creerVueCPU } from '../logique/vue-cpu.js';
 import { creerVueLabyrinthe } from '../logique/vue-labyrinthe.js';
 import { FIXES, parfait5 } from '../logique/labyrinthe5.js';
 import { poserPlan, reponse } from '../logique/souris.js';
 import { aideLecture } from '../../graphiques/lecture.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant, compte } from '../logique/prediction.js';
 
 const LAB = (id, titre) => `<a href="livre.html?l=labyrinthes/${id}">« ${titre} »</a>`;
 const octetHTML = (x) => `<span class="code-instr">${binaire(x >> 4, 4)}</span> <span class="adr-instr">${binaire(x & 15, 4)}</span>`;
@@ -141,9 +143,24 @@ ${modele('Les vrais processeurs pilotent leurs périphériques (écran, clavier,
       chapitre: 'Tic par tic', titre: 'Bonk !',
       texte: `<p>Que se passe-t-il si la souris avance contre un mur ? Rien de grave : le périphérique ne bouge pas la souris, compte une <b>bosse</b> 💥, et le programme continue. Pas de panne !</p>
 <p>Ce programme tourne à gauche (vers le nord, où il y a un mur), avance (bonk), se retourne vers l'est et avance deux fois.</p>
-<button class="montre" data-action="montrer">Montre-moi</button>
+<div data-hypothese="bonk-pas"></div>
+<div data-quand="hypothese-bonk-pas" class="cache"><button class="montre" data-action="montrer">Montre-moi</button></div>
 <p data-quand="bonk" class="cache">💥 Bonk ! Lis la phrase jaune pendant T2 : le processeur sait qu'il y a un mur… mais il obéit quand même. C'est au programme de regarder avant d'avancer.</p>`,
-      entree(app, livre) { ticParTic(app, livre, 'souris-bonk'); },
+      entree(app, livre) {
+        ticParTic(app, livre, 'souris-bonk');
+        const debloquer = bloquerAvant(...app.corps.children);
+        const p = PROGRAMMES_SOURIS.find((x) => x.id === 'souris-bonk');
+        const r = promenade(p.octets, FIXES[p.plan]());
+        placerHypothese(livre, {
+          id: 'bonk-pas', question: 'Le programme a <b>trois</b> AVANCER. À la fin, de combien de cases la souris aura-t-elle avancé ?',
+          rappel: ['Contre un mur, AVANCER ne bouge pas la souris : bonk 💥, une bosse de plus, et le programme continue.', 'Au départ, la souris regarde vers l\'est, dans un couloir ; au nord, il y a un mur.'],
+          nombre: { min: 0, max: 5, pas: 1, depart: 3, ...compte('cases') }, tolerance: 0,
+          pourquoi: [{ v: 'bonk', t: 'Le premier AVANCER se cogne au mur du nord', juste: true }, { v: 'trois', t: 'Trois AVANCER, trois cases', retour: 'Le processeur obéit, mais le périphérique ne traverse pas les murs : le premier AVANCER fait juste « bonk ».' }],
+          reponse: r.souris.pas,
+          comparer: (pari, vrai, { defaut }) => `${defaut} ${vrai} pas et ${r.souris.bosses} bosse : le processeur ne « voit » rien tout seul, c'est au programme de regarder avant d'avancer.`,
+          reveler: () => { debloquer(); },
+        });
+      },
       actions: { montrer(app) { app.cpu.recommencer(); app.cpu.vitesse(1); app.cpu.jouer(true); } },
     },
     {

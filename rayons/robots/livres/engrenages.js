@@ -3,7 +3,8 @@
 // petit mène grand (plus lent, plus fort), le réducteur à étages, le défi, le vélo, l'histoire.
 // Les engrenages dessinés tournent vraiment ensemble : chaque roue suit la précédente selon le rapport des dents (calculs.js).
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, figure, schema, grands, pari, s, mot, fixe } from '../moteurs/dessins.js';
+import { appli, figure, schema, grands, s, mot, fixe, avantDeVoir } from '../moteurs/dessins.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -105,8 +106,9 @@ function compter(app, livre) {
     maj();
   });
   const unTour = () => { R.remettre(); cible = 1; };
-  app.corps.append(R.svg, sortie, el('div', { class: 'rangee' }, el('button', { class: 'principal', onclick: unTour }, '↻ Un tour de la petite'), el('button', { onclick: () => { cible = null; app.vitesse = app.vitesse ? 0 : 0.3; } }, '⏯ Tourner / arrêter'), el('button', { class: 'petit', onclick: () => { cible = null; app.vitesse = 0; R.remettre(); } }, 'Remettre à zéro')));
-  app.compter = { unTour, R };
+  const commandes = el('div', { class: 'rangee' }, el('button', { class: 'principal', onclick: unTour }, '↻ Un tour de la petite'), el('button', { onclick: () => { cible = null; app.vitesse = app.vitesse ? 0 : 0.3; } }, '⏯ Tourner / arrêter'), el('button', { class: 'petit', onclick: () => { cible = null; app.vitesse = 0; R.remettre(); } }, 'Remettre à zéro'));
+  app.corps.append(R.svg, sortie, commandes);
+  app.compter = { unTour, R, boutons: [...commandes.querySelectorAll('button')] };
 }
 
 // ====================================================================
@@ -116,7 +118,6 @@ function sens(app, livre) {
   app.vider(); app.titre('Dans quel sens ?');
   const etat = { folle: false };
   const zone = el('div');
-  const zonePari = el('div');
   function construire() {
     cancelAnimationFrame(app.anim);
     const roues = etat.folle ? [{ n: 16 }, { n: 12 }, { n: 24 }] : [{ n: 16 }, { n: 24 }];
@@ -125,18 +126,9 @@ function sens(app, livre) {
     zone.replaceChildren(R.svg, el('p', { class: 'q-rob' }, etat.folle ? 'Trois roues : la première et la dernière tournent dans le même sens ! La roue du milieu ne change pas la vitesse de la dernière : seules la première (16 dents) et la dernière (24 dents) comptent.' : 'Deux roues : quand la première tourne dans un sens, la seconde tourne dans l\'autre.'));
     animer(app, R, 0.2);
   }
-  app.corps.append(zone, el('div', { class: 'rangee' }, el('button', { onclick: () => { etat.folle = !etat.folle; construire(); } }, '➕ Ajouter / enlever une roue au milieu')), zonePari);
-  app.sens = {
-    pari() {
-      etat.folle = false; construire();
-      zonePari.replaceChildren(pari('On glisse une petite roue entre les deux. La dernière roue tournera…', [{ v: 'meme', t: 'dans le même sens que la première' }, { v: 'inverse', t: 'dans le sens inverse' }], (c) => {
-        etat.folle = true; construire();
-        const ok = c === 'meme';
-        if (ok) livre.reussir('folle');
-        livre.dire(ok ? '🎉 Bien vu ! Chaque contact inverse le sens : deux contacts, deux inversions, on revient au sens du début.' : 'Regarde : deux contacts = deux inversions. On revient au sens du début !', ok ? 'bon' : '');
-      }));
-    },
-  };
+  const bouton = el('button', { onclick: () => { etat.folle = !etat.folle; construire(); } }, '➕ Ajouter / enlever une roue au milieu');
+  app.corps.append(zone, el('div', { class: 'rangee' }, bouton));
+  app.sens = { folle(v) { etat.folle = v; construire(); }, bouton };
   construire();
 }
 
@@ -148,7 +140,8 @@ function simulateur(app, livre) {
   const etat = livre.lire('simu', { a: 12, b: 36 });
   const zone = el('div');
   const sortie = el('div');
-  const choix = (cle, texte) => el('div', { class: 'choix-dents' }, el('b', {}, texte), el('div', { class: 'rangee' }, ...C.ROUES.map((n) => el('button', { class: 'petit', 'aria-pressed': String(etat[cle] === n), 'data-dents': `${cle}${n}`, onclick: () => regler({ [cle]: n }) }, String(n)))));
+  let attente = false; // hypothèse d'abord : les boutons de dents attendent le verrou
+  const choix = (cle, texte) => el('div', { class: 'choix-dents' }, el('b', {}, texte), el('div', { class: 'rangee' }, ...C.ROUES.map((n) => el('button', { class: 'petit', disabled: attente, 'aria-pressed': String(etat[cle] === n), 'data-dents': `${cle}${n}`, onclick: () => regler({ [cle]: n }) }, String(n)))));
   const zoneChoix = el('div');
   function regler(e) {
     Object.assign(etat, e); livre.garder('simu', etat);
@@ -165,7 +158,7 @@ function simulateur(app, livre) {
     livre.signaler('simu', { ...etat });
   }
   app.corps.append(zone, sortie, zoneChoix, el('p', { class: 'etiquette' }, `Le moteur tourne à ${nombre(TPM_MOTEUR, 0)} tours par minute (le modèle du livre « Plus vite, moins vite », à 3 V). On oublie les frottements : un vrai engrenage perd un peu de force.`));
-  app.simu = { regler };
+  app.simu = { regler, attendre(v) { attente = v; for (const b of zoneChoix.querySelectorAll('button')) b.disabled = v; } };
   regler({});
 }
 
@@ -189,9 +182,10 @@ function reducteur(app, livre) {
     sortie.replaceChildren(grands([['étages', k], ['moteur', `${nombre(TPM_MOTEUR, 0)} tours/min`], ['sortie', `${nombre(C.toursSortie(TPM_MOTEUR, r.vitesse), 1)} tours/min`], ['force', `× ${nombre(r.force, 0)}`]]));
     livre.signaler('etages', { k });
   }
-  app.corps.append(zone, sortie, el('div', { class: 'rangee' }, ...[1, 2, 3].map((k) => el('button', { onclick: () => regler(k) }, `${k} étage${k > 1 ? 's' : ''}`))),
+  const boutons = [1, 2, 3].map((k) => el('button', { onclick: () => regler(k) }, `${k} étage${k > 1 ? 's' : ''}`));
+  app.corps.append(zone, sortie, el('div', { class: 'rangee' }, ...boutons),
     el('p', { class: 'etiquette' }, 'Dans chaque étage, une petite roue de 8 dents mène une grande de 40. La grande est collée à la petite de l\'étage suivant, sur le même axe (on les voit l\'une sur l\'autre, comme si elles étaient transparentes). Les étiquettes : la toute première roue a 8 dents, chaque grande roue 40.'));
-  app.reducteur = { regler };
+  app.reducteur = { regler, boutons };
   regler(2);
 }
 
@@ -207,36 +201,51 @@ const DEFIS = [
 ];
 function defi(app, livre) {
   app.vider(); app.titre('Défi des engrenages');
-  const etat = { niveau: Math.min(livre.lire('niveau', 0), DEFIS.length - 1), a: null, b: null };
+  // Hypothèse d'abord : on calcule, on choisit les deux roues, on vérifie UNE fois ; puis le calcul et une solution
+  const etat = { niveau: Math.min(livre.lire('niveau', 0), DEFIS.length - 1), a: null, b: null, fait: false };
   const q = el('p', { class: 'q-rob' });
   const zone = el('div'); const res = el('div', { 'aria-live': 'polite' });
   const boutons = el('div');
+  const verif = el('button', { class: 'principal', disabled: true, onclick: () => verifier() }, '🔒 Je vérifie mes roues');
+  const suivant = el('button', { hidden: true, onclick: () => { etat.niveau++; livre.garder('niveau', etat.niveau); poser(); } }, 'Niveau suivant ▶');
   function poser() {
     const d = DEFIS[etat.niveau];
-    q.innerHTML = `Niveau ${etat.niveau + 1} sur ${DEFIS.length}. ${d.t} Choisis la roue du moteur, puis la roue de sortie.`;
-    etat.a = etat.b = null; zone.replaceChildren(); res.replaceChildren(); dessinerBoutons();
+    q.innerHTML = `Niveau ${etat.niveau + 1} sur ${DEFIS.length}. ${d.t} Calcule, choisis la roue du moteur et la roue de sortie, puis vérifie : une seule fois !`;
+    etat.a = etat.b = null; etat.fait = false; suivant.hidden = true; zone.replaceChildren(); res.replaceChildren(); dessinerBoutons();
   }
   function dessinerBoutons() {
-    const ligne = (cle, t) => el('div', { class: 'choix-dents' }, el('b', {}, t), el('div', { class: 'rangee' }, ...C.ROUES.map((n) => el('button', { class: 'petit', 'aria-pressed': String(etat[cle] === n), onclick: () => { etat[cle] = n; dessinerBoutons(); if (etat.a && etat.b) essayer(); } }, String(n)))));
+    const ligne = (cle, t) => el('div', { class: 'choix-dents' }, el('b', {}, t), el('div', { class: 'rangee' }, ...C.ROUES.map((n) => el('button', { class: 'petit', disabled: etat.fait, 'aria-pressed': String(etat[cle] === n), onclick: () => { etat[cle] = n; dessinerBoutons(); } }, String(n)))));
     boutons.replaceChildren(ligne('a', 'Roue du moteur :'), ligne('b', 'Roue de sortie :'));
+    verif.disabled = etat.fait || !(etat.a && etat.b);
   }
-  function essayer() {
+  const fraction = (x) => (x >= 1 ? `${nombre(x, 2)} tours` : `1 tour sur ${nombre(1 / x, 2)}`);
+  function verifier(montre = false) {
+    if (etat.fait || !(etat.a && etat.b)) return false;
+    etat.fait = true; dessinerBoutons();
     cancelAnimationFrame(app.anim);
     const R = rangee([{ n: etat.a }, { n: etat.b }], { H: 220 });
     app.vitesse = 0.25; animer(app, R, 0.25);
     zone.replaceChildren(R.svg);
     const v = C.paire(etat.a, etat.b).vitesse, d = DEFIS[etat.niveau];
     const ok = Math.abs(v - d.v) < 1e-9;
-    res.replaceChildren(el('p', { class: `q-rob ${ok ? 'bon-rob' : ''}`, html: ok ? `🎉 Gagné ! ${etat.a} ÷ ${etat.b} = ${nombre(v, 3)}. ${etat.niveau < DEFIS.length - 1 ? 'Niveau suivant…' : 'Tu as fini tous les niveaux !'}` : `${etat.a} ÷ ${etat.b} : la sortie fait ${nombre(v, 2)} tour quand le moteur en fait 1. ${v > d.v ? 'Trop vite.' : 'Trop lent.'}` }));
-    if (ok) {
-      livre.reussir(`defi-${etat.niveau + 1}`); livre.signaler('gagne', { niveau: etat.niveau });
-      if (etat.niveau < DEFIS.length - 1) { etat.niveau++; livre.garder('niveau', etat.niveau); app.attente = setTimeout(poser, 2200); }
-    }
+    const sols = C.solutionsDefi(d.v);
+    const autre = sols.find(([a, b]) => a !== etat.a || b !== etat.b);
+    const html = montre ? `👀 Une solution : <b>${etat.a} → ${etat.b}</b>, car ${etat.a} ÷ ${etat.b} = ${nombre(v, 3)}.${autre ? ` Une autre : ${autre[0]} → ${autre[1]}.` : ''}`
+      : ok ? `Ton choix : <b>${etat.a} → ${etat.b}</b>. ${etat.a} ÷ ${etat.b} = ${nombre(v, 3)} : c'est exactement ce qu'il fallait !${autre ? ` Une autre solution : ${autre[0]} → ${autre[1]}.` : ''}`
+        : `Ton choix : <b>${etat.a} → ${etat.b}</b>. ${etat.a} ÷ ${etat.b} = ${nombre(v, 2)} : la sortie fait ${fraction(v)} quand le moteur en fait 1, donc elle va ${v > d.v ? 'plus vite' : 'plus lentement'} que voulu (il fallait ${fraction(d.v)}). ${v > 0 && (v > 1) !== (d.v > 1) ? 'Astuce : pour aller plus lentement, la petite roue est au moteur ; pour aller plus vite, la grande. ' : ''}Une solution : <b>${sols[0][0]} → ${sols[0][1]}</b>.`;
+    res.replaceChildren(el('p', { class: `verdict-rob${ok ? ' proche' : ''}`, html }));
+    if (!montre) noterHypothese(livre, { id: `defi-${etat.niveau + 1}`, question: `Engrenages, niveau ${etat.niveau + 1}`, pari: `${etat.a} → ${etat.b}`, reponse: `${sols[0][0]} → ${sols[0][1]}`, proche: ok });
+    if (ok && !montre) { livre.reussir(`defi-${etat.niveau + 1}`); livre.signaler('gagne', { niveau: etat.niveau }); }
+    if (etat.niveau < DEFIS.length - 1) suivant.hidden = false;
+    else res.append(el('p', { class: 'etiquette' }, 'C\'était le dernier niveau !'));
     return ok;
   }
-  app.corps.append(q, boutons, zone, res);
+  app.corps.append(q, boutons, el('div', { class: 'rangee' }, verif, suivant), zone, res);
   app.defi = {
-    resoudre() { const [a, b] = C.solutionsDefi(DEFIS[etat.niveau].v)[0]; etat.a = a; etat.b = b; dessinerBoutons(); return essayer(); },
+    solution: () => C.solutionsDefi(DEFIS[etat.niveau].v)[0],
+    choisir(a, b) { etat.a = a; etat.b = b; dessinerBoutons(); },
+    verifier,
+    resoudre() { const [a, b] = C.solutionsDefi(DEFIS[etat.niveau].v)[0]; etat.a = a; etat.b = b; dessinerBoutons(); return verifier(true); },
     niveau: () => etat.niveau,
   };
   poser();
@@ -275,20 +284,45 @@ export default {
       titre: 'Des roues qui ont des dents',
       texte: `<p>Un petit moteur tourne <b>très vite</b> (des milliers de tours par minute) mais il est <b>faible</b> : il ne peut pas faire avancer un robot lourd tout seul.</p>
         <p>La solution : des <b>roues dentées</b>, ou engrenages. Leurs dents ${ENGRENER} ${src('engrenageDents')}. La plus petite des deux s'appelle le ${PIGNON} ${src('pignon')}.</p>
-        <p>Parions : quand la petite roue (12 dents) fait 1 tour, combien de tours fait la grande (24 dents) ?</p>
-        <button class="montre" data-action="tour">Montre-moi</button>
+        <div data-hypothese="tour"></div>
+        <div data-quand="hypothese-tour" class="cache"><button class="montre" data-action="tour">Montre-moi encore</button></div>
         <div data-quand="unTour" class="cache"><p>La grande ne fait qu'<b>un demi-tour</b>. Normal : la petite a poussé 12 dents, et la grande en a 24. 12 ÷ 24 = la moitié.</p></div>`,
-      entree: (app, livre) => compter(app, livre),
+      entree: (app, livre) => {
+        compter(app, livre);
+        avantDeVoir(livre, {
+          id: 'tour', question: 'Quand la petite roue (12 dents) fait 1 tour, combien de tours fait la grande (24 dents) ?',
+          rappel: 'Les dents s\'engrènent : chaque dent de la petite pousse une dent de la grande.',
+          choix: [{ v: 'deux', t: '2 tours' }, { v: 'un', t: '1 tour' }, { v: 'demi', t: 'un demi-tour' }],
+          pourquoi: [
+            { v: 'dents', t: 'La petite pousse 12 dents ; la grande en a 24', juste: true },
+            { v: 'ensemble', t: 'Elles sont accrochées, donc elles tournent pareil', retour: 'Accrochées par les dents, oui : elles avancent du même nombre de dents… pas du même nombre de tours.' },
+          ],
+          reponse: 'demi', reveler: () => app.compter.unTour(),
+        }, { bloques: app.compter.boutons });
+      },
       actions: { tour: (app) => app.compter.unTour() },
     },
     {
       titre: 'Chacune dans un sens',
       texte: `<p>Regarde le sens : quand une roue tourne dans le sens des aiguilles d'une montre, l'autre tourne dans l'autre sens. Le Grec Aristote l'avait déjà remarqué, vers ${F.aristoteAn.v} avant notre ère ${src('aristote')} !</p>
         <p>Et si on glisse une petite roue entre les deux ?</p>
-        <button class="montre" data-action="pari">Je parie</button>
+        <div data-hypothese="folle"></div>
+        <div data-quand="hypothese-folle" class="cache"><p>Chaque contact inverse le sens : deux contacts, deux inversions, on revient au sens du début.</p></div>
         <p>Une roue du milieu qui ne sert qu'à changer le sens s'appelle une <b>roue folle</b> ${src('roueFolle')}.</p>`,
-      entree: (app, livre) => sens(app, livre),
-      actions: { pari: (app) => app.sens.pari() },
+      entree: (app, livre) => {
+        sens(app, livre);
+        avantDeVoir(livre, {
+          id: 'folle', question: 'On glisse une petite roue entre les deux. La dernière roue tournera…',
+          rappel: 'Deux roues qui s\'engrènent tournent en sens contraires.',
+          choix: [{ v: 'meme', t: 'dans le même sens que la première', icone: '↻' }, { v: 'inverse', t: 'dans le sens inverse', icone: '↺' }],
+          pourquoi: [
+            { v: 'deux', t: 'Deux contacts : deux inversions', juste: true },
+            { v: 'toujours', t: 'Des roues dentées tournent toujours en sens contraires', retour: 'Deux voisines, oui. Mais la première et la dernière ne se touchent plus : il y a deux contacts entre elles.' },
+          ],
+          reponse: 'meme', reveler: () => app.sens.folle(true),
+          apres: (b) => { if (b.pari === 'meme') livre.reussir('folle'); },
+        }, { bloques: [app.sens.bouton] });
+      },
     },
     {
       chapitre: 'Vite ou fort',
@@ -296,26 +330,56 @@ export default {
       texte: `<p>Voici la grande règle : <b>on ne peut pas tout avoir</b>.</p>
         <p>Quand une <b>petite</b> roue mène une <b>grande</b>, la grande tourne <b>moins vite</b>… mais <b>plus fort</b> ${src('engrenageCouple')}. Les ingénieurs disent qu'elle a plus de ${COUPLE}.</p>
         <p>Combien ? C'est le ${RAPPORT} des dents : 12 dents qui mènent 36 dents, c'est 3 fois plus lent et 3 fois plus fort.</p>
-        <p>Essaie le simulateur : grande roue au moteur et petite en sortie, que se passe-t-il ?</p>
-        <button class="montre" data-action="lent">12 → 36</button> <button class="montre" data-action="vite">36 → 12</button>
+        <p>Le simulateur montre 12 → 36. Et si on échange : la grande roue au moteur, la petite en sortie ?</p>
+        <div data-hypothese="echange"></div>
+        <div data-quand="hypothese-echange" class="cache"><button class="montre" data-action="lent">12 → 36</button> <button class="montre" data-action="vite">36 → 12</button></div>
         <p class="etiquette">C'est comme un levier : avec un long bâton, tu soulèves un gros caillou, mais ta main fait beaucoup de chemin.</p>`,
-      entree: (app, livre) => simulateur(app, livre),
+      entree: (app, livre) => {
+        simulateur(app, livre);
+        app.simu.regler({ a: 12, b: 36 });
+        app.simu.attendre(true);
+        avantDeVoir(livre, {
+          id: 'echange', question: '36 dents au moteur, 12 dents en sortie. La roue de sortie tourne…',
+          rappel: 'Petite roue qui mène une grande : plus lent, plus fort. 12 → 36 : 3 fois plus lent, 3 fois plus fort.',
+          choix: [{ v: 'vite', t: '3 fois plus vite, et moins fort', icone: '🐇' }, { v: 'lent', t: '3 fois plus lentement, et plus fort', icone: '🐢' }, { v: 'pareil', t: 'aussi vite', icone: '⏸️' }],
+          pourquoi: [
+            { v: 'inverse', t: 'C\'est l\'inverse : la grande pousse 36 dents, la petite fait 3 tours', juste: true },
+            { v: 'fort', t: 'Une grande roue est toujours plus forte', retour: 'La grande roue n\'est forte que si c\'est elle qui est menée. Ici c\'est la petite qui est menée : elle va vite.' },
+          ],
+          reponse: 'vite', reveler: () => app.simu.regler({ a: 36, b: 12 }),
+        }, { quandLibre: () => app.simu.attendre(false) });
+      },
       actions: { lent: (app) => app.simu.regler({ a: 12, b: 36 }), vite: (app) => app.simu.regler({ a: 36, b: 12 }) },
     },
     {
       titre: 'Le réducteur à étages',
       texte: `<p>Un moteur à ${nombre(TPM_MOTEUR, 0)} tours par minute, c'est ${nombre(TPM_MOTEUR / 60, 0)} tours par seconde : beaucoup trop vite pour la roue d'un robot !</p>
         <p>Avec une petite roue de 8 dents qui mène une grande de 40, on divise par ${40 / 8}. Et on peut recommencer : la grande roue fait tourner une autre petite roue, collée sur son axe, qui mène une autre grande roue…</p>
-        <p>Deux étages : ${40 / 8} × ${40 / 8} = <b>${(40 / 8) ** 2}</b> fois plus lent et plus fort. Trois étages : ${(40 / 8) ** 3} fois !</p>
-        <button class="montre" data-action="un">1 étage</button> <button class="montre" data-action="trois">3 étages</button>
+        <p>Deux étages : ${40 / 8} × ${40 / 8} = <b>${(40 / 8) ** 2}</b> fois plus lent et plus fort. Et trois étages ?</p>
+        <div data-hypothese="etages"></div>
+        <div data-quand="hypothese-etages" class="cache"><p>Trois étages : ${40 / 8} × ${40 / 8} × ${40 / 8} = ${(40 / 8) ** 3} fois !</p>
+        <button class="montre" data-action="un">1 étage</button> <button class="montre" data-action="trois">3 étages</button></div>
         <p>Presque tous les petits moteurs de robots ont un réducteur, souvent caché dans une boîte. Il y en a un dans chaque servomoteur (livre <a href="livre.html?l=robots/actionneurs">Les muscles des robots</a>).</p>`,
-      entree: (app, livre) => reducteur(app, livre),
+      entree: (app, livre) => {
+        reducteur(app, livre);
+        avantDeVoir(livre, {
+          id: 'etages', question: 'Avec <b>3 étages</b>, combien de fois plus lent (et plus fort) ?',
+          rappel: [`1 étage : ${40 / 8} fois.`, `2 étages : ${(40 / 8) ** 2} fois.`],
+          nombre: { min: 1, max: 1000, echelle: 'log', depart: 30, unite: 'fois', reperes: [{ v: 15, t: '15' }, { v: 30, t: '30' }, { v: 125, t: '125' }] },
+          pourquoi: [
+            { v: 'fois', t: 'Chaque étage divise encore par 5', juste: true },
+            { v: 'plus', t: 'Chaque étage ajoute 5 : 5 + 5 + 5', retour: 'Les étages ne s\'ajoutent pas : le 2e étage divise par 5 une vitesse déjà 5 fois plus petite. Ils se multiplient.' },
+          ],
+          reponse: (40 / 8) ** 3, reveler: () => app.reducteur.regler(3),
+        }, { bloques: app.reducteur.boutons });
+      },
       actions: { un: (app) => app.reducteur.regler(1), trois: (app) => app.reducteur.regler(3) },
     },
     {
       titre: 'Défi des engrenages',
       texte: `<p>À toi d'être ingénieur ! Pour chaque machine, choisis deux roues dans la boîte : ${C.ROUES.join(', ')} dents.</p>
         <p>Rappel : la sortie fait <b>dents du moteur ÷ dents de sortie</b> tours pendant que le moteur fait 1 tour.</p>
+        <p>Pas de tâtonnement : calcule d'abord, choisis tes deux roues, puis vérifie <b>une seule fois</b> par niveau.</p>
         <button class="montre" data-action="aide">Montre-moi une solution</button>
         <div data-quand="gagne" class="cache"><p>Il y a souvent plusieurs bonnes réponses : 8 → 24 et 12 → 36 font toutes les deux 3 fois plus lent.</p></div>`,
       entree: (app, livre) => defi(app, livre),

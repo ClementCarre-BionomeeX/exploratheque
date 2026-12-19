@@ -13,7 +13,8 @@ import { el } from '../../../commun/outils.js';
 import { chargerBlockly, creerEspace, lireEspace, chargerEspace } from '../cerveau/espace.js';
 import { definirBlocsGen, RESERVE_GEN, DEPART_GEN, versGen } from './blocs-generateur.js';
 import { compiler2, ROUTINES } from './compilateur.js';
-import { DEFIS_GEN, jugerGeneration, planChercher, cheminDe } from './defis-generateur.js';
+import { DEFIS_GEN, jugerGeneration, planChercher, cheminDe, compterGeneration, NB_ESSAIS } from './defis-generateur.js';
+import { predictionJuge } from './prediction.js';
 import { creerVueCPU2 } from './vue-cpu2.js';
 import { boitesCompletes } from './outils.js';
 import { charger as chargerBibliotheque } from './bibliotheque.js';
@@ -39,12 +40,14 @@ export async function creerAtelierGenerateur(zone, livre) {
   const compteur = el('div', { class: 'ap-compteur', 'aria-live': 'polite' });
   const listing = el('ol', { class: 'listing2 listing-gen' });
   const erreurs = el('div', { class: 'ap-erreurs', 'aria-live': 'polite' });
-  const bVerifier = el('button', { class: 'principal', 'data-juger': '1', onclick: () => A.juger() }, '✅ Vérifier mon programme');
+  // « Hypothèse d'abord » (19/12) : ✅ Vérifier ouvre la prédiction ; le juge passe quand elle est verrouillée
+  const bVerifier = el('button', { class: 'principal', 'data-juger': '1', onclick: () => A.prediction.ouvrir() }, '✅ Vérifier mon programme');
   const bIndice = el('button', { class: 'petit', 'data-indice': '1', onclick: () => A.indice() }, '💡 Un indice');
   const bEffacer = el('button', { class: 'petit', 'data-effacer': '1', onclick: () => A.effacer() }, '🧽 Tout effacer');
   const verdict = el('div', { class: 'ap-verdict', 'aria-live': 'polite' });
   const indices = el('ol', { class: 'ap-indices' });
   const barreDefi = el('div', { class: 'rangee ap-barre' }, bVerifier, bIndice, bEffacer);
+  const zonePrediction = el('div');
   const bDe = el('button', { class: 'petit', 'data-autre-de': '1', title: 'Une autre graine du dé : un autre labyrinthe', onclick: () => A.graine(Math.floor(Math.random() * 9999) + 1) }, '🎲 Un autre dé');
   const infoDe = el('span', { class: 'petit-texte', 'aria-live': 'polite' });
   const quelProc = el('div', { class: 'ap-proc' });
@@ -56,7 +59,7 @@ export async function creerAtelierGenerateur(zone, livre) {
     zoneGraphe, titre,
     el('div', { class: 'ap-haut gen-haut' }, el('div', { class: 'ap-gauche' }, zoneBlocs, lien),
       el('div', { class: 'ap-memoire' }, el('b', {}, '⚙️ Le code machine'), compteur, listing, erreurs)),
-    barreDefi, verdict, indices,
+    barreDefi, zonePrediction, verdict, indices,
     el('h4', { class: 'ap-sous-titre' }, '▶ Faire tourner le programme sur le processeur v2'), quelProc,
     el('div', { class: 'gen-bas' }, el('div', { class: 'ap-col-lab' }, el('div', { class: 'rangee' }, bDe, infoDe), zoneLab, bilan), zoneVue));
   zone.append(A.el);
@@ -183,6 +186,7 @@ export async function creerAtelierGenerateur(zone, livre) {
       : mode === 'libre' ? '<b>🌍 Mode libre</b> <span>Tes blocs à toi : le compilateur traduit, le processeur v2 fabrique. Essaie d\'inventer une méthode… est-ce qu\'elle donne toujours un labyrinthe parfait ?</span>'
         : '<b>🧩 Des blocs au code machine</b> <span>Touche un bloc : ses instructions s\'allument dans le code machine (et l\'inverse).</span>';
     barreDefi.classList.toggle('cache', !d);
+    A.prediction.oublier();
     verdict.replaceChildren(); indices.replaceChildren();
     bIndice.textContent = '💡 Un indice';
     A.graineActuelle = 1; infoDe.textContent = 'graine du dé : 1';
@@ -210,6 +214,27 @@ export async function creerAtelierGenerateur(zone, livre) {
     if (res.ok) { livre.reussir(`gen-${A.mode}`); livre.signaler('reussi', { defi: A.mode, titre: d.titre, moyenne: res.moyenne }); }
     return res;
   };
+  /** La prédiction avant le juge : avec combien des 40 graines du dé le programme réussit */
+  A.prediction = predictionJuge({
+    livre, id: () => `juge-gen-${A.mode}`, zone: zonePrediction, quoi: 'programme',
+    mesure: () => {
+      const d = DEFIS_GEN[A.mode];
+      const pret = () => { const r = A.compiler(); return !r.ok ? 'Le compilateur a trouvé une erreur (en rouge, sous le code machine) : corrige-la d\'abord.' : r.instructions <= 3 ? 'Ton programme est vide : accroche des blocs sous 🏁.' : true; };
+      return { total: NB_ESSAIS, unite: 'labyrinthes', pret,
+        question: d.sorte === 'chercher' ? `Avant le juge : dans combien des <b>${NB_ESSAIS}</b> labyrinthes ton programme va-t-il afficher le bon chemin, sans casser un mur ?`
+          : `Avant le juge : avec <b>${NB_ESSAIS}</b> graines du dé, combien de labyrinthes PARFAITS (tout relié, aucune boucle) ton programme va-t-il fabriquer ?`,
+        rappel: d.sorte === 'chercher' ? ['Dans un labyrinthe parfait, il n\'y a qu\'un seul chemin entre la maison et le fromage.', 'Le juge essaie 40 labyrinthes différents : 🎲 Un autre dé en montre d\'autres, pour suivre ton programme.']
+          : ['Un labyrinthe parfait de 25 cases a exactement 24 passages : un de moins, et une case est coupée ; un de plus, et il y a une boucle.', 'Chaque graine change les tirages du dé : suis ta méthode avec deux ou trois graines (🎲 Un autre dé, puis ⏯ Jouer).'] };
+    },
+    juger: () => {
+      const res = A.juger();
+      const r = A.compilation;
+      if (res.ok) return { justes: NB_ESSAIS, ok: true };
+      if (!r || !r.ok || r.instructions <= 3) return { justes: 0, ok: false };
+      return { ...compterGeneration(A.mode, r.octets), ok: false };
+    },
+  });
+  A.parier = (v, raison) => A.prediction.parier(v, raison);
   A.detruire = () => A.vue.detruire();
   return A;
 }

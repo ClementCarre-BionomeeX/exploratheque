@@ -19,6 +19,7 @@ import { symbolePorte } from './dessins.js';
 import { PROGRAMMES, PROGRAMMES_SOURIS, executer as executerReference } from './emulateur.js';
 import { FIXES } from './labyrinthe5.js';
 import { PROGRAMMES2, executer2, optionsDe2 } from './emulateur2.js';
+import { predictionJuge } from './prediction.js';
 
 export function reserveDe(etat, nv, { toutesPortes = false } = {}) {
   if (nv.seulement) return nv.seulement.slice();
@@ -134,12 +135,15 @@ export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, h
   const consigne = el('div', { class: 'q-sci consigne-logique', html: `<b>${nv.icone} ${nv.titre}</b> — ${nv.consigne}${nv.seulement ? ` <i>(seulement des ${nv.seulement.map((t) => PORTES[t].nom).join(', ')})</i>` : ''}${reussi(etat, nv.id) ? ' <span class="deja">✔️ déjà réussi</span>' : ''}` });
   const zoneIndices = el('div', { class: 'indices-logique' });
   const resultat = el('div', { class: 'resultat-logique', 'aria-live': 'polite' });
-  const bVerifier = el('button', { class: 'principal', 'data-verifier': '1', onclick: () => verifier() }, '✅ Vérifier');
+  // « Hypothèse d'abord » (19/12) : ✅ Vérifier ouvre d'abord la prédiction ; le juge passe quand elle est verrouillée
+  const bVerifier = el('button', { class: 'principal', 'data-verifier': '1', onclick: () => (livre ? prediction.ouvrir() : verifier()) }, '✅ Vérifier');
   const bIndice = el('button', { class: 'petit', onclick: () => indice() }, '💡 Un indice');
   const bRecommencer = el('button', { class: 'petit', onclick: () => { plan.charger(schemaDepart(nv)); resultat.replaceChildren(); } }, '↺ Recommencer');
   const zonePlan = el('div');
   const zoneChrono = el('div');
-  zone.append(consigne, el('div', { class: 'rangee' }, bVerifier, nv.indices && nv.indices.length ? bIndice : null, bRecommencer), zoneIndices, zonePlan, resultat, zoneChrono);
+  const zonePrediction = el('div');
+  zone.append(consigne, el('div', { class: 'rangee' }, bVerifier, nv.indices && nv.indices.length ? bIndice : null, bRecommencer), zonePrediction, zoneIndices, zonePlan, resultat, zoneChrono);
+  const prediction = livre ? predictionJuge({ livre, id: `juge-${nv.id}`, zone: zonePrediction, quoi: nv.verif.programmes || nv.verif.programmes2 ? 'processeur' : 'montage', mesure: () => mesureJuge(nv), juger: () => compterJuge(nv, verifier()) }) : null;
   const depart = duArbre && etat.montages && etat.montages[nv.id] && etat.montages[nv.id].pieces ? etat.montages[nv.id] : schemaDepart(nv);
   let chrono = null;
   const plan = creerPlan(zonePlan, {
@@ -192,5 +196,43 @@ export function monterNiveau(zone, nv, { livre = null, etat, apres = () => {}, h
     } else if (livre) livre.signaler('essai', { id: nv.id });
     return r;
   }
-  return { plan, verifier, indice, get chrono() { return chrono; }, detruire() { plan.detruire(); } };
+  // verifier() : le juge seul (pour l'atelier sans livre et les tests du juge) ; parier(v) : la manche complète
+  return { plan, verifier, indice, prediction, parier: (v, r) => prediction.parier(v, r), get chrono() { return chrono; }, detruire() { plan.detruire(); } };
+}
+
+/** Ce que le juge va essayer, pour la question de la prédiction */
+export function mesureJuge(nv) {
+  const v = nv.verif;
+  if (v.programmes || v.programmes2) {
+    const n = (v.programmes || v.programmes2).length;
+    return { ouiNon: true, question: `Avant le juge : ton processeur va-t-il faire tourner <b>les ${n} programmes d'essai</b> exactement comme l'ordinateur de référence ?`,
+      rappel: ['Le juge range chaque programme dans ta mémoire, touche R, fait battre l\'horloge et compare : affichages, arrêt, nombre de tics (3 par instruction), cases de la mémoire.', 'Tu peux suivre un programme toi-même : quel fil de commande doit s\'allumer à chaque temps ?'] };
+  }
+  if (v.table) {
+    const total = casDe(nv).length;
+    const bits = (nv.entrees || []).reduce((s, e) => s + (e.largeur || 1), 0);
+    return { total, unite: 'lignes',
+      question: `Avant le juge : sur les <b>${total}</b> ${bits > MAX_TOUS ? 'cas qu\'il va essayer' : 'lignes de la table de vérité'}, combien ton montage va-t-il en réussir ?`,
+      rappel: [`Le juge règle les entrées pour chaque ligne, puis compare tes lampes à la table attendue (📋, sous le plan).`, bits > MAX_TOUS ? `${String(2 ** bits).replace(/\B(?=(\d{3})+$)/g, '\u00a0')} lignes en tout : trop pour toutes les essayer ; il prend les plus piégeuses.` : 'Tu peux faire pareil avant lui : règle les interrupteurs ligne par ligne et regarde tes lampes.'] };
+  }
+  const total = attenduDe(v, null).filter(Boolean).length;
+  return { total, unite: 'instants',
+    question: `Avant le juge : sur les <b>${total}</b> instants du chronogramme qu'il regarde, combien ton montage va-t-il en suivre exactement ?`,
+    rappel: ['Le juge joue la suite des interrupteurs et des tics ⏫, instant par instant, et compare tes lampes à la courbe en pointillés.', 'Tu peux jouer la même suite avant lui, avec les interrupteurs et ⏭️ Un tic, et regarder ton chronogramme.'] };
+}
+
+/** Ce que le juge a trouvé, compté comme la prédiction : lignes justes, instants suivis, ou tout/pas tout */
+export function compterJuge(nv, r) {
+  const v = nv.verif;
+  if (v.programmes || v.programmes2) return { ok: r.ok };
+  if (v.table) {
+    if (!r.lignes) return { justes: 0, ok: false };
+    const combis = casDe(nv), sor = nv.sorties.map((s) => s.nom);
+    const justes = r.lignes.filter((l, k) => { const a = v.table(combis[k]); return l.stable && sor.every((x) => a[x] === undefined || l.sorties[x] === a[x]); }).length;
+    return { justes, ok: r.ok };
+  }
+  if (!r.instants) return { justes: 0, ok: false };
+  const att = attenduDe(v, r.instants);
+  const justes = att.filter((a, k) => a && r.instants[k].stable && Object.entries(a).every(([nm, x]) => r.instants[k].sorties[nm] === x)).length;
+  return { justes, ok: r.ok };
 }

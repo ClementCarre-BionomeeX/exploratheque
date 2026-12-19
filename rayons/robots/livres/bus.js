@@ -7,6 +7,8 @@ import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, niveauDansLivre, modele, mot, boitesCompletes, planBoite } from '../logique/outils.js';
 import { compiler } from '../logique/moteur.js';
 import { aideLecture, phraseLecture } from '../../graphiques/lecture.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant } from '../logique/prediction.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const NOMS = ['A', 'B', 'C'];
@@ -101,11 +103,25 @@ export default {
       chapitre: 'Le bus', titre: 'Un seul chemin pour tous',
       texte: `<p>Dans un ordinateur, beaucoup de pièces s'échangent des nombres : les registres, la mémoire, l'unité de calcul… Relier chaque pièce à chaque autre par ses propres 8 fils ? Avec 10 pièces, il faudrait 45 paquets de fils !</p>
 <p>À la place, on pose <b>un seul paquet de 8 fils</b> que tout le monde partage : un ${MOTS.bus}. C'est comme en classe : tout le monde entend, mais <b>un seul parle à la fois</b>. Celui qui a la parole met son nombre sur le bus ; les autres se taisent et écoutent.</p>
-<p>Touche A, B ou C (ou les boutons 🗣️) pour leur donner la parole. Et si deux parlent en même temps ?</p>
-<button class="montre" data-action="montrer">Montre-moi</button>
+<p>Sur le bus, un fil est allumé dès qu'<b>une</b> pièce qui parle allume ce fil (comme une porte OU). Et si deux parlent en même temps ?</p>
+<div data-hypothese="bus-deux"></div>
+<div data-quand="hypothese-bus-deux" class="cache"><p>Touche A, B ou C (ou les boutons 🗣️) pour leur donner la parole.</p>
+<button class="montre" data-action="montrer">Montre-moi</button></div>
 <p data-quand="parle" class="cache">✅ Un seul parle : son nombre arrive tel quel à l'écran.</p>
 <p data-quand="conflit" class="cache">⚡ Deux à la fois : un <b>conflit</b> ! Le nombre lu ne veut plus rien dire. Dans un ordinateur, un chef (l'unité de contrôle, au prochain étage) donne la parole à un seul à chaque instant.</p>`,
-      entree(app, livre) { busAnime(app, livre); },
+      entree(app, livre) {
+        busAnime(app, livre);
+        const debloquer = bloquerAvant(...app.corps.children);
+        placerHypothese(livre, {
+          id: 'bus-deux', question: 'A garde 12 et C garde 7. Ils parlent <b>en même temps</b>. Quel nombre l\'écran lit-il sur le bus ?',
+          rappel: ['12 = 00001100 et 7 = 00000111.', 'Sur le bus, un fil est allumé si au moins une pièce qui parle allume ce fil.'],
+          nombre: { min: 0, max: 30, pas: 1, depart: 12 }, tolerance: 0,
+          pourquoi: [{ v: 'ou', t: 'Les fils allumés des deux se mélangent (un OU fil par fil)', juste: true }, { v: 'somme', t: 'Les deux nombres s\'additionnent : 19', retour: 'Le bus n\'additionne pas : il n\'a pas de retenues. Un fil allumé par les deux reste juste allumé.' }, { v: 'premier', t: 'Le premier qui parle gagne : 12', retour: 'Le bus ne sait pas qui a parlé en premier : tous les fils se mélangent.' }],
+          reponse: 15,
+          comparer: (pari, vrai, { defaut }) => `${defaut} 00001100 OU 00000111 = <b>00001111</b> = 15 : ni 12, ni 7, ni 12 + 7. Un mélange qui ne veut rien dire : c'est un <b>conflit</b>.`,
+          reveler: () => { debloquer(); app.bus.regler({ A: 12, C: 7, PA: 1, PB: 0, PC: 1 }); },
+        });
+      },
       actions: {
         montrer(app) {
           app.bus.regler({ PA: 1, PB: 0, PC: 0 });

@@ -9,6 +9,7 @@ import { SIGNAUX, PHASES, ucAttendu, creerReference, tic, programme } from '../l
 import { INSTRUCTIONS } from '../logique/instructions.js';
 import { phraseTemps, mnemonique } from '../logique/vue-cpu.js';
 import { aideLecture } from '../../graphiques/lecture.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 
 const SIGNAUX_MOT = mot('signaux de commande', 'Des fils que le chef d\'orchestre allume pour dire à une pièce : « parle sur le bus », « écoute le bus », « avance »…');
 
@@ -69,7 +70,11 @@ function tableCommande(app, livre) {
         return el('td', { class: `${l.fixe ? '' : 'clic'}${v ? ' un' : ''}${fautes.has(`${l.id}|${c}`) ? ' faux' : ''}`, 'data-cellule': `${l.id}|${c}`, onclick: l.fixe ? null : () => basculer(l, c) }, v ? '✔' : '');
       }))));
   }
+  // « Hypothèse d'abord » (19/12) : on propose toute la table, puis 🔒 Je vérifie UNE fois ; la table est alors figée,
+  // les cases fausses en rouge et la bonne table montrée ; « ↺ Une nouvelle table » repart de zéro (une autre manche).
+  let verifiee = false;
   function basculer(l, c) {
+    if (verifiee) return;
     coche[l.id][c] = valeur(l, c) ? 0 : 1;
     fautes.delete(`${l.id}|${c}`);
     const g = {}; for (const x of LIGNES_TABLE) if (!x.fixe) g[x.id] = coche[x.id];
@@ -77,23 +82,37 @@ function tableCommande(app, livre) {
     dessiner();
   }
   function verifier() {
+    if (verifiee) return fautes.size;
     fautes = new Set();
+    let total = 0;
     for (const l of LIGNES_TABLE) {
+      if (l.fixe) continue;
       const a = ucAttendu(l.e);
-      for (const c of COLONNES) if (a[c] !== undefined && valeur(l, c) !== a[c]) fautes.add(`${l.id}|${c}`);
+      for (const c of COLONNES) if (a[c] !== undefined) { total++; if (valeur(l, c) !== a[c]) fautes.add(`${l.id}|${c}`); }
     }
+    verifiee = true;
+    bVerif.disabled = true;
+    table.classList.add('verrouillee');
     dessiner();
+    noterHypothese(livre, { id: 'table-commande', question: 'La table de commande de l\'unité de contrôle', pari: `${total - fautes.size} cases justes sur ${total}`, reponse: `${total} cases`, proche: !fautes.size });
     if (!fautes.size) {
-      resultat.innerHTML = '<div class="bulle-logique bon">🎉 Ta table de commande est juste ! C\'est exactement ce que fera ton unité de contrôle. (Les cases P et OP ne comptent que quand ACC écoute.)</div>';
+      resultat.innerHTML = '<div class="bulle-logique bon">🎉 Ta table de commande est juste du premier coup ! C\'est exactement ce que fera ton unité de contrôle. (Les cases P et OP ne comptent que quand ACC écoute.)</div>';
       livre.reussir('table-commande'); livre.signaler('table-juste');
     } else {
       const lignes = [...new Set([...fautes].map((f) => LIGNES_TABLE.find((l) => l.id === f.split('|')[0]).nom))];
-      resultat.innerHTML = `<div class="bulle-logique erreur">🤔 ${fautes.size} case${fautes.size > 1 ? 's' : ''} à revoir (en rouge), dans : ${lignes.join(' ; ')}. Pour chaque instruction, demande-toi : qui doit PARLER sur le bus ? qui doit ÉCOUTER ?</div>`;
+      resultat.innerHTML = `<div class="bulle-logique">${total - fautes.size} cases justes sur ${total}. ${fautes.size} case${fautes.size > 1 ? 's ne collent' : ' ne colle'} pas (en rouge), dans : ${lignes.join(' ; ')}. Pour chacune, demande-toi : qui doit PARLER sur le bus ? qui doit ÉCOUTER ? Puis compare avec la bonne table.</div>`;
+      resultat.append(el('button', { class: 'petit', 'data-bonne-table': '1', onclick: (e) => { e.currentTarget.remove(); for (const l of LIGNES_TABLE) coche[l.id] = { ...ucAttendu(l.e) }; fautes = new Set(); dessiner(); livre.signaler('table-montree'); } }, '👀 Montre-moi la bonne table'));
     }
+    resultat.append(el('button', { class: 'petit', 'data-nouvelle-table': '1', onclick: () => {
+      verifiee = false; bVerif.disabled = false; table.classList.remove('verrouillee'); fautes = new Set();
+      for (const l of LIGNES_TABLE) if (!l.fixe) coche[l.id] = {};
+      livre.garder('table-commande', {}); resultat.replaceChildren(); dessiner();
+    } }, '↺ Une nouvelle table'));
     return fautes.size;
   }
+  const bVerif = el('button', { class: 'principal', 'data-verifier-commande': '1', onclick: verifier }, '🔒 Je vérifie ma table');
   app.corps.append(el('p', { class: 'petit-texte' }, 'Touche une case pour la cocher ✔. La ligne T0 est déjà remplie : c\'est la même pour toutes les instructions.'),
-    el('div', { class: 'defile-table' }, table), el('div', { class: 'rangee' }, el('button', { class: 'principal', 'data-verifier-commande': '1', onclick: verifier }, '✅ Vérifier ma table')), resultat,
+    el('div', { class: 'defile-table' }, table), el('div', { class: 'rangee' }, bVerif), resultat,
     aideLecture([
       'Une <b>ligne</b> = un temps et une instruction. Une <b>colonne</b> = un signal de commande, un fil que le chef peut allumer.',
       ...SIGNAUX.map((s) => `<b>${s.nom}</b> : ${s.phrase}.`),
@@ -102,7 +121,7 @@ function tableCommande(app, livre) {
   dessiner();
   app.table = {
     verifier, basculer: (id, c) => basculer(LIGNES_TABLE.find((l) => l.id === id), c),
-    remplirLigne(id) { const l = LIGNES_TABLE.find((x) => x.id === id); coche[l.id] = { ...ucAttendu(l.e) }; dessiner(); },
+    remplirLigne(id) { if (verifiee) return; const l = LIGNES_TABLE.find((x) => x.id === id); coche[l.id] = { ...ucAttendu(l.e) }; dessiner(); },
     get lignes() { return LIGNES_TABLE; }, get colonnes() { return COLONNES; },
   };
 }
@@ -144,7 +163,7 @@ ${modele('À l\'allumage, une bascule peut valoir 0 ou 1 : c\'est pour ça que l
       chapitre: 'La table', titre: 'Qui parle, qui écoute ?',
       texte: `<p>Le chef d'orchestre n'a qu'un moyen d'agir : allumer des ${SIGNAUX_MOT}. Sur le ${MOTS.bus}, <b>un seul parle</b> à la fois, et ceux qui doivent prendre le nombre <b>écoutent</b> (au tic).</p>
 <p>Exemple, CHARGER 14 pendant « exécuter » : la RAM <b>parle</b> (PR : elle dit le nombre de la case 14) et ACC <b>écoute</b> (EA) en le prenant tel quel (P).</p>
-<p>À toi : remplis la <b>table de commande</b>, une ligne par instruction. Pense à SAUTER SI ZÉRO : il ne saute (SA) que si Z est allumé.</p>
+<p>À toi : remplis la <b>table de commande</b>, une ligne par instruction. Pense à SAUTER SI ZÉRO : il ne saute (SA) que si Z est allumé. Quand toute ta table est prête, <b>🔒 Je vérifie ma table</b> : une seule vérification, alors réfléchis bien à chaque ligne.</p>
 <button class="montre" data-action="montrer">Montre-moi</button>
 ${modele('Certains processeurs gardent vraiment une table comme celle-ci dans une petite mémoire (on l\'appelle le « microcode »). Le nôtre la fabriquera avec des portes : c\'est le défi suivant.')}
 <p data-quand="table-juste" class="cache">✅ Cette table, c'est le plan de ton unité de contrôle : chaque colonne deviendra une porte ou deux.</p>`,

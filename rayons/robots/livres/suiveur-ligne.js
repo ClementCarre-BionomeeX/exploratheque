@@ -2,7 +2,7 @@
 // Livre « Voir une ligne noire » : ce que mesure un capteur infrarouge, le seuil noir/blanc, suivre le bord avec un
 // seul capteur, les quatre cas avec deux capteurs, régler vitesse et virage, pourquoi un robot trop rapide sort.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, photo, pari, mot, fixe, s } from '../cerveau/dessin.js';
+import { appli, photo, pari, mot, fixe, s, enAttente, question } from '../cerveau/dessin.js';
 import { creerLabo } from '../cerveau/labo.js';
 import { src } from '../cerveau/faits.js';
 import * as R from '../cerveau/robot.js';
@@ -51,16 +51,18 @@ function bande(app, livre, { avecSeuil = false } = {}) {
     livre.signaler('mesure', { v, noir });
     if (avecSeuil && etat.x > BANDE.gris[0] + TACHE / 2 && etat.x < BANDE.gris[1] - TACHE / 2) livre.signaler(noir ? 'gris-noir' : 'gris-blanc', {});
   }
-  app.corps.append(S, el('label', { class: 'reglage-rob' }, 'Position du capteur ', curseur));
-  if (avecSeuil) app.corps.append(el('label', { class: 'reglage-rob' }, 'Seuil ', curseurSeuil));
-  app.corps.append(info);
+  const boite = el('div', { class: 'bande-boite-rob' }, S, el('label', { class: 'reglage-rob' }, 'Position du capteur ', curseur));
+  if (avecSeuil) boite.append(el('label', { class: 'reglage-rob' }, 'Seuil ', curseurSeuil));
+  boite.append(info);
+  app.corps.append(boite);
   dessiner();
-  app.bande = { aller(x) { etat.x = x; curseur.value = x; dessiner(); }, seuil(v) { etat.seuil = v; curseurSeuil.value = v; dessiner(); } };
+  app.bande = { el: boite, aller(x) { etat.x = x; curseur.value = x; dessiner(); }, seuil(v) { etat.seuil = v; curseurSeuil.value = v; dessiner(); } };
 }
 
 function unCapteur(app) {
   app.vider(); app.titre('Un seul capteur : suivre le bord');
-  const L = creerLabo(app, { monde: C.PISTE, depart: { x: 100, y: 18, cap: 0, periode: C.PERIODE_LIGNE }, voir: { ligne: true }, tableau: ['ligne', 'temps'], duree: 60, cerveau: C.cerveauUnCapteur({ vitesse: 16 }) });
+  const L = creerLabo(app, { monde: C.PISTE, depart: { x: 100, y: 18, cap: 0, periode: C.PERIODE_LIGNE }, voir: { ligne: true }, tableau: ['ligne', 'temps'], duree: 60, cerveau: C.cerveauUnCapteur({ vitesse: 16 }),
+    fin: () => app.livre.signaler('un-capteur', {}) });
   app.corps.append(L.el);
   app.labo = L;
 }
@@ -77,11 +79,19 @@ function deuxCapteurs(app, livre) {
   const table = el('table', { class: 'cas-rob' }, el('thead', {}, el('tr', {}, el('th', {}, 'gauche'), el('th', {}, 'droite'), el('th', {}, 'le cerveau fait'))), el('tbody', {}, ...lignes));
   const L = creerLabo(app, { monde: C.PISTE, depart: C.DEPART_PISTE, voir: { ligne: true }, tableau: [], duree: 60, cerveau: C.cerveauLigne({ vitesse: 12, virage: 1 }),
     apres: (r, l) => { const c = l.derniers.ligne; CAS.forEach(([g, d], i) => lignes[i].classList.toggle('actif', c.gauche === g && c.droite === d)); } });
-  const boite = pari('Le capteur de GAUCHE voit noir, celui de droite voit blanc. Le robot doit…', [{ v: 'gauche', t: 'tourner à gauche' }, { v: 'droite', t: 'tourner à droite' }], (v) => {
-    livre.dire(v === 'gauche' ? '✔️ Oui : le noir est passé à gauche, la ligne part donc vers la gauche. On la suit !' : '💡 Non : à droite, il s\'éloignerait encore plus de la ligne, qui part vers la gauche.', v === 'gauche' ? 'bon' : 'attention');
-    L.lancer();
-  });
-  app.corps.append(boite, L.el, table);
+  // le tableau des quatre cas donne la réponse : flouté avec le terrain jusqu'au verrou
+  const bas = el('div', { class: 'deux-capteurs-rob' }, L.el, table);
+  const ouvrir = enAttente(bas);
+  const boite = pari('Le capteur de GAUCHE voit noir, celui de droite voit blanc. Le robot doit…', [{ v: 'gauche', t: 'tourner à gauche', icone: '↰' }, { v: 'droit', t: 'aller tout droit', icone: '⬆️' }, { v: 'droite', t: 'tourner à droite', icone: '↱' }], () => { ouvrir(); L.lancer(); },
+    { livre, id: 'deux-capteurs', reponse: 'gauche',
+      rappel: 'Le ruban passe entre les deux capteurs. Tant que les deux voient blanc, le robot va tout droit.',
+      pourquoi: [
+        { v: 'suivre', t: 'Le noir est passé à gauche : la ligne part vers la gauche', juste: true },
+        { v: 'fuir', t: 'Il faut s\'éloigner du noir', retour: 'Le noir, c\'est la ligne qu\'on veut suivre ! En tournant à droite, il s\'en éloignerait encore plus.' },
+      ],
+      expliquer: () => 'On tourne du côté du capteur qui voit noir : c\'est par là que la ligne est partie. Regarde le tableau s\'allumer pendant que le robot roule.' });
+  app.corps.append(boite, bas);
+  app.pari = boite.hypothese;
   app.labo = L;
 }
 
@@ -112,8 +122,28 @@ function reglages(app, livre) {
   }
   const avant = L.recommencer;
   L.recommencer = (...a) => { L.tourFait = false; avant(...a); };
-  app.corps.append(choix(VITESSES.map((v) => [v, `${v} cm/s`]), 'vitesse', 'Vitesse :'), choix(VIRAGES, 'virage', 'Virage :'), L.el, resultat);
+  const reglage = el('div', { class: 'reglages-rob' }, choix(VITESSES.map((v) => [v, `${v} cm/s`]), 'vitesse', 'Vitesse :'), choix(VIRAGES, 'virage', 'Virage :'), L.el, resultat);
+  const essais = el('div', { class: 'carte-appli cache essais-virage-rob' });
+  app.corps.append(essais, reglage);
   app.labo = L;
+  // hypothèse d'abord : quel virage ? Puis les trois virages essayés (à 15 cm/s), puis les réglages libres et le défi
+  app.h = question(livre, { id: 'virage', question: 'À 15 cm/s, quel virage fait un tour de piste sans sortir de la ligne ?',
+    rappel: 'Virage = de combien on freine la roue du côté où l\'on tourne. Très fort : la roue intérieure recule.',
+    choix: VIRAGES.map(([v, t]) => ({ v: String(v), t })),
+    pourquoi: [
+      { v: 'fort', t: 'Plus on tourne fort, plus on reste sur la ligne', retour: 'Trop fort, le robot dépasse la ligne d\'un côté, puis de l\'autre… et tremble sur place.' },
+      { v: 'doux', t: 'En douceur, on ne sort jamais', retour: 'Dans le coin serré, un virage trop doux ne tourne pas assez : le robot file tout droit et sort.' },
+      { v: 'milieu', t: 'Ni trop doux (il sortirait), ni trop fort (il tremblerait)', juste: true },
+    ],
+    reponse: '1', motResultat: 'Le virage qui fait le tour',
+    reveler: () => {
+      const ligne = ([v, t]) => {
+        const j = C.essaiPiste({ vitesse: 15, virage: v }, 60);
+        return el('li', {}, el('b', {}, `${t} : `), j.perdu ? '😵 sort de la ligne dans le coin' : j.tours >= 1 ? '🏁 fait le tour' : '🌀 tremble sur place');
+      };
+      essais.replaceChildren(el('b', {}, 'Les trois virages, essayés à 15 cm/s :'), el('ul', {}, ...VIRAGES.map(ligne)));
+      essais.classList.remove('cache');
+    } }, { bloquer: reglage });
   app.regler = (v, k) => { etat.vitesse = v; etat.virage = k; for (const b of app.corps.querySelectorAll('.choix-rob button')) b.classList.toggle('actif', Number(b.dataset.v) === etat[b.parentNode.dataset.cle]); L.cerveau = C.cerveauLigne(etat); L.recommencer(); L.lancer(); };
 }
 
@@ -141,19 +171,41 @@ export default {
       chapitre: 'Le capteur', titre: 'Noir ou blanc ? Le seuil',
       texte: `<p>Le capteur donne un <b>nombre</b>. Mais pour décider, le cerveau veut savoir : « noir » ou « blanc » ? Il compare le nombre à un ${SEUIL} : en dessous, c'est noir.</p>
 <p>Au bord du ruban, la tache de lumière est à moitié sur le noir : le nombre est entre les deux. Le seuil coupe la poire en deux.</p>
-<p>🤔 <b>Le ruban gris</b> : avec un seuil de ${SEUIL_DEPART}, le cerveau dira « noir » ou « blanc » ? Va voir avec le capteur.</p>
+<div data-hypothese="gris"></div>
+<p>Puis va voir avec le capteur, et change le seuil.</p>
 <div data-quand="gris-noir" class="cache"><p>Avec ce seuil, le gris compte comme du <b>noir</b>. Monte ou baisse le seuil : tu peux le faire compter comme du blanc. C'est <b>toi</b> qui décides où est la limite. Les ingénieurs règlent le seuil pour chaque piste.</p></div>
 <div data-quand="gris-blanc" class="cache"><p>Avec ce seuil, le gris compte comme du <b>blanc</b> !</p></div>`,
-      entree: (app, livre) => bande(app, livre, { avecSeuil: true }),
+      entree: (app, livre) => {
+        bande(app, livre, { avecSeuil: true });
+        app.h = question(livre, { id: 'gris', question: `🤔 <b>Le ruban gris</b> : avec un seuil de ${SEUIL_DEPART}, le cerveau dira…`,
+          rappel: `Page d'avant : le blanc renvoie ${REFLET.blanc} sur 100, le noir ${REFLET.noir} sur 100. Le gris est entre les deux.`,
+          choix: [{ v: 'noir', t: '« noir »', icone: '⚫' }, { v: 'blanc', t: '« blanc »', icone: '⚪' }],
+          pourquoi: [
+            { v: 'moitie', t: 'Le gris renvoie moins de la moitié de la lumière', juste: true },
+            { v: 'clair', t: 'Le gris, c\'est presque du blanc', retour: `Pour nos yeux, peut-être ; pour le capteur, le gris renvoie ${REFLET.gris} sur 100 : moins que le seuil.` },
+          ],
+          reponse: 'noir', expliquer: () => `Le gris renvoie ${REFLET.gris} sur 100 : en dessous du seuil de ${SEUIL_DEPART}, donc « noir ».`,
+          reveler: (v, { restaure }) => { if (!restaure) app.bande.aller((BANDE.gris[0] + BANDE.gris[1]) / 2); } }, { bloquer: app.bande.el });
+      },
     },
     {
       chapitre: 'Suivre', titre: 'Avec un seul capteur',
       texte: `<p>Une idée simple, avec <b>un seul</b> capteur : on suit le <b>bord</b> du ruban.</p>
 <ul><li>je vois <b>noir</b> : je suis trop sur le ruban, je tourne à droite ;</li><li>je vois <b>blanc</b> : je suis trop à côté, je tourne à gauche.</li></ul>
+<div data-hypothese="un-capteur"></div>
 <button class="montre" data-action="lancer">Montre-moi</button>
-<p>Ça marche… mais regarde le trait rose : le robot <b>zigzague</b> sans arrêt. Il ne va jamais tout droit, car il doit toujours tourner d'un côté ou de l'autre. Il ne peut pas aller vite.</p>`,
-      entree: (app) => unCapteur(app),
-      actions: { lancer: (app) => app.labo.lancer() },
+<div data-quand="hypothese-un-capteur" class="cache"><p>Ça marche… mais regarde le trait rose : le robot <b>zigzague</b> sans arrêt. Il ne va jamais tout droit, car il doit toujours tourner d'un côté ou de l'autre. Il ne peut pas aller vite.</p></div>`,
+      entree: (app, livre) => {
+        unCapteur(app);
+        app.h = question(livre, { id: 'un-capteur', question: 'Avec ces deux règles, comment va rouler le robot ?',
+          choix: [{ v: 'droit', t: 'Bien droit, le long du bord', icone: '➡️' }, { v: 'zigzag', t: 'En zigzag', icone: '〰️' }, { v: 'perd', t: 'Il perd la ligne tout de suite', icone: '😵' }],
+          pourquoi: [
+            { v: 'toujours', t: 'Il tourne toujours, d\'un côté ou de l\'autre : aucune règle ne dit « tout droit »', juste: true },
+            { v: 'bord', t: 'Le bord du ruban est droit, donc il va droit', retour: 'Le bord est droit… mais aucune des deux règles ne dit « va tout droit » : il corrige sans arrêt.' },
+          ],
+          reponse: 'zigzag', reveler: (v, { restaure }) => { if (!restaure) app.labo.lancer(); } }, { bloquer: app.labo.el });
+      },
+      actions: { lancer: (app) => { app.h.montrerTout(); app.labo.lancer(); } },
     },
     {
       chapitre: 'Suivre', titre: 'Avec deux capteurs',
@@ -166,14 +218,15 @@ export default {
     {
       chapitre: 'Régler', titre: 'Vite ou bien ?',
       texte: `<p>Deux réglages : la <b>vitesse</b>, et la force du <b>virage</b> (de combien on freine la roue du côté où l'on tourne).</p>
-<p>Essaie un virage <b>doux</b>, puis <b>très fort</b>, puis <b>moyen</b>.</p>
+<div data-hypothese="virage"></div>
+<div data-quand="hypothese-virage" class="cache"><p>À toi maintenant : essaie les réglages toi-même.</p></div>
 <button class="montre" data-action="exemple">Montre-moi</button>
 <p><b>Défi :</b> un tour complet en moins de 40 secondes de robot.</p>
 <div data-quand="perdu" class="cache"><p>😵 Virage trop doux : dans le coin serré, le robot ne tourne pas assez, il sort.</p></div>
 <div data-quand="tremble" class="cache"><p>🌀 Virage très fort : la roue intérieure recule, le robot tourne sur place, dépasse la ligne, repart dans l'autre sens…</p></div>
 <div data-quand="tour-rapide" class="cache"><p>🎉 Bravo ! Un robot rapide qui reste sur la ligne : c'est exactement ce que cherchent les équipes des concours de suiveurs de ligne.</p></div>`,
       entree: (app, livre) => reglages(app, livre),
-      actions: { exemple: (app) => app.regler(25, 1) },
+      actions: { exemple: (app) => { app.h.montrerTout(); app.regler(25, 1); } },
     },
     {
       chapitre: 'Régler', titre: 'Pourquoi un robot trop rapide sort',

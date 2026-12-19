@@ -2,7 +2,7 @@
 // Livre « Pousser et couler : tension et courant » : le modèle de l'eau (et ses limites), le volt, l'ampère,
 // la loi d'Ohm, les tensions qui s'ajoutent en série, les courants qui s'ajoutent en parallèle, le sens du courant.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE, pari, s } from '../circuits/outils-livres.js';
+import { appli, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE, pari, s, hypothese, hypotheseAvant } from '../circuits/outils-livres.js';
 import { graphe } from '../../science/modeles/dessins.js';
 import { F, src } from '../circuits/faits.js';
 import { creerBac } from '../circuits/bac.js';
@@ -107,11 +107,22 @@ export default {
 <ul><li>la pile, c'est une <b>pompe</b> : elle pousse. Sa poussée, c'est la <b>${MOTS.tension}</b> (en volts). D'ailleurs, un autre nom de la tension en anglais, c'est « pression électrique » ${src('pressionElectrique')} ;</li>
 <li>le <b>${MOTS.courant}</b>, c'est le <b>débit</b> : combien d'eau passe chaque seconde (en ampères) ;</li>
 <li>une <b>${MOTS.resistance}</b>, c'est un <b>passage étroit</b> qui freine.</li></ul>
-<p>🤔 Joue avec les deux curseurs. Qu'est-ce qui fait tourner l'eau plus vite ?</p>
+<div data-hypothese="eau-vite"></div>
+<p>Ensuite, joue avec les deux curseurs pour vérifier.</p>
 <button class="montre" data-action="fort">Montre-moi</button>
 ${modele(`Les tuyaux sont un ${MOTS.modele}. Ce qu'ils expliquent bien : poussée, débit, freinage. Ce qu'ils expliquent mal : un tuyau coupé laisse couler l'eau par terre, alors qu'un fil coupé ne laisse rien « couler » dehors — le courant s'arrête net. Voir ${LIENS.modeles}.`)}`,
-      entree(app, livre) { eau(app, livre); },
-      actions: { fort(app) { app.eau.etat.pompe = 3; app.eau.etat.tuyau = 3; for (const r of app.corps.querySelectorAll('input[type=range]')) r.value = 3; app.eau.maj(); } },
+      entree(app, livre) {
+        eau(app, livre);
+        const fort = () => { app.eau.etat.pompe = 3; app.eau.etat.tuyau = 3; for (const r of app.corps.querySelectorAll('input[type=range]')) r.value = 3; app.eau.maj(); };
+        hypotheseAvant(app, livre, { id: 'eau-vite', question: 'Qu\'est-ce qui fait tourner l\'eau plus vite ?',
+          rappel: 'La pompe pousse (la tension). Le passage étroit freine (la résistance).',
+          choix: [{ v: 'pompe', t: 'Une pompe plus forte', icone: '💪' }, { v: 'passage', t: 'Un passage plus large', icone: '↔️' }, { v: 'deux', t: 'Les deux', icone: '✌️' }],
+          reponse: 'deux', motResultat: 'Ce que montrent les curseurs',
+          pourquoi: [{ v: 'pousse-freine', t: 'Pousser plus fort aide, et freiner moins aide aussi', juste: true }],
+          expliquer: () => 'Pompe forte et passage large : l\'eau tourne le plus vite. Essaie chaque curseur seul : chacun change le débit.',
+          reveler: (v, { restaure }) => { if (!restaure) fort(); } });
+      },
+      actions: { fort(app) { app.hyp.montrer(); app.eau.etat.pompe = 3; app.eau.etat.tuyau = 3; for (const r of app.corps.querySelectorAll('input[type=range]')) r.value = 3; app.eau.maj(); } },
     },
     {
       chapitre: 'Mesurer', titre: 'La tension, en volts',
@@ -119,32 +130,66 @@ ${modele(`Les tuyaux sont un ${MOTS.modele}. Ce qu'ils expliquent bien : poussé
 <p>Pour la mesurer, on prend un ${MOTS.multimetre} et on pose ses deux fils sur <b>deux points</b> du circuit. Il dit de combien la poussée est plus forte au point rouge qu'au point noir.</p>
 <p>Essaie : choisis <b>📏 Tension</b>, touche un point, puis un autre :</p>
 <ul><li>de chaque côté de la <b>pile</b> ;</li><li>de chaque côté de la <b>lampe</b> ;</li><li>aux deux bouts d'un simple <b>fil</b>.</li></ul>
+<div data-hypothese="tension-fil"></div>
 <button class="montre" data-action="pile">Montre-moi la pile</button>
 <p data-quand="mesure" class="cache">La pile donne un peu moins que 4,5 V quand elle travaille : une pile perd un peu de sa poussée à l'intérieur d'elle-même. Presque toute la poussée « tombe » dans la lampe, et presque rien dans un fil.</p>
 ${SECURITE_BASE}`,
-      entree(app, livre) { bac(app, livre, 'Mesure des tensions', { outils: ['fil'], circuit: PLANS.simple }, (ev, d, l) => { if (ev === 'mesure' && d.type === 'V') l.signaler('mesure'); }); app.bac.outil('mesureV'); },
-      actions: { pile(app) { app.bac.mesurerV([0, 1], [0, 2]); } },
+      entree(app, livre) {
+        const b = bac(app, livre, 'Mesure des tensions', { outils: ['fil'], circuit: PLANS.simple }, (ev, d, l) => { if (ev === 'mesure' && d.type === 'V') l.signaler('mesure'); }); app.bac.outil('mesureV');
+        hypotheseAvant(app, livre, { id: 'tension-fil', question: 'La pile plate pousse avec 4,5 V. Aux deux bouts d\'un simple <b>fil</b> du circuit, le multimètre va lire…',
+          rappel: 'Une tension, c\'est une différence de poussée entre deux points. Un fil ne freine presque pas.',
+          choix: [{ v: 'pile', t: 'environ 4,5 V, comme la pile', icone: '🔋' }, { v: 'moitie', t: 'environ la moitié', icone: '½' }, { v: 'zero', t: 'presque 0 V', icone: '0️⃣' }],
+          reponse: 'zero', motResultat: 'Le multimètre lit',
+          pourquoi: [
+            { v: 'freine', t: 'Un fil ne freine presque pas : la poussée n\'y « tombe » presque pas', juste: true },
+            { v: 'partout', t: 'La pile pousse partout pareil', retour: 'La pile pousse sur toute la boucle, mais la tension se mesure entre deux points : entre les deux bouts d\'un fil, presque aucune différence.' },
+          ],
+          reveler: (v, { restaure }) => { if (!restaure) b.mesurerV([4, 1], [4, 2]); } });
+      },
+      actions: { pile(app) { app.hyp.montrer(); app.bac.mesurerV([0, 1], [0, 2]); } },
     },
     {
       chapitre: 'Mesurer', titre: 'Le courant, en ampères',
       texte: `<p>Le courant se mesure en <b>ampères</b> (symbole A) ${src('ampere')}, du nom d'André-Marie Ampère, un savant français ${src('ampereNom')}.</p>
 <p>Pour mesurer un courant, il faut que le courant <b>passe dans</b> le multimètre : on coupe le circuit et on met l'appareil dans la boucle. Ici, c'est plus facile : choisis <b>🌊 Courant</b> et touche une pièce.</p>
-<p>🤔 <b>Parie :</b> dans deux lampes en série, le courant est-il plus fort avant la première lampe qu'après ? Les lampes « mangent »-elles du courant ?</p>
+<div data-hypothese="courant-serie"></div>
 <button class="montre" data-action="mesurer">Montre-moi</button>
-<p data-quand="mesure" class="cache">Mesure partout : c'est <b>le même courant</b> dans toute la boucle ${src('serieMemeCourant')} ! Les lampes ne mangent pas les électrons : elles prennent de l'<b>énergie</b> (la poussée), et les électrons ressortent aussi nombreux qu'ils sont entrés.</p>`,
-      entree(app, livre) { bac(app, livre, 'Mesure des courants', { outils: ['fil'], circuit: PLANS.serie }, (ev, d, l) => { if (ev === 'mesure' && d.type === 'A') l.signaler('mesure'); }); app.bac.outil('mesureA'); },
-      actions: { mesurer(app) { const [a, b] = app.bac.trouver('lampe'); app.bac.mesurerI(a.id); app.plusTard(() => app.bac.mesurerI(b.id), 1200); } },
+<p data-quand="hypothese-courant-serie" class="cache">Mesure partout : c'est <b>le même courant</b> dans toute la boucle ${src('serieMemeCourant')} ! Les lampes ne mangent pas les électrons : elles prennent de l'<b>énergie</b> (la poussée), et les électrons ressortent aussi nombreux qu'ils sont entrés.</p>`,
+      entree(app, livre) {
+        const b = bac(app, livre, 'Mesure des courants', { outils: ['fil'], circuit: PLANS.serie }, (ev, d, l) => { if (ev === 'mesure' && d.type === 'A') l.signaler('mesure'); }); app.bac.outil('mesureA');
+        hypotheseAvant(app, livre, { id: 'courant-serie', question: 'Deux lampes en série. Le courant dans la <b>deuxième</b> lampe, comparé à la première, est…',
+          rappel: 'Le courant, c\'est combien d\'électrons passent chaque seconde.',
+          choix: [{ v: 'moins', t: 'plus faible : la première lampe en a mangé', icone: '📉' }, { v: 'pareil', t: 'le même', icone: '🟰' }, { v: 'plus', t: 'plus fort', icone: '📈' }],
+          reponse: 'pareil', motResultat: 'L\'ampèremètre lit',
+          pourquoi: [
+            { v: 'mange', t: 'Une lampe mange des électrons pour briller', retour: 'Les lampes prennent de l\'<b>énergie</b>, pas des électrons : ils ressortent aussi nombreux qu\'ils sont entrés.' },
+            { v: 'boucle', t: 'Les électrons qui entrent dans une lampe en ressortent tous', juste: true },
+          ],
+          reveler: (v, { restaure }) => { if (!restaure) { const [x, y] = b.trouver('lampe'); b.mesurerI(x.id); app.plusTard(() => b.mesurerI(y.id), 1200); } } });
+      },
+      actions: { mesurer(app) { app.hyp.montrer(); const [a, b] = app.bac.trouver('lampe'); app.bac.mesurerI(a.id); app.plusTard(() => app.bac.mesurerI(b.id), 1200); } },
     },
     {
       chapitre: 'La loi d\'Ohm', titre: 'Plus on pousse, plus ça coule',
       texte: `<p>Expérience : une résistance de 220 Ω (Ω se lit « ohm »), et de plus en plus de piles rondes à la file.</p>
-<p>🤔 <b>Parie :</b> si on double le nombre de piles, le courant va-t-il doubler, augmenter un peu, ou rester pareil ?</p>
-<p>Mesure avec 1, 2, 3, 4 et 6 piles. Regarde les points sur le graphique.</p>
+<div data-hypothese="ohm-double"></div>
+<p>Ensuite, mesure avec 1, 2, 3, 4 et 6 piles. Regarde les points sur le graphique.</p>
 <button class="montre" data-action="serie">Montre-moi</button>
-<div data-quand="mesure" class="cache"><p>Les points sont <b>alignés</b>, sur une droite qui part de zéro : 2 fois plus de piles, 2 fois plus de courant ; 3 fois plus de piles, 3 fois plus de courant. On dit que le courant est <b>proportionnel</b> à la tension.</p>
+<div data-quand="hypothese-ohm-double" class="cache"><p>Les points sont <b>alignés</b>, sur une droite qui part de zéro : 2 fois plus de piles, 2 fois plus de courant ; 3 fois plus de piles, 3 fois plus de courant. On dit que le courant est <b>proportionnel</b> à la tension.</p>
 <p>Essaie avec une autre résistance : 470 Ω, puis 1 000 Ω (1 kΩ). Les points sont toujours alignés, mais la droite monte <b>moins vite</b> : plus la résistance est grande, plus elle freine.</p></div>`,
-      entree(app, livre) { ohm(app, livre); },
-      actions: { serie(app) { let k = 0; for (const n of [1, 2, 3, 4, 6]) app.plusTard(() => { app.ohm.regler(n, 220); app.ohm.mesurer(); }, 350 * k++); } },
+      entree(app, livre) {
+        ohm(app, livre);
+        hypotheseAvant(app, livre, { id: 'ohm-double', question: 'Même résistance (220 Ω). Si on passe de 2 piles à 4 piles, le courant va…',
+          rappel: 'Les piles à la file : leurs poussées s\'ajoutent. La résistance freine toujours autant.',
+          choix: [{ v: 'double', t: 'doubler', icone: '×2' }, { v: 'peu', t: 'augmenter un peu', icone: '↗️' }, { v: 'pareil', t: 'rester pareil', icone: '🟰' }],
+          reponse: 'double', motResultat: 'Ce que montrent les mesures',
+          pourquoi: [
+            { v: 'pousse', t: 'Deux fois plus de poussée, deux fois plus de débit', juste: true },
+            { v: 'frein', t: 'La résistance limite le courant, quoi qu\'on fasse', retour: 'La résistance freine, mais toujours de la même façon : si on pousse deux fois plus fort, il passe deux fois plus.' },
+          ],
+          reveler: (v, { restaure }) => { if (restaure) return undefined; let k = 0; for (const n of [1, 2, 3, 4, 6]) app.plusTard(() => { app.ohm.regler(n, 220); app.ohm.mesurer(); }, 350 * k++); return new Promise((ok) => app.plusTard(ok, 350 * k)); } });
+      },
+      actions: { serie(app) { app.hyp.montrer(); let k = 0; for (const n of [1, 2, 3, 4, 6]) app.plusTard(() => { app.ohm.regler(n, 220); app.ohm.mesurer(); }, 350 * k++); } },
     },
     {
       chapitre: 'La loi d\'Ohm', titre: 'La loi d\'Ohm',
@@ -153,36 +198,61 @@ ${SECURITE_BASE}`,
 <p>(U pour la tension, I pour le courant, R pour la résistance ; l'unité de la résistance, l'<b>ohm</b>, porte son nom ${src('ohmNom')}.)</p>
 <p>On peut la retourner : <b>courant = tension ÷ résistance</b>. Avec 9 V et 1 000 Ω : 9 ÷ 1 000 = 0,009 A, c'est-à-dire 9 milliampères (un milliampère, c'est un millième d'ampère).</p>
 <p>Un fil long freine plus qu'un fil court ${src('filLong')}, un fil épais moins qu'un fil fin ${src('filEpais')} : comme un tuyau long et étroit freine l'eau.</p>
-<p>✏️ <b>Défi</b> dans l'appli : prédis le courant, puis vérifie.</p>`,
+<p>✏️ <b>Défi</b> dans l'appli : prédis le courant (une seule réponse), puis compare avec le calcul du labo.</p>`,
       entree(app, livre) {
         app.vider(); app.titre('Défi : combien de milliampères ?');
-        const champ = el('input', { type: 'number', min: 0, max: 1000, step: 0.1, 'aria-label': 'ta prédiction en milliampères', placeholder: 'mA' });
-        const info = phrase('Six piles rondes à la file (6 × 1,5 V = 9 V) et une résistance de 1 000 Ω. Combien de milliampères ?');
-        app.corps.append(info, el('div', { class: 'rangee' }, champ, 'mA', el('button', { class: 'principal', onclick: () => {
-          const v = Number(String(champ.value).replace(',', '.'));
-          const vrai = courantOhm(DEFI.n, DEFI.R) * 1000;
-          const ok = Math.abs(v - vrai) <= 0.5;
-          info.innerHTML = ok ? `🎉 Oui ! 9 ÷ 1 000 = 0,009 A = 9 mA. Le calculateur du labo trouve <b>${amperes(vrai / 1000)}</b> (un poil moins : les piles freinent un tout petit peu elles aussi).` : `Pas tout à fait. Indice : courant = tension ÷ résistance = 9 ÷ 1 000 ampère. Combien de millièmes ?`;
-          if (ok) livre.reussir('ohm');
-        } }, 'Vérifier')));
+        const vrai = courantOhm(DEFI.n, DEFI.R) * 1000;
+        const h = hypothese({ livre, id: 'ohm-defi', question: 'Six piles rondes à la file (6 × 1,5 V = 9 V) et une résistance de 1 000 Ω. Combien de milliampères ?',
+          rappel: ['courant = tension ÷ résistance', 'Un milliampère (mA), c\'est un millième d\'ampère.'],
+          nombre: { min: 0, max: 50, pas: 0.5, depart: 25, unite: 'mA', format: (v) => String(Math.round(v * 10) / 10).replace('.', ',') },
+          tolerance: 0.5, reponse: vrai,
+          pourquoi: [
+            { v: 'ohm', t: '9 ÷ 1 000 = 0,009 A, c\'est-à-dire 9 mA', juste: true },
+            { v: 'gros', t: 'Une grosse résistance laisse passer très peu', retour: 'Bonne intuition : 1 000 Ω freinent beaucoup. Le calcul dit combien : 9 ÷ 1 000 = 0,009 A, soit 9 mA.' },
+          ],
+          expliquer: () => `9 ÷ 1 000 = 0,009 A = 9 mA. Le calculateur du labo trouve <b>${amperes(vrai / 1000)}</b> (un poil moins : les piles freinent un tout petit peu elles aussi).`,
+          rejouer: false,
+          apres: (b) => { if (b.proche) livre.reussir('ohm'); } });
+        app.corps.append(h.el);
+        app.defiOhm = h;
       },
     },
     {
       chapitre: 'S\'ajouter', titre: 'En série, les poussées se partagent',
-      texte: `<p>Deux lampes en série : mesure la tension de chaque côté de chaque lampe (📏), puis aux bornes de la pile.</p>
+      texte: `<p>Deux lampes en série, sur la pile plate de 4,5 V.</p>
+<div data-hypothese="tension-serie"></div>
+<p>Ensuite, mesure la tension de chaque côté de chaque lampe (📏), puis aux bornes de la pile.</p>
 <button class="montre" data-action="mesurer">Montre-moi</button>
-<p data-quand="mesure" class="cache">Chaque lampe reçoit à peu près <b>la moitié</b> de la poussée de la pile, et les deux moitiés ensemble font la poussée totale. Sur un tour complet de la boucle, la poussée donnée par la pile est entièrement « dépensée » dans les pièces.</p>
+<p data-quand="hypothese-tension-serie" class="cache">Chaque lampe reçoit à peu près <b>la moitié</b> de la poussée de la pile, et les deux moitiés ensemble font la poussée totale. Sur un tour complet de la boucle, la poussée donnée par la pile est entièrement « dépensée » dans les pièces.</p>
 <p>C'est aussi pour ça qu'on <b>empile</b> les piles à la file pour pousser plus fort : leurs tensions s'ajoutent (souviens-toi de la pile plate : trois éléments de 1,5 V).</p>`,
-      entree(app, livre) { bac(app, livre, 'Deux lampes en série', { outils: ['fil'], circuit: PLANS.serie }, (ev, d, l) => { if (ev === 'mesure' && d.type === 'V') l.signaler('mesure'); }); app.bac.outil('mesureV'); },
-      actions: { mesurer(app) { app.bac.mesurerV([1, 0], [2, 0]); app.plusTard(() => app.bac.mesurerV([2, 0], [3, 0]), 1300); app.plusTard(() => app.bac.mesurerV([0, 1], [0, 2]), 2600); } },
+      entree(app, livre) {
+        const b = bac(app, livre, 'Deux lampes en série', { outils: ['fil'], circuit: PLANS.serie }, (ev, d, l) => { if (ev === 'mesure' && d.type === 'V') l.signaler('mesure'); }); app.bac.outil('mesureV');
+        hypotheseAvant(app, livre, { id: 'tension-serie', question: 'Combien de volts le multimètre va-t-il lire aux deux bouts d\'<b>une</b> des deux lampes ?',
+          rappel: 'Les deux lampes sont pareilles. Presque toute la poussée de la pile « tombe » dans les lampes, presque rien dans les fils.',
+          choix: [{ v: 'tout', t: 'environ 4,5 V chacune', icone: '🔋' }, { v: 'moitie', t: 'environ la moitié chacune', icone: '½' }, { v: 'rien', t: 'presque 0 V', icone: '0️⃣' }],
+          reponse: 'moitie', motResultat: 'Le multimètre lit',
+          pourquoi: [{ v: 'partage', t: 'Deux lampes pareilles se partagent la poussée', juste: true }, { v: 'chacune', t: 'Chaque lampe est branchée sur la pile', retour: 'Elles sont branchées <b>à la file</b> : la poussée de la pile doit traverser les deux, chacune en prend une part.' }],
+          reveler: (v, { restaure }) => { if (!restaure) { b.mesurerV([1, 0], [2, 0]); app.plusTard(() => b.mesurerV([2, 0], [3, 0]), 1300); } } });
+      },
+      actions: { mesurer(app) { app.hyp.montrer(); app.bac.mesurerV([1, 0], [2, 0]); app.plusTard(() => app.bac.mesurerV([2, 0], [3, 0]), 1300); app.plusTard(() => app.bac.mesurerV([0, 1], [0, 2]), 2600); } },
     },
     {
       chapitre: 'S\'ajouter', titre: 'En parallèle, les courants s\'ajoutent',
-      texte: `<p>Deux lampes en parallèle : mesure le courant (🌊) dans chaque lampe, puis dans la pile.</p>
+      texte: `<p>Deux lampes en parallèle, chacune sur son chemin.</p>
+<div data-hypothese="courant-parallele"></div>
+<p>Ensuite, mesure le courant (🌊) dans chaque lampe, puis dans la pile.</p>
 <button class="montre" data-action="mesurer">Montre-moi</button>
-<p data-quand="mesure" class="cache">Le courant de la pile se <b>partage</b> entre les deux chemins, puis les deux courants se <b>rejoignent</b>. Le courant de la pile, c'est la somme des deux. Rien ne se perd à un croisement : tout ce qui arrive repart.</p>`,
-      entree(app, livre) { bac(app, livre, 'Deux lampes en parallèle', { outils: ['fil'], circuit: PLANS.parallele }, (ev, d, l) => { if (ev === 'mesure' && d.type === 'A') l.signaler('mesure'); }); app.bac.outil('mesureA'); },
-      actions: { mesurer(app) { const [a, b] = app.bac.trouver('lampe'); app.bac.mesurerI(a.id); app.plusTard(() => app.bac.mesurerI(b.id), 1300); app.plusTard(() => app.bac.mesurerI(app.bac.trouver('pile')[0].id), 2600); } },
+<p data-quand="hypothese-courant-parallele" class="cache">Le courant de la pile se <b>partage</b> entre les deux chemins, puis les deux courants se <b>rejoignent</b>. Le courant de la pile, c'est la somme des deux. Rien ne se perd à un croisement : tout ce qui arrive repart.</p>`,
+      entree(app, livre) {
+        const b = bac(app, livre, 'Deux lampes en parallèle', { outils: ['fil'], circuit: PLANS.parallele }, (ev, d, l) => { if (ev === 'mesure' && d.type === 'A') l.signaler('mesure'); }); app.bac.outil('mesureA');
+        hypotheseAvant(app, livre, { id: 'courant-parallele', question: 'Le courant qui sort de la <b>pile</b>, comparé à celui d\'<b>une</b> lampe, est…',
+          rappel: 'Chaque lampe a son propre chemin. Les deux chemins partent de la pile et y reviennent.',
+          choix: [{ v: 'pareil', t: 'le même', icone: '🟰' }, { v: 'double', t: 'environ le double (la somme des deux)', icone: '➕' }, { v: 'moitie', t: 'la moitié', icone: '½' }],
+          reponse: 'double', motResultat: 'L\'ampèremètre lit',
+          pourquoi: [{ v: 'somme', t: 'Rien ne se perd à un croisement : tout ce qui arrive repart', juste: true }],
+          reveler: (v, { restaure }) => { if (!restaure) { const [x, y] = b.trouver('lampe'); b.mesurerI(x.id); app.plusTard(() => b.mesurerI(y.id), 1300); app.plusTard(() => b.mesurerI(b.trouver('pile')[0].id), 2600); } } });
+      },
+      actions: { mesurer(app) { app.hyp.montrer(); const [a, b] = app.bac.trouver('lampe'); app.bac.mesurerI(a.id); app.plusTard(() => app.bac.mesurerI(b.id), 1300); app.plusTard(() => app.bac.mesurerI(app.bac.trouver('pile')[0].id), 2600); } },
     },
     {
       chapitre: 'Le sens', titre: 'Le courant va du + au −… et les électrons ?',

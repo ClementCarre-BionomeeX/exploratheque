@@ -3,8 +3,9 @@
 // le bore (3) laisse un trou ; le cristal animé où l'on pose soi-même les atomes, la pile, combien d'intrus (sourcé),
 // et pourquoi les électrons vont plus vite que les trous.
 import { el, nombre } from '../../../commun/outils.js';
+import { joliNombre } from '../../../commun/hypothese.js';
 import { aideLecture } from '../../graphiques/lecture.js';
-import { appli, modele, phrase, pari, MOTS, LIENS, dessinCouches, couches, compteurs, miniTableau, s } from '../puce/dessins.js';
+import { appli, modele, phrase, pari, hypothesePage, apresHypothese, MOTS, LIENS, dessinCouches, couches, compteurs, miniTableau, s } from '../puce/dessins.js';
 import { F, src } from '../puce/faits.js';
 import { creerCristal } from '../puce/cristal.js';
 
@@ -82,22 +83,48 @@ export default {
       chapitre: 'N et P', titre: 'Le phosphore : un électron en trop',
       texte: `<p>Remplace quelques atomes de silicium par du <b>phosphore</b> : touche des atomes du cristal.</p>
 <p>Le phosphore a ${dehors(P)} électrons dehors. Quatre servent à faire les 4 liaisons avec ses voisins… et le 5<sup>e</sup> n'a pas de place : il part se promener. C'est un <b>électron libre</b> (point jaune) ${src('dopants')}.</p>
+<div data-hypothese="phosphore"></div>
 <p>Le phosphore, qui a donné un électron, garde une petite charge <b>+</b>. Mais lui ne bouge pas : il est coincé dans le cristal.</p>
 <p>Ce silicium plein d'électrons libres s'appelle du silicium <b>N</b>, comme <b>N</b>égatif : ce qui se promène, ce sont des électrons, chargés « moins » ${src('dopantN')}.</p>
 <button class="montre" data-action="doper">Montre-moi</button>
 <p class="cache" data-quand="dope-P">Chaque phosphore ajouté = un électron libre de plus. Compte-les !</p>`,
-      entree(app, livre) { atelierCristal(app, livre, 'Ajoute du phosphore', { outils: ['P', 'Si'] }); },
-      actions: { doper(app) { poser(app, 'P', QUATRE); } },
+      entree(app, livre) {
+        atelierCristal(app, livre, 'Ajoute du phosphore', { outils: ['P', 'Si'] });
+        hypothesePage(app, livre, {
+          id: 'phosphore', question: 'On remplace <b>4</b> atomes de silicium par 4 phosphores. Combien d\'électrons libres ?',
+          nombre: { min: 0, max: 24, pas: 1, depart: 0, unite: 'électrons libres' }, tolerance: 0,
+          pourquoi: [
+            { v: 'un', t: 'Chaque phosphore a 1 électron de trop', juste: true },
+            { v: 'cinq', t: 'Chaque phosphore apporte ses 5 électrons', retour: '4 des 5 restent pris dans les liaisons avec les voisins : seul le 5ᵉ est libre.' },
+          ],
+          reponse: QUATRE.length * (dehors(P) - 4),
+          reveler: (v, { restaure }) => { if (!restaure) poser(app, 'P', QUATRE); },
+        }, [app.cristal.svg]);
+      },
+      actions: { doper(app, livre) { apresHypothese(app, livre, () => poser(app, 'P', QUATRE)); } },
     },
     {
       chapitre: 'N et P', titre: 'Le bore : un trou',
       texte: `<p>Maintenant, le <b>bore</b>. Il n'a que ${dehors(B)} électrons dehors : il lui en manque un pour faire ses 4 liaisons.</p>
 <p>Une des liaisons n'a donc qu'un électron au lieu de deux : il y a une <b>place vide</b>. C'est un ${MOTS.trou} ${src('trou')}.</p>
+<div data-hypothese="bore"></div>
 <p>Regarde bien : un électron d'une liaison voisine saute dans le trou… et c'est le trou qui a avancé ! Comme une place vide dans une file d'attente : chacun avance d'une place, et la place vide recule.</p>
 <p>Un trou fait comme une charge <b>+</b> qui se promène ${src('trouPositif')}. Ce silicium s'appelle du silicium <b>P</b>, comme <b>P</b>ositif ${src('dopantP')}.</p>
 <button class="montre" data-action="doper">Montre-moi</button>`,
-      entree(app, livre) { atelierCristal(app, livre, 'Ajoute du bore', { outils: ['B', 'Si'] }); },
-      actions: { doper(app) { poser(app, 'B', QUATRE); } },
+      entree(app, livre) {
+        atelierCristal(app, livre, 'Ajoute du bore', { outils: ['B', 'Si'] });
+        hypothesePage(app, livre, {
+          id: 'bore', question: 'On pose <b>4</b> bores dans le cristal froid. Qu\'est-ce qui apparaît ?',
+          choix: [{ v: 'trous', t: '4 trous', icone: '⭕' }, { v: 'electrons', t: '4 électrons libres', icone: '🟡' }, { v: 'deux', t: '4 trous et 4 électrons libres', icone: '⭕🟡' }, { v: 'rien', t: 'Rien du tout', icone: '➖' }],
+          pourquoi: [
+            { v: 'manque', t: 'Il manque un électron à chaque bore : une place vide chacun', juste: true },
+            { v: 'comme', t: 'Comme le phosphore : un électron libre chacun', retour: 'Le phosphore a un électron de trop ; le bore, un de moins. L\'un donne un électron libre, l\'autre laisse une place vide.' },
+          ],
+          reponse: 'trous',
+          reveler: (v, { restaure }) => { if (!restaure) poser(app, 'B', QUATRE); },
+        }, [app.cristal.svg]);
+      },
+      actions: { doper(app, livre) { apresHypothese(app, livre, () => poser(app, 'B', QUATRE)); } },
     },
     {
       chapitre: 'N et P', titre: 'Branchons la pile',
@@ -108,9 +135,16 @@ export default {
 <button class="montre" data-action="pile">Montre-moi</button>`,
       entree(app, livre) {
         atelierCristal(app, livre, 'Silicium dopé et pile', { outils: ['B', 'P', 'Si'], boutonPile: true });
-        app.corps.prepend(pari('Avec la pile, les trous vont vers…', [{ v: 'plus', t: 'le +' }, { v: 'moins', t: 'le −' }, { v: 'rien', t: 'ils ne bougent pas' }], (v) => { livre.signaler('pari'); livre.dire(v === 'moins' ? 'Oui ! Ils vont vers le −, à l\'opposé des électrons.' : 'Regarde l\'animation : les trous filent vers le −.', v === 'moins' ? 'bon' : ''); }));
+        const bp = app.corps.querySelector('[data-pile]');
+        app.corps.prepend(pari(app, livre, 'Avec la pile, les trous vont vers…', [{ v: 'plus', t: 'le +' }, { v: 'moins', t: 'le −' }, { v: 'rien', t: 'ils ne bougent pas' }], () => { livre.signaler('pari'); },
+          { id: 'trous-pile', reponse: 'moins',
+            rappel: 'Les électrons libres, chargés « moins », sont attirés par le +. Un trou, c\'est une place où il manque un électron.',
+            pourquoi: [
+              { v: 'charge', t: 'Un trou fait comme une charge + : il est attiré par le −', juste: true },
+              { v: 'suivent', t: 'Les trous suivent les électrons', retour: 'Les électrons sautent bien vers le +… et à chaque saut, la place vide recule d\'une place : vers le −.' },
+            ] }, [bp]));
       },
-      actions: { pile(app) { poser(app, 'B', QUATRE); const bp = app.corps.querySelector('[data-pile]'); if (bp.getAttribute('aria-pressed') !== 'true') bp.click(); app.cristal.avancer(150); } },
+      actions: { pile(app, livre) { apresHypothese(app, livre, () => { poser(app, 'B', QUATRE); const bp = app.corps.querySelector('[data-pile]'); if (bp.getAttribute('aria-pressed') !== 'true') bp.click(); app.cristal.avancer(150); }); } },
     },
     {
       chapitre: 'Combien ?', titre: 'Combien d\'intrus ?',
@@ -118,21 +152,36 @@ export default {
 <ul><li>dopage <b>léger</b> : environ <b>1</b> atome ajouté pour <b>100 millions</b> d'atomes de silicium ${src('dopageLeger')} ;</li>
 <li>dopage <b>fort</b> : environ <b>1</b> pour <b>10 000</b> ${src('dopageFort')}.</li></ul>
 <p>Le carré de l'appli a 10 000 petits points : un seul est orange. C'est le dopage <b>fort</b> ! Pour le dopage léger, il faudrait trouver un seul point orange parmi <b>10 000 carrés comme celui-là</b>.</p>
-<p>Et pourtant, il y a tellement d'atomes dans un morceau de silicium (environ 5 suivi de 22 zéros dans un cube de 1 cm de côté ${src('atomesCm3')}) que même 1 sur 100 millions, ça fait ${nombre(DOPANTS_CM3_LEGER / 1e9)} milliards d'intrus par centimètre cube !</p>
+<p>Et pourtant, il y a tellement d'atomes dans un morceau de silicium : environ 5 suivi de 22 zéros dans un cube de 1 cm de côté ${src('atomesCm3')}.</p>
+<div data-hypothese="intrus"></div>
+<div class="cache" data-quand="hypothese-intrus"><p>Même 1 sur 100 millions, ça fait ${nombre(DOPANTS_CM3_LEGER / 1e9)} milliards d'intrus par centimètre cube !</p></div>
 <button class="montre" data-action="intrus">Montre-moi l'intrus</button>`,
-      entree(app) {
+      entree(app, livre) {
         app.vider(); app.titre('1 sur 10 000');
         app.corps.append(carreDixMille(), phrase('Dessin : 100 rangées de 100 points = 10 000 atomes. Un seul intrus (cerclé d\'orange). Zoome si tu ne le vois pas !', 'etiquette'));
+        hypothesePage(app, livre, {
+          id: 'intrus', question: 'Dopage léger (1 intrus pour 100 millions d\'atomes) : combien d\'intrus dans un cube de silicium de 1 cm de côté ?',
+          nombre: { min: 10, max: 1e22, echelle: 'log', depart: 1000, unite: 'intrus',
+            reperes: [{ v: 1e3, t: 'mille' }, { v: 1e6, t: 'un million' }, { v: 1e9, t: 'un milliard' }, { v: 1e12, t: 'mille milliards' }] },
+          tolerance: 10,
+          pourquoi: [
+            { v: 'diviser', t: 'On divise le nombre d\'atomes par 100 millions', juste: true },
+            { v: 'rien', t: '1 sur 100 millions, c\'est presque rien', retour: 'Presque rien… d\'un nombre gigantesque : il en reste énormément.' },
+          ],
+          reponse: DOPANTS_CM3_LEGER,
+          expliquer: () => `5 suivi de 22 zéros, divisé par 100 millions (8 zéros) : 5 suivi de 14 zéros, soit ${joliNombre(DOPANTS_CM3_LEGER)}.`,
+        });
       },
       actions: { intrus(app, livre) { app.corps.querySelector('.cercle-intrus').animate([{ strokeWidth: 1.5 }, { strokeWidth: 5 }, { strokeWidth: 1.5 }], { duration: 800, iterations: 3 }); livre.dire('Le voilà, en haut à droite : 1 sur 10 000.', 'bon'); } },
     },
     {
       chapitre: 'Combien ?', titre: 'Électrons rapides, trous lents',
-      texte: `<p>Les électrons libres et les trous n'avancent pas aussi vite. Dans le silicium, les électrons avancent environ <b>deux fois</b> plus facilement que les trous ${src('mobiliteElectrons')} ${src('mobiliteTrous')}.</p>
-<p>Normal : pour qu'un trou avance, il faut qu'un électron saute d'une liaison à l'autre, pas à pas. L'électron libre, lui, file directement.</p>
+      texte: `<p>Les électrons libres et les trous avancent-ils aussi vite ? Pour qu'un trou avance, il faut qu'un électron saute d'une liaison à l'autre, pas à pas. L'électron libre, lui, file directement.</p>
+<div data-hypothese="mobilite"></div>
+<div class="cache" data-quand="hypothese-mobilite"><p>Dans le silicium, les électrons avancent environ <b>deux fois</b> plus facilement que les trous ${src('mobiliteElectrons')} ${src('mobiliteTrous')}.</p>
 <p>Conséquence : à dopage égal, le silicium N conduit à peu près <b>deux fois mieux</b> que le silicium P. Tu pourras le vérifier dans l'atelier ${LIENS.livre('atelier-puce', 'Construis tes composants')}.</p>
-<p>Le graphique compare les deux. Ouvre « Comment lire » si tu veux de l'aide.</p>`,
-      entree(app) {
+<p>Le graphique compare les deux. Ouvre « Comment lire » si tu veux de l'aide.</p></div>`,
+      entree(app, livre) {
         app.vider(); app.titre('Qui va le plus vite dans le silicium ?');
         const max = 1200, L = 520, g = 120;
         const X = (v) => g + (v / max) * (L - g - 20);
@@ -144,13 +193,26 @@ export default {
         });
         S.append(s('text', { x: (g + L) / 2, y: 180, 'text-anchor': 'middle', class: 'titre-axe', texte: 'facilité à avancer (« mobilité », en cm² par volt et par seconde) →' }));
         const lu = phrase('Touche une barre pour la lire.');
-        app.corps.append(S, lu, aideLecture([
+        const graphique = el('div', { class: 'hyp-flou-puce' });
+        app.corps.append(graphique);
+        graphique.append(S, lu, aideLecture([
           'Chaque barre est un porteur de charge : en haut les électrons libres, en bas les trous.',
           'Plus la barre est <b>longue</b>, plus le porteur avance facilement quand la pile pousse.',
           'Les nombres sous les barres sont une règle : on lit où s\'arrête le bout de chaque barre.',
           `Les électrons arrivent vers ${nombre(F.mobiliteElectrons.v)}, les trous vers ${nombre(F.mobiliteTrous.v)} : ${nombre(F.mobiliteElectrons.v)} ÷ ${nombre(F.mobiliteTrous.v)} ≈ ${nombre(RAPPORT_VITESSES, 1)}, un peu plus du double.`,
           'L\'unité (cm² par volt et par seconde) est une unité de grands : retiens seulement que la barre des électrons est deux fois plus longue.',
         ]));
+        hypothesePage(app, livre, {
+          id: 'mobilite', question: 'Dans le silicium, qui avance le plus facilement quand la pile pousse ?',
+          choix: [{ v: 'electrons', t: 'Les électrons libres', icone: '🟡' }, { v: 'trous', t: 'Les trous', icone: '⭕' }, { v: 'pareil', t: 'Pareil', icone: '⚖️' }],
+          pourquoi: [
+            { v: 'direct', t: 'L\'électron libre file directement, le trou avance pas à pas', juste: true },
+            { v: 'memes', t: 'Ce sont toujours des électrons qui bougent : pareil', retour: 'Ce sont bien des électrons qui bougent dans les deux cas… mais pour le trou, ils sautent l\'un après l\'autre, et ça ralentit.' },
+          ],
+          reponse: 'electrons',
+          expliquer: () => `Les électrons avancent environ ${nombre(RAPPORT_VITESSES, 1)} fois plus facilement : regarde les barres.`,
+          reveler: () => { graphique.classList.remove('hyp-flou-puce'); },
+        }, [graphique]);
       },
     },
     {

@@ -11,37 +11,73 @@ const A_EVITER = ['Tout enlever', 'Recommencer']; // gestes testés à part
 async function gestes(p, id) {
   const e = [];
   const aller = async (k) => { await p.evaluate((i) => window.livre.allerA(i), k); await p.waitForTimeout(200); };
+  // « Hypothèse d'abord » : répondre (carte, puis 🔒 s'il y a un « parce que »), une seule fois
+  const hyp = async (h, v) => {
+    const sel = `.hypothese[data-hypothese-id="${h}"]`;
+    await p.click(`${sel} .hyp-carte[data-v="${v}"]`);
+    const verrou = await p.$(`${sel} .hyp-verrou`);
+    if (verrou) await verrou.click();
+    await p.waitForTimeout(300);
+  };
+  const compare = (h) => p.evaluate((x) => { const n = document.querySelector(`.hypothese[data-hypothese-id="${x}"]`); return !!n && !!n.querySelector('.hyp-comparaison') && !n.querySelector('.hyp-verrou') && [...n.querySelectorAll('.hyp-carte')].filter((c) => !c.disabled).length <= 1; }, h);
+  const verifierHyp = async (h, nom) => { if (!(await compare(h))) e.push(`${nom} : pas de comparaison, ou l'hypothèse n'est pas verrouillée (une seule réponse)`); };
+  const bloquee = () => p.evaluate(() => !!document.querySelector('.appli .avant-hyp-elec'));
   if (id === 'electricite') {
     await p.evaluate(() => localStorage.clear());
     await aller(1);
     await p.click('.texte button[data-action=frotter]'); await p.waitForTimeout(900);
     if (!(await p.evaluate(() => 'ballon' in window.livre.reussites()))) e.push('ballon : les papiers ne sautent pas');
+    await aller(3);
+    if (await p.evaluate(() => !document.querySelector('[data-quand="hypothese-electrons-vitesse"]').classList.contains('cache'))) e.push('électrons lents : la réponse se lit avant l\'hypothèse');
+    await hyp('electrons-vitesse', 'vite');
+    await verifierHyp('electrons-vitesse', 'électrons lents');
+    if (await p.evaluate(() => document.querySelector('[data-quand="hypothese-electrons-vitesse"]').classList.contains('cache'))) e.push('électrons lents : la réponse reste cachée après l\'hypothèse');
     await aller(4);
-    for (const o of ['trombone', 'cuivre', 'cle', 'alu', 'regle', 'gomme', 'verre', 'papier']) await p.click(`[data-objet=${o}]`);
+    for (const o of ['trombone', 'cuivre', 'cle', 'alu', 'regle', 'gomme', 'verre', 'papier']) {
+      await p.click(`[data-objet=${o}]`);
+      if (o === 'trombone' && !(await p.evaluate(() => [...document.querySelectorAll('.appli svg text')].some((t) => t.textContent === '?')))) e.push('testeur : la lampe se voit avant l\'hypothèse');
+      await hyp(`testeur-${o}`, ['regle', 'gomme', 'verre', 'papier'].includes(o) ? 'eteinte' : 'allume');
+      if (o === 'trombone') await verifierHyp('testeur-trombone', 'testeur');
+    }
     if (!(await p.evaluate(() => 'testeur' in window.livre.reussites()))) e.push('testeur : les 8 objets ne réussissent pas');
     await aller(5);
-    await p.click('.boite-pari-sci button[data-pari="4.5"]');
-    if (!(await p.evaluate(() => 'empiler' in window.livre.reussites()))) e.push('empiler : 4,5 V refusé');
+    if (!(await p.evaluate(() => [...document.querySelectorAll('.appli button')].find((b) => b.textContent.includes('Ajouter')).disabled))) e.push('empiler : on peut empiler avant l\'hypothèse');
+    await hyp('empiler', '6');
+    await verifierHyp('empiler', 'empiler');
+    if (!(await p.evaluate(() => 'empiler' in window.livre.reussites()))) e.push('empiler : 6 V refusé');
   }
   if (id === 'circuit') {
     await p.evaluate(() => localStorage.clear());
     await aller(0);
-    await p.click('.zone-arete[data-arete="3,2|4,2"]', { force: true }); await p.waitForTimeout(200);
+    if (!(await bloquee())) e.push('allumer : le plan de travail est ouvert avant l\'hypothèse');
+    await hyp('boucle', 'reste');
+    if (await bloquee()) e.push('allumer : le plan de travail reste bloqué après l\'hypothèse');
+    await p.click('.zone-arete[data-arete="3,2|4,2"]', { force: true }); await p.waitForTimeout(400);
+    await verifierHyp('boucle', 'allumer');
     if (!(await p.evaluate(() => 'allumer' in window.livre.reussites()))) e.push('allumer : poser le fil manquant n\'allume pas la lampe');
     await aller(3);
     await p.click('.texte button[data-action=court]'); await p.waitForTimeout(200);
     if (!(await p.$('.info-bac.alerte'))) e.push('court-circuit : pas d\'alerte');
+    await aller(4);
+    await hyp('serie', 'pareil');
+    await verifierHyp('serie', 'série');
     await aller(6);
+    await hyp('inverseur', 'change');
     for (let k = 0; k < 3; k++) { await p.click('.zone-point[data-point="1,1"]', { force: true }); await p.waitForTimeout(100); }
     if (!(await p.evaluate(() => 'va-et-vient' in window.livre.reussites()))) e.push('va-et-vient : basculer l\'inverseur 3 fois ne réussit pas');
   }
   if (id === 'tension-courant') {
     await p.evaluate(() => localStorage.clear());
     await aller(4);
-    await p.fill('input[aria-label="ta prédiction en milliampères"]', '9');
-    await p.click('.appli button:has-text("Vérifier")');
+    await p.fill('.appli .hyp-champ', '9'); await p.press('.appli .hyp-champ', 'Enter');
+    await p.click('.appli .hyp-verrou'); await p.waitForTimeout(300);
+    await verifierHyp('ohm-defi', 'loi d\'Ohm');
+    if (await p.$('.appli .hyp-verrou')) e.push('loi d\'Ohm : on peut répondre une 2e fois');
     if (!(await p.evaluate(() => 'ohm' in window.livre.reussites()))) e.push('loi d\'Ohm : 9 mA refusé');
     await aller(1);
+    if (!(await bloquee())) e.push('tension : le multimètre marche avant l\'hypothèse');
+    await hyp('tension-fil', 'zero');
+    await verifierHyp('tension-fil', 'tension d\'un fil');
     await p.click('.zone-point[data-point="0,1"]', { force: true }); await p.click('.zone-point[data-point="0,2"]', { force: true });
     const v = await p.textContent('.multimetre b');
     if (!/^4,[0-9]+ V$/.test(v)) e.push(`multimètre aux bornes de la pile plate : « ${v} »`);
@@ -70,6 +106,11 @@ async function gestes(p, id) {
     await aller(1);
     for (let k = 0; k < 8; k++) await p.evaluate(() => { window.livre.app.symboles.bon(); window.livre.app.symboles.nouveau(); });
     if (!(await p.evaluate(() => 'symboles' in window.livre.reussites()))) e.push('symboles : 8 bonnes réponses sans médaille');
+    await aller(3);
+    if (!(await bloquee())) e.push('robot qui aime la lumière : l\'ampèremètre marche avant l\'hypothèse');
+    if (await p.evaluate(() => !document.querySelector('[data-quand="hypothese-robot-jour"]').classList.contains('cache'))) e.push('robot qui aime la lumière : la réponse se lit avant');
+    await hyp('robot-jour', 'tourne');
+    await verifierHyp('robot-jour', 'robot qui aime la lumière');
     await aller(2);
     const attendu = { A: 1, B: 0, C: 0, D: 0, E: 1, F: 0 };
     for (const [n, oui] of Object.entries(attendu)) await p.click(`[data-enigme="${n}"] button[data-oui="${oui}"]`);
@@ -86,6 +127,12 @@ async function gestes(p, id) {
     await p.evaluate(() => localStorage.clear());
     await aller(1);
     const reussi = (d) => p.evaluate((x) => x in window.livre.reussites(), d);
+    // le plan d'abord : choisir un défi bloque le plan de travail jusqu'à l'hypothèse
+    await p.evaluate(() => window.livre.app.labo.choisir('lampe'));
+    if (!(await bloquee())) e.push('défis : le plan de travail est ouvert avant le plan');
+    await hyp('plan-lampe', 'un');
+    if (await bloquee()) e.push('défis : le plan de travail reste bloqué après le plan');
+    await verifierHyp('plan-lampe', 'plan du défi lampe');
     // la LED avec sa résistance (plan tout prêt du rayon)
     await p.evaluate(async () => { const { PLANS } = await import('./rayons/robots/circuits/plans.js'); window.livre.app.labo.choisir('led'); const b = window.livre.app.bac; for (const x of PLANS.led) b.poser(x); });
     if (!(await reussi('led'))) e.push('défi LED : LED + 470 Ω sur 9 V non reconnu');

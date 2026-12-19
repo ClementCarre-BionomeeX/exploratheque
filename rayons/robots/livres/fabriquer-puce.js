@@ -2,9 +2,9 @@
 // Livre « Comment on fabrique une puce » (planche 🔬 Dans la puce) : du sable au silicium très pur, le grand cristal tiré
 // du bain, les galettes, la photolithographie (petit jeu), la salle blanche, et des milliards de transistors.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, modele, phrase, MOTS, LIENS, photo, reglette, s } from '../puce/dessins.js';
+import { appli, modele, phrase, MOTS, LIENS, photo, reglette, s, hypothesePage } from '../puce/dessins.js';
 import { F, src } from '../puce/faits.js';
-import { creerLitho } from '../puce/litho.js';
+import { creerLitho, MASQUES, ETAPES } from '../puce/litho.js';
 
 /** 99,9999999 % pur : il reste 0,0000001 % d'autre chose, soit 1 atome sur un milliard */
 export const IMPURETES_SUR = Number((100 / (100 - F.purete.v)).toPrecision(6)); // (arrondi : les virgules des ordinateurs ne sont pas exactes)
@@ -84,11 +84,37 @@ export default {
 <li>On pose au-dessus un <b>masque</b>, avec des trous en forme du dessin voulu ${src('lithoMasque')}.</li>
 <li>On éclaire : la lumière passe par les trous et change la résine en dessous ${src('lithoLumiere')}.</li>
 <li>On enlève la résine éclairée : des fenêtres s'ouvrent. On dope par ces fenêtres, puis on enlève toute la résine.</li></ol>
-<p>🎯 <b>À toi :</b> la galette est dopée P. Fabrique <b>deux zones N séparées par du P</b>, comme le MOSFET de ${LIENS.livre('transistor', 'Le transistor')}. Quel masque choisir ?</p>
+<p>🎯 <b>À toi :</b> la galette est dopée P. On veut <b>deux zones N séparées par du P</b>, comme le MOSFET de ${LIENS.livre('transistor', 'Le transistor')}. Quel masque choisir ? Décide d'abord : l'usine fabriquera avec ton masque. Ensuite, tu pourras refaire les étapes toi-même.</p>
+<div data-hypothese="masque"></div>
 <p class="cache" data-quand="reussi">🎉 Bravo ! Dans une vraie usine, on recommence des dizaines de fois avec d'autres masques : pour la grille, l'isolant, les fils… Plus la lumière a de petites vagues, plus le dessin peut être fin ${src('lithoFinesse')}.</p>`,
       entree(app, livre) {
         app.vider(); app.titre('Le jeu de la photolithographie');
         app.litho = creerLitho(app.corps, { quand: (ev) => { if (ev === 'reussi') { livre.signaler('reussi'); livre.reussir('litho'); } } });
+        let fini = true;
+        app.arreter = () => { fini = true; };
+        hypothesePage(app, livre, {
+          id: 'masque', question: 'Quel masque donnera deux zones N séparées par du P ?',
+          rappel: 'La lumière passe par les trous du masque. Là où elle passe, la résine s\'en va, et le phosphore entre : ces endroits deviennent N. Ailleurs, la résine protège : ça reste P.',
+          choix: Object.entries(MASQUES).map(([v, m]) => ({ v, t: m.nom })),
+          pourquoi: [
+            { v: 'deux', t: 'Deux trous : deux zones N, avec du P entre elles', juste: true },
+            { v: 'tout', t: 'Tout ouvert, pour bien doper partout', retour: 'Tout ouvert, toute la galette devient N : il ne reste plus de P pour séparer deux zones.' },
+            { v: 'un', t: 'Une seule fenêtre suffit', retour: 'Une fenêtre fait une seule zone N : il en faut deux, une de chaque côté.' },
+          ],
+          reponse: 'deux', motResultat: 'Le masque qui marche',
+          // l'usine fait les 5 étapes avec le masque choisi, sous les yeux de l'enfant
+          reveler: async (v, { restaure }) => {
+            if (restaure) return;
+            fini = false;
+            app.litho.masque(v);
+            for (const e of ETAPES) {
+              if (fini) return;
+              app.litho.faire(e.id);
+              await new Promise((r) => setTimeout(r, 450));
+            }
+            fini = true;
+          },
+        }, [app.litho.boite]);
       },
       actions: {},
     },

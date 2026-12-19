@@ -14,6 +14,8 @@ import { ETAGES, NIVEAUX } from '../logique/niveaux.js';
 import { charger as chargerBibliotheque, reussi } from '../logique/bibliotheque.js';
 import { DEFIS } from '../logique/emulateur.js';
 import { EXEMPLE } from '../logique/atelier-processeur.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant } from '../logique/prediction.js';
 
 const octetHTML = (x) => `<span class="code-instr">${binaire(x >> 4, 4)}</span> <span class="adr-instr">${binaire(x & 15, 4)}</span>`;
 const COULEUR_BLOC = Object.fromEntries(BLOCS.map((b) => [b.type, b.colour]));
@@ -204,11 +206,26 @@ export default {
       chapitre: 'L\'assembleur', titre: 'Deux passages',
       texte: `<p>Le programme qui fait cette traduction s'appelle un <b>assembleur</b>. Il a un petit problème : pour écrire « aller à fin », il doit savoir <b>dans quelle case</b> se trouve l'étiquette fin… qui est peut-être plus bas !</p>
 <p>Sa ruse : il lit le programme <b>deux fois</b>.</p>
-<ol><li>1er passage : il <b>compte les cases</b>, sans rien écrire, et note chaque étiquette dans un carnet (« fin = case 5 ») ;</li><li>2e passage : il écrit chaque octet. Pour un saut, il regarde son carnet.</li></ol>
-<button class="montre" data-action="montrer">Montre-moi</button>
+<ol><li>1er passage : il <b>compte les cases</b>, sans rien écrire, et note chaque étiquette dans son carnet ;</li><li>2e passage : il écrit chaque octet. Pour un saut, il regarde son carnet.</li></ol>
+<div data-hypothese="carnet-fin"></div>
+<div data-quand="hypothese-carnet-fin" class="cache"><button class="montre" data-action="montrer">Montre-moi</button></div>
 ${modele('Les premiers programmeurs faisaient ce travail à la main, sur papier, avec un tableau des codes. Le premier assembleur automatique date des années 1940-1950 : c\'était déjà un programme qui écrit des programmes !')}
 <p data-quand="fini" class="cache">✔️ Toutes les cases sont écrites : le programme est prêt.</p>`,
-      entree(app, livre) { pasAPas(app, livre); },
+      entree(app, livre) {
+        pasAPas(app, livre);
+        const boutons = app.corps.querySelector('[data-pas]').parentElement;
+        const debloquer = bloquerAvant(boutons);
+        const fin = assembler(EXEMPLE).etiquettes.fin;
+        placerHypothese(livre, {
+          id: 'carnet-fin', question: 'Fais le 1er passage toi-même, sur le programme à gauche : dans le carnet, « fin = case … » ?',
+          rappel: ['Les instructions prennent les cases 0, 1, 2… dans l\'ordre.', 'Une étiquette 📍 ne prend pas de case : elle nomme la case de l\'instruction qui la suit.', 'Une donnée 🔢 va dans sa case à elle (en bas de la mémoire).'],
+          nombre: { min: 0, max: 15, pas: 1, depart: 0, format: (v) => `case ${v}` }, tolerance: 0,
+          pourquoi: [{ v: 'compte', t: 'J\'ai compté les instructions avant l\'étiquette', juste: true }, { v: 'lignes', t: 'J\'ai compté toutes les lignes, étiquette comprise', retour: 'Une étiquette n\'a pas de case : elle ne compte pas. Seules les instructions avant elle prennent des cases.' }],
+          reponse: fin,
+          comparer: (pari, vrai, { defaut }) => `${defaut} Cinq instructions avant l'étiquette (cases 0 à 4) : fin nomme la case ${vrai}, celle du STOP.`,
+          reveler: () => { debloquer(); for (let k = 0; k < 7 && app.pas.n < app.pas.total; k++) app.pas.suivant(); },
+        });
+      },
       actions: { montrer(app) { for (let k = 0; k < 9; k++) app.pas.suivant(); } },
     },
     {

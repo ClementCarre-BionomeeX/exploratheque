@@ -2,7 +2,7 @@
 // Livre « Les sens des robots » : un robot sans capteur se cogne ; le pare-chocs, la lumière (photorésistance),
 // l'infrarouge (ligne, vide), l'écho, les crans des roues ; puis un jeu « quel capteur ? ».
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, photo, pari, mot, fixe } from '../cerveau/dessin.js';
+import { appli, photo, pari, mot, fixe, enAttente, question, questionnaire } from '../cerveau/dessin.js';
 import { creerLabo } from '../cerveau/labo.js';
 import { F, src } from '../cerveau/faits.js';
 import * as R from '../cerveau/robot.js';
@@ -54,12 +54,17 @@ function choc(app) {
   app.vider(); app.titre('Le pare-chocs : toucher pour savoir');
   const L = creerLabo(app, { monde: { ...salle, obstacles: [{ x: 110, y: 80, r: 14 }, { x: 70, y: 30, r: 10 }], murs: [[160, 0, 160, 50]] }, depart: { x: 25, y: 60, cap: 0.3 }, voir: {}, tableau: ['choc', 'temps'], duree: 40, cerveau: cerveauChoc(),
     apres: (r) => { if (r.choc) app.livre.signaler('choc', {}); } });
-  const boite = pari('Le pare-chocs est touché <b>à gauche</b>. Pour se dégager, le robot devrait tourner…', [{ v: 'gauche', t: 'vers la gauche' }, { v: 'droite', t: 'vers la droite' }], (v) => {
-    app.livre.dire(v === 'droite' ? '✔️ Oui : l\'obstacle est à gauche, on tourne vers la droite, du côté libre.' : '💡 Vers la gauche, il retournerait vers l\'obstacle ! On tourne du côté libre : à droite.', v === 'droite' ? 'bon' : 'attention');
-    L.lancer();
-  });
-  boite.firstChild.innerHTML = '🤔 Le pare-chocs est touché <b>à gauche</b>. Pour se dégager, le robot devrait tourner…';
+  const ouvrir = enAttente(L.el);
+  const boite = pari('Le pare-chocs est touché <b>à gauche</b>. Pour se dégager, le robot devrait tourner…', [{ v: 'gauche', t: 'vers la gauche', icone: '↰' }, { v: 'droite', t: 'vers la droite', icone: '↱' }], () => { ouvrir(); L.lancer(); },
+    { livre: app.livre, id: 'choc', reponse: 'droite',
+      rappel: 'Il a deux interrupteurs, un à gauche et un à droite : il sait de quel côté il a touché.',
+      pourquoi: [
+        { v: 'libre', t: 'On tourne du côté libre, loin de ce qu\'on a touché', juste: true },
+        { v: 'voir', t: 'On tourne vers ce qu\'on a touché, pour aller voir', retour: 'Un robot curieux ! Mais en tournant vers la gauche, il retournerait droit dans l\'obstacle.' },
+      ],
+      expliquer: () => 'L\'obstacle est à gauche : on tourne à droite, du côté libre. Regarde le robot faire.' });
   app.corps.append(boite, L.el);
+  app.pari = boite.hypothese;
   app.labo = L;
 }
 
@@ -69,6 +74,7 @@ function lumiere(app) {
   app.corps.append(el('p', { class: 'q-rob' }, '👆 Touche le terrain pour y poser la lampe. Regarde les deux jauges.'), L.el);
   L.t.svg.addEventListener('pointerup', () => { const l = L.derniers.lumiere; app.livre.signaler('lampe', l); });
   app.labo = L;
+  app.lampeAGauche = () => { L.monde.lumieres[0].x = L.robot.x + 10; L.monde.lumieres[0].y = L.robot.y + 45; L.t.dessiner(); L.majTableau(); app.livre.dire(`Lampe à gauche : œil gauche ${nombre(L.derniers.lumiere.gauche, 0)}, œil droit ${nombre(L.derniers.lumiere.droite, 0)}. L'œil du côté de la lampe voit plus.`); };
 }
 
 function infrarouge(app) {
@@ -91,9 +97,20 @@ function crans(app) {
   const L = creerLabo(app, { monde: { ...salle, largeur: 260 }, depart: { x: 20, y: 60, cap: 0 }, tableau: ['encodeurs', 'distance'], conduite: true,
     apres: (r, l) => { const e = l.derniers.encodeurs; if (Math.abs(e.gauche - CALCULS.metre) <= 3 && Math.abs(e.droite - CALCULS.metre) <= 3 && r.vg === 0 && r.vd === 0) { app.livre.reussir('metre'); app.livre.signaler('metre', {}); } } });
   L.t.voir.trace = true;
-  app.corps.append(pari(`Après ${CRANS_PARI} crans (les deux roues), le robot a roulé environ…`, [{ v: 'a', t: '20 cm' }, { v: 'b', t: '38 cm' }, { v: 'c', t: '1 m' }], (v) => {
-    app.livre.dire(`${v === 'b' ? '✔️ Bien vu ! ' : '💡 '}${CRANS_PARI} crans = ${fixe(CRANS_PARI / R.CRANS, 0)} tours de roue. Un tour fait avancer de π × ${R.DIAMETRE_ROUE} cm ≈ ${fixe(TOUR, 1)} cm. Donc ${fixe(CRANS_PARI / R.CRANS, 0)} × ${fixe(TOUR, 1)} ≈ <b>${fixe(CALCULS.pari, 1)} cm</b>.`, v === 'b' ? 'bon' : 'attention');
-  }), L.el);
+  // le labo (qui montre les crans ET le chemin parcouru) reste flouté tant que les deux hypothèses ne sont pas verrouillées
+  const ouvrir = enAttente(L.el, '🔬 Fais d\'abord tes deux hypothèses');
+  const faits = new Set();
+  app.fait = (id) => { faits.add(id); if (faits.size >= 2) ouvrir(); };
+  const boite = pari(`Après ${CRANS_PARI} crans (les deux roues), le robot a roulé environ…`, [{ v: 'a', t: '20 cm' }, { v: 'b', t: '38 cm' }, { v: 'c', t: '1 m' }], () => app.fait('crans'),
+    { livre: app.livre, id: 'crans', reponse: 'b',
+      rappel: `${R.CRANS} crans = un tour de roue. Un tour fait avancer de π × ${R.DIAMETRE_ROUE} cm ≈ ${fixe(TOUR, 1)} cm.`,
+      pourquoi: [
+        { v: 'tours', t: `${CRANS_PARI} crans, c'est ${fixe(CRANS_PARI / R.CRANS, 0)} tours de roue`, juste: true },
+        { v: 'cm', t: 'Un cran, c\'est à peu près un centimètre', retour: `Un cran, c'est bien moins : ${fixe(TOUR, 1)} cm ÷ ${R.CRANS} ≈ ${fixe(TOUR / R.CRANS, 1)} cm.` },
+      ],
+      expliquer: () => `${CRANS_PARI} crans = ${fixe(CRANS_PARI / R.CRANS, 0)} tours ; ${fixe(CRANS_PARI / R.CRANS, 0)} × ${fixe(TOUR, 1)} ≈ <b>${fixe(CALCULS.pari, 1)} cm</b>.` });
+  app.corps.append(boite, L.el);
+  app.pari = boite.hypothese;
   app.labo = L;
 }
 
@@ -107,29 +124,14 @@ const QUIZ = [
 const NOMS_CAPTEURS = [['choc', '🛡️ pare-chocs'], ['lumiere', '💡 lumière'], ['ir', '⚫ infrarouge dessous'], ['ultrason', '🦇 ultrason'], ['encodeur', '⚙️ crans des roues']];
 function quiz(app, livre) {
   app.vider(); app.titre('Quel capteur ?');
-  let k = 0, bons = 0;
-  const zone = el('div', { class: 'corps-rob' });
-  function poser() {
-    if (k >= QUIZ.length) {
-      zone.replaceChildren(el('div', { class: 'carte-appli' }, el('b', {}, `${bons} bonne${bons > 1 ? 's' : ''} réponse${bons > 1 ? 's' : ''} sur ${QUIZ.length}.`), ' ', bons === QUIZ.length ? 'Parfait : tu choisis les sens d\'un robot comme un ingénieur !' : 'Relis les pages d\'avant et réessaie.'),
-        el('button', { onclick: () => { k = 0; bons = 0; poser(); } }, '↻ Recommencer'));
-      if (bons === QUIZ.length) livre.reussir('quiz');
+  // une hypothèse par situation : toucher un capteur verrouille, puis l'explication
+  app.quiz = questionnaire(app, livre, { id: 'quiz', questions: QUIZ, choix: NOMS_CAPTEURS.map(([v, t]) => ({ v, t })), motResultat: 'Le capteur qui aide le mieux',
+    fin: (bons, n) => {
+      if (bons === n) livre.reussir('quiz');
       livre.signaler('quiz-fini', { bons });
-      return;
-    }
-    const e = QUIZ[k];
-    const reponse = el('div');
-    const boutons = NOMS_CAPTEURS.map(([v, t]) => el('button', { class: 'choix-capteur', 'data-capteur': v, onclick: () => {
-      for (const b of boutons) b.disabled = true;
-      if (v === e.bon) bons++;
-      reponse.replaceChildren(el('div', { class: `carte-appli ${v === e.bon ? 'bon' : ''}` }, v === e.bon ? '✔️ ' : `💡 Plutôt : ${NOMS_CAPTEURS.find((n) => n[0] === e.bon)[1]}. `, e.pourquoi),
-        el('button', { class: 'principal', onclick: () => { k++; poser(); } }, 'Suivant ▶'));
-    } }, t));
-    zone.replaceChildren(el('div', { class: 'q-rob' }, el('b', {}, `${k + 1}. `), e.q), el('div', { class: 'rangee' }, ...boutons), reponse);
-  }
-  app.corps.append(zone);
-  poser();
-  app.quiz = { repondre: () => { const b = app.corps.querySelector(`[data-capteur="${QUIZ[k].bon}"]`); if (b) b.click(); } };
+      return el('div', { class: `carte-appli${bons === n ? ' bon' : ''}` }, el('b', {}, `${bons} hypothèse${bons > 1 ? 's' : ''} sur ${n} comme l'ingénieur.`), ' ',
+        bons === n ? 'Tu choisis les sens d\'un robot comme un ingénieur !' : 'Les 💡, ce sont les surprises : leur explication dit quel sens manquait au robot.');
+    } });
 }
 
 export default {
@@ -140,12 +142,22 @@ export default {
     {
       chapitre: 'Pourquoi', titre: 'Un robot sans aucun sens',
       texte: `<p>Imagine un robot avec deux moteurs, deux roues… et rien d'autre. On lui dit : « avance ».</p>
-<p>🤔 <b>Avant de lancer :</b> que va-t-il faire quand il arrivera au mur ?</p>
+<div data-hypothese="aveugle"></div>
 <button class="montre" data-action="lancer">Montre-moi</button>
 <div data-quand="aveugle" class="cache"><p>Il fonce, il touche le mur… et il continue de pousser. Ses roues tournent dans le vide. Il ne sait <b>pas</b> qu'il y a un mur : il n'a aucun moyen de le savoir.</p>
 <p>Un robot sans sens, c'est comme toi qui marcherais les yeux bandés, les oreilles bouchées, avec des gants épais. Pour faire quelque chose d'utile, un robot doit d'abord <b>sentir</b> le monde.</p></div>`,
-      entree: (app) => aveugle(app),
-      actions: { lancer: (app) => app.labo.lancer() },
+      entree: (app, livre) => {
+        aveugle(app);
+        app.h = question(livre, { id: 'aveugle', question: '🤔 <b>Avant de lancer :</b> que va-t-il faire quand il arrivera au mur ?',
+          rappel: 'Son seul programme : « moteurs en avant ». Il n\'a aucun capteur.',
+          choix: [{ v: 'arrete', t: 'Il s\'arrête juste avant', icone: '🛑' }, { v: 'tourne', t: 'Il tourne pour l\'éviter', icone: '↪️' }, { v: 'pousse', t: 'Il pousse le mur sans s\'arrêter', icone: '💥' }],
+          pourquoi: [
+            { v: 'voit', t: 'Il voit bien qu\'il y a un mur', retour: 'Toi, tu le verrais… mais ce robot n\'a aucun capteur : rien ne lui dit qu\'il y a un mur.' },
+            { v: 'programme', t: 'Il fait seulement ce que dit son programme', juste: true },
+          ],
+          reponse: 'pousse', reveler: (v, { restaure }) => { if (!restaure) app.labo.lancer(); } }, { bloquer: app.labo.el });
+      },
+      actions: { lancer: (app) => { app.h.montrerTout(); app.labo.lancer(); } },
     },
     {
       chapitre: 'Pourquoi', titre: 'Un capteur, c\'est quoi ?',
@@ -169,12 +181,22 @@ ${photo('roomba', 'Un des premiers robots aspirateurs Roomba (sorti en 2002) : t
       texte: `<p>Une <b>photorésistance</b> est un petit composant dont la ${RESISTANCE} <b>baisse</b> quand il reçoit plus de lumière ${src('ldr')} : plus il y a de lumière, plus le courant passe. Le cerveau mesure ce courant : il sait « combien de lumière ».</p>
 ${photo('photoresistance', 'Une photorésistance : le serpentin orange réagit à la lumière.', { petite: true })}
 <p>Elle n'est pas instantanée : il lui faut à peu près 10 millisecondes (un centième de seconde) pour réagir ${src('ldrRetard')}. Pour un robot qui roule doucement, c'est assez rapide.</p>
-<p>Notre robot a <b>deux</b> yeux de lumière, un de chaque côté. Pose la lampe <b>à gauche</b> du robot : quel œil voit le plus ?</p>
+<p>Notre robot a <b>deux</b> yeux de lumière, un de chaque côté.</p>
+<div data-hypothese="lampe"></div>
 <button class="montre" data-action="gauche">Montre-moi</button>
 <div class="encadre-rob modele">Dans le simulateur, la lumière baisse avec la distance et quand la lampe n'est pas en face de l'œil. C'est un modèle simple : une vraie lampe, de vrais murs qui reflètent… ce serait plus compliqué.</div>
 <p>Pour savoir comment brancher une photorésistance, va voir <a href="livre.html?l=robots/composants">la boîte des composants</a>.</p>`,
-      entree: (app) => lumiere(app),
-      actions: { gauche: (app) => { const L = app.labo; L.monde.lumieres[0].x = L.robot.x + 10; L.monde.lumieres[0].y = L.robot.y + 45; L.t.dessiner(); L.majTableau(); app.livre.dire(`Lampe à gauche : œil gauche ${nombre(L.derniers.lumiere.gauche, 0)}, œil droit ${nombre(L.derniers.lumiere.droite, 0)}. L'œil du côté de la lampe voit plus.`); } },
+      entree: (app, livre) => {
+        lumiere(app);
+        app.h = question(livre, { id: 'lampe', question: 'On pose la lampe <b>à gauche</b> du robot. Quel œil voit le plus de lumière ?',
+          choix: [{ v: 'gauche', t: 'l\'œil gauche', icone: '👈' }, { v: 'droit', t: 'l\'œil droit', icone: '👉' }, { v: 'pareil', t: 'les deux pareil', icone: '🟰' }],
+          pourquoi: [
+            { v: 'pres', t: 'L\'œil du côté de la lampe est plus près, et il la regarde en face', juste: true },
+            { v: 'pareil', t: 'La lampe éclaire toute la pièce pareil', retour: 'Elle éclaire partout, mais pas pareil : la lumière baisse avec la distance, et quand la lampe n\'est pas en face de l\'œil.' },
+          ],
+          reponse: 'gauche', reveler: (v, { restaure }) => { if (!restaure) app.lampeAGauche(); } }, { bloquer: app.labo.el });
+      },
+      actions: { gauche: (app) => { app.h.montrerTout(); app.lampeAGauche(); } },
     },
     {
       chapitre: 'Lumière', titre: 'Une lumière invisible',
@@ -199,10 +221,23 @@ ${photo('hc-sr04', 'Un capteur à ultrasons de bricolage : un « haut-parleur »
       texte: `<p>Un robot a aussi besoin de savoir ce que fait <b>son propre corps</b>. Sur l'axe de chaque roue, un disque troué tourne devant une petite lumière : à chaque trou, la lumière passe, c'est un cran. C'est un ${ENCODEUR} : il change la rotation de la roue en signaux ${src('encodeur')}.</p>
 ${photo('disque-encodeur', 'Le disque d\'un encodeur (d\'une imprimante) : les très fins traits sont les « crans ».', { petite: true })}
 <p>Notre robot compte ${R.CRANS} crans par tour, avec des roues de ${R.DIAMETRE_ROUE} cm de diamètre. Un tour de roue le fait avancer de la longueur du tour de la roue : π × ${R.DIAMETRE_ROUE} ≈ ${fixe(TOUR, 1)} cm.</p>
-<p><b>Défi :</b> conduis le robot pour qu'il fasse 1 mètre, en regardant <b>seulement les crans</b> (pas le chemin parcouru !). Combien de crans faut-il ? Arrête les moteurs (⏹️) quand tu y es.</p>
+<p>Fais d'abord le pari à droite. Puis le <b>défi</b> : conduire le robot pour qu'il fasse 1 mètre, en regardant <b>seulement les crans</b> (pas le chemin parcouru !). Avant de conduire, ton estimation :</p>
+<div data-hypothese="metre"></div>
+<div data-quand="hypothese-metre" class="cache"><p>Maintenant, conduis le robot et arrête les moteurs (⏹️) quand les crans y sont.</p></div>
 <div data-quand="metre" class="cache"><p>🎉 Bravo ! 100 cm ÷ ${fixe(TOUR, 1)} cm ≈ ${fixe(100 / TOUR, 1)} tours, × ${R.CRANS} crans ≈ ${CALCULS.metre} crans.</p></div>
 <div class="encadre-rob">Sur un vrai robot, les roues glissent un peu : les crans disent « j'ai fait 1 m » alors que c'était 98 cm. Plus on roule, plus l'erreur grandit. C'est pour ça que les robots combinent plusieurs capteurs.</div>`,
-      entree: (app) => crans(app),
+      entree: (app, livre) => {
+        crans(app);
+        question(livre, { id: 'metre', question: 'Combien de crans faut-il compter pour faire 1 mètre (100 cm) ?',
+          nombre: { min: 0, max: 300, pas: 1, depart: 50, unite: 'crans' }, tolerance: 3,
+          pourquoi: [
+            { v: 'tours', t: 'Je compte les tours de roue dans 100 cm, puis × les crans d\'un tour', juste: true },
+            { v: 'cm', t: 'Un cran par centimètre', retour: `Un cran fait bien moins d'un centimètre (${fixe(TOUR / R.CRANS, 1)} cm) : il en faut un peu plus de 100.` },
+          ],
+          reponse: CALCULS.metre,
+          expliquer: () => `100 cm ÷ ${fixe(TOUR, 1)} cm ≈ ${fixe(100 / TOUR, 1)} tours, × ${R.CRANS} crans ≈ <b>${CALCULS.metre} crans</b>.`,
+          reveler: () => app.fait('metre') });
+      },
     },
     {
       chapitre: 'Jouer', titre: 'Quel capteur ?',

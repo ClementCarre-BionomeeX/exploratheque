@@ -1,17 +1,33 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Gestes du livre « Le bras qui attrape » (appelé par tests/robots-cerveau.cjs à 1280×800).
+// Hypothèse d'abord : les curseurs attendent les deux paris ; le dessin à toucher attend l'hypothèse de la page.
 module.exports = async (p) => {
   const e = [];
   const aller = async (k) => { await p.evaluate((i) => window.livre.allerA(i), k); await p.waitForTimeout(200); };
   await p.evaluate(() => localStorage.clear());
-  // le pari : épaule 90°, coude 0° → la main tout en haut
+  // les paris : épaule 90°, coude 0° → la main tout en haut ; curseurs bloqués jusqu'au 2e pari
   await aller(2);
-  await p.click('.boite-pari-rob button[data-pari=haut]');
+  if (!(await p.$('.appli .br-commande.rob-attente'))) e.push('paris : les curseurs marchent avant les paris');
+  await p.click('.boite-pari-rob .hyp-carte[data-v=haut]');
+  await p.click('.boite-pari-rob .hyp-verrou');
   await p.waitForTimeout(1200);
   const m = await p.evaluate(() => window.livre.app.bras.main());
   if (Math.abs(m[0]) > 0.05 || Math.abs(m[1] - 18) > 0.05) e.push(`pari : main en ${m} au lieu de (0, 18)`);
-  // je veux la main ICI : un vrai toucher sur le dessin
+  if (!(await p.$('.boite-pari-rob .hyp-comparaison'))) e.push('pari : pas de comparaison');
+  await p.waitForSelector('[data-hypothese-id=bras-2]');
+  await p.click('[data-hypothese-id=bras-2] .hyp-carte[data-v=b]');
+  await p.click('[data-hypothese-id=bras-2] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=bras-2] .hyp-comparaison', { timeout: 5000 });
+  await p.waitForTimeout(1200);
+  if (await p.$('.appli .rob-attente')) e.push('paris : les curseurs restent bloqués après les deux paris');
+  // je veux la main ICI : l'hypothèse (combien de façons), puis un vrai toucher sur le dessin
   await aller(3);
+  if (!(await p.$('.appli .br-cible-boite.rob-attente'))) e.push('viser : le dessin marche avant l\'hypothèse');
+  await p.click('[data-hypothese-id=facons] .hyp-carte[data-v="1"]');
+  await p.click('[data-hypothese-id=facons] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=facons] .hyp-comparaison');
+  await p.waitForTimeout(1500);
+  await p.evaluate(() => window.livre.app.bras.regler(60, 45));
   const box = await p.$eval('.br-scene', (s) => { const r = s.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   // viewBox -20 -20 40 29 (garde les proportions) : le point (10, 8) du bras
   const k = Math.min(box.w / 40, box.h / 29), ox = box.x + (box.w - 40 * k) / 2, oy = box.y + (box.h - 29 * k) / 2;

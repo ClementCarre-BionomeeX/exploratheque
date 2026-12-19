@@ -5,6 +5,8 @@
 // Niveaux mux8, selecteur, ual, acu ; deux pages pour essayer l'UAL et l'accumulateur comme une calculatrice.
 import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, niveauDansLivre, modele, mot, boitesCompletes, planBoite } from '../logique/outils.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant } from '../logique/prediction.js';
 
 const OPS = ['+', '−', 'ET', 'OU'];
 
@@ -94,11 +96,24 @@ export default {
       chapitre: 'L\'UAL', titre: 'Essaie l\'UAL',
       texte: `<p>Voici une UAL toute branchée (la tienne si tu l'as fabriquée, sinon celle de l'usine 🔒). Touche les chiffres de A, de B et de OP.</p>
 <p>Essaie de faire lever les drapeaux :</p>
-<ul><li>Z : trouve un calcul dont le résultat vaut 0 (par exemple 7 − 7, ou 12 ET 3) ;</li><li>Rs avec OP = 0 : une addition qui dépasse 255 (200 + 100 donne 44, et Rs = 1 : 300 = 256 + 44).</li></ul>
-<button class="montre" data-action="deborder">Montre-moi</button>
+<div data-hypothese="ual-deborde"></div>
+<div data-quand="hypothese-ual-deborde" class="cache"><ul><li>Z : trouve un calcul dont le résultat vaut 0 (par exemple 7 − 7, ou 12 ET 3) ;</li><li>Rs avec OP = 0 : une addition qui dépasse 255 (200 + 100 donne 44, et Rs = 1 : 300 = 256 + 44).</li></ul>
+<button class="montre" data-action="deborder">Montre-moi</button></div>
 <p data-quand="deborde" class="cache">✅ Le résultat a débordé : Rs s'allume, c'est le « 256 » qui ne tient pas sur 8 fils.</p>
 <p data-quand="zero" class="cache">✅ Drapeau Z levé : le résultat vaut 0. Le processeur s'en servira pour décider (« si c'est zéro, saute plus loin »).</p>`,
-      entree(app, livre) { essaiUal(app, livre); },
+      entree(app, livre) {
+        essaiUal(app, livre);
+        const debloquer = bloquerAvant(...app.corps.children);
+        placerHypothese(livre, {
+          id: 'ual-deborde', question: 'A = 200, B = 100, OP = 0 (l\'addition). Quel nombre l\'UAL sort-elle sur S (8 fils) ?',
+          rappel: ['S n\'a que 8 fils : de 0 à 255.', 'Ce qui dépasse sort par la retenue Rs, qui vaut 256 (comme la retenue du 16 dans l\'additionneur de 4 bits).'],
+          nombre: { min: 0, max: 300, pas: 1, depart: 255 }, tolerance: 0,
+          pourquoi: [{ v: 'retenue', t: '300 ne tient pas : 256 part dans la retenue', juste: true }, { v: 'bloque', t: 'Elle s\'arrête au plus grand : 255', retour: 'Un additionneur ne s\'arrête pas : comme le compteur qui fait le tour, il repart de 0 et la retenue garde le 256.' }],
+          reponse: 44,
+          comparer: (pari, vrai, { defaut }) => `${defaut} 200 + 100 = 300 = 256 + <b>44</b> : S montre 44, et la retenue Rs s'allume pour dire « il manque 256 ».`,
+          reveler: () => { debloquer(); app.essai.regler(200, 100, 0); },
+        });
+      },
       actions: { deborder(app) { app.essai.regler(200, 100, 0); } },
     },
     {
@@ -114,10 +129,23 @@ ${modele('Les vrais processeurs gardent aussi les drapeaux dans un petit registr
     {
       chapitre: 'L\'accumulateur', titre: 'La calculatrice',
       texte: `<p>Voici un accumulateur branché comme une calculatrice. Règle N (touche ses chiffres), puis touche un bouton : il règle P, OP et E, et fait un tic d'horloge.</p>
-<p>Essaie : 📥 Prendre 5, puis ➕ 3 (ACC = 8), puis ➖ 8… Le drapeau Z s'allume !</p>
-<button class="montre" data-action="calculer">Montre-moi</button>
+<div data-hypothese="acc-et"></div>
+<div data-quand="hypothese-acc-et" class="cache"><p>Essaie : 📥 Prendre 5, puis ➕ 3 (ACC = 8), puis ➖ 8… Le drapeau Z s'allume !</p>
+<button class="montre" data-action="calculer">Montre-moi</button></div>
 <p data-quand="zero" class="cache">✅ ACC vaut 0 et Z s'allume. Remarque : une suite de boutons comme « Prendre 5, + 3, − 8 », c'est déjà presque un <b>programme</b>. Il manque une mémoire pour ranger la liste, et un chef qui lit les boutons un par un : ce sera l'étage de l'ordinateur (bientôt), dans ${LIENS.atelier}.</p>`,
-      entree(app, livre) { calculatrice(app, livre); },
+      entree(app, livre) {
+        calculatrice(app, livre);
+        const debloquer = bloquerAvant(...app.corps.children);
+        placerHypothese(livre, {
+          id: 'acc-et', question: 'On fait 📥 Prendre 12, puis « ET 10 ». Que vaut ACC ?',
+          rappel: ['12 = 1100 et 10 = 1010 (fils 8, 4, 2, 1).', 'ET bit à bit : chaque fil du résultat vaut 1 seulement si ce fil vaut 1 dans les deux nombres (le pochoir de « ET, OU et décalage »).'],
+          nombre: { min: 0, max: 30, pas: 1, depart: 10 }, tolerance: 0,
+          pourquoi: [{ v: 'pochoir', t: 'Je garde seulement les fils allumés dans les deux', juste: true }, { v: 'plus', t: 'ET, c\'est comme plus : 12 + 10', retour: 'En français, « 12 et 10 » fait penser à une addition. Mais la porte ET compare les fils un par un : un fil reste à 1 seulement s\'il est à 1 des deux côtés.' }],
+          reponse: 8,
+          comparer: (pari, vrai, { defaut }) => `${defaut} 1100 ET 1010 = <b>1000</b> = 8 : seul le fil 8 est allumé des deux côtés.`,
+          reveler: () => { debloquer(); const c = app.calculatrice; c.regler(12); c.faire(1, 0); c.regler(10); c.faire(0, 2); },
+        });
+      },
       actions: {
         calculer(app) {
           const c = app.calculatrice;

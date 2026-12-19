@@ -3,6 +3,7 @@
 // le carnet de mesures (tours de fil → trombones) comparé au modèle jouet du livre « L'aimant qu'on allume ».
 import { el, nombre } from '../../../commun/outils.js';
 import { appli, securite, essai, graphe, s, mot, etapes, boutonImprimer } from '../moteurs/dessins.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -78,28 +79,61 @@ export default {
     {
       chapitre: 'Expériences',
       titre: 'Expérience 1 : plus de tours',
-      texte: `<p>Le livre de l'électroaimant dit : plus de tours, plus fort ${src('produitNI')}. Vérifions-le pour de vrai !</p>
+      texte: `<p>Le livre de l'électroaimant dit : plus de tours, plus fort ${src('produitNI')}. Vérifions-le pour de vrai ! D'abord, ton hypothèse :</p>
+        <div data-hypothese="vrai-tours"></div>
         ${essai('Fais une bobine de <b>20 tours</b>, compte les trombones. Puis ajoute des tours (40, puis 60…) et recompte à chaque fois. Note chaque mesure dans le carnet de l\'appli.')}
         <p>Tes points ne seront pas pile sur la ligne du modèle, et c'est normal : un modèle est une recette simplifiée (voir <a href="livre.html?l=science/modeles">Tous les modèles sont faux</a>). La question : <b>est-ce que ça monte ?</b></p>
         <p class="etiquette">Astuce de scientifique : refais chaque mesure 3 fois, et garde celle du milieu (voir <a href="livre.html?l=science/mesurer">Mesurer, c'est se tromper un peu</a>).</p>
         <button class="montre" data-action="exemple">Ajoute un exemple de mesure</button>`,
-      entree: (app, livre) => carnet(app, livre),
+      entree: (app, livre) => {
+        carnet(app, livre);
+        placerHypothese(livre, {
+          id: 'vrai-tours', question: 'Avec ta vraie bobine, quand tu passes de 20 à 40 tours, le nombre de trombones…',
+          rappel: 'La force d\'un électroaimant dépend du nombre de tours × le courant.',
+          choix: [{ v: 'plus', t: 'augmente', icone: '⬆️' }, { v: 'pareil', t: 'ne change pas', icone: '⏸️' }, { v: 'moins', t: 'diminue', icone: '⬇️' }],
+          pourquoi: [{ v: 'tours', t: 'Chaque tour ajoute son petit aimant', juste: true }, { v: 'pile', t: 'C\'est la pile qui compte, pas les tours' }],
+          reponse: 'plus', motResultat: 'Ce que prévoit le modèle',
+          expliquer: () => `Le modèle jouet prévoit ${C.trombones(20, 1, true)} trombone avec 20 tours et ${C.trombones(40, 1, true)} avec 40. À toi de voir ce que fait TA bobine : note tes mesures, et compare.`,
+        });
+      },
       actions: { exemple: (app) => app.carnet.ajouter(40, 2, true) },
     },
     {
       titre: 'Expérience 2 : sans le clou',
       texte: `<p>Garde la même bobine, mais fais glisser le clou hors du fil (si ta bobine tient toute seule, ou enroule une autre bobine sur un crayon en bois).</p>
+        <div data-hypothese="vrai-clou"></div>
         ${essai('Compte les trombones <b>avec</b> le clou, puis <b>sans</b>. Coche ou décoche « avec le clou » dans le carnet.')}
-        <p>Le fer du clou concentre le champ magnétique ${src('coeurFer')} : sans lui, ta bobine soulève sans doute beaucoup moins, peut-être rien du tout.</p>`,
-      entree: (app, livre) => carnet(app, livre),
+        <div data-quand="hypothese-vrai-clou" class="cache"><p>Le fer du clou concentre le champ magnétique ${src('coeurFer')} : sans lui, ta bobine soulève sans doute beaucoup moins, peut-être rien du tout.</p></div>`,
+      entree: (app, livre) => {
+        carnet(app, livre);
+        placerHypothese(livre, {
+          id: 'vrai-clou', question: 'Sans le clou, ta bobine soulèvera…',
+          rappel: 'Dans le livre de l\'électroaimant, le fer du clou devient lui-même un aimant.',
+          choix: [{ v: 'plus', t: 'plus de trombones', icone: '⬆️' }, { v: 'pareil', t: 'autant', icone: '⏸️' }, { v: 'moins', t: 'moins, ou rien', icone: '⬇️' }],
+          pourquoi: [{ v: 'fer', t: 'Sans fer, le champ n\'est plus concentré', juste: true }, { v: 'fil', t: 'C\'est le fil qui fait l\'aimant' }],
+          reponse: 'moins', motResultat: 'Ce que prévoit le modèle',
+          expliquer: () => 'Le modèle jouet prévoit environ 10 fois moins sans le clou. Ta mesure dira si c\'est vrai pour ta bobine.',
+        });
+      },
     },
     {
       titre: 'Expérience 3 : la boussole',
       texte: `<p>Pose une boussole sur la table et approche la pointe de ton électroaimant branché. L'aiguille tourne !</p>
+        <div data-hypothese="vrai-boussole"></div>
         ${essai('Retourne la pile (le + à la place du −) et approche à nouveau. Que fait l\'aiguille ?')}
-        <p>Elle est attirée de l'autre côté : le nord et le sud de ton électroaimant se sont échangés. C'est exactement l'astuce du moteur électrique (livre <a href="livre.html?l=robots/moteur">Comment tourne un moteur</a>).</p>
+        <div data-quand="hypothese-vrai-boussole" class="cache"><p>Elle est attirée de l'autre côté : le nord et le sud de ton électroaimant se sont échangés. C'est exactement l'astuce du moteur électrique (livre <a href="livre.html?l=robots/moteur">Comment tourne un moteur</a>).</p></div>
         <p>Et pour aller encore plus loin : <a href="livre.html?l=robots/moteur-simple">le moteur le plus simple du monde</a>.</p>`,
-      entree: (app, livre) => carnet(app, livre),
+      entree: (app, livre) => {
+        carnet(app, livre);
+        placerHypothese(livre, {
+          id: 'vrai-boussole', question: 'La pile retournée, l\'aiguille de la boussole…',
+          rappel: 'Retourner la pile fait passer le courant dans l\'autre sens dans la bobine.',
+          choix: [{ v: 'autre', t: 'est attirée de l\'autre côté', icone: '↩️' }, { v: 'meme', t: 'fait pareil', icone: '↪️' }, { v: 'rien', t: 'ne bouge plus', icone: '⏸️' }],
+          pourquoi: [{ v: 'poles', t: 'Le nord et le sud de la bobine s\'échangent', juste: true }, { v: 'pile', t: 'Une pile marche pareil dans les deux sens' }],
+          reponse: 'autre', motResultat: 'Ce que prévoit le livre',
+          expliquer: () => 'Vérifie-le avec ta vraie boussole !',
+        });
+      },
     },
   ],
 };

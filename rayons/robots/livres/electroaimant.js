@@ -2,7 +2,7 @@
 // Livre « L'aimant qu'on allume » : l'électroaimant. La grue à ferraille, la boussole d'Ørsted, la bobine et ses trombones
 // (modèle jouet : champ ∝ tours × courant, jusqu'à la saturation), le clou de fer, l'histoire (Sturgeon, Henry), la sonnette.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, figure, schema, securite, essai, grands, pari, graphe, s, mot, symbolePile, piece, parcourir } from '../moteurs/dessins.js';
+import { appli, figure, schema, securite, essai, grands, graphe, s, mot, symbolePile, piece, parcourir, avantDeVoir } from '../moteurs/dessins.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -66,7 +66,7 @@ function grue(app, livre) {
   }
   placer();
   app.corps.append(S, el('div', { class: 'rangee' }, bouton), figure('grue-aimant', 'Un vrai électroaimant de levage, accroché à une grue.'));
-  app.grue = { basculer, etat };
+  app.grue = { basculer, etat, bouton };
 }
 
 // ====================================================================
@@ -113,13 +113,13 @@ function boussole(app, livre) {
   app.corps.append(S, el('div', { class: 'rangee' }, b1, b2),
     el('p', { class: 'q-rob' }, 'Le fil n\'est pas un aimant, il n\'y a pas de fer. Pourtant l\'aiguille bouge quand le courant passe !'),
     figure('oersted', 'Hans Christian Ørsted, physicien danois.'));
-  app.boussole = { fermer, retourner, etat };
+  app.boussole = { fermer, retourner, etat, bouton: b2 };
 }
 
 // ====================================================================
 //  La bobine et ses trombones (modèle jouet)
 // ====================================================================
-function bobine(app, livre, { avecPari = false, avecClouChoix = true } = {}) {
+function bobine(app, livre, { avecClouChoix = true } = {}) {
   app.vider(); app.titre('L\'atelier de la bobine');
   const etat = livre.lire('bobine', { tours: 20, piles: 1, clou: true });
   const W = 520, H = 300;
@@ -166,7 +166,7 @@ function bobine(app, livre, { avecPari = false, avecClouChoix = true } = {}) {
   const champ = (texte, min, max, pas, cle) => {
     const v = el('b', {}, etat[cle]);
     const r = el('input', { type: 'range', min, max, step: pas, value: etat[cle], 'aria-label': texte, oninput: (e) => { etat[cle] = +e.target.value; v.textContent = etat[cle]; dessiner(); } });
-    return { boite: el('label', { class: 'curseur-rob' }, texte, r, v), regler(x) { etat[cle] = x; r.value = x; v.textContent = x; } };
+    return { boite: el('label', { class: 'curseur-rob' }, texte, r, v), entree: r, regler(x) { etat[cle] = x; r.value = x; v.textContent = x; } };
   };
   const cTours = champ('Tours de fil :', 0, 200, 5, 'tours');
   const cPiles = champ('Piles :', 0, 3, 1, 'piles');
@@ -175,29 +175,16 @@ function bobine(app, livre, { avecPari = false, avecClouChoix = true } = {}) {
     el('p', { class: 'etiquette' }, 'Attention : c\'est un modèle jouet. Il suit les vraies règles (plus de tours × plus de courant = plus fort, jusqu\'à un plafond), mais le nombre exact de trombones dépend de ton fil, de ton clou et de tes piles.'));
   app.bobine = {
     etat, dessiner,
+    commandes: [cTours.entree, cPiles.entree, bClou], // ce qui montrerait la réponse avant l'hypothèse
     regler({ tours, piles, clou }) { if (tours !== undefined) cTours.regler(tours); if (piles !== undefined) cPiles.regler(piles); if (clou !== undefined) { etat.clou = clou; bClou.setAttribute('aria-pressed', String(clou)); bClou.textContent = clou ? '🔩 Enlever le clou' : '🔩 Remettre le clou'; } dessiner(); },
   };
-  if (avecPari) {
-    const zonePari = el('div');
-    app.corps.insertBefore(zonePari, info);
-    app.bobine.pari = () => {
-      app.bobine.regler({ tours: 100, piles: 1, clou: true });
-      const avec = C.trombones(100, 1, true), sans = C.trombones(100, 1, false);
-      zonePari.replaceChildren(pari(`Avec le clou, ${avec} trombones. Et si on enlève le clou ?`, [{ v: 'plus', t: 'Plus de trombones' }, { v: 'pareil', t: 'Pareil' }, { v: 'moins', t: 'Moins' }], (c) => {
-        app.bobine.regler({ clou: false });
-        const ok = c === 'moins';
-        livre.dire(`Sans le clou : <b>${sans}</b> trombone${sans > 1 ? 's' : ''} seulement. ${ok ? '🎉 Bien parié !' : 'Surprenant, non ?'} Le fer du clou devient lui-même un aimant : il renforce énormément la bobine.`, ok ? 'bon' : '');
-        if (ok) livre.reussir('clou');
-      }));
-    };
-  }
   dessiner();
 }
 
 // ====================================================================
 //  La courbe : trombones selon les tours (avec 2 piles et le clou)
 // ====================================================================
-function courbe(app) {
+function courbe(app, livre) {
   app.vider(); app.titre('Plus de tours… jusqu\'au plafond');
   const piles = 2;
   const G = graphe({ largeur: 560, hauteur: 300, x: { min: 0, max: 200, titre: 'tours de fil', format: (v) => nombre(v, 0) }, y: { min: 0, max: 14, titre: 'trombones soulevés', format: (v) => nombre(v, 0) },
@@ -208,6 +195,19 @@ function courbe(app) {
   const plafond = C.MODELE_TROMBONES.saturation;
   G.couche.append(s('line', { x1: G.X(0), x2: G.X(200), y1: G.Y(plafond), y2: G.Y(plafond), class: 'marque-sci orange' }), s('text', { x: G.X(10), y: G.Y(plafond) - 8, class: 'etiquette-sci orange', texte: `plafond : ${plafond} trombones (saturation)` }));
   app.corps.append(G.boite);
+  // hypothèse d'abord : le graphique reste flou tant que l'enfant n'a pas estimé le nombre à 200 tours
+  avantDeVoir(livre, {
+    id: 'plafond', question: 'Avec 2 piles et le clou, combien de trombones avec <b>200 tours</b> ?',
+    rappel: [`Le modèle, avec 2 piles et le clou : 60 tours soulèvent ${C.trombones(60, piles, true)} trombones.`, 'La règle : la force dépend du nombre de tours × le courant.'],
+    nombre: { min: 0, max: 40, pas: 1, depart: 10, unite: 'trombones' }, tolerance: 1,
+    pourquoi: [
+      { v: 'regle', t: '200 tours, c\'est plus de 3 fois 60 : plus de 3 fois plus de trombones', retour: 'C\'est bien la règle… tant que le fer suit. Ici il ne suit plus : il est « plein ».' },
+      { v: 'limite', t: 'Le fer ne peut pas devenir un aimant de plus en plus fort sans fin', juste: true },
+      { v: 'pareil', t: 'Les tours ne changent rien' },
+    ],
+    reponse: C.trombones(200, piles, true),
+    expliquer: () => `La règle « tours × courant » aurait donné ${nombre(C.MODELE_TROMBONES.parToursParPile * 200 * piles, 0)} trombones, mais le clou plafonne à <b>${plafond}</b> : c'est la saturation.`,
+  }, { flous: [G.boite] });
 }
 
 // ====================================================================
@@ -269,21 +269,51 @@ export default {
       titre: 'Un aimant qu\'on peut éteindre',
       texte: `<p>Un aimant de frigo attire toujours. Tu ne peux pas lui dire « lâche ! ».</p>
         <p>Un <b>électroaimant</b>, lui, est un aimant qu'on <b>allume</b> et qu'on <b>éteint</b> avec de l'électricité. Allumé, il attire le ${FER}. Éteint, il lâche tout ${src('eteint')}.</p>
-        <p>À droite, une grue de ferraille. Avant d'appuyer, devine : quels objets vont monter ?</p>
-        <button class="montre" data-action="allumer">Montre-moi</button>
+        <p>À droite, une grue de ferraille au-dessus de six objets. Avant d'allumer, une hypothèse :</p>
+        <div data-hypothese="grue"></div>
+        <div data-quand="hypothese-grue" class="cache"><button class="montre" data-action="allumer">Montre-moi encore</button></div>
         <div data-quand="allume" class="cache"><p>Seuls les objets en fer montent. Le bois et le plastique restent par terre : l'aimant ne les attire pas.</p></div>
         <div data-quand="eteint" class="cache"><p>Éteint, tout retombe d'un coup. C'est exactement ce que font les grues des casses de voitures ${src('ferraille')}.</p></div>`,
-      entree: (app, livre) => grue(app, livre),
+      entree: (app, livre) => {
+        grue(app, livre);
+        avantDeVoir(livre, {
+          id: 'grue', question: 'Combien des six objets vont monter quand on allume l\'aimant ?',
+          rappel: ['Allumé, l\'électroaimant attire le fer (l\'acier est surtout du fer).', 'Les six objets : une vis, un cube en bois, un boulon, un bouchon en plastique, un clou et une casserole en fer.'],
+          nombre: { min: 0, max: 6, pas: 1, depart: 3, unite: 'objets' }, tolerance: 0,
+          pourquoi: [
+            { v: 'fer', t: 'Seuls les objets en fer montent', juste: true },
+            { v: 'lourd', t: 'Un aimant si gros soulève tout', retour: 'Un aimant n\'attire pas le bois ni le plastique, même un aimant géant.' },
+            { v: 'metal', t: 'Les petits objets montent, pas les gros' },
+          ],
+          reponse: 4, reveler: () => app.grue.basculer(true),
+          expliquer: () => 'La vis, le boulon, le clou et la casserole montent ; le cube en bois et le bouchon restent par terre.',
+        }, { bloques: [app.grue.bouton] });
+      },
       actions: { allumer: (app) => app.grue.basculer(true) },
     },
     {
       titre: 'Une boussole qui devient folle',
       texte: `<p>En ${F.oersted.v}, le Danois Hans Christian Ørsted pose une boussole près d'un fil électrique. Quand le ${COURANT} passe, l'aiguille <b>tourne</b> ${src('oersted')} !</p>
         <p>C'est une découverte énorme : <b>l'électricité qui avance dans un fil fabrique un petit aimant autour du fil</b>. On appelle ça un ${CHAMP}.</p>
-        <p>Essaie à droite. Puis devine : si on retourne la pile, que fera l'aiguille ?</p>
-        <button class="montre" data-action="fermer">Montre-moi le courant</button> <button class="montre" data-action="retourner">Retourne la pile</button>
+        <p>Ferme l'interrupteur à droite pour voir l'aiguille tourner. Puis une hypothèse : et si on retourne la pile ?</p>
+        <button class="montre" data-action="fermer">Montre-moi le courant</button>
+        <div data-hypothese="boussole"></div>
+        <div data-quand="hypothese-boussole" class="cache"><button class="montre" data-action="retourner">Retourne encore la pile</button></div>
         <div data-quand="inverse" class="cache"><p>L'aiguille part <b>de l'autre côté</b>. Le courant a changé de sens, le petit aimant autour du fil aussi. Retiens bien ça : c'est le secret du moteur (livre suivant).</p></div>`,
-      entree: (app, livre) => boussole(app, livre),
+      entree: (app, livre) => {
+        boussole(app, livre);
+        avantDeVoir(livre, {
+          id: 'boussole', question: 'Le courant passe, l\'aiguille a tourné. Si on retourne la pile, l\'aiguille…',
+          rappel: 'Le courant qui avance dans le fil fabrique un petit aimant autour du fil. Retourner la pile fait passer le courant dans l\'autre sens.',
+          choix: [{ v: 'autre', t: 'part de l\'autre côté', icone: '↩️' }, { v: 'meme', t: 'tourne du même côté', icone: '↪️' }, { v: 'rien', t: 'ne bouge plus', icone: '⏸️' }],
+          pourquoi: [
+            { v: 'sens', t: 'Le courant change de sens, son petit aimant aussi', juste: true },
+            { v: 'pile', t: 'Une pile pousse pareil dans les deux sens', retour: 'Elle pousse aussi fort, oui… mais dans l\'autre sens : c\'est le sens qui compte pour l\'aiguille.' },
+          ],
+          reponse: 'autre',
+          reveler: () => { if (!app.boussole.etat.allume) app.boussole.fermer(true); app.boussole.retourner(); },
+        }, { bloques: [app.boussole.bouton] });
+      },
       actions: { fermer: (app) => app.boussole.fermer(true), retourner: (app) => { if (!app.boussole.etat.allume) app.boussole.fermer(true); app.boussole.retourner(); } },
     },
     {
@@ -291,10 +321,26 @@ export default {
       titre: 'Enrouler le fil',
       texte: `<p>Autour d'un seul fil, l'aimant est très faible. L'astuce : <b>enrouler le fil</b> en ${BOBINE}. Chaque tour ajoute son petit aimant aux autres.</p>
         <p>Une règle des physiciens : la force de l'aimant dépend du <b>nombre de tours × le courant</b> ${src('produitNI', 'source')}. Deux fois plus de tours, ou deux fois plus de courant : environ deux fois plus fort.</p>
-        <p>À droite, un ${MODELE} jouet : des trombones à soulever. Combien avec 20 tours et une pile ? Et avec 100 tours ?</p>
-        <button class="montre" data-action="peu">20 tours, 1 pile</button> <button class="montre" data-action="beaucoup">100 tours, 1 pile</button> <button class="montre" data-action="deux">100 tours, 2 piles</button>
+        <p>À droite, un ${MODELE} jouet : des trombones à soulever. Avec 20 tours et une pile, le clou en porte ${C.trombones(20, 1, true)}. Et avec 100 tours ?</p>
+        <div data-hypothese="tours"></div>
+        <div data-quand="hypothese-tours" class="cache"><p>Essaie aussi :</p>
+        <button class="montre" data-action="peu">20 tours, 1 pile</button> <button class="montre" data-action="beaucoup">100 tours, 1 pile</button> <button class="montre" data-action="deux">100 tours, 2 piles</button></div>
         <p class="etiquette">Pourquoi « jouet » ? Un modèle oublie des détails exprès. Voir le livre <a href="${MODELES_LIVRE}">Tous les modèles sont faux</a>.</p>`,
-      entree: (app, livre) => bobine(app, livre),
+      entree: (app, livre) => {
+        bobine(app, livre);
+        app.bobine.regler({ tours: 20, piles: 1, clou: true });
+        avantDeVoir(livre, {
+          id: 'tours', question: 'Avec <b>100 tours</b> de fil (et toujours 1 pile, avec le clou), combien de trombones ?',
+          rappel: [`20 tours, 1 pile : ${C.trombones(20, 1, true)} trombone.`, 'La force dépend du nombre de tours × le courant.'],
+          nombre: { min: 0, max: 20, pas: 1, depart: 2, unite: 'trombones' }, tolerance: 1,
+          pourquoi: [
+            { v: 'fois5', t: '100 tours, c\'est 5 fois 20 tours : 5 fois plus fort', juste: true },
+            { v: 'un', t: 'Une seule pile, donc toujours pareil', retour: 'La pile est la même, mais chaque tour ajoute son petit aimant : les tours comptent aussi.' },
+            { v: 'plus', t: 'Un peu plus, sans savoir combien' },
+          ],
+          reponse: C.trombones(100, 1, true), reveler: () => app.bobine.regler({ tours: 100, piles: 1, clou: true }),
+        }, { bloques: app.bobine.commandes });
+      },
       actions: {
         peu: (app) => app.bobine.regler({ tours: 20, piles: 1, clou: true }),
         beaucoup: (app) => app.bobine.regler({ tours: 100, piles: 1, clou: true }),
@@ -305,19 +351,39 @@ export default {
       titre: 'Le clou de fer, un amplificateur',
       texte: `<p>Dans presque tous les électroaimants, le fil est enroulé autour d'un morceau de fer : un clou, une vis, un fer à cheval.</p>
         <p>Pourquoi ? Le fer « attrape » le champ magnétique et le concentre : l'aimant devient bien plus fort ${src('coeurFer')}. Le fer devient lui-même un aimant… tant que le courant passe.</p>
-        <p>Parions : on garde 100 tours et 1 pile, et on enlève le clou.</p>
-        <button class="montre" data-action="pari">Montre-moi</button>
+        <p>Une hypothèse : on garde 100 tours et 1 pile, et on enlève le clou.</p>
+        <div data-hypothese="clou"></div>
+        <div data-quand="hypothese-clou" class="cache"><p>Le fer du clou devient lui-même un aimant : il renforce énormément la bobine.</p></div>
         <p class="etiquette">Le fer, c'est l'élément n° 26 : <a href="${FICHE_FER}">sa fiche</a>. Le fil est en cuivre : <a href="${FICHE_CUIVRE}">fiche du cuivre</a>, un des métaux qui conduisent le mieux l'électricité.</p>`,
-      entree: (app, livre) => { bobine(app, livre, { avecPari: true }); },
-      actions: { pari: (app) => app.bobine.pari() },
+      entree: (app, livre) => {
+        bobine(app, livre);
+        app.bobine.regler({ tours: 100, piles: 1, clou: true });
+        const avec = C.trombones(100, 1, true), sans = C.trombones(100, 1, false);
+        avantDeVoir(livre, {
+          id: 'clou', question: `Avec le clou, ${avec} trombones. Et si on enlève le clou ?`,
+          rappel: 'Le fer « attrape » le champ magnétique et le concentre.',
+          choix: [{ v: 'plus', t: 'Plus de trombones', icone: '⬆️' }, { v: 'pareil', t: 'Pareil', icone: '⏸️' }, { v: 'moins', t: 'Moins', icone: '⬇️' }],
+          pourquoi: [
+            { v: 'fer', t: 'Sans le fer, le champ n\'est plus concentré', juste: true },
+            { v: 'fil', t: 'C\'est le fil qui fait l\'aimant, pas le clou', retour: 'C\'est vrai que le fil fait l\'aimant… mais le fer le rend bien plus fort.' },
+            { v: 'leger', t: 'Sans le clou, la bobine est plus légère : elle porte plus', retour: 'Le poids de la bobine ne change pas ce qu\'elle attire : c\'est le fer qui renforce l\'aimant.' },
+          ],
+          reponse: 'moins', reveler: () => app.bobine.regler({ clou: false }),
+          expliquer: () => `Sans le clou : <b>${sans}</b> trombone${sans > 1 ? 's' : ''} seulement, au lieu de ${avec}.`,
+          apres: (b) => { if (b.pari === 'moins') livre.reussir('clou'); },
+        }, { bloques: app.bobine.commandes });
+      },
     },
     {
       titre: 'Un plafond : la saturation',
-      texte: `<p>Alors, avec 1 000 tours et 10 piles, on soulève une voiture ? Hélas non !</p>
+      texte: `<p>Alors, avec 1 000 tours et 10 piles, on soulève une voiture ?</p>
+        <p>Le graphique de droite montre notre modèle avec 2 piles, pour 0 à 200 tours. Il est caché : d'abord une hypothèse.</p>
+        <div data-hypothese="plafond"></div>
+        <div data-quand="hypothese-plafond" class="cache">
         <p>Le fer a une limite. Quand tous ses petits aimants intérieurs sont alignés, il est « plein » : ajouter du courant ne le rend presque plus fort ${src('saturation')}. On appelle ça la ${SATURATION}.</p>
-        <p>Le graphique montre notre modèle avec 2 piles : les points montent, puis restent sur une ligne plate.</p>
-        <button class="montre" data-action="lire">Lis-moi le point à 150 tours</button>`,
-      entree: (app) => courbe(app),
+        <p>Sur le graphique, les points montent, puis restent sur une ligne plate.</p>
+        <button class="montre" data-action="lire">Lis-moi le point à 150 tours</button></div>`,
+      entree: (app, livre) => courbe(app, livre),
       actions: { lire: (app) => app.courbe.lire(150) },
     },
     {

@@ -5,7 +5,9 @@
 // signaux de commande, la mémoire ; une addition, puis une boucle (compte à rebours).
 import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, niveauDansLivre, modele, mot, boitesCompletes } from '../logique/outils.js';
-import { programme } from '../logique/emulateur.js';
+import { programme, executer } from '../logique/emulateur.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant, compte } from '../logique/prediction.js';
 import { binaire } from '../logique/instructions.js';
 import { creerVueCPU, mnemonique } from '../logique/vue-cpu.js';
 import { aideLecture } from '../../graphiques/lecture.js';
@@ -81,8 +83,22 @@ ${modele('Ton processeur a plus de 900 portes de base (sans compter la RAM) ; un
 <button class="montre" data-action="montrer">Montre-moi</button>
 <p data-quand="temps1" class="cache">🔍 Décoder : RI a rangé l'instruction, CP a déjà avancé.</p>
 <p data-quand="temps2" class="cache">⚙️ Exécuter : regarde qui parle et qui écoute sur le bus.</p>
+<div data-hypothese="tics-addition"></div>
 <p data-quand="arret" class="cache">🎉 42 sur l'écran ! 4 instructions, 12 tics.</p>`,
-      entree(app, livre) { ticParTic(app, livre, 'addition'); },
+      entree(app, livre) {
+        ticParTic(app, livre, 'addition');
+        const debloquer = bloquerAvant(...app.corps.children);
+        const ref = executer(programme('addition').octets, 300);
+        placerHypothese(livre, {
+          id: 'tics-addition', question: 'Le programme : CHARGER 14, AJOUTER 15, AFFICHER, STOP. Combien de <b>tics</b> d\'horloge avant que le processeur s\'arrête ?',
+          rappel: ['Chaque instruction se fait en trois temps : chercher, décoder, exécuter (« Le chef d\'orchestre »).', 'Un temps = un tic d\'horloge.'],
+          nombre: { min: 1, max: 30, pas: 1, depart: 4, ...compte('tics') }, tolerance: 0,
+          pourquoi: [{ v: 'trois', t: '3 tics par instruction, STOP compris', juste: true }, { v: 'un', t: 'Un tic par instruction', retour: 'Un tic ne suffit pas : il faut d\'abord chercher l\'instruction dans la mémoire, puis la décoder, puis l\'exécuter.' }],
+          reponse: ref.tics,
+          comparer: (pari, vrai, { defaut }) => `${defaut} 4 instructions × 3 temps = <b>${vrai}</b> tics : même STOP doit être cherché et décodé avant d'arrêter l'horloge.`,
+          reveler: () => { debloquer(); },
+        });
+      },
       actions: { montrer(app) { app.cpu.recommencer(); app.cpu.tic(); app.cpu.tic(); } },
     },
     {
@@ -92,8 +108,22 @@ ${modele('Ton processeur a plus de 900 portes de base (sans compter la RAM) ; un
 <p>Choisis une vitesse et touche « ⏯ Jouer ». Regarde CP dans le chronogramme : il avance, puis <b>retombe</b> à 1 à chaque tour de boucle.</p>
 <button class="montre" data-action="montrer">Montre-moi</button>
 ${modele('Les boucles sont ce qui rend les ordinateurs puissants : quelques instructions, répétées des milliers de fois. Change le 3 de la case 13 (touche la ligne) pour compter à rebours depuis un autre nombre.')}
+<div data-hypothese="rebours-affiches"></div>
 <p data-quand="arret" class="cache">⏹️ 3, 2, 1, 0 : la boucle a tourné, puis SAUTER SI ZÉRO l'a fait sortir.</p>`,
-      entree(app, livre) { ticParTic(app, livre, 'rebours'); },
+      entree(app, livre) {
+        ticParTic(app, livre, 'rebours');
+        const debloquer = bloquerAvant(...app.corps.children);
+        const ref = executer(programme('rebours').octets, 300);
+        placerHypothese(livre, {
+          id: 'rebours-affiches', question: 'ACC commence à 3 (case 0 : CHARGER 13, et la case 13 vaut 3). Combien de nombres l\'écran va-t-il afficher avant l\'arrêt ?',
+          rappel: ['La boucle (cases 1 à 4) : AFFICHER, enlever 1, « si ACC vaut 0, sauter en case 5 », sinon revenir en case 1.', 'La case 5 : AFFICHER, puis la case 6 : STOP.'],
+          nombre: { min: 0, max: 10, pas: 1, depart: 3, ...compte('nombres') }, tolerance: 0,
+          pourquoi: [{ v: 'suivre', t: 'J\'ai suivi la boucle tour par tour : 3, puis 2…', juste: true }, { v: 'trois', t: 'On part de 3, donc 3 nombres', retour: 'Le piège du « un de plus » : quand ACC tombe à 0, on saute en case 5… qui affiche encore une fois, le 0.' }],
+          reponse: ref.affiches.length,
+          comparer: (pari, vrai, { defaut }) => `${defaut} L'écran montre ${ref.affiches.join(', ')} : la boucle affiche 3, 2, 1, puis la case 5 affiche le 0.`,
+          reveler: () => { debloquer(); },
+        });
+      },
       actions: { montrer(app) { app.cpu.recommencer(); app.cpu.vitesse(2); app.cpu.jouer(true); } },
     },
     {

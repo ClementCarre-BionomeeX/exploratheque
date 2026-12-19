@@ -3,6 +3,7 @@
 // le banc d'essai qui dit ce qu'on a fabriqué, le teste (pile dans les deux sens, ou robinet de base), trace sa courbe,
 // et les défis. La physique est dans composant.js (sans DOM, vérifiée par tests/robots-semi-check.mjs).
 import { el, nombre } from '../../../commun/outils.js';
+import { hypothese } from '../../../commun/hypothese.js';
 import { s } from '../../science/modeles/dessins.js';
 import { CASES, MATERIAUX, NOMS_SORTES, DEFIS, analyser, courant, courantCollecteur, brille, I_LUMIERE } from './composant.js';
 import { courbeIV } from './courbe.js';
@@ -11,6 +12,16 @@ import { IB_MAX, micro, milli } from './transistor.js';
 
 const T = 52, X0 = 46, Y0 = 34; // taille d'une case, marges
 const DEUX_BOUTS = ['vide', 'resistance', 'diode', 'led'];
+
+// « Hypothèse d'abord » (19/12) : sur les pages de défi, on dit ce qu'on a fabriqué AVANT de voir le verdict et le banc.
+/** Les cartes de la prédiction (une par sorte ; « pin » et « quatre » vont dans « autre chose ») */
+export const CHOIX_SORTES = [
+  { v: 'vide', t: 'Presque un isolant', icone: '⚪' }, { v: 'resistance', t: 'Une résistance', icone: '〰️' },
+  { v: 'diode', t: 'Une diode', icone: '▶️' }, { v: 'led', t: 'Une LED', icone: '💡' },
+  { v: 'npn', t: 'Un transistor NPN', icone: '🚰' }, { v: 'pnp', t: 'Un transistor PNP', icone: '🚰' },
+  { v: 'transistor-rate', t: 'Deux diodes dos à dos', icone: '⛔' }, { v: 'autre', t: 'Autre chose', icone: '❓' },
+];
+export const sortePredite = (sorte) => (CHOIX_SORTES.some((c) => c.v === sorte) ? sorte : 'autre');
 const TROIS_PATTES = ['npn', 'pnp', 'transistor-rate'];
 
 /** Ce que l'atelier explique pour chaque sorte (courbe comprise) */
@@ -33,7 +44,10 @@ export function creerAtelier(parent, livre) {
     materiau: livre.lire('materiau', 'silicium'),
     outil: 'n', V: 0, Ib: 0, defi: DEFIS[0].id,
     essais: {}, base: {},
+    predire: false, // pages de défi : prédire avant de voir
   };
+  const cleBarre = () => `${etat.cases.join('')}|${etat.materiau}`;
+  const vue = () => !etat.predire || livre.lire('barre-predite', null) === cleBarre();
   const boite = el('div', { class: 'corps-elec' });
   parent.append(boite);
 
@@ -60,7 +74,8 @@ export function creerAtelier(parent, livre) {
     gCases.append(g); cases.push({ g, t });
   }
   const verdict = el('div', { class: 'verdict-puce', 'aria-live': 'polite' });
-  boite.append(el('div', { class: 'boite-cristal' }, S), verdict);
+  const zonePrediction = el('div', { class: 'prediction-puce' });
+  boite.append(el('div', { class: 'boite-cristal' }, S), zonePrediction, verdict);
 
   // ---------- le banc d'essai ----------
   const banc = el('div', { class: 'corps-elec' });
@@ -71,7 +86,8 @@ export function creerAtelier(parent, livre) {
   let courbe = null;
   const zoneCourbe = el('div');
   banc.append(pile.boite, robinet.boite, el('div', { class: 'rangee' }, lampe, mesure), zoneCourbe);
-  boite.append(el('h4', {}, '🧪 Le banc d\'essai'), banc);
+  const titreBanc = el('h4', {}, '🧪 Le banc d\'essai');
+  boite.append(titreBanc, banc);
 
   // ---------- les défis ----------
   const reussis = new Set(Object.keys(livre.reussites()).filter((k) => DEFIS.some((d) => `defi-${d.id}` === k)).map((k) => k.slice(5)));
@@ -106,6 +122,7 @@ export function creerAtelier(parent, livre) {
       gContacts.append(s('rect', { x: x - 10, y: Y0 + T * 1.6, width: 20, height: 26, class: 'contact-puce' }), s('text', { x: x + 16, y: Y0 + T * 1.6 + 20, class: 'etiquette-bac', texte: 'base' }));
     }
     verdict.innerHTML = `Tu as fabriqué : <b>${NOMS_SORTES[A.sorte]}</b>.<br>${EXPLICATIONS[A.sorte]}`;
+    montrerOuPredire();
     // le banc qui convient
     const deux = DEUX_BOUTS.includes(A.sorte), trois = TROIS_PATTES.includes(A.sorte);
     pile.boite.style.display = deux ? '' : 'none';
@@ -124,7 +141,25 @@ export function creerAtelier(parent, livre) {
     essayer();
   }
 
+  /** Mode prédiction : tant que la barre n'est pas prédite, le verdict et le banc restent cachés */
+  let prediction = null;
+  function montrerOuPredire() {
+    const ok = vue();
+    for (const x of [verdict, titreBanc, banc]) x.classList.toggle('cache', !ok);
+    if (ok) { if (!prediction || prediction.cle !== cleBarre()) { zonePrediction.replaceChildren(); prediction = null; } return; }
+    prediction = hypothese({
+      livre, id: 'atelier-barre', compact: true, memoire: false,
+      question: '🔬 Avant de tester : qu\'as-tu fabriqué ? (regarde tes zones, et l\'épaisseur de la base)',
+      choix: CHOIX_SORTES, reponse: sortePredite(A.sorte), motResultat: 'Ce que voit l\'atelier',
+      reveler: () => { livre.garder('barre-predite', cleBarre()); for (const x of [verdict, titreBanc, banc]) x.classList.remove('cache'); essayer(); },
+    });
+    prediction.el.hypothese = prediction;
+    prediction.cle = cleBarre();
+    zonePrediction.replaceChildren(prediction.el);
+  }
+
   function essayer() {
+    if (!vue()) { lampe.style.background = '#ddd'; lampe.style.boxShadow = ''; mesure.innerHTML = ''; return; } // pas d'essai avant la prédiction
     let texte = '', allume = false, couleur = '#ddd';
     if (DEUX_BOUTS.includes(A.sorte)) {
       const I = courant(A, etat.V);
@@ -170,6 +205,9 @@ export function creerAtelier(parent, livre) {
     analyse: () => A,
     reussis: () => [...reussis],
     choisir,
+    /** Pages de défi : prédire ce qu'on a fabriqué avant de voir le verdict et le banc */
+    prediction(oui) { etat.predire = !!oui; if (!oui) zonePrediction.replaceChildren(); prediction = null; montrerOuPredire(); essayer(); },
+    predire: (v) => (prediction && prediction.etat === 'question' ? prediction.parier(v) : Promise.resolve(false)),
     /** construire une barre d'un coup (Montre-moi) : 'nnnnpnnnnn' */
     construire(t, materiau) { if (materiau) boutonsMat.find((b) => b.dataset.materiau === materiau).click(); etat.cases = t.split(''); pile.mettre(0); robinet.mettre(0); changer(); },
     pile: (v) => pile.mettre(v),

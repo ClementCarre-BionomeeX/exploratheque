@@ -4,7 +4,7 @@
 // les balais qui s'usent et les moteurs sans balais, tourner à l'envers, un peu d'histoire.
 // Le rotor suit un modèle jouet (calculs.js : force ∝ courant × sin(angle), frottement) : honnête pour le sens, pas pour les vitesses.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, figure, schema, securite, grands, pari, s, mot } from '../moteurs/dessins.js';
+import { appli, figure, schema, securite, grands, s, mot, avantDeVoir } from '../moteurs/dessins.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -135,6 +135,8 @@ function film(app, livre, { mode = 'collecteur', depart = 0.3, auto = true } = {
   app.corps.append(S, auto ? commandes : '');
   app.rotor = {
     etat, relancer, dessiner,
+    boutons: [...commandes.querySelectorAll('button')],
+    bouton: (texte) => [...commandes.querySelectorAll('button')].find((b) => b.textContent.includes(texte)),
     tours: () => (etat.angle - etat.depart) / (2 * Math.PI),
     mode(m) { etat.mode = m; relancer(); },
   };
@@ -215,10 +217,25 @@ export default {
       chapitre: 'Le problème',
       titre: 'Une bobine qui s\'arrête en face',
       texte: `<p>Mettons une bobine au milieu des deux aimants, et allumons-la : elle devient un électroaimant (livre <a href="livre.html?l=robots/electroaimant">L'aimant qu'on allume</a>), avec un bout nord et un bout sud.</p>
-        <p>Son bout nord est attiré par l'aimant sud. Elle tourne… Parions : va-t-elle tourner sans fin ?</p>
-        <button class="montre" data-action="sans">Montre-moi</button>
+        <p>Son bout nord est attiré par l'aimant sud. Elle tourne… Une hypothèse avant d'allumer :</p>
+        <div data-hypothese="arret"></div>
+        <div data-quand="hypothese-arret" class="cache"><button class="montre" data-action="sans">Montre-moi encore</button></div>
         <div data-quand="arrete" class="cache"><p><b>Elle s'arrête</b>, pile en face, nord contre sud, après quelques balancements. Elle a « gagné » : plus rien ne la pousse. Ce n'est pas un moteur, c'est une boussole !</p></div>`,
-      entree: (app, livre) => film(app, livre, { mode: 'fixe', auto: true }),
+      entree: (app, livre) => {
+        film(app, livre, { mode: 'fixe', auto: true });
+        app.rotor.etat.allume = false; app.rotor.dessiner(); // éteinte : on allume après l'hypothèse
+        avantDeVoir(livre, {
+          id: 'arret', question: 'On allume la bobine, sans rien d\'autre. Elle…',
+          rappel: ['Deux pôles différents s\'attirent, deux pôles pareils se repoussent.', 'Allumée, la bobine a un bout nord et un bout sud.'],
+          choix: [{ v: 'fin', t: 'tourne sans fin', icone: '🔄' }, { v: 'face', t: 's\'arrête, un bout en face d\'un aimant', icone: '🧲' }, { v: 'hasard', t: 's\'arrête n\'importe où', icone: '🎲' }],
+          pourquoi: [
+            { v: 'colle', t: 'Son nord va vers le sud… et s\'y colle', juste: true },
+            { v: 'elan', t: 'Avec son élan, elle continue', retour: 'Elle a un peu d\'élan : elle dépasse et se balance… mais l\'aimant la ramène, et elle finit collée en face.' },
+          ],
+          reponse: 'face', motResultat: 'Ce qui se passe',
+          reveler: () => { app.rotor.relancer(); return new Promise((ok) => { app.attente = setTimeout(ok, 2500); }); },
+        }, { bloques: app.rotor.boutons });
+      },
       actions: { sans: (app) => app.rotor.relancer() },
     },
     {
@@ -234,10 +251,26 @@ export default {
     },
     {
       titre: 'Sois le collecteur !',
-      texte: `<p>Avant les collecteurs, il fallait l'inverser à la main… Essaie : appuie sur <b>🔄 Inverser le courant</b> au bon moment pour que la bobine fasse <b>3 tours</b>.</p>
-        <p>Indice : inverse quand un bout de la bobine passe <b>pile en face</b> d'un aimant. Le bouton 🐢 Ralenti aide beaucoup.</p>
+      texte: `<p>Avant les collecteurs, il fallait l'inverser à la main… Avant de jouer, réfléchis :</p>
+        <div data-hypothese="inversions"></div>
+        <div data-quand="hypothese-inversions" class="cache"><p>À toi : appuie sur <b>🔄 Inverser le courant</b> au bon moment pour que la bobine fasse <b>3 tours</b>.</p>
+        <p>Indice : inverse quand un bout de la bobine passe <b>pile en face</b> d'un aimant. Le bouton 🐢 Ralenti aide beaucoup.</p></div>
         <div data-quand="manuel" class="cache"><p>🎉 Bravo, 3 tours ! Tu as fait à la main ce que le collecteur fait des milliers de fois par minute sans se fatiguer.</p></div>`,
-      entree: (app, livre) => film(app, livre, { mode: 'manuel', auto: true }),
+      entree: (app, livre) => {
+        film(app, livre, { mode: 'manuel', auto: true });
+        avantDeVoir(livre, {
+          id: 'inversions', question: 'Pour que la bobine tourne sans s\'arrêter, combien de fois faut-il inverser le courant <b>pendant un tour</b> ?',
+          rappel: ['La bobine s\'arrête quand un de ses bouts arrive en face d\'un aimant.', 'Inverser le courant échange le nord et le sud de la bobine.'],
+          nombre: { min: 0, max: 8, pas: 1, depart: 1, unite: 'fois' }, tolerance: 0,
+          pourquoi: [
+            { v: 'deux', t: 'Un bout passe en face d\'un aimant deux fois par tour', juste: true },
+            { v: 'un', t: 'Une fois par tour, au départ', retour: 'Après une inversion, la bobine fait un demi-tour… et arrive en face de l\'autre aimant : il faut inverser encore.' },
+            { v: 'beaucoup', t: 'Le plus souvent possible', retour: 'Trop tôt, l\'inversion freine la bobine au lieu de la pousser : le bon moment compte.' },
+          ],
+          reponse: 2,
+          expliquer: () => 'Une inversion à chaque demi-tour : quand un bout arrive en face de l\'aimant de gauche, puis de celui de droite. Le collecteur fait exactement ça.',
+        }, { bloques: app.rotor.boutons });
+      },
     },
     {
       titre: 'Le film, image par image',
@@ -257,18 +290,26 @@ export default {
     },
     {
       titre: 'Et pour tourner à l\'envers ?',
-      texte: `<p>Un robot doit pouvoir reculer. Parions : si on retourne la pile, que fait le moteur ?</p>
-        <button class="montre" data-action="parier">Je parie</button>
+      texte: `<p>Un robot doit pouvoir reculer. Une hypothèse : si on retourne la pile, que fait le moteur ?</p>
+        <div data-hypothese="envers"></div>
         <div data-quand="envers" class="cache"><p>Il tourne <b>à l'envers</b> ! Tous les pôles de la bobine s'échangent, donc toutes les poussées changent de côté.</p>
         <p>Mais un robot ne peut pas retourner sa pile tout seul… Le livre <a href="livre.html?l=robots/vitesse-sens">Plus vite, moins vite, à l'envers</a> montre l'astuce électronique : le pont en H.</p></div>`,
-      entree: (app, livre) => { film(app, livre, { mode: 'collecteur' }); app.zonePari = el('div'); app.corps.append(app.zonePari); },
-      actions: {
-        parier: (app, livre) => {
-          app.zonePari.replaceChildren(pari('On retourne la pile. Le moteur…', [{ v: 'arret', t: 's\'arrête' }, { v: 'pareil', t: 'tourne pareil' }, { v: 'envers', t: 'tourne à l\'envers' }], (c) => {
-            app.rotor.etat.sens = -app.rotor.etat.sens; livre.signaler('envers');
-            if (c === 'envers') { livre.reussir('envers'); livre.dire('🎉 Bien parié !', 'bon'); } else livre.dire('Regarde bien le film : il ralentit, puis repart dans l\'autre sens.');
-          }));
-        },
+      entree: (app, livre) => {
+        film(app, livre, { mode: 'collecteur' });
+        avantDeVoir(livre, {
+          id: 'envers', question: 'On retourne la pile. Le moteur…',
+          rappel: 'Retourner le courant échange le nord et le sud de la bobine (livre de l\'électroaimant).',
+          choix: [{ v: 'arret', t: 's\'arrête', icone: '⏹' }, { v: 'pareil', t: 'tourne pareil', icone: '↻' }, { v: 'envers', t: 'tourne à l\'envers', icone: '↺' }],
+          pourquoi: [
+            { v: 'poles', t: 'Les pôles de la bobine s\'échangent : toutes les poussées changent de côté', juste: true },
+            { v: 'collecteur', t: 'Le collecteur remet tout dans le bon sens', retour: 'Le collecteur inverse au bon moment… mais en partant de l\'autre sens : il garde le nouveau sens.' },
+            { v: 'casse', t: 'Le moteur n\'aime pas le courant à l\'envers', retour: 'Un petit moteur à aimants ne craint rien : il tourne juste dans l\'autre sens.' },
+          ],
+          reponse: 'envers', motResultat: 'Ce qui se passe',
+          reveler: () => { app.rotor.etat.sens = -app.rotor.etat.sens; app.rotor.dessiner(); livre.signaler('envers'); },
+          expliquer: () => 'Regarde le film : il ralentit, puis repart dans l\'autre sens.',
+          apres: (b) => { if (b.pari === 'envers') livre.reussir('envers'); },
+        }, { bloques: [app.rotor.bouton('Retourner la pile')] });
       },
     },
     {

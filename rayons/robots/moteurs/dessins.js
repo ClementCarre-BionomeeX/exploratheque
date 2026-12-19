@@ -7,11 +7,42 @@
 //   pari, graphe, s, fixe  repris de la planche « Mesurer et modéliser » (mêmes règles de lecture des graphiques)
 //   mot(m, def)            un mot expliqué (bulle)
 //   etapes(liste, livre)   une liste à cocher (fiches à fabriquer), gardée dans la mémoire du livre
+//   avantDeVoir(livre, options, { bloques, flous })  « hypothèse d'abord » : place « 🔬 Mon hypothèse » dans le texte
+//                          (<div data-hypothese="id">) ; les commandes de l'appli qui montreraient la réponse restent
+//                          bloquées (et les dessins floutés) jusqu'au verrou
 import { el } from '../../../commun/outils.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { s, pari, graphe, fixe } from '../../science/modeles/dessins.js';
 import CREDITS from './images/credits.js';
 
 export { s, pari, graphe, fixe };
+
+/**
+ * Hypothèse d'abord (règle du 19/12) : « 🔬 Mon hypothèse » dans <div data-hypothese="id"> de la page de gauche.
+ * `bloques` : boutons ou curseurs de l'appli désactivés jusqu'au verrou (ils montreraient la réponse) ;
+ * `flous` : éléments floutés jusqu'au verrou ; `quandLibre()` : appelé au verrou (pour une commande qui n'est pas un bouton). Ils se libèrent au verrou (ou au retour sur la page, la manche étant remontrée).
+ * Renvoie le composant (h.parier(v) pour les tests, h.etat).
+ */
+export function avantDeVoir(livre, options, { bloques = [], flous = [], quandLibre = null } = {}) {
+  const b = bloques.filter(Boolean), f = flous.filter(Boolean);
+  const liberer = () => {
+    for (const x of b) { x.disabled = false; x.classList.remove('attend-hyp-rob'); x.removeAttribute('title'); }
+    for (const x of f) x.classList.remove('flou-hyp-rob');
+    if (quandLibre) quandLibre();
+  };
+  const bloquer = () => {
+    for (const x of b) { x.disabled = true; x.classList.add('attend-hyp-rob'); x.title = 'Verrouille d\'abord ton hypothèse (page de gauche)'; }
+    for (const x of f) x.classList.add('flou-hyp-rob');
+  };
+  bloquer();
+  const h = placerHypothese(livre, { ...options, reveler: (v, x) => { liberer(); return options.reveler ? options.reveler(v, x) : undefined; } });
+  const montrer = h.montrer;
+  h.montrer = () => { montrer(); liberer(); };
+  h.liberer = liberer;
+  h.bloquer = bloquer; // pour une nouvelle manche (rejouer)
+  if (livre.app) { livre.app.hyp = h; livre.app.hyps = { ...(livre.app.hyps || {}), [options.id]: h }; } // pour les tests
+  return h;
+}
 
 export const mot = (m, def) => `<span class="mot" data-def="${def.replace(/"/g, '&quot;')}">${m}</span>`;
 

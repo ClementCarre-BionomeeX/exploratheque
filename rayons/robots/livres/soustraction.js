@@ -5,6 +5,8 @@
 // comparer (égal, plus petit).
 import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, niveauDansLivre, modele, mot } from '../logique/outils.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant } from '../logique/prediction.js';
 
 const bits8 = (n) => Array.from({ length: 8 }, (_, i) => (n >> (7 - i)) & 1);
 
@@ -61,11 +63,24 @@ export default {
       chapitre: 'Les négatifs', titre: 'Le compteur qui revient en arrière',
       texte: `<p>Un ordinateur n'a que des fils allumés ou éteints : pas de signe « − ». Comment écrire −1 ?</p>
 <p>Pense au compteur d'un vélo (ou d'une voiture) qui a 3 chiffres. S'il pouvait <b>reculer</b> : 003, 002, 001, 000… puis <b>999</b> ! Le nombre juste avant 000, c'est 999. Alors on peut décider que 999 <b>veut dire −1</b>, 998 veut dire −2, et ainsi de suite.</p>
-<p>L'ordinateur fait exactement pareil avec ses 8 fils : 00000000 moins 1 donne <b>11111111</b> (255), qu'on lit −1.</p>
+<div data-hypothese="zero-moins-un"></div>
+<div data-quand="hypothese-zero-moins-un" class="cache"><p>L'ordinateur fait exactement pareil avec ses 8 fils : 00000000 moins 1 donne <b>11111111</b> (255), qu'on lit −1.</p>
 <p>Recule les deux compteurs en dessous de zéro et compare.</p>
-<button class="montre" data-action="reculer">Montre-moi</button>
+<button class="montre" data-action="reculer">Montre-moi</button></div>
 <p data-quand="negatif" class="cache">✅ Le compteur a fait le tour. Sur 8 fils, les nombres de 128 à 255 servent de négatifs (de −128 à −1) quand on en a besoin. Le fil 128 allumé veut dire « négatif ».</p>`,
-      entree(app, livre) { compteurs(app, livre); },
+      entree(app, livre) {
+        compteurs(app, livre);
+        const debloquer = bloquerAvant(...app.corps.children);
+        placerHypothese(livre, {
+          id: 'zero-moins-un', question: 'Le compteur de 8 fils est à 00000000. Il recule de 1. Quel nombre (de 0 à 255) montrent ses 8 fils ?',
+          rappel: ['Le compteur de vélo à 3 chiffres : 000 moins 1 donne 999, le plus grand nombre qu\'il sait écrire.', 'Avec 8 fils, on écrit les nombres de 0 à 255.'],
+          nombre: { min: 0, max: 255, pas: 1, depart: 128 }, tolerance: 0,
+          pourquoi: [{ v: 'tour', t: 'Comme le vélo : il fait le tour et tombe sur le plus grand', juste: true }, { v: 'zero', t: 'Il reste bloqué à 0', retour: 'Un compteur n\'a pas de butée : comme le vélo qui passe de 000 à 999, il fait le tour.' }],
+          reponse: 255,
+          comparer: (pari, vrai, { defaut }) => `${defaut} 0 − 1 = <b>11111111</b> = 255 : tous les fils s'allument, comme les 9 du vélo. C'est pour ça qu'on peut lire 255 comme « −1 ».`,
+          reveler: () => { debloquer(); app.compteurs.pas(-3); app.compteurs.pas(-1); },
+        });
+      },
       actions: { reculer(app) { for (let k = 0; k < 6; k++) app.compteurs.pas(-1); } },
     },
     {
@@ -74,8 +89,21 @@ export default {
 <p>Pourquoi ça marche ? B plus B retourné, ça donne toujours 11111111 (chaque colonne fait 0 + 1 ou 1 + 0, jamais de retenue) : c'est 255, c'est-à-dire −1. Donc B retourné = −1 − B, et en ajoutant 1 : <b>B retourné + 1 = −B</b>.</p>
 <p>Les ingénieurs appellent ça le ${mot('complément à 2', 'Le nom savant de « retourner tous les fils et ajouter 1 » : la façon d\'écrire les nombres négatifs dans presque tous les ordinateurs.')}.</p>
 <p>Et voilà pourquoi c'est génial : pour <b>soustraire</b> B, il suffit d'<b>additionner</b> « B retourné + 1 ». Pas besoin de fabriquer une machine à soustraire : ton additionneur sait déjà tout faire !</p>
-<button class="montre" data-action="cinq">Montre-moi</button>`,
-      entree(app, livre) { retournePlusUn(app, livre); },
+<div data-hypothese="moins-cinq"></div>
+<div data-quand="hypothese-moins-cinq" class="cache"><button class="montre" data-action="cinq">Montre-moi</button></div>`,
+      entree(app, livre) {
+        retournePlusUn(app, livre);
+        const debloquer = bloquerAvant(...app.corps.children);
+        placerHypothese(livre, {
+          id: 'moins-cinq', question: 'Avec la ruse « retourner puis ajouter 1 », comment s\'écrit <b>moins 5</b> sur 8 fils ? (le nombre de 0 à 255)',
+          rappel: ['5 = 00000101.', 'Retourner : chaque 0 devient 1, chaque 1 devient 0. Retourner un nombre, c\'est le retirer de 255.', 'Puis on ajoute 1.'],
+          nombre: { min: 0, max: 255, pas: 1, depart: 128 }, tolerance: 0,
+          pourquoi: [{ v: 'ruse', t: 'Retourné : 255 − 5 = 250, plus 1', juste: true }, { v: 'tour', t: 'Comme le compteur : 5 pas avant 0, en partant de 256', juste: false, retour: 'C\'est une autre bonne façon de voir : 256 − 5. Les deux chemins mènent au même nombre !' }],
+          reponse: 251,
+          comparer: (pari, vrai, { defaut }) => `${defaut} 00000101 retourné = 11111010 (250), plus 1 = <b>11111011</b> = 251. Et 5 + 251 = 256 : le 9ᵉ chiffre tombe, il reste 0.`,
+          reveler: () => { debloquer(); app.retourne.regler(5); },
+        });
+      },
       actions: { cinq(app) { app.retourne.regler(5); } },
     },
     {

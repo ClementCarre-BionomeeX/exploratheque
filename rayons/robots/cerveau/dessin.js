@@ -3,10 +3,15 @@
 //   appli(zone)                   une appli vide (titre + corps) qu'on remplit à chaque page
 //   s(nom, attrs, …enfants)       un élément SVG
 //   photo(id, legende)            une photo de Commons avec son crédit (HTML, pour le texte ou l'appli)
-//   pari(question, choix, quand)  une boîte « 🤔 Je parie… »
+//   pari(question, choix, quand, hyp)  une boîte « 🤔 Je parie… » ; avec hyp = { livre, id, reponse, pourquoi… } :
+//                                 le composant « 🔬 Mon hypothèse » (verrou, parce que, comparaison)
+//   enAttente(noeud)              floute et bloque un morceau de l'appli jusqu'au verrou d'une hypothèse
+//   question(livre, options, …)   une hypothèse (texte ou appli) qui débloque des morceaux de l'appli au verrou
+//   questionnaire(…)              un quiz « une hypothèse par question » (cartes compactes, verrou au toucher)
 //   terrain(options)              le monde vu de dessus + le robot + ce que voient ses capteurs (SVG)
 //   moteurAnim(terrain, cerveau)  fait vivre le robot en temps réel (lecture, pause, vitesse)
 import { el, nombre } from '../../../commun/outils.js';
+import { hypothese, placerHypothese } from '../../../commun/hypothese.js';
 import * as R from './robot.js';
 import CREDITS from './images/credits.js';
 
@@ -45,9 +50,81 @@ export function photo(id, legende, { petite = false } = {}) {
     + `<figcaption>${legende} <small class="credit">📷 ${c.auteur}, ${c.licence}, <a href="${c.page}" target="_blank" rel="noopener">Wikimedia Commons</a></small></figcaption></figure>`;
 }
 
-export function pari(question, choix, quand) {
+/**
+ * Un pari avant de voir. Sans `hyp` : boutons verrouillés au premier clic (ancien comportement).
+ * Avec `hyp = { livre, id, reponse, pourquoi, rappel, comparer, expliquer, … }` : « 🔬 Mon hypothèse »
+ * (commun/hypothese.js) : « parce que », verrou, puis `quand(choix)` montre le résultat, puis la comparaison sans juger.
+ */
+export function pari(question, choix, quand, hyp = null) {
+  if (hyp && hyp.livre) {
+    const h = hypothese({ memoire: false, rejouer: false, ...hyp, question, choix, reveler: (v, x) => quand(v, x) });
+    h.el.classList.add('boite-pari-rob');
+    h.el.hypothese = h;
+    return h.el;
+  }
   const boutons = choix.map((c) => el('button', { class: 'pari-rob', 'data-pari': c.v, onclick: () => { for (const b of boutons) { b.disabled = true; b.setAttribute('aria-pressed', String(b === boutons[choix.indexOf(c)])); } quand(c.v); } }, c.t));
   return el('div', { class: 'boite-pari-rob' }, el('div', { class: 'q-rob' }, '🤔 ', question), el('div', { class: 'rangee' }, ...boutons));
+}
+
+/** Floute et bloque un morceau de l'appli (la réponse ne se voit pas avant le verrou) ; renvoie ouvrir() */
+export function enAttente(noeud, message = '🔬 Fais d\'abord ton hypothèse') {
+  if (!noeud) return () => {};
+  noeud.classList.add('rob-attente'); noeud.setAttribute('inert', ''); noeud.dataset.attente = message;
+  return () => { noeud.classList.remove('rob-attente'); noeud.removeAttribute('inert'); };
+}
+
+/**
+ * Une hypothèse « hypothèse d'abord » : dans le texte (<div data-hypothese="id">) ou, avec `dans`, en tête d'un nœud
+ * de l'appli. `bloquer` : les morceaux de l'appli floutés jusqu'au verrou. Renvoie le composant, avec en plus
+ * h.montrerTout() pour un « Montre-moi » : la réponse est montrée (rien n'est noté), l'appli débloquée, le texte de
+ * la réponse (data-quand="hypothese-id") affiché.
+ */
+export function question(livre, options, { bloquer = [], dans = null } = {}) {
+  const ouvrirs = [].concat(bloquer).filter(Boolean).map((n) => enAttente(n));
+  const ouvrir = () => { for (const f of ouvrirs) f(); };
+  const o = { ...options, reveler: (v, x) => { ouvrir(); return options.reveler ? options.reveler(v, x) : undefined; } };
+  let h;
+  if (dans) { h = hypothese({ ...o, livre }); dans.prepend(h.el); } else h = placerHypothese(livre, o);
+  if (h.etat !== 'question') ouvrir();
+  h.ouvrir = ouvrir;
+  h.montrerTout = () => { if (h.etat === 'question') { h.montrer(); } ouvrir(); };
+  return h;
+}
+
+/**
+ * Un questionnaire : une question à la fois, une hypothèse compacte par question (toucher une carte verrouille),
+ * puis la comparaison, l'explication et « Suivant ▶ ». À la fin : le bilan, `fin(bons)`, et « ↻ Rejouer ».
+ * questions : [{ q, bon, pourquoi, avant?(zone) }], choix : [{ v, t }], id : préfixe de l'historique.
+ * Renvoie { repondre() (Montre-moi : la réponse montrée, pas comptée), parier(v), bonne() }.
+ */
+export function questionnaire(app, livre, { id, questions, choix, fin, motResultat = 'La réponse', ordre = null }) {
+  let k = 0, bons = 0, h = null, liste = ordre ? ordre() : questions;
+  const zone = el('div', { class: 'corps-rob questionnaire-rob' });
+  const suivant = () => el('button', { class: 'principal suivant-rob', onclick: () => { k++; poser(); } }, 'Suivant ▶');
+  function poser() {
+    if (k >= liste.length) {
+      h = null;
+      zone.replaceChildren(fin(bons, liste.length), el('button', { onclick: () => { k = 0; bons = 0; liste = ordre ? ordre() : questions; poser(); } }, '↻ Rejouer'));
+      return;
+    }
+    const e = liste[k];
+    const bas = el('div');
+    h = hypothese({ livre, id: `${id}-${e.id || k + 1}`, compact: true, memoire: false, question: `<b>${k + 1}.</b> ${e.q}`, choix, reponse: e.bon, motResultat,
+      expliquer: () => e.pourquoi,
+      apres: (bilan) => { if (bilan.proche) bons++; bas.replaceChildren(suivant()); } });
+    const avant = e.avant ? e.avant() : null;
+    zone.replaceChildren(...[avant, h.el, bas].filter(Boolean));
+    zone.h = h; zone.bas = bas;
+  }
+  app.corps.append(zone);
+  poser();
+  return {
+    zone,
+    bonne: () => (k < liste.length ? liste[k].bon : null),
+    question: () => liste[k],
+    parier: (v) => (h ? h.parier(v) : Promise.resolve(false)),
+    repondre: () => { if (!h || h.etat !== 'question') return; h.montrer(); zone.bas.replaceChildren(suivant()); },
+  };
 }
 
 // ---------- Le terrain ----------

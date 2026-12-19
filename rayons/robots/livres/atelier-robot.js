@@ -3,6 +3,7 @@
 // blocs des labyrinthes : réserve toujours ouverte, toucher pour poser, gros zoom, blocs-lignes à menus).
 // Des missions jugées (drapeau, carré, mur, boîte, ligne, lumière) et « Mon monde » avec un éditeur de terrain.
 import { el, nombre } from '../../../commun/outils.js';
+import { hypothese, placerHypothese } from '../../../commun/hypothese.js';
 import { terrain, fixe, mot } from '../cerveau/dessin.js';
 import * as R from '../cerveau/robot.js';
 import { MISSIONS, mission } from '../cerveau/missions.js';
@@ -26,13 +27,14 @@ async function monter(zone, livre) {
   const btnVite = el('button', { class: 'petit at-vitesse', title: 'Vitesse de l\'animation', onclick: () => { A.vitesse = VITESSES_ANIM[(VITESSES_ANIM.indexOf(A.vitesse) + 1) % VITESSES_ANIM.length]; btnVite.textContent = `× ${A.vitesse}`; } }, '× 1');
   const verdict = el('div', { class: 'at-verdict', 'aria-live': 'polite' });
   const titre = el('div', { class: 'at-titre' });
+  const prediction = el('div', { class: 'at-prediction' });
   const outils = el('div', { class: 'rangee at-outils cache' }, ...OUTILS.map(([k, t]) => el('button', { class: 'petit', 'data-outil': k, onclick: () => A.choisirOutil(k) }, t)),
     el('button', { class: 'petit', onclick: () => A.effacerMonde() }, '🗑 Tout effacer'));
   const zoneBlocs = el('div', { class: 'ab-blocs' });
   const zoneTerrain = el('div', { class: 'at-terrain' });
   const capteurs = el('div', { class: 'tableau-rob at-capteurs' });
   A.el = el('div', { class: 'atelier-blocs atelier-robot' },
-    el('div', { class: 'ab-commandes' }, titre, el('div', { class: 'rangee' }, btnLancer, btnZero, btnVite)), outils, verdict,
+    el('div', { class: 'ab-commandes' }, titre, el('div', { class: 'rangee' }, btnLancer, btnZero, btnVite)), outils, prediction, verdict,
     el('div', { class: 'ab-corps' }, zoneBlocs, el('div', { class: 'ab-plateau' }, zoneTerrain, capteurs)));
   zone.append(A.el);
   A.ws = creerEspace(zoneBlocs, { surChangement: () => { A.garder(); if (A.ex) A.recommencer(); }, dire: (h) => livre.dire(h, 'attention') });
@@ -62,6 +64,7 @@ async function monter(zone, livre) {
     outils.classList.toggle('cache', id !== 'libre');
     if (id !== 'libre') A.choisirOutil(null);
     verdict.textContent = ''; verdict.className = 'at-verdict';
+    A.oublierPrediction();
     A.charger(livre.lire(`prog-${id}`, null) || VIDE);
     A.dessiner(); majBoutons();
   };
@@ -77,8 +80,31 @@ async function monter(zone, livre) {
     verdict.textContent = ''; verdict.className = 'at-verdict';
     return true;
   };
+  // Hypothèse d'abord : avant chaque nouveau lancement d'une mission, on prédit ce que fera le programme (une carte,
+  // verrouillée au toucher) ; le robot roule ensuite, et le verdict est comparé à la prédiction.
   A.lancer = () => {
-    if (!A.ex || A.ex.fini) { if (!A.preparer()) return; }
+    if (!A.ex || A.ex.fini) {
+      const m = A.defMission();
+      if (m.predire) { A.demanderPrediction(); return; }
+      if (!A.preparer()) return;
+    }
+    A.animer();
+  };
+  A.oublierPrediction = () => { if (A.attente) { const f = A.attente; A.attente = null; f('interrompu'); } prediction.replaceChildren(); };
+  A.demanderPrediction = () => {
+    const m = A.defMission();
+    if (!departs(lireEspace(A.ws)).length) { A.preparer(); return; }
+    if (prediction.querySelector('.hyp-carte:not([disabled])')) { livre.dire('🔮 Choisis d\'abord ta prédiction, juste au-dessus du terrain.', 'attention'); return; }
+    A.oublierPrediction();
+    const h = hypothese({ livre, id: `predire-${m.id}`, compact: true, memoire: false, question: `🔮 <b>Avant de lancer</b> : ${m.predire.question}`,
+      choix: m.predire.choix, motResultat: 'Ce que fait ton programme',
+      reveler: () => new Promise((ok) => { A.attente = ok; if (A.preparer()) A.animer(); else A.oublierPrediction(); }),
+      reponse: (pari, r) => r,
+      comparer: (pari, vrai, { defaut }) => (vrai === 'interrompu' ? 'Le programme a été arrêté avant la fin : on n\'a pas pu vérifier ta prédiction.' : `${defaut.replace(/ Une surprise[^.]*\./, '')}${vrai === pari ? '' : ' 💡 Une surprise : relis ton programme bloc par bloc, comme le robot, pour trouver où il ne fait pas ce que tu pensais.'}`) });
+    prediction.replaceChildren(h.el);
+    A.prediction = h;
+  };
+  A.animer = () => {
     let avant = performance.now(), reste = 0;
     const image = (t) => {
       reste += Math.min(0.1, (t - avant) / 1000) * A.vitesse; avant = t;
@@ -100,6 +126,7 @@ async function monter(zone, livre) {
   };
   A.rendre = (v) => {
     const ex = A.ex;
+    if (A.attente) { const f = A.attente; A.attente = null; f(A.defMission().predire.resultat(ex)); }
     if (!v) { verdict.textContent = `Programme fini en ${fixe(ex.robot.temps, 1)} s.`; verdict.className = 'at-verdict'; livre.signaler('fini', {}); return; }
     verdict.innerHTML = `${v.ok ? '🎉 <b>Mission réussie !</b>' : '🔧 <b>Pas encore.</b>'} ${v.texte}`;
     verdict.className = `at-verdict ${v.ok ? 'bon' : 'rate'}`;
@@ -108,7 +135,7 @@ async function monter(zone, livre) {
   A.toutDeSuite = () => { A.arreterAnim(); if (!A.ex || A.ex.fini) A.preparer(); if (!A.ex) return; while (!A.unPas()) { /* jusqu'au verdict */ } A.dessiner(); allumer(A.ws, null); majBoutons(); };
   A.pause = () => { A.arreterAnim(); };
   A.arreterAnim = () => { cancelAnimationFrame(A.raf); A.raf = null; majBoutons(); };
-  A.recommencer = () => { A.arreterAnim(); A.ex = null; allumer(A.ws, null); verdict.textContent = ''; verdict.className = 'at-verdict'; A.dessiner(); };
+  A.recommencer = () => { A.arreterAnim(); A.oublierPrediction(); A.ex = null; allumer(A.ws, null); verdict.textContent = ''; verdict.className = 'at-verdict'; A.dessiner(); };
   // un exemple ne remplace aucun projet (💾 Mes projets) : il en devient un si on le change
   A.exemple = () => { if (livre.projets) livre.projets.exemple(`${mission(A.id).titre}`); A.charger(mission(A.id).exemple()); A.garder(); A.recommencer(); };
   function majBoutons() { btnLancer.textContent = A.raf ? '⏸ Pause' : '▶ Lancer'; }
@@ -196,13 +223,24 @@ export default {
 <ul><li>👆 <b>Touche</b> un bloc de la réserve : il se pose tout seul sous le dernier bloc.</li>
 <li>Touche un <b>menu ▾</b> pour changer ce que fait le bloc (vite ou lentement, à gauche ou à droite…).</li>
 <li>Pour enlever un bloc, glisse-le vers la poubelle 🗑 ou vers la réserve.</li>
-<li><b>＋</b> et <b>−</b> : agrandir ou rapetisser les blocs.</li></ul>
+<li><b>＋</b> et <b>−</b> : agrandir ou rapetisser les blocs.</li>
+<li>🔮 Avant chaque lancement, tu <b>prédis</b> ce que va faire ton programme. Si le robot te surprend, relis tes blocs : c'est comme ça qu'on trouve ses erreurs.</li></ul>
 <p>Le plus important : un bloc moteur dit seulement « mets les roues comme ça ». Le robot roule <b>pendant</b> le bloc « ⏳ attendre ». Sans attendre, le programme finit tout de suite… et les moteurs s'arrêtent !</p>
-<p>Première mission : <b>arrêter le robot dans le cercle du drapeau</b>, qui est à 150 cm du robot. En allant <b>vite</b>, le robot fait ${R.VITESSES.rapide} cm par seconde. Combien de secondes faut-il attendre ?</p>
+<p>Première mission : <b>arrêter le robot dans le cercle du drapeau</b>, qui est à 150 cm du robot. En allant <b>vite</b>, le robot fait ${R.VITESSES.rapide} cm par seconde. </p>
+<div data-hypothese="secondes"></div>
 <button class="montre" data-action="exemple">Montre-moi</button>
-<div data-quand="reussi" class="cache"><p>🎉 Bravo ! 150 ÷ ${R.VITESSES.rapide} = 5 secondes.</p></div>`,
-      entree: (A) => A.choisir('drapeau'),
-      actions: { exemple: (A) => A.exemple() },
+<div data-quand="reussi" class="cache"><p>🎉 Bravo ! Mission réussie.</p></div>`,
+      entree: (A) => {
+        A.choisir('drapeau');
+        A.hSecondes = placerHypothese(A.livre, { id: 'secondes', question: 'Combien de secondes faut-il attendre (en allant vite) ?',
+          nombre: { min: 0, max: 10, pas: 0.5, depart: 2, unite: 's' }, tolerance: 0.5,
+          pourquoi: [
+            { v: 'diviser', t: `150 cm, à ${R.VITESSES.rapide} cm par seconde : je divise`, juste: true },
+            { v: 'essayer', t: 'J\'essaierai plusieurs durées', retour: 'Essayer marche aussi… mais un calcul trouve la bonne durée du premier coup : le robot fait le même chemin chaque seconde.' },
+          ],
+          reponse: 150 / R.VITESSES.rapide, expliquer: () => `150 ÷ ${R.VITESSES.rapide} = <b>${150 / R.VITESSES.rapide} secondes</b>. Mets cette durée dans le bloc « ⏳ attendre ».` });
+      },
+      actions: { exemple: (A) => { if (A.hSecondes && A.hSecondes.etat === 'question') A.hSecondes.montrer(); A.exemple(); } },
     },
     TEXTE_MISSION('carre', `<p>Fais faire au robot un grand carré, et ramène-le à la maison 🏠.</p>
 <p>Un carré, c'est 4 fois : un côté tout droit, puis un quart de tour. Le bloc <b>répéter 4 fois</b> t'évite d'écrire 4 fois la même chose.</p>`,

@@ -3,7 +3,7 @@
 // le cercle dessiné par deux vitesses, les chenilles qui s'enfoncent moins, les pattes (marche en tripode),
 // les roues des robots sur Mars (bascule « rocker-bogie »), et un jeu : quel moyen pour quel terrain ?
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, photo, pari, mot, fixe, s } from '../cerveau/dessin.js';
+import { appli, photo, pari, mot, fixe, s, enAttente, question, questionnaire } from '../cerveau/dessin.js';
 import { creerLabo } from '../cerveau/labo.js';
 import { F, src } from '../cerveau/faits.js';
 import * as R from '../cerveau/robot.js';
@@ -56,12 +56,21 @@ function deuxRoues(app, livre, { defi = false } = {}) {
       etat[cote] = v; for (const b of e.target.parentNode.querySelectorAll('button')) b.classList.toggle('actif', b === e.target);
       app.montrerDevine = defi; L.recommencer(); info.textContent = defi ? texteRayon() : 'Devine le chemin, puis ▶ Lancer.';
     } }, v > 0 ? `+${v}` : String(v))));
-  app.corps.append(rangee('vg', 'roue gauche (cm/s)'), rangee('vd', 'roue droite (cm/s)'), L.el, info);
+  const bloc = el('div', { class: 'roues-rob' }, rangee('vg', 'roue gauche (cm/s)'), rangee('vd', 'roue droite (cm/s)'), L.el, info);
+  app.corps.append(bloc);
+  app.rouesEl = bloc;
   if (!defi) {
-    app.corps.prepend(pari('Roue gauche à +10, roue droite à +20. Le robot va…', [{ v: 'gauche', t: 'tourner à gauche' }, { v: 'droit', t: 'tout droit' }, { v: 'droite', t: 'tourner à droite' }], (v) => {
-      livre.dire(v === 'gauche' ? '✔️ Oui : la roue droite va plus vite, elle « pousse » le robot vers la gauche.' : '💡 La roue droite va plus vite : elle fait plus de chemin que la gauche, donc le robot tourne vers la gauche.', v === 'gauche' ? 'bon' : 'attention');
-      app.montrerDevine = true; L.recommencer(); L.lancer();
-    }));
+    const ouvrir = enAttente(bloc);
+    const boite = pari('Roue gauche à +10, roue droite à +20. Le robot va…', [{ v: 'gauche', t: 'tourner à gauche', icone: '↰' }, { v: 'droit', t: 'tout droit', icone: '⬆️' }, { v: 'droite', t: 'tourner à droite', icone: '↱' }], () => {
+      ouvrir(); app.montrerDevine = true; L.recommencer(); L.lancer();
+    }, { livre, id: 'deux-roues', reponse: 'gauche',
+      pourquoi: [
+        { v: 'lente', t: 'Il tourne du côté de la roue lente', juste: true },
+        { v: 'rapide', t: 'Il tourne du côté de la roue rapide', retour: 'La roue rapide fait plus de chemin : elle pousse le robot vers l\'autre côté, celui de la roue lente.' },
+      ],
+      expliquer: () => 'La roue droite va plus vite : elle fait plus de chemin que la gauche, donc le robot tourne vers la gauche.' });
+    app.corps.prepend(boite);
+    app.pari = boite.hypothese;
   }
   app.montrerDevine = defi;
   L.t.dessiner();
@@ -95,10 +104,15 @@ function chenilles(app, livre) {
       el('div', { class: 'capteur-rob' }, '🟫 surface des 2 chenilles', el('b', {}, `${SURFACES.chenilles} cm²`)),
       el('div', { class: 'capteur-rob' }, '⚖️ les chenilles appuient', el('b', {}, `${RAPPORT_PRESSION} fois moins fort`)));
   }
-  app.corps.append(pari(`Deux robots de ${SOL.masse} kg sur du sable mou. Lequel s'enfonce le moins ?`, [{ v: 'roues', t: 'celui à roues' }, { v: 'pareil', t: 'pareil, même poids' }, { v: 'chenilles', t: 'celui à chenilles' }], (v) => {
-    livre.dire(v === 'chenilles' ? '✔️ Oui ! Même poids, mais étalé sur une bien plus grande surface.' : '💡 Même poids, oui… mais les chenilles l\'étalent sur une bien plus grande surface : chaque morceau de sable est moins écrasé.', v === 'chenilles' ? 'bon' : 'attention');
-    poser();
-  }), S, info);
+  const boite = pari(`Deux robots de ${SOL.masse} kg sur du sable mou. Lequel s'enfonce le moins ?`, [{ v: 'roues', t: 'celui à roues', icone: '🛞' }, { v: 'pareil', t: 'pareil, même poids', icone: '🟰' }, { v: 'chenilles', t: 'celui à chenilles', icone: '🟫' }], () => poser(),
+    { livre, id: 'chenilles', reponse: 'chenilles',
+      rappel: 'Les chenilles touchent le sol sur une grande longueur ; les roues, sur un tout petit morceau chacune.',
+      pourquoi: [
+        { v: 'poids', t: 'Même poids, donc ils s\'enfoncent pareil', retour: 'Même poids, oui… mais les chenilles l\'étalent sur une bien plus grande surface : chaque morceau de sable est moins écrasé.' },
+        { v: 'surface', t: 'Le même poids, étalé sur plus de surface, appuie moins fort', juste: true },
+      ] });
+  app.corps.append(boite, S, info);
+  app.pari = boite.hypothese;
   dessiner(enfonce);
   app.poser = poser;
 }
@@ -127,7 +141,7 @@ function pattes(app, livre) {
   let avant = 0;
   const image = (m) => { if (!marche) return; phase = (phase + Math.min(0.05, (m - avant) / 1000) * 0.5) % 1; avant = m; dessiner(); app.raf = requestAnimationFrame(image); };
   const btn = el('button', { class: 'vert', onclick: () => { marche = !marche; btn.textContent = marche ? '⏸ Pause' : '▶ Marcher'; if (marche) { avant = performance.now(); app.raf = requestAnimationFrame(image); livre.signaler('marche', {}); } } }, '▶ Marcher');
-  app.corps.append(S, el('div', { class: 'rangee' }, btn), el('p', { class: 'etiquette' }, 'Pattes vertes, gros points : au sol. Le triangle jaune : là où le robot s\'appuie.'),
+  app.corps.append(app.pattesEl = el('div', {}, S, el('div', { class: 'rangee' }, btn), el('p', { class: 'etiquette' }, 'Pattes vertes, gros points : au sol. Le triangle jaune : là où le robot s\'appuie.')),
     el('div', { html: photo('lauron', 'LAURON, un robot à six pattes construit à Karlsruhe (Allemagne).', { petite: true }) }));
   dessiner();
   app.marcher = () => { if (!marche) btn.click(); };
@@ -175,28 +189,14 @@ const TERRAINS = [
 const MOYENS = [['roues', '🛞 roues'], ['chenilles', '🟫 chenilles'], ['pattes', '🦿 pattes']];
 function jeu(app, livre) {
   app.vider(); app.titre('Quel moyen pour quel terrain ?');
-  let k = 0, bons = 0;
-  const zone = el('div', { class: 'corps-rob' });
-  function poser() {
-    if (k >= TERRAINS.length) {
-      zone.replaceChildren(el('div', { class: `carte-appli${bons === TERRAINS.length ? ' bon' : ''}` }, el('b', {}, `${bons} sur ${TERRAINS.length}.`), ' ', bons === TERRAINS.length ? 'Tu choisis comme un ingénieur ou une ingénieure !' : 'Relis les pages d\'avant et réessaie.'), el('button', { onclick: () => { k = 0; bons = 0; poser(); } }, '↻ Recommencer'));
-      if (bons === TERRAINS.length) livre.reussir('terrains');
+  // une hypothèse par terrain (toucher verrouille), puis l'explication
+  app.quiz = questionnaire(app, livre, { id: 'terrains', questions: TERRAINS.map((e) => ({ q: e.t, bon: e.bon, pourquoi: e.pourquoi })), choix: MOYENS.map(([v, t]) => ({ v, t })), motResultat: 'Le meilleur choix',
+    fin: (bons, n) => {
+      if (bons === n) livre.reussir('terrains');
       livre.signaler('jeu-fini', { bons });
-      return;
-    }
-    const e = TERRAINS[k];
-    const reponse = el('div');
-    const boutons = MOYENS.map(([v, t]) => el('button', { class: 'choix-moyen', 'data-moyen': v, onclick: () => {
-      for (const b of boutons) b.disabled = true;
-      if (v === e.bon) bons++;
-      reponse.replaceChildren(el('div', { class: `carte-appli${v === e.bon ? ' bon' : ''}` }, v === e.bon ? '✔️ ' : `💡 Plutôt : ${MOYENS.find((m) => m[0] === e.bon)[1]}. `, e.pourquoi),
-        el('button', { class: 'principal suivant-rob', onclick: () => { k++; poser(); } }, 'Suivant ▶'));
-    } }, t));
-    zone.replaceChildren(el('div', { class: 'q-rob' }, el('b', {}, `${k + 1}. `), e.t), el('div', { class: 'rangee' }, ...boutons), reponse);
-  }
-  app.corps.append(zone);
-  poser();
-  app.repondre = () => { const b = app.corps.querySelector(`[data-moyen="${TERRAINS[k].bon}"]`); if (b) b.click(); };
+      return el('div', { class: `carte-appli${bons === n ? ' bon' : ''}` }, el('b', {}, `${bons} sur ${n}.`), ' ', bons === n ? 'Tu choisis comme un ingénieur ou une ingénieure !' : 'Les 💡 sont les surprises : leur explication dit ce que le terrain demandait.');
+    } });
+  app.repondre = () => app.quiz.repondre();
 }
 
 export default {
@@ -217,17 +217,31 @@ export default {
       chapitre: 'Roues', titre: 'Dessiner un cercle',
       texte: `<p>Quand une roue va plus vite que l'autre, le robot suit un <b>cercle</b>. Plus les deux vitesses sont proches, plus le cercle est grand. (Toutes pareilles : un cercle infiniment grand… c'est-à-dire tout droit !)</p>
 <p>Le calcul exact dépend de l'écart entre les roues (${R.ECART} cm sur notre robot).</p>
-<p><b>Défi :</b> trouve deux vitesses qui font un cercle de ${CIBLE_CERCLE} cm de rayon : le robot doit passer sur le cercle vert.</p>
+<p><b>Défi :</b> deux vitesses qui font un cercle de ${CIBLE_CERCLE} cm de rayon (le cercle vert). D'abord ton hypothèse :</p>
+<div data-hypothese="cercle"></div>
 <button class="montre" data-action="exemple">Montre-moi</button>
 <div data-quand="cercle" class="cache"><p>🎉 Bravo ! Par exemple +20 et +30 : la roue droite fait 30 cm pendant que la gauche en fait 20.</p></div>`,
-      entree: (app, livre) => deuxRoues(app, livre, { defi: true }),
-      actions: { exemple: (app) => app.regler(20, 30) },
+      entree: (app, livre) => {
+        deuxRoues(app, livre, { defi: true });
+        const paire = (vg, vd) => ({ v: `${vg}-${vd}`, t: `+${vg} et +${vd}` });
+        app.h = question(livre, { id: 'cercle', question: `Quelles vitesses font un cercle de ${CIBLE_CERCLE} cm de rayon ?`,
+          rappel: `Page d'avant : avec +10 et +20, le cercle faisait ${fixe(rayonCercle(10, 20), 0)} cm de rayon. Plus les deux vitesses sont proches, plus le cercle est grand.`,
+          choix: [paire(10, 20), paire(20, 30), paire(10, 30)],
+          pourquoi: [
+            { v: 'proches', t: 'Il faut des vitesses plus proches que +10 et +20 (pas plus loin l\'une de l\'autre, mais plus grandes toutes les deux)', juste: true },
+            { v: 'ecart', t: 'Plus l\'écart est grand, plus le cercle est grand', retour: 'C\'est l\'inverse : un grand écart fait tourner serré. Le même écart avec des vitesses plus grandes fait un cercle plus grand.' },
+          ],
+          reponse: '20-30', expliquer: () => `+20 et +30 : pendant que la roue gauche fait 20 cm, la droite en fait 30 ; le cercle fait ${fixe(rayonCercle(20, 30), 0)} cm. (+10 et +30 : ${fixe(rayonCercle(10, 30), 0)} cm, plus serré.)`,
+          reveler: (v, { restaure }) => { if (!restaure) { const [vg, vd] = v.split('-').map(Number); app.regler(vg, vd); } } }, { bloquer: app.rouesEl });
+      },
+      actions: { exemple: (app) => { app.h.montrerTout(); app.regler(20, 30); } },
     },
     {
       chapitre: 'Chenilles', titre: 'Les chenilles',
       texte: `<p>Une ${CHENILLE} est une bande qui fait le tour des roues. Elle touche le sol sur une grande longueur.</p>
-<p>Avantage : la grande surface des chenilles répartit mieux le poids que des roues ; sur un sol mou, le véhicule s'enfonce moins et reste moins souvent coincé ${src('chenilles')}.</p>
-<p>C'est une question de ${PRESSION} : le même poids sur une surface ${RAPPORT_PRESSION} fois plus grande appuie ${RAPPORT_PRESSION} fois moins fort sur chaque morceau de sable.</p>
+<p>Fais ton pari à droite.</p>
+<div data-quand="hypothese-chenilles" class="cache"><p>La grande surface des chenilles répartit mieux le poids que des roues ; sur un sol mou, le véhicule s'enfonce moins et reste moins souvent coincé ${src('chenilles')}.</p>
+<p>C'est une question de ${PRESSION} : le même poids sur une surface ${RAPPORT_PRESSION} fois plus grande appuie ${RAPPORT_PRESSION} fois moins fort sur chaque morceau de sable.</p></div>
 <div class="encadre-rob modele">Les deux robots du dessin (${SOL.masse} kg, leurs surfaces) sont inventés pour l'exemple, et la profondeur dessinée est seulement « plus » ou « moins » : un vrai sable est bien plus compliqué.</div>
 <p>Pour tourner, un engin à chenilles fait comme notre robot : une chenille plus vite que l'autre.</p>`,
       entree: (app, livre) => chenilles(app, livre),
@@ -236,11 +250,20 @@ export default {
     {
       chapitre: 'Pattes', titre: 'Les pattes',
       texte: `<p>Des pattes passent presque partout. Les robots à pattes vont sur bien plus de terrains que les robots à roues… mais ils sont plus compliqués et dépensent plus d'énergie ${src('pattes')}.</p>
-<p>🤔 Un robot à six pattes en lève trois à la fois. Pourquoi ne tombe-t-il pas ?</p>
+<div data-hypothese="pattes"></div>
 <button class="montre" data-action="marcher">Montre-moi</button>
 <div data-quand="marche" class="cache"><p>Les trois pattes au sol forment un <b>triangle</b>, et le corps est au-dessus : comme un tabouret à trois pieds, il ne bascule pas. Beaucoup d'insectes marchent ainsi.</p></div>`,
-      entree: (app, livre) => pattes(app, livre),
-      actions: { marcher: (app) => app.marcher() },
+      entree: (app, livre) => {
+        pattes(app, livre);
+        app.h = question(livre, { id: 'pattes', question: '🤔 Un robot à six pattes en lève trois à la fois. Pourquoi ne tombe-t-il pas ?',
+          choix: [{ v: 'triangle', t: 'Les trois pattes au sol font un triangle sous lui', icone: '🔺' }, { v: 'vite', t: 'Il bouge trop vite pour avoir le temps de tomber', icone: '💨' }, { v: 'colle', t: 'Ses pieds collent au sol', icone: '🧲' }],
+          pourquoi: [
+            { v: 'tabouret', t: 'Comme un tabouret à trois pieds', juste: true },
+            { v: 'velo', t: 'Comme un vélo : tant qu\'on avance, on ne tombe pas', retour: 'Le vélo tient grâce à la vitesse ; le robot à six pattes tient même arrêté, une patte en l\'air.' },
+          ],
+          reponse: 'triangle', reveler: (v, { restaure }) => { if (!restaure) app.marcher(); } }, { bloquer: app.pattesEl });
+      },
+      actions: { marcher: (app) => { app.h.montrerTout(); app.marcher(); } },
     },
     {
       chapitre: 'Mars', titre: 'Rouler sur Mars',

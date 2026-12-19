@@ -2,7 +2,7 @@
 // Livre « La jonction PN : la diode » (planche 🔬 Dans la puce) : la zone vide, le sens passant et le sens bloqué,
 // le seuil (et pourquoi la LED du labo en a un), la LED (électrons qui tombent dans des trous), la photodiode.
 import { el } from '../../../commun/outils.js';
-import { appli, modele, phrase, pari, MOTS, LIENS, reglette, photo } from '../puce/dessins.js';
+import { appli, modele, phrase, pari, hypothesePage, apresHypothese, MOTS, LIENS, reglette, photo } from '../puce/dessins.js';
 import { F, src } from '../puce/faits.js';
 import { creerJonction, texteCourant, R_JONCTION } from '../puce/jonction.js';
 import { courbeIV } from '../puce/courbe.js';
@@ -77,19 +77,41 @@ export default {
 <div class="cache" data-quand="passe"><p>La pile pousse les électrons de N et les trous de P vers la jonction : la zone vide <b>rétrécit</b>. Quand elle est assez mince, les électrons la traversent ${src('directeTraverse')} et rencontrent les trous de l'autre côté. Le courant passe !</p></div>`,
       entree(app, livre) {
         banc(app, livre, 'Sens passant : + du côté P', { Vmin: 0, Vmax: 3 });
-        app.corps.prepend(pari('Avec seulement 0,3 V, le courant passe-t-il ?', [{ v: 'oui', t: 'Oui' }, { v: 'non', t: 'Non, presque pas' }], (x) => { app.pile.mettre(0.3); livre.dire(x === 'non' ? 'Exact : à 0,3 V, la zone vide est encore là. Continue de monter !' : 'Regarde le courant : presque rien. Il faut pousser plus fort.', x === 'non' ? 'bon' : ''); }));
+        app.corps.prepend(pari(app, livre, 'Avec seulement 0,3 V, le courant passe-t-il ?', [{ v: 'oui', t: 'Oui' }, { v: 'non', t: 'Non, presque pas' }], () => { app.pile.mettre(0.3); },
+          { id: 'seuil-03', reponse: 'non',
+            rappel: 'Entre P et N, la zone vide fait une petite barrière : ses + et ses − repoussent les électrons.',
+            pourquoi: [
+              { v: 'barriere', t: '0,3 V, c\'est trop faible pour écraser la zone vide', juste: true },
+              { v: 'sens', t: 'La pile est dans le bon sens, donc ça passe', retour: 'Le bon sens est nécessaire… mais pas suffisant : il faut aussi pousser assez fort pour amincir la barrière.' },
+            ],
+            comparer: (v, vrai, { defaut }) => `${defaut} Monte maintenant la réglette doucement : à partir de quand le courant passe-t-il ?` }, [app.pile.entree]));
       },
-      actions: { monter(app) { app.pile.mettre(2); } },
+      actions: { monter(app, livre) { apresHypothese(app, livre, () => app.pile.mettre(2)); } },
     },
     {
       chapitre: 'La jonction', titre: 'Et à l\'envers ?',
-      texte: `<p>Retournons la pile : le <b>+</b> du côté N, le <b>−</b> du côté P. Descends la réglette sous zéro.</p>
+      texte: `<p>Retournons la pile : le <b>+</b> du côté N, le <b>−</b> du côté P.</p>
+<div data-hypothese="envers"></div>
+<p>Puis descends la réglette sous zéro.</p>
 <div class="cache" data-quand="bloque"><p>La pile tire les électrons de N vers la droite et les trous de P vers la gauche, loin de la jonction : la zone vide <b>s'élargit</b>. Presque rien ne passe ${src('inverse')}.</p>
 <p>Les électrons passent facilement de N vers P, mais pas de P vers N ${src('jonctionSens')} : la jonction est un <b>clapet</b>. C'est exactement la <b>diode</b> de ${LIENS.livre('composants', 'La boîte des composants')} !</p></div>
 <button class="montre" data-action="envers">Montre-moi</button>
 <p>Si on poussait <b>beaucoup</b> plus fort à l'envers, la diode finirait par laisser passer d'un coup ${src('claquage')} : on ne fait pas ça avec une diode ordinaire.</p>`,
-      entree(app, livre) { banc(app, livre, 'À l\'envers : + du côté N', { Vmin: -4.5, Vmax: 3 }); },
-      actions: { envers(app) { app.pile.mettre(-4.5); } },
+      entree(app, livre) {
+        banc(app, livre, 'À l\'envers : + du côté N', { Vmin: -4.5, Vmax: 3 });
+        hypothesePage(app, livre, {
+          id: 'envers', question: 'La pile à l\'envers (+ du côté N), qu\'est-ce qui passe ?',
+          rappel: 'Dans le bon sens, la pile pousse les électrons de N et les trous de P vers la jonction : la zone vide rétrécit et le courant passe.',
+          choix: [{ v: 'pareil', t: 'Le courant passe pareil', icone: '➡️' }, { v: 'moins', t: 'Il passe un peu moins', icone: '↘️' }, { v: 'rien', t: 'Presque rien ne passe', icone: '⛔' }],
+          pourquoi: [
+            { v: 'eloigne', t: 'À l\'envers, la pile les éloigne : la zone vide grandit', juste: true },
+            { v: 'fil', t: 'Le courant passe dans les deux sens, comme dans un fil', retour: 'Dans un fil, oui. Mais une jonction n\'est pas un fil : elle a une zone vide au milieu, et le sens de la pile compte.' },
+          ],
+          reponse: 'rien',
+          reveler: (v, { restaure }) => { if (!restaure) app.pile.mettre(-4.5); },
+        }, [app.pile.entree]);
+      },
+      actions: { envers(app, livre) { apresHypothese(app, livre, () => app.pile.mettre(-4.5)); } },
     },
     {
       chapitre: 'Le seuil', titre: 'La courbe et le seuil',

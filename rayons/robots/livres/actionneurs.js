@@ -2,7 +2,7 @@
 // Livre « Les muscles des robots » : les actionneurs. Le servomoteur (boucle fermée, impulsions de 1 à 2 ms toutes les 20 ms),
 // le moteur pas à pas (200 pas de 1,8°), les vérins (air, huile), le haut-parleur, les muscles artificiels, et un quiz.
 import { el, nombre, melanger } from '../../../commun/outils.js';
-import { appli, figure, schema, securite, grands, graphe, s, mot, fixe } from '../moteurs/dessins.js';
+import { appli, figure, schema, securite, grands, graphe, s, mot, fixe, avantDeVoir } from '../moteurs/dessins.js';
 import { F, V, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -69,9 +69,10 @@ function servoBoucle(app, livre) {
   };
   const r = el('input', { type: 'range', min: 0, max: COURSE, step: 5, value: etat.cible, 'aria-label': 'angle voulu', oninput: (e) => { etat.cible = +e.target.value; etat.signale = false; } });
   const pousser = () => { etat.angle = Math.max(0, etat.angle - 35); etat.signale = false; livre.signaler('pousse'); };
-  app.corps.append(B.svg, info, el('label', { class: 'curseur-rob' }, 'Angle voulu :', r, ''), el('div', { class: 'rangee' }, el('button', { onclick: pousser }, '👉 Pousser le bras avec le doigt')),
+  const boutonPousser = el('button', { onclick: pousser }, '👉 Pousser le bras avec le doigt');
+  app.corps.append(B.svg, info, el('label', { class: 'curseur-rob' }, 'Angle voulu :', r, ''), el('div', { class: 'rangee' }, boutonPousser),
     figure('servo', 'Deux servomoteurs de modélisme : trois fils, un bras blanc sur le dessus.'));
-  app.servo = { pousser, viser(a) { etat.cible = a; r.value = a; etat.signale = false; } };
+  app.servo = { pousser, viser(a) { etat.cible = a; r.value = a; etat.signale = false; }, bouton: boutonPousser };
   tic();
 }
 
@@ -97,21 +98,27 @@ function servoSignal(app, livre) {
     livre.signaler('impulsion', { imp: etat.imp, angle: a });
   }
   const tic = () => { const c = C.angleServo(etat.imp, COURSE); etat.angle += (c - etat.angle) * 0.15; B.poser(etat.angle, c); app.anim = requestAnimationFrame(tic); };
-  const r = el('input', { type: 'range', min: V.servoMin, max: V.servoMax, step: 0.1, value: etat.imp, 'aria-label': 'largeur de l\'impulsion en millisecondes', oninput: (e) => { etat.imp = +e.target.value; dessiner(); verifierDefi(); } });
-  const zoneDefi = el('p', { class: 'q-rob' });
+  const r = el('input', { type: 'range', min: V.servoMin, max: V.servoMax, step: 0.1, value: etat.imp, 'aria-label': 'largeur de l\'impulsion en millisecondes', oninput: (e) => { etat.imp = +e.target.value; dessiner(); } });
+  // Le défi, hypothèse d'abord : l'enfant calcule l'impulsion (une seule réponse), puis le servo montre où va SON bras.
   const DEFIS = [45, 90, 0, 27];
   let kDefi = livre.lire('kDefiServo', 0) % DEFIS.length;
-  function poserDefi() { zoneDefi.innerHTML = `🎯 Défi : mets le bras à <b>${DEFIS[kDefi]}°</b> en choisissant la bonne impulsion.`; }
-  function verifierDefi() {
-    if (Math.abs(C.angleServo(etat.imp, COURSE) - DEFIS[kDefi]) < 1e-6) {
-      zoneDefi.innerHTML = `🎉 Oui : ${fixe(etat.imp, 1)} ms → ${DEFIS[kDefi]}°.`;
-      livre.reussir(`servo-${DEFIS[kDefi]}`); livre.signaler('defiServo');
-      kDefi = (kDefi + 1) % DEFIS.length; livre.garder('kDefiServo', kDefi); app.attente = setTimeout(poserDefi, 1800);
-    }
-  }
-  app.corps.append(B.svg, sortie, el('label', { class: 'curseur-rob' }, 'Impulsion :', r, ''), zoneDefi, G.boite);
-  app.signalServo = { regler(x) { etat.imp = x; r.value = x; dessiner(); verifierDefi(); }, cible: () => DEFIS[kDefi] };
-  poserDefi(); dessiner(); tic();
+  const manche = (k) => ({ question: `🎯 Défi : quelle impulsion pour mettre le bras à <b>${DEFIS[k]}°</b> ?`, reponse: C.impulsionPour(DEFIS[k], COURSE) });
+  app.corps.append(B.svg, sortie, el('label', { class: 'curseur-rob' }, 'Impulsion :', r, ''), G.boite);
+  app.signalServo = { regler(x) { etat.imp = x; r.value = x; dessiner(); }, cible: () => DEFIS[kDefi] };
+  dessiner(); tic();
+  const h = avantDeVoir(livre, {
+    id: 'servo', memoire: false, rejouer: 'Défi suivant ▶', ...manche(kDefi),
+    rappel: [`${fixe(V.servoMin, 1)} ms → 0°, ${fixe(V.servoMax, 1)} ms → ${COURSE}°, et ${fixe(V.servoMilieu, 1)} ms pour le milieu.`, 'Entre les deux, l\'angle grandit régulièrement avec la largeur de l\'impulsion.'],
+    nombre: { min: V.servoMin, max: V.servoMax, pas: 0.1, depart: 1.7, unite: 'ms', format: (x) => fixe(x, 1) }, tolerance: 0.05,
+    pourquoi: [
+      { v: 'regle', t: `Je place l'angle entre 0° et ${COURSE}°, comme sur une règle`, juste: true },
+      { v: 'milieu', t: 'Je pars du milieu et j\'ajoute ou j\'enlève un peu' },
+    ],
+    reveler: (v) => app.signalServo.regler(v),
+    comparer: (v, vrai, { defaut }) => `${defaut} Avec ${fixe(v, 1)} ms, le bras va à <b>${nombre(C.angleServo(v, COURSE), 0)}°</b> (on voulait ${DEFIS[kDefi]}°).`,
+    apres: (b) => { if (b.proche) livre.reussir(`servo-${DEFIS[kDefi]}`); livre.signaler('defiServo'); },
+    recommencer: () => { kDefi = (kDefi + 1) % DEFIS.length; livre.garder('kDefiServo', kDefi); Object.assign(h.options, manche(kDefi)); h.bloquer(); },
+  }, { bloques: [r] });
 }
 
 // ====================================================================
@@ -135,25 +142,35 @@ function pasAPas(app, livre) {
   const sortie = el('div', { 'aria-live': 'polite' });
   const DEFIS = [90, 180, 9, 45];
   let kDefi = livre.lire('kDefiPas', 0) % DEFIS.length;
-  const zoneDefi = el('p', { class: 'q-rob' });
-  const poserDefi = () => { zoneDefi.innerHTML = `🎯 Défi : fais tourner l'aiguille rouge d'exactement <b>${DEFIS[kDefi]}°</b> depuis zéro. Combien de pas ?`; };
   function maj() {
     const angle = etat.pas * C.anglePas();
     sortie.replaceChildren(grands([['pas faits', etat.pas], ['un pas', `${fixe(C.anglePas(), 1)}°`], ['angle', `${fixe(angle, 1)}°`]]));
     bobines.forEach((b, i) => b.firstChild.classList.toggle('allumee', ((etat.pas % 4) + 4) % 4 === i));
-    if (Math.abs(angle - DEFIS[kDefi]) < 1e-9) {
-      zoneDefi.innerHTML = `🎉 Exactement ${DEFIS[kDefi]}° en ${etat.pas} pas !`;
-      livre.reussir(`pas-${DEFIS[kDefi]}`); livre.signaler('defiPas');
-      kDefi = (kDefi + 1) % DEFIS.length; livre.garder('kDefiPas', kDefi); app.attente = setTimeout(poserDefi, 1800);
-    }
   }
   const tic = () => { etat.affiche += (etat.pas - etat.affiche) * 0.35; rotor.setAttribute('transform', `rotate(${etat.affiche * C.anglePas()} ${cx} ${cy})`); app.anim = requestAnimationFrame(tic); };
   const avancer = (n) => { etat.pas += n; maj(); };
-  app.corps.append(S, sortie, el('div', { class: 'rangee' }, el('button', { class: 'principal', onclick: () => avancer(1) }, '+1 pas'), el('button', { onclick: () => avancer(10) }, '+10 pas'), el('button', { onclick: () => avancer(-1) }, '−1 pas'), el('button', { class: 'petit', onclick: () => { etat.pas = 0; maj(); } }, 'Zéro')), zoneDefi,
+  const commandes = el('div', { class: 'rangee' }, el('button', { class: 'principal', onclick: () => avancer(1) }, '+1 pas'), el('button', { onclick: () => avancer(10) }, '+10 pas'), el('button', { onclick: () => avancer(-1) }, '−1 pas'), el('button', { class: 'petit', onclick: () => { etat.pas = 0; maj(); } }, 'Zéro'));
+  app.corps.append(S, sortie, commandes,
     el('p', { class: 'etiquette' }, `Dessin simplifié : 4 bobines et un rotor à 12 crans. Dans un vrai moteur de ${N} pas, les crans sont bien plus fins. La bobine allumée (orange) tire le cran le plus proche.`),
     figure('pas-a-pas', 'Un petit moteur pas à pas (avec un réducteur) et sa carte de commande.'));
   app.pas = { avancer, regler(n) { etat.pas = n; maj(); }, cible: () => DEFIS[kDefi] };
-  poserDefi(); maj(); tic();
+  maj(); tic();
+  // Le défi, hypothèse d'abord : combien de pas ? (une seule réponse) puis le moteur fait TES pas
+  const boutons = [...commandes.querySelectorAll('button')];
+  const manche = (k) => ({ question: `🎯 Défi : combien de pas pour tourner d'exactement <b>${DEFIS[k]}°</b> depuis zéro ?`, reponse: C.pasPour(DEFIS[k]) });
+  const h = avantDeVoir(livre, {
+    id: 'pas', memoire: false, rejouer: 'Défi suivant ▶', ...manche(kDefi),
+    rappel: [`Un pas : ${fixe(C.anglePas(), 1)}°.`, `${V.pasParTour} pas font un tour complet (360°).`],
+    nombre: { min: 0, max: V.pasParTour, pas: 1, depart: 20, unite: 'pas' }, tolerance: 0,
+    pourquoi: [
+      { v: 'diviser', t: `Je divise l'angle par ${fixe(C.anglePas(), 1)}°`, juste: true },
+      { v: 'part', t: `Je prends la bonne part des ${V.pasParTour} pas d'un tour`, retour: `Bonne idée aussi : 90°, c'est un quart de tour, donc un quart des ${V.pasParTour} pas.` },
+    ],
+    reveler: (v) => { etat.pas = 0; app.pas.regler(v); },
+    comparer: (v, vrai, { defaut }) => `${defaut} ${v} pas × ${fixe(C.anglePas(), 1)}° = <b>${fixe(v * C.anglePas(), 1)}°</b> (on voulait ${DEFIS[kDefi]}°).`,
+    apres: (b) => { if (b.proche) livre.reussir(`pas-${DEFIS[kDefi]}`); livre.signaler('defiPas'); },
+    recommencer: () => { kDefi = (kDefi + 1) % DEFIS.length; livre.garder('kDefiPas', kDefi); Object.assign(h.options, manche(kDefi)); h.bloquer(); },
+  }, { bloques: boutons });
 }
 
 // ====================================================================
@@ -230,12 +247,12 @@ function hautParleur(app, livre) {
 //  Le quiz : quel muscle pour quel travail ?
 // ====================================================================
 const QUIZ = [
-  ['Le bras d\'un robot doit se mettre à 45° et y rester.', 'servo'],
-  ['L\'imprimante 3D doit avancer sa buse d\'une distance exacte.', 'pas'],
-  ['Les roues d\'un robot qui roule vite.', 'moteur'],
-  ['Le bras d\'une pelleteuse soulève de la terre très lourde.', 'verin'],
-  ['Le robot doit dire « bonjour ».', 'hp'],
-  ['Une grue doit attraper des boîtes de conserve en fer, puis les lâcher.', 'aimant'],
+  ['Le bras d\'un robot doit se mettre à 45° et y rester.', 'servo', 'Le servo vise un angle et le garde : son capteur corrige s\'il bouge.'],
+  ['L\'imprimante 3D doit avancer sa buse d\'une distance exacte.', 'pas', 'Le pas à pas compte ses crans : pas besoin de capteur pour savoir où il est.'],
+  ['Les roues d\'un robot qui roule vite.', 'moteur', 'Le moteur tourne sans fin et vite ; le réducteur lui donne la force.'],
+  ['Le bras d\'une pelleteuse soulève de la terre très lourde.', 'verin', 'Le vérin à huile pousse tout droit, avec énormément de force.'],
+  ['Le robot doit dire « bonjour ».', 'hp', 'Un son, c\'est de l\'air qui vibre : il faut une membrane qui va et vient.'],
+  ['Une grue doit attraper des boîtes de conserve en fer, puis les lâcher.', 'aimant', 'Allumé, il attrape le fer ; éteint, il lâche.'],
 ];
 const REPONSES = { servo: '🎯 servo', pas: '🪜 pas à pas', moteur: '⚙️ moteur + réducteur', verin: '💉 vérin hydraulique', hp: '🔊 haut-parleur', aimant: '🧲 électroaimant' };
 function quiz(app, livre) {
@@ -249,16 +266,22 @@ function quiz(app, livre) {
       livre.signaler('quizFini', { bons: etat.bons });
       return;
     }
-    const [q, bonne] = QUIZ[etat.ordre[etat.k]];
+    const [q, bonne, raison] = QUIZ[etat.ordre[etat.k]];
     const msg = el('p', { 'aria-live': 'polite' });
+    const suite = () => { etat.k++; app.attente = setTimeout(poser, 2600); };
     zone.replaceChildren(el('p', { class: 'q-rob' }, `${etat.k + 1}/${QUIZ.length} — ${q}`),
       el('div', { class: 'rangee' }, ...Object.entries(REPONSES).map(([cle, t]) => el('button', { 'data-rep': cle, onclick: (e) => {
         const ok = cle === bonne; if (ok) etat.bons++;
         for (const b of zone.querySelectorAll('[data-rep]')) b.disabled = true;
         e.currentTarget.setAttribute('aria-pressed', 'true');
-        msg.innerHTML = ok ? '✅ Oui !' : `Plutôt : <b>${REPONSES[bonne]}</b>.`;
-        etat.k++; app.attente = setTimeout(poser, 1300);
+        msg.innerHTML = ok ? `✅ Oui : ${raison}` : `Ton choix : ${REPONSES[cle]}. Plutôt : <b>${REPONSES[bonne]}</b>. ${raison}`;
+        suite();
       } }, t))), msg);
+    app.quiz.montrer = () => { // « Montre-moi » : la réponse montrée, pas comptée
+      for (const b of zone.querySelectorAll('[data-rep]')) b.disabled = true;
+      msg.innerHTML = `👀 La réponse : <b>${REPONSES[bonne]}</b>. ${raison}`;
+      suite();
+    };
   }
   app.corps.append(zone);
   app.quiz = { repondreBien() { if (etat.k >= QUIZ.length) return; const [, b] = QUIZ[etat.ordre[etat.k]]; zone.querySelector(`[data-rep=${b}]`).click(); }, etat };
@@ -284,9 +307,22 @@ export default {
       texte: `<p>Un moteur normal tourne, tourne… mais ne sait pas <b>où</b> il en est. Pour un bras de robot, ce serait la catastrophe !</p>
         <p>Le <b>servomoteur</b> cache dans sa boîte : un petit moteur, un réducteur (des engrenages, voir <a href="livre.html?l=robots/engrenages">Engrenages</a>) et un <b>capteur</b> qui mesure l'angle du bras. C'est une ${BOUCLE} ${src('servoBoucle')}.</p>
         <p>Il compare sans arrêt : « on veut 60°, je suis à 40° → je tourne ». Arrivé, il s'arrête. Et si on pousse le bras ?</p>
-        <button class="montre" data-action="pousser">Pousse le bras</button>
+        <div data-hypothese="pousse"></div>
+        <div data-quand="hypothese-pousse" class="cache"><button class="montre" data-action="pousser">Pousse encore le bras</button></div>
         <div data-quand="pousse" class="cache"><p>Il revient tout seul ! Le capteur a vu l'écart, le moteur a corrigé. C'est pour ça que les servos tiennent bien une position.</p></div>`,
-      entree: (app, livre) => servoBoucle(app, livre),
+      entree: (app, livre) => {
+        servoBoucle(app, livre);
+        avantDeVoir(livre, {
+          id: 'pousse', question: 'Le bras est arrivé à son angle. On le pousse avec le doigt, puis on lâche. Le bras…',
+          rappel: 'Le servo compare sans arrêt l\'angle voulu et l\'angle mesuré par son capteur.',
+          choix: [{ v: 'reste', t: 'reste là où on l\'a poussé', icone: '✋' }, { v: 'revient', t: 'revient tout seul à son angle', icone: '↩️' }, { v: 'tombe', t: 'tombe tout en bas', icone: '⬇️' }],
+          pourquoi: [
+            { v: 'capteur', t: 'Le capteur voit l\'écart, et le moteur corrige', juste: true },
+            { v: 'moteur', t: 'Un moteur ne sait pas où il est', retour: 'Un moteur seul, non… mais le servo a un capteur d\'angle : lui, il sait.' },
+          ],
+          reponse: 'revient', reveler: () => app.servo.pousser(),
+        }, { bloques: [app.servo.bouton] });
+      },
       actions: { pousser: (app) => app.servo.pousser() },
     },
     {
@@ -295,7 +331,9 @@ export default {
         <p>Toutes les ${F.servo20.v} ${MS}, le cerveau du robot envoie une impulsion ${src('servo20')} (ça fait ${F.servo50.v} impulsions par seconde ${src('servo50')}). Sa <b>largeur</b> dit l'angle : de ${fixe(V.servoMin, 1)} ms à ${fixe(V.servoMax, 1)} ms, et ${fixe(V.servoMilieu, 1)} ms pour le milieu ${src('servoImpulsion')}.</p>
         <p>Pour un servo de ${COURSE}°, ${fixe(V.servoMin, 1)} ms veut dire 0° et ${fixe(V.servoMax, 1)} ms veut dire ${COURSE}° ${src('servoAngles')}. (Beaucoup de servos vont plus loin, jusqu'à ${F.servoCourse.v[1]}° ${src('servoCourse')}.)</p>
         <p>Tu reconnais ? C'est encore de l'allumé-éteint, comme la MLI du livre <a href="livre.html?l=robots/vitesse-sens">Plus vite, moins vite</a>.</p>
-        <button class="montre" data-action="milieu">${fixe(V.servoMilieu, 1)} ms</button> <button class="montre" data-action="max">${fixe(V.servoMax, 1)} ms</button>`,
+        <p>À toi : calcule l'impulsion, verrouille, et le servo te montre où va le bras. Le curseur se libère après.</p>
+        <div data-hypothese="servo"></div>
+        <div data-quand="hypothese-servo" class="cache"><button class="montre" data-action="milieu">${fixe(V.servoMilieu, 1)} ms</button> <button class="montre" data-action="max">${fixe(V.servoMax, 1)} ms</button></div>`,
       entree: (app, livre) => servoSignal(app, livre),
       actions: { milieu: (app) => app.signalServo.regler(V.servoMilieu), max: (app) => app.signalServo.regler(V.servoMax) },
     },
@@ -305,7 +343,8 @@ export default {
       texte: `<p>Le moteur <b>pas à pas</b> avance par petits crans tous égaux ${src('pasDef')}. Plusieurs bobines autour de l'axe s'allument chacune à son tour, et tirent l'axe d'un cran à chaque fois.</p>
         <p>Beaucoup font ${V.pasParTour} pas par tour, soit ${fixe(C.anglePas(), 1)}° par pas ${src('pas200')} (360 ÷ ${V.pasParTour} = ${fixe(C.anglePas(), 1)}).</p>
         <p>Son super-pouvoir : pas besoin de capteur ! Il suffit de compter les pas pour savoir où il est ${src('pasSansCapteur')}. C'est pour ça qu'il y en a dans les imprimantes 3D ${src('pasImprimante3D')}.</p>
-        <button class="montre" data-action="quart">Fais un quart de tour</button>
+        <div data-hypothese="pas"></div>
+        <div data-quand="hypothese-pas" class="cache"><button class="montre" data-action="quart">Montre-moi un quart de tour</button></div>
         <div data-quand="defiPas" class="cache"><p>Un quart de tour, c'est 90°, donc 90 ÷ ${fixe(C.anglePas(), 1)} = <b>${C.pasPour(90)}</b> pas.</p></div>`,
       entree: (app, livre) => pasAPas(app, livre),
       actions: { quart: (app) => app.pas.regler(C.pasPour(90)) },
@@ -333,11 +372,11 @@ export default {
       chapitre: 'Quiz',
       titre: 'Quel muscle pour quel travail ?',
       texte: `<p>Les chercheurs inventent aussi des <b>muscles artificiels</b> : des matériaux qui se contractent ou se gonflent quand on leur donne du courant, de la pression ou de la chaleur ${src('muscles')}. Ils sont encore rares dans les robots.</p>
-        <p>À toi : pour chaque travail, choisis le bon muscle.</p>
+        <p>À toi : pour chaque travail, choisis le bon muscle. Une seule réponse par question, puis la raison.</p>
         <button class="montre" data-action="aide">Montre-moi une réponse</button>
         <p>Pour fabriquer ton propre robot, va voir <a href="livre.html?l=robots/aller-plus-loin">Pour aller plus loin</a>.</p>`,
       entree: (app, livre) => quiz(app, livre),
-      actions: { aide: (app) => app.quiz.repondreBien() },
+      actions: { aide: (app) => app.quiz.montrer() },
     },
   ],
 };

@@ -2,7 +2,7 @@
 // Livre « Conducteurs, isolants… et entre les deux » (planche 🔬 Dans la puce) : le silicium, ses 4 électrons du dehors,
 // le cristal où chacun partage ses 4 électrons, et pourquoi le silicium pur conduit un peu quand on le chauffe ou l'éclaire.
 import { el } from '../../../commun/outils.js';
-import { appli, modele, phrase, pari, MOTS, LIENS, photo, changerPhoto, cheminPhoto, s, dessinCouches, couches, reglette, compteurs, miniTableau } from '../puce/dessins.js';
+import { appli, modele, phrase, pari, hypothesePage, apresHypothese, MOTS, LIENS, photo, changerPhoto, cheminPhoto, s, dessinCouches, couches, reglette, compteurs, miniTableau } from '../puce/dessins.js';
 import { F, src } from '../puce/faits.js';
 import { creerCristal } from '../puce/cristal.js';
 
@@ -109,37 +109,65 @@ export default {
       chapitre: 'Le silicium', titre: 'Quatre électrons dehors',
       texte: `<p>Un atome de silicium a ${SI.reduce((a, b) => a + b, 0)} électrons ${src('si14')}. Dans ${LIENS.bohr}, ils se rangent en ${MOTS.couche}s : ${SI.join(', ')}.</p>
 <p>Ceux qui comptent pour s'accrocher aux voisins sont ceux de la couche du <b>dehors</b> : le silicium en a <b>${SI[SI.length - 1]}</b> ${src('siQuatre')} (en jaune sur le dessin).</p>
-<p>Le carbone, au-dessus de lui dans la colonne, a ${C.reduce((a, b) => a + b, 0)} électrons : ${C.join(', ')}. Lui aussi en a <b>${C[C.length - 1]}</b> dehors !</p>
-<p>Voilà le secret des colonnes : même nombre d'électrons dehors, même façon de s'accrocher.</p>
+<p>Le <b>carbone</b> est juste au-dessus de lui, dans la même colonne.</p>
+<div data-hypothese="carbone"></div>
+<div class="cache" data-quand="hypothese-carbone"><p>Le carbone a ${C.reduce((a, b) => a + b, 0)} électrons : ${C.join(', ')}. Lui aussi en a <b>${C[C.length - 1]}</b> dehors !</p>
+<p>Voilà le secret des colonnes : même nombre d'électrons dehors, même façon de s'accrocher.</p></div>
 <button class="montre" data-action="compter">Montre-moi les électrons du dehors</button>`,
-      entree(app) {
+      entree(app, livre) {
         app.vider(); app.titre('Le silicium et le carbone, en couches');
+        const carbone = el('div', { class: 'hyp-flou-puce' }, dessinCouches(6, 'C', { taille: 210 }), el('b', {}, 'carbone : '), C.join(' + '));
         app.corps.append(el('div', { class: 'atomes-puce' },
-          el('div', {}, dessinCouches(14, 'Si', { taille: 210 }), el('b', {}, 'silicium : '), SI.join(' + ')),
-          el('div', {}, dessinCouches(6, 'C', { taille: 210 }), el('b', {}, 'carbone : '), C.join(' + '))),
+          el('div', {}, dessinCouches(14, 'Si', { taille: 210 }), el('b', {}, 'silicium : '), SI.join(' + ')), carbone),
           phrase('Schéma du modèle de Bohr : le rond rouge est le noyau, chaque cercle une couche, chaque point un électron.', 'etiquette'));
+        hypothesePage(app, livre, {
+          id: 'carbone', question: 'Combien d\'électrons <b>dehors</b> a le carbone ?',
+          rappel: [`Le silicium (colonne 14) en a ${SI[SI.length - 1]} dehors.`, 'Les éléments d\'une même colonne se ressemblent, comme des frères et sœurs.'],
+          nombre: { min: 1, max: 8, pas: 1, depart: 2, unite: 'électrons dehors' }, tolerance: 0,
+          pourquoi: [
+            { v: 'colonne', t: 'Même colonne, même nombre d\'électrons dehors', juste: true },
+            { v: 'petit', t: 'Le carbone est plus petit : il en a moins', retour: `Il a bien moins d'électrons en tout (${C.reduce((a, b) => a + b, 0)} contre ${SI.reduce((a, b) => a + b, 0)})… mais pas dehors : c'est la colonne qui le dit, pas la taille.` },
+          ],
+          reponse: C[C.length - 1],
+          reveler: () => { carbone.classList.remove('hyp-flou-puce'); },
+        }, [carbone]);
       },
       actions: {
-        compter(app, livre) {
+        compter(app, livre) { apresHypothese(app, livre, () => {
           for (const e of app.corps.querySelectorAll('.electron-puce.dehors')) e.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.8)' }, { transform: 'scale(1)' }], { duration: 700, iterations: 2 });
           livre.dire(`${SI[SI.length - 1]} électrons dehors pour le silicium, ${C[C.length - 1]} pour le carbone.`, 'bon');
-        },
+        }); },
       },
     },
     {
       chapitre: 'Le cristal', titre: 'Chacun partage ses 4',
       texte: `<p>Dans un morceau de silicium, les atomes se rangent en ${MOTS.cristal}. Chaque atome tend ses 4 électrons du dehors à ses <b>4 voisins</b>.</p>
-<p>Entre deux voisins, il y a donc une paire d'électrons partagés : une ${MOTS.liaison}. Chaque atome se retrouve entouré de 4 paires, soit 8 électrons, le compte qui rend les atomes « contents » ${src('siOctet')}.</p>
+<p>Entre deux voisins, il y a donc une paire d'électrons partagés : une ${MOTS.liaison}.</p>
+<div data-hypothese="octet"></div>
+<div class="cache" data-quand="hypothese-octet"><p>Chaque atome se retrouve entouré de 4 paires, soit 8 électrons, le compte qui rend les atomes « contents » ${src('siOctet')}.</p></div>
 <p>C'est exactement le rangement du <b>diamant</b> ${src('siDiamant')} : diamant (carbone), silicium et germanium, tous de la colonne 14, font le même cristal ${src('diamantGroupe14')}. Tu peux le faire tourner en 3D dans ${LIENS.cristaux}.</p>
 <button class="montre" data-action="compter">Montre-moi les 4 liaisons d'un atome</button>
 ${modele('Le dessin est à plat, en quadrillage. Le vrai cristal est en 3D : chaque atome a ses 4 voisins aux coins d\'une petite pyramide (un tétraèdre). Le compte (4 voisins, 2 électrons par liaison) est le même.')}`,
-      entree(app, livre) { pageCristal(app, livre, 'Le cristal de silicium (dessin à plat)'); },
+      entree(app, livre) {
+        pageCristal(app, livre, 'Le cristal de silicium (dessin à plat)');
+        hypothesePage(app, livre, {
+          id: 'octet', question: 'Dans le cristal, combien d\'électrons entourent chaque atome de silicium ?',
+          rappel: ['Chaque atome a 4 électrons dehors et 4 voisins.', 'Une liaison = 2 électrons partagés, un de chaque voisin.'],
+          nombre: { min: 1, max: 16, pas: 1, depart: 4, unite: 'électrons' }, tolerance: 0,
+          pourquoi: [
+            { v: 'paires', t: '4 liaisons de 2 électrons : 4 × 2', juste: true },
+            { v: 'siens', t: 'Seulement ses 4 électrons à lui', retour: 'Il a ses 4… et il profite aussi des 4 que ses voisins lui tendent : chaque liaison compte pour les deux atomes.' },
+          ],
+          reponse: 8, // 4 liaisons × 2 électrons (vérifié par tests/robots-semi-check.mjs : 8 est expliqué)
+          reveler: () => { app.cristal.svg.querySelector('[data-atome="3,2"] circle')?.animate([{ strokeWidth: 2 }, { strokeWidth: 8 }, { strokeWidth: 2 }], { duration: 900, iterations: 2 }); },
+        });
+      },
       actions: {
-        compter(app, livre) {
+        compter(app, livre) { apresHypothese(app, livre, () => {
           const g = app.cristal.svg.querySelector('[data-atome="3,2"]');
           g.querySelector('circle').animate([{ strokeWidth: 2 }, { strokeWidth: 8 }, { strokeWidth: 2 }], { duration: 900, iterations: 2 });
           livre.dire('Regarde l\'atome du milieu : 4 traits vers ses 4 voisins, 2 points bleus sur chaque trait. 4 × 2 = 8 électrons autour de lui.', 'bon');
-        },
+        }); },
       },
     },
     {
@@ -150,19 +178,40 @@ ${modele('Le dessin est à plat, en quadrillage. Le vrai cristal est en 3D : cha
 <p>Pour qu'un courant passe, il faut des porteurs libres : des électrons qui peuvent se promener, comme dans le cuivre.</p></div>`,
       entree(app, livre) {
         pageCristal(app, livre, 'Silicium pur, très froid, avec une pile', { pile: true });
-        app.corps.prepend(pari('Le courant va-t-il passer ?', [{ v: 'oui', t: 'Oui, beaucoup' }, { v: 'peu', t: 'Un peu' }, { v: 'non', t: 'Non, rien' }], (v) => { livre.signaler('pari'); livre.dire(v === 'non' ? 'Bien vu : aucun électron n\'est libre.' : 'Regarde le compteur de courant : il reste à zéro.', v === 'non' ? 'bon' : ''); }));
+        app.corps.prepend(pari(app, livre, 'Le courant va-t-il passer ?', [{ v: 'oui', t: 'Oui, beaucoup' }, { v: 'peu', t: 'Un peu' }, { v: 'non', t: 'Non, rien' }], () => { livre.signaler('pari'); },
+          { id: 'courant-froid', reponse: 'non',
+            rappel: 'Pour qu\'un courant passe, il faut des charges qui peuvent se promener, comme les électrons libres du cuivre.',
+            pourquoi: [
+              { v: 'pris', t: 'Tous les électrons sont pris dans les liaisons', juste: true },
+              { v: 'pile', t: 'La pile pousse : ça doit passer', retour: 'La pile pousse… mais elle ne peut faire avancer que des charges libres. Ici, il n\'y en a aucune : regarde le compteur de courant, il reste à zéro.' },
+            ] }));
       },
     },
     {
       chapitre: 'Le cristal', titre: 'Un peu de chaleur',
-      texte: `<p>Monte la chaleur avec la réglette. De temps en temps, l'agitation <b>arrache</b> un électron de sa liaison : il devient libre (point jaune) ${src('siTrou')}.</p>
+      texte: `<p>Froid, le silicium pur ne laisse rien passer : tous ses électrons sont pris. Et si on le <b>chauffe</b> ? La chaleur, c'est des atomes qui s'agitent de plus en plus fort.</p>
+<div data-hypothese="chaleur"></div>
+<div class="cache" data-quand="hypothese-chaleur"><p>De temps en temps, l'agitation <b>arrache</b> un électron de sa liaison : il devient libre (point jaune) ${src('siTrou')}.</p>
 <p>À sa place, il laisse une place vide : un ${MOTS.trou} (rond rouge en pointillés). La lumière fait pareil ${src('chaleurLumiere')}.</p>
 <p>Avec la pile, les électrons libres filent vers le +, et un courant passe… un petit peu. Plus c'est chaud, plus il passe de courant ${src('chaleur')}.</p>
-<p>C'est l'inverse d'un métal : un fil de cuivre chaud conduit <b>moins</b> bien ${src('metalInverse')}.</p>
+<p>C'est l'inverse d'un métal : un fil de cuivre chaud conduit <b>moins</b> bien ${src('metalInverse')}. Joue avec la réglette de chaleur !</p></div>
 <button class="montre" data-action="chauffer">Montre-moi</button>
 <p class="cache" data-quand="libres">Regarde : quand un électron libre passe sur un trou, il le rebouche, et les deux disparaissent. Il y a sans cesse des électrons arrachés et des trous rebouchés.</p>`,
-      entree(app, livre) { pageCristal(app, livre, 'Silicium pur : chauffe-le !', { pile: true, reglageChaleur: true }); },
-      actions: { chauffer(app) { app.chaleur.mettre(1); app.cristal.avancer(200); } },
+      entree(app, livre) {
+        pageCristal(app, livre, 'Silicium pur : chauffe-le !', { pile: true, reglageChaleur: true });
+        hypothesePage(app, livre, {
+          id: 'chaleur', question: 'Si on chauffe le silicium pur (avec la pile branchée), le courant…',
+          choix: [{ v: 'plus', t: 'passe mieux', icone: '⬆️' }, { v: 'moins', t: 'passe moins bien', icone: '⬇️' }, { v: 'pareil', t: 'ne change pas', icone: '➖' }],
+          pourquoi: [
+            { v: 'arrache', t: 'L\'agitation peut arracher des électrons de leurs liaisons', juste: true },
+            { v: 'metal', t: 'Comme un fil de cuivre chaud : il conduit moins', retour: 'C\'est vrai pour le cuivre… mais le silicium fait l\'inverse : il a si peu d\'électrons libres que chaque électron arraché compte.' },
+            { v: 'pris', t: 'Les électrons sont pris, la chaleur n\'y change rien' },
+          ],
+          reponse: 'plus', motResultat: 'Ce qui se passe',
+          reveler: (v, { restaure }) => { if (!restaure) { app.chaleur.mettre(0.8); app.cristal.avancer(200); } },
+        }, [app.chaleur.entree]);
+      },
+      actions: { chauffer(app, livre) { apresHypothese(app, livre, () => { app.chaleur.mettre(1); app.cristal.avancer(200); }); } },
     },
     {
       chapitre: 'À retenir', titre: 'Un modèle simple, mais utile',

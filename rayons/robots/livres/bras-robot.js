@@ -4,7 +4,7 @@
 // l'envers (de la main aux angles : loi des cosinus, deux solutions, trop loin / trop près), le jeu de la balle
 // et du gobelet, le bras qui sent ses propres angles, et de vrais bras de robots.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, photo, pari, mot, fixe, s } from '../cerveau/dessin.js';
+import { appli, photo, pari, mot, fixe, s, enAttente, question } from '../cerveau/dessin.js';
 import { src } from '../cerveau/faits.js';
 import * as B from '../cerveau/bras.js';
 
@@ -98,12 +98,11 @@ function scene(app, livre, { sliders = true, toucher = null, jeu = false, voirPo
   }
   const versMonde = (ev) => { const p = S.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const q = p.matrixTransform(S.getScreenCTM().inverse()); return [q.x, -q.y]; };
   if (toucher) { S.classList.add('br-touchable'); S.addEventListener('pointerdown', (ev) => { ev.preventDefault(); toucher(versMonde(ev)); }); }
-  app.corps.append(S);
-  if (sliders) app.corps.append(ce.ligne, cc.ligne);
-  app.corps.append(lecture);
+  const commande = el('div', { class: 'br-commande' }, ...(sliders ? [ce.ligne, cc.ligne] : []), lecture);
+  app.corps.append(S, commande);
   app.nettoyer = arreterAnim;
   dessiner();
-  return { etat, dessiner, allerA, main, prise, majBalle, regler(e, c) { arreterAnim(); etat.epaule = e; etat.coude = c; majBalle(); dessiner(); } };
+  return { svg: S, commande, etat, dessiner, allerA, main, prise, majBalle, regler(e, c) { arreterAnim(); etat.epaule = e; etat.coude = c; majBalle(); dessiner(); } };
 }
 
 // ---------- Les pages ----------
@@ -122,16 +121,27 @@ function paris(app, livre) {
   app.vider(); app.titre('Où va la main ?');
   const b = scene(app, livre, { sliders: true });
   b.regler(45, 0);
+  // les curseurs et la lecture des angles donneraient la réponse : bloqués jusqu'au 2e pari
+  const ouvrir = enAttente(b.commande, '🔬 Fais d\'abord tes deux paris');
   const deuxieme = el('div');
-  const premier = pari('Épaule à 90° (bras vers le haut) et coude à 0° (tout droit). La main est…', [{ v: 'haut', t: 'tout en haut' }, { v: 'devant', t: 'devant, à hauteur d\'épaule' }, { v: 'bas', t: 'en bas' }], (v) => {
-    b.allerA(90, 0, () => {
-      livre.dire(`${v === 'haut' ? '✔️' : '💡'} Tout en haut : bras et avant-bras sont alignés vers le ciel, la main est à ${L1} + ${L2} = ${L1 + L2} cm au-dessus de l'épaule.`, v === 'haut' ? 'bon' : 'attention');
-      deuxieme.replaceChildren(pari('Et maintenant épaule à 0° (bras à l\'horizontale) et coude à 90°. La main est…', [{ v: 'a', t: `à ${L1} cm devant, ${L2} cm plus haut` }, { v: 'b', t: `à ${L1 + L2} cm devant` }, { v: 'c', t: `à ${L2} cm devant, ${L1} cm plus haut` }], (w) => {
-        b.allerA(0, 90, () => { livre.dire(`${w === 'a' ? '✔️' : '💡'} Le bras va tout droit devant (${L1} cm), puis l'avant-bras monte tout droit (${L2} cm) : la main est ${L1} cm devant et ${L2} cm plus haut que l'épaule.`, w === 'a' ? 'bon' : 'attention'); livre.signaler('paris-finis', {}); });
-      }));
-    });
-  });
+  const chaine = { v: 'chaine', t: 'On suit la chaîne : d\'abord le bras, puis l\'avant-bras, qui part du coude', juste: true };
+  const premier = pari('Épaule à 90° (bras vers le haut) et coude à 0° (tout droit). La main est…', [{ v: 'haut', t: 'tout en haut', icone: '⬆️' }, { v: 'devant', t: 'devant, à hauteur d\'épaule', icone: '➡️' }, { v: 'bas', t: 'en bas', icone: '⬇️' }],
+    () => new Promise((fini) => { const fin1 = () => { if (!fini) return; const f = fini; fini = null; f();
+      const second = pari('Et maintenant épaule à 0° (bras à l\'horizontale) et coude à 90°. La main est…', [{ v: 'a', t: `à ${L1} cm devant, ${L2} cm plus haut` }, { v: 'b', t: `à ${L1 + L2} cm devant` }, { v: 'c', t: `à ${L2} cm devant, ${L1} cm plus haut` }],
+        // la comparaison et les curseurs n'attendent pas la fin de l'animation (un curseur touché l'arrêterait)
+        () => { ouvrir(); livre.signaler('paris-finis', {}); return new Promise((fini2) => { b.allerA(0, 90, fini2); setTimeout(fini2, 1500); }); },
+        { livre, id: 'bras-2', reponse: 'a',
+          pourquoi: [chaine, { v: 'tout', t: 'Le coude à 90° tourne tout le bras', retour: 'Le coude ne tourne que l\'avant-bras : le bras, lui, reste à l\'horizontale.' }],
+          expliquer: () => `Le bras va tout droit devant (${L1} cm), puis l'avant-bras monte tout droit (${L2} cm) : la main est ${L1} cm devant et ${L2} cm plus haut que l'épaule.` });
+      deuxieme.replaceChildren(second);
+      app.pari2 = second.hypothese;
+    }; b.allerA(90, 0, fin1); setTimeout(fin1, 1500); }),
+    { livre, id: 'bras-1', reponse: 'haut',
+      rappel: `Le bras mesure ${L1} cm, l'avant-bras ${L2} cm. Coude à 0° : l'avant-bras continue tout droit dans le prolongement du bras.`,
+      pourquoi: [chaine, { v: 'coude', t: 'C\'est le coude qui décide où va la main', retour: 'Le coude ne bouge que l\'avant-bras ; c\'est l\'épaule qui oriente tout le bras.' }],
+      expliquer: () => `Bras et avant-bras alignés vers le ciel : la main est à ${L1} + ${L2} = ${L1 + L2} cm au-dessus de l'épaule.` });
   app.corps.prepend(premier, deuxieme);
+  app.pari = premier.hypothese;
   app.bras = b;
 }
 
@@ -165,6 +175,8 @@ function cible(app, livre, { portee = false } = {}) {
   }
   const b = scene(app, livre, { sliders: false, toucher: viser, voirPortee: portee });
   app.corps.prepend(info, el('div', { class: 'rangee' }, btnSol));
+  app.cibleEl = el('div', { class: 'br-cible-boite' }, ...app.corps.childNodes);
+  app.corps.append(app.cibleEl);
   app.bras = b; app.viser = viser;
 }
 
@@ -261,21 +273,40 @@ export default {
       chapitre: 'À l\'envers', titre: 'Je veux la main ICI',
       texte: `<p>Mais en vrai, le robot a le problème <b>à l'envers</b> : il voit une balle et veut y mettre la main. Quels angles choisir ? C'est la ${CINE_INV} ${src('ik')}. Elle est bien plus difficile que l'autre sens ${src('ikDifficile')}.</p>
 <p>Pour notre bras, il y a une astuce : épaule, coude et main forment un <b>triangle</b>. On connaît ses trois côtés : ${L1} cm, ${L2} cm, et la distance de l'épaule à la cible. Avec la ${COSINUS}, on en tire les angles.</p>
-<p>👉 Touche le dessin à droite. Puis appuie sur « l'autre solution ».</p>
+<div data-hypothese="facons"></div>
+<p>👉 Puis touche le dessin à droite, et appuie sur « l'autre solution ».</p>
 <button class="montre" data-action="viser">Montre-moi</button>
 <div data-quand="vise" class="cache"><p>Il y a presque toujours <b>deux</b> façons d'atteindre le même point : coude en haut, ou coude en bas. Toi aussi : touche ton nez en levant le coude, puis en le baissant !</p></div>`,
-      entree: (app, livre) => cible(app, livre),
-      actions: { viser: (app) => app.viser(EXEMPLES.cible) },
+      entree: (app, livre) => {
+        cible(app, livre);
+        app.h = question(livre, { id: 'facons', question: '🤔 Pour mettre la main sur un même point, combien de façons de plier le bras ?',
+          choix: [{ v: '1', t: 'une seule' }, { v: '2', t: 'deux' }, { v: 'plein', t: 'plein de façons' }],
+          pourquoi: [
+            { v: 'triangle', t: 'Le triangle épaule-coude-main peut se retourner : coude en haut ou coude en bas', juste: true },
+            { v: 'unique', t: 'Les côtés du triangle sont connus, donc il n\'y a qu\'un triangle', retour: 'Un seul triangle… mais on peut le poser de deux façons : pointe (le coude) vers le haut, ou vers le bas.' },
+          ],
+          reponse: '2', reveler: (v, { restaure }) => { if (!restaure) app.viser(EXEMPLES.cible); } }, { bloquer: app.cibleEl });
+      },
+      actions: { viser: (app) => { app.h.montrerTout(); app.viser(EXEMPLES.cible); } },
     },
     {
       chapitre: 'À l\'envers', titre: 'Trop loin, trop près',
       texte: `<p>Les deux cercles pointillés montrent où la main peut aller. Le grand : bras tout tendu, ${L1} + ${L2} = ${L1 + L2} cm. Le petit : bras plié au maximum, ${L1} − ${L2} = ${Math.abs(L1 - L2)} cm.</p>
-<p>🤔 Un point <b>hors</b> du grand cercle : quels angles le calcul va-t-il donner ?</p>
+<div data-hypothese="loin"></div>
 <button class="montre" data-action="loin">Montre-moi</button>
 <div data-quand="loin" class="cache"><p>Aucun ! Le triangle est impossible : un côté est plus long que les deux autres mis bout à bout. Un bon programme de robot vérifie ça <b>avant</b> de bouger, au lieu de tirer sur ses moteurs.</p></div>
 <div data-quand="pres" class="cache"><p>Trop près aussi, c'est impossible : l'avant-bras est plus court que le bras, la main ne peut pas revenir jusqu'à l'épaule.</p></div>`,
-      entree: (app, livre) => cible(app, livre, { portee: true }),
-      actions: { loin: (app) => app.viser([-17, 12]) },
+      entree: (app, livre) => {
+        cible(app, livre, { portee: true });
+        app.h = question(livre, { id: 'loin', question: '🤔 Un point <b>hors</b> du grand cercle : quels angles le calcul va-t-il donner ?',
+          choix: [{ v: 'tendu', t: 'Le bras tout tendu vers le point' }, { v: 'aucun', t: 'Aucun : c\'est impossible' }, { v: 'grands', t: 'Des angles très grands' }],
+          pourquoi: [
+            { v: 'triangle', t: 'Un côté du triangle serait plus long que les deux autres bout à bout', juste: true },
+            { v: 'tendre', t: 'Le bras se tend autant qu\'il faut', retour: `Un bras de robot ne s'allonge pas : tout tendu, il fait ${L1 + L2} cm, pas plus.` },
+          ],
+          reponse: 'aucun', reveler: (v, { restaure }) => { if (!restaure) app.viser([-17, 12]); } }, { bloquer: app.cibleEl });
+      },
+      actions: { loin: (app) => { app.h.montrerTout(); app.viser([-17, 12]); } },
     },
     {
       chapitre: 'Jouer', titre: 'La balle dans le gobelet',

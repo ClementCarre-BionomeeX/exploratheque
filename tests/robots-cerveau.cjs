@@ -42,6 +42,21 @@ async function gestes(p, id) {
           for (const x of await p.$$('.texte button[data-action]')) { await toucher(x); await p.waitForTimeout(150); }
           const paris = await p.$$('.boite-pari-rob button');
           if (paris.length) { await toucher(paris[0]); await p.waitForTimeout(150); }
+          // hypothèse d'abord : chaque hypothèse encore ouverte reçoit une réponse (première carte) et est verrouillée
+          // (deux tours : une 2e hypothèse peut apparaître après la 1re, ex. les deux paris du bras)
+          for (let tour = 0; tour < 2; tour++) {
+            for (const hyp of await p.$$('.hypothese')) {
+              const verrou = await hyp.$('.hyp-verrou');
+              const ouverte = verrou || await hyp.$('.hyp-compacte .hyp-carte:not([disabled])');
+              if (!ouverte) continue;
+              const carte = await hyp.$('.hyp-carte:not([disabled])');
+              if (carte) await toucher(carte);
+              if (verrou) await toucher(verrou);
+              await p.waitForTimeout(100);
+            }
+            await p.waitForTimeout(tour ? 0 : 1200);
+          }
+          if (await p.$('.appli .rob-attente')) errs.push(`page ${i + 1} : l'appli reste floutée après les hypothèses`);
           for (const x of (await p.$$('.appli button')).slice(0, 14)) {
             const t = (await x.textContent()) || '';
             if (A_EVITER.some((m) => t.includes(m))) continue;

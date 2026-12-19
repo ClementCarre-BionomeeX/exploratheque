@@ -7,6 +7,8 @@ import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, niveauDansLivre, modele, mot, boitesCompletes, planAvecChrono } from '../logique/outils.js';
 import { INSTRUCTIONS, decoder, coder, binaire, lire, PROGRAMME_EXEMPLE } from '../logique/instructions.js';
 import { aideLecture, phraseLecture } from '../../graphiques/lecture.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant } from '../logique/prediction.js';
 
 /** Un octet coupé en deux, avec des couleurs : CODE (violet) et ADRESSE (bleu) */
 const octetHTML = (x) => `<span class="code-instr">${binaire(x >> 4, 4)}</span> <span class="adr-instr">${binaire(x & 15, 4)}</span>`;
@@ -128,9 +130,22 @@ export default {
 <ul><li>les 4 grands fils : le <span class="code-instr">CODE</span>, ce qu'il faut faire ;</li><li>les 4 petits fils : l'<span class="adr-instr">ADRESSE</span>, sur quelle case (de 0 à 15).</li></ul>
 <p>Exemple : ${octetHTML(coder(1, 14))} = CODE 1 (CHARGER), ADRESSE 14 : « mets dans ACC le nombre de la case 14 ».</p>
 <p>Notre processeur connaîtra 8 instructions (le tableau à droite). Avec 4 fils d'adresse, il a 16 cases : son programme et ses nombres doivent y tenir ensemble.</p>
-<button class="montre" data-action="montrer">Montre-moi</button>
+<div data-hypothese="octet-30"></div>
+<div data-quand="hypothese-octet-30" class="cache"><button class="montre" data-action="montrer">Montre-moi</button></div>
 <p data-quand="charger14" class="cache">✅ 0001 1110 : CHARGER 14. Pour l'ordinateur, une instruction n'est qu'un nombre (ici 30) : c'est le registre d'instruction qui le coupe en deux et lui donne un sens.</p>`,
-      entree(app, livre) { lireOctet(app, livre); },
+      entree(app, livre) {
+        lireOctet(app, livre);
+        const debloquer = bloquerAvant(...app.corps.children);
+        placerHypothese(livre, {
+          id: 'octet-30', question: 'Pour la mémoire, CHARGER 14 = 0001 1110 n\'est qu\'un nombre. Lequel (de 0 à 255) ?',
+          rappel: ['Les 8 fils valent 128, 64, 32, 16 (le CODE) puis 8, 4, 2, 1 (l\'ADRESSE).', 'On additionne les valeurs des fils allumés.'],
+          nombre: { min: 0, max: 255, pas: 1, depart: 15 }, tolerance: 0,
+          pourquoi: [{ v: 'valeurs', t: 'J\'additionne les fils allumés : 16, puis 8 + 4 + 2', juste: true }, { v: 'quinze', t: '1 + 14 = 15', retour: 'Le CODE est dans les 4 grands fils : son 1 est sur le fil 16, pas sur le fil 1. Un octet n\'est pas « code + adresse », c\'est « code × 16 + adresse ».' }],
+          reponse: 30,
+          comparer: (pari, vrai, { defaut }) => `${defaut} 0001 1110 = 16 + 8 + 4 + 2 = <b>30</b> : le CODE vaut 1 × 16, l'ADRESSE 14.`,
+          reveler: () => { debloquer(); app.octet.regler(coder(1, 14)); },
+        });
+      },
       actions: { montrer(app) { app.octet.regler(coder(1, 14)); } },
     },
     {

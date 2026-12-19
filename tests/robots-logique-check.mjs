@@ -1104,6 +1104,53 @@ for (const rapide of [false, true]) {
   vrai('blocs : mêmes couleurs que l\'atelier des labyrinthes', G.BLOCS_GEN.find((b) => b.type === 'g_casser').colour === G.COULEURS.murs && G.BLOCS_GEN.find((b) => b.type === 'g_pour_chaque').colour === G.COULEURS.controle);
 }
 
+// ---------- 14. Hypothèse d'abord (19/12) : la prédiction avant le juge ----------
+// Les compteurs de la prédiction (combien de lignes, d'instants, d'essais, de labyrinthes passent) doivent dire la
+// même chose que le juge : tout passe ⇔ le juge dit oui ; un montage ou un programme faux ⇒ moins que le total.
+{
+  const J = await imp('rayons/robots/logique/jeu.js');
+  const E = await imp('rayons/robots/logique/emulateur.js');
+  const A = await imp('rayons/robots/logique/assembleur.js');
+  const D = await imp('rayons/robots/logique/defis-generateur.js');
+  const C = await imp('rayons/robots/logique/compilateur.js');
+  const { SOLUTIONS_BLOCS, SOLUTIONS_SOURIS } = await imp('tests/robots-programmes-blocs.mjs');
+  const { SOLUTIONS_GEN } = await imp('tests/robots-programmes-generateur.mjs');
+  // les niveaux de tables et de chronogrammes : le montage de référence fait le compte plein ; un plan vide, moins
+  const bib = {};
+  for (const nv of NIVEAUX) {
+    if (nv.bientot || !SOLUTIONS[nv.id]) continue;
+    const sch = SOLUTIONS[nv.id]();
+    if (nv.verif.table || nv.verif.suite) {
+      const m = J.mesureJuge(nv);
+      const c = J.compterJuge(nv, verifierNiveau(nv, sch, bib));
+      egal(`prédiction (${nv.id}) : le montage de référence passe ${m.total} ${m.unite} sur ${m.total}`, c.justes, m.total);
+      const vide = J.compterJuge(nv, verifierNiveau(nv, { pieces: [], fils: [] }, bib));
+      vrai(`prédiction (${nv.id}) : un plan vide passe moins de ${m.total} ${m.unite} (${vide.justes})`, vide.justes < m.total);
+    } else {
+      const m = J.mesureJuge(nv);
+      vrai(`prédiction (${nv.id}) : un processeur se prédit en tout / pas tout`, m.ouiNon === true);
+    }
+    if (nv.donne && nv.donne.boite) bib[nv.donne.boite] = boiteDe(nv, sch);
+  }
+  // les défis de programmes : la référence passe tout ; un programme vide ou faux, moins (et le compte ≠ le premier raté)
+  for (const [id, l] of Object.entries(SOLUTIONS_BLOCS)) {
+    const o = A.assembler(l).octets;
+    const c = E.compterProgramme(id, o);
+    egal(`prédiction (défi ${id}) : la solution passe tous les essais`, c.justes, c.total);
+    vrai(`prédiction (défi ${id}) : un programme vide en passe moins`, E.compterProgramme(id, new Array(16).fill(0)).justes < c.total);
+  }
+  for (const [id, l] of Object.entries(SOLUTIONS_SOURIS)) {
+    const c = E.compterSouris(id, A.assembler(l).octets);
+    egal(`prédiction (souris ${id}) : la solution passe tous les labyrinthes`, c.justes, c.total);
+  }
+  // le couloir pour le virage : il passe les labyrinthes « tout droit », pas les autres (un compte entre les deux)
+  const cv = E.compterSouris('virage', A.assembler(SOLUTIONS_SOURIS.couloir).octets);
+  vrai(`prédiction (souris virage) : le programme du couloir passe une partie des labyrinthes (${cv.justes} sur ${cv.total})`, cv.justes > 0 && cv.justes < cv.total);
+  vrai('prédiction (souris virage) : le juge refuse quand même le couloir', !E.jugerSouris('virage', A.assembler(SOLUTIONS_SOURIS.couloir).octets).ok);
+  const g = C.compiler2(SOLUTIONS_GEN['arbre-binaire']());
+  egal('prédiction (générateur arbre binaire) : 40 labyrinthes parfaits sur 40', D.compterGeneration('arbre-binaire', g.octets).justes, D.NB_ESSAIS);
+}
+
 console.log(erreurs.length ? erreurs.join('\n') : '');
 console.log(`${n} vérifications, ${erreurs.length ? `${erreurs.length} erreur(s)` : 'aucune erreur'}`);
 process.exit(erreurs.length ? 1 : 0);

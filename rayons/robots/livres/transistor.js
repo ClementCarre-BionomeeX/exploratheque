@@ -2,7 +2,7 @@
 // Livre « Le transistor, un robinet à électrons » (planche 🔬 Dans la puce) : le NPN (deux jonctions et une base fine),
 // le robinet de base, l'amplification (× β), l'interrupteur, la base trop épaisse, le MOSFET des puces, des milliards.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, modele, phrase, pari, MOTS, LIENS, reglette, photo } from '../puce/dessins.js';
+import { appli, modele, phrase, pari, hypothesePage, apresHypothese, MOTS, LIENS, reglette, photo } from '../puce/dessins.js';
 import { F, src } from '../puce/faits.js';
 import { creerNPN, creerMOSFET, IB_MAX, micro, milli, TRANSISTOR_LIVRE } from '../puce/transistor.js';
 import { analyser, courantCollecteur, BETA, PILE_TRANSISTOR, R_CHARGE } from '../puce/composant.js';
@@ -78,7 +78,13 @@ export default {
 <div class="cache" data-quand="pari"><p>La LED reste éteinte. Entre le collecteur et l'émetteur, il y a deux jonctions dos à dos (N-P et P-N). Dans quel sens qu'on pousse, l'une des deux est <b>à l'envers</b> : sa zone vide bloque tout. Tu l'as vu dans ${LIENS.livre('jonction-pn', 'La jonction PN')}.</p></div>`,
       entree(app, livre) {
         banc(app, livre, 'Transistor NPN, robinet fermé', { robinet: false });
-        app.corps.prepend(pari('La LED s\'allume-t-elle ?', [{ v: 'oui', t: 'Oui' }, { v: 'non', t: 'Non' }], (v) => { livre.signaler('pari'); livre.dire(v === 'non' ? 'Exact : une des deux jonctions bloque.' : 'Non : une des deux jonctions est toujours à l\'envers.', v === 'non' ? 'bon' : ''); }));
+        app.corps.prepend(pari(app, livre, 'La LED s\'allume-t-elle ?', [{ v: 'oui', t: 'Oui' }, { v: 'non', t: 'Non' }], () => { livre.signaler('pari'); },
+          { id: 'robinet-ferme', reponse: 'non',
+            rappel: 'Du collecteur à l\'émetteur : N, P, N. Deux jonctions dos à dos. Une jonction ne laisse passer que dans un sens.',
+            pourquoi: [
+              { v: 'envers', t: 'Dans quel sens qu\'on pousse, une des deux jonctions est à l\'envers', juste: true },
+              { v: 'pile', t: 'La pile de 4,5 V pousse assez fort', retour: 'Assez fort pour une jonction dans le bon sens… mais l\'autre est à l\'envers, et elle bloque tout.' },
+            ] }));
       },
     },
     {
@@ -86,20 +92,50 @@ export default {
       texte: `<p>Ouvre un peu le robinet : un tout petit courant entre par la base.</p>
 <p>Il pousse des électrons de l'émetteur dans la base. Mais la base est si <b>fine</b> que presque tous la traversent sans trouver de trou, et filent dans le collecteur : un gros courant passe dans la LED !</p>
 <p>Le courant du collecteur est environ β fois le courant de base ${src('betaFois')}. Ce β (la lettre grecque « bêta ») vaut souvent ${F.beta100.v} ou plus ${src('beta100')} : dans notre transistor, β = ${BETA}.</p>
-<p>Seulement 1 électron sur ${BETA} environ sort par la base ; les autres vont au collecteur. (Sur le dessin, on en montre un peu plus sortir par la base, sinon tu ne le verrais jamais.)</p>
+<div data-hypothese="beta"></div>
+<div class="cache" data-quand="hypothese-beta"><p>Seulement 1 électron sur ${BETA} environ sort par la base ; les autres vont au collecteur. (Sur le dessin, on en montre un peu plus sortir par la base, sinon tu ne le verrais jamais.)</p></div>
 <button class="montre" data-action="ouvrir">Montre-moi</button>`,
-      entree(app, livre) { banc(app, livre, 'Ouvre le robinet de base'); },
-      actions: { ouvrir(app) { app.robinet.mettre(50); } },
+      entree(app, livre) {
+        banc(app, livre, 'Ouvre le robinet de base');
+        hypothesePage(app, livre, {
+          id: 'beta', question: 'Avec <b>50 µA</b> dans la base, combien de milliampères passeront dans la LED ?',
+          rappel: [`Courant du collecteur ≈ β × courant de base, et ici β = ${BETA}.`, '1 mA = 1 000 µA.'],
+          nombre: { min: 0, max: 20, pas: 0.5, depart: 0.5, unite: 'mA', format: (x) => nombre(x, 1) }, tolerance: 0.5,
+          pourquoi: [
+            { v: 'fois', t: `${BETA} × 50 µA, puis en mA`, juste: true },
+            { v: 'pareil', t: 'Ce qui entre par la base ressort par la LED : 0,05 mA', retour: `Le courant de base ne fait qu'ouvrir le robinet : c'est la pile qui fournit le gros courant, ${BETA} fois plus.` },
+          ],
+          reponse: courantCollecteur(TRANSISTOR_LIVRE, 50e-6) * 1000,
+          reveler: (v, { restaure }) => { if (!restaure) app.robinet.mettre(50); },
+        }, [app.robinet.entree]);
+      },
+      actions: { ouvrir(app, livre) { apresHypothese(app, livre, () => app.robinet.mettre(50)); } },
     },
     {
       chapitre: 'À quoi ça sert', titre: 'Amplifier',
       texte: `<p>Le graphique montre le courant du collecteur pour chaque réglage du robinet.</p>
 <p>Au début, la ligne monte tout droit : <b>50</b> µA dans la base donnent <b>${milli(courantCollecteur(TRANSISTOR_LIVRE, 50e-6))}</b> dans la LED, ${BETA} fois plus. Un signal faible devient un signal fort : c'est <b>amplifier</b> ${src('ampli100')}.</p>
 <p>C'est ce qui se passe dans un haut-parleur : le petit signal du téléphone, amplifié, fait bouger la membrane.</p>
-<p>Puis la ligne devient plate, à ${milli(PLAFOND)} : même grand ouvert, le transistor ne peut pas laisser passer plus que ce que permettent la pile et la LED.</p>
+<div data-hypothese="plafond"></div>
+<div class="cache" data-quand="hypothese-plafond"><p>Puis la ligne devient plate, à ${milli(PLAFOND)} : même grand ouvert, le transistor ne peut pas laisser passer plus que ce que permettent la pile et la LED.</p></div>
 <button class="montre" data-action="cinquante">Montre-moi 50 µA</button>`,
-      entree(app, livre) { banc(app, livre, 'Amplifier : × ' + BETA); grapheTransistor(app); app.npn.base(0); },
-      actions: { cinquante(app) { app.robinet.mettre(50); } },
+      entree(app, livre) {
+        banc(app, livre, 'Amplifier : × ' + BETA); grapheTransistor(app); app.npn.base(0);
+        const graphique = app.corps.lastElementChild;
+        graphique.classList.add('hyp-flou-puce');
+        hypothesePage(app, livre, {
+          id: 'plafond', question: 'Et avec <b>150 µA</b> dans la base (le robinet grand ouvert), combien de milliampères dans la LED ?',
+          rappel: [`${BETA} × 150 µA, ça ferait 15 mA.`, 'Mais le courant traverse aussi la LED et sa résistance, poussé par une pile de 4,5 V.'],
+          nombre: { min: 0, max: 20, pas: 0.5, depart: 0.5, unite: 'mA', format: (x) => nombre(x, 1) }, tolerance: 1,
+          pourquoi: [
+            { v: 'beta', t: `Toujours ${BETA} fois plus : 15 mA`, retour: 'C\'est ce que dirait le robinet tout seul… mais le circuit ne peut pas en donner autant : la ligne devient plate.' },
+            { v: 'plafond', t: 'La pile et la LED limitent le courant : un peu moins', juste: true },
+          ],
+          reponse: PLAFOND * 1000,
+          reveler: (v, { restaure }) => { graphique.classList.remove('hyp-flou-puce'); if (!restaure) app.robinet.mettre(150); },
+        }, [app.robinet.entree, graphique]);
+      },
+      actions: { cinquante(app, livre) { apresHypothese(app, livre, () => app.robinet.mettre(50)); } },
     },
     {
       chapitre: 'À quoi ça sert', titre: 'Un interrupteur sans doigt',
@@ -121,11 +157,25 @@ export default {
       chapitre: 'À quoi ça sert', titre: 'Si la base est trop épaisse',
       texte: `<p>Et si la tranche P du milieu était <b>épaisse</b> ? Les électrons de l'émetteur se perdraient en route : ils tomberaient dans les trous de la base avant d'arriver au collecteur.</p>
 <p>Ce qui fait un transistor, et pas juste deux diodes collées, c'est justement cette base <b>fine</b> ${src('pasDeuxDiodes')}.</p>
-<p>Ici, la base fait 3 cases au lieu d'une. Ouvre le robinet : le courant de base ressort… par la base, et la LED reste éteinte.</p>
+<p>Ici, la base fait 3 cases au lieu d'une.</p>
+<div data-hypothese="base-epaisse"></div>
+<div class="cache" data-quand="hypothese-base-epaisse"><p>Ouvre le robinet : le courant de base ressort… par la base, et la LED reste éteinte.</p></div>
 <p>Tu pourras l'essayer toi-même dans ${LIENS.livre('atelier-puce', 'Construis tes composants')}.</p>
 <button class="montre" data-action="ouvrir">Montre-moi</button>`,
-      entree(app, livre) { banc(app, livre, 'Une base trop épaisse', { transistor: analyser('nnnpppnnnn'.split('')) }); },
-      actions: { ouvrir(app) { app.robinet.mettre(IB_MAX * 1e6); } },
+      entree(app, livre) {
+        banc(app, livre, 'Une base trop épaisse', { transistor: analyser('nnnpppnnnn'.split('')) });
+        hypothesePage(app, livre, {
+          id: 'base-epaisse', question: 'Base épaisse, robinet grand ouvert : la LED s\'allume-t-elle ?',
+          choix: [{ v: 'allume', t: 'Elle s\'allume', icone: '💡' }, { v: 'eteinte', t: 'Elle reste éteinte', icone: '⚫' }],
+          pourquoi: [
+            { v: 'perdus', t: 'Les électrons tombent dans les trous de la base avant d\'arriver', juste: true },
+            { v: 'robinet', t: 'Le robinet est ouvert, donc ça passe', retour: 'Le robinet pousse bien des électrons dans la base… mais elle est trop épaisse : ils s\'y perdent avant d\'atteindre le collecteur.' },
+          ],
+          reponse: 'eteinte',
+          reveler: (v, { restaure }) => { if (!restaure) app.robinet.mettre(IB_MAX * 1e6); },
+        }, [app.robinet.entree]);
+      },
+      actions: { ouvrir(app, livre) { apresHypothese(app, livre, () => app.robinet.mettre(IB_MAX * 1e6)); } },
     },
     {
       chapitre: 'Dans les puces', titre: 'Le MOSFET : une grille',

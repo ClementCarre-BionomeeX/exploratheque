@@ -2,7 +2,7 @@
 // Livre « C'est quoi, l'électricité ? » : l'ambre et le ballon, les électrons dans le fil, les billes dans le tuyau,
 // conducteurs et isolants, la pile de Volta, et pourquoi on ne touche jamais la prise.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, mot, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE, pari, s } from '../circuits/outils-livres.js';
+import { appli, mot, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE, pari, s, hypothese, hypotheseAvant } from '../circuits/outils-livres.js';
 import { F, src } from '../circuits/faits.js';
 import { dessin } from '../circuits/symboles.js';
 
@@ -120,29 +120,48 @@ function testeur(app, livre) {
   app.vider(); app.titre('Le testeur : conducteur ou isolant ?');
   const vus = new Set(livre.lire('testes', []));
   const S = s('svg', { class: 'electrons-elec', viewBox: '0 0 460 220', role: 'img', 'aria-label': 'une pile, une lampe et deux pinces avec un objet entre elles' });
-  const info = phrase('Choisis un objet : il se met entre les deux pinces. Avant de regarder la lampe… parie dans ta tête !');
-  let objet = null;
+  const info = phrase('Choisis un objet : il se met entre les deux pinces. Avant de regarder la lampe, tu fais ton hypothèse : une seule réponse par objet.');
+  const zoneHyp = el('div');
+  let objet = null, cache = false;
   function dessiner() {
-    const allume = objet && objet.conduit ? 1 : 0;
+    const allume = objet && objet.conduit && !cache ? 1 : 0;
     S.replaceChildren();
     S.append(s('path', { d: 'M60,170 V60 H400 V170 H290 M170,170 H60', fill: 'none', stroke: '#d23c2c', 'stroke-width': 4 }));
     const g1 = s('g', { transform: 'translate(60,150) rotate(-90)' }); g1.innerHTML = dessin('pile', { L: 80 }); S.append(g1);
     const g2 = s('g', { transform: 'translate(190,60)' }); g2.innerHTML = dessin('lampe', { L: 80, allume }); S.append(g2);
+    if (cache) S.append(s('circle', { cx: 230, cy: 60, r: 30, fill: '#f7f1fd', stroke: '#7d4fb3', 'stroke-width': 3 }), s('text', { x: 230, y: 70, 'text-anchor': 'middle', 'font-size': 30, 'font-weight': 800, fill: '#7d4fb3', texte: '?' }));
     S.append(s('rect', { x: 160, y: 160, width: 22, height: 20, rx: 4, fill: '#444' }), s('rect', { x: 278, y: 160, width: 22, height: 20, rx: 4, fill: '#444' }));
     if (objet) S.append(s('text', { x: 230, y: 185, 'text-anchor': 'middle', 'font-size': 44, texte: objet.icone }));
     else S.append(s('text', { x: 230, y: 180, 'text-anchor': 'middle', 'font-size': 14, fill: '#6b6052', texte: '(rien entre les pinces)' }));
   }
-  const choix = el('div', { class: 'choix-elec' }, ...OBJETS.map((o) => el('button', { 'data-objet': o.id, onclick: (e) => {
-    objet = o; dessiner(); vus.add(o.id); livre.garder('testes', [...vus]);
-    for (const b of choix.children) b.classList.remove('bon', 'faux');
-    e.currentTarget.classList.add(o.conduit ? 'bon' : 'faux');
+  const bouton = (o) => choix.querySelector(`[data-objet="${o.id}"]`);
+  /** La lampe montre le résultat ; compte = l'objet a été testé après une hypothèse (pas un « Montre-moi ») */
+  function resultat(o, compte = true) {
+    cache = false; dessiner();
+    bouton(o).classList.add(o.conduit ? 'bon' : 'faux');
     info.innerHTML = o.conduit ? `💡 La lampe s'allume : ${o.nom} (${o.matiere}) est un <b>conducteur</b>.` : `La lampe reste éteinte : ${o.nom} (${o.matiere}) est un <b>isolant</b>.`;
-    if (vus.size === OBJETS.length) { livre.reussir('testeur'); livre.signaler('tous'); }
+    if (compte) { vus.add(o.id); livre.garder('testes', [...vus]); }
+    if (compte && vus.size === OBJETS.length) { livre.reussir('testeur'); livre.signaler('tous'); }
     livre.signaler('teste', o);
-  } }, `${o.icone} ${o.nom}`)));
+  }
+  function choisir(o, montre = false) {
+    objet = o;
+    for (const b of choix.children) b.setAttribute('aria-pressed', String(b.dataset.objet === o.id));
+    zoneHyp.replaceChildren();
+    if (vus.has(o.id) || montre) { resultat(o, !montre); return; }
+    cache = true; dessiner();
+    info.innerHTML = `${o.icone} ${o.nom} est entre les pinces. La lampe est cachée : ton hypothèse d'abord !`;
+    const h = hypothese({ livre, id: `testeur-${o.id}`, compact: true, memoire: false, question: `Avec ${o.nom}, la lampe…`,
+      choix: [{ v: 'allume', t: 's\'allume', icone: '💡' }, { v: 'eteinte', t: 'reste éteinte', icone: '⚫' }],
+      reponse: o.conduit ? 'allume' : 'eteinte', motResultat: 'La lampe',
+      expliquer: () => `C'est du ${o.matiere} : ${o.conduit ? 'un métal, il conduit' : 'pas un métal, il isole'}.`,
+      reveler: () => resultat(o) });
+    zoneHyp.append(h.el);
+  }
+  const choix = el('div', { class: 'choix-elec' }, ...OBJETS.map((o) => el('button', { 'data-objet': o.id, class: vus.has(o.id) ? (o.conduit ? 'bon' : 'faux') : '', onclick: () => choisir(o) }, `${o.icone} ${o.nom}`)));
   dessiner();
-  app.corps.append(S, choix, info);
-  app.testeur = { choisir: (id) => choix.querySelector(`[data-objet="${id}"]`).click() };
+  app.corps.append(S, choix, zoneHyp, info);
+  app.testeur = { choisir: (id, montre = false) => choisir(OBJETS.find((o) => o.id === id), montre) };
 }
 
 // ====================================================================
@@ -167,15 +186,22 @@ function empiler(app, livre) {
     info.innerHTML = `${n} élément${n > 1 ? 's' : ''} de ${virg(E_AA)} V l'un sur l'autre${nom}`;
     if (nom) livre.signaler('pile-connue', n);
   }
-  app.corps.append(el('div', { class: 'pendule-haut' }, S, el('div', {}, grand,
-    el('div', { class: 'rangee' }, el('button', { class: 'principal', onclick: () => { if (n < 6) { n++; dessiner(); } } }, '➕ Ajouter un élément'), el('button', { onclick: () => { if (n > 1) { n--; dessiner(); } } }, '➖ Enlever')))), info,
-    pari('Avec 3 éléments, combien de volts ?', [{ v: 3, t: '3 V' }, { v: 4.5, t: '4,5 V' }, { v: 1.5, t: '1,5 V' }], (v) => {
-      n = 3; dessiner();
-      livre.dire(v === 4.5 ? '🎉 Oui : 3 fois 1,5 V, ça fait 4,5 V. Les poussées s\'ajoutent.' : 'Regarde la colonne : 1,5 + 1,5 + 1,5 = 4,5 V. Les poussées s\'ajoutent.', v === 4.5 ? 'bon' : 'attention');
-      if (v === 4.5) livre.reussir('empiler');
-    }));
+  const plus = el('button', { class: 'principal', disabled: true, onclick: () => { if (n < 6) { n++; dessiner(); } } }, '➕ Ajouter un élément');
+  const moins = el('button', { disabled: true, onclick: () => { if (n > 1) { n--; dessiner(); } } }, '➖ Enlever');
+  app.corps.append(pari('Avec 4 éléments de 1,5 V l\'un sur l\'autre, combien de volts ?', [{ v: 4, t: '4 V' }, { v: 5.5, t: '5,5 V' }, { v: 6, t: '6 V' }, { v: 1.5, t: '1,5 V' }], () => {
+    n = 4; dessiner(); plus.disabled = false; moins.disabled = false;
+    livre.reussir('empiler');
+  }, { livre, id: 'empiler', reponse: 6, motResultat: 'La colonne pousse',
+    rappel: 'Un élément de pile pousse avec 1,5 V. La pile plate (4,5 V), c\'est 3 éléments ; la pile carrée (9 V), 6 éléments.',
+    pourquoi: [
+      { v: 'ajoute', t: 'Les poussées s\'ajoutent : 1,5 + 1,5 + 1,5 + 1,5', juste: true },
+      { v: 'pareil', t: 'Chaque élément pousse pareil, donc la colonne aussi', retour: 'Chaque élément pousse pareil, oui… mais ils poussent l\'un derrière l\'autre : leurs poussées s\'ajoutent.' },
+      { v: 'compte', t: 'On compte 1 volt par élément', retour: 'Un élément pousse avec 1,5 V, pas 1 V : 4 éléments, 4 fois 1,5 V.' },
+    ],
+    expliquer: () => '1,5 + 1,5 + 1,5 + 1,5 = 6 V : les poussées s\'ajoutent. Tu peux maintenant empiler toi-même (➕ / ➖).' }),
+  el('div', { class: 'pendule-haut' }, S, el('div', {}, grand, el('div', { class: 'rangee' }, plus, moins))), info);
   dessiner();
-  app.empiler = { regler(k) { n = k; dessiner(); } };
+  app.empiler = { regler(k) { n = k; dessiner(); plus.disabled = false; moins.disabled = false; } };
 }
 
 // ====================================================================
@@ -237,24 +263,36 @@ ${SECURITE_BASE}`,
     },
     {
       chapitre: 'Dans le fil', titre: 'Lents… mais tout de suite là',
-      texte: `<p>🤔 <b>Parie :</b> quand tu appuies sur l'interrupteur, la lampe s'allume tout de suite. Les électrons foncent-ils à toute vitesse de l'interrupteur à la lampe ?</p>
-<p data-quand="pousse" class="cache">Eh non ! Dans un fil, les électrons avancent <b>très lentement</b> : dans un exemple de Wikipédia, à 23 micromètres par seconde ${src('deriveExemple')} (un micromètre, c'est un millième de millimètre). Une fourmi va des milliers de fois plus vite !</p>
-<p data-quand="pousse" class="cache">Alors pourquoi la lampe s'allume-t-elle tout de suite ? Parce que le fil est <b>déjà plein</b> d'électrons, comme le tuyau est plein de billes : dès qu'on pousse d'un côté, ça pousse partout en même temps.</p>
+      texte: `<p>Quand tu appuies sur l'interrupteur, la lampe s'allume tout de suite.</p>
+<div data-hypothese="electrons-vitesse"></div>
+<p data-quand="hypothese-electrons-vitesse" class="cache">Eh non ! Dans un fil, les électrons avancent <b>très lentement</b> : dans un exemple de Wikipédia, à 23 micromètres par seconde ${src('deriveExemple')} (un micromètre, c'est un millième de millimètre). Une fourmi va des milliers de fois plus vite !</p>
+<p data-quand="hypothese-electrons-vitesse" class="cache">Alors pourquoi la lampe s'allume-t-elle tout de suite ? Parce que le fil est <b>déjà plein</b> d'électrons, comme le tuyau est plein de billes : dès qu'on pousse d'un côté, ça pousse partout en même temps.</p>
 ${modele(`Les billes sont un ${MOTS.modele} : elles aident à comprendre « tout le tuyau pousse en même temps ». Mais les électrons ne se touchent pas comme des billes, et ils s'agitent sans arrêt. Un modèle est utile, jamais tout à fait vrai : voir ${LIENS.modeles}.`)}
 <button class="montre" data-action="pousser">Montre-moi</button>`,
-      entree(app, livre) { fil(app, livre, { billes: true }); },
-      actions: { pousser(app) { app.corps.querySelector('button.principal').click(); } },
+      entree(app, livre) {
+        fil(app, livre, { billes: true });
+        hypotheseAvant(app, livre, { id: 'electrons-vitesse', question: 'Les électrons foncent-ils à toute vitesse de l\'interrupteur jusqu\'à la lampe ?',
+          rappel: ['Un fil de cuivre est plein d\'électrons libres, d\'un bout à l\'autre.', 'La pile les pousse tous ensemble.'],
+          choix: [{ v: 'vite', t: 'Oui, très vite, comme la lumière', icone: '⚡' }, { v: 'moyen', t: 'À peu près à la vitesse d\'une voiture', icone: '🚗' }, { v: 'lent', t: 'Non, ils avancent très lentement', icone: '🐌' }],
+          reponse: 'lent', motResultat: 'Ce qu\'on mesure',
+          pourquoi: [
+            { v: 'allume', t: 'La lampe s\'allume tout de suite, donc ils vont vite', retour: 'C\'est le piège : la lampe s\'allume tout de suite parce que le fil est <b>déjà plein</b> d\'électrons, pas parce qu\'ils vont vite.' },
+            { v: 'plein', t: 'Le fil est déjà plein : pas besoin qu\'ils aillent vite', juste: true },
+          ],
+          reveler: () => app.corps.querySelector('button.principal').click() }, { zone: null });
+      },
+      actions: { pousser(app) { app.corps.querySelector('button.principal').click(); app.hyp.montrer(); } },
     },
     {
       chapitre: 'Dans le fil', titre: 'Conducteur ou isolant ?',
       texte: `<p>Le courant passe bien dans certaines matières : on les appelle des <b>${MOTS.conducteur}s</b>. Ce sont surtout les métaux. Le cuivre est si bon qu'il sert de référence pour comparer tous les autres ${src('cuivre')} (voir ${LIENS.cuivre}).</p>
 <p>D'autres matières ne laissent presque pas passer le courant : ce sont les <b>${MOTS.isolant}s</b>. Le verre, le papier ${src('isolantsVerre')}, le caoutchouc et la plupart des plastiques ${src('isolantsPlastique')}.</p>
 <p>C'est pour ça qu'un fil électrique est fait de <b>cuivre</b> (pour conduire) entouré de <b>plastique</b> (pour isoler : on peut le toucher, et deux fils ne se mélangent pas).</p>
-<p>Teste les 8 objets. Avant chaque essai, dis à voix haute si la lampe va s'allumer.</p>
+<p>Teste les 8 objets. Avant chaque essai, la lampe est cachée : fais ton hypothèse (elle s'allume ou pas ?), en t'appuyant sur la règle des métaux.</p>
 <button class="montre" data-action="tester">Montre-moi</button>
 <p data-quand="tous" class="cache">✅ Tous testés ! Les métaux allument la lampe, les autres non. Tu peux le refaire pour de vrai avec une pile plate, une petite lampe et deux fils, avec un adulte.</p>`,
       entree(app, livre) { testeur(app, livre); },
-      actions: { tester(app) { app.testeur.choisir('trombone'); setTimeout(() => app.testeur.choisir('gomme'), 900); } },
+      actions: { tester(app) { app.testeur.choisir('trombone', true); app.plusTard(() => app.testeur.choisir('gomme', true), 900); } },
     },
     {
       chapitre: 'La pile', titre: 'La pile de Volta',

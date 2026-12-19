@@ -4,8 +4,9 @@
 import { el } from '../../../commun/outils.js';
 import { s } from '../../science/modeles/dessins.js';
 import CREDITS from './images/credits.js';
-import { appli as appliElec } from '../circuits/outils-livres.js';
-export { securite, modele, phrase, pari } from '../circuits/outils-livres.js';
+import { appli as appliElec, pari as pariElec } from '../circuits/outils-livres.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+export { securite, modele, phrase } from '../circuits/outils-livres.js';
 export { s };
 
 /** <span class="mot"> : un mot expliqué dans une bulle */
@@ -97,6 +98,7 @@ export function appli(zone) {
   const avant = a.vider.bind(a);
   a.vider = function vider() {
     if (this.cristal) { this.cristal.detruire(); this.cristal = null; }
+    this.hyp = null; // l'hypothèse de la page (voir hypothesePage) : chaque page pose la sienne
     if (this.arreter) { this.arreter(); this.arreter = null; }
     avant();
   };
@@ -131,4 +133,42 @@ export function miniTableau({ colonnes = [14] } = {}) {
   for (const c of [13, 14, 15]) b.append(el('div', { class: 'titre-col' }, `colonne ${c}`));
   for (const ligne of MINI_TABLEAU) ligne.forEach((e, k) => b.append(el('div', { class: colonnes.includes(13 + k) ? `col${13 + k}` : '', 'data-z': e.z }, el('small', {}, String(e.z)), el('br'), e.s)));
   return b;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// « Hypothèse d'abord » (règle de Clément du 19/12, ECRIRE-UN-LIVRE.md) : la question se verrouille AVANT de voir.
+
+/** Bloque (ou débloque) des morceaux de l'appli qui donneraient la réponse : boutons, réglettes, dessins */
+export function bloquer(liste, oui = true) {
+  for (const x of liste.filter(Boolean)) {
+    if ('disabled' in x) x.disabled = oui;
+    x.classList.toggle('hyp-bloque-puce', oui);
+  }
+}
+
+/**
+ * « 🔬 Mon hypothèse » dans la page de gauche (<div data-hypothese="id">) : `bloques` restent bloqués jusqu'au verrou,
+ * puis options.reveler montre le résultat. app.hyp = h (les « Montre-moi » de la page attendent le verrou, voir apresHypothese).
+ */
+export function hypothesePage(app, livre, options, bloques = []) {
+  bloquer(bloques);
+  const reveler = options.reveler;
+  const h = placerHypothese(livre, { ...options, reveler: (v, x) => { bloquer(bloques, false); return reveler ? reveler(v, x) : undefined; } });
+  h.el.hypothese = h;
+  app.hyp = h;
+  return h;
+}
+
+/** Le pari de la planche (science/modeles/dessins.js) en « Mon hypothèse » dans l'appli, avec les mêmes `bloques` */
+export function pari(app, livre, question, choix, quand, hyp, bloques = []) {
+  bloquer(bloques);
+  const boite = pariElec(question, choix, (v, x) => { bloquer(bloques, false); return quand(v, x); }, { livre, ...hyp });
+  app.hyp = boite.hypothese;
+  return boite;
+}
+
+/** Un « Montre-moi » qui donnerait la réponse attend le verrou de l'hypothèse de la page */
+export function apresHypothese(app, livre, f) {
+  if (app.hyp && app.hyp.etat === 'question') { livre.dire('🔬 D\'abord ton hypothèse : verrouille-la, puis je te montre.', 'attention'); return; }
+  f();
 }

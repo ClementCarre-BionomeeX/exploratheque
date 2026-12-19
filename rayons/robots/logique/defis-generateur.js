@@ -104,6 +104,14 @@ export function jugerGeneration(id, octets, { essais = NB_ESSAIS, premiere = 1 }
       : `Dans les ${essais} labyrinthes, ton programme trouve et affiche le bon chemin, sans casser un seul mur ! En moyenne ${moy.toLocaleString('fr-FR')} instructions.` };
 }
 
+/** Pour la prédiction (« hypothèse d'abord ») : avec combien des graines du juge le programme réussit (chaque graine
+ * est jugée seule, sans s'arrêter au premier raté) */
+export function compterGeneration(id, octets, { essais = NB_ESSAIS, premiere = 1 } = {}) {
+  let justes = 0;
+  for (let k = 0; k < essais; k++) if (jugerGeneration(id, octets, { essais: 1, premiere: premiere + k }).ok) justes++;
+  return { total: essais, justes };
+}
+
 /** Le compteur d'instructions : sur n graines, combien d'instructions pour fabriquer (ou chercher) */
 export function mesurer(octets, sorte = 'fabriquer', n = 30) {
   const t = [];

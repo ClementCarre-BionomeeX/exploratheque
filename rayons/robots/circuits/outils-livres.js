@@ -2,8 +2,9 @@
 // Petits morceaux partagés par les livres de la planche « L'électricité ».
 import { el } from '../../../commun/outils.js';
 import { appli as appliSci, pari, s } from '../../science/modeles/dessins.js';
+import { placerHypothese, hypothese, noterHypothese } from '../../../commun/hypothese.js';
 
-export { pari, s };
+export { pari, s, placerHypothese, hypothese, noterHypothese };
 
 /** Une appli vide (titre + corps) qu'on remplit à chaque page ; vider() arrête aussi le bac à sable en cours
  *  et les gestes à retardement lancés par plusTard (un « Montre-moi » en plusieurs temps ne déborde pas sur la page suivante). */
@@ -13,8 +14,43 @@ export function appli(zone) {
   const viderSci = a.vider.bind(a);
   const attentes = new Set();
   a.plusTard = (f, ms) => { const t = setTimeout(() => { attentes.delete(t); f(); }, ms); attentes.add(t); };
-  a.vider = function vider() { for (const t of attentes) clearTimeout(t); attentes.clear(); if (this.bac) { this.bac.detruire(); this.bac = null; } viderSci(); };
+  a.vider = function vider() { for (const t of attentes) clearTimeout(t); attentes.clear(); if (this.bac) { this.bac.detruire(); this.bac = null; } liberer(this.corps); this.hyp = null; viderSci(); };
   return a;
+}
+
+// ---------- « Hypothèse d'abord » (règle de Clément du 19/12) ----------
+const MESSAGE_ATTENTE = '🔬 Fais d\'abord ton hypothèse (page de gauche), puis l\'appli s\'ouvre.';
+/** Bloque une zone de l'appli (on ne peut ni toucher ni voir le résultat) tant que l'hypothèse n'est pas verrouillée.
+ *  flou : cache aussi ce qui s'y voit (une réponse visible). Renvoie la fonction qui la libère. */
+export function attendre(zone, { flou = false, message = MESSAGE_ATTENTE } = {}) {
+  zone.classList.add('avant-hyp-elec');
+  zone.classList.toggle('flou-hyp-elec', flou);
+  zone.dataset.attente = message;
+  zone.inert = true;
+  return () => liberer(zone);
+}
+function liberer(zone) {
+  zone.classList.remove('avant-hyp-elec', 'flou-hyp-elec');
+  delete zone.dataset.attente;
+  zone.inert = false;
+}
+
+/**
+ * Une hypothèse dans la page de gauche (<div data-hypothese="id">) qui garde l'appli bloquée jusqu'au verrou.
+ * options : celles de « Mon hypothèse » (commun/hypothese.js) ; reveler(pari, x) montre le résultat dans l'appli.
+ * zone (défaut app.corps) : ce qui reste bloqué avant le verrou (null : rien) ; flou : le cacher aussi.
+ * Renvoie le composant ; app.hyp.montrer() est le « Montre-moi » (réponse montrée, rien de noté, appli libérée).
+ */
+export function hypotheseAvant(app, livre, options, { zone = app.corps, flou = false } = {}) {
+  const liberer_ = zone ? attendre(zone, { flou }) : () => {};
+  const h = placerHypothese(livre, { rejouer: false, ...options, reveler: async (v, x) => { liberer_(); return options.reveler ? options.reveler(v, x) : undefined; } });
+  const montrer = h.montrer;
+  h.montrer = () => {
+    if (h.etat === 'question') { montrer(); livre.signaler(`hypothese-${options.id}`, { montre: true }); }
+    liberer_();
+  };
+  app.hyp = h;
+  return h;
 }
 
 /** <span class="mot"> : un mot expliqué dans une bulle */

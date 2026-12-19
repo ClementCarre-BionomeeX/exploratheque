@@ -8,17 +8,57 @@ const { chromium } = require('playwright');
 const LIVRES = (process.env.LIVRES || 'semi-conducteurs,dopage,jonction-pn,transistor,atelier-puce,fabriquer-puce').split(',');
 const A_EVITER = ['Tout effacer', 'Recommencer'];
 
+/** « Hypothèse d'abord » : verrouille chaque hypothèse de la page (première carte, ou le plus petit nombre) */
+const verrouillerTout = (p) => p.evaluate(async () => {
+  for (const x of document.querySelectorAll('.hypothese')) {
+    const h = x.hypothese;
+    if (h && h.etat === 'question') await h.parier(h.options.choix ? h.options.choix[0].v : h.options.nombre.min);
+  }
+});
+/** Avant le verrou : la réponse écrite est cachée ; après : elle apparaît, avec la comparaison, et on ne peut plus changer */
+async function demarche(p, page) {
+  const e = [];
+  const ids = await p.evaluate(() => [...document.querySelectorAll('.texte [data-hypothese], .appli .hypothese[data-hypothese-id]')].map((x) => x.dataset.hypothese || x.dataset.hypotheseId));
+  if (!ids.length) return e;
+  const montree = await p.evaluate(() => [...document.querySelectorAll('.texte [data-quand^="hypothese-"]')].filter((x) => !x.classList.contains('cache')).map((x) => x.dataset.quand));
+  if (montree.length) e.push(`page ${page} : réponse visible avant le verrou (${montree.join(', ')})`);
+  await verrouillerTout(p);
+  await p.waitForTimeout(300);
+  const r = await p.evaluate(() => [...document.querySelectorAll('.hypothese')].map((x) => ({ id: x.dataset.hypotheseId, etat: x.hypothese && x.hypothese.etat, comp: !!x.querySelector('.hyp-comparaison'), libres: x.querySelectorAll('.hyp-carte:not(:disabled):not(.choisie), .hyp-verrou').length + (x.classList.contains('hyp-compacte') ? 0 : x.querySelectorAll('.hyp-curseur:not(:disabled)').length) })));
+  for (const x of r) {
+    if (x.etat === 'question') e.push(`page ${page} : hypothèse ${x.id} pas verrouillée`);
+    else if (x.etat === 'revele' && !x.comp) e.push(`page ${page} : hypothèse ${x.id} sans comparaison`);
+    if (x.etat !== 'question' && x.libres) e.push(`page ${page} : hypothèse ${x.id} encore modifiable après le verrou`);
+  }
+  const cachee = await p.evaluate(() => [...document.querySelectorAll('.texte [data-quand^="hypothese-"]')].filter((x) => x.classList.contains('cache')).map((x) => x.dataset.quand));
+  if (cachee.length) e.push(`page ${page} : réponse toujours cachée après le verrou (${cachee.join(', ')})`);
+  return e;
+}
+
 async function gestes(p, id) {
   const e = [];
+  /** Un vrai pari : toucher la carte, puis « 🔒 Je verrouille » s'il y en a un ; un nombre se tape dans le champ */
+  const parier = async (v, zone = '') => {
+    if (typeof v === 'number') { await p.fill(`${zone} .hypothese .hyp-champ`, String(v).replace('.', ',')); await p.press(`${zone} .hypothese .hyp-champ`, 'Enter'); }
+    else await p.click(`${zone} .hypothese .hyp-carte[data-v="${v}"]`);
+    const b = await p.$(`${zone} .hypothese .hyp-verrou`);
+    if (b) await b.click();
+    await p.waitForTimeout(350);
+  };
+  await p.evaluate(() => localStorage.clear()); // le parcours a verrouillé les hypothèses : on repart de zéro
+  const bloque = (sel) => p.evaluate((x) => { const r = document.querySelector(x); return !!r && (r.disabled || !!r.closest('.hyp-bloque-puce, .hyp-flou-puce')); }, sel);
   const aller = async (k) => { await p.evaluate((i) => window.livre.allerA(i), k); await p.waitForTimeout(200); };
   const signale = (cle) => p.evaluate((c) => !document.querySelector(`.texte [data-quand="${c}"]`)?.classList.contains('cache'), cle);
   if (id === 'semi-conducteurs') {
     await aller(4);
-    await p.click('.boite-pari-sci button[data-pari="non"]');
+    if (await signale('pari')) e.push('pari : la réponse se voit avant le verrou');
+    await parier('non');
     if (!(await signale('pari'))) e.push('pari : la réponse ne s\'affiche pas');
     const c0 = await p.evaluate(() => window.livre.app.cristal.avancer(300));
     if (c0.electrons || c0.trous || c0.courant) e.push(`silicium froid : ${JSON.stringify(c0)} (attendu : rien de libre, pas de courant)`);
     await aller(5);
+    if (!(await bloque('.appli input[type=range]'))) e.push('chaleur : la réglette marche avant l\'hypothèse');
+    await parier('plus', '.texte');
     await p.locator('.appli input[type=range]').fill('1');
     const c1 = await p.evaluate(() => window.livre.app.cristal.avancer(1500));
     if (!(c1.electrons > 0 && c1.trous > 0 && c1.electrons === c1.trous)) e.push(`silicium chaud : ${JSON.stringify(c1)} (attendu : autant d'électrons libres que de trous)`);
@@ -26,6 +66,8 @@ async function gestes(p, id) {
   }
   if (id === 'dopage') {
     await aller(1);
+    if (!(await bloque('.appli svg [data-atome="1,1"]'))) e.push('phosphore : le cristal se dope avant l\'hypothèse');
+    await parier(4, '.texte');
     for (const a of ['1,1', '5,1', '2,3', '6,3']) await p.click(`.appli [data-atome="${a}"]`);
     let c = await p.evaluate(() => window.livre.app.cristal.compter());
     if (c.electrons !== 4 || c.trous !== 0) e.push(`4 phosphores dans le silicium froid : ${JSON.stringify(c)} (attendu : 4 électrons libres, 0 trou)`);
@@ -34,11 +76,15 @@ async function gestes(p, id) {
     c = await p.evaluate(() => window.livre.app.cristal.compter());
     if (c.electrons !== 3) e.push(`enlever un phosphore : ${c.electrons} électrons libres (attendu 3)`);
     await aller(2);
-    for (const a of ['1,1', '5,1', '2,3']) await p.click(`.appli [data-atome="${a}"]`);
+    await parier('trous', '.texte'); // le résultat : 4 bores posés
+    c = await p.evaluate(() => window.livre.app.cristal.avancer(200));
+    if (c.trous !== 4 || c.electrons !== 0) e.push(`4 bores : ${JSON.stringify(c)} (attendu : 4 trous, 0 électron libre)`);
+    await p.click('.appli [data-outil="Si"]'); await p.click('.appli [data-atome="1,1"]');
     c = await p.evaluate(() => window.livre.app.cristal.avancer(200));
     if (c.trous !== 3 || c.electrons !== 0) e.push(`3 bores : ${JSON.stringify(c)} (attendu : 3 trous, 0 électron libre)`);
     await aller(3);
-    await p.click('.boite-pari-sci button[data-pari="moins"]');
+    if (!(await bloque('.appli [data-pile]'))) e.push('pari des trous : la pile marche avant le verrou');
+    await parier('moins');
     if (!(await signale('pari'))) e.push('pari des trous : la réponse ne s\'affiche pas');
     for (const a of ['1,1', '5,1', '2,3', '6,3']) await p.click(`.appli [data-atome="${a}"]`);
     await p.click('.appli [data-pile]');
@@ -56,6 +102,8 @@ async function gestes(p, id) {
     await p.click('.texte button[data-action=former]'); await p.waitForTimeout(2600);
     if (!(await signale('forme'))) e.push('jonction : la zone vide ne se forme pas');
     await aller(1);
+    if (!(await bloque('.appli input[type=range]'))) e.push('jonction : la réglette marche avant le pari');
+    await parier('non');
     let j = await regler(0.3);
     if (j.I > 1e-5) e.push(`jonction sous 0,3 V : ${j.I} A (attendu presque rien)`);
     const w03 = j.w;
@@ -63,6 +111,8 @@ async function gestes(p, id) {
     if (!(j.I > 0.005 && j.w < w03)) e.push(`jonction sous 2 V : I = ${j.I} A, zone ${j.w} (attendu : le courant passe, la zone rétrécit)`);
     if (!(await signale('passe'))) e.push('jonction : le texte « passe » ne s\'affiche pas');
     await aller(2);
+    if (await signale('bloque')) e.push('jonction à l\'envers : la réponse se voit avant l\'hypothèse');
+    await parier('rien', '.texte');
     j = await regler(-4.5);
     if (!(Math.abs(j.I) < 1e-9 && j.w > w03)) e.push(`jonction à l'envers : I = ${j.I} A, zone ${j.w} (attendu : rien ne passe, la zone s'élargit)`);
     if (!(await signale('bloque'))) e.push('jonction : le texte « bloque » ne s\'affiche pas');
@@ -82,15 +132,23 @@ async function gestes(p, id) {
   if (id === 'transistor') {
     const ouvrir = async (uA) => { await p.locator('.appli input[type=range]').first().fill(String(uA)); await p.waitForTimeout(80); return p.evaluate(() => ({ ...window.livre.app.npn.etat, A: null })); };
     await aller(1);
-    await p.click('.boite-pari-sci button[data-pari="non"]');
+    await parier('non');
     if (!(await signale('pari'))) e.push('transistor : le pari ne s\'affiche pas');
     if (await p.evaluate(() => window.livre.app.npn.etat.Ic) !== 0) e.push('transistor robinet fermé : du courant passe');
     await aller(2);
+    if (!(await bloque('.appli input[type=range]'))) e.push('transistor : le robinet marche avant l\'hypothèse');
+    await parier(5, '.texte');
+    if (!(await p.evaluate(() => document.querySelector('.texte .hyp-comparaison.proche')))) e.push('transistor : 5 mA n\'est pas « proche » de la réponse');
     let t = await ouvrir(50);
     if (Math.abs(t.Ic - 0.005) > 1e-9) e.push(`transistor 50 µA : Ic = ${t.Ic} (attendu 5 mA = 100 × 50 µA)`);
     t = await ouvrir(150);
     if (!(t.Ic > 0.011 && t.Ic < 0.0115)) e.push(`transistor grand ouvert : Ic = ${t.Ic} (attendu le plafond, environ 11,4 mA)`);
+    await aller(3);
+    if (!(await p.$('.appli .hyp-flou-puce'))) e.push('amplifier : le graphique se lit avant l\'hypothèse');
+    await parier(15, '.texte');
+    if (await p.evaluate(() => document.querySelector('.texte .hyp-comparaison.proche'))) e.push('amplifier : 15 mA jugé proche du plafond');
     await aller(5);
+    await parier('eteinte', '.texte');
     t = await ouvrir(150);
     if (t.Ic !== 0) e.push(`base trop épaisse : Ic = ${t.Ic} (attendu 0)`);
     await aller(6);
@@ -105,9 +163,14 @@ async function gestes(p, id) {
     const pile = async (V) => { await p.locator('.appli input[aria-label="🔋 Pile (+ à gauche) :"]').fill(String(V)); await p.waitForTimeout(60); };
     const outil = (o) => p.click(`.appli [data-outil="${o}"]`);
     const cases = async (liste) => { for (const k of liste) await p.click(`.appli [data-case="${k}"]`); };
+    const predire = async (v) => { await p.click(`.appli .prediction-puce .hyp-carte[data-v="${v}"]`); await p.waitForTimeout(150); };
     await aller(1);
     await outil('n'); await cases([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     if ((await sorte()) !== 'resistance') e.push(`10 cases N : « ${await sorte()} » (attendu une résistance)`);
+    if (!(await p.evaluate(() => document.querySelector('.appli .verdict-puce').classList.contains('cache')))) e.push('atelier : le verdict se voit avant la prédiction');
+    await predire('diode'); // une surprise : la comparaison le dit
+    if (!/résistance/.test(await p.textContent('.appli .prediction-puce .hyp-comparaison'))) e.push('atelier : la comparaison ne dit pas ce que voit l\'atelier');
+    if (await p.$('.appli .prediction-puce .hyp-carte:not(:disabled):not(.choisie)')) e.push('atelier : on peut encore changer de prédiction');
     await pile(2);
     if (await reussi('resistance')) e.push('défi résistance réussi avec un seul sens');
     await pile(-2);
@@ -115,11 +178,14 @@ async function gestes(p, id) {
     if (!(await reussi('meilleure'))) e.push('défi meilleure : pas réussi avec 10 cases N');
     await outil('p'); await cases([0, 1, 2, 3, 4]);
     if ((await sorte()) !== 'diode') e.push(`PPPPPNNNNN : « ${await sorte()} » (attendu une diode)`);
+    await predire('diode');
     await pile(2); await pile(-2);
     if (!(await reussi('diode'))) e.push('défi diode : pas réussi');
     if (await reussi('led')) e.push('défi LED réussi en silicium');
     await p.click('.appli [data-materiau="rouge"]');
     if ((await sorte()) !== 'led') e.push(`PN en GaAsP : « ${await sorte()} » (attendu une LED)`);
+    if (await reussi('led')) e.push('défi LED réussi avant la prédiction');
+    await predire('led');
     await pile(1.5);
     if (await reussi('led')) e.push('défi LED réussi sous 1,5 V (sous le seuil)');
     await pile(3);
@@ -129,10 +195,12 @@ async function gestes(p, id) {
     if ((await sorte()) !== 'pin') e.push(`PPPP i NNNNN : « ${await sorte()} » (attendu « pin », pas calculé)`);
     await outil('n'); await cases([0, 1]); await outil('p'); await cases([3, 4, 5]);
     if ((await sorte()) !== 'transistor-rate') e.push(`NN P PPP NNNN : « ${await sorte()} » (attendu base trop épaisse)`);
+    await predire('npn');
     await p.locator('.appli input[aria-label="🚰 Robinet de base :"]').fill('150');
     if (await reussi('transistor')) e.push('défi transistor réussi avec une base trop épaisse');
     await outil('n'); await cases([2, 3]);
     if ((await sorte()) !== 'npn') e.push(`NNNN PP NNNN : « ${await sorte()} » (attendu NPN)`);
+    await predire('npn');
     await p.locator('.appli input[aria-label="🚰 Robinet de base :"]').fill('0');
     await p.locator('.appli input[aria-label="🚰 Robinet de base :"]').fill('100');
     if (!(await reussi('transistor'))) e.push('défi transistor : pas réussi');
@@ -146,8 +214,11 @@ async function gestes(p, id) {
     if (!(await p.evaluate(() => /un seul cristal/.test(document.querySelector('.appli').textContent)))) e.push('cristal : tiré jusqu\'au bout, la phrase ne le dit pas');
     await aller(4);
     const etapes = async () => { for (const x of ['resine', 'lumiere', 'developper', 'doper', 'nettoyer']) await p.click(`.appli [data-etape="${x}"]`); };
-    await p.click('.appli [data-masque="milieu"]'); await etapes();
+    if (!(await bloque('.appli [data-etape="resine"]'))) e.push('litho : les étapes marchent avant l\'hypothèse');
+    await parier('milieu', '.texte'); await p.waitForTimeout(2600); // l'usine fait les 5 étapes avec ce masque
     if (await signale('reussi')) e.push('litho : réussi avec le masque « une fenêtre au milieu » (attendu raté : N au milieu seulement)');
+    if (!(await p.evaluate(() => window.livre.app.litho.etat().fait.length === 5))) e.push('litho : l\'usine n\'a pas fait les 5 étapes avec le masque choisi');
+    if (!/deux fenêtres/.test(await p.textContent('.texte .hyp-comparaison'))) e.push('litho : la comparaison ne donne pas le bon masque');
     await p.click('.appli button:has-text("Nouvelle galette")');
     await p.click('.appli [data-masque="deux"]'); await p.click('.appli [data-etape="doper"]');
     if (await p.evaluate(() => window.livre.app.litho.etat().dope.includes('n'))) e.push('litho : doper sans résine a dopé (attendu : refusé, message)');
@@ -178,6 +249,7 @@ async function gestes(p, id) {
           await p.waitForTimeout(150);
           if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) errs.push(`page ${i + 1} : déborde en largeur`);
           if (await p.evaluate(() => /\bnull\b|undefined|NaN/.test(document.querySelector('.texte').textContent + document.querySelector('.appli').textContent))) errs.push(`page ${i + 1} : « null », « undefined » ou « NaN » affiché`);
+          errs.push(...await demarche(p, i + 1));
           for (const x of await p.$$('.texte button[data-action]')) { await toucher(x); await p.waitForTimeout(150); }
           const paris = await p.$$('.boite-pari-sci button');
           if (paris.length) { await toucher(paris[0]); await p.waitForTimeout(150); }

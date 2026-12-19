@@ -854,3 +854,75 @@ button.bouton-camera { font-size: 1.05em; }
 .graphe-compteur .etendue-graphe { stroke: var(--encre-douce); stroke-width: 2; }
 .memoire-cpu2 { overflow-x: auto; }
 .memoire-cpu2 .grille-mem2 { min-width: 500px; }
+
+/* ===== Hypothèse d'abord (19/12) — électricité, moteurs, capteurs, cerveau ===== */
+/* -- circuits -- */
+/* L'appli attend l'hypothèse (circuits/outils-livres.js : attendre, hypotheseAvant) */
+.avant-hyp-elec { position: relative; }
+.avant-hyp-elec > * { opacity: .5; }
+.avant-hyp-elec.flou-hyp-elec > * { filter: blur(7px); }
+.avant-hyp-elec::before {
+  content: attr(data-attente); display: block; position: sticky; top: 0; z-index: 3; margin-bottom: .4em; text-align: center;
+  font-weight: 800; background: #f7f1fd; border: 2px solid var(--hyp); border-radius: 10px; padding: .4em;
+}
+/* Questionnaires et jeux en une ligne (anneaux, symboles, quiz, énigmes, défis du labo) */
+.corps-elec .hypothese.hyp-compacte { margin: .3em 0; }
+.hyp-anneaux .hyp-carte, .hyp-quiz-elec .hyp-carte { font-weight: 700; }
+.schemas-elec .hypothese.hyp-compacte { border: none; padding: 0; margin: .2em 0 0; background: none; }
+.schemas-elec .hyp-cartes { grid-template-columns: 1fr 1fr; }
+.defis-elec + .hypothese { margin-top: .4em; }
+.choix-elec > .hypothese { flex: 1 1 100%; }
+.schemas-elec > div.surprise { border-color: var(--hyp); background: #f7f1fd; }
+.plan-defi-elec .hypothese.hyp-compacte { background: #f7f1fd; }
+.corps-elec .hyp-carte.choisie, .corps-elec .hyp-carte.choisie:disabled { background: var(--hyp); color: #fff; border-color: #4f2f80; }
+/* -- fin circuits -- */
+/* -- puce et blocs -- */
+/* Dans la puce : ce qui donnerait la réponse reste bloqué (ou flou) jusqu'au verrou de « Mon hypothèse » */
+.hyp-bloque-puce { opacity: .55; pointer-events: none; }
+label.hyp-bloque-puce, .hyp-bloque-puce.boite-cristal { cursor: not-allowed; }
+.hyp-flou-puce { position: relative; pointer-events: none; user-select: none; }
+.hyp-flou-puce > * { filter: blur(16px); opacity: .6; }
+.hyp-flou-puce::after { content: "🔒 après ton hypothèse"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--encre); text-align: center; }
+.prediction-puce:empty { display: none; }
+.prediction-puce .hypothese.hyp-compacte { margin: 0; }
+.prediction-puce .hyp-cartes { grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); }
+/* Programmer avec des blocs : les petits programmes du livre dessinés dans la question */
+.hypothese .pb-pile { margin: .3em 0; }
+/* -- fin puce et blocs -- */
+/* -- moteurs et bricolage -- */
+/* commandes de l'appli qui attendent l'hypothèse (moteurs/dessins.js : avantDeVoir) */
+.attend-hyp-rob[disabled] { opacity: .45; cursor: not-allowed; }
+input.attend-hyp-rob[disabled] { filter: grayscale(1); }
+.flou-hyp-rob { filter: blur(16px) grayscale(1); opacity: .35; pointer-events: none; user-select: none; transition: filter .4s; }
+/* un défi « une réponse, puis on vérifie » (vitesse-sens, engrenages, fabriquer-led) */
+.verdict-rob { margin: .4em 0; padding: .5em .7em; border-radius: 10px; background: var(--accent-doux); border-left: 4px solid var(--accent); }
+.verdict-rob.proche { border-left-color: var(--bon); background: var(--bon-doux); }
+/* -- fin moteurs et bricolage -- */
+/* -- capteurs et cerveau -- */
+/* Hypothèse d'abord (cerveau/dessin.js : enAttente, question, questionnaire, pari avec hyp) */
+.rob-attente { position: relative; }
+.rob-attente > * { filter: blur(7px); pointer-events: none; user-select: none; }
+.rob-attente::after {
+  content: attr(data-attente); position: absolute; left: 50%; top: 2.2em; transform: translateX(-50%); width: max-content; max-width: 90%;
+  text-align: center; font-weight: 800; background: #f7f1fd; color: #3b2a55; border: 2px solid var(--violet, #7a4fb0); border-radius: 10px; padding: .4em .7em; z-index: 2;
+}
+.cerveau-rob .hypothese { margin: .4em 0 .6em; }
+.cerveau-rob .boite-pari-rob.hypothese { display: block; }
+.questionnaire-rob .hypothese.hyp-compacte { margin: 0 0 .5em; }
+.questionnaire-rob .hyp-cartes { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.at-prediction { margin: .3em 0; }
+.at-prediction .hypothese.hyp-compacte { margin: 0; }
+/* -- fin capteurs et cerveau -- */
+/* ===== fin Hypothèse d'abord (19/12) — électricité, moteurs, capteurs, cerveau ===== */
+
+/* ===== Hypothèse d'abord (19/12) — logique et processeur ===== */
+/* la prédiction avant le juge (logique/prediction.js) : sous les boutons du défi */
+.pred-juge { margin: .5em 0; }
+.pred-juge .hypothese { margin: 0; }
+/* une appli qui montrerait la réponse : floue et intouchable jusqu'au verrou (bloquerAvant) */
+.robots-avant-hyp { filter: blur(5px) grayscale(.5); opacity: .55; pointer-events: none; user-select: none; transition: filter .4s, opacity .4s; }
+@media (prefers-reduced-motion: reduce) { .robots-avant-hyp { transition: none; } }
+.robots-attente-hyp { font-style: italic; color: var(--encre-douce); margin: .3em 0; }
+/* la table de commande vérifiée une fois : plus de clic avant la nouvelle manche */
+.table-commande.verrouillee td.clic { cursor: default; }
+/* ===== fin Hypothèse d'abord (19/12) — logique et processeur ===== */

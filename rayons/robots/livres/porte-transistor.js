@@ -8,6 +8,8 @@ import { creerTransistors } from '../logique/transistor.js';
 import { symbolePorte } from '../logique/dessins.js';
 import { niveau } from '../logique/niveaux.js';
 import { reussirDans, sauver, reussi } from '../logique/bibliotheque.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant, compte } from '../logique/prediction.js';
 
 /** Une table qui se remplit toute seule quand on essaie les combinaisons */
 function tableQuiSeRemplit(noms, sortie) {
@@ -23,7 +25,7 @@ function tableQuiSeRemplit(noms, sortie) {
 }
 
 /** Monte un circuit à transistors + sa table ; quand la table est pleine, le niveau est réussi (la porte est débloquée) */
-function essai(app, livre, { titre, montage, noms, sortie, idNiveau, signal }) {
+function essai(app, livre, { titre, montage, noms, sortie, idNiveau, signal, hyp }) {
   app.vider(); app.titre(titre);
   const tab = tableQuiSeRemplit(noms, sortie);
   app.transistors = creerTransistors(app.corps, { montage, quand: (ev, d) => {
@@ -37,8 +39,14 @@ function essai(app, livre, { titre, montage, noms, sortie, idNiveau, signal }) {
       livre.signaler(signal || 'complet');
     }
   } });
-  app.corps.append(el('div', { class: 'q-sci' }, 'Touche les interrupteurs A', noms.length > 1 ? ' et B' : '', ' : la table se remplit toute seule.'), tab.t);
+  const consigne = el('div', { class: 'q-sci' }, 'Touche les interrupteurs A', noms.length > 1 ? ' et B' : '', ' : la table se remplit toute seule.');
+  app.corps.append(consigne, tab.t);
   tab.noter(app.transistors.valeurs, app.transistors.sortie);
+  // « Hypothèse d'abord » (19/12) : le circuit et sa table restent flous tant que l'hypothèse n'est pas verrouillée
+  if (hyp) {
+    const debloquer = bloquerAvant(app.transistors.boite, consigne, tab.t);
+    placerHypothese(livre, { ...hyp, reveler: (v, x) => { debloquer(); if (hyp.reveler) return hyp.reveler(v, x); return undefined; } });
+  }
   return tab;
 }
 
@@ -82,12 +90,24 @@ ${modele(`Ici, le transistor est un interrupteur <b>parfait</b> : tout ouvert ou
     {
       chapitre: 'La porte NON', titre: 'Le monde à l\'envers',
       texte: `<p>Nouveau branchement : la LED n'est plus à la file avec le transistor, elle est <b>à côté</b>. Le courant arrive par la résistance en haut jusqu'au point <b>S</b>, puis il a deux chemins vers le − : la LED, ou le transistor.</p>
-<p>🤔 <b>Parie</b> avant de toucher : quand A vaut 1 (le transistor laisse passer), la LED s'allume-t-elle ?</p>
-<button class="montre" data-action="essayer">Montre-moi</button>
+<div data-hypothese="non-led"></div>
+<div data-quand="hypothese-non-led" class="cache"><button class="montre" data-action="essayer">Montre-moi</button></div>
 <div data-quand="bascule" class="cache"><p>Quand le transistor laisse passer, le courant prend ce <b>raccourci</b> facile vers le − : il ne reste plus rien pour la LED, elle s'éteint. Quand le transistor bloque, le courant n'a plus que la LED : elle s'allume.</p>
 <p>La LED fait <b>toujours le contraire</b> de A. On vient de fabriquer une ${MOTS.porte} : la porte <b>NON</b>.</p></div>
 <p>Remplis toute la table (les deux façons de régler A) : la porte NON sera débloquée dans l'atelier.</p>`,
-      entree(app, livre) { essai(app, livre, { titre: 'La porte NON, avec un seul transistor', montage: 'non', noms: ['A'], sortie: 'S', idNiveau: 't-non' }); },
+      entree(app, livre) {
+        essai(app, livre, { titre: 'La porte NON, avec un seul transistor', montage: 'non', noms: ['A'], sortie: 'S', idNiveau: 't-non', hyp: {
+          id: 'non-led', question: 'Quand A vaut 1 (le transistor laisse passer), la LED s\'allume-t-elle ?',
+          rappel: ['Le courant arrive en S par la résistance du haut, puis il a <b>deux chemins</b> vers le − : la LED, ou le transistor.', 'Le courant prend toujours le chemin le plus facile : un transistor qui laisse passer, c\'est un fil.'],
+          choix: [{ v: 'allumee', t: 'Elle s\'allume', icone: '💡' }, { v: 'eteinte', t: 'Elle s\'éteint', icone: '⚫' }],
+          pourquoi: [
+            { v: 'raccourci', t: 'Le transistor fait un raccourci : le courant ne passe plus par la LED', juste: true },
+            { v: 'commande', t: 'A envoie du courant, donc la LED reçoit du courant', retour: 'A commande le transistor, pas la LED : le courant de A ne fait qu\'ouvrir le passage du transistor. Et ce passage est un raccourci qui évite la LED.' },
+          ],
+          reponse: 'eteinte', motResultat: 'Ce qui se passe',
+          reveler: () => { if (!app.transistors.valeurs.A) app.transistors.basculer('A'); },
+        } });
+      },
       actions: { essayer(app) { app.transistors.basculer('A'); } },
     },
     {
@@ -115,24 +135,56 @@ ${modele(`Ici, le transistor est un interrupteur <b>parfait</b> : tout ouvert ou
     },
     {
       chapitre: 'Deux transistors', titre: 'À la file : NON-ET',
-      texte: `<p>Mettons <b>deux</b> transistors l'un au-dessous de l'autre, à la file. Le raccourci vers le − ne marche que si le courant traverse les <b>deux</b> : il faut A = 1 <b>et</b> B = 1.</p>
-<p>Alors la LED s'éteint seulement quand A <b>et</b> B valent 1 ; le reste du temps, elle est allumée. C'est la porte <b>NON-ET</b> (« ET, puis on retourne tout »).</p>
+      texte: `<p>Mettons <b>deux</b> transistors l'un au-dessous de l'autre, à la file. Comme pour la porte NON, la LED est à côté : quand le courant trouve un raccourci vers le −, elle s'éteint.</p>
+<div data-hypothese="nonet-file"></div>
+<div data-quand="hypothese-nonet-file" class="cache">
+<p>Le raccourci vers le − ne marche que si le courant traverse les <b>deux</b> : il faut A = 1 <b>et</b> B = 1. Alors la LED s'éteint seulement quand A <b>et</b> B valent 1 ; le reste du temps (3 réglages sur 4), elle est allumée. C'est la porte <b>NON-ET</b> (« ET, puis on retourne tout »).</p>
 <p>Regarde quand <b>seul A</b> vaut 1 : T1 est prêt à laisser passer, mais T2 bloque juste en dessous. Aucun chemin vers le − : rien ne passe dans T1, pas même le petit courant de A.</p>
 <button class="montre" data-action="deux">Montre-moi</button>
 <div class="symboles-logique">${symbolePorte('nonet', { taille: 140 })}${symbolePorte('et', { taille: 140 })}</div>
+</div>
 <p>Et la porte <b>ET</b> (S = 1 seulement si A <b>et</b> B valent 1) ? C'est un NON-ET suivi d'un NON qui re-retourne tout : trois transistors.</p>
 <p data-quand="complet-et" class="cache">🎁 Les portes NON-ET et ET sont débloquées dans l'atelier.</p>`,
-      entree(app, livre) { essai(app, livre, { titre: 'Deux transistors à la file', montage: 'nonet', noms: ['A', 'B'], sortie: 'S', idNiveau: 't-et', signal: 'complet-et' }); },
+      entree(app, livre) {
+        essai(app, livre, { titre: 'Deux transistors à la file', montage: 'nonet', noms: ['A', 'B'], sortie: 'S', idNiveau: 't-et', signal: 'complet-et', hyp: {
+          id: 'nonet-file', question: 'A et B peuvent valoir 0 ou 1 : 4 réglages en tout. Dans combien de ces réglages la LED reste-t-elle <b>allumée</b> ?',
+          rappel: ['Un transistor laisse passer quand sa commande vaut 1.', 'À la file, le courant doit traverser T1 <b>puis</b> T2 pour atteindre le −.', 'Un raccourci vers le − éteint la LED (comme dans la porte NON).'],
+          nombre: { min: 0, max: 4, pas: 1, depart: 2, ...compte('réglages') }, tolerance: 0,
+          pourquoi: [
+            { v: 'deux', t: 'Il faut les deux transistors ouverts pour faire le raccourci', juste: true },
+            { v: 'un', t: 'Un seul transistor ouvert suffit pour le raccourci', retour: 'Côte à côte, oui (c\'est la page suivante). À la file, un transistor fermé bloque le chemin, même si l\'autre est ouvert.' },
+          ],
+          reponse: 3,
+          comparer: (pari, vrai, { defaut }) => `${defaut} La LED ne s'éteint que dans un seul réglage : A = 1 <b>et</b> B = 1.`,
+          reveler: () => { app.transistors.regler(1, 1); },
+        } });
+      },
       actions: { deux(app) { app.transistors.regler(1, 1); } },
     },
     {
       chapitre: 'Deux transistors', titre: 'Côte à côte : NON-OU',
-      texte: `<p>Maintenant les deux transistors sont <b>côte à côte</b> : deux raccourcis possibles vers le −. Il suffit que <b>l'un ou l'autre</b> laisse passer pour éteindre la LED.</p>
-<p>La LED ne s'allume que si A <b>et</b> B valent 0 tous les deux. C'est la porte <b>NON-OU</b> (« OU, puis on retourne tout »). Suivie d'un NON, elle donne la porte <b>OU</b> : S = 1 si A <b>ou</b> B (ou les deux) valent 1.</p>
+      texte: `<p>Maintenant les deux transistors sont <b>côte à côte</b> : deux raccourcis possibles vers le −.</p>
+<div data-hypothese="nonou-cote"></div>
+<div data-quand="hypothese-nonou-cote" class="cache">
+<p>Il suffit que <b>l'un ou l'autre</b> laisse passer pour éteindre la LED. Elle ne s'allume que si A <b>et</b> B valent 0 tous les deux. C'est la porte <b>NON-OU</b> (« OU, puis on retourne tout »). Suivie d'un NON, elle donne la porte <b>OU</b> : S = 1 si A <b>ou</b> B (ou les deux) valent 1.</p>
 <button class="montre" data-action="un">Montre-moi</button>
 <div class="symboles-logique">${symbolePorte('nonou', { taille: 140 })}${symbolePorte('ou', { taille: 140 })}</div>
+</div>
 <p data-quand="complet-ou" class="cache">🎁 Les portes NON-OU et OU sont débloquées dans l'atelier.</p>`,
-      entree(app, livre) { essai(app, livre, { titre: 'Deux transistors côte à côte', montage: 'nonou', noms: ['A', 'B'], sortie: 'S', idNiveau: 't-ou', signal: 'complet-ou' }); },
+      entree(app, livre) {
+        essai(app, livre, { titre: 'Deux transistors côte à côte', montage: 'nonou', noms: ['A', 'B'], sortie: 'S', idNiveau: 't-ou', signal: 'complet-ou', hyp: {
+          id: 'nonou-cote', question: 'Sur les 4 réglages de A et B, dans combien la LED reste-t-elle <b>allumée</b> ?',
+          rappel: ['Un transistor laisse passer quand sa commande vaut 1.', 'Côte à côte, chaque transistor est un raccourci vers le − à lui tout seul.', 'Un raccourci vers le − éteint la LED. À la file (page d\'avant), elle restait allumée dans 3 réglages sur 4.'],
+          nombre: { min: 0, max: 4, pas: 1, depart: 2, ...compte('réglages') }, tolerance: 0,
+          pourquoi: [
+            { v: 'un', t: 'Un seul transistor ouvert suffit pour faire le raccourci', juste: true },
+            { v: 'pareil', t: 'Comme à la file : il faut les deux', retour: 'À la file, le courant devait traverser les deux. Côte à côte, il a deux chemins : un seul ouvert suffit.' },
+          ],
+          reponse: 1,
+          comparer: (pari, vrai, { defaut }) => `${defaut} La LED ne reste allumée que quand A = 0 <b>et</b> B = 0 : aucun raccourci.`,
+          reveler: () => { app.transistors.regler(1, 0); },
+        } });
+      },
       actions: { un(app) { app.transistors.regler(1, 0); } },
     },
     {

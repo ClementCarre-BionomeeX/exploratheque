@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « Le labo des circuits » : un grand plan de travail avec toutes les pièces, le multimètre, et des défis.
 import { el } from '../../../commun/outils.js';
-import { appli, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE } from '../circuits/outils-livres.js';
+import { appli, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE, hypothese, attendre } from '../circuits/outils-livres.js';
 import { F, src } from '../circuits/faits.js';
 import { creerBac } from '../circuits/bac.js';
 
@@ -59,6 +59,23 @@ export const DEFIS = [
     } },
 ];
 
+/**
+ * « Hypothèse d'abord » : avant de construire, l'enfant choisit son PLAN (une question par défi, une seule réponse) ;
+ * le plan de travail s'ouvre après le verrou, et la réponse explique la règle à utiliser. On construit ensuite
+ * d'après ce plan raisonné, plus au hasard.
+ */
+export const PLANS_DEFIS = {
+  lampe: { q: 'Pour que la lampe s\'allume, il faut…', choix: [['boucle', 'une boucle fermée : de la pile à la lampe, et retour à la pile', '🔁'], ['un', 'un seul fil de la pile à la lampe', '➖']], r: 'boucle', e: 'Le courant doit faire tout le tour : sortir par le + et revenir par le −.' },
+  led: { q: 'Sur une pile de 9 V, que faut-il mettre avec la LED ?', choix: [['resistance', 'une résistance, à la file avec elle', '▭'], ['rien', 'rien : la retourner suffit', '🔄'], ['deux', 'une deuxième LED', '💡']], r: 'resistance', e: 'Sans résistance, rien ne limite le courant : la LED grille. Et la patte longue vers le + !' },
+  'deux-fort': { q: 'Pour que deux lampes brillent fort, on les branche…', choix: [['serie', 'à la file (en série)', '➡️'], ['parallele', 'chacune sur son chemin (en parallèle)', '🔀']], r: 'parallele', e: 'En parallèle, chacune reçoit toute la poussée de la pile ; en série, elles se la partagent.' },
+  'un-pour-deux': { q: 'Où mettre l\'interrupteur pour qu\'il commande les deux lampes ?', choix: [['commun', 'sur le chemin commun, près de la pile', '🚪'], ['une', 'sur le chemin d\'une seule lampe', '💡']], r: 'commun', e: 'Tout le courant passe par le chemin commun : le couper éteint tout.' },
+  escalier: { q: 'Combien de fils faut-il entre les deux inverseurs ?', choix: [['1', 'un', '1️⃣'], ['2', 'deux', '2️⃣'], ['3', 'trois', '3️⃣']], r: '2', e: 'Deux fils : chaque lame peut choisir l\'un ou l\'autre. La lampe s\'allume quand les deux lames choisissent le même fil.' },
+  moteur: { q: 'Pour faire tourner le moteur à l\'envers, on retourne…', choix: [['un', 'la pile, ou bien le moteur', '🔄'], ['deux', 'la pile et le moteur, tous les deux', '🔄🔄'], ['fil', 'un fil', '〰️']], r: 'un', e: 'Retourner l\'un des deux change le sens du courant dans le moteur. Retourner les deux, c\'est revenir au sens du début.' },
+  feu: { q: 'Chaque LED doit être sur un chemin qui contient aussi…', choix: [['resistance', 'une résistance', '▭'], ['interrupteur', 'un interrupteur', '🚪'], ['rien', 'rien de plus', '🚫']], r: 'resistance', e: 'Une résistance par chemin de LED (ou une seule si les deux LED sont à la file).' },
+  'trois-volts': { q: 'Combien de piles rondes de 1,5 V à la file pour mesurer 3 V ?', choix: [['1', 'une', '1️⃣'], ['2', 'deux', '2️⃣'], ['3', 'trois', '3️⃣']], r: '2', e: '1,5 + 1,5 = 3 V : à la file, les poussées s\'ajoutent.' },
+  sonnette: { q: 'Pour que ça sonne seulement pendant qu\'on appuie, on prend…', choix: [['poussoir', 'un bouton-poussoir', '🔘'], ['interrupteur', 'un interrupteur', '🚪']], r: 'poussoir', e: 'Le poussoir ne reste fermé que tant qu\'on appuie ; l\'interrupteur reste où on le laisse.' },
+};
+
 function labo(app, livre, { avecDefis }) {
   app.vider(); app.titre(avecDefis ? 'Les défis du labo' : 'Le grand plan de travail');
   const reussis = new Set(Object.keys(livre.reussites()));
@@ -88,12 +105,23 @@ function labo(app, livre, { avecDefis }) {
     } });
     app.bac.etat.reglages.pile = 'plate';
   }
+  const zonePlan = el('div', { class: 'plan-defi-elec' });
   function choisir(x) {
     defi = x; memo = {};
     consigne.innerHTML = `<b>${x.titre}</b> — ${x.aide}${reussis.has(x.id) ? ' (déjà réussi ✔️ : tu peux le refaire)' : ''}`;
     monter(x.outils); majListe();
+    // le plan d'abord : une hypothèse par défi (gardée : en revenant, elle est remontrée verrouillée)
+    const P = PLANS_DEFIS[x.id];
+    zonePlan.replaceChildren();
+    if (!P) return;
+    const liberer = attendre(zoneBac, { message: '🔬 Choisis d\'abord ton plan (juste au-dessus), puis le plan de travail s\'ouvre.' });
+    const h = hypothese({ livre, id: `plan-${x.id}`, compact: true, question: `🧭 Ton plan : ${P.q}`,
+      choix: P.choix.map(([v, t, icone]) => ({ v, t, icone })), reponse: P.r, motResultat: 'Le bon plan',
+      expliquer: () => P.e, reveler: () => liberer() });
+    zonePlan.append(h.el);
+    app.plan = h;
   }
-  app.corps.append(avecDefis ? liste : '', consigne, zoneBac);
+  app.corps.append(avecDefis ? liste : '', consigne, zonePlan, zoneBac);
   if (avecDefis) majListe();
   monter(TOUS);
   app.labo = { choisir: (id) => choisir(DEFIS.find((x) => x.id === id)) };
@@ -127,7 +155,7 @@ ${SECURITE_BASE}`,
       texte: (livre) => {
         const r = livre.reussites();
         const n = DEFIS.filter((x) => r[x.id]).length;
-        return `<p>${DEFIS.length} défis, du plus simple au plus malin. Choisis-en un dans l'appli : un plan de travail vide s'ouvre, avec les pièces utiles.</p>
+        return `<p>${DEFIS.length} défis, du plus simple au plus malin. Choisis-en un dans l'appli. D'abord, <b>ton plan</b> : une question, une seule réponse (comment vas-tu t'y prendre ?). Puis un plan de travail vide s'ouvre, avec les pièces utiles.</p>
 <p>Défis réussis : <b>${n} sur ${DEFIS.length}</b>.</p>
 <p>Coups de pouce :</p>
 <ul><li>une LED a besoin d'une résistance (souviens-toi du calcul de ${LIENS.livre('composants', 'La boîte des composants')}) ;</li>

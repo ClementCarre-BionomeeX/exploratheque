@@ -2,7 +2,7 @@
 // Livre « La boîte des composants » : les fiches des pièces, le code des couleurs des résistances (jeu),
 // la LED et sa résistance, la diode, les capteurs simples, et un quiz.
 import { el, melanger, hasard } from '../../../commun/outils.js';
-import { appli, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE } from '../circuits/outils-livres.js';
+import { appli, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE, hypothese, hypotheseAvant } from '../circuits/outils-livres.js';
 import { F, src } from '../circuits/faits.js';
 import { svgSymbole, NOMS, TEINTES_ANNEAUX, TEINTE_OR, dessin } from '../circuits/symboles.js';
 import { creerBac } from '../circuits/bac.js';
@@ -98,21 +98,20 @@ function jeuAnneaux(app, livre) {
     const [a, b, z] = anneaux(etat.R);
     dessinR.innerHTML = grosseResistance(etat.R);
     const pieges = new Set([etat.R, (10 * b + a) * 10 ** z, (10 * a + b) * 10 ** (z + 1), (10 * a + b) * 10 ** Math.max(0, z - 1), (10 * a + b + 1) * 10 ** z]);
-    const options = melanger([...pieges].filter((v) => v !== etat.R)).slice(0, 3).concat(etat.R);
-    choix.replaceChildren(...melanger(options).map((v) => el('button', { 'data-valeur': v, onclick: (e) => repondre(v, e.currentTarget) }, ohms(v))));
-    info.textContent = 'Quelle est la valeur de cette résistance ?';
-  }
-  function repondre(v, b) {
-    for (const x of choix.children) x.disabled = true;
-    const [a, c, z] = anneaux(etat.R);
-    const lecture = `${NOMS_COULEURS[a]} = ${a}, ${NOMS_COULEURS[c]} = ${c}, puis ${NOMS_COULEURS[z]} = ${z} zéro${z > 1 ? 's' : ''} : ${10 * a + c}${'0'.repeat(z)} Ω = ${ohms(etat.R)}.`;
-    if (v === etat.R) { b.classList.add('bon'); etat.score++; info.innerHTML = `🎉 Juste ! ${lecture}`; } else { b.classList.add('faux'); choix.querySelector(`[data-valeur="${etat.R}"]`).classList.add('bon'); info.innerHTML = `Pas celle-là. ${lecture}`; }
-    livre.garder('anneaux', etat.score); majScore();
-    if (etat.score >= 5) { livre.reussir('anneaux'); livre.signaler('cinq'); }
+    const options = melanger(melanger([...pieges].filter((v) => v !== etat.R)).slice(0, 3).concat(etat.R));
+    const lecture = `${NOMS_COULEURS[a]} = ${a}, ${NOMS_COULEURS[b]} = ${b}, puis ${NOMS_COULEURS[z]} = ${z} zéro${z > 1 ? 's' : ''} : ${10 * a + b}${'0'.repeat(z)} Ω = ${ohms(etat.R)}.`;
+    // une seule réponse par résistance (« Mon hypothèse » compacte : toucher une carte verrouille), puis la lecture
+    const h = hypothese({ livre, id: 'anneaux', compact: true, memoire: false, question: 'Quelle est la valeur de cette résistance ?',
+      choix: options.map((v) => ({ v: String(v), t: ohms(v) })), reponse: String(etat.R), motResultat: 'La lecture des anneaux donne',
+      expliquer: () => lecture,
+      apres: (bilan) => { if (bilan.proche) etat.score++; livre.garder('anneaux', etat.score); majScore(); if (etat.score >= 5) { livre.reussir('anneaux'); livre.signaler('cinq'); } } });
+    h.el.classList.add('hyp-anneaux');
+    choix.replaceChildren(h.el);
+    info.textContent = 'Lis les anneaux avec la méthode, puis touche ta réponse : une seule fois !';
   }
   const majScore = () => { score.textContent = `Bonnes réponses : ${etat.score}${etat.score >= 5 ? ' — tu sais lire les résistances ! 🏅' : ' (5 pour la médaille)'}`; };
   app.corps.append(dessinR, info, choix, el('div', { class: 'rangee' }, el('button', { class: 'principal', onclick: nouvelle }, '🎲 Une autre résistance'), score), legende);
-  app.anneaux = { etat, nouvelle, bonne: () => choix.querySelector(`[data-valeur="${etat.R}"]`).click() };
+  app.anneaux = { etat, nouvelle, bonne: () => choix.querySelector(`.hyp-carte[data-v="${etat.R}"]`).click() };
   nouvelle(); majScore();
 }
 
@@ -132,6 +131,7 @@ function calculLED(app, livre) {
     livre.signaler('calcul', r);
   }
   app.corps.append(choix('Pile :', Object.keys(PILES), 'pile', (k) => PILES[k].nom), choix('LED :', Object.keys(SEUILS_LED), 'couleur', (k) => k), choix('Courant voulu :', [2, 10, 20], 'I', (v) => `${v} mA`), sortie, detail);
+  app.ledChoisir = (pile, couleur) => { etat.pile = pile; etat.couleur = couleur; const [a, b] = app.corps.querySelectorAll('select'); a.value = pile; b.value = couleur; maj(); };
   maj();
 }
 
@@ -152,26 +152,22 @@ function quiz(app, livre) {
   const zone = el('div');
   function poser() {
     if (k >= QUIZ.length) {
-      zone.replaceChildren(phrase(`🏁 Fini : <b>${bons} sur ${QUIZ.length}</b>. ${bons >= 6 ? 'Bravo, tu connais ta boîte !' : 'Relis les fiches et réessaie !'}`), el('button', { class: 'principal', onclick: () => { k = 0; bons = 0; poser(); } }, 'Recommencer le quiz'));
+      zone.replaceChildren(phrase(`🏁 Fini : <b>${bons} sur ${QUIZ.length}</b> comme tu le pensais. ${bons >= 6 ? 'Tu connais ta boîte !' : 'Les 💡 de tes hypothèses (📒) disent ce qui t\'a surpris : les fiches de la page 1 les expliquent.'}`), el('button', { class: 'principal', onclick: () => { k = 0; bons = 0; poser(); } }, 'Recommencer le quiz'));
       if (bons >= 6) livre.reussir('quiz');
       livre.signaler('fini', { bons });
       return;
     }
     const Q = QUIZ[k];
-    const info = phrase('');
-    const boutons = melanger(Q.r).map((r) => el('button', { 'data-rep': r, onclick: (e) => {
-      for (const b of boutons) b.disabled = true;
-      const ok = r === Q.r[0];
-      if (ok) bons++;
-      e.currentTarget.classList.add(ok ? 'bon' : 'faux');
-      boutons.find((b) => b.dataset.rep === Q.r[0]).classList.add('bon');
-      info.innerHTML = `${ok ? '✅' : '❌'} ${Q.e}`;
-      zone.append(el('button', { class: 'principal', onclick: () => { k++; poser(); } }, 'Question suivante ▶'));
-    } }, r));
-    zone.replaceChildren(el('p', {}, el('b', {}, `Question ${k + 1} sur ${QUIZ.length} : `), Q.q), el('div', { class: 'choix-elec' }, ...boutons), info);
+    const suite = el('div');
+    const h = hypothese({ livre, id: `quiz-${k}`, compact: true, memoire: false, question: Q.q,
+      choix: melanger(Q.r).map((r) => ({ v: r, t: r })), reponse: Q.r[0], motResultat: 'La réponse',
+      expliquer: () => Q.e,
+      apres: (bilan) => { if (bilan.proche) bons++; suite.replaceChildren(el('button', { class: 'principal', onclick: () => { k++; poser(); } }, 'Question suivante ▶')); } });
+    h.el.classList.add('hyp-quiz-elec');
+    zone.replaceChildren(el('p', {}, el('b', {}, `Question ${k + 1} sur ${QUIZ.length}`)), h.el, suite);
   }
   app.corps.append(zone);
-  app.quiz = { repondreJuste() { zone.querySelector(`[data-rep="${QUIZ[k].r[0]}"]`)?.click(); zone.querySelector('button.principal')?.click(); } };
+  app.quiz = { repondreJuste() { [...zone.querySelectorAll('.hyp-carte')].find((b) => b.dataset.v === QUIZ[k].r[0])?.click(); zone.querySelector('button.principal')?.click(); } };
   poser();
 }
 
@@ -212,7 +208,7 @@ ${SECURITE_BASE}`,
     },
     {
       chapitre: 'Résistances', titre: 'Le jeu des anneaux',
-      texte: `<p>À toi de lire ! Une résistance apparaît : trouve sa valeur parmi les propositions.</p>
+      texte: `<p>À toi de lire ! Une résistance apparaît : trouve sa valeur parmi les propositions. Une seule réponse par résistance.</p>
 <p>Méthode : écris les deux premiers chiffres, puis ajoute autant de zéros que le chiffre du 3e anneau.</p>
 <p>Attention aux pièges : les deux chiffres inversés, un zéro de trop…</p>
 <p>Le tableau des couleurs est caché sous la résistance si tu en as besoin. Les électroniciens anglais ont même une phrase pour s'en souvenir ${src('codeMoyen')} ; à toi d'inventer la tienne en français !</p>
@@ -223,22 +219,43 @@ ${SECURITE_BASE}`,
       chapitre: 'La LED', titre: 'La LED : une lumière à sens unique',
       texte: `<p>Une ${MOTS.led} a deux pattes : la <b>longue</b> va vers le <b>+</b>, la courte vers le <b>−</b>. À l'envers, elle reste éteinte.</p>
 <p>Sur le plan de travail : une pile de 9 V et une LED rouge, <b>sans résistance</b>.</p>
-<p>🤔 <b>Parie :</b> que va-t-il se passer ?</p>
+<div data-hypothese="led-seule"></div>
 <button class="montre" data-action="brancher">Montre-moi</button>
-<div data-quand="grille" class="cache"><p>💥 Elle grille ! Une LED, une fois allumée, ne freine presque plus le courant. Sans rien pour le limiter, il devient beaucoup trop fort.</p>
+<div data-quand="hypothese-led-seule" class="cache"><p>💥 Elle grille ! Une LED, une fois allumée, ne freine presque plus le courant. Sans rien pour le limiter, il devient beaucoup trop fort.</p>
 <p>C'est pour ça qu'on met <b>toujours</b> une résistance avec une LED ${src('ledResistanceSerie')}.</p></div>`,
-      entree(app, livre) { bacPage(app, livre, 'Une LED sans résistance', chemin(TOUR, { 3: { type: 'led', couleur: 'rouge' }, 7: null, 11: { type: 'pile', pile: 'neuf', inverse: true } }), { outils: ['fil', 'resistance'] }); },
-      actions: { brancher(app) { app.bac.poser({ type: 'fil', de: [4, 2], vers: [3, 2] }); } },
+      entree(app, livre) {
+        bacPage(app, livre, 'Une LED sans résistance', chemin(TOUR, { 3: { type: 'led', couleur: 'rouge' }, 7: null, 11: { type: 'pile', pile: 'neuf', inverse: true } }), { outils: ['fil', 'resistance'] });
+        hypotheseAvant(app, livre, { id: 'led-seule', question: 'On pose le dernier fil : la LED rouge est seule sur la pile de 9 V. Que va-t-il se passer ?',
+          rappel: ['La LED est dans le bon sens (patte longue vers le +).', 'Rien d\'autre que des fils ne freine le courant.'],
+          choix: [{ v: 'brille', t: 'Elle brille très fort, sans souci', icone: '🌟' }, { v: 'faible', t: 'Elle brille faiblement', icone: '🔅' }, { v: 'grille', t: 'Elle grille', icone: '💥' }],
+          reponse: 'grille', motResultat: 'Ce qui se passe',
+          pourquoi: [
+            { v: 'frein', t: 'Rien ne limite le courant', juste: true },
+            { v: 'faite', t: 'Une LED est faite pour s\'allumer', retour: 'Elle est faite pour quelques milliampères seulement. Une fois allumée, elle ne freine presque plus : sans résistance, le courant devient énorme.' },
+          ],
+          reveler: (v, { restaure }) => { if (!restaure) app.bac.poser({ type: 'fil', de: [4, 2], vers: [3, 2] }); } });
+      },
+      actions: { brancher(app) { app.hyp.montrer(); app.bac.poser({ type: 'fil', de: [4, 2], vers: [3, 2] }); } },
     },
     {
       chapitre: 'La LED', titre: 'Avec sa résistance',
       texte: `<p>Même LED, même pile… mais avec une résistance de 470 Ω.</p>
-<p>Mesure le courant dans la LED (🌊 Courant, puis touche la LED). Une petite LED est faite pour quelques milliampères : 2, 10 ou 20 mA sont courants ${src('ledCourants')}.</p>
+<p>Une petite LED est faite pour quelques milliampères : 2, 10 ou 20 mA sont courants ${src('ledCourants')}.</p>
+<div data-hypothese="led-courant"></div>
+<p>Ensuite, mesure toi-même le courant dans la LED (🌊 Courant, puis touche la LED).</p>
 <p>Essaie de <b>retourner</b> la LED (🔄) : elle s'éteint. Retourne-la encore : elle se rallume.</p>
 <button class="montre" data-action="mesurer">Montre-moi</button>
 ${modele(`Dans notre labo, la LED suit un ${MOTS.modele} « à seuil » : en dessous d'une certaine tension (environ 1,8 V pour la rouge) elle ne laisse rien passer, au-dessus elle s'allume. Une vraie LED commence à briller doucement un peu avant. Et notre LED grille au-delà de 50 mA : c'est une règle du jeu, une vraie LED supporte plus ou moins selon son modèle.`)}`,
-      entree(app, livre) { bacPage(app, livre, 'Une LED et sa résistance', PLANS.led, { outils: ['fil', 'resistance', 'led'] }); app.bac.outil('mesureA'); },
-      actions: { mesurer(app) { app.bac.mesurerI(app.bac.trouver('led')[0].id); } },
+      entree(app, livre) {
+        bacPage(app, livre, 'Une LED et sa résistance', PLANS.led, { outils: ['fil', 'resistance', 'led'] }); app.bac.outil('mesureA');
+        hypotheseAvant(app, livre, { id: 'led-courant', question: 'Avec la résistance de 470 Ω, combien de courant passe dans la LED ?',
+          rappel: 'Sans résistance, la LED grillait (au-delà de 50 mA dans notre labo). La résistance freine.',
+          choix: [{ v: 'trop', t: 'Encore trop : plus de 50 mA', icone: '💥' }, { v: 'quelques', t: 'Quelques milliampères (entre 2 et 20)', icone: '💡' }, { v: 'zero', t: 'Presque rien : elle reste éteinte', icone: '⚫' }],
+          reponse: 'quelques', motResultat: 'L\'ampèremètre lit',
+          pourquoi: [{ v: 'freine', t: 'La résistance freine juste ce qu\'il faut', juste: true }, { v: 'bloque', t: 'Une résistance bloque le courant', retour: 'Elle le <b>freine</b>, sans le bloquer : avec 470 Ω, il passe juste ce qu\'il faut.' }],
+          reveler: (v, { restaure }) => { if (!restaure) app.bac.mesurerI(app.bac.trouver('led')[0].id); } });
+      },
+      actions: { mesurer(app) { app.hyp.montrer(); app.bac.mesurerI(app.bac.trouver('led')[0].id); } },
     },
     {
       chapitre: 'La LED', titre: 'Calculer la résistance',
@@ -246,35 +263,61 @@ ${modele(`Dans notre labo, la LED suit un ${MOTS.modele} « à seuil » : en des
 <p style="text-align:center"><b>résistance = (tension de la pile − seuil de la LED) ÷ courant voulu</b></p>
 <p>Le seuil dépend de la couleur. Pour une LED rouge, c'est entre 1,63 et 2,03 V ${src('ledRouge')} ; pour une bleue, entre 2,48 et 3,7 V ${src('ledBleue')}. Plus la lumière va vers le bleu, plus le seuil est haut ${src('ledCouleurVf')}.</p>
 <p>Exemple : pile de 9 V, LED rouge (1,8 V dans notre modèle), 20 mA = 0,02 A :<br>(9 − 1,8) ÷ 0,02 = 360 Ω. La boîte n'a pas 360 Ω : on prend la valeur juste au-dessus, 470 Ω.</p>
-<p>Essaie d'autres piles et d'autres couleurs dans l'appli. Que se passe-t-il avec une pile ronde et une LED bleue ?</p>`,
-      entree(app, livre) { calculLED(app, livre); },
+<div data-hypothese="led-bleue"></div>
+<p>Ensuite, essaie d'autres piles et d'autres couleurs dans l'appli.</p>`,
+      entree(app, livre) {
+        calculLED(app, livre);
+        hypotheseAvant(app, livre, { id: 'led-bleue', question: 'Une pile ronde (1,5 V) et une LED bleue : quelle résistance faut-il ?',
+          rappel: 'résistance = (tension de la pile − seuil de la LED) ÷ courant voulu. Le seuil d\'une LED bleue : entre 2,48 et 3,7 V.',
+          choix: [{ v: 'petite', t: 'Une toute petite résistance', icone: '🔹' }, { v: 'grande', t: 'Une grande résistance', icone: '🔷' }, { v: 'impossible', t: 'Aucune ne marche : elle ne s\'allumera pas', icone: '🚫' }],
+          reponse: 'impossible', motResultat: 'Le calcul dit',
+          pourquoi: [{ v: 'seuil', t: 'La pile pousse moins fort que le seuil de la LED', juste: true }, { v: 'faible', t: 'La pile est faible, donc il faut peu de résistance', retour: 'Bien vu que la pile est faible… trop faible : 1,5 V, c\'est moins que le seuil de la bleue. Le calcul donne un nombre négatif : impossible.' }],
+          reveler: (v, { restaure }) => { if (!restaure) app.ledChoisir('ronde', 'bleue'); } });
+      },
     },
     {
       chapitre: 'Les autres', titre: 'La diode, un clapet',
       texte: `<p>La LED est une sorte de <b>diode</b> (le D de LED). Une diode simple ne fait pas de lumière : elle laisse passer le courant dans <b>un seul sens</b> ${src('diodeSens')}.</p>
 <p>Avec le modèle de l'eau, c'est un <b>clapet anti-retour</b> ${src('diodeClapet')} : une petite porte qui s'ouvre quand l'eau pousse dans le bon sens, et se ferme dans l'autre.</p>
-<p>Retourne la diode (🔄) et regarde la lampe.</p>
+<div data-hypothese="diode"></div>
+<p>Ensuite, retourne la diode toi-même (🔄) et regarde la lampe.</p>
 <button class="montre" data-action="retourner">Montre-moi</button>
 <p>À quoi ça sert dans un robot ? Si quelqu'un met les piles à l'envers, une diode bloque le courant et protège le petit cerveau électronique.</p>`,
-      entree(app, livre) { bacPage(app, livre, 'Une diode et une lampe', chemin(TOUR, { 2: { type: 'diode' }, 3: { type: 'lampe' }, 11: { type: 'pile', pile: 'plate', inverse: true } }), { outils: ['fil'] }); app.bac.outil('retourner'); },
-      actions: { retourner(app) { app.bac.retourner(app.bac.trouver('diode')[0].id); } },
+      entree(app, livre) {
+        bacPage(app, livre, 'Une diode et une lampe', chemin(TOUR, { 2: { type: 'diode' }, 3: { type: 'lampe' }, 11: { type: 'pile', pile: 'plate', inverse: true } }), { outils: ['fil'] }); app.bac.outil('retourner');
+        hypotheseAvant(app, livre, { id: 'diode', question: 'La lampe brille. Si on <b>retourne</b> la diode, la lampe…',
+          rappel: 'Une diode laisse passer le courant dans un seul sens, comme un clapet.',
+          choix: [{ v: 'eteint', t: 's\'éteint', icone: '⚫' }, { v: 'pareil', t: 'brille pareil', icone: '💡' }, { v: 'fort', t: 'brille plus fort', icone: '🌟' }],
+          reponse: 'eteint', motResultat: 'Ce qui se passe',
+          pourquoi: [{ v: 'clapet', t: 'Le clapet se ferme dans l\'autre sens', juste: true }],
+          reveler: (v, { restaure }) => { if (!restaure) app.bac.retourner(app.bac.trouver('diode')[0].id); } });
+      },
+      actions: { retourner(app) { app.hyp.montrer(); app.bac.retourner(app.bac.trouver('diode')[0].id); } },
     },
     {
       chapitre: 'Les autres', titre: 'Un œil très simple',
       texte: `<p>Une <b>photorésistance</b> est une résistance qui change avec la lumière : au soleil elle freine peu, dans le noir elle freine beaucoup.</p>
-<p>Ici, elle est en série avec une LED. Touche-la (✋) pour faire « jour » ou « nuit ».</p>
+<p>Ici, elle est en série avec une LED. Il fait « jour ».</p>
+<div data-hypothese="nuit"></div>
+<p>Ensuite, touche-la (✋) pour faire « jour » ou « nuit ».</p>
 <button class="montre" data-action="nuit">Montre-moi</button>
-<p data-quand="nuit" class="cache">Dans le noir, la LED s'éteint presque : la photorésistance freine tant que le courant devient minuscule. Le robot qui « voit » la lumière utilise ce genre de capteur (voir la planche 👁️ Sentir).</p>
+<p data-quand="hypothese-nuit" class="cache">Dans le noir, la LED s'éteint presque : la photorésistance freine tant que le courant devient minuscule. Le robot qui « voit » la lumière utilise ce genre de capteur (voir la planche 👁️ Sentir).</p>
 ${modele('Notre photorésistance va de 1 kΩ (plein jour) à 100 kΩ (noir) : ce sont des réglages du modèle, chaque vraie photorésistance a ses propres valeurs.')}`,
       entree(app, livre) {
         bacPage(app, livre, 'Photorésistance et LED', chemin(TOUR, { 2: { type: 'photoresistance', lumiere: 1 }, 3: { type: 'led', couleur: 'verte' }, 11: { type: 'pile', pile: 'neuf', inverse: true } }), { outils: ['fil'] }, (ev, d, l) => { if (ev === 'touche' && d.type === 'photoresistance' && d.lumiere < 0.5) l.signaler('nuit'); });
         app.bac.outil('toucher');
+        hypotheseAvant(app, livre, { id: 'nuit', question: 'On fait « nuit » sur la photorésistance. La LED…',
+          rappel: 'Dans le noir, la photorésistance freine beaucoup plus qu\'au soleil.',
+          choix: [{ v: 'fort', t: 'brille plus fort', icone: '🌟' }, { v: 'pareil', t: 'ne change pas', icone: '💡' }, { v: 'eteint', t: 's\'éteint presque', icone: '⚫' }],
+          reponse: 'eteint', motResultat: 'Ce qui se passe',
+          pourquoi: [{ v: 'freine', t: 'Plus de freinage, moins de courant', juste: true }, { v: 'nuit', t: 'La nuit, on a besoin de lumière', retour: 'Ce serait pratique… mais le circuit ne « sait » pas qu\'il fait nuit : il freine plus, donc moins de courant. Pour une veilleuse, il faut un petit cerveau qui inverse.' }],
+          reveler: (v, { restaure }) => { if (!restaure) app.bac.toucherPiece(app.bac.trouver('photoresistance')[0].id); } });
       },
-      actions: { nuit(app) { app.bac.toucherPiece(app.bac.trouver('photoresistance')[0].id); } },
+      actions: { nuit(app) { app.hyp.montrer(); app.bac.toucherPiece(app.bac.trouver('photoresistance')[0].id); } },
     },
     {
       chapitre: 'Quiz', titre: 'Le quiz de la boîte',
-      texte: `<p>Huit questions pour vérifier que tu connais ta boîte. Tu peux revenir aux pages précédentes à tout moment.</p>
+      texte: `<p>Huit questions pour vérifier que tu connais ta boîte. Une seule réponse par question : réfléchis avant de toucher ! Tu peux revenir aux pages précédentes à tout moment.</p>
 <p>Après le quiz : ${LIENS.livre('lire-schema', 'Lire un schéma')}, puis le grand ${LIENS.livre('labo-circuits', 'Labo des circuits')}.</p>
 ${securite('Pour de vrai : une LED de 5 mm, une pile, une résistance, avec un adulte. Jamais de LED directement sur une pile de 9 V !')}`,
       entree(app, livre) { quiz(app, livre); },

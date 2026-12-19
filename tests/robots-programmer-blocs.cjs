@@ -12,6 +12,13 @@
 const { chromium } = require('playwright');
 const TAILLES = [{ w: 1280, h: 800 }, { w: 1024, h: 768, tactile: true }, { w: 800, h: 1200 }];
 const URL = (base, p = 1) => `${base}/livre.html?l=robots/programmer-blocs#p${p}`;
+/** « Hypothèse d'abord » : verrouille l'hypothèse de la page (première carte, ou le plus petit nombre) */
+const verrouillerTout = (p) => p.evaluate(async () => {
+  for (const x of document.querySelectorAll('.texte .hypothese')) {
+    const h = x.hypothese;
+    if (h && h.etat === 'question') await h.parier(h.options.choix ? h.options.choix[0].v : h.options.nombre.min);
+  }
+});
 
 (async () => {
   const [base = 'http://127.0.0.1:8872', dossier] = process.argv.slice(2);
@@ -35,6 +42,18 @@ const URL = (base, p = 1) => `${base}/livre.html?l=robots/programmer-blocs#p${p}
       for (let i = 0; i < n; i++) {
         await p.evaluate((k) => window.livre.allerA(k), i);
         await p.waitForTimeout(250);
+        // l'hypothèse d'abord : chaque page de défi en a une, et ses Montre-moi attendent le verrou
+        if (i < 6) {
+          const nh = await p.evaluate(() => document.querySelectorAll('.texte .hypothese').length);
+          if (nh !== 1) errs.push(`page ${i + 1} : ${nh} hypothèse(s) (attendu 1)`);
+          const avant = await p.evaluate(() => window.livre.app.ws.getAllBlocks(false).length);
+          await geste('.texte button[data-action=solution]'); await p.waitForTimeout(150);
+          if (await p.evaluate(() => window.livre.app.ws.getAllBlocks(false).length) !== avant) errs.push(`page ${i + 1} : le Montre-moi pose la solution avant l'hypothèse`);
+          await verrouillerTout(p);
+          const c = await p.evaluate(() => { const x = document.querySelector('.texte .hypothese'); return { etat: x.hypothese.etat, comp: !!x.querySelector('.hyp-comparaison'), libres: x.querySelectorAll('.hyp-carte:not(:disabled):not(.choisie), .hyp-verrou, .hyp-curseur:not(:disabled)').length }; });
+          if (c.etat !== 'revele' || !c.comp) errs.push(`page ${i + 1} : l'hypothèse verrouillée n'a pas de comparaison (${c.etat})`);
+          if (c.libres) errs.push(`page ${i + 1} : l'hypothèse se change encore après le verrou`);
+        }
         const boutons = await p.$$('.texte button[data-action]');
         if (!boutons.length) errs.push(`page ${i + 1} : pas de Montre-moi`);
         for (const x of boutons) {
@@ -59,6 +78,7 @@ const URL = (base, p = 1) => `${base}/livre.html?l=robots/programmer-blocs#p${p}
         await p.evaluate((k) => window.livre.allerA(k), i);
         await p.waitForTimeout(250);
         const id = await p.evaluate(() => window.livre.app.defi.id);
+        await verrouillerTout(p);
         await geste('.texte button[data-action=solution]');
         await p.waitForTimeout(250);
         for (let k = 0; k < 3; k++) { await geste('.atelier-bac .ab-pas'); await p.waitForTimeout(80); }
@@ -157,13 +177,24 @@ const URL = (base, p = 1) => `${base}/livre.html?l=robots/programmer-blocs#p${p}
       await poser(/ramasser/, 'ramasser');
       v = await lancerEtAttendre('tantQue');
       if (!v.ok) errs.push(`défi 4 par gestes : pas réussi (${v.texte})`);
-      // les pièges échouent, avec le bon message
+      // l'hypothèse du piège, par de vrais gestes : carte, « parce que », 🔒 ; le programme du livre se joue sans toucher aux blocs de l'enfant
       await viderEtAller(2);
+      const blocsAvant = await p.evaluate(() => window.livre.app.ws.getAllBlocks(false).length);
+      await geste('.texte .hyp-carte[data-v="vide"]'); await geste('.texte .hyp-raison'); await geste('.texte .hyp-verrou');
+      try { await p.waitForFunction(() => document.querySelector('.texte .hypothese').hypothese.etat === 'revele', null, { timeout: 15000 }); } catch (x) { errs.push('piège : l\'hypothèse ne se révèle pas'); }
+      if (!/Le programme du livre/.test(await p.textContent('.atelier-bac .at-verdict'))) errs.push('piège : le programme du livre ne s\'est pas joué');
+      if (!/hypothèse/.test(await p.textContent('.texte .hyp-comparaison'))) errs.push('piège : pas de comparaison');
+      if (await p.evaluate(() => window.livre.app.ws.getAllBlocks(false).length) !== blocsAvant) errs.push('piège : les blocs de l\'enfant ont changé');
+      // les pièges échouent, avec le bon message
       await geste('.texte button[data-action=piege]'); await p.waitForTimeout(200);
       await p.evaluate(() => window.livre.app.toutDeSuite());
       if (!/vide/.test(await p.textContent('.atelier-bac .at-verdict'))) errs.push('piège : « ramasser du vide » n\'est pas signalé');
       if (await p.evaluate(() => 'si' in window.livre.reussites())) errs.push('piège : le défi si est réussi quand même');
       await viderEtAller(3);
+      await geste('.texte button[data-action=sansFin]'); await p.waitForTimeout(200);
+      if (await p.evaluate(() => window.livre.app.ws.getAllBlocks(false).length) > 1) errs.push('boucle sans fin : le Montre-moi montre avant l\'hypothèse');
+      await verrouillerTout(p);
+      if (await p.evaluate(() => document.querySelector('.texte .hypothese').hypothese.bilan.reponse) !== 'rond') errs.push('boucle sans fin : la réponse de l\'hypothèse n\'est pas « tourne en rond »');
       await geste('.texte button[data-action=sansFin]'); await p.waitForTimeout(200);
       await p.evaluate(() => window.livre.app.toutDeSuite());
       if (!/en rond/.test(await p.textContent('.atelier-bac .at-verdict'))) errs.push('boucle sans fin : « tourne en rond » n\'est pas signalé');

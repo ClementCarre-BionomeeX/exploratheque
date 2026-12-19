@@ -233,19 +233,30 @@ export const DEFIS = {
 DEFIS.somme.indices = ['ACC est la seule case où l\'on peut calculer : il faut d\'abord y mettre le premier nombre.',
   'Le deuxième nombre s\'ajoute directement depuis sa case.', 'Un programme qui ne s\'arrête pas continue de lire la mémoire… jusqu\'à tomber sur n\'importe quoi.'];
 
+/** Un essai du juge des défis : null s'il passe, sinon la phrase qui dit ce qui cloche */
+function fauteProgramme(d, essai, octets) {
+  const m = octets.slice(0, 16);
+  for (const [k, v] of Object.entries(essai)) m[+k] = v;
+  const o = executer(m, 400);
+  const att = d.attendu(essai);
+  const avec = Object.entries(essai).map(([k, v]) => `case ${k} = ${v}`).join(', ');
+  const dit = (t) => (t.length ? t.slice(0, 10).join(', ') + (t.length > 10 ? '…' : '') : 'rien');
+  if (o.affiches.slice(0, att.length + 1).join() !== att.join()) return `Avec ${avec}, ton programme affiche ${dit(o.affiches)} au lieu de ${dit(att)}.`;
+  if (o.phase >= 0) return `Avec ${avec}, ton programme affiche bien ${dit(att)}, mais il ne s'arrête jamais (il manque un STOP au bon endroit ?).`;
+  return null;
+}
 export function jugerProgramme(id, octets) {
   const d = DEFIS[id];
   for (const essai of d.essais) {
-    const m = octets.slice(0, 16);
-    for (const [k, v] of Object.entries(essai)) m[+k] = v;
-    const o = executer(m, 400);
-    const att = d.attendu(essai);
-    const avec = Object.entries(essai).map(([k, v]) => `case ${k} = ${v}`).join(', ');
-    const dit = (t) => (t.length ? t.slice(0, 10).join(', ') + (t.length > 10 ? '…' : '') : 'rien');
-    if (o.affiches.slice(0, att.length + 1).join() !== att.join()) return { ok: false, phrase: `Avec ${avec}, ton programme affiche ${dit(o.affiches)} au lieu de ${dit(att)}.` };
-    if (o.phase >= 0) return { ok: false, phrase: `Avec ${avec}, ton programme affiche bien ${dit(att)}, mais il ne s'arrête jamais (il manque un STOP au bon endroit ?).` };
+    const f = fauteProgramme(d, essai, octets);
+    if (f) return { ok: false, phrase: f };
   }
   return { ok: true, phrase: `Ton programme marche avec ${d.essais.length} jeux de nombres différents !` };
+}
+/** Pour la prédiction (« hypothèse d'abord ») : combien des essais du juge passent, sans s'arrêter au premier raté */
+export function compterProgramme(id, octets) {
+  const d = DEFIS[id];
+  return { total: d.essais.length, justes: d.essais.filter((e) => !fauteProgramme(d, e, octets)).length };
 }
 
 // ===================== Le processeur labyrinthe (étape A, choix C-L60 à C-L66) =====================
@@ -324,23 +335,35 @@ export const DEFIS_SOURIS = {
 };
 
 const ou = (c) => `${String.fromCharCode(65 + (c % 5))}${Math.floor(c / 5) + 1}`;
+/** Un labyrinthe du juge de la souris : l'essai, et la phrase qui dit ce qui cloche (null s'il passe) */
+function essaiSouris(d, plan, octets, nom) {
+  const r = promenade(octets, plan, d.max);
+  const e = { plan, souris: resumeSouris(r.souris), fin: r.fin, affiches: r.o.affiches.slice(), instructions: r.instructions };
+  const bosses = e.souris.bosses ? ` (et elle s'est cognée ${e.souris.bosses} fois)` : '';
+  let faute = null;
+  if (r.fin === 'trop-long') faute = `${nom}, ton programme tourne encore après ${d.max} instructions : la souris est en ${ou(e.souris.c)}${bosses}. Elle tourne en rond ? Il manque un STOP ?`;
+  else if (e.souris.c !== plan.sortie) faute = `${nom}, ton programme s'arrête, mais la souris est en ${ou(e.souris.c)}, pas sur le fromage (${ou(plan.sortie)})${bosses}.`;
+  else if (e.souris.bosses) faute = `${nom}, la souris arrive au fromage, mais elle s'est cognée ${e.souris.bosses === 1 ? 'une fois' : `${e.souris.bosses} fois`} contre un mur (bonk !). Une bonne souris regarde avant d'avancer.`;
+  else if (d.compter) {
+    const dernier = e.affiches.length ? e.affiches[e.affiches.length - 1] : null;
+    if (dernier !== e.souris.pas) faute = `${nom}, la souris arrive au fromage en ${e.souris.pas} pas, mais ton programme affiche ${dernier === null ? 'rien' : dernier}${dernier === null ? '' : ' en dernier'}.`;
+  }
+  return { e, faute };
+}
+/** Pour la prédiction (« hypothèse d'abord ») : dans combien des labyrinthes du juge la souris réussit */
+export function compterSouris(id, octets) {
+  const d = DEFIS_SOURIS[id];
+  const plans = d.plans();
+  return { total: plans.length, justes: plans.filter((plan) => !essaiSouris(d, plan, octets, '').faute).length };
+}
 export function jugerSouris(id, octets) {
   const d = DEFIS_SOURIS[id];
   const plans = d.plans();
   const essais = [];
   for (const [k, plan] of plans.entries()) {
-    const r = promenade(octets, plan, d.max);
-    const e = { plan, souris: resumeSouris(r.souris), fin: r.fin, affiches: r.o.affiches.slice(), instructions: r.instructions };
+    const { e, faute } = essaiSouris(d, plan, octets, `Dans le labyrinthe ${k + 1} sur ${plans.length} (${plan.nom})`);
     essais.push(e);
-    const nom = `Dans le labyrinthe ${k + 1} sur ${plans.length} (${plan.nom})`;
-    const bosses = e.souris.bosses ? ` (et elle s'est cognée ${e.souris.bosses} fois)` : '';
-    if (r.fin === 'trop-long') return { ok: false, essais, phrase: `${nom}, ton programme tourne encore après ${d.max} instructions : la souris est en ${ou(e.souris.c)}${bosses}. Elle tourne en rond ? Il manque un STOP ?` };
-    if (e.souris.c !== plan.sortie) return { ok: false, essais, phrase: `${nom}, ton programme s'arrête, mais la souris est en ${ou(e.souris.c)}, pas sur le fromage (${ou(plan.sortie)})${bosses}.` };
-    if (e.souris.bosses) return { ok: false, essais, phrase: `${nom}, la souris arrive au fromage, mais elle s'est cognée ${e.souris.bosses === 1 ? 'une fois' : `${e.souris.bosses} fois`} contre un mur (bonk !). Une bonne souris regarde avant d'avancer.` };
-    if (d.compter) {
-      const dernier = e.affiches.length ? e.affiches[e.affiches.length - 1] : null;
-      if (dernier !== e.souris.pas) return { ok: false, essais, phrase: `${nom}, la souris arrive au fromage en ${e.souris.pas} pas, mais ton programme affiche ${dernier === null ? 'rien' : dernier}${dernier === null ? '' : ' en dernier'}.` };
-    }
+    if (faute) return { ok: false, essais, phrase: faute };
   }
   const pas = essais.reduce((s, e) => s + e.souris.pas, 0);
   return { ok: true, essais, phrase: `La souris trouve le fromage dans les ${plans.length} labyrinthes (${pas} pas en tout) !` };

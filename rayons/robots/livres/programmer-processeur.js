@@ -5,7 +5,9 @@
 // un afficheur 7 segments et un petit écran. Cinq défis jugés (compter, la somme, une liste, multiplier, le compte à
 // rebours) et un mode libre. Les indices ne donnent jamais le programme.
 import { creerAtelierProcesseur, EXEMPLE, EXEMPLE_LIBRE } from '../logique/atelier-processeur.js';
-import { DEFIS } from '../logique/emulateur.js';
+import { DEFIS, executer } from '../logique/emulateur.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant, compte } from '../logique/prediction.js';
 import { LIENS, MOTS, modele } from '../logique/outils.js';
 
 /** Une page de défi */
@@ -30,10 +32,26 @@ export default {
       texte: `<p>Écrire un programme octet par octet, c'est long (${LIENS.livre('programmer-octets', 'Programmer en octets')}). Ici, tu écris avec des <b>blocs</b> : <b>un bloc = une instruction = un ${MOTS.octet}</b> de la mémoire.</p>
 <ul><li>les blocs accrochés sous 🏁 prennent les cases <b>0, 1, 2…</b>, dans l'ordre ;</li><li>une <b>📍 étiquette</b> ne prend pas de case : elle donne un nom à la case qui la suit, pour que « ↪️ aller à » sache où sauter ;</li><li>une <b>🔢 donnée</b> range un nombre dans la case que tu choisis (plutôt en bas de la mémoire).</li></ul>
 <p>À droite, la mémoire se remplit <b>en direct</b>. Touche un bloc : sa case s'allume. Touche une case : son bloc s'allume. Le compteur dit combien de cases il te reste.</p>
-<button class="montre" data-action="montrer">Montre-moi</button>
+<div data-hypothese="exemple-saut"></div>
+<div data-quand="hypothese-exemple-saut" class="cache"><button class="montre" data-action="montrer">Montre-moi</button></div>
 ${modele('C\'est le travail d\'un « assembleur » : traduire des instructions écrites avec des mots en octets. Le livre « Du bloc au binaire » raconte comment.')}
 <p data-quand="arret" class="cache">⏹️ Le programme s'est arrêté sur STOP. Les blocs « ajouter » et le deuxième « afficher » ont-ils servi ?</p>`,
-      entree(app) { app.choisir('exemple'); },
+      entree(app, livre) {
+        app.choisir('exemple');
+        // « Hypothèse d'abord » (19/12) : prédire ce qu'affichera l'exemple avant de pouvoir le faire tourner
+        app.debloquer = bloquerAvant(app.el.querySelector('.ap-vue'), app.el.querySelector('.ap-proc'));
+        const sortie = executer(app.traduction.octets, 400).affiches;
+        placerHypothese(livre, {
+          id: 'exemple-saut', question: 'Le programme d\'exemple (à droite) : CHARGER 14, AFFICHER, « ↪️ aller à fin », AJOUTER 14, AFFICHER, 📍 fin : STOP. Combien de nombres va-t-il <b>afficher</b> ?',
+          rappel: ['Le processeur fait les instructions dans l\'ordre des cases… sauf un saut : « aller à fin » le fait continuer à la case de l\'étiquette fin.', 'Les blocs sautés ne sont jamais faits.'],
+          nombre: { min: 0, max: 4, pas: 1, depart: 2, ...compte('nombres') }, tolerance: 0,
+          pourquoi: [{ v: 'saut', t: 'Le saut passe par-dessus le 2e AFFICHER', juste: true }, { v: 'deux', t: 'Il y a deux blocs AFFICHER, donc deux nombres', retour: 'Compter les blocs ne suffit pas : il faut suivre le chemin du processeur. Le saut évite le deuxième AFFICHER.' }],
+          reponse: sortie.length,
+          comparer: (pari, vrai, { defaut }) => `${defaut} L'écran montre seulement ${sortie.join(', ')} : le saut évite AJOUTER et le 2e AFFICHER. Touche ⏯ Jouer, en bas, pour le voir.`,
+          reveler: () => { if (app.debloquer) app.debloquer(); },
+        });
+      },
+      sortie(app) { if (app.debloquer) { app.debloquer(); app.debloquer = null; } },
       actions: {
         montrer(app, livre) {
           if (livre.projets) livre.projets.exemple('Des blocs aux octets');

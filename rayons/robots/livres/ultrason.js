@@ -2,9 +2,10 @@
 // Livre « Voir avec des échos » : la chauve-souris, l'écho (aller-retour), le calcul avec 343 m/s, le cône,
 // les murs en biais, le petit bruit des mesures, et un robot qui s'arrête avant le mur.
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';
+import { hypothese } from '../../../commun/hypothese.js';
 import { vignette } from '../../../commun/vignette.js';
 import { VIGNETTES } from '../../atomes/vignettes.js';
-import { appli, photo, pari, mot, fixe, s } from '../cerveau/dessin.js';
+import { appli, photo, pari, mot, fixe, s, question } from '../cerveau/dessin.js';
 import { creerLabo } from '../cerveau/labo.js';
 import { F, V, src } from '../cerveau/faits.js';
 import * as R from '../cerveau/robot.js';
@@ -57,29 +58,44 @@ function echoDeCote(app, livre) {
     };
     app.raf = requestAnimationFrame(image);
   }
-  app.corps.append(S, el('label', { class: 'reglage-rob' }, 'Distance du mur ', curseur), el('div', { class: 'rangee' }, el('button', { class: 'vert', onclick: crier }, '📣 Envoyer un cri')), info);
+  const boite = el('div', {}, S, el('label', { class: 'reglage-rob' }, 'Distance du mur ', curseur), el('div', { class: 'rangee' }, el('button', { class: 'vert', onclick: crier }, '📣 Envoyer un cri')), info);
+  app.corps.append(boite);
   dessiner(0);
-  app.echo = { crier, aller(d) { etat.d = d; curseur.value = d; etat.t0 = null; dessiner(0); } };
+  app.echo = { el: boite, crier, aller(d) { etat.d = d; curseur.value = d; etat.t0 = null; dessiner(0); } };
 }
 
 // ---------- 3. Le calcul ----------
 function calcul(app, livre) {
   app.vider(); app.titre('À toi de calculer');
-  let k = 0;
+  // une seule réponse par écho (on calcule, on verrouille), puis le calcul complet et l'écart
+  let k = 0, bons = 0, h = null;
   const zone = el('div', { class: 'corps-rob' });
+  const suivant = () => el('button', { class: 'principal suivant-rob', onclick: () => { k++; poser(); } }, 'Suivant ▶');
   function poser() {
-    if (k >= EXERCICES.length) { zone.replaceChildren(el('div', { class: 'carte-appli bon' }, '🎉 Les trois distances sont justes : tu calcules comme le petit cerveau du capteur !')); livre.reussir('calcul'); livre.signaler('calcul-fini', {}); return; }
+    if (k >= EXERCICES.length) {
+      h = null;
+      zone.replaceChildren(el('div', { class: `carte-appli${bons === EXERCICES.length ? ' bon' : ''}` }, bons === EXERCICES.length ? '🎉 Les trois distances sont justes : tu calcules comme le petit cerveau du capteur !'
+        : `${bons} calcul${bons > 1 ? 's' : ''} juste${bons > 1 ? 's' : ''} sur ${EXERCICES.length}. Le piège le plus fréquent : oublier de diviser par 2 (le son fait l'aller ET le retour).`),
+      el('button', { onclick: () => { k = 0; bons = 0; poser(); } }, '↻ Rejouer'));
+      if (bons === EXERCICES.length) livre.reussir('calcul');
+      livre.signaler('calcul-fini', { bons });
+      return;
+    }
     const d = EXERCICES[k], t = allerRetour(d);
-    const champ = el('input', { type: 'number', min: 0, step: 1, 'aria-label': 'distance en centimètres', class: 'champ-rob' });
-    const reponse = el('div');
-    const verifier = () => {
-      const x = Number(String(champ.value).replace(',', '.'));
-      if (Math.abs(x - d) <= 1) { reponse.replaceChildren(el('div', { class: 'carte-appli bon' }, `✔️ Oui : ${nombre(SON_CM)} × ${fixe(t * 1000, 3)} ms ÷ 2 ≈ ${d} cm.`), el('button', { class: 'principal suivant-rob', onclick: () => { k++; poser(); } }, 'Suivant ▶')); }
-      else reponse.replaceChildren(el('div', { class: 'carte-appli' }, `💡 Pas tout à fait. Aide : ${fixe(t * 1000, 3)} ms = ${fixe(t, 5)} s. Multiplie par ${nombre(SON_CM)} cm/s, puis divise par 2 (aller ET retour).`));
-    };
-    zone.replaceChildren(el('div', { class: 'q-rob' }, el('b', {}, `${k + 1}. `), `L'écho revient en ${fixe(t * 1000, 3)} millisecondes. L'obstacle est à combien de centimètres ?`),
-      el('div', { class: 'rangee' }, champ, el('span', {}, 'cm'), el('button', { class: 'principal', onclick: verifier }, 'Vérifier')), reponse);
-    app.repondre = () => { champ.value = String(d); verifier(); };
+    const bas = el('div');
+    h = hypothese({ livre, id: `calcul-${k + 1}`, memoire: false, rejouer: false,
+      question: `<b>${k + 1}.</b> L'écho revient en ${fixe(t * 1000, 3)} millisecondes (${fixe(t, 5)} s). L'obstacle est à combien de centimètres ?`,
+      rappel: `distance = vitesse du son × temps ÷ 2 ; le son fait ${nombre(SON_CM)} cm par seconde.`,
+      nombre: { min: 0, max: 300, pas: 1, depart: 100, unite: 'cm' }, tolerance: 1,
+      pourquoi: [
+        { v: 'calcul', t: `${nombre(SON_CM)} × le temps, puis ÷ 2`, juste: true },
+        { v: 'sans2', t: `${nombre(SON_CM)} × le temps`, retour: 'Sans diviser par 2, on compte l\'aller ET le retour : on trouve le double de la distance.' },
+      ],
+      reponse: d, expliquer: () => `${nombre(SON_CM)} × ${fixe(t, 5)} s ≈ ${nombre(2 * d)} cm d'aller-retour, ÷ 2 = <b>${d} cm</b>.`,
+      apres: (bilan) => { if (bilan.proche) bons++; bas.replaceChildren(suivant()); } });
+    zone.replaceChildren(h.el, bas);
+    app.calcul = { parier: () => h.parier(d), h };
+    app.repondre = () => { if (h.etat !== 'question') return; h.montrer(); bas.replaceChildren(suivant()); };
   }
   app.corps.append(zone);
   poser();
@@ -106,8 +122,13 @@ function biais(app, livre) {
     L.monde.murs[0] = mur(a); L.t.dessiner(); L.majTableau();
     if (L.derniers.ultrason.distance === null) livre.signaler('perdu', { a });
   }
-  app.corps.append(el('label', { class: 'reglage-rob' }, 'Tourner le mur ', curseur, nom), L.el);
-  app.labo = L; app.regler = regler;
+  const boite = el('div', {}, el('label', { class: 'reglage-rob' }, 'Tourner le mur ', curseur, nom), L.el);
+  app.corps.append(boite);
+  app.labo = L; app.regler = regler; app.biaisEl = boite;
+  // le premier angle (de 5 en 5) où l'écho est perdu : calculé avec le même capteur, sans bruit
+  app.angleLimite = (() => { for (let a = 0; a <= 80; a += 5) { const m = R.creerMonde({ largeur: 200, hauteur: 120, murs: [mur(a)], bordsMuets: true }); if (R.ultrason(L.robot, m, { bruite: false }).distance === null) return a; } return 80; })();
+  /** Tourne le mur de 5 en 5 jusqu'à perdre l'écho (animation) */
+  app.balayer = () => new Promise((fini) => { let a = 0; const pas = () => { regler(a); if (a >= app.angleLimite) { fini(); return; } a += 5; app.minuteur = setTimeout(pas, 160); }; pas(); });
 }
 
 // ---------- 6. Le bruit ----------
@@ -133,6 +154,12 @@ function bruit(app, livre) {
 // ---------- 7. S'arrêter avant le mur ----------
 export function cerveauArret(seuil = ARRET, vitesse = VITESSE_ARRET) {
   return (c) => (c.ultrason.distance !== null && c.ultrason.distance < seuil ? { vg: 0, vd: 0 } : { vg: vitesse, vd: vitesse });
+}
+/** Où s'arrête le robot (le nez, en cm du mur) : le même calcul que le labo, fait d'avance */
+export function arretCalcule() {
+  const r = R.creerRobot({ x: 20, y: 50, cap: 0, periode: 0.1 }), m = R.creerMonde({ largeur: 220, hauteur: 100, murs: [[200, 10, 200, 90]] });
+  R.vivre(r, m, cerveauArret(), 10);
+  return Math.round((200 - r.x - R.RAYON) * 10) / 10;
 }
 function arret(app, livre) {
   app.vider(); app.titre(`S'arrêter à ${ARRET} cm du mur`);
@@ -160,11 +187,21 @@ ${photo('hc-sr04', 'Un capteur à ultrasons de bricolage. T : le « haut-parleur
       chapitre: 'Écho', titre: 'Aller… et retour',
       texte: `<p>Le capteur envoie un cri très court, puis il <b>chronomètre</b> le temps jusqu'à l'écho.</p>
 <p>👉 Envoie un cri à droite. L'animation est ${nombre(RALENTI)} fois plus lente que la réalité : en vrai, c'est bien trop rapide pour nos yeux.</p>
-<p>🤔 <b>Pari :</b> si le mur est <b>deux fois plus loin</b>, l'écho met combien de temps ? Essaie avec 100 cm, puis 200 cm.</p>
+<div data-hypothese="double"></div>
 <button class="montre" data-action="double">Montre-moi</button>
 <div data-quand="double" class="cache"><p>Deux fois plus loin, deux fois plus long : le son va toujours à la même vitesse. Le temps dit donc la distance.</p></div>`,
-      entree: (app, livre) => echoDeCote(app, livre),
-      actions: { double: (app) => { app.echo.aller(100); app.echo.crier(); setTimeout(() => { app.echo.aller(200); app.echo.crier(); }, allerRetour(100) * RALENTI * 1000 + 400); } },
+      entree: (app, livre) => {
+        echoDeCote(app, livre);
+        app.h = question(livre, { id: 'double', question: '🤔 Si le mur est <b>deux fois plus loin</b> (200 cm au lieu de 100 cm), l\'écho met…',
+          choix: [{ v: 'pareil', t: 'le même temps' }, { v: 'double', t: 'deux fois plus de temps' }, { v: 'quatre', t: 'quatre fois plus de temps' }],
+          pourquoi: [
+            { v: 'vitesse', t: 'Le son va toujours à la même vitesse : deux fois plus de chemin, deux fois plus de temps', juste: true },
+            { v: 'faiblit', t: 'Le son s\'affaiblit en route, il ralentit', retour: 'Il s\'affaiblit, oui (il devient moins fort)… mais il ne ralentit pas : il va toujours à la même vitesse.' },
+          ],
+          reponse: 'double', reveler: (v, { restaure }) => { if (!restaure) app.doubler(); } }, { bloquer: app.echo.el });
+        app.doubler = () => { app.echo.aller(100); app.echo.crier(); app.minuteur = setTimeout(() => { app.echo.aller(200); app.echo.crier(); }, allerRetour(100) * RALENTI * 1000 + 400); };
+      },
+      actions: { double: (app) => { app.h.montrerTout(); app.doubler(); } },
     },
     {
       chapitre: 'Calculer', titre: 'Le calcul du capteur',
@@ -187,12 +224,23 @@ ${photo('hc-sr04', 'Un capteur à ultrasons de bricolage. T : le « haut-parleur
     {
       chapitre: 'Les pièges', titre: 'Le mur en biais',
       texte: `<p>Un son qui frappe un mur lisse <b>en biais</b> rebondit… mais pas vers le capteur : il part ailleurs, comme une balle lancée de travers contre un mur.</p>
-<p>👉 Tourne le mur petit à petit. À partir de quel angle le capteur ne reçoit plus rien ? (Les bords de cette pièce sont couverts de mousse : elle avale le son, comme dans les studios d'enregistrement.)</p>
+<p>(Les bords de cette pièce sont couverts de mousse : elle avale le son, comme dans les studios d'enregistrement.)</p>
+<div data-hypothese="biais"></div>
 <button class="montre" data-action="biais">Montre-moi</button>
 <div data-quand="perdu" class="cache"><p>« Pas d'écho » ne veut pas dire « pas de mur » ! Les capteurs de recul des voitures ont le même souci : ils peuvent rater des objets plats ou trop petits ${src('reculPlat')}.</p></div>
-<div class="encadre-rob modele">Dans le simulateur, au-delà de ${R.BIAIS_MAX_US}° de biais, l'écho est perdu. C'est un modèle simple : un vrai mur un peu rugueux renvoie toujours un peu de son.</div>`,
-      entree: (app, livre) => biais(app, livre),
-      actions: { biais: (app) => app.regler(80) },
+<div data-quand="hypothese-biais" class="cache"><div class="encadre-rob modele">Dans le simulateur, un morceau de son qui frappe le mur à plus de ${R.BIAIS_MAX_US}° de biais est perdu. Mais le cri s'étale en cône : ses bords frappent le mur un peu moins en biais que le milieu, et il faut tourner le mur un peu plus pour tout perdre. C'est un modèle simple : un vrai mur un peu rugueux renvoie toujours un peu de son.</div></div>`,
+      entree: (app, livre) => {
+        biais(app, livre);
+        app.h = question(livre, { id: 'biais', question: '👉 On tourne le mur petit à petit. À partir de quel angle le capteur ne reçoit plus rien ?',
+          rappel: 'Une balle lancée de travers contre un mur repart de travers. Le cri du capteur s\'étale en cône.',
+          nombre: { min: 0, max: 80, pas: 5, depart: 40, unite: '°' }, tolerance: 5,
+          pourquoi: [
+            { v: 'petit', t: 'Dès qu\'il est un peu de travers, le son repart ailleurs', retour: 'Pas tout de suite : tant que le son revient en partie vers le capteur, il entend un écho.' },
+            { v: 'cone', t: 'Le cône aide : ses bords frappent le mur moins en biais', juste: true },
+          ],
+          reponse: app.angleLimite, reveler: (v, { restaure }) => (restaure ? undefined : app.balayer()) }, { bloquer: app.biaisEl });
+      },
+      actions: { biais: (app) => { app.h.montrerTout(); app.regler(80); } },
     },
     {
       chapitre: 'Les pièges', titre: 'Jamais deux fois pareil',
@@ -205,12 +253,24 @@ ${photo('hc-sr04', 'Un capteur à ultrasons de bricolage. T : le « haut-parleur
     {
       chapitre: 'Utiliser', titre: 'Freiner avant le mur',
       texte: `<p>Avec l'ultrason, le robot peut s'arrêter <b>avant</b> de toucher, ce que le pare-chocs ne sait pas faire.</p>
-<p>🤔 <b>Pari :</b> le cerveau dit « stop à ${ARRET} cm ». Le robot s'arrêtera-t-il exactement à ${ARRET} cm ?</p>
+<div data-hypothese="arret"></div>
 <button class="montre" data-action="lancer">Montre-moi</button>
 <div data-quand="arrete" class="cache"><p>Un peu plus près ! Entre deux lectures (un dixième de seconde), le robot roule encore de ${fixe(VITESSE_ARRET / 10, 0)} cm. Plus il va vite, plus il faut freiner tôt. (Un vrai robot glisse aussi un peu en freinant.)</p>
 <p>Programme ton propre robot prudent dans <a href="livre.html?l=robots/atelier-robot">l'atelier du robot</a>.</p></div>`,
-      entree: (app, livre) => arret(app, livre),
-      actions: { lancer: (app) => app.labo.lancer() },
+      entree: (app, livre) => {
+        arret(app, livre);
+        app.h = question(livre, { id: 'arret', question: `🤔 Le cerveau dit « stop à ${ARRET} cm ». À combien de centimètres du mur le robot s'arrêtera-t-il ?`,
+          rappel: `Il roule à ${VITESSE_ARRET} cm/s et lit son ultrason 10 fois par seconde.`,
+          nombre: { min: 0, max: 40, pas: 1, depart: ARRET, unite: 'cm' }, tolerance: 1.5,
+          pourquoi: [
+            { v: 'pile', t: `Pile à ${ARRET} cm : c'est ce que dit le cerveau`, retour: 'Le cerveau le dit… mais il ne le voit qu\'à sa lecture suivante. Entre deux lectures, le robot roule encore.' },
+            { v: 'roule', t: 'Un peu plus près : entre deux lectures, il roule encore', juste: true },
+            { v: 'loin', t: 'Un peu plus loin : il freine en avance', retour: 'Il ne freine jamais en avance : il ne sait pas encore qu\'il est à moins de 20 cm.' },
+          ],
+          reponse: arretCalcule(), expliquer: () => `Entre deux lectures (un dixième de seconde), il roule encore de ${fixe(VITESSE_ARRET / 10, 0)} cm.`,
+          reveler: (v, { restaure }) => { if (!restaure) app.labo.lancer(); } }, { bloquer: app.labo.el });
+      },
+      actions: { lancer: (app) => { app.h.montrerTout(); app.labo.lancer(); } },
     },
   ],
 };

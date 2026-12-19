@@ -3,7 +3,7 @@
 // les batteries au lithium, les aimants forts, le fil qui chauffe, et un jeu « d'accord / pas d'accord ».
 // Ton calme et factuel : on explique pourquoi, sans faire peur.
 import { el, nombre, melanger } from '../../../commun/outils.js';
-import { appli, schema, grands, graphe, s, mot, fixe, symbolePile } from '../moteurs/dessins.js';
+import { appli, schema, grands, graphe, s, mot, fixe, symbolePile, avantDeVoir } from '../moteurs/dessins.js';
 import { F, V, src } from '../moteurs/faits.js';
 
 const COURT = mot('court-circuit', 'Quand le + et le − d\'une pile sont reliés directement par un fil, sans rien au milieu (ni lampe, ni moteur).');
@@ -40,7 +40,7 @@ function barres(app) {
       s('text', { x: G.X(i + 0.5), y: G.Y(x) - 6, 'text-anchor': 'middle', class: 'etiq-rob', texte: `${nombre(x, 1)} V` }));
   });
   app.corps.append(G.boite);
-  app.barres = { lire: () => G.couche.querySelectorAll('.zone-toucher-rob')[2].dispatchEvent(new Event('click')) };
+  app.barres = { lire: () => G.couche.querySelectorAll('.zone-toucher-rob')[2].dispatchEvent(new Event('click')), boite: G.boite };
 }
 
 // ====================================================================
@@ -104,13 +104,18 @@ function jeu(app, livre) {
       const juste = v === ok; if (juste) etat.bons++;
       for (const b of zone.querySelectorAll('button')) b.disabled = true;
       e.currentTarget.setAttribute('aria-pressed', 'true');
-      msg.innerHTML = `${juste ? '✅' : '❌'} ${pourquoi}`;
-      etat.k++; app.attente = setTimeout(poser, 1600);
+      msg.innerHTML = `${juste ? '✅' : `Tu as dit « ${v ? 'd\'accord' : 'pas d\'accord'} ». Plutôt ${ok ? 'd\'accord' : 'pas d\'accord'} :`} ${pourquoi}`;
+      etat.k++; app.attente = setTimeout(poser, 2400);
+    };
+    app.jeu.montrer = () => { // « Montre-moi » : la réponse montrée, pas comptée
+      for (const b of zone.querySelectorAll('button')) b.disabled = true;
+      msg.innerHTML = `👀 ${ok ? '👍 D\'accord' : '✋ Pas d\'accord'} : ${pourquoi}`;
+      etat.k++; app.attente = setTimeout(poser, 2400);
     };
     zone.replaceChildren(el('p', { class: 'q-rob' }, `${etat.k + 1}/${SITUATIONS.length} — ${t}`), el('div', { class: 'rangee' }, el('button', { class: 'vert', 'data-rep': 'oui', onclick: rep(true) }, '👍 D\'accord'), el('button', { 'data-rep': 'non', onclick: rep(false) }, '✋ Pas d\'accord')), msg);
   }
   app.corps.append(zone);
-  app.jeu = { bien() { if (etat.k >= SITUATIONS.length) return; zone.querySelector(`[data-rep=${SITUATIONS[etat.ordre[etat.k]][1] ? 'oui' : 'non'}]`).click(); }, etat };
+  app.jeu = { montrer() {}, bien() { if (etat.k >= SITUATIONS.length) return; zone.querySelector(`[data-rep=${SITUATIONS[etat.ordre[etat.k]][1] ? 'oui' : 'non'}]`).click(); }, etat };
   poser();
 }
 
@@ -131,10 +136,25 @@ export default {
     {
       titre: 'Une pile, pas la prise',
       texte: `<p>Une pile AA donne ${fixe(F.pileAA.v[0], 1)} à ${fixe(F.pileAA.v[1], 1)} volts ${src('pileAA')}. On peut la toucher sans rien sentir.</p>
-        <p>La prise du mur donne environ <b>${F.secteur230.v[0]} volts</b> dans une grande partie du monde ${src('secteur230')} : à peu près ${nombre(V.secteur / V.pile, 0)} fois plus qu'une pile. Assez pour faire passer du courant à travers le corps, ce qui est dangereux.</p>
+        <p>La prise du mur donne environ <b>${F.secteur230.v[0]} volts</b> dans une grande partie du monde ${src('secteur230')}.</p>
+        <div data-hypothese="prise"></div>
+        <div data-quand="hypothese-prise" class="cache"><p>À peu près ${nombre(V.secteur / V.pile, 0)} fois plus qu'une pile. Assez pour faire passer du courant à travers le corps, ce qui est dangereux.</p></div>
         <p>Alors la règle est simple : <b>on ne bricole jamais avec la prise du mur</b>, ni avec un chargeur ouvert. Seulement des piles.</p>
-        <button class="montre" data-action="lire">Lis-moi la barre de la prise</button>`,
-      entree: (app) => barres(app),
+        <div data-quand="hypothese-prise" class="cache"><button class="montre" data-action="lire">Lis-moi la barre de la prise</button></div>`,
+      entree: (app, livre) => {
+        barres(app);
+        avantDeVoir(livre, {
+          id: 'prise', question: 'La prise du mur pousse combien de fois plus fort qu\'une pile AA ?',
+          rappel: [`Une pile AA : ${fixe(V.pile, 1)} V.`, `La prise du mur : environ ${V.secteur} V.`],
+          nombre: { min: 1, max: 10000, echelle: 'log', depart: 10, unite: 'fois' },
+          pourquoi: [
+            { v: 'diviser', t: `Je divise ${V.secteur} par ${fixe(V.pile, 1)}`, juste: true },
+            { v: 'peu', t: 'Un peu plus, ce sont deux sortes d\'électricité pareilles' },
+          ],
+          reponse: Math.round(V.secteur / V.pile), reveler: () => app.barres.lire(),
+          expliquer: () => `${V.secteur} ÷ ${fixe(V.pile, 1)} ≈ ${nombre(V.secteur / V.pile, 0)}. Sur le graphique, la barre de la pile est si petite qu'on la voit à peine.`,
+        }, { flous: [app.barres.boite] });
+      },
       actions: { lire: (app) => app.barres.lire() },
     },
     {
@@ -174,7 +194,7 @@ export default {
         <button class="montre" data-action="aide">Montre-moi une réponse</button>
         <div data-quand="pret" class="cache"><p>🎉 Bravo ! Tu peux passer aux fiches : <a href="livre.html?l=robots/fabriquer-led">Allumer une LED</a>, <a href="livre.html?l=robots/fabriquer-electroaimant">Fabriquer un électroaimant</a>, <a href="livre.html?l=robots/moteur-simple">Le moteur le plus simple du monde</a>.</p></div>`,
       entree: (app, livre) => jeu(app, livre),
-      actions: { aide: (app) => app.jeu.bien() },
+      actions: { aide: (app) => app.jeu.montrer() },
     },
   ],
 };

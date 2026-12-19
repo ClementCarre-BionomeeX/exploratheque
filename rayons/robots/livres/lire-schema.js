@@ -2,7 +2,7 @@
 // Livre « Lire un schéma » : dessin ou schéma, les symboles (jeu), suivre la boucle avec le doigt,
 // quel schéma allume la lampe, la plaque d'essai, et construire un circuit d'après son schéma.
 import { el, melanger } from '../../../commun/outils.js';
-import { appli, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE } from '../circuits/outils-livres.js';
+import { appli, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE, hypothese, hypotheseAvant } from '../circuits/outils-livres.js';
 import { F, src } from '../circuits/faits.js';
 import { svgSymbole, NOMS } from '../circuits/symboles.js';
 import { creerBac } from '../circuits/bac.js';
@@ -41,23 +41,26 @@ function jeuSymboles(app, livre) {
     const tous = melanger(SYMBOLES_JEU);
     etat.nom = tous[0];
     grand.innerHTML = svgSymbole(etat.nom, { L: 80, hauteur: 80, largeur: 260 });
-    choix.replaceChildren(...melanger(tous.slice(0, 4)).map((n) => el('button', { 'data-nom': n, onclick: (e) => {
-      for (const b of choix.children) b.disabled = true;
-      const ok = n === etat.nom;
-      e.currentTarget.classList.add(ok ? 'bon' : 'faux');
-      choix.querySelector(`[data-nom="${etat.nom}"]`).classList.add('bon');
-      if (ok) { etat.bons++; livre.garder('symboles', etat.bons); }
-      info.innerHTML = ok ? `✅ Oui : c'est ${article(etat.nom)}.` : `Non : c'est ${article(etat.nom)}.`;
-      majScore();
-      if (etat.bons >= 8) { livre.reussir('symboles'); livre.signaler('huit'); }
-    } }, NOMS[n])));
-    info.textContent = 'Quel est ce symbole ?';
+    // une seule réponse par symbole (« Mon hypothèse » compacte), puis la réponse et ce qui la reconnaît
+    const h = hypothese({ livre, id: 'symbole', compact: true, memoire: false, question: 'Quel est ce symbole ?',
+      choix: melanger(tous.slice(0, 4)).map((n) => ({ v: n, t: NOMS[n] })), reponse: etat.nom, motResultat: 'C\'est',
+      expliquer: () => (INDICES[etat.nom] ? `Ce qui le reconnaît : ${INDICES[etat.nom]}.` : ''),
+      apres: (bilan) => { if (bilan.proche) { etat.bons++; livre.garder('symboles', etat.bons); } majScore(); if (etat.bons >= 8) { livre.reussir('symboles'); livre.signaler('huit'); } } });
+    choix.replaceChildren(h.el);
+    info.textContent = 'Regarde bien sa forme (la liste est sur la page de gauche), puis touche ta réponse : une seule fois !';
   }
   const majScore = () => { score.textContent = `Bonnes réponses : ${etat.bons}${etat.bons >= 8 ? ' 🏅' : ' (8 pour la médaille)'}`; };
   app.corps.append(grand, info, choix, el('div', { class: 'rangee' }, el('button', { class: 'principal', onclick: nouveau }, '🎲 Un autre symbole'), score));
-  app.symboles = { nouveau, bon: () => choix.querySelector(`[data-nom="${etat.nom}"]`).click() };
+  app.symboles = { nouveau, bon: () => choix.querySelector(`.hyp-carte[data-v="${etat.nom}"]`).click() };
   nouveau(); majScore();
 }
+/** Ce qui reconnaît chaque symbole (rappelé après la réponse) */
+const INDICES = {
+  pile: 'un trait long (le +) et un trait court et épais (le −)', resistance: 'un rectangle', lampe: 'un rond avec une croix',
+  led: 'un triangle contre une barre, avec deux petites flèches qui sortent', diode: 'un triangle contre une barre, sans flèches',
+  interrupteur: 'un petit pont levé ou baissé', moteur: 'un rond avec un M', amperemetre: 'un rond avec un A', voltmetre: 'un rond avec un V',
+  photoresistance: 'un rectangle avec des flèches qui arrivent (la lumière qui entre)', potentiometre: 'un rectangle traversé d\'une flèche (on le règle)',
+};
 const FEMININ = ['pile', 'resistance', 'lampe', 'led', 'diode', 'photoresistance'];
 const article = (n) => `${FEMININ.includes(n) ? 'une' : 'un'} ${NOMS[n]}`;
 
@@ -69,17 +72,20 @@ function enigmes(app, livre) {
     const case_ = el('div', { 'data-enigme': E.nom });
     const b = creerBac(case_, { colonnes: 5, lignes: 3, circuit: E.circuit, fige: true, multimetre: false, barre: false, secret: true, vue: 'schema', petit: true });
     const allume = () => b.bilan().pieces.some((p) => (p.type === 'lampe' || p.type === 'led') && p.allume > 0.05);
-    const repondre = (oui) => {
-      b.reveler();
-      const ok = oui === allume();
-      case_.classList.add(ok ? 'bon' : 'faux');
-      for (const x of case_.querySelectorAll('button')) x.disabled = true;
-      case_.querySelector('.q-sci').innerHTML = `${ok ? '✅' : '❌'} ${allume() ? 'Elle s\'allume.' : 'Elle reste éteinte.'} ${EXPLICATIONS[E.nom]}`;
-      resultats[E.nom] = ok; livre.garder('enigmes', resultats);
-      if (Object.values(resultats).filter(Boolean).length >= 5) livre.reussir('enigmes');
-      livre.signaler('enigme', { nom: E.nom, ok });
-    };
-    case_.append(el('b', {}, `Schéma ${E.nom}`), phrase('À ton avis ?'), el('div', { class: 'rangee' }, el('button', { class: 'petit', 'data-oui': '1', onclick: () => repondre(true) }, '💡 Elle s\'allume'), el('button', { class: 'petit', 'data-oui': '0', onclick: () => repondre(false) }, '⚫ Elle reste éteinte')));
+    // une hypothèse par schéma (une seule réponse), puis le labo calcule le circuit et l'explique
+    const h = hypothese({ livre, id: `enigme-${E.nom}`, compact: true, memoire: false, question: 'À ton avis ?',
+      choix: [{ v: 'oui', t: 'Elle s\'allume', icone: '💡' }, { v: 'non', t: 'Elle reste éteinte', icone: '⚫' }],
+      reponse: () => (allume() ? 'oui' : 'non'), motResultat: 'Le labo calcule',
+      reveler: () => { b.reveler(); },
+      expliquer: () => EXPLICATIONS[E.nom],
+      apres: (bilan) => {
+        case_.classList.add(bilan.proche ? 'bon' : 'surprise');
+        resultats[E.nom] = bilan.proche; livre.garder('enigmes', resultats);
+        if (Object.values(resultats).filter(Boolean).length >= 5) livre.reussir('enigmes');
+        livre.signaler('enigme', { nom: E.nom, ok: bilan.proche });
+      } });
+    h.el.querySelectorAll('.hyp-carte').forEach((x) => { x.dataset.oui = x.dataset.v === 'oui' ? '1' : '0'; });
+    case_.append(el('b', {}, `Schéma ${E.nom}`), h.el);
     grille.append(case_);
   }
   app.corps.append(grille);
@@ -151,25 +157,35 @@ export default {
 <li>Si on tombe sur un interrupteur ouvert ou un trou : la boucle est coupée.</li>
 <li>Si on peut revenir au − <b>sans passer</b> par aucune pièce : court-circuit !</li>
 <li>Une LED ou une diode à l'envers bloque le chemin.</li></ul>
-<p>Six énigmes t'attendent. Pour chaque schéma, réponds d'abord, puis regarde.</p>
+<p>Six énigmes t'attendent. Pour chaque schéma, suis la boucle avec ton doigt, fais ton hypothèse (une seule réponse), puis le labo montre le courant.</p>
 <p data-quand="enigme" class="cache">Quand tu touches une réponse, le labo calcule vraiment le circuit et montre le courant.</p>`,
       entree(app, livre) { enigmes(app, livre); },
     },
     {
       chapitre: 'Lire', titre: 'Le schéma d\'un robot',
       texte: `<p>Les schémas des vrais robots sont plus grands, mais faits des mêmes symboles. Voici une idée de tout petit robot qui avancerait quand il fait jour : une pile, une photorésistance, un moteur, en série.</p>
-<p>Suis la boucle avec ton doigt : elle est complète. 🤔 <b>Parie :</b> le moteur va-t-il tourner en plein jour ?</p>
-<p>Mesure le courant (🌊 Courant, puis touche le moteur).</p>
+<p>Suis la boucle avec ton doigt : elle est complète.</p>
+<div data-hypothese="robot-jour"></div>
+<p>Ensuite, mesure toi-même le courant (🌊 Courant, puis touche le moteur).</p>
 <button class="montre" data-action="mesurer">Montre-moi</button>
-<p data-quand="mesure" class="cache">Raté pour ce robot : même en plein jour, la photorésistance freine tellement qu'il ne passe que quelques milliampères. C'est bien trop peu pour un moteur, qui reste immobile. Le schéma est juste… mais l'idée ne marche pas !</p>
-<p data-quand="mesure" class="cache">Les vrais robots mettent un <b>petit cerveau électronique</b> entre le capteur et le moteur : le capteur donne l'information (« il fait jour »), et le cerveau commande le moteur avec la pile. C'est la planche 🤖 Le cerveau du robot.</p>
+<p data-quand="hypothese-robot-jour" class="cache">Raté pour ce robot : même en plein jour, la photorésistance freine tellement qu'il ne passe que quelques milliampères. C'est bien trop peu pour un moteur, qui reste immobile. Le schéma est juste… mais l'idée ne marche pas !</p>
+<p data-quand="hypothese-robot-jour" class="cache">Les vrais robots mettent un <b>petit cerveau électronique</b> entre le capteur et le moteur : le capteur donne l'information (« il fait jour »), et le cerveau commande le moteur avec la pile. C'est la planche 🤖 Le cerveau du robot.</p>
 ${modele('Notre photorésistance va de 1 kΩ (plein jour) à 100 kΩ (noir) et notre moteur est une simple résistance de 10 Ω : ce sont des réglages du modèle. Un vrai moteur a aussi besoin d\'un peu de courant juste pour démarrer.')}`,
       entree(app, livre) {
         app.vider(); app.titre('Un robot qui aimerait la lumière');
         app.bac = creerBac(app.corps, { colonnes: 5, lignes: 3, vue: 'schema', fige: true, circuit: chemin(TOUR, { 2: { type: 'photoresistance', lumiere: 1 }, 3: { type: 'moteur' }, 11: { type: 'pile', pile: 'neuf', inverse: true } }), quand: (ev, d) => { if (ev === 'mesure' && d.type === 'A') livre.signaler('mesure'); } });
         app.bac.outil('mesureA');
+        hypotheseAvant(app, livre, { id: 'robot-jour', question: 'En plein jour, le moteur va-t-il tourner ?',
+          rappel: ['La pile pousse avec 9 V.', 'En plein jour, la photorésistance freine encore 1 000 Ω ; le moteur, lui, a besoin d\'un gros courant.'],
+          choix: [{ v: 'tourne', t: 'Oui, il tourne', icone: '🔄' }, { v: 'lent', t: 'Il tourne tout doucement', icone: '🐢' }, { v: 'immobile', t: 'Non, il reste immobile', icone: '⏸️' }],
+          reponse: 'immobile', motResultat: 'L\'ampèremètre et le moteur disent',
+          pourquoi: [
+            { v: 'boucle', t: 'La boucle est complète, donc ça marche', retour: 'La boucle complète est nécessaire… mais pas suffisante : il faut aussi <b>assez</b> de courant.' },
+            { v: 'frein', t: 'La photorésistance freine trop pour un moteur', juste: true },
+          ],
+          reveler: (v, { restaure }) => { if (!restaure) app.bac.mesurerI(app.bac.trouver('moteur')[0].id); } });
       },
-      actions: { mesurer(app) { app.bac.mesurerI(app.bac.trouver('moteur')[0].id); } },
+      actions: { mesurer(app) { app.hyp.montrer(); app.bac.mesurerI(app.bac.trouver('moteur')[0].id); } },
     },
     {
       chapitre: 'Lire', titre: 'La plaque d\'essai',

@@ -56,9 +56,9 @@ export function reussi(e) {
   return t === 'pnpnp' && !e.resine.includes('resine');
 }
 
-export function creerLitho(parent, { quand = () => {} } = {}) {
+export function creerLitho(parent, { quand = () => {}, masque: depart = 'milieu' } = {}) {
   let etat = nouvelle();
-  let masque = 'deux';
+  let masque = depart; // pas le bon masque au départ : c'est à l'enfant de le trouver (hypothèse d'abord)
   const C = 34, X0 = 20, L = X0 * 2 + COLONNES * C;
   const S = s('svg', { class: 'litho-puce', viewBox: `0 0 ${L} 190`, role: 'img', 'aria-label': 'une galette de silicium vue en coupe, avec la résine, le masque et la lumière' });
   const info = el('div', { class: 'q-sci', 'aria-live': 'polite' }, 'Choisis un masque, puis fais les étapes dans l\'ordre.');

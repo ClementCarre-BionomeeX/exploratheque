@@ -2,7 +2,7 @@
 // « Pour aller plus loin » : un petit cerveau pour son robot (micro:bit, Arduino, Raspberry Pi Pico, présentés à égalité),
 // brancher un moteur sans abîmer la carte, l'impression 3D (avec la Ender-3 S1 de la maison) et des idées de projets.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, figure, schema, securite, grands, s, mot, fixe, piece } from '../moteurs/dessins.js';
+import { appli, figure, schema, securite, grands, s, mot, fixe, piece, avantDeVoir } from '../moteurs/dessins.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -52,14 +52,15 @@ function engrenagesImprimer(app, livre) {
   app.vider(); app.titre('Calculer des engrenages à imprimer');
   const etat = { m: 1.5, a: 12, b: 36 };
   const sortie = el('div');
-  const champ = (cle, t, min, max, pas) => { const v = el('b', {}, etat[cle]); const r = el('input', { type: 'range', min, max, step: pas, value: etat[cle], 'aria-label': t, oninput: (e) => { etat[cle] = +e.target.value; v.textContent = etat[cle]; maj(); } }); return el('label', { class: 'curseur-rob' }, t, r, v); };
+  const curseurs = {};
+  const champ = (cle, t, min, max, pas) => { const v = el('b', {}, etat[cle]); const r = el('input', { type: 'range', min, max, step: pas, value: etat[cle], 'aria-label': t, oninput: (e) => { etat[cle] = +e.target.value; v.textContent = etat[cle]; maj(); } }); curseurs[cle] = { r, v }; return el('label', { class: 'curseur-rob' }, t, r, v); };
   function maj() {
     sortie.replaceChildren(grands([['diamètre roue A', `${fixe(C.diametrePrimitif(etat.m, etat.a), 1)} mm`], ['diamètre roue B', `${fixe(C.diametrePrimitif(etat.m, etat.b), 1)} mm`], ['entre les deux axes', `${fixe(C.entraxe(etat.m, etat.a, etat.b), 1)} mm`], ['rapport', `${nombre(etat.a / etat.b, 2)}`]]));
     livre.signaler('calcul', { ...etat });
   }
   app.corps.append(champ('m', 'Module (mm) :', 1, 3, 0.5), champ('a', 'Dents roue A :', 8, 48, 1), champ('b', 'Dents roue B :', 8, 48, 1), sortie,
     el('p', { class: 'etiquette' }, 'Le diamètre donné est le « diamètre primitif » : le cercle où les deux roues se touchent. Les dents dépassent un peu au-delà. Perce les trous des axes à la bonne distance, et laisse un tout petit jeu (quelques dixièmes de millimètre) pour que ça ne frotte pas.'));
-  app.impr = { regler(e) { Object.assign(etat, e); maj(); } };
+  app.impr = { regler(e) { Object.assign(etat, e); for (const [k, c] of Object.entries(curseurs)) { c.r.value = etat[k]; c.v.textContent = etat[k]; } maj(); }, curseurs: () => Object.values(curseurs).map((c) => c.r) };
   maj();
 }
 
@@ -115,8 +116,22 @@ export default {
         <p class="q-rob"><b>diamètre = module × nombre de dents</b><br><b>distance entre les axes = module × (dents A + dents B) ÷ 2</b></p>
         <p>Par exemple, module ${fixe(1.5, 1)} mm, roues de 12 et 36 dents : diamètres ${fixe(C.diametrePrimitif(1.5, 12), 0)} mm et ${fixe(C.diametrePrimitif(1.5, 36), 0)} mm, axes à ${fixe(C.entraxe(1.5, 12, 36), 0)} mm l'un de l'autre. Et le robot ira 3 fois moins vite, 3 fois plus fort (livre <a href="livre.html?l=robots/engrenages">Engrenages</a>).</p>
         <button class="montre" data-action="exemple">Montre-moi l'exemple</button>
+        <p>À toi, avant de toucher les curseurs :</p>
+        <div data-hypothese="entraxe"></div>
         <p class="etiquette">Beaucoup de logiciels de dessin 3D gratuits savent fabriquer une roue dentée si on leur donne le module et le nombre de dents.</p>`,
-      entree: (app, livre) => engrenagesImprimer(app, livre),
+      entree: (app, livre) => {
+        engrenagesImprimer(app, livre);
+        avantDeVoir(livre, {
+          id: 'entraxe', question: 'Module 2 mm, roues de 10 et de 30 dents : à quelle distance percer les deux axes ?',
+          rappel: 'distance entre les axes = module × (dents A + dents B) ÷ 2',
+          nombre: { min: 0, max: 100, pas: 1, depart: 60, unite: 'mm' }, tolerance: 1,
+          pourquoi: [
+            { v: 'formule', t: '2 × (10 + 30) ÷ 2', juste: true },
+            { v: 'diametres', t: 'J\'ajoute les deux diamètres', retour: 'Les deux diamètres ensemble, c\'est deux fois trop : chaque axe est au centre de sa roue, à un demi-diamètre du point de contact.' },
+          ],
+          reponse: C.entraxe(2, 10, 30), reveler: () => app.impr.regler({ m: 2, a: 10, b: 30 }),
+        }, { bloques: app.impr.curseurs() });
+      },
       actions: { exemple: (app) => app.impr.regler({ m: 1.5, a: 12, b: 36 }) },
     },
     {

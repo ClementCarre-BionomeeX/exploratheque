@@ -16,6 +16,8 @@ import { creerOrdinateur2 } from '../logique/ordinateur2.js';
 import { poserPlan2 } from '../logique/peripheriques2.js';
 import { planVide, nomCase } from '../logique/souris.js';
 import { aideLecture } from '../../graphiques/lecture.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant } from '../logique/prediction.js';
 
 const LAB = (id, titre) => `<a href="livre.html?l=labyrinthes/${id}">« ${titre} »</a>`;
 const binaire8 = (x) => (x >>> 0).toString(2).padStart(8, '0');
@@ -158,7 +160,9 @@ function mesure(app) {
     const fmt = (x) => String(x).replace(/\B(?=(\d{3})+$)/g, ' ');
     res.innerHTML = `${proc.usine ? 'Le processeur v2 de l\'usine 🔒' : 'TON processeur v2 🧭'}, simulé porte après porte (${fmt(ordi.sim.net.portes.length)} portes et boîtes à calculer) : environ <b>${fmt(portes)} instructions par seconde</b> (${fmt(portes * 3)} tics).<br>L'ordinateur de référence, écrit directement en JavaScript : environ <b>${fmt(js)}</b> instructions par seconde, ${Math.round(js / Math.max(1, portes))} fois plus vite.<br>Un vrai processeur de téléphone : plusieurs <b>milliards</b> d'instructions par seconde.`;
     app.corps.dataset.mesure = String(portes);
+    return portes;
   }
+  app.mesurer = mesurer;
 }
 
 export default {
@@ -213,9 +217,22 @@ ${modele('Ton premier processeur ne change pas : ses livres et ses programmes ma
       texte: `<p>Notre premier processeur ne savait lire que la case écrite DANS l'instruction. Pour faire « pour chaque case », il faudrait une instruction par case !</p>
 <p>Le <b>registre X</b> règle ça. L'instruction <b>CHARGER 210 +X</b> lit la case <b>210 + X</b> : on change X, et la même instruction lit une autre case. C'est l'${mot('adressage indexé', 'Une adresse calculée : l\'adresse écrite dans l\'instruction, plus un nombre gardé dans un registre (X). Comme « la 3e maison après la boulangerie ».')}.</p>
 <p>Pour le labyrinthe, X sera <b>la case courante</b> (le pion) : X va de 0 (A1) à 24 (E5).</p>
-<button class="montre" data-action="montrer">Montre-moi</button>
+<div data-hypothese="case-x"></div>
+<div data-quand="hypothese-case-x" class="cache"><button class="montre" data-action="montrer">Montre-moi</button></div>
 <p data-quand="x-fini" class="cache">🔁 Une boucle qui fait X + 1 à chaque tour lit les cases l'une après l'autre : c'est comme ça qu'un ordinateur parcourt une liste.</p>`,
-      entree(app) { bandeX(app); },
+      entree(app, livre) {
+        bandeX(app);
+        const debloquer = bloquerAvant(app.corps.querySelector('.boutons-x'), app.corps.querySelector('.phrase-cpu'));
+        placerHypothese(livre, {
+          id: 'case-x', question: 'X vaut 3. Le processeur fait CHARGER 210 +X. Quel nombre arrive dans ACC ? (regarde les cases dans l\'appli)',
+          rappel: ['CHARGER 210 +X lit la case 210 + X.', 'Les cases 210 à 214 contiennent 10, 20, 30, 40, 50.'],
+          nombre: { min: 0, max: 60, pas: 10, depart: 30 }, tolerance: 0,
+          pourquoi: [{ v: 'adresse', t: 'Je calcule l\'adresse (210 + 3), puis je lis cette case', juste: true }, { v: 'troisieme', t: 'X = 3, donc la 3e case', retour: 'On compte à partir de X = 0 : la case 210 + 0 est la première. X = 3, c\'est la 4e case.' }],
+          reponse: 40,
+          comparer: (pari, vrai, { defaut }) => `${defaut} 210 + 3 = 213, et la case 213 contient <b>40</b>.`,
+          reveler: () => { debloquer(); app.bandeX.choisir(3); },
+        });
+      },
       actions: {
         montrer(app, livre) {
           let k = 0;
@@ -257,9 +274,21 @@ ${modele('Un ordinateur ne sait pas vraiment tirer au hasard : dedans, un regist
 <ul><li><b>EMPILER</b> : ACC va sur la pile ;</li><li><b>DÉPILER</b> : le haut de la pile revient dans ACC.</li></ul>
 <p>La pile est rangée <b>tout en haut de la mémoire</b> (case 255, puis 254…) et <b>descend</b>. Le <b>pointeur de pile</b> se souvient du <b>HAUT</b> ; la prochaine assiette ira dans la case <b>LIBRE</b> = HAUT − 1.</p>
 <p>Et un bonus : <b>APPELER a</b> pose l'adresse de retour (CP) sur la pile puis saute en a ; <b>RETOUR</b> la reprend. Un morceau de programme qu'on peut appeler de partout : un <b>sous-programme</b>.</p>
-<button class="montre" data-action="montrer">Montre-moi</button>
+<div data-hypothese="pile-depiler"></div>
+<div data-quand="hypothese-pile-depiler" class="cache"><button class="montre" data-action="montrer">Montre-moi</button></div>
 <p data-quand="pile" class="cache">📚 Dernier posé, premier repris : 3, 2, 1.</p>`,
-      entree(app) { assiettes(app); },
+      entree(app, livre) {
+        assiettes(app);
+        const debloquer = bloquerAvant(...app.corps.children);
+        placerHypothese(livre, {
+          id: 'pile-depiler', question: 'On EMPILE 1, puis 2, puis 3. Puis on DÉPILE une fois. Quel nombre revient dans ACC ?',
+          rappel: ['On pose sur le dessus de la pile, on reprend sur le dessus (comme des assiettes).'],
+          choix: [{ v: 1, t: '1, le premier posé' }, { v: 2, t: '2, celui du milieu' }, { v: 3, t: '3, le dernier posé' }],
+          pourquoi: [{ v: 'dessus', t: 'On reprend toujours l\'assiette du dessus', juste: true }, { v: 'file', t: 'Premier arrivé, premier servi', retour: 'Ça, c\'est une file d\'attente (comme à la boulangerie). Une pile, c\'est l\'inverse : le dernier posé repart en premier.' }],
+          reponse: 3, motResultat: 'Ce qui revient',
+          reveler: () => { debloquer(); app.pile.empiler(); app.pile.empiler(); app.pile.empiler(); app.pile.depiler(); livre.signaler('pile', {}); },
+        });
+      },
       actions: { montrer(app, livre) { app.pile.empiler(); app.pile.empiler(); app.pile.empiler(); app.pile.depiler(); livre.dire('Trois EMPILER (1, 2, 3 dans les cases 255, 254, 253), puis un DÉPILER : c\'est le 3, le dernier posé, qui revient.', ''); livre.signaler('pile', {}); } },
     },
     {
@@ -328,10 +357,21 @@ ${modele('Choix de l\'atelier : de vraies instructions plutôt que des « adress
     {
       chapitre: 'La vitesse', titre: 'Combien de temps ?',
       texte: `<p>Ton processeur v2 est simulé <b>porte après porte</b> (avec des boîtes rapides) : chaque tic, les signaux traversent des centaines de portes. Combien d'instructions par seconde ?</p>
-<button class="montre" data-action="montrer">Montre-moi</button>
-<p>C'est des milliers de fois plus lent qu'un vrai processeur… mais assez pour fabriquer un labyrinthe 5 × 5 en moins d'une seconde !</p>
+<div data-hypothese="vitesse-v2"></div>
+<div data-quand="hypothese-vitesse-v2" class="cache"><button class="montre" data-action="montrer">Mesurer encore</button>
+<p>C'est des milliers de fois plus lent qu'un vrai processeur… mais assez pour fabriquer un labyrinthe 5 × 5 en moins d'une seconde !</p></div>
 ${modele('Un vrai processeur fait la même chose que le tien — chercher, décoder, exécuter — mais avec des milliards de transistors minuscules, un tic d\'horloge des milliards de fois par seconde, et plusieurs instructions à la fois.')}`,
-      entree(app) { mesure(app); },
+      entree(app, livre) {
+        mesure(app);
+        const debloquer = bloquerAvant(...app.corps.children);
+        placerHypothese(livre, {
+          id: 'vitesse-v2', question: 'Ton ordinateur (la tablette ou le PC) simule ton processeur v2 porte après porte. Combien d\'<b>instructions par seconde</b> ?',
+          rappel: ['Un vrai processeur fait des <b>milliards</b> d\'instructions par seconde.', 'Pour UNE instruction de ton processeur, l\'ordinateur calcule des centaines de portes, et plusieurs tics (chercher, décoder, exécuter).'],
+          nombre: { min: 1, max: 1e9, echelle: 'log', depart: 1e6, unite: 'instructions', reperes: [{ v: 100, t: 'cent' }, { v: 1e4, t: 'dix mille' }, { v: 1e6, t: 'un million' }, { v: 1e9, t: 'un milliard' }] }, tolerance: 10,
+          pourquoi: [{ v: 'lent', t: 'Simuler des centaines de portes pour une instruction, ça ralentit beaucoup', juste: true }, { v: 'rapide', t: 'Un ordinateur va vite : des milliards', retour: 'Pour un vrai processeur, oui. Mais ici, chaque instruction coûte des milliers de petits calculs à l\'ordinateur qui simule.' }],
+          reveler: () => { debloquer(); return app.mesurer(); },
+        });
+      },
       actions: { montrer(app) { app.corps.querySelector('[data-mesurer]').click(); } },
     },
     {

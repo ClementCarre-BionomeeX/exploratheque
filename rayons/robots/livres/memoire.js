@@ -4,6 +4,8 @@
 import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, niveauDansLivre, planAvecChrono, modele } from '../logique/outils.js';
 import { symbolePorte } from '../logique/dessins.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant } from '../logique/prediction.js';
 
 export default {
   titre: 'La mémoire : des portes qui se tiennent la main',
@@ -13,14 +15,25 @@ export default {
     {
       chapitre: 'La boucle', titre: 'Une porte qui se parle à elle-même',
       texte: `<p>Jusqu'ici, les fils allaient toujours de gauche à droite. Et si on renvoyait la sortie d'une porte… dans sa propre entrée ?</p>
-<p>Essaie avec une porte <b>NON</b> : sa sortie revient dans son entrée. Si elle dit 1, elle reçoit 1, donc elle dit 0, donc elle reçoit 0, donc elle dit 1… Elle n'arrête jamais de changer d'avis : on dit qu'elle <b>oscille</b>.</p>
+<p>Essaie avec une porte <b>NON</b> : sa sortie revient dans son entrée.</p>
+<div data-hypothese="non-boucle"></div>
+<div data-quand="hypothese-non-boucle" class="cache"><p>Si elle dit 1, elle reçoit 1, donc elle dit 0, donc elle reçoit 0, donc elle dit 1… Elle n'arrête jamais de changer d'avis : on dit qu'elle <b>oscille</b>.</p>
 <p>Dans l'appli, tire le fil de la sortie de NON vers son entrée, et regarde.</p>
-<button class="montre" data-action="boucler">Montre-moi</button>
+<button class="montre" data-action="boucler">Montre-moi</button></div>
 <p data-quand="oscille" class="cache">⚠️ Le plan te prévient : ça clignote sans fin. (Les vraies puces font exprès ce genre de boucle pour fabriquer… des horloges !)</p>`,
       entree(app, livre) {
         app.vider(); app.titre('Une porte NON qui se reboucle');
         planAvecChrono(app, { pieces: [{ id: 'n', type: 'non', x: 160, y: 60 }, { id: 's', type: 'lampe', nom: 'S', x: 360, y: 60, fixe: true }], fils: [{ de: ['n', 'S'], vers: ['s', 'A'] }] },
           { signaux: [{ nom: 'S' }], reserve: [], quand: (ev) => { if (ev === 'relie' && !app.plan.sim.stabiliser(30).stable) livre.signaler('oscille'); } });
+        const debloquer = bloquerAvant(app.plan.boite, app.chrono.boite);
+        placerHypothese(livre, {
+          id: 'non-boucle', question: 'On branche la sortie de la porte NON sur sa propre entrée. Que fait la lampe S ?',
+          rappel: ['La porte NON fait toujours le contraire de ce qu\'elle reçoit.', 'Une porte réagit tout de suite (en un « temps de porte ») quand son entrée change.'],
+          choix: [{ v: 'allumee', t: 'Elle reste allumée', icone: '💡' }, { v: 'eteinte', t: 'Elle reste éteinte', icone: '⚫' }, { v: 'oscille', t: 'Elle change sans arrêt', icone: '〰️' }],
+          pourquoi: [{ v: 'contraire', t: 'Elle reçoit sa propre réponse, et doit dire le contraire… à chaque fois', juste: true }, { v: 'calme', t: 'Elle finit par se calmer sur une valeur', retour: 'Pour se calmer, il faudrait une valeur égale à son contraire : ça n\'existe pas avec 0 et 1. Avec DEUX portes, en revanche… (page suivante).' }],
+          reponse: 'oscille', motResultat: 'Ce qui se passe',
+          reveler: () => { debloquer(); app.plan.relier('n|S|s', 'n|A|e'); },
+        });
       },
       actions: { boucler(app) { app.plan.relier('n|S|s', 'n|A|e'); } },
     },
@@ -30,9 +43,10 @@ export default {
 <div class="symboles-logique">${symbolePorte('nonou', { taille: 130 })}</div>
 <p>Chacune envoie sa sortie dans une entrée de l'autre : elles se tiennent la main. Il reste une entrée libre à chacune :</p>
 <ul><li><b>M</b> (Mettre) : un petit coup sur M, et Q s'allume ;</li><li><b>E</b> (Effacer) : un petit coup sur E, et Q s'éteint.</li></ul>
-<p>Le plus important : quand on <b>relâche</b> M et E (tous les deux à 0), Q <b>garde</b> ce qu'il était. Les deux portes se tiennent mutuellement dans leur état. Ça, c'est un souvenir : un ${MOTS.bit} de mémoire !</p>
+<div data-hypothese="rs-souvenir"></div>
+<div data-quand="hypothese-rs-souvenir" class="cache"><p>Le plus important : quand on <b>relâche</b> M et E (tous les deux à 0), Q <b>garde</b> ce qu'il était. Les deux portes se tiennent mutuellement dans leur état. Ça, c'est un souvenir : un ${MOTS.bit} de mémoire !</p>
 <p>Essaie dans l'appli : M à 1 puis à 0, regarde Q ; puis E à 1 puis à 0.</p>
-<button class="montre" data-action="memoriser">Montre-moi</button>
+<button class="montre" data-action="memoriser">Montre-moi</button></div>
 <p data-quand="souvient" class="cache">✅ M est revenu à 0, et Q est resté allumé : le circuit se souvient qu'on a appuyé sur M.</p>`,
       entree(app, livre) {
         app.vider(); app.titre('Deux NON-OU qui se tiennent la main');
@@ -51,6 +65,15 @@ export default {
         // on part d'une mémoire effacée (à l'allumage, une vraie bascule peut partir sur 0 ou sur 1)
         app.plan.basculer('e', 1); app.plan.basculer('e', 0);
         app.chrono.effacer(); app.chrono.ajouter({ M: 0, E: 0, Q: app.plan.sim.lampe('q') });
+        const debloquer = bloquerAvant(app.plan.boite, app.chrono.boite);
+        placerHypothese(livre, {
+          id: 'rs-souvenir', question: 'Q est éteinte. On met M à 1 (Q s\'allume)… puis on <b>relâche</b> M (M = 0, E = 0). Que fait Q ?',
+          rappel: ['Une porte NON-OU donne 1 seulement si ses deux entrées valent 0.', 'Chaque porte reçoit la sortie de l\'autre : elles se tiennent la main.', 'Une porte toute seule n\'a aucune mémoire (livre de l\'horloge).'],
+          choix: [{ v: 'garde', t: 'Q reste allumée', icone: '💡' }, { v: 'eteint', t: 'Q s\'éteint', icone: '⚫' }, { v: 'oscille', t: 'Q change sans arrêt', icone: '〰️' }],
+          pourquoi: [{ v: 'tient', t: 'Chaque porte garde l\'autre dans son état', juste: true }, { v: 'oublie', t: 'Les portes oublient tout dès que l\'entrée s\'éteint', retour: 'Une porte seule, oui. Mais ici, la porte du bas reçoit encore le 1… de la porte du haut : la boucle le garde.' }],
+          reponse: 'garde', motResultat: 'Ce qui se passe',
+          reveler: () => { debloquer(); app.plan.basculer('m', 1); app.plan.basculer('m', 0); },
+        });
       },
       actions: { memoriser(app) { app.plan.basculer('m', 1); app.plan.basculer('m', 0); } },
     },

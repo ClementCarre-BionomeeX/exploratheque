@@ -2,7 +2,7 @@
 // Fiche à fabriquer « Le moteur le plus simple du monde » : le moteur homopolaire (pile AA, aimant au néodyme, fil de cuivre).
 // Avec un adulte ; le fil et la pile chauffent si on laisse branché (source). Le dessin animé est un schéma.
 import { el } from '../../../commun/outils.js';
-import { appli, figure, schema, securite, essai, s, mot, etapes, boutonImprimer } from '../moteurs/dessins.js';
+import { appli, figure, schema, securite, essai, s, mot, etapes, boutonImprimer, avantDeVoir } from '../moteurs/dessins.js';
 import { F, src } from '../moteurs/faits.js';
 
 const HOMOPOLAIRE = mot('homopolaire', 'Un nom savant qui veut dire « un seul pôle » : le fil touche toujours le même côté de l\'aimant. Il n\'y a pas de collecteur.');
@@ -30,11 +30,12 @@ function dessinMoteur(app, livre) {
     app.anim = requestAnimationFrame(tic);
   };
   const majInfo = () => { infoSens.textContent = !etat.branche ? 'Le fil ne touche plus l\'aimant : plus de courant, il s\'arrête.' : `Le fil tourne ${etat.sens * (etat.aimantRetourne ? -1 : 1) > 0 ? 'dans un sens' : 'dans l\'autre sens'}.`; };
+  const boutonRetourner = el('button', { onclick: () => { etat.aimantRetourne = !etat.aimantRetourne; majInfo(); livre.signaler('retourne'); } }, '🧲 Retourner l\'aimant');
   app.corps.append(S, el('div', { class: 'rangee' },
-    el('button', { onclick: () => { etat.aimantRetourne = !etat.aimantRetourne; majInfo(); livre.signaler('retourne'); } }, '🧲 Retourner l\'aimant'),
+    boutonRetourner,
     el('button', { onclick: () => { etat.branche = !etat.branche; majInfo(); } }, '✋ Soulever / reposer le fil')), infoSens,
   figure('homopolaire', 'Un vrai moteur homopolaire : une pile, un aimant, une vis et un bout de fil. (Ici la vis tourne, accrochée à l\'aimant.)'));
-  app.homo = { retourner() { etat.aimantRetourne = !etat.aimantRetourne; majInfo(); livre.signaler('retourne'); } };
+  app.homo = { bouton: boutonRetourner, retourner() { etat.aimantRetourne = !etat.aimantRetourne; majInfo(); livre.signaler('retourne'); } };
   majInfo(); tic();
 }
 
@@ -60,9 +61,22 @@ export default {
       texte: `<p>Le tout premier moteur électrique a été montré par Michael Faraday en ${F.homopolaire.v}, à Londres ${src('homopolaire')}. Il s'appelle le moteur ${HOMOPOLAIRE}.</p>
         <p>Il est très facile à fabriquer ${src('homopolaireFacile')} : une pile, un ${NEODYME} et un bout de fil de cuivre. Pas de bobine, pas de collecteur !</p>
         <p>Le courant part du + de la pile, descend dans le fil, entre dans l'aimant et remonte dans la pile par le −. L'aimant pousse le fil <b>de côté</b>… et comme le fil est posé sur la pile, il tourne autour, sans fin.</p>
-        <button class="montre" data-action="retourner">Retourne l'aimant</button>
+        <div data-hypothese="aimant"></div>
+        <div data-quand="hypothese-aimant" class="cache"><button class="montre" data-action="retourner">Retourne encore l'aimant</button></div>
         <div data-quand="retourne" class="cache"><p>Il tourne dans l'autre sens : le nord et le sud de l'aimant ont changé de place, donc la poussée aussi.</p></div>`,
-      entree: (app, livre) => dessinMoteur(app, livre),
+      entree: (app, livre) => {
+        dessinMoteur(app, livre);
+        avantDeVoir(livre, {
+          id: 'aimant', question: 'Si on retourne l\'aimant (le nord à la place du sud), le fil…',
+          rappel: 'Le fil tourne parce que l\'aimant le pousse de côté. Un aimant a un nord et un sud.',
+          choix: [{ v: 'autre', t: 'tourne dans l\'autre sens', icone: '↺' }, { v: 'meme', t: 'tourne pareil', icone: '↻' }, { v: 'stop', t: 's\'arrête', icone: '⏹' }],
+          pourquoi: [
+            { v: 'poussee', t: 'Le nord et le sud changent de place : la poussée change de côté', juste: true },
+            { v: 'courant', t: 'Le courant n\'a pas changé, donc rien ne change', retour: 'Le courant est le même, mais l\'aimant est à l\'envers : la poussée vient de l\'autre côté.' },
+          ],
+          reponse: 'autre', reveler: () => app.homo.retourner(),
+        }, { bloques: [app.homo.bouton] });
+      },
       actions: { retourner: (app) => app.homo.retourner() },
     },
     {

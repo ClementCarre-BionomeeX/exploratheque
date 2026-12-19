@@ -6,7 +6,7 @@
 // Jamais la caméra, jamais le micro.
 import { el, nombre } from '../../../commun/outils.js';
 import { aideLecture, phraseLecture } from '../../graphiques/lecture.js';
-import { appli, pari, mot, fixe, s } from '../cerveau/dessin.js';
+import { appli, pari, mot, fixe, s, question } from '../cerveau/dessin.js';
 import { F, src } from '../cerveau/faits.js';
 
 const G = F.accelero.v; // 9,81 m/s² (Wikipédia « Accelerometer »)
@@ -136,6 +136,7 @@ function sensDuBas(app, livre) {
       el('div', { class: 'capteur-rob' }, '📏 longueur des trois ensemble', el('b', {}, `${fixe(n, 2)} m/s²`)));
   }
   app.corps.append(panneauSource(app), T.scene, nombres);
+  app.nombresEl = nombres;
   const stop = app.capt.ecouter(maj); const avant = app.nettoyer; app.nettoyer = () => { stop(); if (avant) avant(); };
   maj(app.capt);
   app.aPlat = () => { if (!app.capt.vrai) { app.capt.beta = 0; app.capt.gamma = 0; app.capt.prevenir(); } livre.signaler('plat', {}); };
@@ -244,7 +245,7 @@ function chute(app, livre) {
       onclick: () => { for (const r of S.querySelectorAll('.tab-zone')) r.classList.remove('lu'); z.classList.add('lu'); phrase.textContent = `De ${fixe(t0, 2)} s à ${fixe(t1, 2)} s : ${texte}`; if (texte.includes('chute libre')) livre.signaler('vol', {}); } });
     S.append(z);
   }
-  app.corps.append(el('div', { class: 'boite-graphe-rob' }, S, phrase, aideLecture([
+  app.corps.append(app.grapheEl = el('div', { class: 'boite-graphe-rob' }, S, phrase, aideLecture([
     'En bas, de gauche à droite : le <b>temps</b>, en secondes. Le lancer dure un peu plus de 2 secondes.',
     'Sur le côté, de bas en haut : ce que <b>mesure</b> l\'accéléromètre, en m/s². Plus la ligne est haute, plus il sent une grosse poussée.',
     'La ligne pointillée : ce qu\'il mesure au repos (la pesanteur).',
@@ -316,7 +317,7 @@ function debout(app, livre) {
     app.raf = requestAnimationFrame(image);
   }
   const boutons = BALANCE.gains.map((g, i) => el('button', { class: `petit${g === k ? ' actif' : ''}`, 'data-k': g, onclick: (e) => { k = g; for (const b of boutons) b.classList.toggle('actif', b === e.target); lancer(); } }, ['éteinte', 'faible', 'forte'][i]));
-  app.corps.append(el('div', { class: 'rangee' }, el('span', { class: 'etiquette' }, 'Correction :'), ...boutons, el('button', { class: 'vert', onclick: lancer }, '▶ Pousser un peu')), S, info);
+  app.corps.append(app.deboutEl = el('div', {}, el('div', { class: 'rangee' }, el('span', { class: 'etiquette' }, 'Correction :'), ...boutons, el('button', { class: 'vert', onclick: lancer }, '▶ Pousser un peu')), S, info));
   dessiner(5);
   app.lancerBalance = (g) => { boutons.find((b) => Number(b.dataset.k) === g).click(); };
 }
@@ -331,12 +332,22 @@ export default {
       texte: `<p>Quand tu tournes ta tablette, l'image tourne avec elle. Comment le sait-elle ? Une ${PUCE} cachée dedans, l'${ACCELERO}, sent la pesanteur.</p>
 <p>On en met dans les téléphones, les appareils photo et les manettes de jeu pour savoir comment on les tient et quand on les bouge ${src('acceleroTel')}.</p>
 <p>Il donne <b>trois nombres</b> : un pour chaque direction (gauche-droite, bas-haut de l'écran, et à travers l'écran).</p>
-<p>🤔 <b>Pari :</b> tablette posée à plat sur la table, lequel des trois nombres est grand ?</p>
+<div data-hypothese="plat"></div>
 <button class="montre" data-action="plat">Montre-moi</button>
 <div data-quand="plat" class="cache"><p>Le nombre <b>z</b> (à travers l'écran) vaut environ ${fixe(G, 2)}, les deux autres presque 0. Au repos, un accéléromètre mesure la pesanteur : environ ${fixe(G, 2)} m/s² ${src('accelero')}. Penche la tablette : ce ${fixe(G, 2)} se partage entre les trois nombres, mais leur « longueur ensemble » reste la même.</p></div>
 <div class="encadre-rob">Ce livre n'utilise <b>jamais</b> la caméra ni le micro : seulement les capteurs de mouvement.</div>`,
-      entree: (app, livre) => sensDuBas(app, livre),
-      actions: { plat: (app) => app.aPlat() },
+      entree: (app, livre) => {
+        sensDuBas(app, livre);
+        app.h = question(livre, { id: 'plat', question: '🤔 Tablette posée à plat sur la table : lequel des trois nombres est grand ?',
+          rappel: 'Au repos, l\'accéléromètre sent la pesanteur, qui tire vers le bas.',
+          choix: [{ v: 'x', t: 'x (gauche-droite)', icone: '➡️' }, { v: 'y', t: 'y (bas-haut de l\'écran)', icone: '⬆️' }, { v: 'z', t: 'z (à travers l\'écran)', icone: '⏫' }],
+          pourquoi: [
+            { v: 'bas', t: 'À plat, le bas est sous l\'écran : à travers lui', juste: true },
+            { v: 'ecran', t: 'Le bas, c\'est le bas de l\'écran', retour: 'Quand on tient la tablette debout, oui ! Mais posée à plat, le bas (la table) est sous l\'écran.' },
+          ],
+          reponse: 'z', reveler: () => app.aPlat() }, { bloquer: app.nombresEl });
+      },
+      actions: { plat: (app) => { app.h.montrerTout(); app.aPlat(); } },
     },
     {
       chapitre: 'Le bas', titre: 'Un niveau à bulle',
@@ -358,13 +369,26 @@ export default {
     },
     {
       chapitre: 'Tomber', titre: 'Quand ça vole, il mesure 0',
-      texte: `<p>Voici une idée étonnante. Mets un accéléromètre dans une balle et lance-la en l'air. Pendant qu'elle vole, en montant comme en descendant, il mesure… <b>zéro</b> ${src('chuteLibre')}. Les scientifiques appellent ça la <b>chute libre</b>.</p>
-<p>Le graphique à droite montre un lancer calculé (pas mesuré) : la main pousse ${fixe(LANCER.pousse, 1)} s, la balle part à ${fixe(VOL.v, 0)} m/s et vole ${fixe(VOL.duree, 2)} s.</p>
+      texte: `<p>Voici une expérience à faire dans sa tête. Mets un accéléromètre dans une balle et lance-la en l'air.</p>
+<div data-hypothese="vol"></div>
 <button class="montre" data-action="vol">Montre-moi</button>
-<p>Les robots s'en servent : un robot qui lit « zéro » sait qu'il est en train de tomber, et peut se préparer (rentrer ses bras, couper ses moteurs).</p>
+<div data-quand="hypothese-vol" class="cache"><p>Pendant qu'elle vole, en montant comme en descendant, il mesure… <b>zéro</b> ${src('chuteLibre')}. Les scientifiques appellent ça la <b>chute libre</b>.</p>
+<p>Le graphique à droite montre un lancer calculé (pas mesuré) : la main pousse ${fixe(LANCER.pousse, 1)} s, la balle part à ${fixe(VOL.v, 0)} m/s et vole ${fixe(VOL.duree, 2)} s.</p>
+<p>Les robots s'en servent : un robot qui lit « zéro » sait qu'il est en train de tomber, et peut se préparer (rentrer ses bras, couper ses moteurs).</p></div>
 <div class="encadre-rob securite">⚠️ On ne lance pas sa tablette pour essayer ! Ce graphique est une simulation.</div>`,
-      entree: (app, livre) => chute(app, livre),
-      actions: { vol: (app) => app.morceaux() },
+      entree: (app, livre) => {
+        chute(app, livre);
+        app.h = question(livre, { id: 'vol', question: '🤔 Pendant que la balle vole (en montant, puis en descendant), que mesure l\'accéléromètre ?',
+          rappel: `Posé dans la main, il mesure la pesanteur : ${fixe(G, 2)} m/s². Quand la main pousse, il mesure plus.`,
+          choix: [{ v: 'zero', t: 'zéro', icone: '0️⃣' }, { v: 'g', t: `${fixe(G, 2)}, comme au repos`, icone: '🟰' }, { v: 'plus', t: `plus que ${fixe(G, 2)}`, icone: '⬆️' }],
+          pourquoi: [
+            { v: 'tombe', t: 'En vol, la balle et le capteur tombent ensemble : rien ne les pousse l\'un contre l\'autre', juste: true },
+            { v: 'pesanteur', t: 'La pesanteur est toujours là', retour: 'Elle est toujours là… mais le capteur ne la sent que quand quelque chose le retient (la main, la table). En vol, plus rien ne le retient.' },
+            { v: 'vite', t: 'La balle va vite, il doit mesurer beaucoup', retour: 'Il ne mesure pas la vitesse, mais les poussées. En vol, plus rien ne pousse la balle : il mesure 0.' },
+          ],
+          reponse: 'zero', reveler: () => app.morceaux() }, { bloquer: app.grapheEl });
+      },
+      actions: { vol: (app) => { app.h.montrerTout(); app.morceaux(); } },
     },
     {
       chapitre: 'Tourner', titre: 'La boussole et le gyroscope',
@@ -381,12 +405,22 @@ export default {
       chapitre: 'Robots', titre: 'Un robot qui tient debout',
       texte: `<p>Ces trois capteurs donnent au robot un sens que tu as aussi : sentir la position et les mouvements de son propre corps. Les scientifiques l'appellent la <b>proprioception</b> ${src('proprio')}.</p>
 <p>Un robot sur <b>deux roues</b> l'une à côté de l'autre tomberait tout de suite, comme un balai posé debout sur ton doigt. Mais son accéléromètre et son gyroscope sentent qu'il penche. Son cerveau fait alors rouler les roues <b>sous</b> lui, du côté où il penche, pour le redresser… des centaines de fois par seconde.</p>
-<p>🤔 <b>Pari :</b> avec une correction « faible », tient-il debout ?</p>
+<div data-hypothese="faible"></div>
 <button class="montre" data-action="faible">Montre-moi</button>
 <div data-quand="couche" class="cache"><p>La pesanteur fait pencher le robot de plus en plus vite. Si la correction est plus faible que cette chute, il se couche. Il faut corriger <b>plus fort</b> que la pesanteur ne le fait tomber.</p></div>
 <div class="encadre-rob modele">Le robot dessiné est un <a href="livre.html?l=science/modeles">modèle</a> très simplifié (un bâton de ${nombre(BALANCE.L * 100, 0)} cm sur une roue). Les vrais robots-balanciers font des calculs bien plus fins.</div>`,
-      entree: (app, livre) => debout(app, livre),
-      actions: { faible: (app) => app.lancerBalance(BALANCE.gains[1]) },
+      entree: (app, livre) => {
+        debout(app, livre);
+        const tient = Math.abs(balancier(BALANCE.gains[1]).pop()) <= 80;
+        app.h = question(livre, { id: 'faible', question: '🤔 Avec une correction « faible », le robot tient-il debout ?',
+          choix: [{ v: 'oui', t: 'Oui, il tient', icone: '🧍' }, { v: 'non', t: 'Non, il se couche', icone: '🛋️' }],
+          pourquoi: [
+            { v: 'unpeu', t: 'Un peu de correction suffit, puisqu\'il penche à peine', retour: 'Il penche à peine au début… mais la pesanteur le fait pencher de plus en plus vite.' },
+            { v: 'fort', t: 'Il faut corriger plus fort que la pesanteur ne le fait tomber', juste: true },
+          ],
+          reponse: tient ? 'oui' : 'non', reveler: (v, { restaure }) => { if (!restaure) app.lancerBalance(BALANCE.gains[1]); } }, { bloquer: app.deboutEl });
+      },
+      actions: { faible: (app) => { app.h.montrerTout(); app.lancerBalance(BALANCE.gains[1]); } },
     },
   ],
 };

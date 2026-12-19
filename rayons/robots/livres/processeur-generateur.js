@@ -10,6 +10,8 @@ import { DEFIS_GEN, mesurer } from '../logique/defis-generateur.js';
 import { compiler2 } from '../logique/compilateur.js';
 import { LIENS, modele } from '../logique/outils.js';
 import { aideLecture } from '../../graphiques/lecture.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant } from '../logique/prediction.js';
 import { SOURCES } from '../../labyrinthes/blocs/programmes/sources.js';
 import { programme } from '../../labyrinthes/blocs/ecrire.js';
 import { CLE_IMPORT } from '../../labyrinthes/blocs/code-machine.js';
@@ -120,13 +122,30 @@ ${modele('Les vrais compilateurs (pour Python, C, Scratch…) font la même chos
       chapitre: 'Compter', titre: 'Le compteur d\'instructions',
       texte: `<p>Toutes ces méthodes fabriquent des labyrinthes parfaits. Mais laquelle travaille le moins ? Le processeur peut <b>compter</b> les instructions qu'il joue !</p>
 <p>Le graphique compare les programmes de ${LAB('atelier-blocs', 'l\'atelier à blocs')}, compilés pour ton processeur, sur 30 graines du dé.</p>
-<ul><li><b>L'arbre binaire</b> passe UNE fois dans chaque case, et fait très peu dans chacune : le moins de travail.</li>
+<div data-hypothese="methode-plus-chere"></div>
+<div data-quand="hypothese-methode-plus-chere" class="cache"><ul><li><b>L'arbre binaire</b> passe UNE fois dans chaque case, et fait très peu dans chacune : le moins de travail.</li>
 <li><b>Le serpentin</b> passe aussi une fois par case, mais tient sa liste à jour : un peu plus.</li>
 <li><b>Le fil d'Ariane</b> passe deux fois par case (en avançant, puis en reculant) et cherche des voisins à chaque pas : plus cher par pas.</li>
-<li><b>La promenade au hasard</b> repasse souvent par des cases déjà vues : le hasard décide quand elle a fini, d'où un trait fin très long (parfois rapide, parfois très lent).</li></ul>
+<li><b>La promenade au hasard</b> repasse souvent par des cases déjà vues : le hasard décide quand elle a fini, d'où un trait fin très long (parfois rapide, parfois très lent).</li></ul></div>
 ${modele('C\'est ce que les informaticiens appellent la COMPLEXITÉ : comment le travail grandit quand le labyrinthe grandit. Doubler le côté (10 × 10, quatre fois plus de cases) fait environ quatre fois plus de travail pour l\'arbre binaire… et bien plus pour la promenade au hasard, qui se perd de plus en plus.')}`,
-      entree(app) { app.choisir('libre'); app.mesures = compteur(app.zoneCompteur()); },
-      sortie(app) { app.zoneCompteur(false); },
+      entree(app, livre) {
+        app.choisir('libre');
+        const zone = app.zoneCompteur();
+        app.mesures = compteur(zone);
+        const debloquer = bloquerAvant(zone);
+        app.debloquer = debloquer;
+        const plus = app.mesures.reduce((a, b) => (b.moyenne > a.moyenne ? b : a));
+        placerHypothese(livre, {
+          id: 'methode-plus-chere', question: 'Pour fabriquer un labyrinthe 5 × 5, quelle méthode fera jouer <b>le plus</b> d\'instructions au processeur (en moyenne) ?',
+          rappel: ['L\'arbre binaire et le serpentin passent une fois dans chaque case.', 'Le fil d\'Ariane avance, puis recule : deux passages par case, et il cherche des voisins libres.', 'La promenade au hasard va n\'importe où, même dans les cases déjà visitées, jusqu\'à les avoir toutes vues.'],
+          choix: METHODES.map(([id, nom]) => ({ v: id, t: nom })),
+          pourquoi: [{ v: 'hasard', t: 'Repasser au hasard par des cases déjà vues, ça coûte cher', juste: true }, { v: 'pile', t: 'Une pile et des retours en arrière, c\'est plus compliqué', retour: 'Plus compliqué à écrire, oui ; mais le fil d\'Ariane ne passe que deux fois par case. Ce qui coûte, c\'est de repasser souvent au même endroit.' }],
+          reponse: plus.id, motResultat: 'Le compteur dit',
+          expliquer: () => `${plus.nom} : ${plus.moyenne.toLocaleString('fr-FR')} instructions en moyenne (de ${plus.min.toLocaleString('fr-FR')} à ${plus.max.toLocaleString('fr-FR')}).`,
+          reveler: () => { debloquer(); },
+        });
+      },
+      sortie(app) { if (app.debloquer) { app.debloquer(); app.debloquer = null; } app.zoneCompteur(false); },
     },
     {
       chapitre: 'Mode libre', titre: 'Ta méthode à toi',

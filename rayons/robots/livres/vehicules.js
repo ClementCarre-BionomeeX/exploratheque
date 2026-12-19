@@ -3,7 +3,7 @@
 // Deux yeux de lumière, deux moteurs, deux fils : même côté ou croisés, qui poussent ou qui freinent.
 // Le robot semble avoir peur, foncer, aimer, explorer… alors qu'il n'y a que deux fils.
 import { el, hasardGraine, melanger } from '../../../commun/outils.js';
-import { appli, photo, pari, mot, fixe, s } from '../cerveau/dessin.js';
+import { appli, photo, pari, mot, fixe, s, enAttente, question, questionnaire } from '../cerveau/dessin.js';
 import { creerLabo } from '../cerveau/labo.js';
 import { F, src } from '../cerveau/faits.js';
 import * as R from '../cerveau/robot.js';
@@ -52,35 +52,20 @@ function unOeil(app, livre) {
 const TYPES = Object.keys(R.VEHICULES);
 function mysteres(app, livre) {
   app.vider(); app.titre('Les quatre véhicules mystères');
-  const ordre = melanger(TYPES);
-  let k = 0, bons = 0;
-  const zone = el('div', { class: 'corps-rob' });
-  function poser() {
-    if (k >= ordre.length) {
-      zone.replaceChildren(el('div', { class: `carte-appli ${bons === 4 ? 'bon' : ''}` }, `${bons} sur 4 reconnus. `, bons === 4 ? 'Tu lis les fils d\'un robot rien qu\'en le regardant bouger !' : 'Regarde bien : s\'approche-t-il ? Tourne-t-il vers la lampe ou la fuit-il ?'),
-        el('button', { onclick: () => { k = 0; bons = 0; poser(); } }, '↻ Rejouer'));
-      if (bons === 4) livre.reussir('mysteres');
+  // on observe d'abord (lancer, déplacer la lampe, relancer), puis UNE hypothèse par véhicule, verrouillée au toucher
+  const question1 = (type) => {
+    const v = R.VEHICULES[type];
+    return { id: type, q: 'Lance-le, regarde (tu peux déplacer la lampe et relancer), puis fais ton hypothèse : lequel est-ce ?', bon: type,
+      pourquoi: `Fils ${v.fils === 'croise' ? 'croisés' : 'du même côté'}, qui ${v.effet === 'excite' ? 'poussent' : 'freinent'} : ${v.fils === 'croise' ? 'il tourne vers la lampe' : 'il se détourne de la lampe'}${v.effet === 'excite' ? ', et va plus vite quand elle est près.' : ', et ralentit quand elle est près.'}`,
+      avant: () => { if (app.labo) app.labo.pause(); const L = creerLabo(app, { monde: MONDE, depart: DEPART, voir: { oeils: true }, tableau: [], toucher: 'lampe', duree: 25, cerveau: R.cerveauVehicule(type, { reflexe: true }) }); L.lancer(); app.labo = L; return L.el; } };
+  };
+  app.quiz = questionnaire(app, livre, { id: 'mysteres', ordre: () => melanger(TYPES).map(question1), choix: TYPES.map((t) => ({ v: t, t: R.VEHICULES[t].nom })), motResultat: 'C\'était',
+    fin: (bons, n) => {
+      if (bons === n) livre.reussir('mysteres');
       livre.signaler('mysteres-fini', { bons });
-      return;
-    }
-    const type = ordre[k];
-    const L = creerLabo(app, { monde: MONDE, depart: DEPART, voir: { oeils: true }, tableau: [], toucher: 'lampe', duree: 25, cerveau: R.cerveauVehicule(type, { reflexe: true }) });
-    const reponse = el('div');
-    const boutons = TYPES.map((t) => el('button', { class: 'choix-vehicule', 'data-type': t, onclick: () => {
-      for (const b of boutons) b.disabled = true;
-      if (t === type) bons++;
-      const v = R.VEHICULES[type];
-      reponse.replaceChildren(el('div', { class: `carte-appli ${t === type ? 'bon' : ''}` }, t === type ? '✔️ ' : `💡 C'était le ${v.nom}. `,
-        `Fils ${v.fils === 'croise' ? 'croisés' : 'du même côté'}, qui ${v.effet === 'excite' ? 'poussent' : 'freinent'}.`),
-      el('button', { class: 'principal suivant-rob', onclick: () => { k++; poser(); } }, 'Suivant ▶'));
-    } }, R.VEHICULES[t].nom));
-    zone.replaceChildren(el('div', { class: 'q-rob' }, el('b', {}, `Mystère ${k + 1} sur 4. `), 'Lance-le, regarde, puis devine. Tu peux déplacer la lampe et relancer.'), L.el, el('div', { class: 'rangee' }, ...boutons), reponse);
-    L.lancer();
-    app.labo = L;
-    app.reponse = () => { const b = zone.querySelector(`[data-type="${type}"]`); if (b) b.click(); };
-  }
-  app.corps.append(zone);
-  poser();
+      return el('div', { class: `carte-appli${bons === n ? ' bon' : ''}` }, `${bons} sur ${n} reconnus. `, bons === n ? 'Tu lis les fils d\'un robot rien qu\'en le regardant bouger !' : 'Les indices à regarder : s\'approche-t-il de la lampe ou la fuit-il ? Accélère-t-il ou ralentit-il près d\'elle ?');
+    } });
+  app.reponse = () => app.quiz.repondre();
 }
 
 export default {
@@ -92,11 +77,20 @@ export default {
       chapitre: 'Un œil', titre: 'Le plus petit cerveau du monde',
       texte: `<p>En 1984, le savant italien Valentino Braitenberg a écrit un drôle de livre : <i>Véhicules</i> ${src('braitenberg')}. Il imagine de tout petits robots, avec un cerveau… fait de quelques fils.</p>
 <p>Le véhicule 1 a un seul œil de lumière, relié à ses moteurs. Plus l'œil voit de lumière, plus les moteurs tournent vite.</p>
-<p>🤔 <b>Avant de lancer :</b> que va-t-il faire en approchant de la lampe ?</p>
+<div data-hypothese="un-oeil"></div>
 <button class="montre" data-action="lancer">Montre-moi</button>
 <div data-quand="fini-un" class="cache"><p>Il démarre doucement dans le noir, puis <b>accélère</b> en approchant, de plus en plus vite… et se cogne au pied de la lampe. On dirait qu'il est pressé d'arriver. Mais il n'a aucune envie : juste un fil.</p></div>`,
-      entree: (app, livre) => unOeil(app, livre),
-      actions: { lancer: (app) => app.labo.lancer() },
+      entree: (app, livre) => {
+        unOeil(app, livre);
+        app.h = question(livre, { id: 'un-oeil', question: '🤔 <b>Avant de lancer :</b> que va-t-il faire en approchant de la lampe ?',
+          choix: [{ v: 'ralentit', t: 'Il ralentit et s\'arrête devant', icone: '🐢' }, { v: 'accelere', t: 'Il accélère… et se cogne', icone: '💥' }, { v: 'tourne', t: 'Il tourne autour', icone: '🔄' }],
+          pourquoi: [
+            { v: 'regle', t: 'Plus il est près, plus il voit de lumière, donc plus il va vite', juste: true },
+            { v: 'prudent', t: 'Un robot freine avant un obstacle', retour: 'Un robot prudent, oui… mais celui-ci n\'a qu\'un fil : plus de lumière = plus vite. Rien ne lui dit de freiner.' },
+          ],
+          reponse: 'accelere', reveler: (v, { restaure }) => { if (!restaure) app.labo.lancer(); } }, { bloquer: app.labo.el });
+      },
+      actions: { lancer: (app) => { app.h.montrerTout(); app.labo.lancer(); } },
     },
     {
       chapitre: 'Deux yeux', titre: 'Deux fils du même côté',
@@ -104,21 +98,36 @@ export default {
 <p>La lampe est un peu à gauche : l'œil gauche voit plus de lumière, donc la roue gauche tourne plus vite…</p>`,
       entree: (app, livre) => {
         vehicule(app, livre, 'peur');
-        app.corps.prepend(pari('La roue gauche tourne plus vite que la droite. Le robot tourne…', [{ v: 'vers', t: 'vers la lampe' }, { v: 'loin', t: 'loin de la lampe' }], (v) => {
-          livre.dire(v === 'loin' ? '✔️ Oui ! Roue gauche plus rapide = il tourne vers la droite, loin de la lampe.' : '💡 Quand la roue gauche va plus vite, le robot tourne vers la DROITE : il s\'éloigne de la lampe.', v === 'loin' ? 'bon' : 'attention');
-          app.labo.lancer();
-        }));
+        const ouvrir = enAttente(app.labo.el);
+        const boite = pari('La roue gauche tourne plus vite que la droite. Le robot tourne…', [{ v: 'vers', t: 'vers la lampe', icone: '💡' }, { v: 'loin', t: 'loin de la lampe', icone: '🏃' }], () => { ouvrir(); app.labo.lancer(); },
+          { livre, id: 'peur', reponse: 'loin', rappel: 'Pour tourner, un robot à deux roues fait aller une roue plus vite que l\'autre : il tourne du côté de la roue lente.',
+            pourquoi: [
+              { v: 'lente', t: 'Il tourne du côté de la roue lente, la droite', juste: true },
+              { v: 'rapide', t: 'Il tourne du côté de la roue rapide', retour: 'Essaie en marchant : si ta jambe gauche fait de plus grands pas, tu tournes vers la droite. La roue rapide pousse le robot vers l\'autre côté.' },
+            ],
+            expliquer: () => 'Roue gauche plus rapide : il tourne vers la droite, loin de la lampe.' });
+        app.corps.prepend(boite);
+        app.pari = boite.hypothese;
       },
       quand: { 'fini-peur': (d, livre) => livre.dire('Il fuit la lumière, et plus elle est proche, plus il fuit vite. Braitenberg l\'appelait le véhicule qui a <b>peur</b>.') },
     },
     {
       chapitre: 'Deux yeux', titre: 'Deux fils croisés',
       texte: `<p>On <b>croise</b> les fils : l'œil gauche commande le moteur droit, l'œil droit le moteur gauche. Toujours un fil qui pousse.</p>
-<p>🤔 Lampe à gauche → œil gauche fort → moteur <b>droit</b> rapide → il tourne… ?</p>
+<div data-hypothese="croise"></div>
 <button class="montre" data-action="lancer">Montre-moi</button>
 <div data-quand="fini-agression" class="cache"><p>Il tourne <b>vers</b> la lampe et fonce dessus de plus en plus vite ! Braitenberg l'appelait le véhicule de l'<b>agression</b> ${src('braitenbergNoms')}. Nous, on l'appelle le Fonceur.</p></div>`,
-      entree: (app, livre) => vehicule(app, livre, 'agression'),
-      actions: { lancer: (app) => app.labo.lancer() },
+      entree: (app, livre) => {
+        vehicule(app, livre, 'agression');
+        app.h = question(livre, { id: 'croise', question: '🤔 Lampe à gauche → œil gauche fort → moteur <b>droit</b> rapide → il tourne…',
+          choix: [{ v: 'vers', t: 'vers la lampe', icone: '💡' }, { v: 'loin', t: 'loin de la lampe', icone: '🏃' }],
+          pourquoi: [
+            { v: 'lente', t: 'Roue droite rapide : il tourne du côté de la roue lente, la gauche', juste: true },
+            { v: 'pareil', t: 'Comme le véhicule d\'avant', retour: 'Les fils sont croisés : c\'est maintenant la roue de l\'AUTRE côté qui accélère. Tout s\'inverse.' },
+          ],
+          reponse: 'vers', reveler: (v, { restaure }) => { if (!restaure) app.labo.lancer(); } }, { bloquer: app.labo.el });
+      },
+      actions: { lancer: (app) => { app.h.montrerTout(); app.labo.lancer(); } },
     },
     {
       chapitre: 'Freiner', titre: 'Des fils qui freinent',

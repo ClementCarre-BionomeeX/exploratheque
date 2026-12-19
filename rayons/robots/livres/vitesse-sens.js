@@ -3,7 +3,8 @@
 // allumer-éteindre très vite (MLI) et la tension moyenne, l'inertie qui lisse, un défi, puis le pont en H
 // (quatre interrupteurs, la table de vérité, le court-circuit interdit) et les deux ensemble.
 import { el, nombre, pourcent } from '../../../commun/outils.js';
-import { appli, schema, securite, grands, graphe, s, mot, fixe, symboleMoteur, symbolePile } from '../moteurs/dessins.js';
+import { appli, schema, securite, grands, graphe, s, mot, fixe, symboleMoteur, symbolePile, avantDeVoir } from '../moteurs/dessins.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 import { F, V, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -48,7 +49,7 @@ function piles(app, livre) {
   const r = el('input', { type: 'range', min: 0, max: NB_PILES, step: 1, value: 1, 'aria-label': 'nombre de piles', oninput: (e) => { etat.n = +e.target.value; maj(); } });
   app.corps.append(el('div', { class: 'disque-boite' }, D.svg), sortie, el('label', { class: 'curseur-rob' }, 'Piles :', r, ''),
     el('p', { class: 'etiquette' }, `Modèle simple : vitesse = ${nombre(C.VITESSE_PAR_VOLT, 0)} tours par minute pour chaque volt (un réglage typique de petit moteur de jouet, pas une mesure). Un vrai moteur ralentit quand il porte une charge. Le disque est dessiné 50 fois plus lent que le vrai.`));
-  app.piles = { regler(n) { etat.n = n; r.value = n; maj(); } };
+  app.piles = { regler(n) { etat.n = n; r.value = n; maj(); }, curseur: r };
   maj();
 }
 
@@ -74,7 +75,7 @@ function aLaMain(app, livre) {
   };
   const b = el('button', { class: 'principal gros-bouton-rob', onpointerdown: (e) => { e.preventDefault(); etat.allume = true; b.classList.add('appuye'); }, onpointerup: () => { etat.allume = false; b.classList.remove('appuye'); }, onpointerleave: () => { etat.allume = false; b.classList.remove('appuye'); }, oncontextmenu: (e) => e.preventDefault() }, '⚡ Appuie (garde le doigt)');
   app.corps.append(el('div', { class: 'disque-boite' }, D.svg), jauge, el('p', { class: 'etiquette' }, 'La zone verte : entre 40 % et 60 % de la vitesse à fond. Restes-y 3 secondes.'), el('div', { class: 'rangee' }, b), texte);
-  app.main = { etat };
+  app.main = { etat, bouton: b };
   tic();
 }
 
@@ -115,10 +116,10 @@ function signal(app, livre, { avecFrequence = false } = {}) {
   if (G2) {
     const f = el('input', { type: 'range', min: 0, max: 3, step: 1, value: 0, 'aria-label': 'vitesse du clignotement', oninput: (e) => { etat.points = [200, 100, 25, 5][+e.target.value]; dessiner(); } });
     app.corps.append(G2.boite, el('label', { class: 'curseur-rob' }, 'Lent', f, 'Très vite'));
-    app.frequence = { regler(k) { f.value = k; etat.points = [200, 100, 25, 5][k]; dessiner(); } };
+    app.frequence = { regler(k) { f.value = k; etat.points = [200, 100, 25, 5][k]; dessiner(); }, curseur: f };
     etat.points = 200;
   }
-  app.signal = { regler(x) { etat.r = x; r.value = x * 100; dessiner(); } };
+  app.signal = { regler(x) { etat.r = x; r.value = x * 100; dessiner(); }, curseur: r };
   dessiner();
 }
 
@@ -128,21 +129,37 @@ function signal(app, livre, { avecFrequence = false } = {}) {
 const DEFIS = [3, 1.5, 4.5]; // volts voulus, avec la batterie de 4 piles
 function defi(app, livre) {
   app.vider(); app.titre('Défi : la bonne tension');
-  const etat = { k: livre.lire('defiMLI', 0) % DEFIS.length, r: 50 };
+  // Hypothèse d'abord : on calcule, on choisit, on vérifie UNE fois ; puis le calcul complet (pas de « trop / pas assez » à tâtons)
+  const etat = { k: livre.lire('defiMLI', 0) % DEFIS.length, r: 50, fait: false };
   const q = el('p', { class: 'q-rob' });
   const res = el('div', { 'aria-live': 'polite' });
   const v = el('b', {}, '50 %');
   const r = el('input', { type: 'range', min: 0, max: 100, step: 5, value: 50, 'aria-label': 'part du temps allumé', oninput: (e) => { etat.r = +e.target.value; v.textContent = `${etat.r} %`; } });
-  const poser = () => { q.innerHTML = `Ta batterie : ${NB_PILES} piles = <b>${fixe(BATTERIE, 0)} V</b>. Le moteur doit recevoir en moyenne <b>${fixe(DEFIS[etat.k], 1)} V</b>. Combien de temps allumé ?`; res.replaceChildren(); };
-  function verifier() {
+  const bouton = el('button', { class: 'principal', onclick: () => verifier() }, '🔒 Je vérifie');
+  const suivant = el('button', { hidden: true, onclick: () => { etat.k = (etat.k + 1) % DEFIS.length; livre.garder('defiMLI', etat.k); poser(); } }, 'Défi suivant ▶');
+  const poser = () => {
+    etat.fait = false; r.disabled = false; bouton.disabled = false; suivant.hidden = true;
+    q.innerHTML = `Ta batterie : ${NB_PILES} piles = <b>${fixe(BATTERIE, 0)} V</b>. Le moteur doit recevoir en moyenne <b>${fixe(DEFIS[etat.k], 1)} V</b>. Calcule, règle le curseur, puis vérifie : une seule fois !`;
+    res.replaceChildren();
+  };
+  function verifier(montre = false) {
+    if (etat.fait) return false;
+    etat.fait = true; r.disabled = true; bouton.disabled = true; suivant.hidden = false;
+    const voulu = DEFIS[etat.k], bon = (voulu / BATTERIE) * 100;
     const m = C.tensionMoyenne(BATTERIE, etat.r / 100);
-    const ok = Math.abs(m - DEFIS[etat.k]) < 1e-9;
-    res.replaceChildren(el('p', { class: `q-rob ${ok ? 'bon-rob' : ''}`, html: ok ? `🎉 Oui ! ${fixe(BATTERIE, 0)} V × ${etat.r} % = <b>${fixe(m, 1)} V</b>.` : `Ça donne ${fixe(m, 2)} V en moyenne. ${m > DEFIS[etat.k] ? 'Trop : allume moins longtemps.' : 'Pas assez : allume plus longtemps.'}` }));
-    if (ok) { livre.reussir(`defiMLI-${etat.k}`); livre.signaler('defi', { k: etat.k }); etat.k = (etat.k + 1) % DEFIS.length; livre.garder('defiMLI', etat.k); setTimeout(poser, 1800); }
+    const ok = Math.abs(m - voulu) < 1e-9;
+    const calcul = `Le calcul : ${fixe(voulu, 1)} V ÷ ${fixe(BATTERIE, 0)} V = ${nombre(bon / 100, 2)}, donc allumé <b>${nombre(bon, 0)} %</b> du temps.`;
+    const html = montre ? `👀 ${calcul}`
+      : ok ? `Ton choix : ${etat.r} %, soit ${fixe(BATTERIE, 0)} V × ${etat.r} % = <b>${fixe(m, 1)} V</b>. Pile la tension voulue ! ${calcul}`
+        : `Ton choix : ${etat.r} %, soit <b>${fixe(m, 2)} V</b> en moyenne : ${Math.abs(m - voulu) <= 0.3 ? 'tu étais proche, ' : ''}${m > voulu ? 'un peu plus' : 'un peu moins'} que les ${fixe(voulu, 1)} V voulus. ${calcul}`;
+    res.replaceChildren(el('p', { class: `verdict-rob${ok ? ' proche' : ''}`, html }));
+    if (!montre) noterHypothese(livre, { id: `defiMLI-${etat.k}`, question: `Allumé combien de temps pour ${fixe(voulu, 1)} V avec ${fixe(BATTERIE, 0)} V ?`, pari: `${etat.r} %`, reponse: `${nombre(bon, 0)} %`, proche: ok });
+    if (ok && !montre) livre.reussir(`defiMLI-${etat.k}`);
+    livre.signaler('defi', { k: etat.k, ok });
     return ok;
   }
-  app.corps.append(q, el('label', { class: 'curseur-rob' }, 'Allumé :', r, v), el('div', { class: 'rangee' }, el('button', { class: 'principal', onclick: verifier }, 'Vérifier')), res);
-  app.defi = { verifier, regler(p) { etat.r = p; r.value = p; v.textContent = `${p} %`; }, reponse: () => (DEFIS[etat.k] / BATTERIE) * 100 };
+  app.corps.append(q, el('label', { class: 'curseur-rob' }, 'Allumé :', r, v), el('div', { class: 'rangee' }, bouton, suivant), res);
+  app.defi = { verifier, regler(p) { etat.r = p; r.value = p; v.textContent = `${p} %`; }, reponse: () => (DEFIS[etat.k] / BATTERIE) * 100, suivant: () => suivant.click() };
   poser();
 }
 
@@ -197,7 +214,8 @@ function pont(app, livre, { table = false, joystick = false } = {}) {
     livre.signaler(r === 'court-circuit' ? 'court' : r, { ...etat });
     if (r === 'avant' || r === 'arriere') { const deja = livre.lire('sens', []); if (!deja.includes(r)) livre.garder('sens', [...deja, r]); if (livre.lire('sens', []).length === 2) { livre.reussir('pont'); livre.signaler('deuxSens'); } }
   }
-  function basculer(n, v = !etat[n]) { etat[n] = v; dessiner(); }
+  let attente = false; // hypothèse d'abord : les interrupteurs attendent le verrou
+  function basculer(n, v = !etat[n]) { if (attente) { livre.dire('Verrouille d\'abord ton hypothèse (page de gauche).', 'attention'); return; } etat[n] = v; dessiner(); }
   function dessinerTable() {
     const T = C.tableVerite();
     const t = el('table', { class: 'table-rob' }, el('tr', {}, ...['S1', 'S2', 'S3', 'S4', 'le moteur…'].map((x) => el('th', {}, x))));
@@ -212,7 +230,8 @@ function pont(app, livre, { table = false, joystick = false } = {}) {
   app.corps.append(S, res, commandes);
   if (table) app.corps.append(tableBoite);
   app.pont = {
-    etat, resultat, basculer,
+    etat, resultat, basculer, tableBoite,
+    attendre(v) { attente = v; S.classList.toggle('attend-hyp-rob', v); for (const b of commandes.querySelectorAll('button')) b.disabled = v; },
     poser(e) { Object.assign(etat, { S1: false, S2: false, S3: false, S4: false }, e); dessiner(); },
     toutDecouvrir() { for (const l of C.tableVerite()) vues.add(['S1', 'S2', 'S3', 'S4'].map((n) => (l[n] ? 1 : 0)).join('')); livre.garder('pontVues', [...vues]); dessiner(); },
   };
@@ -246,18 +265,48 @@ export default {
       titre: 'Plus de piles, plus vite',
       texte: `<p>On peut changer la vitesse d'un petit moteur en changeant la ${TENSION} qu'on lui donne ${src('vitesseTension')}. Une pile : il tourne doucement. Quatre piles en file : il fonce.</p>
         <p>À droite, un ${mot('modèle', 'Une recette simplifiée qui imite le monde. Elle oublie des détails exprès.')} simple : la vitesse est proportionnelle à la tension. Deux fois plus de volts, deux fois plus vite.</p>
-        <button class="montre" data-action="une">1 pile</button> <button class="montre" data-action="quatre">4 piles</button>
+        <div data-hypothese="piles"></div>
+        <div data-quand="hypothese-piles" class="cache"><button class="montre" data-action="une">1 pile</button> <button class="montre" data-action="quatre">4 piles</button></div>
         <p>Mais un robot n'a qu'<b>une</b> batterie, toujours la même. Comment le faire aller à moitié vite ?</p>
         ${securite(`On reste avec des piles : jamais la prise du mur (${F.secteur230.v[0]} V) ${src('secteur230')}.`)}`,
-      entree: (app, livre) => piles(app, livre),
+      entree: (app, livre) => {
+        piles(app, livre);
+        avantDeVoir(livre, {
+          id: 'piles', question: 'Avec <b>4 piles</b> au lieu d\'une, le moteur tourne combien de fois plus vite ?',
+          rappel: [`1 pile : ${fixe(V.pile, 1)} V. 4 piles en file : ${fixe(BATTERIE, 0)} V.`, 'Dans le modèle, la vitesse est proportionnelle à la tension.'],
+          nombre: { min: 1, max: 10, pas: 0.5, depart: 2, unite: 'fois plus vite', format: (x) => nombre(x, 1) }, tolerance: 0.5,
+          pourquoi: [
+            { v: 'prop', t: '4 fois plus de volts, donc 4 fois plus vite', juste: true },
+            { v: 'un', t: 'Un moteur a sa vitesse à lui, les piles n\'y changent rien', retour: 'Si : la tension est la poussée. Plus de poussée, plus vite.' },
+            { v: 'deux', t: 'Un peu plus vite, mais pas tant que ça' },
+          ],
+          reponse: 4, reveler: () => app.piles.regler(4),
+          expliquer: () => `${nombre(C.vitesseMoteur(V.pile), 0)} tours par minute avec 1 pile, ${nombre(C.vitesseMoteur(BATTERIE), 0)} avec 4.`,
+        }, { bloques: [app.piles.curseur] });
+      },
       actions: { une: (app) => app.piles.regler(1), quatre: (app) => app.piles.regler(4) },
     },
     {
       titre: 'Allumer, éteindre… à la main',
       texte: `<p>Une idée : allumer, éteindre, allumer, éteindre… Le moteur n'a pas le temps de s'arrêter ni de foncer : il a de l'${INERTIE}.</p>
-        <p>Essaie ! Garde la vitesse dans la zone verte (environ la moitié) pendant 3 secondes, en appuyant et en relâchant le bouton.</p>
+        <p>Avant d'essayer, une hypothèse :</p>
+        <div data-hypothese="main"></div>
+        <div data-quand="hypothese-main" class="cache"><p>Essaie ! Garde la vitesse dans la zone verte (environ la moitié) pendant 3 secondes, en appuyant et en relâchant le bouton.</p></div>
         <div data-quand="moitie" class="cache"><p>🎉 Bravo ! Tu as fait aller le moteur à moitié vite avec une batterie pleine. Tu étais allumé à peu près la moitié du temps.</p></div>`,
-      entree: (app, livre) => aLaMain(app, livre),
+      entree: (app, livre) => {
+        aLaMain(app, livre);
+        avantDeVoir(livre, {
+          id: 'main', question: 'Pour que le moteur aille à peu près <b>à moitié vite</b>, ton doigt doit appuyer…',
+          rappel: 'Appuyé, le moteur accélère vers sa vitesse à fond ; relâché, il ralentit vers zéro. Il change de vitesse lentement (l\'inertie).',
+          choix: [{ v: 'quart', t: 'un quart du temps', icone: '◔' }, { v: 'moitie', t: 'la moitié du temps', icone: '◑' }, { v: 'presque', t: 'presque tout le temps', icone: '◕' }],
+          pourquoi: [
+            { v: 'moyenne', t: 'Le moteur fait la moyenne entre « à fond » et « arrêt »', juste: true },
+            { v: 'demarrer', t: 'Il faut beaucoup appuyer pour qu\'il démarre', retour: 'Il démarre doucement, oui, mais il ralentit aussi doucement : les deux s\'équilibrent.' },
+          ],
+          reponse: 'moitie', motResultat: 'Ce qui marche',
+          expliquer: () => 'Allumé la moitié du temps, il va à peu près à la moitié de sa vitesse. Vérifie-le en jouant !',
+        }, { bloques: [app.main.bouton] });
+      },
     },
     {
       chapitre: 'La MLI',
@@ -266,37 +315,81 @@ export default {
         <p>La part du temps où c'est allumé s'appelle le ${RAPPORT}. Il se compte en pourcentage : 100 %, c'est tout le temps allumé ${src('rapportCyclique')} ; 50 %, la moitié du temps ${src('mliMoitie')}.</p>
         <p>Le moteur ne « sent » que la ${MOYENNE} ${src('mliMoyenne')}. Avec ${NB_PILES} piles (${fixe(BATTERIE, 0)} V), allumé la moitié du temps, c'est comme ${fixe(C.tensionMoyenne(BATTERIE, 0.5), 0)} V.</p>
         <p class="etiquette">La recette : tension moyenne = tension de la batterie × part du temps allumé.</p>
-        <button class="montre" data-action="quart">Allumé 25 %</button> <button class="montre" data-action="trois">Allumé 75 %</button>`,
-      entree: (app, livre) => signal(app, livre),
+        <div data-hypothese="quart"></div>
+        <div data-quand="hypothese-quart" class="cache"><button class="montre" data-action="quart">Allumé 25 %</button> <button class="montre" data-action="trois">Allumé 75 %</button></div>`,
+      entree: (app, livre) => {
+        signal(app, livre);
+        avantDeVoir(livre, {
+          id: 'quart', question: `Allumé <b>25 %</b> du temps (un quart) avec ${fixe(BATTERIE, 0)} V : quelle tension moyenne ?`,
+          rappel: `Allumé la moitié du temps : ${fixe(C.tensionMoyenne(BATTERIE, 0.5), 0)} V.`,
+          nombre: { min: 0, max: 6, pas: 0.5, depart: 3, unite: 'V', format: (x) => fixe(x, 1) }, tolerance: 0.25,
+          pourquoi: [
+            { v: 'quart', t: `Un quart de ${fixe(BATTERIE, 0)} V`, juste: true },
+            { v: 'moins', t: 'Moins que la moitié, sans savoir combien' },
+          ],
+          reponse: C.tensionMoyenne(BATTERIE, 0.25), reveler: () => app.signal.regler(0.25),
+          expliquer: () => `${fixe(BATTERIE, 0)} × 25 ÷ 100 = ${fixe(C.tensionMoyenne(BATTERIE, 0.25), 1)} V.`,
+        }, { bloques: [app.signal.curseur] });
+      },
       actions: { quart: (app) => app.signal.regler(0.25), trois: (app) => app.signal.regler(0.75) },
     },
     {
       titre: 'Très, très vite',
       texte: `<p>Si on allume et éteint trop lentement, le moteur <b>saccade</b> : il accélère, ralentit, accélère…</p>
-        <p>Pour un moteur, on clignote entre quelques milliers et quelques dizaines de milliers de fois par seconde ${src('mliMoteurKHz')} ! Ton doigt ne pourrait jamais. Le moteur, lui, n'a plus du tout le temps de ralentir : sa vitesse devient lisse.</p>
-        <p>Regarde le deuxième graphique en poussant le curseur de « Lent » vers « Très vite ».</p>
-        <button class="montre" data-action="lent">Lent</button> <button class="montre" data-action="vite">Très vite</button>`,
-      entree: (app, livre) => signal(app, livre, { avecFrequence: true }),
+        <p>Pour un moteur, on clignote entre quelques milliers et quelques dizaines de milliers de fois par seconde ${src('mliMoteurKHz')} ! Ton doigt ne pourrait jamais.</p>
+        <p>Le deuxième graphique montre la vitesse du moteur quand on clignote lentement. Et si on clignote très vite ?</p>
+        <div data-hypothese="lisse"></div>
+        <div data-quand="hypothese-lisse" class="cache"><p>Le moteur n'a plus du tout le temps de ralentir : sa vitesse devient lisse. Pousse le curseur de « Lent » vers « Très vite » pour voir le changement.</p>
+        <button class="montre" data-action="lent">Lent</button> <button class="montre" data-action="vite">Très vite</button></div>`,
+      entree: (app, livre) => {
+        signal(app, livre, { avecFrequence: true });
+        avantDeVoir(livre, {
+          id: 'lisse', question: 'Si on allume et éteint <b>très vite</b> (toujours la moitié du temps), la courbe de vitesse devient…',
+          rappel: 'Le moteur a de l\'inertie : il met du temps à accélérer et à ralentir.',
+          choix: [{ v: 'scie', t: 'des dents de scie encore plus grandes', icone: '📈' }, { v: 'plate', t: 'presque plate', icone: '➖' }, { v: 'zero', t: 'à zéro : il n\'a pas le temps de démarrer', icone: '⏹' }],
+          pourquoi: [
+            { v: 'inertie', t: 'Il n\'a plus le temps de ralentir entre deux coups', juste: true },
+            { v: 'trop', t: 'Trop vite, le moteur ne suit plus du tout', retour: 'Il ne suit plus chaque coup… mais il suit leur moyenne : il tourne, régulièrement.' },
+          ],
+          reponse: 'plate', reveler: () => app.frequence.regler(3),
+        }, { bloques: [app.frequence.curseur] });
+      },
       actions: { lent: (app) => app.frequence.regler(0), vite: (app) => app.frequence.regler(3) },
     },
     {
       titre: 'Défi : la bonne tension',
       texte: `<p>À toi de jouer à la puce électronique ! On veut une certaine tension moyenne avec une batterie de ${fixe(BATTERIE, 0)} V.</p>
-        <p>Indice : ${fixe(DEFIS[0], 0)} V, c'est la moitié de ${fixe(BATTERIE, 0)} V.</p>
+        <p>Indice : ${fixe(DEFIS[0], 0)} V, c'est la moitié de ${fixe(BATTERIE, 0)} V. Ici, pas de « encore un peu » : tu fais le calcul, tu règles, et tu vérifies <b>une seule fois</b>.</p>
         <button class="montre" data-action="aide">Montre-moi la réponse</button>
-        <div data-quand="defi" class="cache"><p>Bien joué ! Un nouveau défi arrive.</p></div>`,
+        <div data-quand="defi" class="cache"><p>Un autre défi t'attend : touche « Défi suivant ».</p></div>`,
       entree: (app, livre) => defi(app, livre),
-      actions: { aide: (app) => { app.defi.regler(app.defi.reponse()); app.defi.verifier(); } },
+      actions: { aide: (app) => { app.defi.regler(app.defi.reponse()); app.defi.verifier(true); } },
     },
     {
       chapitre: 'Le sens',
       titre: 'Le pont en H',
       texte: `<p>Pour qu'un moteur tourne à l'envers, il faut que le courant le traverse dans l'autre sens. Un robot ne peut pas retourner sa pile… alors on met <b>quatre interrupteurs</b> autour du moteur.</p>
         <p>Dessinés, ils forment la lettre <b>H</b>, avec le moteur sur la barre du milieu ${src('pontHNom')} : c'est le ${PONT}. On en met dans les robots pour aller en avant ou en arrière ${src('pontH')}.</p>
-        <p>Touche les interrupteurs. Trouve comment faire tourner le moteur dans <b>les deux sens</b>.</p>
-        <button class="montre" data-action="avant">Montre-moi en avant</button> <button class="montre" data-action="arriere">En arrière</button>
+        <p>Avant de toucher les interrupteurs, une hypothèse :</p>
+        <div data-hypothese="pont"></div>
+        <div data-quand="hypothese-pont" class="cache"><p>Maintenant, touche les interrupteurs. Trouve aussi l'autre sens !</p>
+        <button class="montre" data-action="avant">Montre-moi en avant</button> <button class="montre" data-action="arriere">En arrière</button></div>
         <div data-quand="deuxSens" class="cache"><p>🎉 Tu as trouvé les deux sens : S1 + S4 fait passer le courant dans un sens, S2 + S3 dans l'autre ${src('pontHSens')}.</p></div>`,
-      entree: (app, livre) => pont(app, livre),
+      entree: (app, livre) => {
+        pont(app, livre);
+        app.pont.attendre(true);
+        avantDeVoir(livre, {
+          id: 'pont', question: 'Pour que le courant traverse le moteur <b>de gauche à droite</b>, quels deux interrupteurs fermer ?',
+          rappel: ['Le courant part du + de la batterie (en haut), traverse le moteur (au milieu), et revient au − (en bas).', 'S1 et S3 sont en haut, S2 et S4 en bas.'],
+          choix: [{ v: 'S1S2', t: 'S1 et S2' }, { v: 'S1S4', t: 'S1 et S4' }, { v: 'S1S3', t: 'S1 et S3' }, { v: 'S2S3', t: 'S2 et S3' }],
+          pourquoi: [
+            { v: 'chemin', t: 'Je suis le chemin : descendre à gauche, traverser, descendre à droite', juste: true },
+            { v: 'haut', t: 'Les deux du haut, près du +', retour: 'S1 et S3 sont tous les deux reliés au + : le courant n\'a pas de chemin vers le −.' },
+          ],
+          reponse: 'S1S4', reveler: () => { app.pont.attendre(false); app.pont.poser({ S1: true, S4: true }); },
+          expliquer: (v) => (v === 'S1S4' ? 'S1 laisse descendre le courant à gauche, il traverse le moteur, et S4 le laisse descendre au − : le moteur tourne en avant.' : ''),
+        }, { quandLibre: () => app.pont.attendre(false) });
+      },
       actions: { avant: (app) => app.pont.poser({ S1: true, S4: true }), arriere: (app) => app.pont.poser({ S2: true, S3: true }) },
     },
     {
@@ -311,11 +404,27 @@ export default {
     {
       titre: 'La table de vérité',
       texte: `<p>Avec quatre interrupteurs, chacun ouvert ou fermé, combien de positions ? 2 × 2 × 2 × 2 = <b>${2 ** 4}</b>.</p>
-        <p>Les ingénieurs les rangent dans une <b>table de vérité</b> : une ligne par position, et ce que fait le moteur. Remplis-la en essayant les positions à droite !</p>
-        <p>Combien de lignes sont des courts-circuits ? Devine avant de tout découvrir.</p>
-        <button class="montre" data-action="tout">Découvre toute la table</button>
-        <p class="etiquette">Réponse quand la table est pleine : ${C.tableVerite().filter((l) => l.resultat === 'court-circuit').length} courts-circuits, ${C.tableVerite().filter((l) => l.resultat === 'avant' || l.resultat === 'arriere').length} lignes qui font tourner, ${C.tableVerite().filter((l) => l.resultat === 'frein').length} qui freinent.</p>`,
-      entree: (app, livre) => pont(app, livre, { table: true }),
+        <p>Les ingénieurs les rangent dans une <b>table de vérité</b> : une ligne par position, et ce que fait le moteur. Après ton estimation, tu pourras la remplir en essayant les positions à droite.</p>
+        <p>Combien de lignes sont des courts-circuits ? Une estimation d'abord ; la table est cachée en attendant.</p>
+        <div data-hypothese="table"></div>
+        <div data-quand="hypothese-table" class="cache"><button class="montre" data-action="tout">Découvre toute la table</button>
+        <p class="etiquette">Quand la table est pleine : ${C.tableVerite().filter((l) => l.resultat === 'court-circuit').length} courts-circuits, ${C.tableVerite().filter((l) => l.resultat === 'avant' || l.resultat === 'arriere').length} lignes qui font tourner, ${C.tableVerite().filter((l) => l.resultat === 'frein').length} qui freinent.</p></div>`,
+      entree: (app, livre) => {
+        pont(app, livre, { table: true });
+        app.pont.attendre(true);
+        avantDeVoir(livre, {
+          id: 'table', question: 'Sur les 16 positions, combien sont des <b>courts-circuits</b> ?',
+          rappel: ['Court-circuit : S1 et S2 fermés ensemble (à gauche), ou S3 et S4 fermés ensemble (à droite).', 'Chaque interrupteur est ouvert ou fermé : 16 positions en tout.'],
+          nombre: { min: 0, max: 16, pas: 1, depart: 2, unite: 'courts-circuits' }, tolerance: 1,
+          pourquoi: [
+            { v: 'compter', t: 'Avec S1 et S2 fermés, les deux autres peuvent être n\'importe comment : je compte', juste: true },
+            { v: 'deux', t: 'Deux : S1 avec S2, et S3 avec S4', retour: 'Ce sont les deux paires interdites… mais avec S1 et S2 fermés, S3 et S4 peuvent être ouverts ou fermés : 4 lignes. Pareil à droite. Et une ligne est comptée deux fois (tout fermé).' },
+          ],
+          reponse: C.tableVerite().filter((l) => l.resultat === 'court-circuit').length,
+          reveler: () => { app.pont.attendre(false); app.pont.toutDecouvrir(); },
+          expliquer: () => '4 lignes avec S1 et S2 fermés, 4 avec S3 et S4 fermés, moins la ligne « tout fermé » comptée deux fois : 4 + 4 − 1.',
+        }, { flous: [app.pont.tableBoite], quandLibre: () => app.pont.attendre(false) });
+      },
       actions: { tout: (app) => app.pont.toutDecouvrir() },
     },
     {

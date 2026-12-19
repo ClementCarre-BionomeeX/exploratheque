@@ -4,7 +4,8 @@
 // La LED suit un modèle à seuil (dit dans le livre) : sous sa tension, rien ; au-dessus, elle « prend » sa tension
 // et la résistance fixe le courant. Les tensions des LED sont prises dans les fourchettes sourcées.
 import { el, nombre } from '../../../commun/outils.js';
-import { appli, figure, schema, securite, grands, s, mot, fixe, etapes, boutonImprimer, symbolePile, piece } from '../moteurs/dessins.js';
+import { appli, figure, schema, securite, grands, s, mot, fixe, etapes, boutonImprimer, symbolePile, piece, avantDeVoir } from '../moteurs/dessins.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 import { F, V, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
 
@@ -26,6 +27,9 @@ function banc(app, livre, { avecDefi = false } = {}) {
   const S = schema(s('svg', { class: 'dessin-rob', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'un boîtier de piles, une résistance et une LED reliés en boucle' }), W, H);
   const zone = s('g'); S.append(zone);
   const sortie = el('div'); const info = el('p', { class: 'q-rob', 'aria-live': 'polite' });
+  // le défi (hypothèse d'abord) : la résistance se choisit par le calcul, le courant reste caché jusqu'à la vérification
+  const defiEtat = { fait: false };
+  const cache = () => avecDefi && !defiEtat.fait;
   function courant() {
     if (etat.retournee) return 0;
     return C.courantLED(etat.piles * V.pile, COULEURS[etat.couleur].tension, etat.ohms);
@@ -47,38 +51,63 @@ function banc(app, livre, { avecDefi = false } = {}) {
       s('text', { x: 340, y: 120, 'text-anchor': 'end', class: 'etiq-rob', texte: etat.retournee ? 'LED (à l\'envers)' : 'LED' }),
       s('text', { x: 340, y: 136, 'text-anchor': 'end', class: 'etiq-rob petit', texte: etat.retournee ? 'patte longue vers le −' : 'patte longue vers le +' }),
       ...Array.from({ length: etat.piles }, (_, k) => symbolePile(130 + k * 44, 200, { courant: i > 0, etiquette: k === 0 ? `${etat.piles} pile${etat.piles > 1 ? 's' : ''} : ${fixe(u, 1)} V` : '' })));
-    sortie.replaceChildren(grands([['piles', `${fixe(u, 1)} V`], ['LED', `${etat.couleur} (${fixe(c.tension, 1)} V)`], ['résistance', `${nombre(etat.ohms, 0)} Ω`], ['courant', `${nombre(i, 1)} mA`]]));
-    info.innerHTML = etat.retournee ? 'La LED est à l\'envers : elle ne laisse rien passer. Rien ne s\'allume, mais rien ne casse (avec des piles, la tension reste petite).'
+    sortie.replaceChildren(grands([['piles', `${fixe(u, 1)} V`], ['LED', `${etat.couleur} (${fixe(c.tension, 1)} V)`], ['résistance', `${nombre(etat.ohms, 0)} Ω`], ['courant', cache() ? '? mA' : `${nombre(i, 1)} mA`]]));
+    info.innerHTML = cache() ? 'Le courant reste caché : calcule la résistance, choisis-la, puis vérifie.' : etat.retournee ? 'La LED est à l\'envers : elle ne laisse rien passer. Rien ne s\'allume, mais rien ne casse (avec des piles, la tension reste petite).'
       : i === 0 ? `La pile ne pousse pas assez : il faut plus que le ${SEUIL} de la LED (${fixe(c.tension, 1)} V ici).`
       : trop ? `🔥 ${nombre(i, 0)} mA, c'est trop pour une petite LED (souvent au plus ${V.ledCourantMax} mA). Elle chaufferait et grillerait : prends une résistance plus grande.`
       : `💡 La LED brille avec ${nombre(i, 1)} mA. ${i < 3 ? 'Un peu faible.' : 'Parfait.'}`;
     livre.garder('banc', etat); livre.signaler('banc', { i, ...etat });
-    if (avecDefi) verifierDefi();
   }
   const choix = (cle, valeurs, nom) => el('div', { class: 'choix-dents' }, el('b', {}, nom), el('div', { class: 'rangee' }, ...valeurs.map(([v, t]) => el('button', { class: 'petit', 'aria-pressed': String(etat[cle] === v), onclick: (e) => { etat[cle] = v; for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); dessiner(); } }, t))));
   const zoneDefi = el('p', { class: 'q-rob' });
   const DEFIS = [{ piles: 2, couleur: 'rouge' }, { piles: 3, couleur: 'bleue' }, { piles: 3, couleur: 'rouge' }];
   let kDefi = livre.lire('kDefiLED', 0) % DEFIS.length;
-  const poserDefi = () => { const d = DEFIS[kDefi]; zoneDefi.innerHTML = `🎯 Avec <b>${d.piles} piles</b> et une LED <b>${d.couleur}</b>, trouve la plus petite résistance de la boîte qui donne au plus <b>${COURANT_DOUX} mA</b>.`; };
-  function verifierDefi() {
+  const choixOhms = choix('ohms', C.E12.filter((x) => x >= 47 && x <= 1000).map((x) => [x, `${x} Ω`]), 'Résistance :');
+  const verif = el('button', { class: 'principal', onclick: () => verifierDefi() }, '🔒 Je vérifie ma résistance');
+  const suivant = el('button', { hidden: true, onclick: () => { kDefi = (kDefi + 1) % DEFIS.length; livre.garder('kDefiLED', kDefi); poserDefi(); } }, 'Défi suivant ▶');
+  const verdict = el('div', { 'aria-live': 'polite' });
+  const poserDefi = () => {
     const d = DEFIS[kDefi];
-    if (etat.piles !== d.piles || etat.couleur !== d.couleur || etat.retournee) return;
-    const bonne = C.resistanceBoite(d.piles * V.pile, COULEURS[d.couleur].tension, COURANT_DOUX);
-    if (etat.ohms === bonne) {
-      zoneDefi.innerHTML = `🎉 Oui ! (${fixe(d.piles * V.pile, 1)} − ${fixe(COULEURS[d.couleur].tension, 1)}) ÷ ${COURANT_DOUX / 1000} = ${nombre(C.resistanceLED(d.piles * V.pile, COULEURS[d.couleur].tension, COURANT_DOUX), 0)} Ω, et la boîte a <b>${bonne} Ω</b>.`;
-      livre.reussir(`led-${kDefi}`); livre.signaler('defiLED');
-      kDefi = (kDefi + 1) % DEFIS.length; livre.garder('kDefiLED', kDefi); app.attente = setTimeout(poserDefi, 2400);
-    }
+    Object.assign(etat, { piles: d.piles, couleur: d.couleur, retournee: false });
+    defiEtat.fait = false; verif.disabled = false; suivant.hidden = true; verdict.replaceChildren();
+    for (const b of choixOhms.querySelectorAll('button')) b.disabled = false;
+    zoneDefi.innerHTML = `🎯 Avec <b>${d.piles} piles</b> et une LED <b>${d.couleur}</b>, quelle est la plus petite résistance de la boîte qui donne au plus <b>${COURANT_DOUX} mA</b> ? Calcule, choisis, puis vérifie : une seule fois !`;
+    dessiner();
+  };
+  function verifierDefi(montre = false) {
+    if (defiEtat.fait) return false;
+    const d = DEFIS[kDefi], u = d.piles * V.pile, t = COULEURS[d.couleur].tension;
+    const bonne = C.resistanceBoite(u, t, COURANT_DOUX), exacte = C.resistanceLED(u, t, COURANT_DOUX);
+    if (montre) etat.ohms = bonne;
+    defiEtat.fait = true; verif.disabled = true; suivant.hidden = false;
+    for (const b of choixOhms.querySelectorAll('button')) { b.disabled = true; b.setAttribute('aria-pressed', String(+b.textContent.split(' ')[0] === etat.ohms)); }
+    dessiner();
+    const ok = etat.ohms === bonne, i = C.courantLED(u, t, etat.ohms);
+    const calcul = `Le calcul : (${fixe(u, 1)} − ${fixe(t, 1)}) ÷ ${nombre(COURANT_DOUX / 1000, 2)} = ${nombre(exacte, 0)} Ω${bonne !== exacte ? `, et la boîte n'a pas cette valeur : on prend celle juste au-dessus, <b>${bonne} Ω</b>` : ` : la boîte l'a, <b>${bonne} Ω</b>`}.`;
+    const html = montre ? `👀 ${calcul}`
+      : ok ? `Ton choix : <b>${etat.ohms} Ω</b>, ${nombre(i, 1)} mA. C'est exactement la bonne ! ${calcul}`
+        : etat.ohms < bonne ? `Ton choix : <b>${etat.ohms} Ω</b> laisse passer ${nombre(i, 1)} mA, plus que les ${COURANT_DOUX} mA voulus${i > V.ledCourantMax ? ' (et même trop pour la LED)' : ''}. ${calcul}`
+          : `Ton choix : <b>${etat.ohms} Ω</b> donne ${nombre(i, 1)} mA : sans risque, la LED brille un peu moins. Mais une plus petite marchait aussi. ${calcul}`;
+    verdict.replaceChildren(el('p', { class: `verdict-rob${ok ? ' proche' : ''}`, html }));
+    if (!montre) noterHypothese(livre, { id: `led-${kDefi}`, question: `Résistance pour ${d.piles} piles et une LED ${d.couleur}`, pari: `${etat.ohms} Ω`, reponse: `${bonne} Ω`, proche: ok });
+    if (ok && !montre) livre.reussir(`led-${kDefi}`);
+    livre.signaler('defiLED', { ok });
+    return ok;
   }
-  app.corps.append(S, sortie, info, avecDefi ? zoneDefi : '',
+  app.corps.append(S, sortie, info, ...(avecDefi ? [zoneDefi, choixOhms, el('div', { class: 'rangee' }, verif, suivant), verdict] : [
     choix('piles', [[1, '1 pile'], [2, '2 piles'], [3, '3 piles']], 'Piles :'),
     choix('couleur', [['rouge', 'rouge'], ['bleue', 'bleue']], 'LED :'),
-    choix('ohms', C.E12.filter((x) => x >= 47 && x <= 1000).map((x) => [x, `${x} Ω`]), 'Résistance :'),
-    el('div', { class: 'rangee' }, el('button', { onclick: () => { etat.retournee = !etat.retournee; dessiner(); } }, '🔄 Retourner la LED')),
+    choixOhms,
+    el('div', { class: 'rangee' }, el('button', { onclick: () => { etat.retournee = !etat.retournee; dessiner(); } }, '🔄 Retourner la LED'))]),
     el('p', { class: 'etiquette' }, `Modèle simple « à seuil » : une LED ${etat.couleur === 'rouge' ? 'rouge' : 'bleue'} prend toujours la même tension (rouge ${fixe(COULEURS.rouge.tension, 1)} V, bleue ${fixe(COULEURS.bleue.tension, 1)} V : des valeurs typiques dans les fourchettes de Wikipédia). Une vraie LED est un peu plus compliquée, et les piles un peu moins régulières.`));
-  app.banc = { regler(e) { Object.assign(etat, e); dessiner(); }, resoudre() { const d = DEFIS[kDefi]; Object.assign(etat, d, { retournee: false, ohms: C.resistanceBoite(d.piles * V.pile, COULEURS[d.couleur].tension, COURANT_DOUX) }); dessiner(); } };
+  app.banc = {
+    regler(e) { Object.assign(etat, e); dessiner(); },
+    resoudre: () => verifierDefi(true),
+    verifier: () => verifierDefi(),
+    boutons: () => [...app.corps.querySelectorAll('button')],
+  };
   if (avecDefi) poserDefi();
-  dessiner();
+  else dessiner();
 }
 
 const ETAPES = [
@@ -104,9 +133,24 @@ export default {
         <p>Pour l'allumer, il faut deux choses :</p>
         <ul><li>assez de tension : chaque LED a un ${SEUIL}. Une LED rouge demande entre ${fixe(F.ledRouge.v[0], 2)} et ${fixe(F.ledRouge.v[1], 2)} V ${src('ledRouge')}, une bleue entre ${fixe(F.ledBleue.v[0], 2)} et ${fixe(F.ledBleue.v[1], 1)} V ${src('ledBleue')} ;</li>
         <li>pas trop de courant : une ${RESISTANCE} en file avec elle sert à freiner ${src('ledResistance')}. Une petite LED supporte souvent jusqu'à environ ${V.ledCourantMax} ${MA} ${src('ledCourant')}.</li></ul>
-        <p>Essaie le banc d'essai : une seule pile suffit-elle pour une LED rouge ?</p>
-        <button class="montre" data-action="une">1 pile</button> <button class="montre" data-action="deux">2 piles + 220 Ω</button>`,
-      entree: (app, livre) => banc(app, livre),
+        <p>Au banc d'essai, deux piles et une résistance de 220 Ω allument la LED rouge. Une hypothèse : une seule pile suffit-elle ?</p>
+        <div data-hypothese="une-pile"></div>
+        <div data-quand="hypothese-une-pile" class="cache"><button class="montre" data-action="une">1 pile</button> <button class="montre" data-action="deux">2 piles + 220 Ω</button></div>`,
+      entree: (app, livre) => {
+        banc(app, livre);
+        app.banc.regler({ piles: 2, couleur: 'rouge', ohms: 220, retournee: false });
+        avantDeVoir(livre, {
+          id: 'une-pile', question: `Avec <b>une seule pile</b> (${fixe(V.pile, 1)} V), la LED rouge…`,
+          rappel: [`Une LED rouge demande entre ${fixe(F.ledRouge.v[0], 2)} et ${fixe(F.ledRouge.v[1], 2)} V : c'est son seuil.`, `Une pile AA : ${fixe(V.pile, 1)} V.`],
+          choix: [{ v: 'oui', t: 's\'allume', icone: '💡' }, { v: 'non', t: 'ne s\'allume pas', icone: '⚫' }, { v: 'grille', t: 'grille', icone: '🔥' }],
+          pourquoi: [
+            { v: 'seuil', t: `${fixe(V.pile, 1)} V, c'est moins que son seuil`, juste: true },
+            { v: 'peu', t: 'Une petite LED n\'a besoin que d\'un tout petit peu d\'électricité', retour: 'Elle a besoin de peu de courant, oui… mais d\'une tension minimum : son seuil.' },
+          ],
+          reponse: 'non', reveler: () => app.banc.regler({ piles: 1, couleur: 'rouge', retournee: false }),
+          expliquer: () => 'La pile ne pousse pas assez fort : en dessous du seuil, rien ne passe. Avec deux piles (3 V), on dépasse le seuil.',
+        }, { bloques: app.banc.boutons() });
+      },
       actions: { une: (app) => app.banc.regler({ piles: 1, couleur: 'rouge', retournee: false }), deux: (app) => app.banc.regler({ piles: 2, couleur: 'rouge', ohms: 220, retournee: false }) },
     },
     {
@@ -124,6 +168,7 @@ export default {
         <p>La règle des électriciens (la <b>loi d'Ohm</b>) : <b>résistance = tension ÷ courant</b>. Pour ${COURANT_DOUX} mA, c'est-à-dire ${nombre(COURANT_DOUX / 1000, 2)} A :</p>
         <p class="q-rob">${fixe(2 * V.pile - COULEURS.rouge.tension, 1)} ÷ ${nombre(COURANT_DOUX / 1000, 2)} = <b>${nombre(C.resistanceLED(2 * V.pile, COULEURS.rouge.tension, COURANT_DOUX), 0)} Ω</b></p>
         <p>Si la boîte n'a pas la valeur exacte, on prend la valeur juste <b>au-dessus</b> : un peu moins de lumière, mais aucun risque.</p>
+        <p>À droite, les défis : la boîte de résistances, et le courant caché jusqu'à ce que tu vérifies. Une seule vérification par défi !</p>
         <button class="montre" data-action="aide">Montre-moi la réponse du défi</button>`,
       entree: (app, livre) => banc(app, livre, { avecDefi: true }),
       actions: { aide: (app) => app.banc.resoudre() },

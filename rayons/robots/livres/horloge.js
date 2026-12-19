@@ -4,6 +4,8 @@
 import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, niveauDansLivre, planAvecChrono } from '../logique/outils.js';
 import { creerChrono, AIDE_CHRONO } from '../logique/chrono.js';
+import { placerHypothese, noterHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant } from '../logique/prediction.js';
 
 // Un chronogramme d'exemple, pour apprendre à lire : l'horloge H, un interrupteur A, une lampe S = H ET A
 const EXEMPLE = [
@@ -40,19 +42,28 @@ export default {
       texte: `<p>Ce qui change avec le temps, on le dessine dans un ${MOTS.chronogramme}. Il se lit comme ça :</p>
 <ol>${AIDE_CHRONO.slice(0, 5).map((x) => `<li>${x}</li>`).join('')}</ol>
 <p>Dans l'exemple de l'appli, il y a trois fils : l'horloge <b>H</b>, un interrupteur <b>A</b>, et une lampe <b>S</b> branchée sur une porte ET (S = H ET A).</p>
-<p>Réponds aux questions en <b>touchant la bonne colonne</b> du chronogramme.</p>
-<p data-quand="lu" class="cache">🏅 Tu sais lire un chronogramme ! Remarque : S ne s'allume que quand H <b>et</b> A sont en haut en même temps. C'est la porte ET… dessinée dans le temps.</p>`,
+<p>Réponds aux questions en <b>touchant la bonne colonne</b> du chronogramme. Une seule réponse par question : regarde bien avant de toucher !</p>
+<p data-quand="lu" class="cache">🏅 Les trois questions sont faites. Remarque : S ne s'allume que quand H <b>et</b> A sont en haut en même temps. C'est la porte ET… dessinée dans le temps.</p>`,
       entree(app, livre) {
         app.vider(); app.titre('Lire un chronogramme');
-        let n = 0;
+        // « Hypothèse d'abord » (19/12) : une seule colonne touchée par question (plus de « touche jusqu'à trouver ») ;
+        // la réponse est expliquée avec les valeurs de la colonne choisie, puis on passe à la question suivante.
+        let n = 0, justes = 0;
         const question = el('div', { class: 'q-sci', 'aria-live': 'polite' });
         const reponse = el('div', { 'aria-live': 'polite' });
-        const majQ = () => { question.innerHTML = n < QUESTIONS.length ? `Question ${n + 1} sur ${QUESTIONS.length} : ${QUESTIONS[n].q}` : '🎉 Les trois réponses sont justes !'; };
+        const majQ = () => { question.innerHTML = n < QUESTIONS.length ? `Question ${n + 1} sur ${QUESTIONS.length} : ${QUESTIONS[n].q}` : `Fini : ${justes} réponse${justes > 1 ? 's' : ''} juste${justes > 1 ? 's' : ''} sur ${QUESTIONS.length}.`; };
+        const valeurs = (k) => `H = ${EXEMPLE[k].H}, A = ${EXEMPLE[k].A}, S = ${EXEMPLE[k].S}`;
         app.corps.append(question);
         const c = creerChrono(app.corps, { signaux: [{ nom: 'H' }, { nom: 'A' }, { nom: 'S' }], ouvert: true, surToucher: (k) => {
           if (n >= QUESTIONS.length) return;
-          if (QUESTIONS[n].bon(k)) { reponse.innerHTML = `✅ Oui, l'instant ${k + 1}.`; n++; majQ(); if (n === QUESTIONS.length) { livre.reussir('lire-chrono'); livre.signaler('lu'); } }
-          else reponse.innerHTML = `🤔 Pas l'instant ${k + 1} : relis la question, et regarde la bonne ligne (son nom est à gauche).`;
+          const Q = QUESTIONS[n], bon = Q.bon(k);
+          const juste = EXEMPLE.findIndex((x, i) => Q.bon(i));
+          if (bon) justes++;
+          noterHypothese(livre, { id: `lire-chrono-${n + 1}`, question: Q.q.replace(/<[^>]+>/g, ''), pari: `l'instant ${k + 1}`, reponse: bon ? `l'instant ${k + 1}` : `par exemple l'instant ${juste + 1}`, proche: bon });
+          reponse.innerHTML = bon ? `✅ Oui, l'instant ${k + 1} (${valeurs(k)}).`
+            : `🤔 À l'instant ${k + 1}, on lit ${valeurs(k)}. Un instant qui va : le ${juste + 1} (${valeurs(juste)}). Pour lire, on cherche la ligne par son nom (à gauche), puis on regarde si elle est en haut (1) ou en bas (0).`;
+          n++; majQ();
+          if (n === QUESTIONS.length) { livre.reussir('lire-chrono'); livre.signaler('lu', { justes }); }
         } });
         c.remplir(EXEMPLE, EXEMPLE.map((x, k) => (x.H && (!k || !EXEMPLE[k - 1].H) ? '⏫' : '')));
         app.corps.append(reponse);
@@ -64,14 +75,24 @@ export default {
       chapitre: 'Le chronogramme', titre: 'Une porte qui laisse passer le temps',
       texte: `<p>Voici le montage de l'exemple, en vrai : l'horloge et l'interrupteur A entrent dans une porte ET.</p>
 <p>Fais battre l'horloge (▶ Marche), puis allume et éteins A pendant qu'elle bat. Regarde le chronogramme se dessiner en dessous, instant après instant.</p>
-<p>Quand A vaut 0, la porte ET bloque : S reste éteinte. Quand A vaut 1, S <b>clignote avec l'horloge</b>. A est comme un robinet qui laisse passer (ou pas) les tics.</p>
-<button class="montre" data-action="essai">Montre-moi</button>`,
-      entree(app) {
+<div data-hypothese="h-et-a"></div>
+<div data-quand="hypothese-h-et-a" class="cache"><p>Quand A vaut 0, la porte ET bloque : S reste éteinte. Quand A vaut 1, S <b>clignote avec l'horloge</b>. A est comme un robinet qui laisse passer (ou pas) les tics.</p>
+<button class="montre" data-action="essai">Montre-moi</button></div>`,
+      entree(app, livre) {
         app.vider(); app.titre('H ET A');
         planAvecChrono(app, {
           pieces: [{ id: 'h', type: 'horloge', nom: 'H', x: 20, y: 30, fixe: true }, { id: 'a', type: 'interrupteur', nom: 'A', x: 20, y: 140, fixe: true }, { id: 'g', type: 'et', x: 200, y: 80 }, { id: 's', type: 'lampe', nom: 'S', x: 360, y: 80, fixe: true }],
           fils: [{ de: ['h', 'S'], vers: ['g', 'A'] }, { de: ['a', 'S'], vers: ['g', 'B'] }, { de: ['g', 'S'], vers: ['s', 'A'] }],
         }, { signaux: [{ nom: 'H' }, { nom: 'A' }, { nom: 'S' }], lectureSeule: true });
+        const debloquer = bloquerAvant(app.plan.boite, app.chrono.boite);
+        placerHypothese(livre, {
+          id: 'h-et-a', question: 'On allume A, et l\'horloge bat (tic, tac, tic, tac…). Que fait la lampe S ?',
+          rappel: ['La porte ET donne 1 seulement si ses deux entrées valent 1.', 'Ici, ses deux entrées sont l\'horloge H (qui monte et descend sans arrêt) et l\'interrupteur A.'],
+          choix: [{ v: 'eteinte', t: 'Elle reste éteinte', icone: '⚫' }, { v: 'allumee', t: 'Elle reste allumée', icone: '💡' }, { v: 'clignote', t: 'Elle clignote avec l\'horloge', icone: '✨' }],
+          pourquoi: [{ v: 'suit', t: 'A vaut 1, donc S suit H', juste: true }, { v: 'a', t: 'A est allumé, donc S aussi', retour: 'A seul ne suffit pas : c\'est un ET, il faut aussi H = 1. Quand l\'horloge redescend, S s\'éteint.' }],
+          reponse: 'clignote', motResultat: 'Ce qui se passe',
+          reveler: () => { debloquer(); app.plan.basculer('a', 1); for (let k = 0; k < 4; k++) app.plan.tic(); },
+        });
       },
       actions: { essai(app) { app.plan.tic(); app.plan.tic(); app.plan.basculer('a', 1); for (let k = 0; k < 4; k++) app.plan.tic(); app.plan.basculer('a', 0); app.plan.tic(); app.plan.tic(); } },
     },

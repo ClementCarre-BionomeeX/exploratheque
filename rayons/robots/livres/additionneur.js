@@ -6,6 +6,8 @@
 import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, niveauDansLivre, modele, boitesCompletes, mot } from '../logique/outils.js';
 import { creerPlan } from '../logique/plan.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { bloquerAvant, compte } from '../logique/prediction.js';
 
 /** Une table de vérité écrite (pour le texte) */
 const table = (tete, lignes) => `<table class="table-verite"><tr>${tete.map((t, k) => `<th class="${k < tete.length - 2 ? 'entree-table' : 'attendu-table'}">${t}</th>`).join('')}</tr>${lignes.map((l) => `<tr>${l.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
@@ -30,6 +32,7 @@ function retenueQuiVoyage(app, livre) {
     quand: (ev, d) => {
       if (ev === 'pas') compteur.textContent = `⏱️ Temps de porte n° ${d.k}…`;
       if (ev === 'calme') {
+        if (app.attenteCalme) { const f = app.attenteCalme; app.attenteCalme = null; f(d.pas); }
         const lire = (p) => plan.sim.lampe(p);
         const somme = [0, 1, 2, 3].reduce((s, k) => s + (lire(`s${k}`) << k), 0) + 16 * lire('r');
         compteur.textContent = `✅ Calme après ${d.pas} temps de porte. Résultat : ${somme}.`;
@@ -40,6 +43,13 @@ function retenueQuiVoyage(app, livre) {
   app.plan = plan;
   app.corps.append(compteur);
   plan.toutVoir();
+}
+
+/** 7 + 1 au ralenti : A = 0111, B = 0000 réglés sans bruit, puis B1 s'allume */
+function septPlusUn(plan) {
+  for (const [id, v] of [['a0', 1], ['a1', 1], ['a2', 1], ['a3', 0], ['b1', 0], ['b2', 0], ['b3', 0], ['b0', 0]]) { const p = plan.schema.pieces.find((x) => x.id === id); p.v = v; plan.sim.regler(id, v); }
+  plan.sim.stabiliser();
+  plan.basculer('b0', 1);
 }
 
 export default {
@@ -78,19 +88,28 @@ ${table(['A', 'B', 'Re', 'S', 'Rs'], [[0, 0, 0, 0, 0], [0, 0, 1, 1, 0], [0, 1, 0
     {
       chapitre: 'Des nombres', titre: 'La retenue qui voyage',
       texte: `<p>Voici un additionneur de 4 bits fait de 4 ADD-1 (les tiens si tu les as fabriqués, sinon ceux de l'usine 🔒), rangés de haut en bas : la colonne des 1 en haut, celle des 8 en bas. On le fait marcher <b>au ralenti</b> : un ${mot('temps de porte', 'Le petit moment qu\'il faut à une porte pour voir que ses entrées ont changé et changer sa sortie. Dans une vraie puce, c\'est très, très court.')} toutes les demi-secondes.</p>
-<p>Essaie 7 + 1 : allume A1, A2, A4 (7 = 4 + 2 + 1), puis B1. La colonne des 1 fait 1 + 1 = 10 : elle retient… la colonne des 2 aussi… la retenue <b>descend</b> de colonne en colonne, et il faut attendre qu'elle arrive au bout pour lire le résultat (8).</p>
-<p>Plus le nombre a de fils, plus la retenue met de temps à traverser. On dit que la retenue <b>se propage</b> (en anglais : <i>ripple carry</i>, la retenue « en vaguelette »).</p>
+<p>Exemple : 7 + 1. A vaut 7 (A1, A2, A4 allumés : 7 = 4 + 2 + 1), puis on allume B1.</p>
+<div data-hypothese="temps-7-plus-1"></div>
+<div data-quand="hypothese-temps-7-plus-1" class="cache"><p>La colonne des 1 fait 1 + 1 = 10 : elle retient… la colonne des 2 aussi… la retenue <b>descend</b> de colonne en colonne, et il faut attendre qu'elle arrive au bout pour lire le résultat (8).</p>
+<p>Plus le nombre a de fils, plus la retenue met de temps à traverser. On dit que la retenue <b>se propage</b> (en anglais : <i>ripple carry</i>, la retenue « en vaguelette »).</p></div>
 ${modele('Ici, chaque ADD-1 répond en un seul temps de porte (c\'est une « boîte rapide », sa table est calculée une fois). Dedans, il y a plusieurs portes, donc dans une vraie puce la retenue est encore plus lente. Les vrais processeurs utilisent une ruse, la « retenue anticipée » : des portes en plus devinent les retenues à l\'avance, sans attendre.')}
-<button class="montre" data-action="septPlusUn">Montre-moi</button>
+<div data-quand="hypothese-temps-7-plus-1" class="cache"><button class="montre" data-action="septPlusUn">Montre-moi</button></div>
 <p data-quand="voyage" class="cache">✅ Tu as vu la retenue voyager : il a fallu plusieurs temps de porte avant que tout soit calme.</p>`,
-      entree(app, livre) { retenueQuiVoyage(app, livre); },
+      entree(app, livre) {
+        retenueQuiVoyage(app, livre);
+        const debloquer = bloquerAvant(app.plan.boite);
+        placerHypothese(livre, {
+          id: 'temps-7-plus-1', question: 'A vaut 7, B vaut 0 ; on allume B1 (7 + 1). Combien de <b>temps de porte</b> avant que tout soit calme ?',
+          rappel: ['Chaque ADD-1 répond en <b>un</b> temps de porte quand une de ses entrées change.', 'La retenue d\'une colonne entre dans la colonne d\'en dessous (des 1 vers les 8).', '7 + 1 : 0111 + 0001.'],
+          nombre: { min: 1, max: 10, pas: 1, depart: 1, ...compte('temps de porte') }, tolerance: 0,
+          pourquoi: [{ v: 'chaine', t: 'Chaque colonne attend la retenue de celle d\'avant', juste: true }, { v: 'ensemble', t: 'Les 4 colonnes calculent en même temps : 1 seul', retour: 'Elles calculent en même temps… mais la colonne des 2 ne connaît sa retenue qu\'après la colonne des 1, et ainsi de suite.' }],
+          reponse: (pari, pas) => pas,
+          comparer: (pari, vrai, { defaut }) => `${defaut} La retenue a traversé les colonnes une par une : chaque colonne attend la précédente.`,
+          reveler: () => { debloquer(); return new Promise((ok) => { app.attenteCalme = ok; septPlusUn(app.plan); setTimeout(() => { if (app.attenteCalme) { app.attenteCalme = null; ok(null); } }, 8000); }); },
+        });
+      },
       actions: {
-        septPlusUn(app) {
-          const plan = app.plan;
-          for (const [id, v] of [['a0', 1], ['a1', 1], ['a2', 1], ['a3', 0], ['b1', 0], ['b2', 0], ['b3', 0], ['b0', 0]]) { const p = plan.schema.pieces.find((x) => x.id === id); p.v = v; plan.sim.regler(id, v); }
-          plan.sim.stabiliser();
-          plan.basculer('b0', 1);
-        },
+        septPlusUn(app) { septPlusUn(app.plan); },
       },
     },
     {
