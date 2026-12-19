@@ -3,6 +3,8 @@
 import { el, auHasard, nombre } from '../../../commun/outils.js';
 import { F, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
 import { arbreDuLivre, suivre, feuille, feuilles, couper, finie, verifier, nbQuestions, profondeur, profondeurMin, dessinerArbre, COURT, estFeuille } from '../insectes/arbre.js';
+import { hypothese, placerHypothese } from '../../../commun/hypothese.js';
+import { attend } from '../insectes/hypotheses-ins.js';
 
 const C = await (await fetch(new URL('../insectes/donnees/cle.json', import.meta.url))).json();
 const GRANDE = arbreDuLivre(C);
@@ -25,6 +27,18 @@ function grandeCle(app, { depuis = GRANDE, chemin = [], ici = null, images = tru
   });
 }
 
+/** Les groupes au bout des branches d'une clé, dans l'ordre du dessin */
+const groupesDe = (n) => (n.question ? [...groupesDe(n.oui), ...groupesDe(n.non)] : [n.groupe]);
+/** Quatre groupes à proposer pour la bête : le sien et trois autres, toujours les mêmes pour une bête donnée */
+export function groupesProposes(depuis, id) {
+  const tous = groupesDe(depuis), vrai = C.animaux[id].groupe;
+  const autres = tous.filter((g) => g !== vrai);
+  let d = 0; for (const c of id) d = (d * 31 + c.charCodeAt(0)) % 9973;
+  const pris = new Set([vrai]);
+  for (let i = 0; pris.size < Math.min(4, tous.length); i++) pris.add(autres[(d + i * 3) % autres.length]);
+  return tous.filter((g) => pris.has(g));
+}
+
 // ---------- Suivre la clé avec une bête mystère ----------
 function mystere(app, livre, { depuis = GRANDE, choix = MYSTERES } = {}) {
   const id = auHasard(choix.filter((a) => a !== app.derniere)); app.derniere = id;
@@ -34,7 +48,24 @@ function mystere(app, livre, { depuis = GRANDE, choix = MYSTERES } = {}) {
   const zoneQ = el('div', { class: 'question-ins' });
   const haut = el('div', { class: 'duo-ins' }, photo(id, 'La bête mystère'), zoneQ);
   app.corps.append(haut, app.dessin, el('div', { class: 'rangee' }, el('button', { onclick: () => mystere(app, livre, { depuis, choix }) }, '🔄 Une autre bête')));
+  // Hypothèse d'abord : l'enfant dit à quel groupe il pense, puis la clé vérifie (une seule réponse par bête)
+  let finChemin = null, arrivee = null;
+  const h = hypothese({
+    livre, id: `mystere-${id}`, compact: true, memoire: false,
+    question: 'Regarde bien la photo. <b>Ton hypothèse</b> : dans quel groupe est cette bête ? Ensuite, la clé va vérifier.',
+    choix: groupesProposes(depuis, id).map((g) => ({ v: g, t: nomGroupe(g) })),
+    reponse: bete.groupe, motResultat: 'La clé dit',
+    reveler: () => new Promise((ok) => { finChemin = ok; poser(); }),
+    comparer: (pari, vrai, { defaut }) => {
+      const chemin = arrivee === vrai ? '' : ` Attention : ton chemin dans la clé est arrivé aux <b>${nomGroupe(arrivee)}</b> ; une réponse ne collait pas à la photo (voir le message).`;
+      if (pari === vrai) return `Ton hypothèse : <b>${nomGroupe(pari)}</b>. ${arrivee === vrai ? 'La clé le confirme, question après question !' : 'C\'était bien ça.'}${chemin}`;
+      return `${defaut.replace(/Une surprise.*$/, '')}Regarde sur l'arbre la question qui sépare ces deux groupes : c'est l'indice qui contredisait ton hypothèse.${chemin}`;
+    },
+  });
+  const zoneH = el('div', {}, h.el);
+  haut.after(zoneH);
   const poser = () => {
+    if (attend(h)) { grandeCle(app, { depuis, images: false }); zoneQ.innerHTML = '<div class="q">D\'abord ton hypothèse (sous la photo).</div><div class="aide">Puis réponds aux questions de la clé en regardant la photo : le chemin s\'allume sur l\'arbre.</div>'; return; }
     grandeCle(app, { depuis, chemin, ici, images: false }); // pas de photos au bout des branches : ce serait trop facile
     if (!ici.question) {
       const juste = ici.groupe === bete.groupe;
@@ -48,6 +79,8 @@ function mystere(app, livre, { depuis = GRANDE, choix = MYSTERES } = {}) {
         const faute = chemin.find((x) => x.question && reponses[x.question] !== bete.r[x.question]);
         livre.dire(`Hmm… c'était ${bete.nom}, qui fait partie des <b>${nomGroupe(bete.groupe)}</b>. ${faute ? `Regarde encore la photo pour la question « ${COURT[faute.question]} » : la bonne réponse était <b>${bete.r[faute.question] ? 'oui' : 'non'}</b>.` : ''}`, 'attention');
       }
+      arrivee = ici.groupe;
+      if (finChemin) { finChemin(); finChemin = null; }
       return;
     }
     const q = C.questions[ici.question];
@@ -62,10 +95,11 @@ function mystere(app, livre, { depuis = GRANDE, choix = MYSTERES } = {}) {
 }
 
 // ---------- Fabriquer sa clé ----------
-function atelier(app, livre, k) {
+function atelier(app, livre, k, h = null) {
   const defi = C.defis[k];
   const cleGarde = `cle-defi-${k}`;
-  let racine = livre.lire(cleGarde, null) || feuille(defi.animaux);
+  // hypothèse d'abord : tant qu'elle n'est pas verrouillée, la clé repart de zéro et ne se construit pas
+  let racine = (!attend(h) && livre.lire(cleGarde, null)) || feuille(defi.animaux);
   let choisie = null; const historique = [];
   app.vider(); app.titre(`${defi.titre} : fabrique ta clé`);
   const zoneQ = el('div', { class: 'question-ins' });
@@ -84,7 +118,7 @@ function atelier(app, livre, k) {
     dessinerArbre(app.arbreSvg, racine, {
       etiquette: (x) => COURT[x.question], photos: (x) => x.animaux,
       feuilleTexte: (x) => (x.animaux.length === 1 ? C.animaux[x.animaux[0]].nom.replace(/^(un|une) /, '') : `${x.animaux.length} bêtes : touche-moi`),
-      choisie, clic: (f) => { if (f.animaux.length > 1) { choisie = f; dessiner(); questions(); } },
+      choisie, clic: (f) => { if (f.animaux.length > 1 && !attend(h)) { choisie = f; dessiner(); questions(); } },
     });
     const fini = etat();
     if (fini) {
@@ -95,13 +129,16 @@ function atelier(app, livre, k) {
         livre.dire(`Bravo, ta clé marche ! Tu as posé <b>${nbQuestions(racine)} questions</b> pour ${k2} bêtes. Au pire, il faut poser <b>${profondeur(racine)}</b> questions pour reconnaître une bête ; le minimum possible serait ${profondeurMin(k2)}.`, 'bon');
         livre.reussir(`fabrique-${k}`);
         livre.signaler('finie', { k, nq: nbQuestions(racine), p: profondeur(racine) });
+        if (app.quandFinie) { app.quandFinie({ nq: nbQuestions(racine), p: profondeur(racine) }); app.quandFinie = null; }
       }
+    } else if (attend(h)) {
+      zoneQ.innerHTML = '<div class="q">🔬 D\'abord ton hypothèse (dans le texte, à gauche).</div><div class="aide">Puis tu construiras ta clé pour la vérifier.</div>';
     } else if (!choisie) {
       zoneQ.innerHTML = '<div class="q">Touche une case orange qui contient plusieurs bêtes.</div><div class="aide">Puis choisis une question qui les sépare en deux groupes : les « oui » et les « non ».</div>';
     }
   };
   const questions = () => {
-    if (!choisie) return;
+    if (!choisie || attend(h)) return;
     const noms = choisie.animaux.map((a) => C.animaux[a].nom).join(', ');
     zoneQ.replaceChildren(el('div', { class: 'q', html: `Quelle question pour séparer : <b>${noms}</b> ?` }),
       el('div', { class: 'choix-questions' }, ...Object.keys(C.questions).map((q) =>
@@ -126,6 +163,53 @@ function atelier(app, livre, k) {
   if (racine.animaux) choisie = racine;
   dessiner(); questions();
   app.cle = { racine: () => racine, defi };
+  app.debloquer = () => { if (racine.animaux) choisie = racine; dessiner(); questions(); };
+}
+
+/** Les hypothèses des trois défis : on prévoit, puis la clé construite vérifie */
+const HYP_DEFIS = [
+  {
+    id: 'defi1', question: 'Pour séparer ces 4 bêtes, combien de questions y aura-t-il <b>en tout</b> dans ta clé ?',
+    rappel: ['Au début, les 4 bêtes sont dans une seule case.', 'Chaque question coupe une case en deux : 1 case → 2 cases → 3 cases…', 'À la fin, chaque bête est seule dans sa case.'],
+    nombre: { min: 1, max: 10, pas: 1, depart: 5, unite: 'questions' }, tolerance: 0, reponse: 3,
+    pourquoi: [
+      { v: 'cases', t: 'Chaque question ajoute une case : pour 4 cases, 3 questions', juste: true },
+      { v: 'deux', t: '2 questions, car 2 × 2 = 4', retour: '2 questions suffisent sur un chemin (au pire), mais l\'arbre entier en contient plus : chaque question n\'ajoute qu\'une seule case.' },
+    ],
+  },
+  {
+    id: 'defi2', question: 'Avec les questions de l\'appli, peut-on faire une clé où l\'on pose <b>au pire 3 questions</b> pour ces 6 coléoptères ?',
+    rappel: ['3 questions qui coupent chaque fois en deux moitiés : 2 × 2 × 2 = 8 cases, assez pour 6 bêtes.', 'Pour ça, la première question devrait couper les 6 en deux groupes de 3.'],
+    choix: [{ v: 'oui', t: 'Oui, en coupant bien en deux', icone: '✂️' }, { v: 'non', t: 'Non, pas avec ces questions', icone: '🚫' }],
+    reponse: 'non', motResultat: 'Les questions de l\'appli montrent',
+    pourquoi: [
+      { v: 'familles', t: 'Chaque question parle d\'une seule famille (lamelles, museau, mandibules…)', juste: true },
+      { v: 'calcul', t: '2 × 2 × 2 = 8, c\'est plus que 6', retour: 'Le calcul dit que c\'est possible en théorie ; encore faut-il des questions qui coupent en deux moitiés.' },
+    ],
+  },
+  {
+    id: 'defi3', question: 'Pour séparer ces 8 bêtes, combien de questions y aura-t-il <b>en tout</b> dans ta clé ?',
+    rappel: ['Chaque question coupe une case en deux.', 'Au défi 1, tu as séparé 4 bêtes.'],
+    nombre: { min: 1, max: 16, pas: 1, depart: 4, unite: 'questions' }, tolerance: 0, reponse: 7,
+    pourquoi: [
+      { v: 'cases', t: '8 bêtes = 8 cases : 7 questions, quoi que je fasse', juste: true },
+      { v: 'trois', t: '3 questions, car 2 × 2 × 2 = 8', retour: '3, c\'est la longueur d\'un chemin dans une clé parfaite. L\'arbre entier contient une question par embranchement : 7.' },
+    ],
+  },
+];
+function pageDefi(app, livre, k) {
+  const o = HYP_DEFIS[k];
+  app.quandFinie = null; app.debloquer = null; // rien de la page d'avant
+  const h = placerHypothese(livre, {
+    ...o, rejouer: false, // une clé par défi : on vérifie sur la clé construite
+    reveler: (pari, { restaure }) => (restaure ? undefined : new Promise((ok) => { app.quandFinie = ok; if (app.debloquer) app.debloquer(); })),
+    comparer: (pari, vrai, { defaut }) => {
+      if (k === 1) return `${defaut} Chaque question ne met qu'une seule famille du côté « oui » : impossible de couper en deux moitiés.`;
+      const r = app.cle && app.cle.racine();
+      return `${defaut}${r && finie(r) ? ` Ta clé : ${nbQuestions(r)} questions dans l'arbre, pour ${C.defis[k].animaux.length} bêtes. Chaque question a ajouté une case.` : ''}`;
+    },
+  });
+  atelier(app, livre, k, h);
 }
 
 /** Essayer la clé fabriquée : une bête au hasard, on suit les questions de l'enfant */
@@ -227,22 +311,26 @@ export default {
         <li>Choisis une question. L'appli range chaque bête du côté <b>oui</b> ou du côté <b>non</b>.</li>
         <li>Continue jusqu'à ce que chaque bête soit <b>seule</b> dans sa case.</li></ol>
         <p>L'appli vérifie les vraies règles : une question qui ne sépare rien est refusée, et à la fin chaque bête doit arriver seule au bout de son chemin.</p>
+        <p>Avant de construire, fais ton hypothèse : ta clé servira à la vérifier.</p>
+        <div data-hypothese="defi1"></div>
         <div data-quand="finie" class="cache encadre retiens">Ta clé est un arbre : chaque question coupe une case en deux. Combien de questions as-tu posées en tout ? Compare avec le nombre de bêtes !</div>`,
-      entree(app, livre) { atelier(app, livre, 0); },
+      entree(app, livre) { pageDefi(app, livre, 0); },
     },
     {
       chapitre: 'Fabriquer', titre: 'Défi 2 : six coléoptères',
       texte: `<p>Six coléoptères : un hanneton, un lucane, une coccinelle, un carabe, une rosalie et un balanin.</p>
         <p>Ils ont tous des élytres : la question des élytres ne sépare rien ici ! Il faut regarder les antennes, les mandibules, le museau, la forme du corps.</p>
         <p>Essaie de faire une clé où l'on pose <b>le moins de questions possible au pire</b>. Avec 6 bêtes, 3 questions pourraient suffire (2 × 2 × 2 = 8, c'est plus que 6)… si on trouvait des questions qui coupent bien en deux. Est-ce possible avec ces questions-là ?</p>
+        <div data-hypothese="defi2"></div>
         <div data-quand="finie" class="cache"><p>Ici, chaque question ne met qu'<b>une seule</b> famille du côté « oui » : impossible de couper en deux moitiés. Les vraies clés des savants ont le même problème, c'est pourquoi elles sont souvent longues.</p></div>`,
-      entree(app, livre) { atelier(app, livre, 1); },
+      entree(app, livre) { pageDefi(app, livre, 1); },
     },
     {
       chapitre: 'Fabriquer', titre: 'Défi 3 : huit bêtes',
       texte: `<p>Huit bêtes, dont une mouche et un papillon. Pense à commencer par une question qui sépare beaucoup de bêtes d'un coup : laquelle ?</p>
+        <div data-hypothese="defi3"></div>
         <div data-quand="finie" class="cache encadre retiens">8 bêtes → 7 questions dans l'arbre, quoi que tu fasses. Ce qui change, c'est la longueur des chemins.</div>`,
-      entree(app, livre) { atelier(app, livre, 2); },
+      entree(app, livre) { pageDefi(app, livre, 2); },
     },
     {
       chapitre: 'Fabriquer', titre: 'Essaie ta clé',

@@ -5,6 +5,7 @@ import { el, nombre } from '../../../commun/outils.js';
 import { preparer, photo, RAPPEL, bouton, vig, vigRangee } from '../champignons/champignons.js';
 import { masseRestante, demiVieChaleur } from '../champignons/modeles.js';
 import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 
 // RÉGLAGES DU JEU (pas des mesures) : demi-vies en années, choisies dans les ordres de grandeur des sources
 // (litière : quelques mois à plusieurs années ; grosses pièces de bois : plusieurs siècles).
@@ -114,24 +115,32 @@ export default {
     reglages.append(bascule('champignons', '🍄 Champignons'), bascule('bacteries', '🦠 Bactéries'), bascule('automnes', '🍂 Feuilles chaque automne'),
       el('span', { class: 'ch-glissiere' }, '🌡️', chaleur, nomChaleur));
 
-    S.jouer = (jusqua = 100, vitesse = 0.25) => {
+    /** Fait avancer le temps ; renvoie une promesse tenue à la fin (pour « Mon hypothèse ») */
+    S.jouer = (jusqua = 100, vitesse = 0.25) => new Promise((fini) => {
       S.stop();
       const tour = () => {
         S.annee = Math.min(jusqua, S.annee + vitesse);
         dessiner();
         if (S.annee < jusqua && toile.isConnected) S.anim = requestAnimationFrame(tour);
-        else { S.anim = null; livre.signaler('fin', { annee: S.annee, litiere: S.litiere(S.annee), souche: S.reste(OBJETS[3]) }); }
+        else { S.anim = null; livre.signaler('fin', { annee: S.annee, litiere: S.litiere(S.annee), souche: S.reste(OBJETS[3]) }); fini(S); }
       };
       S.anim = requestAnimationFrame(tour);
-    };
+    });
+    /** Avance d'un coup (en revenant sur une page dont l'hypothèse est déjà verrouillée) */
+    S.sauter = (annee) => { S.stop(); S.annee = annee; dessiner(); livre.signaler('fin', { annee: S.annee, litiere: S.litiere(S.annee), souche: S.reste(OBJETS[3]) }); };
     S.stop = () => { if (S.anim) cancelAnimationFrame(S.anim); S.anim = null; };
-    S.installer = (reglage = {}) => {
+    // bloque : avant l'hypothèse de la page, le temps et les réglages sont bloqués (S.debloquer())
+    S.installer = (reglage = {}, { bloque = false } = {}) => {
       S.stop();
       Object.assign(S, { annee: 0, champignons: true, bacteries: true, chaleur: 0, automnes: true, objets: OBJETS.map((o) => o.id) }, reglage);
       app.vider(); app.titre('Un coin de forêt, en accéléré');
       app.scene.append(lire, toile, compteur, jauges, lecture, reglages);
-      app.outils.append(bouton('▶ 10 ans', () => S.jouer(S.annee + 10, 0.05), { classe: 'vert' }), bouton('⏩ 100 ans', () => S.jouer(S.annee + 100, 0.4), { classe: 'vert' }),
-        bouton('⏹ Pause', () => S.stop()), bouton('↺ Année 0', () => { S.stop(); S.annee = 0; dessiner(); }));
+      const commandes = [bouton('▶ 10 ans', () => S.jouer(S.annee + 10, 0.05), { classe: 'vert' }), bouton('⏩ 100 ans', () => S.jouer(S.annee + 100, 0.4), { classe: 'vert' }),
+        bouton('⏹ Pause', () => S.stop()), bouton('↺ Année 0', () => { S.stop(); S.annee = 0; dessiner(); })];
+      app.outils.append(...commandes);
+      S.bloquer = (oui) => { for (const b of [...commandes, ...reglages.querySelectorAll('button'), chaleur]) b.disabled = oui; };
+      S.debloquer = () => S.bloquer(false);
+      S.bloquer(bloque);
       majReglages(); dessiner();
     };
     S.dessiner = dessiner;
@@ -156,9 +165,25 @@ export default {
         <li>dans une étude, des feuilles se sont décomposées <b>6,2 à 10,9 fois</b> plus vite que du bois ;</li>
         <li>les <b>grosses pièces de bois mort</b> mettent <b>plusieurs siècles</b> ; du bois de cyprès chauve a mis jusqu'à <b>300 ans</b> à perdre la moitié de sa masse.</li></ul>
         <p>Dans le jeu, les <span class="mot" data-def="Le temps qu'il faut pour que la moitié de la matière disparaisse.">demi-vies</span> sont des <b>réglages du jeu</b> : feuilles 6 mois, aiguilles 2 ans, branche 10 ans, souche 60 ans.</p>
-        <button class="montre" data-action="dix">Montre-moi 10 ans en accéléré</button>
+        <div data-hypothese="branche"></div>
+        <div data-quand="hypothese-branche" class="cache"><button class="montre" data-action="dix">Montre-moi encore 10 ans en accéléré</button></div>
         ${RAPPEL}`,
-      entree(app) { app.sim.installer(); },
+      entree(app, livre) {
+        const S = app.sim;
+        S.installer({}, { bloque: true });
+        placerHypothese(livre, {
+          id: 'branche', question: 'Après 10 ans, combien restera-t-il de la branche ?',
+          rappel: ['La demi-vie : le temps qu\'il faut pour que la <b>moitié</b> disparaisse.', 'Dans le jeu, la demi-vie de la branche est de 10 ans.'],
+          nombre: { min: 0, max: 100, pas: 5, depart: 80, unite: '%', format: (v) => nombre(v) }, tolerance: 5,
+          pourquoi: [
+            { v: 'moitie', t: '10 ans = une demi-vie : il en reste la moitié', juste: true },
+            { v: 'rien', t: 'En 10 ans, le bois a le temps de disparaître', retour: 'Pour une feuille, oui ! Le bois est bien plus lent : en une demi-vie, seule la moitié est mangée.' },
+          ],
+          reponse: 50,
+          expliquer: () => 'Et les feuilles (demi-vie 6 mois) ? En 10 ans, elles ont vécu 20 demi-vies : il n\'en reste presque rien.',
+          reveler: async (pari, { restaure }) => { if (restaure) S.sauter(10); else await S.jouer(10, 0.05); S.debloquer(); return Math.round(S.reste(OBJETS[2]) * 100); },
+        });
+      },
       sortie(app) { app.sim.stop(); },
       actions: { dix(app) { app.sim.installer(); app.sim.jouer(10, 0.05); } },
     },
@@ -167,31 +192,81 @@ export default {
       texte: `<p>La vitesse dépend beaucoup de l'endroit : la vitesse de décomposition du bois varie au moins de <b>1 à 244</b> selon les arbres et les lieux !</p>
         <p>La chaleur compte : une grande étude a trouvé qu'avec <b>10 °C</b> de plus, le bois se décompose environ <b>2,6 fois</b> plus vite. Dans une forêt tropicale sèche, la litière a perdu la moitié de sa masse en environ <b>3 mois</b>.</p>
         <p>À Windsor (en Angleterre), un tronc de chêne mort est resté debout plus de <b>55 ans</b>, alors qu'un hêtre voisin est tombé après <b>15 ans</b>.</p>
-        <button class="montre" data-action="chaud">Montre-moi 100 ans avec 10 °C de plus</button>
+        <div data-hypothese="chaud"></div>
+        <div data-quand="hypothese-chaud" class="cache"><button class="montre" data-action="chaud">Montre-moi encore 100 ans avec 10 °C de plus</button></div>
         ${vig('chene', 'hetre')}${RAPPEL}`,
-      entree(app) { app.sim.installer(); },
+      entree(app, livre) {
+        const S = app.sim;
+        S.installer({ chaleur: 10 }, { bloque: true });
+        const vraie = demiVieChaleur(OBJETS[3].demiVie, 10);
+        placerHypothese(livre, {
+          id: 'chaud', question: 'La souche a une demi-vie de 60 ans. Avec 10 °C de plus, sa demi-vie devient environ combien d\'années ?',
+          rappel: ['Avec 10 °C de plus, le bois se décompose environ <b>2,6 fois plus vite</b>.', 'Plus vite = moins de temps pour en perdre la moitié.'],
+          nombre: { min: 0, max: 200, pas: 1, depart: 60, unite: 'ans' }, tolerance: 6,
+          pourquoi: [
+            { v: 'diviser', t: '2,6 fois plus vite : je divise 60 par 2,6', juste: true },
+            { v: 'multiplier', t: 'Je multiplie 60 par 2,6', retour: 'Multiplier donnerait une demi-vie plus <b>longue</b>, donc une souche qui dure plus longtemps. Or la chaleur accélère : la demi-vie raccourcit.' },
+          ],
+          reponse: Math.round(vraie),
+          expliquer: () => `60 ÷ 2,6 ≈ <b>${nombre(vraie)} ans</b>. Regarde la souche fondre en 100 ans.`,
+          reveler: async (pari, { restaure }) => { if (restaure) S.sauter(100); else await S.jouer(100, 0.4); S.debloquer(); },
+        });
+      },
       sortie(app) { app.sim.stop(); },
       actions: { chaud(app) { app.sim.installer({ chaleur: 10 }); app.sim.jouer(100, 0.4); } },
     },
     {
       chapitre: 'Sans eux ?', titre: 'Le bois, un repas difficile',
       texte: `<p>Le bois contient de la <span class="mot" data-def="La matière qui rend le bois dur et solide. Très difficile à défaire.">lignine</span>, très difficile à défaire. Les champignons de la <b>pourriture blanche</b> savent la casser : ce sont presque les seuls !</p>
-        <p>Essaie : enlève les 🍄 <b>champignons</b> et lance 100 ans. La souche et la branche restent presque intactes (dans le jeu, les bactéries seules sont bien plus lentes sur le bois).</p>
-        <button class="montre" data-action="sans">Montre-moi sans champignons</button>
+        <p>Et sans les 🍄 <b>champignons</b> (avec les bactéries seules) ? Fais ton hypothèse, puis on lance 100 ans.</p>
+        <div data-hypothese="sans"></div>
+        <div data-quand="hypothese-sans" class="cache"><p>La souche et la branche restent presque intactes : dans le jeu, les bactéries seules sont bien plus lentes sur le bois.</p>
+        <button class="montre" data-action="sans">Montre-moi encore sans champignons</button></div>
         <div class="encadre"><b>Une hypothèse discutée :</b> il y a très longtemps, au <span class="mot" data-def="Une période de l'histoire de la Terre, connue pour ses immenses forêts et son charbon.">Carbonifère</span>, les champignons ne savaient peut-être pas encore bien casser la lignine : le bois se serait accumulé et transformé en <b>charbon</b>. Mais du charbon s'est aussi formé plus tard, quand ces champignons existaient déjà : les scientifiques en discutent encore.</div>
         ${RAPPEL}`,
-      entree(app) { app.sim.installer(); },
+      entree(app, livre) {
+        const S = app.sim;
+        S.installer({ champignons: false }, { bloque: true });
+        placerHypothese(livre, {
+          id: 'sans', question: 'Sans champignons, après 100 ans, que restera-t-il de la souche ?',
+          rappel: ['Le bois contient de la lignine, très difficile à défaire.', 'Les champignons de la pourriture blanche sont presque les seuls à savoir la casser.', 'Avec les champignons, la souche perd la moitié de son bois en 60 ans (dans le jeu).'],
+          choix: [{ v: 'presque-tout', t: 'Presque toute la souche', icone: '🪵' }, { v: 'moitie', t: 'À peu près la moitié', icone: '🌗' }, { v: 'rien', t: 'Presque rien', icone: '💨' }],
+          pourquoi: [
+            { v: 'lignine', t: 'Sans champignons, personne ne casse bien la lignine', juste: true },
+            { v: 'bacteries', t: 'Les bactéries feront le travail à leur place', retour: 'Elles aident beaucoup sur les feuilles… mais sur le bois, elles sont bien plus lentes que les champignons.' },
+          ],
+          reponse: (pari, r) => { const k = r !== undefined && r !== null ? r : 0.94; return k > 0.8 ? 'presque-tout' : k > 0.3 ? 'moitie' : 'rien'; },
+          comparer: (pari, rep, { defaut }) => `${defaut} Après 100 ans, il reste environ <b>${Math.round(S.reste(OBJETS[3]) * 100)} %</b> de la souche.`,
+          reveler: async (pari, { restaure }) => { if (restaure) S.sauter(100); else await S.jouer(100, 0.4); S.debloquer(); return S.reste(OBJETS[3]); },
+        });
+      },
       sortie(app) { app.sim.stop(); },
       actions: { sans(app) { app.sim.installer({ champignons: false }); app.sim.jouer(100, 0.4); } },
     },
     {
       chapitre: 'Sans eux ?', titre: 'Une forêt sans recycleurs',
-      texte: `<p>Et si <b>aucun</b> recycleur ne travaillait ? Enlève les 🍄 champignons <b>et</b> les 🦠 bactéries, puis lance 100 ans.</p>
-        <button class="montre" data-action="aucun">Montre-moi une forêt sans recycleurs</button>
+      texte: `<p>Et si <b>aucun</b> recycleur ne travaillait, ni 🍄 champignons, ni 🦠 bactéries ?</p>
+        <div data-hypothese="litiere"></div>
+        <div data-quand="hypothese-litiere" class="cache"><button class="montre" data-action="aucun">Montre-moi encore une forêt sans recycleurs</button></div>
         <div data-quand="enterree" class="cache"><p>Chaque automne, une nouvelle couche de feuilles tombe… et plus rien ne disparaît. Au bout de 100 ans : <b>100 couches</b> ! La forêt serait enterrée sous ses propres déchets, et les arbres n'auraient plus d'éléments nutritifs, car tout resterait enfermé dans les feuilles mortes.</p>
         <div class="encadre retiens">Avec les recycleurs, la litière reste mince : ce qui tombe chaque année est mangé à peu près aussi vite. C'est un <b>équilibre</b>.</div></div>
         ${RAPPEL}`,
-      entree(app) { app.sim.installer(); },
+      entree(app, livre) {
+        const S = app.sim;
+        S.installer({ champignons: false, bacteries: false }, { bloque: true });
+        placerHypothese(livre, {
+          id: 'litiere', question: 'Sans aucun recycleur, après 100 automnes, la litière fera combien de couches de feuilles ?',
+          rappel: ['Chaque automne, une nouvelle couche de feuilles tombe.', 'Avec les recycleurs, chaque couche fond en quelques mois.'],
+          nombre: { min: 0, max: 200, pas: 1, depart: 10, unite: 'couches' }, tolerance: 5,
+          pourquoi: [
+            { v: 'empile', t: 'Plus rien ne disparaît : une couche de plus chaque automne', juste: true },
+            { v: 'tasse', t: 'Les feuilles finiront bien par disparaître toutes seules', retour: 'Sans recycleurs, personne ne les mange : elles s\'empilent.' },
+          ],
+          reponse: 100,
+          expliquer: () => 'Avec les recycleurs, la litière reste mince : à peine plus d\'une couche.',
+          reveler: async (pari, { restaure }) => { if (restaure) S.sauter(100); else await S.jouer(100, 0.4); S.debloquer(); return Math.round(S.litiere(S.annee)); },
+        });
+      },
       sortie(app) { app.sim.stop(); },
       actions: { aucun(app) { app.sim.installer({ champignons: false, bacteries: false }); app.sim.jouer(100, 0.4); } },
       quand: {

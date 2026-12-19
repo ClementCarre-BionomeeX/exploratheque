@@ -3,7 +3,8 @@
 // et on voit, profondeur par profondeur, s'il reste visible. Puis la lampe rouge secrète du poisson-dragon.
 import { el } from '../../../commun/outils.js';
 import { F, COULEURS, lumiere, coefficients, profondeurOuReste, nb } from '../abysses/abysses-calculs.js';
-import { choix, photoEspece, sources } from '../abysses/abysses-ui.js';
+import { choix, photoEspece, sources, voiler } from '../abysses/abysses-ui.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
 
 // Ce que renvoie chaque couleur d'animal, pour chaque couleur de lumière (schéma simple, de 0 à 1)
@@ -57,6 +58,14 @@ export function profondeurCache(couleurAnimal) {
   for (let z = 0; z <= 2000; z += 1) if (vu('soleil', 'blanche', couleurAnimal, z).rapport < SEUIL_CACHE) return z;
   return null;
 }
+/** Distance (m, au dixième) à partir de laquelle la lampe rouge n'éclaire plus assez une proie rouge pour l'œil du poisson-dragon */
+export function porteeLampeRouge() {
+  for (let d = 0; d <= 50; d += 0.1) if (vu('lampe', 'rouge', 'rouge', d, 'dragon').rapport < SEUIL_CACHE) return Math.round(d * 10) / 10;
+  return null;
+}
+/** Le défi de la cachette : cette couleur est-elle cachée à 50 m (lumière blanche du Soleil) ? */
+export const PROF_CACHETTE = 50;
+export const cacheA = (couleur, z = PROF_CACHETTE) => vu('soleil', 'blanche', couleur, z).rapport < SEUIL_CACHE;
 
 function poisson(fill) {
   return `<svg viewBox="0 0 100 50" aria-hidden="true"><path d="M8 25 C 25 5, 65 5, 80 25 C 65 45, 25 45, 8 25 Z M78 25 L96 10 L96 40 Z" fill="${fill}" stroke="#ffffff22"/><circle cx="25" cy="21" r="3.2" fill="#000"/></svg>`;
@@ -80,6 +89,7 @@ function monter(zone, livre) {
   const grille = el('div', { class: 'aby-bande-prof' });
   const bilan = el('p', {});
   const lecture = zoneLecture('Touche une case pour lire ce que l\'œil reçoit de l\'animal.');
+  const resultats = el('div', { class: 'aby-resultats' }, grille, lecture, bilan); // voilé tant que l'hypothèse de la page n'est pas verrouillée
   const lire = commentLire('couleurs-cases', 'la rangée de cases', [
     'Chaque case montre le <b>même animal</b>, à un endroit différent.',
     'Avec ☀️ le Soleil : le nombre en haut de la case est la <b>profondeur</b> en mètres. Les cases ne sont pas espacées pareil : 0, 5, 10, 25, 50, 100, 200, 400 et 700 m. La couleur du fond montre la lumière qui reste.',
@@ -92,7 +102,7 @@ function monter(zone, livre) {
     el('div', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'D\'où vient la lumière ?'), cSource),
     el('div', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'Couleur de la lumière'), cLum, spectre),
     el('div', { class: 'aby-trait' }, el('span', { class: 'etiquette' }, 'Couleur de l\'animal'), cAni),
-    ligneYeux, lire, grille, lecture, bilan,
+    ligneYeux, lire, resultats,
     el('p', { class: 'aby-note' }, `Calcul : absorption de l'eau pure (Pope et Fry, 1997). Un animal est « caché » quand l'œil reçoit de lui moins de ${SEUIL_CACHE * 100} % de ce que renvoie un animal blanc en plein soleil (ou collé à la lampe) : il paraît alors noir, comme l'eau autour. Les reflets des couleurs d'animaux et les yeux sont un schéma simple.`),
     sources('couleurs_absorbees', 'rouge_invisible', 'poissons_sombres', 'yeux_bleu')));
 
@@ -124,13 +134,15 @@ function monter(zone, livre) {
     etat,
     regler(o) { Object.assign(etat, o); dessiner(); },
     // le réglage du départ (celui d'un chargement neuf) : ce qu'un « Montre-moi » a choisi ne passe pas à la page suivante
-    effacer() { app.regler({ source: 'soleil', lumiere: 'blanche', animal: 'rouge', yeux: 'humain' }); },
+    effacer() { voiler(resultats, false); app.regler({ source: 'soleil', lumiere: 'blanche', animal: 'rouge', yeux: 'humain' }); },
+    voiler(oui = true) { voiler(resultats, oui); },
   };
   dessiner();
   return app;
 }
 
 const z1 = (c) => nb(profondeurOuReste(c, 0.01));
+const CACHEES = Object.keys(REFLETS).filter((c) => cacheA(c));
 
 const livreCouleurs = {
   titre: 'Rouge dans le noir',
@@ -144,25 +156,75 @@ const livreCouleurs = {
       chapitre: 'La lumière', titre: 'Un arc-en-ciel caché',
       texte: `<p>La lumière du Soleil paraît blanche, mais c'est un <b>mélange</b> de couleurs : violet, bleu, cyan, vert, jaune, orange, rouge. Un arc-en-ciel les sépare.</p>
         <p>Un objet a une couleur parce qu'il <b>renvoie</b> certaines couleurs et <b>garde</b> les autres. Une tomate renvoie le rouge et avale le reste.</p>
-        <button class="montre" data-action="regler" data-etat='{"source":"soleil","lumiere":"rouge","animal":"vert"}'>Montre-moi un poisson vert sous une lumière rouge</button>
-        <div data-quand="change" class="cache"><p>Un poisson <b>vert</b> éclairé seulement en <b>rouge</b> n'a <b>rien à renvoyer</b> : il paraît noir, même à la surface ! Essaie d'autres mélanges avec les boutons.</p></div>`,
-      entree(app) { app.regler({ source: 'soleil', lumiere: 'blanche', animal: 'rouge' }); },
+        <div data-hypothese="vert-rouge"></div>
+        <div data-quand="hypothese-vert-rouge" class="cache"><p>Un poisson <b>vert</b> éclairé seulement en <b>rouge</b> n'a <b>rien à renvoyer</b> : il paraît noir, même à la surface ! Essaie d'autres mélanges avec les boutons.</p>
+        <button class="montre" data-action="regler" data-etat='{"source":"soleil","lumiere":"rouge","animal":"vert"}'>Montre-moi un poisson vert sous une lumière rouge</button></div>`,
+      entree(app, livre) {
+        app.regler({ source: 'soleil', lumiere: 'blanche', animal: 'rouge' });
+        app.voiler();
+        placerHypothese(livre, {
+          id: 'vert-rouge', question: 'Un poisson <b>vert</b>, juste sous la surface, éclairé <b>seulement</b> par une lumière <b>rouge</b>. De quelle couleur le vois-tu ?',
+          rappel: ['Un objet <b>renvoie</b> certaines couleurs et <b>garde</b> les autres : une tomate renvoie le rouge.', 'Un poisson vert renvoie le vert (et un peu de ses voisins, cyan et jaune).'],
+          choix: [{ v: 'vert', t: 'Vert', icone: '🟢' }, { v: 'rouge', t: 'Rouge', icone: '🔴' }, { v: 'marron', t: 'Un mélange marron', icone: '🟤' }, { v: 'noir', t: 'Noir', icone: '⚫' }],
+          pourquoi: [
+            { v: 'rien', t: 'Il n\'y a pas de vert dans la lumière : il n\'a rien à renvoyer', juste: true },
+            { v: 'sien', t: 'Un poisson vert reste vert', retour: 'Sa peau est verte… mais pour paraître vert, il faut de la lumière verte à renvoyer. Ici il n\'y en a pas.' },
+            { v: 'melange', t: 'Le rouge et le vert se mélangent', retour: 'Les couleurs se mélangent quand deux lumières arrivent ensemble à l\'œil. Ici, le poisson ne renvoie rien du rouge : il ne reste rien à mélanger.' },
+          ],
+          reponse: 'noir', motResultat: 'Ce que montre le labo',
+          reveler: () => { app.voiler(false); app.regler({ source: 'soleil', lumiere: 'rouge', animal: 'vert' }); },
+        });
+      },
     },
     {
       chapitre: 'La lumière', titre: 'L\'eau avale les couleurs',
       texte: () => `<p>L'eau n'est pas parfaitement transparente : elle avale un peu de lumière à chaque mètre. Et elle avale le <b>rouge</b> beaucoup plus vite que le <b>bleu</b>.</p>
-        <p>Choisis une couleur de lumière et regarde à quelle profondeur l'animal blanc devient noir. Dans l'eau la plus pure, il reste 1 % de :</p>
+        <div data-hypothese="un-pourcent"></div>
+        <div data-quand="hypothese-un-pourcent" class="cache"><p>Choisis une couleur de lumière et regarde à quelle profondeur l'animal blanc devient noir. Dans l'eau la plus pure, il reste 1 % de :</p>
         <ul><li>rouge jusqu'à ${z1('rouge')} m ;</li><li>orange jusqu'à ${z1('orange')} m ;</li><li>jaune jusqu'à ${z1('jaune')} m ;</li><li>vert jusqu'à ${z1('vert')} m ;</li><li>bleu jusqu'à ${z1('bleu')} m.</li></ul>
         <button class="montre" data-action="regler" data-etat='{"source":"soleil","lumiere":"rouge","animal":"blanc"}'>Montre-moi la lumière rouge</button>
-        <button class="montre" data-action="regler" data-etat='{"source":"soleil","lumiere":"bleu","animal":"blanc"}'>Montre-moi la lumière bleue</button>
+        <button class="montre" data-action="regler" data-etat='{"source":"soleil","lumiere":"bleu","animal":"blanc"}'>Montre-moi la lumière bleue</button></div>
         <p class="aby-note">Mot savant : on dit que l'eau <i>absorbe</i> la lumière. C'est parce que les molécules d'eau se mettent à vibrer en avalant la lumière rouge.</p>`,
+      entree(app, livre) {
+        app.voiler();
+        placerHypothese(livre, {
+          id: 'un-pourcent', question: 'Dans l\'eau la plus pure, à quelle profondeur ne reste-t-il plus que <b>1 %</b> de la lumière <b>rouge</b> du Soleil ?',
+          rappel: [`Pour le <b>bleu</b>, il reste 1 % à environ ${z1('bleu')} m.`, 'L\'eau avale le rouge <b>beaucoup plus vite</b> que le bleu.'],
+          nombre: { min: 1, max: 1000, echelle: 'log', depart: 100, unite: 'm', format: (v) => nb(v, v < 10 ? 1 : 0), reperes: [{ v: 10, t: '10 m' }, { v: 100, t: '100 m' }, { v: 1000, t: '1 000 m' }] },
+          tolerance: 2,
+          pourquoi: [
+            { v: 'vite', t: 'Beaucoup plus vite que le bleu : bien moins profond', juste: true },
+            { v: 'proche', t: 'À peu près comme le bleu', retour: `Le rouge s'éteint plus de ${nb(Math.floor(profondeurOuReste('bleu', 0.01) / profondeurOuReste('rouge', 0.01)))} fois plus vite que le bleu !` },
+          ],
+          reponse: profondeurOuReste('rouge', 0.01),
+          expliquer: () => `Orange : ${z1('orange')} m, jaune : ${z1('jaune')} m, vert : ${z1('vert')} m, bleu : ${z1('bleu')} m.`,
+          reveler: () => { app.voiler(false); app.regler({ source: 'soleil', lumiere: 'rouge', animal: 'blanc' }); },
+        });
+      },
     },
     {
       chapitre: 'Se cacher', titre: 'Un poisson rouge dans le bleu',
       texte: () => `<p>Prends un poisson <b>rouge</b> et éclaire-le avec la vraie lumière du Soleil (blanche). En surface, il est bien rouge. Mais plus bas, il n'y a plus de rouge à renvoyer…</p>
-        <button class="montre" data-action="regler" data-etat='{"source":"soleil","lumiere":"blanche","animal":"rouge"}'>Montre-moi le poisson rouge</button>
-        <div data-quand="change" class="cache"><p>D'après notre calcul, dès environ <b>${nb(profondeurCache('rouge'))} m</b>, il renvoie si peu de lumière qu'il paraît <b>noir</b>, comme l'eau autour : il est <b>caché</b>.</p></div>
+        <div data-hypothese="poisson-rouge"></div>
+        <div data-quand="hypothese-poisson-rouge" class="cache"><p>D'après notre calcul, dès environ <b>${nb(profondeurCache('rouge'))} m</b>, il renvoie si peu de lumière qu'il paraît <b>noir</b>, comme l'eau autour : il est <b>caché</b>.</p>
+        <button class="montre" data-action="regler" data-etat='{"source":"soleil","lumiere":"blanche","animal":"rouge"}'>Montre-moi le poisson rouge</button></div>
         <div class="encadre">C'est ce que disent les biologistes : dans les profondeurs, où l'eau a filtré la lumière rouge, une proie <b>rouge</b> est d'habitude <b>invisible</b>.</div>`,
+      entree(app, livre) {
+        app.voiler();
+        placerHypothese(livre, {
+          id: 'poisson-rouge', question: 'À partir de quelle profondeur le poisson rouge paraît-il <b>noir</b> (caché) ?',
+          rappel: ['Il ne renvoie que le <b>rouge</b> (et un peu d\'orange).', `Page d'avant : il reste 1 % du rouge vers ${z1('rouge')} m, et 1 % de l'orange vers ${z1('orange')} m.`, `Caché = l'œil reçoit de lui moins de ${SEUIL_CACHE * 100} sur 100 de ce que renvoie un animal blanc en plein soleil.`],
+          nombre: { min: 1, max: 1000, echelle: 'log', depart: 100, unite: 'm', format: (v) => nb(v, v < 10 ? 1 : 0), reperes: [{ v: 10, t: '10 m' }, { v: 100, t: '100 m' }] },
+          tolerance: 2.5,
+          pourquoi: [
+            { v: 'rouge', t: 'Dès que le rouge commence à manquer, il n\'a presque plus rien à renvoyer', juste: true },
+            { v: 'noir', t: 'Seulement dans le noir complet, tout en bas', retour: 'Pas besoin d\'attendre le noir : il suffit que <b>sa</b> couleur ait disparu. Le bleu qui reste, il ne le renvoie pas.' },
+          ],
+          reponse: profondeurCache('rouge'),
+          comparer: (pari, vrai, { defaut }) => `${defaut} Même avant que le rouge ait <i>tout</i> disparu, le poisson renvoie déjà bien moins qu'un animal blanc, qui profite aussi du vert et du bleu.`,
+          reveler: () => { app.voiler(false); app.regler({ source: 'soleil', lumiere: 'blanche', animal: 'rouge' }); },
+        });
+      },
     },
     {
       chapitre: 'Se cacher', titre: 'Rouge ou noir : deux façons de disparaître',
@@ -179,20 +241,57 @@ const livreCouleurs = {
     },
     {
       chapitre: 'Se cacher', titre: 'Défi : la meilleure cachette',
-      texte: () => `<div class="encadre defi">Tu es un petit animal à ${nb(50)} m de profondeur. Choisis ta couleur (avec la lumière <b>blanche</b> du Soleil) pour être <b>caché</b> à ${nb(50)} m.</div>
-        <div data-quand="cache50" class="cache"><p>✔ Bravo : à ${nb(50)} m, cette couleur paraît noire. Les couleurs qui marchent : celles qui renvoient surtout ce que l'eau a déjà avalé (le rouge), ou rien du tout (le noir).</p></div>
-        <div data-quand="vu50" class="cache"><p>✘ Raté : à ${nb(50)} m, il reste encore de la lumière de cette couleur. Essaie une autre couleur !</p></div>`,
-      entree(app) { app.regler({ source: 'soleil', lumiere: 'blanche', animal: 'blanc' }); },
-      quand: { change(d, livre) { if (d.source === 'soleil' && d.lumiere === 'blanche' && d.animal !== 'blanc') livre.signaler(d.cache50 ? 'cache50' : 'vu50'); } },
+      texte: () => `<div class="encadre defi">Tu es un petit animal à ${nb(PROF_CACHETTE)} m de profondeur, sous la lumière <b>blanche</b> du Soleil. Choisis ta couleur pour être <b>caché</b>. Une seule réponse : réfléchis avec ce que tu sais !</div>
+        <div data-hypothese="cachette"></div>
+        <div data-quand="hypothese-cachette" class="cache"><p>À ${nb(PROF_CACHETTE)} m, les couleurs qui cachent : ${CACHEES.join(', ')}. Ce sont celles qui renvoient surtout ce que l'eau a déjà avalé (le rouge, l'orange, le jaune), ou rien du tout (le noir). Essaie-les toutes dans le labo.</p></div>`,
+      entree(app, livre) {
+        app.regler({ source: 'soleil', lumiere: 'blanche', animal: 'blanc' });
+        app.voiler();
+        placerHypothese(livre, {
+          id: 'cachette', question: `Quelle couleur te cache à ${nb(PROF_CACHETTE)} m ?`,
+          rappel: [`Il reste 1 % du rouge vers ${z1('rouge')} m, de l'orange vers ${z1('orange')} m, du jaune vers ${z1('jaune')} m, du vert vers ${z1('vert')} m, du bleu vers ${z1('bleu')} m.`, 'Un animal paraît noir quand il ne reste presque plus rien de la couleur qu\'il renvoie.'],
+          choix: ['rouge', 'jaune', 'vert', 'bleu', 'blanc', 'noir'].map((c) => ({ v: c, t: c.charAt(0).toUpperCase() + c.slice(1), icone: { rouge: '🔴', jaune: '🟡', vert: '🟢', bleu: '🔵', blanc: '⚪', noir: '⚫' }[c] })),
+          pourquoi: [
+            { v: 'avalee', t: 'Ma couleur a déjà été avalée par l\'eau à cette profondeur', juste: true },
+            { v: 'rien', t: 'Je ne renvoie aucune couleur', juste: true },
+            { v: 'eau', t: 'Je suis de la couleur de l\'eau', retour: 'Bonne idée près de la surface… mais un animal bleu renvoie justement le bleu qui reste : dans la mer, il se voit de loin.' },
+          ],
+          reponse: (pari) => (cacheA(pari) ? pari : 'noir'),
+          comparer: (pari) => {
+            const r = vu('soleil', 'blanche', pari, PROF_CACHETTE).rapport * 100;
+            return cacheA(pari)
+              ? `Ta couleur, <b>${pari}</b> : à ${nb(PROF_CACHETTE)} m, l'œil reçoit de toi moins de ${SEUIL_CACHE * 100} sur 100 de ce que renverrait un animal blanc en plein soleil (${r < 1 ? 'presque rien' : `${nb(r, 0)} sur 100`}). Tu es <b>caché</b>, comme ton hypothèse le disait. Les autres couleurs qui cachent ici : ${CACHEES.filter((c) => c !== pari).join(', ')}.`
+              : `Ta couleur, <b>${pari}</b> : à ${nb(PROF_CACHETTE)} m, l'œil reçoit encore ${nb(r, 0)} sur 100 de ce que renverrait un animal blanc en plein soleil. C'est au moins ${SEUIL_CACHE * 100} : on te voit encore. ${pari === 'vert' ? 'Le vert faiblit, mais il en reste encore un peu : tout juste visible !' : 'Il reste beaucoup de bleu à cette profondeur, et tu en renvoies.'} Les couleurs qui cachent ici : ${CACHEES.join(', ')}.`;
+          },
+          reveler: (pari) => { app.voiler(false); app.regler({ source: 'soleil', lumiere: 'blanche', animal: pari }); },
+        });
+      },
     },
     {
       chapitre: 'La lampe secrète', titre: 'Le poisson-dragon et sa lampe rouge',
       texte: `<p>Dans le noir complet, la seule lumière vient des animaux. Presque aucun animal des profondeurs ne sait faire de lumière <b>rouge</b>, et presque tous ont des yeux faits pour le <b>bleu</b> (la couleur qui reste, et celle de leurs lumières).</p>
         <p>Le <b>poisson-dragon à mâchoire libre</b> triche : sous ses yeux, il a une lampe <b>rouge</b>, et ses yeux, eux, voient le rouge. Les autres ne la voient pas : c'est une lampe <b>secrète</b> pour repérer les proies rouges !</p>
+        <div data-hypothese="lampe"></div>
+        <div data-quand="hypothese-lampe" class="cache"><p>La lumière rouge fait l'aller-retour jusqu'à la proie, et l'eau l'avale vite : la lampe rouge n'éclaire <b>que de près</b>.</p>
         <button class="montre" data-action="regler" data-etat='{"source":"lampe","lumiere":"rouge","animal":"rouge","yeux":"profond"}'>Montre-moi ce que voit un poisson ordinaire</button>
-        <button class="montre" data-action="regler" data-etat='{"source":"lampe","lumiere":"rouge","animal":"rouge","yeux":"dragon"}'>Montre-moi ce que voit le poisson-dragon</button>
-        <div data-quand="change" class="cache"><p>Regarde aussi la distance : la lumière rouge fait l'aller-retour jusqu'à la proie, et l'eau l'avale vite. La lampe rouge n'éclaire <b>que de près</b>.</p></div>`,
-      entree(app, livre) { livre.zoneTexte.append(photoEspece('dragon-a-machoire-libre', { classe: 'moyenne' })); },
+        <button class="montre" data-action="regler" data-etat='{"source":"lampe","lumiere":"rouge","animal":"rouge","yeux":"dragon"}'>Montre-moi ce que voit le poisson-dragon</button></div>`,
+      entree(app, livre) {
+        livre.zoneTexte.append(photoEspece('dragon-a-machoire-libre', { classe: 'moyenne' }));
+        app.voiler();
+        placerHypothese(livre, {
+          id: 'lampe', question: 'Jusqu\'à quelle distance la lampe rouge du poisson-dragon lui montre-t-elle une proie rouge ?',
+          rappel: [`L'eau avale vite le rouge : il n'en reste que 1 % après ${z1('rouge')} m d'eau.`, 'La lumière de la lampe fait un <b>aller-retour</b> : de la lampe à la proie, puis de la proie à l\'œil.'],
+          nombre: { min: 0.1, max: 100, echelle: 'log', depart: 10, unite: 'm', format: (v) => nb(v, v < 10 ? 1 : 0), reperes: [{ v: 1, t: '1 m' }, { v: 10, t: '10 m' }, { v: 100, t: '100 m' }] },
+          tolerance: 2,
+          pourquoi: [
+            { v: 'aller-retour', t: 'Aller et retour : deux fois plus d\'eau, la lumière s\'éteint vite', juste: true },
+            { v: 'loin', t: 'Une lampe porte loin dans le noir', retour: 'Dans l\'air, oui. Dans l\'eau, la lumière rouge est avalée en quelques mètres : la lampe n\'éclaire que de près.' },
+          ],
+          reponse: porteeLampeRouge(),
+          expliquer: () => 'Un poisson ordinaire, lui, ne voit pas du tout le rouge : pour lui, la proie reste noire même collée à la lampe.',
+          reveler: () => { app.voiler(false); app.regler({ source: 'lampe', lumiere: 'rouge', animal: 'rouge', yeux: 'dragon' }); },
+        });
+      },
     },
     {
       chapitre: 'La lampe secrète', titre: 'Ce qu\'il faut retenir',

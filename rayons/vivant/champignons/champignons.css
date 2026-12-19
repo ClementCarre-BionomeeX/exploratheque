@@ -22,7 +22,7 @@
 .ch-outils { margin: .2em 0; }
 .ch-outils:empty { display: none; }
 .ch-info { min-height: 1.4em; }
-.ch-appli .pastille { display: inline-block; padding: .1em .55em; margin: .1em .2em .1em 0; border-radius: 999px; background: var(--papier-ombre); font-weight: 700; font-size: .92em; }
+.ch-appli .pastille { display: inline-block; width: auto; height: auto; border: 0; vertical-align: baseline; padding: .1em .55em; margin: .1em .2em .1em 0; border-radius: 999px; background: var(--papier-ombre); font-weight: 700; font-size: .92em; }
 .ch-appli .pastille.bon { background: var(--bon-doux); color: #1d5c39; }
 .ch-appli .pastille.attention { background: var(--attention-doux); color: #8a5000; }
 .ch-appli .pastille.erreur { background: var(--erreur-doux); color: var(--ch-danger); }
@@ -76,3 +76,11 @@
 .ch-glissiere input[type="range"] { flex: 1 1 200px; }
 svg.ch-toile { max-height: 40vh; }
 canvas.ch-toile:not(.sol) { max-width: min(100%, 80vh); margin: 0 auto; }
+/* Hypothèse d'abord (19/12) : astuces et situations en hypothèses compactes */
+.ch-grille-mythes { align-items: start; }
+.ch-mythe-carte .hypothese { margin: 0; }
+.ch-mythe-carte .hyp-question { font-weight: 600; }
+.ch-situation .hypothese { margin: 0; }
+.ch-situation .hyp-cartes { grid-template-columns: 1fr; }
+.ch-situation .hyp-carte { text-align: left; justify-content: flex-start; }
+.ch-cache-reponse { filter: blur(7px); pointer-events: none; user-select: none; }

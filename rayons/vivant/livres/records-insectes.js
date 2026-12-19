@@ -2,6 +2,8 @@
 // Livre « Les records des insectes » : force du bousier, géants, sauts, course, ailes — tout calculé à partir des sources.
 import { el, nombre } from '../../../commun/outils.js';
 import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { masquer } from '../insectes/hypotheses-ins.js';
 
 /** Calculs du livre (vérifiés par tests/vivant-insectes-check.mjs) */
 export const calc = {
@@ -18,6 +20,12 @@ export const calc = {
 
 function monter(zone) { return appliSimple(zone); }
 
+/** Le résultat de l'appli reste flou jusqu'au verrou de l'hypothèse ; app.montrer() le dévoile */
+function cacher(app, noeuds, oui) {
+  noeuds.forEach((x) => masquer(x, oui));
+  app.montrer = () => noeuds.forEach((x) => masquer(x, false));
+}
+
 function reglage(texte, min, max, pas, valeur, quand) {
   const sortie = el('b');
   const r = el('input', { type: 'range', min, max, step: pas, value: valeur, oninput: () => { sortie.textContent = `${nombre(Number(r.value), 2)}`; quand(Number(r.value)); } });
@@ -26,7 +34,7 @@ function reglage(texte, min, max, pas, valeur, quand) {
 }
 
 // ---------- La force du bousier ----------
-function force(app, livre, m0 = 30) {
+function force(app, livre, m0 = 30, { masque = false } = {}) {
   app.vider(); app.titre('Si tu étais aussi fort qu\'un bousier…');
   const res = el('div'); const parking = el('div', { class: 'parking-ins', style: { fontSize: '26px', lineHeight: '1.15', wordBreak: 'break-all' } });
   const maj = (m) => {
@@ -35,9 +43,11 @@ function force(app, livre, m0 = 30) {
     parking.textContent = '🚗'.repeat(Math.round(nv));
     livre.signaler('force', { m, kg, nv });
   };
-  app.corps.append(reglage('Ton poids (kg) :', 15, 60, 1, m0, maj), res, parking,
+  const reg = reglage('Ton poids (kg) :', 15, 60, 1, m0, maj);
+  app.corps.append(reg, res, parking,
     el('div', { class: 'galerie-ins' }, photo('onthophage', '<i>Onthophagus taurus</i>, le bousier record', { classe: 'petite' })));
   maj(m0);
+  cacher(app, [reg, res, parking], masque);
   app.info(`Une voiture = ${nombre(v('clioMasse'))} kg (la Renault Clio V la plus légère) ${src('clioMasse')}`);
 }
 
@@ -130,7 +140,7 @@ export function dessinCourse(t) {
   return S;
 }
 
-function sauter(app, livre, t0 = 1.35) {
+function sauter(app, livre, t0 = 1.35, { masque = false } = {}) {
   app.vider(); app.titre('Si tu sautais comme une puce…');
   const res = el('div'), dessin = el('div');
   const maj = (t) => {
@@ -139,11 +149,13 @@ function sauter(app, livre, t0 = 1.35) {
     dessin.replaceChildren(dessinSaut(t));
     livre.signaler('saut', { t });
   };
-  app.corps.append(reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj), dessin, res, el('div', { class: 'galerie-ins' }, photo('puce', 'Une puce de l\'homme (<i>Pulex irritans</i>), très agrandie', { classe: 'petite' }),
+  const reg = reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj);
+  app.corps.append(reg, dessin, res, el('div', { class: 'galerie-ins' }, photo('puce', 'Une puce de l\'homme (<i>Pulex irritans</i>), très agrandie', { classe: 'petite' }),
     photo('cercope', 'Un cercope (<i>Philaenus spumarius</i>), encore meilleur sauteur', { classe: 'petite' })));
   maj(t0);
+  cacher(app, [reg, dessin, res], masque);
 }
-function courir(app, livre, t0 = 1.35) {
+function courir(app, livre, t0 = 1.35, { masque = false } = {}) {
   app.vider(); app.titre('Si tu courais comme une cicindèle…');
   const res = el('div'), dessin = el('div');
   const maj = (t) => {
@@ -152,9 +164,13 @@ function courir(app, livre, t0 = 1.35) {
     dessin.replaceChildren(dessinCourse(t));
     livre.signaler('course', { t });
   };
-  app.corps.append(reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj), dessin, res, photo('cicindele', 'Une cicindèle (<i>Cicindela chinensis</i>, pas forcément l\'espèce du record)', { classe: 'petite' }));
+  const reg = reglage('Ta taille (m) :', 1, 1.8, 0.01, t0, maj);
+  app.corps.append(reg, dessin, res, photo('cicindele', 'Une cicindèle (<i>Cicindela chinensis</i>, pas forcément l\'espèce du record)', { classe: 'petite' }));
   maj(t0);
+  cacher(app, [reg, dessin, res], masque);
 }
+
+const TAILLE = 1.35; // la taille d'un enfant de 10 ans, pour les hypothèses
 
 export default {
   titre: 'Les records des insectes',
@@ -166,19 +182,49 @@ export default {
       texte: () => `<p>Le champion du monde de la force n'est ni l'éléphant ni le gorille : c'est un petit <b>bousier</b>, <i>Onthophagus taurus</i>.</p>
         ${vignettes([['elephant', 'Un éléphant de savane'], ['gorille', 'Un gorille'], ['onthophage', '<i>Onthophagus taurus</i>']])}
         <p>On l'a vu tirer un poids de <b>${n('forceBousier', 0)} fois sa propre masse</b> ${src('forceBousier')} ! C'est l'animal le plus fort du monde <b>par rapport à sa taille</b>.</p>
-        <p>Et toi ? Choisis ton poids avec le curseur : combien tirerais-tu si tu étais aussi fort que lui ?</p>
-        <p>Le calcul : ton poids × ${n('forceBousier', 0)}. Pour 30 kg : 30 × ${n('forceBousier', 0)} = <b>${nombre(calc.tirer(30))} kg</b>, soit environ ${nombre(calc.voitures(30), 0)} voitures.</p>
-        <button class="montre" data-action="leger">Montre-moi pour 20 kg</button> <button class="montre" data-action="lourd">Montre-moi pour 50 kg</button>`,
-      entree(app, livre) { force(app, livre); },
+        <p>Et toi ? Si tu étais aussi fort que lui, combien tirerais-tu ? Fais d'abord ton estimation : l'appli te montrera ensuite le calcul.</p>
+        <div data-hypothese="voitures"></div>
+        <div data-quand="hypothese-voitures" class="cache"><p>Le calcul : ton poids × ${n('forceBousier', 0)}. Pour 30 kg : 30 × ${n('forceBousier', 0)} = <b>${nombre(calc.tirer(30))} kg</b>, soit environ ${nombre(calc.voitures(30), 0)} voitures.</p>
+        <p>Maintenant, choisis ton vrai poids avec le curseur.</p>
+        <button class="montre" data-action="leger">Montre-moi pour 20 kg</button> <button class="montre" data-action="lourd">Montre-moi pour 50 kg</button></div>`,
+      entree(app, livre) {
+        force(app, livre, 30, { masque: true });
+        placerHypothese(livre, {
+          id: 'voitures', question: 'Tu pèses 30 kg et tu es aussi fort qu\'un bousier. Combien de voitures pourrais-tu tirer ?',
+          rappel: [`Le bousier tire ${n('forceBousier', 0)} fois sa propre masse.`, `Une petite voiture pèse environ ${nombre(v('clioMasse'))} kg.`],
+          nombre: { min: 1, max: 10000, echelle: 'log', depart: 10, unite: ['voiture', 'voitures'], format: (x) => nombre(x, 0), reperes: [{ v: 1, t: '1' }, { v: 10, t: '10' }, { v: 100, t: '100' }, { v: 1000, t: '1 000' }] },
+          tolerance: 1.5,
+          pourquoi: [
+            { v: 'calcul', t: `30 kg × ${n('forceBousier', 0)}, puis je divise par le poids d'une voiture`, juste: true },
+            { v: 'petit', t: 'Un bousier est minuscule : il ne doit pas tirer grand-chose', retour: `Il est minuscule, mais la règle « ${n('forceBousier', 0)} fois sa masse » s'applique à TON poids : 30 kg × ${n('forceBousier', 0)}, c'est plus de 34 tonnes.` },
+          ],
+          reponse: calc.voitures(30),
+          expliquer: () => `30 × ${n('forceBousier', 0)} = ${nombre(calc.tirer(30))} kg, et ${nombre(calc.tirer(30))} ÷ ${nombre(v('clioMasse'))} ≈ ${nombre(calc.voitures(30), 0)} voitures.`,
+          reveler: () => app.montrer(),
+        });
+      },
       actions: { leger(app, livre) { force(app, livre, 20); }, lourd(app, livre) { force(app, livre, 50); } },
     },
     {
       chapitre: 'Force', titre: 'Attention au piège',
-      texte: () => `<p>Ce calcul est amusant… mais un vrai bousier de ta taille <b>ne pourrait pas</b> tirer autant !</p>
-        <p>Quand un animal devient plus grand, son poids grandit beaucoup plus vite que la force de ses muscles. Les petits animaux sont donc toujours « super forts » par rapport à leur poids.</p>
+      texte: () => `<p>Ce calcul est amusant… Mais imagine un vrai bousier agrandi jusqu'à ta taille : pourrait-il encore tirer autant ?</p>
+        <div data-hypothese="piege"></div>
+        <div data-quand="hypothese-piege" class="cache"><p>Un vrai bousier de ta taille <b>ne pourrait pas</b> tirer autant !</p>
+        <p data-quand="hypothese-piege" class="cache">Quand un animal devient plus grand, son poids grandit beaucoup plus vite que la force de ses muscles. Les petits animaux sont donc toujours « super forts » par rapport à leur poids.</p>
         <p>C'est toute l'histoire du livre <a href="livre.html?l=vivant/pas-de-geant">Pourquoi pas de scarabée géant ?</a></p>
         <div class="encadre">À quoi lui sert cette force ? Les femelles creusent des tunnels sous les bouses. Les mâles gardent l'entrée de ces tunnels et se battent contre les autres mâles : leur taille et la longueur de leurs cornes comptent ${src('combatTunnels')}.</div>`,
-      entree(app, livre) { force(app, livre); },
+      entree(app, livre) {
+        force(app, livre);
+        placerHypothese(livre, {
+          id: 'piege', compact: true, question: `Un bousier agrandi jusqu'à ta taille tirerait-il encore ${n('forceBousier', 0)} fois son poids ?`,
+          choix: [{ v: 'oui', t: 'Oui, autant', icone: '💪' }, { v: 'moins', t: 'Non, beaucoup moins', icone: '🐢' }, { v: 'plus', t: 'Encore plus', icone: '🚀' }],
+          pourquoi: [
+            { v: 'meme', t: 'C\'est le même animal, juste plus grand', retour: 'C\'est le piège ! Agrandi, il garde la même forme, mais son poids grandit plus vite que sa force.' },
+            { v: 'poids', t: 'En grandissant, le poids augmente plus vite que la force', juste: true },
+          ],
+          reponse: 'moins', motResultat: 'Ce que disent les savants',
+        });
+      },
     },
     {
       chapitre: 'Taille', titre: 'Les géants',
@@ -203,17 +249,51 @@ export default {
       chapitre: 'Bondir', titre: 'Sauter comme une puce',
       texte: () => `<p>La puce n'est pas un coléoptère, mais c'est une championne du saut : elle saute jusqu'à ${n('pucesHauteur', 0)} cm de haut et ${n('pucesLongueur', 0)} cm de long ${src('pucesHauteur')}.</p>
         <p>Par rapport à sa taille : <b>${F.pucesFois.v[0]} fois</b> sa longueur en hauteur et <b>${F.pucesFois.v[1]} fois</b> en longueur ${src('pucesFois')}. Seul le <b>cercope</b> (un petit insecte sauteur) fait encore mieux ${src('cercopeRecord')}.</p>
-        <p>Choisis ta taille : jusqu'où sauterais-tu ?</p>
-        <button class="montre" data-action="adulte">Montre-moi pour un adulte de 1,80 m</button>`,
-      entree(app, livre) { sauter(app, livre); },
+        <p>Et toi, jusqu'où sauterais-tu ?</p>
+        <div data-hypothese="saut"></div>
+        <div data-quand="hypothese-saut" class="cache"><p>Change ta taille avec le curseur : le dessin est à l'échelle.</p>
+        <button class="montre" data-action="adulte">Montre-moi pour un adulte de 1,80 m</button></div>`,
+      entree(app, livre) {
+        sauter(app, livre, TAILLE, { masque: true });
+        placerHypothese(livre, {
+          id: 'saut', question: `Tu mesures ${nombre(TAILLE, 2)} m. En sautant comme une puce, à quelle <b>hauteur</b> arriverais-tu ?`,
+          rappel: [`La puce saute jusqu'à ${F.pucesFois.v[0]} fois sa longueur en hauteur.`, 'Un étage d\'immeuble fait environ 3 m.'],
+          nombre: { min: 1, max: 1000, echelle: 'log', depart: 5, unite: 'mètres', format: (x) => nombre(x, 0), reperes: [{ v: 3, t: '1 étage' }, { v: 30, t: '10 étages' }, { v: 300, t: '100 étages' }] },
+          tolerance: 1.5,
+          pourquoi: [
+            { v: 'fois', t: `Ma taille × ${F.pucesFois.v[0]}`, juste: true },
+            { v: 'cm', t: 'Comme la puce : quelques dizaines de centimètres', retour: `La puce saute ${n('pucesHauteur', 0)} cm… mais elle est minuscule ! Le record se compte en « fois sa taille ».` },
+          ],
+          reponse: calc.sautHaut(TAILLE),
+          expliquer: () => `${nombre(TAILLE, 2)} m × ${F.pucesFois.v[0]} = ${nombre(calc.sautHaut(TAILLE), 0)} m, un immeuble d'environ ${nombre(calc.sautHaut(TAILLE) / 3, 0)} étages.`,
+          reveler: () => app.montrer(),
+        });
+      },
       actions: { adulte(app, livre) { sauter(app, livre, 1.8); } },
     },
     {
       chapitre: 'Bondir', titre: 'Courir comme une cicindèle',
       texte: () => `<p>Les <b>cicindèles</b> sont des coléoptères chasseurs. La plus rapide court à ${n('cicindeleVitesse', 0)} km/h ${src('cicindeleVitesse')}. Ça paraît lent… mais c'est environ <b>${n('cicindeleLongueurs', 0)} fois la longueur de son corps chaque seconde</b> ${src('cicindeleLongueurs')} !</p>
         <p>Si tu courais ${n('cicindeleLongueurs', 0)} fois ta taille par seconde, à quelle vitesse irais-tu ?</p>
-        <p>Le calcul : taille × ${n('cicindeleLongueurs', 0)} = des mètres par seconde ; × 3,6 = des km/h (car 1 m/s = 3,6 km/h).</p>`,
-      entree(app, livre) { courir(app, livre); },
+        <p>Le calcul : taille × ${n('cicindeleLongueurs', 0)} = des mètres par seconde ; × 3,6 = des km/h (car 1 m/s = 3,6 km/h).</p>
+        <div data-hypothese="course"></div>
+        <div data-quand="hypothese-course" class="cache"><p>Change ta taille avec le curseur : le dessin montre ce que tu parcourrais en 1 seconde.</p></div>`,
+      entree(app, livre) {
+        courir(app, livre, TAILLE, { masque: true });
+        placerHypothese(livre, {
+          id: 'course', question: `Tu mesures ${nombre(TAILLE, 2)} m. En courant comme une cicindèle, à combien de <b>km/h</b> irais-tu ?`,
+          rappel: [`La cicindèle parcourt ${n('cicindeleLongueurs', 0)} fois sa longueur chaque seconde.`, '1 m par seconde = 3,6 km/h. Une voiture en ville roule à 50 km/h.'],
+          nombre: { min: 1, max: 10000, echelle: 'log', depart: 30, unite: 'km/h', format: (x) => nombre(x, 0), reperes: [{ v: 10, t: '10' }, { v: 50, t: '50 (voiture en ville)' }, { v: 300, t: '300 (TGV)' }] },
+          tolerance: 1.5,
+          pourquoi: [
+            { v: 'calcul', t: `Ma taille × ${n('cicindeleLongueurs', 0)}, puis × 3,6`, juste: true },
+            { v: 'lent', t: `Comme la cicindèle : environ ${n('cicindeleVitesse', 0)} km/h`, retour: `${n('cicindeleVitesse', 0)} km/h, c'est la vitesse d'un insecte de 2 cm. À ta taille, ${n('cicindeleLongueurs', 0)} longueurs par seconde, c'est bien plus !` },
+          ],
+          reponse: calc.course(TAILLE),
+          expliquer: () => `${nombre(TAILLE, 2)} × ${n('cicindeleLongueurs', 0)} ≈ ${nombre(TAILLE * v('cicindeleLongueurs'), 0)} m par seconde, × 3,6 ≈ ${nombre(calc.course(TAILLE), 0)} km/h : plus vite qu'un TGV !`,
+          reveler: () => app.montrer(),
+        });
+      },
     },
     {
       chapitre: 'Bondir', titre: 'Battre des ailes',

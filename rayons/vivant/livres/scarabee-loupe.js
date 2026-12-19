@@ -2,6 +2,8 @@
 // Livre « Le scarabée à la loupe » : un schéma interactif d'un scarabée (vue de dessus), ses parties, ses ailes repliées.
 import { el } from '../../../commun/outils.js';
 import { F, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { masquer, attend } from '../insectes/hypotheses-ins.js';
 
 // Les parties du schéma : nom, mot savant, explication (avec sa source)
 const PARTIES = {
@@ -114,19 +116,31 @@ function monter(zone) {
   app.reinit = (livre) => {
     app.vider(); app.titre('Le scarabée à la loupe <span class="schema-ins">schéma</span>');
     app.sch = schema((nom) => montrerPartie(app, livre, nom));
-    app.ouvert = false; app.ev = false;
+    app.ouvert = false; app.ev = false; app.attente = null;
     app.fiche.innerHTML = 'Touche une partie du scarabée pour savoir comment elle s\'appelle.';
     app.corps.append(el('div', { class: 'duo-ins duo-loupe' }, app.sch.S, el('div', {}, app.fiche, el('div', { class: 'rangee', style: { marginTop: '.5em' } },
-      el('button', { onclick: () => { app.ouvert = !app.ouvert; app.sch.ouvrir(app.ouvert); livre.signaler(app.ouvert ? 'ouvert' : 'ferme'); } }, '🪲 Ouvrir / fermer les élytres'),
+      app.boutonOuvrir = el('button', { onclick: () => { app.ouvert = !app.ouvert; app.sch.ouvrir(app.ouvert); livre.signaler(app.ouvert ? 'ouvert' : 'ferme'); } }, '🪲 Ouvrir / fermer les élytres'),
       el('button', { onclick: () => { app.ev = !app.ev; app.sch.eventail(app.ev); livre.signaler('eventail'); } }, '🌬️ Ouvrir les lamelles')),
     app.photos = el('div', { class: 'galerie-ins', style: { marginTop: '.5em' } }))));
   };
   return app;
 }
 
+/** Hypothèse d'abord : ces parties du schéma (et le bouton des élytres) attendent le verrou de l'hypothèse h */
+function attendre(app, h, parties, bouton = false) {
+  app.attente = { h, parties };
+  if (bouton) app.attente.bouton = true;
+  if (bouton && attend(h)) masquer(app.boutonOuvrir, true);
+}
+function libererAttente(app) { if (app.attente && app.attente.bouton) masquer(app.boutonOuvrir, false); }
+
 function montrerPartie(app, livre, nom) {
   const p = PARTIES[nom];
   app.sch.choisir(nom);
+  if (app.attente && attend(app.attente.h) && app.attente.parties.includes(nom)) {
+    app.fiche.innerHTML = `<b class="nom">${p.nom}</b><p>🔬 Cette partie répond à la question de la page : fais d'abord ton hypothèse (dans le texte), puis touche-la à nouveau.</p>`;
+    return;
+  }
   app.fiche.innerHTML = `<b class="nom">${p.nom}</b> <span class="etiquette">(mot savant : ${p.savant})</span><p>${p.texte()}</p>`;
   livre.signaler('partie', nom);
   const vues = new Set(livre.lire('vues', [])); vues.add(nom); livre.garder('vues', [...vues]);
@@ -145,9 +159,24 @@ export default {
       texte: `<p>À droite, un <b>schéma</b> de scarabée : c'est un dessin simplifié pour montrer les parties, pas la photo d'une vraie espèce.</p>
         <p>Touche chaque partie : son nom s'affiche, avec le <b>mot savant</b> qu'utilisent les entomologistes (les <span class="mot" data-def="Les scientifiques qui étudient les insectes. Du grec « entomon », insecte.">entomologistes</span>).</p>
         <p>Comme tous les insectes, le scarabée a un corps en <b>trois parties</b> : la tête, le thorax et l'abdomen ${src('yeuxComposes')}. Mais vu de dessus, c'est trompeur…</p>
-        <button class="montre" data-action="pronotum">Montre-moi le piège du pronotum</button>
+        <div data-hypothese="pronotum"></div>
+        <div data-quand="hypothese-pronotum" class="cache"><button class="montre" data-action="pronotum">Montre-moi le piège du pronotum</button></div>
         <div data-quand="partie" class="cache"><p>Essaie de trouver les <b>11 parties</b> ! Les tarses sont tout au bout des pattes.</p></div>`,
-      entree(app, livre) { app.reinit(livre); photos(app, [['hanneton', 'Un hanneton (scarabéidé)'], ['cetoine', 'Une cétoine dorée']]); },
+      entree(app, livre) {
+        app.reinit(livre); photos(app, [['hanneton', 'Un hanneton (scarabéidé)'], ['cetoine', 'Une cétoine dorée']]);
+        const h = placerHypothese(livre, {
+          id: 'pronotum', question: 'Vu de dessus, on voit trois morceaux : la tête, une grande plaque (le <b>pronotum</b>), puis les élytres. Le pronotum, c\'est…',
+          rappel: ['Corps d\'un insecte = tête + thorax + abdomen.', 'Les 6 pattes sont accrochées au thorax. Regarde où sont accrochées les pattes du milieu et de derrière sur le schéma.'],
+          choix: [{ v: 'thorax', t: 'tout le thorax', icone: '🛡️' }, { v: 'avant', t: 'seulement l\'avant du thorax', icone: '✂️' }, { v: 'abdomen', t: 'le début de l\'abdomen', icone: '🐛' }],
+          pourquoi: [
+            { v: 'trois', t: 'Trois morceaux visibles = les trois parties du corps', retour: 'C\'est exactement le piège ! Les trois morceaux qu\'on voit de dessus ne sont pas les trois parties du corps.' },
+            { v: 'pattes', t: 'Les pattes de derrière sont accrochées plus loin, sous les élytres', juste: true },
+          ],
+          reponse: 'avant', motResultat: 'Ce que disent les entomologistes',
+          reveler: () => montrerPartie(app, livre, 'pronotum'),
+        });
+        attendre(app, h, ['pronotum']);
+      },
       actions: { pronotum(app, livre) { montrerPartie(app, livre, 'pronotum'); } },
     },
     {
@@ -170,23 +199,53 @@ export default {
     },
     {
       chapitre: 'Les ailes', titre: 'Les élytres : des ailes devenues boucliers',
-      texte: `<p>Un scarabée a <b>quatre ailes</b>, comme une abeille ou un papillon. Mais les deux de devant sont devenues des étuis durs : les <b>élytres</b> ${src('elytres')}.</p>
-        ${vignettes([['abeille', 'Une abeille : 4 ailes fines'], ['papillon', 'Un papillon (le paon-du-jour) : 4 ailes'], ['cetoine', 'Une cétoine : 2 élytres + 2 ailes']])}
+      texte: `<p>Une abeille ou un papillon a <b>quatre ailes</b>. Sur le dos d'un scarabée, on ne voit que deux étuis durs, les <b>élytres</b>. Combien d'ailes a-t-il vraiment ?</p>
+        ${vignettes([['abeille', 'Une abeille : 4 ailes fines'], ['papillon', 'Un papillon (le paon-du-jour) : 4 ailes'], ['cetoine', 'Une cétoine']])}
+        <div data-hypothese="ailes"></div>
+        <div data-quand="hypothese-ailes" class="cache"><p>Un scarabée a <b>quatre ailes</b>, comme une abeille ou un papillon. Mais les deux de devant sont devenues des étuis durs : les élytres ${src('elytres')}.</p>
         <p>Elles protègent les deux ailes de derrière, les <b>ailes membraneuses</b>, fines et fragiles, qui servent vraiment à voler.</p>
-        <button class="montre" data-action="ouvrir">Montre-moi les élytres qui s'ouvrent</button>
+        <button class="montre" data-action="ouvrir">Montre-moi les élytres qui s'ouvrent</button></div>
         <div data-quand="ouvert" class="cache"><p>Les élytres se soulèvent et s'écartent, puis les ailes se déplient. En vol, la plupart des scarabées gardent les élytres ouvertes sur les côtés. Sous les élytres, on voit l'<b>abdomen</b> avec ses anneaux.</p></div>`,
-      entree(app, livre) { app.reinit(livre); photos(app, [['cetoine', 'Cétoine dorée']]); },
+      entree(app, livre) {
+        app.reinit(livre); photos(app, [['cetoine', 'Cétoine dorée']]);
+        const h = placerHypothese(livre, {
+          id: 'ailes', question: 'Combien d\'ailes a un scarabée, en tout ?',
+          rappel: ['Le nom « coléoptère » veut dire « ailes en étui ».', 'Un scarabée sait voler.'],
+          choix: [{ v: 2, t: '2 ailes', icone: '2️⃣' }, { v: 4, t: '4 ailes', icone: '4️⃣' }, { v: 0, t: 'aucune : il vole avec ses étuis', icone: '0️⃣' }],
+          pourquoi: [
+            { v: 'etui', t: 'Un étui sert à ranger quelque chose dessous', juste: true },
+            { v: 'vu', t: 'On ne voit que deux élytres', retour: 'Ce qu\'on voit ne suffit pas toujours : sous les élytres, il y a de quoi voler.' },
+          ],
+          reponse: 4, motResultat: 'En vrai',
+          reveler: () => { libererAttente(app); app.ouvert = true; app.sch.ouvrir(true); montrerPartie(app, livre, 'ailes'); livre.signaler('ouvert'); },
+        });
+        attendre(app, h, ['elytres', 'ailes'], true);
+      },
       actions: { ouvrir(app, livre) { app.ouvert = true; app.sch.ouvrir(true); montrerPartie(app, livre, 'ailes'); livre.signaler('ouvert'); } },
     },
     {
       chapitre: 'Les ailes', titre: 'Un origami vivant',
       texte: () => `<p>Problème : les ailes membraneuses sont <b>plus longues</b> que les élytres. Comment les ranger dessous ?</p>
-        <p>Réponse : le scarabée les <b>plie</b>, le long de lignes précises entre les nervures, comme un <span class="mot" data-def="L'art japonais de plier le papier sans le couper.">origami</span> ${src('ailesPliees')}.</p>
+        <div data-hypothese="origami"></div>
+        <div data-quand="hypothese-origami" class="cache"><p>Le scarabée les <b>plie</b>, le long de lignes précises entre les nervures, comme un <span class="mot" data-def="L'art japonais de plier le papier sans le couper.">origami</span> ${src('ailesPliees')}.</p>
         ${F.saitoPliage ? `<p>En 2017, des chercheurs japonais ont remplacé l'élytre d'une coccinelle par une élytre <b>transparente</b> fabriquée par eux, pour filmer le pliage ${src('saitoPliage')}. Ils ont vu que ${F.saitoPliage.fr}</p>` : ''}
         <p>Pour déplier, des muscles tirent à la base de l'aile ; tant que les nervures restent tendues, l'aile reste bien droite ${src('ailesMuscles')}.</p>
-        <button class="montre" data-action="ouvrir">Montre-moi le dépliage</button>
+        <button class="montre" data-action="ouvrir">Montre-moi le dépliage</button></div>
         <div class="encadre">Les ingénieurs s'inspirent de ces pliages pour des objets qui doivent se ranger petit et s'ouvrir grand, comme des panneaux solaires de satellites.</div>`,
-      entree(app, livre) { app.reinit(livre); photos(app, [['coccinelle', 'Coccinelle à sept points']]); },
+      entree(app, livre) {
+        app.reinit(livre); photos(app, [['coccinelle', 'Coccinelle à sept points']]);
+        const h = placerHypothese(livre, {
+          id: 'origami', compact: true, question: 'Comment le scarabée range-t-il ses ailes, plus longues que les élytres ?',
+          choix: [{ v: 'plie', t: 'Il les plie', icone: '🗺️' }, { v: 'roule', t: 'Il les enroule', icone: '🌀' }, { v: 'depasse', t: 'Elles dépassent derrière', icone: '➡️' }],
+          pourquoi: [
+            { v: 'nervures', t: 'Les ailes ont des nervures, comme des lignes de pliage', juste: true },
+            { v: 'vu', t: 'On ne voit jamais d\'ailes qui dépassent', retour: 'Bien observé ! Il reste à savoir comment elles tiennent dessous.' },
+          ],
+          reponse: 'plie', motResultat: 'Ce qu\'ont filmé les chercheurs',
+          reveler: () => libererAttente(app),
+        });
+        attendre(app, h, ['ailes'], true);
+      },
       actions: { ouvrir(app, livre) { app.ouvert = !app.ouvert; app.sch.ouvrir(app.ouvert); if (app.ouvert) montrerPartie(app, livre, 'ailes'); } },
     },
     {

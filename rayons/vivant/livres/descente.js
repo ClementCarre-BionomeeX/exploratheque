@@ -7,6 +7,7 @@ import { F, ZONES, zoneA, pressionAtm, kgParCm2, temperatureTexte, COULEURS, lum
 import { ESPECES } from '../abysses/donnees.js';
 import { carteEspece, sources, vig } from '../abysses/abysses-ui.js';
 import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 
 // --- échelle : 0-1 000 m en grand, puis plus serré (c'est écrit sur la colonne) ---
 const PX1 = 2.2, PX2 = 0.32, CASSURE = 1000, HAUT = 480; // HAUT : un bout de ciel, pour que 0 m puisse venir sous le trait jaune
@@ -84,7 +85,10 @@ function monter(zone, livre) {
   for (const zz of ZONES) reps.append(el('div', { class: 'aby-ligne-zone', style: { top: `${yDe(zz.min)}px`, paddingLeft: '52px' } }, `▼ ${zz.nom} — ${zz.surnom}`));
   reps.append(el('div', { class: 'aby-echelle-change', style: { top: `${yDe(CASSURE) + 22}px` } }, '⚠ à partir d\'ici, l\'échelle est 7 fois plus serrée'));
   eau.append(reps);
-  const app = { colonne, eau, tableau, choisie: null, z: 0 };
+  // voiles : les mesures du tableau cachées tant que l'hypothèse de la page n'est pas verrouillée
+  const app = { colonne, eau, tableau, choisie: null, z: 0, voiles: new Set() };
+  app.voiler = (nom, oui = true) => { if (oui) app.voiles.add(nom); else app.voiles.delete(nom); app.majTableau(); };
+  const mesure = (nom) => `aby-mesure${app.voiles.has(nom) ? ' aby-voile' : ''}`;
 
   let basRecord = 0;
   for (const r of reperes().sort((a, b) => a.z - b.z)) {
@@ -117,6 +121,7 @@ function monter(zone, livre) {
   // retour à la surface sans animal choisi (état d'un chargement neuf), sans prévenir le texte
   app.effacer = () => {
     app.choisie = null;
+    app.voiles.clear();
     for (const b of eau.querySelectorAll('.aby-nom-bete.actif, .aby-bete.actif')) b.classList.remove('actif');
     app.aller(0, false);
     lireProfondeur();
@@ -136,7 +141,7 @@ function monter(zone, livre) {
     tableau.replaceChildren(
       el('h3', {}, `${nb(z)} m`),
       el('div', { class: 'aby-mesure' }, el('span', { class: 'etiquette' }, 'Zone'), el('b', {}, zz.nom), ` — ${zz.surnom}`),
-      el('div', { class: 'aby-mesure' }, el('span', { class: 'etiquette' }, 'Lumière du Soleil qui reste (eau pure, calcul)'),
+      el('div', { class: mesure('lumiere') }, el('span', { class: 'etiquette' }, 'Lumière du Soleil qui reste (eau pure, calcul)'),
         noir ? el('div', {}, '⚫ Plus aucune lumière du Soleil : seulement les lumières des animaux. (Dans une eau parfaitement pure, il resterait une miette de violet ; la vraie mer, plus trouble, a tout avalé.)') : null,
         noir ? null : el('div', { class: 'aby-note' }, 'Barre pleine = 100 % : toute la lumière de cette couleur qui entre dans la mer. Barre à moitié = 50 %.'),
         noir ? null : el('div', { class: 'aby-barres' }, ...COULEURS.flatMap((c) => {
@@ -149,9 +154,9 @@ function monter(zone, livre) {
         })),
         noir ? null : el('div', { class: 'aby-note' }, 'Une barre presque vide mais pas tout à fait (un petit trait) veut dire : un tout petit peu, moins de 1 %.'),
         noir ? null : lecture),
-      el('div', { class: 'aby-mesure' }, el('span', { class: 'etiquette' }, 'Température'), temperatureTexte(z)),
-      el('div', { class: 'aby-mesure' }, el('span', { class: 'etiquette' }, 'Pression'),
-        `${nb(atm, atm < 10 ? 1 : 0)} fois celle de l'air. Sur un carré de 1 cm de côté (à peu près l'ongle de ton petit doigt) : ${kg < 1000 ? `${nb(kg, kg < 10 ? 1 : 0)} kg` : `${nb(kg / 1000, 2)} tonnes, plus qu'un bébé cachalot (${F('bebe_cachalot')} tonne)`}.`),
+      el('div', { class: mesure('temperature') }, el('div', {}, el('span', { class: 'etiquette' }, 'Température'), ' ', temperatureTexte(z))),
+      el('div', { class: mesure('pression') }, el('span', { class: 'etiquette' }, 'Pression'), el('div', {},
+        `${nb(atm, atm < 10 ? 1 : 0)} fois celle de l'air. Sur un carré de 1 cm de côté (à peu près l'ongle de ton petit doigt) : ${kg < 1000 ? `${nb(kg, kg < 10 ? 1 : 0)} kg` : `${nb(kg / 1000, 2)} tonnes, plus qu'un bébé cachalot (${F('bebe_cachalot')} tonne)`}.`)),
       el('div', { class: 'aby-mesure' }, el('span', { class: 'etiquette' }, `Qui vit ici ? (${ici.length})`),
         ici.length ? el('div', { class: 'rangee' }, ...ici.map((e) => el('button', { class: 'petit', onclick: () => app.choisir(e.id) }, COURT[e.id] || e.nomFr))) : el('span', { class: 'aby-note' }, 'aucune de nos espèces : continue à descendre')),
       app.choisie ? carteEspece(app.choisie, { faits: 2 }) : el('p', { class: 'aby-note' }, 'Touche un animal sur la colonne pour voir sa carte.'),
@@ -175,6 +180,8 @@ function monter(zone, livre) {
 }
 
 const allerA = (z) => (app) => app.aller(z);
+/** Profondeur où l'eau pose 100 kg sur un carré de 1 cm (page « Le poids de l'eau ») */
+export const PROF_CENT = (100 / F('atm_kgf_cm2') - 1) * F('pression_10m');
 
 const livreDescente = {
   titre: 'La grande descente',
@@ -196,9 +203,25 @@ const livreDescente = {
     {
       chapitre: 'Plonger', titre: 'La lumière s\'éteint, couleur par couleur',
       texte: () => `<p>La lumière du Soleil est un <span class="mot" data-def="On le voit dans un arc-en-ciel : la lumière blanche contient du rouge, de l'orange, du jaune, du vert, du bleu et du violet.">mélange de couleurs</span>. L'eau <b>avale</b> ces couleurs, mais pas toutes à la même vitesse.</p>
-        <p>Regarde les barres du tableau en descendant : le <b>rouge</b> part en premier. Dans l'eau la plus pure, il n'en reste que 1 % à ${nb(profondeurOuReste('rouge', 0.01))} m environ ; l'orange tient jusqu'à ${nb(profondeurOuReste('orange', 0.01))} m, le jaune ${nb(profondeurOuReste('jaune', 0.01))} m, le vert ${nb(profondeurOuReste('vert', 0.01))} m. Ce qui va le plus loin, c'est le <b>bleu</b> et le violet.</p>
+        <div data-hypothese="couleur"></div>
+        <div data-quand="hypothese-couleur" class="cache"><p>Regarde les barres du tableau en descendant : le <b>rouge</b> part en premier. Dans l'eau la plus pure, il n'en reste que 1 % à ${nb(profondeurOuReste('rouge', 0.01))} m environ ; l'orange tient jusqu'à ${nb(profondeurOuReste('orange', 0.01))} m, le jaune ${nb(profondeurOuReste('jaune', 0.01))} m, le vert ${nb(profondeurOuReste('vert', 0.01))} m. Ce qui va le plus loin, c'est le <b>bleu</b> et le violet.</p>
         <button class="montre" data-action="aller" data-z="10">Montre-moi à 10 m</button> <button class="montre" data-action="aller" data-z="100">Montre-moi à 100 m</button>
-        <p>Voilà pourquoi la mer est bleue, et pourquoi, en plongée, un maillot rouge paraît brun puis noir. Le livre <a href="livre.html?l=vivant/couleurs-abysses">« Rouge dans le noir »</a> explique tout ça.</p>`,
+        <p>Voilà pourquoi la mer est bleue, et pourquoi, en plongée, un maillot rouge paraît brun puis noir. Le livre <a href="livre.html?l=vivant/couleurs-abysses">« Rouge dans le noir »</a> explique tout ça.</p></div>`,
+      entree(app, livre) {
+        app.voiler('lumiere');
+        placerHypothese(livre, {
+          id: 'couleur', question: 'En descendant, quelle couleur de la lumière l\'eau avale-t-elle <b>en premier</b> ?',
+          rappel: ['La lumière du Soleil est un mélange de couleurs (celles de l\'arc-en-ciel).', 'Vue d\'un bateau ou sous l\'eau, la mer paraît <b>bleue</b>.'],
+          choix: [{ v: 'rouge', t: 'Le rouge', icone: '🔴' }, { v: 'vert', t: 'Le vert', icone: '🟢' }, { v: 'bleu', t: 'Le bleu', icone: '🔵' }],
+          pourquoi: [
+            { v: 'reste', t: 'La mer paraît bleue : le bleu est ce qui reste', juste: true },
+            { v: 'eau', t: 'L\'eau est bleue, alors elle avale le bleu', retour: 'C\'est l\'inverse : un objet a la couleur qu\'il <b>renvoie</b>, pas celle qu\'il garde. L\'eau garde (avale) le rouge et laisse passer le bleu.' },
+            { v: 'fort', t: 'Le rouge est une couleur forte, elle tient bon', retour: 'Pour nos yeux, le rouge « flashe »… mais l\'eau l\'avale très vite : il n\'en reste que 1 % vers une douzaine de mètres.' },
+          ],
+          reponse: 'rouge', motResultat: 'Ce que montrent les barres',
+          reveler: () => { app.voiler('lumiere', false); app.aller(10, false); },
+        });
+      },
     },
     {
       chapitre: 'Plonger', titre: 'Cinq étages',
@@ -211,25 +234,79 @@ const livreDescente = {
     {
       chapitre: 'Plonger', titre: 'Le froid',
       texte: () => `<p>En surface, dans les mers chaudes, l'eau dépasse souvent ${F('temp_surface_tropiques')} °C. Puis elle se refroidit vite : vers ${nb(F('zone_meso_max'))} m, il ne fait plus que ${F('temp_1000m_min')} à ${F('temp_1000m_max')} °C.</p>
-        <p>Plus bas, il fait froid <b>partout et tout le temps</b> : environ ${F('temp_bathy')} °C dans la zone de minuit, ${F('temp_abysses_min')} à ${F('temp_abysses_max')} °C dans les abysses. Ni été ni hiver.</p>
+        <div data-hypothese="froid"></div>
+        <div data-quand="hypothese-froid" class="cache"><p>Plus bas, il fait froid <b>partout et tout le temps</b> : environ ${F('temp_bathy')} °C dans la zone de minuit, ${F('temp_abysses_min')} à ${F('temp_abysses_max')} °C dans les abysses. Ni été ni hiver.</p>
         <p>Tout au fond de Challenger, on a mesuré ${String(F('challenger_temperature')).replace('.', ',')} °C : un peu <i>plus</i> chaud que les abysses, parce que l'eau très comprimée se réchauffe un tout petit peu.</p>
-        <button class="montre" data-action="aller" data-z="2500">Montre-moi la zone de minuit</button>`,
+        <button class="montre" data-action="aller" data-z="2500">Montre-moi la zone de minuit</button></div>`,
+      entree(app, livre) {
+        app.voiler('temperature');
+        placerHypothese(livre, {
+          id: 'froid', question: `Dans les abysses, vers ${nb(F('zone_bathy_max'))} m, quelle est la température de l'eau ?`,
+          rappel: ['Le Soleil chauffe la mer <b>par le haut</b>.', `Sa lumière ne descend pas plus bas que ${nb(F('zone_meso_max'))} m.`],
+          choix: [
+            { v: 'gelee', t: 'Sous 0 °C : de la glace', icone: '🧊' },
+            { v: 'froide', t: 'Quelques degrés, juste au-dessus de 0 °C', icone: '🥶' },
+            { v: 'tiede', t: `Comme en surface, ${F('temp_surface_tropiques')} °C ou plus`, icone: '🌤️' },
+            { v: 'chaude', t: 'Chaude : le centre de la Terre chauffe le fond', icone: '🌋' },
+          ],
+          pourquoi: [
+            { v: 'soleil', t: 'Le Soleil ne chauffe que le haut', juste: true },
+            { v: 'terre', t: 'Le fond est plus près du centre chaud de la Terre', retour: 'Le centre de la Terre est très chaud, mais sous des kilomètres de roche : le fond reste froid, sauf tout près des <a href="livre.html?l=vivant/sources-chaudes">sources chaudes</a>.' },
+            { v: 'glace', t: 'Si froid, l\'eau doit geler', retour: 'L\'eau de mer est salée et très comprimée : elle reste liquide un peu sous 0 °C. Et la glace, plus légère que l\'eau, flotte : elle ne peut pas rester au fond.' },
+          ],
+          reponse: 'froide', motResultat: 'Ce qu\'on mesure',
+          reveler: () => { app.voiler('temperature', false); app.aller(F('zone_bathy_max'), false); },
+        });
+      },
     },
     {
       chapitre: 'La pression', titre: 'Le poids de l\'eau',
       texte: () => `<p>Au-dessus de toi, il y a de l'eau, et l'eau est lourde. Plus tu descends, plus il y en a au-dessus : ça appuie de plus en plus. C'est la <span class="mot" data-def="La force qui appuie sur chaque petit carré d'une surface.">pression</span>.</p>
         <p>La règle est simple : <b>tous les ${F('pression_10m')} m, on ajoute le poids de toute l'air au-dessus de nous</b> (on dit « une atmosphère »). Une atmosphère, c'est environ ${String(F('atm_kgf_cm2')).replace('.', ',')} kg posé sur chaque carré de 1 cm de côté.</p>
-        <button class="montre" data-action="aller" data-z="100">Montre-moi à 100 m</button>
-        <div class="encadre defi">À quelle profondeur pose-t-on 100 kg sur ton ongle ? Cherche avec la colonne !</div>
-        <div data-quand="cent" class="cache"><p>✔ Vers ${nb((100 / F('atm_kgf_cm2') - 1) * F('pression_10m'))} m : 100 kg, le poids d'un gros adulte, sur un ongle !</p></div>`,
-      quand: { profondeur(z, livre) { const kg = kgParCm2(z); if (kg >= 98 && kg <= 104) livre.signaler('cent'); } },
+        <div data-hypothese="cent"></div>
+        <div data-quand="hypothese-cent" class="cache"><p>Vers ${nb(PROF_CENT)} m : 100 kg, le poids d'un gros adulte, sur un ongle ! Fais défiler la colonne pour vérifier d'autres profondeurs.</p>
+        <button class="montre" data-action="aller" data-z="100">Montre-moi à 100 m</button></div>`,
+      entree(app, livre) {
+        app.voiler('pression');
+        placerHypothese(livre, {
+          id: 'cent', question: 'À quelle profondeur l\'eau pose-t-elle <b>100 kg</b> sur ton ongle (un carré de 1 cm) ?',
+          rappel: [`En surface, l'air pose déjà <b>une atmosphère</b> : ${String(F('atm_kgf_cm2')).replace('.', ',')} kg sur ton ongle.`, `Tous les <b>${F('pression_10m')} m</b> de descente, on ajoute une atmosphère de plus.`],
+          nombre: { min: 10, max: 10000, echelle: 'log', depart: 100, unite: 'm', format: (v) => nb(Math.round(v)), reperes: [{ v: 100, t: '100 m' }, { v: 1000, t: '1 000 m' }, { v: 10000, t: '10 000 m' }] },
+          tolerance: 1.5,
+          pourquoi: [
+            { v: 'calcul', t: '100 kg, c\'est environ 100 atmosphères, donc environ 100 fois 10 m', juste: true },
+            { v: 'fond', t: 'Il faut aller tout au fond', retour: `Au fond, c'est bien plus : plus d'une tonne ! 100 kg arrivent déjà vers ${nb(PROF_CENT)} m.` },
+            { v: 'peu', t: 'L\'eau est lourde : quelques mètres suffisent', retour: 'L\'eau est lourde, mais un carré de 1 cm est tout petit : 10 m d\'eau au-dessus ne posent qu\'environ 1 kg dessus.' },
+          ],
+          reponse: PROF_CENT,
+          expliquer: () => `100 ÷ ${String(F('atm_kgf_cm2')).replace('.', ',')} ≈ ${nb(100 / F('atm_kgf_cm2'))} atmosphères ; moins celle de l'air, il en reste ${nb(100 / F('atm_kgf_cm2') - 1)}, soit ${nb(100 / F('atm_kgf_cm2') - 1)} × ${F('pression_10m')} m ≈ <b>${nb(PROF_CENT)} m</b>.`,
+          reveler: () => { app.voiler('pression', false); app.aller(PROF_CENT, false); },
+        });
+      },
     },
     {
       chapitre: 'La pression', titre: 'Au fond : plus d\'une tonne sur un ongle',
-      texte: () => `<p>Au fond de Challenger, avec la règle des ${F('pression_10m')} m, on trouve ${nb(pressionAtm(FOND))} atmosphères : <b>${nb(kgParCm2(FOND) / 1000, 2)} tonnes</b> sur un carré de 1 cm de côté. Plus qu'un bébé cachalot (${F('bebe_cachalot')} tonne) posé sur ton ongle !</p>
+      texte: () => `<div data-hypothese="fond"></div>
+        <div data-quand="hypothese-fond" class="cache"><p>Au fond de Challenger, avec la règle des ${F('pression_10m')} m, on trouve ${nb(pressionAtm(FOND))} atmosphères : <b>${nb(kgParCm2(FOND) / 1000, 2)} tonnes</b> sur un carré de 1 cm de côté. Plus qu'un bébé cachalot (${F('bebe_cachalot')} tonne) posé sur ton ongle !</p>
         <p>La vraie mesure, faite en 2019 à ${nb(F('challenger_pression_profondeur'))} m, donne ${nb(F('challenger_pression_mesuree'), 2)} bars (un bar, c'est presque une atmosphère). Notre règle simple tombe donc presque juste.</p>
-        <button class="montre" data-action="aller" data-z="${FOND}">Montre-moi le fond</button>
+        <button class="montre" data-action="aller" data-z="${FOND}">Montre-moi le fond</button></div>
         <p>Pourquoi les poissons ne sont-ils pas écrasés ? Parce que leur corps est rempli d'eau et de chair, pas d'air : <b>la même pression est dedans et dehors</b>, rien ne s'écrase. Ce qui s'écraserait, ce sont les bulles d'air, comme nos poumons.</p>`,
+      entree(app, livre) {
+        app.voiler('pression');
+        placerHypothese(livre, {
+          id: 'fond', question: `Tout au fond de Challenger, à ${nb(FOND)} m, combien de kilos l'eau pose-t-elle sur ton ongle ?`,
+          rappel: [`Une atmosphère de plus tous les ${F('pression_10m')} m ; une atmosphère, c'est ${String(F('atm_kgf_cm2')).replace('.', ',')} kg sur ton ongle.`, `Page d'avant : 100 kg vers ${nb(PROF_CENT)} m.`],
+          nombre: { min: 10, max: 100000, echelle: 'log', depart: 100, unite: 'kg', format: (v) => nb(Math.round(v)), reperes: [{ v: 100, t: '100 kg' }, { v: 1000, t: '1 tonne' }, { v: 10000, t: '10 tonnes' }] },
+          tolerance: 1.5,
+          pourquoi: [
+            { v: 'calcul', t: `Environ ${nb(Math.round(FOND / 1000))} fois plus profond que ${nb(PROF_CENT)} m, donc environ ${nb(Math.round(FOND / 1000))} fois 100 kg`, juste: true },
+            { v: 'ecrase', t: 'Tellement que rien ne pourrait vivre', retour: 'C\'est énorme… et pourtant des animaux vivent tout au fond : leur corps, plein d\'eau, n\'a pas d\'air à écraser.' },
+          ],
+          reponse: kgParCm2(FOND),
+          expliquer: () => `${nb(FOND)} ÷ ${F('pression_10m')} = ${nb(FOND / F('pression_10m'))} atmosphères d'eau, plus celle de l'air : ${nb(pressionAtm(FOND))} × ${String(F('atm_kgf_cm2')).replace('.', ',')} kg ≈ <b>${nb(kgParCm2(FOND))} kg</b>.`,
+          reveler: () => { app.voiler('pression', false); app.aller(FOND, false); },
+        });
+      },
     },
     {
       chapitre: 'Qui vit où ?', titre: 'Chacun son étage',

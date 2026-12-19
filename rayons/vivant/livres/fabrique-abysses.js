@@ -4,9 +4,10 @@
 // et dit à quels étages l'animal survivrait, et pourquoi. Puis on compare avec de vrais animaux.
 import { el, echapper } from '../../../commun/outils.js';
 import { nb } from '../abysses/abysses-calculs.js';
-import { TRAITS, evaluer, meilleursEtages, ressemblants, chevauche } from '../abysses/fabrique-calculs.js';
+import { TRAITS, SEUILS, evaluer, meilleursEtages, ressemblants, chevauche, pointsA, nbParfaits, tousLesAnimaux } from '../abysses/fabrique-calculs.js';
 import { REGLES, FAITS } from '../abysses/donnees.js';
-import { choix, photoEspece, texteProfondeur, vig } from '../abysses/abysses-ui.js';
+import { choix, photoEspece, texteProfondeur, vig, voiler } from '../abysses/abysses-ui.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 
 export const DEPART = { couleur: 'vif', yeux: 'petits', lumieres: 'aucune', bouche: 'filtre', corps: 'muscle', taille: 'moyenne' };
 
@@ -55,10 +56,12 @@ function monter(zone, livre) {
   const verdicts = el('div', { class: 'aby-verdicts' });
   const pareils = el('div', {});
   const ouvert = { zone: null };
+  // le verdict du juge : voilé pendant un défi, tant que l'enfant n'a pas prédit ses points
+  const juge = el('div', {}, el('h4', {}, 'Où survivrait-il ? (touche un étage pour savoir pourquoi)'), verdicts, pareils);
   zone.append(el('div', { class: 'titre-appli' }, '🛠️ La fabrique'),
     el('div', { class: 'aby-fabrique' },
       el('div', {}, champNom, ...champsTraits),
-      el('div', {}, vue, el('h4', {}, 'Où survivrait-il ? (touche un étage pour savoir pourquoi)'), verdicts, pareils)));
+      el('div', {}, vue, juge)));
 
   function maj() {
     for (const t of TRAITS) boites[t.id].poser(animal[t.id]);
@@ -85,6 +88,7 @@ function monter(zone, livre) {
     ouvrir(z) { ouvert.zone = z; maj(); },
     // referme l'explication d'étage ouverte (l'animal, lui, est gardé : c'est le travail de l'enfant)
     fermer() { if (ouvert.zone) { ouvert.zone = null; maj(); } },
+    voiler(oui = true) { voiler(juge, oui); },
   };
   maj();
   return app;
@@ -98,6 +102,30 @@ function listeRegles(trait) {
     return `<li><b>${opt.texte}</b> : ${pts}. <span class="aby-note">${r.pourquoi.meso}</span></li>`;
   }).join('');
 }
+const NOM_ETAGE = { meso: 'la zone du crépuscule', bathy: 'la zone de minuit' };
+const texteTrait = (t, v) => TRAITS.find((x) => x.id === t).options.find((o) => o.v === v).texte;
+/** Défi : l'enfant fabrique, puis PRÉDIT ses points dans l'étage avant de voir le verdict du juge (une prédiction par version) */
+function defiEtage(app, livre, { id, zone, bravo }) {
+  app.voiler();
+  placerHypothese(livre, {
+    id, question: `Ton animal est prêt ? Combien de points aura-t-il dans ${NOM_ETAGE[zone]} ?`,
+    rappel: ['Additionne les points de chacun de tes choix pour cet étage (règles des pages 2 à 5).', `${SEUILS.parfait} points ou plus : parfait.`],
+    nombre: { min: -12, max: 12, pas: 1, depart: 0, unite: 'points' },
+    tolerance: 1,
+    reponse: () => pointsA(app.animal, zone),
+    comparer: (pari, vrai, { defaut }) => {
+      const e = evaluer(app.animal).find((x) => x.zone.id === zone);
+      const couts = e.raisons.filter((r) => r.points < 0);
+      return `${defaut} Verdict du juge : <b>${e.verdict.texte}</b>.`
+        + (e.points >= SEUILS.parfait ? ` ${bravo}` : couts.length ? ` Ce qui lui coûte des points ici : ${couts.map((r) => `${texteTrait(r.trait, app.animal[r.trait])} (${r.points})`).join(', ')}. Change-le, puis fais une nouvelle prédiction.` : ' Aucun choix ne le gêne, mais il manque des choix très utiles (+2). Change-le, puis fais une nouvelle prédiction.');
+    },
+    apres: (bilan) => { if (pointsA(app.animal, zone) >= SEUILS.parfait) livre.reussir(zone); },
+    rejouer: '↺ Une autre version (nouvelle prédiction)',
+    recommencer: () => app.voiler(),
+    reveler: () => { app.voiler(false); app.ouvrir(zone); },
+  });
+}
+
 const sourcesRegles = (trait) => [...new Set(REGLES.regles.filter((r) => r.trait === trait).flatMap((r) => r.faits))].map((f) => FAITS[f].source.split(', https')[0]).filter((v, i, t) => t.indexOf(v) === i).join(' ; ');
 
 const livreFabrique = {
@@ -145,21 +173,32 @@ const livreFabrique = {
     },
     {
       chapitre: 'Défis', titre: 'Défi : le roi du crépuscule',
-      texte: `<div class="encadre defi">Fabrique un animal <b>parfait</b> (5 points ou plus) dans la <b>zone du crépuscule</b> (200 à 1 000 m).</div>
-        <div data-quand="parfaitMeso" class="cache"><p>✔ Bravo ! Regarde en bas : quels vrais animaux lui ressemblent ? Les poissons-lanternes, peut-être, avec leurs grands yeux et leur ventre lumineux…</p></div>`,
-      quand: { animal(d, livre) { if (d.ev.find((e) => e.zone === 'meso').verdict === 'parfait') { livre.signaler('parfaitMeso'); livre.reussir('meso'); } } },
+      texte: `<div class="encadre defi">Fabrique un animal <b>parfait</b> (5 points ou plus) dans la <b>zone du crépuscule</b> (200 à 1 000 m). Le juge est caché : choisis avec les règles, puis prédis tes points.</div>
+        <div data-hypothese="roi"></div>`,
+      entree(app, livre) { defiEtage(app, livre, { id: 'roi', zone: 'meso', bravo: 'Bravo ! Regarde en bas : quels vrais animaux lui ressemblent ? Les poissons-lanternes, peut-être, avec leurs grands yeux et leur ventre lumineux…' }); },
     },
     {
       chapitre: 'Défis', titre: 'Défi : le monstre de minuit',
-      texte: `<div class="encadre defi">Fabrique maintenant un animal <b>parfait</b> dans la <b>zone de minuit</b> (1 000 à 4 000 m).</div>
-        <div data-quand="parfaitBathy" class="cache"><p>✔ Bravo ! Ton animal ressemble sans doute à une baudroie ou à la méduse Atolla : mou, petit, avec une grande bouche ou des flashs…</p></div>
-        <div class="encadre defi">Défi bonus : un animal qui est « parfait » à la fois dans le crépuscule <b>et</b> dans la zone de minuit. Est-ce possible ?</div>
-        <div data-quand="deuxEtages" class="cache"><p>✔ Incroyable, tu as trouvé ! Les animaux qui voyagent entre les deux étages sont rares.</p></div>`,
-      quand: { animal(d, livre) {
-        const v = (z) => d.ev.find((e) => e.zone === z).verdict;
-        if (v('bathy') === 'parfait') { livre.signaler('parfaitBathy'); livre.reussir('bathy'); }
-        if (v('bathy') === 'parfait' && v('meso') === 'parfait') { livre.signaler('deuxEtages'); livre.reussir('deux'); }
-      } },
+      texte: `<div class="encadre defi">Fabrique maintenant un animal <b>parfait</b> dans la <b>zone de minuit</b> (1 000 à 4 000 m). Choisis avec les règles, puis prédis tes points.</div>
+        <div data-hypothese="minuit"></div>
+        <div class="encadre defi">Défi bonus : un animal qui est « parfait » à la fois dans le crépuscule <b>et</b> dans la zone de minuit. Est-ce possible ? Compare les règles des deux étages avant de répondre.</div>
+        <div data-hypothese="deux"></div>`,
+      entree(app, livre) {
+        defiEtage(app, livre, { id: 'minuit', zone: 'bathy', bravo: 'Bravo ! Ton animal ressemble sans doute à une baudroie ou à la méduse Atolla : mou, petit, avec une grande bouche ou des flashs…' });
+        const n = nbParfaits('meso', 'bathy'), total = tousLesAnimaux().length;
+        placerHypothese(livre, {
+          id: 'deux', question: 'Un animal parfait dans les deux étages à la fois : possible ?',
+          rappel: ['Certains choix rapportent des points dans les deux étages, d\'autres en gagnent dans l\'un et en perdent dans l\'autre.'],
+          choix: [{ v: 'oui', t: 'Oui, c\'est possible', icone: '✅' }, { v: 'non', t: 'Non, impossible', icone: '🚫' }],
+          pourquoi: [
+            { v: 'communs', t: 'Il existe des choix utiles dans les deux étages', juste: n > 0 },
+            { v: 'opposes', t: 'Ce qui aide dans l\'un gêne dans l\'autre', juste: n === 0, retour: n > 0 ? 'C\'est vrai pour certains choix (les grands yeux, par exemple)… mais pas pour tous.' : undefined },
+          ],
+          reponse: n > 0 ? 'oui' : 'non', motResultat: 'Ce que trouve le juge',
+          comparer: (pari, vrai, { defaut }) => `${defaut} Le juge a essayé les ${total} animaux qu'on peut fabriquer : <b>${n}</b> ${n > 1 ? 'sont parfaits' : 'est parfait'} dans les deux étages. ${n > 0 ? 'Possible, mais rare : à toi d\'en trouver un !' : ''}`,
+          apres: () => { if (pointsA(app.animal, 'meso') >= SEUILS.parfait && pointsA(app.animal, 'bathy') >= SEUILS.parfait) livre.reussir('deux'); },
+        });
+      },
     },
     {
       chapitre: 'Défis', titre: 'Les vrais animaux',
@@ -171,10 +210,11 @@ const livreFabrique = {
   ],
 };
 
-// En changeant de page, l'explication d'étage ouverte par un « Montre-moi » se referme ; l'animal fabriqué reste.
+// En changeant de page, l'explication d'étage ouverte par un « Montre-moi » se referme et le voile d'un défi s'enlève ;
+// l'animal fabriqué reste.
 for (const page of livreFabrique.pages) {
   const entreePage = page.entree;
-  page.entree = (app, livre) => { if (app && app.fermer) app.fermer(); if (entreePage) entreePage(app, livre); };
+  page.entree = (app, livre) => { if (app && app.fermer) { app.fermer(); app.voiler(false); } if (entreePage) entreePage(app, livre); };
 }
 
 export default livreFabrique;

@@ -3,6 +3,7 @@
 // l'amanite phalloïde, les fausses astuces, les bons gestes et les numéros d'urgence.
 import { el } from '../../../commun/outils.js';
 import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
+import { hypothese } from '../../../commun/hypothese.js';
 
 const MYTHES = [
   { idee: 'Un champignon vénéneux fait noircir une cuillère en argent.', pourquoi: 'Aucun poison de champignon connu ne réagit avec l\'argent. On a essayé aussi l\'oignon et le persil : ça ne marche pas non plus.' },
@@ -11,7 +12,7 @@ const MYTHES = [
   { idee: 'Un champignon qui bleuit quand on le coupe est toxique.', pourquoi: 'Faux dans les deux sens : la plupart des champignons mortels ne changent pas de couleur.' },
   { idee: 'Bien cuit, un champignon n\'est plus dangereux.', pourquoi: 'Le poison de l\'amanite phalloïde résiste à la cuisson, à la congélation et au séchage.' },
   { idee: 'Un champignon vénéneux a mauvais goût.', pourquoi: 'Des personnes qui ont mangé une amanite mortelle et survécu ont dit qu\'elle avait bon goût.' },
-  { idee: 'S\'il fait rougir le riz à la cuisson, il est toxique.', pourquoi: 'Faux. Cette croyance a coûté la vie à au moins une personne.' },
+  { idee: 'S\'il fait rougir le riz à la cuisson, il est toxique.', pourquoi: 'Faux : le riz ne réagit pas aux poisons des champignons. Cette croyance a déjà causé de graves intoxications.' },
   { idee: 'Un chapeau pointu = poison, un chapeau rond = bon.', pourquoi: 'La forme du chapeau ne dit rien du poison. L\'amanite phalloïde adulte a un chapeau rond.' },
   { idee: 'Une application sur téléphone peut me dire s\'il se mange.', pourquoi: 'Les autorités de santé disent de ne pas manger un champignon reconnu par une application : elle peut se tromper.' },
 ];
@@ -74,25 +75,36 @@ export default {
             el('div', { class: 'ch-carte', html: '<b>Ses sosies comestibles</b> (d\'après les sources) : l\'oronge (amanite des Césars), la volvaire, des agarics jeunes (pour la forme blanche), une vesse-de-loup (quand elle est jeune). Et sa volve peut être cachée sous les feuilles mortes.' }));
         },
         mythes() {
-          app.titre('Vraie ou fausse astuce ? Touche une carte');
-          const grille = el('div', { class: 'ch-grille-cartes' });
-          MYTHES.forEach((m, i) => {
-            const b = el('button', { class: `ch-mythe ${app.mythesVus.has(i) ? 'retourne' : ''}` });
-            const dessiner = () => {
-              b.replaceChildren(el('span', {}, `« ${m.idee} »`));
-              if (app.mythesVus.has(i)) b.append(el('span', { class: 'ch-verdict' }, '✘ FAUX'), el('small', {}, m.pourquoi));
-            };
-            b.addEventListener('click', () => {
-              app.mythesVus.add(i); b.classList.add('retourne'); dessiner();
-              livre.signaler('mythe', { vus: app.mythesVus.size });
-              if (app.mythesVus.size === MYTHES.length) { livre.signaler('tousMythes'); livre.reussir('mythes'); }
+          app.titre('Vraie ou fausse astuce ? Donne ton avis, puis découvre');
+          // Hypothèse d'abord (19/12) : pour chaque astuce, l'enfant dit d'abord s'il pense qu'elle marche (une seule
+          // réponse), en s'appuyant sur la règle de la page 1 ; puis on lui dit pourquoi elle ne marche pas.
+          const grille = el('div', { class: 'ch-grille-cartes ch-grille-mythes' });
+          app.hypMythes = MYTHES.map((m, i) => {
+            const h = hypothese({
+              livre, id: `mythe-${i + 1}`, compact: true,
+              question: `« ${m.idee} »`,
+              choix: [{ v: 'marche', t: 'Ça marche', icone: '✔' }, { v: 'faux', t: 'Ça ne marche pas', icone: '✘' }],
+              reponse: 'faux',
+              comparer: (pari) => {
+                const pourquoi = m.pourquoi.replace(/^Faux\s*:\s*/, '').replace(/^\w/, (c) => c.toUpperCase());
+                return pari === 'faux' ? `<b>Ça ne marche pas</b>, comme tu le pensais. ${pourquoi}`
+                  : `Beaucoup de gens le croient aussi, c'est pour cela que l'astuce circule encore. Mais <b>ça ne marche pas</b>. ${pourquoi}`;
+              },
+              apres: () => { app.mythesVus.add(i); majCompte(); },
             });
-            dessiner();
-            grille.append(b);
+            if (h.etat !== 'question') app.mythesVus.add(i);
+            grille.append(el('div', { class: 'ch-mythe-carte' }, h.el));
+            return h;
           });
-          app.scene.append(grille);
-          app.outils.append(bouton('Tout retourner', () => { MYTHES.forEach((_, i) => app.mythesVus.add(i)); app.montrer('mythes'); livre.signaler('tousMythes'); }));
-          app.info(`<span class="pastille">${app.mythesVus.size} / ${MYTHES.length} retournées</span>`);
+          function majCompte() {
+            app.info(`<span class="pastille">${app.mythesVus.size} / ${MYTHES.length} découvertes</span>`);
+            livre.signaler('mythe', { vus: app.mythesVus.size });
+            if (app.mythesVus.size === MYTHES.length) { livre.signaler('tousMythes'); livre.reussir('mythes'); }
+          }
+          app.scene.append(el('div', { class: 'hyp-rappel ch-carte', html: '📚 <b>Ce qu\'on sait</b> : il n\'existe <b>aucun signe général</b> qui montre qu\'un champignon est vénéneux (page 1). Même les spécialistes l\'examinent en entier, et hésitent parfois.' }), grille);
+          // « Montre-moi » : montre toutes les réponses, sans rien noter
+          app.outils.append(bouton('Montre-moi toutes les réponses', () => { app.hypMythes.forEach((h, i) => { if (h.etat === 'question') { h.montrer(); app.mythesVus.add(i); } }); majCompte(); }));
+          app.info(`<span class="pastille">${app.mythesVus.size} / ${MYTHES.length} découvertes</span>`);
         },
         gestes() {
           app.titre('Les bons gestes');
@@ -114,27 +126,31 @@ export default {
         },
         situations() {
           app.titre('Et toi, que fais-tu ?');
-          const fait = livre.lire('situations', {});
-          SITUATIONS.forEach((s, i) => {
-            const zone = el('div', { class: 'ch-carte ch-situation' }, el('b', {}, `Situation ${i + 1}`), el('span', {}, s.texte));
-            const choix = el('div', { class: 'ch-choix' });
-            const reponse = el('div', {});
-            s.choix.forEach(([t, bon, expl], k) => {
-              const b = el('button', { class: fait[i] === k ? (bon ? 'bon' : 'faux') : '' }, t);
-              b.addEventListener('click', () => {
-                for (const x of choix.children) x.className = '';
-                b.className = bon ? 'bon' : 'faux';
-                reponse.innerHTML = `${bon ? '✔' : '✘'} ${expl}`;
-                fait[i] = k; livre.garder('situations', { ...fait });
-                const bonnes = SITUATIONS.filter((x, j) => fait[j] !== undefined && x.choix[fait[j]][1]).length;
-                livre.signaler('situation', { bonnes });
-                if (bonnes === SITUATIONS.length) { livre.reussir('situations'); livre.signaler('toutesBonnes'); }
-              });
-              choix.append(b);
+          // Une seule réponse par situation (hypothèse compacte), puis l'explication — plus de reclic jusqu'au vert.
+          const repondues = new Set();
+          app.hypSituations = SITUATIONS.map((s, i) => {
+            const choix = s.choix.map(([t], k) => ({ v: k, t }));
+            const bonne = s.choix.findIndex((c) => c[1]);
+            const h = hypothese({
+              livre, id: `situation-${i + 1}`, compact: true,
+              question: `<b>Situation ${i + 1}</b> — ${s.texte}`,
+              choix, reponse: bonne,
+              comparer: (pari) => (pari === bonne
+                ? `✔ ${s.choix[bonne][2]}`
+                : `Tu as choisi : <b>${s.choix[pari][0]}</b> ${s.choix[pari][2]} Le bon réflexe : <b>${s.choix[bonne][0]}</b>`),
+              apres: () => { repondues.add(i); bilan(); },
             });
-            zone.append(choix, reponse);
-            app.scene.append(zone);
+            if (h.etat !== 'question') repondues.add(i);
+            app.scene.append(el('div', { class: 'ch-carte ch-situation' }, h.el));
+            return h;
           });
+          function bilan() {
+            if (repondues.size < SITUATIONS.length) return;
+            livre.signaler('toutesRepondues');
+            const bonnes = app.hypSituations.filter((h) => h.bilan && h.bilan.proche).length;
+            livre.signaler('situation', { bonnes });
+            if (bonnes === SITUATIONS.length) livre.reussir('situations');
+          }
         },
       })[quoi]();
     };
@@ -176,12 +192,11 @@ export default {
     },
     {
       chapitre: 'Les fausses astuces', titre: 'Les fausses astuces',
-      texte: `<p>Depuis très longtemps, les gens inventent des « astuces » pour reconnaître les champignons dangereux. Elles sont <b>toutes fausses</b>, et certaines ont tué.</p>
-        <p>Touche chaque carte de l'appli pour la retourner et découvrir pourquoi.</p>
+      texte: `<p>Depuis très longtemps, les gens inventent des « astuces » pour reconnaître les champignons dangereux. Elles sont <b>toutes fausses</b>, et certaines ont rendu des gens très malades.</p>
+        <p>Pour chaque astuce de l'appli, donne d'abord <b>ton avis</b> : marche-t-elle, oui ou non ? Appuie-toi sur la règle de la page 1. Ensuite seulement, tu découvres pourquoi.</p>
         <div data-quand="tousMythes" class="cache"><div class="encadre retiens">Aucune astuce ne marche. La seule règle sûre pour toi : <b>on ne goûte jamais</b>.</div></div>
         ${RAPPEL}`,
       entree(app) { app.montrer('mythes'); },
-      quand: { mythe(d, livre, app) { app.info(`<span class="pastille">${d.vus} / ${MYTHES.length} retournées</span>`); } },
     },
     {
       chapitre: 'Que faire', titre: 'Les bons gestes',
@@ -207,8 +222,8 @@ export default {
     },
     {
       chapitre: 'Que faire', titre: 'Et toi, que fais-tu ?',
-      texte: `<p>Voici quelques situations. Pour chacune, choisis ce que tu ferais dans l'appli.</p>
-        <div data-quand="toutesBonnes" class="cache"><div class="encadre retiens">Bravo : tu connais les bons réflexes. Tu peux maintenant explorer les autres livres de la planche des champignons en toute sécurité.</div></div>
+      texte: `<p>Voici quelques situations. Pour chacune, choisis ce que tu ferais dans l'appli : <b>une seule réponse</b>, réfléchis avant de toucher ! Ensuite, l'appli t'explique.</p>
+        <div data-quand="toutesRepondues" class="cache"><div class="encadre retiens">Voilà les bons réflexes. Tu peux maintenant explorer les autres livres de la planche des champignons en toute sécurité.</div></div>
         ${RAPPEL}`,
       entree(app) { app.montrer('situations'); },
     },

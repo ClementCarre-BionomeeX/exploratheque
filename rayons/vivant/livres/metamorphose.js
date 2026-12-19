@@ -2,6 +2,8 @@
 // Livre « La métamorphose » : œuf → larve → nymphe → adulte, durées sourcées sur une frise animée.
 import { el, nombre } from '../../../commun/outils.js';
 import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { masquer, masquerContenu } from '../insectes/hypotheses-ins.js';
 
 const J = { jour: 1, semaine: 7, mois: 30, an: 365 }; // un mois compté 30 jours, une année 365 jours
 const COUL = { oeuf: '#d9c48a', larve: '#e8d8b8', nymphe: '#b98a4a', adulte: '#5a3a12', inconnu: '#cfc8bb' };
@@ -265,12 +267,29 @@ export default {
         return `<p>La coccinelle à sept points va beaucoup plus vite. De l'œuf à l'adulte, il faut environ <b>${n('coccinelleCycle', 0)} semaines</b> ${src('coccinelleCycle')} :</p>
         <ul><li>l'œuf éclôt après environ ${n('coccinelleOeuf', 0)} jours ${src('coccinelleOeuf')} ;</li>
         <li>la nymphe dure environ ${n('coccinelleNymphe', 0)} jours ${src('coccinelleNymphe')} ;</li>
-        <li>il reste donc pour la larve : ${n('coccinelleCycle', 0)} × 7 − ${n('coccinelleOeuf', 0)} − ${n('coccinelleNymphe', 0)} = <b>${l} jours</b> environ.</li></ul>
+        <li>et la larve ? À toi de l'estimer !</li></ul>
+        <div data-hypothese="larve"></div>
+        <div data-quand="hypothese-larve" class="cache"><p>Il reste pour la larve : ${n('coccinelleCycle', 0)} × 7 − ${n('coccinelleOeuf', 0)} − ${n('coccinelleNymphe', 0)} = <b>${l} jours</b> environ. Vérifie sur la frise.</p>
+        <button class="montre" data-action="temps">Montre-moi le temps qui passe</button></div>
         <p>Sa larve ne ressemble pas du tout à une coccinelle : elle est allongée, grise et orange, et mange des pucerons.</p>
-        ${vignettes([['coccinelle-larve', 'La larve de coccinelle'], ['puceron', 'Des pucerons (<i>Aphis fabae</i>)']])}
-        <button class="montre" data-action="temps">Montre-moi le temps qui passe</button>`;
+        ${vignettes([['coccinelle-larve', 'La larve de coccinelle'], ['puceron', 'Des pucerons (<i>Aphis fabae</i>)']])}`;
       },
-      entree(app) { clearInterval(app.minuteur); montrerFrise(app, ['coccinelle'], { titre: 'La vie de la coccinelle' }); app.corps.append(el('button', { class: 'principal', onclick: () => temps(app) }, '▶ Faire passer le temps')); },
+      entree(app, livre) {
+        clearInterval(app.minuteur); montrerFrise(app, ['coccinelle'], { titre: 'La vie de la coccinelle' }); app.corps.append(el('button', { class: 'principal', onclick: () => temps(app) }, '▶ Faire passer le temps'));
+        masquerContenu(app.corps, true); // la frise et les cartes donnent la durée de la larve : floues jusqu'au verrou
+        placerHypothese(livre, {
+          id: 'larve', question: 'Combien de jours dure la larve de la coccinelle ?',
+          rappel: [`De l'œuf à l'adulte : environ ${n('coccinelleCycle', 0)} semaines (une semaine = 7 jours).`, `L'œuf : environ ${n('coccinelleOeuf', 0)} jours. La nymphe : environ ${n('coccinelleNymphe', 0)} jours.`],
+          nombre: { min: 0, max: 50, pas: 1, depart: 10, unite: 'jours' }, tolerance: 3,
+          pourquoi: [
+            { v: 'calcul', t: 'Le total en jours, moins l\'œuf, moins la nymphe', juste: true },
+            { v: 'semaines', t: `${n('coccinelleCycle', 0)} semaines, moins les deux autres`, retour: `Attention aux unités : ${n('coccinelleCycle', 0)} semaines, c'est ${v('coccinelleCycle') * 7} jours. On ne peut retirer des jours qu'à des jours.` },
+          ],
+          reponse: VIES.coccinelle.stades.larve[0],
+          expliquer: (r) => `${n('coccinelleCycle', 0)} × 7 = ${v('coccinelleCycle') * 7} jours en tout, moins ${n('coccinelleOeuf', 0)} et ${n('coccinelleNymphe', 0)} : ${r} jours.`,
+          reveler: () => masquerContenu(app.corps, false),
+        });
+      },
       sortie(app) { clearInterval(app.minuteur); },
       actions: { temps(app) { temps(app); } },
     },
@@ -280,12 +299,28 @@ export default {
         const p = partLarve('hanneton');
         return `<p>Mettons les trois vies sur la <b>même échelle</b>. La coccinelle devient un tout petit trait !</p>
         ${vignettes([['hanneton', 'Hanneton commun'], ['lucane', 'Lucane cerf-volant'], ['coccinelle', 'Coccinelle à sept points']])}
-        <p>Pour le hanneton, on peut calculer la part de sa vie passée en larve : entre <b>${nombre(p[0] * 100, 0)} %</b> et <b>${nombre(p[1] * 100, 0)} %</b> (selon qu'on prend les durées courtes ou longues). Presque toute sa vie, le hanneton est un ver blanc sous terre !</p>
+        <p>Le hanneton : regarde sa ligne sur la frise. Quelle part de sa vie passe-t-il en larve ?</p>
+        <div data-hypothese="part"></div>
+        <div data-quand="hypothese-part" class="cache"><p>Le calcul : entre <b>${nombre(p[0] * 100, 0)} %</b> et <b>${nombre(p[1] * 100, 0)} %</b> (selon qu'on prend les durées courtes ou longues). Presque toute sa vie, le hanneton est un ver blanc sous terre !</p>
+        <div class="encadre retiens">Chez beaucoup de coléoptères, la vraie vie, c'est la larve. L'adulte est une courte fin, faite pour se reproduire.</div></div>
         <button class="montre" data-action="temps">Montre-moi le temps qui passe</button>
-        <button class="montre" data-action="zoom">Montre-moi chaque vie zoomée</button>
-        <div class="encadre retiens">Chez beaucoup de coléoptères, la vraie vie, c'est la larve. L'adulte est une courte fin, faite pour se reproduire.</div>`;
+        <button class="montre" data-action="zoom">Montre-moi chaque vie zoomée</button>`;
       },
-      entree(app) { clearInterval(app.minuteur); montrerFrise(app, ['hanneton', 'lucane', 'coccinelle'], { titre: 'Trois vies, même échelle' }); },
+      entree(app, livre) {
+        clearInterval(app.minuteur); montrerFrise(app, ['hanneton', 'lucane', 'coccinelle'], { titre: 'Trois vies, même échelle' });
+        const p = partLarve('hanneton'), milieu = Math.round(((p[0] + p[1]) / 2) * 100);
+        placerHypothese(livre, {
+          id: 'part', question: 'Sur 100 jours de la vie d\'un hanneton, combien en passe-t-il en larve ?',
+          rappel: [`Œuf : ${n('hannetonOeuf', 0)} semaines. Larve : ${n('hannetonLarve', 0)} ans. Nymphe : ${n('hannetonNymphe', 0)} semaines. Adulte : ${n('hannetonAdulte', 0)} semaines.`, 'Une année, c\'est 52 semaines.'],
+          nombre: { min: 0, max: 100, pas: 1, depart: 50, unite: ['jour sur 100', 'jours sur 100'] }, tolerance: 5,
+          pourquoi: [
+            { v: 'frise', t: 'Sur la frise, la case « larve » prend presque toute la ligne', juste: true },
+            { v: 'quart', t: 'Quatre stades, donc environ un quart chacun', retour: 'Les quatre stades n\'ont pas du tout la même durée : 3 à 4 ans de larve contre quelques semaines pour les autres.' },
+          ],
+          reponse: milieu,
+          expliquer: () => `Entre ${nombre(p[0] * 100, 0)} et ${nombre(p[1] * 100, 0)} jours sur 100, selon les durées courtes ou longues.`,
+        });
+      },
       sortie(app) { clearInterval(app.minuteur); },
       actions: {
         temps(app) { temps(app); },

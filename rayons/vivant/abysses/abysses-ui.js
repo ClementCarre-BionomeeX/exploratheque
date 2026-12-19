@@ -70,3 +70,7 @@ export function donneesVignette(id) {
 /** HTML : une petite photo à droite du texte (un id) ou une rangée (plusieurs ids) */
 export const vig = (...ids) => (ids.length === 1 ? vignette(donneesVignette(ids[0])) : vignettes(...ids.map(donneesVignette)));
 export const vigRangee = (...ids) => vignettes(...ids.map(donneesVignette));
+
+/** Hypothèse d'abord (règle du 19/12) : voile une partie de l'appli tant que l'hypothèse n'est pas verrouillée
+ * (la réponse ne doit pas se lire avant). `oui` = false enlève le voile. */
+export function voiler(noeud, oui = true) { if (noeud) noeud.classList.toggle('aby-voile', !!oui); }

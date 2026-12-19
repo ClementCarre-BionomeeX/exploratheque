@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // De la spore au calmar géant : un zoom logarithmique (chaque pas = ×10), de 10 µm à 10 km.
+// Hypothèse d'abord (19/12) : le plus grand être vivant et les spores en file se devinent (verrouillé) avant la réponse.
 import { el, nombre, echapper } from '../../../commun/outils.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { chargerEspeces, PLANCHES, adresseFiche, adresseImage, longueur, lienSource, joli } from '../commun/especes.js';
 import { REPERES, tailleEnfant } from '../commun/dessins.js';
 import { VIGNETTES } from '../commun/vignettes.js';
@@ -147,23 +149,58 @@ export default {
     page(1, 'Les géants de la mer', '<p>Des dizaines de mètres : le calmar géant (avec ses tentacules), le bus, la baleine bleue.</p>'),
     page(2, 'Les plus hauts', '<p>Des centaines de mètres : les plus grands arbres… et la tour Eiffel pour comparer.</p>'),
     {
-      chapitre: 'Géant', titre: 'Bonus : le champignon géant',
+      chapitre: 'Géant', titre: 'Bonus : le plus grand être vivant ?',
       texte: () => {
         const a = objet('armillaria-ostoyae');
-        return `<p>Le plus grand être vivant n'est ni une baleine ni un arbre : c'est peut-être un <b>champignon</b>, l'armillaire, qui s'étend sous la terre d'une forêt de l'Oregon.</p>
+        return `<p>Quel est le plus grand être vivant de nos fiches ? Pense à tout ce que tu as vu dans ce zoom.</p>
+<div data-hypothese="plus-grand"></div>
+<div data-quand="hypothese-plus-grand" class="cache"><p>Ce n'est ni une baleine ni un arbre : c'est peut-être un <b>champignon</b>, l'armillaire, qui s'étend sous la terre d'une forêt de l'Oregon.</p>
 ${a ? `<ul>${ligneObjet(a)}</ul>` : ''}
 <p>On ne voit presque rien de lui : seulement quelques champignons en surface. Le reste est un réseau de filaments sous le sol.</p>
-<button class="montre" data-action="aller" data-z="4">Montre-moi</button>`;
+<button class="montre" data-action="aller" data-z="4">Montre-moi</button></div>`;
       },
-      entree(app) { app.regler(4, true); },
+      entree(app, livre) {
+        const baleine = objet('baleine-bleue'); const sequoia = objet('sequoia'); const a = objet('armillaria-ostoyae');
+        app.regler(2, true); // l'échelle des plus hauts : l'armillaire, trop grand, n'y est pas encore dessiné
+        placerHypothese(livre, {
+          id: 'plus-grand', question: 'Le plus grand être vivant de nos fiches, c\'est…',
+          rappel: [`La baleine bleue : ${longueur(baleine.taille)} de long. Le séquoia : ${longueur(sequoia.taille)} de haut (page précédente).`,
+            'Un champignon, c\'est surtout un réseau de filaments sous la terre ; ce qu\'on cueille n\'en est que le fruit.'],
+          choix: [{ v: 'baleine', t: 'La baleine bleue', icone: '🐋' }, { v: 'sequoia', t: 'Le séquoia géant', icone: '🌲' }, { v: 'armillaire', t: 'Un champignon : l\'armillaire', icone: '🍄' }],
+          pourquoi: [
+            { v: 'mer', t: 'Dans l\'eau, on peut devenir énorme', retour: 'C\'est vrai pour les animaux : la baleine bleue est le plus grand <b>animal</b>. Mais un arbre, et surtout un champignon, n\'ont pas à se déplacer.' },
+            { v: 'arbre', t: 'Un arbre grandit pendant des siècles', retour: 'Le séquoia bat la baleine en hauteur. Mais un champignon peut s\'étendre encore bien plus loin, sous la terre.' },
+            { v: 'reseau', t: 'Un réseau sous la terre peut s\'étendre très loin', juste: true },
+          ],
+          reponse: 'armillaire', motResultat: 'Le record',
+          expliquer: () => `Sa colonie couvre <b>${String(a.surface).replace('.', ',')} km²</b>, autant qu'un carré d'environ ${longueur(a.taille)} de côté : bien plus que le séquoia (${longueur(sequoia.taille)}).`,
+          reveler: () => app.regler(4, true),
+          recommencer: () => app.regler(2, true),
+        });
+      },
     },
     {
       chapitre: 'Géant', titre: 'Défi : des spores en file',
-      texte: () => (CALMAR && SPORE ? `<p>Combien de spores d'amanite (${longueur(SPORE.taille)}) faudrait-il mettre en file pour faire la longueur du calmar géant (${longueur(CALMAR.taille)}) ?</p>
-<p>On divise : ${longueur(CALMAR.taille)} ÷ ${longueur(SPORE.taille)} = <b>${nombre(Math.round(CALMAR.taille / SPORE.taille))}</b> spores !</p>
-<p>Sur l'échelle, ça fait ${joli(Math.log10(CALMAR.taille / SPORE.taille))} pas de ×10 environ. C'est pour ça qu'on a besoin d'un zoom spécial.</p>
+      texte: () => (CALMAR && SPORE ? `<p>Une spore d'amanite mesure ${longueur(SPORE.taille)}. Le calmar géant mesure ${longueur(CALMAR.taille)}.</p>
+<div data-hypothese="spores-en-file"></div>
+<div data-quand="hypothese-spores-en-file" class="cache"><p>On divise : ${longueur(CALMAR.taille)} ÷ ${longueur(SPORE.taille)} = <b>${nombre(Math.round(CALMAR.taille / SPORE.taille))}</b> spores !</p>
+<p>Sur l'échelle, ça fait ${joli(Math.log10(CALMAR.taille / SPORE.taille))} pas de ×10 environ. C'est pour ça qu'on a besoin d'un zoom spécial.</p></div>
 <button class="montre" data-action="aller" data-z="-4">La spore</button> <button class="montre" data-action="aller" data-z="1.3">Le calmar</button>${vigRangee('spores-amanite', 'calmar-geant')}` : '<p>Données manquantes.</p>'),
-      entree(app) { app.regler(1.3, true); },
+      entree(app, livre) {
+        app.regler(1.3, true);
+        if (!CALMAR || !SPORE) return;
+        placerHypothese(livre, {
+          id: 'spores-en-file', question: 'Combien de spores d\'amanite faudrait-il mettre en file pour faire la longueur du calmar géant ?',
+          rappel: [`Une spore : ${longueur(SPORE.taille)}. Le calmar : ${longueur(CALMAR.taille)}.`, '1 mm = 1 000 µm ; 1 m = 1 000 mm, donc 1 m = 1 million de µm.'],
+          nombre: { min: 10, max: 1e10, echelle: 'log', depart: 1e4, unite: 'spores', reperes: [{ v: 1e3, t: 'mille' }, { v: 1e6, t: 'un million' }, { v: 1e9, t: 'un milliard' }] },
+          pourquoi: [
+            { v: 'calcul', t: 'Je divise la taille du calmar par celle d\'une spore', juste: true },
+            { v: 'pas', t: 'Je compte les pas de ×10 entre les deux', juste: true },
+            { v: 'image', t: 'J\'imagine une file très longue', retour: 'L\'imagination se perd vite dans les très grands nombres : le calcul (ou les pas de ×10 du zoom) aide à ne pas se tromper de beaucoup.' },
+          ],
+          reponse: Math.round(CALMAR.taille / SPORE.taille), tolerance: 3,
+        });
+      },
     },
   ],
 };

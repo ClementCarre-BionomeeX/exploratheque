@@ -5,6 +5,25 @@ import { el, nombre } from '../../../commun/outils.js';
 import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
 import { attendus, tirerGermes } from '../champignons/modeles.js';
 import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+
+const SECONDES_PAR_AN = 365.25 * 24 * 3600;
+const COULEURS_SPOREE = [{ v: 'blanche', t: 'Blanche', icone: '⚪' }, { v: 'rose', t: 'Rose', icone: '🩷' }, { v: 'brune', t: 'Brun foncé', icone: '🟤' }, { v: 'noire', t: 'Noire', icone: '⚫' }];
+/** Hypothèse « De quelle couleur sera la sporée ? » : posée avant l'expérience (p. 6), remontrée à la p. 7 */
+function hypotheseSporee(app, livre) {
+  return placerHypothese(livre, {
+    id: 'couleur-sporee', question: 'Ton champignon de Paris a des lamelles brunes. De quelle couleur sera sa sporée ?',
+    rappel: ['La sporée, c\'est la poudre des spores tombées des lamelles.', 'Les sporées peuvent être blanches, roses, brunes, brun-violet ou noires ; les blanches sont les plus nombreuses.'],
+    choix: COULEURS_SPOREE,
+    pourquoi: [
+      { v: 'lamelles', t: 'Les lamelles brunes sont couvertes de spores brunes', juste: true },
+      { v: 'nombreuses', t: 'Les sporées blanches sont les plus nombreuses', retour: 'Bien raisonné pour un champignon inconnu ! Mais ici, un indice est plus fort : les lamelles du champignon de Paris brunissent… parce qu\'elles se couvrent de spores brunes.' },
+    ],
+    reponse: 'brune',
+    expliquer: () => 'Elle se voit mieux sur la partie blanche du papier.',
+    reveler: (pari, { restaure }) => { app.sporeeVerrou = true; app.montrerExperience(restaure ? app.etapeCourante : 5); },
+  });
+}
 
 // Curseurs du jeu : nombre de spores et chance de germer (RÉGLAGES DU JEU, pas des mesures)
 const NOMBRES = [10, 100, 1000, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 4.65e9, 1e10, 1e11, 1e12, 5e12];
@@ -64,19 +83,19 @@ export default {
         photo('vesse-geante', 'Une vesse-de-loup géante : environ 5 000 milliards de spores à l\'intérieur.')));
     };
 
-    app.montrerCompte = (quoi = 'ganoderme') => {
+    app.montrerCompte = (quoi = 'ganoderme', { cache = false } = {}) => {
       app.vider(); app.titre('Si tu comptais une spore par seconde…');
       const n = quoi === 'vesse' ? 5e12 : 4.65e9;
-      const secondesParAn = 365.25 * 24 * 3600;
+      const secondesParAn = SECONDES_PAR_AN;
       const ans = n / secondesParAn;
       app.scene.append(
         el('div', { class: 'ch-carte' },
           el('div', { class: 'ch-compteur' }, `${enMots(n)} de spores`),
           el('p', { html: quoi === 'vesse' ? 'dans une vesse-de-loup géante' : 'en 24 heures, sur un carré de 10 cm × 10 cm de ganoderme' }),
-          el('p', { html: `En comptant <b>une spore par seconde</b>, jour et nuit, sans jamais dormir, il te faudrait environ <b>${nombre(ans)} ans</b>.` }),
-          el('small', {}, `(calcul : ${enMots(n)} ÷ ${nombre(secondesParAn)} secondes dans une année)`)),
+          el('p', { class: cache ? 'ch-cache-reponse' : '', 'aria-hidden': cache ? 'true' : null, html: `En comptant <b>une spore par seconde</b>, jour et nuit, sans jamais dormir, il te faudrait environ <b>${cache ? '???' : nombre(ans)} ans</b>.` }),
+          cache ? el('small', {}, '🔒 La réponse apparaît quand ton hypothèse est verrouillée.') : el('small', {}, `(calcul : ${enMots(n)} ÷ ${nombre(secondesParAn)} secondes dans une année)`)),
         photo(quoi === 'vesse' ? 'vesse-geante' : 'ganoderme', quoi === 'vesse' ? 'Vesse-de-loup géante (Calvatia gigantea).' : 'Ganoderme aplani (Ganoderma applanatum), un champignon qui pousse sur le bois.'));
-      app.outils.append(bouton('🍄 Ganoderme', () => app.montrerCompte('ganoderme'), { classe: quoi === 'ganoderme' ? 'actif' : '' }), bouton('⚪ Vesse-de-loup géante', () => app.montrerCompte('vesse'), { classe: quoi === 'vesse' ? 'actif' : '' }));
+      if (!cache) app.outils.append(bouton('🍄 Ganoderme', () => app.montrerCompte('ganoderme'), { classe: quoi === 'ganoderme' ? 'actif' : '' }), bouton('⚪ Vesse-de-loup géante', () => app.montrerCompte('vesse'), { classe: quoi === 'vesse' ? 'actif' : '' }));
     };
 
     app.montrerVent = (forceInitiale = 2) => {
@@ -120,8 +139,10 @@ export default {
       app.vent = requestAnimationFrame(tour);
     };
 
-    app.montrerJeu = () => {
+    // bloque : avant l'hypothèse de la page, la moyenne calculée est cachée et « Lâcher » est bloqué (app.debloquer())
+    app.montrerJeu = ({ bloque = false } = {}) => {
       app.stopVent();
+      let bloqueJeu = bloque;
       app.vider(); app.titre('Chaque spore tente sa chance');
       const J = app.jeu;
       const champ = el('canvas', { class: 'ch-toile', width: 600, height: 220, style: { background: '#7fb069' } });
@@ -141,6 +162,7 @@ export default {
         lNombre.textContent = `${enMots(n)} spores`;
         lChance.textContent = chanceEnMots(c);
         const m = attendus(n, c);
+        if (bloqueJeu) { lAttendu.innerHTML = '🔒 Le calcul de la moyenne apparaît quand ton hypothèse est verrouillée.'; histo.replaceChildren(); return; }
         lAttendu.innerHTML = `En moyenne : ${enMots(n)} × (${chanceEnMots(c)}) = <b>${m < 0.01 ? 'presque 0' : nombre(m, m < 10 ? 2 : 0)}</b> nouveau(x) champignon(s).`;
         const debut = Math.max(0, J.essais.length - 12);
         histo.replaceChildren(...(J.essais.length ? [el('span', {}, 'Tes essais : '), ...J.essais.slice(debut).map((k, i) => lisible(el('span', { class: `pastille ${k > 0 ? 'bon' : ''}` }, nombre(k)),
@@ -166,7 +188,11 @@ export default {
         el('div', { class: 'ch-glissiere' }, el('span', {}, '🌬️ Spores lâchées :'), rN, lNombre),
         el('div', { class: 'ch-glissiere' }, el('span', {}, '🎲 Chance de germer (réglage du jeu) :'), rC, lChance),
         lAttendu, histo, lecture);
-      app.outils.append(bouton('🎲 Lâcher les spores !', lancer, { classe: 'vert' }));
+      const bLancer = bouton('🎲 Lâcher les spores !', lancer, { classe: 'vert' });
+      const curseursActifs = () => { bLancer.disabled = bloqueJeu; rN.disabled = bloqueJeu; rC.disabled = bloqueJeu; };
+      app.outils.append(bLancer);
+      app.debloquer = () => { bloqueJeu = false; curseursActifs(); maj(); };
+      curseursActifs();
       app.regler = (n, c) => { J.n = NOMBRES.indexOf(n); J.c = CHANCES.indexOf(c); J.essais = []; rN.value = J.n; rC.value = J.c; maj(); dessinerChamp(0); };
       app.lancer = lancer;
       maj(); dessinerChamp(0);
@@ -174,6 +200,7 @@ export default {
 
     app.montrerExperience = (etape = 0) => {
       app.stopVent();
+      app.etapeCourante = etape;
       app.vider(); app.titre('L\'expérience de la sporée');
       const etapes = [
         '🧑‍🤝‍🧑 Avec un adulte. Prends un champignon de Paris acheté au magasin, bien ouvert, aux lamelles brunes (pas un champignon cueilli dehors).',
@@ -198,7 +225,11 @@ export default {
       if (etape === 4) s.append(svg('path', { d: 'M70 150 Q150 -30 230 150 Z', fill: 'rgba(200,220,240,.55)', stroke: '#6b8aa8', 'stroke-width': 2 }));
       s.append(svg('text', { x: 150, y: 166, 'text-anchor': 'middle', 'font-size': 12, fill: '#6b6052' }, 'schéma'));
       app.scene.append(s, liste);
-      app.outils.append(bouton('◀ Étape', () => app.montrerExperience(Math.max(0, etape - 1))), bouton('Étape suivante ▶', () => { app.montrerExperience(Math.min(5, etape + 1)); if (etape + 1 >= 5) livre.signaler('sporeeFinie'); }, { classe: 'principal' }));
+      // la dernière étape (le résultat) vient après l'hypothèse sur la couleur
+      const suivante = bouton('Étape suivante ▶', () => { app.montrerExperience(Math.min(5, etape + 1)); if (etape + 1 >= 5) livre.signaler('sporeeFinie'); }, { classe: 'principal' });
+      if (etape === 4 && !app.sporeeVerrou) { suivante.disabled = true; suivante.title = 'Verrouille d\'abord ton hypothèse sur la couleur'; }
+      app.outils.append(bouton('◀ Étape', () => app.montrerExperience(Math.max(0, etape - 1))), suivante);
+      if (etape === 4 && !app.sporeeVerrou) app.info('🔒 Avant de soulever le bol : quelle couleur prévois-tu ? Verrouille ton hypothèse (page de gauche).');
     };
     return app;
   },
@@ -217,10 +248,25 @@ export default {
       texte: `<p>Des scientifiques ont compté (en échantillons, puis en calculant) :</p>
         <ul><li>un <b>ganoderme</b> (un champignon dur qui pousse sur les arbres) peut lâcher <b>4,65 milliards</b> de spores en <b>24 heures</b>… sur un petit carré de <b>10 cm sur 10 cm</b> de son dessous !</li>
         <li>une <b>vesse-de-loup géante</b> fabrique environ <b>5 000 milliards</b> de spores.</li></ul>
-        <button class="montre" data-action="ganoderme">Montre-moi combien de temps pour les compter</button>
-        <button class="montre" data-action="vesse">Et pour la vesse-de-loup ?</button>
+        <div data-hypothese="compter"></div>
+        <div data-quand="hypothese-compter" class="cache"><button class="montre" data-action="ganoderme">Montre-moi le calcul</button>
+        <button class="montre" data-action="vesse">Et pour la vesse-de-loup ?</button></div>
         ${RAPPEL}`,
-      entree(app) { app.montrerCompte('ganoderme'); },
+      entree(app, livre) {
+        app.montrerCompte('ganoderme', { cache: true });
+        placerHypothese(livre, {
+          id: 'compter', question: 'Tu comptes les 4,65 milliards de spores du ganoderme, une par seconde, jour et nuit. Il te faudrait combien d\'années ?',
+          rappel: ['Une année ≈ 31,5 millions de secondes (365 jours × 24 heures × 3 600 secondes).', 'Un milliard = mille millions.'],
+          nombre: { min: 0.1, max: 1e6, echelle: 'log', depart: 10, unite: 'ans', reperes: [{ v: 1, t: '1 an' }, { v: 100, t: '100 ans' }, { v: 10000, t: '10 000 ans' }] },
+          tolerance: 2, reponse: Math.round(4.65e9 / SECONDES_PAR_AN),
+          pourquoi: [
+            { v: 'diviser', t: 'Je divise le nombre de spores par les secondes d\'une année', juste: true },
+            { v: 'vite', t: 'Une par seconde, ça va vite : quelques jours', retour: 'Une journée n\'a « que » 86 400 secondes : il en faudrait plus de 50 000 pour compter 4,65 milliards.' },
+          ],
+          expliquer: () => `4 650 000 000 ÷ 31 557 600 ≈ <b>${nombre(Math.round(4.65e9 / SECONDES_PAR_AN))} ans</b> : plus qu'une vie entière.`,
+          reveler: () => app.montrerCompte('ganoderme'),
+        });
+      },
       actions: { ganoderme(app) { app.montrerCompte('ganoderme'); }, vesse(app) { app.montrerCompte('vesse'); } },
     },
     {
@@ -241,49 +287,90 @@ export default {
       texte: `<p>Pourquoi fabriquer autant de spores ? Parce que presque toutes <b>échouent</b> : elles tombent sur une pierre, sur une route, dans l'eau, il fait trop sec, ou une autre bestiole les mange.</p>
         <p>Imaginons que chaque spore a <b>1 chance sur 1 million</b> de devenir un nouveau champignon. C'est un <b>réglage du jeu</b> : personne ne connaît la vraie valeur, elle change selon l'espèce et l'endroit.</p>
         <p>C'est comme lancer un <a href="livre.html?l=probabilites/attendre-le-6">dé</a> géant à un million de faces pour <b>chaque</b> spore !</p>
-        <button class="montre" data-action="peu">Montre-moi avec 1 000 spores</button>
-        <div data-quand="lancer" class="cache"><p>Avec seulement 1 000 spores et 1 chance sur 1 million, il ne se passe presque jamais rien. Essaie de lancer plusieurs fois !</p></div>
+        <div data-hypothese="peu"></div>
+        <div data-quand="hypothese-peu" class="cache"><p>Avec seulement 1 000 spores et 1 chance sur 1 million, il ne se passe presque jamais rien. Lance plusieurs fois, et change les curseurs !</p>
+        <button class="montre" data-action="peu">Relance avec 1 000 spores</button></div>
         ${RAPPEL}`,
-      entree(app) { app.montrerJeu(); app.regler(1000, 1e-6); },
+      entree(app, livre) {
+        app.montrerJeu({ bloque: true }); app.regler(1000, 1e-6);
+        placerHypothese(livre, {
+          id: 'peu', question: 'On lâche 1 000 spores ; chacune a 1 chance sur 1 million de germer. Combien de nouveaux champignons ?',
+          rappel: ['En moyenne : nombre de spores × chance.', '1 000 × (1 sur 1 million) = 1 sur 1 000.'],
+          choix: [{ v: 'aucun', t: 'Presque toujours aucun', icone: '0️⃣' }, { v: 'un', t: 'Environ 1', icone: '1️⃣' }, { v: 'beaucoup', t: 'Des centaines', icone: '🍄' }],
+          pourquoi: [
+            { v: 'calcul', t: '1 000 × 1 sur 1 million, c\'est bien moins que 1', juste: true },
+            { v: 'mille', t: '1 000 spores, c\'est beaucoup', retour: '1 000, c\'est beaucoup pour nous… mais la chance est de 1 sur 1 million : il faudrait 1 000 fois plus de spores pour en attendre 1.' },
+          ],
+          reponse: 'aucun',
+          expliquer: () => 'En moyenne, 1 nouveau champignon tous les 1 000 lâchers.',
+          reveler: (pari, { restaure }) => { app.debloquer(); if (!restaure) app.lancer(); },
+        });
+      },
       actions: { peu(app) { app.regler(1000, 1e-6); app.lancer(); } },
     },
     {
       chapitre: 'La chance', titre: 'Rare × énorme = presque sûr',
       texte: `<p>Maintenant, garde la même chance (1 sur 1 million)… mais lâche les <b>4,65 milliards</b> de spores du ganoderme en <b>24 heures</b>.</p>
-        <button class="montre" data-action="beaucoup">Montre-moi avec 4,65 milliards de spores</button>
-        <div data-quand="lancer" class="cache"><p>Des milliers de nouveaux champignons ! Pour savoir combien en moyenne, on <b>multiplie</b> : nombre de spores × chance.</p>
+        <div data-hypothese="beaucoup"></div>
+        <div data-quand="hypothese-beaucoup" class="cache"><p>Des milliers de nouveaux champignons ! Pour savoir combien en moyenne, on <b>multiplie</b> : nombre de spores × chance.</p>
         <div class="encadre retiens">Un événement <b>très rare</b>, répété un <b>nombre énorme</b> de fois, arrive presque sûrement… et même souvent. C'est le secret des champignons (et de bien d'autres êtres vivants).</div></div>
-        <div class="encadre defi">Règle les deux curseurs pour obtenir <b>environ 1</b> nouveau champignon en moyenne. Plusieurs réglages marchent !</div>
+        <div data-quand="hypothese-beaucoup" class="cache"><div data-hypothese="un-en-moyenne"></div></div>
         ${RAPPEL}`,
-      entree(app) { app.montrerJeu(); app.regler(4.65e9, 1e-6); },
-      actions: { beaucoup(app) { app.regler(4.65e9, 1e-6); app.lancer(); } },
-      quand: {
-        lancer(d, livre) {
-          const m = d.n * d.c;
-          if (m >= 0.5 && m <= 2) { livre.reussir('un-en-moyenne'); livre.dire(`Bravo : ${nombre(d.n)} spores × 1 chance sur ${nombre(Math.round(1 / d.c))} ≈ ${nombre(m, 2)} champignon en moyenne. Parfois 0, parfois 2 : c'est le hasard !`, 'bon'); }
-        },
+      entree(app, livre) {
+        app.montrerJeu({ bloque: true }); app.regler(4.65e9, 1e-6);
+        placerHypothese(livre, {
+          id: 'beaucoup', question: 'Même chance (1 sur 1 million), mais 4,65 milliards de spores. Combien de nouveaux champignons, en moyenne ?',
+          rappel: ['En moyenne : nombre de spores × chance.', '1 milliard ÷ 1 million = 1 000.'],
+          nombre: { min: 1, max: 1e9, echelle: 'log', depart: 100, unite: 'champignons', reperes: [{ v: 10, t: '10' }, { v: 1000, t: '1 000' }, { v: 1e6, t: '1 million' }] },
+          tolerance: 2, reponse: attendus(4.65e9, 1e-6),
+          pourquoi: [
+            { v: 'diviser', t: '4,65 milliards ÷ 1 million', juste: true },
+            { v: 'rare', t: 'C\'est très rare : presque aucun', retour: 'Rare pour <b>une</b> spore… mais répété 4,65 milliards de fois, ça arrive des milliers de fois.' },
+          ],
+          expliquer: () => '4 650 000 000 ÷ 1 000 000 = <b>4 650</b>.',
+          reveler: (pari, { restaure }) => { app.debloquer(); if (!restaure) app.lancer(); },
+          apres: () => { if (!app.hUn) poserUn(); },
+        });
+        // Le défi « environ 1 en moyenne » devient un raisonnement : combien de spores pour 1 champignon ?
+        function poserUn() {
+          app.hUn = placerHypothese(livre, {
+            id: 'un-en-moyenne', compact: true,
+            question: 'Avec 1 chance sur 1 million, combien faut-il lâcher de spores pour obtenir <b>environ 1</b> champignon en moyenne ?',
+            choix: [{ v: 1e3, t: '1 000' }, { v: 1e6, t: '1 million' }, { v: 1e9, t: '1 milliard' }],
+            reponse: 1e6,
+            comparer: (pari) => (pari === 1e6 ? 'Oui : <b>1 million</b> × (1 sur 1 million) = 1. Règle les curseurs pour le vérifier : parfois 0, parfois 2, c\'est le hasard !'
+              : `Ton hypothèse : <b>${pari === 1e3 ? '1 000' : '1 milliard'}</b>. Le calcul : 1 million × (1 sur 1 million) = <b>1</b>. ${pari === 1e3 ? 'Avec 1 000 spores, on en attend 1 000 fois moins (page d\'avant !).' : 'Avec 1 milliard, on en attendrait 1 000.'} Règle les curseurs pour le vérifier.`),
+            apres: (b) => { if (b.proche) livre.reussir('un-en-moyenne'); },
+          });
+        }
+        app.hUn = null;
       },
+      actions: { beaucoup(app) { app.regler(4.65e9, 1e-6); app.lancer(); } },
     },
     {
       chapitre: 'L\'expérience', titre: 'Fais ta sporée (avec un adulte)',
       texte: `${vig({ id: 'champignon-de-paris', note: 'acheté au magasin, jamais cueilli' })}<p>Tu peux voir des milliards de spores <b>en vrai</b>, en toute sécurité, avec un <b>adulte</b> : c'est la <span class="mot" data-def="L'empreinte laissée par les spores qui tombent d'un chapeau posé sur du papier.">sporée</span>.</p>
         <p>On utilise un <b>champignon de Paris acheté au magasin</b> (bien ouvert, avec des lamelles brunes) : pas un champignon cueilli dehors.</p>
         <p>On pose le chapeau à plat sur du papier, sous un bol, pendant quelques heures (souvent toute une nuit). Suis les étapes dans l'appli.</p>
+        <p>Un vrai scientifique prévoit <b>avant</b> de regarder :</p>
+        <div data-hypothese="couleur-sporee"></div>
         <div class="encadre attention">Gants (ou mains lavées avant et après), jamais à la bouche, et on jette le chapeau à la fin.</div>
         ${RAPPEL}`,
-      entree(app) { app.montrerExperience(0); },
+      entree(app, livre) { app.sporeeVerrou = false; app.montrerExperience(0); hypotheseSporee(app, livre); },
     },
     {
       chapitre: 'L\'expérience', titre: 'Qu\'observer ?',
-      texte: `<p>Quand tu soulèves le chapeau :</p>
+      texte: `<div data-hypothese="couleur-sporee"></div>
+        <div data-quand="hypothese-couleur-sporee" class="cache"><p>Quand tu soulèves le chapeau :</p>
         <ul><li><b>La couleur</b> : la sporée du champignon de Paris est <b>brun foncé</b> (elle se voit mieux sur la partie blanche). Les sporées peuvent être blanches, roses, brunes, brun-violet ou noires ; les blanches sont les plus nombreuses. Celle de l'amanite phalloïde est blanche.</li>
         <li><b>Le dessin</b> : des traits qui partent du centre, comme les rayons d'une roue. Chaque trait est l'ombre d'une lamelle !</li>
-        <li><b>La quantité</b> : cette poudre, ce sont des <b>milliards</b> de spores. Chacune est invisible, mais ensemble elles font une tache.</li></ul>
+        <li><b>La quantité</b> : cette poudre, ce sont des <b>milliards</b> de spores. Chacune est invisible, mais ensemble elles font une tache.</li></ul></div>
         <div class="encadre attention">Les spécialistes utilisent la couleur de la sporée comme un indice parmi beaucoup d'autres. Mais même la sporée ne suffit pas à reconnaître un champignon : elle ne dit jamais s'il se mange.</div>
         <button class="montre" data-action="resultat">Montre-moi le résultat</button>
         ${RAPPEL}`,
-      entree(app) { app.montrerExperience(5); },
-      actions: { resultat(app) { app.montrerExperience(5); } },
+      entree(app, livre) { app.sporeeVerrou = false; app.montrerExperience(4); app.hSporee = hypotheseSporee(app, livre); },
+      // « Montre-moi » : montre la réponse sans rien noter
+      actions: { resultat(app) { app.sporeeVerrou = true; if (app.hSporee) app.hSporee.montrer(); app.montrerExperience(5); } },
     },
   ],
 };

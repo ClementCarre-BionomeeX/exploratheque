@@ -3,6 +3,7 @@
 // digestion à l'extérieur), et pourquoi ils sont plus proches des animaux que des plantes (opisthocontes).
 import { el } from '../../../commun/outils.js';
 import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
+import { placerHypothese, noterHypothese } from '../../../commun/hypothese.js';
 
 // Le tableau des caractères : seules les cases données par nos sources sont remplies ('—' = la source ne dit rien ici)
 const CARACTERES = [
@@ -39,7 +40,7 @@ function arbre({ place = null, final = false, onChoisir } = {}) {
   feuille(130, 62, 'plantes', '🌳'); feuille(390, 62, 'animaux', '🪲');
   const places = [{ id: 'plantes', x: 175, y: 140, aide: 'à côté des plantes' }, { id: 'animaux', x: 345, y: 140, aide: 'à côté des animaux' }, { id: 'seul', x: 260, y: 250, aide: 'tout seul, à la base' }];
   for (const p of places) {
-    const g = svg('g', { tabindex: 0, role: 'button', 'aria-label': `Ranger les champignons ${p.aide}`, style: 'cursor:pointer', onclick: () => onChoisir(p.id), onkeydown: (e) => { if (e.key === 'Enter') onChoisir(p.id); } });
+    const g = onChoisir ? svg('g', { tabindex: 0, role: 'button', 'aria-label': `Ranger les champignons ${p.aide}`, style: 'cursor:pointer', onclick: () => onChoisir(p.id), onkeydown: (e) => { if (e.key === 'Enter') onChoisir(p.id); } }) : svg('g', {});
     g.append(svg('rect', { x: p.x - 54, y: p.y - 20, width: 108, height: 40, rx: 12, class: 'case-vide' }), svg('text', { x: p.x, y: p.y + 6, 'text-anchor': 'middle', 'font-size': 15, fill: '#1d4c85' }, `🍄 ici ?`));
     s.append(g);
   }
@@ -53,32 +54,50 @@ export default {
     const app = await preparer(zone);
     app.reponses = livre.lire('caracteres', {});
 
-    app.montrerTableau = (corrige = false) => {
-      app.vider(); app.titre('Plante, champignon ou animal ? Remplis la colonne 🍄');
+    // Hypothèse d'abord (19/12) : l'enfant remplit toute la colonne, puis « 🔒 Je vérifie » une seule fois ;
+    // la correction explique chaque case. « ↺ Recommencer » ouvre une nouvelle manche.
+    app.montrerTableau = () => {
+      const verifie = livre.lire('caracteresVerifies', false);
+      app.vider(); app.titre(verifie ? 'Ta colonne 🍄, vérifiée' : 'Plante, champignon ou animal ? Remplis la colonne 🍄');
       const t = el('table', { class: 'ch-tableau' });
       t.append(el('tr', {}, el('th', {}, 'Caractère'), el('th', {}, '🌳 Plante'), el('th', {}, '🍄 Champignon'), el('th', {}, '🪲 Animal')));
       CARACTERES.forEach((c, i) => {
         const rep = app.reponses[i];
-        const b = bouton(rep || '?', () => { app.reponses[i] = rep === 'oui' ? 'non' : 'oui'; livre.garder('caracteres', { ...app.reponses }); app.montrerTableau(false); }, { titre: 'Touche pour changer : oui / non' });
+        const b = bouton(rep || '?', () => { app.reponses[i] = rep === 'oui' ? 'non' : 'oui'; livre.garder('caracteres', { ...app.reponses }); app.montrerTableau(); }, { titre: 'Touche pour changer : oui / non' });
+        b.disabled = verifie;
         const juste = rep === c.champignon;
-        const caseC = el('td', { class: corrige ? (juste ? 'oui' : 'non') : '' }, b, corrige && !juste ? el('div', {}, el('small', {}, `→ ${c.champignon}`)) : null);
+        const caseC = el('td', { class: verifie ? (juste ? 'oui' : 'non') : '' }, b, verifie && !juste ? el('div', {}, el('small', {}, `→ ${c.champignon}`)) : null);
         t.append(el('tr', {}, el('td', {}, c.nom), el('td', { class: c.plante === 'oui' ? 'oui' : 'non' }, c.plante), caseC, el('td', { class: c.animal === 'oui' ? 'oui' : 'non' }, c.animal)));
       });
       app.scene.append(t, el('small', {}, '« — » : nos sources ne le disent pas pour ce groupe.'));
-      app.outils.append(bouton('✔ Vérifier', () => {
+      const commun = (qui) => CARACTERES.filter((c) => c[qui] === 'oui' && c.champignon === 'oui').length + CARACTERES.filter((c) => c[qui] === 'non' && c.champignon === 'non').length;
+      const remplies = CARACTERES.filter((c, i) => app.reponses[i]).length;
+      if (!verifie) {
+        const v = bouton('🔒 Je vérifie ma colonne', () => {
+          const justes = CARACTERES.filter((c, i) => app.reponses[i] === c.champignon).length;
+          livre.garder('caracteresVerifies', true);
+          noterHypothese(livre, { id: 'tableau', question: 'Remplir la colonne 🍄 du tableau des caractères', pari: CARACTERES.map((c, i) => app.reponses[i]).join(', '), reponse: CARACTERES.map((c) => c.champignon).join(', '), proche: justes === CARACTERES.length });
+          if (justes === CARACTERES.length) livre.reussir('tableau');
+          app.montrerTableau();
+          livre.signaler('verifie', { justes });
+        }, { classe: 'principal' });
+        v.disabled = remplies < CARACTERES.length;
+        app.outils.append(v);
+        app.info(remplies < CARACTERES.length ? `Remplis les ${CARACTERES.length} cases de la colonne 🍄 : <b>une seule vérification</b>, réfléchis bien à chaque case.` : 'Toute la colonne est remplie : relis-la, puis vérifie (une seule fois).');
+      } else {
         const justes = CARACTERES.filter((c, i) => app.reponses[i] === c.champignon).length;
-        app.montrerTableau(true);
-        const commun = (qui) => CARACTERES.filter((c) => c[qui] === 'oui' && c.champignon === 'oui').length + CARACTERES.filter((c) => c[qui] === 'non' && c.champignon === 'non').length;
-        app.info(`<span class="pastille ${justes === CARACTERES.length ? 'bon' : 'attention'}">${justes} / ${CARACTERES.length} justes</span> <span class="pastille">pareil que la plante : ${commun('plante')}</span> <span class="pastille">pareil que l'animal : ${commun('animal')}</span>`);
+        const ecarts = CARACTERES.filter((c, i) => app.reponses[i] !== c.champignon);
+        app.info(`<span class="pastille ${justes === CARACTERES.length ? 'bon' : ''}">${justes} / ${CARACTERES.length} comme les scientifiques</span> <span class="pastille">pareil que la plante : ${commun('plante')}</span> <span class="pastille">pareil que l'animal : ${commun('animal')}</span>`
+          + (ecarts.length ? `<div class="ch-carte ch-comparaison">💡 ${ecarts.map((c) => `« ${c.nom} » : <b>${c.champignon}</b> pour le champignon${c.champignon === c.animal ? ', comme l\'animal' : ''}.`).join(' ')} Ces cases-là sont celles qui le séparent des plantes.</div>` : '<div class="ch-carte ch-comparaison">Toutes tes cases sont celles des scientifiques.</div>'));
+        app.outils.append(bouton('↺ Recommencer', () => { app.reponses = {}; livre.garder('caracteres', {}); livre.garder('caracteresVerifies', false); app.montrerTableau(); }));
         livre.signaler('verifie', { justes });
-        if (justes === CARACTERES.length) livre.reussir('tableau');
-      }, { classe: 'principal' }));
+      }
     };
 
-    app.montrerArbre = (place = null) => {
+    // Les trois places sont des propositions : toucher une place = parier (une seule fois), via l'hypothèse de la page
+    app.montrerArbre = (place = null, { onChoisir = null } = {}) => {
       app.vider(); app.titre(place ? 'Ton arbre' : 'Où ranger les champignons ? Touche une place');
-      app.scene.append(arbre({ place, onChoisir: (p) => { app.montrerArbre(p); livre.signaler('place', p); } }));
-      if (place) app.outils.append(bouton('↺ Essayer une autre place', () => app.montrerArbre(null)));
+      app.scene.append(arbre({ place, onChoisir }));
     };
 
     app.montrerFinal = () => {
@@ -131,10 +150,10 @@ export default {
       texte: `<ol><li><b>Pas de photosynthèse.</b> Un champignon n'est pas vert : il ne fabrique pas son sucre avec la lumière. Il doit se nourrir d'autres êtres vivants (vivants ou morts), comme nous.</li>
         <li><b>De la chitine, pas de cellulose.</b> Les parois de ses cellules contiennent de la <span class="mot" data-def="Une matière solide et souple. On la trouve dans la paroi des champignons et dans la carapace des insectes et des crustacés.">chitine</span>, comme la carapace des insectes et des crustacés (l'élytre du scarabée est fait de chitine durcie !). Les parois des plantes, elles, sont en cellulose.</li>
         <li><b>Il digère dehors.</b> On le voit à la page suivante.</li></ol>
-        <p>Dans l'appli, remplis la colonne 🍄 (touche « ? » pour choisir oui ou non), puis vérifie.</p>
+        <p>Dans l'appli, remplis toute la colonne 🍄 (touche « ? » pour choisir oui ou non), puis vérifie : <b>une seule fois</b>, alors réfléchis à chaque case avec ce que tu viens de lire.</p>
         <div data-quand="verifie" class="cache"><p>Compte les points communs : le champignon ressemble <b>plus à l'animal</b> qu'à la plante !</p></div>
         ${vig('hanneton', 'crabe')}${RAPPEL}`,
-      entree(app) { app.montrerTableau(false); },
+      entree(app) { app.montrerTableau(); },
     },
     {
       chapitre: 'Plante ?', titre: 'Digérer… dehors !',
@@ -151,15 +170,27 @@ export default {
     {
       chapitre: 'Cousins', titre: 'Où ranger les champignons ?',
       texte: `<p>Sur cet arbre de parenté, deux êtres sont d'autant plus <b>cousins</b> que leurs branches se rejoignent haut (donc récemment).</p>
-        <p>Les plantes et les animaux sont déjà placés. <b>Touche la place</b> où tu rangerais les champignons, d'après le tableau de la page 2.</p>
-        <div data-quand="place" class="cache" id="reponse-place"></div>
+        <p>Les plantes et les animaux sont déjà placés. Où rangerais-tu les champignons, d'après le tableau de la page 2 ? Une seule réponse : choisis ci-dessous, ou touche la place dans l'appli.</p>
+        <div data-hypothese="place"></div>
         ${RAPPEL}`,
-      entree(app) { app.montrerArbre(null); },
-      quand: {
-        place(p, livre) {
-          if (p === 'animaux') { livre.reussir('arbre'); livre.dire('Oui ! Les champignons sont plus proches des <b>animaux</b> que des plantes. Les scientifiques les rangent avec les animaux dans un même groupe : les <b>opisthocontes</b>.', 'bon'); }
-          else livre.dire(p === 'plantes' ? 'C\'est ce qu\'on croyait autrefois… mais l\'ADN dit autre chose. Regarde ton tableau : avec qui le champignon a-t-il le plus de points communs ?' : 'Ils forment bien un règne à part… mais ils ont un cousin plus proche. Regarde ton tableau !', 'attention');
-        },
+      entree(app, livre) {
+        const PLACES = { plantes: 'À côté des plantes', animaux: 'À côté des animaux', seul: 'Tout seul, à la base' };
+        const h = placerHypothese(livre, {
+          id: 'place', question: 'Avec qui les champignons sont-ils les plus proches cousins ?',
+          rappel: ['Deux êtres sont d\'autant plus cousins qu\'ils ont de points communs (et que leur ADN se ressemble).', 'Dans ton tableau : pas de photosynthèse, de la chitine, des réserves en glycogène…'],
+          choix: [{ v: 'plantes', t: PLACES.plantes, icone: '🌳' }, { v: 'animaux', t: PLACES.animaux, icone: '🪲' }, { v: 'seul', t: PLACES.seul, icone: '🍄' }],
+          pourquoi: [
+            { v: 'tableau', t: 'Dans le tableau, il a plus de points communs avec l\'animal', juste: true },
+            { v: 'bouge', t: 'Il ne bouge pas et pousse dans le sol, comme une plante', retour: 'C\'est ce qu\'on croyait autrefois… mais les points communs « cachés » (chitine, pas de photosynthèse, glycogène) et l\'ADN disent autre chose.' },
+            { v: 'part', t: 'C\'est un règne à part, il n\'a pas de cousin proche', retour: 'C\'est bien un règne à part… mais il a un cousin plus proche que les autres : les animaux.' },
+          ],
+          reponse: 'animaux',
+          expliquer: () => 'Les scientifiques les rangent avec les animaux dans un même groupe : les <b>opisthocontes</b> (page suivante).',
+          reveler: (pari) => { app.montrerArbre(pari); setTimeout(() => { if (livre.page === 3) app.montrerFinal(); }, 1200); },
+          apres: (b) => { if (b.proche) livre.reussir('arbre'); livre.signaler('place', b.pari); },
+        });
+        app.montrerArbre(null, { onChoisir: (p) => { if (h.etat === 'question') h.parier(p); } });
+        if (h.etat !== 'question') app.montrerFinal();
       },
     },
     {

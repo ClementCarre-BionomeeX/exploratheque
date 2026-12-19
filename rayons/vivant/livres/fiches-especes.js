@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Les fiches des espèces : la galerie de toutes les fiches, avec filtres (planches) et recherche.
-import { el, nombre } from '../../../commun/outils.js';
+// Hypothèse d'abord (19/12) : les records (le plus grand, le plus profond) se devinent avant de trier.
+import { el, nombre, echapper } from '../../../commun/outils.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { chargerEspeces, PLANCHES, adresseFiche, photo, longueur, simplifier } from '../commun/especes.js';
 
 const ESPECES = await chargerEspeces();
@@ -10,6 +12,13 @@ const TRIS = {
   taille: { nom: 'taille', f: (a, b) => (b.taille_m ?? -1) - (a.taille_m ?? -1) },
   profondeur: { nom: 'profondeur', f: (a, b) => (b.profondeur_m?.max ?? -1) - (a.profondeur_m?.max ?? -1) },
 };
+
+const record = (cle) => [...ESPECES].filter((e) => cle(e) !== null && cle(e) !== undefined).sort((a, b) => cle(b) - cle(a))[0];
+const PLUS_GRAND = record((e) => e.taille_m);
+const PLUS_PROFOND = record((e) => e.profondeur_m?.max);
+const nomDe = (id) => ESPECES.find((e) => e.id === id)?.nomFr || id;
+/** Les cartes d'un pari de record : le champion et deux concurrents sérieux (dans le même ordre pour tout le monde) */
+const cartesRecord = (ids) => ids.filter((id) => ESPECES.some((e) => e.id === id)).map((id) => ({ v: id, t: nomDe(id) }));
 
 const livreFiches = {
   titre: 'Les fiches des espèces',
@@ -37,8 +46,10 @@ const livreFiches = {
       filtrer(p) { etat.planche = p; livre.garder('planche', p); app.dessiner(); },
       chercher(t) { etat.texte = t; recherche.value = t; app.dessiner(); },
       trier(t) { etat.tri = t; tri.value = t; app.dessiner(); },
+      /** Pendant un pari de record, le tri de l'appli attend le verrou (il donnerait la réponse) */
+      bloquerTri(oui) { tri.disabled = oui; tri.title = oui ? 'Le tri s\'ouvre quand tes hypothèses sont verrouillées' : ''; },
       // Remise à zéro en changeant de page : la recherche et le tri d'un « Montre-moi » ne débordent pas (19/12)
-      effacer() { etat.texte = ''; recherche.value = ''; etat.tri = 'nom'; tri.value = 'nom'; app.dessiner(); },
+      effacer() { etat.texte = ''; recherche.value = ''; etat.tri = 'nom'; tri.value = 'nom'; app.bloquerTri(false); app.dessiner(); },
       dessiner() {
         for (const b of boutons.children) b.setAttribute('aria-pressed', String(b.dataset.planche === etat.planche));
         const q = simplifier(etat.texte.trim());
@@ -89,11 +100,33 @@ const livreFiches = {
     },
     {
       chapitre: 'Chercher', titre: 'Les records',
-      texte: `<p>On peut aussi <b>trier</b> les fiches :</p>
-<p><button class="montre" data-action="trier" data-tri="taille">Les plus grands d'abord</button></p>
-<p><button class="montre" data-action="trier" data-tri="profondeur">Les plus profonds d'abord</button></p>
+      texte: `<p>On peut aussi <b>trier</b> les fiches. Mais d'abord, tes hypothèses : qui détient les records ?</p>
+<div data-hypothese="record-taille"></div>
+<div data-quand="hypothese-record-taille" class="cache"><p><button class="montre" data-action="trier" data-tri="taille">Les plus grands d'abord</button></p></div>
+<div data-hypothese="record-profondeur"></div>
+<div data-quand="hypothese-record-profondeur" class="cache"><p><button class="montre" data-action="trier" data-tri="profondeur">Les plus profonds d'abord</button></p></div>
 <p>Quand une source ne donne pas un chiffre, l'espèce passe à la fin : on ne l'invente pas.</p>
 <p>Pour comparer vraiment les tailles, ouvre le livre <a href="livre.html?l=vivant/zoom-tailles">De la spore au calmar géant</a>.</p>`,
+      entree(app, livre) {
+        const fait = { taille: false, profondeur: false };
+        const ouvrir = (k) => { fait[k] = true; app.bloquerTri(!(fait.taille && fait.profondeur)); };
+        app.bloquerTri(true);
+        placerHypothese(livre, {
+          id: 'record-taille', compact: true, question: '📏 Le plus grand (en longueur ou en hauteur) de toutes nos fiches ?',
+          choix: cartesRecord(['baleine-bleue', 'calmar-geant', 'sequoia']),
+          reponse: PLUS_GRAND.id, motResultat: 'Le record',
+          expliquer: () => `${echapper(PLUS_GRAND.nomFr)} : ${longueur(PLUS_GRAND.taille_m)}. Un arbre bat le plus grand animal : il n'a pas à se déplacer, et il grandit pendant des siècles.`,
+          apres: () => ouvrir('taille'),
+        });
+        placerHypothese(livre, {
+          id: 'record-profondeur', compact: true, question: '🌊 Le plus profond de toutes nos fiches ?',
+          rappel: 'Le fond de la fosse des Mariannes, le plus profond de l\'océan, est à près de 11 000 m.',
+          choix: cartesRecord(['cachalot', 'pieuvre-dumbo', 'poisson-limace-des-mariannes']),
+          reponse: PLUS_PROFOND.id, motResultat: 'Le record',
+          expliquer: () => `${echapper(PLUS_PROFOND.nomFr)} : jusqu'à ${nombre(PLUS_PROFOND.profondeur_m.max)} m. Les baleines et les cachalots doivent remonter respirer à la surface : ils ne descendent « que » de quelques milliers de mètres.`,
+          apres: () => ouvrir('profondeur'),
+        });
+      },
     },
   ],
 };

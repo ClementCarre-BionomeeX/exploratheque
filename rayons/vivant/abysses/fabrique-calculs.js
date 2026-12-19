@@ -46,3 +46,18 @@ export function ressemblants(animal, n = 3) {
 
 /** L'étage chevauche-t-il la profondeur réelle d'une espèce ? */
 export const chevauche = (zone, p) => p && p.min < zone.max && p.max >= zone.min;
+
+/** Tous les animaux qu'on peut fabriquer (chaque combinaison de traits) */
+export function tousLesAnimaux() {
+  const res = [];
+  const rec = (i, acc) => {
+    if (i === TRAITS.length) { res.push({ ...acc }); return; }
+    for (const o of TRAITS[i].options) rec(i + 1, { ...acc, [TRAITS[i].id]: o.v });
+  };
+  rec(0, {});
+  return res;
+}
+/** Points d'un animal dans un étage (id : 'epi', 'meso', 'bathy'…) */
+export const pointsA = (animal, zone) => evaluer(animal).find((e) => e.zone.id === zone).points;
+/** Combien d'animaux fabricables sont « parfaits » dans tous ces étages à la fois */
+export const nbParfaits = (...zones) => tousLesAnimaux().filter((a) => zones.every((z) => pointsA(a, z) >= SEUILS.parfait)).length;

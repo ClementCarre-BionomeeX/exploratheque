@@ -127,3 +127,7 @@
   body.rayon-vivant .vv-carte { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body.rayon-vivant .vv-planche-cartes { gap: 6px; }
 }
+
+/* Hypothèse d'abord (19/12) : Qui suis-je, l'indice qui contredisait l'hypothèse */
+.vv-contre { margin: .3em 0 .4em 1.1em; padding: 0; }
+.vv-contre li { margin: .2em 0; }

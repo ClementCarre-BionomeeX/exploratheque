@@ -5,6 +5,7 @@ import { el, nombre, hasardGraine } from '../../../commun/outils.js';
 import { preparer, photo, RAPPEL, bouton, svg, vig, vigRangee } from '../champignons/champignons.js';
 import { ageRond } from '../champignons/modeles.js';
 import { commentLire } from '../../../commun/lire-graphique.js';
+import { placerHypothese, hypothese } from '../../../commun/hypothese.js';
 
 const VITESSE_MIN = 5; // cm par an (source : Wikipédia fr, « Rond de sorcière »)
 const VITESSE_MAX = 40;
@@ -53,7 +54,7 @@ export default {
     const app = await preparer(zone);
     const M = app.mesure = { numero: livre.lire('rond', 1), centre: null, bord: null, mesure: null, reussis: livre.lire('reussis', 0) };
 
-    app.montrerCroissance = (annees = 10) => {
+    app.montrerCroissance = (annees = 10, { bloque = false } = {}) => {
       app.vider(); app.titre('Un rond qui grandit (schéma)');
       const r = { rayon: 0, pxParM: 15, barre: 5, cx: 300, cy: 195, graine: 5 };
       const zoneDessin = el('div', {});
@@ -74,12 +75,15 @@ export default {
         'Le curseur « Années » fait vieillir le rond : il grandit chaque année de la même longueur (une vitesse choisie pour le jeu, écrite dessous).']),
         zoneDessin, el('div', { class: 'ch-glissiere' }, el('span', {}, '⏳ Années :'), curseur, etiquette),
         el('small', {}, `Dans ce schéma, le bord avance de ${vitesseCm} cm par an (une vitesse choisie au milieu de la fourchette ${VITESSE_MIN} à ${VITESSE_MAX} cm par an).`));
-      app.regler = (a) => { curseur.value = a; maj(); };
+      app.regler = (a) => { curseur.value = a; curseur.disabled = false; maj(); };
+      curseur.disabled = bloque; // avant l'hypothèse, le curseur (qui écrit le rayon) est bloqué
       maj();
     };
 
-    app.montrerMesure = () => {
-      app.vider(); app.titre(`Rond n° ${M.numero} : mesure son rayon`);
+    // Hypothèse d'abord : l'enfant estime le rayon avec la barre d'échelle ; la règle (toucher centre et bord) vient après
+    app.montrerMesure = ({ bloque = false, autre = null } = {}) => {
+      app.vider(); app.titre(`Rond n° ${M.numero} : ${bloque ? 'estime' : 'mesure'} son rayon`);
+      app.mesureBloquee = bloque;
       const r = rondAuHasard(M.numero);
       const zoneDessin = el('div', {});
       const dessiner = () => {
@@ -90,6 +94,7 @@ export default {
             svg('circle', { cx: M.bord.x, cy: M.bord.y, r: 6, fill: '#2f6db5', stroke: '#fff', 'stroke-width': 2 }));
         }
         s.addEventListener('pointerdown', (e) => {
+          if (app.mesureBloquee) return;
           const b = s.getBoundingClientRect();
           const p = { x: (e.clientX - b.left) * (W / b.width), y: (e.clientY - b.top) * (H / b.height) };
           if (!M.centre || M.bord) { M.centre = p; M.bord = null; M.mesure = null; }
@@ -99,17 +104,19 @@ export default {
         zoneDessin.replaceChildren(s);
       };
       const resultat = () => {
+        if (app.mesureBloquee) { app.info('🔒 D\'abord ton estimation, à l\'œil, avec la barre d\'échelle (page de gauche). Ensuite, tu pourras mesurer.'); return; }
         if (!M.centre) { app.info('① Touche le <b>centre</b> du rond.'); return; }
         if (!M.bord) { app.info('② Maintenant, touche le <b>bord</b> (l\'anneau de champignons).'); return; }
         const ecart = Math.abs(M.mesure - r.rayon) / r.rayon;
         const bon = ecart <= 0.12;
-        app.info(`<span class="pastille">ta mesure : ${nombre(M.mesure, 1)} m</span> <span class="pastille ${bon ? 'bon' : 'attention'}">${bon ? '✔ bonne mesure' : 'pas tout à fait : vise bien le centre et l\'anneau'}</span>`);
+        app.info(`<span class="pastille">ta mesure : ${nombre(M.mesure, 1)} m</span> <span class="pastille ${bon ? 'bon' : ''}">${bon ? '✔ comme la vraie mesure' : `la vraie mesure : ${nombre(r.rayon, 1)} m — vise le centre puis le milieu de l'anneau`}</span>`);
         livre.signaler('mesure', { mesure: M.mesure, vrai: r.rayon, bon });
       };
       app.scene.append(zoneDessin);
-      app.outils.append(bouton('🔄 Un autre rond', () => { M.numero++; livre.garder('rond', M.numero); M.centre = M.bord = M.mesure = null; app.montrerMesure(); livre.signaler('nouveau'); }));
+      if (autre) app.outils.append(bouton('🔄 Un autre rond', autre));
       app.rondCourant = r;
-      app.montrerAide = () => { M.centre = { x: r.cx, y: r.cy }; M.bord = { x: r.cx + r.rayon * r.pxParM, y: r.cy }; M.mesure = r.rayon; dessiner(); resultat(); };
+      app.debloquerMesure = () => { app.mesureBloquee = false; resultat(); };
+      app.montrerAide = () => { app.mesureBloquee = false; M.centre = { x: r.cx, y: r.cy }; M.bord = { x: r.cx + r.rayon * r.pxParM, y: r.cy }; M.mesure = r.rayon; dessiner(); resultat(); };
       dessiner(); resultat();
     };
 
@@ -122,28 +129,30 @@ export default {
       const choix = [juste, `entre ${nombre(jeune * 10)} et ${nombre(vieux * 10)} ans`, `entre ${nombre(Math.max(0.1, jeune / 10), 1)} et ${nombre(vieux / 10, 1)} ans`];
       const ordre = [0, 1, 2].sort((a, b) => ((a * 7 + M.numero) % 3) - ((b * 7 + M.numero) % 3));
       app.scene.append(dessinRond(r), el('div', { class: 'ch-carte', html: `Son rayon mesure <b>${nombre(r.rayon, 1)} m</b>, soit <b>${nombre(rayonCm)} cm</b>. Le bord avance de <b>${VITESSE_MIN} à ${VITESSE_MAX} cm par an</b>.` }));
-      const zoneChoix = el('div', { class: 'ch-choix' });
-      for (const k of ordre) {
-        const b = bouton(choix[k], () => {
-          for (const x of zoneChoix.children) x.className = '';
-          b.className = k === 0 ? 'bon' : 'faux';
-          if (k === 0) {
-            M.reussis++; livre.garder('reussis', M.reussis);
-            app.info(`✔ Oui : ${nombre(rayonCm)} ÷ ${VITESSE_MAX} ≈ ${nombre(jeune)} ans s'il a poussé vite, et ${nombre(rayonCm)} ÷ ${VITESSE_MIN} ≈ ${nombre(vieux)} ans s'il a poussé lentement. <span class="pastille bon">${M.reussis} âge(s) trouvé(s)</span>`);
-            livre.signaler('age', { reussis: M.reussis });
-            if (M.reussis >= 3) livre.reussir('ages');
-          } else app.info('✘ Pas ça. Divise le rayon (en cm) par la vitesse (en cm par an) : une fois avec la vitesse la plus rapide, une fois avec la plus lente.');
-        });
-        zoneChoix.append(b);
-      }
-      app.scene.append(zoneChoix);
+      // Une seule fourchette par rond (hypothèse compacte), puis le calcul expliqué ; « Un autre rond » = une autre manche
+      const h = hypothese({
+        livre, id: 'age-rond', compact: true, memoire: false,
+        question: 'Quelle fourchette d\'âge ?',
+        choix: ordre.map((k) => ({ v: k, t: choix[k] })),
+        reponse: 0,
+        comparer: (pari) => `${pari === 0 ? `Oui : <b>${juste}</b>.` : `Ton hypothèse : <b>${choix[pari]}</b>. Le calcul donne <b>${juste}</b> : ${pari === 1 ? 'dix fois moins' : 'dix fois plus'} que ce que tu pensais (un zéro de ${pari === 1 ? 'trop' : 'moins'}).`}
+          ${nombre(rayonCm)} ÷ ${VITESSE_MAX} ≈ ${nombre(jeune)} ans s'il a poussé vite, et ${nombre(rayonCm)} ÷ ${VITESSE_MIN} ≈ ${nombre(vieux)} ans s'il a poussé lentement.`,
+        apres: (b) => {
+          if (b.proche) { M.reussis++; livre.garder('reussis', M.reussis); }
+          app.info(`<span class="pastille bon">${M.reussis} âge(s) trouvé(s) du premier coup</span>`);
+          livre.signaler('age', { reussis: M.reussis });
+          if (M.reussis >= 3) livre.reussir('ages');
+        },
+      });
+      app.scene.append(h.el);
+      app.hAge = h;
       app.outils.append(bouton('🔄 Un autre rond', () => { M.numero++; livre.garder('rond', M.numero); app.montrerAge(); }));
     };
 
-    app.montrerRecords = () => {
+    app.montrerRecords = ({ cache = false } = {}) => {
       app.vider(); app.titre('Le rond de Belfort');
       const rayonCm = 30000;
-      app.scene.append(el('div', { class: 'ch-carte', html: `Rayon : environ <b>300 m</b> = ${nombre(rayonCm)} cm.<br>
+      app.scene.append(cache ? el('div', { class: 'ch-carte', html: 'Rayon : environ <b>300 m</b>. 🔒 Le calcul de son âge apparaît quand ton hypothèse est verrouillée.' }) : el('div', { class: 'ch-carte', html: `Rayon : environ <b>300 m</b> = ${nombre(rayonCm)} cm.<br>
         S'il a poussé vite (${VITESSE_MAX} cm par an) : ${nombre(rayonCm)} ÷ ${VITESSE_MAX} = <b>${nombre(ageRond(rayonCm, VITESSE_MAX))} ans</b>.<br>
         S'il a poussé lentement (${VITESSE_MIN} cm par an) : ${nombre(rayonCm)} ÷ ${VITESSE_MIN} = <b>${nombre(ageRond(rayonCm, VITESSE_MIN))} ans</b>.<br>
         Les spécialistes disent « <b>plus de 700 ans</b> » : c'est bien ce que donne notre calcul, même avec la vitesse la plus rapide !` }),
@@ -166,39 +175,95 @@ export default {
         <ul><li>Au bord vivant, l'herbe est souvent <b>plus verte</b> : le mycélium y libère des éléments nutritifs.</li>
         <li>À l'intérieur, l'herbe peut <b>sécher</b>.</li></ul>
         <p>Le rayon grandit en moyenne de <b>5 à 40 cm par an</b>. Le record : <i>Catathelasma imperiale</i>, dont le rayon grandit d'<b>1 mètre</b> par an !</p>
-        <button class="montre" data-action="trente">Montre-moi le rond après 30 ans</button>
+        <div data-hypothese="trente"></div>
+        <div data-quand="hypothese-trente" class="cache"><button class="montre" data-action="trente">Montre-moi encore le rond après 30 ans</button></div>
         ${RAPPEL}`,
-      entree(app) { app.montrerCroissance(10); },
+      entree(app, livre) {
+        app.montrerCroissance(10, { bloque: true });
+        app.hTrente = placerHypothese(livre, {
+          id: 'trente', question: 'Dans le schéma, le bord avance de 20 cm par an. Après 30 ans, quel sera le rayon du rond ?',
+          rappel: ['Le bord avance chaque année de la même longueur : 20 cm par an dans le schéma.', '100 cm = 1 m.'],
+          nombre: { min: 0, max: 20, pas: 0.5, depart: 2, unite: 'mètres', format: (v) => nombre(v, 1) }, tolerance: 0.5,
+          pourquoi: [
+            { v: 'multiplier', t: '30 ans × 20 cm par an', juste: true },
+            { v: 'ajouter', t: '30 + 20 centimètres', retour: 'Le bord avance de 20 cm <b>chaque</b> année : on ajoute 20 cm trente fois, c\'est une multiplication.' },
+          ],
+          reponse: 6,
+          expliquer: () => '30 × 20 cm = 600 cm = <b>6 m</b>. Bouge le curseur pour voir d\'autres années.',
+          reveler: () => app.regler(30),
+        });
+      },
       actions: { trente(app) { app.regler(30); } },
     },
     {
       chapitre: 'Mesurer', titre: 'À toi de mesurer',
       texte: `<p>Voici un rond dessiné <b>à l'échelle</b>, vu d'en haut (comme depuis un drone). La barre noire en bas à gauche donne l'échelle.</p>
+        <p>D'abord, <b>estime</b> le <span class="mot" data-def="La distance entre le centre d'un cercle et son bord.">rayon</span> à l'œil : combien de fois la barre tient-elle entre le centre et l'anneau ?</p>
+        <div data-hypothese="rayon"></div>
+        <div data-quand="hypothese-rayon" class="cache"><p>Maintenant, mesure pour de bon :</p>
         <ol><li>Touche le <b>centre</b> du rond.</li><li>Touche le <b>bord</b> (l'anneau de champignons).</li></ol>
-        <p>L'appli mesure la ligne que tu as tracée avec l'échelle : c'est le <span class="mot" data-def="La distance entre le centre d'un cercle et son bord.">rayon</span>.</p>
-        <button class="montre" data-action="aide">Montre-moi une mesure</button>
+        <p>L'appli mesure la ligne que tu as tracée avec l'échelle.</p>
+        <button class="montre" data-action="aide">Montre-moi une mesure</button></div>
         ${RAPPEL}`,
-      entree(app) { app.montrerMesure(); },
-      actions: { aide(app) { app.montrerAide(); } },
+      entree(app, livre) {
+        const M = app.mesure;
+        const autre = () => app.hRayon.recommencer();
+        const tol = () => { app.hRayon.options.tolerance = Math.max(0.5, Math.round(app.rondCourant.rayon * 0.15 * 2) / 2); };
+        const dessiner = (bloque) => app.montrerMesure({ bloque, autre: bloque ? null : autre });
+        dessiner(true);
+        app.hRayon = placerHypothese(livre, {
+          id: 'rayon', memoire: false, rejouer: '🔄 Un autre rond',
+          question: 'À l\'œil, avec la barre d\'échelle : combien mesure le rayon de ce rond ?',
+          rappel: ['La barre noire en bas à gauche donne l\'échelle : sa longueur écrite (par exemple 5 m) correspond à sa longueur sur le dessin.', 'Le rayon va du centre jusqu\'à l\'anneau de champignons.'],
+          nombre: { min: 0, max: 30, pas: 0.5, depart: 5, unite: 'mètres', format: (v) => nombre(v, 1) },
+          tolerance: 1,
+          pourquoi: [
+            { v: 'barre', t: 'J\'ai compté combien de fois la barre tient dans le rayon', juste: true },
+            { v: 'oeil', t: 'Il a l\'air grand (ou petit) sur l\'écran', retour: 'Sur un dessin, la taille ne dit rien sans l\'échelle : un même rond peut être dessiné petit ou grand. C\'est la barre qui compte.' },
+          ],
+          reponse: () => app.rondCourant.rayon,
+          comparer: (pari, vrai, { defaut }) => `${defaut} La barre fait ${nombre(app.rondCourant.barre, 1)} m : elle tient environ ${nombre(vrai / app.rondCourant.barre, 1)} fois dans le rayon.`,
+          reveler: () => { dessiner(false); app.montrerAide(); },
+          recommencer: () => { M.numero++; livre.garder('rond', M.numero); M.centre = M.bord = M.mesure = null; dessiner(true); tol(); livre.signaler('nouveau'); },
+        });
+        tol();
+      },
+      actions: { aide(app) { if (app.hRayon && app.hRayon.etat !== 'question') app.montrerAide(); } },
     },
     {
       chapitre: 'Mesurer', titre: 'Deviner l\'âge',
       texte: `<p>Mesurer cette croissance permet d'<b>estimer l'âge</b> du mycélium. Si le bord avance chaque année d'une même longueur :</p>
         <div class="encadre retiens">âge (en années) = rayon (en cm) ÷ vitesse (en cm par an)</div>
         <p>Comme la vitesse est entre <b>5 et 40 cm par an</b>, on obtient une <b>fourchette</b> : un âge minimum (s'il a poussé vite) et un âge maximum (s'il a poussé lentement).</p>
-        <p>Choisis la bonne fourchette pour <b>3 ronds</b>.</p>
+        <p>Pour chaque rond, fais le calcul et choisis ta fourchette : <b>une seule réponse</b> par rond. Essaie de trouver <b>3 ronds</b> du premier coup.</p>
         <div data-quand="age" class="cache"><p>Les ronds d'une dizaine d'années sont les plus courants, mais ceux de plus d'un siècle ne sont pas rares.</p></div>
         ${RAPPEL}`,
       entree(app) { app.montrerAge(); },
     },
     {
       chapitre: 'Records', titre: 'Des ronds géants et très vieux',
-      texte: `${vig('lapin')}<p>Près de <b>Belfort</b>, en France, on a repéré un rond d'environ <b>600 mètres</b> de diamètre (donc environ <b>300 mètres</b> de rayon) ! Il aurait <b>plus de 700 ans</b>.</p>
+      texte: `${vig('lapin')}<p>Près de <b>Belfort</b>, en France, on a repéré un rond d'environ <b>600 mètres</b> de diamètre (donc environ <b>300 mètres</b> de rayon) !</p>
+        <div data-hypothese="belfort"></div>
+        <div data-quand="hypothese-belfort" class="cache"><p>Les spécialistes disent qu'il aurait <b>plus de 700 ans</b>.</p></div>
         <p>Dans les immenses prairies d'Amérique du Nord, certains dépassent <b>1 kilomètre</b> de diamètre.</p>
         <p>Petit secret des lapins : vers <b>6 mètres</b> de diamètre, un second rond peut naître à l'intérieur du premier, car les crottes de lapins ont de nouveau enrichi le centre.</p>
-        <button class="montre" data-action="belfort">Montre-moi le calcul pour Belfort</button>
+        <div data-quand="hypothese-belfort" class="cache"><button class="montre" data-action="belfort">Montre-moi le calcul pour Belfort</button></div>
         ${RAPPEL}`,
-      entree(app) { app.montrerRecords(); },
+      entree(app, livre) {
+        app.montrerRecords({ cache: true });
+        app.hBelfort = placerHypothese(livre, {
+          id: 'belfort', question: 'Rayon : 300 m. Même s\'il a poussé vite (40 cm par an), il a au moins combien d\'années ?',
+          rappel: ['âge = rayon (en cm) ÷ vitesse (en cm par an)', '300 m = 30 000 cm.'],
+          nombre: { min: 1, max: 1e5, echelle: 'log', depart: 100, unite: 'ans', reperes: [{ v: 10, t: '10 ans' }, { v: 100, t: '100 ans' }, { v: 1000, t: '1 000 ans' }] },
+          tolerance: 1.5, reponse: ageRond(30000, VITESSE_MAX),
+          pourquoi: [
+            { v: 'formule', t: '30 000 cm ÷ 40 cm par an', juste: true },
+            { v: 'metres', t: '300 ÷ 40, sans changer les mètres en cm', retour: 'Attention aux unités : la vitesse est en <b>cm</b> par an, donc le rayon doit être en cm aussi (300 m = 30 000 cm). Sinon on trouve 100 fois moins.' },
+          ],
+          expliquer: () => `30 000 ÷ 40 = <b>${nombre(ageRond(30000, VITESSE_MAX))} ans</b> au moins, et jusqu'à 30 000 ÷ 5 = ${nombre(ageRond(30000, VITESSE_MIN))} ans s'il a poussé lentement.`,
+          reveler: () => app.montrerRecords(),
+        });
+      },
       actions: { belfort(app) { app.montrerRecords(); } },
     },
   ],

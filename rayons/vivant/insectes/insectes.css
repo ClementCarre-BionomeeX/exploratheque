@@ -107,3 +107,6 @@
 .histo-ins .colonne-ins { cursor: pointer; }
 .histo-ins .colonne-ins:hover rect:not([fill="transparent"]) { filter: brightness(1.15); }
 .histo-ins .tombe-ins { transition: transform .6s cubic-bezier(.45, 0, .9, .6); }
+
+/* « Hypothèse d'abord » : ce qui montrerait la réponse reste flou tant que l'hypothèse n'est pas verrouillée */
+.ins-masque { filter: blur(8px); pointer-events: none; user-select: none; opacity: .75; }

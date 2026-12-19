@@ -3,7 +3,8 @@
 // la « marmite sous pression » (pourquoi l'eau à 400 °C ne bout pas), et qui nourrit qui sans lumière.
 import { el } from '../../../commun/outils.js';
 import { F, ebullition, pressionBar, PRESSION_CRITIQUE_BAR, TEMPERATURE_CRITIQUE, nb } from '../abysses/abysses-calculs.js';
-import { carteEspece, choix, photoLivre, photoEspece, sources, vig } from '../abysses/abysses-ui.js';
+import { carteEspece, choix, photoLivre, photoEspece, sources, vig, voiler } from '../abysses/abysses-ui.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { commentLire } from '../../../commun/lire-graphique.js';
 
 const ELEMENT = (z, nom) => `<a href="livre.html?l=atomes/element&z=${z}&cle=atomes/element-${z}">${nom}</a>`;
@@ -20,6 +21,8 @@ export const HABITANTS = [
   { id: 'escargot-a-pied-ecailleux', nom: 'Escargot à pied écailleux', min: F('escargot_temp_min'), max: F('escargot_temp_max') },
 ];
 export const vitIci = (h, t) => t >= h.min && t <= h.max;
+/** Distance à la fumée (m, au centième) où le schéma donne la température t */
+export function distancePour(t) { let d = 0; while (d < DISTANCE_MAX && temperatureSchema(d) > t) d += 0.01; return Math.round(d * 100) / 100; }
 
 function monter(zone, livre) {
   const etat = { onglet: 'thermo', d: 1.5, z: 2500 };
@@ -122,12 +125,13 @@ function monter(zone, livre) {
       sources('chimiosynthese', 'chimiosynthese_soufre', 'sources_1977'));
   }
 
+  app.voiler = (oui = true) => voiler(corps, oui);
   app.onglet = (v) => { etat.onglet = v; cOnglet.poser(v); ({ thermo, marmite, chaine })[v](); livre.signaler('onglet', v); };
   app.onglet('thermo');
   return app;
 }
 
-export default {
+const livreSources = {
   titre: 'La vie sans soleil',
   sousTitre: 'les sources chaudes du fond des mers',
   monter,
@@ -158,20 +162,64 @@ export default {
         <ul><li>Le <b>ver de Pompéi</b> préfère ${F('pompei_ideal_min')} à ${F('pompei_ideal_max')} °C ; au-dessus de ${F('pompei_mortel')} °C pendant plus de 2 heures, il meurt.</li>
         <li>Le <b>ver géant</b> vit dans une eau de ${F('riftia_temp_min')} à ${F('riftia_temp_max')} °C.</li>
         <li>L'<b>escargot à pied écailleux</b> : de ${F('escargot_temp_min')} à ${F('escargot_temp_max')} °C.</li></ul>
-        <div class="encadre defi">Trouve un endroit où le ver de Pompéi est bien, mais pas le ver géant.</div>
-        <div data-quand="defiPompei" class="cache"><p>✔ Bravo : entre ${F('riftia_temp_max')} et ${F('pompei_ideal_max')} °C, seul le ver de Pompéi est à son aise.</p></div>${vig('ver-de-pompei', 'ver-geant-des-sources', 'escargot-a-pied-ecailleux')}`,
-      entree(app) { app.onglet('thermo'); },
-      quand: { temperature(d, livre) { if (d.ici.includes('ver-de-pompei') && !d.ici.includes('ver-geant-des-sources')) livre.signaler('defiPompei'); } },
+        <div class="encadre defi">Où le ver de Pompéi est-il bien, mais pas le ver géant ? Réfléchis avec les températures, puis vérifie avec le thermomètre.</div>
+        <div data-hypothese="pompei"></div>
+        <div data-quand="hypothese-pompei" class="cache"><p>Entre ${F('riftia_temp_max')} et ${F('pompei_ideal_max')} °C, seul le ver de Pompéi est à son aise : un peu plus près de la fumée que le ver géant. Promène le thermomètre pour voir qui vit où.</p></div>${vig('ver-de-pompei', 'ver-geant-des-sources', 'escargot-a-pied-ecailleux')}`,
+      entree(app, livre) {
+        app.onglet('thermo');
+        app.voiler();
+        const degres = (a, b) => `Entre ${a} et ${b} °C`;
+        placerHypothese(livre, {
+          id: 'pompei', question: 'À quelle température le ver de Pompéi est-il bien, mais <b>pas</b> le ver géant ?',
+          rappel: [`Ver de Pompéi : il préfère ${F('pompei_ideal_min')} à ${F('pompei_ideal_max')} °C.`, `Ver géant : de ${F('riftia_temp_min')} à ${F('riftia_temp_max')} °C.`],
+          choix: [
+            { v: 'froid', t: degres(F('escargot_temp_min'), F('escargot_temp_max')), icone: '🥶' },
+            { v: 'commun', t: degres(F('pompei_ideal_min'), F('riftia_temp_max')), icone: '🌡️' },
+            { v: 'pompei', t: degres(F('riftia_temp_max'), F('pompei_ideal_max')), icone: '♨️' },
+            { v: 'brulant', t: `Plus de ${F('pompei_mortel')} °C`, icone: '🔥' },
+          ],
+          pourquoi: [
+            { v: 'chevauche', t: 'Il faut être dans les températures du ver de Pompéi, et au-dessus de celles du ver géant', juste: true },
+            { v: 'chaud', t: 'Le ver de Pompéi aime le chaud : plus c\'est chaud, mieux c\'est', retour: `Il aime le chaud, mais pas trop : au-dessus de ${F('pompei_mortel')} °C pendant plus de 2 heures, il ne survit pas.` },
+          ],
+          reponse: 'pompei', motResultat: 'Ce que dit le thermomètre',
+          comparer: (pari, vrai, { defaut }) => `${defaut} ${{
+            froid: `Entre ${F('escargot_temp_min')} et ${F('escargot_temp_max')} °C, c'est le ver géant et l'escargot qui sont bien ; le ver de Pompéi veut au moins ${F('pompei_ideal_min')} °C.`,
+            commun: `Entre ${F('pompei_ideal_min')} et ${F('riftia_temp_max')} °C, les <b>deux</b> vers sont bien : c'est là qu'ils se rencontrent.`,
+            pompei: `Au-dessus de ${F('riftia_temp_max')} °C, c'est trop chaud pour le ver géant, et encore parfait pour le ver de Pompéi.`,
+            brulant: `Au-dessus de ${F('pompei_mortel')} °C, même le ver de Pompéi ne tient pas longtemps.`,
+          }[pari]}`,
+          reveler: () => { app.voiler(false); app.onglet('thermo'); app.poser(distancePour((F('riftia_temp_max') + F('pompei_ideal_max')) / 2)); },
+        });
+      },
     },
     {
       chapitre: 'La chaleur', titre: 'Pourquoi l\'eau à 400 °C ne bout pas',
       texte: () => `<p>Dans une casserole, l'eau bout à ${F('eau_bout_1atm')} °C. Mais si on <b>appuie</b> plus fort sur l'eau, il lui faut plus de chaleur pour faire des bulles : c'est le principe de l'autocuiseur.</p>
         <p>Au fond, l'eau appuie très fort (une atmosphère de plus tous les ${F('pression_10m')} m). Descends la source et regarde :</p>
-        <button class="montre" data-action="profondeur" data-z="1000">Montre-moi à 1 000 m</button>
-        <button class="montre" data-action="profondeur" data-z="2500">Montre-moi à 2 500 m</button>
-        <div data-quand="marmite" class="cache"><p>À ${nb(1000)} m, l'eau pure bout seulement vers ${nb(ebullition(pressionBar(1000)))} °C. Plus bas que ${nb(Math.round((PRESSION_CRITIQUE_BAR / 1.01325 - 1) * F('pression_10m') / 100) * 100)} m environ, elle ne <b>peut plus bouillir</b> : la pression dépasse le « point critique » (${nb(TEMPERATURE_CRITIQUE)} °C, ${nb(PRESSION_CRITIQUE_BAR)} bars). L'eau à ${F('fumeur_400')} °C des fumeurs noirs ne fait donc pas de bulles !</p></div>
+        <div data-hypothese="ebullition"></div>
+        <div data-quand="hypothese-ebullition" class="cache"><button class="montre" data-action="profondeur" data-z="1000">Montre-moi à 1 000 m</button>
+        <button class="montre" data-action="profondeur" data-z="2500">Montre-moi à 2 500 m</button><p>À ${nb(1000)} m, l'eau pure bout seulement vers ${nb(ebullition(pressionBar(1000)))} °C. Plus bas que ${nb(Math.round((PRESSION_CRITIQUE_BAR / 1.01325 - 1) * F('pression_10m') / 100) * 100)} m environ, elle ne <b>peut plus bouillir</b> : la pression dépasse le « point critique » (${nb(TEMPERATURE_CRITIQUE)} °C, ${nb(PRESSION_CRITIQUE_BAR)} bars). L'eau à ${F('fumeur_400')} °C des fumeurs noirs ne fait donc pas de bulles !</p></div>
         <p>Pour voir ce que deviennent les corps purs quand on les chauffe, essaie le thermomètre des fiches des éléments, par exemple ${ELEMENT(8, 'l\'oxygène')} ou ${ELEMENT(1, 'l\'hydrogène')}, les deux atomes de l'eau.</p>`,
-      entree(app) { app.onglet('marmite'); },
+      entree(app, livre) {
+        app.onglet('marmite');
+        app.voiler();
+        const Z = 1000;
+        placerHypothese(livre, {
+          id: 'ebullition', question: `À ${nb(Z)} m de profondeur, à quelle température l'eau pure se met-elle à bouillir ?`,
+          rappel: [`Sous l'air, au niveau de la mer, l'eau bout à ${F('eau_bout_1atm')} °C.`, `Dans un autocuiseur, qui appuie 2 fois plus fort, elle bout vers ${nb(ebullition(2 * pressionBar(0)))} °C.`, `À ${nb(Z)} m, l'eau appuie environ ${nb(pressionBar(Z) / pressionBar(0))} fois plus fort que l'air.`],
+          nombre: { min: 50, max: 500, pas: 10, depart: 100, unite: '°C', reperes: [{ v: 100, t: '100 °C' }, { v: 200, t: '200 °C' }, { v: 400, t: '400 °C' }] },
+          tolerance: 50,
+          pourquoi: [
+            { v: 'appuie', t: 'Plus on appuie, plus il faut chauffer pour faire des bulles', juste: true },
+            { v: 'cent', t: 'L\'eau bout toujours à 100 °C', retour: `C'est vrai dans la cuisine, sous l'air. Plus on appuie sur l'eau, plus elle bout chaud : c'est le principe de l'autocuiseur.` },
+            { v: 'froid', t: 'L\'eau du fond est froide, elle bout plus facilement', retour: 'La température de départ ne change pas le point d\'ébullition : c\'est la pression qui compte.' },
+          ],
+          reponse: ebullition(pressionBar(Z)),
+          comparer: (pari, vrai, { defaut }) => `${defaut} Ce n'est pas ${Math.round(pressionBar(Z) / pressionBar(0))} fois ${F('eau_bout_1atm')} °C : chaque fois qu'on appuie plus, il faut un peu plus de chaleur, de moins en moins.`,
+          reveler: () => { app.voiler(false); app.poserZ(Z); },
+        });
+      },
     },
     {
       chapitre: 'Manger sans soleil', titre: 'La chimiosynthèse',
@@ -200,3 +248,11 @@ export default {
     },
   ],
 };
+
+// En changeant de page, le voile d'une hypothèse s'enlève ; la page le remet si elle pose sa question.
+for (const page of livreSources.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => { if (app && app.voiler) app.voiler(false); if (entreePage) entreePage(app, livre); };
+}
+
+export default livreSources;

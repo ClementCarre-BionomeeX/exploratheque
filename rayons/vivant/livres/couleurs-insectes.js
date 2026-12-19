@@ -3,6 +3,8 @@
 import { el, nombre } from '../../../commun/outils.js';
 import { F, v, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
 import { reflexion, couleurSpectre, css, pic } from '../insectes/optique.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { masquer } from '../insectes/hypotheses-ins.js';
 
 const N_EAU = v('indiceEau')[0] / v('indiceEau')[1]; // « à peu près 4 sur 3 »
 
@@ -50,13 +52,15 @@ function labo(app, livre, o = {}) {
   app.corps.append(pastille, cD.noeud, cA.noeud, ...(o.couchesVisibles ? [cN.noeud] : []), S,
     el('div', { class: 'etiquette', html: '<b>Comment lire :</b> en bas, les couleurs de l\'arc-en-ciel, du violet (à gauche) au rouge (à droite). Plus une colonne est haute, plus la couche renvoie cette couleur : la couche prend la couleur des colonnes les plus hautes (le grand rectangle en haut).' }),
     bulle, texte);
-  app.labo = { etat, cD, cA, cN, regler(k, x) { const c = { d: cD, theta: cA, couches: cN }[k]; c.r.value = x; c.maj(); } };
+  app.labo = { etat, cD, cA, cN, regler(k, x) { const c = { d: cD, theta: cA, couches: cN }[k]; masquer(c.noeud, false); c.r.value = x; c.maj(); } };
   dessiner();
+  // hypothèse d'abord : le curseur qui donnerait la réponse reste flou jusqu'au verrou (o.masque = 'theta' ou 'couches')
+  if (o.masque) masquer({ theta: cA, couches: cN }[o.masque].noeud, true);
   app.info(`Indice de la couche : ${nombre(N_EAU, 2)} (l'eau : « à peu près 4 sur 3 » ${src('indiceEau')}). 1 nm = 1 millionième de millimètre.`);
 }
 
 /** Les lunettes 3D devant le scarabée : un œil voit le scarabée brillant, l'autre sombre (simulation) */
-function lunettes(app, livre, oeil = null) {
+function lunettes(app, livre, oeil = null, { masque = false } = {}) {
   app.vider(); app.titre('À travers des lunettes de cinéma 3D <span class="schema-ins">simulation</span>');
   const vue = (nomPhoto, filtre) => { const p = photo(nomPhoto, '', { classe: 'petite' }); p.querySelector('img').style.filter = filtre; return p; };
   const zone = el('div', { class: 'galerie-ins' });
@@ -66,10 +70,12 @@ function lunettes(app, livre, oeil = null) {
       el('div', {}, el('p', { html: `<b>Verre ${o === 'g' ? 'qui laisse passer' : 'qui bloque'}</b> la lumière tournant à gauche` }), vue('cetoine', o === 'g' ? 'none' : 'grayscale(1) brightness(.35)')));
     livre.signaler('oeil', o);
   };
-  app.corps.append(el('div', { class: 'rangee' },
-    el('button', { onclick: () => montrer('g') }, '👓 Un œil'), el('button', { onclick: () => montrer('d') }, '👓 L\'autre œil')), zone,
+  const boutons = el('div', { class: 'rangee' },
+    el('button', { onclick: () => montrer('g') }, '👓 Un œil'), el('button', { onclick: () => montrer('d') }, '👓 L\'autre œil'));
+  app.corps.append(boutons, zone,
     el('p', { class: 'etiquette', html: 'Les photos ne gardent pas la polarisation : ici, l\'effet est imité en assombrissant la photo. Pour le voir en vrai, il faut un vrai scarabée.' }));
   montrer(oeil || 'g');
+  masquer(boutons, masque); // hypothèse d'abord : « l'autre œil » attend le verrou
 }
 
 export default {
@@ -103,9 +109,23 @@ export default {
         ${vignettes([['cetoine', 'Une cétoine dorée']])}
         <p>Quand on regarde de biais, le trajet de la lumière dans la couche n'est plus le même, donc ce ne sont plus les mêmes couleurs qui s'additionnent ${src('couleurAngle')}.</p>
         <p>Ce changement de couleur avec l'angle s'appelle l'<b><span class="mot" data-def="Du grec « iris », l'arc-en-ciel : une surface dont la couleur change selon l'angle d'où on la regarde.">irisation</span></b>. Il a été expliqué par Thomas Young en ${F.young1803.v} ${src('young1803')}.</p>
-        <button class="montre" data-action="biais">Montre-moi vu de biais (60°)</button>
-        <div data-quand="couleur" class="cache"><p>De biais, la couleur se décale vers le <b>bleu</b> : le trajet dans la couche devient plus court.</p></div>`,
-      entree(app, livre) { labo(app, livre, { d: 330 }); },
+        <div data-hypothese="biais"></div>
+        <div data-quand="hypothese-biais" class="cache"><p>De biais, la couleur se décale vers le <b>bleu</b> : le trajet dans la couche devient plus court. Bouge le curseur de l'angle pour le voir glisser.</p>
+        <button class="montre" data-action="biais">Montre-moi vu de biais (60°)</button></div>`,
+      entree(app, livre) {
+        labo(app, livre, { d: 330, masque: 'theta' });
+        placerHypothese(livre, {
+          id: 'biais', question: 'Couche de 330 nm, vue de face puis vue de biais (60°). De biais, la couleur renvoyée se décale vers…',
+          rappel: ['Une couleur brille quand le trajet en plus dans la couche « tombe en rythme » avec sa longueur d\'onde.', 'Le bleu a une petite longueur d\'onde, le rouge une grande.'],
+          choix: [{ v: 'bleu', t: 'le bleu', icone: '🔵' }, { v: 'rouge', t: 'le rouge', icone: '🔴' }, { v: 'pareil', t: 'elle ne change pas', icone: '⚪' }],
+          pourquoi: [
+            { v: 'court', t: 'De biais, le trajet en plus dans la couche est plus court', juste: true },
+            { v: 'long', t: 'De biais, la lumière traverse plus de couche', retour: 'On le croit souvent : la lumière fait un plus long chemin en biais… mais le décalage entre les deux reflets, lui, raccourcit.' },
+          ],
+          reponse: 'bleu', motResultat: 'La simulation montre',
+          reveler: () => app.labo.regler('theta', 60),
+        });
+      },
       actions: { biais(app) { app.labo.regler('theta', 60); } },
     },
     {
@@ -113,9 +133,23 @@ export default {
       texte: `<p>Une seule couche donne des couleurs pâles et « mélangées ». Pour une couleur <b>pure et brillante</b>, la nature <b>empile</b> beaucoup de couches identiques ${src('empilement')}.</p>
         ${vignettes([['cetoine', 'La cétoine dorée : des couches empilées']])}
         <p>Chaque couche renvoie un peu de lumière. Pour la bonne couleur, tous les reflets sont en rythme et s'additionnent ; pour les autres, ils se mélangent et s'annulent.</p>
-        <p>Augmente le nombre de couches : la bosse de la courbe devient <b>étroite</b>, la couleur devient pure.</p>
-        <button class="montre" data-action="dix">Montre-moi 10 couches</button>`,
-      entree(app, livre) { labo(app, livre, { d: 400, couches: 1, couchesVisibles: true, titre: 'L\'empilement de couches <span class="schema-ins">simulation</span>' }); },
+        <div data-hypothese="empile"></div>
+        <div data-quand="hypothese-empile" class="cache"><p>Avec plus de couches, la bosse de la courbe devient <b>étroite</b> : une seule couleur domine, la couleur devient pure. Essaie avec le curseur des couches.</p>
+        <button class="montre" data-action="dix">Montre-moi 10 couches</button></div>`,
+      entree(app, livre) {
+        labo(app, livre, { d: 400, couches: 1, couchesVisibles: true, masque: 'couches', titre: 'L\'empilement de couches <span class="schema-ins">simulation</span>' });
+        placerHypothese(livre, {
+          id: 'empile', question: 'On passe de 1 couche à 10 couches identiques. La bosse de la courbe (les couleurs renvoyées) devient…',
+          rappel: ['Une seule couche : une bosse large, une couleur pâle et « mélangée ».', 'Avec plusieurs couches, la bonne couleur reçoit des reflets en rythme ; les autres reflets se mélangent.'],
+          choix: [{ v: 'etroite', t: 'plus étroite', icone: '🔺' }, { v: 'large', t: 'plus large', icone: '⛰️' }, { v: 'pareil', t: 'pareille, juste plus haute', icone: '📏' }],
+          pourquoi: [
+            { v: 'rythme', t: 'Seule la couleur « en rythme » s\'additionne à chaque couche', juste: true },
+            { v: 'plus', t: 'Plus de couches, plus de couleurs renvoyées', retour: 'Chaque couche renvoie un peu de lumière, mais seuls les reflets de la bonne couleur s\'additionnent : les autres s\'annulent de plus en plus.' },
+          ],
+          reponse: 'etroite', motResultat: 'La simulation montre',
+          reveler: () => app.labo.regler('couches', 10),
+        });
+      },
       actions: { dix(app) { app.labo.regler('couches', 10); } },
     },
     {
@@ -129,11 +163,26 @@ export default {
     {
       chapitre: 'Lumière qui tourne', titre: 'L\'expérience des lunettes 3D',
       texte: `<p>Au cinéma 3D, on te prête des lunettes grises. Chaque verre ne laisse passer que la lumière qui tourne dans <b>un</b> sens : l'un bloque la lumière qui tourne à gauche, l'autre celle qui tourne à droite ${src('lunettes3Dbloque')}. Le film envoie deux images, une pour chaque œil ${src('lunettes3D')}.</p>
-        <p>Regarde une cétoine à travers ces lunettes : avec un œil, elle brille ; avec l'autre, elle paraît <b>sans couleur</b> ${src('cetoinePolarisee')}. Une petite vidéo montre exactement ça ${src('cetoineLunettes3D')}. Pour <i>Chrysina gloriosa</i>, avec le mauvais filtre, elle devient presque <b>noire</b> ${src('bradyNoir')}.</p>
+        <p>Regarde une cétoine à travers ces lunettes. Avec le verre qui laisse passer la lumière tournant à gauche, elle brille. Et avec l'autre verre ?</p>
+        <div data-hypothese="lunettes"></div>
+        <div data-quand="hypothese-lunettes" class="cache"><p>Avec l'autre verre, elle paraît <b>sans couleur</b> ${src('cetoinePolarisee')}. Une petite vidéo montre exactement ça ${src('cetoineLunettes3D')}. Pour <i>Chrysina gloriosa</i>, avec le mauvais filtre, elle devient presque <b>noire</b> ${src('bradyNoir')}.</p>
+        <button class="montre" data-action="oeil1">Montre-moi avec un œil</button> <button class="montre" data-action="oeil2">Montre-moi avec l'autre œil</button></div>
         ${vignettes([['cetoine', 'Une cétoine dorée'], ['chrysina-gloriosa', '<i>Chrysina gloriosa</i>']])}
-        <button class="montre" data-action="oeil1">Montre-moi avec un œil</button> <button class="montre" data-action="oeil2">Montre-moi avec l'autre œil</button>
         <div class="encadre attention"><b>À faire avec un adulte.</b> Garde une paire de lunettes du cinéma 3D. On trouve des cétoines sur les roses par les journées chaudes et ensoleillées, de mai à juin ou juillet ${src('cetoineSaison')}. Regarde-en une de près, en fermant un œil puis l'autre. Ne l'attrape pas : regarde-la là où elle est. Ça ne marche pas sur une photo ou un écran, seulement sur le vrai scarabée.</div>`,
-      entree(app, livre) { lunettes(app, livre); },
+      entree(app, livre) {
+        lunettes(app, livre, 'g', { masque: true });
+        placerHypothese(livre, {
+          id: 'lunettes', question: 'À travers le verre qui <b>bloque</b> la lumière tournant à gauche, la cétoine paraît…',
+          rappel: ['La lumière renvoyée par la cétoine dorée tourne vers la <b>gauche</b>.', 'Chaque verre des lunettes ne laisse passer que la lumière qui tourne dans un seul sens.'],
+          choix: [{ v: 'pareil', t: 'aussi brillante', icone: '✨' }, { v: 'sombre', t: 'sombre, sans couleur', icone: '🌑' }, { v: 'autre', t: 'd\'une autre couleur', icone: '🌈' }],
+          pourquoi: [
+            { v: 'bloque', t: 'Sa lumière colorée tourne à gauche, et ce verre la bloque', juste: true },
+            { v: 'verre', t: 'Un verre gris ne change pas grand-chose', retour: 'Pour une lumière ordinaire, c\'est vrai. Mais la lumière de la cétoine tourne toute dans le même sens : le bon verre la bloque presque entièrement.' },
+          ],
+          reponse: 'sombre', motResultat: 'Ce que voient les chercheurs',
+          reveler: () => lunettes(app, livre, 'd'),
+        });
+      },
       actions: { oeil1(app, livre) { lunettes(app, livre, 'g'); }, oeil2(app, livre) { lunettes(app, livre, 'd'); } },
     },
     {

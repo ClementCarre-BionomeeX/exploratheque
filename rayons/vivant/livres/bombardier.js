@@ -2,6 +2,8 @@
 // Livre « Le scarabée bombardier » : la réaction (hydroquinone + eau oxygénée, enzymes), ~100 °C, ~500 impulsions par seconde.
 import { el, nombre } from '../../../commun/outils.js';
 import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { masquer } from '../insectes/hypotheses-ins.js';
 
 // ---------- Les molécules (atomes comptés) ----------
 export const MOLECULES = {
@@ -38,7 +40,7 @@ function molecule(m, coef) {
 }
 
 /** L'atelier d'équilibrage : l'enfant règle les nombres devant chaque molécule ; l'appli compte les atomes */
-function equilibrer(app, livre, cle, depart) {
+function equilibrer(app, livre, cle, depart, { bloque = false } = {}) {
   clearInterval(app.minuteur);
   const R = REACTIONS[cle];
   const coefs = { g: (depart?.g || R.gauche.map(() => 1)).slice(), d: (depart?.d || R.droite.map(() => 1)).slice() };
@@ -58,6 +60,8 @@ function equilibrer(app, livre, cle, depart) {
     const ok = equilibree(g, d);
     zone.replaceChildren(el('div', { class: 'duo-ins' }, el('div', {}, el('p', { class: 'etiquette' }, 'avant (les réactifs)'), cote(g, 'g')), el('div', {}, el('p', { class: 'etiquette' }, 'après (les produits)'), cote(d, 'd'))),
       tab, el('p', { html: ok ? '<span class="pastille-ins bon">✔ autant d\'atomes de chaque sorte avant et après</span>' : '<span class="pastille-ins attention">les atomes ne sont pas les mêmes avant et après</span>' }));
+    // hypothèse d'abord : les nombres ne se règlent qu'après le verrou (on prédit, puis on vérifie en comptant)
+    if (bloque) { for (const b of zone.querySelectorAll('button')) b.disabled = true; masquer(tab, true); masquer(zone.lastElementChild, true); }
     if (ok) { livre.signaler('equilibre', { cle, coefs }); livre.reussir(`equilibre-${cle}`); }
   };
   dessiner();
@@ -65,7 +69,7 @@ function equilibrer(app, livre, cle, depart) {
 }
 
 // ---------- La glande, en schéma animé ----------
-function glande(app, livre, { ralenti = 200 } = {}) {
+function glande(app, livre, { ralenti = 200, masque = false } = {}) {
   clearInterval(app.minuteur);
   app.vider(); app.titre('La glande du bombardier <span class="schema-ins">schéma</span>');
   const S = svg('svg', { class: 'graphe-ins', viewBox: '0 0 600 280' });
@@ -74,6 +78,8 @@ function glande(app, livre, { ralenti = 200 } = {}) {
   const reglage = el('div', { class: 'reglage-ins' }, el('label', {}, 'Ralenti : '),
     ...[[200, '× 200'], [2000, '× 2 000'], [20000, '× 20 000']].map(([r, t]) => el('button', { class: 'petit', 'aria-pressed': String(r === ralenti), onclick: () => glande(app, livre, { ralenti: r }) }, t)));
   app.corps.append(S, reglage, info, el('div', { class: 'galerie-ins' }, photo('brachine', 'Le bombardier <i>Brachinus crepitans</i>', { classe: 'petite' })));
+  masquer(reglage, masque); masquer(info, masque); // hypothèse d'abord : la durée du tir reste floue jusqu'au verrou
+  app.montrerGlande = () => { masquer(reglage, false); masquer(info, false); };
   const cadence = v('bombardierCadence'), total = v('bombardierImpulsions');
   const dessiner = (phase) => { // phase entre 0 et 1 dans une impulsion
     S.replaceChildren();
@@ -145,10 +151,25 @@ export default {
         <p>La catalase la casse en <b>eau</b> et en <b>dioxygène</b>, un gaz ${src('reactionCatalase')}.</p>
         ${vignettes([['brachine', 'Le bombardier <i>Brachinus crepitans</i>']])}
         <p>Dans une réaction chimique, les atomes ne disparaissent jamais et n'apparaissent jamais : ils changent seulement de partenaires. Il doit donc y avoir <b>autant d'atomes de chaque sorte</b> avant et après.</p>
-        <p><b>À toi :</b> règle les nombres devant chaque molécule pour que ça tombe juste.</p>
-        <div data-quand="equilibre" class="cache encadre retiens">2 H<sub>2</sub>O<sub>2</sub> → 2 H<sub>2</sub>O + O<sub>2</sub> : 4 hydrogènes et 4 oxygènes de chaque côté.</div>
+        <p><b>À toi :</b> prévois d'abord le bon nombre, puis vérifie en comptant les atomes dans l'appli.</p>
+        <div data-hypothese="catalase"></div>
+        <div data-quand="hypothese-catalase" class="cache encadre retiens">2 H<sub>2</sub>O<sub>2</sub> → 2 H<sub>2</sub>O + O<sub>2</sub> : 4 hydrogènes et 4 oxygènes de chaque côté.</div>
         <p>Tu peux construire ces molécules toi-même dans l'<a href="gros-livres/atelier-chimie/">atelier de chimie</a>.</p>`,
-      entree(app, livre) { equilibrer(app, livre, 'catalase'); },
+      entree(app, livre) {
+        equilibrer(app, livre, 'catalase', { g: [1], d: [2, 1] }, { bloque: true });
+        placerHypothese(livre, {
+          id: 'catalase', question: 'Pour obtenir 2 molécules d\'eau (H<sub>2</sub>O) et 1 de dioxygène (O<sub>2</sub>), combien de molécules d\'eau oxygénée (H<sub>2</sub>O<sub>2</sub>) faut-il au départ ?',
+          rappel: ['H<sub>2</sub>O<sub>2</sub> : 2 hydrogènes et 2 oxygènes. H<sub>2</sub>O : 2 hydrogènes et 1 oxygène. O<sub>2</sub> : 2 oxygènes.', 'Les atomes ne disparaissent pas : autant de chaque sorte avant et après.'],
+          nombre: { min: 1, max: 6, pas: 1, depart: 1, unite: 'molécules' }, tolerance: 0,
+          pourquoi: [
+            { v: 'compter', t: 'Après, je compte 4 hydrogènes : il en faut 4 avant', juste: true },
+            { v: 'une', t: 'Une seule molécule se casse en morceaux', retour: 'Une H<sub>2</sub>O<sub>2</sub> n\'a que 2 hydrogènes ; les 2 molécules d\'eau en demandent 4.' },
+          ],
+          reponse: 2,
+          reveler: (pari) => equilibrer(app, livre, 'catalase', { g: [pari], d: [2, 1] }),
+          comparer: (pari, vrai, { defaut }) => `${defaut} L'appli a mis ton nombre : regarde le tableau des atomes, puis règle-le toi-même.`,
+        });
+      },
       sortie(app) { clearInterval(app.minuteur); },
     },
     {
@@ -157,9 +178,24 @@ export default {
         ${vignettes([['brachine', 'Le bombardier <i>Brachinus crepitans</i>']])}
         <p>En tout, la réaction complète est ${src('reactionBilan')} :</p>
         <p style="text-align:center">C<sub>6</sub>H<sub>4</sub>(OH)<sub>2</sub> + H<sub>2</sub>O<sub>2</sub> → C<sub>6</sub>H<sub>4</sub>O<sub>2</sub> + ? H<sub>2</sub>O</p>
-        <p>Combien de molécules d'eau ? Règle les nombres pour équilibrer.</p>
-        <div data-quand="equilibre" class="cache encadre retiens">Il faut <b>2</b> molécules d'eau : ${F.hydroquinoneFormule.v[0]} carbones, 8 hydrogènes et 4 oxygènes de chaque côté.</div>`,
-      entree(app, livre) { equilibrer(app, livre, 'bilan'); },
+        <p>Combien de molécules d'eau ? Prévois-le d'abord, puis vérifie en comptant les atomes.</p>
+        <div data-hypothese="eau"></div>
+        <div data-quand="hypothese-eau" class="cache encadre retiens">Il faut <b>2</b> molécules d'eau : ${F.hydroquinoneFormule.v[0]} carbones, 8 hydrogènes et 4 oxygènes de chaque côté.</div>`,
+      entree(app, livre) {
+        equilibrer(app, livre, 'bilan', null, { bloque: true });
+        placerHypothese(livre, {
+          id: 'eau', question: 'Dans la réaction complète, combien de molécules d\'eau (H<sub>2</sub>O) faut-il à droite ?',
+          rappel: ['Hydroquinone : 6 C, 6 H, 2 O. Eau oxygénée : 2 H, 2 O.', 'Benzoquinone : 6 C, 4 H, 2 O. Eau : 2 H, 1 O.'],
+          nombre: { min: 1, max: 6, pas: 1, depart: 1, unite: 'molécules' }, tolerance: 0,
+          pourquoi: [
+            { v: 'h', t: 'Il reste 4 hydrogènes à placer : 2 molécules d\'eau', juste: true },
+            { v: 'o', t: 'Je compte les oxygènes qui restent', retour: 'Bonne idée aussi : il reste 2 oxygènes, donc 2 molécules d\'eau. Les deux comptes doivent tomber d\'accord.' },
+          ],
+          reponse: 2,
+          reveler: (pari) => equilibrer(app, livre, 'bilan', { g: [1, 1], d: [1, pari] }),
+          comparer: (pari, vrai, { defaut }) => `${defaut} L'appli a mis ton nombre : regarde le tableau des atomes.`,
+        });
+      },
     },
     {
       chapitre: 'La chimie', titre: 'Pourquoi c\'est si chaud ?',
@@ -172,12 +208,28 @@ export default {
     {
       chapitre: 'Le jet pulsé', titre: '500 explosions par seconde',
       texte: () => `<p>En 1990, des chercheurs ont découvert une surprise : ce n'est pas un jet continu, mais une suite de petites explosions, environ <b>${n('deanPulsations', 0)} par seconde</b> ${src('deanPulsations')} !</p>
-        <p>Un tir compte environ ${n('bombardierImpulsions', 0)} impulsions ${src('bombardierImpulsions')}. Calcule sa durée : ${n('bombardierImpulsions', 0)} ÷ ${n('bombardierCadence', 0)} = <b>${nombre(v('bombardierImpulsions') / v('bombardierCadence'), 2)} seconde</b>. Plus court qu'un clin d'œil !</p>
+        <p>Un tir compte environ ${n('bombardierImpulsions', 0)} impulsions ${src('bombardierImpulsions')}. Combien de temps dure-t-il ?</p>
+        <div data-hypothese="duree"></div>
+        <div data-quand="hypothese-duree" class="cache"><p>Le calcul : ${n('bombardierImpulsions', 0)} ÷ ${n('bombardierCadence', 0)} = <b>${nombre(v('bombardierImpulsions') / v('bombardierCadence'), 2)} seconde</b>. Plus court qu'un clin d'œil !</p></div>
         <p>À chaque impulsion : la valve s'ouvre, un peu de mélange entre, ça explose, la pression referme la valve, le jet sort… et on recommence.</p>
         <p>Ce rythme a deux avantages : c'est la pression, pas les muscles, qui pousse le jet, ce qui économise de l'énergie ${src('bombardierPression')} ; et le mélange frais qui entre refroidit la chambre, ce qui protège les enzymes de la chaleur ${src('bombardierRefroidit')}.</p>
         <button class="montre" data-action="lent">Montre-moi encore plus lentement (× 2 000)</button>
         <p>En 2015, une autre équipe a même vu les explosions <b>à l'intérieur</b> de scarabées vivants, grâce à des rayons X très puissants ${src('arndtRayonsX')}.</p>`,
-      entree(app, livre) { glande(app, livre, { ralenti: 200 }); },
+      entree(app, livre) {
+        glande(app, livre, { ralenti: 200, masque: true });
+        placerHypothese(livre, {
+          id: 'duree', question: 'Combien de temps dure un tir du bombardier ?',
+          rappel: [`Environ ${n('bombardierImpulsions', 0)} impulsions par tir.`, `Environ ${n('bombardierCadence', 0)} impulsions chaque seconde.`, 'Un clin d\'œil dure environ un tiers de seconde.'],
+          nombre: { min: 0.001, max: 100, echelle: 'log', depart: 1, unite: 'secondes', reperes: [{ v: 0.01, t: '1 centième' }, { v: 0.1, t: '1 dixième' }, { v: 1, t: '1 seconde' }, { v: 10, t: '10 secondes' }] },
+          tolerance: 1.5,
+          pourquoi: [
+            { v: 'divise', t: `${n('bombardierImpulsions', 0)} ÷ ${n('bombardierCadence', 0)} : moins que 1 seconde`, juste: true },
+            { v: 'fois', t: `${n('bombardierImpulsions', 0)} × ${n('bombardierCadence', 0)}`, retour: 'Multiplier donnerait un nombre d\'impulsions, pas un temps : on cherche combien de « paquets de 500 » il y a dans 70.' },
+          ],
+          reponse: v('bombardierImpulsions') / v('bombardierCadence'),
+          reveler: () => app.montrerGlande(),
+        });
+      },
       sortie(app) { clearInterval(app.minuteur); },
       actions: { lent(app, livre) { glande(app, livre, { ralenti: 2000 }); } },
     },

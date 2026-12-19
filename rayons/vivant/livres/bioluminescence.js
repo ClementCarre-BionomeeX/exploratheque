@@ -3,7 +3,8 @@
 // et la chimie de la lumière vivante.
 import { el, hasardGraine } from '../../../commun/outils.js';
 import { F, lumiereTotale, nb } from '../abysses/abysses-calculs.js';
-import { choix, photoEspece, sources, vig } from '../abysses/abysses-ui.js';
+import { choix, photoEspece, sources, vig, voiler } from '../abysses/abysses-ui.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 
 const L = 600, H = 380; // taille logique du dessin
 // Jeu « ombre » : profondeurs proposées et tolérance du prédateur (règle du jeu)
@@ -13,13 +14,47 @@ export const TOLERANCE_OMBRE = 0.25; // le prédateur voit l'ombre si l'écart d
 export const lumiereDessus = (z) => lumiereTotale(z) / lumiereTotale(PROFS_OMBRE[0]);
 export function ombreVue(z, ventre) { const fond = lumiereDessus(z); return Math.abs(ventre - fond) > TOLERANCE_OMBRE * fond; }
 
+// Jeu « leurre » : où sont le leurre et la gueule, et comment bougent les proies (le jeu et la simulation partagent ces règles)
+const LEURRE = { x: 205, y: 150 };
+export const RAYON_CROQUE = 55, NB_PROIES = 10, DUREE_LEURRE = 30; // px, proies, secondes
+const nouvellesProies = (h, n, depart) => Array.from({ length: n }, () => ({ x: depart === 'bord' ? L - 10 : 300 + h() * 280, y: 20 + h() * (H - 40), vx: 0, vy: 0 }));
+/** Une image du jeu : chaque proie nage au hasard ; si le leurre brille, elle est attirée vers lui */
+function bougerProies(proies, allume, h) {
+  for (const p of proies) {
+    p.vx += (h() - 0.5) * 0.5; p.vy += (h() - 0.5) * 0.5;
+    const d = Math.hypot(p.x - LEURRE.x, p.y - LEURRE.y);
+    if (allume && d < 260) { p.vx += (LEURRE.x - p.x) / d * 0.22; p.vy += (LEURRE.y - p.y) / d * 0.22; }
+    p.vx *= 0.92; p.vy *= 0.92; p.x += p.vx; p.y += p.vy;
+    p.x = Math.min(L - 5, Math.max(LEURRE.x - 40, p.x)); p.y = Math.min(H - 5, Math.max(5, p.y));
+  }
+}
+/** Croque les proies dans le cercle ; renvoie [proies restantes complétées, nombre croqué] */
+function croquerProies(proies, h) {
+  const restent = proies.filter((p) => Math.hypot(p.x - LEURRE.x, p.y - LEURRE.y) > RAYON_CROQUE);
+  return [[...restent, ...nouvellesProies(h, NB_PROIES - restent.length, 'bord')], proies.length - restent.length];
+}
+/** Simulation d'une partie de 30 s (60 images par seconde) : une baudroie patiente qui croque dès qu'une proie est
+ * dans le cercle (elle regarde deux fois par seconde). Renvoie le nombre de proies croquées. */
+export function simulerLeurre(allume, graine = 7) {
+  const h = hasardGraine(graine);
+  let proies = nouvellesProies(h, NB_PROIES), manges = 0;
+  for (let i = 1; i <= DUREE_LEURRE * 60; i++) {
+    bougerProies(proies, allume, h);
+    if (i % 30 === 0) { let k; [proies, k] = croquerProies(proies, h); manges += k; }
+  }
+  return manges;
+}
+/** Moyenne sur plusieurs parties simulées */
+export function moyenneLeurre(allume, parties = 10) { let t = 0; for (let g = 1; g <= parties; g++) t += simulerLeurre(allume, 100 + g); return t / parties; }
+
 function monter(zone, livre) {
   const canvas = el('canvas', { width: L, height: H, 'aria-label': 'La mer, dans le noir' });
   const ctx = canvas.getContext('2d');
   const barre = el('div', { class: 'aby-jeu-barre' });
   const score = el('div', { class: 'aby-score' });
   const cJeu = choix([{ v: 'leurre', texte: '🎣 Le leurre' }, { v: 'ombre', texte: '🔦 L\'ombre effacée' }, { v: 'flash', texte: '⚡ Le flash' }], 'leurre', (v) => app.jeu(v));
-  zone.append(el('div', { class: 'titre-appli' }, 'Jeux dans le noir'), cJeu, el('div', { class: 'aby-jeu' }, canvas), barre, score,
+  const jeuZone = el('div', {}, el('div', { class: 'aby-jeu' }, canvas), barre, score); // voilée tant que l'hypothèse de la page n'est pas verrouillée
+  zone.append(el('div', { class: 'titre-appli' }, 'Jeux dans le noir'), cJeu, jeuZone,
     sources('biolum_part', 'biolum_reaction', 'contre_illumination', 'leurre'));
   // Le hasard de chaque partie dépend seulement du jeu et du numéro de la partie de ce jeu (pas de ce qu'on a fait
   // avant dans un autre jeu) : arriver sur une page donne toujours la même première partie.
@@ -36,32 +71,23 @@ function monter(zone, livre) {
 
   // ---------------- Jeu 1 : le leurre de la baudroie ----------------
   function jeuLeurre() {
-    const j = { allume: false, proies: [], manges: 0, t0: performance.now(), duree: 30000, fini: false };
-    for (let i = 0; i < 10; i++) j.proies.push({ x: 300 + h() * 280, y: 20 + h() * (H - 40), vx: 0, vy: 0 });
-    const LEURRE = { x: 205, y: 150 }, BOUCHE = { x: 150, y: 205 };
+    const j = { allume: false, proies: nouvellesProies(h, NB_PROIES), manges: 0, t0: performance.now(), duree: DUREE_LEURRE * 1000, fini: false };
     const bLeurre = el('button', { class: 'principal', onclick: () => { j.allume = !j.allume; bLeurre.textContent = j.allume ? '💡 Leurre allumé' : '⚫ Leurre éteint'; } }, '⚫ Leurre éteint');
     const bCroque = el('button', { class: 'vert', onclick: croquer }, '🦷 Croquer !');
     const bRejouer = el('button', { onclick: () => app.jeu('leurre') }, '↺ Rejouer');
     barre.replaceChildren(bLeurre, bCroque, bRejouer);
     function croquer() {
       if (j.fini) return;
-      const avant = j.proies.length;
-      j.proies = j.proies.filter((p) => Math.hypot(p.x - LEURRE.x, p.y - LEURRE.y) > 55);
-      j.manges += avant - j.proies.length;
-      while (j.proies.length < 10) j.proies.push({ x: L - 10, y: 20 + h() * (H - 40), vx: 0, vy: 0 });
+      let k;
+      [j.proies, k] = croquerProies(j.proies, h);
+      j.manges += k;
       j.croque = performance.now();
       livre.signaler('croque', { manges: j.manges, allume: j.allume });
     }
     j.croquer = croquer; j.basculer = () => bLeurre.click();
     function image(t) {
       const reste = Math.max(0, j.duree - (t - j.t0));
-      for (const p of j.proies) {
-        p.vx += (h() - 0.5) * 0.5; p.vy += (h() - 0.5) * 0.5;
-        const d = Math.hypot(p.x - LEURRE.x, p.y - LEURRE.y);
-        if (j.allume && d < 260) { p.vx += (LEURRE.x - p.x) / d * 0.22; p.vy += (LEURRE.y - p.y) / d * 0.22; }
-        p.vx *= 0.92; p.vy *= 0.92; p.x += p.vx; p.y += p.vy;
-        p.x = Math.min(L - 5, Math.max(LEURRE.x - 40, p.x)); p.y = Math.min(H - 5, Math.max(5, p.y));
-      }
+      bougerProies(j.proies, j.allume, h);
       fond();
       // la baudroie (schéma) : corps sombre, grande bouche, tige et leurre
       ctx.fillStyle = '#15151b'; ctx.beginPath(); ctx.ellipse(110, 200, 85, 62, 0, 0, 7); ctx.fill();
@@ -71,7 +97,7 @@ function monter(zone, livre) {
       ctx.strokeStyle = '#2a2a33'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(110, 140); ctx.quadraticCurveTo(170, 95, LEURRE.x, LEURRE.y); ctx.stroke();
       if (j.allume) lueur(LEURRE.x, LEURRE.y, 70, 'rgba(110,230,255,0.9)');
       ctx.fillStyle = j.allume ? '#bff6ff' : '#333'; ctx.beginPath(); ctx.arc(LEURRE.x, LEURRE.y, 6, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#ffffff22'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(LEURRE.x, LEURRE.y, 55, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = '#ffffff22'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(LEURRE.x, LEURRE.y, RAYON_CROQUE, 0, 7); ctx.stroke(); ctx.setLineDash([]);
       for (const p of j.proies) { lueur(p.x, p.y, 7, 'rgba(120,200,255,0.8)'); }
       ctx.fillStyle = '#fff'; ctx.font = '16px sans-serif';
       ctx.fillText(`⏱ ${Math.ceil(reste / 1000)} s`, L - 70, 24);
@@ -177,11 +203,12 @@ function monter(zone, livre) {
     livre.signaler('jeu', mode);
   };
   app.arreter = stop;
+  app.voiler = (oui = true) => voiler(jeuZone, oui);
   app.jeu('leurre');
   return app;
 }
 
-export default {
+const livreLumieres = {
   titre: 'Les lumières des abysses',
   sousTitre: 'leurres, ombres effacées et flashs',
   monter,
@@ -194,10 +221,25 @@ export default {
     {
       chapitre: 'Des lumières', titre: 'Trois animaux sur quatre',
       texte: () => `${vig('meduse-atolla')}<p>Des chercheurs ont filmé la mer au large de la Californie pendant <b>${F('biolum_annees')} ans</b>, avec des robots sous-marins, de la surface jusqu'à ${nb(F('biolum_profondeur_etude'))} m. Ils ont regardé plus de ${nb(F('biolum_observations'))} animaux.</p>
-        <p>Résultat : <b>${F('biolum_part')} %</b> des animaux observés savent faire de la lumière ! Presque trois sur quatre. Chez les méduses et leurs cousins, c'est plus de ${F('biolum_cnidaires')} %. Et cette part est à peu près <b>la même à toutes les profondeurs</b>.</p>
-        <p>Plus de ${F('biolum_poissons')} % des poissons des profondeurs brillent. Et la lumière vivante est apparue <b>au moins ${F('biolum_fois')} fois</b> chez des êtres vivants différents : c'est une invention que la vie a refaite encore et encore.</p>
+        <div data-hypothese="part"></div>
+        <div data-quand="hypothese-part" class="cache"><p>Résultat : <b>${F('biolum_part')} %</b> des animaux observés savent faire de la lumière ! Presque trois sur quatre. Chez les méduses et leurs cousins, c'est plus de ${F('biolum_cnidaires')} %. Et cette part est à peu près <b>la même à toutes les profondeurs</b>.</p>
+        <p>Plus de ${F('biolum_poissons')} % des poissons des profondeurs brillent. Et la lumière vivante est apparue <b>au moins ${F('biolum_fois')} fois</b> chez des êtres vivants différents : c'est une invention que la vie a refaite encore et encore.</p></div>
         <p class="aby-note">Mot savant : la <i>bioluminescence</i> (« lumière du vivant »).</p>`,
-      entree(app) { app.jeu('leurre'); },
+      entree(app, livre) {
+        app.jeu('leurre');
+        placerHypothese(livre, {
+          id: 'part', question: 'Sur 100 animaux filmés dans cette mer, combien savent faire de la lumière ?',
+          rappel: ['Sous la surface, la lumière du Soleil faiblit ; plus bas, c\'est le noir complet.', 'Dans le noir, une lumière se voit de très loin.'],
+          nombre: { min: 0, max: 100, pas: 1, depart: 50, unite: 'animaux sur 100', reperes: [{ v: 1, t: '1' }, { v: 10, t: '10' }, { v: 50, t: 'la moitié' }, { v: 90, t: '90' }] },
+          tolerance: 12,
+          pourquoi: [
+            { v: 'utile', t: 'Dans le noir, savoir briller sert à beaucoup de choses', juste: true },
+            { v: 'rare', t: 'Faire de la lumière, c\'est un don rare, comme chez les lucioles', retour: 'Sur terre, c\'est rare (lucioles, quelques champignons). Dans la mer, c\'est la règle : la vie a inventé la lumière vivante encore et encore.' },
+          ],
+          reponse: F('biolum_part'),
+          expliquer: () => 'Presque trois sur quatre !',
+        });
+      },
     },
     {
       chapitre: 'Des lumières', titre: 'La chimie de la lumière vivante',
@@ -212,19 +254,56 @@ export default {
     {
       chapitre: 'Jouer', titre: 'Jeu 1 : le leurre de la baudroie',
       texte: `<p>Tu es une <b>baudroie</b> : tu ne nages pas après tes proies, tu les fais venir. Au bout de ta « canne à pêche », un leurre qui brille.</p>
-        <p>Les petites proies sont attirées par la lumière. Allume le leurre, attends qu'elles soient dans le cercle pointillé, et <b>croque</b> !</p>
-        <button class="montre" data-action="allumer">Montre-moi le leurre allumé</button>
-        <div data-quand="finLeurre" class="cache"><p>Essaie aussi <b>sans</b> allumer le leurre : tu verras que ça marche beaucoup moins bien. Dans le noir, la lumière est un appât.</p></div>`,
-      entree(app, livre) { app.jeu('leurre'); livre.zoneTexte.append(photoEspece('baudroie-abyssale', { classe: 'moyenne' })); },
+        <p>Les petites proies nagent au hasard. Une partie dure 30 secondes : quand des proies sont dans le cercle pointillé, tu <b>croques</b>.</p>
+        <div data-hypothese="leurre"></div>
+        <div data-quand="hypothese-leurre" class="cache"><p>À toi de jouer : allume le leurre, attends que les proies soient dans le cercle, et croque ! Puis essaie une partie <b>sans</b> lumière.</p>
+        <button class="montre" data-action="allumer">Montre-moi le leurre allumé</button></div>
+        <div data-quand="finLeurre" class="cache"><p>Dans le noir, la lumière est un appât : c'est elle qui fait venir les proies jusqu'à la gueule.</p></div>`,
+      entree(app, livre) {
+        app.jeu('leurre');
+        livre.zoneTexte.append(photoEspece('baudroie-abyssale', { classe: 'moyenne' }));
+        app.voiler();
+        const allume = moyenneLeurre(true), eteint = moyenneLeurre(false);
+        placerHypothese(livre, {
+          id: 'leurre', question: 'Leurre <b>éteint</b>, en 30 secondes, tu croqueras…',
+          rappel: ['Dans le noir, les proies ne voient pas la baudroie, toute sombre.', 'Elles sont attirées par la lumière.'],
+          choix: [{ v: 'autant', t: 'Autant de proies qu\'avec le leurre allumé', icone: '🟰' }, { v: 'moins', t: 'Beaucoup moins de proies', icone: '📉' }, { v: 'plus', t: 'Plus de proies (elles n\'ont pas peur)', icone: '📈' }],
+          pourquoi: [
+            { v: 'appat', t: 'Sans lumière, rien ne les attire vers la gueule', juste: true },
+            { v: 'hasard', t: 'Les proies nagent au hasard : certaines passeront quand même', retour: 'Bien vu : quelques-unes passent par hasard… mais bien moins qu\'avec la lumière.' },
+          ],
+          reponse: 'moins', motResultat: 'Ce que donne la simulation',
+          comparer: (pari, vrai, { defaut }) => `${defaut} Une baudroie patiente, simulée sur 10 parties de 30 s : <b>${nb(allume, 1)} proies</b> en moyenne leurre allumé, <b>${nb(eteint, 1)}</b> leurre éteint.`,
+          reveler: () => { app.voiler(false); },
+        });
+      },
     },
     {
       chapitre: 'Jouer', titre: 'Jeu 2 : effacer son ombre',
       texte: () => `<p>Dans la zone du crépuscule, il reste un peu de lumière qui vient <b>d'en haut</b>. Un prédateur qui regarde vers le haut voit ta <b>silhouette noire</b> se découper.</p>
         <p>Le truc des poissons-lanternes : des lumières sous le <b>ventre</b>, réglées pour briller <b>autant</b> que la lumière d'en haut. L'ombre disparaît ! On appelle ça la <span class="mot" data-def="Contre (contre l'ombre) + illumination (éclairer) : éclairer son ventre pour effacer sa silhouette.">contre-illumination</span>.</p>
-        <p>Règle le curseur pour que ton ventre brille comme le fond, puis passe. Attention : la profondeur change à chaque tour, donc la lumière d'en haut aussi (calculée comme dans « La grande descente »).</p>
+        <div data-hypothese="ventre"></div>
+        <p>Après ton hypothèse, règle le curseur pour que ton ventre brille comme le fond, puis passe. Attention : la profondeur change à chaque tour, donc la lumière d'en haut aussi (calculée comme dans « La grande descente »).</p>
         <button class="montre" data-action="ventre" data-v="0">Montre-moi sans lumière</button>
         <div data-quand="finOmbre" class="cache"><p>Tu as vu ? Plus on est profond, moins il faut briller. Et sous ${nb(F('zone_meso_max'))} m, il n'y a plus de lumière d'en haut : un ventre lumineux ne cacherait plus rien, il te ferait seulement remarquer !</p></div>`,
-      entree(app, livre) { app.jeu('ombre'); livre.zoneTexte.append(photoEspece('poissons-lanternes', { classe: 'moyenne' })); },
+      entree(app, livre) {
+        app.jeu('ombre');
+        livre.zoneTexte.append(photoEspece('poissons-lanternes', { classe: 'moyenne' }));
+        app.voiler();
+        const PROFS = PROFS_OMBRE.slice().sort((a, b) => a - b);
+        placerHypothese(livre, {
+          id: 'ventre', question: 'Plus tu nages <b>profond</b>, plus ton ventre doit briller…',
+          rappel: ['Le ventre doit briller <b>autant</b> que la lumière qui vient d\'en haut.', 'L\'eau avale la lumière du Soleil un peu plus à chaque mètre.'],
+          choix: [{ v: 'plus', t: 'Plus fort', icone: '🔆' }, { v: 'pareil', t: 'Pareil', icone: '🟰' }, { v: 'moins', t: 'Moins fort', icone: '🔅' }],
+          pourquoi: [
+            { v: 'fond', t: 'Plus bas, la lumière d\'en haut est plus faible : il faut l\'imiter', juste: true },
+            { v: 'noir', t: 'Plus il fait noir, plus il faut de lumière pour se cacher', retour: 'C\'est l\'inverse : dans le noir, une lumière se <b>voit</b>. Pour effacer l\'ombre, il faut briller juste comme le fond, qui est de plus en plus sombre.' },
+          ],
+          reponse: 'moins', motResultat: 'Ce que dit le calcul',
+          comparer: (pari, vrai, { defaut }) => `${defaut} Lumière à imiter (100 = celle de ${PROFS[0]} m) : ${PROFS.map((z) => `${z} m : <b>${nb(lumiereDessus(z) * 100, lumiereDessus(z) < 0.1 ? 1 : 0)}</b>`).join(' ; ')}.`,
+          reveler: () => { app.voiler(false); },
+        });
+      },
     },
     {
       chapitre: 'Jouer', titre: 'Jeu 3 : le flash et l\'alarme',
@@ -246,3 +325,11 @@ export default {
     },
   ],
 };
+
+// En changeant de page, le voile d'une hypothèse (pages des jeux) s'enlève ; la page le remet si elle pose sa question.
+for (const page of livreLumieres.pages) {
+  const entreePage = page.entree;
+  page.entree = (app, livre) => { if (app && app.voiler) app.voiler(false); if (entreePage) entreePage(app, livre); };
+}
+
+export default livreLumieres;

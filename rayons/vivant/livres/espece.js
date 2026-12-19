@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Fiche d'une espèce : livre.html?l=vivant/espece&id=<id>&cle=vivant/espece-<id>
 // Gauche : l'espèce racontée en petites étapes. Droite : la fiche (photo, taille comparée, profondeur, faits sourcés).
-import { el, echapper } from '../../../commun/outils.js';
+// Hypothèse d'abord (19/12) : « Grand ou petit ? » demande d'abord combien de fois plus grand (ou petit) que toi.
+import { el, echapper, nombre } from '../../../commun/outils.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import {
   chargerEspeces, adresseFiche, adresseLivre, longueur, masse, profondeurTexte, lienSource, photo, placeDansArbre, pastille, le, Le, du,
 } from '../commun/especes.js';
@@ -102,12 +104,18 @@ function construire(zone, livre) {
       c.classList.remove('clignote'); void c.offsetWidth; c.classList.add('clignote');
     },
     comparer(id) { const r = reperes.find((x) => x.id === id); if (r && E.taille_m) comparer(r); },
-    repereProche() {
+    repereProche(sansToi = false) {
       if (!E.taille_m) return null;
-      return reperes.reduce((m, r) => (Math.abs(Math.log(r.taille / E.taille_m)) < Math.abs(Math.log(m.taille / E.taille_m)) ? r : m));
+      return reperes.filter((r) => !sansToi || r.id !== 'toi').reduce((m, r) => (Math.abs(Math.log(r.taille / E.taille_m)) < Math.abs(Math.log(m.taille / E.taille_m)) ? r : m));
+    },
+    /** Pendant l'hypothèse « combien de fois toi ? », la comparaison avec toi attend le verrou (elle donnerait la réponse) */
+    cacherToi(oui) {
+      const b = boutonsRepere.querySelector('[data-repere="toi"]');
+      if (b) b.classList.toggle('cache', oui);
+      if (oui && repere && repere.id === 'toi') comparer(app.repereProche(true));
     },
   };
-  if (E.taille_m) comparer(app.repereProche());
+  if (E.taille_m) comparer(app.repereProche(true));
   return app;
 }
 
@@ -118,6 +126,11 @@ function sourcesDistinctes() {
 }
 
 const nbFaits = E.faits.length;
+/** Combien de fois plus grand (> 1) ou plus petit que toi */
+const rapportToi = () => E.taille_m / tailleEnfant();
+const PLUS_GRAND_QUE_TOI = E.taille_m ? rapportToi() >= 1 : true;
+const foisToi = () => { const r = rapportToi(); return r >= 1 ? r : 1 / r; };
+const arrondiFois = (x) => (x < 10 ? Math.round(x * 10) / 10 : Math.round(x));
 const LIVRE = {
   titre: E.nomFr,
   sousTitre: E.nomLatin,
@@ -139,12 +152,33 @@ ${E.danger ? `<div class="encadre attention">⚠️ ${echapper(E.danger)}</div>`
     {
       chapitre: 'Taille', titre: 'Grand ou petit ?',
       texte: () => (E.taille_m ? `<p>Taille ${echapper(du(E))} : jusqu'à <b>${longueur(E.taille_m)}</b>${E.tailleMesure ? ` (${echapper(E.tailleMesure)})` : ''}.</p>
-<p>Un chiffre seul, c'est difficile à imaginer. Alors on le compare avec des choses connues, dessinées <b>à la même échelle</b> :</p>
-<p>${REPERES_TAILLE().map((r) => `<button class="montre" data-action="comparer" data-repere="${r.id}">${r.icone} ${r.nom}</button>`).join(' ')}</p>
+<p>Un chiffre seul, c'est difficile à imaginer. Alors on le compare avec des choses connues. D'abord avec toi :</p>
+<div data-hypothese="fois-toi"></div>
+<p data-quand="hypothese-fois-toi" class="cache">D'autres repères, dessinés <b>à la même échelle</b> :</p>
+<p data-quand="hypothese-fois-toi" class="cache">${REPERES_TAILLE().map((r) => `<button class="montre" data-action="comparer" data-repere="${r.id}">${r.icone} ${r.nom}</button>`).join(' ')}</p>
 ${E.poids_kg ? `<p>Son poids : <b>${masse(E.poids_kg)}</b>.</p>` : ''}`
         : E.surface_km2 ? `<p>${echapper(Le(E))} ne se mesure pas avec une règle : sa colonie s'étend sous la terre sur <b>${String(E.surface_km2).replace('.', ',')} km²</b>.</p><p>Pour comparer, ouvre le livre <a href="livre.html?l=vivant/zoom-tailles">De la spore au calmar géant</a>.</p>`
         : `<p>Notre source ne donne pas la taille ${echapper(du(E))}. Plutôt que d'inventer, on préfère dire : <b>on ne sait pas</b> (dans nos sources).</p>`),
-      entree(app) { app.montrer('taille'); },
+      entree(app, livre) {
+        app.montrer('taille');
+        if (!E.taille_m) return;
+        app.cacherToi(true);
+        const toi = Math.round(tailleEnfant() * 100);
+        placerHypothese(livre, {
+          id: 'fois-toi',
+          question: PLUS_GRAND_QUE_TOI ? `${echapper(Le(E))} : combien de fois plus grand que toi ?` : `${echapper(Le(E))} : combien de fois plus petit que toi ? (combien en file pour faire ta taille)`,
+          rappel: [`Sa taille : ${longueur(E.taille_m)}. Ta taille : ${nombre(toi)} cm (tu peux la régler dans la fiche).`, '1 m = 100 cm = 1 000 mm. On divise la plus grande taille par la plus petite.'],
+          nombre: { min: 1, max: 1e8, echelle: 'log', depart: 10, unite: 'fois', format: (x) => nombre(arrondiFois(x)), reperes: [{ v: 2, t: '2' }, { v: 10, t: '10' }, { v: 100, t: '100' }, { v: 1000, t: 'mille' }, { v: 1e6, t: 'un million' }] },
+          pourquoi: [
+            { v: 'division', t: 'J\'ai divisé la plus grande taille par la plus petite', juste: true },
+            { v: 'image', t: 'Je l\'imagine à côté de moi' },
+          ],
+          reponse: () => arrondiFois(foisToi()),
+          reveler: () => { app.cacherToi(false); app.comparer('toi'); },
+          recommencer: () => app.cacherToi(true),
+        });
+      },
+      sortie(app) { if (app.cacherToi) app.cacherToi(false); },
     },
     {
       chapitre: 'Où ?', titre: 'Où vit-il ?',

@@ -202,7 +202,8 @@ export function creerReseau(app, livre) {
       groupe.append(boutonsModes[m]);
     }
     app.outils.append(groupe);
-    if (pousser) app.outils.append(bouton('▶ Laisser pousser', () => R.pousser({ graine: 1 + Math.floor(Math.random() * 1000) }), { classe: 'vert' }));
+    R.boutonPousser = pousser ? bouton('▶ Laisser pousser', () => R.pousser({ graine: 1 + Math.floor(Math.random() * 1000) }), { classe: 'vert' }) : null;
+    if (R.boutonPousser) app.outils.append(R.boutonPousser);
     if (circuler) app.outils.append(bouton('💧 Faire circuler', () => R.circuler(), { classe: 'principal' }));
     if (terre) app.outils.append(bouton('⛏️ Enlever / remettre la terre', () => { R.terre = !R.terre; dessiner(); livre.signaler('terre', R.terre); }));
     if (recommencer) app.outils.append(bouton('↺ Recommencer', recommencer));

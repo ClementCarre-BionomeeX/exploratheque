@@ -2,6 +2,8 @@
 // Livre « Le bousier et la Voie lactée » : rouler sa boule droit grâce au soleil, à la lune ou à la Voie lactée (Dacke et al. 2013).
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';
 import { F, v, n, src, photo, appliSimple, svg } from '../insectes/insectes.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { masquer } from '../insectes/hypotheses-ins.js';
 
 /** Les ciels : quels repères sont visibles */
 export const CIELS = {
@@ -93,7 +95,7 @@ function jeu(app, livre, cle) {
 }
 
 /** 12 bousiers automatiques par ciel : les chemins côte à côte */
-function experience(app, livre, cles = ['etoiles', 'voie', 'nuages']) {
+function experience(app, livre, cles = ['etoiles', 'voie', 'nuages'], { masque = false } = {}) {
   clearInterval(app.minuteur);
   app.vider(); app.titre('12 bousiers sous chaque ciel <span class="schema-ins">simulation</span>');
   const h = hasardGraine(2013);
@@ -110,6 +112,8 @@ function experience(app, livre, cles = ['etoiles', 'voie', 'nuages']) {
     el('div', { class: 'galerie-ins' }, photo('bousier-satyrus', '<i>Scarabaeus satyrus</i> (spécimen de collection)', { classe: 'petite' })));
   livre.signaler('experience', res);
   app.experience = res;
+  masquer(grille, masque); // hypothèse d'abord : les chemins restent flous jusqu'au verrou
+  app.montrerExperience = () => masquer(grille, false);
 }
 
 export default {
@@ -151,22 +155,49 @@ export default {
     {
       chapitre: 'Les étoiles', titre: 'Une nuit sans lune',
       texte: `<p>Une énigme pour les chercheurs : même les nuits <b>sans lune</b>, beaucoup de bousiers roulaient encore droit ${src('satyrusEnigme')}. Comment faisaient-ils ?</p>
-        <p>L'équipe de Marie Dacke a eu une idée : les <b>étoiles</b> ! Dehors, sous un ciel étoilé, les bousiers roulaient droit ; sous un ciel couvert de nuages, ils n'y arrivaient plus ${src('dackeDroit')}.</p>
-        <p>Essaie sous les étoiles, puis sous les nuages.</p>
-        <button class="montre" data-action="etoiles">Montre-moi le ciel étoilé</button> <button class="montre" data-action="nuages">Montre-moi les nuages</button>
+        <p>L'équipe de Marie Dacke a eu une idée : les <b>étoiles</b> ! Pour le vérifier, ils ont regardé rouler les bousiers dehors, sous un ciel étoilé, puis sous un ciel couvert de nuages.</p>
+        <div data-hypothese="nuages"></div>
+        <div data-quand="hypothese-nuages" class="cache"><p>Sous un ciel étoilé, les bousiers roulaient droit ; sous un ciel couvert de nuages, ils n'y arrivaient plus ${src('dackeDroit')}.</p>
+        <p>Essaie toi-même sous les étoiles, puis sous les nuages.</p>
+        <button class="montre" data-action="etoiles">Montre-moi le ciel étoilé</button> <button class="montre" data-action="nuages">Montre-moi les nuages</button></div>
         <div data-quand="fini" class="cache"><p>Sous les nuages, tu ne vois aucun repère : impossible de savoir que tu tournes !</p></div>`,
-      entree(app, livre) { jeu(app, livre, 'etoiles'); },
+      entree(app, livre) {
+        jeu(app, livre, 'etoiles');
+        placerHypothese(livre, {
+          id: 'nuages', question: 'Une nuit sans lune, sous un ciel couvert de <b>nuages</b>, que fait le bousier ?',
+          rappel: ['Pour rouler droit, le bousier garde un repère du ciel toujours au même endroit.', 'Sous les nuages, on ne voit ni la lune ni les étoiles.'],
+          choix: [{ v: 'droit', t: 'Il roule droit quand même', icone: '➡️' }, { v: 'tourne', t: 'Il tourne et se perd', icone: '🌀' }, { v: 'arrete', t: 'Il ne bouge plus', icone: '⏸️' }],
+          pourquoi: [
+            { v: 'repere', t: 'Sans repère, il ne voit pas qu\'il tourne', juste: true },
+            { v: 'habitude', t: 'Il connaît le chemin par cœur', retour: 'Il ne suit pas un chemin connu : il part dans une direction au hasard, et doit la garder.' },
+          ],
+          reponse: 'tourne', motResultat: 'Ce qu\'ont vu les chercheurs',
+        });
+      },
       sortie(app) { clearInterval(app.minuteur); },
       actions: { etoiles(app, livre) { jeu(app, livre, 'etoiles'); }, nuages(app, livre) { jeu(app, livre, 'nuages'); } },
     },
     {
       chapitre: 'Les étoiles', titre: 'L\'expérience du planétarium',
       texte: `<p>Mais quelles étoiles ? Pour le savoir, les chercheurs ont emmené les bousiers dans un <b><span class="mot" data-def="Une salle avec un plafond en dôme sur lequel on projette un ciel étoilé. On peut choisir quelles étoiles montrer.">planétarium</span></b>, où l'on peut allumer seulement certaines parties du ciel.</p>
-        <p>Résultat : les bousiers roulaient <b>aussi bien</b> sous la Voie lactée seule que sous le ciel étoilé complet ${src('dackePlanetarium')}.</p>
-        <p>La <b>Voie lactée</b>, c'est la longue bande de lumière pâle qui traverse le ciel la nuit : des étoiles de notre galaxie, si loin qu'on ne peut pas les voir une à une ${src('voieBande')}. Notre galaxie contiendrait ${n('voieLactee', 0)} milliards d'étoiles ${src('voieLactee')}. Pour un bousier, c'est un grand trait dans le ciel : il suffit de le garder dans la même direction.</p>
+        <p>La <b>Voie lactée</b>, c'est la longue bande de lumière pâle qui traverse le ciel la nuit : des étoiles de notre galaxie, si loin qu'on ne peut pas les voir une à une ${src('voieBande')}. Notre galaxie contiendrait ${n('voieLactee', 0)} milliards d'étoiles ${src('voieLactee')}.</p>
+        <div data-hypothese="voie"></div>
         <button class="montre" data-action="voie">Montre-moi la Voie lactée seule</button>
-        <div class="encadre retiens">C'était la première preuve qu'un animal se sert de la Voie lactée pour s'orienter ${src('dackePremier')}. Avant, on ne connaissait que les oiseaux, les phoques et les humains pour se guider avec les étoiles ${src('dackeEtoilesAutres')}.</div>`,
-      entree(app, livre) { jeu(app, livre, 'voie'); },
+        <div data-quand="hypothese-voie" class="cache"><p>Résultat : les bousiers roulaient <b>aussi bien</b> sous la Voie lactée seule que sous le ciel étoilé complet ${src('dackePlanetarium')}. Pour un bousier, c'est un grand trait dans le ciel : il suffit de le garder dans la même direction.</p>
+        <div class="encadre retiens">C'était la première preuve qu'un animal se sert de la Voie lactée pour s'orienter ${src('dackePremier')}. Avant, on ne connaissait que les oiseaux, les phoques et les humains pour se guider avec les étoiles ${src('dackeEtoilesAutres')}.</div></div>`,
+      entree(app, livre) {
+        jeu(app, livre, 'voie');
+        placerHypothese(livre, {
+          id: 'voie', question: 'Dans le planétarium, on n\'allume <b>que la Voie lactée</b>. Les bousiers roulent…',
+          rappel: ['Sous le ciel étoilé complet, ils roulent droit. Sous les nuages, ils se perdent.', 'Les petites étoiles une à une sont sans doute trop faibles pour leurs petits yeux.'],
+          choix: [{ v: 'aussi', t: 'aussi droit qu\'avec tout le ciel', icone: '➡️' }, { v: 'moins', t: 'un peu moins droit', icone: '↗️' }, { v: 'perdus', t: 'perdus, comme sous les nuages', icone: '🌀' }],
+          pourquoi: [
+            { v: 'trait', t: 'Un grand trait de lumière suffit comme repère', juste: true },
+            { v: 'toutes', t: 'Il leur faut toutes les étoiles', retour: 'C\'était une des possibilités ! L\'expérience du planétarium sert justement à trancher.' },
+          ],
+          reponse: 'aussi', motResultat: 'Ce qu\'a montré l\'expérience',
+        });
+      },
       sortie(app) { clearInterval(app.minuteur); },
       actions: { voie(app, livre) { jeu(app, livre, 'voie'); } },
     },
@@ -174,9 +205,25 @@ export default {
       chapitre: 'Les étoiles', titre: '12 bousiers par ciel',
       texte: `<p>Les scientifiques ne se contentent pas d'un seul bousier : ils en testent beaucoup, sous chaque ciel, et comparent.</p>
         <p>Ici, une <b>simulation</b> : chaque bousier dévie au hasard ; s'il voit un repère dans le ciel, il corrige vers sa direction de départ. Chaque trait est un bousier qui part du centre.</p>
-        <button class="montre" data-action="refaire">Montre-moi aussi le soleil et la lune</button>
-        <div data-quand="experience" class="cache"><p>Avec un repère, les chemins sont des rayons presque droits. Sous les nuages, ce sont des gribouillis : comme dans la vraie expérience ${src('dackeDroit')}.</p></div>`,
-      entree(app, livre) { experience(app, livre); },
+        <p>La <b>rectitude</b> mesure si un chemin est droit : 100 % = parfaitement droit, presque 0 % = on tourne en rond.</p>
+        <div data-hypothese="douze"></div>
+        <div data-quand="hypothese-douze" class="cache"><p>Avec un repère, les chemins sont des rayons presque droits. Sous les nuages, ce sont des gribouillis : comme dans la vraie expérience ${src('dackeDroit')}.</p>
+        <button class="montre" data-action="refaire">Montre-moi aussi le soleil et la lune</button></div>`,
+      entree(app, livre) {
+        experience(app, livre, undefined, { masque: true });
+        placerHypothese(livre, {
+          id: 'douze', question: 'Sous les <b>nuages</b>, quelle sera la rectitude moyenne des 12 bousiers simulés ?',
+          rappel: ['Chaque bousier simulé dévie un peu au hasard à chaque pas.', 'S\'il voit un repère, il corrige vers sa direction de départ ; sinon, il ne corrige rien.'],
+          nombre: { min: 0, max: 100, pas: 5, depart: 80, unite: '%' }, tolerance: 15,
+          pourquoi: [
+            { v: 'hasard', t: 'Sans repère, les petites déviations s\'ajoutent : il tourne', juste: true },
+            { v: 'compense', t: 'Les déviations à gauche et à droite se compensent', retour: 'Elles ne se compensent pas : sans correction, elles s\'accumulent, et le chemin se tord loin de sa direction de départ.' },
+          ],
+          reponse: () => Math.round(app.experience.nuages * 100),
+          expliquer: () => `Sous les étoiles : ${Math.round(app.experience.etoiles * 100)} %. Sous la Voie lactée seule : ${Math.round(app.experience.voie * 100)} %.`,
+          reveler: () => app.montrerExperience(),
+        });
+      },
       actions: { refaire(app, livre) { experience(app, livre, ['soleil', 'lune', 'voie', 'nuages']); } },
     },
   ],

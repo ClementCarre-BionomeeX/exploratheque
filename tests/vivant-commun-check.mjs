@@ -153,6 +153,33 @@ const arbreLivre = lire('rayons/vivant/livres/arbre-du-vivant.js');
 vrai('arbre : « 4 lettres (A, C, G, T) »', /4 lettres \(A, C, G, T\)/.test(arbreLivre));
 const fiches = lire('rayons/vivant/livres/fiches-especes.js');
 vrai('fiches : pas de nombre écrit en dur', !/\(\d+\)/.test(fiches.replace(/\$\{[^}]*\}/g, '')));
+// ---------- 5. Hypothèse d'abord (19/12) : les réponses écrites attendent le verrou ----------
+vrai('arbre : plus de bouton « Poser la question » (la question est une hypothèse)', !/data-action="question"/.test(arbreLivre));
+for (const id of ['cousin-amanite', 'cousin-baudroie', 'cousin-calmar', 'piege-mer']) {
+  vrai(`arbre : boîte ${id} dans le texte`, arbreLivre.includes(`data-hypothese="${id}"`));
+  vrai(`arbre : réponse de ${id} cachée jusqu'au verrou`, arbreLivre.includes(`data-quand="hypothese-${id}" class="cache"`));
+}
+vrai('arbre : la réponse d\'une page ne dépend plus du signal commun « reponse »', !/data-quand="reponse"/.test(arbreLivre));
+vrai('arbre : l\'atelier se vérifie avec un verrou', /🔒 Je vérifie mon arbre/.test(arbreLivre) && /noterHypothese\(livre, \{ id: 'atelier-arbre'/.test(arbreLivre));
+vrai('zoom : le calcul des spores est caché jusqu\'au verrou', /data-quand="hypothese-spores-en-file" class="cache"><p>On divise/.test(zoom));
+vrai('zoom : l\'armillaire est caché jusqu\'au verrou', /data-quand="hypothese-plus-grand" class="cache"><p>Ce n'est ni une baleine/.test(zoom));
+vrai('zoom : le titre ne donne pas la réponse', !/titre: 'Bonus : le champignon géant'/.test(zoom));
+vrai('fiches : les tris des records attendent les hypothèses', /data-quand="hypothese-record-taille" class="cache"><p><button class="montre" data-action="trier" data-tri="taille"/.test(fiches)
+  && /data-quand="hypothese-record-profondeur" class="cache"><p><button class="montre" data-action="trier" data-tri="profondeur"/.test(fiches));
+{
+  const parTaille = [...ESPECES].filter((e) => e.taille_m).sort((a, b) => b.taille_m - a.taille_m);
+  const parProf = [...ESPECES].filter((e) => e.profondeur_m).sort((a, b) => b.profondeur_m.max - a.profondeur_m.max);
+  egal('fiches : le record de taille est parmi les cartes proposées', ['baleine-bleue', 'calmar-geant', 'sequoia'].includes(parTaille[0].id), true);
+  egal('fiches : le record de profondeur est parmi les cartes proposées', ['cachalot', 'pieuvre-dumbo', 'poisson-limace-des-mariannes'].includes(parProf[0].id), true);
+  for (const id of ['baleine-bleue', 'calmar-geant', 'sequoia', 'cachalot', 'pieuvre-dumbo', 'poisson-limace-des-mariannes']) vrai(`fiches : ${id} existe`, PAR_ID.has(id));
+  vrai('fiches : « près de 11 000 m » pour la fosse des Mariannes', /près de 11 000 m/.test(fiches) && REPERES.find((r) => r.id === 'mariannes').taille_m > 10500 && REPERES.find((r) => r.id === 'mariannes').taille_m < 11000);
+  const arm = PAR_ID.get('armillaria-ostoyae');
+  vrai('zoom : l\'armillaire (côté du carré) dépasse le séquoia', Math.sqrt(arm.surface_km2) * 1000 > PAR_ID.get('sequoia').taille_m && PAR_ID.get('sequoia').taille_m > PAR_ID.get('baleine-bleue').taille_m);
+}
+const espece = lire('rayons/vivant/livres/espece.js');
+vrai('fiche : les repères de taille attendent l\'hypothèse « combien de fois toi »', /data-hypothese="fois-toi"/.test(espece) && /data-quand="hypothese-fois-toi" class="cache">\$\{REPERES_TAILLE\(\)/.test(espece));
+vrai('qui-suis-je : une seule hypothèse par être vivant (composant)', /hypothese\(\{/.test(qui) && !/Relis les indices, ou demande-en un autre/.test(qui));
+
 // le catalogue : plus de « bientot » sur les 5 livres de la planche
 const cat = lire('rayons/vivant/catalogue.js');
 for (const id of ['arbre-du-vivant', 'fiches-especes', 'duel-especes', 'qui-suis-je-vivant', 'zoom-tailles']) {

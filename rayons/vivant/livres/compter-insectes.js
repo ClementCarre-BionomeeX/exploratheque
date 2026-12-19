@@ -2,6 +2,8 @@
 // Livre « Compter ce qu'on ne peut pas compter » : les espèces décrites, puis capture-marquage-recapture (Lincoln-Petersen).
 import { el, nombre, hasardGraine } from '../../../commun/outils.js';
 import { F, v, n, src, photo, vignettes, appliSimple, svg } from '../insectes/insectes.js';
+import { hypothese, placerHypothese } from '../../../commun/hypothese.js';
+import { masquer, masquerContenu } from '../insectes/hypotheses-ins.js';
 
 /** Estimation de Lincoln-Petersen : n marqués, K repris, k repris marqués → N ≈ n × K / k */
 export const petersen = (nM, K, k) => (k > 0 ? (nM * K) / k : Infinity);
@@ -46,8 +48,9 @@ function prairie(app, livre, o = {}) {
   app.vider(); app.titre('La prairie aux scarabées');
   const S = svg('svg', { class: 'graphe-ins', viewBox: '0 0 600 340', style: 'background:#dfeccb' });
   const info = el('div', { class: 'question-ins' });
+  const zoneH = el('div'); // o.hypothese : l'enfant estime lui-même avant de voir le vrai nombre
   const boutons = el('div', { class: 'rangee' });
-  app.corps.append(S, info, boutons);
+  app.corps.append(S, info, zoneH, boutons);
   const dessiner = (montrerTout, surligne = new Set()) => {
     S.replaceChildren();
     for (let i = 0; i < 160; i++) { const gx = (i * 37) % 600, gy = 30 + ((i * 53) % 310); S.append(svg('path', { d: `M${gx},${gy} q3,-10 ${(i % 3) * 3 - 3},-18 M${gx + 4},${gy} q-2,-8 2,-14`, stroke: '#9cbf7a', 'stroke-width': 1.6, fill: 'none' })); }
@@ -80,6 +83,23 @@ function prairie(app, livre, o = {}) {
         etat.k = [...etat.reprises].filter((b) => etat.marques.has(b)).length;
         etat.phase = 3; dessiner(false, etat.reprises); etape();
       } }, `🫙 Attraper ${etat.K} scarabées`));
+    } else if (etat.phase === 3 && o.hypothese) {
+      const k = etat.k, est = petersen(etat.nM, etat.K, k);
+      info.innerHTML = `<div class="q">Sur les ${etat.K} attrapés, <b>${k}</b> ont une tache jaune.</div><div>Et on sait qu'il y en a ${etat.nM} marqués en tout. À toi d'estimer : combien de scarabées dans toute la prairie ?</div>`;
+      const h = hypothese({
+        livre, id: 'prairie', compact: true, memoire: false,
+        question: 'Mon estimation du nombre de scarabées :',
+        nombre: { min: 1, max: 2500, pas: 1, depart: etat.nM + etat.K, unite: 'scarabées' }, tolerance: Math.max(5, Math.round(0.2 * N)),
+        pourquoi: [
+          { v: 'regle', t: 'La règle de trois : marqués × repris ÷ repris marqués', juste: true },
+          { v: 'somme', t: 'Les marqués plus les repris', retour: 'Les marqués et les repris sont souvent les mêmes bêtes, et beaucoup d\'autres n\'ont jamais été attrapées : il faut la règle de trois.' },
+        ],
+        reponse: N, motResultat: 'Le vrai nombre',
+        reveler: () => { etat.phase = 4; dessiner(true); etape(); },
+        comparer: (pari, vrai, { defaut }) => `${defaut} ${k ? `La règle (${etat.nM} × ${etat.K} ÷ ${k}) donnait ≈ ${nombre(est, 0)}.${Math.abs(pari - est) <= 0.1 * est ? ' Ton calcul suivait bien la règle : l\'écart avec le vrai nombre vient du hasard du filet.' : ''}` : 'Aucun marqué repris : la règle ne pouvait rien calculer (on ne divise pas par 0).'}`,
+      });
+      zoneH.replaceChildren(h.el);
+      livre.signaler('estime', { k, est, N });
     } else if (etat.phase === 3) {
       const k = etat.k;
       info.innerHTML = `<div class="q">Sur les ${etat.K} attrapés, <b>${k}</b> ont une tache jaune.</div>
@@ -89,15 +109,15 @@ function prairie(app, livre, o = {}) {
     } else {
       const est = petersen(etat.nM, etat.K, etat.k);
       const ecart = Math.abs(est - N) / N;
-      info.innerHTML = `<div class="q">En vrai, il y en avait <b>${N}</b>. Ton estimation : <b>${Number.isFinite(est) ? nombre(est, 0) : '—'}</b>.</div><div>${Number.isFinite(est) ? `Écart : ${nombre(ecart * 100, 0)} %. ${ecart < 0.2 ? 'Pas mal du tout, sans avoir compté !' : 'Le hasard nous a un peu trompés : recommence pour voir.'}` : ''}</div>`;
-      boutons.append(el('button', { onclick: () => prairie(app, livre, { nM: etat.nM, K: etat.K }) }, '🔄 Une autre prairie'));
+      info.innerHTML = `<div class="q">En vrai, il y en avait <b>${N}</b>. L'estimation de la règle : <b>${Number.isFinite(est) ? nombre(est, 0) : '—'}</b>.</div><div>${Number.isFinite(est) ? `Écart : ${nombre(ecart * 100, 0)} %. ${ecart < 0.2 ? 'Pas mal du tout, sans avoir compté !' : 'Le hasard nous a un peu trompés : recommence pour voir.'}` : ''}</div>`;
+      boutons.append(el('button', { onclick: () => prairie(app, livre, { nM: etat.nM, K: etat.K, hypothese: o.hypothese }) }, '🔄 Une autre prairie'));
       if (ecart < 0.2) livre.reussir('estimation');
       livre.signaler('revele', { N, est });
     }
   };
   app.corps.prepend(el('div', { class: 'reglage-ins' },
-    el('label', {}, 'On marque :'), selecteur([10, 20, 30, 50], etat.nM, (x) => prairie(app, livre, { nM: x, K: etat.K })),
-    el('label', {}, 'On reprend :'), selecteur([10, 20, 30, 50], etat.K, (x) => prairie(app, livre, { nM: etat.nM, K: x }))));
+    el('label', {}, 'On marque :'), selecteur([10, 20, 30, 50], etat.nM, (x) => prairie(app, livre, { nM: x, K: etat.K, hypothese: o.hypothese })),
+    el('label', {}, 'On reprend :'), selecteur([10, 20, 30, 50], etat.K, (x) => prairie(app, livre, { nM: etat.nM, K: x, hypothese: o.hypothese }))));
   etape();
   app.prairie = etat;
   return etat;
@@ -133,7 +153,7 @@ export function reponsesPossibles(nM, K, combien = 5) {
 const PRAIRIE_N = 200, FOIS = 500, XMAX = 450; // l'axe des estimations va de 0 à 450 scarabées
 
 /** Le graphique « 500 prairies » : chaque prairie fait tomber un petit carré dans la colonne de sa réponse */
-function histogramme(app, livre, nM, K, { auto = true } = {}) {
+function histogramme(app, livre, nM, K, { auto = true, masque = false } = {}) {
   clearInterval(app.minuteur); clearTimeout(app.attente);
   app.vider(); app.titre(`Des prairies de ${PRAIRIE_N} scarabées`);
   const r = serie(PRAIRIE_N, nM, K, FOIS, nM * 1000 + K); // les 500 expériences, tirées d'avance (toujours les mêmes)
@@ -235,8 +255,11 @@ function histogramme(app, livre, nM, K, { auto = true } = {}) {
   };
   const tout = () => plusieurs(FOIS - etat.fait, 30);
 
-  app.corps.append(el('div', { class: 'reglage-ins' }, el('label', {}, 'On marque et on reprend :'),
-    selecteur([10, 20, 40, 80], nM, (x) => { histogramme(app, livre, x, x); livre.signaler('serie', { nM: x }); })), S, info,
+  const choixFilets = el('div', { class: 'reglage-ins' }, el('label', {}, 'On marque et on reprend :'),
+    selecteur([10, 20, 40, 80], nM, (x) => { histogramme(app, livre, x, x); livre.signaler('serie', { nM: x }); }));
+  masquer(choixFilets, masque); // hypothèse d'abord : les autres filets attendent le verrou
+  app.libererFilets = () => masquer(choixFilets, false);
+  app.corps.append(choixFilets, S, info,
   el('div', { class: 'rangee' },
     el('button', { onclick: une }, '➕ 1 prairie'), el('button', { onclick: () => plusieurs(10, 220) }, '➕ 10 prairies'),
     el('button', { class: 'principal', onclick: tout }, `⏩ Jusqu'à ${FOIS}`), el('button', { onclick: () => histogramme(app, livre, nM, K, { auto: false }) }, '🔄 Recommencer')),
@@ -286,10 +309,10 @@ export default {
         <li>Donc dans le lac, les ${a} marquées sont aussi environ 1 tortue sur ${b / c}.</li>
         <li>Il y a donc environ ${a} × ${b / c} = <b>${petersen(a, b, c)} tortues</b>.</li></ul>
         <div class="encadre retiens">Nombre estimé = marqués × repris ÷ repris marqués. C'est l'estimateur de Lincoln-Petersen.</div>
-        <p>À toi : fais l'expérience dans la prairie, jusqu'au bout.</p>
+        <p>À toi : fais l'expérience dans la prairie. Quand tu sais combien de marqués tu as repris, fais ton estimation avant de voir le vrai nombre.</p>
         <div data-quand="revele" class="cache"><p>Alors, ton estimation était-elle proche ? Recommence avec une autre prairie : parfois on tombe juste, parfois on se trompe pas mal… à cause du hasard.</p></div>`;
       },
-      entree(app, livre) { prairie(app, livre); },
+      entree(app, livre) { prairie(app, livre, { hypothese: true }); },
     },
     {
       chapitre: 'Essayer', titre: 'Recommencer 500 fois',
@@ -301,11 +324,25 @@ export default {
         <li>La <b>ligne rouge</b>, c'est le vrai nombre : 200. Une bonne méthode met beaucoup de carrés près de la ligne rouge.</li>
         <li>La <b>colonne grise</b>, tout à droite : les prairies où on n'a repris <b>aucun</b> scarabée marqué. Il faudrait diviser par 0 : c'est impossible, il n'y a <b>pas de réponse</b>.</li></ol>
         <p>Quand il y a beaucoup de carrés, ils deviennent si petits qu'ils se collent en une barre. <b>Touche une colonne</b> pour lire son nombre exact.</p>
+        <div data-hypothese="filets"></div>
+        <div data-quand="hypothese-filets" class="cache"><p>Avec de petits filets, les réponses sont très <b>étalées</b>, et souvent on ne reprend aucun marqué. Avec de gros filets, elles se <b>resserrent</b> autour du vrai nombre.</p>
         <button class="montre" data-action="petit">Montre-moi avec 10 marqués et 10 repris</button>
         <button class="montre" data-action="grand">Montre-moi avec 80 marqués et 80 repris</button>
-        <div data-quand="serie" class="cache"><p>Avec de petits filets, les réponses sont très <b>étalées</b>, et souvent on ne reprend aucun marqué. Avec de gros filets, elles se <b>resserrent</b> autour du vrai nombre.</p>
         <p>C'est la même idée que dans le rayon des dés : un lancer est imprévisible, mais beaucoup de lancers donnent une moyenne fiable (voir <a href="livre.html?l=probabilites/attendre-le-6">Combien de lancers pour un 6 ?</a>).</p></div>`,
-      entree(app, livre) { histogramme(app, livre, 20, 20); },
+      entree(app, livre) {
+        histogramme(app, livre, 20, 20, { masque: true });
+        placerHypothese(livre, {
+          id: 'filets', question: 'On refait les 500 prairies avec de plus gros filets : 80 marqués et 80 repris. Les réponses seront…',
+          rappel: ['Avec 20 marqués et 20 repris (le graphique), les réponses s\'étalent loin de la ligne rouge.', 'Un seul lancer de dé est imprévisible ; la moyenne de beaucoup de lancers est fiable.'],
+          choix: [{ v: 'serrees', t: 'plus serrées autour de 200', icone: '🎯' }, { v: 'pareil', t: 'aussi étalées', icone: '↔️' }, { v: 'etalees', t: 'encore plus étalées', icone: '💥' }],
+          pourquoi: [
+            { v: 'beaucoup', t: 'Plus on attrape de bêtes, moins le hasard compte', juste: true },
+            { v: 'hasard', t: 'C\'est le hasard : ça ne dépend pas des filets', retour: 'Le hasard est toujours là, mais avec 80 bêtes par filet, ses écarts se compensent beaucoup plus.' },
+          ],
+          reponse: 'serrees', motResultat: 'Les 500 prairies montrent',
+          reveler: (pari, { restaure }) => { app.libererFilets(); if (!restaure) histogramme(app, livre, 80, 80, { auto: false }).tout(); },
+        });
+      },
       sortie(app) { clearInterval(app.minuteur); clearTimeout(app.attente); },
       actions: {
         petit(app, livre) { histogramme(app, livre, 10, 10); livre.signaler('serie', { nM: 10 }); },
@@ -318,9 +355,11 @@ export default {
         const lignes = reponsesPossibles(10, 10).map((x) => `<tr><td>on en reprend ${x.k}</td><td>réponse : 10 × 10 ÷ ${x.k} = <b>${nombre(x.estimation, 0)}</b></td></tr>`).join('');
         const t = F.tortues.v;
         return `<p>Avec 10 marqués et 10 repris, le graphique n'a que 3 ou 4 colonnes. Pourquoi ?</p>
-        <p>Parce que le nombre de marqués repris est toujours un nombre <b>entier</b> : 0, 1, 2, 3… La formule ne peut donc donner que quelques réponses :</p>
+        <p>Parce que le nombre de marqués repris est toujours un nombre <b>entier</b> : 0, 1, 2, 3… La formule ne peut donc donner que quelques réponses.</p>
+        <div data-hypothese="deux-cents"></div>
+        <div data-quand="hypothese-deux-cents" class="cache"><p>Les réponses possibles :</p>
         <table class="tableau-ins"><tr><th>marqués repris</th><th>la formule donne</th></tr>${lignes}<tr><td>on n'en reprend aucun</td><td>réponse : 10 × 10 ÷ 0 = <b>impossible</b> (colonne grise)</td></tr></table>
-        <p>Regarde : <b>aucune</b> de ces réponses n'arrive à 200 ! Avec des filets aussi petits, la formule se trompe toujours, et le plus souvent on ne reprend même aucun marqué.</p>
+        <p>Regarde : <b>aucune</b> de ces réponses n'arrive à 200 ! Avec des filets aussi petits, la formule se trompe toujours, et le plus souvent on ne reprend même aucun marqué.</p></div>
         <p>Avec 80 marqués et 80 repris, il y a beaucoup plus de réponses possibles : 80 × 80 ÷ 32 = <b>${nombre(petersen(80, 80, 32), 0)}</b>, 80 × 80 ÷ 33 ≈ <b>${nombre(petersen(80, 80, 33), 0)}</b>… Les colonnes sont serrées et se regroupent autour de 200.</p>
         <p>Les savants le savent : avec de petits échantillons, la formule simple se trompe d'un côté plus souvent que de l'autre ; on dit qu'elle est <span class="mot" data-def="Une méthode biaisée se trompe plutôt d'un côté (trop petit, ou trop grand), pas au hasard des deux côtés.">biaisée</span> ${src('petersenBiais')}.</p>
         <div class="encadre"><b>Bonus : une formule un peu plus maligne</b>, celle de Chapman ${src('chapman')} :<br>(marqués + 1) × (repris + 1) ÷ (marqués repris + 1) − 1.<br>
@@ -330,7 +369,21 @@ export default {
         <button class="montre" data-action="petit">Montre-moi avec 10 et 10</button>
         <button class="montre" data-action="grand">Montre-moi avec 80 et 80</button>`;
       },
-      entree(app, livre) { histogramme(app, livre, 10, 10); },
+      entree(app, livre) {
+        histogramme(app, livre, 10, 10);
+        masquerContenu(app.corps, true); // le graphique montrerait la réponse : flou jusqu'au verrou
+        placerHypothese(livre, {
+          id: 'deux-cents', question: 'Avec 10 marqués et 10 repris, dans une prairie de 200 scarabées, la formule peut-elle donner 200 ?',
+          rappel: ['Réponse de la formule = 10 × 10 ÷ (marqués repris).', 'Les marqués repris : 0, 1, 2, 3… jamais entre deux.'],
+          choix: [{ v: 'oui', t: 'Oui, parfois', icone: '✔️' }, { v: 'non', t: 'Non, jamais', icone: '✖️' }],
+          pourquoi: [
+            { v: 'cent', t: '10 × 10 = 100, et on divise au moins par 1', juste: true },
+            { v: 'hasard', t: 'Avec de la chance, on tombe sur la bonne réponse', retour: 'La chance choisit combien de marqués on reprend, mais la formule ne peut donner que 100, 50, 33… : 200 n\'en fait pas partie.' },
+          ],
+          reponse: 'non', motResultat: 'Le calcul montre',
+          reveler: () => masquerContenu(app.corps, false),
+        });
+      },
       sortie(app) { clearInterval(app.minuteur); clearTimeout(app.attente); },
       actions: {
         petit(app, livre) { histogramme(app, livre, 10, 10); },
@@ -343,11 +396,24 @@ export default {
         <ul><li>pendant l'expérience, aucune bête ne meurt, ne naît, n'arrive ou ne part ${src('populationFermee')} : la population est « fermée » ;</li>
         <li>une bête marquée a <b>autant de chances</b> d'être reprise qu'une autre ${src('memeChance')} ;</li>
         <li>la marque ne doit pas lui faire de mal, sinon elle se comporte autrement ${src('marquageSansMal')}.</li></ul>
-        <div class="encadre defi">Imagine que la peinture jaune rende les scarabées visibles pour les oiseaux, qui en mangent beaucoup. On reprendra moins de marqués que prévu. L'estimation sera-t-elle trop grande ou trop petite ?</div>
-        <div data-quand="revele" class="cache"><p>Réponse : trop grande ! Moins de marqués repris = on divise par un plus petit nombre.</p></div>
+        <div class="encadre defi">Imagine que la peinture jaune gêne les scarabées marqués : ils restent cachés plus profond dans l'herbe, et on en reprend moins que prévu.</div>
+        <div data-hypothese="oiseaux"></div>
+        <div data-quand="hypothese-oiseaux" class="cache"><p>Trop grande ! Moins de marqués repris = on divise par un plus petit nombre.</p></div>
         <button class="montre" data-action="prairie">Montre-moi une prairie</button>`,
-      entree(app, livre) { prairie(app, livre); },
-      actions: { prairie(app, livre) { prairie(app, livre); } },
+      entree(app, livre) {
+        prairie(app, livre, { hypothese: true });
+        placerHypothese(livre, {
+          id: 'oiseaux', compact: true, question: 'On reprend moins de marqués que prévu. L\'estimation sera…',
+          rappel: 'Estimation = marqués × repris ÷ repris marqués.',
+          choix: [{ v: 'grande', t: 'trop grande', icone: '⬆️' }, { v: 'petite', t: 'trop petite', icone: '⬇️' }, { v: 'juste', t: 'toujours juste', icone: '🎯' }],
+          pourquoi: [
+            { v: 'diviser', t: 'On divise par un plus petit nombre', juste: true },
+            { v: 'moins', t: 'Moins de marqués, donc moins de scarabées', retour: 'C\'est le piège : les « repris marqués » sont en bas de la division. Diviser par moins donne plus.' },
+          ],
+          reponse: 'grande', motResultat: 'Le calcul montre',
+        });
+      },
+      actions: { prairie(app, livre) { prairie(app, livre, { hypothese: true }); } },
     },
   ],
 };

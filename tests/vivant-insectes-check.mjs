@@ -183,6 +183,33 @@ for (const id of Object.keys(EXPLIQUES)) {
   }
 }
 
+// ---------- 4 bis. Hypothèse d'abord (règle du 19/12) ----------
+// Chaque page convertie place sa boîte « Mon hypothèse » dans le texte, et la réponse écrite n'apparaît qu'après
+// (data-quand="hypothese-<id>") : la phrase témoin ne doit pas se trouver avant ce bloc.
+const HYPOTHESES = {
+  'records-insectes': [[1, 'voitures', 'soit environ'], [2, 'piege', 'ne pourrait pas'], [5, 'saut', 'Montre-moi pour un adulte'], [6, 'course', null]],
+  'pas-de-geant': [[1, 'cube3', 'le volume × 27'], [2, 'charge', 'doit porter <b>10 fois plus'], [4, 'etouffe', '<b>400 fois</b>']],
+  'couleurs-insectes': [[3, 'biais', 'se décale vers le <b>bleu'], [4, 'empile', 'devient <b>étroite'], [6, 'lunettes', 'paraît <b>sans couleur']],
+  metamorphose: [[4, 'larve', '<b>30 jours</b>'], [5, 'part', ' %</b> et']],
+  'scarabee-loupe': [[1, 'pronotum', 'Montre-moi le piège'], [4, 'ailes', 'Un scarabée a <b>quatre ailes'], [5, 'origami', 'scarabée les <b>plie']],
+  'bousier-etoiles': [[4, 'nuages', 'ils n\'y arrivaient plus'], [5, 'voie', 'roulaient <b>aussi bien'], [6, 'douze', 'ce sont des gribouillis']],
+  bombardier: [[3, 'catalase', '4 hydrogènes et 4 oxygènes'], [4, 'eau', 'Il faut <b>2</b>'], [6, 'duree', 'Plus court qu\'un clin']],
+  'compter-insectes': [[4, 'filets', 'se <b>resserrent'], [5, 'deux-cents', '<b>aucune</b> de ces réponses'], [6, 'oiseaux', 'Trop grande']],
+  'cle-determination': [[5, 'defi1', null], [6, 'defi2', null], [7, 'defi3', null]],
+};
+for (const [id, liste] of Object.entries(HYPOTHESES)) {
+  const def = (await L(id)).default;
+  for (const [page, h, temoin] of liste) {
+    const p = def.pages[page - 1];
+    const t = typeof p.texte === 'function' ? p.texte(livreFaux, appFausse) : p.texte;
+    vrai(`${id} p${page} : boîte « Mon hypothèse » ${h} dans le texte`, t.includes(`data-hypothese="${h}"`));
+    vrai(`${id} p${page} : hypothèse ${h} placée par l'entrée de la page`, /placerHypothese|pageDefi/.test(String(p.entree)));
+    if (!temoin) continue;
+    const bloc = t.indexOf(`data-quand="hypothese-${h}"`);
+    vrai(`${id} p${page} : réponse écrite cachée jusqu'à l'hypothèse ${h}`, bloc >= 0 && t.indexOf(temoin) > bloc);
+  }
+}
+
 // ---------- 5. Les espèces déclarées pour les fiches ----------
 const E = JSON.parse(readFileSync(path.join(INS, 'donnees/especes-insectes.json'), 'utf8'));
 for (const e of E) {

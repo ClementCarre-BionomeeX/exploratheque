@@ -5,6 +5,7 @@ import { el } from '../../../commun/outils.js';
 import { F, nb } from '../abysses/abysses-calculs.js';
 import { carteEspece, photoLivre, photoEspece, sources, vig, vigRangee } from '../abysses/abysses-ui.js';
 import { commentLire, zoneLecture, lisible } from '../../../commun/lire-graphique.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 
 const AN = 365.25;
 /** Les étapes, mises bout à bout avec leurs durées maximales (en jours) */
@@ -115,10 +116,24 @@ const livreBaleine = {
       chapitre: 'Les étapes', titre: 'Étape 1 : les charognards',
       texte: () => `<p>D'abord arrivent les <b>charognards mobiles</b> : des myxines (des poissons sans mâchoire qui ressemblent à des anguilles), des requins dormeurs, et des nuées de petits crustacés. Ils mangent la chair : <b>${F('baleine_mange_min')} à ${F('baleine_mange_max')} kg par jour</b> !</p>
         <p>Cette étape dure de quelques mois jusqu'à <b>${String(F('baleine_etape1_max')).replace('.', ',')} an</b>.</p>
-        <div class="encadre defi">Une femelle cachalot pèse environ ${F('cachalot_femelle')} tonnes. À ${F('baleine_mange_min')} kg par jour, combien de jours pour tout manger ? Et à ${F('baleine_mange_max')} kg par jour ?</div>
-        <div data-quand="etape2" class="cache"><p>Réponse : ${nb(F('cachalot_femelle') * 1000)} ÷ ${F('baleine_mange_min')} = ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_min')))} jours, et ${nb(F('cachalot_femelle') * 1000)} ÷ ${F('baleine_mange_max')} = ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_max')))} jours : entre ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_max')) / 30.44)} et ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_min')) / 30.44)} mois environ (un peu moins, car les os ne sont pas mangés par eux). Ça colle avec la durée de l'étape 1 !</p></div>
+        <div data-hypothese="festin"></div>
+        <div data-quand="hypothese-festin" class="cache"><p>Le calcul : ${nb(F('cachalot_femelle') * 1000)} ÷ ${F('baleine_mange_min')} = ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_min')))} jours, et ${nb(F('cachalot_femelle') * 1000)} ÷ ${F('baleine_mange_max')} = ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_max')))} jours : entre ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_max')) / 30.44)} et ${nb(joursPourManger(F('cachalot_femelle') * 1000, F('baleine_mange_min')) / 30.44)} mois environ (un peu moins, car les os ne sont pas mangés par eux). Ça colle avec la durée de l'étape 1 !</p></div>
         <button class="montre" data-action="aller" data-ans="0.3">Montre-moi après 4 mois</button>${vig('myxine', 'requin-dormeur', { id: 'hirondellea', nom: 'Un amphipode', note: "ici un amphipode des grandes fosses (Hirondellea gigas) : il en existe beaucoup d'espèces" })}`,
-      quand: { temps(d, livre) { if (d.etape >= 2) livre.signaler('etape2'); } },
+      entree(app, livre) {
+        const kg = F('cachalot_femelle') * 1000;
+        placerHypothese(livre, {
+          id: 'festin', question: `Une femelle cachalot pèse environ ${F('cachalot_femelle')} tonnes. À ${F('baleine_mange_min')} kg par jour, combien de jours faut-il aux charognards pour tout manger ?`,
+          rappel: [`${F('cachalot_femelle')} tonnes, c'est ${nb(kg)} kg (une tonne = ${nb(1000)} kg).`, `Les charognards mangent ${F('baleine_mange_min')} à ${F('baleine_mange_max')} kg par jour.`],
+          nombre: { min: 10, max: 100000, echelle: 'log', depart: 1000, unite: 'jours', format: (v) => nb(Math.round(v)), reperes: [{ v: 30, t: 'un mois' }, { v: 365, t: 'un an' }, { v: 3650, t: '10 ans' }] },
+          tolerance: 1.5,
+          pourquoi: [
+            { v: 'division', t: `${nb(kg)} kg partagés en parts de ${F('baleine_mange_min')} kg : une division`, juste: true },
+            { v: 'vite', t: 'Il y a beaucoup de charognards : quelques jours suffisent', retour: `Ils sont nombreux, mais tous ensemble ils ne mangent que ${F('baleine_mange_min')} à ${F('baleine_mange_max')} kg par jour : il leur faut des mois.` },
+          ],
+          reponse: joursPourManger(kg, F('baleine_mange_min')),
+          expliquer: () => `${nb(kg)} ÷ ${F('baleine_mange_min')} = <b>${nb(joursPourManger(kg, F('baleine_mange_min')))} jours</b>, à peu près un an.`,
+        });
+      },
     },
     {
       chapitre: 'Les étapes', titre: 'Étape 2 : les opportunistes',
@@ -143,10 +158,25 @@ const livreBaleine = {
     },
     {
       chapitre: 'Bilan', titre: 'Défi : à toi de placer le temps',
-      texte: () => `<div class="encadre defi">Une baleine est tombée il y a <b>10 ans</b>. À quelle étape en est-elle ? Place le curseur pour vérifier.</div>
-        <div data-quand="dix" class="cache"><p>✔ Après 10 ans, on est dans l'<b>étape 3</b> : les bactéries du soufre et leurs brouteurs. Elle peut encore durer des dizaines d'années.</p></div>
+      texte: () => `<div class="encadre defi">Une baleine est tombée il y a <b>10 ans</b>. À quelle étape en est-elle ?</div>
+        <div data-hypothese="dix"></div>
+        <div data-quand="hypothese-dix" class="cache"><p>Après 10 ans, on est dans l'<b>étape 3</b> : les bactéries du soufre et leurs brouteurs. Elle peut encore durer des dizaines d'années. Promène le curseur pour voir les autres moments.</p></div>
         <p>Une carcasse peut abriter jusqu'à <b>cinq niveaux</b> dans sa chaîne alimentaire (des bactéries jusqu'aux chasseurs). Un seul repas tombé du ciel fait vivre une petite ville pendant un siècle.</p>`,
-      quand: { temps(d, livre) { if (d.t > 9 * AN && d.t < 11 * AN) livre.signaler('dix'); } },
+      entree(app, livre) {
+        const E = etapes();
+        const ans = (j) => String(Math.round(j / AN * 10) / 10).replace('.', ',');
+        placerHypothese(livre, {
+          id: 'dix', question: 'Une baleine tombée il y a 10 ans : à quelle étape en est-elle ?',
+          rappel: [`Étape 1 : jusqu'à ${ans(E[0].fin)} an. Étape 2 : jusqu'à ${ans(E[1].fin - E[1].debut)} ans de plus.`, `Étape 3 : elle dure de ${F('baleine_etape3_min')} à ${F('baleine_etape3_max')} ans. Étape 4 : à la toute fin.`],
+          choix: E.map((e) => ({ v: e.n, t: `Étape ${e.n} : ${e.nom.charAt(0).toLowerCase()}${e.nom.slice(1)}` })),
+          pourquoi: [
+            { v: 'addition', t: `Les étapes 1 et 2 réunies durent au plus ${ans(E[1].fin)} ans : à 10 ans, elles sont finies`, juste: true },
+            { v: 'chair', t: 'Il reste sûrement de la chair à manger', retour: `La chair est mangée en un an environ (page des charognards) : après 10 ans, il ne reste que les os.` },
+          ],
+          reponse: etapeA(10 * AN).n, motResultat: 'Ce que montre la frise',
+          reveler: () => app.annees(10),
+        });
+      },
     },
     {
       chapitre: 'Bilan', titre: 'Ce qu\'il faut retenir',

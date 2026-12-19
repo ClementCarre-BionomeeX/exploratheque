@@ -115,3 +115,11 @@
 .aby-verdict.mort { border-color: var(--erreur); background: var(--erreur-doux); }
 .aby-verdict ul { margin: .2em 0 0; padding-left: 1.1em; font-size: .86em; }
 .aby-niveau.aby-entete { font-size: .75em; color: var(--encre-douce); font-weight: 700; }
+
+/* ---------- Hypothèse d'abord : partie de l'appli voilée jusqu'au verrou (commun/hypothese.js) ---------- */
+.aby-voile { position: relative; }
+.aby-voile > * { filter: blur(9px); pointer-events: none; user-select: none; }
+.aby-voile::after {
+  content: "🔬 Fais d'abord ton hypothèse (à gauche)"; position: absolute; inset: 2em 1em auto; text-align: center; z-index: 2;
+  font-weight: 800; color: var(--encre); background: #f7f1fd; border: 2px solid var(--violet); border-radius: 10px; padding: .4em;
+}

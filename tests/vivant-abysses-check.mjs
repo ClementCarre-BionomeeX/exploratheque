@@ -107,6 +107,19 @@ for (const z of BI.PROFS_OMBRE) {
   vrai(`ombre ${z} m : réglable au curseur (0-100 %)`, BI.lumiereDessus(z) <= 1);
 }
 
+// hypothèse d'abord (19/12) : les réponses calculées des hypothèses
+const DE = await import('../rayons/vivant/livres/descente.js');
+proche('descente : 100 kg sur l\'ongle vers 960 m', DE.PROF_CENT, 958, 5);
+proche('descente : à PROF_CENT, 100 kg', C.kgParCm2(DE.PROF_CENT), 100, 1e-6);
+vrai('couleurs : la lampe rouge du poisson-dragon porte quelques mètres', CO.porteeLampeRouge() > 1 && CO.porteeLampeRouge() < C.profondeurOuReste('rouge', 0.01));
+vrai('couleurs : cachette à 50 m — rouge et noir cachent, bleu et blanc non', CO.cacheA('rouge') && CO.cacheA('noir') && !CO.cacheA('bleu') && !CO.cacheA('blanc'));
+vrai('bioluminescence : leurre allumé ≥ 5 fois plus de proies qu\'éteint', BI.moyenneLeurre(true) >= 5 * Math.max(0.1, BI.moyenneLeurre(false)));
+vrai('bioluminescence : plus profond, ventre moins lumineux', BI.PROFS_OMBRE.slice().sort((a, b) => a - b).every((z, i, t) => i === 0 || BI.lumiereDessus(z) < BI.lumiereDessus(t[i - 1])));
+{ const t = S.temperatureSchema(S.distancePour(36)); vrai('sources : le thermomètre de la réponse « Pompéi » tombe entre 30 et 42 °C', S.vitIci(S.HABITANTS[0], t) && !S.vitIci(S.HABITANTS[1], t)); }
+vrai('sources : à 1 000 m, l\'eau bout entre 250 et 400 °C', C.ebullition(C.pressionBar(1000)) > 250 && C.ebullition(C.pressionBar(1000)) < 400);
+vrai('fabrique : 720 animaux possibles', J.tousLesAnimaux().length === 720);
+vrai('fabrique : des animaux parfaits aux deux étages', J.nbParfaits('meso', 'bathy') > 0);
+
 // ---------- 3. Le juge de la fabrique ----------
 const R = D.REGLES;
 const zonesIds = C.ZONES.map((z) => z.id);
