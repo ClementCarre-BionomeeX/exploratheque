@@ -48,6 +48,27 @@ async function gestes(p) {
   for (let k = 0; k < 6; k++) await clic('.appli .rangee button >> text="+ 1"');
   if (!(await reussi('balance'))) e.push(`balance : pas droite (${await p.textContent('.atm-compte')})`);
 
+  // la frise : chaque carte a son texte (comment / ce que ça change), la photo du savant (créditée, agrandissable) et le dessin du modèle
+  await aller(await p.evaluate(() => window.livre.pages.findIndex((x) => x.titre === 'Qui a trouvé quoi ?')));
+  const ans = ['1897', '1911', '1920', '1932'];
+  for (let i = 0; i < ans.length; i++) {
+    await p.locator(`.atm-frise-pt[data-i="${i}"]`).click({ force: true });
+    await p.waitForTimeout(120);
+    const c = await p.evaluate(() => { const x = document.querySelector('.atm-carte-frise'); const img = x.querySelector('.atm-frise-tete img'); return {
+      t: x.textContent, img: !!img && img.complete && img.naturalWidth > 0, credit: !!x.querySelector('figcaption .credit a[href*="commons.wikimedia.org"]'),
+      dessin: !!x.querySelector('.atm-frise-dessin svg circle'), lien: !!x.querySelector('a[href^="livre.html?l=science/modeles#p"]'), sources: x.querySelectorAll('a.source-sci').length,
+      deborde: x.scrollWidth > x.clientWidth + 1 }; });
+    if (!c.t.includes(ans[i]) || !/Comment il l'a trouvé/.test(c.t) || !/Ce que ça change/.test(c.t)) e.push(`frise ${ans[i]} : texte incomplet`);
+    if (!c.img || !c.credit) e.push(`frise ${ans[i]} : photo ou crédit absent`);
+    if (!c.dessin) e.push(`frise ${ans[i]} : pas de dessin du modèle`);
+    if (!c.lien) e.push(`frise ${ans[i]} : pas de lien vers « Tous les modèles sont faux… »`);
+    if (c.sources < 3) e.push(`frise ${ans[i]} : ${c.sources} sources seulement`);
+    if (c.deborde) e.push(`frise ${ans[i]} : la carte déborde`);
+  }
+  await p.locator('.atm-frise-tete img').click();
+  if (!(await p.isVisible('.zoom-image .zoom-image-credit'))) e.push('frise : la photo ne s\'ouvre pas en grand avec son crédit');
+  await p.keyboard.press('Escape');
+
   // le constructeur : régler par les boutons + et −
   const regler = async (cible) => {
     for (const [k, nom] of [['p', 'proton'], ['n', 'neutron'], ['e', 'électron']]) {

@@ -301,6 +301,17 @@
 .atm-frise-pt { cursor: pointer; }
 .atm-frise-pt circle { fill: var(--accent); stroke: #1d4c85; stroke-width: 2; }
 .atm-frise-pt text { font-size: 12px; font-weight: 800; fill: var(--encre); }
+.atm-frise-pt.choisi circle { fill: var(--bois-fonce, #8a5a2b); stroke-width: 3; }
+.atm-carte-frise h4 { margin: 0 0 .2em; font-size: 1.15rem; color: var(--bois-fonce); }
+.atm-carte-frise h5 { margin: .6em 0 .15em; font-size: 1rem; }
+.atm-carte-frise p { margin: .2em 0; }
+.atm-frise-tete { display: flex; gap: .7em; align-items: flex-start; }
+.atm-frise-tete .atm-figure { flex: 0 0 128px; margin: 0; padding: .25em; }
+.atm-frise-tete .atm-figure img { max-height: 150px; }
+.atm-frise-tete .atm-figure figcaption { font-size: .75em; }
+.atm-frise-modele { display: flex; gap: .7em; align-items: center; }
+.atm-frise-dessin { flex: 0 0 110px; }
+.atm-frise-dessin svg { display: block; width: 110px; height: 110px; }
 .atm-constructeur { display: flex; flex-wrap: wrap; gap: .6em; align-items: center; justify-content: center; }
 .atm-commandes { display: flex; flex-direction: column; gap: .4em; }
 .atm-ligne { display: grid; grid-template-columns: 7.5em 44px 2.4em 44px; align-items: center; gap: .3em; }

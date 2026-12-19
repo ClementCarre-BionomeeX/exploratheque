@@ -11,7 +11,8 @@
 import { el, nombre } from '../../../commun/outils.js';
 import { chargerElements, adresseFiche } from '../atomes.js';
 import * as C from './calculs.js';
-import { F, V } from './faits.js';
+import { F, V, src } from './faits.js';
+import { dessinAtome as dessinModeleScience } from '../../science/modeles/dessins.js';
 import CREDITS from './images/credits.js';
 
 const ELEMENTS = await chargerElements();
@@ -347,30 +348,57 @@ export function balance(app, livre) {
 // ====================================================================
 //  La frise : qui a trouvé quoi
 // ====================================================================
+const MODELES = 'livre.html?l=science/modeles';
+// comment : comment ça a été trouvé ; change : ce que ça change dans l'image de l'atome ; modele : le petit dessin de l'époque
 export const FRISE = [
-  { an: F.thomson1897.v, qui: 'J. J. Thomson', quoi: 'L\'<b>électron</b> : des grains de charge − qui sortent des atomes.', fait: 'thomson1897' },
-  { an: F.rutherford1911.v[0], qui: 'Ernest Rutherford', quoi: 'Le <b>noyau</b> : toute la charge + est dans un tout petit cœur. (L\'expérience sur une feuille d\'or date de ' + F.rutherford1911.v[1] + '.)', fait: 'rutherford1911' },
-  { an: F.proton1920.v, qui: 'Ernest Rutherford', quoi: 'Le nom <b>proton</b> (« premier » en grec) pour les billes + du noyau.', fait: 'proton1920' },
-  { an: F.chadwick1932.v, qui: 'James Chadwick', quoi: 'Le <b>neutron</b> : la bille sans charge du noyau.', fait: 'chadwick1932' },
+  { an: F.thomson1897.v, qui: 'J. J. Thomson', photo: 'thomson', quoi: 'L\'<b>électron</b> : des grains de charge − qui sortent des atomes.', fait: 'thomson1897',
+    comment: `Il fait passer des rayons dans un tube de verre presque vide d'air ${src('thomsonVide')}. Un aimant ou de l'électricité courbe ces rayons : ils sont donc faits de grains qui ont une charge, et cette charge est − ${src('thomsonDevie')}. Chaque grain est environ <b>1 400 fois plus léger</b> que l'atome le plus léger, l'hydrogène ${src('thomsonLeger')}. Thomson les appelle des « corpuscules » ; on dira plus tard des <b>électrons</b> ${src('thomsonCorpuscules')}.`,
+    change: `On croyait l'atome impossible à casser : il a donc des morceaux ${src('thomsonCassable')} ! Thomson l'imagine comme une boule de charge +, avec les électrons éparpillés dedans ${src('thomsonBoule')}.`,
+    modele: 'thomson', page: 10, nomModele: 'Thomson' },
+  { an: F.rutherford1911.v[0], qui: 'Ernest Rutherford', photo: 'rutherford', quoi: 'Le <b>noyau</b> : toute la charge + est dans un tout petit cœur. (L\'expérience sur une feuille d\'or date de ' + F.rutherford1911.v[1] + '.)', fait: 'rutherford1911',
+    comment: `En ${F.rutherford1911.v[1]}, ses élèves Geiger et Marsden lancent de toutes petites billes, très vite, sur une feuille d'<b>or</b> très fine ${src('orMince')} ${src('rutherford1911')}. Avec l'atome de Thomson, elles auraient toutes dû passer tout droit ${src('toutDroit')}. Mais un petit nombre repartent presque <b>en arrière</b> ${src('rebonds')} ! Il faut quelque chose de très dur et très petit pour les renvoyer.`,
+    change: `Toute la charge + est serrée dans un <b>tout petit cœur</b> au milieu, le noyau, et les électrons sont autour ${src('coeurMinuscule')}. Ce cœur porte presque tout le poids de l'atome ${src('coeurLourd')}. Le reste est presque vide.`,
+    modele: 'rutherford', page: 11, nomModele: 'Rutherford' },
+  { an: F.proton1920.v, qui: 'Ernest Rutherford', photo: 'rutherford', quoi: 'Le nom <b>proton</b> (« premier » en grec) pour les billes + du noyau.', fait: 'proton1920',
+    comment: `Les années d'avant, en cognant des atomes d'azote, Rutherford en a fait sortir des noyaux d'hydrogène, le noyau le plus léger ${src('azote')}. Ces noyaux d'hydrogène sont donc une <b>brique</b> de l'azote, et de tous les noyaux plus lourds ${src('brique')}. Il leur donne le nom de <b>proton</b>, « premier » en grec ${src('proton1920')}.`,
+    change: `Le noyau est un tas de protons. À cette époque, on dessine l'atome de Niels Bohr (${F.bohr1913.v}) : le noyau au milieu, les électrons rangés en couches autour ${src('bohr1913')}.`,
+    modele: 'bohr', page: 12, nomModele: 'Bohr' },
+  { an: F.chadwick1932.v, qui: 'James Chadwick', photo: 'chadwick', quoi: 'Le <b>neutron</b> : la bille sans charge du noyau.', fait: 'chadwick1932',
+    comment: `On avait remarqué qu'en lançant de toutes petites billes sur un métal, le béryllium, il en sortait un rayonnement nouveau qui traverse presque tout ${src('penetrant')}. Chadwick montre qu'il est fait de grains <b>sans charge</b>, à peu près aussi lourds qu'un proton ${src('sansCharge')} : les <b>neutrons</b>. Il reçoit le prix Nobel de physique en ${F.nobel1935.v} ${src('nobel1935')}.`,
+    change: `Le noyau a deux sortes de billes : des protons et des neutrons ${src('deuxBilles')}. C'est le dessin de ce livre (ici, l'hélium : 2 protons, 2 neutrons, 2 électrons).`,
+    modele: 'livre', page: 8, nomModele: 'les cinq modèles' },
 ];
+/** Le petit dessin du modèle d'une carte de la frise */
+function dessinModele(f) {
+  return f.modele === 'livre' ? dessinAtome(2, 2, 2, { taille: 110 }) : dessinModeleScience(f.modele, 110);
+}
 export function frise(app, livre) {
   app.vider(); app.titre('Qui a trouvé quoi ?');
   const min = 1890, max = 1940, X = (a) => 30 + ((a - min) / (max - min)) * 340;
   const S = s('svg', { class: 'atm-frise', viewBox: '0 0 400 90', role: 'img', 'aria-label': 'une frise du temps de 1890 à 1940' });
   S.append(s('line', { x1: 20, x2: 380, y1: 50, y2: 50, stroke: '#6b6052', 'stroke-width': 3 }));
   for (let a = min; a <= max; a += 10) S.append(s('line', { x1: X(a), x2: X(a), y1: 44, y2: 56, stroke: '#6b6052' }), s('text', { x: X(a), y: 76, 'text-anchor': 'middle', class: 'atm-frise-an', texte: String(a) }));
-  const info = el('div', { class: 'carte-appli atm-resultat', 'aria-live': 'polite' }, 'Touche un point de la frise.');
+  const info = el('div', { class: 'carte-appli atm-resultat atm-carte-frise', 'aria-live': 'polite' }, 'Touche un point de la frise.');
   const vus = new Set();
-  FRISE.forEach((f, i) => {
-    S.append(s('g', { class: 'atm-frise-pt', onclick: () => montrer(i) }, s('circle', { cx: X(f.an), cy: 50, r: 11 }), s('text', { x: X(f.an), y: 30, 'text-anchor': 'middle', texte: String(f.an) })));
+  const points = FRISE.map((f, i) => {
+    const g = s('g', { class: 'atm-frise-pt', 'data-i': i, onclick: () => montrer(i) }, s('circle', { cx: X(f.an), cy: 50, r: 11 }), s('text', { x: X(f.an), y: 30, 'text-anchor': 'middle', texte: String(f.an) }));
+    S.append(g); return g;
   });
   function montrer(i) {
     const f = FRISE[i]; vus.add(i);
-    info.innerHTML = `<b>${f.an} — ${f.qui}</b><br>${f.quoi}`;
+    points.forEach((g, k) => g.classList.toggle('choisi', k === i));
+    const lien = el('a', { href: `${MODELES}#p${f.page}` }, f.modele === 'livre' ? '« Tous les modèles sont faux… » : les cinq modèles' : `« Tous les modèles sont faux… » : le modèle de ${f.nomModele}`);
+    info.replaceChildren(
+      el('div', { class: 'atm-frise-tete' }, figure(f.photo, f.qui), el('div', {},
+        el('h4', { html: `${f.an} — ${f.qui}` }), el('p', { html: f.quoi }))),
+      el('h5', {}, '🔬 Comment il l\'a trouvé'), el('p', { class: 'atm-frise-comment', html: f.comment }),
+      el('h5', {}, '🎨 Ce que ça change dans le dessin de l\'atome'),
+      el('div', { class: 'atm-frise-modele' }, el('div', { class: 'atm-frise-dessin' }, dessinModele(f)), el('div', {}, el('p', { html: f.change }), el('p', {}, '📖 ', lien))));
     if (vus.size === FRISE.length) livre.signaler('frise');
   }
   app.friseMontrer = montrer;
-  app.corps.append(S, info, phrase('De gauche à droite, les années. Chaque point est une découverte : touche-les tous.', 'etiquette'));
+  app.corps.append(S, phrase('De gauche à droite, les années. Chaque point est une découverte : touche-les tous.', 'etiquette'), info);
+  montrer(0);
 }
 
 // ====================================================================

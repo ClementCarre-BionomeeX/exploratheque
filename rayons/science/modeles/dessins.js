@@ -5,7 +5,8 @@
 //   histoJetons(options) un histogramme qui se construit jeton par jeton (une mesure = un jeton)
 //   figure(id, legende)  une image de Commons avec son crédit
 //   virgule(x, d)        un nombre à la française
-import { el, nombre } from '../../../commun/outils.js';
+//   dessinAtome(id, t)   petit dessin d'un modèle d'atome (dalton, thomson, rutherford, bohr, nuage) ; sert aussi à la frise du rayon Atomes
+import { el, nombre, hasardGraine } from '../../../commun/outils.js';
 import { pasJoli, aideLecture, phraseLecture } from '../../graphiques/lecture.js';
 import CREDITS from './images/credits.js';
 
@@ -171,4 +172,21 @@ export function histoJetons({ min, max, pas, titreX, unite = '', format = (v) =>
 export function pari(question, choix, quand) {
   const boutons = choix.map((c) => el('button', { class: 'pari-sci', 'data-pari': c.v, onclick: () => { for (const b of boutons) { b.disabled = true; b.setAttribute('aria-pressed', String(b === boutons[choix.indexOf(c)])); } quand(c.v); } }, c.t));
   return el('div', { class: 'boite-pari-sci' }, el('div', { class: 'q-sci' }, '🤔 ', question), el('div', { class: 'rangee' }, ...boutons));
+}
+
+/** Petit dessin d'un modèle d'atome (SVG) */
+export function dessinAtome(id, taille = 120) {
+  const S = s('svg', { class: 'atome-mini', viewBox: '-60 -60 120 120', width: taille, height: taille, role: 'img', 'aria-label': `dessin du modèle de ${id}` });
+  if (id === 'dalton') S.append(s('circle', { r: 40, class: 'boule-dalton' }), s('circle', { r: 40, cx: -10, cy: -12, class: 'reflet' }));
+  if (id === 'thomson') { S.append(s('circle', { r: 46, class: 'pate-thomson' })); [[-20, -18], [15, -25], [25, 8], [-5, 5], [-28, 18], [8, 30]].forEach(([x, y]) => S.append(s('circle', { cx: x, cy: y, r: 5, class: 'electron' }))); }
+  if (id === 'rutherford') { S.append(s('circle', { r: 46, class: 'vide-atome' }), s('circle', { r: 3, class: 'noyau' })); [[-30, -20], [25, -28], [34, 20], [-18, 32]].forEach(([x, y]) => S.append(s('circle', { cx: x, cy: y, r: 4, class: 'electron' }))); }
+  if (id === 'bohr') { for (const r of [18, 34, 50]) S.append(s('circle', { r, class: 'orbite' })); S.append(s('circle', { r: 6, class: 'noyau' })); [[18, 0], [-18, 0], [0, 34], [0, -34], [34, 0], [-24, 24]].forEach(([x, y]) => S.append(s('circle', { cx: x, cy: y, r: 4, class: 'electron' }))); }
+  if (id === 'nuage') { const a = hasardGraine(3); for (let i = 0; i < 260; i++) { const p = pointNuage(a); S.append(s('circle', { cx: p.x * 14, cy: p.y * 14, r: 1.3, class: 'point-nuage' })); } S.append(s('circle', { r: 3, class: 'noyau' })); }
+  return S;
+}
+/** Un point « où on trouve l'électron » de l'hydrogène (le plus bas barreau), vu à plat. Distances en rayons de Bohr. */
+export function pointNuage(a) {
+  const r = -(Math.log(Math.max(a(), 1e-9)) + Math.log(Math.max(a(), 1e-9)) + Math.log(Math.max(a(), 1e-9))) / 2;
+  const cost = 2 * a() - 1, phi = 2 * Math.PI * a(), sint = Math.sqrt(1 - cost * cost);
+  return { x: r * sint * Math.cos(phi), y: r * sint * Math.sin(phi) };
 }

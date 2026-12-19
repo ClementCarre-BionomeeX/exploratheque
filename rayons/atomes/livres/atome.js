@@ -129,7 +129,8 @@ export default {
         <li>${F.rutherford1911.v[0]} : le <b>noyau</b> ${src('rutherford1911')}.</li>
         <li>${F.proton1920.v} : le mot <b>proton</b> ${src('proton1920')}.</li>
         <li>${F.chadwick1932.v} : le <b>neutron</b> ${src('chadwick1932')}.</li></ul>
-        <p>Comment Thomson et Rutherford s'y sont pris : lis les pages <a href="${MODELES}#p10">Thomson</a> et <a href="${MODELES}#p11">Rutherford</a> de « Tous les modèles sont faux… ».</p>`,
+        <p>Touche chaque point de la frise : l'appli raconte <b>comment</b> la découverte a été faite, et <b>ce qu'elle a changé</b> dans le dessin de l'atome, avec la photo du savant.</p>
+        <p>Pour essayer toi-même : lis les pages <a href="${MODELES}#p10">Thomson</a> et <a href="${MODELES}#p11">Rutherford</a> de « Tous les modèles sont faux… ».</p>`,
       entree(app, livre) { frise(app, livre); },
     },
     // ------------------------------------------------------------------ Construire

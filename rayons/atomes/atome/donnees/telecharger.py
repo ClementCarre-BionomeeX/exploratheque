@@ -30,6 +30,9 @@ PAGES = [
     ('en', 'Carbon dioxide'),     # jeu des mains : CO2, boissons gazeuses
     ('en', 'Ammonia'),            # jeu des mains : NH3
     ('en', 'Atmosphere of Earth'),  # jeu des mains : N2 et O2 dans l'air
+    ('en', 'Atomic theory'),      # frise : le tube vidé d'air de Thomson, sa boule avec des grains
+    ('en', 'Rutherford scattering experiments'),  # frise : la feuille d'or, les rebonds
+    ('en', 'James Chadwick'),     # frise : le neutron, prix Nobel 1935
 ]
 
 WIKITEXTE = []

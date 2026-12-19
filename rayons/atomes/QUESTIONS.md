@@ -61,3 +61,11 @@ Chaque question a reçu un choix par défaut, déjà appliqué. À valider ou à
 42. **Lien vers « C'est quoi, un atome ? »** (`atomes/atome`) : livre écrit en parallèle sur une autre branche ; tant qu'il n'est pas fusionné, le lien ouvre « Impossible d'ouvrir ce livre ».
 43. **Pigment, structure ou lumière** : la plume de paon est comptée « structure » (son bleu et son vert), la phrase rappelle son pigment brun. La bulle de savon n'y est pas (le livre des insectes la traite déjà, lien donné).
 44. **Lis-moi** : pas de bouton 🔊 (pas demandé, et les pages sont courtes).
+
+## « Qui a trouvé quoi ? » : des cartes plus riches (19/12, demande de Clément)
+
+45. **Une carte par découverte** (toucher un point de la frise) : la photo du savant (Commons, ≤ 640 px, crédit dessous, s'ouvre en grand), « 🔬 Comment il l'a trouvé » (3-4 phrases), « 🎨 Ce que ça change » avec le petit dessin du modèle et un lien vers la bonne page de « Tous les modèles sont faux… ». La carte de 1897 est ouverte d'office ; il faut toujours toucher les 4 points.
+46. **Les dessins** viennent du livre des modèles (`dessinAtome` déplacé de `science/livres/modeles.js` vers `science/modeles/dessins.js`, exporté). 1897 → Thomson, 1911 → Rutherford, 1920 → Bohr (le modèle de l'époque, 1913), 1932 → le dessin de ce livre (hélium : 2 protons, 2 neutrons), car c'est la première fois que le noyau a ses deux sortes de billes.
+47. **Thomson « 1 400 fois plus léger »** : chiffre de la page « Electron » (comme demandé) ; la page « Atom » dit 1 700. On garde 1 400, une seule valeur.
+48. **Pas de « particules alpha »** : « de toutes petites billes lancées très vite ». Pas de polonium, de radium, de fission ni d'arme (le test le vérifie) ; la phrase « obus de 15 pouces » de Rutherford n'est pas reprise.
+49. **Photo de Chadwick** : « James Chadwick.jpg » (Los Alamos National Laboratory, licence « Attribution ») : la seule photo libre trouvée sur Commons. Rutherford a la même photo en 1911 et en 1920.

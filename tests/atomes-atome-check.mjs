@@ -134,6 +134,13 @@ for (let z = 1; z <= 20; z++) vrai(`${E(z).nom} : nombre de neutrons « de la na
 egal('balance : 1 000 + 8 × 100 + 3 × 10 + 6 × 1 = 1 836', 1000 + 800 + 30 + 6, F.masseProton.v);
 pareil('frise : les années des sources', A.FRISE.map((f) => f.an), [F.thomson1897.v, F.rutherford1911.v[0], F.proton1920.v, F.chadwick1932.v]);
 vrai('frise : années dans l\'ordre', A.FRISE.every((f, i) => !i || f.an > A.FRISE[i - 1].an));
+for (const f of A.FRISE) {
+  vrai(`frise ${f.an} : photo du savant créditée`, !!CREDITS[f.photo] && md.includes(CREDITS[f.photo].fichier));
+  vrai(`frise ${f.an} : « comment » et « ce que ça change », chaque phrase avec sa source`, ['comment', 'change'].every((k) => f[k] && (f[k].match(/source-sci/g) || []).length >= 1));
+  vrai(`frise ${f.an} : chaque source de la carte est un fait vérifié`, [...(f.comment + f.change).matchAll(/title="([^"]*)"/g)].every((m) => Object.values(F).some((x) => x.cite.replace(/"/g, '&quot;') === m[1])));
+  vrai(`frise ${f.an} : un dessin de modèle connu`, ['thomson', 'rutherford', 'bohr', 'livre'].includes(f.modele));
+}
+vrai('frise : pas de fission ni d\'arme dans les cartes', !/fission|weapon|bomb|arme|bombe|polonium|radium/i.test(A.FRISE.map((f) => f.comment + f.change).join(' ').replace(/title="[^"]*"/g, '')));
 
 // ---------- 7. Chaque nombre écrit dans le livre ----------
 const EXPLIQUES = {
@@ -148,7 +155,7 @@ const livreFaux = { lire: (k, d) => d, params: new URLSearchParams() };
 const def = LIVRE.default;
 let texte = '';
 for (const p of def.pages) texte += ' ' + (typeof p.texte === 'function' ? p.texte(livreFaux, {}) : p.texte) + ' ' + (p.titre || '');
-texte += ' ' + def.titre + ' ' + (def.sousTitre || '') + ' ' + C.NIVEAUX.map((x) => x.dit + ' ' + x.nom).join(' ') + ' ' + A.OBJETS_COMBIEN.map((o) => o.nom + ' ' + o.txt).join(' ') + ' ' + A.FRISE.map((f) => f.quoi).join(' ');
+texte += ' ' + def.titre + ' ' + (def.sousTitre || '') + ' ' + C.NIVEAUX.map((x) => x.dit + ' ' + x.nom).join(' ') + ' ' + A.OBJETS_COMBIEN.map((o) => o.nom + ' ' + o.txt).join(' ') + ' ' + A.FRISE.map((f) => `${f.quoi} ${f.comment} ${f.change}`).join(' ');
 const lisible = texte.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/data-def="[^"]*"/g, ' ').replace(/livre\.html\?\S+/g, ' ').replace(/[A-Z][a-z]?[₂₃₄]/g, ' ');
 const nombres = lisible.match(/\d[\d   ]*(?:,\d+)?/g) || [];
 for (const brutN of nombres) {
