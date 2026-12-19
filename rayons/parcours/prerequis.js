@@ -274,7 +274,12 @@ export default {
     p('creer/methode-flocon', 'une des méthodes à mélanger'),
     p('creer/methode-contraintes', 'une des méthodes à mélanger'),
   ],
-  'creer/atelier-bd': [p('creer/bd-lire', 'cases, bulles, plans : comment marche une BD')],
+  'creer/raconter-images': [
+    p('creer/bd-lire', 'cases, bulles, plans : comment marche une BD'),
+    p('creer/histoire-chemin', 'les moments clés à mettre en cases sont les étapes du chemin de l\'histoire'),
+    p('creer/perso-montrer', 'une émotion se montre par le visage et la posture, en gros plan'),
+  ],
+  'creer/atelier-bd': [p('creer/raconter-images', 'découper son histoire en cases avant de dessiner sa BD')],
   'creer/permis-interdit': [p('creer/droit-auteur', 'ce qui appartient à l\'auteur')],
   'creer/licences': [p('creer/permis-interdit', 'donner la permission de ce qui est interdit')],
   'creer/ma-licence': [p('creer/licences', 'choisir parmi les licences')],

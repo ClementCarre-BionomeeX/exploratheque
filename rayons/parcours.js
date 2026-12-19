@@ -82,6 +82,12 @@ export const parcours = [
     but: 'creer/methode-melanger',
   },
   {
+    id: 'bd', icone: '🎨', couleur: '#6a2f4f',
+    titre: 'Faire sa BD',
+    pitch: 'Lire une BD, le chemin d\'une histoire, montrer les émotions, découper en cases… puis dessiner la tienne dans l\'atelier.',
+    but: 'creer/atelier-bd',
+  },
+  {
     id: 'licence', icone: '🏷️', couleur: '#21446a',
     titre: 'Ce que je crée m\'appartient',
     pitch: 'Le droit d\'auteur, ce qu\'on peut faire ou pas, les licences… et choisir celle de ton œuvre.',
