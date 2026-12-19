@@ -11,8 +11,15 @@
 //   app.film(images, options)         le lecteur pas à pas (◀ Étape ▶, Tout seul), texte de chaque étape dans la bulle
 //   app.animer(images, pas, fin)      petite animation (Montre-moi)
 //   app.panneaux({ compteurs, pile, liste })   les panneaux à montrer ; app.boutons([...]) ; app.surCase = (i) => …
+//
+// Hypothèse d'abord (règle de Clément, 19/12) : une page peut porter
+//   hypothese: (app, livre) => ({ id, question, rappel, nombre | choix, pourquoi, reponse, reveler, … })  (ou une liste)
+// (options de commun/hypothese.js ; le texte contient <div data-hypothese="<id>"></div>). Si la page a un film
+// (app.film), le lecteur attend au départ, boutons éteints, jusqu'au verrou ; au verrou il saute à la fin
+// (finFilm: false pour rester au départ). `reponse` peut être (pari, images) => valeur lue dans le film.
 
 import { el } from '../../../commun/outils.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { Plateau, nomCase } from '../boite/modele.js';
 
 // le cap de la souris : déduit de son dernier pas (on le retient pour chaque scène)
@@ -124,7 +131,7 @@ export function creerListeScores() {
 
 /** Le lecteur pas à pas */
 export function creerLecteur({ livre, montrer }) {
-  let images = []; let k = 0; let minuteur = null; let opts = {};
+  let images = []; let k = 0; let minuteur = null; let opts = {}; let bloque = null;
   const btnDebut = el('button', { class: 'petit', title: 'Revenir au début', onclick: () => L.aller(0) }, '⏮');
   const btnPrec = el('button', { onclick: () => { L.stop(); L.aller(k - 1); } }, '◀ Étape');
   const compte = el('span', { class: 'film-compte' });
@@ -140,12 +147,18 @@ export function creerLecteur({ livre, montrer }) {
       const fin = k === images.length - 1;
       montrer(images[k], k);
       compte.textContent = `${k} / ${images.length - 1}`;
-      btnPrec.disabled = k === 0; btnDebut.disabled = k === 0; btnSuiv.disabled = fin;
+      btnPrec.disabled = !!bloque || k === 0; btnDebut.disabled = !!bloque || k === 0; btnSuiv.disabled = !!bloque || fin; btnAuto.disabled = !!bloque;
+      if (bloque) { if (livre) livre.dire(bloque, ''); return; }
       const t = k === 0 && opts.intro ? `${opts.intro}<br>${images[0].texte}` : images[k].texte;
       if (livre) livre.dire(t + (fin && opts.fin ? ` ${opts.fin}` : ''), fin ? 'bon' : '');
       if (fin) { L.stop(); if (livre) livre.signaler('film-fini'); }
     },
+    /** Hypothèse d'abord : le film reste au départ, boutons éteints, jusqu'au verrou */
+    bloquer(message = '🔒 Le film attend ton hypothèse : verrouille-la d\'abord.') { L.stop(); bloque = message; L.el.classList.add('ch-bloque'); L.el.title = message; L.aller(0); },
+    debloquer(redessiner = true) { if (!bloque) return; bloque = null; L.el.classList.remove('ch-bloque'); L.el.title = ''; if (redessiner) L.aller(k); else for (const b of [btnDebut, btnPrec, btnSuiv, btnAuto]) b.disabled = false; },
+    get bloque() { return !!bloque; },
     auto() {
+      if (bloque) return;
       if (minuteur) { L.stop(); return; }
       if (k === images.length - 1) L.aller(0);
       btnAuto.textContent = '⏸ Pause';
@@ -187,12 +200,29 @@ export function livreChemins(cfg) {
         app.liste.el.classList.toggle('cache', !liste);
         app.etabli.el.classList.toggle('sans-cote', !compteurs && !pile && !liste);
       };
+      /** Les boîtes « Mon hypothèse » de la page (voir l'en-tête) ; un film attend le verrou */
+      app.poserHypotheses = (pg) => {
+        const liste = [].concat(typeof pg.hypothese === 'function' ? pg.hypothese(app, livre) : pg.hypothese).filter(Boolean);
+        const film = app.lecteur.images.length > 0 && app.lecteur.el.isConnected;
+        if (film && liste.length) app.lecteur.bloquer();
+        const images = () => app.lecteur.images;
+        app.hyps = liste.map((o) => placerHypothese(livre, {
+          ...o,
+          reponse: typeof o.reponse === 'function' ? (pari, r) => o.reponse(pari, film ? images() : r) : o.reponse,
+          reveler: async (pari, ctx) => {
+            if (film) { app.lecteur.debloquer(); if (!ctx.restaure && o.finFilm !== false) app.lecteur.aller(images().length - 1); }
+            return o.reveler ? o.reveler(pari, ctx) : undefined;
+          },
+        }));
+        app.hyp = app.hyps[0];
+      };
       app.stop = () => {
         app.lecteur.stop();
         if (app.minuteur) { clearInterval(app.minuteur); app.minuteur = null; }
       };
       app.vider = () => {
         app.stop();
+        app.lecteur.debloquer(false); app.lecteur.el.remove(); app.hyp = null; app.hyps = [];
         app.etabli.titre(''); app.etabli.info(''); app.etabli.barre.replaceChildren();
         app.surCase = null; app.options = {}; app.dernier = null;
         app.panneaux({});
@@ -246,7 +276,7 @@ export function livreChemins(cfg) {
     },
     pages: cfg.pages.map((pg) => ({
       ...pg,
-      entree(app, livre) { app.vider(); if (pg.entree) pg.entree(app, livre); },
+      entree(app, livre) { app.vider(); if (pg.entree) pg.entree(app, livre); if (pg.hypothese) app.poserHypotheses(pg); },
       sortie(app, livre) { app.vider(); if (pg.sortie) pg.sortie(app, livre); },
     })),
   };

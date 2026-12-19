@@ -5,6 +5,7 @@ import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode, { tresser } from '../boite/methodes/tresse.js';
 import { Plateau, analyser, chemin, nomCase } from '../boite/modele.js';
 import { labyrintheParfait, culsDeSac, suivreMur } from '../boite/bizarres.js';
+import { variante, passagesFin } from '../boite/hypotheses.js';
 
 const plateauDe = (lab) => { const p = new Plateau(lab.colonnes, lab.lignes); p.lab = lab; return p; };
 const parfait = (g = 4) => labyrintheParfait(6, 6, g);
@@ -31,6 +32,27 @@ function deuxChemins(app, lab, base = {}) {
     app.demo.info(autre ? `<b>Deux</b> chemins de ${nomCase(lab, premiere)} à ${nomCase(lab, c)} : un vert, un bleu.` : `Un seul chemin, ${ch.length - 1} pas.`);
     premiere = null;
   };
+}
+
+/** Les culs-de-sac du labyrinthe parfait, en orange */
+function voirCuls(app, livre) {
+  const lab = parfait(); app.demo.montrer(plateauDe(lab), { pion: false, cases: orange(lab) });
+  app.demo.info(`${culsDeSac(lab).length} culs-de-sac`); livre.signaler('voir');
+}
+
+/** Le tressage en accéléré, mur par mur */
+function tresserDemo(app, livre) {
+  const { ouverts } = tresse();
+  const lab = parfait();
+  const images = [null, ...ouverts];
+  app.demo.titre('On tresse…');
+  const murs = [];
+  animerDemo(app, images, (o) => {
+    if (o) { lab.casser(o[0], o[1]); murs.push({ a: o[0], b: o[1], ton: 'bon' }); }
+    app.demo.montrer(plateauDe(lab), { pion: false, cases: orange(lab), murs });
+    app.demo.info(`${culsDeSac(lab).length} culs-de-sac`);
+  }, 650);
+  livre.signaler('tresse');
 }
 
 /** Un labyrinthe tressé où la main droite tourne en rond sans trouver le trésor */
@@ -101,16 +123,25 @@ export default livreMethode({
     {
       chapitre: 'Comprendre', titre: 'Des culs-de-sac partout',
       texte: `<p>Dans un labyrinthe parfait, il y a beaucoup de <b>culs-de-sac</b> : des cases qui n'ont qu'<b>une seule sortie</b>. Quand on y arrive, il faut faire demi-tour.</p>
-        <button class="montre" data-action="voir">Montre-moi les culs-de-sac</button>
+        <div data-hypothese="culs"></div>
+        <div data-quand="hypothese-culs" class="cache"><button class="montre" data-action="voir">Remontre-moi les culs-de-sac</button></div>
         <div data-quand="voir" class="cache"><p>Les cases <b>orange</b> sont des culs-de-sac. Pour les trouver, il suffit de compter les passages d'une case : <b>un seul</b> → cul-de-sac.</p></div>
         <p>Un labyrinthe <span class="mot" data-def="Comme une tresse de cheveux : les chemins se croisent et se rejoignent.">tressé</span>, c'est un labyrinthe <b>sans aucun cul-de-sac</b>. On ne peut jamais être coincé : on peut toujours continuer à avancer.</p>`,
       entree(app) { app.demo.titre('Un labyrinthe parfait'); app.demo.montrer(plateauDe(parfait()), { pion: false }); },
-      actions: {
-        voir(app, livre) {
-          const lab = parfait(); app.demo.montrer(plateauDe(lab), { pion: false, cases: orange(lab) });
-          app.demo.info(`${culsDeSac(lab).length} culs-de-sac`); livre.signaler('voir');
-        },
-      },
+      hypothese: (app, livre) => ({
+        id: 'culs',
+        question: 'Regarde le labyrinthe à droite. Combien a-t-il de <b>culs-de-sac</b> ?',
+        rappel: ['Un cul-de-sac : une case avec <b>une seule</b> sortie (trois murs autour d\'elle).'],
+        nombre: { min: 0, max: 20, pas: 1, depart: 10, unite: 'culs-de-sac' },
+        tolerance: 1,
+        pourquoi: [
+          { v: 'compter', t: 'J\'ai cherché les cases fermées de trois côtés', juste: true },
+          { v: 'coins', t: 'Les coins sont toujours des culs-de-sac', retour: 'Pas forcément : un coin a déjà deux murs du bord, mais il peut avoir deux sorties. Il faut compter ses passages.' },
+        ],
+        reponse: culsDeSac(parfait()).length,
+        reveler: () => voirCuls(app, livre),
+      }),
+      actions: { voir(app, livre) { voirCuls(app, livre); } },
     },
     {
       chapitre: 'Comprendre', titre: 'Tresser : ouvrir les culs-de-sac',
@@ -121,39 +152,52 @@ export default livreMethode({
           <li>Si la case est un <b>cul-de-sac</b>, on casse un de ses murs fermés, au hasard (le dé des directions ; on relance pour un bord).</li>
         </ol>
         <p>La case a maintenant deux sorties : ce n'est plus un cul-de-sac.</p>
-        <button class="montre" data-action="tresser">Montre-moi</button>
+        <div data-hypothese="murs-ouverts"></div>
+        <div data-quand="hypothese-murs-ouverts" class="cache"><button class="montre" data-action="tresser">Remontre-moi</button></div>
         <div data-quand="tresse" class="cache"><p>Chaque mur cassé est en vert. Parfois, un seul mur supprime <b>deux</b> culs-de-sac d'un coup : quand il sépare deux culs-de-sac !</p></div>`,
       entree(app) { app.demo.titre('Un labyrinthe parfait'); const lab = parfait(); app.demo.montrer(plateauDe(lab), { pion: false, cases: orange(lab) }); },
+      hypothese: (app, livre) => ({
+        id: 'murs-ouverts',
+        question: `Ce labyrinthe a <b>${culsDeSac(parfait()).length}</b> culs-de-sac (en orange). Combien de murs va-t-on casser pour le tresser ?`,
+        rappel: ['Chaque cul-de-sac reçoit <b>une</b> sortie de plus.', 'Si le mur cassé sépare <b>deux</b> culs-de-sac, il les supprime tous les deux d\'un coup.'],
+        nombre: { min: 0, max: 12, pas: 1, depart: 6, unite: 'murs' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'un-par-cul', t: 'Un mur par cul-de-sac', juste: tresse().ouverts.length === culsDeSac(parfait()).length },
+          { v: 'moins', t: 'Moins, si deux culs-de-sac se touchent', juste: tresse().ouverts.length < culsDeSac(parfait()).length },
+        ],
+        reponse: tresse().ouverts.length,
+        expliquer: (r) => (r === culsDeSac(parfait()).length ? 'Ici, aucun mur ne séparait deux culs-de-sac : un mur par cul-de-sac.' : 'Un mur séparait deux culs-de-sac : il en a supprimé deux d\'un coup.'),
+        reveler: () => tresserDemo(app, livre),
+      }),
       actions: {
-        tresser(app, livre) {
-          const { ouverts } = tresse();
-          const lab = parfait();
-          const images = [null, ...ouverts];
-          app.demo.titre('On tresse…');
-          const murs = [];
-          animerDemo(app, images, (o) => {
-            if (o) { lab.casser(o[0], o[1]); murs.push({ a: o[0], b: o[1], ton: 'bon' }); }
-            app.demo.montrer(plateauDe(lab), { pion: false, cases: orange(lab), murs });
-            app.demo.info(`${culsDeSac(lab).length} culs-de-sac`);
-          }, 650);
-          livre.signaler('tresse');
-        },
+        tresser(app, livre) { tresserDemo(app, livre); },
       },
     },
     {
       chapitre: 'Comprendre', titre: 'Ce n\'est plus un labyrinthe parfait',
       texte: `<p>Souviens-toi des deux règles d'un labyrinthe parfait : <b>1. tout est relié</b> ; <b>2. pas de boucle</b>.</p>
-        <ul>
+        <div data-hypothese="tresse-parfait"></div>
+        <div data-quand="hypothese-tresse-parfait" class="cache"><ul>
           <li>Règle 1 : toujours vraie. On n'a fait que <b>casser</b> des murs, jamais en remettre : ce qui était relié le reste.</li>
           <li>Règle 2 : <b>cassée</b> ! Les cases en rouge sont sur des boucles.</li>
         </ul>
         <p>Essaie : <b>touche une case</b>, puis une autre. Souvent, il y a maintenant <b>deux chemins</b> (vert et bleu).</p>
-        <div class="encadre">Le compteur magique le dit aussi : il y a plus de passages que cases − 1. Chaque passage en trop fait une boucle.</div>`,
-      entree(app) {
-        const lab = tresse().lab; const a = analyser(lab, 0);
-        app.demo.titre('Le labyrinthe tressé');
-        deuxChemins(app, lab, { cases: Object.fromEntries(a.casesBoucle.map((c) => [c, 'boucle'])) });
-      },
+        <div class="encadre">Le compteur magique le dit aussi : il y a plus de passages que cases − 1. Chaque passage en trop fait une boucle.</div></div>`,
+      entree(app) { app.demo.titre('Le labyrinthe tressé'); app.demo.montrer(plateauDe(tresse().lab), { pion: false }); },
+      hypothese: (app) => variante({
+        id: 'tresse-parfait',
+        question: 'Le labyrinthe parfait est maintenant <b>tressé</b> (plus de culs-de-sac). Est-il encore parfait ?',
+        reponse: 'boucle',
+        pourquoi: [
+          { v: 'casser', t: 'On a cassé des murs entre des cases déjà reliées', juste: true },
+          { v: 'remettre', t: 'On a pu couper une partie', retour: 'On n\'a fait que <b>casser</b> des murs, jamais en remettre : ce qui était relié le reste.' },
+        ],
+        reveler: () => {
+          const lab = tresse().lab; const a = analyser(lab, 0);
+          deuxChemins(app, lab, { cases: Object.fromEntries(a.casesBoucle.map((c) => [c, 'boucle'])) });
+        },
+      }),
     },
     // ---------------- Regarder ----------------
     {
@@ -164,7 +208,21 @@ export default livreMethode({
           <li>Les cases <b>en pointillés bleus</b> : les voisines vers lesquelles on peut ouvrir un mur.</li>
           <li>Le mur <b>vert</b> : celui qu'on vient de casser.</li>
         </ul>
-        <p>Remarque : on ne fabrique <b>jamais</b> de nouveau cul-de-sac, puisqu'on ne fait qu'ajouter des sorties. Quand on a fini la dernière case, il n'en reste plus aucun.</p>`,
+        <div data-hypothese="passages"></div>
+        <div data-quand="hypothese-passages" class="cache"><p>Remarque : on ne fabrique <b>jamais</b> de nouveau cul-de-sac, puisqu'on ne fait qu'ajouter des sorties. Quand on a fini la dernière case, il n'en reste plus aucun.</p></div>`,
+      hypothese: () => ({
+        id: 'passages',
+        question: 'Le film part d\'un labyrinthe parfait 6 × 6, puis le tresse. À la fin, combien de <b>passages</b> affichera le compteur ?',
+        rappel: ['Un labyrinthe parfait de 36 cases a <b>35</b> passages (cases − 1).', 'Tresser casse un mur par cul-de-sac (moins si deux culs-de-sac se touchent). Les parfaits 6 × 6 de ce livre ont souvent 4 à 8 culs-de-sac.'],
+        nombre: { min: 30, max: 60, pas: 1, depart: 35, unite: 'passages' },
+        tolerance: 2,
+        pourquoi: [
+          { v: 'plus', t: '35, plus un passage par mur cassé', juste: true },
+          { v: 'magique', t: 'Le compteur magique : 35', retour: 'Le compteur magique ne vaut que pour un labyrinthe <b>parfait</b>. Chaque mur cassé en plus ajoute un passage… et une boucle.' },
+        ],
+        reponse: (pari, images) => passagesFin(images),
+        expliquer: (r) => `${r} passages = 35 + ${r - 35} murs cassés : ${r - 35} boucles.`,
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -203,9 +261,26 @@ export default livreMethode({
         <button class="montre" data-action="parfait">Main droite dans le labyrinthe parfait</button>
         <p>Pourquoi ça marche ? Dans un labyrinthe parfait, tous les murs sont <b>accrochés au bord</b> : en suivant le mur, on fait le tour de tous les murs, donc on longe toutes les cases.</p>
         <p>Dans un labyrinthe tressé, certains murs sont des <b>îlots</b>, détachés du bord. La main droite fait le tour de l'extérieur… et ne va jamais autour des îlots.</p>
-        <button class="montre" data-action="tresse">Main droite dans le labyrinthe tressé</button>
+        <div data-hypothese="main-droite"></div>
+        <div data-quand="hypothese-main-droite" class="cache"><button class="montre" data-action="tresse">Remontre-moi la main droite dans le labyrinthe tressé</button></div>
         <div data-quand="rate" class="cache"><p>Raté ! On est revenu au départ sans jamais trouver le trésor. Et l'autre truc, « boucher les culs-de-sac », ne marche plus non plus : il n'y en a aucun ! Pour s'en sortir, il faut une vraie méthode, comme marquer les endroits déjà visités.</p></div>`,
       entree(app) { app.demo.titre('Où est le trésor ?'); const t = piegeMainDroite(); app.piege = t; app.demo.montrer(plateauDe(t.lab), { pion: false, cases: { [t.tresor]: 'erreur' } }); app.demo.info(`Le trésor est en <b>${nomCase(t.lab, t.tresor)}</b>`); },
+      hypothese: (app, livre) => ({
+        id: 'main-droite',
+        question: 'Dans ce labyrinthe tressé, on part de A1, la main droite sur le mur. Trouvera-t-on le trésor ?',
+        rappel: ['La main droite longe les murs <b>accrochés</b> à celui qu\'elle touche.', 'Dans un labyrinthe tressé, certains murs sont des <b>îlots</b>, détachés du bord.'],
+        choix: [{ v: 'trouve', t: 'Oui, on finit par le trouver', icone: '💎' }, { v: 'rate', t: 'Non, on revient au départ sans lui', icone: '🔄' }],
+        pourquoi: [
+          { v: 'ilot', t: 'Le trésor est près d\'un îlot, loin des murs du bord', juste: true },
+          { v: 'partout', t: 'La main droite passe toujours partout', retour: 'Seulement dans un labyrinthe <b>parfait</b>, où tous les murs sont accrochés au bord.' },
+        ],
+        reponse: 'rate', motResultat: 'Ce qui arrive',
+        reveler: (pari, { restaure }) => new Promise((ok) => {
+          const t = app.piege || piegeMainDroite();
+          promenade(app, t.lab, t.tresor, 'Labyrinthe tressé : main droite sur le mur', (tour) => { if (!tour.arrive) livre.signaler('rate'); ok(); });
+          if (restaure) ok();
+        }),
+      }),
       actions: {
         parfait(app) { const t = app.piege || piegeMainDroite(); promenade(app, labyrintheParfait(6, 6, t.g), t.tresor, 'Labyrinthe parfait : main droite sur le mur'); },
         tresse(app, livre) {

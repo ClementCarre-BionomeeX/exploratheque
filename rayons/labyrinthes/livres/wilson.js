@@ -5,6 +5,12 @@ import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode from '../boite/methodes/wilson.js';
 import { analyser, Plateau } from '../boite/modele.js';
 import { hasardGraine } from '../../../commun/outils.js';
+import { variante, compterImages } from '../boite/hypotheses.js';
+
+/** Joue un « Montre-moi » de la page courante (le résultat d'une hypothèse) */
+const jouer = (app, livre, nom) => livre.pages[livre.page].actions[nom](app, livre);
+/** « 0 / 640 » sous le film donnerait la longueur de la promenade : caché tant que l'hypothèse n'est pas verrouillée */
+const cacherLongueur = (app, oui) => { const c = app.film.etabli.barre.querySelector('.film-compte'); if (c) c.classList.toggle('cache', oui); };
 
 const decor = () => ({ visitees: true, pion: true, fil: true });
 
@@ -94,14 +100,35 @@ export default livreMethode({
     // ---------------- Regarder ----------------
     {
       chapitre: 'Regarder', titre: 'Regarde, pas à pas', vue: 'film',
-      texte: `<p>Appuie sur <b>Étape ▶</b> et lis la bulle.</p>
+      texte: `<p>À droite, les promeneurs vont fabriquer un labyrinthe <b>4 × 4</b> (16 cases). Avant de regarder, fais une estimation :</p>
+        <div data-hypothese="pas"></div>
+        <div data-quand="hypothese-pas" class="cache">
+        <p>Appuie sur <b>⏮</b> puis <b>Étape ▶</b> (ou <b>⏵ Tout seul</b>) et lis la bulle.</p>
         <ul>
           <li>Cases <b>grises</b> : le labyrinthe.</li>
           <li>Le pion et le <b>fil rose</b> : le promeneur et son chemin (aussi écrit dans la pile).</li>
           <li>Cases <b>rouges</b> : une boucle qu'on efface.</li>
           <li>Murs <b>verts</b> : on branche le chemin sur le labyrinthe.</li>
         </ul>
-        <p>Le premier promeneur met souvent longtemps : le labyrinthe est tout petit, difficile à trouver. Les suivants vont beaucoup plus vite !</p>`,
+        <p>Le premier promeneur met souvent longtemps : le labyrinthe est tout petit, difficile à trouver. Les suivants vont beaucoup plus vite ! <b>🎲 Un autre</b> refait tout avec un autre hasard.</p></div>`,
+      entree(app) { cacherLongueur(app, true); },
+      sortie(app) { cacherLongueur(app, false); },
+      hypothese: (app) => ({
+        id: 'pas',
+        question: 'Combien de <b>pas</b> feront tous les promeneurs ensemble, sur la grille 4 × 4 ?',
+        rappel: ['Chaque pas va vers une case voisine au hasard : case blanche, case de son chemin (la boucle s\'efface) ou case grise (on se branche).', 'Sur la même grille, la <a href="livre.html?l=labyrinthes/aldous-broder">promenade au hasard</a> fait souvent <b>plusieurs centaines</b> de pas.'],
+        nombre: { min: 10, max: 10000, echelle: 'log', depart: 300, unite: 'pas', reperes: [{ v: 15, t: '15' }, { v: 50, t: '50' }, { v: 200, t: '200' }, { v: 1000, t: '1 000' }] },
+        tolerance: 2,
+        pourquoi: [
+          { v: 'comme', t: 'Autant que la promenade au hasard : c\'est aussi une promenade', retour: 'Le premier promeneur cherche longtemps, mais ensuite le labyrinthe est grand et facile à trouver : c\'est bien plus rapide.' },
+          { v: 'grandit', t: 'Plus le labyrinthe grandit, plus les promeneurs le trouvent vite', juste: true },
+          { v: 'quinze', t: 'Un pas par case : 15', retour: 'Les promeneurs font aussi des pas qui seront effacés avec les boucles.' },
+        ],
+        reponse: (pari, images) => compterImages(images, (im) => im.etape && ['pas', 'effacer', 'brancher'].includes(im.etape.type)),
+        expliquer: () => 'Compte aussi les pas effacés avec les boucles : ils n\'ont rien laissé dans le labyrinthe.',
+        reveler: () => cacherLongueur(app, false),
+        finFilm: false,
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -128,9 +155,20 @@ export default livreMethode({
           <li>Toutes ses cases sont <b>nouvelles</b>, sauf la toute dernière, qui est dans le labyrinthe : il le touche par <b>une seule porte</b>.</li>
         </ul>
         <p>Quand on casse les murs du chemin, chaque case nouvelle apporte exactement <b>un</b> passage, et aucun mur n'est cassé entre deux cases qui étaient déjà reliées. Le labyrinthe reste <b>d'un seul morceau</b> et <b>sans boucle</b>, avec <b>cases − 1</b> passages.</p>
-        <div class="encadre defi">Et si on n'effaçait <b>pas</b> les boucles, et qu'on cassait les murs de tout le trajet ? <button class="montre" data-action="sansEffacer">Montre-moi</button></div>
-        <div data-quand="sans" class="cache"><p>Le trajet s'est recoupé : en cassant tous ses murs, on a fabriqué des <b>boucles</b> (en rouge). Effacer les boucles, c'est ce qui garde « une seule porte ».</p></div>`,
+        <div data-hypothese="sans-effacer"></div>
+        <div data-quand="hypothese-sans-effacer" class="cache"><p><button class="montre" data-action="sansEffacer">Remontre-moi</button> Le trajet s'est recoupé : en cassant tous ses murs, on a fabriqué des <b>boucles</b> (en rouge). Effacer les boucles, c'est ce qui garde « une seule porte ».</p></div>`,
       entree(app) { app.demo.titre('Un labyrinthe de promeneurs'); app.demo.montrer(app.exemple(45, 5, 5).plateau, { visitees: false }); },
+      hypothese: (app, livre) => variante({
+        id: 'sans-effacer',
+        question: 'Et si on n\'effaçait <b>pas</b> les boucles, et qu\'on cassait les murs de tout le trajet de chaque promeneur ?',
+        reponse: 'boucle',
+        pourquoi: [
+          { v: 'recoupe', t: 'Le trajet repasse par ses propres cases', juste: true },
+          { v: 'coupe', t: 'Une partie n\'aura aucune porte', retour: 'Chaque promeneur finit par se brancher sur le labyrinthe : rien ne reste coupé. Le problème, ce sont les passages en trop.' },
+        ],
+        expliquer: () => 'Le dessin montre le trajet du premier promeneur : ses boucles sont déjà là (les cases blanches attendent les promeneurs suivants).',
+        reveler: () => jouer(app, livre, 'sansEffacer'),
+      }),
       actions: {
         sansEffacer(app, livre) {
           // Variante cassée : un seul promeneur part de E5 et casse tous les murs qu'il traverse jusqu'à A1.

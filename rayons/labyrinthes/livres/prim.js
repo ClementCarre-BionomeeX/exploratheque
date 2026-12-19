@@ -4,6 +4,12 @@ import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode from '../boite/methodes/prim.js';
 import { analyser, nomCase } from '../boite/modele.js';
 import { creerListe } from '../boite/listes.js';
+import { variante, compterImages } from '../boite/hypotheses.js';
+
+/** Joue un « Montre-moi » de la page courante (le résultat d'une hypothèse) */
+const jouer = (app, livre, nom) => livre.pages[livre.page].actions[nom](app, livre);
+/** Le compteur magique du film dit « cases − 1 » : caché tant que l'hypothèse n'est pas verrouillée */
+const cacherCompteur = (app, oui) => { const c = app.film.etabli.compteur; if (c) c.el.classList.toggle('cache', oui); };
 
 const decor = () => ({ visitees: true, pion: false });
 
@@ -98,13 +104,34 @@ export default livreMethode({
     // ---------------- Regarder ----------------
     {
       chapitre: 'Regarder', titre: 'Regarde, pas à pas', vue: 'film',
-      texte: `<p>Appuie sur <b>Étape ▶</b> et lis la bulle.</p>
+      texte: `<p>À droite, la tache va pousser dans une grille <b>4 × 4</b> (16 cases), en partant de <b>A1</b>. Avant de regarder, une question :</p>
+        <div data-hypothese="poussees"></div>
+        <div data-quand="hypothese-poussees" class="cache">
+        <p>Appuie sur <b>⏮</b> puis <b>Étape ▶</b> et lis la bulle.</p>
         <ul>
           <li>Cases <b>grises</b> : la tache.</li>
           <li>Cases <b>entourées d'orange</b> : la liste « à visiter » (aussi écrite dans le panneau).</li>
           <li>Pointillés bleus : les choix possibles pour le dé.</li>
         </ul>
-        <p>Remarque : la tache pousse un peu partout à la fois, pas en un long couloir comme le fil d'Ariane. Ses labyrinthes ont beaucoup de petits culs-de-sac.</p>`,
+        <p>Remarque : la tache pousse un peu partout à la fois, pas en un long couloir comme le fil d'Ariane. Ses labyrinthes ont beaucoup de petits culs-de-sac.</p></div>`,
+      entree(app) { cacherCompteur(app, true); },
+      sortie(app) { cacherCompteur(app, false); },
+      hypothese: (app) => ({
+        id: 'poussees',
+        question: 'Combien de fois la tache va-t-elle <b>pousser</b> avant que la liste « à visiter » soit vide ?',
+        rappel: ['Au départ, la tache, c\'est une seule case : A1.', 'Chaque poussée fait entrer <b>une</b> case de la liste dans la tache, par une seule porte.', 'À la fin, la tache recouvre toute la grille.'],
+        nombre: { min: 0, max: 40, pas: 1, depart: 30, unite: 'poussées' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'seize', t: 'Une poussée par case', retour: 'Presque : A1 est dans la tache dès le départ, elle n\'a pas besoin de poussée.' },
+          { v: 'quinze', t: '16 cases à la fin, 1 au départ : 15 cases à faire entrer', juste: true },
+          { v: 'liste', t: 'Ça dépend de la longueur de la liste', retour: 'La liste grandit et rapetisse, mais chaque poussée ajoute exactement une case à la tache : le total est toujours le même.' },
+        ],
+        reponse: (pari, images) => compterImages(images, (im) => im.etape && im.etape.type === 'pousser'),
+        expliquer: () => 'Une poussée = une case de plus et un passage de plus : 15 poussées, 15 passages, <b>cases − 1</b>.',
+        reveler: () => cacherCompteur(app, false),
+        finFilm: false,
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -128,9 +155,15 @@ export default livreMethode({
           <li>Chaque case, sauf la première, apporte un passage : <b>cases − 1</b>.</li>
         </ul>
         <button class="montre" data-action="ordre">Montre-moi l'ordre d'arrivée des cases</button>
-        <div class="encadre defi">Et si, <b>une seule fois</b>, une case qui touche la tache de deux côtés entrait par <b>deux</b> portes ? <button class="montre" data-action="toutes">Montre-moi</button></div>
-        <div data-quand="toutes" class="cache"><p>Une seule porte en trop suffit : voilà une <b>boucle</b> (cases en rouge) ! La case relie deux cases de la tache qui étaient <b>déjà</b> reliées par un chemin : maintenant il y en a deux. La règle « une seule porte » est cassée.</p></div>`,
+        <div data-hypothese="deux-portes"></div>
+        <div data-quand="hypothese-deux-portes" class="cache"><p><button class="montre" data-action="toutes">Remontre-moi</button> Une seule porte en trop suffit : voilà une <b>boucle</b> (cases en rouge) ! La case relie deux cases de la tache qui étaient <b>déjà</b> reliées par un chemin : maintenant il y en a deux. La règle « une seule porte » est cassée.</p></div>`,
       entree(app) { app.demo.titre('Une tache finie'); app.demo.montrer(app.exemple(4, 6, 6).plateau, { visitees: false, pion: false }); },
+      hypothese: (app, livre) => variante({
+        id: 'deux-portes',
+        question: 'Et si, <b>une seule fois</b>, une case qui touche la tache de deux côtés entrait par <b>deux</b> portes ?',
+        reponse: 'boucle',
+        reveler: () => jouer(app, livre, 'toutes'),
+      }),
       actions: {
         ordre(app) { app.demo.montrer(ordre(app.exemple(4, 6, 6)), { visitees: false, pion: false }); app.demo.info('1 = la case de départ'); },
         toutes(app, livre) {

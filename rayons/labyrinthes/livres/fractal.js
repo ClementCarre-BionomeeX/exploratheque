@@ -6,6 +6,7 @@ import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode, { fractale, porte, motifBloc, jugerFractal } from '../boite/methodes/fractal.js';
 import { Plateau, Labyrinthe, analyser } from '../boite/modele.js';
 import { labyrintheParfait } from '../boite/bizarres.js';
+import { variante, questionPassages } from '../boite/hypotheses.js';
 
 const GRAINE = 5;
 
@@ -33,6 +34,39 @@ function choixNiveaux(app, rappel) {
     bouton('2 × 2, niveau 2', () => rappel(2, 2)), bouton('2 × 2, niveau 3', () => rappel(2, 3)), bouton('2 × 2, niveau 4', () => rappel(2, 4)),
     bouton('3 × 3, niveau 2', () => rappel(3, 2)), bouton('3 × 3, niveau 3', () => rappel(3, 3)),
   );
+}
+
+/** Variante : deux portes entre deux blocs voisins */
+function fractalDeux(app, livre) {
+  const petit = labyrintheParfait(3, 3, GRAINE); const lab = fractale(petit, 2, hasardGraine(GRAINE));
+  const [A, B] = [...petit.passages][0].split('-').map(Number);
+  let extra = null;
+  for (let i = 0; i < 3 && !extra; i++) { const [a, b] = porte(lab, petit, A, B, 3, i); if (!lab.ouvert(a, b)) { lab.casser(a, b); extra = [a, b]; } }
+  const an = analyser(lab, 0);
+  app.demo.montrer(plateauFractal(lab, petit, 2), { pion: false, cases: Object.fromEntries(an.casesBoucle.map((c) => [c, 'boucle'])), murs: [{ a: extra[0], b: extra[1], ton: 'erreur' }] });
+  app.demo.info(`Une porte de trop : ${an.passages} passages pour ${an.cases} cases`);
+  livre.signaler('deux');
+}
+
+/** Variante : une porte oubliée */
+function fractalOubli(app, livre) {
+  const petit = labyrintheParfait(3, 3, GRAINE); const lab = fractale(petit, 2, hasardGraine(GRAINE));
+  // on referme la porte qui coupe le plus de blocs
+  let meilleur = null; let n = -1;
+  for (const cle of petit.passages) {
+    const [A, B] = cle.split('-').map(Number);
+    for (let i = 0; i < 3; i++) {
+      const [a, b] = porte(lab, petit, A, B, 3, i);
+      if (!lab.ouvert(a, b)) continue;
+      lab.fermer(a, b); const m = analyser(lab, 0).nonAtteintes.length; lab.casser(a, b);
+      if (m > n && m < lab.n / 2) { n = m; meilleur = [a, b]; }
+    }
+  }
+  lab.fermer(meilleur[0], meilleur[1]);
+  const an = analyser(lab, 0);
+  app.demo.montrer(plateauFractal(lab, petit, 2), { pion: false, cases: Object.fromEntries(an.nonAtteintes.map((c) => [c, 'loin'])), murs: [{ a: meilleur[0], b: meilleur[1], ton: 'erreur' }] });
+  app.demo.info(`Une porte oubliée : ${an.nbFamilles} morceaux`);
+  livre.signaler('oubli');
 }
 
 export default livreMethode({
@@ -88,10 +122,26 @@ export default livreMethode({
     {
       chapitre: 'Comprendre', titre: 'Encore plus loin',
       texte: `<p>Et on peut recommencer ! Le labyrinthe 9 × 9 qu'on vient de fabriquer peut à son tour être recopié dans chaque case du petit modèle : on obtient un labyrinthe 27 × 27. Puis 81 × 81…</p>
-        <p>À chaque <b>niveau</b>, le côté est multiplié par la taille du modèle : 3, 9, 27, 81… (ou 2, 4, 8, 16 avec un modèle 2 × 2).</p>
-        <p>Choisis un modèle et un niveau sous la grille.</p>
+        <p>À chaque <b>niveau</b>, le côté est multiplié par la taille du modèle : 3, 9, 27, 81…</p>
+        <div data-hypothese="niveau4"></div>
+        <div data-quand="hypothese-niveau4" class="cache"><p>Choisis un modèle et un niveau sous la grille.</p></div>
         <div class="encadre">Le calque rouge montre toujours le <b>petit modèle</b>, dessiné en très grand. Regarde dans un bloc : tu retrouves le niveau d'avant !</div>`,
-      entree(app) { choixNiveaux(app, (k, n) => montrerNiveau(app, k, n)); montrerNiveau(app, 2, 3); },
+      entree(app) { montrerNiveau(app, 2, 3); },
+      hypothese: (app) => ({
+        id: 'niveau4',
+        question: 'À droite : un modèle 2 × 2, niveau 3. Au <b>niveau 4</b>, combien de <b>cases en tout</b> aura le labyrinthe ?',
+        rappel: ['À chaque niveau, le <b>côté</b> est multiplié par la taille du modèle.', 'Le nombre de cases, c\'est côté × côté.'],
+        nombre: { min: 4, max: 1024, pas: 1, depart: 64, unite: 'cases' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'cote', t: 'Le côté double : 8 → 16, puis 16 × 16', juste: true },
+          { v: 'plus', t: 'On ajoute un modèle de plus : quelques cases en plus', retour: 'Chaque niveau <b>multiplie</b> le côté, il n\'ajoute pas : le labyrinthe grandit très vite.' },
+          { v: 'double', t: 'Les cases doublent : 64 × 2', retour: 'C\'est le <b>côté</b> qui double ; le nombre de cases, lui, est multiplié par 2 × 2 = 4.' },
+        ],
+        reponse: 256,
+        expliquer: () => 'Niveau 3 : 8 × 8 = 64 cases. Niveau 4 : côté 16, donc 16 × 16 = <b>256</b> cases, 4 fois plus.',
+        reveler: () => { choixNiveaux(app, (k, n) => montrerNiveau(app, k, n)); montrerNiveau(app, 2, 4); },
+      }),
     },
     // ---------------- Regarder ----------------
     {
@@ -102,7 +152,17 @@ export default livreMethode({
           <li>Puis le même labyrinthe apparaît <b>en grand</b>, en rouge.</li>
           <li>Pour chaque passage du grand modèle, le <b>dé de la porte</b> choisit où ouvrir l'unique porte.</li>
         </ul>
-        <p>Surveille le compteur : 9 blocs × 8 passages, plus 8 portes = 80. Et 81 cases − 1 = 80 !</p>`,
+        <div data-hypothese="passages"></div>
+        <div data-quand="hypothese-passages" class="cache"><p>Surveille le compteur : 9 blocs × 8 passages, plus 8 portes = 80. Et 81 cases − 1 = 80 !</p></div>`,
+      hypothese: () => questionPassages({
+        colonnes: 9, lignes: 9,
+        rappel: ['Chaque bloc est une copie d\'un petit labyrinthe parfait de 3 × 3 = 9 cases.', 'Entre deux blocs reliés : <b>une seule</b> porte, là où le petit modèle a un passage.'],
+        pourquoi: [
+          { v: 'blocs', t: '9 blocs × 8 passages, plus les 8 portes du grand modèle', juste: true },
+          { v: 'moins-un', t: 'Le compteur magique : 81 − 1', retour: 'Oui ! Et le calcul par blocs tombe pile pareil : 9 × 8 + 8 = 80.' },
+          { v: 'blocs-seuls', t: '9 blocs × 8 passages', retour: 'Il manque les <b>portes</b> entre les blocs : 8 de plus (le petit modèle a 8 passages).' },
+        ],
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -145,42 +205,21 @@ export default livreMethode({
     {
       chapitre: 'Pourquoi ça marche toujours ?', titre: 'Et avec deux portes ?',
       texte: `<p>La règle importante, c'est <b>une seule porte</b> entre deux blocs. Que se passe-t-il si on en ouvre deux ?</p>
-        <button class="montre" data-action="deux">Montre-moi deux portes</button>
+        <div data-hypothese="deux-portes"></div>
+        <div data-quand="hypothese-deux-portes" class="cache"><button class="montre" data-action="deux">Remontre-moi deux portes</button></div>
         <div data-quand="deux" class="cache"><p>Une <b>boucle</b> (en rouge) : on sort du bloc par une porte, on rentre par l'autre. Le labyrinthe n'est plus parfait.</p></div>
-        <button class="montre" data-action="oubli">Et si on oublie une porte ?</button>
+        <div data-hypothese="porte-oubliee"></div>
+        <div data-quand="hypothese-porte-oubliee" class="cache"><button class="montre" data-action="oubli">Remontre-moi la porte oubliée</button></div>
         <div data-quand="oubli" class="cache"><p>Des blocs entiers (en violet) sont <b>coupés</b> du reste : règle 1 cassée.</p></div>
         <div class="encadre defi">Et si le petit modèle n'était <b>pas</b> parfait (avec une boucle) ? Essaie dans « À toi de jouer » : le juge te dira ce qui ne va pas.</div>`,
       entree(app) { montrerNiveau(app, 3, 2); },
+      hypothese: (app, livre) => [
+        variante({ id: 'deux-portes', question: 'On ouvre <b>deux</b> portes entre deux blocs voisins, au lieu d\'une. Que devient le labyrinthe ?', reponse: 'boucle', reveler: () => fractalDeux(app, livre) }),
+        variante({ id: 'porte-oubliee', question: 'Et si on <b>oublie</b> une porte entre deux blocs ?', reponse: 'coupe', reveler: () => fractalOubli(app, livre) }),
+      ],
       actions: {
-        deux(app, livre) {
-          const petit = labyrintheParfait(3, 3, GRAINE); const lab = fractale(petit, 2, hasardGraine(GRAINE));
-          const [A, B] = [...petit.passages][0].split('-').map(Number);
-          let extra = null;
-          for (let i = 0; i < 3 && !extra; i++) { const [a, b] = porte(lab, petit, A, B, 3, i); if (!lab.ouvert(a, b)) { lab.casser(a, b); extra = [a, b]; } }
-          const an = analyser(lab, 0);
-          app.demo.montrer(plateauFractal(lab, petit, 2), { pion: false, cases: Object.fromEntries(an.casesBoucle.map((c) => [c, 'boucle'])), murs: [{ a: extra[0], b: extra[1], ton: 'erreur' }] });
-          app.demo.info(`Une porte de trop : ${an.passages} passages pour ${an.cases} cases`);
-          livre.signaler('deux');
-        },
-        oubli(app, livre) {
-          const petit = labyrintheParfait(3, 3, GRAINE); const lab = fractale(petit, 2, hasardGraine(GRAINE));
-          // on referme la porte qui coupe le plus de blocs
-          let meilleur = null; let n = -1;
-          for (const cle of petit.passages) {
-            const [A, B] = cle.split('-').map(Number);
-            for (let i = 0; i < 3; i++) {
-              const [a, b] = porte(lab, petit, A, B, 3, i);
-              if (!lab.ouvert(a, b)) continue;
-              lab.fermer(a, b); const m = analyser(lab, 0).nonAtteintes.length; lab.casser(a, b);
-              if (m > n && m < lab.n / 2) { n = m; meilleur = [a, b]; }
-            }
-          }
-          lab.fermer(meilleur[0], meilleur[1]);
-          const an = analyser(lab, 0);
-          app.demo.montrer(plateauFractal(lab, petit, 2), { pion: false, cases: Object.fromEntries(an.nonAtteintes.map((c) => [c, 'loin'])), murs: [{ a: meilleur[0], b: meilleur[1], ton: 'erreur' }] });
-          app.demo.info(`Une porte oubliée : ${an.nbFamilles} morceaux`);
-          livre.signaler('oubli');
-        },
+        deux(app, livre) { fractalDeux(app, livre); },
+        oubli(app, livre) { fractalOubli(app, livre); },
       },
     },
   ],

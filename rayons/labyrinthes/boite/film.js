@@ -8,6 +8,8 @@
 //   Une étape de dé « discret: true » (graine d'un labyrinthe de départ) n'affiche pas son résultat.
 //   zone.append(f.el);  f.reprendre();  // à l'entrée de la page : redit le texte de l'étape courante
 //   f.aller(k), f.suivant(), f.precedent(), f.nouveau(), f.images, f.k
+//   f.bloquer(message) / f.debloquer() : « hypothèse d'abord » — le film reste à sa première image, ses boutons
+//   sont éteints (compteur magique et longueur du film cachés) et un voile dit pourquoi, tant que l'hypothèse de la page n'est pas verrouillée (livre-methode.js).
 
 import { el, hasardGraine } from '../../../commun/outils.js';
 import { analyser, nomCase } from './modele.js';
@@ -39,6 +41,10 @@ export function creerFilm(cfg) {
   etabli.barre.append(btnDebut, btnPrec, compte, btnSuiv, btnAuto);
   if (cfg.autre !== false) etabli.barre.append(btnNouveau);
   etabli.el.classList.add('film');
+  let bloque = false;
+  const voile = el('div', { class: 'film-voile cache', role: 'status' });
+  etabli.el.append(voile);
+  const boutons = [btnDebut, btnPrec, btnSuiv, btnAuto, btnNouveau];
 
   function texteImage(i) {
     const im = film.images[i];
@@ -88,22 +94,44 @@ export function creerFilm(cfg) {
       etabli.montrer(im.plateau, decorImage(k));
       montrerDes(k);
       compte.textContent = `${k} / ${film.images.length - 1}`;
-      btnPrec.disabled = k === 0; btnDebut.disabled = k === 0;
-      btnSuiv.disabled = k === film.images.length - 1;
+      btnPrec.disabled = bloque || k === 0; btnDebut.disabled = bloque || k === 0;
+      btnSuiv.disabled = bloque || k === film.images.length - 1;
+      btnAuto.disabled = bloque; btnNouveau.disabled = bloque;
       etabli.info(im.plateau.courante !== null && im.plateau.courante !== undefined ? `Case courante : <b>${nomCase(im.plateau.lab, im.plateau.courante)}</b>` : '');
-      if (livre) livre.dire(texteImage(k), k === film.images.length - 1 ? 'bon' : '');
+      if (livre) livre.dire(bloque ? voile.textContent : texteImage(k), !bloque && k === film.images.length - 1 ? 'bon' : '');
       etabli.el.dataset.etape = k;
       if (k === film.images.length - 1) { f.stop(); if (livre) livre.signaler('film-fini'); }
     },
-    suivant() { f.aller(k + 1); },
+    suivant() { if (!bloque) f.aller(k + 1); },
     precedent() { f.stop(); f.aller(k - 1); },
     auto() {
       if (minuteur) return f.stop();
+      if (bloque) return;
       if (k === film.images.length - 1) f.aller(0);
       btnAuto.textContent = '⏸ Pause';
       minuteur = setInterval(() => f.suivant(), cfg.vitesse || 900);
     },
     stop() { clearInterval(minuteur); minuteur = null; btnAuto.textContent = '⏵ Tout seul'; },
+    /** Hypothèse d'abord : le film attend au départ, boutons éteints, tant que l'hypothèse n'est pas verrouillée */
+    bloquer(message = '🔒 Le film attend ton hypothèse : verrouille-la d\'abord.') {
+      bloque = true; f.stop();
+      voile.textContent = message; voile.classList.remove('cache');
+      etabli.el.classList.add('film-bloque');
+      // le compteur magique (« cases − 1 ») et la longueur du film (« 0 / 640 ») souffleraient la réponse
+      if (etabli.compteur) etabli.compteur.el.classList.add('cache');
+      compte.classList.add('cache');
+      f.aller(0);
+    },
+    debloquer() {
+      if (!bloque) return;
+      bloque = false;
+      voile.classList.add('cache'); etabli.el.classList.remove('film-bloque');
+      if (etabli.compteur) etabli.compteur.el.classList.remove('cache');
+      compte.classList.remove('cache');
+      for (const b of boutons) b.disabled = false;
+      f.aller(k);
+    },
+    get bloque() { return bloque; },
     /** À appeler en arrivant sur la page : redit le texte de l'étape courante */
     reprendre() { f.aller(k); },
     quitter() { f.stop(); },

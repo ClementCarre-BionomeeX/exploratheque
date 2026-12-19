@@ -3,6 +3,7 @@
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode from '../boite/methodes/arbre-binaire.js';
 import { nomCase, Plateau, analyser } from '../boite/modele.js';
+import { variante, compterImages } from '../boite/hypotheses.js';
 
 /** La flèche de chaque case : vers la case avec qui elle a cassé son mur (nord ou est) */
 function fleches(p) {
@@ -21,6 +22,25 @@ function cheminFleches(p, c) {
   const f = new Map(fleches(p));
   while (f.has(c) && ch.length <= p.lab.n) { c = f.get(c); ch.push(c); }
   return ch;
+}
+
+/** Variante cassée : chaque case casse nord OU sud au hasard (graine fixe) */
+function arbreNordSud(app, livre) {
+  // Variante cassée : chaque case (sauf la ligne du haut et du bas…) casse nord OU sud au hasard.
+  const p = new Plateau(5, 5); const lab = p.lab; const f = [];
+  let graine = 4;
+  const hasard = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
+  for (let c = 0; c < lab.n; c++) {
+    const choix = ['nord', 'sud'].map((d) => lab.voisin(c, d)).filter((v) => v !== null);
+    const v = choix[Math.floor(hasard() * choix.length)];
+    lab.casser(c, v); f.push([c, v]);
+  }
+  const a = analyser(lab, 0);
+  const cases = Object.fromEntries(a.nonAtteintes.map((c) => [c, 'loin']));
+  app.demo.titre('Variante « nord ou sud »');
+  app.demo.montrer(p, { pion: false, fleches: f, cases });
+  app.demo.info(`${a.passages} passages au lieu de ${a.cible} · ${a.nbFamilles} morceaux séparés`);
+  livre.signaler('nordSud');
 }
 
 const decor = () => ({ visitees: true, pion: true });
@@ -87,14 +107,31 @@ export default livreMethode({
     // ---------------- Regarder ----------------
     {
       chapitre: 'Regarder', titre: 'Regarde, pas à pas', vue: 'film',
-      texte: `<p>À droite, l'ordinateur suit la méthode sur une petite grille. Appuie sur <b>Étape ▶</b> : la bulle en bas de cette page explique chaque étape.</p>
+      texte: `<p>À droite, l'ordinateur va suivre la méthode sur une grille <b>4 × 4</b> (16 cases). Avant de le regarder, une question :</p>
+        <div data-hypothese="lancers"></div>
+        <div data-quand="hypothese-lancers" class="cache">
+        <p>Appuie sur <b>⏮</b> puis <b>Étape ▶</b> : la bulle en bas de cette page explique chaque étape.</p>
         <ul>
           <li>Le <b>pion bleu</b> montre la case courante.</li>
           <li>Le mur qu'on vient de casser est surligné en vert.</li>
           <li>Les cases déjà faites sont grisées.</li>
         </ul>
         <p>Regarde le <b>compteur magique</b> : chaque étape ajoute un passage. À la fin, il y a exactement <b>cases − 1</b> passages.</p>
-        <p>Le bouton <b>🎲 Un autre</b> refait tout avec d'autres lancers de pièce.</p>`,
+        <p>Le bouton <b>🎲 Un autre</b> refait tout avec d'autres lancers de pièce : le nombre de lancers change-t-il ?</p></div>`,
+      hypothese: () => ({
+        id: 'lancers',
+        question: 'Sur la grille 4 × 4, combien de fois l\'ordinateur lancera-t-il la <b>pièce</b> ?',
+        rappel: ['On lance la pièce seulement quand la case peut casser le nord <b>et</b> l\'est.', 'Ligne du haut : toujours l\'est. Colonne de droite : toujours le nord. Le coin en haut à droite : rien.'],
+        nombre: { min: 0, max: 16, pas: 1, depart: 16, unite: 'lancers' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'toutes', t: 'Une fois par case', retour: 'Les cases du bord du haut et du bord de droite n\'ont pas le choix : pas besoin de pièce pour elles.' },
+          { v: 'bords', t: 'Pas de pièce sur la ligne du haut ni sur la colonne de droite', juste: true },
+        ],
+        reponse: (pari, images) => compterImages(images, (im) => im.etape && im.etape.type === 'de'),
+        expliquer: () => 'Il reste 3 lignes sur 4 et 3 colonnes sur 4 qui ont le choix : 3 × 3 = 9 cases lancent la pièce.',
+        finFilm: false,
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -154,27 +191,23 @@ export default livreMethode({
         <ol><li>il y a <b>cases − 1</b> passages ;</li><li><b>tout est relié</b>.</li></ol>
         <p>Souviens-toi du <a href="livre.html?l=labyrinthes/secret">secret des labyrinthes parfaits</a> : chaque passage qui relie deux familles différentes les fusionne. Au départ, il y a 25 familles (une par case). Pour n'en garder qu'une, il faut 24 fusions, donc 24 passages <b>utiles</b>. Nous avons exactement 24 passages et tout est relié : aucun n'a été gaspillé à fabriquer une boucle.</p>
         <div class="encadre retiens">Une case = une flèche (sauf une), et les flèches mènent toutes au même endroit sans tourner en rond. <b>C'est la garantie.</b></div>
-        <div class="encadre defi">Invente ta variante ! Et si la pièce choisissait entre <b>nord et ouest</b> ? Et entre <b>nord et sud</b> ? Pose-toi les deux questions : chaque case a-t-elle exactement une flèche (sauf une) ? Les flèches mènent-elles toutes au même endroit sans tourner en rond ? <button class="montre" data-action="nordSud">Montre-moi nord ou sud</button></div>
-        <div data-quand="nordSud" class="cache"><p>Avec nord ou sud, deux catastrophes. D'abord, deux cases l'une au-dessus de l'autre peuvent se pointer <b>l'une vers l'autre</b> : elles cassent le même mur, ce passage compte pour deux, et il en manque. Ensuite, on ne casse <b>jamais</b> de mur entre deux colonnes : chaque colonne reste coupée des autres (les cases en violet ne sont pas reliées à A1). Les flèches tournent en rond au lieu de mener toutes au même coin : la garantie est perdue !</p></div>`,
+        <div class="encadre defi">Invente ta variante ! Et si la pièce choisissait entre <b>nord et ouest</b> ? Et entre <b>nord et sud</b> ? Pose-toi les deux questions : chaque case a-t-elle exactement une flèche (sauf une) ? Les flèches mènent-elles toutes au même endroit sans tourner en rond ?</div>
+        <div data-hypothese="nord-sud"></div>
+        <div data-quand="hypothese-nord-sud" class="cache"><button class="montre" data-action="nordSud">Remontre-moi nord ou sud</button><p>Avec nord ou sud, deux catastrophes. D'abord, deux cases l'une au-dessus de l'autre peuvent se pointer <b>l'une vers l'autre</b> : elles cassent le même mur, ce passage compte pour deux, et il en manque. Ensuite, on ne casse <b>jamais</b> de mur entre deux colonnes : chaque colonne reste coupée des autres (les cases en violet ne sont pas reliées à A1). Les flèches tournent en rond au lieu de mener toutes au même coin : la garantie est perdue !</p></div>`,
       entree(app) { const p = app.exemple(8, 5, 5).plateau; app.demo.titre('Un arbre binaire fini'); app.demo.montrer(p, { pion: false, visitees: false, fleches: fleches(p) }); },
+      hypothese: (app, livre) => variante({
+        id: 'nord-sud',
+        question: 'Et si la pièce choisissait entre <b>nord et sud</b> ? Que deviendrait le labyrinthe ?',
+        reponse: 'coupe',
+        pourquoi: [
+          { v: 'colonnes', t: 'On ne casse jamais de mur entre deux colonnes', juste: true },
+          { v: 'face-a-face', t: 'Deux cases peuvent se pointer l\'une vers l\'autre', retour: 'Oui : elles cassent le même mur, et il manque un passage. Mais regarde surtout les murs entre deux colonnes : personne ne les casse.' },
+          { v: 'une-fleche', t: 'Chaque case a encore sa flèche', retour: 'Une flèche par case ne suffit pas : il faut aussi que toutes les flèches mènent au même endroit.' },
+        ],
+        reveler: () => arbreNordSud(app, livre),
+      }),
       actions: {
-        nordSud(app, livre) {
-          // Variante cassée : chaque case (sauf la ligne du haut et du bas…) casse nord OU sud au hasard.
-          const p = new Plateau(5, 5); const lab = p.lab; const f = [];
-          let graine = 4;
-          const hasard = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
-          for (let c = 0; c < lab.n; c++) {
-            const choix = ['nord', 'sud'].map((d) => lab.voisin(c, d)).filter((v) => v !== null);
-            const v = choix[Math.floor(hasard() * choix.length)];
-            lab.casser(c, v); f.push([c, v]);
-          }
-          const a = analyser(lab, 0);
-          const cases = Object.fromEntries(a.nonAtteintes.map((c) => [c, 'loin']));
-          app.demo.titre('Variante « nord ou sud »');
-          app.demo.montrer(p, { pion: false, fleches: f, cases });
-          app.demo.info(`${a.passages} passages au lieu de ${a.cible} · ${a.nbFamilles} morceaux séparés`);
-          livre.signaler('nordSud');
-        },
+        nordSud(app, livre) { arbreNordSud(app, livre); },
       },
     },
   ],

@@ -4,6 +4,9 @@
 //
 //   const c = creerCourse({ livre });  zone.append(c.el);
 //   c.montrerPartie('course' | 'stats' | 'fabriques')
+//   c.bloquer(partie, oui) : hypothèse d'abord — « ▶ Départ ! », « 🎲 Lancer 200 fois » ou « 🏭 Comparer » éteint jusqu'au verrou
+//   c.gagnants() : les chercheurs qui regardent le moins de cases sur le labyrinthe affiché (sans film)
+//   c.lancerStats() → les moyennes ; c.lancerFabriques() → [{ f, st }]
 
 import { el } from '../../../commun/outils.js';
 import { creerDessin } from '../boite/dessin.js';
@@ -41,6 +44,7 @@ const arrondi = (x) => (Math.round(x * 10) / 10).toLocaleString('fr-FR');
 export function creerCourse({ livre }) {
   let taille = 10; let sorte = 'parfait'; let fabrique = 'backtracker'; let graine = 1; let aveugle = false;
   let S = null; let films = []; let k = 0; let minuteur = null;
+  const verrous = { course: false, stats: false, fabriques: false };
 
   const cartes = CHERCHEURS.map((ch) => {
     const dessin = creerDessin();
@@ -120,6 +124,7 @@ export function creerCourse({ livre }) {
 
   function partir() {
     if (minuteur) { arreter(); return; }
+    if (verrous.course) return;
     if (k >= Math.max(...films.map((f) => f.length)) - 1) k = 0;
     btnDepart.textContent = '⏸ Pause';
     minuteur = setInterval(() => {
@@ -148,11 +153,17 @@ export function creerCourse({ livre }) {
     });
   }
 
-  function finir() {
+  /** Les gagnants de la course affichée : le moins de cases regardées (à l'aveugle, seulement les souris) */
+  function gagnantsCourse() {
     const res = resultats(S).filter((r) => r.trouve && !(aveugle && CHERCHEURS.find((c) => c.id === r.id).vue === 'carte'));
-    if (!res.length) return;
+    if (!res.length) return { min: null, gagnants: [] };
     const min = Math.min(...res.map((r) => r.explorees));
-    const gagnants = res.filter((r) => r.explorees === min).map((r) => CHERCHEURS.find((c) => c.id === r.id));
+    return { min, gagnants: res.filter((r) => r.explorees === min).map((r) => CHERCHEURS.find((c) => c.id === r.id)) };
+  }
+
+  function finir() {
+    const { min, gagnants } = gagnantsCourse();
+    if (!gagnants.length) return;
     for (const c of cartes) c.carte.classList.toggle('gagnant', gagnants.includes(c.ch));
     if (livre) livre.dire(`🏁 Arrivée ! Le moins de cases regardées : ${gagnants.map((g) => `<b>${g.icone} ${g.nom}</b>`).join(', ')} (${min}).${aveugle ? ' À l\'aveugle, seules les souris ont pu courir.' : ''}`, 'bon');
     if (livre) livre.signaler('arrivee');
@@ -177,24 +188,26 @@ export function creerCourse({ livre }) {
       el('small', {}, l.court === l.n ? 'toujours le plus court' : `${l.trouve < l.n ? `trouve ${l.trouve}/${l.n}, ` : ''}plus court ${l.court}/${l.n}`))), regle];
   }
 
+  let occupeStats = false; let occupeFab = false;
   async function lancerStats() {
-    if (btnStats.disabled) return;
-    btnStats.disabled = true;
+    if (occupeStats || verrous.stats) return null;
+    occupeStats = true; btnStats.disabled = true;
     const n = 200;
     const st = await statistiques({ sorte, fabrique, taille, n, progres: (a, b) => { infoStats.textContent = `${a} / ${b}…`; } });
     lectureStats.innerHTML = '';
     tableStats.replaceChildren(el('div', { class: 'cc-titre' }, `Moyenne des cases regardées, sur ${n} labyrinthes ${nomSorte()} ${taille} × ${taille}`), ...barres(st, taille * taille));
     infoStats.textContent = `${n} labyrinthes`;
-    btnStats.disabled = false;
+    occupeStats = false; btnStats.disabled = verrous.stats;
     const meilleur = st.slice().sort((a, b) => a.moyenne - b.moyenne)[0];
     if (livre) livre.dire(`Sur ${n} labyrinthes ${nomSorte()}, le moins de cases regardées en moyenne : <b>${meilleur.icone} ${meilleur.nom}</b> (${arrondi(meilleur.moyenne)} sur ${taille * taille}).`, 'bon');
     if (livre) livre.signaler('stats');
     racine.dataset.stats = JSON.stringify(st.map((x) => [x.id, x.moyenne, x.court]));
+    return st;
   }
 
   async function lancerFabriques() {
-    if (btnFab.disabled) return;
-    btnFab.disabled = true;
+    if (occupeFab || verrous.fabriques) return null;
+    occupeFab = true; btnFab.disabled = true;
     const n = 40; const t = 10; const lignes = [];
     for (const f of FABRIQUES) {
       infoFab.textContent = `${f.nom}…`;
@@ -212,9 +225,10 @@ export function creerCourse({ livre }) {
       el('div', { class: 'cc-defile' }, el('table', {}, el('thead', {}, tete), el('tbody', {}, ...corps))),
       el('div', { class: 'cc-legende' }, CHERCHEURS.map((c) => `${c.icone} ${c.nom}`).join(' · ')));
     infoFab.textContent = `${n * FABRIQUES.length} labyrinthes`;
-    btnFab.disabled = false;
+    occupeFab = false; btnFab.disabled = verrous.fabriques;
     if (livre) livre.signaler('fabriques');
     racine.dataset.fabriques = JSON.stringify(lignes.map(({ f, st }) => [f.id, st.map((x) => [x.id, x.moyenne])]));
+    return lignes;
   }
 
   nouveau(false);
@@ -229,5 +243,13 @@ export function creerCourse({ livre }) {
     regler(o) { if (o.taille) taille = o.taille; if (o.sorte) sorte = o.sorte; if (o.fabrique) fabrique = o.fabrique; choix.value = `${sorte}:${fabrique}`; if ('aveugle' in o) { aveugle = o.aveugle; btnAveugle.setAttribute('aria-pressed', String(aveugle)); } nouveau(false); },
     partir: () => { if (!minuteur) partir(); },
     lancerStats, lancerFabriques,
+    gagnants: () => gagnantsCourse().gagnants.map((c) => c.id),
+    bloquer(partie, oui) {
+      verrous[partie] = !!oui;
+      if (partie === 'course') { if (oui) arreter(); btnDepart.disabled = !!oui; btnDepart.title = oui ? 'D\'abord ton hypothèse, à gauche' : ''; }
+      if (partie === 'stats') btnStats.disabled = !!oui || occupeStats;
+      if (partie === 'fabriques') btnFab.disabled = !!oui || occupeFab;
+    },
+    get aveugle() { return aveugle; },
   };
 }

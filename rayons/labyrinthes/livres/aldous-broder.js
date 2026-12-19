@@ -4,6 +4,12 @@ import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode from '../boite/methodes/aldous-broder.js';
 import { analyser, Plateau } from '../boite/modele.js';
 import { hasardGraine } from '../../../commun/outils.js';
+import { variante, compterImages } from '../boite/hypotheses.js';
+
+/** Joue un « Montre-moi » de la page courante (le résultat d'une hypothèse) */
+const jouer = (app, livre, nom) => livre.pages[livre.page].actions[nom](app, livre);
+/** « 0 / 640 » sous le film donnerait la longueur de la promenade : caché tant que l'hypothèse n'est pas verrouillée */
+const cacherLongueur = (app, oui) => { const c = app.film.etabli.barre.querySelector('.film-compte'); if (c) c.classList.toggle('cache', oui); };
 
 const decor = () => ({ visitees: true, pion: true });
 
@@ -77,13 +83,33 @@ export default livreMethode({
     },
     {
       chapitre: 'Regarder', titre: 'Regarde, pas à pas', vue: 'film',
-      texte: `<p>Appuie sur <b>Étape ▶</b> et lis la bulle.</p>
+      texte: `<p>À droite, le pion va se promener dans une grille <b>4 × 4</b> (16 cases) jusqu'à les avoir toutes visitées. Avant de regarder, fais une estimation :</p>
+        <div data-hypothese="pas"></div>
+        <div data-quand="hypothese-pas" class="cache">
+        <p>Appuie sur <b>⏮</b> puis <b>Étape ▶</b> (ou <b>⏵ Tout seul</b>) et lis la bulle.</p>
         <ul>
           <li>Les cases grises sont visitées.</li>
           <li>Une case <b>entourée de bleu</b> : on y va sans casser.</li>
           <li>Le mur vert : on vient de le casser pour entrer dans une case nouvelle.</li>
         </ul>
-        <p>Remarque comme la fin est <b>longue</b> : le pion tourne longtemps dans les cases déjà visitées avant de trouver les dernières.</p>`,
+        <p>Remarque comme la fin est <b>longue</b> : le pion tourne longtemps dans les cases déjà visitées avant de trouver les dernières. <b>🎲 Un autre</b> fait une autre promenade : le nombre de pas change beaucoup !</p></div>`,
+      entree(app) { cacherLongueur(app, true); },
+      sortie(app) { cacherLongueur(app, false); },
+      hypothese: (app) => ({
+        id: 'pas',
+        question: 'Combien de <b>pas</b> le pion fera-t-il (avec ou sans casser de mur) avant d\'avoir visité les 16 cases ?',
+        rappel: ['Seulement 15 pas cassent un mur : un pour chaque case nouvelle.', 'Les autres pas vont, au hasard, vers des cases déjà visitées.'],
+        nombre: { min: 10, max: 10000, echelle: 'log', depart: 30, unite: 'pas', reperes: [{ v: 15, t: '15' }, { v: 50, t: '50' }, { v: 200, t: '200' }, { v: 1000, t: '1 000' }] },
+        tolerance: 2,
+        pourquoi: [
+          { v: 'quinze', t: 'Un pas par case nouvelle, à peu près', retour: 'Ce serait le cas si le dé envoyait toujours vers une case nouvelle. Mais à la fin, presque tous les pas tombent sur des cases déjà visitées.' },
+          { v: 'fin-longue', t: 'À la fin, il reste peu de cases blanches : on erre longtemps', juste: true },
+        ],
+        reponse: (pari, images) => compterImages(images, (im) => im.etape && (im.etape.type === 'avancer' || im.etape.type === 'aller')),
+        expliquer: () => 'Seuls 15 de ces pas ont cassé un mur : tous les autres ont traversé des cases déjà visitées, comme un fantôme.',
+        reveler: () => cacherLongueur(app, false),
+        finFilm: false,
+      }),
     },
     {
       chapitre: 'À toi de jouer', titre: 'À toi !', vue: 'jeu',
@@ -104,8 +130,14 @@ export default livreMethode({
           <li>Chaque case, sauf la première, apporte exactement un passage : <b>cases − 1</b>.</li>
         </ul>
         <button class="montre" data-action="ordre">Montre-moi l'ordre de découverte</button>
-        <div class="encadre defi">Et si on cassait <b>chaque</b> mur qu'on traverse, même vers une case déjà visitée ? <button class="montre" data-action="toutCasser">Montre-moi</button></div>
-        <div data-quand="tout" class="cache"><p>Des <b>boucles</b> partout (en rouge) et beaucoup trop de passages : la règle « une seule porte » est cassée.</p></div>`,
+        <div data-hypothese="tout-casser"></div>
+        <div data-quand="hypothese-tout-casser" class="cache"><p>Des <b>boucles</b> partout (en rouge) et beaucoup trop de passages : la règle « une seule porte » est cassée. Mais rien n'est coupé : la promenade a tout visité. <button class="montre" data-action="toutCasser">Remontre-moi</button></p></div>`,
+      hypothese: (app, livre) => variante({
+        id: 'tout-casser',
+        question: 'Et si on cassait <b>chaque</b> mur qu\'on traverse, même vers une case déjà visitée ?',
+        reponse: 'boucle',
+        reveler: () => jouer(app, livre, 'toutCasser'),
+      }),
       entree(app) { app.demo.titre('Une promenade finie'); app.demo.montrer(app.exemple(3, 5, 5).plateau, { visitees: false, pion: false }); },
       actions: {
         ordre(app) { app.demo.montrer(ordre(app.exemple(3, 5, 5)), { visitees: false }); app.demo.info('1 = la case de départ'); },

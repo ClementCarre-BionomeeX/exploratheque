@@ -10,7 +10,7 @@ import { lancer, compterInstructions, chapeaux } from '../blocs/interprete.js';
 import { estAJour, migrer } from '../blocs/migrer.js';
 import { analyser, nomCase } from '../boite/modele.js';
 import { SOURCES } from '../blocs/programmes/sources.js';
-import { comparerFamilles, texteComparaison, FOIS } from '../blocs/comparer.js';
+import { comparerFamilles, texteComparaison, FOIS, ecart } from '../blocs/comparer.js';
 import { el } from '../../../commun/outils.js';
 import { creerAtelierSouris } from '../blocs/atelier-souris.js';
 import { SOURIS, programmeSouris } from '../blocs/programmes/souris.js';
@@ -20,6 +20,8 @@ import { etoile } from '../chemins/chercheurs.js';
 import { projetsLabyrinthes, programmeFabriquer } from '../blocs/projets-laby.js';
 import { REGLAGES_DEPART } from '../blocs/atelier-souris.js';
 import { boutonProjets } from '../../../commun/projets.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { variante } from '../boite/hypotheses.js';
 
 const {
   pourChaque, pourChaqueEnsemble, aller, casser, repeter, marquer, avancer, tantQue, siSinon, colorier, empiler, depiler,
@@ -171,6 +173,7 @@ async function lancer200(app, livre, bouton) {
     const r = await comparerFamilles({ fois: FOIS, colonnes: c, lignes: l, surProgres: (f, t) => livre.dire(`Je fabrique ${FOIS} labyrinthes ${c} × ${l} avec chaque version… ${Math.round((100 * f) / t)} %`) });
     livre.dire(texteComparaison(r, c, l, FOIS), 'bon');
     livre.signaler('compare', r);
+    return r;
   } finally { app.compare = false; if (bouton) bouton.disabled = false; }
 }
 
@@ -233,9 +236,103 @@ function verifierDefi(app, livre, cle) {
   return true;
 }
 
-const verifier = (cle) => (app, livre) => verifierDefi(app, livre, cle);
 const montre = (action, texte = 'Montre-moi', extra = '') => `<button class="montre" data-action="${action}"${extra}>${texte}</button>`;
 const reussi = (livre, cle) => (livre.reussites()[`defi-${cle}`] ? '<p class="encadre">✅ Défi déjà réussi !</p>' : '');
+
+// ===========================================================================
+// Hypothèse d'abord (règle de Clément, 19/12) : on parie sur ce que fera un programme AVANT de le lancer
+// (commun/hypothese.js). La page porte hypothese: (app, livre) => options (ou une liste) ; la suite du texte
+// (le Montre-moi qui lance, l'explication) est rangée dans data-quand="hypothese-<id>".
+// ===========================================================================
+const boite = (id) => `<div data-hypothese="${id}"></div>`;
+const apres = (id, html) => `<div data-quand="hypothese-${id}" class="cache">${html}</div>`;
+const issueLab = (a) => (a.relie ? (a.boucle ? 'boucle' : 'parfait') : (a.boucle ? 'deux' : 'coupe'));
+/** Ce que deviendra un petit programme (sur la grille de son Montre-moi), calculé sans l'animer */
+function issuePetit(cle, graine = 7) {
+  const p = PETITS[cle];
+  return issueLab(analyser(lancer(p.prog(), p.taille[0], p.taille[1], graine).plateau.lab));
+}
+/** Comment finit un programme de la souris sur un labyrinthe donné : { fin, pas, virages } */
+function finSouris(id, reglage) {
+  const S = sceneSouris({ ...reglage, colonnes: reglage.taille, lignes: reglage.taille });
+  return lancerSouris(programmeSouris(id), S);
+}
+const SORT_OU_ROND = [{ v: 'sortie', t: 'Elle sort : le fromage !', icone: '🧀' }, { v: 'rond', t: 'Elle tourne en rond pour toujours', icone: '🔁' }];
+
+/** Les labyrinthes d'un défi, et ce qu'il faut pour le réussir */
+const DEFIS = {
+  ouest: { n: () => GRAINES.length, quoi: 'labyrinthes parfaits, sans un seul pas vers l\'ouest', regle: 'Un labyrinthe parfait : tout relié, sans boucle. Et ici, le pion ne doit jamais faire un pas vers l\'ouest.' },
+  cinq: { n: () => GRAINES.length, quoi: 'labyrinthes parfaits', regle: 'La garantie : on ne casse un mur que vers une case pas encore reliée, jusqu\'à ce que tout soit relié.' },
+  boucles: { n: () => GRAINES.length, quoi: 'labyrinthes parfaits', regle: 'La garantie : on ne casse un mur que vers une case pas encore reliée, jusqu\'à ce que tout soit relié.' },
+  'souris-court': { n: () => ESSAIS_PARFAITS.length, souris: true, quoi: 'labyrinthes parfaits dont la souris sort', regle: 'Dans un labyrinthe parfait, tous les murs touchent le bord : la main sur le mur longe tous les couloirs.' },
+  'souris-tresse': { n: () => ESSAIS_TRESSES.length, souris: true, quoi: 'labyrinthes tressés dont la souris sort', regle: 'Dans un labyrinthe tressé, des murs forment des îles : la main sur le mur peut en faire le tour pour toujours.' },
+  'souris-plus-court': { n: () => ESSAIS_COURTS.length, souris: true, quoi: 'labyrinthes où la souris sort par le plus court chemin', regle: 'Sans la carte, une souris doit explorer : elle fait des pas en trop. Avec la carte, A* trouve le plus court chemin.' },
+};
+/** Ce qui empêche de lancer la vérification d'un défi (le programme n'est pas « jouable ») : un message, ou null */
+function problemeDefi(app, cle) {
+  if (DEFIS[cle].souris) {
+    if (!app.souris) return 'Passe d\'abord en mode <b>🐭 Sortir du labyrinthe</b>.';
+    const json = app.souris.lire();
+    if (!chapeaux(json).length) return 'Il manque le bloc <b>🏁 Quand je lance le programme</b>.';
+    const n = compterSouris(json);
+    if (cle !== 'souris-plus-court' && avecCarte(json)) return 'Dans ce défi, la souris est <b>dans</b> le labyrinthe : elle n\'a pas la carte ! Enlève les blocs <b>🗺️ La vue d\'en haut</b> (orange).';
+    if (cle === 'souris-court' && n > DEFI_COURT) return `Ton programme a <b>${n} blocs</b> (sans compter 🏁). Il en faut ${DEFI_COURT} au plus. Un bloc en C (tant que, si, répéter) compte pour un, et les blocs qu'il contient comptent aussi.`;
+    return null;
+  }
+  const json = app.atelier.lire();
+  if (!chapeaux(json).length) return 'Il manque le bloc <b>🏁 Quand je lance le programme</b>.';
+  const n = compterInstructions(json);
+  if (cle === 'cinq' && n > 5) return `Ton programme a <b>${n} blocs</b> (sans compter 🏁). Il en faut 5 au plus. Un bloc en C (répéter, tant que, si…) compte pour un, et les blocs qu'il contient comptent aussi.`;
+  return null;
+}
+/** Sur combien des labyrinthes du défi le programme réussit (on les essaie TOUS, pour comparer au pari) */
+function compterReussites(app, cle) {
+  if (DEFIS[cle].souris) {
+    const json = app.souris.lire();
+    const essais = { 'souris-court': ESSAIS_PARFAITS, 'souris-tresse': ESSAIS_TRESSES, 'souris-plus-court': ESSAIS_COURTS }[cle];
+    return essais.filter((reglage) => {
+      const S = sceneSouris({ ...reglage, colonnes: reglage.taille, lignes: reglage.taille });
+      const r = lancerSouris(json, S);
+      return r.fin === 'sortie' && (cle !== 'souris-plus-court' || r.pas <= plusCourt(S));
+    }).length;
+  }
+  const json = app.atelier.lire();
+  const c = Math.max(4, app.atelier.colonnes); const l = Math.max(4, app.atelier.lignes);
+  return GRAINES.filter((g) => {
+    const r = lancer(json, c, l, g);
+    return r.fin === 'fini' && analyser(r.plateau.lab).parfait && !(cle === 'ouest' && r.ouest.length);
+  }).length;
+}
+/**
+ * Un défi : avant que je l'essaie, l'enfant prédit sur combien de labyrinthes son programme réussira (et pourquoi).
+ * Puis je l'essaie sur TOUS, je compare au pari, et la bulle montre le premier raté (verifierDefi / verifierSouris).
+ * Une nouvelle manche à chaque nouvelle version du programme (memoire: false).
+ */
+function hypotheseDefi(app, livre, cle) {
+  const d = DEFIS[cle]; const n = d.n();
+  return {
+    id: `defi-${cle}`, memoire: false, rejouer: '↺ Nouveau pari pour une nouvelle version',
+    question: `${d.souris ? `Je vais essayer ton programme sur <b>${n} labyrinthes</b>` : `Je vais lancer ton programme <b>${n} fois</b>, avec des hasards différents`}. Combien de ${d.quoi} ?`,
+    rappel: [d.regle, 'Relis ton programme : ce n\'est pas le hasard d\'un essai qui compte, c\'est la règle qu\'il suit.'],
+    nombre: { min: 0, max: n, pas: 1, depart: n, unite: 'labyrinthes' },
+    tolerance: 0,
+    pourquoi: [
+      { v: 'regle', t: 'Mon programme suit une règle qui marche quels que soient les dés', juste: true },
+      { v: 'vu', t: 'Je l\'ai regardé tourner une fois et ça a marché', retour: 'Un essai ne prouve rien : le hasard change à chaque lancement. Ce qui rassure, c\'est une règle qui marche <b>quels que soient</b> les dés.' },
+      { v: 'doute', t: 'Je ne suis pas sûr : certains hasards pourraient le piéger' },
+    ],
+    pourquoiLibre: true,
+    pret: () => problemeDefi(app, cle) || true,
+    reveler: async () => {
+      if (d.souris) await app.passer('sortir');
+      const nb = compterReussites(app, cle);
+      if (d.souris) await verifierSouris(app, livre, cle); else verifierDefi(app, livre, cle);
+      return nb;
+    },
+    reponse: (pari, nb) => nb,
+    comparer: (pari, nb, { defaut }) => `${defaut} ${nb === n ? 'Réussi partout : ton programme tient sa promesse.' : 'Le premier labyrinthe raté est montré à droite, et la bulle dit ce qui s\'est passé.'}`,
+  };
+}
 
 // ===========================================================================
 // Le mode « 🐭 Sortir » : la souris cherche le fromage (blocs/atelier-souris.js, blocs/interprete-souris.js)
@@ -301,6 +398,8 @@ async function montrerSouris(app, livre, id, reglages = null, vitesse = 4) {
   app.souris.lecture();
 }
 const ILE = () => sceneIle(7, programmeSouris('main-droite'));
+const REGLAGE_TOUT_DROIT = { sorte: 'parfait', fabrique: 'backtracker', taille: 7, depart: 'coin', graine: 1 };
+const REGLAGE_MAINS = { sorte: 'parfait', taille: 7, depart: 'coin' };
 
 // ---------- Les défis de la souris ----------
 export const DEFI_COURT = 5;
@@ -377,6 +476,17 @@ async function verifierSouris(app, livre, cle) {
   return true;
 }
 
+/** « Compare les pas » : Pledge, Trémaux et A* sur le labyrinthe de l'île */
+function comparerSouris(livre) {
+  const reglage = ILE();
+  const S = sceneSouris({ ...reglage, colonnes: reglage.taille, lignes: reglage.taille });
+  const lignes = ['pledge', 'tremaux', 'a-etoile'].map((id) => {
+    const r = lancerSouris(programmeSouris(id), S);
+    return `<li>${SOURIS.find((x) => x.id === id).titre} : <b>${r.fin === 'sortie' ? `${r.pas} pas` : 'pas sortie'}</b></li>`;
+  });
+  livre.dire(`Sur le labyrinthe de l'île (${S.lab.colonnes} × ${S.lab.lignes}), pour aller de 🏠 à 🧀 :<ul>${lignes.join('')}</ul>Personne ne peut faire moins que A* : c'est le plus court chemin.`);
+}
+
 const PAGES_SOURIS = [
   {
     souris: true, chapitre: 'La souris', titre: 'Le pion souris',
@@ -388,8 +498,21 @@ const PAGES_SOURIS = [
         <li><b>tant que je ne suis pas sur le fromage</b> : la boucle de presque toutes les méthodes.</li>
       </ul>
       <p>Quand la souris arrive sur le fromage, le programme s'arrête tout seul. Le <b>juge</b> dit alors si elle est sortie, en combien de <b>pas</b>, avec combien de <b>cases visitées</b> et de <b>virages</b> (comme dans la course des chercheurs).</p>
-      <p>${montre('sourisToutDroit', 'Montre-moi une souris pas très maligne')} Elle va tout droit, et tourne à droite devant un mur… Le juge s'aperçoit vite qu'elle <b>tourne en rond</b> : elle revient exactement dans la même situation (même case, même regard, même endroit du programme), alors tout recommencerait pareil, pour toujours.</p>`,
-    actions: { sourisToutDroit: (app, livre) => montrerSouris(app, livre, 'tout-droit', { sorte: 'parfait', fabrique: 'backtracker', taille: 7, depart: 'coin', graine: 1 }) },
+      <p>Une souris pas très maligne : <b>tant que</b> je ne suis pas sur le fromage, <b>si</b> devant il y a un mur, je tourne à droite ; j'avance.</p>
+      ${boite('tout-droit')}
+      ${apres('tout-droit', `<p>${montre('sourisToutDroit', 'Remontre-moi cette souris')} Elle va tout droit, et tourne à droite devant un mur… Le juge s'aperçoit vite qu'elle <b>tourne en rond</b> : elle revient exactement dans la même situation (même case, même regard, même endroit du programme), alors tout recommencerait pareil, pour toujours.</p>`)}`,
+    hypothese: (app, livre) => ({
+      id: 'tout-droit', question: 'Dans un labyrinthe parfait 7 × 7, cette souris trouvera-t-elle le fromage ?',
+      rappel: ['Le programme ne fait jamais tourner à gauche, et ne se souvient de rien.', 'Si la souris revient <b>exactement</b> dans la même situation (même case, même regard, même endroit du programme), tout recommence pareil.'],
+      choix: SORT_OU_ROND,
+      pourquoi: [
+        { v: 'boucle', t: 'Elle finira par revenir au même endroit, regardant du même côté', juste: true },
+        { v: 'hasard', t: 'À force de tourner, elle tombera dessus', retour: 'Il n\'y a aucun hasard dans son programme : si elle repasse au même endroit dans la même situation, elle refait exactement les mêmes pas.' },
+      ],
+      reponse: finSouris('tout-droit', REGLAGE_TOUT_DROIT).fin === 'sortie' ? 'sortie' : 'rond',
+      reveler: () => montrerSouris(app, livre, 'tout-droit', REGLAGE_TOUT_DROIT),
+    }),
+    actions: { sourisToutDroit: (app, livre) => montrerSouris(app, livre, 'tout-droit', REGLAGE_TOUT_DROIT) },
   },
   {
     souris: true, chapitre: 'La souris', titre: 'La main sur le mur, en blocs',
@@ -401,8 +524,22 @@ const PAGES_SOURIS = [
       </ul>
       <p>${montre('sourisDroite', 'Montre-moi la main droite')} ${montre('sourisGauche', 'Et la main gauche')}</p>
       <p>Dans un labyrinthe <b>parfait</b>, ça marche à tous les coups : tous les murs se tiennent entre eux et touchent le bord, la main finit donc par longer <b>tous</b> les couloirs (voir <a href="livre.html?l=labyrinthes/main-sur-le-mur">le livre de la main sur le mur</a>).</p>
-      <p>${montre('sourisCourte', 'Montre-moi la main droite en 5 blocs')} La même méthode, écrite autrement : « tourner à droite, puis tant qu'il y a un mur devant, tourner à gauche, et avancer ». Compare les deux programmes : font-ils exactement les mêmes pas ?</p>
+      <p>La même méthode, écrite autrement, en <b>5 blocs</b> : « tourner à droite, puis tant qu'il y a un mur devant, tourner à gauche, et avancer ».</p>
+      ${boite('main-courte')}
+      ${apres('main-courte', `<p>${montre('sourisCourte', 'Remontre-moi la main droite en 5 blocs')} Compare les deux programmes avec la main droite en 7 blocs.</p>`)}
       <p>🐭💻 <b>Le même algorithme, mais sur TON processeur</b> : dans <a href="livre.html?l=robots/souris-programmer">« Ma souris a un processeur »</a>, chaque « si » devient une question au capteur et un saut, et la main droite tient dans 12 octets.</p>`,
+    hypothese: (app, livre) => ({
+      id: 'main-courte', question: 'La main droite en 5 blocs fait-elle <b>exactement les mêmes pas</b> que la main droite en 7 blocs ?',
+      rappel: ['Main droite (7 blocs) : passage à droite ? je tourne à droite et j\'avance ; sinon passage devant ? j\'avance ; sinon je tourne à gauche.', 'En 5 blocs : je tourne à droite ; tant qu\'il y a un mur devant, je tourne à gauche ; j\'avance.'],
+      choix: [{ v: 'oui', t: 'Oui, les mêmes pas', icone: '👯' }, { v: 'non', t: 'Non, un autre chemin', icone: '🔀' }],
+      pourquoi: [
+        { v: 'essayer', t: 'Tourner à droite puis revenir vers la gauche, c\'est essayer droite, devant, gauche, dans cet ordre', juste: true },
+        { v: 'court', t: 'Moins de blocs, donc moins de pas', retour: 'Le nombre de blocs du programme ne dit rien du nombre de pas : c\'est l\'ordre des choix qui compte.' },
+      ],
+      reponse: (() => { const a = finSouris('main-droite', { ...REGLAGE_MAINS, graine: 1 }); const b = finSouris('main-courte', { ...REGLAGE_MAINS, graine: 1 }); return a.fin === b.fin && a.pas === b.pas && a.virages === b.virages ? 'oui' : 'non'; })(),
+      expliquer: (r) => (r === 'oui' ? 'Mêmes cases, dans le même ordre : seule l\'écriture change.' : ''),
+      reveler: () => montrerSouris(app, livre, 'main-courte', REGLAGE_MAINS),
+    }),
     actions: {
       sourisDroite: (app, livre) => montrerSouris(app, livre, 'main-droite', { sorte: 'parfait', taille: 7, depart: 'coin' }),
       sourisGauche: (app, livre) => montrerSouris(app, livre, 'main-gauche', { sorte: 'parfait', taille: 7, depart: 'coin' }),
@@ -412,8 +549,21 @@ const PAGES_SOURIS = [
   {
     souris: true, chapitre: 'La souris', titre: 'Le piège de l\'île',
     texte: `<p>Un labyrinthe <b>tressé</b> a des boucles. Certains murs ne touchent plus le bord : ils forment une <b>île</b>, au milieu.</p>
-      <p>${montre('sourisIle', 'Montre-moi la main droite près d\'une île')} La souris part du milieu, la main droite sur le mur… qui est le mur d'une île. Elle en fait le tour, revient au même endroit, en regardant du même côté : elle va tourner autour <b>pour toujours</b>. Le juge l'arrête et dit : « la souris tourne en rond ».</p>
+      <p>La souris part du <b>milieu</b> d'un labyrinthe tressé, la main droite posée sur un mur… qui est le mur d'une île.</p>
+      ${boite('ile')}
+      ${apres('ile', `<p>${montre('sourisIle', 'Remontre-moi la main droite près d\'une île')} Elle fait le tour de l'île, revient au même endroit, en regardant du même côté : elle va tourner autour <b>pour toujours</b>. Le juge l'arrête et dit : « la souris tourne en rond ».</p>`)}
       <p class="encadre">Pour s'en sortir, il faut se souvenir de quelque chose : <b>combien on a tourné</b> (le compteur de virages, page suivante) ou <b>où on est déjà passé</b> (la craie).</p>`,
+    hypothese: (app, livre) => ({
+      id: 'ile', question: 'Avec la main droite, la souris trouvera-t-elle le fromage ?',
+      rappel: ['Une île : des murs qui ne touchent pas le bord.', 'La main droite ne lâche jamais le mur qu\'elle tient.'],
+      choix: SORT_OU_ROND,
+      pourquoi: [
+        { v: 'tour', t: 'Elle fera le tour de l\'île sans jamais la lâcher', juste: true },
+        { v: 'parfait', t: 'La main droite marche toujours', retour: 'Toujours… dans un labyrinthe <b>parfait</b>, où tous les murs touchent le bord. Ici, son mur est une île.' },
+      ],
+      reponse: finSouris('main-droite', ILE()).fin === 'sortie' ? 'sortie' : 'rond',
+      reveler: () => montrerSouris(app, livre, 'main-droite', ILE(), 5),
+    }),
     actions: { sourisIle: (app, livre) => montrerSouris(app, livre, 'main-droite', ILE(), 5) },
   },
   {
@@ -424,7 +574,19 @@ const PAGES_SOURIS = [
         <li>Un mur ? Elle tourne à gauche (−1) et suit le mur de la main droite, en comptant.</li>
         <li>Quand le compteur revient à <b>0</b>, elle regarde de nouveau vers son cap : elle lâche le mur et repart tout droit.</li>
       </ol>
-      <p>${montre('sourisPledge', 'Montre-moi Pledge sur l\'île')} Le même labyrinthe que la page d'avant. Autour d'une île, après un tour complet, le compteur vaudrait <b>−4</b>, pas 0 : elle ne lâche pas le mur au mauvais moment, et finit par s'échapper. Regarde le compteur, sous le labyrinthe.</p>`,
+      ${boite('pledge')}
+      ${apres('pledge', `<p>${montre('sourisPledge', 'Remontre-moi Pledge sur l\'île')} Le même labyrinthe que la page d'avant. Autour d'une île, après un tour complet, le compteur vaudrait <b>−4</b>, pas 0 : elle ne lâche pas le mur au mauvais moment, et finit par s'échapper. Regarde le compteur, sous le labyrinthe.</p>`)}`,
+    hypothese: (app, livre) => ({
+      id: 'pledge', question: 'Sur le labyrinthe de l\'île (page d\'avant), la souris de Pledge trouvera-t-elle le fromage ?',
+      rappel: ['Page d\'avant : la main droite tournait autour de l\'île pour toujours.', 'Pledge lâche le mur seulement quand son compteur de virages revient à 0.'],
+      choix: SORT_OU_ROND,
+      pourquoi: [
+        { v: 'compteur', t: 'Après un tour d\'île, le compteur ne vaut pas 0 : elle ne lâche pas l\'île au mauvais moment', juste: true },
+        { v: 'pareil', t: 'Elle suit aussi le mur de la main droite, donc pareil', retour: 'Elle suit le mur… mais pas tout le temps : quand le compteur revient à 0, elle repart tout droit, et c\'est ce qui la sort du piège.' },
+      ],
+      reponse: finSouris('pledge', ILE()).fin === 'sortie' ? 'sortie' : 'rond',
+      reveler: () => montrerSouris(app, livre, 'pledge', ILE(), 5),
+    }),
     actions: { sourisPledge: (app, livre) => montrerSouris(app, livre, 'pledge', ILE(), 5) },
   },
   {
@@ -444,20 +606,22 @@ const PAGES_SOURIS = [
     texte: (livre) => `<p>Écris un programme de <b>${DEFI_COURT} blocs au plus</b> (sans compter 🏁) qui fait sortir la souris de <b>tous</b> les labyrinthes <b>parfaits</b>. La souris est <b>dans</b> le labyrinthe : pas de carte vue d'en haut !</p>
       <p>Je vais l'essayer sur ${ESSAIS_PARFAITS.length} labyrinthes parfaits, fabriqués de plusieurs façons, de plusieurs tailles, avec la maison dans le coin ou au milieu.</p>
       <p class="encadre">Indice : une boucle « tant que » peut en contenir une autre. Et quand on tourne à gauche, on peut regarder encore…</p>
-      ${montre('verifierSourisCourt', '✔ Vérifie mon programme')}
+      <p>Quand ton programme est prêt : <b>avant</b> que je l'essaie, dis-moi ce que tu prévois.</p>
+      ${boite('defi-souris-court')}
       ${reussi(livre, 'souris-court')}`,
-    actions: { verifierSourisCourt: (app, livre) => verifierSouris(app, livre, 'souris-court') },
+    hypothese: (app, livre) => hypotheseDefi(app, livre, 'souris-court'),
   },
   {
     souris: true, chapitre: 'La souris', titre: 'Défi souris 2 : le labyrinthe tressé',
     texte: (livre) => `<p>Fais sortir la souris de <b>labyrinthes tressés</b>, la maison 🏠 au milieu. Attention aux <b>îles</b> : la main sur le mur ne suffit plus ! Et toujours sans la carte vue d'en haut.</p>
       <p>Je vais l'essayer sur ${ESSAIS_TRESSES.length} labyrinthes tressés. Pour t'entraîner, choisis <b>Tressé</b> et <b>🏠 au milieu</b> dans les menus au-dessus du programme, puis <b>🎲 Un autre</b>.</p>
       <p class="encadre">Indice : le compteur de virages (Pledge) ou la craie (Trémaux). Tu peux écrire le tien de mémoire, ou partir de la main droite et l'améliorer : ${montre('chargerMainDroite', 'mettre la main droite dans l\'atelier')}</p>
-      ${montre('verifierSourisTresse', '✔ Vérifie mon programme')}
+      <p>Quand ton programme est prêt : <b>avant</b> que je l'essaie, dis-moi ce que tu prévois.</p>
+      ${boite('defi-souris-tresse')}
       ${reussi(livre, 'souris-tresse')}`,
+    hypothese: (app, livre) => hypotheseDefi(app, livre, 'souris-tresse'),
     actions: {
       chargerMainDroite: async (app) => { await app.passer('sortir'); exempleSouris(app, programmeSouris('main-droite'), { sorte: 'tresse', depart: 'milieu', taille: 7 }, 'La main droite'); },
-      verifierSourisTresse: (app, livre) => verifierSouris(app, livre, 'souris-tresse'),
     },
   },
   {
@@ -467,20 +631,29 @@ const PAGES_SOURIS = [
         <li><b>🗺️ regarder la carte d'en haut</b> : la souris voit tout le labyrinthe (plus de brouillard) et cherche le <b>plus court chemin</b> jusqu'au fromage avec <b>A*</b>. Le chemin est dessiné en flèches ;</li>
         <li><b>🐭 un pas sur le plus court chemin</b> : elle se tourne vers la case suivante du chemin et avance d'une case. Dans une boucle <b>tant que je ne suis pas sur le fromage</b>, elle va jusqu'au bout.</li>
       </ul>
-      <p>${montre('sourisEtoile', 'Montre-moi A* sur l\'île')} Le même labyrinthe que Pledge et Trémaux, celui de l'île. ${montre('comparerSouris', 'Compare les pas')}</p>
+      <p>${montre('sourisEtoile', 'Montre-moi A* sur l\'île')} Le même labyrinthe que Pledge et Trémaux, celui de l'île.</p>
+      ${boite('pas-pledge')}
+      ${apres('pas-pledge', `<p>${montre('comparerSouris', 'Compare les pas')}</p>`)}
       <p>A* range les cases à visiter dans une liste, avec un <b>score</b> : les pas déjà faits depuis la souris, plus une <b>estimation</b> de ce qu'il reste (la distance en carreaux jusqu'au fromage, comme si les murs n'existaient pas). Il sort toujours la case au plus petit score : c'est l'onde, avec une boussole qui montre le fromage (voir <a href="livre.html?l=labyrinthes/a-etoile">le livre d'A*</a>).</p>
       <p class="encadre">Ce n'est pas de la triche… mais ce n'est plus le même problème : une vraie souris dans un vrai labyrinthe n'a pas la carte. Sans carte, il faut explorer (la main sur le mur, Pledge, Trémaux) et on fait des pas en trop.</p>`,
+    hypothese: (app, livre) => {
+      const etoileIle = finSouris('a-etoile', ILE()).pas;
+      return {
+        id: 'pas-pledge', question: `Sur l'île, A* va de 🏠 à 🧀 en <b>${etoileIle} pas</b> (le plus court chemin). Combien de pas fera la souris de <b>Pledge</b>, sans carte ?`,
+        rappel: ['A* a la carte : il trouve le plus court chemin.', 'Pledge n\'a pas la carte : il va tout droit, puis longe les murs en comptant ses virages.'],
+        nombre: { min: etoileIle, max: etoileIle * 10, pas: 1, depart: etoileIle, unite: 'pas' },
+        tolerance: etoileIle,
+        pourquoi: [
+          { v: 'explorer', t: 'Sans carte, il faut explorer : des pas en trop', juste: true },
+          { v: 'pareil', t: 'Toutes les souris qui sortent font le même chemin', retour: 'Non : sans carte, Pledge longe des murs qui ne mènent pas tout droit au fromage.' },
+        ],
+        reponse: finSouris('pledge', ILE()).pas,
+        reveler: () => comparerSouris(livre),
+      };
+    },
     actions: {
       sourisEtoile: (app, livre) => montrerSouris(app, livre, 'a-etoile', ILE(), 4),
-      comparerSouris: (app, livre) => {
-        const reglage = ILE();
-        const S = sceneSouris({ ...reglage, colonnes: reglage.taille, lignes: reglage.taille });
-        const lignes = ['pledge', 'tremaux', 'a-etoile'].map((id) => {
-          const r = lancerSouris(programmeSouris(id), S);
-          return `<li>${SOURIS.find((x) => x.id === id).titre} : <b>${r.fin === 'sortie' ? `${r.pas} pas` : 'pas sortie'}</b></li>`;
-        });
-        livre.dire(`Sur le labyrinthe de l'île (${S.lab.colonnes} × ${S.lab.lignes}), pour aller de 🏠 à 🧀 :<ul>${lignes.join('')}</ul>Personne ne peut faire moins que A* : c'est le plus court chemin.`);
-      },
+      comparerSouris: (app, livre) => comparerSouris(livre),
     },
   },
   {
@@ -488,9 +661,10 @@ const PAGES_SOURIS = [
     texte: (livre) => `<p>Fais sortir la souris par le <b>plus court chemin</b> : pas un seul pas de trop ! Je vais essayer ton programme sur ${ESSAIS_COURTS.length} labyrinthes (tressés et parfaits, la maison 🏠 au coin ou au milieu), et compter ses pas.</p>
       <p>Les virages ne comptent pas : seulement les pas (les cases où elle avance).</p>
       <p class="encadre">Indice : sans carte, aucune souris ne peut être sûre de prendre le plus court chemin. Regarde la famille <b>🗺️ La vue d'en haut</b>… et n'oublie pas la boucle.</p>
-      ${montre('verifierSourisPlusCourt', '✔ Vérifie mon programme')}
+      <p>Quand ton programme est prêt : <b>avant</b> que je l'essaie, dis-moi ce que tu prévois.</p>
+      ${boite('defi-souris-plus-court')}
       ${reussi(livre, 'souris-plus-court')}`,
-    actions: { verifierSourisPlusCourt: (app, livre) => verifierSouris(app, livre, 'souris-plus-court') },
+    hypothese: (app, livre) => hypotheseDefi(app, livre, 'souris-plus-court'),
   },
 ];
 
@@ -575,7 +749,18 @@ const livreAtelierBlocs = {
           <li>ou <b>fais-le glisser</b> où tu veux.</li>
         </ul>
         <p>Les petits menus <b>▾</b> changent ce que fait le bloc. Pour jeter un bloc, fais-le glisser sur la poubelle. Les gros boutons <b>+</b> et <b>−</b> agrandissent ou rapetissent les blocs.</p>
-        <p>${montre('couloirs')} Ce programme passe dans chaque case et casse le mur de l'est. Est-ce que ça fait un labyrinthe parfait ?</p>`,
+        <p>Voici un premier programme : <b>pour chaque case</b>, <b>casser le mur de l'est</b>. Avant de le lancer :</p>
+        ${boite('couloirs')}
+        ${apres('couloirs', `<p>${montre('couloirs', 'Remontre-moi les couloirs')} Chaque ligne devient un long couloir… mais aucun mur du <b>sud</b> n'est cassé : les lignes restent séparées.</p>`)}`,
+      hypothese: (app, livre) => variante({
+        id: 'couloirs', question: 'Ce programme (sur une grille 5 × 5) fabrique-t-il un labyrinthe parfait ?',
+        pourquoi: [
+          { v: 'sud', t: 'On ne casse jamais de mur vers le nord ou le sud', juste: true },
+          { v: 'chaque', t: 'Chaque case casse un mur, donc tout est relié', retour: 'Chaque case casse bien un mur… mais toujours vers l\'est : une ligne n\'est jamais reliée à celle du dessous.' },
+        ],
+        reponse: issuePetit('couloirs'),
+        reveler: () => chargerPetit(app, livre, 'couloirs'),
+      }),
     },
     {
       chapitre: 'Les blocs', titre: 'Le pion',
@@ -598,8 +783,21 @@ const livreAtelierBlocs = {
           <li>et même <b>poser le mur</b>, pour en remettre un.</li>
         </ul>
         <p>Le bloc <b>répéter 4 fois</b> (marron, dans <b>🔁 Contrôle</b>) fait 4 fois les lignes qu'il contient.</p>
-        <p>${montre('equerre')} Une équerre : 4 pas vers l'est, puis 4 pas vers le sud.</p>
+        <p>Une équerre : le pion part de <b>A1</b> (en haut à gauche), puis <b>répéter 4 fois</b> : avancer vers l'est, puis <b>répéter 4 fois</b> : avancer vers le sud.</p>
+        ${boite('equerre')}
+        ${apres('equerre', `<p>${montre('equerre', 'Remontre-moi l\'équerre')}</p>`)}
         <div class="encadre">Essaie <b>⏭ Pas à pas</b> : à chaque appui, un seul bloc est fait, et il s'allume en jaune. La bulle dit ce qu'il a fait.</div>`,
+      hypothese: (app, livre) => ({
+        id: 'equerre', question: 'Sur la grille 5 × 5, sur quelle case le pion finira-t-il ?',
+        rappel: ['Les colonnes s\'appellent A, B, C, D, E (de gauche à droite), les lignes 1 à 5 (de haut en bas).', '« Avancer » fait <b>un seul</b> pas.'],
+        choix: [{ v: 'D4', t: 'D4' }, { v: 'E1', t: 'E1' }, { v: 'E5', t: 'E5' }, { v: 'A5', t: 'A5' }],
+        pourquoi: [
+          { v: 'compter', t: 'A1 + 4 pas à l\'est = E1, puis 4 pas au sud', juste: true },
+          { v: 'quatre', t: '4 pas, c\'est la 4ᵉ colonne et la 4ᵉ ligne', retour: 'Attention : on part de A1, qui compte déjà. 4 pas après A, c\'est E (B, C, D, E) ; 4 pas après 1, c\'est 5.' },
+        ],
+        reponse: (() => { const r = lancer(PETITS.equerre.prog(), 5, 5, 1); return nomCase(r.plateau.lab, r.plateau.courante); })(),
+        reveler: () => chargerPetit(app, livre, 'equerre'),
+      }),
       actions: { equerre: (app, livre) => chargerPetit(app, livre, 'equerre') },
     },
     {
@@ -610,7 +808,21 @@ const livreAtelierBlocs = {
           <li><b>une case au hasard 🎲</b> : n'importe laquelle de la grille ;</li>
           <li>dans un bloc <b>si</b>, <b>la pièce 🪙 dit pile</b> : vrai une fois sur deux.</li>
         </ul>
-        <p>${montre('serpent')} Le serpent : 12 fois, il avance vers un voisin <b>non visité</b> pris au hasard. Relance-le plusieurs fois : il ne fait jamais le même chemin. Parfois il est coincé avant la fin : il n'y a plus de voisin non visité, et avancer vers <i>rien</i>… ne fait rien !</p>`,
+        <p>Le serpent : <b>répéter 12 fois</b> : avancer vers un voisin <b>non visité 🎲</b>.</p>
+        ${boite('serpent')}
+        ${apres('serpent', `<p>${montre('serpent', 'Relance le serpent')} Relance-le plusieurs fois : il ne fait jamais le même chemin. Parfois (environ une fois sur quatre sur cette grille) il est <b>coincé</b> avant la fin : il n'y a plus de voisin non visité, et avancer vers <i>rien</i>… ne fait rien !</p>`)}`,
+      hypothese: (app, livre) => ({
+        id: 'serpent', question: 'Sur une grille 5 × 5, le serpent fera-t-il <b>toujours</b> ses 12 pas ?',
+        rappel: ['Un voisin non visité 🎲 : une des cases voisines pas encore visitées. S\'il n\'y en a aucune : <i>rien</i>.', 'Avancer vers <i>rien</i> ne fait rien.'],
+        choix: [{ v: 'toujours', t: 'Toujours 12 pas', icone: '🐍' }, { v: 'parfois', t: 'Parfois coincé avant', icone: '🧱' }],
+        pourquoi: [
+          { v: 'coin', t: 'Il peut s\'enfermer dans un coin entouré de cases visitées', juste: true },
+          { v: 'grand', t: 'La grille a 25 cases, bien plus que 12', retour: 'Il reste de la place… mais pas forcément <b>à côté</b> de lui : il peut se coincer contre son propre corps.' },
+        ],
+        reponse: 'parfois',
+        expliquer: () => 'Sur 1 000 serpents, environ 280 sont coincés avant leur 12ᵉ pas.',
+        reveler: () => chargerPetit(app, livre, 'serpent'),
+      }),
       actions: { serpent: (app, livre) => chargerPetit(app, livre, 'serpent') },
     },
     {
@@ -642,7 +854,20 @@ const livreAtelierBlocs = {
       chapitre: 'Les blocs', titre: 'Lecture, vitesse et juge',
       texte: `<p><b>▶ Lecture</b> fait tout le programme tout seul, à la vitesse du curseur (de 🐢 à 🚀). <b>⏸ Pause</b> l'arrête, <b>⏭ Pas à pas</b> avance d'un seul bloc. <b>⏹ Recommencer</b> remet le plateau à zéro. Tu peux choisir la taille de la grille.</p>
         <p>Quand le programme est fini, le <b>juge</b> regarde le labyrinthe, comme dans l'atelier libre : tout est relié ? pas de boucle ? Les cases qu'on ne peut pas atteindre depuis A1 deviennent violettes, les boucles rouges.</p>
-        <p>Et si un programme ne s'arrête jamais ? ${montre('rond')} Ce programme attend que toutes les cases soient visitées… mais il ne marque rien ! Au bout d'un moment, je l'arrête gentiment.</p>`,
+        <p>Et si un programme ne s'arrête jamais ? Celui-ci dit : <b>tant que</b> il reste des cases non visitées, <b>aller en</b> la case de départ.</p>
+        ${boite('rond')}
+        ${apres('rond', `<p>${montre('rond', 'Relance-le')} Ce programme attend que toutes les cases soient visitées… mais il ne marque rien ! Rien ne change jamais, alors au bout d'un moment je l'arrête gentiment.</p>`)}`,
+      hypothese: (app, livre) => ({
+        id: 'rond', question: 'Ce programme s\'arrêtera-t-il tout seul ?',
+        rappel: ['« Tant que » refait son intérieur tant que sa condition est vraie.', 'Une case devient « visitée » seulement quand un bloc la <b>marque</b>.'],
+        choix: [{ v: 'arret', t: 'Oui, il s\'arrête', icone: '🏁' }, { v: 'jamais', t: 'Non, jamais', icone: '♾️' }],
+        pourquoi: [
+          { v: 'marque', t: 'Aucun bloc ne marque de case : la condition reste vraie', juste: true },
+          { v: 'depart', t: 'Il va à la case de départ, donc il a fini', retour: 'Aller en A1 ne la marque pas : il reste toujours des cases non visitées.' },
+        ],
+        reponse: lancer(PETITS.rond.prog(), 5, 5, 1).fin === 'fini' ? 'arret' : 'jamais',
+        reveler: () => { chargerPetit(app, livre, 'rond', false); app.atelier.vitesse(6); app.atelier.lecture(); },
+      }),
       actions: { rond: (app, livre) => { chargerPetit(app, livre, 'rond', false); app.atelier.vitesse(6); app.atelier.lecture(); } },
     },
     {
@@ -661,11 +886,23 @@ const livreAtelierBlocs = {
           <li>chaque case regarde <b>cette photo</b> (jamais ce que les autres sont en train de faire), avec le pion chez elle, et fait l'intérieur : elle <b>note</b> ce qu'elle veut changer (casser un mur, marquer, colorier) ; si l'intérieur a un 🎲, chaque case lance le sien ;</li>
           <li>puis <b>tous les changements arrivent d'un seul coup</b> : un éclair sur le plateau, et toute la boucle ne compte que pour <b>une seule étape</b>.</li>
         </ol>
-        <p>${montre('arbreEnsemble', 'Montre-moi l\'arbre binaire, tout d\'un coup')} Ce sont <b>exactement les mêmes blocs</b> que l'arbre binaire, avec la case cochée : tout le labyrinthe apparaît en un éclair. ${montre('arbreUnParUn', 'Compare : case par case')}</p>
+        <p>Prenons <b>exactement les mêmes blocs</b> que l'arbre binaire (pour chaque case : pile, on casse le nord ; face, l'est), et cochons la case <b>en même temps</b>.</p>
+        ${boite('arbre-ensemble')}
+        ${apres('arbre-ensemble', `<p>${montre('arbreEnsemble', 'Remontre-moi l\'arbre binaire, tout d\'un coup')} Tout le labyrinthe apparaît en un éclair. ${montre('arbreUnParUn', 'Compare : case par case')}</p>`)}
         <p><b>Regarder dedans</b> : avant l'éclair, les cases avancent <b>au pas, toutes ensemble</b>, bloc par bloc (ce sont des <i>sous-étapes</i>, pour regarder). Chaque bloc de l'intérieur s'allume <b>une seule fois</b> pour toutes les cases qui le font, avec un pion pâle dans chacune. À un <b>si</b>, les cases se séparent : en <b>vert</b> celles pour qui c'est vrai, en <b>orange</b> les autres. Ce que chaque case veut changer est dessiné en <b>pointillés</b> sur la photo : rien n'est encore fait, et personne ne regarde les pointillés des autres. Puis l'éclair fait tout. Avec ⏭ Pas à pas, tu vois chaque sous-étape ; le bouton <b>⏭ tout le bloc</b> saute directement à l'éclair.</p>
         <p class="encadre">On pourrait aussi regarder les cases une par une, dans n'importe quel ordre : comme chacune ne regarde que la <b>même photo</b>, l'ordre ne change rien au résultat.</p>
-        <div class="encadre"><b>Pourquoi est-il quand même parfait ?</b> Dans l'arbre binaire, chaque case ne décide que pour <b>ses</b> murs à elle : celui du nord ou celui de l'est (c'est « chaque case a sa flèche », dans <a href="livre.html?l=labyrinthes/arbre-binaire">le livre de l'arbre binaire</a>). Elle n'a besoin de savoir ni ce que les autres ont cassé, ni dans quel ordre. Le résultat est donc le même, qu'on le fasse une case après l'autre ou toutes ensemble. Avec le même hasard, c'est même <b>exactement</b> le même labyrinthe.</div>
+        ${apres('arbre-ensemble', `<div class="encadre"><b>Pourquoi est-il quand même parfait ?</b> Dans l'arbre binaire, chaque case ne décide que pour <b>ses</b> murs à elle : celui du nord ou celui de l'est (c'est « chaque case a sa flèche », dans <a href="livre.html?l=labyrinthes/arbre-binaire">le livre de l'arbre binaire</a>). Elle n'a besoin de savoir ni ce que les autres ont cassé, ni dans quel ordre. Le résultat est donc le même, qu'on le fasse une case après l'autre ou toutes ensemble. Avec le même hasard, c'est même <b>exactement</b> le même labyrinthe.</div>`)}
         <p>Les ordinateurs savent faire ça : une carte graphique a des milliers de petits calculateurs qui travaillent <b>en même temps</b>, chacun sur son petit bout d'image.</p>`,
+      hypothese: (app, livre) => variante({
+        id: 'arbre-ensemble', question: 'L\'arbre binaire, avec toutes les cases <b>en même temps</b> : le labyrinthe sera-t-il encore parfait ?',
+        rappel: ['En même temps : chaque case regarde la même <b>photo</b> du plateau, puis tous les changements arrivent d\'un coup.', 'L\'arbre binaire : chaque case casse <b>son</b> mur du nord ou <b>son</b> mur de l\'est.'],
+        pourquoi: [
+          { v: 'seule', t: 'Chaque case ne décide que pour ses murs à elle', juste: true },
+          { v: 'photo', t: 'Les cases ne voient pas ce que font les autres : ça va mal tourner', retour: 'C\'est vrai pour certaines méthodes (page suivante !). Mais ici, une case n\'a pas besoin de savoir ce que font les autres.' },
+        ],
+        reponse: issuePetit('arbreEnsemble'),
+        reveler: () => chargerPetit(app, livre, 'arbreEnsemble'),
+      }),
       actions: {
         arbreEnsemble: (app, livre) => chargerPetit(app, livre, 'arbreEnsemble'),
         arbreUnParUn: (app, livre) => chargerPetit(app, livre, 'arbreUnParUn'),
@@ -675,9 +912,20 @@ const livreAtelierBlocs = {
       chapitre: 'Tout d\'un coup', titre: 'Quand on ne peut pas tout faire d\'un coup',
       texte: `<p>Toutes les méthodes ne marchent pas « en même temps ». Ce programme fait grandir le labyrinthe depuis A1 : <b>pour chaque case non visitée</b>, on casse le mur vers un voisin <b>visité</b> 🎲, puis on la marque.</p>
         <p>${montre('grandirUnParUn', 'Montre-moi case par case')} Case par case, il est parfait : quand vient son tour, chaque case a déjà un voisin visité (au nord ou à l'ouest), qui vient d'être fait juste avant.</p>
-        <p>${montre('grandirEnsemble', 'Montre-moi en même temps')} Cochée, c'est la catastrophe : sur la <b>photo</b>, seule A1 est visitée ! Seules B1 et A2 voient un voisin visité. Les autres ne voient <i>rien</i> à casser… et le juge montre en violet toutes les cases qu'on ne peut pas atteindre.</p>
+        ${boite('grandir-ensemble')}
+        ${apres('grandir-ensemble', `<p>${montre('grandirEnsemble', 'Remontre-moi en même temps')} Cochée, c'est la catastrophe : sur la <b>photo</b>, seule A1 est visitée ! Seules B1 et A2 voient un voisin visité. Les autres ne voient <i>rien</i> à casser… et le juge montre en violet toutes les cases qu'on ne peut pas atteindre.</p>`)}
         <p>Et certains blocs n'ont pas de sens quand tout le monde travaille à la fois : <b>la pile et la liste</b> (chacun la veut à son tour : on ne peut pas tous s'en servir en même temps), <b>déplacer le pion</b> ailleurs (il serait à plusieurs endroits à la fois !), <b>sortir de la boucle</b>. Si tu en mets un, je m'arrête gentiment et je te dis pourquoi. ${montre('serpentinEnsemble', 'Montre-moi le serpentin en même temps')}</p>
         <div class="encadre">La règle : on peut tout faire d'un coup quand chaque case peut décider <b>toute seule</b>, sans attendre les autres. Le fil d'Ariane, la promenade, la tache qui pousse, Wilson… ont chacun besoin de ce que l'étape <b>d'avant</b> a fait : ils restent une étape après l'autre.</div>`,
+      hypothese: (app, livre) => variante({
+        id: 'grandir-ensemble', question: 'Et si on cochait <b>en même temps</b> sur « grandir depuis A1 » ?',
+        rappel: ['En même temps : chaque case regarde la même <b>photo</b> du plateau, prise <b>avant</b> la boucle.', 'Sur la photo, seule A1 a été marquée « visitée ».'],
+        pourquoi: [
+          { v: 'photo', t: 'Sur la photo, presque aucune case n\'a de voisin visité', juste: true },
+          { v: 'pareil', t: 'Ce sont les mêmes blocs que case par case', retour: 'Les mêmes blocs, mais pas la même photo : case par case, chaque case voit les cases faites juste avant elle ; en même temps, personne ne les voit.' },
+        ],
+        reponse: issuePetit('grandirEnsemble'),
+        reveler: () => chargerPetit(app, livre, 'grandirEnsemble'),
+      }),
       actions: {
         grandirUnParUn: (app, livre) => chargerPetit(app, livre, 'grandirUnParUn'),
         grandirEnsemble: (app, livre) => chargerPetit(app, livre, 'grandirEnsemble'),
@@ -708,8 +956,23 @@ const livreAtelierBlocs = {
           <li><b>Le hasard filtré</b> change les chances autrement : une case qui n'a plus qu'<b>un seul</b> mur vers une autre couleur donne <b>ce</b> mur à chaque fois qu'on la tire, alors qu'une case qui en a quatre partage sa chance en quatre.</li>
         </ul>
         <p>Un mur avantagé est cassé plus tôt, et ça change un peu la forme des labyrinthes. Pas sur un seul : il faut en fabriquer beaucoup et compter.</p>
-        <p>${montre('lancer200', `Lancer ${FOIS} fois`)} Je fabrique ${FOIS} labyrinthes avec chaque version, et je compte les <b>culs-de-sac</b> et les <b>passages le long du bord</b>.</p>
+        <p>Je vais fabriquer ${FOIS} labyrinthes avec chaque version, et compter les <b>culs-de-sac</b> et les <b>passages le long du bord</b>. Avant :</p>
+        ${boite('bord-filtre')}
+        ${apres('bord-filtre', `<p>${montre('lancer200', `Relancer ${FOIS} fois`)} D'autres dés : les moyennes bougent un peu, mais la conclusion reste.</p>`)}
         <div class="encadre">Plus rapide n'est donc pas « pareil, en mieux » : le filtre change les chances. Les trois versions donnent des labyrinthes parfaits, mais pas tout à fait le même genre de labyrinthes.</div>`,
+      hypothese: (app, livre) => ({
+        id: 'bord-filtre', question: `Sur ${FOIS} labyrinthes 8 × 8, le <b>hasard filtré</b> fera-t-il, en moyenne, plus, autant ou moins de passages le long du bord que <b>Kruskal exact</b> ?`,
+        rappel: ['Kruskal exact : chaque mur entre deux familles a la même chance.', 'Filtré : une case qui n\'a plus qu\'un seul mur vers une autre couleur donne <b>ce</b> mur à chaque fois qu\'on la tire.', 'Une case du bord a moins de voisins (3, ou 2 dans un coin) qu\'une case du milieu (4).'],
+        choix: [{ v: 'plus', t: 'Plus', icone: '⬆️' }, { v: 'autant', t: 'Autant', icone: '🟰' }, { v: 'moins', t: 'Moins', icone: '⬇️' }],
+        pourquoi: [
+          { v: 'peu', t: 'Une case du bord a peu de murs à partager : chacun sort plus souvent', juste: true },
+          { v: 'parfait', t: 'Les deux font des labyrinthes parfaits, donc pareils', retour: 'Parfaits tous les deux, oui… mais un labyrinthe parfait peut avoir mille formes : les chances de chaque mur changent la forme.' },
+        ],
+        motResultat: 'Ce que montrent les mesures',
+        reveler: () => lancer200(app, livre, null),
+        reponse: (pari, r) => { if (!r) return 'autant'; const e = ecart(r['kruskal-filtre'].bord, r['kruskal-exact'].bord); return e > 3 ? 'plus' : e < -3 ? 'moins' : 'autant'; },
+        expliquer: () => 'Le tableau est dans la bulle, en bas de la page.',
+      }),
       actions: { lancer200: (app, livre) => lancer200(app, livre, document.querySelector('.texte button[data-action="lancer200"]')) },
     },
     {
@@ -717,36 +980,46 @@ const livreAtelierBlocs = {
       texte: (livre) => `<p>Écris un programme qui fabrique un labyrinthe <b>parfait</b>, mais où le pion ne fait <b>jamais un pas vers l'ouest</b> (vers la case juste à sa gauche, ou plus loin à gauche dans la même ligne). Sauter à la ligne d'en dessous est permis.</p>
         <p>Je vais l'essayer ${GRAINES.length} fois avec des hasards différents.</p>
         <p class="encadre">Indice : quelle méthode avance toujours en lisant, de gauche à droite ?</p>
-        ${montre('verifierOuest', '✔ Vérifie mon programme')}
+        <p>Quand ton programme est prêt : <b>avant</b> que je l'essaie, dis-moi ce que tu prévois.</p>
+        ${boite('defi-ouest')}
         ${reussi(livre, 'ouest')}`,
-      actions: { verifierOuest: verifier('ouest') },
+      hypothese: (app, livre) => hypotheseDefi(app, livre, 'ouest'),
     },
     {
       chapitre: 'Défis', titre: 'Défi 2 : 5 blocs au plus',
       texte: (livre) => `<p>Écris un programme qui fait <b>toujours</b> un labyrinthe parfait avec <b>5 blocs au plus</b> (sans compter 🏁).</p>
         <p>Chaque bloc compte pour un : une ligne (aller, casser, marquer…) comme un bloc en C (répéter, tant que, si…). Les lignes rangées <i>dans</i> un bloc en C comptent aussi. Les menus ▾ ne comptent pas.</p>
         <p class="encadre">Indice : le bloc « avancer vers… en cassant le mur » fait trois choses à la fois. Et « aller en » peut sauter n'importe où, par exemple dans <i>une case visitée 🎲</i>…</p>
-        ${montre('verifierCinq', '✔ Vérifie mon programme')}
+        <p>Quand ton programme est prêt : <b>avant</b> que je l'essaie, dis-moi ce que tu prévois.</p>
+        ${boite('defi-cinq')}
         ${reussi(livre, 'cinq')}`,
-      actions: { verifierCinq: verifier('cinq') },
+      hypothese: (app, livre) => hypotheseDefi(app, livre, 'cinq'),
     },
     {
       chapitre: 'Défis', titre: 'Défi 3 : répare ce programme',
       texte: (livre) => `<p>Ce programme est la promenade au hasard… mais il fait des <b>boucles</b> ! ${montre('chargerBoucles', 'Montre-moi le programme')}</p>
         <p>Regarde-le tourner, trouve pourquoi il fait des boucles, et répare-le. Il doit faire un labyrinthe parfait <b>à chaque fois</b>.</p>
         <p class="encadre">Indice : rappelle-toi la garantie. On ne casse un mur que vers une case… ?</p>
-        ${montre('verifierBoucles', '✔ Vérifie mon programme')}
+        <p>Quand ton programme est prêt : <b>avant</b> que je l'essaie, dis-moi ce que tu prévois.</p>
+        ${boite('defi-boucles')}
         ${reussi(livre, 'boucles')}`,
+      hypothese: (app, livre) => hypotheseDefi(app, livre, 'boucles'),
       actions: {
         chargerBoucles: (app, livre) => chargerPetit(app, livre, 'boucles'),
-        verifierBoucles: verifier('boucles'),
       },
     },
     ...PAGES_SOURIS,
   ].map((pg) => ({
     ...pg,
-    async entree(app, livre) { if (pg.souris && app.passer) await app.passer('sortir'); annoncer(app, livre); },
-    sortie(app) { remettreAtelier(app); },
+    async entree(app, livre) {
+      const ici = livre.page;
+      if (pg.souris && app.passer) await app.passer('sortir');
+      if (livre.page !== ici) return; // on a déjà tourné la page pendant que l'atelier de la souris se préparait
+      annoncer(app, livre);
+      // Hypothèse d'abord : la (ou les) boîte(s) « Mon hypothèse » de la page
+      app.hyps = pg.hypothese ? [].concat(pg.hypothese(app, livre)).map((o) => placerHypothese(livre, o)) : [];
+    },
+    sortie(app) { app.hyps = []; remettreAtelier(app); },
   })),
 };
 

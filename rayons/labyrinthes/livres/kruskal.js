@@ -6,6 +6,10 @@ import methode, { mursATirer } from '../boite/methodes/familles.js';
 import { analyser, nomCase } from '../boite/modele.js';
 import { lireProgramme } from '../blocs/programmes/index.js';
 import { comparerFamilles, texteComparaison, filmFamilles, VERSIONS_FAMILLES, FOIS } from '../blocs/comparer.js';
+import { variante, compterImages } from '../boite/hypotheses.js';
+
+/** Joue un « Montre-moi » de la page courante (le résultat d'une hypothèse) */
+const jouer = (app, livre, nom) => livre.pages[livre.page].actions[nom](app, livre);
 
 const decor = () => ({ pion: false, visitees: false });
 const nbFamilles = (p) => new Set(p.couleurs).size;
@@ -22,6 +26,7 @@ async function montrerVersion(app, livre, id) {
     app.demo.info(`${nbFamilles(im.plateau)} famille${nbFamilles(im.plateau) > 1 ? 's' : ''} · 🎲 tirages : <b>${im.tirages}</b> — utiles : <b>${im.utiles}</b>`);
     if (im.fin) livre.dire(`<b>${v.nom}</b> (${v.detail}) : <b>${im.tirages}</b> tirage${im.tirages > 1 ? 's' : ''}, dont <b>${im.utiles}</b> utile${im.utiles > 1 ? 's' : ''}.`);
   }, 260);
+  return images[images.length - 1].tirages;
 }
 async function lancer200(app, livre) {
   if (app.compare) return;
@@ -116,13 +121,30 @@ export default livreMethode({
     // ---------------- Regarder ----------------
     {
       chapitre: 'Regarder', titre: 'Regarde, pas à pas', vue: 'film',
-      texte: `<p>Appuie sur <b>Étape ▶</b> et lis la bulle.</p>
+      texte: `<p>À droite, l'ordinateur va faire fusionner les 16 familles d'une grille <b>4 × 4</b>. Il lui faut casser <b>15</b> murs (16 familles → 1). Avant de regarder, une question :</p>
+        <div data-hypothese="tirages"></div>
+        <div data-quand="hypothese-tirages" class="cache">
+        <p>Appuie sur <b>⏮</b> puis <b>Étape ▶</b> et lis la bulle.</p>
         <ul>
           <li>Le <b>dé des murs</b> tire un mur pas encore regardé.</li>
           <li>Mur <b>vert</b> : deux couleurs différentes, on le casse, les familles fusionnent.</li>
           <li>Mur <b>rouge</b> : même couleur, on le garde.</li>
         </ul>
-        <p>Regarde comme les murs gardés arrivent surtout à la fin : les familles sont devenues grandes, et le dé tombe souvent à l'intérieur d'une famille.</p>`,
+        <p>Regarde comme les murs gardés arrivent surtout à la fin : les familles sont devenues grandes, et le dé tombe souvent à l'intérieur d'une famille. Essaie <b>🎲 Un autre</b> plusieurs fois.</p></div>`,
+      hypothese: () => ({
+        id: 'tirages',
+        question: 'Combien de fois lancera-t-on le <b>dé des murs</b> ?',
+        rappel: ['Chaque lancer tire un mur pas encore regardé.', 'Deux couleurs différentes : on le casse. La même couleur : on le garde.', 'On s\'arrête quand il ne reste qu\'une famille : 15 murs cassés.'],
+        choix: [{ v: 'moins', t: 'Moins de 15', icone: '⬇️' }, { v: 'pile', t: 'Pile 15', icone: '🎯' }, { v: 'plus', t: 'Plus de 15', icone: '⬆️' }],
+        pourquoi: [
+          { v: 'garde', t: 'Il faut un lancer par mur cassé, et des lancers « pour rien » sur les murs gardés', juste: true },
+          { v: 'un-par-mur', t: 'Chaque lancer casse un mur', retour: 'Pas toujours : quand le dé tombe entre deux cases de la même couleur, on garde le mur, et ce lancer n\'a rien cassé.' },
+        ],
+        reponse: (pari, images) => { const n = compterImages(images, (im) => im.etape && im.etape.type === 'de'); return n < 15 ? 'moins' : n === 15 ? 'pile' : 'plus'; },
+        expliquer: () => 'Moins de 15, c\'est impossible : chaque mur cassé a demandé son lancer. Pile 15 arrive seulement si le dé ne tombe jamais dans une famille ; chaque mur gardé coûte un lancer de plus.',
+        motResultat: 'Dans ce film',
+        finFilm: true,
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -144,9 +166,15 @@ export default livreMethode({
           <li>Un mur entre deux cases de la <b>même</b> famille ferait une boucle : on le garde, toujours.</li>
           <li>Chaque mur cassé fait <b>une famille de moins</b>. 16 familles au départ, 1 à la fin : 15 murs cassés, <b>cases − 1</b>.</li>
         </ul>
-        <div class="encadre defi">Et si on cassait, <b>une seule fois</b>, un mur entre deux cases de la même couleur ? <button class="montre" data-action="boucle">Montre-moi</button></div>
-        <div data-quand="boucle" class="cache"><p>Voilà une <b>boucle</b> (en rouge) : les deux cases étaient déjà reliées, maintenant il y a deux chemins. Et un passage de trop au compteur.</p></div>`,
+        <div data-hypothese="meme-couleur"></div>
+        <div data-quand="hypothese-meme-couleur" class="cache"><p><button class="montre" data-action="boucle">Remontre-moi</button> Voilà une <b>boucle</b> (en rouge) : les deux cases étaient déjà reliées, maintenant il y a deux chemins. Et un passage de trop au compteur.</p></div>`,
       entree(app) { app.demo.titre('Des familles fusionnées'); app.demo.montrer(app.exemple(5, 6, 4).plateau, decor()); },
+      hypothese: (app, livre) => variante({
+        id: 'meme-couleur',
+        question: 'Et si on cassait, <b>une seule fois</b>, un mur entre deux cases de la <b>même couleur</b> ?',
+        reponse: 'boucle',
+        reveler: () => jouer(app, livre, 'boucle'),
+      }),
       actions: {
         boucle(app, livre) {
           const film = app.exemple(5, 6, 4);
@@ -173,13 +201,28 @@ export default livreMethode({
       chapitre: 'Aller plus vite ?', titre: 'Aller plus vite ?',
       texte: `<p>À la fin, les familles sont grandes : le dé tombe souvent sur un mur <b>dans</b> une famille, et on le garde. Beaucoup de tirages pour rien ! Dans l'<a href="livre.html?l=labyrinthes/atelier-blocs">atelier à blocs</a>, on peut écrire trois versions et compter les <b>tirages 🎲</b> et ceux qui sont <b>utiles</b> (un mur cassé) :</p>
         <ul>
-          <li><b>naïf</b> : une case au hasard, puis un de ses voisins ; ${'<button class="montre" data-action="naif">Montre-moi</button>'}</li>
-          <li><b>filtré</b> : seulement une case qui a un voisin d'une autre couleur, puis un voisin d'une autre couleur : chaque tirage casse un mur ; ${'<button class="montre" data-action="filtre">Montre-moi</button>'}</li>
-          <li><b>exact</b> : un mur au hasard parmi <b>tous</b> ceux qui séparent deux couleurs. ${'<button class="montre" data-action="exact">Montre-moi</button>'}</li>
+          <li><b>naïf</b> : une case au hasard, puis un de ses voisins ;</li>
+          <li><b>filtré</b> : seulement une case qui a un voisin d'une autre couleur, puis un voisin d'une autre couleur : chaque tirage casse un mur ;</li>
+          <li><b>exact</b> : un mur au hasard parmi <b>tous</b> ceux qui séparent deux couleurs.</li>
         </ul>
+        <div data-hypothese="naif"></div>
+        <div data-quand="hypothese-naif" class="cache"><p>Regarde les trois, avec le même hasard : <button class="montre" data-action="naif">Le naïf</button> <button class="montre" data-action="filtre">Le filtré</button> <button class="montre" data-action="exact">L'exact</button></p></div>
         <p>Les trois font <b>toujours</b> un labyrinthe parfait (on ne casse qu'entre deux familles). Mais Kruskal, c'est : <b>chaque mur entre deux familles a la même chance</b>. Seul l'exact fait ça ! Tirer d'abord une case avantage les murs des cases qui en ont peu (au bord, ou presque entourées par leur famille). Les labyrinthes n'ont donc pas tout à fait la même allure.</p>
-        <p><button class="montre" data-action="compter">Lancer ${FOIS} fois</button> et compter les culs-de-sac et les passages le long du bord.</p>`,
+        <p data-quand="hypothese-naif" class="cache"><button class="montre" data-action="compter">Lancer ${FOIS} fois</button> et compter les culs-de-sac et les passages le long du bord.</p>`,
       entree(app) { app.demo.titre('Trois versions, le même hasard'); app.demo.montrer(app.depart(6, 4), decor()); },
+      hypothese: (app, livre) => ({
+        id: 'naif',
+        question: 'Sur une grille 6 × 4 (24 cases), le <b>naïf</b> doit casser 23 murs. Combien de tirages 🎲 fera-t-il en tout ?',
+        rappel: ['Un tirage est <b>utile</b> s\'il casse un mur entre deux couleurs ; sinon il est perdu.', 'Au début, toutes les cases ont des couleurs différentes ; à la fin, presque tous les voisins sont de la même couleur.'],
+        nombre: { min: 20, max: 2000, echelle: 'log', depart: 23, unite: 'tirages', reperes: [{ v: 23, t: '23' }, { v: 50, t: '50' }, { v: 100, t: '100' }, { v: 300, t: '300' }] },
+        tolerance: 1.5,
+        pourquoi: [
+          { v: 'pile', t: 'Un tirage par mur cassé : 23', retour: 'C\'est le filtré qui fait ça ! Le naïf tire souvent deux cases de la même famille, surtout à la fin.' },
+          { v: 'perdus', t: 'Beaucoup de tirages sont perdus à la fin, quand les familles sont grandes', juste: true },
+        ],
+        reveler: () => montrerVersion(app, livre, 'kruskal'),
+        expliquer: () => 'Seuls 23 tirages ont été utiles. Le <b>filtré</b> n\'en fait que 23, et l\'<b>exact</b> aussi : compare avec les boutons ci-dessous.',
+      }),
       actions: {
         naif: (app, livre) => montrerVersion(app, livre, 'kruskal'),
         filtre: (app, livre) => montrerVersion(app, livre, 'kruskal-filtre'),

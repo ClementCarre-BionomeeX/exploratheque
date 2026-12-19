@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Les « labyrinthes bizarres » : automate, hilbert, fractal, tresse, unicursal.
-//  (1) chaque page, chaque « Montre-moi », aux 3 tailles : aucune erreur console ;
+//  (1) chaque page, chaque « Montre-moi », aux 3 tailles : aucune erreur console ; « hypothèse d'abord » (19/12) :
+//      sur chaque page, les « Montre-moi » rangés sous une hypothèse sont cachés avant le verrou ; on verrouille
+//      chaque hypothèse (1re carte ou nombre proposé), puis on touche tous les « Montre-moi » ;
 //  (2) les fabrications ont bien les propriétés annoncées, sur plusieurs tailles et graines ;
 //  (3) les 4 réparations de l'automate finissent toujours tout relié, avec un chemin entrée → sortie.
 // usage : node tests/lab-bizarres.cjs http://127.0.0.1:8797 [dossier captures]
@@ -9,7 +11,7 @@ const fs = require('fs');
 
 const base = process.argv[2] || 'http://127.0.0.1:8797';
 const dossier = process.argv[3] || null;
-const IDS = ['automate', 'hilbert', 'fractal', 'tresse', 'unicursal'];
+const IDS = ['automate', 'hilbert', 'fractal', 'tresse', 'unicursal', 'secret'];
 const TAILLES = [[1280, 800], [1024, 768], [800, 1200]];
 let echecs = 0;
 const ok = (cond, msg) => { console.log(`${cond ? '  ✔' : '  ✘'} ${msg}`); if (!cond) echecs++; };
@@ -31,7 +33,19 @@ const ok = (cond, msg) => { console.log(`${cond ? '  ✔' : '  ✘'} ${msg}`); i
         for (let i = 0; i < n; i++) {
           await p.evaluate((k) => window.livre.allerA(k), i);
           await p.waitForTimeout(100);
-          for (const bt of await p.$$('.texte button.montre')) { await bt.click(); await p.waitForTimeout(200); }
+          // hypothèse d'abord : les « Montre-moi » de la réponse sont cachés, puis on verrouille chaque hypothèse
+          for (const bt of await p.$$('.texte [data-quand^="hypothese-"] button.montre')) {
+            if (await bt.isVisible() && !(await p.$('.texte [data-hypothese] .hyp-comparaison'))) errs.push(`p${i + 1} : un « Montre-moi » de la réponse est visible avant le verrou`);
+          }
+          for (const boite of await p.$$('.texte .hypothese')) {
+            if (await boite.$('.hyp-comparaison')) continue;
+            const carte = await boite.$('.hyp-carte:not([disabled])');
+            if (carte) await carte.click();
+            const verrou = await boite.$('.hyp-verrou');
+            if (verrou) await verrou.click();
+            try { await boite.waitForSelector('.hyp-comparaison', { timeout: 10000 }); } catch { errs.push(`p${i + 1} : pas de comparaison après le verrou`); }
+          }
+          for (const bt of await p.$$('.texte button.montre')) { if (!(await bt.isVisible())) continue; await bt.click(); await p.waitForTimeout(200); }
           for (let k = 0; k < 3; k++) {
             const s = await p.$('.page-droite .etabli-barre button.principal:not([disabled])');
             if (s && await s.isVisible()) await s.click();
@@ -104,6 +118,25 @@ const ok = (cond, msg) => { console.log(`${cond ? '  ✔' : '  ✘'} ${msg}`); i
         }
         res.push([`automate ${nom} ${forme} ${taille} graine ${g} : après l'étape 2, un seul morceau`, C.regions(C.toutReparer(fin).etapes[2]).tailles.length <= 1]);
       }
+      // Hypothèse d'abord : les réponses annoncées dans les livres (films et exemples fixes)
+      const S = await import(`${R}methodes/familles.js`);
+      for (const g of [1, 3, 7, 42]) {
+        const fam = derouler(S.default, 4, 3, hasardGraine(g)).plateau.lab;
+        res.push([`secret, film graine ${g} : 17 murs, 11 passages, 6 debout`, fam.murs().length === 17 && analyser(fam).passages === 11]);
+        res.push([`fractal, film graine ${g} : 80 passages`, analyser(derouler(F.default, 9, 9, hasardGraine(g)).plateau.lab).passages === 80]);
+        res.push([`unicursal, film graine ${g} : 35 passages`, analyser(derouler(U.default, 6, 6, hasardGraine(g)).plateau.lab).passages === 35]);
+        const fh = derouler(H.default, 4, 4, hasardGraine(g)).plateau.lab;
+        res.push([`hilbert, film graine ${g} : 3 portes entre quarts`, [...fh.passages].filter((k) => { const [a, b] = k.split('-').map(Number); return H.quart(fh, a) !== H.quart(fh, b); }).length === 3]);
+      }
+      res.push(['automate : 4 cases → 9 cellules de côté', C.versCellules(B.labyrintheParfait(4, 4, 6)).colonnes === 9]);
+      res.push(['fractal : modèle 2 × 2, niveau 4 → 256 cases', F.fractale(B.labyrintheParfait(2, 2, 5), 4, hasardGraine(5)).n === 256]);
+      res.push(['unicursal : modèle tressé doublé → plusieurs boucles', analyser(U.doubler(T.tresser(B.labyrintheParfait(4, 4, 3), hasardGraine(3)).lab)).nbFamilles > 1]);
+      res.push(['labyrinthe parfait : remettre un mur coupe, en casser un de plus fait une boucle', (() => {
+        const lab = B.labyrintheParfait(6, 6, 6); const [a, b] = [...lab.passages][0].split('-').map(Number);
+        lab.fermer(a, b); const coupe = !analyser(lab, 0).relie; lab.casser(a, b);
+        const m = lab.murs().find(([x, y]) => !lab.ouvert(x, y)); lab.casser(m[0], m[1]);
+        return coupe && analyser(lab, 0).nbBoucles > 0;
+      })()]);
       // Sans réparation, aucune garantie : l'exemple du livre n'est pas relié
       const brut = C.pousser(C.semer(31, 31, 7, 'carre'), C.REGLES.mazectric);
       res.push(['automate brut (exemple du livre) : pas relié', !C.mesurer(brut.images[brut.images.length - 1].grille).relie]);

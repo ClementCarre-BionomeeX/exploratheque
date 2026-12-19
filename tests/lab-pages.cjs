@@ -26,11 +26,24 @@ const TAILLES = [[1280, 800], [1024, 768], [800, 1200]];
         for (let i = 0; i < n; i++) {
           await p.evaluate((k) => window.livre.allerA(k), i);
           await p.waitForTimeout(150);
+          // hypothèse d'abord (19/12) : on verrouille chaque « Mon hypothèse » de la page (1re carte ou nombre proposé),
+          // ce qui montre les « Montre-moi » rangés sous la réponse et débloque le film
+          for (const boite of await p.$$('.texte .hypothese')) {
+            if (await boite.$('.hyp-comparaison')) continue;
+            const carte = await boite.$('.hyp-carte:not([disabled])');
+            if (carte) await carte.click();
+            const verrou = await boite.$('.hyp-verrou');
+            if (verrou) await verrou.click();
+            try { await boite.waitForSelector('.hyp-comparaison', { timeout: 10000 }); } catch { errs.push(`p${i + 1} : pas de comparaison après le verrou`); }
+          }
           const boutons = await p.$$('.texte button.montre');
-          for (const bt of boutons) { await bt.click(); await p.waitForTimeout(250); }
+          for (const bt of boutons) { if (!(await bt.isVisible())) continue; await bt.click(); await p.waitForTimeout(250); }
           // le film : quelques étapes
           if (await p.isVisible('.vue-film:not(.cache) .film')) {
-            for (let k = 0; k < 4; k++) await p.click('.vue-film:not(.cache) .etabli-barre button.principal');
+            for (let k = 0; k < 4; k++) {
+              const suiv = p.locator('.vue-film:not(.cache) .etabli-barre button.principal');
+              if (await suiv.isEnabled()) await suiv.click();
+            }
           }
           await p.waitForTimeout(400);
           await p.screenshot({ path: `${dossier}/${id}-${w}x${h}-p${i + 1}.png` });

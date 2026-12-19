@@ -5,6 +5,10 @@ import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode, { murRegarde } from '../boite/methodes/eller.js';
 import { analyser, nomCase, Plateau } from '../boite/modele.js';
 import { hasardGraine } from '../../../commun/outils.js';
+import { variante, compterImages } from '../boite/hypotheses.js';
+
+/** Joue un « Montre-moi » de la page courante (le résultat d'une hypothèse) */
+const jouer = (app, livre, nom) => livre.pages[livre.page].actions[nom](app, livre);
 
 const decor = (x) => {
   const p = (x && x.plateau) || x;
@@ -97,13 +101,30 @@ export default livreMethode({
     // ---------------- Regarder ----------------
     {
       chapitre: 'Regarder', titre: 'Regarde, pas à pas', vue: 'film',
-      texte: `<p>Appuie sur <b>Étape ▶</b> et lis la bulle.</p>
+      texte: `<p>À droite, l'ordinateur va remplir une grille <b>4 × 4</b> ligne par ligne. Elle a <b>24 murs intérieurs</b> : 12 debout │ et 12 couchés ─. Eller regarde chacun d'eux une seule fois, et le casse ou le garde. Avant de regarder :</p>
+        <div data-hypothese="gardes"></div>
+        <div data-quand="hypothese-gardes" class="cache">
+        <p>Appuie sur <b>⏮</b> puis <b>Étape ▶</b> et lis la bulle.</p>
         <ul>
           <li>La <b>flèche</b> violette : le mur qu'on regarde.</li>
           <li>Les <b>couleurs</b> : les familles. Quand on casse entre deux couleurs, elles fusionnent.</li>
           <li>Une case qui descend donne sa couleur à la case du dessous.</li>
         </ul>
-        <p>Remarque : on n'a jamais besoin de regarder plus haut que la ligne d'au-dessus. Avec cette méthode, on pourrait fabriquer un labyrinthe <b>infiniment long</b>, ligne après ligne, sans tout retenir !</p>`,
+        <p>Remarque : on n'a jamais besoin de regarder plus haut que la ligne d'au-dessus. Avec cette méthode, on pourrait fabriquer un labyrinthe <b>infiniment long</b>, ligne après ligne, sans tout retenir ! Essaie <b>🎲 Un autre</b> : le nombre de murs gardés change-t-il ?</p></div>`,
+      hypothese: () => ({
+        id: 'gardes',
+        question: 'Sur les 24 murs intérieurs, combien seront <b>gardés</b> (encore debout à la fin) ?',
+        rappel: ['À la fin, le labyrinthe est <b>parfait</b>.', 'Le <a href="livre.html?l=labyrinthes/secret">compteur magique</a> : un labyrinthe parfait a <b>cases − 1</b> passages.'],
+        nombre: { min: 0, max: 24, pas: 1, depart: 12, unite: 'murs' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'moitie', t: 'La moitié, à cause de la pièce', retour: 'La pièce décide <b>quels</b> murs tombent, mais pas combien : il en faut 15 cassés pour un labyrinthe parfait de 16 cases.' },
+          { v: 'calcul', t: '24 murs − 15 passages', juste: true },
+        ],
+        reponse: (pari, images) => compterImages(images, (im) => im.etape && im.etape.type === 'garder'),
+        expliquer: () => '16 cases → 15 passages (cases − 1). Donc 24 − 15 = 9 murs gardés, quel que soit le hasard.',
+        finFilm: false,
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -134,9 +155,19 @@ export default livreMethode({
           <li>Sur la <b>dernière ligne</b>, on casse tous les murs entre familles différentes : toutes les familles qui restent fusionnent en <b>une seule</b>.</li>
         </ul>
         <div class="encadre retiens">Jamais deux portes dans la même famille (pas de boucle) + aucune famille abandonnée et tout fusionne à la fin (tout est relié) = labyrinthe <b>parfait</b>, à chaque fois.</div>
-        <div class="encadre defi">Et si on oubliait l'obligation de descendre, et que la pièce décidait toujours ? <button class="montre" data-action="oubli">Montre-moi</button></div>
-        <div data-quand="oubli" class="cache"><p>Des cases (en violet) sont <b>coupées</b> du reste : leur famille n'est jamais descendue, et plus personne ne pouvait la rejoindre.</p></div>`,
+        <div data-hypothese="oubli"></div>
+        <div data-quand="hypothese-oubli" class="cache"><p><button class="montre" data-action="oubli">Remontre-moi</button> Des cases (en violet) sont <b>coupées</b> du reste : leur famille n'est jamais descendue, et plus personne ne pouvait la rejoindre.</p></div>`,
       entree(app) { app.demo.titre('Un labyrinthe ligne par ligne'); const p = app.exemple(3, 6, 5).plateau; app.demo.montrer(p, decor(p)); },
+      hypothese: (app, livre) => variante({
+        id: 'oubli',
+        question: 'Et si on oubliait l\'obligation de descendre, et que la pièce décidait toujours ?',
+        reponse: 'coupe',
+        pourquoi: [
+          { v: 'coincee', t: 'Une famille pourrait ne jamais descendre', juste: true },
+          { v: 'boucle', t: 'On casserait un mur dans une même famille', retour: 'Non : la règle « même couleur → on garde » est toujours là. Le danger, c\'est une famille que personne ne rejoint plus.' },
+        ],
+        reveler: () => jouer(app, livre, 'oubli'),
+      }),
       actions: {
         oubli(app, livre) {
           let p; let a;

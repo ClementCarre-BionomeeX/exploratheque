@@ -6,6 +6,10 @@ import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode from '../boite/methodes/backtracker.js';
 import { analyser, nomCase } from '../boite/modele.js';
 import { creerPile } from '../boite/listes.js';
+import { variante, compterImages } from '../boite/hypotheses.js';
+
+/** Joue un « Montre-moi » de la page courante (le résultat d'une hypothèse) */
+const jouer = (app, livre, nom) => livre.pages[livre.page].actions[nom](app, livre);
 
 const decor = () => ({ visitees: true, pion: true, fil: true });
 
@@ -97,13 +101,31 @@ export default livreMethode({
     // ---------------- Regarder ----------------
     {
       chapitre: 'Regarder', titre: 'Regarde, pas à pas', vue: 'film',
-      texte: `<p>Appuie sur <b>Étape ▶</b> et lis la bulle.</p>
+      texte: `<p>À droite, l'ordinateur va tenir le fil sur une grille <b>4 × 4</b> (16 cases). Avant de regarder, une question :</p>
+        <div data-hypothese="reculs"></div>
+        <div data-quand="hypothese-reculs" class="cache">
+        <p>Appuie sur <b>⏮</b> puis <b>Étape ▶</b> et lis la bulle.</p>
         <ul>
           <li>Les cases <b>en pointillés bleus</b> : les voisins pas encore visités, entre lesquels le dé choisit.</li>
           <li>Le <b>fil rose</b> et le panneau « La pile » : le chemin pour revenir en arrière.</li>
           <li>Une case <b>orange</b> : un cul-de-sac, on recule.</li>
         </ul>
-        <p>Remarque : quand tout est visité, on recule quand même jusqu'au départ. C'est comme ça qu'on est <b>sûr</b> de n'avoir oublié personne.</p>`,
+        <p>Remarque : quand tout est visité, on recule quand même jusqu'au départ. C'est comme ça qu'on est <b>sûr</b> de n'avoir oublié personne. Essaie <b>🎲 Un autre</b> : le nombre de reculs change-t-il ?</p></div>`,
+      hypothese: () => ({
+        id: 'reculs',
+        question: 'Du début à la fin (pile vide), combien de fois le pion <b>reculera</b>-t-il ?',
+        rappel: ['Chaque case visitée est posée <b>une fois</b> sur la pile.', 'Reculer, c\'est enlever la case du dessus de la pile. À la fin, la pile est vide.'],
+        nombre: { min: 0, max: 40, pas: 1, depart: 5, unite: 'reculs' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'culs', t: 'Une fois par cul-de-sac', retour: 'Un cul-de-sac fait reculer… mais on recule souvent plusieurs fois de suite, et encore à la fin jusqu\'au départ.' },
+          { v: 'pile', t: 'Chaque case entre une fois dans la pile et en sort une fois', juste: true },
+          { v: 'hasard', t: 'Ça dépend du hasard', retour: 'Le hasard change <b>quand</b> on recule, pas combien de fois : chaque case sort de la pile exactement une fois.' },
+        ],
+        reponse: (pari, images) => compterImages(images, (im) => im.etape && im.etape.type === 'reculer'),
+        expliquer: () => '16 cases posées sur la pile, 16 cases enlevées : 16 reculs, quel que soit le hasard.',
+        finFilm: false,
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -140,9 +162,19 @@ export default livreMethode({
         <p>On n'enlève une case de la pile que si elle n'a <b>plus aucun voisin libre</b>. À la fin, la pile est vide : toutes les cases visitées ont été enlevées, donc aucune n'a de voisin libre.</p>
         <p>Imagine qu'une case soit oubliée. La grille est d'un seul morceau : en marchant de la case de départ vers la case oubliée, on passerait forcément d'une case visitée à une case pas visitée, juste à côté. Mais alors cette case visitée avait un voisin libre : impossible !</p>
         <div class="encadre retiens">Pas de boucle (page d'avant) + tout est visité, donc relié = <b>labyrinthe parfait</b>, à chaque fois.</div>
-        <div class="encadre defi">Invente ta variante : et si, coincé, on sautait vers une case <b>au hasard</b> au lieu de reculer ? <button class="montre" data-action="saut">Montre-moi</button></div>
-        <div data-quand="saut" class="cache"><p>Si on saute vers une case pas visitée sans casser de mur, elle n'a <b>aucune porte</b> vers le territoire : elle reste coupée (en violet). La règle « une seule porte » est cassée ! Pour réparer, il faut sauter vers une case libre <b>à côté du territoire</b> et casser un mur vers lui : c'est la méthode <b>Chasse et tue</b>.</p></div>`,
+        <div data-hypothese="saut"></div>
+        <div data-quand="hypothese-saut" class="cache"><p><button class="montre" data-action="saut">Remontre-moi</button> Si on saute vers une case pas visitée sans casser de mur, elle n'a <b>aucune porte</b> vers le territoire : elle reste coupée (en violet). La règle « une seule porte » est cassée ! Pour réparer, il faut sauter vers une case libre <b>à côté du territoire</b> et casser un mur vers lui : c'est la méthode <b>Chasse et tue</b>.</p></div>`,
       entree(app) { app.demo.titre('Un fil d\'Ariane fini'); app.demo.montrer(app.exemple(4, 6, 6).plateau, { visitees: false }); },
+      hypothese: (app, livre) => variante({
+        id: 'saut',
+        question: 'Invente ta variante : et si, coincé, on <b>sautait</b> vers une case pas visitée <b>au hasard</b> (sans casser de mur) au lieu de reculer ?',
+        reponse: 'coupe',
+        pourquoi: [
+          { v: 'sans-porte', t: 'La case où l\'on saute n\'a aucune porte vers le territoire', juste: true },
+          { v: 'pas-visitee', t: 'On ne va que vers des cases pas visitées, donc pas de boucle', retour: 'C\'est vrai, pas de boucle ! Mais le saut se fait sans porte : le nouveau morceau est coupé du territoire.' },
+        ],
+        reveler: () => jouer(app, livre, 'saut'),
+      }),
       actions: {
         saut(app, livre) {
           // Variante cassée : au premier cul-de-sac, on saute au hasard au lieu de reculer.

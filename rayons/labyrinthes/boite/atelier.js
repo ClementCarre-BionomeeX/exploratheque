@@ -16,6 +16,7 @@
 //     decor: (plateau) => ({ … }),             // décor ajouté (entrée, sortie…)
 //   });
 //   zone.append(a.el);  a.plateau, a.valider(), a.charger(plateau)
+//   a.cacherValider(oui) : hypothèse d'abord — la page fait parier avant de valider (le bouton revient en sortant)
 
 import { el, hasard } from '../../../commun/outils.js';
 import { Plateau, Labyrinthe, nomCase, DIRECTION } from './modele.js';
@@ -213,6 +214,7 @@ export function creerAtelier(cfg) {
     charger(p) { plateau = p; historique = []; verif = null; montrer(); },
     outil: choisirOutil,
     reprendre() { montrer(false); },
+    cacherValider(oui) { btnValider.classList.toggle('cache', !!oui); },
   };
   majNumero(); majCouleurs();
   choisirOutil(outil);

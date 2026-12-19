@@ -2,6 +2,23 @@
 // Chasse et tue (hunt-and-kill) : avancer au hasard, et quand on est coincé, chasser la première case libre qui touche le territoire.
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode, { proie } from '../boite/methodes/chasse-et-tue.js';
+import { nomCase } from '../boite/modele.js';
+import { compterImages } from '../boite/hypotheses.js';
+
+/** Le moment de la première chasse (labyrinthe 6 × 6 de la graine 4) : le plateau juste avant, et la case trouvée */
+function premiereChasse(app) {
+  const film = app.exemple(4, 6, 6);
+  const k = film.images.findIndex((im) => im.etape && im.etape.type === 'chasser');
+  const avant = film.images[Math.max(0, k - 1)].plateau;
+  return { avant, q: proie(avant) };
+}
+
+/** Les cases que la chasse pourrait viser : pas visitées et qui touchent le territoire (rangées par nom, pas par ordre de lecture) */
+function candidates(p) {
+  const c = [];
+  for (let i = 0; i < p.lab.n; i++) if (!p.visitees.has(i) && p.lab.voisins(i).some((v) => p.visitees.has(v.c))) c.push(nomCase(p.lab, i));
+  return c.sort();
+}
 
 const decor = () => ({ visitees: true, pion: true });
 
@@ -57,15 +74,31 @@ export default livreMethode({
           <li>et <b>touche</b> au moins une case visitée.</li>
         </ul>
         <p>On casse le mur entre elle et une case visitée qu'elle touche (s'il y en a plusieurs, le dé choisit). Puis on repart en avant depuis cette case.</p>
-        <button class="montre" data-action="proie">Montre-moi une chasse</button>
+        <p>À droite, le pion est <b>coincé</b> : plus aucun voisin libre. Les cases grises sont le territoire.</p>
+        <div data-hypothese="chasse"></div>
+        <div data-quand="hypothese-chasse" class="cache"><p>En lisant ligne par ligne, la chasse s'arrête sur la <b>première</b> case blanche qui touche une case grise. <button class="montre" data-action="proie">Remontre-moi la chasse</button></p></div>
         <p>Quand la chasse ne trouve plus aucune case, c'est fini.</p>`,
-      entree(app) { app.demo.titre('Une grille pleine de murs'); app.demo.montrer(app.depart(6, 6), {}); },
+      entree(app) { const { avant } = premiereChasse(app); app.demo.titre('Coincé ! Où va chasser le pion ?'); app.demo.montrer(avant, { visitees: true }); },
+      hypothese: (app, livre) => {
+        const { avant, q } = premiereChasse(app);
+        return {
+          id: 'chasse',
+          question: 'Quelle case la chasse va-t-elle trouver ?',
+          rappel: ['On lit la grille comme un livre : ligne 1 de A à F, puis ligne 2…', 'On cherche la <b>première</b> case pas visitée (blanche) qui <b>touche</b> une case visitée (grise).'],
+          choix: candidates(avant).map((n) => ({ v: n, t: n })),
+          pourquoi: [
+            { v: 'lecture', t: 'C\'est la première, en lisant ligne par ligne', juste: true },
+            { v: 'proche', t: 'C\'est la plus proche du pion', retour: 'La chasse ne regarde pas où est le pion : elle lit la grille depuis le haut, ligne par ligne.' },
+            { v: 'hasard', t: 'Le dé la choisit', retour: 'Le dé ne sert qu\'à choisir le <b>mur</b> à casser, si la case touche plusieurs cases grises. La case, elle, est la première en lisant.' },
+          ],
+          reponse: nomCase(avant.lab, q.c),
+          motResultat: 'La chasse trouve',
+          reveler: () => livre.pages[livre.page].actions.proie(app),
+        };
+      },
       actions: {
         proie(app) {
-          const film = app.exemple(4, 6, 6);
-          const k = film.images.findIndex((im) => im.etape && im.etape.type === 'chasser');
-          const avant = film.images[Math.max(0, k - 1)].plateau;
-          const q = proie(avant);
+          const { avant, q } = premiereChasse(app);
           const cases = {};
           if (q) { cases[q.c] = 'attention'; for (const v of q.vus) cases[v.c] = 'choix'; }
           app.demo.titre('Coincé ! La chasse commence');
@@ -76,11 +109,28 @@ export default livreMethode({
     },
     {
       chapitre: 'Regarder', titre: 'Regarde, pas à pas', vue: 'film',
-      texte: `<p>Appuie sur <b>Étape ▶</b> et lis la bulle.</p>
+      texte: `<p>À droite, l'ordinateur va suivre la méthode sur une grille <b>5 × 4</b>. Une question avant de regarder :</p>
+        <div data-hypothese="reculs"></div>
+        <div data-quand="hypothese-reculs" class="cache">
+        <p>Appuie sur <b>⏮</b> puis <b>Étape ▶</b> et lis la bulle.</p>
         <ul>
           <li>Pointillés bleus : les choix possibles pour le dé.</li>
           <li>Case orange : la case trouvée par la chasse.</li>
-        </ul>`,
+        </ul></div>`,
+      hypothese: () => ({
+        id: 'reculs',
+        question: 'Le <a href="livre.html?l=labyrinthes/backtracker">fil d\'Ariane</a> reculait une fois par case. Et ici, combien de fois le pion <b>reculera</b>-t-il d\'une case ?',
+        rappel: ['Coincé, le fil d\'Ariane recule case par case en suivant sa pile.', 'Chasse et tue n\'a <b>pas de pile</b> : coincé, il part à la chasse.'],
+        nombre: { min: 0, max: 30, pas: 1, depart: 10, unite: 'reculs' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'pareil', t: 'Comme le fil d\'Ariane : une fois par case', retour: 'Le fil d\'Ariane recule grâce à sa pile. Chasse et tue n\'en a pas : il ne sait pas d\'où il vient !' },
+          { v: 'chasse', t: 'Au lieu de reculer, il saute directement sur la case chassée', juste: true },
+        ],
+        reponse: (pari, images) => compterImages(images, (im) => im.etape && im.etape.type === 'reculer'),
+        expliquer: () => 'Zéro recul : quand il est coincé, le pion repart directement de la case trouvée par la chasse.',
+        finFilm: false,
+      }),
     },
     {
       chapitre: 'À toi de jouer', titre: 'À toi !', vue: 'jeu',

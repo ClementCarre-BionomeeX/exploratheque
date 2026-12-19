@@ -6,6 +6,7 @@ import methode, { doubler, unicursal, passagesDoubles, jugerDouble } from '../bo
 import { tresser } from '../boite/methodes/tresse.js';
 import { Plateau, Labyrinthe, analyser, nomCase } from '../boite/modele.js';
 import { labyrintheParfait, ordreCouloir } from '../boite/bizarres.js';
+import { questionPassages } from '../boite/hypotheses.js';
 
 const GRAINE = 3;
 
@@ -28,6 +29,15 @@ function parcourir(app, modele, titre) {
     app.demo.montrer(p, { fil: true, cases: { [u.entree]: 'bon', [u.sortie]: 'bon' } });
     app.demo.info(k < ordre.length ? `${k} cases sur ${u.lab.n}…` : `Sortie ! ${u.lab.n} cases, sans jamais avoir eu le choix.`);
   }, ordre.length > 80 ? 60 : 120);
+}
+
+/** Le modèle tressé doublé : plusieurs boucles */
+function uniTresse(app, livre) {
+  const m = tresser(labyrintheParfait(4, 4, GRAINE), hasardGraine(GRAINE)).lab; const d = doubler(m);
+  app.demo.titre('Modèle tressé : plusieurs boucles');
+  app.demo.montrer(plateauDouble(m, d), { pion: false, familles: true });
+  app.demo.info(`${analyser(d).nbFamilles} boucles séparées`);
+  livre.signaler('tresse');
 }
 
 export default livreMethode({
@@ -121,7 +131,17 @@ export default livreMethode({
           <li>Les cases <b>en pointillés bleus</b> : les 4 petites cases qu'on est en train de doubler.</li>
           <li>Les murs <b>verts</b> : les passages qu'on ouvre.</li>
         </ul>
-        <p>Surveille le compteur : quand tout est doublé, il y a <b>autant</b> de passages que de cases (36). Une de trop… c'est la grande boucle ! Il faut la couper.</p>`,
+        <div data-hypothese="passages"></div>
+        <div data-quand="hypothese-passages" class="cache"><p>Surveille le compteur : quand tout est doublé, il y a <b>autant</b> de passages que de cases (36). Une de trop… c'est la grande boucle ! On la coupe : 35.</p></div>`,
+      hypothese: () => questionPassages({
+        colonnes: 6, lignes: 6,
+        rappel: ['À la fin, un <b>seul chemin</b> passe par toutes les petites cases, de l\'entrée à la sortie, sans carrefour.', 'Un seul chemin entre deux cases, tout relié : c\'est un labyrinthe <b>parfait</b>.'],
+        pourquoi: [
+          { v: 'moins-un', t: 'C\'est un labyrinthe parfait : cases − 1', juste: true },
+          { v: 'double', t: 'Deux fois les passages du modèle', retour: 'Le modèle 3 × 3 a 8 passages ; le doublé en a bien plus : chaque petite case est reliée à la suivante le long du chemin, 36 cases → 35 liens.' },
+          { v: 'cases', t: 'Autant que de cases : 36', retour: 'C\'est le compte <b>avant</b> la coupe : la grande boucle a un passage de trop. On remet un mur entre A1 et A2 : 35.' },
+        ],
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -161,17 +181,24 @@ export default livreMethode({
       texte: `<p>Pourquoi <b>une seule</b> boucle, et pas plusieurs ?</p>
         <p>Les voies longent les murs. Chaque boucle fait le tour d'un <b>morceau de murs</b> accrochés ensemble. Or, dans un labyrinthe <b>parfait</b>, tous les murs sont accrochés au bord : un mur qui flotterait tout seul au milieu (un îlot) aurait un couloir qui tourne autour… une boucle, interdite !</p>
         <p>Un seul morceau de murs → une seule boucle qui en fait le tour → on la coupe → <b>un seul chemin</b> qui passe partout.</p>
-        <button class="montre" data-action="tresse">Et avec un labyrinthe qui a des boucles ?</button>
+        <div data-hypothese="modele-tresse"></div>
+        <div data-quand="hypothese-modele-tresse" class="cache"><button class="montre" data-action="tresse">Remontre-moi le modèle tressé</button></div>
         <div data-quand="tresse" class="cache"><p>Le modèle est un labyrinthe <b>tressé</b> (avec des îlots de murs). Doublé, il donne <b>plusieurs boucles</b> séparées (une couleur par boucle) : une autour de l'extérieur, une autour de chaque îlot. Couper la grande boucle ne mène pas partout. C'est pour ça qu'il faut partir d'un labyrinthe <b>parfait</b>.</p></div>`,
       entree(app) { const m = labyrintheParfait(4, 4, GRAINE); app.demo.titre('Modèle parfait : une boucle'); app.demo.montrer(plateauDouble(m, doubler(m)), { pion: false, familles: true }); app.demo.info(`${analyser(doubler(m)).nbFamilles} boucle`); },
+      hypothese: (app, livre) => ({
+        id: 'modele-tresse',
+        question: 'Et si on doublait un labyrinthe <b>tressé</b> (avec des boucles, donc des îlots de murs) ? Combien de boucles de voies obtiendrait-on ?',
+        rappel: ['Les voies longent les murs : chaque boucle fait le tour d\'un <b>morceau de murs</b> accrochés ensemble.', 'Un labyrinthe tressé a des îlots de murs, détachés du bord.'],
+        choix: [{ v: 'une', t: 'Toujours une seule boucle', icone: '1️⃣' }, { v: 'plusieurs', t: 'Plusieurs boucles séparées', icone: '🔢' }],
+        pourquoi: [
+          { v: 'ilots', t: 'Une boucle autour du bord, et une autour de chaque îlot', juste: true },
+          { v: 'recette', t: 'La recette des 4 petites cases marche toujours', retour: 'La recette donne bien 2 sorties à chaque petite case… mais rien n\'oblige les boucles à se rejoindre.' },
+        ],
+        reponse: 'plusieurs', motResultat: 'Ce qui arrive',
+        reveler: () => uniTresse(app, livre),
+      }),
       actions: {
-        tresse(app, livre) {
-          const m = tresser(labyrintheParfait(4, 4, GRAINE), hasardGraine(GRAINE)).lab; const d = doubler(m);
-          app.demo.titre('Modèle tressé : plusieurs boucles');
-          app.demo.montrer(plateauDouble(m, d), { pion: false, familles: true });
-          app.demo.info(`${analyser(d).nbFamilles} boucles séparées`);
-          livre.signaler('tresse');
-        },
+        tresse(app, livre) { uniTresse(app, livre); },
       },
     },
   ],

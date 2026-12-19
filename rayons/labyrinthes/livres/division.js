@@ -3,6 +3,10 @@
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode, { salleCourante, murPar, facesPosition, facesPorte } from '../boite/methodes/division.js';
 import { analyser } from '../boite/modele.js';
+import { variante, compterImages } from '../boite/hypotheses.js';
+
+/** Joue un « Montre-moi » de la page courante (le résultat d'une hypothèse) */
+const jouer = (app, livre, nom) => livre.pages[livre.page].actions[nom](app, livre);
 
 const decor = (x) => {
   const p = (x && x.plateau) || x;
@@ -94,13 +98,34 @@ export default livreMethode({
     // ---------------- Regarder ----------------
     {
       chapitre: 'Regarder', titre: 'Regarde, pas à pas', vue: 'film',
-      texte: `<p>Appuie sur <b>Étape ▶</b> et lis la bulle.</p>
+      texte: `<p>À droite, l'ordinateur va diviser une salle vide de <b>4 × 4</b>. Avant de regarder, une question :</p>
+        <div data-hypothese="portes"></div>
+        <div data-quand="hypothese-portes" class="cache">
+        <p>Appuie sur <b>⏮</b> puis <b>Étape ▶</b> et lis la bulle.</p>
         <ul>
           <li>En bleu : la salle qu'on coupe maintenant.</li>
           <li>Mur <b>vert</b> : le mur qu'on vient de poser, ou la porte qu'on vient d'ouvrir.</li>
           <li>Mur <b>orange</b> : le mur qui attend sa porte.</li>
         </ul>
-        <p>Regarde le <b>compteur magique</b> : il commence bien trop haut et descend… pile jusqu'à cases − 1.</p>`,
+        <p>Regarde le <b>compteur magique</b> : il commence bien trop haut et descend… pile jusqu'à cases − 1. Avec <b>🎲 Un autre</b>, le nombre de murs change parfois : et celui des portes ?</p></div>`,
+      hypothese: () => ({
+        id: 'portes',
+        question: 'À la fin, combien de <b>portes</b> aura-t-on ouvertes, comparé au nombre de <b>murs</b> posés ?',
+        rappel: ['On pose un mur d\'un bord à l\'autre de la salle, puis on ouvre <b>une seule porte</b> dedans.', 'On recommence dans chaque moitié, jusqu\'aux couloirs.'],
+        choix: [{ v: 'moins', t: 'Moins de portes que de murs', icone: '⬇️' }, { v: 'autant', t: 'Autant de portes que de murs', icone: '🟰' }, { v: 'plus', t: 'Plus de portes que de murs', icone: '⬆️' }],
+        pourquoi: [
+          { v: 'une', t: 'Chaque mur reçoit exactement une porte', juste: true },
+          { v: 'longs', t: 'Les longs murs ont besoin de plusieurs portes', retour: 'Même un très long mur n\'a qu\'<b>une</b> porte : deux portes feraient une boucle (tu le verras à la page « Deux moitiés, une seule porte »).' },
+        ],
+        reponse: (pari, images) => {
+          const murs = compterImages(images, (im) => im.etape && im.etape.type === 'poser');
+          const portes = compterImages(images, (im) => im.etape && im.etape.type === 'casser');
+          return portes < murs ? 'moins' : portes === murs ? 'autant' : 'plus';
+        },
+        expliquer: () => 'Une porte par mur, ni plus ni moins : c\'est la règle qui rend la division parfaite.',
+        motResultat: 'Dans ce film',
+        finFilm: true,
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -122,9 +147,15 @@ export default livreMethode({
           <li><b>Pas de boucle</b> : une boucle qui passerait dans les deux moitiés devrait traverser le mur <b>deux fois</b>, à l'aller et au retour. Mais il n'y a qu'<b>une</b> porte !</li>
         </ul>
         <p>Et chaque moitié est parfaite pour la même raison, jusqu'aux couloirs d'une case de large, qui sont parfaits tout seuls (un couloir tout droit, pas de boucle possible). De proche en proche, tout le labyrinthe est parfait.</p>
-        <div class="encadre defi"><p>Et si on oubliait la porte ? <button class="montre" data-action="sansPorte">Montre-moi</button></p><p>Et si on en ouvrait deux ? <button class="montre" data-action="deuxPortes">Montre-moi</button></p></div>
-        <div data-quand="sans" class="cache"><p><b>Sans porte</b> : un morceau est coupé du reste (en violet).</p></div>
-        <div data-quand="deux" class="cache"><p><b>Deux portes</b> : une boucle (en rouge) qui passe par une porte et revient par l'autre.</p></div>`,
+        <div class="encadre defi">Invente des variantes : et si on oubliait la porte ? Et si on en ouvrait deux ?</div>
+        <div data-hypothese="sans-porte"></div>
+        <div data-quand="hypothese-sans-porte" class="cache"><p><b>Sans porte</b> : un morceau est coupé du reste (en violet). <button class="montre" data-action="sansPorte">Remontre-moi</button></p></div>
+        <div data-hypothese="deux-portes"></div>
+        <div data-quand="hypothese-deux-portes" class="cache"><p><b>Deux portes</b> : une boucle (en rouge) qui passe par une porte et revient par l'autre. <button class="montre" data-action="deuxPortes">Remontre-moi</button></p></div>`,
+      hypothese: (app, livre) => [
+        variante({ id: 'sans-porte', question: 'Et si on oubliait la porte du <b>premier</b> mur ?', reponse: 'coupe', reveler: () => jouer(app, livre, 'sansPorte') }),
+        variante({ id: 'deux-portes', question: 'Et si on ouvrait <b>deux</b> portes dans le premier mur ?', reponse: 'boucle', reveler: () => jouer(app, livre, 'deuxPortes') }),
+      ],
       entree(app) { app.demo.titre('Une division finie'); app.demo.montrer(app.exemple(2, 6, 6).plateau, { pion: false }); },
       actions: {
         sansPorte(app, livre) {
@@ -160,11 +191,24 @@ export default livreMethode({
       chapitre: 'Pourquoi ça marche toujours ?', titre: 'Le compteur descend pile au bon endroit',
       texte: `<p>Au départ, la salle vide de 6 × 6 a <b>60</b> passages, alors qu'un labyrinthe parfait de 36 cases en a <b>35</b>. Beaucoup trop : plein de boucles.</p>
         <p>Chaque mur posé <b>ferme</b> tous les passages qu'il traverse, et sa porte en <b>rouvre un seul</b>. Le compteur descend, mur après mur…</p>
-        <button class="montre" data-action="compteur">Montre-moi le compteur</button>
-        <div data-quand="compteur" class="cache"><p>… et il s'arrête <b>pile</b> sur 35, à chaque fois, quel que soit le hasard. Normal : le labyrinthe est parfait, et tout labyrinthe parfait a exactement <b>cases − 1</b> passages.</p></div>
+        <div data-hypothese="arret"></div>
+        <div data-quand="hypothese-arret" class="cache"><p><button class="montre" data-action="compteur">Remontre-moi le compteur</button> … il s'arrête <b>pile</b> sur 35, à chaque fois, quel que soit le hasard. Normal : le labyrinthe est parfait, et tout labyrinthe parfait a exactement <b>cases − 1</b> passages.</p></div>
         <div class="encadre retiens">Une seule porte par mur : les deux moitiés restent reliées par <b>un seul chemin</b>. Labyrinthe <b>parfait</b>, à chaque fois.</div>
         <div class="encadre">Les labyrinthes de la division se reconnaissent : de <b>longs murs tout droits</b>, comme des pièces dans une maison. On peut même s'arrêter avant la fin et garder de grandes salles : ça fait un donjon !</div>`,
       entree(app) { app.demo.titre('Une salle vide'); app.demo.montrer(app.depart(6, 6), decor(app.depart(6, 6))); },
+      hypothese: (app, livre) => ({
+        id: 'arret',
+        question: 'La salle vide de 6 × 6 part de 60 passages. Sur quel nombre le compteur s\'arrêtera-t-il ?',
+        rappel: ['Chaque mur posé ferme tous les passages qu\'il traverse ; sa porte en rouvre un seul.', 'À la fin, le labyrinthe est parfait.'],
+        nombre: { min: 0, max: 60, pas: 1, depart: 60, unite: 'passages' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'parfait', t: 'Un labyrinthe parfait de 36 cases a 35 passages', juste: true },
+          { v: 'hasard', t: 'Ça dépend d\'où tombent les murs', retour: 'Le hasard change la forme des murs, pas le nombre de passages à la fin : tout labyrinthe parfait de 36 cases en a 35.' },
+        ],
+        reponse: 35,
+        reveler: () => new Promise((ok) => { jouer(app, livre, 'compteur'); setTimeout(ok, 600); }),
+      }),
       actions: {
         compteur(app, livre) {
           const film = app.exemple(7, 6, 6);

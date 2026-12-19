@@ -178,6 +178,10 @@ const { chromium } = require('playwright');
     await attendre();
     vrai('et/ou : « je relance tout si résultat > 1 et résultat < 6 » → 6 = 5/18', /^6\s*5\s*18 ≈/.test(await puce(6)) && (await texte('.atelier-ligne')).includes('relance tout si résultat > 1 et résultat < 6'), `${await puce(6)} / ${await texte('.atelier-ligne')}`);
     await p.evaluate(() => window.livre.allerA(7));
+    // hypothèse d'abord : le « Montre-moi » de la réponse est bloqué jusqu'au verrou (« combien de cases ? »)
+    vrai('page « Et, ou » : Montre-moi « ou » bloqué avant l\'hypothèse', await p.evaluate(() => document.querySelector('.texte button[data-prog="ou6"]').disabled));
+    await p.evaluate(() => document.querySelector('.texte .hypothese').hypothese.parier(12, null));
+    vrai('page « Et, ou » : comparaison (12 → 11 cases)', /11/.test(await texte('.texte .hyp-comparaison')), await texte('.texte .hyp-comparaison'));
     await p.click('.texte button[data-prog="ou6"]');
     await attendre();
     vrai('page « Et, ou » : Montre-moi « ou » → 11/36', /^1\s*11\s*36 ≈/.test(await puce(1)), await puce(1));
@@ -222,11 +226,21 @@ const { chromium } = require('playwright');
     vrai('onglet A : 3D6', (await texte('.atelier-ligne')) === '3D6 : somme', await texte('.atelier-ligne'));
     await p.click('[data-comparer]');
 
-    // 8. Défis
+    // 8. Défis (hypothèse d'abord, 19/12) : on fabrique la règle, ses chances restent floutées, on prédit, puis on voit
+    const predire = () => p.evaluate(async () => {
+      const h = document.querySelector('.texte .hypothese').hypothese;
+      const o = h.options;
+      return h.parier(o.nombre ? o.nombre.depart : o.choix[0].v, null);
+    });
     const defi = async (page, programme, cle) => {
       await p.evaluate((i) => window.livre.allerA(i), page);
       await p.evaluate((x) => window.livre.app.charger(x), programme);
       await attendre();
+      vrai(`défi ${cle} : les chances sont floutées avant la prédiction`, await p.evaluate(() => document.querySelectorAll('.appli .proba-voile-res').length > 0));
+      vrai(`défi ${cle} : pas réussi tout seul avant la prédiction`, await p.evaluate((c) => !window.livre.reussites()[c], cle));
+      await predire();
+      await p.waitForTimeout(150);
+      vrai(`défi ${cle} : comparaison après la prédiction`, await p.evaluate(() => !!document.querySelector('.texte .hyp-comparaison')));
       const bulle = await texte('.bulle');
       const ok = await p.evaluate((c) => !!window.livre.reussites()[c], cle);
       vrai(`défi ${cle} réussi`, ok, bulle);
@@ -239,7 +253,8 @@ const { chromium } = require('playwright');
     await p.evaluate(() => window.livre.allerA(12));
     await p.evaluate((x) => window.livre.app.charger(x), pr([{ n: 3, faces: 6 }], [somme]));
     await attendre();
-    await p.click('.texte button[data-action="verifier"]');
+    await predire();
+    await p.waitForTimeout(150);
     vrai('défi quinze : 3D6 ne suffit pas', (await texte('.bulle')).includes('Il faut battre'), await texte('.bulle'));
     await defi(12, pr([{ n: 4, faces: 6 }], [{ t: 'garder', k: 3, sens: 'grands' }, somme]), 'quinze');
     await defi(13, pr([{ n: 2, faces: 6 }], [L('prendre', 'numero', 1), { t: 'si', c: { t: 'cmp', a: { f: 'numero', p: 2 }, op: '≥', v: 4 }, alors: [L('ajouter', 'nombre', 6)], sinon: [] }]), 'douze');
@@ -251,7 +266,8 @@ const { chromium } = require('playwright');
     for (let i = 0; i < n; i++) {
       await p.evaluate((k) => window.livre.allerA(k), i);
       await p.waitForTimeout(80);
-      for (const bt of await p.$$('.texte button[data-action]')) { if (await bt.isVisible()) { await bt.click(); await p.waitForTimeout(150); } }
+      await p.evaluate(async () => { for (const x of document.querySelectorAll('.texte .hypothese')) { const h = x.hypothese; if (h && h.etat === 'question') { const o = h.options; await h.parier(o.nombre ? o.nombre.depart : o.choix[0].v, null); } } });
+      for (const bt of await p.$$('.texte button[data-action]')) { if (await bt.isVisible() && await bt.isEnabled()) { await bt.click(); await p.waitForTimeout(150); } }
     }
     vrai(`${n} pages parcourues`, n >= 15);
     await p.close();
@@ -269,6 +285,9 @@ const { chromium } = require('playwright');
     vrai('recette 10d10 : 10 milliards de cas comptés', (await t2('.atelier-resume')).includes('10 000 000 000 cas'), await t2('.atelier-resume'));
     // Le livre des classiques a le bouton « ouvrir dans l'atelier »
     await p2.goto(`${base}/livre.html?l=probabilites/classiques#p5`, { waitUntil: 'networkidle' });
+    // hypothèse d'abord : la page montre 4D6 après la prédiction de sa moyenne
+    await p2.evaluate(() => { const h = document.querySelector('.texte .hypothese'); return h && h.hypothese.parier(12, null); });
+    await p2.waitForTimeout(200);
     const lien = await p2.$('.recette-ligne[data-recette="4d6-1"] a.ouvrir-atelier');
     vrai('classiques : bouton « ouvrir dans l\'atelier »', !!lien);
     if (lien) {

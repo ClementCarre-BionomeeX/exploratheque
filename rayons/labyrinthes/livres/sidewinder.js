@@ -3,6 +3,10 @@
 import { livreMethode, animerDemo } from '../boite/livre-methode.js';
 import methode from '../boite/methodes/sidewinder.js';
 import { analyser } from '../boite/modele.js';
+import { variante, compterImages } from '../boite/hypotheses.js';
+
+/** Joue un « Montre-moi » de la page courante (le résultat d'une hypothèse) */
+const jouer = (app, livre, nom) => livre.pages[livre.page].actions[nom](app, livre);
 
 /** Colorie chaque série (cases reliées vers l'est sur une même ligne) et repère sa porte nord */
 function series(p) {
@@ -85,13 +89,32 @@ export default livreMethode({
     // ---------------- Regarder ----------------
     {
       chapitre: 'Regarder', titre: 'Regarde, pas à pas', vue: 'film',
-      texte: `<p>Appuie sur <b>Étape ▶</b> et lis la bulle en bas de cette page.</p>
+      texte: `<p>À droite, l'ordinateur va suivre la méthode sur une grille <b>5 × 4</b> (5 colonnes, 4 lignes). Avant de regarder, une question :</p>
+        <div data-hypothese="pieces"></div>
+        <div data-quand="hypothese-pieces" class="cache">
+        <p>Appuie sur <b>⏮</b> puis <b>Étape ▶</b> et lis la bulle en bas de cette page.</p>
         <ul>
           <li>Le <b>pion bleu</b> : la case courante.</li>
           <li>Les cases <b>entourées en orange</b>, avec leur petit numéro : la série en cours. Elle est aussi écrite dans le panneau « La série ».</li>
           <li>Le mur qu'on vient de casser est en vert.</li>
         </ul>
-        <p>Regarde bien le moment où une série se ferme : un dé choisit la case qui aura la porte, puis la série repart de zéro.</p>`,
+        <p>Regarde bien le moment où une série se ferme : un dé choisit la case qui aura la porte, puis la série repart de zéro.</p>
+        <p>Avec <b>🎲 Un autre</b>, le nombre de lancers de <b>pièce</b> change-t-il ? Et celui du dé de la série ?</p></div>`,
+      hypothese: () => ({
+        id: 'pieces',
+        question: 'Sur la grille 5 × 4, combien de fois l\'ordinateur lancera-t-il la <b>pièce</b> ?',
+        rappel: ['La ligne du haut devient un couloir : on casse tous ses murs vers l\'est, sans pièce.', 'Dans les autres lignes, chaque case lance la pièce… sauf la dernière de la ligne, qui ferme toujours sa série.'],
+        nombre: { min: 0, max: 20, pas: 1, depart: 20, unite: 'lancers' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'toutes', t: 'Une fois par case', retour: 'La ligne du haut et la dernière case de chaque ligne n\'ont pas besoin de pièce.' },
+          { v: 'regle', t: 'Pas de pièce sur la ligne du haut, ni pour la dernière case d\'une ligne', juste: true },
+          { v: 'hasard', t: 'Ça dépend du hasard', retour: 'Le hasard décide pile ou face, mais pas <b>combien</b> de fois on lance : ça, c\'est la règle qui le fixe.' },
+        ],
+        reponse: (pari, images) => compterImages(images, (im) => im.etape && im.etape.type === 'de' && im.etape.de === 'piece'),
+        expliquer: () => '3 lignes (toutes sauf celle du haut) × 4 cases (toutes sauf la dernière) = 12 lancers, quel que soit le hasard.',
+        finFilm: false,
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -140,9 +163,15 @@ export default livreMethode({
           <li>Total : 4 + 2 = <b>6</b>, autant que de cases dans la ligne, quel que soit le nombre de séries !</li>
         </ul>
         <p>La ligne du haut (un seul couloir, sans porte) en a 6 − 1 = 5. Pour 6 lignes : 5 + 6 + 6 + 6 + 6 + 6 = 35 = 36 − 1. <b>Cases − 1</b>, toujours.</p>
-        <div class="encadre defi">Et si une série avait <b>deux</b> portes ? <button class="montre" data-action="deuxPortes">Montre-moi</button> Et <b>zéro</b> porte ? <button class="montre" data-action="zeroPorte">Montre-moi</button></div>
-        <div data-quand="deux" class="cache"><p>Deux portes : on peut entrer par l'une et ressortir par l'autre. Une <b>boucle</b> (en rouge) ! Et un passage de trop.</p></div>
-        <div data-quand="zero" class="cache"><p>Zéro porte : la série est coupée du reste (en violet). Il manque un passage.</p></div>`,
+        <div class="encadre defi">Invente des variantes : et si une série avait <b>deux</b> portes ? Et <b>zéro</b> porte ?</div>
+        <div data-hypothese="deux-portes"></div>
+        <div data-quand="hypothese-deux-portes" class="cache"><p>Deux portes : on peut entrer par l'une et ressortir par l'autre. Une <b>boucle</b> (en rouge) ! Et un passage de trop. <button class="montre" data-action="deuxPortes">Remontre-moi</button></p></div>
+        <div data-hypothese="zero-porte"></div>
+        <div data-quand="hypothese-zero-porte" class="cache"><p>Zéro porte : la série est coupée du reste (en violet). Il manque un passage. <button class="montre" data-action="zeroPorte">Remontre-moi</button></p></div>`,
+      hypothese: (app, livre) => [
+        variante({ id: 'deux-portes', question: 'Et si une série avait <b>deux</b> portes vers le nord ?', reponse: 'boucle', reveler: () => jouer(app, livre, 'deuxPortes') }),
+        variante({ id: 'zero-porte', question: 'Et si une série n\'avait <b>aucune</b> porte vers le nord ?', reponse: 'coupe', reveler: () => jouer(app, livre, 'zeroPorte') }),
+      ],
       entree(app) { app.demo.titre('Un serpentin fini'); app.demo.montrer(app.exemple(9, 6, 6).plateau, { pion: false, visitees: false }); },
       actions: {
         deuxPortes(app, livre) {

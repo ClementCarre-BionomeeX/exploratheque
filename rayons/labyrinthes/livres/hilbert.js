@@ -69,6 +69,35 @@ function boutonsNiveaux(app, action, niveaux = [1, 2, 3, 4]) {
   }));
 }
 
+/** Quatre U pas tournés : les fins ne touchent pas les débuts */
+function pasTourner(app, livre) {
+  const p = new Plateau(4, 4); const lab = p.lab; const u = ordreHilbert(1);
+  const debuts = []; const fins = [];
+  for (const [bx, by] of [[0, 0], [0, 2], [2, 2], [2, 0]]) {
+    const cs = u.map(([x, y]) => lab.index(bx + x, by + y));
+    for (let k = 1; k < cs.length; k++) lab.casser(cs[k - 1], cs[k]);
+    debuts.push(cs[0]); fins.push(cs[cs.length - 1]);
+  }
+  for (let c = 0; c < lab.n; c++) p.couleurs[c] = COULEURS_QUARTS[quart(lab, c)];
+  const cases = {}; debuts.forEach((c) => { cases[c] = 'bon'; }); fins.forEach((c) => { cases[c] = 'attention'; });
+  const fleches = [1, 2, 3].map((q) => [fins[q - 1], debuts[q]]);
+  app.demo.titre('Quatre U, pas tournés');
+  app.demo.montrer(p, { pion: false, cases, fleches });
+  app.demo.info('Les fins ne touchent pas les débuts');
+  livre.signaler('pasTourne');
+}
+
+/** Un serpent 6 × 6 : un seul couloir, ligne par ligne */
+function serpent(app) {
+  const p = new Plateau(6, 6); const lab = p.lab; const o = [];
+  for (let y = 0; y < 6; y++) for (let k = 0; k < 6; k++) o.push(lab.index(y % 2 ? 5 - k : k, y));
+  for (let k = 1; k < o.length; k++) lab.casser(o[k - 1], o[k]);
+  p.pile = o;
+  app.demo.titre('Un serpent 6 × 6');
+  app.demo.montrer(p, { pion: false, fil: true });
+  app.demo.info('Aussi un seul couloir, mais sans copies');
+}
+
 export default livreMethode({
   titre: 'La courbe de Hilbert',
   sousTitre: 'un seul couloir qui passe partout',
@@ -145,27 +174,25 @@ export default livreMethode({
     {
       chapitre: 'Comprendre', titre: 'Pourquoi tourner les copies ?',
       texte: `<p>Et si on mettait quatre copies <b>sans les tourner</b> ?</p>
-        <button class="montre" data-action="pasTourne">Montre-moi quatre copies pas tournées</button>
+        <div data-hypothese="pas-tourne"></div>
+        <div data-quand="hypothese-pas-tourne" class="cache"><button class="montre" data-action="pasTourne">Remontre-moi quatre copies pas tournées</button></div>
         <div data-quand="pasTourne" class="cache"><p>Chaque copie finit en haut à droite de son quart (orange)… mais la copie suivante commence en haut à gauche du sien (vert), <b>loin</b> : il faudrait sauter par-dessus des cases. Les flèches rouges montrent les sauts impossibles.</p>
         <p>En <b>retournant</b> les copies du haut, on s'arrange pour que chaque fin touche le début suivant. C'est toute l'astuce !</p></div>`,
-      entree(app) { app.demo.titre('Le niveau 2'); app.demo.montrer(plateauHilbert(2), { pion: false, fil: true }); },
+      entree(app) { app.demo.titre('Le niveau 1 : un U'); app.demo.montrer(plateauHilbert(1), { pion: false, fil: true }); },
+      hypothese: (app, livre) => ({
+        id: 'pas-tourne',
+        question: 'Quatre copies de ce U, <b>toutes dans le même sens</b>, une par quart d\'une grille 4 × 4. Peut-on les relier en un seul couloir, avec une porte entre deux copies voisines ?',
+        rappel: ['Le U commence en <b>haut à gauche</b> (A1) et finit en <b>haut à droite</b>.', 'Une porte relie deux cases <b>voisines</b> : la fin d\'une copie doit toucher le début de la suivante.'],
+        choix: [{ v: 'oui', t: 'Oui, ça se relie', icone: '🔗' }, { v: 'non', t: 'Non, les bouts sont trop loin', icone: '↔️' }],
+        pourquoi: [
+          { v: 'bouts', t: 'Chaque copie finit à droite, la suivante commence à gauche de son quart', juste: true },
+          { v: 'portes', t: 'On peut toujours ouvrir une porte entre deux quarts', retour: 'Une porte ne relie que deux cases <b>côte à côte</b>. Ici, la fin d\'une copie et le début de la suivante ne se touchent pas.' },
+        ],
+        reponse: 'non', motResultat: 'Ce qui arrive',
+        reveler: () => pasTourner(app, livre),
+      }),
       actions: {
-        pasTourne(app, livre) {
-          const p = new Plateau(4, 4); const lab = p.lab; const u = ordreHilbert(1);
-          const debuts = []; const fins = [];
-          for (const [bx, by] of [[0, 0], [0, 2], [2, 2], [2, 0]]) {
-            const cs = u.map(([x, y]) => lab.index(bx + x, by + y));
-            for (let k = 1; k < cs.length; k++) lab.casser(cs[k - 1], cs[k]);
-            debuts.push(cs[0]); fins.push(cs[cs.length - 1]);
-          }
-          for (let c = 0; c < lab.n; c++) p.couleurs[c] = COULEURS_QUARTS[quart(lab, c)];
-          const cases = {}; debuts.forEach((c) => { cases[c] = 'bon'; }); fins.forEach((c) => { cases[c] = 'attention'; });
-          const fleches = [1, 2, 3].map((q) => [fins[q - 1], debuts[q]]);
-          app.demo.titre('Quatre U, pas tournés');
-          app.demo.montrer(p, { pion: false, cases, fleches });
-          app.demo.info('Les fins ne touchent pas les débuts');
-          livre.signaler('pasTourne');
-        },
+        pasTourne(app, livre) { pasTourner(app, livre); },
       },
     },
     // ---------------- Regarder ----------------
@@ -176,7 +203,25 @@ export default livreMethode({
           <li>Les <b>quatre couleurs</b> : les quatre copies du niveau 1 (un petit U chacune).</li>
           <li>Les numéros : l'ordre de passage du couloir.</li>
           <li>Regarde bien quand le couloir <b>change de couleur</b> : c'est la seule porte entre deux copies.</li>
-        </ul>`,
+        </ul>
+        <div data-hypothese="portes"></div>`,
+      hypothese: () => ({
+        id: 'portes',
+        question: 'Du début (A1) à la fin (D1), combien de fois le couloir <b>changera-t-il de couleur</b> ?',
+        rappel: ['Le niveau 2, ce sont <b>quatre copies</b> du niveau 1, une par quart (une couleur par quart).', 'Entre deux copies qui se suivent : <b>une seule porte</b>.'],
+        nombre: { min: 0, max: 15, pas: 1, depart: 4, unite: 'fois' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'quatre', t: 'Une fois par copie : 4', retour: 'On démarre déjà dans la première couleur : on ne change que <b>entre</b> deux copies. 4 copies → 3 portes.' },
+          { v: 'entre', t: 'Une porte entre deux copies qui se suivent', juste: true },
+        ],
+        reponse: (pari, images) => {
+          const p = images[images.length - 1].plateau;
+          return [...p.lab.passages].filter((k) => { const [a, b] = k.split('-').map(Number); return quart(p.lab, a) !== quart(p.lab, b); }).length;
+        },
+        expliquer: () => '4 copies, reliées à la file : 3 portes, comme 4 wagons ont 3 attaches.',
+        finFilm: false,
+      }),
     },
     // ---------------- À toi ----------------
     {
@@ -214,20 +259,24 @@ export default livreMethode({
       chapitre: 'Pourquoi ça marche toujours ?', titre: 'Et pour une grille 6 × 6 ?',
       texte: `<p>La recette coupe la grille en <b>quatre quarts égaux</b>, puis chaque quart en quatre, et ainsi de suite jusqu'à une seule case.</p>
         <p>Ça ne marche donc que pour les côtés 1, 2, 4, 8, 16, 32… (on double à chaque niveau). Ce sont les <span class="mot" data-def="2, 2 × 2 = 4, 2 × 2 × 2 = 8…">puissances de 2</span>.</p>
-        <div class="encadre defi">pour une grille <b>6 × 6</b>, peux-tu inventer un couloir qui passe par toutes les cases une seule fois ? (Indice : un serpent qui fait des allers-retours marche toujours… mais il est moins joli.)</div>
-        <button class="montre" data-action="serpent">Montre-moi le serpent</button>
+        <div data-hypothese="six"></div>
+        <div data-quand="hypothese-six" class="cache"><button class="montre" data-action="serpent">Remontre-moi le serpent</button></div>
         <p>Des courbes comme celle de Hilbert servent pour de vrai : pour ranger des points d'une image ou d'une carte de façon que deux points proches sur le couloir soient aussi proches sur la grille.</p>`,
       entree(app) { app.demo.titre('Niveau 2'); app.demo.montrer(plateauHilbert(2), { pion: false, fil: true }); },
+      hypothese: (app) => ({
+        id: 'six',
+        question: 'Pour une grille <b>6 × 6</b> (6 n\'est pas une puissance de 2), existe-t-il un couloir sans carrefour qui passe par <b>toutes</b> les cases, chacune une seule fois ?',
+        rappel: ['La recette de Hilbert coupe en quatre quarts égaux, jusqu\'à une seule case : elle ne marche que pour 1, 2, 4, 8, 16…', 'Une autre recette peut exister.'],
+        choix: [{ v: 'oui', t: 'Oui, avec une autre forme', icone: '🐍' }, { v: 'non', t: 'Non, impossible', icone: '🚫' }],
+        pourquoi: [
+          { v: 'serpent', t: 'Un serpent qui fait des allers-retours, ligne par ligne', juste: true },
+          { v: 'puissance', t: 'Il faut une puissance de 2', retour: 'Pour la <b>courbe de Hilbert</b>, oui. Mais d\'autres couloirs n\'ont pas besoin de quarts égaux.' },
+        ],
+        reponse: 'oui', motResultat: 'La réponse',
+        reveler: () => serpent(app),
+      }),
       actions: {
-        serpent(app) {
-          const p = new Plateau(6, 6); const lab = p.lab; const o = [];
-          for (let y = 0; y < 6; y++) for (let k = 0; k < 6; k++) o.push(lab.index(y % 2 ? 5 - k : k, y));
-          for (let k = 1; k < o.length; k++) lab.casser(o[k - 1], o[k]);
-          p.pile = o;
-          app.demo.titre('Un serpent 6 × 6');
-          app.demo.montrer(p, { pion: false, fil: true });
-          app.demo.info('Aussi un seul couloir, mais sans copies');
-        },
+        serpent(app) { serpent(app); },
       },
     },
   ],

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Atelier libre : tous les outils de la boîte, pour inventer ses propres méthodes.
 import { creerAtelier } from '../boite/atelier.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { variante } from '../boite/hypotheses.js';
+
+const issueLab = (a) => (a.relie ? (a.boucle ? 'boucle' : 'parfait') : (a.boucle ? 'deux' : 'coupe'));
 
 export default {
   titre: 'Atelier libre',
@@ -39,8 +43,25 @@ export default {
         </ol>
         <p>Si tu réponds « oui, toujours, quels que soient les dés » aux deux questions, ta méthode fait <b>toujours</b> un labyrinthe parfait, avec exactement <b>cases − 1</b> passages.</p>
         <div class="encadre">Astuce : allume <b>🎨 Familles</b> pendant que tu essaies ta méthode. Tu verras tout de suite si un mur relie deux couleurs différentes (bien) ou deux cases de la même couleur (boucle !).</div>
-        <div class="encadre defi">Essaie de trouver une méthode à laquelle personne n'a pensé. Puis essaie-la plusieurs fois, avec d'autres lancers de dés : est-ce qu'elle marche <b>à chaque fois</b> ?</div>`,
-      entree(app) { app.atelier.reprendre(); },
+        <div class="encadre defi">Essaie de trouver une méthode à laquelle personne n'a pensé. Puis essaie-la plusieurs fois, avec d'autres lancers de dés : est-ce qu'elle marche <b>à chaque fois</b> ?</div>
+        <p>Sur cette page, avant que je vérifie ton labyrinthe, dis ce que tu prévois (un nouveau pari à chaque vérification) :</p>
+        <div data-hypothese="verdict"></div>`,
+      entree(app, livre) {
+        app.atelier.reprendre();
+        app.atelier.cacherValider(true);
+        placerHypothese(livre, variante({
+          id: 'verdict', memoire: false, rejouer: '↺ Nouveau pari, nouvelle vérification',
+          question: 'Ton labyrinthe, tel qu\'il est à droite : que va dire la vérification ?',
+          pourquoi: [
+            { v: 'familles', t: 'Chaque mur cassé reliait deux familles différentes, jusqu\'à n\'en avoir qu\'une', juste: true },
+            { v: 'regarde', t: 'Je l\'ai regardé : il a l\'air bien', retour: 'L\'œil se trompe vite sur un grand labyrinthe : les deux questions des familles, elles, ne se trompent pas.' },
+          ],
+          pourquoiLibre: true,
+          reponse: (pari, v) => v,
+          reveler: () => issueLab(app.atelier.valider().analyse),
+        }));
+      },
+      sortie(app) { app.atelier.cacherValider(false); },
     },
   ],
 };

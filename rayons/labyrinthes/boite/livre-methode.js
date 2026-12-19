@@ -10,8 +10,15 @@
 //     jouer: { colonnes, lignes, geste, gesteCase, boutons, bravo },
 //     atelier: { …cfg de creerAtelier… }   // à la place de « jouer » : atelier libre jugé sur le résultat
 //     demo: { compteur: true, … }          // cfg de l'établi de démonstration
-//     pages: [ { chapitre, titre, texte, vue: 'demo' | 'film' | 'jeu', entree, sortie, actions, quand }, … ],
+//     pages: [ { chapitre, titre, texte, vue: 'demo' | 'film' | 'jeu', entree, sortie, actions, quand, hypothese }, … ],
 //   });
+//
+// Hypothèse d'abord (règle de Clément, 19/12) : une page peut porter
+//   hypothese: (app, livre) => ({ id, question, rappel, nombre | choix, pourquoi, reponse, comparer, … })
+// (options de commun/hypothese.js ; le texte de la page contient <div data-hypothese="<id>"></div>).
+// Sur une page « film », le film attend au départ (boutons éteints) jusqu'au verrou ; `reponse` peut être une
+// fonction (pari, film) => valeur lue dans le film courant (app.film.images). Au verrou, le film saute à la fin
+// (finFilm: false pour rester au départ) ; la réponse écrite se met dans <div data-quand="hypothese-<id>">.
 //
 // Chaque page choisit sa VUE (ce que montre la page de droite) :
 //   'film' le film pas à pas, 'jeu' l'atelier noté, 'demo' un établi libre pour les explications
@@ -25,6 +32,7 @@ import { creerJeu } from './jeu.js';
 import { creerAtelier } from './atelier.js';
 import { derouler, nouveauPlateau } from './methode.js';
 import { programmeExiste } from '../blocs/programmes/index.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 
 export function livreMethode(cfg) {
   const { methode } = cfg;
@@ -77,15 +85,38 @@ export function livreMethode(cfg) {
         if (vue === 'jeu') { app.jeu.reprendre(); }
         if (vue === 'demo') app.viderDemo();
         if (pg.entree) pg.entree(app, livre);
+        if (pg.hypothese) poserHypothese(app, livre, pg, vue);
       },
       sortie(app, livre) {
         app.film.quitter();
         app.jeu.quitter();
         if (app.demoMinuteur) { clearInterval(app.demoMinuteur); app.demoMinuteur = null; }
+        app.film.debloquer();
+        app.hyp = null; app.hyps = [];
         if (pg.sortie) pg.sortie(app, livre);
       },
     })),
   };
+}
+
+/** Les boîtes « Mon hypothèse » d'une page (voir l'en-tête ; une ou une liste) ; sur un film, il attend le verrou */
+function poserHypothese(app, livre, pg, vue) {
+  const liste = [].concat(typeof pg.hypothese === 'function' ? pg.hypothese(app, livre) : pg.hypothese).filter(Boolean);
+  const film = vue === 'film';
+  if (film) app.film.bloquer();
+  const images = () => app.film.images;
+  app.hyps = liste.map((o) => placerHypothese(livre, {
+    ...o,
+    reponse: typeof o.reponse === 'function' ? (pari, r) => o.reponse(pari, film ? images() : r) : o.reponse,
+    reveler: async (pari, ctx) => {
+      if (film) {
+        app.film.debloquer();
+        if (!ctx.restaure && o.finFilm !== false) app.film.aller(images().length - 1);
+      }
+      return o.reveler ? o.reveler(pari, ctx) : undefined;
+    },
+  }));
+  app.hyp = app.hyps[0];
 }
 
 /**

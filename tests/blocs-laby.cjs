@@ -27,6 +27,16 @@ async function ouvrir(b, adresse, erreurs, { taille = [1280, 800], avant = null 
   return { p, ctx };
 }
 const capture = async (p, nom) => { if (dossier) await p.screenshot({ path: `${dossier}/${nom}.png` }); };
+// Hypothèse d'abord (19/12) : répondre à la boîte « Mon hypothèse » d'une page avant ses Montre-moi
+const parier = (p, id, v) => p.evaluate(async ([id, v]) => {
+  const h = (window.livre.app.hyps || []).find((x) => x.options.id === id);
+  if (!h) return 'pas de boîte';
+  if (h.etat !== 'question') h.recommencer();
+  await h.parier(v);
+  return h.etat;
+}, [id, v]);
+// Un défi : prédire sur combien de labyrinthes le programme réussira, puis il est vérifié (la bulle dit le détail)
+const defi = async (p, cle, prevu = 5) => { await parier(p, `defi-${cle}`, prevu); await p.waitForTimeout(150); };
 const nbBlocs = (p) => p.evaluate(() => window.livre.app.atelier.espace.getAllBlocks(false).length);
 const charger = (p, src, taille = [5, 5]) => p.evaluate(async ([src, taille]) => {
   const { X, programme } = await import('./rayons/labyrinthes/blocs/ecrire.js');
@@ -138,39 +148,43 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
       // Défi 1 : jamais vers l'ouest
       await page('Défi 1');
       await officiel('backtracker');
-      await p.click('.texte button[data-action="verifierOuest"]');
+      ok(!(await p.$('.texte button[data-action="verifierOuest"]')) && !!(await p.$('[data-hypothese-id="defi-ouest"] .hyp-verrou')), 'défi ouest : on prédit avant de vérifier (pas de bouton « Vérifie » direct)');
+      await defi(p, 'ouest');
       ok(/ouest/.test(await bulle()) && !(await reussites())['defi-ouest'], 'défi ouest : le fil d\'Ariane est refusé (pas vers l\'ouest)');
+      ok(/Le résultat : <b>0 labyrinthe<\/b>|Le résultat : 0 labyrinthe/.test(await p.innerHTML('[data-hypothese-id="defi-ouest"] .hyp-comparaison')), 'défi ouest : la comparaison compte 0 réussite pour le fil d\'Ariane');
       await capture(p, 'defi-ouest-rate');
       await officiel('arbre-binaire');
-      await p.click('.texte button[data-action="verifierOuest"]');
+      await defi(p, 'ouest');
       ok((await reussites())['defi-ouest'] === true, 'défi ouest : l\'arbre binaire réussit');
 
       // Défi 2 : 5 blocs au plus (chaque ligne et chaque bloc en C compte pour un)
       await page('Défi 2');
       await officiel('backtracker');
-      await p.click('.texte button[data-action="verifierCinq"]');
+      await defi(p, 'cinq');
       ok(/9 blocs/.test(await bulle()) && !(await reussites())['defi-cinq'], 'défi 5 blocs : le fil d\'Ariane (9 blocs) est refusé');
+      ok(!(await p.$('[data-hypothese-id="defi-cinq"] .hyp-comparaison')), 'défi 5 blocs : 9 blocs → on ne peut pas verrouiller de pari');
       await charger(p, '[X.aller("hasard"), X.repeter(3, [X.avancer("est")])]');
-      await p.click('.texte button[data-action="verifierCinq"]');
+      await defi(p, 'cinq');
       ok(/Pas encore/.test(await bulle()) && !(await reussites())['defi-cinq'], 'défi 5 blocs : un labyrinthe pas parfait est refusé');
       await charger(p, '[X.marquer(), X.tantQue("reste-non-visitees", [X.aller("visitee"), X.avancer("voisin-non-visite")])]');
-      await p.click('.texte button[data-action="verifierCinq"]');
+      await defi(p, 'cinq');
       ok((await reussites())['defi-cinq'] === true && /4 blocs/.test(await bulle()), 'défi 5 blocs : 4 blocs, labyrinthe parfait → réussi');
 
       // Défi 3 : réparer les boucles
       await page('Défi 3');
       await p.click('.texte button[data-action="chargerBoucles"]');
       await p.evaluate(() => window.livre.app.atelier.pause());
-      await p.click('.texte button[data-action="verifierBoucles"]');
+      await defi(p, 'boucles');
       ok(/boucle/.test(await bulle()) && !(await reussites())['defi-boucles'], 'défi boucles : le programme cassé est refusé');
       await capture(p, 'defi-boucles-rate');
       await charger(p, '[X.aller("depart"), X.marquer(), X.tantQue("reste-non-visitees", [X.aller("voisin"), X.si("pas-visitee", [X.casser("avant"), X.marquer()])])]');
-      await p.click('.texte button[data-action="verifierBoucles"]');
+      await defi(p, 'boucles');
       ok((await reussites())['defi-boucles'] === true, 'défi boucles : la promenade réparée (« si la case courante n\'est pas visitée ») réussit');
 
       // Programme qui tourne en rond : arrêt gentil
       await page('Lecture, vitesse');
-      await p.click('.texte button[data-action="rond"]');
+      ok(!(await p.isVisible('.texte button[data-action="rond"]')), 'programme sans fin : le Montre-moi attend l\'hypothèse');
+      await parier(p, 'rond', 'jamais');
       await p.waitForSelector('.atelier-blocs[data-verdict="arret"]', { timeout: 20000 });
       ok(/tourne en rond/.test(await bulle()), 'un programme sans fin est arrêté gentiment');
       await capture(p, 'rond');
@@ -486,7 +500,8 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
         const page = (titre) => p.evaluate((t) => window.livre.allerA(window.livre.pages.findIndex((x) => x.titre.startsWith(t))), titre);
         const verdict = async () => { await p.waitForSelector('.atelier-blocs[data-etat="fini"]', { timeout: 30000 }); return p.evaluate(() => ({ v: document.querySelector('.atelier-blocs').dataset.verdict, etapes: window.livre.app.atelier.etapes, bulle: document.querySelector('.bulle').textContent, a: window.livre.app.atelier.verdict && window.livre.app.atelier.verdict.analyse })); };
         await page('Tout d\'un seul coup');
-        await p.click('.texte button[data-action="arbreEnsemble"]');
+        ok(!(await p.isVisible('.texte button[data-action="arbreEnsemble"]')), `${nom} « tout d'un coup » : le Montre-moi attend l'hypothèse`);
+        await parier(p, 'arbre-ensemble', 'boucle');
         let v = await verdict();
         ok(v.v === 'parfait' && v.etapes === 2, `${nom} « Montre-moi l'arbre binaire, tout d'un coup » : parfait en ${v.etapes} étapes`);
         await capture(p, `ensemble-arbre-${nom}`);
@@ -499,7 +514,7 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
         await p.evaluate(() => window.livre.app.atelier.vitesse(6));
         v = await verdict();
         ok(v.v === 'parfait', `${nom} grandir depuis A1, case par case : parfait`);
-        await p.click('.texte button[data-action="grandirEnsemble"]');
+        await parier(p, 'grandir-ensemble', 'coupe');
         v = await verdict();
         ok(v.v === 'imparfait' && v.a && !v.a.relie && v.a.nonAtteintes.length === 22, `${nom} grandir depuis A1, en même temps : seules B1 et A2 s'accrochent, ${v.a && v.a.nonAtteintes.length} cases pas atteintes (violet)`);
         await capture(p, `ensemble-grandir-${nom}`);
@@ -627,7 +642,8 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
           await capture(p, `vite-${attendu}-${nom}`);
         }
         await page('Plus vite');
-        await p.click('.texte button[data-action="lancer200"]');
+        ok(!(await p.isVisible('.texte button[data-action="lancer200"]')), `${nom} « Lancer 200 fois » attend l'hypothèse`);
+        parier(p, 'bord-filtre', 'autant');
         await p.waitForSelector('.bulle .ab-comparaison', { timeout: 60000 });
         const t = await p.evaluate(() => ({ lignes: document.querySelectorAll('.bulle .ab-comparaison tbody tr').length, txt: document.querySelector('.bulle').textContent }));
         ok(t.lignes === 3 && /Parfaits : 600 sur 600/.test(t.txt), `${nom} « Lancer 200 fois » : le tableau des trois versions (${t.lignes} lignes)`);
@@ -644,6 +660,8 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
         await p.goto(`${base}/livre.html?l=labyrinthes/kruskal`, { waitUntil: 'networkidle' });
         await p.waitForFunction(() => window.livre && window.livre.app);
         await p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => x.titre === 'Aller plus vite ?')));
+        ok(!(await p.isVisible('.texte button[data-action="naif"]')), `${nom} livre des familles : les Montre-moi attendent l'estimation des tirages`);
+        await parier(p, 'naif', 100);
         for (const action of ['naif', 'filtre', 'exact']) {
           await p.click(`.texte button[data-action="${action}"]`);
           await p.waitForFunction(() => /tirages/.test(document.querySelector('.bulle') ? document.querySelector('.bulle').textContent : ''), null, { timeout: 30000 });
@@ -760,13 +778,13 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
       const page = (t) => p.evaluate((t) => window.livre.allerA(window.livre.pages.findIndex((x) => x.titre.startsWith(t))), t);
       await p.evaluate(() => window.livre.app.souris.vitesse(6));
       await page('Le piège de l');
-      await p.click('.texte button[data-action="sourisIle"]');
+      await parier(p, 'ile', 'sortie');
       await p.evaluate(() => window.livre.app.souris.vitesse(6));
       await p.waitForSelector('.atelier-souris[data-verdict="rond"]', { timeout: 30000 });
       ok(/tourne en rond/.test(await p.textContent('.bulle')) && /île/.test(await p.textContent('.bulle')), 'Montre-moi l\'île : « la souris tourne en rond », avec l\'explication de l\'île');
       await capture(p, 'souris-ile');
       await page('Pledge');
-      await p.click('.texte button[data-action="sourisPledge"]');
+      await parier(p, 'pledge', 'rond');
       await p.evaluate(() => window.livre.app.souris.vitesse(6));
       await p.waitForSelector('.atelier-souris[data-verdict="sortie"]', { timeout: 30000 });
       ok(true, 'Montre-moi Pledge : la souris sort de l\'île');
@@ -782,28 +800,28 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
       const mettre = (id) => p.evaluate(async (id) => { const { programmeSouris } = await import('./rayons/labyrinthes/blocs/programmes/souris.js'); window.livre.app.souris.charger(programmeSouris(id)); }, id);
       await page('Défi souris 1');
       await mettre('main-droite');
-      await p.click('.texte button[data-action="verifierSourisCourt"]');
+      await defi(p, 'souris-court', 8);
       ok(/7 blocs/.test(await p.textContent('.bulle')) && !(await reussites())['defi-souris-court'], 'défi souris 1 : la main droite en 7 blocs est refusée');
       await mettre('tout-droit');
-      await p.click('.texte button[data-action="verifierSourisCourt"]');
+      await defi(p, 'souris-court', 8);
       ok(/Pas encore/.test(await p.textContent('.bulle')) && !(await reussites())['defi-souris-court'], 'défi souris 1 : « tout droit » (3 blocs) est refusé : elle tourne en rond');
       await capture(p, 'souris-defi1-rate');
       await mettre('main-courte');
-      await p.click('.texte button[data-action="verifierSourisCourt"]');
+      await defi(p, 'souris-court', 8);
       ok((await reussites())['defi-souris-court'] === true, 'défi souris 1 : la main droite en 5 blocs réussit');
       await page('Défi souris 2');
       await p.click('.texte button[data-action="chargerMainDroite"]');
-      await p.click('.texte button[data-action="verifierSourisTresse"]');
+      await defi(p, 'souris-tresse', 8);
       ok(/tourne en rond/.test(await p.textContent('.bulle')) && !(await reussites())['defi-souris-tresse'], 'défi souris 2 : la main droite est refusée (elle tourne en rond)');
       await capture(p, 'souris-defi2-rate');
       await mettre('pledge');
-      await p.click('.texte button[data-action="verifierSourisTresse"]');
+      await defi(p, 'souris-tresse', 8);
       ok((await reussites())['defi-souris-tresse'] === true, 'défi souris 2 : Pledge réussit');
       await mettre('tremaux');
-      await p.click('.texte button[data-action="verifierSourisTresse"]');
+      await defi(p, 'souris-tresse', 8);
       ok(/Bravo/.test(await p.textContent('.bulle')), 'défi souris 2 : Trémaux réussit aussi');
       await mettre('a-etoile');
-      await p.click('.texte button[data-action="verifierSourisTresse"]');
+      await defi(p, 'souris-tresse', 8);
       ok(/pas la carte/.test(await p.textContent('.bulle')), 'défi souris 2 : la vue d\'en haut est refusée (la souris n\'a pas la carte)');
 
       // la vue d'en haut : Montre-moi A* (le chemin dessiné en flèches, plus de brouillard), puis le défi 3
@@ -822,14 +840,14 @@ const coinBloc = (p, filtre) => p.evaluate((filtre) => {
       await p.evaluate(() => { window.livre.app.souris.vitesse(6); window.livre.app.souris.lecture(); });
       await p.waitForSelector('.atelier-souris[data-verdict="sortie"]', { timeout: 30000 });
       ok(true, 'Montre-moi A* : la souris sort');
-      await p.click('.texte button[data-action="comparerSouris"]');
+      await parier(p, 'pas-pledge', 20);
       ok(/Pledge/.test(await p.textContent('.bulle')) && /A\*/.test(await p.textContent('.bulle')), 'Compare les pas : Pledge, Trémaux et A*');
       await page('Défi souris 3');
       await mettre('tremaux');
-      await p.click('.texte button[data-action="verifierSourisPlusCourt"]');
+      await defi(p, 'souris-plus-court', 12);
       ok(/de trop/.test(await p.textContent('.bulle')) && !(await reussites())['defi-souris-plus-court'], 'défi souris 3 : Trémaux est refusé (des pas de trop)');
       await mettre('a-etoile');
-      await p.click('.texte button[data-action="verifierSourisPlusCourt"]');
+      await defi(p, 'souris-plus-court', 12);
       ok((await reussites())['defi-souris-plus-court'] === true, 'défi souris 3 : A* réussit');
       await ctx.close();
     }

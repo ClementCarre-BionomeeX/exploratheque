@@ -6,6 +6,7 @@ import familles from '../boite/methodes/familles.js';
 import backtracker from '../boite/methodes/backtracker.js';
 import { derouler } from '../boite/methode.js';
 import { analyser, chemin, nomCase, Plateau } from '../boite/modele.js';
+import { passagesFin } from '../boite/hypotheses.js';
 
 /** Un labyrinthe parfait tout fait (pour les exemples) */
 const parfait = (graine = 6, c = 6, l = 6) => derouler(backtracker, c, l, hasardGraine(graine)).plateau;
@@ -59,6 +60,45 @@ function autreChemin(lab, ch) {
   return null;
 }
 
+/** Règle 1 : on remet le mur d'un passage, le labyrinthe se coupe */
+function couper(app, livre) {
+  const p = parfait().copie(); const lab = p.lab;
+  // on remet un passage au milieu : le labyrinthe se coupe en deux
+  const passages = [...lab.passages];
+  let meilleur = passages[0]; let ecart = Infinity;
+  for (const k of passages) {
+    const [a, b] = k.split('-').map(Number);
+    lab.fermer(a, b);
+    const n = analyser(lab, 0).nonAtteintes.length;
+    lab.casser(a, b);
+    if (Math.abs(n - lab.n / 3) < ecart) { ecart = Math.abs(n - lab.n / 3); meilleur = k; }
+  }
+  const [a, b] = meilleur.split('-').map(Number);
+  lab.fermer(a, b);
+  const r = montrerAnalyse(app, p, { murs: [{ a, b, ton: 'erreur' }] });
+  app.demo.titre('Un mur de trop');
+  app.demo.info(`${r.nbFamilles} familles`);
+  livre.signaler('coupe');
+}
+
+/** Règle 2 : on casse un mur de plus, une boucle apparaît */
+function boucler(app, livre) {
+  const p = parfait().copie(); const lab = p.lab;
+  // on casse le mur fermé qui donne la plus grande boucle (mais pas trop)
+  let meilleur = null; let taille = 0;
+  for (const [a, b] of lab.murs()) {
+    if (lab.ouvert(a, b)) continue;
+    const ch = chemin(lab, a, b);
+    if (ch && ch.length <= 8 && ch.length > taille) { taille = ch.length; meilleur = [a, b]; }
+  }
+  lab.casser(meilleur[0], meilleur[1]);
+  const a = analyser(lab, 0);
+  toucherDeuxCases(app, livre, p, null, { cases: Object.fromEntries(a.casesBoucle.map((c) => [c, 'boucle'])) });
+  app.demo.titre('Un mur cassé de trop');
+  app.demo.info('Touche deux cases rouges…');
+  livre.signaler('boucle');
+}
+
 export default livreMethode({
   titre: 'Le secret des labyrinthes parfaits',
   sousTitre: 'deux règles et un compteur magique',
@@ -90,55 +130,50 @@ export default livreMethode({
     {
       chapitre: 'Comprendre', titre: 'Règle 1 : tout est relié',
       texte: `<p>Si un mur de trop est resté debout, une partie du labyrinthe peut être <b>coupée</b> du reste : aucun chemin n'y mène.</p>
-        <button class="montre" data-action="coupe">Montre-moi un labyrinthe coupé</button>
+        <div data-hypothese="un-mur-remis"></div>
+        <div data-quand="hypothese-un-mur-remis" class="cache"><button class="montre" data-action="coupe">Remontre-moi un labyrinthe coupé</button></div>
         <div data-quand="coupe" class="cache"><p>Les cases en <b>violet</b> sont impossibles à atteindre depuis A1. Le labyrinthe est en <b>deux morceaux</b>.</p></div>
         <p>On dit que chaque morceau est une <b>famille</b> : des cases reliées entre elles. Un labyrinthe parfait n'a qu'<b>une seule famille</b>.</p>`,
       entree(app) { app.demo.titre('Un labyrinthe parfait'); app.demo.montrer(parfait(), { pion: false, visitees: false }); },
+      hypothese: (app, livre) => ({
+        id: 'un-mur-remis',
+        question: 'Dans ce labyrinthe parfait, on remet <b>un seul</b> mur, sur un passage. Que se passe-t-il ?',
+        rappel: ['Dans un labyrinthe parfait, entre deux cases, il y a <b>un chemin, et un seul</b>.'],
+        choix: [{ v: 'rien', t: 'Rien : on passe par un autre chemin', icone: '↪️' }, { v: 'coupe', t: 'Une partie est coupée du reste', icone: '✂️' }],
+        pourquoi: [
+          { v: 'seul', t: 'Ce passage était sur le seul chemin entre ses deux cases', juste: true },
+          { v: 'detour', t: 'Il y a toujours un détour possible', retour: 'Un détour, ce serait un <b>deuxième</b> chemin : dans un labyrinthe parfait, il n\'y en a jamais.' },
+        ],
+        reponse: 'coupe', motResultat: 'Ce qui arrive',
+        expliquer: () => 'Chaque passage d\'un labyrinthe parfait est indispensable : le boucher coupe le labyrinthe en deux morceaux.',
+        reveler: () => couper(app, livre),
+      }),
       actions: {
-        coupe(app, livre) {
-          const p = parfait().copie(); const lab = p.lab;
-          // on remet un passage au milieu : le labyrinthe se coupe en deux
-          const passages = [...lab.passages];
-          let meilleur = passages[0]; let ecart = Infinity;
-          for (const k of passages) {
-            const [a, b] = k.split('-').map(Number);
-            lab.fermer(a, b);
-            const n = analyser(lab, 0).nonAtteintes.length;
-            lab.casser(a, b);
-            if (Math.abs(n - lab.n / 3) < ecart) { ecart = Math.abs(n - lab.n / 3); meilleur = k; }
-          }
-          const [a, b] = meilleur.split('-').map(Number);
-          lab.fermer(a, b);
-          const r = montrerAnalyse(app, p, { murs: [{ a, b, ton: 'erreur' }] });
-          app.demo.titre('Un mur de trop');
-          app.demo.info(`${r.nbFamilles} familles`);
-          livre.signaler('coupe');
-        },
+        coupe(app, livre) { couper(app, livre); },
       },
     },
     {
       chapitre: 'Comprendre', titre: 'Règle 2 : pas de boucle',
       texte: `<p>Si on casse un mur de trop, on fabrique une <b>boucle</b> : un chemin qui tourne en rond. Alors, entre deux cases, il y a <b>deux</b> chemins différents.</p>
-        <button class="montre" data-action="boucle">Montre-moi une boucle</button>
+        <div data-hypothese="un-mur-casse"></div>
+        <div data-quand="hypothese-un-mur-casse" class="cache"><button class="montre" data-action="boucle">Remontre-moi une boucle</button></div>
         <div data-quand="boucle" class="cache"><p>Les cases en <b>rouge</b> forment la boucle. Touche deux cases rouges : il y a deux façons d'aller de l'une à l'autre (une de chaque côté de la boucle). Le labyrinthe n'est plus parfait.</p></div>`,
       entree(app) { app.demo.titre('Un labyrinthe parfait'); app.demo.montrer(parfait(), { pion: false, visitees: false }); },
+      hypothese: (app, livre) => ({
+        id: 'un-mur-casse',
+        question: 'Dans ce labyrinthe parfait, on casse <b>un seul</b> mur de plus, n\'importe lequel. Est-ce qu\'on fabrique forcément une boucle ?',
+        rappel: ['Dans un labyrinthe parfait, <b>tout est relié</b> : entre deux cases, il y a déjà un chemin.'],
+        choix: [{ v: 'parfois', t: 'Seulement si on n\'a pas de chance', icone: '🎲' }, { v: 'toujours', t: 'Toujours une boucle', icone: '🔁' }],
+        pourquoi: [
+          { v: 'relie', t: 'Les deux cases du mur étaient déjà reliées par un chemin', juste: true },
+          { v: 'loin', t: 'Ça dépend si les cases sont loin l\'une de l\'autre', retour: 'Proches ou loin, elles étaient déjà reliées par un chemin : le nouveau passage en fait un deuxième.' },
+        ],
+        reponse: 'toujours', motResultat: 'Ce qui arrive',
+        expliquer: () => 'Le mur cassé ouvre un <b>deuxième</b> chemin entre deux cases déjà reliées : chemin + nouveau passage = une boucle, à chaque fois.',
+        reveler: () => boucler(app, livre),
+      }),
       actions: {
-        boucle(app, livre) {
-          const p = parfait().copie(); const lab = p.lab;
-          // on casse le mur fermé qui donne la plus grande boucle (mais pas trop)
-          let meilleur = null; let taille = 0;
-          for (const [a, b] of lab.murs()) {
-            if (lab.ouvert(a, b)) continue;
-            const ch = chemin(lab, a, b);
-            if (ch && ch.length <= 8 && ch.length > taille) { taille = ch.length; meilleur = [a, b]; }
-          }
-          lab.casser(meilleur[0], meilleur[1]);
-          const a = analyser(lab, 0);
-          toucherDeuxCases(app, livre, p, null, { cases: Object.fromEntries(a.casesBoucle.map((c) => [c, 'boucle'])) });
-          app.demo.titre('Un mur cassé de trop');
-          app.demo.info('Touche deux cases rouges…');
-          livre.signaler('boucle');
-        },
+        boucle(app, livre) { boucler(app, livre); },
       },
     },
     {
@@ -146,12 +181,28 @@ export default livreMethode({
       texte: `<p>Voici le grand secret. Dans un labyrinthe parfait :</p>
         <p class="regle">nombre de passages = nombre de cases − 1</p>
         <p>Un <b>passage</b>, c'est un mur cassé à l'intérieur. Un labyrinthe parfait de 36 cases a toujours <b>35</b> passages. Ni 34, ni 36. Quelle que soit la méthode !</p>
-        <p>Essaie : casse des murs au hasard et regarde les <b>familles</b> (les couleurs) et le compteur.</p>
+        <p>À droite, une grille de <b>12</b> cases, tous les murs debout : chaque case a sa couleur, elle est seule dans sa <b>famille</b>.</p>
+        <div data-hypothese="fusions"></div>
+        <div data-quand="hypothese-fusions" class="cache"><p>Vérifie : casse des murs au hasard et regarde les <b>familles</b> (les couleurs) et le compteur.</p>
         <button class="montre" data-action="casser">Casse un mur au hasard</button>
-        <button class="montre" data-action="remettre">Tout remettre</button>
+        <button class="montre" data-action="remettre">Tout remettre</button></div>
         <div data-quand="fusion" class="cache"><p>Quand un mur sépare <b>deux couleurs différentes</b>, le casser fusionne les deux familles : il y a une famille de moins.</p></div>
         <div data-quand="memefamille" class="cache"><p>Oh ! Ce mur séparait deux cases de la <b>même</b> couleur. Elles étaient déjà reliées : en le cassant, on a fait une <b>boucle</b> (en rouge).</p></div>`,
       entree(app) { app.demo.titre('Les familles'); app.compteurPlateau = grilleFamilles(); montrerFamilles(app); },
+      hypothese: () => ({
+        id: 'fusions',
+        question: 'Combien de murs faut-il casser, <b>au minimum</b>, pour qu\'il ne reste qu\'<b>une seule</b> famille sur ces 12 cases ?',
+        rappel: ['Casser un mur entre deux couleurs <b>différentes</b> fusionne deux familles : une famille de moins.', 'Casser un mur entre deux cases de la <b>même</b> couleur ne fusionne rien (et fait une boucle).'],
+        nombre: { min: 1, max: 17, pas: 1, depart: 6, unite: 'murs' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'fusion', t: 'Chaque mur cassé enlève au plus une famille : de 12 à 1', juste: true },
+          { v: 'tous', t: 'Il faut casser tous les murs', retour: 'Casser tous les murs ferait plein de boucles : seuls les murs entre deux couleurs différentes servent.' },
+          { v: 'moitie', t: 'Un mur relie deux cases : la moitié de 12', retour: 'Un mur relie bien deux cases, mais ensuite il faut relier les <b>groupes</b> entre eux : chaque mur ne fait qu\'une fusion.' },
+        ],
+        reponse: 11,
+        expliquer: () => '12 familles → 1 famille : 11 fusions, donc au moins 11 murs. C\'est le <b>compteur magique</b> : cases − 1.',
+      }),
       actions: {
         casser(app, livre) {
           const p = app.compteurPlateau; const lab = p.lab;
@@ -176,7 +227,20 @@ export default livreMethode({
           <li>le <b>compteur</b> : chaque mur cassé ajoute un passage ;</li>
           <li>les murs en <b>rouge</b> : ceux qu'on garde, parce que les casser ferait une boucle.</li>
         </ul>
-        <p>12 familles au départ, 1 à la fin : il a fallu exactement <b>11</b> fusions, donc 11 passages. 12 − 1 !</p>`,
+        <div data-hypothese="debout"></div>
+        <div data-quand="hypothese-debout" class="cache"><p>12 familles au départ, 1 à la fin : il a fallu exactement <b>11</b> fusions, donc 11 passages. 12 − 1 ! La grille a 17 murs intérieurs : il en reste toujours 17 − 11 = <b>6</b> debout, quel que soit le hasard.</p></div>`,
+      hypothese: () => ({
+        id: 'debout',
+        question: 'Cette grille de 4 × 3 a <b>17</b> murs intérieurs. Quand il ne restera qu\'une famille, combien de murs intérieurs seront encore <b>debout</b> ?',
+        rappel: ['On ne casse un mur que s\'il sépare deux familles différentes, jusqu\'à ce qu\'il n\'en reste qu\'une.', 'Tu viens de voir : 12 familles → 1, c\'est 11 fusions.'],
+        nombre: { min: 0, max: 17, pas: 1, depart: 9, unite: 'murs' },
+        tolerance: 0,
+        pourquoi: [
+          { v: 'soustraction', t: '17 murs, moins les 11 passages', juste: true },
+          { v: 'hasard', t: 'Ça dépend des murs tirés au hasard', retour: 'Le hasard choisit <b>quels</b> murs tombent, pas <b>combien</b> : toujours 11 passages, donc toujours 6 murs debout.' },
+        ],
+        reponse: (pari, images) => images[images.length - 1].plateau.lab.murs().length - passagesFin(images),
+      }),
     },
     // ---------------- À toi ----------------
     {

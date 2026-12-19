@@ -10,6 +10,8 @@ import {
 import { creerDessin } from '../boite/dessin.js';
 import { Plateau } from '../boite/modele.js';
 import { labyrintheParfait } from '../boite/bizarres.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+import { variante } from '../boite/hypotheses.js';
 
 const TAILLE = 31;
 const GRAINE = 7;
@@ -20,6 +22,22 @@ function phraseFin(r) {
   if (r.fin === 'fige') return 'Plus rien ne bouge : le labyrinthe est <b>figé</b>.';
   if (r.fin === 'cycle') return `Il ne s'arrête jamais : il <b>tourne en rond</b>, la même image revient toutes les ${r.periode} générations. On s'arrête là.`;
   return 'Il bouge encore… on s\'arrête là.';
+}
+
+/** Le verdict d'une mesure, avec les issues de variante() : parfait, boucle, coupe ou deux */
+const issue = (m) => (m.relie ? (m.nbBoucles ? 'boucle' : 'parfait') : (m.nbBoucles ? 'deux' : 'coupe'));
+
+/** Hypothèse d'abord : une case à prédire (un mur serré, qui s'écroulera), la plus proche du centre */
+function caseAPredire(g) {
+  const cx = (g.colonnes - 1) / 2; const cy = (g.lignes - 1) / 2;
+  let meilleure = null; let d = Infinity;
+  for (let i = 0; i < g.mur.length; i++) {
+    if (!g.mur[i] || g.murs8(i) < 5) continue;
+    const x = i % g.colonnes; const y = Math.floor(i / g.colonnes);
+    const e = (x - cx) ** 2 + (y - cy) ** 2;
+    if (e < d) { d = e; meilleure = i; }
+  }
+  return meilleure;
 }
 
 /** Ce qu'une cellule devient avec la règle, expliqué */
@@ -33,6 +51,31 @@ function expliquer(g, i, regle) {
   return regle.naissance.includes(v)
     ? `Du <b>sol</b> avec <b>${v}</b> voisins murs (en orange). ${v} est dans B = {${regle.naissance.join(', ')}} : un mur y <b>naît</b> !`
     : `Du <b>sol</b> avec <b>${v}</b> voisin${v > 1 ? 's' : ''} mur${v > 1 ? 's' : ''} (en orange). ${v} n'est pas dans B = {${regle.naissance.join(', ')}} : il reste du sol.`;
+}
+
+/** Le même labyrinthe 4 × 4 dans les deux grilles */
+function automateDeux(app, livre) {
+  const lab = labyrintheParfait(4, 4, 6);
+  app.etabli.cote.prepend(app.petitBoite);
+  app.petit.dessiner(plateauDe(lab), { pion: false, axes: false });
+  app.etabli.titre('Le même labyrinthe, en cellules');
+  app.montrer(versCellules(lab));
+  livre.signaler('deux');
+}
+
+/** 20 graines au hasard, mesurées : renvoie le nombre de parfaits */
+function automateStats(app, livre) {
+  let relies = 0; let sansBoucle = 0; let parfaits = 0; const lignes = [];
+  for (let g = 1; g <= 20; g++) {
+    const r = pousser(semer(TAILLE, TAILLE, 100 + g, 'carre'), REGLES.mazectric, 120);
+    const m = mesurer(r.images[r.images.length - 1].grille);
+    if (m.relie) relies++; if (m.nbBoucles === 0) sansBoucle++; if (m.relie && m.nbBoucles === 0) parfaits++;
+    lignes.push(m.morceaux);
+  }
+  app.etabli.info('20 graines essayées');
+  livre.dire(`Sur <b>20</b> graines : <b>${relies}</b> tout relié${relies > 1 ? 's' : ''}, <b>${sansBoucle}</b> sans boucle, <b>${parfaits}</b> parfait${parfaits > 1 ? 's' : ''}.<br>Nombre de morceaux à chaque fois : ${lignes.join(', ')}.`, parfaits ? '' : 'attention');
+  livre.signaler('stats');
+  return parfaits;
 }
 
 // ---------------------------------------------------------------------------
@@ -132,20 +175,30 @@ export default {
           <li>Dans les autres livres, les <b>murs sont entre les cases</b> : des traits fins qu'on casse.</li>
           <li>Ici, <b>chaque case est un mur ou du sol</b>. Un mur est une case entière, toute noire.</li>
         </ul>
-        <button class="montre" data-action="deux">Montre-moi le même labyrinthe dans les deux grilles</button>
+        <div data-hypothese="cellules"></div>
+        <div data-quand="hypothese-cellules" class="cache"><button class="montre" data-action="deux">Remontre-moi le même labyrinthe dans les deux grilles</button></div>
         <div data-quand="deux" class="cache"><p>Le petit labyrinthe 4 × 4 (à droite) devient une grille de 9 × 9 cellules : chaque case devient une cellule de sol, chaque mur une cellule de mur, et il faut un mur aux coins entre les murs. 4 cases → 2 × 4 + 1 = 9 cellules.</p>
         <p>Les mesures marchent pareil : on regarde les cellules de sol, et deux cellules de sol <b>côte à côte</b> sont reliées.</p></div>
         <div class="encadre">Dans une grille de cellules, une petite <b>place</b> de 2 × 2 cellules de sol est une boucle : on peut en faire le tour !</div>`,
-      entree(app) { app.vider('Une grille de cellules'); app.montrer(app.exemple().images[app.exemple().images.length - 1].grille, {}, false); },
+      entree(app, livre) {
+        app.vider('Une grille de cellules'); app.montrer(app.exemple().images[app.exemple().images.length - 1].grille, {}, false);
+        placerHypothese(livre, {
+          id: 'cellules',
+          question: 'Un petit labyrinthe de <b>4 × 4</b> cases (murs entre les cases) devient une grille de cellules. Combien de cellules de côté ?',
+          rappel: ['Chaque <b>case</b> devient une cellule de sol.', 'Chaque <b>mur</b> (même ceux du bord) devient une cellule, debout ou cassée.'],
+          nombre: { min: 4, max: 16, pas: 1, depart: 8, unite: 'cellules' },
+          tolerance: 0,
+          pourquoi: [
+            { v: 'double', t: 'Deux fois plus : 4 cases et 4 murs', retour: 'Presque : sur une ligne de 4 cases, il y a 5 murs (les deux bords compris), pas 4.' },
+            { v: 'plus-un', t: '4 cases + 5 murs sur une ligne', juste: true },
+          ],
+          reponse: 9,
+          expliquer: () => 'Sur une ligne : mur, case, mur, case, mur, case, mur, case, mur. 4 cases + 5 murs = <b>2 × 4 + 1 = 9</b>.',
+          reveler: () => automateDeux(app, livre),
+        });
+      },
       actions: {
-        deux(app, livre) {
-          const lab = labyrintheParfait(4, 4, 6);
-          app.etabli.cote.prepend(app.petitBoite);
-          app.petit.dessiner(plateauDe(lab), { pion: false, axes: false });
-          app.etabli.titre('Le même labyrinthe, en cellules');
-          app.montrer(versCellules(lab));
-          livre.signaler('deux');
-        },
+        deux(app, livre) { automateDeux(app, livre); },
       },
     },
     {
@@ -155,28 +208,50 @@ export default {
           <li><b>B3</b> (B comme <i>birth</i>, naissance) : une case de sol avec <b>exactement 3</b> voisines murs devient un mur.</li>
           <li><b>S1234</b> (S comme <i>survie</i>) : un mur avec <b>1, 2, 3 ou 4</b> voisines murs reste un mur. Avec 0 (trop seul) ou 5 et plus (trop serré), il s'écroule.</li>
         </ul>
-        <p><b>Touche une case</b> de la grille : je compte ses voisines et je te dis ce qu'elle deviendra.</p>
+        <div data-hypothese="case"></div>
+        <div data-quand="hypothese-case" class="cache"><p><b>Touche une case</b> de la grille : je compte ses voisines et je te dis ce qu'elle deviendra.</p></div>
         <div class="encadre">Le célèbre <b>jeu de la vie</b> est un automate du même genre : B3/S23. Tu pourras l'essayer dans « À toi de jouer ».</div>`,
       entree(app, livre) {
         app.vider('Touche une case');
         const e = app.exemple(); const g = e.images[Math.min(14, e.images.length - 1)].grille;
-        app.montrer(g, { cible: true }, false);
-        app.surCase = (i) => {
+        const montrerCase = (i) => {
           app.montrer(g, { cible: true, voisins: { centre: i, liste: g.voisins8(i) } }, false);
           livre.dire(expliquer(g, i, REGLES.mazectric));
         };
+        const c = caseAPredire(g);
+        const v = g.murs8(c);
+        app.montrer(g, { voisins: { centre: c, liste: g.voisins8(c) } }, false);
+        app.etabli.info('La case entourée et ses voisines (en orange)');
+        placerHypothese(livre, {
+          id: 'case',
+          question: `La case entourée est un <b>mur</b>. Compte ses voisines murs (en orange) : <b>${v}</b>. À la génération suivante, que devient-elle ?`,
+          rappel: ['B3 : du sol avec exactement 3 voisines murs devient un mur.', 'S1234 : un mur avec 1, 2, 3 ou 4 voisines murs reste un mur ; sinon il s\'écroule.'],
+          choix: [{ v: 'mur', t: 'Elle reste un mur', icone: '⬛' }, { v: 'sol', t: 'Elle s\'écroule : du sol', icone: '⬜' }],
+          pourquoi: [
+            { v: 'serre', t: `${v} voisines, ce n'est pas dans S = {1, 2, 3, 4}`, juste: !REGLES.mazectric.survie.includes(v) },
+            { v: 'entoure', t: 'Un mur entouré de murs est bien solide', retour: 'Dans cette règle, c\'est le contraire : un mur trop serré (5 voisines murs ou plus) s\'écroule.' },
+          ],
+          reponse: REGLES.mazectric.survie.includes(v) ? 'mur' : 'sol',
+          reveler: () => {
+            montrerCase(c);
+            app.surCase = montrerCase;
+          },
+        });
       },
     },
     // ---------------- Regarder ----------------
     {
       chapitre: 'Regarder', titre: 'Génération par génération',
-      texte: `<p>Appuie sur <b>Suivant ▶</b> pour passer d'une génération à la suivante, et lis la bulle.</p>
+      texte: `<p>À droite, la graine de départ : quelques murs au hasard au milieu. Chaque case ne regarde que ses 8 voisines, à chaque génération. Avant de la faire pousser :</p>
+        <div data-hypothese="verdict"></div>
+        <div data-quand="hypothese-verdict" class="cache">
+        <p>Appuie sur <b>Suivant ▶</b> pour passer d'une génération à la suivante, et lis la bulle.</p>
         <ul>
           <li>Les murs <b>jaunes</b> viennent de naître (règle B3).</li>
           <li>Le panneau <b>Les mesures</b> pose les mêmes questions que pour tous les labyrinthes du rayon : tout est relié ? des boucles ?</li>
         </ul>
-        <p>Regarde bien les mesures à la fin…</p>`,
-      entree(app) {
+        <p>Regarde bien les mesures à la fin…</p></div>`,
+      entree(app, livre) {
         app.vider('Mazectric, B3/S1234');
         const e = app.exemple();
         const images = e.images.map((im, k) => ({
@@ -184,8 +259,24 @@ export default {
           texte: k === 0 ? 'Génération 0 : quelques murs posés au hasard au milieu.'
             : `Génération ${im.gen} : ${im.nes.length} mur${im.nes.length > 1 ? 's' : ''} ${im.nes.length > 1 ? 'naissent' : 'naît'} (en jaune), ${im.morts.length} s'écroule${im.morts.length > 1 ? 'nt' : ''}.${k === e.images.length - 1 ? ` ${phraseFin(e)}` : ''}`,
         }));
-        app.etabli.barre.append(app.lecteur.el);
-        app.lecteur.charger(images, (im) => { app.montrer(im.grille, { nes: im.nes }); app.etabli.info(`Génération ${im.gen}`); }, 0);
+        app.montrer(e.images[0].grille, {}, false); app.etabli.info('Génération 0');
+        const fin = mesurer(e.images[e.images.length - 1].grille);
+        // Hypothèse d'abord : le lecteur (et ses mesures) n'apparaît qu'après le verrou
+        placerHypothese(livre, variante({
+          id: 'verdict',
+          question: 'Quand il aura fini de pousser, ce labyrinthe sera-t-il parfait ?',
+          rappel: ['Les méthodes des autres livres tiennent une <b>promesse à chaque geste</b> (un mur cassé seulement entre deux familles différentes).', 'Ici, chaque case ne regarde que ses <b>8 voisines</b>, personne ne regarde le labyrinthe en entier.'],
+          reponse: issue(fin),
+          pourquoi: [
+            { v: 'local', t: 'Personne ne vérifie le labyrinthe en entier', juste: issue(fin) !== 'parfait' },
+            { v: 'regle', t: 'La même règle partout, donc tout se passe bien', retour: 'Une règle locale peut fermer le seul passage vers un morceau, ou refermer une boucle à l\'autre bout, sans le savoir.' },
+          ],
+          expliquer: () => `À la fin : ${fin.morceaux} morceaux séparés et ${fin.nbBoucles} boucles. Appuie sur <b>Suivant ▶</b> sous la grille pour le voir pousser.`,
+          reveler: () => {
+            app.etabli.barre.append(app.lecteur.el);
+            app.lecteur.charger(images, (im) => { app.montrer(im.grille, { nes: im.nes }); app.etabli.info(`Génération ${im.gen}`); }, 0);
+          },
+        }));
       },
     },
     {
@@ -213,10 +304,11 @@ export default {
           <li><b>Naissance</b> et <b>Survie</b> : touche les nombres pour changer la règle (en foncé = choisi).</li>
           <li>Choisis une <b>graine</b> : un carré au hasard, une croix, des points partout… ou <b>touche des cases</b> pour dessiner tes murs.</li>
           <li><b>Génération ▶</b> fait un tour, <b>⏵ Pousser</b> enchaîne les tours.</li>
-          <li><b>📏 Mesurer</b> pose les questions : relié ? boucles ? cases coupées ?</li>
+          <li><b>📏 Mesurer</b> pose les questions : relié ? boucles ? cases coupées ? Mais d'abord, <b>parie</b> ici sur ce que la mesure va dire :</li>
         </ul>
+        <div data-hypothese="mesure"></div>
         <p>Le labyrinthe que tu fais pousser ici sera celui qu'on <b>répare</b> dans les pages suivantes.</p>
-        <div class="encadre defi">Trouve une règle qui fait un labyrinthe <b>tout relié</b> sans réparation. Est-ce que ça marche aussi avec une autre graine ?</div>`,
+        <div class="encadre defi">Trouve une règle qui fait un labyrinthe <b>tout relié</b> sans réparation. Avant chaque mesure, parie : tu verras si tu arrives à <b>prévoir</b> ce que fait ta règle. Est-ce que ça marche aussi avec une autre graine ?</div>`,
       entree(app, livre) { pageJouer(app, livre); },
     },
     // ---------------- Réparer ----------------
@@ -262,22 +354,27 @@ export default {
       chapitre: 'Pourquoi ça ne marche pas ?', titre: 'Personne ne regarde tout le labyrinthe',
       texte: `<p>Pourquoi l'automate ne garantit-il rien ?</p>
         <p>Parce que chaque case ne regarde que ses <b>8 voisines</b>. Personne ne regarde le labyrinthe <b>en entier</b>. Une case ne peut pas savoir qu'en devenant un mur, elle ferme le seul passage vers tout un morceau, ou qu'elle referme une boucle à l'autre bout de la grille.</p>
-        <button class="montre" data-action="stats">Essaie 20 graines au hasard</button>
+        <div data-hypothese="vingt"></div>
+        <div data-quand="hypothese-vingt" class="cache"><button class="montre" data-action="stats">Réessaie les 20 graines</button></div>
         <div data-quand="stats" class="cache"><p>Tu vois : ce n'est pas un manque de chance. Presque jamais l'automate ne fabrique un labyrinthe parfait tout seul.</p></div>`,
-      entree(app) { app.vider('Mazectric'); app.montrer(app.exemple().images[app.exemple().images.length - 1].grille, { familles: true }); },
+      entree(app, livre) {
+        app.vider('Mazectric'); app.montrer(app.exemple().images[app.exemple().images.length - 1].grille, { familles: true });
+        placerHypothese(livre, {
+          id: 'vingt',
+          question: 'On fait pousser l\'automate avec <b>20 graines</b> différentes. Combien de labyrinthes <b>parfaits</b> (tout relié, sans boucle) sur 20 ?',
+          rappel: ['Le labyrinthe de l\'exemple : plusieurs morceaux et des boucles.', 'Chaque case ne regarde que ses 8 voisines.'],
+          nombre: { min: 0, max: 20, pas: 1, depart: 10, unite: 'parfaits' },
+          tolerance: 1,
+          pourquoi: [
+            { v: 'malchance', t: 'L\'exemple n\'avait pas de chance : les autres iront mieux', retour: 'Si c\'était de la malchance, d\'autres graines feraient mieux. Regarde le nombre de morceaux à chaque fois.' },
+            { v: 'jamais', t: 'Rien ne garantit le résultat : presque jamais', juste: true },
+          ],
+          reponse: (pari, r) => r,
+          reveler: () => automateStats(app, livre),
+        });
+      },
       actions: {
-        stats(app, livre) {
-          let relies = 0; let sansBoucle = 0; let parfaits = 0; const lignes = [];
-          for (let g = 1; g <= 20; g++) {
-            const r = pousser(semer(TAILLE, TAILLE, 100 + g, 'carre'), REGLES.mazectric, 120);
-            const m = mesurer(r.images[r.images.length - 1].grille);
-            if (m.relie) relies++; if (m.nbBoucles === 0) sansBoucle++; if (m.relie && m.nbBoucles === 0) parfaits++;
-            lignes.push(m.morceaux);
-          }
-          app.etabli.info('20 graines essayées');
-          livre.dire(`Sur <b>20</b> graines : <b>${relies}</b> tout relié${relies > 1 ? 's' : ''}, <b>${sansBoucle}</b> sans boucle, <b>${parfaits}</b> parfait${parfaits > 1 ? 's' : ''}.<br>Nombre de morceaux à chaque fois : ${lignes.join(', ')}.`, parfaits ? '' : 'attention');
-          livre.signaler('stats');
-        },
+        stats(app, livre) { automateStats(app, livre); },
       },
     },
     {
@@ -363,14 +460,28 @@ function pageJouer(app, livre) {
     btnPousser,
     el('button', { onclick: () => { j.grille = j.depart.copie(); j.gen = 0; oublier(); garder(); montrer(); } }, '↺ Génération 0'),
     el('button', { class: 'vert valider', onclick: () => {
-      const m = mesurer(j.grille);
-      decor = { cases: casesMesure(m, ['loin', 'boucle']) };
-      montrer(); app.mesures.montrer(m);
-      const ok = m.relie && m.nbBoucles === 0 && m.sol > 0;
-      livre.dire(`${m.relie ? '✅ Tout est relié' : `❌ ${m.morceaux} morceaux : ${m.nonAtteintes.length} cases (en violet) coupées du plus grand`}.<br>${m.nbBoucles ? `❌ ${m.nbBoucles} boucle${m.nbBoucles > 1 ? 's' : ''} (en rouge)` : '✅ Aucune boucle'}.<br>🔢 ${m.culsDeSac.length} culs-de-sac.${ok ? '<br><b>Parfait ! Mais essaie une autre graine : est-ce garanti ?</b>' : ''}`, ok ? 'bon' : 'attention');
-      livre.signaler('mesure', m);
+      // Hypothèse d'abord : la mesure se fait en verrouillant le pari (à gauche)
+      if (app.hMesure && app.hMesure.etat !== 'question') app.hMesure.recommencer();
+      livre.dire('📏 Avant de mesurer, <b>parie</b> dans « Mon hypothèse » : que va dire la mesure ? Ton pari lance la mesure.', 'attention');
     } }, '📏 Mesurer'),
   );
   app.surCase = (i) => { j.grille.mur[i] = j.grille.mur[i] ? 0 : 1; if (j.gen === 0) j.depart = j.grille.copie(); oublier(); garder(); montrer(); };
   montrer();
+  const mesurerTout = () => {
+    const m = mesurer(j.grille);
+    decor = { cases: casesMesure(m, ['loin', 'boucle']) };
+    montrer(); app.mesures.montrer(m);
+    const ok = m.relie && m.nbBoucles === 0 && m.sol > 0;
+    livre.dire(`${m.relie ? '✅ Tout est relié' : `❌ ${m.morceaux} morceaux : ${m.nonAtteintes.length} cases (en violet) coupées du plus grand`}.<br>${m.nbBoucles ? `❌ ${m.nbBoucles} boucle${m.nbBoucles > 1 ? 's' : ''} (en rouge)` : '✅ Aucune boucle'}.<br>🔢 ${m.culsDeSac.length} culs-de-sac.${ok ? '<br><b>Parfait ! Mais essaie une autre graine : est-ce garanti ?</b>' : ''}`, ok ? 'bon' : 'attention');
+    livre.signaler('mesure', m);
+    return issue(m);
+  };
+  const o = variante({
+    id: 'mesure', compact: true, memoire: false, rejouer: '📏 Un nouveau pari, une nouvelle mesure',
+    question: 'Ton labyrinthe, tel qu\'il est à droite maintenant : que va dire la mesure ?',
+    rappel: '', pourquoi: false, // une ligne de questionnaire : toucher une carte verrouille et mesure
+    reponse: (pari, r) => r,
+    reveler: () => mesurerTout(),
+  });
+  app.hMesure = placerHypothese(livre, o);
 }

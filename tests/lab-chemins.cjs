@@ -3,6 +3,8 @@
 //  (1) chaque page, chaque « Montre-moi », quelques « Étape ▶ », aux 3 tailles : aucune erreur console ;
 //  (2) chaque « À toi de jouer » joué juste jusqu'au bout (bulle verte), avec une faute au début (bulle rouge ou orange) ;
 //  (3) la course : départ jusqu'à l'arrivée, à l'aveugle, « Lancer 200 fois », tableau des fabrications.
+// Hypothèse d'abord (19/12) : sur chaque page, on répond d'abord aux boîtes « Mon hypothèse » (sinon les films,
+// « Départ », « Lancer 200 fois »… restent éteints) ; tests/lab-demarche-chemins.cjs vérifie les hypothèses elles-mêmes.
 // usage : node tests/lab-chemins.cjs http://127.0.0.1:8806 [dossier captures]
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -20,6 +22,18 @@ function surveiller(p) {
   p.on('pageerror', (e) => errs.push(`pageerror: ${e.message}`));
   p.on('requestfailed', (r) => errs.push(`requête ratée: ${r.url()}`));
   return errs;
+}
+
+/** Répond (première carte, ou le nombre proposé) à toutes les boîtes « Mon hypothèse » encore ouvertes de la page */
+async function repondre(p, attente = 15000) {
+  for (const boite of await p.$$('.texte [data-hypothese-id]')) {
+    if (await boite.$('.hyp-comparaison')) continue;
+    const carte = await boite.$('.hyp-carte:not([disabled])');
+    if (carte) await carte.click();
+    const verrou = await boite.$('.hyp-verrou');
+    if (verrou) await verrou.click();
+    await boite.waitForSelector('.hyp-comparaison', { timeout: attente });
+  }
 }
 
 // Joue une partie dans la page : « coup(app, M) » renvoie la case à toucher (ou null quand c'est fini)
@@ -54,7 +68,8 @@ async function jouer(p, id, page, coupJuste, coupFaux) {
         for (let i = 0; i < n; i++) {
           await p.evaluate((k) => window.livre.allerA(k), i);
           await p.waitForTimeout(120);
-          for (const bt of await p.$$('.texte button.montre')) { await bt.click(); await p.waitForTimeout(250); }
+          await repondre(p, 180000);
+          for (const bt of await p.$$('.texte button.montre')) { if (await bt.isVisible()) { await bt.click(); await p.waitForTimeout(250); } }
           for (let k = 0; k < 4; k++) {
             const s = await p.$('.page-droite .ch-lecteur button.principal:not([disabled])');
             if (s && await s.isVisible()) await s.click();
@@ -122,6 +137,10 @@ async function jouer(p, id, page, coupJuste, coupFaux) {
     // (3) la course
     await p.goto(`${base}/livre.html?l=labyrinthes/course#p1`, { waitUntil: 'networkidle' });
     await p.click('.cc-reglages button:has-text("6 × 6")');
+    ok(await p.isDisabled('.cc-reglages button.principal'), 'course : « Départ » éteint avant l\'hypothèse');
+    await repondre(p);
+    await p.waitForTimeout(200);
+    await p.click('.cc-reglages button:has-text("6 × 6")'); // la course est déjà partie au verrou : on la relance du début
     await p.click('.cc-reglages button.principal');
     await p.waitForFunction(() => /Arrivée/.test(document.querySelector('.bulle').textContent), null, { timeout: 30000 });
     const arrives = await p.$$eval('.cc-carte.arrive', (x) => x.length);
@@ -130,13 +149,14 @@ async function jouer(p, id, page, coupJuste, coupFaux) {
     const bloques = await p.$$eval('.cc-carte.bloque', (x) => x.map((c) => c.dataset.chercheur));
     ok(bloques.length === 5, `à l'aveugle : ${bloques.join(', ')} restent sur la ligne`);
     await p.evaluate(() => window.livre.allerA(2));
-    await p.click('.texte button.montre');
+    ok(await p.isDisabled('.cc-partie:not(.cache) button.principal'), '200 fois : « Lancer » éteint avant l\'hypothèse');
+    await repondre(p, 60000);
     await p.waitForFunction(() => document.querySelector('.course').dataset.stats, null, { timeout: 60000 });
     const st = JSON.parse(await p.$eval('.course', (x) => x.dataset.stats));
     const m = Object.fromEntries(st.map(([k, v]) => [k, v]));
     ok(m.etoile < m.largeur, `200 fois : A* ${m.etoile.toFixed(1)} < onde ${m.largeur.toFixed(1)} cases en moyenne`);
     await p.evaluate(() => window.livre.allerA(3));
-    await p.click('.texte button.montre');
+    await repondre(p, 120000);
     await p.waitForFunction(() => document.querySelector('.course').dataset.fabriques, null, { timeout: 120000 });
     const lignes = await p.$$eval('.cc-fab tbody tr', (x) => x.length);
     ok(lignes === 10, `tableau des fabrications : ${lignes} lignes`);
