@@ -113,7 +113,19 @@ async function parcours(p, base) {
   });
   if (!/l=creer\/atelier-bd#bd=/.test(bd.a) || bd.cases !== 5 || bd.pb.length || !/hérisson/.test(bd.titre)) e.push(`flocon : squelette BD ${JSON.stringify(bd)}`);
 
-  // --- Contraintes : lipogramme, une seule voyelle, cadavre exquis, relais, dés ---
+  // --- Contraintes : d'abord l'estimation de la part des e (hypothèse d'abord), puis le lipogramme… ---
+  await ouvrir(p, `${base}/livre.html?l=creer/methode-contraintes#p2`);
+  await p.evaluate(() => window.livre.garder('hypotheses', []));
+  await ouvrir(p, `${base}/livre.html?l=creer/methode-contraintes#p2`);
+  if (await p.isVisible('.em-echantillon')) e.push('part des e : l\'échantillon est visible avant l\'hypothèse');
+  if (await p.$('[data-hypothese-id="part-e"] .hyp-comparaison')) e.push('part des e : la réponse est visible avant l\'hypothèse');
+  await p.fill('[data-hypothese-id="part-e"] .hyp-champ', '5'); await p.press('[data-hypothese-id="part-e"] .hyp-champ', 'Enter');
+  await p.click('[data-hypothese-id="part-e"] .hyp-verrou');
+  await p.waitForTimeout(150);
+  const partE = await texte(p, '[data-hypothese-id="part-e"] .hyp-comparaison');
+  if (!/Ton hypothèse : 5/.test(partE) || !/16 lettres sur 100/.test(partE)) e.push(`part des e : comparaison ${partE}`);
+  if (!(await p.isVisible('.em-echantillon')) || (await p.$$('.em-echantillon mark')).length < 50) e.push('part des e : l\'échantillon surligné n\'apparaît pas après le verrou');
+  await p.goto('about:blank');
   await ouvrir(p, `${base}/livre.html?l=creer/methode-contraintes#p3`);
   await p.fill('.em-lipo textarea', 'Le chat de mes voisins');
   if ((await p.$$('.em-rendu mark')).length !== 3) e.push(`lipogramme : ${(await p.$$('.em-rendu mark')).length} lettres surlignées au lieu de 3`);

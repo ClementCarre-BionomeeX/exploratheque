@@ -6,6 +6,7 @@ import { el } from '../../../commun/outils.js';
 import { rangeeChoix, JAMAIS_OBLIGE, avecLisMoi } from '../histoire/commun.js';
 import { dessinerFormes, lectureFormes, FORMES, HAUTS, TAILLES, COULEURS_FORMES, FORMES_DEFAUT, EXPRESSIONS, SENS_FORMES } from '../personnage/commun.js';
 import { melanger } from '../../../commun/outils.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 
 export const EXEMPLES = {
   magicien: { nom: 'Azur, le grand magicien', o: { tete: 'rond', corps: 'triangle', haut: 'chapeau', taille: 'grand', couleur: '#2f86c4', couleur2: '#ffd84a' } },
@@ -34,30 +35,43 @@ function monter(zone, livre) {
     scene.replaceChildren(el('div', { class: 'hs-panneau large' }, texte ? el('p', { class: 'hs-question' }, texte) : '', grille, el('div', { class: 'cp-centre' }, bouton)));
   };
 
-  // Le jeu : retrouver qui est derrière chaque silhouette
+  // Le jeu : relier chaque silhouette à un personnage (sans aucun retour), puis « 🔒 Je vérifie » UNE fois (règle du 19/12)
   app.jeu = () => {
     app.mode = 'jeu';
     const ids = melanger(Object.keys(EXEMPLES)).slice(0, 3);
-    const trouves = new Set();
-    let choisie = null;
+    const paires = {}; // silhouette → personnage choisi
+    let choisie = null, verifie = false;
     const haut = el('div', { class: 'cp-galerie' });
     const bas = el('div', { class: 'cp-galerie petite' });
-    const dit = el('p', { class: 'hs-dit' }, 'Touche une silhouette, puis le personnage qui va avec.');
+    const dit = el('p', { class: 'hs-dit' }, 'Touche une silhouette, puis le personnage qui va avec. Quand les trois sont reliées, vérifie.');
+    const btn = el('button', { type: 'button', class: 'principal', 'data-role': 'verifier', disabled: true, onclick: () => verifier() }, '🔒 Je vérifie mes 3 paires');
+    const lettre = (id) => String.fromCharCode(65 + [...ids].sort().indexOf(id)); // A, B, C : l'étiquette du personnage en bas
     const dessiner = () => {
       haut.replaceChildren(...ids.map((id) => {
-        const f = figure(EXEMPLES[id].o, { silhouette: !trouves.has(id), nom: trouves.has(id) ? EXEMPLES[id].nom : '?' });
-        return el('button', { type: 'button', class: `cp-carte-sil${choisie === id ? ' actif' : ''}${trouves.has(id) ? ' trouve' : ''}`, 'data-sil': id, onclick: () => { if (!trouves.has(id)) { choisie = id; dessiner(); } } }, f);
+        const f = figure(EXEMPLES[id].o, { silhouette: !verifie, nom: verifie ? EXEMPLES[id].nom : '?' });
+        const p = paires[id];
+        const marque = p ? el('span', { class: 'cp-paire' }, verifie ? (p === id ? '👍' : `🤔 ${lettre(p)} → c'était ${lettre(id)}`) : `→ ${lettre(p)}`) : '';
+        return el('button', { type: 'button', class: `cp-carte-sil${choisie === id ? ' actif' : ''}${verifie ? (p === id ? ' trouve' : ' rate') : ''}`, 'data-sil': id, disabled: verifie, onclick: () => { choisie = id; dessiner(); } }, f, marque);
       }));
-      bas.replaceChildren(...[...ids].sort().map((id) => el('button', { type: 'button', class: `cp-carte-sil${trouves.has(id) ? ' trouve' : ''}`, 'data-perso': id, onclick: () => {
-        if (!choisie || trouves.has(id)) return;
-        if (id === choisie) { trouves.add(id); dit.textContent = `✔ Oui ! C'est ${EXEMPLES[id].nom}.`; livre.signaler('trouve', id); }
-        else dit.textContent = '✘ Pas celui-là : regarde bien ce qui dépasse (oreilles, chapeau, queue) et la taille.';
-        choisie = null; dessiner();
-        if (trouves.size === ids.length) { dit.textContent = '🎉 Tous trouvés, rien qu\'avec leur ombre !'; livre.reussir('silhouettes'); livre.signaler('jeu-fini'); }
-      } }, figure(EXEMPLES[id].o))));
+      bas.replaceChildren(...[...ids].sort().map((id) => el('button', { type: 'button', class: 'cp-carte-sil', 'data-perso': id, disabled: verifie, onclick: () => {
+        if (!choisie || verifie) return;
+        for (const k of Object.keys(paires)) if (paires[k] === id) delete paires[k]; // un personnage ne va qu'avec une ombre
+        paires[choisie] = id; choisie = null; dessiner();
+      } }, figure(EXEMPLES[id].o), el('b', { class: 'cp-lettre' }, lettre(id)))));
+      btn.disabled = verifie || Object.keys(paires).length < ids.length;
+    };
+    const verifier = () => {
+      if (verifie || Object.keys(paires).length < ids.length) return;
+      verifie = true;
+      const bons = ids.filter((id) => paires[id] === id).length;
+      dessiner();
+      noterHypothese(livre, { id: 'silhouettes', question: 'Relier trois silhouettes à leurs personnages', pari: `${bons} paire${bons > 1 ? 's' : ''} sur 3`, reponse: '3 paires', proche: bons === 3 });
+      dit.textContent = bons === 3 ? '👍 Tes trois paires tiennent, rien qu\'avec leur ombre : ce qui dépasse et la taille suffisaient.' : `🤔 ${bons} paire${bons > 1 ? 's' : ''} sur 3. Les ombres se montrent maintenant en couleurs : regarde ce qui dépasse (oreilles, chapeau, antenne, queue) et la taille.`;
+      if (bons === 3) livre.reussir('silhouettes');
+      livre.signaler('jeu-fini');
     };
     dessiner();
-    scene.replaceChildren(el('div', { class: 'hs-panneau large' }, haut, dit, bas, el('button', { type: 'button', 'data-role': 'rejouer', onclick: () => app.jeu() }, '↺ Rejouer')));
+    scene.replaceChildren(el('div', { class: 'hs-panneau large' }, haut, dit, bas, el('div', { class: 'cp-centre rangee' }, btn, el('button', { type: 'button', 'data-role': 'rejouer', onclick: () => app.jeu() }, '↺ Rejouer'))));
   };
 
   // Les trois formes de base
@@ -125,6 +139,7 @@ export default avecLisMoi({
       chapitre: 'Silhouette', titre: 'Jeu : qui se cache dans l\'ombre ?',
       texte: `<p>Trois silhouettes en haut, trois personnages en couleurs en bas.</p>
         <p>Touche une silhouette, puis le personnage qui va avec. Regarde ce qui <b>dépasse</b> : oreilles, chapeau, antenne, queue… et la <b>taille</b>.</p>
+        <p>Le livre ne dit rien pendant que tu relies : quand les trois paires sont faites, appuie sur <b>🔒 Je vérifie</b>, une seule fois.</p>
         <button class="montre" data-action="jeu">Nouvelle partie</button>
         <div data-quand="jeu-fini" class="cache encadre retiens">Une bonne silhouette, c'est un personnage qu'on reconnaît <b>sans ses couleurs</b>.</div>`,
       entree(app) { app.jeu(); },

@@ -6,6 +6,7 @@
 import { el, echapper } from '../../../commun/outils.js';
 import { JAMAIS_OBLIGE, avecLisMoi, lireFiches, garderFiches, nouvelleFiche, completerFiche } from '../histoire/commun.js';
 import { ficheDeTravail } from '../personnage/commun.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 
 export const HISTOIRES = {
   noisette: { nom: 'Noisette, l\'écureuil', veut: 'construire la plus belle cabane du concours', empeche: 'un coup de vent éparpille ses planches la veille du concours', defaut: 'elle veut toujours tout faire toute seule',
@@ -53,19 +54,31 @@ function monter(zone, livre) {
   app.tri = () => {
     app.mode = 'tri';
     const reponses = {};
-    const dit = el('p', { class: 'hs-dit' }, 'Pour chaque obstacle : vient-il du dehors (le monde) ou du dedans (le personnage) ?');
+    let verifie = false; // « tout trier puis vérifier » : une seule vérification par manche
+    const dit = el('p', { class: 'hs-dit' }, 'Pour chaque obstacle : vient-il du dehors (le monde) ou du dedans (le personnage) ? Trie tout, puis vérifie une seule fois.');
     const lignes = TRI.map(([id, texte]) => {
       const boutons = el('div', { class: 'hs-role-boutons' }, ...[['dehors', '🌧️ Dehors'], ['dedans', '🌀 Dedans']].map(([v, t]) => el('button', { type: 'button', 'data-camp': v, onclick: () => {
+        if (verifie) return;
         reponses[id] = v; for (const b of boutons.children) b.classList.toggle('actif', b.dataset.camp === v);
       } }, t)));
       return el('div', { class: 'hs-role', 'data-obstacle': id }, el('span', {}, texte), boutons);
     });
     const verifier = el('button', { type: 'button', class: 'principal', 'data-role': 'verifier', onclick: () => {
+      if (verifie) return;
+      const manque = TRI.filter(([id]) => reponses[id] === undefined).length;
+      if (manque) { dit.textContent = `Trie d'abord tout : encore ${manque} obstacle${manque > 1 ? 's' : ''} sans réponse. Ensuite, une seule vérification.`; return; }
+      verifie = true; verifier.disabled = true;
       const faux = TRI.filter(([id, , bon]) => reponses[id] !== bon);
-      for (const l of lignes) l.classList.toggle('faux', faux.some(([id]) => id === l.dataset.obstacle) && reponses[l.dataset.obstacle] !== undefined);
-      if (!faux.length) { dit.textContent = '✔ Tout juste ! Les obstacles du dedans, ce sont les défauts et les peurs du personnage.'; livre.reussir('tri'); livre.signaler('tri-juste'); }
-      else dit.textContent = `Encore ${faux.length} à revoir. Indice : le temps, un pont, un rival… c'est le monde. Oser, attendre, écouter… c'est le personnage.`;
-    } }, '✔ Vérifier');
+      for (const l of lignes) {
+        const [, , bon] = TRI.find(([id]) => id === l.dataset.obstacle);
+        const ok = reponses[l.dataset.obstacle] === bon;
+        l.classList.toggle('faux', !ok); l.classList.toggle('juste', ok);
+        l.append(el('span', { class: 'hs-role-verdict' }, ok ? '👍' : `🤔 plutôt ${bon === 'dehors' ? '🌧️ dehors' : '🌀 dedans'}`));
+      }
+      noterHypothese(livre, { id: 'tri-obstacles', question: 'Obstacle du dehors ou du dedans ? (8 obstacles)', pari: `${TRI.length - faux.length} sur ${TRI.length} comme le livre`, reponse: `${TRI.length} sur ${TRI.length}`, proche: !faux.length });
+      if (!faux.length) { dit.textContent = '👍 Ton tri tient, obstacle par obstacle. Les obstacles du dedans, ce sont les défauts et les peurs du personnage.'; livre.reussir('tri'); livre.signaler('tri-juste'); }
+      else dit.textContent = `🤔 ${TRI.length - faux.length} sur ${TRI.length} triés comme le livre. Regarde les 🤔 : le temps, un pont, un rival… c'est le monde (dehors). Oser, attendre, écouter… c'est le personnage (dedans).`;
+    } }, '🔒 Je vérifie mon tri');
     scene.replaceChildren(el('div', { class: 'hs-panneau' }, dit, ...lignes, verifier));
   };
 

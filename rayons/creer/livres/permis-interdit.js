@@ -3,7 +3,8 @@
 // (regarder, s'inspirer d'une idée), les exceptions de L122-5 (cercle de famille, copie privée, courte citation,
 // parodie, enseignement), ce qui n'est jamais permis (droit moral), trier « s'inspirer ou copier ? », cartes de
 // situations, et lire un crédit sur Internet.
-import { el, appli, avecLecture, encadreLoi, source, boutonsReponse } from '../droits/droits.js';
+import { el, appli, avecLecture, encadreLoi, source, ligneHypothese } from '../droits/droits.js';
+import { hypothese } from '../../../commun/hypothese.js';
 import { DESSINS, SITUATIONS, ORIGINAL, dragon } from '../droits/situations.js';
 import { F } from '../droits/faits.js';
 import { melanger } from '../../../commun/outils.js';
@@ -33,22 +34,20 @@ function sceneLibres(app, livre) {
 }
 
 function sceneTri(app, livre) {
-  app.vider('tri'); app.titre('S\'inspirer, copier ou parodier ?');
+  app.vider('tri'); app.titre('S\'inspirer, copier ou parodier ? Une seule réponse par dessin.');
   const noms = { inspiration: '💡 S\'inspirer', copie: '📄 Copier', parodie: '😂 Parodier' };
   const faits = new Set();
+  app.lignes = {};
   app.corps.append(
     el('figure', { class: 'dessin-modele' }, el('div', { html: ORIGINAL.svg() }), el('figcaption', {}, `L'original : ${ORIGINAL.titre}`)),
-    el('div', { class: 'grille-dessins' }, ...DESSINS.map((d) => el('div', { class: 'carte-dessin', 'data-dessin': d.id, 'data-attendu': d.reponse },
-      el('div', { html: d.svg() }), el('p', {}, d.legende),
-      boutonsReponse(Object.entries(noms), (val, b) => {
-        const carte = b.closest('.carte-dessin');
-        if (carte.classList.contains('fait')) return;
-        if (val === d.reponse) {
-          b.classList.add('juste'); carte.classList.add('fait'); faits.add(d.id);
-          app.info(d.explication, 'bon');
-          if (faits.size === DESSINS.length) { livre.signaler('tri'); livre.reussir('tri'); }
-        } else { b.classList.add('faux'); app.info('Regarde bien : est-ce le même dessin, trait pour trait ? Ou seulement la même idée ? Ou une blague qui exagère ?', 'attention'); }
-      })))),
+    el('div', { class: 'grille-dessins' }, ...DESSINS.map((d) => {
+      const h = ligneHypothese(livre, {
+        id: `tri-${d.id}`, choix: Object.entries(noms), reponse: d.reponse, explication: () => d.explication,
+        apres: () => { faits.add(d.id); if (faits.size === DESSINS.length) { livre.signaler('tri'); livre.reussir('tri'); } },
+      });
+      app.lignes[d.id] = h;
+      return el('div', { class: 'carte-dessin', 'data-dessin': d.id, 'data-attendu': d.reponse }, el('div', { html: d.svg() }), el('p', {}, d.legende), h.el);
+    })),
     encadreLoi('pasLesIdees', 'adaptation', 'parodie'));
 }
 
@@ -74,30 +73,48 @@ function sceneExceptions(app, livre, liste, titre) {
 const HISTOIRE = ['Le dragon Pistache avait peur des souris.', 'Chaque nuit, il gardait une lampe allumée au fond de sa grotte.', 'Un soir, une petite souris grise entra en éternuant.', 'Pistache sauta sur un rocher et cria si fort que la montagne trembla.', 'La souris, elle, voulait seulement emprunter un peu de feu pour cuire sa soupe.'];
 function sceneCitation(app, livre) {
   app.vider('citation'); app.titre('L\'atelier de la citation');
-  const etat = { taille: null, nom: false, but: null };
-  const res = el('div', { class: 'carte-appli resultat-citation' }, 'Choisis ce que tu recopies, si tu écris le nom, et pourquoi.');
-  const maj = () => {
-    if (!etat.taille || !etat.but) return;
+  const etat = { taille: null, nom: null, but: null };
+  const res = el('div', { class: 'carte-appli resultat-citation' }, 'Fais tes trois choix, puis ton hypothèse : ta citation est-elle permise ?');
+  const complet = () => etat.taille !== null && etat.nom !== null && etat.but !== null;
+  const juger = () => {
     const court = etat.taille === 'phrase';
     const ok = court && etat.nom && etat.but === 'expose';
     const raisons = [];
     if (!court) raisons.push(etat.taille === 'tout' ? 'recopier toute l\'histoire, ce n\'est plus une <b>courte</b> citation' : 'un paragraphe entier, c\'est trop long pour une petite histoire');
     if (!etat.nom) raisons.push('il faut écrire <b>le nom de l\'auteur et la source</b>');
     if (etat.but !== 'expose') raisons.push('la citation doit servir à <b>expliquer, critiquer ou informer</b>, pas seulement à décorer');
+    return { ok, raisons };
+  };
+  // Le verdict n'apparaît qu'après l'hypothèse (règle « hypothèse d'abord ») ; changer un choix relance une manche
+  const afficher = () => {
+    const { ok, raisons } = juger();
     res.innerHTML = ok ? `✅ C'est une courte citation permise :<br><q>${HISTOIRE[0]}</q> — Sacha, « Pistache et la souris ».` : `✋ Pas une citation permise : ${raisons.join(' ; ')}. Il faudrait demander à Sacha.`;
     res.className = `carte-appli resultat-citation ${ok ? 'bon' : 'attention'}`;
     livre.signaler(ok ? 'citation-ok' : 'citation-non');
   };
+  const h = hypothese({
+    livre, id: 'citation', compact: true, memoire: false,
+    question: '🔬 D\'après les trois règles, ta citation est-elle permise ?',
+    choix: [{ v: 'oui', t: '✅ Permise' }, { v: 'non', t: '✋ Pas permise' }],
+    pret: () => (complet() ? true : 'Fais d\'abord tes trois choix (quoi, le nom, pour quoi faire).'),
+    reponse: () => (juger().ok ? 'oui' : 'non'),
+    reveler: () => afficher(),
+    comparer: (pari, vrai) => `${pari === vrai ? '👍 Ton hypothèse tient.' : '🤔 Ton hypothèse ne tient pas.'} ${vrai === 'oui' ? 'Courte, avec le nom et la source, pour expliquer : les trois règles sont respectées.' : `Il manque au moins une règle : ${juger().raisons.join(' ; ')}.`}`,
+  });
+  const relancer = () => { if (h.etat !== 'question') h.recommencer(); res.className = 'carte-appli resultat-citation'; res.textContent = complet() ? 'Et maintenant : ta citation est-elle permise ? Fais ton hypothèse.' : 'Fais tes trois choix, puis ton hypothèse.'; };
   const choix = (cle, options) => el('div', { class: 'reponses-droits', 'data-choix': cle }, ...options.map(([v, t]) => el('button', { class: 'reponse', 'data-valeur': String(v), onclick: (e) => {
-    etat[cle] = v; e.currentTarget.parentNode.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); maj();
+    etat[cle] = v; e.currentTarget.parentNode.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); relancer();
   } }, t)));
   app.corps.append(
     el('div', { class: 'histoire-sacha' }, el('b', {}, '« Pistache et la souris », une histoire de Sacha'), el('p', {}, HISTOIRE.join(' '))),
     el('p', { class: 'etiquette' }, '1. Qu\'est-ce que tu recopies ?'), choix('taille', [['phrase', 'Une phrase'], ['paragraphe', 'La moitié'], ['tout', 'Toute l\'histoire']]),
     el('p', { class: 'etiquette' }, '2. Tu écris le nom de Sacha et le titre ?'), choix('nom', [[true, 'Oui'], [false, 'Non']]),
     el('p', { class: 'etiquette' }, '3. Pour quoi faire ?'), choix('but', [['expose', 'Pour mon exposé sur les dragons'], ['affiche', 'Pour décorer une affiche']]),
-    res, encadreLoi('citationNom', 'citation'));
+    h.el, res, encadreLoi('citationNom', 'citation'));
+  app.hCitation = h;
   app.citer = (taille, nom, but) => { for (const [k, v] of [['taille', taille], ['nom', nom], ['but', but]]) app.corps.querySelector(`[data-choix="${k}"] [data-valeur="${v}"]`).click(); };
+  // « Montre-moi » : les choix, puis la réponse montrée (rien n'est noté)
+  app.montrerCitation = (taille, nom, but) => { app.citer(taille, nom, but); h.montrer(); afficher(); };
 }
 
 function sceneJamais(app, livre) {
@@ -112,35 +129,44 @@ function sceneJamais(app, livre) {
 }
 
 function sceneSituations(app, livre) {
-  app.vider('situations'); app.titre('Permis, il faut demander, ou jamais ?');
-  const faits = new Set();
+  app.vider('situations'); app.titre('Permis, il faut demander, ou jamais ? Une seule réponse par carte.');
+  const faits = new Set(); let bons = 0;
   const cartes = melanger(SITUATIONS);
-  app.corps.append(el('div', { class: 'liste-usages' }, ...cartes.map((s, i) => el('div', { class: 'usage-droits', 'data-situation': i, 'data-attendu': s.reponse },
-    el('p', {}, s.texte),
-    boutonsReponse(CATEGORIES, (val, b) => {
-      const carte = b.closest('.usage-droits');
-      if (carte.classList.contains('fait')) return;
-      if (val === s.reponse) {
-        b.classList.add('juste'); carte.classList.add('fait'); faits.add(i);
-        carte.append(el('p', { class: 'pourquoi' }, s.pourquoi, ' ', el('small', { class: 'note-source' }, s.faits.map((f) => F[f].ref).filter((v, k, t) => t.indexOf(v) === k).join(' ; '))));
-        app.info(`${faits.size} sur ${cartes.length} trouvées.`, 'bon');
+  app.lignes = [];
+  app.corps.append(el('div', { class: 'liste-usages' }, ...cartes.map((s, i) => {
+    const h = ligneHypothese(livre, {
+      id: `situation-${SITUATIONS.indexOf(s)}`, choix: CATEGORIES.map(([k, t]) => [k, t]), reponse: s.reponse,
+      explication: () => `${s.pourquoi} <small class="note-source">${s.faits.map((f) => F[f].ref).filter((v, k, t) => t.indexOf(v) === k).join(' ; ')}</small>`,
+      apres: (bilan) => {
+        faits.add(i); if (bilan.proche) bons++;
+        app.info(`${faits.size} sur ${cartes.length} : ${bons} hypothèse${bons > 1 ? 's' : ''} confirmée${bons > 1 ? 's' : ''}.`);
         if (faits.size === cartes.length) { livre.signaler('situations'); livre.reussir('situations'); }
-      } else { b.classList.add('faux'); app.info('Pas tout à fait. Demande-toi : est-ce une exception de la loi ? Est-ce que l\'auteur a déjà donné sa permission ?', 'attention'); }
-    })))));
+      },
+    });
+    app.lignes.push(h);
+    return el('div', { class: 'usage-droits', 'data-situation': i, 'data-attendu': s.reponse }, el('p', {}, s.texte), h.el);
+  })));
 }
 
+const CREDIT = [
+  ['auteur', 'Frank Vassen from Brussels, Belgium', 'le nom de l\'auteur', 'C\'est le nom de l\'auteur de la photo : c\'est lui qu\'on cite.'],
+  ['licence', 'CC BY 2.0', 'la licence', 'CC BY 2.0, c\'est une licence : elle permet de réutiliser la photo en citant l\'auteur.'],
+  ['source', 'Wikimedia Commons', 'la source (où on l\'a trouvée)', 'C\'est le site où on a trouvé la photo : la source.'],
+];
 function sceneInternet(app, livre) {
   app.vider('internet'); app.titre('Sur Internet : trouve l\'auteur et la licence');
   const trouve = new Set();
-  const zone = (cle, texte) => el('button', { class: 'zone-credit', 'data-credit': cle, onclick: (e) => {
-    e.currentTarget.classList.add('trouve'); trouve.add(cle);
-    app.info(cle === 'auteur' ? 'Bien vu : c\'est le nom de l\'auteur de la photo.' : cle === 'licence' ? 'Oui : CC BY 2.0, c\'est une licence. Elle permet de réutiliser la photo en citant l\'auteur.' : 'C\'est l\'adresse où on a trouvé la photo (la source).', 'bon');
-    if (trouve.size === 3) livre.signaler('credit');
-  } }, texte);
+  const zone = (cle, texte) => el('span', { class: 'zone-credit', 'data-credit': cle }, texte);
+  app.lignes = CREDIT.map(([cle, , quoi, dit]) => ligneHypothese(livre, {
+    id: `credit-${cle}`, question: `🔎 Où est <b>${quoi}</b> ?`,
+    choix: CREDIT.map(([k, t]) => [k, t]), reponse: cle, explication: () => dit, mot: 'C\'est plutôt',
+    apres: () => { trouve.add(cle); app.corps.querySelector(`.zone-credit[data-credit="${cle}"]`)?.classList.add('trouve'); if (trouve.size === CREDIT.length) livre.signaler('credit'); },
+  }));
   app.corps.append(el('div', { class: 'faux-site' },
     el('div', { class: 'barre-site' }, '🌐 commons.wikimedia.org'),
     el('img', { src: 'rayons/vivant/insectes/images/hanneton.jpg', alt: 'Un hanneton commun' }),
-    el('p', { class: 'credit-photo' }, 'Photo : ', zone('auteur', 'Frank Vassen from Brussels, Belgium'), ' — ', zone('licence', 'CC BY 2.0'), ' — ', zone('source', 'Wikimedia Commons'))),
+    el('p', { class: 'credit-photo' }, 'Photo : ', zone('auteur', CREDIT[0][1]), ' — ', zone('licence', CREDIT[1][1]), ' — ', zone('source', CREDIT[2][1]))),
+  ...app.lignes.map((h) => el('div', { class: 'usage-droits' }, h.el)),
   el('p', { class: 'petit-texte' }, 'C\'est une vraie photo utilisée dans le livre des insectes de ce site : son auteur l\'a partagée avec une licence qui demande de citer son nom. Alors on le cite !'),
   encadreLoi('wikipediaImages'));
 }
@@ -175,12 +201,12 @@ export default avecLecture({
       texte: `<p>${mot('S\'inspirer', 'Avoir une idée en regardant le travail de quelqu\'un, puis faire sa propre œuvre.')}, c'est prendre une idée et faire <b>son propre dessin</b>. C'est permis, et tous les artistes le font.</p>
         <p><b>Copier</b>, c'est reprendre le dessin lui-même, même si on change les couleurs.</p>
         <p>Et <b>parodier</b>, c'est reprendre une œuvre pour en rire, en exagérant. La loi le permet aussi.</p>
-        <p>Trie les dessins à droite.</p>
+        <p>Pour chaque dessin à droite, fais ton hypothèse (une seule réponse), puis lis l'explication.</p>
         <button class="montre" data-action="exemple">Montre-moi un exemple</button>
         <div class="cache encadre retiens" data-quand="tri">Même idée, autre dessin : inspiration. Même dessin : copie. Pour rire, en exagérant : parodie.</div>
         ${source('parodie')}`,
       entree(app, livre) { sceneTri(app, livre); },
-      actions: { exemple(app) { app.corps.querySelector('[data-dessin="decalque"] [data-reponse="copie"]')?.click(); } },
+      actions: { exemple(app) { app.lignes.decalque?.montrer(); } },
     },
     {
       chapitre: 'Les exceptions', titre: 'Les exceptions : à la maison',
@@ -210,12 +236,12 @@ export default avecLecture({
         <ol><li><b>courte</b> (un petit morceau, pas toute l'œuvre) ;</li>
         <li><b>avec le nom de l'auteur et la source</b> ;</li>
         <li><b>utile</b> : pour expliquer, critiquer, informer.</li></ol>
-        <p>Essaie différents choix à droite.</p>
+        <p>Fais tes trois choix à droite, puis ton <b>hypothèse</b> : ta citation est-elle permise ? Ensuite seulement, le livre te répond.</p>
         <button class="montre" data-action="bonne">Montre-moi une bonne citation</button>
         <button class="montre" data-action="mauvaise">Montre-moi une citation trop longue</button>
         ${source('citationNom')}`,
       entree(app, livre) { sceneCitation(app, livre); },
-      actions: { bonne(app) { app.citer('phrase', true, 'expose'); }, mauvaise(app) { app.citer('tout', true, 'expose'); } },
+      actions: { bonne(app) { app.montrerCitation('phrase', true, 'expose'); }, mauvaise(app) { app.montrerCitation('tout', true, 'expose'); } },
     },
     {
       chapitre: 'Jamais', titre: 'Ce qui n\'est jamais permis',
@@ -233,22 +259,22 @@ export default avecLecture({
         <ul><li>✅ <b>Permis</b> : on peut le faire sans demander ;</li>
         <li>✋ <b>Il faut demander</b> : c'est l'auteur qui décide ;</li>
         <li>❌ <b>Jamais</b> : même pas avec une permission.</li></ul>
-        <p>Après chaque bonne réponse, tu verras pourquoi.</p>
+        <p>Pour chaque carte, une seule réponse : appuie-toi sur les règles des pages d'avant. Ensuite, tu verras ce que dit la loi, et pourquoi.</p>
         <button class="montre" data-action="exemple">Montre-moi un exemple</button>
         <div class="cache encadre retiens" data-quand="situations">Bravo, tu connais les règles mieux que beaucoup de grands !</div>`,
       entree(app, livre) { sceneSituations(app, livre); },
-      actions: { exemple(app) { const c = app.corps.querySelector('[data-situation]:not(.fait)'); c?.querySelector(`[data-reponse="${c.dataset.attendu}"]`).click(); } },
+      actions: { exemple(app) { app.lignes.find((h) => h.etat === 'question')?.montrer(); } },
     },
     {
       chapitre: 'Jouer', titre: 'Et sur Internet ?',
       texte: `<p>Ce qu'on trouve sur Internet n'est <b>pas libre</b> pour autant : chaque image, chaque texte a un auteur.</p>
         <p>Mais certains auteurs donnent leur permission <b>à l'avance</b>, avec une <b>licence</b>. Elle est souvent écrite à côté de l'œuvre, avec le nom de l'auteur.</p>
-        <p>Touche, sous la photo, le nom de l'auteur, la licence et la source.</p>
+        <p>Sous la photo, une ligne de crédit. Pour chaque question à droite, fais ton hypothèse (une seule réponse) : où est le nom de l'auteur ? la licence ? la source ?</p>
         <button class="montre" data-action="trouver">Montre-moi</button>
         <div class="cache encadre retiens" data-quand="credit">Une licence, c'est une permission donnée d'avance. C'est le sujet du livre suivant !</div>
         ${source('wikipediaImages')}`,
       entree(app, livre) { sceneInternet(app, livre); },
-      actions: { trouver(app) { app.corps.querySelectorAll('.zone-credit').forEach((b) => b.click()); } },
+      actions: { trouver(app) { app.lignes.forEach((h) => h.montrer()); app.corps.querySelectorAll('.zone-credit').forEach((b) => b.classList.add('trouve')); } },
     },
   ],
 });

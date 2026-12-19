@@ -47,6 +47,13 @@ async function parcours(b, base, dossier) {
   const avis = await p.textContent('.bulle');
   if (!/détail/.test(avis) || !/Il manque/.test(avis)) e.push(`moments : le mauvais choix n'est pas expliqué (${avis})`);
   if ((await reussites(p))['moments-ballon']) e.push('moments : mauvais choix accepté');
+  // hypothèse d'abord : une vérification par découpage ; les phrases sont figées jusqu'à « ↺ Refaire »
+  if (!(await p.$eval('button[data-role=verifier]', (b) => b.disabled))) e.push('moments : on peut vérifier deux fois de suite');
+  await p.click('.ri-phrase[data-phrase=b3]');
+  if (await p.$eval('.ri-phrase[data-phrase=b3]', (b) => b.classList.contains('choisie'))) e.push('moments : les phrases bougent après la vérification');
+  if (!(await p.$('.ri-phrase.manque'))) e.push('moments : les moments oubliés ne sont pas montrés');
+  if (!(await p.evaluate(() => (window.livre.lire('hypotheses', []) || []).some((h) => h.id === 'moments-ballon')))) e.push('moments : la vérification n\'est pas notée');
+  await p.click('button[data-role=refaire]');
   await p.click('.ri-phrase[data-phrase=b2]'); // l'enlever
   for (const x of ballon.phrases.filter((x) => x.role === 'cle' && x.id !== 'b1')) await p.click(`.ri-phrase[data-phrase=${x.id}]`);
   await p.click('.ri-phrase[data-phrase=b5]'); // un moment « bonus » est permis
@@ -63,13 +70,22 @@ async function parcours(b, base, dossier) {
   // revenir au découpage du ballon (6 cases) pour la suite
   await p.click('.ri-outils button[data-v=ballon]');
   for (const id of ['b1', 'b3', 'b5', 'b6', 'b8', 'b9']) await p.click(`.ri-phrase[data-phrase=${id}]`);
+  // (le « Montre-moi » du chat n'est pas noté dans « Tes hypothèses »)
+  if (await p.evaluate(() => (window.livre.lire('hypotheses', []) || []).some((h) => h.id === 'moments-chat'))) e.push('moments : le Montre-moi est noté comme une hypothèse');
   await p.click('button[data-role=verifier]');
 
   // 3. Une case ou deux
   await aller(3);
-  for (const bon of [1, 2, 1, 2]) {
-    await p.click(`.ri-reponses button[data-v="${bon === 1 ? 2 : 1}"]`); // d'abord une erreur
-    await p.click(`.ri-reponses button[data-v="${bon}"]`);
+  for (const [k, bon] of [1, 2, 1, 2].entries()) {
+    if (await p.$('.ri-reponses .hyp-comparaison')) e.push(`une case ${k + 1} : réponse visible avant l'hypothèse`);
+    // la première fois, une hypothèse fausse : elle est verrouillée (plus moyen de recliquer), expliquée, et le dessin montre la réponse
+    const pari = k === 0 ? (bon === 1 ? 2 : 1) : bon;
+    await p.click(`.ri-reponses button[data-v="${pari}"]`);
+    await p.waitForTimeout(60);
+    if (k === 0) {
+      if (!(await p.$eval(`.ri-reponses button[data-v="${bon}"]`, (b) => b.disabled))) e.push('une case : la bonne réponse reste touchable après une hypothèse fausse');
+      if (!/🤔/.test(await p.textContent('.ri-reponses .hyp-comparaison'))) e.push('une case : l\'hypothèse fausse n\'est pas comparée');
+    }
     const n = await p.$$eval('.ri-bande .planche-bd', (s) => s.length ? s[0].querySelectorAll('[data-type=fond]').length : 0);
     if (n !== bon) e.push(`une case : ${n} case(s) dessinée(s) au lieu de ${bon}`);
     await p.click('button[data-role=suivant-jeu]');
@@ -107,9 +123,11 @@ async function parcours(b, base, dossier) {
     // l'expression est lue dans le découpage dessiné (données de la page)
     const bonne = await p.evaluate(() => { const t = window.livre.app.consigne.textContent; return t; });
     const options = await p.$$eval('.ri-reponses button', (x) => x.map((n) => n.dataset.v));
-    let ok = false;
-    for (const v of options) { await p.click(`.ri-reponses button[data-v=${v}]`); if (await p.$('.ri-reponses button.bon')) { ok = true; break; } }
-    if (!ok || !bonne) e.push('émotions : aucune bonne réponse');
+    if (await p.$('.ri-reponses .hyp-comparaison')) e.push('émotions : réponse visible avant l\'hypothèse');
+    await p.click(`.ri-reponses button[data-v=${options[k % options.length]}]`);
+    const libres = await p.$$eval('.ri-reponses .hyp-carte', (x) => x.filter((b) => !b.disabled).length);
+    if (libres !== 1 || !bonne) e.push(`émotions : ${libres} cartes touchables après le verrou`);
+    if (!(await p.$('.ri-reponses .hyp-comparaison'))) e.push('émotions : pas de comparaison');
     await p.click('button[data-role=suivant-jeu]');
   }
   if (!(await reussites(p)).emotions) e.push('émotions : réussite non gardée');
@@ -119,8 +137,12 @@ async function parcours(b, base, dossier) {
   const bonsTextes = ['recitatif', 'onomatopee', 'bulle', 'rien', 'onomatopee', 'rien', 'bulle'];
   for (const [k, bon] of bonsTextes.entries()) {
     if (k === 0) {
+      // une hypothèse fausse : la case la montre (une bulle), puis plus moyen de changer
       await p.click('.ri-reponses button[data-v=bulle]');
       if (!(await p.$('.ri-case-seule [data-type=bulle]'))) e.push('textes : choisir « bulle » ne dessine pas de bulle');
+      if (!(await p.$eval(`.ri-reponses button[data-v=${bon}]`, (b) => b.disabled))) e.push('textes : la bonne réponse reste touchable après une hypothèse fausse');
+      await p.click('button[data-role=suivant-jeu]');
+      continue;
     }
     await p.click(`.ri-reponses button[data-v=${bon}]`);
     const types = await p.$$eval('.ri-case-seule [data-type]', (x) => x.map((n) => n.dataset.type));
@@ -142,8 +164,11 @@ async function parcours(b, base, dossier) {
       await p.click(`.ri-planche .ri-case-jeu[data-case=c${j + 1}]`);
     }
   }
+  if (await p.isVisible('.bulle')) e.push('ordre : un verdict avant la vérification');
   await p.click('button[data-role=verifier-ordre]');
   if (!(await reussites(p)).ordre) e.push(`ordre : réussite non gardée (${await p.textContent('.bulle')})`);
+  if (!(await p.$eval('button[data-role=verifier-ordre]', (b) => b.disabled))) e.push('ordre : on peut vérifier deux fois');
+  if (await p.$('.ri-planche .ri-case-jeu')) e.push('ordre : les cases s\'échangent encore après la vérification');
   await capture('ordre');
 
   // 8. Gouttières

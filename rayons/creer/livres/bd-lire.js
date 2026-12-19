@@ -5,6 +5,7 @@ import { el, melanger } from '../../../commun/outils.js';
 import { dessinerPlanche, FORMAT, VERSION, casesModele } from '../bd/format.js';
 import { svgPersonnage } from '../bd/personnage.js';
 import { ajouterBoutonLire } from '../lire.js';
+import { hypothese, noterHypothese } from '../../../commun/hypothese.js';
 
 // ------------------------------------------------------------------ Les deux héros des exemples
 const LOU = { id: 'lou', nom: 'Lou', cheveux: 'couettes', couleurCheveux: '#b5652e', habits: 'salopette', couleurHabits: '#e8536a', peau: '#f6c69c', yeux: 'grands' };
@@ -40,18 +41,35 @@ function casesATouchers(app, cases, surTouche) {
   app.svg.append(g);
 }
 /** Un numéro rond posé sur une case */
-function numero(app, c, k, couleur = '#2f6db5') {
+function numero(app, c, k, couleur = '#2f6db5', droite = false) {
   const t = Math.min(c.w, c.h) * 0.22;
-  app.svg.insertAdjacentHTML('beforeend', `<g class="bdl-numero" pointer-events="none"><circle cx="${c.x + t * 0.7}" cy="${c.y + t * 0.7}" r="${t * 0.55}" fill="${couleur}" stroke="#fff" stroke-width="${t * 0.08}"/><text x="${c.x + t * 0.7}" y="${c.y + t * 0.92}" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="${t * 0.62}" fill="#fff">${k}</text></g>`);
+  const cx = droite ? c.x + c.w - t * 0.7 : c.x + t * 0.7;
+  app.svg.insertAdjacentHTML('beforeend', `<g class="bdl-numero" pointer-events="none"><circle cx="${cx}" cy="${c.y + t * 0.7}" r="${t * 0.55}" fill="${couleur}" stroke="#fff" stroke-width="${t * 0.08}"/><text x="${cx}" y="${c.y + t * 0.92}" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="${t * 0.62}" fill="#fff">${k}</text></g>`);
 }
-/** Une question à choix : options = [{ texte, bon, dit }] */
+/** Un identifiant stable tiré du texte d'une question (pour « 📒 Tes hypothèses ») */
+const idDe = (t) => `bd-${[...String(t)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7).toString(36).replace('-', 'm')}`;
+/**
+ * Une question à choix « hypothèse d'abord » (règle de Clément du 19/12) : options = [{ texte, bon, dit }].
+ * On touche UNE réponse : elle est verrouillée, puis la comparaison explique (le `dit` de la réponse choisie, et celui de la
+ * bonne si c'était une autre). Plus moyen de recliquer jusqu'à la bonne. suite(bonne, { juste, choisie }) est appelé
+ * après la comparaison, que l'hypothèse tienne ou non.
+ */
+const net = (t) => { const x = String(t || '').replace(/^(Oui|Non|Exactement)\s*[!:,.…]*\s*/, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
 function question(app, texte, options, { suite } = {}) {
   app.consigne.innerHTML = texte;
-  app.choix.replaceChildren(...options.map((o) => el('button', { type: 'button', onclick: (ev) => {
-    ev.currentTarget.classList.add(o.bon ? 'bon' : 'faux');
-    app.livre.dire(o.dit || (o.bon ? 'Oui !' : 'Pas tout à fait…'), o.bon ? 'bon' : 'attention');
-    if (o.bon && suite) suite(o);
-  } }, o.texte)));
+  const bonne = options.find((o) => o.bon);
+  const h = hypothese({
+    livre: app.livre, id: idDe(texte), compact: true, memoire: false, question: '',
+    choix: options.map((o, k) => ({ v: String(k), t: o.texte })),
+    reponse: String(options.indexOf(bonne)),
+    comparer: (pari) => {
+      const o = options[Number(pari)];
+      return o.bon ? `👍 Ton hypothèse tient. ${net(o.dit)}` : `🤔 Ton hypothèse : <b>${o.texte}</b>. ${net(o.dit)} La réponse : <b>${bonne.texte}</b>. ${net(bonne.dit)}`;
+    },
+    apres: (b) => { if (suite) suite(bonne, { juste: b.proche, choisie: options[Number(b.pari)] }); },
+  });
+  app.choix.replaceChildren(h.el);
+  return h;
 }
 const vider = (app) => { app.consigne.innerHTML = ''; app.choix.replaceChildren(); app.outils.replaceChildren(); app.livre.taire(); };
 let generation = 0;
@@ -210,26 +228,47 @@ export default {
       texte: `<p>Une page de BD s'appelle une <span class="mot" data-def="Une page entière de bande dessinée.">planche</span>. Elle est découpée en <b>cases</b> (ou <span class="mot" data-def="Autre nom de la case.">vignettes</span>).</p>
 <p>Une rangée de cases forme une <b>bande</b> (les Anglais disent <i>strip</i> : les BD des journaux tiennent souvent en une seule bande).</p>
 <p>Entre les cases, l'espace blanc s'appelle la <span class="mot" data-def="Ce petit couloir blanc entre deux cases.">gouttière</span>. Il a l'air vide… mais tu verras qu'il cache beaucoup de choses !</p>
-<p>À droite, touche les parties de la planche qu'on te demande.</p>`,
+<p>À droite, touche les parties de la planche qu'on te demande. <b>Une seule touche</b> par partie : réfléchis avant ! Ensuite, le livre entoure la bonne.</p>`,
       entree: entree((app, livre) => {
         const { doc, cases } = planchePresentation();
         const svg = montrer(app, doc);
+        // Une seule touche par partie (hypothèse d'abord) : juste ou pas, la partie demandée est ensuite entourée
+        const boite = (sel) => { const x = svg.querySelector(sel); if (!x) return null; const r = x.getBoundingClientRect(), m = svg.getScreenCTM().inverse(); const a = new DOMPoint(r.left, r.top).matrixTransform(m), z = new DOMPoint(r.right, r.bottom).matrixTransform(m); return { x: a.x, y: a.y, w: z.x - a.x, h: z.y - a.y }; };
+        const gouttiere = () => {
+          for (const a of cases) for (const c of cases) {
+            if (c.x > a.x + a.w - 0.5 && c.x - (a.x + a.w) < 15 && c.y < a.y + a.h && a.y < c.y + c.h) { const y = Math.max(a.y, c.y); return { x: a.x + a.w, y, w: c.x - a.x - a.w, h: Math.min(a.y + a.h, c.y + c.h) - y }; }
+          }
+          return null;
+        };
+        const basses = () => { const b = cases.filter((c) => c.y > 100); const x = Math.min(...b.map((c) => c.x)), y = Math.min(...b.map((c) => c.y)); return { x, y, w: Math.max(...b.map((c) => c.x + c.w)) - x, h: Math.max(...b.map((c) => c.y + c.h)) - y }; };
         const etapes = [
-          { q: 'Touche <b>une case</b>.', ok: (t, p) => !!caseSous(cases, p) },
-          { q: 'Touche <b>la gouttière</b> (l\'espace blanc entre deux cases).', ok: (t, p) => !caseSous(cases, p) && p.x > 10 && p.x < 200 && p.y > 10 && p.y < 287 },
-          { q: 'Touche <b>une bulle</b>.', ok: (t) => !!t.closest('[data-type="bulle"]') },
-          { q: 'Touche <b>le récitatif</b> (l\'encadré jaune du narrateur).', ok: (t) => !!t.closest('[data-type="recitatif"]') },
-          { q: 'Touche <b>la bande du bas</b>.', ok: (t, p) => { const c = caseSous(cases, p); return c && c.y > 100; } },
+          { q: 'Touche <b>une case</b>.', nom: 'une case', ok: (t, p) => !!caseSous(cases, p), cible: () => cases[0] },
+          { q: 'Touche <b>la gouttière</b> (l\'espace blanc entre deux cases).', nom: 'la gouttière', ok: (t, p) => !caseSous(cases, p) && p.x > 10 && p.x < 200 && p.y > 10 && p.y < 287, cible: gouttiere },
+          { q: 'Touche <b>une bulle</b>.', nom: 'une bulle', ok: (t) => !!t.closest('[data-type="bulle"]'), cible: () => boite('[data-type="bulle"]') },
+          { q: 'Touche <b>le récitatif</b> (l\'encadré jaune du narrateur).', nom: 'le récitatif', ok: (t) => !!t.closest('[data-type="recitatif"]'), cible: () => boite('[data-type="recitatif"]') },
+          { q: 'Touche <b>la bande du bas</b>.', nom: 'la bande du bas', ok: (t, p) => { const c = caseSous(cases, p); return c && c.y > 100; }, cible: basses },
         ];
-        let i = 0;
-        app.consigne.innerHTML = etapes[0].q;
+        let i = 0, trouves = 0, attente = false;
+        app.consigne.innerHTML = `${etapes[0].q} <small>(une seule touche : réfléchis avant !)</small>`;
+        const entourer = (r) => { svg.querySelectorAll('.bdl-cible').forEach((x) => x.remove()); if (r) svg.insertAdjacentHTML('beforeend', `<rect class="bdl-cible" pointer-events="none" x="${r.x - 1.5}" y="${r.y - 1.5}" width="${r.w + 3}" height="${r.h + 3}" fill="none" stroke="#e8536a" stroke-width="2.5" stroke-dasharray="5 3" rx="2"/>`); };
+        const suivante = () => {
+          attente = false; entourer(null); i++;
+          if (i < etapes.length) { app.consigne.innerHTML = etapes[i].q; app.choix.replaceChildren(); return; }
+          app.consigne.textContent = `✔ ${trouves} partie${trouves > 1 ? 's' : ''} sur ${etapes.length} trouvée${trouves > 1 ? 's' : ''} du premier coup.`;
+          app.choix.replaceChildren();
+          noterHypothese(livre, { id: 'planche-parties', question: 'Trouver les 5 parties d\'une planche (une touche chacune)', pari: `${trouves} sur ${etapes.length} du premier coup`, reponse: `${etapes.length} parties`, proche: trouves === etapes.length });
+          livre.reussir('vocabulaire');
+        };
         svg.addEventListener('click', (ev) => {
-          if (i >= etapes.length) return;
+          if (i >= etapes.length || attente) return;
           const m = svg.getScreenCTM().inverse(), q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(m);
-          if (etapes[i].ok(ev.target, { x: q.x, y: q.y })) {
-            i++;
-            if (i < etapes.length) { livre.dire('Bravo !', 'bon'); app.consigne.innerHTML = etapes[i].q; } else { livre.dire('Bravo, tu connais les parties d\'une planche !', 'bon'); app.consigne.textContent = '✔ Tout trouvé !'; livre.reussir('vocabulaire'); }
-          } else livre.dire('Pas là… essaie encore.', 'attention');
+          const e = etapes[i];
+          const ok = e.ok(ev.target, { x: q.x, y: q.y });
+          if (ok) trouves++;
+          attente = true;
+          entourer(e.cible());
+          livre.dire(ok ? `👍 Bien vu : c'est ${e.nom}.` : `🤔 Ce n'était pas ${e.nom}. La voici, entourée en rouge.`, ok ? 'bon' : '');
+          app.choix.replaceChildren(el('button', { type: 'button', class: 'bdl-suivant principal', onclick: suivante }, i + 1 < etapes.length ? 'Partie suivante ▶' : 'Voir le bilan ▶'));
         });
       }),
     },
@@ -239,7 +278,7 @@ export default {
       texte: `<p>En France, on lit une BD <b>comme un livre</b> : de gauche à droite, puis on descend à la bande suivante, et encore de gauche à droite.</p>
 <p>Les auteurs placent les cases pour que tes yeux suivent ce chemin sans effort. Une case très large ou très haute ne change pas la règle.</p>
 <p>Au Japon, les <span class="mot" data-def="Les bandes dessinées japonaises.">mangas</span> se lisent dans l'autre sens : de droite à gauche !</p>
-<p>Touche les cases dans l'ordre de lecture.</p>
+<p>Numérote les cases dans l'ordre où tu les lirais (le livre ne dit rien pendant ce temps), puis appuie sur <b>🔒 Je vérifie</b> : une seule vérification.</p>
 <button class="montre" data-action="chemin">Montre-moi le chemin</button>`,
       entree: entree((app, livre) => {
         const cases = [
@@ -250,19 +289,18 @@ export default {
         app.etat.cases = cases;
         const doc = bd([{ orientation: 'portrait', cases, elements: cases.map((c, k) => fond(['foret', 'foret', 'montagne', 'chateau', 'ville', 'ciel'][k], c.id)) }]);
         montrer(app, doc);
-        let k = 0;
-        app.consigne.innerHTML = 'Touche la <b>première</b> case.';
-        casesATouchers(app, cases, (c) => {
-          if (k >= cases.length) return;
-          if (c.id === cases[k].id) {
-            numero(app, c, ++k);
-            if (k === cases.length) { livre.dire('Parfait : gauche → droite, puis on descend.', 'bon'); livre.reussir('ordre'); app.consigne.textContent = '✔ Bien lu !'; } else app.consigne.innerHTML = `Bien ! Et la case n° ${k + 1} ?`;
-          } else livre.dire('Pas encore : en haut d\'abord, et de gauche à droite.', 'attention');
+        app.consigne.innerHTML = 'Numérote les cases dans l\'ordre où tu les lirais : touche la première, puis la deuxième… Ensuite, vérifie.';
+        ordreATrouver(app, cases, cases.map((c) => c.id), {
+          id: 'ordre-lecture', question: 'Dans quel ordre lire les six cases ?',
+          bilan: (bien, n) => (bien === n ? 'Gauche → droite, puis on descend : c\'est la règle, même avec des cases larges ou hautes.' : 'La règle : on lit la bande du haut de gauche à droite, puis on descend à la bande suivante, et encore de gauche à droite. Une case large ou haute ne la change pas.'),
+          fin: (bien, n) => { if (bien === n) livre.reussir('ordre'); },
         });
       }),
       actions: {
         chemin(app) {
           const cs = app.etat.cases; if (!cs || !app.svg) return;
+          // « Montre-moi » montre : la manche n'est plus à vérifier (rien n'est noté)
+          app.etat.verifie = true; app.choix.querySelector('[data-role=verifier-ordre]')?.setAttribute('disabled', '');
           const pts = cs.map((c) => `${c.x + c.w / 2},${c.y + c.h / 2}`).join(' ');
           app.svg.insertAdjacentHTML('beforeend', `<polyline points="${pts}" fill="none" stroke="#e8536a" stroke-width="3" stroke-dasharray="6 4" stroke-linejoin="round" pointer-events="none"/>`);
           cs.forEach((c, k) => numero(app, c, k + 1, '#e8536a'));
@@ -273,7 +311,7 @@ export default {
     {
       chapitre: 'Les bases', titre: 'Remets les cases dans l\'ordre',
       texte: `<p>Une BD, c'est une histoire découpée en moments. Chaque case est <b>un instant</b>.</p>
-<p>Ici, les cases ont été mélangées ! Touche-les dans l'ordre de l'histoire : la première, puis la deuxième…</p>
+<p>Ici, les cases ont été mélangées ! Numérote-les dans l'ordre de l'histoire : la première, puis la deuxième… Puis vérifie, une seule fois.</p>
 <p>Regarde les indices : ce que disent les personnages, leur humeur, ce qui a changé d'une case à l'autre.</p>
 <button class="montre" data-action="autre">Une autre histoire</button>`,
       entree: entree((app) => { app.etat.histoire = 0; jouerOrdre(app); }),
@@ -295,7 +333,7 @@ export default {
       texte: `<p>Les bulles contiennent ce que disent ou pensent les personnages. Le mot savant : <span class="mot" data-def="Mot grec qui veut dire « petit rouleau ». C'est le nom savant de la bulle.">phylactère</span>.</p>
 <ul><li>💬 <b>Parole</b> : la pointe (la <i>queue</i>) montre qui parle.</li><li>💭 <b>Pensée</b> : un nuage relié par de petits ronds.</li>
 <li>🗯️ <b>Cri</b> : des pointes tout autour.</li><li>🤫 <b>Chuchoté</b> : un bord en pointillés.</li></ul>
-<p>Choisis la bonne bulle pour chaque phrase.</p>`,
+<p>Pour chaque phrase, fais ton hypothèse : quelle bulle ? Une seule réponse, puis l'explication.</p>`,
       entree: entree((app) => { app.etat.phrase = 0; jouerBulles(app); }),
     },
     // 6 -------------------------------------------------------------
@@ -322,7 +360,7 @@ export default {
       texte: `<p>Dessiner une case, c'est comme filmer : on choisit où mettre la <b>caméra</b>. La distance s'appelle le <span class="mot" data-def="La distance entre la « caméra » et ce qu'on montre.">plan</span>.</p>
 <p><b>Plan d'ensemble</b> : tout le décor. <b>Plan moyen</b> : le personnage en entier. <b>Plan rapproché</b> : jusqu'à la taille. <b>Gros plan</b> : le visage. <b>Très gros plan</b> : un détail, les yeux.</p>
 <p>Plus on est près, plus on sent les émotions. Plus on est loin, mieux on comprend où on est.</p>
-<p>Essaie chaque plan, puis réponds à la question.</p>`,
+<p>Essaie chaque plan avec la caméra, puis fais ton hypothèse : une seule réponse par question.</p>`,
       entree: entree((app) => jouerPlans(app)),
     },
     // 9 -------------------------------------------------------------
@@ -349,9 +387,10 @@ export default {
       texte: `<p>Le <b>cadrage</b>, c'est choisir ce qui est <b>dans</b> la case… et ce qui reste <b>dehors</b>.</p>
 <p>Ce qui existe dans l'histoire mais n'est pas dessiné dans la case s'appelle le <span class="mot" data-def="Ce qui existe dans l'histoire mais reste en dehors du cadre de la case.">hors-champ</span>.</p>
 <p>Une bulle qui sort du bord de la case : quelqu'un parle, mais on ne le voit pas encore. Quel suspense ! On a envie de tourner la page.</p>
+<p>À droite : qui parle, selon toi ? Fais ton hypothèse avec les indices de la bulle, puis on recule la caméra.</p>
 <button class="montre" data-action="horsChamp">Montre-moi le hors-champ</button>`,
       entree: entree((app) => jouerHorsChamp(app, false)),
-      actions: { horsChamp(app) { jouerHorsChamp(app, true); } },
+      actions: { horsChamp(app) { if (app.horsChamp && app.horsChamp.etat === 'question') app.horsChamp.montrer(); jouerHorsChamp(app, true); } },
     },
     // 12 ------------------------------------------------------------
     {
@@ -378,17 +417,41 @@ function jouerOrdre(app, melange = false) {
   // la case de l'étape ordre[k] est dessinée à la place k
   ordre.forEach((etape, k) => elements.push(...h.cases[etape](places[k])));
   montrer(app, bd([{ orientation: 'paysage', cases: places, elements }]));
-  let suivante = 0;
-  app.consigne.innerHTML = `« ${h.titre} » : touche la case qui vient <b>en premier</b>.`;
-  casesATouchers(app, places, (c) => {
-    const k = places.indexOf(c);
-    if (ordre[k] === suivante) {
-      numero(app, c, ++suivante);
-      if (suivante === 4) { app.livre.dire('Bravo, l\'histoire est dans l\'ordre !', 'bon'); app.livre.reussir(`ordre-${app.etat.histoire}`); app.consigne.textContent = '✔ Histoire remise en ordre.'; } else app.consigne.innerHTML = `Oui ! Quelle case vient ensuite (n° ${suivante + 1}) ?`;
-    } else if (ordre[k] > suivante) app.livre.dire('Pas encore : cette case arrive plus tard dans l\'histoire.', 'attention');
+  app.consigne.innerHTML = `« ${h.titre} » : numérote les cases dans l'ordre de l'histoire (touche la première, puis la deuxième…), puis vérifie.`;
+  // la place k montre l'étape ordre[k] : la bonne suite des places est celle des étapes 0, 1, 2, 3
+  const attendu = [0, 1, 2, 3].map((e) => places[ordre.indexOf(e)].id);
+  ordreATrouver(app, places, attendu, {
+    id: `ordre-histoire-${app.etat.histoire}`, question: `Remettre « ${h.titre} » dans l'ordre`,
+    bilan: (bien, n) => (bien === n ? 'Les indices (ce que disent les personnages, leur humeur, ce qui a changé) mènent au bon ordre.' : 'Les numéros rouges donnent l\'ordre de l\'histoire. Regarde ce qui change d\'une case à l\'autre : c\'est l\'indice le plus sûr.'),
+    fin: (bien, n) => { if (bien === n) app.livre.reussir(`ordre-${app.etat.histoire}`); },
   });
 }
-
+/**
+ * « Tout proposer puis vérifier » : l'enfant numérote toutes les cases dans l'ordre qu'il croit, sans aucun retour,
+ * puis « 🔒 Je vérifie » UNE fois : les cases mal placées reçoivent le bon numéro en rouge, et c'est noté dans
+ * « 📒 Tes hypothèses ». attendu = les id des cases dans le bon ordre.
+ */
+function ordreATrouver(app, cases, attendu, { id, question: q, bilan, fin }) {
+  const choisi = [];
+  const verifier = el('button', { type: 'button', class: 'principal', 'data-role': 'verifier-ordre', disabled: true, onclick: () => {
+    verifier.disabled = true; effacer.disabled = true; app.etat.verifie = true;
+    const bien = choisi.filter((c, k) => c === attendu[k]).length;
+    attendu.forEach((cid, k) => { if (choisi[k] !== cid) numero(app, cases.find((c) => c.id === cid), k + 1, '#e8536a', true); });
+    app.svg.querySelectorAll('.bdl-case-jeu').forEach((r) => r.remove());
+    app.consigne.innerHTML = `${bien === attendu.length ? '👍' : '🤔'} Ton ordre : <b>${bien} case${bien > 1 ? 's' : ''} sur ${attendu.length}</b> à la bonne place. ${bilan(bien, attendu.length)}`;
+    noterHypothese(app.livre, { id, question: q, pari: `${bien} sur ${attendu.length} à la bonne place`, reponse: `${attendu.length} sur ${attendu.length}`, proche: bien === attendu.length });
+    fin(bien, attendu.length);
+  } }, '🔒 Je vérifie mon ordre');
+  const effacer = el('button', { type: 'button', 'data-role': 'effacer-ordre', onclick: () => { choisi.length = 0; app.svg.querySelectorAll('.bdl-numero').forEach((x) => x.remove()); verifier.disabled = true; } }, '↺ Effacer mes numéros');
+  app.etat.verifie = false;
+  app.choix.replaceChildren(effacer, verifier);
+  casesATouchers(app, cases, (c) => {
+    if (app.etat.verifie || choisi.includes(c.id)) return;
+    choisi.push(c.id);
+    numero(app, c, choisi.length);
+    verifier.disabled = choisi.length < attendu.length;
+  });
+}
 function jouerEllipse(app) {
   const ex = ELLIPSES[app.etat.ellipse];
   const cs = bande(2, { y: 10, h: 90, w: 277 });
@@ -408,7 +471,7 @@ function jouerBulles(app) {
   };
   dessiner(null);
   question(app, `« ${ph.texte} »`, ['parole', 'pensee', 'cri', 'chuchote'].map((f) => ({
-    texte: NOMS_FORMES[f], bon: f === ph.forme, dit: f === ph.forme ? ph.dit : 'Hmm, regarde bien la phrase : est-ce dit, pensé, crié ou chuchoté ?',
+    texte: NOMS_FORMES[f], bon: f === ph.forme, dit: f === ph.forme ? ph.dit : '',
   })), { suite: () => { dessiner(ph.forme); prochain(app, 'phrase', PHRASES_BULLES.length, jouerBulles, 'bulles'); } });
   const boutons = app.choix.querySelectorAll('button');
   ['parole', 'pensee', 'cri', 'chuchote'].forEach((f, i) => boutons[i].addEventListener('click', () => { if (f !== ph.forme) dessiner(f); }));
@@ -433,8 +496,8 @@ function jouerRecit(app) {
   };
   dessiner(null);
   question(app, `« ${t.texte} »`, [
-    { texte: '📜 Récitatif', bon: t.recit, dit: t.recit ? t.dit : `Non… ${t.dit}` },
-    { texte: '💬 Bulle', bon: !t.recit, dit: !t.recit ? t.dit : `Non… ${t.dit}` },
+    { texte: '📜 Récitatif', bon: t.recit, dit: t.recit ? t.dit : '' },
+    { texte: '💬 Bulle', bon: !t.recit, dit: !t.recit ? t.dit : '' },
   ], { suite: () => { dessiner(t.recit ? 'recit' : 'bulle'); prochain(app, 'texte', TEXTES_RECIT.length, jouerRecit, 'recitatif'); } });
 }
 
@@ -449,7 +512,7 @@ function jouerBruits(app) {
   const b = BRUITS[k];
   // les réponses tournent d'une case à l'autre (pas de hasard : la page s'ouvre toujours pareil)
   const reponses = [b.bon, ...b.autres]; const r = (k + 1) % reponses.length;
-  question(app, `Quel bruit pour la case n° ${k + 1} ?`, [...reponses.slice(r), ...reponses.slice(0, r)].map((m) => ({ texte: m, bon: m === b.bon, dit: m === b.bon ? 'Oui !' : 'Écoute bien dans ta tête… ce n\'est pas ce bruit-là.' })),
+  question(app, `Quel bruit pour la case n° ${k + 1} ?`, [...reponses.slice(r), ...reponses.slice(0, r)].map((m) => ({ texte: m, bon: m === b.bon, dit: m === b.bon ? 'Imagine la scène dans ta tête : c\'est bien ce bruit-là qu\'on entend.' : '' })),
     { suite: () => { if (app.etat.bruit !== k) return; app.etat.bruit++; plusTard(app, () => { if (app.etat.bruit === k + 1) jouerBruits(app); }, 700); } });
 }
 
@@ -465,7 +528,7 @@ function jouerPlans(app) {
   let i = 0;
   const poser = () => {
     const z = quiz[i];
-    question(app, z.q, plans.map((p) => ({ texte: p.nom, bon: p.id === z.bon, dit: p.id === z.bon ? z.dit : 'Essaie de voir ce que ce plan montre, puis réfléchis.' })), {
+    question(app, z.q, plans.map((p) => ({ texte: p.nom, bon: p.id === z.bon, dit: p.id === z.bon ? z.dit : `${p.nom} : ${p.dit}` })), {
       suite: (o) => { voir(plans.find((p) => p.nom === o.texte)); app.livre.dire(z.dit, 'bon'); i++; if (i < quiz.length) plusTard(app, poser, 1500); else app.livre.reussir('plans'); },
     });
   };
@@ -480,7 +543,8 @@ function jouerAngles(app) {
   const noms = { plongee: '⬇️ Plongée', normal: '➡️ À hauteur des yeux', contre: '⬆️ Contre-plongée' };
   const quiz = { q: 'Tom affronte un dragon : on veut qu\'il paraisse courageux et immense. Quel angle ?', bon: 'contre' };
   question(app, quiz.q, Object.entries(noms).map(([a, nom]) => ({ texte: nom, bon: a === quiz.bon, dit: a === quiz.bon ? 'Oui ! Vu d\'en bas, Tom paraît géant et fort.' : a === 'plongee' ? 'Vu d\'en haut, il paraîtrait tout petit…' : 'C\'est neutre : il ne paraît ni grand ni petit.' })),
-    { suite: () => app.livre.reussir('angles') });
+    { suite: (b, { juste }) => { app.livre.reussir('angles'); if (!juste) plusTard(app, () => voir(quiz.bon), 1600); } });
+  // le dessin montre l'angle choisi (le résultat de l'hypothèse), puis le bon s'il était différent
   app.choix.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => voir(Object.keys(noms)[i])));
 }
 
@@ -508,7 +572,18 @@ function jouerHorsChamp(app, montre) {
   ] }]);
   montrer(app, doc, { cadre: montre ? { x: 40, y: 20, w: 200, h: 120 } : { x: c.x - 2, y: c.y - 2, w: c.w + 4, h: c.h + 4 } });
   app.svg.classList.add('bdl-cadre');
-  if (montre) { app.consigne.innerHTML = 'Le voilà : un petit chien, juste à côté de la case. Il était <b>hors-champ</b>.'; app.livre.reussir('hors-champ'); } else app.consigne.innerHTML = 'Une bulle arrive de l\'extérieur de la case… Qui parle ?';
+  if (montre) { app.consigne.innerHTML = 'Le voilà : un petit chien, juste à côté de la case. Il était <b>hors-champ</b>.'; app.livre.reussir('hors-champ'); return; }
+  app.consigne.innerHTML = 'Une bulle arrive de l\'extérieur de la case… Qui parle ?';
+  // Hypothèse d'abord : qui est hors-champ ? Les indices sont dans la bulle (le « Grrr », la pointe qui descend vers le sol)
+  app.horsChamp = hypothese({
+    livre: app.livre, id: 'hors-champ', compact: true, question: '',
+    choix: [{ v: 'tom', t: '👦 Tom, qui arrive en courant' }, { v: 'chien', t: '🐶 Un petit animal' }, { v: 'dragon', t: '🐉 Un dragon géant' }],
+    pourquoi: [{ v: 'pointe', t: 'La pointe de la bulle descend tout près du sol', juste: true }, { v: 'grrr', t: '« Grrr », c\'est un grognement' }],
+    reponse: 'chien', motResultat: 'Hors-champ, il y avait',
+    reveler: () => jouerHorsChamp(app, true),
+    expliquer: () => 'La pointe de la bulle descend vers le sol : celui qui parle est petit. Et « Grrr » grogne comme un chien.',
+  });
+  app.choix.replaceChildren(app.horsChamp.el);
 }
 
 function jouerDico(app) {
@@ -518,7 +593,7 @@ function jouerDico(app) {
   app.scene.replaceChildren(vignette);
   const poser = () => {
     if (i >= tirage.length) {
-      vignette.innerHTML = `<p class="bdl-score">${bons} sur ${tirage.length} du premier coup !</p>`;
+      vignette.innerHTML = `<p class="bdl-score">${bons} hypothèse${bons > 1 ? 's' : ''} sur ${tirage.length} confirmée${bons > 1 ? 's' : ''} !</p>`;
       app.consigne.textContent = '';
       app.choix.replaceChildren(el('button', { type: 'button', class: 'bdl-suivant', onclick: () => jouerDico(app) }, '↺ Rejouer'));
       if (bons >= 4) app.livre.reussir('dico');
@@ -527,11 +602,9 @@ function jouerDico(app) {
     const [mot, def] = tirage[i];
     vignette.innerHTML = `<p class="bdl-definition">« ${def.replace(mot, '…')} »</p>`;
     const autres = melanger(MOTS.filter(([m]) => m !== mot)).slice(0, 2).map(([m]) => m);
-    let premier = true;
-    question(app, 'Quel mot correspond à cette définition ?', melanger([mot, ...autres]).map((m) => ({ texte: m, bon: m === mot, dit: m === mot ? 'Oui !' : 'Non, essaie un autre mot.' })), {
-      suite: () => { if (premier) bons++; i++; plusTard(app, poser, 600); },
+    question(app, 'Quel mot correspond à cette définition ?', melanger([mot, ...autres]).map((m) => ({ texte: m, bon: m === mot, dit: m === mot ? `« ${m} » : ${def}` : '' })), {
+      suite: (b, { juste }) => { if (juste) bons++; i++; app.choix.append(el('button', { type: 'button', class: 'bdl-suivant principal', onclick: poser }, i < tirage.length ? 'Mot suivant ▶' : 'Voir le bilan ▶')); },
     });
-    app.choix.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (b.textContent !== mot) premier = false; }));
   };
   poser();
 }

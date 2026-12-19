@@ -135,3 +135,40 @@ Décisions prises (recommandation appliquée), à relire :
    À revoir si l'on préfère garder le hasard (il faudrait alors que le test sache l'ignorer).
 9. **atelier-bd** : 💾 Mes projets / 📚 Mes BD et la fabrique de personnages restaient ouverts à la page suivante. → chaque
    page les ferme par leur propre bouton (✖ Fermer, ✖ Annuler) ; rien dans commun/.
+
+## Hypothèse d'abord (19/12)
+
+Règle de Clément : « montrer les règles, demander une hypothèse, puis donner la réponse ». Revue page par page des 28 livres
+du rayon (bloc pour `tests/demarche-revue.cjs` dans le rapport) : 41 pages converties, les autres gardées (création, lecture,
+« Montre-moi »). Les choix, appliqués sans attendre :
+
+1. **Rayon de création** : écrire, dessiner, choisir sa licence, son plan, sa grande case… n'a pas de bonne réponse. → gardé
+   tel quel (classe c). Seuls les quiz et défis à bonne réponse sont convertis. Le quiz « Quel écrivain es-tu ? » et le
+   questionnaire de ma-licence sont des portraits / des préférences : gardés.
+2. **Trois outils partagés convertis une fois** (et tous leurs livres avec) : `quiz()` de `mythes/commun.js` (familles,
+   intrigues, compagnon, « d'accord », devinettes ; options `rappel`, `avant`, `id`), `question()` de `bd-lire.js` et de
+   `raconter-images.js` (une carte verrouillée, la suite vient même si l'hypothèse ne tient pas), `ligneHypothese()` dans
+   `droits/droits.js` (une ligne de questionnaire, « La loi dit : … »). Les textes « Essaie encore », « Pas là », « Non… »
+   sont devenus des explications.
+3. **Ranger / relier / remettre dans l'ordre** (actantiel, frise de Tom, tri dehors/dedans, silhouettes, cases de bd-lire,
+   « Le chat de Tom », moments clés) : aucun retour pendant qu'on range, puis « 🔒 Je vérifie » UNE fois, le livre montre
+   ce qui était juste et le bon ordre, et `noterHypothese` le garde. Une nouvelle manche passe par ↺ (Recommencer,
+   Refaire, Mélanger, Rejouer) : on ne peut pas revérifier la même proposition.
+4. **Plusieurs bonnes réponses** (familles qui se mélangent, rôles de Grignot ou de la tempête, intrigue de Plume) :
+   l'hypothèse tient si elle est dans la liste ; la comparaison cite les autres possibles.
+5. **Estimations ajoutées** là où un nombre se raisonne : l'année où Tintin devient libre (vie + 70 ans + 1er janvier,
+   frise d'Hergé cachée jusqu'au verrou) et la part des e dans un texte (16 lettres sur 100, comptée dans les petites
+   histoires du livre et surlignée). Un défi d'écriture (sans e, une seule voyelle, la phrase du flocon) reste un défi :
+   le vérificateur montre les lettres, ce n'est pas un pari.
+6. **Paris avant les ateliers** : la chaîne SA (Nour peut-elle passer en BY-NC ?) et le mélangeur de licences (BY-SA + BY-NC)
+   sont bloqués jusqu'au verrou ; l'atelier de la citation demande « permise ou pas ? » avant le verdict ; la scène
+   « montrer un sentiment » demande combien des 3 indices marchent avant de compter (changer la scène = nouvelle prévision).
+7. **Les « Montre-moi » qui donnaient la réponse** appellent `h.montrer()` (réponse montrée, rien de noté) ; celui du chemin
+   de lecture (bd-lire p. 2) ferme la manche sans la noter ; celui des moments clés n'est pas noté non plus.
+8. **Gardés, à reprendre si Clément le veut** : le jeu du téléphone (mythes-pourquoi p. 4, on pourrait estimer combien de
+   mots auront changé), les plans de raconter-images p. 4 (conseil après le choix, tout plan est accepté), la jauge de
+   contraste du duo (création) et la page 1 de histoire-obstacle (une préférence entre deux histoires).
+9. **Tests** : creer-droits, creer-histoire, creer-personnage, creer-raconter-images, creer-bd (nouvelle partie
+   « bd-lire, hypothèse d'abord ») et creer-methodes répondent d'abord à l'hypothèse et vérifient : réponse cachée avant,
+   une seule réponse (les autres cartes désactivées), comparaison présente et sans « essaie encore », une seule
+   vérification pour les rangements, noté dans « Tes hypothèses ».

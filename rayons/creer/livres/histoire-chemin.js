@@ -6,6 +6,7 @@ import { creerFrise, ETAPES, HISTOIRE_TOM, PERIPETIES_EN_PLUS, texteCarte } from
 import { FACES, ORDRE_DES, lancerDes, amorce } from '../histoire/des.js';
 import { JAMAIS_OBLIGE, avecLisMoi } from '../histoire/commun.js';
 import { sourceHTML } from '../histoire/faits.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 
 const ORDRE_JUSTE = HISTOIRE_TOM.map((c) => c.id);
 const CLE_DES = 'exploratheque.creer.histoire.des';
@@ -28,7 +29,7 @@ function monter(zone, livre) {
   }
 
   app.frise = (options = {}) => {
-    const { melange = false, verbes = false, tension = false, plus = 0 } = options;
+    const { melange = false, verbes = false, tension = false, plus = 0, verifier = false } = options;
     const cartes = [...HISTOIRE_TOM, ...PERIPETIES_EN_PLUS.slice(0, plus)];
     const cases = ['si', 'ep', 'pe', ...PERIPETIES_EN_PLUS.slice(0, plus).map(() => 'pe'), 'er', 'sf'];
     const placees = melange ? null : ['si', 'ep', 'pe', ...PERIPETIES_EN_PLUS.slice(0, plus).map((c) => c.id), 'er', 'sf'];
@@ -38,12 +39,24 @@ function monter(zone, livre) {
     const outils = el('div', { class: 'rangee' },
       melange || options.libre ? el('button', { type: 'button', 'data-role': 'melanger', onclick: () => app.frise({ ...options, melange: true }) }, '🔀 Mélanger') : '',
       tension ? el('button', { type: 'button', class: 'vert', 'data-role': 'plus', disabled: plus >= PERIPETIES_EN_PLUS.length, onclick: () => app.frise({ ...options, plus: plus + 1 }) }, '➕ Une péripétie de plus') : '',
-      tension && plus ? el('button', { type: 'button', onclick: () => app.frise({ ...options, plus: 0 }) }, '↺ Revenir à une seule') : '');
+      tension && plus ? el('button', { type: 'button', onclick: () => app.frise({ ...options, plus: 0 }) }, '↺ Revenir à une seule') : '',
+      verifier ? el('button', { type: 'button', class: 'principal', 'data-role': 'verifier-frise', onclick: (ev) => app.verifierOrdre(ev.currentTarget) }, '🔒 Je vérifie mon ordre') : '');
     scene.replaceChildren(el('div', { class: 'hs-panneau large' }, legende, f.racine, outils, lecture));
     majLecture(f.ordre());
     return f;
   };
 
+  // « Tout ranger puis vérifier » : aucune remarque pendant qu'on range, puis UNE vérification (règle du 19/12)
+  app.verifierOrdre = (bouton) => {
+    const o = app.f.ordre();
+    if (!o.every(Boolean)) { livre.dire('Pose d\'abord les cinq cartes : ton ordre complet, c\'est ton hypothèse. Ensuite, une seule vérification.', 'attention'); return; }
+    if (bouton) bouton.disabled = true;
+    const bien = o.filter((id, k) => id === ORDRE_JUSTE[k]).length;
+    noterHypothese(livre, { id: 'ordre-tom', question: 'Remettre l\'histoire de Tom dans l\'ordre', pari: `${bien} carte${bien > 1 ? 's' : ''} sur 5 à la bonne place`, reponse: '5 sur 5', proche: bien === 5 });
+    if (bien === 5) { livre.dire('👍 Ton ordre tient : les petits mots (« Il était une fois », « Tout à coup », « Alors », « Heureusement », « Finalement ») mènent à la bonne case.', 'bon'); livre.reussir('ordre'); return; }
+    const noms = Object.fromEntries(HISTOIRE_TOM.map((c) => [c.id, c]));
+    livre.dire(`🤔 Ton ordre : ${bien} carte${bien > 1 ? 's' : ''} sur 5 à la bonne place. L'ordre de l'histoire : ${ORDRE_JUSTE.map((id, k) => `${k + 1}. <i>${echapper(texteCarte(noms[id].texte).split(/[,.]/)[0])}…</i>`).join(' ')} Les petits mots du début de chaque carte étaient les indices. (↺ Mélanger pour une autre manche.)`);
+  };
   app.pdv = () => {
     const texte = el('div', { class: 'hs-phrase grande hs-pdv-texte' });
     const nom = el('p', { class: 'hs-dit' });
@@ -102,9 +115,9 @@ export default avecLisMoi({
       chapitre: 'Les étapes', titre: 'Remets l\'histoire dans l\'ordre',
       texte: `<p>Les cartes de l'histoire de Tom sont mélangées.</p>
         <p><b>Glisse</b> chaque carte dans la bonne case (ou touche une carte, puis une case).</p>
+        <p>Le livre ne dit rien pendant que tu ranges : quand les cinq cartes sont posées, appuie sur <b>🔒 Je vérifie mon ordre</b>. Une seule vérification, alors relis bien avant !</p>
         <p>Aide-toi des petits mots du début : « Il était une fois », « Un jour » ou « Tout à coup », « Alors », « Heureusement », « Finalement ». Les grands les appellent des <span class="mot" data-def="Des mots qui disent quand les choses se passent : un jour, soudain, alors, ensuite, finalement…">connecteurs de temps</span>.</p>`,
-      entree(app) { app.frise({ melange: true }); },
-      quand: { ordre(o, livre) { if (o.join() === ORDRE_JUSTE.join()) { livre.dire('Bravo, l\'histoire de Tom est dans l\'ordre !', 'bon'); livre.reussir('ordre'); } else if (o.every(Boolean)) livre.dire('Toutes les cartes sont posées… mais l\'histoire est-elle dans l\'ordre ? Relis-la en dessous.', 'attention'); } },
+      entree(app) { app.frise({ melange: true, verifier: true }); },
     },
     {
       chapitre: 'Les étapes', titre: 'L\'ordre change l\'histoire',

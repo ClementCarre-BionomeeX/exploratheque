@@ -65,6 +65,57 @@ function petitPNG() {
       }
     }
 
+    // ---------- 1 bis. bd-lire : « hypothèse d'abord » (une seule réponse, réponse cachée avant, comparaison)
+    if (LIVRES.includes('bd-lire')) {
+      const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+      const p = await ctx.newPage();
+      const errs = [];
+      surveiller(p, errs);
+      const ok = (cond, msg) => { if (!cond) errs.push(msg); };
+      await p.goto(`${base}/livre.html?l=creer/bd-lire#p1`, { waitUntil: 'networkidle' });
+      await p.waitForFunction(() => window.livre && window.livre.app);
+      await p.evaluate(() => localStorage.clear());
+      const aller = async (k) => { await p.evaluate((x) => window.livre.allerA(x), k - 1); await p.waitForTimeout(200); };
+      // p1 : une seule touche par partie, puis la partie est entourée
+      await aller(2); await aller(1);
+      const r = await p.locator('.bdl-scene svg.planche-bd').boundingBox();
+      await p.mouse.click(r.x + r.width * 0.3, r.y + r.height * 0.15);
+      const consigne1 = await p.textContent('.bdl-consigne');
+      await p.mouse.click(r.x + r.width * 0.3, r.y + r.height * 0.15);
+      ok(await p.textContent('.bdl-consigne') === consigne1, 'bd-lire p1 : une deuxième touche est prise en compte');
+      ok(!!(await p.$('.bdl-cible')), 'bd-lire p1 : la partie demandée n\'est pas entourée');
+      ok(!!(await p.$('.bdl-choix .bdl-suivant')), 'bd-lire p1 : pas de « Partie suivante »');
+      // p2 : numéroter les six cases (à l'envers), une seule vérification
+      await aller(2);
+      ok(await p.$eval('[data-role=verifier-ordre]', (x) => x.disabled), 'bd-lire p2 : vérifier possible avant d\'avoir tout numéroté');
+      const ids = await p.$$eval('.bdl-case-jeu', (xs) => xs.map((x) => x.dataset.case));
+      for (const id of ids.reverse()) await p.click(`.bdl-case-jeu[data-case="${id}"]`, { force: true });
+      ok(!/bonne place/.test(await p.textContent('.bdl-consigne')), 'bd-lire p2 : verdict avant la vérification');
+      await p.click('[data-role=verifier-ordre]');
+      ok(/bonne place/.test(await p.textContent('.bdl-consigne')), 'bd-lire p2 : pas de comparaison après la vérification');
+      ok(await p.$eval('[data-role=verifier-ordre]', (x) => x.disabled), 'bd-lire p2 : on peut vérifier deux fois');
+      ok(!(await p.$('.bdl-case-jeu')), 'bd-lire p2 : on peut encore numéroter après la vérification');
+      // p5 : les bulles, une seule réponse
+      await aller(5);
+      ok(!(await p.$('.bdl-choix .hyp-comparaison')), 'bd-lire p5 : réponse visible avant l\'hypothèse');
+      await p.click('.bdl-choix .hyp-carte[data-v="1"]'); // « Pensée » pour « Bonjour, madame ! »
+      await p.waitForTimeout(80);
+      ok(await p.$$eval('.bdl-choix .hyp-carte', (xs) => xs.filter((x) => !x.disabled).length) === 1, 'bd-lire p5 : d\'autres réponses restent touchables');
+      ok(/🤔/.test(await p.textContent('.bdl-choix .hyp-comparaison')), 'bd-lire p5 : l\'hypothèse fausse n\'est pas comparée');
+      ok(!/essaie/i.test(await p.textContent('.bdl-choix')), 'bd-lire p5 : « essaie encore »');
+      // p11 : qui est hors-champ ? hypothèse verrouillée avant de reculer la caméra
+      await aller(11);
+      ok(!/Le voilà/.test(await p.textContent('.bdl-consigne')), 'bd-lire p11 : réponse visible avant l\'hypothèse');
+      await p.click('[data-hypothese-id="hors-champ"] .hyp-carte[data-v="chien"]');
+      await p.click('[data-hypothese-id="hors-champ"] .hyp-verrou');
+      await p.waitForTimeout(100);
+      ok(/Le voilà/.test(await p.textContent('.bdl-consigne')), 'bd-lire p11 : la caméra ne recule pas après l\'hypothèse');
+      ok(!!(await p.$('[data-hypothese-id="hors-champ"] .hyp-comparaison')), 'bd-lire p11 : pas de comparaison');
+      console.log(`bd-lire, hypothèse d'abord : ${errs.length ? errs.join(' | ') : 'aucune erreur'}`);
+      total += errs.length;
+      await ctx.close();
+    }
+
     // ---------- 2. L'atelier pour de vrai
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
     await ctx.addInitScript(() => { window.print = () => { window.__imprime = (window.__imprime || 0) + 1; }; });

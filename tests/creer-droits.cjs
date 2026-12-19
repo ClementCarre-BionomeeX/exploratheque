@@ -44,8 +44,24 @@ async function verifierDroitAuteur(p, dossier, W, H) {
   if (!(await p.isVisible('.tampon-droits'))) e.push('trait au pointeur : pas de tampon');
   const encre = await p.$eval('.toile-droits', (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 200) n++; return n; });
   if (encre < 50) e.push('trait au pointeur : rien n\'est dessiné');
-  // page 6 : frise des auteurs, Hergé → pas encore libre (2054)
+  // pages 1, 5, 7, 8 : questionnaires « hypothèse d'abord » (une seule réponse par ligne, réponse cachée avant)
+  for (const [k, ligne] of [[0, '[data-oeuvre="idee"]'], [4, '[data-usage="radio"]'], [6, '[data-feuille="2"]'], [7, '[data-protection="1"]']]) {
+    // le tour des pages a déjà répondu : on efface les hypothèses gardées, puis on revient sur la page
+    await p.evaluate(() => window.livre.garder('hypotheses', []));
+    await page(p, k === 1 ? 2 : 1);
+    await page(p, k);
+    e.push(...await uneSeuleReponse(p, ligne, `page ${k + 1}`));
+  }
+  // page 6 : Hergé caché tant que l'hypothèse n'est pas verrouillée ; puis la frise donne 2054
   await page(p, 5);
+  if (await p.evaluate(() => window.livre.app.hDuree.etat === 'question')) {
+    if (!(await p.$eval('[data-auteur="Hergé"]', (b) => b.disabled))) e.push('frise : Hergé touchable avant l\'hypothèse');
+    if (/2054/.test(await p.textContent('.appli'))) e.push('frise : 2054 visible avant l\'hypothèse');
+    if (await p.$('.hypothese .hyp-comparaison')) e.push('frise : comparaison avant le verrou');
+    await p.evaluate(() => window.livre.app.hDuree.parier(2040, { v: 'regle' }));
+    await p.waitForTimeout(150);
+    if (!/14 ans d'écart/.test(await p.textContent('.hypothese .hyp-comparaison'))) e.push(`frise : comparaison de l'hypothèse ${await p.textContent('.hypothese')}`);
+  }
   await p.click('[data-auteur="Hergé"]');
   const txt = await p.textContent('.calcul-droits');
   if (!/2054/.test(txt)) e.push(`frise : Hergé devrait donner 2054 (${txt})`);
@@ -71,31 +87,73 @@ async function verifierDroitAuteur(p, dossier, W, H) {
   return e;
 }
 
+/**
+ * Une ligne « hypothèse d'abord » : pas de comparaison avant ; une réponse (fausse exprès si possible) verrouille la ligne
+ * (les autres cartes sont désactivées), et la comparaison explique sans « essaie encore ».
+ */
+async function uneSeuleReponse(p, ligne, nom) {
+  const e = [];
+  const l = await p.$(ligne);
+  if (!l) return [`${nom} : ligne ${ligne} absente`];
+  if (await l.$('.hyp-comparaison')) return [`${nom} : la réponse est visible avant l'hypothèse`];
+  const cartes = await l.$$('.hyp-carte');
+  await cartes[cartes.length - 1].click();
+  await p.waitForTimeout(80);
+  const libres = await l.$$eval('.hyp-carte', (xs) => xs.filter((x) => !x.disabled).length);
+  if (libres !== 1) e.push(`${nom} : ${libres} cartes encore touchables après le verrou`);
+  const t = await l.$eval('.hyp-comparaison', (x) => x.textContent).catch(() => '');
+  if (!/hypothèse/.test(t)) e.push(`${nom} : pas de comparaison (${t})`);
+  if (/essaie encore|réessaie/i.test(t)) e.push(`${nom} : la comparaison juge (${t})`);
+  return e;
+}
+/** Répond juste à toutes les lignes : ligne = sélecteur, attendu = (ligne) => valeur */
+async function repondreTout(p, sel, attr = 'data-attendu') {
+  for (const c of await p.$$(sel)) {
+    const v = await c.getAttribute(attr);
+    const b = await c.$(`.hyp-carte[data-v="${v}"]:not([disabled])`);
+    if (b) await b.click();
+  }
+}
+
 async function verifierPermis(p) {
   const e = [];
   const n = await p.evaluate(() => window.livre.pages.length);
-  // le tri des dessins : chaque dessin a sa bonne réponse
+  await p.evaluate(() => window.livre.garder('hypotheses', []));
   for (let i = 0; i < n; i++) {
     await page(p, i);
+    // le tri des dessins : une hypothèse par dessin
     const dessins = await p.$$('[data-dessin]');
     if (dessins.length) {
-      for (const d of dessins) {
-        const rep = await d.getAttribute('data-attendu');
-        await d.$eval(`[data-reponse="${rep}"]`, (b) => b.click());
-      }
-      const ok = await p.$$eval('[data-dessin].fait', (x) => x.length);
-      if (ok !== dessins.length) e.push(`tri des dessins : ${ok}/${dessins.length} validés`);
+      e.push(...await uneSeuleReponse(p, '[data-dessin="decalque"]', 'tri des dessins'));
+      await repondreTout(p, '[data-dessin]');
+      const ok = await p.$$eval('[data-dessin] .hyp-comparaison', (x) => x.length);
+      if (ok !== dessins.length) e.push(`tri des dessins : ${ok}/${dessins.length} comparaisons`);
     }
     const cartes = await p.$$('[data-situation]');
     if (cartes.length) {
-      // une mauvaise réponse ne valide pas
-      const c0 = cartes[0]; const bonne = await c0.getAttribute('data-attendu');
-      const mauvaise = ['ok', 'demander', 'non'].find((x) => x !== bonne);
-      await c0.$eval(`[data-reponse="${mauvaise}"]`, (b) => b.click());
-      if (await c0.evaluate((x) => x.classList.contains('fait'))) e.push('situation : une mauvaise réponse est acceptée');
-      for (const c of cartes) { const r = await c.getAttribute('data-attendu'); await c.$eval(`[data-reponse="${r}"]`, (b) => b.click()); }
-      const ok = await p.$$eval('[data-situation].fait', (x) => x.length);
-      if (ok !== cartes.length) e.push(`situations : ${ok}/${cartes.length} validées`);
+      e.push(...await uneSeuleReponse(p, '[data-situation="0"]', 'situations'));
+      await repondreTout(p, '[data-situation]');
+      const ok = await p.$$eval('[data-situation] .hyp-comparaison', (x) => x.length);
+      if (ok !== cartes.length) e.push(`situations : ${ok}/${cartes.length} comparaisons`);
+      if (!(await p.evaluate(() => window.livre.reussites().situations))) e.push('situations : réussite non gardée');
+    }
+    // l'atelier de la citation : le verdict n'apparaît qu'après l'hypothèse
+    if (await p.$('[data-choix="taille"]')) {
+      for (const [k, v] of [['taille', 'phrase'], ['nom', 'true'], ['but', 'expose']]) await p.click(`[data-choix="${k}"] [data-valeur="${v}"]`);
+      if (/permise :/.test(await p.textContent('.resultat-citation'))) e.push('citation : verdict visible avant l\'hypothèse');
+      await p.click('[data-hypothese-id="citation"] .hyp-carte[data-v="oui"]');
+      await p.waitForTimeout(80);
+      if (!/courte citation permise/.test(await p.textContent('.resultat-citation'))) e.push(`citation : verdict après l'hypothèse ${await p.textContent('.resultat-citation')}`);
+      // changer un choix relance une manche (nouvelle hypothèse, verdict caché)
+      await p.click('[data-choix="taille"] [data-valeur="tout"]');
+      if (/permise :/.test(await p.textContent('.resultat-citation'))) e.push('citation : l\'ancien verdict reste après un changement');
+      if (await p.$('[data-hypothese-id="citation"] .hyp-comparaison')) e.push('citation : pas de nouvelle manche après un changement');
+    }
+    // le crédit de la photo : trois questions « où est… ? »
+    if (await p.$('.credit-photo')) {
+      for (const cle of ['auteur', 'licence', 'source']) await p.click(`[data-hypothese-id="credit-${cle}"] .hyp-carte[data-v="${cle}"]`).catch(() => {});
+      const trouves = await p.$$eval('.zone-credit.trouve', (x) => x.length);
+      if (trouves !== 3) e.push(`crédit : ${trouves}/3 zones trouvées`);
     }
   }
   return e;
@@ -113,8 +171,24 @@ async function verifierLicences(p) {
       const permis = await p.$$eval('[data-licence-ligne="by-nc-nd"] [data-permis]', (xs) => xs.map((x) => `${x.dataset.colonne}:${x.dataset.permis}`).join(','));
       if (!/modifier:non/.test(permis) || !/vendre:non/.test(permis) || !/copier:oui/.test(permis)) e.push(`tableau BY-NC-ND : ${permis}`);
     }
+    if (await p.$('[data-suivant]')) {
+      if (await p.evaluate(() => window.livre.app.hChaine.etat === 'question')) {
+        if (!(await p.$eval('[data-suivant="by-nc"]', (b) => b.disabled))) e.push('chaîne : boutons actifs avant l\'hypothèse');
+        await p.click('[data-hypothese-id="chaine-nc"] .hyp-carte[data-v="oui"]');
+        await p.click('[data-hypothese-id="chaine-nc"] .hyp-verrou');
+        await p.waitForTimeout(100);
+        if (!/Surprise|surprise/.test(await p.textContent('[data-hypothese-id="chaine-nc"]'))) e.push('chaîne : pas de comparaison');
+      }
+      if (await p.$eval('[data-suivant="by-nc"]', (b) => b.disabled)) e.push('chaîne : boutons bloqués après l\'hypothèse');
+    }
     if (await p.$('[data-remix="a"]')) {
       remix = true;
+      if (await p.evaluate(() => window.livre.app.hRemix.etat === 'question')) {
+        if (!(await p.$eval('[data-remix="a"]', (x) => x.disabled))) e.push('remix : mélangeur ouvert avant l\'hypothèse');
+        if (/possible/.test(await p.textContent('.resultat-remix'))) e.push('remix : résultat visible avant l\'hypothèse');
+        await p.evaluate(() => window.livre.app.hRemix.parier('impossible', { v: 'contradiction' }));
+        await p.waitForTimeout(100);
+      }
       await p.selectOption('[data-remix="a"]', 'by-sa'); await p.selectOption('[data-remix="b"]', 'by-nc');
       const t = await p.textContent('.resultat-remix');
       if (!/impossible|pas possible/i.test(t)) e.push(`remix BY-SA + BY-NC devrait être impossible : ${t}`);

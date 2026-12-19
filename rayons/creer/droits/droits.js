@@ -3,6 +3,7 @@
 // appli à scènes, bouton « 🔊 Lis-moi » sur chaque page, encadrés « Ce que dit la loi », petite toile de dessin,
 // impression d'une carte (certificat, autocollants).
 import { el } from '../../../commun/outils.js';
+import { hypothese } from '../../../commun/hypothese.js';
 import { ajouterBoutonLire } from '../lire.js';
 import { F, citer } from './faits.js';
 
@@ -99,4 +100,24 @@ export function imprimer(noeud) {
 export function boutonsReponse(choix, surChoix) {
   return el('div', { class: 'reponses-droits' }, ...choix.map(([val, texte, classe = '']) =>
     el('button', { class: `reponse ${classe}`, 'data-reponse': val, onclick: (e) => surChoix(val, e.currentTarget) }, texte)));
+}
+
+/**
+ * Une ligne de questionnaire « hypothèse d'abord » (règle de Clément du 19/12) : on touche UNE réponse, elle est
+ * verrouillée (plus moyen de recliquer jusqu'à la bonne), puis la comparaison explique sans juger.
+ * choix = [[valeur, texte]] ; explication(reponse) = le pourquoi (HTML) ; apres(bilan, { restaure }) comme hypothese().
+ * Chaque ligne garde son id dans « 📒 Tes hypothèses » ; h.montrer() sert aux « Montre-moi » (rien n'est noté).
+ */
+export function ligneHypothese(livre, { id, choix, reponse, explication = () => '', apres, question = '', mot = 'La loi dit' }) {
+  const texte = (v) => (choix.find(([x]) => x === v) || [v, v])[1];
+  const h = hypothese({
+    livre, id, compact: true, question,
+    choix: choix.map(([v, t]) => ({ v, t })),
+    reponse,
+    comparer: (pari, vrai) => `${pari === vrai ? '👍 Ton hypothèse tient :' : `🤔 Ton hypothèse : <b>${texte(pari)}</b>. ${mot} :`} <b>${texte(vrai)}</b>. ${explication(vrai)}`,
+    expliquer: (vrai) => explication(vrai),
+    apres,
+  });
+  h.el.classList.add('ligne-hypothese');
+  return h;
 }

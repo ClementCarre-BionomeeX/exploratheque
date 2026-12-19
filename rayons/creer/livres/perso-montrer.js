@@ -5,6 +5,7 @@
 import { el, melanger } from '../../../commun/outils.js';
 import { rangeeChoix, JAMAIS_OBLIGE, avecLisMoi } from '../histoire/commun.js';
 import { quiz } from '../mythes/commun.js';
+import { hypothese } from '../../../commun/hypothese.js';
 import { dessinerPose, EXPRESSIONS, POSTURES } from '../personnage/commun.js';
 
 export const SENTIMENTS = [['joie', '😊 Joie'], ['tristesse', '😢 Tristesse'], ['colere', '😠 Colère'], ['peur', '😨 Peur'], ['surprise', '😮 Surprise'], ['fierte', '😌 Fierté'], ['gene', '😳 Gêne']];
@@ -69,39 +70,19 @@ function monter(zone, livre) {
   app.daccord = () => {
     app.mode = 'daccord';
     scene.replaceChildren(el('div', { class: 'hs-panneau' }, el('p', { class: 'hs-question' }, 'Le même mot, « d\'accord », dit de six façons. Quel sentiment ?'),
-      quiz(DACCORD, SENTIMENTS, { livre, surFin: (bons) => { if (bons >= 4) livre.reussir('daccord'); livre.signaler('daccord-fini', bons); } })));
+      quiz(DACCORD, SENTIMENTS, { livre, id: 'daccord', rappel: 'Les indices : la ponctuation (!!! ou …), les majuscules qui crient, les mots qui hésitent, et ce que fait le corps.', surFin: (bons) => { if (bons >= 4) livre.reussir('daccord'); livre.signaler('daccord-fini', bons); } })));
   };
 
+  // Devinettes : chaque sentiment est une hypothèse (une seule réponse), puis la comparaison cite la phrase qui le DISAIT
   app.devine = () => {
     app.mode = 'devine';
     const liste = melanger([...PAIRES]);
-    let i = 0, bons = 0;
-    const zoneJeu = el('div', { class: 'hs-panneau' });
-    const dessiner = () => {
-      if (i >= liste.length) {
-        zoneJeu.replaceChildren(el('p', { class: 'hs-phrase grande' }, `Fini ! ${bons} sur ${liste.length} devinés, sans jamais lire le nom du sentiment.`),
-          el('button', { type: 'button', 'data-role': 'rejouer', onclick: () => app.devine() }, '↺ Rejouer'));
-        if (bons >= 5) livre.reussir('devine');
-        livre.signaler('devine-fini', bons);
-        return;
-      }
-      const p = liste[i];
-      const dit = el('p', { class: 'hs-dit' });
-      const suivant = el('button', { type: 'button', class: 'principal cache', 'data-role': 'suivante', onclick: () => { i++; dessiner(); } }, 'Suivant ▶');
-      const boutons = el('div', { class: 'hs-choix' }, ...SENTIMENTS.map(([v, t]) => el('button', { type: 'button', 'data-v': v, onclick: () => {
-        if (boutons.dataset.repondu) return;
-        boutons.dataset.repondu = '1';
-        const ok = v === p.s; if (ok) bons++;
-        for (const b of boutons.children) { if (b.dataset.v === p.s) b.classList.add('bon'); else if (b.dataset.v === v) b.classList.add('faux'); }
-        dit.textContent = ok ? `✔ Oui : ${NOM_SENTIMENT[p.s]}. Le texte n'a jamais dit le mot !` : `✘ C'était plutôt : ${NOM_SENTIMENT[p.s]}. On le disait autrement : « ${p.dire} »`;
-        suivant.classList.remove('cache');
-      } }, t)));
-      zoneJeu.replaceChildren(el('div', { class: 'hs-etiquette' }, `Devinette ${i + 1} sur ${liste.length}`),
-        el('div', { class: 'cp-devinette' }, pose({ expression: p.expression, posture: p.posture }), el('p', { class: 'cp-citation' }, p.montrer)),
-        boutons, dit, suivant);
-    };
-    scene.replaceChildren(zoneJeu);
-    dessiner();
+    const questions = liste.map((p) => ({ q: '', bonne: p.s, explication: `Le texte n'a jamais écrit le mot. Pour le dire, on aurait écrit : « ${p.dire} »`, p }));
+    scene.replaceChildren(el('div', { class: 'hs-panneau' }, quiz(questions, SENTIMENTS, {
+      livre, id: 'devine', rappel: 'Regarde le visage, la posture, et ce que fait le personnage : ce sont tes indices.',
+      avant: (q) => el('div', { class: 'cp-devinette' }, pose({ expression: q.p.expression, posture: q.p.posture }), el('p', { class: 'cp-citation' }, q.p.montrer)),
+      surFin: (bons) => { if (bons >= 5) livre.reussir('devine'); livre.signaler('devine-fini', bons); },
+    })));
   };
 
   app.composer = (init = {}) => {
@@ -110,13 +91,30 @@ function monter(zone, livre) {
     app.etatScene = etat;
     const vue = el('div', { class: 'cp-scene-vue' });
     const avis = el('p', { class: 'hs-dit', 'aria-live': 'polite' });
+    // Hypothèse d'abord : avant de vérifier, l'enfant prévoit combien de ses 3 indices montrent le sentiment
+    const prediction = el('div', { class: 'cp-prediction' });
+    let h = null;
+    const nouvellePrediction = () => {
+      h = hypothese({
+        livre, id: 'scene-indices', compact: true, memoire: false,
+        question: `🔬 Avant de vérifier : combien de tes 3 indices (visage, posture, réplique) montrent la <b>${NOM_SENTIMENT[etat.cible]}</b> ?`,
+        choix: [0, 1, 2, 3].map((k) => ({ v: k, t: `${k} sur 3` })),
+        reponse: () => indices().filter(Boolean).length,
+        reveler: () => { verifier(); },
+        comparer: (pari, vrai) => (pari === vrai ? `👍 Bien prévu : ${vrai} sur 3.`
+          : `🤔 Tu prévoyais ${pari} sur 3, le livre en compte ${vrai}. ${vrai > pari ? 'Tes indices en disent plus que tu ne le pensais.' : 'Un indice raconte autre chose que ce que tu voulais montrer : relis le tableau des sentiments.'}`),
+      });
+      prediction.replaceChildren(h.el);
+    };
     const dessiner = () => {
       vue.replaceChildren(pose({ expression: etat.expression, posture: etat.posture }), etat.parole >= 0 ? el('div', { class: 'cp-bulle' }, PAROLES[etat.parole].t) : el('div', { class: 'cp-bulle vide' }, '…'));
       avis.textContent = '';
+      if (!h || h.etat !== 'question') nouvellePrediction();
     };
+    const indices = () => { const c = etat.cible; return [SENS_EXPRESSION[etat.expression] === c, SENS_POSTURE[etat.posture].includes(c), etat.parole >= 0 && PAROLES[etat.parole].s.includes(c)]; };
     const verifier = () => {
       const c = etat.cible;
-      const pts = [SENS_EXPRESSION[etat.expression] === c, SENS_POSTURE[etat.posture].includes(c), etat.parole >= 0 && PAROLES[etat.parole].s.includes(c)];
+      const pts = indices();
       const n = pts.filter(Boolean).length;
       const manque = ['le visage', 'la posture', 'la réplique'].filter((_, k) => !pts[k]);
       avis.textContent = n === 3 ? `✔ Parfait : le visage, le corps et la voix montrent tous la ${NOM_SENTIMENT[c]}. Pas besoin de l'écrire !` : `${n} sur 3. Regarde encore : ${manque.join(', ')}.`;
@@ -124,14 +122,15 @@ function monter(zone, livre) {
       livre.signaler('verifie', n);
       return n;
     };
-    const cible = rangeeChoix(SENTIMENTS, etat.cible, (v) => { etat.cible = v; livre.garder('cible', v); dessiner(); });
+    const cible = rangeeChoix(SENTIMENTS, etat.cible, (v) => { etat.cible = v; livre.garder('cible', v); h = null; dessiner(); });
     scene.replaceChildren(el('div', { class: 'cp-atelier' },
-      el('div', { class: 'cp-gauche' }, el('div', { class: 'hs-etiquette' }, '🎯 Le sentiment à MONTRER :'), cible, vue, el('button', { type: 'button', class: 'principal grand', 'data-role': 'verifier', onclick: verifier }, '🔍 Est-ce que ça se voit ?'), avis),
+      el('div', { class: 'cp-gauche' }, el('div', { class: 'hs-etiquette' }, '🎯 Le sentiment à MONTRER :'), cible, vue, prediction, avis),
       el('div', { class: 'cp-reglages' },
         el('div', { class: 'hs-morceau' }, el('div', { class: 'hs-etiquette' }, '1. Le visage'), rangeeChoix(EXPRESSIONS, etat.expression, (v) => { etat.expression = v; dessiner(); }, { classe: 'cp-visages' })),
         el('div', { class: 'hs-morceau' }, el('div', { class: 'hs-etiquette' }, '2. La posture'), rangeeChoix(POSTURES, etat.posture, (v) => { etat.posture = v; dessiner(); }, { classe: 'cp-postures' })),
         el('div', { class: 'hs-morceau' }, el('div', { class: 'hs-etiquette' }, '3. Ce qu\'il dit'), rangeeChoix(PAROLES.map((p, k) => [String(k), p.t]), String(etat.parole), (v) => { etat.parole = Number(v); dessiner(); }, { classe: 'cp-paroles' })))));
-    app.verifier = verifier;
+    // « Montre-moi » : la réponse est montrée (rien n'est noté), puis la vérification
+    app.verifier = () => { if (h && h.etat === 'question') h.montrer(); return verifier(); };
     dessiner();
   };
 
@@ -193,7 +192,7 @@ export default avecLisMoi({
     {
       chapitre: 'À toi', titre: 'À toi : compose la scène',
       texte: `<p>Choisis un sentiment à <b>montrer</b>. Puis donne au personnage un visage, une posture et une réplique qui le montrent… sans jamais écrire le mot.</p>
-        <p>Appuie sur <b>🔍 Est-ce que ça se voit ?</b> pour vérifier.</p>
+        <p>Avant de vérifier, <b>prévois</b> : combien de tes 3 indices (visage, posture, réplique) montrent vraiment ce sentiment ? Le livre compte ensuite avec toi.</p>
         <button class="montre" data-action="exemple">Montre-moi une scène réussie</button>
         ${JAMAIS_OBLIGE}
         <div class="encadre retiens">Parfois, dire est très bien : « Il était tard. » Pas besoin de tout montrer ! On montre surtout les moments <b>importants</b>.</div>`,

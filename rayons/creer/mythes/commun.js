@@ -5,6 +5,7 @@
 //   - la fabrication d'une BD squelette (une case par étape) ouverte dans l'atelier (#bd=…) ;
 //   - une frise d'étapes à toucher.
 import { el, echapper } from '../../../commun/outils.js';
+import { hypothese } from '../../../commun/hypothese.js';
 import { adresseDocument } from '../bd/format.js';
 import { planDeBD } from '../histoire/exemples-source.js';
 import { lireFiches, ficheVersPersoBD } from '../histoire/commun.js';
@@ -25,31 +26,45 @@ export function panneauCartes(cartes, { surChoix = () => {}, colonnes = 150, cla
   return { racine: el('div', { class: 'my-panneau' }, grille, detail), choisir, detail };
 }
 
-/** Quiz : questions = [{ q, bonne, explication }], choix = [[valeur, texte]] */
-export function quiz(questions, choix, { surFin = () => {}, livre } = {}) {
+/**
+ * Quiz « hypothèse d'abord » (règle de Clément du 19/12) : questions = [{ q, bonne, explication }], choix = [[valeur, texte]].
+ * Chaque question est une hypothèse compacte (commun/hypothese.js) : on touche UNE carte, elle est verrouillée, puis la
+ * comparaison explique la réponse sans juger. `bonne` peut être une liste (plusieurs familles possibles).
+ * Options : livre (obligatoire pour l'historique), id (préfixe des hypothèses, défaut 'quiz'), rappel (ce qu'on sait, HTML,
+ * montré une fois au-dessus), avant(q) → nœud affiché au-dessus de chaque question (dessin, citation…), surFin(bons, n).
+ */
+export function quiz(questions, choix, { surFin = () => {}, livre, id = 'quiz', rappel = '', avant = null } = {}) {
   let i = 0, bons = 0;
   const zone = el('div', { class: 'my-quiz' });
+  const cartes = choix.map(([v, t]) => ({ v, t }));
+  const texte = (v) => (choix.find((c) => c[0] === v) || [v, v])[1];
   const dessiner = () => {
     if (i >= questions.length) {
-      zone.replaceChildren(el('p', { class: 'hs-phrase grande' }, `Fini ! ${bons} bonne(s) réponse(s) sur ${questions.length}.`),
+      zone.replaceChildren(el('p', { class: 'hs-phrase grande' }, `Fini ! ${bons} hypothèse${bons > 1 ? 's' : ''} sur ${questions.length} confirmée${bons > 1 ? 's' : ''}.`),
         el('button', { type: 'button', 'data-role': 'rejouer', onclick: () => { i = 0; bons = 0; dessiner(); } }, '↺ Rejouer'));
       surFin(bons, questions.length);
       return;
     }
     const q = questions[i];
-    const retour = el('p', { class: 'hs-dit' });
-    const boutons = el('div', { class: 'hs-choix' }, ...choix.map(([v, t]) => el('button', { type: 'button', 'data-v': v, onclick: () => {
-      if (boutons.dataset.repondu) return;
-      boutons.dataset.repondu = '1';
-      const ok = v === q.bonne || (Array.isArray(q.bonne) && q.bonne.includes(v));
-      if (ok) bons++;
-      for (const b of boutons.children) { if (b.dataset.v === v) b.classList.add(ok ? 'bon' : 'faux'); if (b.dataset.v === q.bonne || (Array.isArray(q.bonne) && q.bonne.includes(b.dataset.v))) b.classList.add('bon'); }
-      retour.innerHTML = `${ok ? '✔ Oui !' : '✘ Pas tout à fait.'} ${q.explication || ''}`;
-      suivant.classList.remove('cache');
-      if (livre) livre.signaler('reponse', { ok, i });
-    } }, t)));
-    const suivant = el('button', { type: 'button', class: 'principal cache', 'data-role': 'suivante', onclick: () => { i++; dessiner(); } }, 'Question suivante ▶');
-    zone.replaceChildren(el('div', { class: 'hs-etiquette' }, `Question ${i + 1} sur ${questions.length}`), el('p', { class: 'hs-phrase grande' }, q.q), boutons, retour, suivant);
+    const k = i;
+    const bonnes = Array.isArray(q.bonne) ? q.bonne : [q.bonne];
+    const suivant = el('button', { type: 'button', class: 'principal cache', 'data-role': 'suivante', onclick: () => { i++; dessiner(); } }, i + 1 < questions.length ? 'Question suivante ▶' : 'Voir le bilan ▶');
+    const h = hypothese({
+      livre, id: `${id}-${k}`, compact: true, memoire: false, question: '',
+      choix: cartes,
+      reponse: (pari) => (bonnes.includes(pari) ? pari : bonnes[0]),
+      comparer: (pari, vrai) => (bonnes.includes(pari)
+        ? `👍 Ton hypothèse tient : <b>${echapper(texte(pari))}</b>. ${q.explication || ''}`
+        : `🤔 Ton hypothèse : <b>${echapper(texte(pari))}</b>. Les spécialistes diraient plutôt <b>${bonnes.map((b) => echapper(texte(b))).join(' ou ')}</b>. ${q.explication || ''}`),
+      apres: (b) => {
+        if (b.proche) bons++;
+        suivant.classList.remove('cache');
+        if (livre) livre.signaler('reponse', { ok: b.proche, i: k });
+      },
+    });
+    zone.replaceChildren(...[rappel ? el('div', { class: 'hs-dit my-rappel', html: `📚 ${rappel}` }) : null,
+      el('div', { class: 'hs-etiquette' }, `Question ${i + 1} sur ${questions.length} · 🔬 une seule réponse`), avant ? avant(q) : null,
+      q.q ? el('p', { class: 'hs-phrase grande' }, q.q) : null, h.el, suivant].filter(Boolean));
   };
   dessiner();
   return zone;

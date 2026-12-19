@@ -75,7 +75,7 @@ function monter(zone, livre) {
     { q: 'Cendrillon, servante maltraitée, devient princesse.', bonne: 'richesse', explication: 'Booker cite Cendrillon comme exemple de « de rien à tout ».' },
     { q: 'Ulysse met dix ans à rentrer chez lui, à travers des pays étranges.', bonne: 'voyage', explication: 'Booker range l\'Odyssée dans « voyage et retour ».' },
     { q: 'Plume part voir la mer, affronte la tempête, et rentre sans plus avoir peur de l\'eau.', bonne: ['voyage', 'quete', 'renaissance'], explication: 'Voyage et retour, quête… et même un peu renaissance : une histoire peut entrer dans plusieurs cases !' },
-  ], INTRIGUES.map((x) => [x.id, `${x.icone} ${x.nom}`]), { livre, surFin: (b) => { if (b >= 3) livre.reussir('intrigues'); } }));
+  ], INTRIGUES.map((x) => [x.id, `${x.icone} ${x.nom}`]), { livre, id: 'intrigue', rappel: 'Chaque grande intrigue a son moteur : une menace à vaincre, une pauvreté qui devient richesse, une quête, un voyage et un retour, un malentendu qui fait rire, une chute, une renaissance.', surFin: (b) => { if (b >= 3) livre.reussir('intrigues'); } }));
   return app;
 }
 

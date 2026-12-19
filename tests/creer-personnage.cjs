@@ -31,11 +31,17 @@ async function parcours(b, base, dossier) {
   if (LIVRES.includes('perso-silhouette')) {
     // Jeu des silhouettes : associer chaque ombre à son personnage
     await ouvrir('perso-silhouette', 3);
-    for (const id of await p.$$eval('[data-sil]', (x) => x.map((n) => n.dataset.sil))) {
-      await p.click(`[data-sil=${id}]`);
-      await p.click(`[data-perso=${id}]`);
-    }
+    // hypothèse d'abord : on relie les trois paires sans aucun retour, puis UNE vérification
+    const ombres = await p.$$eval('[data-sil]', (x) => x.map((n) => n.dataset.sil));
+    // une paire fausse d'abord (on change d'avis avant de vérifier : c'est permis)
+    await p.click(`[data-sil=${ombres[0]}]`); await p.click(`[data-perso=${ombres[1]}]`);
+    if (!(await p.$eval('button[data-role=verifier]', (b) => b.disabled))) e.push('silhouette : vérifier possible avant les trois paires');
+    if (/👍|🤔/.test(await p.textContent('.hs-panneau'))) e.push('silhouette : un verdict avant la vérification');
+    for (const id of ombres) { await p.click(`[data-sil=${id}]`); await p.click(`[data-perso=${id}]`); }
+    await p.click('button[data-role=verifier]');
     if (!(await p.evaluate(() => window.livre.reussites().silhouettes))) e.push('silhouette : jeu fini mais réussite non gardée');
+    if (!(await p.$eval('button[data-role=verifier]', (b) => b.disabled))) e.push('silhouette : on peut vérifier deux fois');
+    if ((await p.$$('.cp-carte-sil.trouve')).length !== 3) e.push('silhouette : les trois paires ne sont pas montrées');
     // Atelier de formes : choisir, test de la silhouette, gardé après rechargement
     await ouvrir('perso-silhouette', 8);
     await p.click('.cp-reglages .hs-choix button[data-v=triangle] >> nth=0');
@@ -55,6 +61,7 @@ async function parcours(b, base, dossier) {
     for (const [id, c] of Object.entries(camps)) await p.click(`[data-obstacle=${id}] button[data-camp=${c}]`);
     await p.click('button[data-role=verifier]');
     if (!(await p.evaluate(() => window.livre.reussites().tri))) e.push('arc : bon tri refusé');
+    if (!(await p.$eval('button[data-role=verifier]', (b) => b.disabled))) e.push('arc : on peut vérifier le tri deux fois');
     await ouvrir('perso-arc', 6);
     await p.fill('input[data-cle=nom]', 'Mistral');
     await p.fill('input[data-cle=veut]', 'voir une aurore boréale');
@@ -75,7 +82,8 @@ async function parcours(b, base, dossier) {
       const texte = await p.textContent('.cp-devinette .cp-citation');
       const bon = paires.find(([m]) => m === texte);
       if (!bon) { e.push(`montrer : devinette inconnue ${texte}`); break; }
-      await p.click(`.hs-panneau .hs-choix button[data-v=${bon[1]}]`);
+      if (await p.$('.my-quiz .hyp-comparaison')) { e.push('montrer : réponse visible avant l\'hypothèse'); break; }
+      await p.click(`.my-quiz button[data-v=${bon[1]}]`);
       await p.click('button[data-role=suivante]');
     }
     if (!(await p.evaluate(() => window.livre.reussites().devine))) e.push('montrer : devinettes justes mais réussite non gardée');
@@ -84,10 +92,13 @@ async function parcours(b, base, dossier) {
     await p.click('.cp-gauche .hs-choix button[data-v=colere]');
     await p.click('.cp-visages button[data-v=fache]');
     await p.click('.cp-postures button[data-v=croise]');
-    await p.click('button[data-role=verifier]');
+    // hypothèse d'abord : on prévoit le nombre d'indices justes avant que le livre compte
+    if ((await p.textContent('.cp-gauche .hs-dit')).trim()) e.push('montrer : le compte est visible avant la prévision');
+    await p.click('.cp-prediction .hyp-carte[data-v="3"]');
     if (!/2 sur 3/.test(await p.textContent('.cp-gauche .hs-dit'))) e.push(`montrer : sans réplique on devrait avoir 2 sur 3 (${await p.textContent('.cp-gauche .hs-dit')})`);
+    if (!/Tu prévoyais 3 sur 3, le livre en compte 2/.test(await p.textContent('.cp-prediction'))) e.push(`montrer : comparaison de la prévision (${await p.textContent('.cp-prediction')})`);
     await p.click('.cp-paroles button[data-v="2"]');
-    await p.click('button[data-role=verifier]');
+    await p.click('.cp-prediction .hyp-carte[data-v="3"]');
     if (!(await p.evaluate(() => window.livre.reussites().scene))) e.push('montrer : scène juste mais réussite non gardée');
     if (dossier) await p.screenshot({ path: path.join(dossier, 'parcours-montrer.png') });
   }
@@ -110,7 +121,7 @@ async function parcours(b, base, dossier) {
     if (!f || !/^Grisette \(fonceur, silencieux\)$/.test(f.amis) || f.rival !== 'Capucine la pie') e.push(`duo : ami/rival mal gardés ${JSON.stringify(f && { amis: f.amis, rival: f.rival })}`);
     // Quiz du compagnon
     await ouvrir('perso-duo', 5);
-    for (const v of ['fonceur', 'prudent', 'bavard', 'silencieux']) { await p.click(`.my-quiz .hs-choix button[data-v=${v}]`); await p.click('button[data-role=suivante]'); }
+    for (const v of ['fonceur', 'prudent', 'bavard', 'silencieux']) { await p.click(`.my-quiz button[data-v=${v}]`); await p.click('button[data-role=suivante]'); }
     if (!(await p.evaluate(() => window.livre.reussites().compagnon))) e.push('duo : quiz juste mais réussite non gardée');
   }
   if (LIVRES.includes('perso-fabrique')) {

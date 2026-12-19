@@ -61,6 +61,9 @@ async function parcours(b, base) {
   for (const [id, camp] of Object.entries(camps)) await p.click(`.hs-role[data-role=${id}] button[data-camp=${camp}]`);
   await p.click('button[data-role=verifier]');
   if (!(await p.evaluate(() => window.livre.reussites().actantiel))) e.push(`actantiel : bon tri refusé (${await p.textContent('.hs-dit')})`);
+  // hypothèse d'abord : une seule vérification, et les cartes ne se déplacent plus
+  if (!(await p.$eval('button[data-role=verifier]', (b) => b.disabled))) e.push('actantiel : on peut vérifier deux fois');
+  if (await p.$('.hs-role button[data-camp]')) e.push('actantiel : les cartes bougent encore après la vérification');
   await ouvrir('histoire-obstacle', 7);
   await p.click('.hs-champ:has(input[data-cle=obstacle]) .hs-idees button >> nth=2');
   await p.click('.hs-panneau .hs-choix button[data-v=espace]');
@@ -84,7 +87,12 @@ async function parcours(b, base) {
   }
   const ordre = await p.evaluate(() => window.livre.app.f.ordre());
   if (ordre.join() !== 'si,ep,pe,er,sf') e.push(`frise : ordre après glisser ${ordre.join()}`);
+  // hypothèse d'abord : rien n'est dit pendant le rangement, puis UNE vérification
+  if (await p.evaluate(() => window.livre.reussites().ordre)) e.push('frise : réussite donnée avant la vérification');
+  await p.click('button[data-role=verifier-frise]');
   if (!(await p.evaluate(() => window.livre.reussites().ordre))) e.push('frise : réussite « ordre » non gardée');
+  if (!(await p.$eval('button[data-role=verifier-frise]', (b) => b.disabled))) e.push('frise : on peut vérifier deux fois');
+  if (!(await p.evaluate(() => (window.livre.lire('hypotheses', []) || []).some((h) => h.id === 'ordre-tom')))) e.push('frise : la vérification n\'est pas notée dans « Tes hypothèses »');
   // échanger deux cartes (toucher puis toucher) : la lecture change
   await ouvrir('histoire-chemin', 3);
   const avant = await p.textContent('.hs-lecture');
@@ -146,8 +154,16 @@ async function parcours(b, base) {
     return p.evaluate(async (c) => { const F = await import('./rayons/creer/bd/format.js'); const d = await F.decoderDoc(c); return { pb: F.validerDocument(d), cases: d.pages[0].cases.length, recits: d.pages[0].elements.filter((x) => x.type === 'recitatif').map((x) => x.texte) }; }, code);
   };
   await ouvrir('mythes-familles', 7);
-  for (const v of ['fable', 'mythe', 'conte', 'epopee', 'legende', 'mythe', 'fable', 'legende']) { await p.click(`.my-quiz button[data-v=${v}]`); await p.click('.my-quiz button[data-role=suivante]'); }
-  if (!/8 bonne\(s\) réponse\(s\) sur 8/.test(await p.textContent('.my-quiz'))) e.push(`quiz des familles : ${await p.textContent('.my-quiz')}`);
+  // hypothèse d'abord : pas de « Question suivante » ni de réponse avant ; une carte touchée verrouille la question
+  if (await p.isVisible('.my-quiz button[data-role=suivante]')) e.push('quiz des familles : « suivante » visible avant la réponse');
+  if (await p.$('.my-quiz .hyp-comparaison')) e.push('quiz des familles : réponse visible avant l\'hypothèse');
+  for (const v of ['fable', 'mythe', 'conte', 'epopee', 'legende', 'mythe', 'fable', 'legende']) {
+    await p.click(`.my-quiz button[data-v=${v}]`);
+    const libres = await p.$$eval('.my-quiz .hyp-carte', (xs) => xs.filter((x) => !x.disabled).length);
+    if (libres !== 1) { e.push(`quiz des familles : ${libres} cartes encore touchables après le verrou`); break; }
+    await p.click('.my-quiz button[data-role=suivante]');
+  }
+  if (!/8 hypothèses sur 8 confirmées/.test(await p.textContent('.my-quiz'))) e.push(`quiz des familles : ${await p.textContent('.my-quiz')}`);
   await ouvrir('voyage-heros', 2);
   await p.click('.my-etape[data-etape=mentor]');
   if (!/pelote de fil/.test(await p.textContent('.my-detail'))) e.push('voyage : le mentor de Thésée n\'apparaît pas');
@@ -156,7 +172,9 @@ async function parcours(b, base) {
   if (!/Zaza/.test(await p.textContent('.my-detail'))) e.push('voyage : le mentor de Plume n\'apparaît pas');
   await ouvrir('voyage-heros', 5);
   const tri = { plume: 'heros', zaza: 'mentor', carte: 'messager', heron: 'gardien', grignot: 'filou', herisson: 'allie', tempete: 'ombre' };
+  if (await p.$('.my-tri .hyp-comparaison')) e.push('archétypes : réponse visible avant l\'hypothèse');
   for (const [id, v] of Object.entries(tri)) await p.click(`.my-tri[data-perso=${id}] button[data-v=${v}]`);
+  if ((await p.$$('.my-tri .hyp-comparaison')).length !== 7) e.push('archétypes : il manque des comparaisons');
   if (!(await p.evaluate(() => window.livre.reussites().archetypes))) e.push('archétypes : bon tri non reconnu');
   await ouvrir('voyage-heros', 6);
   await p.fill('textarea[data-etape=ordinaire]', 'Une fourmi vit dans un pot de fleurs.');

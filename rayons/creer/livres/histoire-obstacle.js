@@ -4,6 +4,7 @@
 import { el, echapper } from '../../../commun/outils.js';
 import { dessinerPerso, dessinerDecor, LIEUX, MOMENTS, rangeeChoix, JAMAIS_OBLIGE, avecLisMoi, lireFiches, garderFiches, nouvelleFiche } from '../histoire/commun.js';
 import { sourceHTML } from '../histoire/faits.js';
+import { noterHypothese } from '../../../commun/hypothese.js';
 
 const PLUME = { perso: { espece: 'lapin', peau: '#f3ede4', habit: '#2e8b57', accessoire: 'sac', expression: 'content' }, nom: 'Plume', veut: 'voir la mer' };
 const GRIGNOT = { espece: 'chat', peau: '#e08a3c', habit: '#5e3a1f', accessoire: 'aucun', expression: 'fache' };
@@ -80,6 +81,7 @@ function monter(zone, livre) {
     actantiel() {
       const p = el('div', { class: 'hs-panneau' });
       const etat = {};
+      let verifie = false; // « tout ranger puis vérifier » : une seule vérification par manche
       const colonnes = { aide: el('div', { class: 'hs-col aide' }, el('div', { class: 'hs-etiquette' }, '🤝 Ils aident : les adjuvants')), empeche: el('div', { class: 'hs-col empeche' }, el('div', { class: 'hs-etiquette' }, '🚧 Ils empêchent : les opposants')) };
       const reserve = el('div', { class: 'hs-reserve' });
       const verdict = el('p', { class: 'hs-dit' });
@@ -88,10 +90,11 @@ function monter(zone, livre) {
         reserve.replaceChildren();
         for (const r of ROLES) {
           const ou = etat[r.id];
-          const carte = el('div', { class: 'hs-role', 'data-role': r.id }, el('span', {}, r.txt),
-            el('span', { class: 'hs-role-boutons' },
-              ou !== 'aide' ? el('button', { type: 'button', class: 'petit', 'data-camp': 'aide', title: 'Il aide', onclick: () => { etat[r.id] = 'aide'; dessiner(); } }, '🤝') : '',
-              ou !== 'empeche' ? el('button', { type: 'button', class: 'petit', 'data-camp': 'empeche', title: 'Il empêche', onclick: () => { etat[r.id] = 'empeche'; dessiner(); } }, '🚧') : ''));
+          const carte = el('div', { class: `hs-role${verifie ? (ou === r.camp ? ' juste' : ' faux') : ''}`, 'data-role': r.id }, el('span', {}, r.txt),
+            verifie ? el('span', { class: 'hs-role-verdict' }, ou === r.camp ? '👍' : `🤔 plutôt ${r.camp === 'aide' ? '🤝 aide' : '🚧 empêche'}`)
+              : el('span', { class: 'hs-role-boutons' },
+                ou !== 'aide' ? el('button', { type: 'button', class: 'petit', 'data-camp': 'aide', title: 'Il aide', onclick: () => { etat[r.id] = 'aide'; dessiner(); } }, '🤝') : '',
+                ou !== 'empeche' ? el('button', { type: 'button', class: 'petit', 'data-camp': 'empeche', title: 'Il empêche', onclick: () => { etat[r.id] = 'empeche'; dessiner(); } }, '🚧') : ''));
           (ou ? colonnes[ou] : reserve).append(carte);
         }
       };
@@ -99,13 +102,17 @@ function monter(zone, livre) {
         el('div', { class: 'hs-perso-petit', html: dessinerPerso(PLUME.perso, { titre: 'Plume' }) }),
         el('div', { class: 'hs-fleche' }, 'Plume ➜ 🎯 voir la mer')),
       reserve, el('div', { class: 'hs-deux' }, colonnes.aide, colonnes.empeche),
-      el('div', { class: 'rangee' }, el('button', { type: 'button', class: 'principal', 'data-role': 'verifier', onclick: () => {
+      el('div', { class: 'rangee' }, el('button', { type: 'button', class: 'principal', 'data-role': 'verifier', onclick: (ev) => {
+        if (verifie) return;
         const places = ROLES.filter((r) => etat[r.id]);
+        if (places.length < ROLES.length) { verdict.textContent = `Range d'abord toutes les cartes : encore ${ROLES.length - places.length} à placer. Ensuite, une seule vérification.`; return; }
         const faux = places.filter((r) => etat[r.id] !== r.camp);
-        if (places.length < ROLES.length) verdict.textContent = `Encore ${ROLES.length - places.length} carte(s) à placer.`;
-        else if (faux.length) verdict.textContent = `Presque ! Regarde encore : ${faux.map((r) => r.txt.replace(/^\S+\s/, '')).join(', ')}.`;
-        else { verdict.textContent = 'Bravo ! Remarque : il n\'y a pas que des personnages. Une tempête, une peur ou un parapluie peuvent aider ou empêcher.'; livre.reussir('actantiel'); }
-      } }, '✔ Vérifier'), el('button', { type: 'button', onclick: () => { for (const k in etat) delete etat[k]; verdict.textContent = ''; dessiner(); } }, '↺ Recommencer')), verdict);
+        verifie = true; ev.currentTarget.disabled = true;
+        dessiner();
+        noterHypothese(livre, { id: 'actantiel', question: 'Ranger les 8 cartes de Plume : aident ou empêchent ?', pari: `${ROLES.length - faux.length} sur ${ROLES.length} rangées comme Greimas`, reponse: `${ROLES.length} sur ${ROLES.length}`, proche: !faux.length });
+        if (faux.length) verdict.textContent = `🤔 ${ROLES.length - faux.length} sur ${ROLES.length} rangées comme le ferait Greimas. Regarde les cartes marquées 🤔 : ${faux.map((r) => r.txt.replace(/^\S+\s/, '')).join(', ')}. Demande-toi : est-ce que ça rapproche Plume de la mer, ou est-ce que ça l'en éloigne ?`;
+        else { verdict.textContent = '👍 Ton rangement tient, carte par carte. Remarque : il n\'y a pas que des personnages. Une tempête, une peur ou un parapluie peuvent aider ou empêcher.'; livre.reussir('actantiel'); }
+      } }, '🔒 Je vérifie mon rangement'), el('button', { type: 'button', onclick: () => { for (const k in etat) delete etat[k]; verifie = false; verdict.textContent = ''; p.querySelector('[data-role=verifier]').disabled = false; dessiner(); } }, '↺ Recommencer')), verdict);
       dessiner();
       app.ranger = (id, camp) => { etat[id] = camp; dessiner(); };
       return p;
@@ -223,7 +230,7 @@ export default avecLisMoi({
       texte: `<p>En 1966, le savant Algirdas Julien Greimas a décrit les rôles dans un récit. Le héros poursuit une <b>quête</b>. Autour de lui :</p>
         <ul><li>les <span class="mot" data-def="Ceux qui aident le héros dans sa quête : personnages, événements ou objets.">adjuvants</span> l'<b>aident</b> ;</li>
         <li>les <span class="mot" data-def="Ceux qui cherchent à empêcher la quête du héros : personnages, événements ou objets.">opposants</span> l'<b>empêchent</b>.</li></ul>
-        <p>Range les cartes de l'histoire de Plume avec les boutons 🤝 (aide) et 🚧 (empêche).</p>
+        <p>Range <b>toutes</b> les cartes de l'histoire de Plume avec les boutons 🤝 (aide) et 🚧 (empêche), puis vérifie <b>une seule fois</b>.</p>
         <p>Les grands appellent ce dessin le <b>schéma actantiel</b>. C'est un outil pour comprendre une histoire, pas une règle.</p>
         ${sourceHTML('greimas', 'adjuvants')}`,
       entree(app) { app.mode('actantiel'); },

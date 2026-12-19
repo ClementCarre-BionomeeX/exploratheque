@@ -6,6 +6,13 @@ import { preparer, mot, source, libre } from '../methodes/commun.js';
 import { lireTexte, lectureDisponible } from '../lire.js';
 import * as L from '../methodes/lipogramme.js';
 import { ranger } from '../methodes/carnet.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
+
+// L'échantillon pour estimer la part des e : les petites histoires « à la Queneau » de ce livre (inventées), mises bout à bout
+const ECHANTILLON = L.STYLES.map((x) => x.texte).join(' ');
+const LETTRES = [...ECHANTILLON].filter((c) => /\p{L}/u.test(c));
+const AVEC_E = LETTRES.filter((c) => L.base(c).includes('e')).length;
+export const PART_E = Math.round((100 * AVEC_E) / LETTRES.length);
 
 function monter(zone, livre) {
   const app = {
@@ -183,7 +190,22 @@ export default preparer({
         <p>Un <b>lipogramme</b> est un texte où l'on n'a pas le droit d'utiliser certaines lettres. ${source('lipogramme')} Le mot vient du grec : <i>leipein</i>, « enlever, laisser », et <i>gramma</i>, « lettre ». ${source('lipogrammeGrec')}</p>
         <p>Le plus célèbre est un roman de Georges Perec, membre de l'Oulipo : <i>La Disparition</i>, publié en 1969. Sur près de trois cents pages, il n'y a <b>pas une seule fois la lettre e</b>, pourtant la plus utilisée en français ! ${source('disparition')}</p>
         <p>Essaie de dire « Le chat de mes voisins est très gentil » sans e… Impossible ! Il faut tout changer : « Un chat voisin, si doux… ». C'est là que les idées arrivent.</p>
+        <div data-hypothese="part-e"></div>
+        <div data-quand="hypothese-part-e" class="cache encadre"><p>Les petites histoires de ce livre, avec chaque e surligné :</p><p class="em-echantillon"></p></div>
         <button class="montre" data-action="w">Montre-moi le premier défi (sans w)</button>`,
+      entree(app, livre) {
+        app.mettre('lipo', { defi: 'w' });
+        // Hypothèse d'abord : avant de se lancer, estimer combien de lettres sur 100 sont des e dans un texte français
+        placerHypothese(livre, {
+          id: 'part-e', question: 'Dans un texte en français, combien de lettres sur 100 sont des <b>e</b> (é, è, ê compris) ?',
+          rappel: ['Il y a 26 lettres : si elles étaient toutes aussi fréquentes, chacune ferait à peu près 4 lettres sur 100.', 'Perec dit que le e est la lettre la plus utilisée en français.'],
+          nombre: { min: 0, max: 40, pas: 1, depart: 4, unite: 'lettres sur 100' }, tolerance: 3,
+          pourquoi: [{ v: 'mots', t: 'Il est dans « le », « de », « est », « une »… presque partout', juste: true }, { v: 'egal', t: 'Toutes les lettres se valent' }],
+          reponse: PART_E,
+          reveler: () => { const z = livre.zoneTexte && livre.zoneTexte.querySelector('.em-echantillon'); if (z) z.innerHTML = L.surligner(ECHANTILLON, L.fautes(ECHANTILLON, 'e'), echapper); },
+          comparer: (pari, vrai, { defaut }) => `${defaut} Compté pour de vrai dans les ${LETTRES.length} lettres des petites histoires de ce livre : ${AVEC_E} e. C'est ${Math.round(vrai / 4)} fois plus qu'une lettre « moyenne » : voilà pourquoi écrire sans e est si difficile !`,
+        });
+      },
       actions: { w(app) { app.mettre('lipo', { defi: 'w' }); } },
     }),
     page('lipo', { defi: 'e' }, {

@@ -5,6 +5,7 @@
 import { el, appli, avecLecture, encadreLoi, source } from '../droits/droits.js';
 import { LICENCES, SIX, ELEMENTS, PHRASES, licencesPourRemix } from '../droits/licences.js';
 import { pictoSVG, badgeSVG, elementBadge, COULEURS } from '../droits/badge.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
 const nomLic = (c) => LICENCES[c].court;
@@ -91,7 +92,7 @@ function sceneChaine(app, livre, licence = 'by-sa') {
     el('div', { class: 'rangee' }, el('span', { class: 'etiquette' }, 'Licence de départ :'), ...['by-sa', 'by'].map((c) => el('button', { 'aria-pressed': String(c === licence), 'data-depart': c, onclick: () => sceneChaine(app, livre, c) }, nomLic(c)))),
     chaine,
     el('p', { class: 'etiquette' }, 'Le suivant transforme l\'œuvre et choisit sa licence :'),
-    el('div', { class: 'rangee' }, ...['by-sa', 'by', 'by-nc', 'tous-droits'].map((c) => el('button', { 'data-suivant': c, onclick: () => ajouter(c) }, c === 'tous-droits' ? '© tous droits réservés' : nomLic(c)))),
+    el('div', { class: 'rangee' }, ...['by-sa', 'by', 'by-nc', 'tous-droits'].map((c) => el('button', { 'data-suivant': c, disabled: !app.chaineLibre, title: app.chaineLibre ? null : 'Fais d\'abord ton hypothèse, à gauche', onclick: () => ajouter(c) }, c === 'tous-droits' ? '© tous droits réservés' : nomLic(c)))),
     encadreLoi('ccSA'));
   app.ajouterMaillon = ajouter;
 }
@@ -99,7 +100,7 @@ function sceneChaine(app, livre, licence = 'by-sa') {
 function sceneRemix(app, livre) {
   app.vider('remix'); app.titre('Mélanger deux œuvres : est-ce possible ?');
   const options = ['cc0', ...SIX];
-  const choix = (k, defaut) => el('select', { class: 'choix-remix', 'data-remix': k, 'aria-label': `Licence de l'œuvre ${k.toUpperCase()}`, onchange: () => maj() }, ...options.map((c) => el('option', { value: c, selected: c === defaut }, nomLic(c))));
+  const choix = (k, defaut) => el('select', { class: 'choix-remix', 'data-remix': k, disabled: !app.remixLibre, 'aria-label': `Licence de l'œuvre ${k.toUpperCase()}`, onchange: () => maj() }, ...options.map((c) => el('option', { value: c, selected: c === defaut }, nomLic(c))));
   const a = choix('a', 'by'), b = choix('b', 'by-sa');
   const res = el('div', { class: 'carte-appli resultat-remix' });
   const raison = (x, y) => {
@@ -110,7 +111,8 @@ function sceneRemix(app, livre) {
     if (sa && nc && !LICENCES[sa].elements.includes('nc')) return `${nomLic(sa)} oblige à partager pareil (donc à permettre la vente), mais ${nomLic(nc)} interdit la vente. Les deux règles se contredisent.`;
     return '';
   };
-  const maj = () => {
+  const maj = (force = false) => {
+    if (!app.remixLibre && !force) { res.className = 'carte-appli resultat-remix'; res.textContent = '🔒 Fais d\'abord ton hypothèse, à gauche : le mélangeur s\'ouvre ensuite.'; return; }
     const ok = licencesPourRemix([a.value, b.value]);
     res.innerHTML = ok.length
       ? `✅ C'est possible. Le remix peut être partagé sous : <b>${ok.map(nomLic).join(', ')}</b>. Et il faut citer ${a.value === 'cc0' && b.value === 'cc0' ? '(par gentillesse) ' : ''}les deux auteurs.`
@@ -122,7 +124,8 @@ function sceneRemix(app, livre) {
     el('p', { class: 'petit-texte' }, 'Pour les grands : une œuvre transformée à partir de CC BY-SA 4.0 peut aussi être partagée sous la licence de logiciel GPL version 3, mais pas l\'inverse.'),
     encadreLoi('ccSA', 'ccNC', 'ccND', 'ccGPLdeclare', 'ccGPL'));
   maj();
-  app.remix = (x, y) => { a.value = x; b.value = y; maj(); };
+  app.remix = (x, y, force = false) => { a.value = x; b.value = y; maj(force); };
+  app.ouvrirRemix = () => { app.remixLibre = true; a.disabled = false; b.disabled = false; maj(); };
 }
 
 function sceneToujours(app, livre) {
@@ -213,12 +216,30 @@ export default avecLecture({
       chapitre: 'Partager', titre: 'Partager dans les mêmes conditions',
       texte: `<p>La brique <b>SA</b> veut dire : « si tu transformes mon œuvre, tu dois partager <b>ta</b> version avec <b>la même licence</b> ».</p>
         <p>Comme ça, ce qui a été donné reste donné : personne ne peut prendre une œuvre libre, l'améliorer, puis interdire aux autres de s'en servir.</p>
-        <p>Essaie : ajoute des maillons à la chaîne, et essaie de changer de licence en route.</p>
+        <div data-hypothese="chaine-nc"></div>
+        <p>Ensuite, ajoute des maillons à la chaîne, et essaie de changer de licence en route.</p>
         <button class="montre" data-action="chaine">Montre-moi une chaîne</button>
         <button class="montre" data-action="refus">Montre-moi ce qui est refusé</button>
         ${source('ccSA')}`,
-      entree(app, livre) { sceneChaine(app, livre); },
-      actions: { chaine(app) { app.ajouterMaillon('by-sa'); app.ajouterMaillon('by-sa'); }, refus(app) { app.ajouterMaillon('by-nc'); } },
+      entree(app, livre) {
+        app.chaineLibre = false;
+        sceneChaine(app, livre);
+        // Hypothèse d'abord : Nour peut-elle passer en BY-NC ? Les boutons de la chaîne attendent le verrou
+        app.hChaine = placerHypothese(livre, {
+          id: 'chaine-nc', question: 'Sacha partage son dragon sous <b>CC BY-SA</b>. Nour le transforme et veut partager sa version sous <b>CC BY-NC</b>. A-t-elle le droit ?',
+          rappel: ['SA : si tu transformes, tu partages <b>avec la même licence</b>.'],
+          choix: [{ v: 'oui', t: 'Oui, NC est encore plus prudent', icone: '✅' }, { v: 'non', t: 'Non, ce n\'est pas la même licence', icone: '✋' }],
+          pourquoi: [{ v: 'sa', t: 'SA oblige à garder CC BY-SA', juste: true }, { v: 'nom', t: 'Elle cite Sacha, donc tout va bien' }],
+          reponse: 'non', motResultat: 'La règle SA dit',
+          reveler: () => { app.chaineLibre = true; sceneChaine(app, livre); app.ajouterMaillon('by-nc'); },
+          expliquer: () => 'Même une licence « plus prudente » est refusée : SA oblige le remix à garder <b>exactement</b> CC BY-SA. Ce qui a été donné reste donné.',
+          apres: () => { if (!app.chaineLibre) { app.chaineLibre = true; sceneChaine(app, livre); } },
+        });
+      },
+      actions: {
+        chaine(app) { app.ajouterMaillon('by-sa'); app.ajouterMaillon('by-sa'); },
+        refus(app, livre) { if (app.hChaine && app.hChaine.etat === 'question') { app.hChaine.montrer(); app.chaineLibre = true; sceneChaine(app, livre); } app.ajouterMaillon('by-nc'); },
+      },
     },
     {
       chapitre: 'Partager', titre: 'Mélanger deux œuvres',
@@ -227,10 +248,28 @@ export default avecLecture({
         <li>Avec <b>SA</b>, le mélange doit garder cette licence.</li>
         <li>Avec <b>NC</b>, le mélange doit rester non commercial.</li></ul>
         <p>Parfois, deux règles se contredisent : alors il faut demander aux auteurs.</p>
+        <div data-hypothese="remix"></div>
         <button class="montre" data-action="remix" data-a="by-sa" data-b="by-nc">Montre-moi un mélange impossible</button>
         <button class="montre" data-action="remix" data-a="by-nc" data-b="by-nc-sa">Montre-moi un mélange possible</button>`,
-      entree(app, livre) { sceneRemix(app, livre); },
-      actions: { remix(app, livre, d) { app.remix(d.a, d.b); } },
+      entree(app, livre) {
+        app.remixLibre = false;
+        sceneRemix(app, livre);
+        app.hRemix = placerHypothese(livre, {
+          id: 'remix', question: 'Le dessin de Sacha est sous <b>CC BY-SA</b>, l\'histoire de Nour sous <b>CC BY-NC</b>. Peut-on les mélanger dans une BD sans leur demander ?',
+          choix: [{ v: 'possible', t: 'Oui, c\'est possible', icone: '✅' }, { v: 'impossible', t: 'Non, il faut demander', icone: '❌' }],
+          pourquoi: [{ v: 'contradiction', t: 'SA oblige à permettre la vente, NC l\'interdit', juste: true }, { v: 'nom', t: 'Les deux demandent seulement de citer le nom' }, { v: 'cc', t: 'Deux licences CC vont toujours ensemble' }],
+          reponse: 'impossible', motResultat: 'Le mélangeur dit',
+          reveler: () => { app.ouvrirRemix(); app.remix('by-sa', 'by-nc'); },
+          apres: () => { if (!app.remixLibre) app.ouvrirRemix(); },
+        });
+      },
+      // « Montre-moi » : le mélange impossible est la réponse de l'hypothèse (montrée, rien n'est noté) ; l'autre exemple
+      // s'affiche sans ouvrir le mélangeur avant le verrou
+      actions: { remix(app, livre, d) {
+        const pari = d.a === 'by-sa' && d.b === 'by-nc';
+        if (pari && app.hRemix && app.hRemix.etat === 'question') app.hRemix.montrer();
+        if (pari || app.remixLibre) { app.ouvrirRemix(); app.remix(d.a, d.b); } else app.remix(d.a, d.b, true);
+      } },
     },
     {
       chapitre: 'Partager', titre: 'Une licence, c\'est pour toujours',

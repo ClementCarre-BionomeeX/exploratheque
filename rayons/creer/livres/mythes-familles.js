@@ -45,7 +45,7 @@ function monter(zone, livre) {
     p.choisir(id || 'conte');
     app.choisir = p.choisir;
   };
-  app.quiz = () => scene.replaceChildren(quiz(QUESTIONS, FAMILLES.map((f) => [f.id, `${f.icone} ${f.nom.replace(/^(Le |La |L')/, '')}`]), { livre, surFin: (b, n) => { if (b >= n - 2) livre.reussir('quiz'); } }));
+  app.quiz = () => scene.replaceChildren(quiz(QUESTIONS, FAMILLES.map((f) => [f.id, `${f.icone} ${f.nom.replace(/^(Le |La |L')/, '')}`]), { livre, id: 'famille', rappel: 'Conte : de la magie que personne ne trouve bizarre · Fable : court, souvent des animaux, une leçon · Mythe : explique le monde · Légende : part d\'un lieu ou d\'un fait réel · Épopée : un long poème, les exploits d\'un héros.', surFin: (b, n) => { if (b >= n - 2) livre.reussir('quiz'); } }));
   return app;
 }
 

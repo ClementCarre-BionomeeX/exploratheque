@@ -6,6 +6,7 @@ import { avecLisMoi, rangeeChoix } from '../histoire/commun.js';
 import { ETAPES as ETAPES5 } from '../histoire/frise.js';
 import { sourceHTML, OUTILS } from '../mythes/faits.js';
 import { friseEtapes, panneauCartes, boutonBD, fichesNommees } from '../mythes/commun.js';
+import { hypothese } from '../../../commun/hypothese.js';
 
 const C5 = Object.fromEntries(ETAPES5.map((e) => [e.id, e.couleur]));
 export const VOYAGE = [
@@ -103,19 +104,28 @@ function monter(zone, livre) {
     p.choisir('mentor');
   };
 
+  // Qui est qui : une hypothèse par personnage (une seule réponse), puis la comparaison (plusieurs rôles parfois possibles)
   app.tri = () => {
     const rep = {};
+    const nomRole = (v) => { const a = ARCHETYPES.find((x) => x.id === v); return a ? `${a.icone} ${a.nom.replace(/^(Le |La |L')/, '')}` : v; };
     const lignes = PERSONNAGES_PLUME.map((pers) => {
-      const verdict = el('span', { class: 'my-verdict' });
-      const ligne = el('div', { class: 'my-tri', 'data-perso': pers.id }, el('b', {}, pers.nom),
-        rangeeChoix(ARCHETYPES.map((a) => [a.id, a.icone]), null, (v) => {
-          rep[pers.id] = v;
-          const ok = pers.bons.includes(v);
-          verdict.textContent = ok ? `✔ ${ARCHETYPES.find((a) => a.id === v).nom}` : '✘ autre idée ?';
-          verdict.className = `my-verdict ${ok ? 'bon' : 'faux'}`;
-          if (PERSONNAGES_PLUME.every((x) => x.bons.includes(rep[x.id]))) { livre.reussir('archetypes'); livre.dire('Bravo ! Remarque : Grignot peut être un filou ou un changeforme, la tempête une ombre ou un gardien. Un même personnage peut jouer plusieurs rôles.', 'bon'); }
-        }, { classe: 'petits' }), verdict);
-      return ligne;
+      const h = hypothese({
+        livre, id: `role-${pers.id}`, compact: true, question: '',
+        choix: ARCHETYPES.map((a) => ({ v: a.id, t: a.icone })),
+        reponse: (pari) => (pers.bons.includes(pari) ? pari : pers.bons[0]),
+        comparer: (pari) => (pers.bons.includes(pari) ? `👍 ${nomRole(pari)} : ton hypothèse tient.${pers.bons.length > 1 ? ` (On pouvait aussi dire : ${pers.bons.filter((x) => x !== pari).map(nomRole).join(', ')}.)` : ''}`
+          : `🤔 Ton hypothèse : ${nomRole(pari)}. Vogler y verrait plutôt ${pers.bons.map(nomRole).join(' ou ')}.`),
+        apres: (b) => {
+          rep[pers.id] = b.pari;
+          if (Object.keys(rep).length === PERSONNAGES_PLUME.length) {
+            const bons = PERSONNAGES_PLUME.filter((x) => x.bons.includes(rep[x.id])).length;
+            if (bons === PERSONNAGES_PLUME.length) livre.reussir('archetypes');
+            livre.dire(`${bons} rôle${bons > 1 ? 's' : ''} sur ${PERSONNAGES_PLUME.length} comme Vogler. Remarque : Grignot peut être un filou ou un changeforme, la tempête une ombre ou un gardien. Un même personnage peut jouer plusieurs rôles.`, bons === PERSONNAGES_PLUME.length ? 'bon' : '');
+          }
+        },
+      });
+      h.el.classList.add('my-tri-choix');
+      return el('div', { class: 'my-tri', 'data-perso': pers.id }, el('b', {}, pers.nom), h.el);
     });
     scene.replaceChildren(el('div', { class: 'my-panneau' },
       el('p', { class: 'hs-dit' }, ARCHETYPES.map((a) => `${a.icone} ${a.nom.replace(/^(Le |La |L')/, '')}`).join(' · ')), ...lignes));
@@ -152,7 +162,7 @@ export default avecLisMoi({
         ${sourceHTML('voglerHuit', 'voglerArchetypes', 'trickster', 'tricksterAnansi', 'renartTours', 'voglerRoiLion')}`,
       entree(app) { app.archetypes(); } },
     { chapitre: 'Les rôles', titre: 'Qui est qui chez Plume ?',
-      texte: `<p>Pour chaque personnage de l'histoire de Plume, choisis son rôle (touche une icône).</p>
+      texte: `<p>Pour chaque personnage de l'histoire de Plume, fais ton hypothèse : quel rôle joue-t-il ? Touche <b>une</b> icône (une seule réponse), puis lis la comparaison.</p>
         <p>Il y a parfois <b>plusieurs bonnes réponses</b> : un personnage peut changer de rôle en cours de route !</p>${OUTILS}`,
       entree(app) { app.tri(); } },
     { chapitre: 'À toi', titre: 'Ton voyage du héros',

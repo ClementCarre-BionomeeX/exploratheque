@@ -843,3 +843,21 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
   .ri-planche svg.planche-bd { max-height: 46vh; }
 }
 /* ===== fin du livre « Raconter en images » ===== */
+
+/* ---------- Hypothèse d'abord (règle de Clément du 19/12) : ajouts du rayon ---------- */
+
+.carte-oeuvre .hyp-compacte, .usage-droits .hyp-compacte, .carte-dessin .hyp-compacte { width: 100%; font-weight: 400; }
+.zone-credit { display: inline-block; border: 2px dashed var(--trait); border-radius: 6px; }
+.frise-auteur .barre-frise .mystere { background: repeating-linear-gradient(45deg, #ccc 0 6px, #eee 6px 12px); color: var(--encre); font-size: 12px; line-height: 16px; text-align: center; font-style: normal; font-weight: 800; }
+.frise-auteur.mystere { opacity: 1; cursor: default; }
+.my-rappel { margin: 0; padding: .4em .6em; background: var(--accent-doux, #eef4fb); border-radius: 8px; font-size: .95em; }
+.my-tri .my-tri-choix { flex: 1 1 18em; }
+.my-tri .my-tri-choix .hyp-carte { min-width: 48px; font-size: 1.2em; }
+.hs-role.juste { border-color: var(--bon); background: var(--bon-doux); }
+.hs-role-verdict { font-weight: 700; flex-shrink: 0; }
+.cp-prediction .hyp-compacte { margin-top: .4em; }
+.cp-paire { display: block; font-weight: 800; font-size: 1.05em; margin-top: .2em; }
+.cp-lettre { display: block; font-size: 1.1em; }
+.cp-carte-sil.rate { border-color: var(--attention); }
+.ri-phrase.manque { outline: 3px dashed var(--bon); outline-offset: -3px; }
+.em-echantillon mark { background: #ffd84a; }

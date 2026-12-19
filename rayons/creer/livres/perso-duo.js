@@ -76,7 +76,7 @@ function monter(zone, livre) {
         el('li', {}, el('b', {}, 'À la fin : '), 'elles passent la ligne ensemble. Le rival est devenu une amie.'))));
   };
 
-  app.quiz = () => { app.mode = 'quiz'; scene.replaceChildren(el('div', { class: 'hs-panneau' }, quiz(QUIZ, CHOIX_QUIZ, { livre, surFin: (bons) => { if (bons >= 3) livre.reussir('compagnon'); livre.signaler('quiz-fini', bons); } }))); };
+  app.quiz = () => { app.mode = 'quiz'; scene.replaceChildren(el('div', { class: 'hs-panneau' }, quiz(QUIZ, CHOIX_QUIZ, { livre, id: 'compagnon', rappel: 'Un bon duo se complète : ce qui manque à l\'un, l\'autre l\'a. Le contraste se voit et s\'entend.', surFin: (bons) => { if (bons >= 3) livre.reussir('compagnon'); livre.signaler('quiz-fini', bons); } }))); };
 
   app.fabrique = () => {
     app.mode = 'fabrique';

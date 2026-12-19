@@ -3,6 +3,7 @@
 // D'une histoire écrite à des cases : choisir les moments clés (un par case), le plan de chaque case (large, moyen,
 // gros), montrer l'émotion, bulle / récitatif / onomatopée, l'ordre de lecture, le temps dans la gouttière, une grande
 // case pour le grand moment ; puis « 📖 → 🎨 » envoie le découpage dans l'atelier BD (#bd=…, rayons/creer/bd/format.js).
+import { hypothese, noterHypothese } from '../../../commun/hypothese.js';
 import { el, melanger, echapper } from '../../../commun/outils.js';
 import { dessinerPlanche, adresseDocument } from '../bd/format.js';
 import { DECORS } from '../bd/decors.js';
@@ -103,17 +104,29 @@ function monter(zone, livre) {
   return app;
 }
 
-/** Une question à boutons ; options = [{ v, texte, bon, dit }] */
-function question(app, texte, options, { suite, surChoix } = {}) {
+const net = (t) => { const x = String(t || '').replace(/^(Oui|Non|Exactement)\s*[!:,.…]*\s*/, ''); return x.charAt(0).toUpperCase() + x.slice(1); };
+/**
+ * Une question « hypothèse d'abord » (règle de Clément du 19/12) ; options = [{ v, texte, bon, dit }].
+ * On touche UNE réponse : elle est verrouillée, surChoix(o) montre ce qu'elle donnerait, puis la comparaison explique
+ * (sans « essaie encore »). suite(bonne, { juste }) vient après, que l'hypothèse tienne ou non.
+ */
+function question(app, texte, options, { suite, surChoix, id } = {}) {
   app.consigne.innerHTML = texte;
-  const r = el('div', { class: 'hs-choix ri-reponses' }, ...options.map((o) => el('button', { type: 'button', 'data-v': o.v, onclick: (ev) => {
-    if (surChoix) surChoix(o);
-    ev.currentTarget.classList.add(o.bon ? 'bon' : 'faux');
-    app.livre.dire(o.dit || (o.bon ? 'Oui !' : 'Pas tout à fait…'), o.bon ? 'bon' : 'attention');
-    if (o.bon && suite) suite(o);
-  } }, o.texte)));
-  app.choix.replaceChildren(r);
-  return r;
+  const bonne = options.find((o) => o.bon);
+  const h = hypothese({
+    livre: app.livre, id: id || `ri-${[...texte].reduce((x, c) => (x * 31 + c.charCodeAt(0)) | 0, 7).toString(36).replace('-', 'm')}`, compact: true, memoire: false, question: '',
+    choix: options.map((o) => ({ v: String(o.v), t: o.texte })),
+    reponse: String(bonne.v),
+    reveler: (pari) => { if (surChoix) surChoix(options.find((o) => String(o.v) === pari)); },
+    comparer: (pari) => {
+      const o = options.find((x) => String(x.v) === pari);
+      return o.bon ? `👍 Ton hypothèse tient. ${net(o.dit)}` : `🤔 Ton hypothèse : <b>${o.texte}</b>. ${net(o.dit)} Ce qui marche le mieux ici : <b>${bonne.texte}</b>. ${net(bonne.dit)}`;
+    },
+    apres: (b) => { if (suite) suite(bonne, { juste: b.proche }); },
+  });
+  h.el.classList.add('ri-reponses');
+  app.choix.replaceChildren(h.el);
+  return h;
 }
 function boutonSuivant(app, texte, f) {
   if (app.choix.querySelector('[data-role=suivant-jeu]')) return;
@@ -150,7 +163,9 @@ function jouerMoments(app, hid = app.histoireMoments || 'ballon') {
   const choisies = new Set();
   const apercu = el('div', { class: 'ri-bande' });
   const compte = el('span', { class: 'ri-compte' });
+  let verifie = false; // « tout proposer puis vérifier » : une vérification par découpage, puis « ↺ Refaire »
   const cartes = el('div', { class: 'ri-phrases' }, ...h.phrases.map((p) => el('button', { type: 'button', class: 'ri-phrase', 'data-phrase': p.id, 'aria-pressed': 'false', onclick: (ev) => {
+    if (verifie) return;
     const b = ev.currentTarget;
     if (choisies.has(p.id)) choisies.delete(p.id); else choisies.add(p.id);
     b.classList.toggle('choisie', choisies.has(p.id)); b.setAttribute('aria-pressed', String(choisies.has(p.id)));
@@ -168,7 +183,7 @@ function jouerMoments(app, hid = app.histoireMoments || 'ballon') {
   app.outils.replaceChildren(rangeeChoix(HISTOIRES.map((x) => [x.id, `${x.icone} ${x.titre}`]), hid, (v) => { vider(app); jouerMoments(app, v); }));
   app.scene.replaceChildren(cartes, apercu);
   app.choix.replaceChildren(compte,
-    el('button', { type: 'button', class: 'principal', 'data-role': 'verifier', onclick: () => verifier() }, '✔ Vérifier mon découpage'),
+    el('button', { type: 'button', class: 'principal', 'data-role': 'verifier', onclick: () => verifier() }, '🔒 Je vérifie mon découpage'),
     el('button', { type: 'button', 'data-role': 'garder-quand-meme', onclick: () => garder('Ton découpage est gardé tel quel : c\'est toi l\'auteur !') }, '💾 Garder mon découpage'));
   app.consigne.innerHTML = `« ${h.titre} » : quelles phrases auront leur case ?`;
   const garder = (msg) => {
@@ -180,13 +195,27 @@ function jouerMoments(app, hid = app.histoireMoments || 'ballon') {
     app.livre.dire(`${msg} Il te suit dans les pages suivantes (et jusqu'à l'atelier).`, 'bon');
     app.livre.signaler('decoupe', ids.length);
   };
-  const verifier = () => {
+  const refaire = () => {
+    verifie = false;
+    for (const b of cartes.children) b.classList.remove('bon', 'faux', 'manque');
+    const bv = app.choix.querySelector('[data-role=verifier]'); if (bv) bv.disabled = false;
+    app.choix.querySelector('[data-role=refaire]')?.remove();
+    app.livre.taire();
+  };
+  const verifier = ({ montre = false } = {}) => {
+    if (verifie) return;
+    if (!choisies.size) { app.livre.dire('Choisis d\'abord les phrases qui auront leur case : c\'est ton hypothèse.', 'attention'); return; }
     const v = verifierChoix(hid, [...choisies]);
+    verifie = true;
     for (const b of cartes.children) {
       const p = phrase(b.dataset.phrase);
       b.classList.toggle('bon', choisies.has(p.id) && p.role === 'cle');
       b.classList.toggle('faux', choisies.has(p.id) && p.role === 'detail');
+      b.classList.toggle('manque', !choisies.has(p.id) && p.role === 'cle');
     }
+    const bv = app.choix.querySelector('[data-role=verifier]'); if (bv) bv.disabled = true;
+    app.choix.append(el('button', { type: 'button', 'data-role': 'refaire', onclick: refaire }, '↺ Refaire mon découpage'));
+    if (!montre) noterHypothese(app.livre, { id: `moments-${hid}`, question: `« ${h.titre} » : quelles phrases auront leur case ?`, pari: `${choisies.size} phrase${choisies.size > 1 ? 's' : ''} choisie${choisies.size > 1 ? 's' : ''}`, reponse: `${h.phrases.filter((p) => p.role === 'cle').length} moments où l'histoire change`, proche: v.ok });
     if (v.ok) {
       app.livre.reussir(`moments-${hid}`);
       garder(`Bravo ! Chaque case est un moment où l'histoire change.`);
@@ -197,12 +226,13 @@ function jouerMoments(app, hid = app.histoireMoments || 'ballon') {
     if (v.details.length) msgs.push(`« ${echapper(v.details[0].texte)} » : ${v.details[0].dit}`);
     if (v.manquent.length) msgs.push(`Il manque un moment où l'histoire change : « ${echapper(v.manquent[0].texte)} » ${etiquetteEtape(v.manquent[0].etape)}`);
     if (v.trop) msgs.push(`Plus de ${MAX_CASES} cases : la page serait très chargée.`);
-    app.livre.dire(`${msgs.join('<br>')}<br><small>Tu peux aussi garder ton idée : 💾 Garder mon découpage.</small>`, 'attention');
+    app.livre.dire(`🤔 ${msgs.join('<br>')}<br><small>En pointillés : les moments où l'histoire change. Tu peux aussi garder ton idée (💾), ou refaire ton découpage (↺).</small>`, '');
   };
   maj();
   app.montrerMoments = () => {
+    refaire();
     for (const b of cartes.children) { const p = phrase(b.dataset.phrase); if ((p.role === 'cle') !== choisies.has(p.id)) b.click(); }
-    verifier();
+    verifier({ montre: true }); // « Montre-moi » : la réponse est montrée, rien n'est noté
   };
 }
 
@@ -274,7 +304,7 @@ function jouerEmotions(app, tour = 0, liste = null) {
   dessiner(deux, b.doc, { cadre: b.cadre });
   app.scene.replaceChildren(el('div', { class: 'ri-legendes' }, el('span', {}, '🏞️ Plan large'), el('span', {}, '🙂 Gros plan')), deux);
   question(app, `Émotion ${tour + 1} sur ${liste.length} : que ressent Lou ?`, EXPRESSIONS.filter(([v]) => v !== 'neutre').map(([v, t]) => ({ v, texte: t, bon: v === ex,
-    dit: v === ex ? `Oui, Lou est ${NOM_EXPRESSION[ex]}. Tu l'as vu à ses yeux, ses sourcils et sa bouche : en plan large, c'était presque impossible à voir !` : 'Regarde bien le gros plan : les sourcils, les yeux, la bouche.' })), {
+    dit: v === ex ? `Lou est ${NOM_EXPRESSION[ex]} : ses yeux, ses sourcils et sa bouche le montrent. En plan large, c'était presque impossible à voir !` : `Lou ${NOM_EXPRESSION[v] ? `aurait l'air ${NOM_EXPRESSION[v]}` : 'aurait un autre visage'} avec d'autres sourcils, d'autres yeux, une autre bouche.` })), {
     suite: () => boutonSuivant(app, 'Suivant ▶', () => { vider(app); jouerEmotions(app, tour + 1, liste); }),
   });
 }
@@ -292,7 +322,7 @@ function jouerTextes(app, i = 0) {
   montrer(null);
   app.scene.replaceChildren(el('p', { class: 'ri-phrase-grande' }, `« ${t.texte} »`), zoneDessin);
   question(app, `Texte ${i + 1} sur ${TEXTES.length} : comment l'écrire dans cette case ?`, CHOIX_TEXTE.map(([v, texte]) => ({ v, texte, bon: v === t.bon,
-    dit: v === t.bon ? t.dit : { recitatif: 'Le récitatif, c\'est la voix du narrateur (quand, où, ce qu\'on ne voit pas). Est-ce le cas ici ?', bulle: 'Une bulle, c\'est un personnage qui parle ou pense. Est-ce le cas ici ?', onomatopee: 'Une onomatopée imite un bruit. Est-ce un bruit ?', rien: 'Ici, le dessin seul ne suffit pas à le dire.' }[v] })), {
+    dit: v === t.bon ? t.dit : { recitatif: 'Le récitatif, c\'est la voix du narrateur (quand, où, ce qu\'on ne voit pas).', bulle: 'Une bulle, c\'est un personnage qui parle ou pense.', onomatopee: 'Une onomatopée imite un bruit.', rien: 'Sans texte, il faut que le dessin seul suffise à le dire.' }[v] })), {
     surChoix: (o) => montrer(o.v),
     suite: () => {
       if (i + 1 < TEXTES.length) boutonSuivant(app, 'Texte suivant ▶', () => { vider(app); jouerTextes(app, i + 1); });
@@ -327,11 +357,21 @@ function jouerOrdre(app) {
   };
   app.scene.replaceChildren(planche);
   app.consigne.innerHTML = '« Le chat de Tom » est tout mélangé ! Touche deux cases pour les échanger.';
-  app.choix.replaceChildren(el('button', { type: 'button', class: 'principal', 'data-role': 'verifier-ordre', onclick: () => {
+  // « Tout proposer puis vérifier » : on échange les cases autant qu'on veut, SANS retour, puis une seule vérification
+  let verifie = false;
+  app.choix.replaceChildren(el('button', { type: 'button', class: 'principal', 'data-role': 'verifier-ordre', onclick: (ev) => {
+    if (verifie) return;
+    verifie = true; ev.currentTarget.disabled = true; choisie = -1;
     const bien = ordre.filter((id, k) => id === ORDRE_IDS[k]).length;
-    if (bien === ORDRE_IDS.length) { app.livre.dire('Bravo, l\'histoire se lit dans l\'ordre : de gauche à droite, puis la rangée du dessous. Les récitatifs « Un soir… », « Dans le jardin… », « Plus tard… » étaient de bons indices !', 'bon'); app.livre.reussir('ordre'); app.livre.signaler('ordre-ok'); }
-    else app.livre.dire(`${bien} case${bien > 1 ? 's' : ''} sur ${ORDRE_IDS.length} à la bonne place. Indices : qui est là au début ? Que disent les récitatifs ? Où est Moustache ?`, 'attention');
-  } }, '✔ Vérifier l\'ordre'));
+    const cases = miseEnPage(ordre.length);
+    // les cases mal placées : entourées, avec leur vraie place en rouge
+    ordre.forEach((id, k) => { if (id !== ORDRE_IDS[k]) { app.svgOrdre.insertAdjacentHTML('beforeend', `<rect pointer-events="none" class="ri-mal-placee" x="${cases[k].x}" y="${cases[k].y}" width="${cases[k].w}" height="${cases[k].h}" fill="none" stroke="#e8536a" stroke-width="2" stroke-dasharray="5 3"/>`); numero(app.svgOrdre, { ...cases[k], x: cases[k].x + cases[k].w * 0.78 }, ORDRE_IDS.indexOf(id) + 1, '#e8536a'); } });
+    app.svgOrdre.querySelectorAll('.ri-case-jeu').forEach((r) => r.remove());
+    noterHypothese(app.livre, { id: 'ordre-chat', question: 'Remettre « Le chat de Tom » dans l\'ordre', pari: `${bien} case${bien > 1 ? 's' : ''} sur ${ORDRE_IDS.length} à la bonne place`, reponse: `${ORDRE_IDS.length} sur ${ORDRE_IDS.length}`, proche: bien === ORDRE_IDS.length });
+    if (bien === ORDRE_IDS.length) { app.livre.dire('👍 Ton ordre tient : l\'histoire se lit de gauche à droite, puis la rangée du dessous. Les récitatifs « Un soir… », « Dans le jardin… », « Plus tard… » étaient de bons indices !', 'bon'); app.livre.reussir('ordre'); app.livre.signaler('ordre-ok'); }
+    else app.livre.dire(`🤔 Ton ordre : ${bien} case${bien > 1 ? 's' : ''} sur ${ORDRE_IDS.length} à la bonne place. Le numéro rouge donne la vraie place des autres. Les indices : qui est là au début ? Que disent les récitatifs ? Où est Moustache ?`, '');
+    app.choix.append(el('button', { type: 'button', 'data-role': 'recommencer-ordre', onclick: () => { vider(app); jouerOrdre(app); } }, '↺ Recommencer'));
+  } }, '🔒 Je vérifie mon ordre'));
   app.remettreOrdre = () => { ordre = [...ORDRE_IDS]; app.ordre = ordre; choisie = -1; redessiner(); app.livre.dire('Voilà l\'ordre de l\'histoire, à lire comme un livre : 1 et 2 sur la première rangée, puis 3 et 4, puis 5.', 'bon'); };
   redessiner();
 }
@@ -347,7 +387,7 @@ function jouerGouttieres(app, i = 0) {
   svg.insertAdjacentHTML('beforeend', `<g class="ri-fleche-gouttiere" pointer-events="none"><line x1="${gx}" y1="${a.y - 6}" x2="${gx}" y2="${a.y + a.h + 6}" stroke="#e8536a" stroke-width="1.4" stroke-dasharray="3 2"/><text x="${gx}" y="${a.y + a.h + 9}" text-anchor="middle" font-size="5" font-weight="700" fill="#e8536a">?</text></g>`);
   app.scene.replaceChildren(zoneDessin);
   question(app, `Exemple ${i + 1} sur ${GOUTTIERES.length} : que s'est-il passé dans la gouttière (la ligne rouge) ?`, PASSAGES.map((p) => ({ v: p.id, texte: p.nom, bon: p.id === g.bon,
-    dit: p.id === g.bon ? g.dit : 'Regarde ce qui a changé entre les deux cases : le temps ? le lieu ? la personne qu\'on regarde ?' })), {
+    dit: p.id === g.bon ? g.dit : `« ${p.nom} » voudrait dire que ${({ moment: 'presque rien n\'a bougé', action: 'le personnage est passé à l\'action suivante', sujet: 'la caméra regarde quelqu\'un d\'autre', scene: 'on a changé de lieu ou de moment' })[p.id]}.` })), {
     suite: () => {
       if (i + 1 < GOUTTIERES.length) boutonSuivant(app, 'Exemple suivant ▶', () => { vider(app); jouerGouttieres(app, i + 1); });
       else { app.livre.reussir('gouttiere'); boutonSuivant(app, '↺ Recommencer', () => { vider(app); jouerGouttieres(app, 0); }); }
@@ -481,7 +521,7 @@ ${sourceHTML('storyboardBD', 'storyboardPlanifier')}`,
       texte: `<p>Une case montre <b>un seul moment</b>. Alors lesquels choisir ?</p>
 <p>Ceux où <b>l'histoire change</b>. Tu les connais déjà : la situation initiale, l'élément perturbateur, les péripéties, l'élément de résolution, la situation finale (le livre <a href="livre.html?l=creer/histoire-chemin">« Le chemin d'une histoire »</a>).</p>
 <p>Les petits <b>détails</b> (la couleur d'un habit, une odeur) n'ont pas besoin de leur propre case : on les glisse dans le dessin.</p>
-<p>Touche les phrases qui méritent une case, puis vérifie. Pas plus de ${MAX_CASES} pour une page.</p>
+<p>Touche les phrases qui méritent une case : c'est ton hypothèse. Puis vérifie, une seule fois (↺ pour refaire). Pas plus de ${MAX_CASES} pour une page.</p>
 <button class="montre" data-action="montrerMoments">Montre-moi les moments clés</button>
 ${JAMAIS_OBLIGE}
 ${sourceHTML('caseMoment')}`,
@@ -537,7 +577,7 @@ ${sourceHTML('bulleParole', 'recitatifDef', 'recitatifTempsLieu', 'onomatopeeDef
       chapitre: 'Le temps', titre: 'L\'ordre de lecture',
       texte: `<p>En France, une planche se lit <b>comme un livre</b> : on part du coin en haut à gauche, on lit la rangée de gauche à droite, puis on descend à la rangée suivante, jusqu'en bas à droite.</p>
 <p>Ton découpage doit donc ranger les moments dans cet ordre-là.</p>
-<p>À droite, « Le chat de Tom » est tout mélangé. Touche deux cases pour les échanger, puis vérifie.</p>
+<p>À droite, « Le chat de Tom » est tout mélangé. Touche deux cases pour les échanger (le livre ne dit rien), puis vérifie <b>une seule fois</b>.</p>
 <button class="montre" data-action="remettre">Montre-moi le bon ordre</button>
 ${sourceHTML('caseLecture')}`,
       entree: entree(jouerOrdre),

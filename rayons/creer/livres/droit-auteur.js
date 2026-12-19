@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Livre « C'est moi qui l'ai créé ! » : le droit d'auteur en France — une œuvre, la protection automatique,
 // droits moraux et patrimoniaux, la durée (vie + 70 ans), la feuille et l'œuvre, le © et la marque, signer son œuvre.
-import { el, appli, avecLecture, encadreLoi, source, toileDessin, imprimer, boutonsReponse } from '../droits/droits.js';
+import { el, appli, avecLecture, encadreLoi, source, toileDessin, imprimer, ligneHypothese } from '../droits/droits.js';
+import { placerHypothese } from '../../../commun/hypothese.js';
 import { AUTEURS, anneeDomainePublic } from '../droits/faits.js';
 import { echapper } from '../../../commun/outils.js';
 
@@ -21,17 +22,18 @@ const OEUVRES = [
   { id: 'style', icone: '🎨', nom: 'L\'idée de «\u00a0tout dessiner en violet\u00a0»', oeuvre: false },
 ];
 function sceneOeuvres(app, livre) {
-  app.vider('oeuvres'); app.titre('Œuvre protégée, ou simple idée ? Touche chaque carte.');
-  const vus = new Set();
-  const grille = el('div', { class: 'grille-droits' }, ...OEUVRES.map((o) => el('button', {
-    class: 'carte-oeuvre', 'data-oeuvre': o.id,
-    onclick: (e) => {
-      const b = e.currentTarget; b.classList.add('retournee', o.oeuvre ? 'oui' : 'non');
-      b.querySelector('.verdict').textContent = o.oeuvre ? '✔ œuvre protégée' : '✘ idée libre';
-      vus.add(o.id);
-      app.info(o.oeuvre ? `${o.nom} : c'est une <b>œuvre de l'esprit</b>, protégée dès qu'elle existe.` : `${o.nom} : une idée toute seule n'est pas protégée. Ce qui l'est, c'est <b>le dessin ou l'histoire</b> que tu en fais.`, o.oeuvre ? 'bon' : 'attention');
-      if (vus.size === OEUVRES.length) { livre.signaler('toutes'); livre.reussir('oeuvres'); }
-    } }, el('span', { class: 'icone' }, o.icone), el('span', {}, o.nom), el('b', { class: 'verdict' }, '?'))));
+  app.vider('oeuvres'); app.titre('Œuvre protégée, ou simple idée ? Une seule réponse par carte.');
+  const faits = new Set();
+  app.lignes = {};
+  const grille = el('div', { class: 'liste-usages' }, ...OEUVRES.map((o) => {
+    const h = ligneHypothese(livre, {
+      id: `oeuvre-${o.id}`, choix: [['oeuvre', '✔ Œuvre protégée'], ['idee', '💡 Idée libre']], reponse: o.oeuvre ? 'oeuvre' : 'idee',
+      explication: () => (o.oeuvre ? 'C\'est une <b>œuvre de l\'esprit</b>, protégée dès qu\'elle existe.' : 'Une idée toute seule n\'est pas protégée. Ce qui l\'est, c\'est <b>le dessin ou l\'histoire</b> que tu en fais.'),
+      apres: () => { faits.add(o.id); if (faits.size === OEUVRES.length) { livre.signaler('toutes'); livre.reussir('oeuvres'); } },
+    });
+    app.lignes[o.id] = h;
+    return el('div', { class: 'usage-droits ligne-oeuvre', 'data-oeuvre': o.id }, el('p', {}, `${o.icone} ${o.nom}`), h.el);
+  }));
   app.corps.append(grille, encadreLoi('toutesOeuvres', 'pasLesIdees'));
 }
 
@@ -89,34 +91,37 @@ const USAGES = [
 ];
 const NOMS_DROITS = { reproduction: '📠 Reproduire (copier)', representation: '📢 Représenter (montrer au public)', adaptation: '🔁 Adapter (transformer)' };
 function scenePatrimoniaux(app, livre) {
-  app.vider('patrimoniaux'); app.titre('Pour chaque usage : quel droit faut-il demander à l\'auteur ?');
-  let bons = 0; const faits = new Set();
-  const liste = el('div', { class: 'liste-usages' }, ...USAGES.map((u) => el('div', { class: 'usage-droits', 'data-usage': u.id },
-    el('p', {}, u.texte),
-    boutonsReponse(Object.entries(NOMS_DROITS).map(([k, t]) => [k, t]), (val, b) => {
-      if (faits.has(u.id)) return;
-      if (val === u.droit) {
-        faits.add(u.id); bons++; b.classList.add('juste');
-        b.closest('.usage-droits').classList.add('fait');
-        app.info(`Oui : ${u.texte.toLowerCase()}, c'est <b>${NOMS_DROITS[u.droit].slice(3).toLowerCase()}</b>. Sans la permission de l'auteur, c'est interdit.`, 'bon');
-        if (faits.size === USAGES.length) { livre.signaler('patrimoniaux', { bons }); livre.reussir('patrimoniaux'); }
-      } else { b.classList.add('faux'); app.info('Pas tout à fait… Copier = reproduire. Montrer au public = représenter. Transformer = adapter.', 'attention'); }
-    }))));
+  app.vider('patrimoniaux'); app.titre('Pour chaque usage : quel droit faut-il demander à l\'auteur ? (une seule réponse)');
+  const faits = new Set(); let bons = 0;
+  app.lignes = {};
+  const liste = el('div', { class: 'liste-usages' }, ...USAGES.map((u) => {
+    const h = ligneHypothese(livre, {
+      id: `usage-${u.id}`, choix: Object.entries(NOMS_DROITS), reponse: u.droit,
+      explication: () => `${u.texte}, c'est <b>${NOMS_DROITS[u.droit].slice(3).toLowerCase()}</b>. Copier = reproduire ; montrer au public = représenter ; transformer = adapter.`,
+      apres: (bilan) => { faits.add(u.id); if (bilan.proche) bons++; if (faits.size === USAGES.length) { livre.signaler('patrimoniaux', { bons }); livre.reussir('patrimoniaux'); } },
+    });
+    app.lignes[u.id] = h;
+    return el('div', { class: 'usage-droits', 'data-usage': u.id }, el('p', {}, u.texte), h.el);
+  }));
   app.corps.append(liste, encadreLoi('reproduction', 'representation', 'sansConsentement', 'adaptation'));
 }
 
-function sceneDuree(app, livre, choisi = AUTEURS.find((a) => a.nom === 'Jules Verne')) {
+// L'auteur de l'hypothèse : sa frise reste cachée (seulement sa vie) tant que l'hypothèse n'est pas verrouillée
+const MYSTERE = 'Hergé';
+function sceneDuree(app, livre, choisi = AUTEURS.find((a) => a.nom === 'Jules Verne'), { cache = false } = {}) {
+  app.dureeCachee = cache;
   app.vider('duree'); app.titre('Combien de temps dure le droit d\'auteur ?');
   const debut = 1600, fin = 2100;
   const x = (an) => `${((an - debut) / (fin - debut)) * 100}%`;
   const ligne = (a) => {
     const libre = anneeDomainePublic(a.deces);
-    return el('button', { class: `frise-auteur ${a === choisi ? 'choisi' : ''}`, 'data-auteur': a.nom, onclick: () => { sceneDuree(app, livre, a); livre.signaler('auteur', a); } },
+    const mystere = cache && a.nom === MYSTERE;
+    return el('button', { class: `frise-auteur ${a === choisi ? 'choisi' : ''}${mystere ? ' mystere' : ''}`, 'data-auteur': a.nom, disabled: mystere, title: mystere ? 'Fais d\'abord ton hypothèse, à gauche' : null, onclick: () => { sceneDuree(app, livre, a, { cache: app.dureeCachee }); livre.signaler('auteur', a); } },
       el('span', { class: 'nom-frise' }, `${a.icone} ${a.nom}`),
       el('span', { class: 'barre-frise' },
         el('i', { class: 'vie', style: { left: x(a.naissance), width: `calc(${x(a.deces)} - ${x(a.naissance)})` }, title: `sa vie : ${a.naissance}–${a.deces}` }),
-        el('i', { class: 'protege', style: { left: x(a.deces), width: `calc(${x(libre)} - ${x(a.deces)})` }, title: `70 ans après : jusqu'à ${libre - 1}` }),
-        el('i', { class: 'libre', style: { left: x(libre), width: `calc(100% - ${x(libre)})` }, title: `libre depuis ${libre}` })));
+        mystere ? null : el('i', { class: 'protege', style: { left: x(a.deces), width: `calc(${x(libre)} - ${x(a.deces)})` }, title: `70 ans après : jusqu'à ${libre - 1}` }),
+        mystere ? el('i', { class: 'mystere', style: { left: x(a.deces), width: `calc(100% - ${x(a.deces)})` } }, '?') : el('i', { class: 'libre', style: { left: x(libre), width: `calc(100% - ${x(libre)})` }, title: `libre depuis ${libre}` })));
   };
   const regle = el('div', { class: 'regle-frise' }, ...[1600, 1700, 1800, 1900, 2000, 2100].map((an) => el('span', { style: { left: x(an) } }, String(an))),
     el('b', { class: 'aujourdhui', style: { left: x(AUJOURDHUI) } }, `aujourd'hui (${AUJOURDHUI})`));
@@ -137,17 +142,19 @@ const FEUILLE = [
   { texte: 'La mettre sur Internet en disant que c\'est elle qui l\'a faite', ok: false },
 ];
 function sceneFeuille(app, livre) {
-  app.vider('feuille'); app.titre('Tu offres ton dessin à Mamie. Qu\'a-t-elle le droit de faire ?');
+  app.vider('feuille'); app.titre('Tu offres ton dessin à Mamie. Qu\'a-t-elle le droit de faire ? (une seule réponse)');
   const fait = new Set();
+  app.lignes = {};
   app.corps.append(el('div', { class: 'feuille-mamie' }, el('span', { class: 'icone-geante' }, '🖼️👵'), el('p', {}, 'Mamie possède maintenant la feuille. Mais l\'œuvre, elle, reste à toi.')),
-    ...FEUILLE.map((f, i) => el('div', { class: 'usage-droits', 'data-feuille': i }, el('p', {}, f.texte), boutonsReponse([['oui', '✅ Oui'], ['non', '✋ Non']], (val, b) => {
-      if (fait.has(i)) return;
-      const juste = (val === 'oui') === f.ok;
-      b.classList.add(juste ? 'juste' : 'faux');
-      if (juste) { fait.add(i); b.closest('.usage-droits').classList.add('fait'); }
-      app.info(f.ok ? 'Oui : la feuille est à elle, elle en fait ce qu\'elle veut.' : 'Non : avoir la feuille ne donne pas les droits d\'auteur. Il faudrait te demander.', juste ? 'bon' : 'attention');
-      if (fait.size === FEUILLE.length) livre.signaler('feuille');
-    }))), encadreLoi('objet'));
+    ...FEUILLE.map((f, i) => {
+      const h = ligneHypothese(livre, {
+        id: `feuille-${i}`, choix: [['oui', '✅ Oui'], ['non', '✋ Non']], reponse: f.ok ? 'oui' : 'non',
+        explication: () => (f.ok ? 'La feuille est à elle, elle en fait ce qu\'elle veut.' : 'Avoir la feuille ne donne pas les droits d\'auteur. Il faudrait te demander.'),
+        apres: () => { fait.add(i); if (fait.size === FEUILLE.length) livre.signaler('feuille'); },
+      });
+      app.lignes[i] = h;
+      return el('div', { class: 'usage-droits', 'data-feuille': i }, el('p', {}, f.texte), h.el);
+    }), encadreLoi('objet'));
 }
 
 const PROTECTIONS = [
@@ -157,20 +164,24 @@ const PROTECTIONS = [
   { texte: 'La musique d\'un dessin animé', bonne: 'auteur' },
 ];
 function sceneMarque(app, livre) {
-  app.vider('marque'); app.titre('Droit d\'auteur, marque ou brevet ?');
+  app.vider('marque'); app.titre('Droit d\'auteur, marque ou brevet ? (une seule réponse)');
   const noms = { auteur: '© Droit d\'auteur (automatique)', marque: '® Marque (à enregistrer)', brevet: '⚙️ Brevet (pour une invention)' };
+  const pourquoi = { auteur: 'Une œuvre (un dessin, une musique) : le droit d\'auteur, automatique.', marque: 'Un nom ou un logo qui distingue des produits : une marque, à enregistrer.', brevet: 'Une invention technique : un brevet.' };
   const fait = new Set();
+  app.lignes = {};
   app.corps.append(
     el('div', { class: 'deux-colonnes' },
       el('div', { class: 'carte-appli' }, el('b', {}, '© Droit d\'auteur'), el('p', {}, 'Pour les œuvres. Automatique, sans rien demander. Dure toute la vie de l\'auteur + 70 ans.')),
       el('div', { class: 'carte-appli' }, el('b', {}, '® Marque'), el('p', {}, 'Pour un nom ou un logo qui distingue des produits. Il faut l\'enregistrer (à l\'INPI en France). Dure 10 ans, et on peut renouveler.'))),
-    ...PROTECTIONS.map((p, i) => el('div', { class: 'usage-droits', 'data-protection': i }, el('p', {}, p.texte), boutonsReponse(Object.entries(noms), (val, b) => {
-      if (fait.has(i)) return;
-      const juste = val === p.bonne; b.classList.add(juste ? 'juste' : 'faux');
-      if (juste) { fait.add(i); b.closest('.usage-droits').classList.add('fait'); }
-      app.info(juste ? `Oui : ${noms[p.bonne]}.` : 'Essaie encore : une œuvre → droit d\'auteur ; un nom de produit → marque ; une invention technique → brevet.', juste ? 'bon' : 'attention');
-      if (fait.size === PROTECTIONS.length) livre.signaler('marque');
-    }))),
+    ...PROTECTIONS.map((p, i) => {
+      const h = ligneHypothese(livre, {
+        id: `protection-${i}`, choix: Object.entries(noms), reponse: p.bonne,
+        explication: (v) => pourquoi[v],
+        apres: () => { fait.add(i); if (fait.size === PROTECTIONS.length) livre.signaler('marque'); },
+      });
+      app.lignes[i] = h;
+      return el('div', { class: 'usage-droits', 'data-protection': i }, el('p', {}, p.texte), h.el);
+    }),
     encadreLoi('copyrightSigne', 'marque', 'marqueEnregistrement', 'marqueDix', 'brevet'));
 }
 
@@ -220,7 +231,7 @@ export default avecLecture({
         ${source('toutesOeuvres')}`,
       entree(app, livre) { sceneOeuvres(app, livre); },
       actions: { montrerIdee(app) {
-        for (const id of ['idee', 'dessin']) app.corps.querySelector(`[data-oeuvre="${id}"]`)?.click();
+        for (const id of ['idee', 'dessin']) app.lignes[id]?.montrer();
         app.corps.querySelector('[data-oeuvre="dessin"]')?.classList.add('clignote');
       } },
     },
@@ -267,23 +278,36 @@ export default avecLecture({
         <ul><li>📠 <b>La reproduire</b> : en faire des copies (imprimer, photocopier, enregistrer).</li>
         <li>📢 <b>La représenter</b> : la montrer au public (sur scène, à la radio, sur Internet).</li>
         <li>🔁 <b>L'adapter</b> : la transformer (un film tiré de ton livre, une traduction).</li></ul>
-        <p>À droite, trouve le bon droit pour chaque usage.</p>
+        <p>À droite, pour chaque usage, fais ton hypothèse : quel droit faut-il demander ? Une seule réponse, puis l'explication.</p>
         <button class="montre" data-action="exemple">Montre-moi un exemple</button>
         <div class="cache encadre retiens" data-quand="patrimoniaux">Sans la permission de l'auteur, copier, montrer au public ou transformer une œuvre est interdit.</div>
         ${source('sansConsentement')}`,
       entree(app, livre) { scenePatrimoniaux(app, livre); },
-      actions: { exemple(app) { app.corps.querySelector('[data-usage="imprimer"] [data-reponse="reproduction"]')?.click(); } },
+      actions: { exemple(app) { app.lignes.imprimer?.montrer(); } },
     },
     {
       chapitre: 'Combien de temps', titre: 'Toute la vie, et 70 ans après',
       texte: `<p>Les droits patrimoniaux durent <b>toute la vie</b> de l'auteur. Ensuite, ils passent à sa famille (ses ${mot('héritiers', 'Les personnes qui reçoivent ce qui appartenait à quelqu\'un après sa vie.')}) jusqu'à la fin de l'année, puis pendant encore <b>70 ans</b>.</p>
         <p>Après, l'œuvre entre dans le ${mot('domaine public', 'Les œuvres libres : tout le monde peut les copier, les jouer, les adapter.')} le 1<sup>er</sup> janvier. Tout le monde peut alors s'en servir… en citant toujours le nom de l'auteur, car les droits moraux, eux, ne s'arrêtent jamais.</p>
-        <p>Touche un auteur sur la frise.</p>
+        <div data-hypothese="herge"></div>
+        <p>Ensuite, touche les auteurs sur la frise.</p>
         <button class="montre" data-action="auteur" data-nom="Hergé">Montre-moi un auteur encore protégé</button>
         <p class="petit-texte">Il existe des cas spéciaux qui rallongent cette durée (par exemple pour certains auteurs pendant les guerres).</p>
         ${source('duree70')}`,
-      entree(app, livre) { sceneDuree(app, livre); },
-      actions: { auteur(app, livre, d) { sceneDuree(app, livre, AUTEURS.find((a) => a.nom === d.nom)); } },
+      entree(app, livre) {
+        sceneDuree(app, livre, undefined, { cache: true });
+        const herge = AUTEURS.find((a) => a.nom === MYSTERE);
+        app.hDuree = placerHypothese(livre, {
+          id: 'herge', question: `${herge.nom}, l'auteur de Tintin, est mort en ${herge.deces}. En quelle année Tintin entre-t-il dans le domaine public ?`,
+          rappel: ['Les droits durent toute la vie de l\'auteur, puis jusqu\'à la fin de l\'année, puis encore 70 ans.', 'Le domaine public commence un 1<sup>er</sup> janvier.'],
+          nombre: { min: herge.deces, max: 2100, pas: 1, depart: 2000, format: (v) => String(Math.round(v)), formatEcart: (v) => `${Math.round(v)} an${Math.round(v) > 1 ? 's' : ''}` }, tolerance: 1,
+          pourquoi: [{ v: 'regle', t: 'Sa mort + 70 ans, puis le 1er janvier suivant', juste: true }, { v: 'mort', t: 'Tout de suite, à sa mort' }, { v: 'cent', t: '100 ans après sa naissance' }],
+          reponse: anneeDomainePublic(herge.deces),
+          reveler: () => sceneDuree(app, livre, herge),
+          comparer: (pari, vrai, { defaut }) => `${defaut} Le calcul : ${herge.deces} + 70 = ${herge.deces + 70}, et le domaine public commence le 1<sup>er</sup> janvier suivant : ${vrai}.`,
+        });
+      },
+      actions: { auteur(app, livre, d) { if (d.nom === MYSTERE && app.hDuree && app.hDuree.etat === 'question') app.hDuree.montrer(); sceneDuree(app, livre, AUTEURS.find((a) => a.nom === d.nom)); } },
     },
     {
       chapitre: 'Combien de temps', titre: 'La feuille et l\'œuvre',
@@ -293,7 +317,7 @@ export default avecLecture({
         <button class="montre" data-action="repondre">Montre-moi</button>
         ${source('objet')}`,
       entree(app, livre) { sceneFeuille(app, livre); },
-      actions: { repondre(app) { app.corps.querySelectorAll('[data-feuille]').forEach((d, i) => d.querySelector(`[data-reponse="${FEUILLE[i].ok ? 'oui' : 'non'}"]`).click()); } },
+      actions: { repondre(app) { Object.values(app.lignes).forEach((h) => h.montrer()); } },
     },
     {
       chapitre: 'Combien de temps', titre: 'Le © et la marque',
@@ -303,7 +327,7 @@ export default avecLecture({
         <button class="montre" data-action="trier">Montre-moi</button>
         ${source('copyrightSigne')}`,
       entree(app, livre) { sceneMarque(app, livre); },
-      actions: { trier(app) { app.corps.querySelectorAll('[data-protection]').forEach((d, i) => d.querySelector(`[data-reponse="${PROTECTIONS[i].bonne}"]`).click()); } },
+      actions: { trier(app) { Object.values(app.lignes).forEach((h) => h.montrer()); } },
     },
     {
       chapitre: 'Signer', titre: 'Signe ton œuvre',
