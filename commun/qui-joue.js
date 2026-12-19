@@ -178,7 +178,8 @@ export function ouvrirQuiJoue({ retour = null } = {}) {
     Pr().choisir(p.id);
     const ici = retourSur(retour);
     if (ici) location.href = ici;
-    else if (avant !== p.id) location.replace(location.pathname + location.hash);
+    // recharger pour de vrai : location.replace() vers la même adresse avec un « #ancre » ne recharge pas la page (bug du 19/12)
+    else if (avant !== p.id) location.reload();
     else fermer();
   };
 
@@ -204,7 +205,7 @@ export function ouvrirQuiJoue({ retour = null } = {}) {
         el('button', { class: 'petit', 'data-outil': 'famille', onclick: () => { surListe = false; reglagesFamille(cadre, dessiner); } }, '👪 Réglages de la famille')),
       el('p', { class: 'qui-joue-note' }, branche()
         ? 'Cet appareil est branché sur le dossier privé de la famille : les joueurs se retrouvent sur chaque appareil branché.'
-        : 'Les joueurs restent sur cet appareil : rien n\'est envoyé sur Internet. Pour changer d\'appareil, « Sauver » un joueur dans un fichier puis l\'ouvrir sur l\'autre appareil, ou demander à un parent les « Réglages de la famille ».'));
+        : 'Les joueurs sont gardés sur cet appareil. Pour les retrouver aussi sur la tablette ou un autre ordinateur, un parent peut brancher la synchronisation dans « 👪 Réglages de la famille ».'));
   }
 
   function editer(p) {
