@@ -93,4 +93,16 @@ export const parcours = [
     pitch: 'Le droit d\'auteur, ce qu\'on peut faire ou pas, les licences… et choisir celle de ton œuvre.',
     but: 'creer/ma-licence',
   },
+  {
+    id: 'energie', icone: '⚡', couleur: '#9a4515',
+    titre: 'Comprendre l\'énergie',
+    pitch: 'Ce qui fait bouger, chauffer et briller : les formes, rien ne se perd, le joule, le watt, les pertes… jusqu\'à monter tes propres chaînes dans la machine à énergie.',
+    but: 'energie/machine',
+  },
+  {
+    id: 'thermodynamique', icone: '🔥', couleur: '#842718',
+    titre: 'Les lois de la chaleur',
+    pitch: 'Compter les façons de ranger, comme avec les dés : l\'entropie, l\'énergie de bonne qualité, le moteur de Carnot… jusqu\'au zéro absolu.',
+    but: 'energie/zero-absolu',
+  },
 ];

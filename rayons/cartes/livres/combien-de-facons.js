@@ -332,7 +332,8 @@ export default {
 <li>52 ! a 68 chiffres : bien plus que le nombre d'atomes de la Terre.</li>
 <li>Dans l'ordre, 2 652 façons de tirer deux cartes ; sans l'ordre, 1 326 paires. 6 paires d'as : ${simple(6, 1326)}.</li>
 <li>Un paquet bien mélangé est, presque à coup sûr, dans un ordre jamais vu.</li></ul></div>
-<p>Livre suivant : un forain te propose un jeu. Est-il honnête ?</p>`,
+<p>Livre suivant : un forain te propose un jeu. Est-il honnête ?</p>
+<p>🔥 Pour aller plus loin : <a href="livre.html?l=energie/entropie">l'entropie</a>. Les physiciens comptent les façons de ranger les atomes, comme toi les cartes : c\'est ce qui explique pourquoi un mélange ne se démélange jamais.</p>`,
       entree(app, livre) { app.remettre(); app.vue.montrer('machine'); app.curseur.value = 52; app.majMachine(); livre.reussir('lu'); },
     },
   ],
