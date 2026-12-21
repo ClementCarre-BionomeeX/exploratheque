@@ -350,7 +350,8 @@ export default {
             <li>Deux dés pareils : toit pointu. Deux dés différents : un plateau au sommet.</li>
           </ul>
         </div>
-        <p>Dans le livre suivant, on se demande : quelle est la chance de faire <b>au moins</b> un certain nombre ?</p>`,
+        <p>Dans le livre suivant, on se demande : quelle est la chance de faire <b>au moins</b> un certain nombre ?</p>
+        <p>🔥 Pour aller plus loin : <a href="livre.html?l=energie/entropie">l'entropie</a>. Le 7 a le plus de façons, donc il sort le plus souvent : avec des milliards d\'atomes au lieu de deux dés, c\'est la raison pour laquelle la chaleur va toujours du chaud vers le froid.</p>`,
       entree(app) { app.choisirDes(6, 6); },
     },
   ]),

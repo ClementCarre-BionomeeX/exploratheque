@@ -74,6 +74,7 @@
       ['Robots : faire bouger et fabriquer', 'rayons/robots/moteurs/images/CREDITS.md'],
       ['Robots : dans la puce (semi-conducteurs)', 'rayons/robots/puce/images/CREDITS.md'],
       ['Probabilités : la forme des dés', 'rayons/probabilites/formes/images/CREDITS.md'],
+      ['L\'énergie (dessins faits pour le rayon, aucune photo)', 'rayons/energie/images/CREDITS.md'],
     ];
     const sources = [
       ['Atomes', 'rayons/atomes/donnees/SOURCES.md'],
@@ -101,6 +102,7 @@
       ['Créer : mythes, légendes et genres', 'rayons/creer/mythes/donnees/SOURCES.md'],
       ['Probabilités : la forme des dés', 'rayons/probabilites/formes/donnees/SOURCES.md'],
       ['Probabilités : fractions et pourcentages', 'rayons/probabilites/fractions/donnees/SOURCES.md'],
+      ['L\'énergie (et les lois de la chaleur)', 'rayons/energie/donnees/SOURCES.md'],
     ];
     const remplir = (id, l) => { document.getElementById(id).innerHTML = l.map(([n, p]) => `<li><a href="${depot}${p}">${n}</a></li>`).join(''); };
     remplir('credits-photos', photos);

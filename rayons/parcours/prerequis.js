@@ -286,4 +286,25 @@ export default {
   'creer/permis-interdit': [p('creer/droit-auteur', 'ce qui appartient à l\'auteur')],
   'creer/licences': [p('creer/permis-interdit', 'donner la permission de ce qui est interdit')],
   'creer/ma-licence': [p('creer/licences', 'choisir parmi les licences')],
+
+  // ---------- ⚡ L'énergie ----------
+  'energie/transformations': [p('energie/c-est-quoi', 'les formes d\'énergie, qui passent de l\'une à l\'autre')],
+  'energie/joule': [p('energie/transformations', 'Joule et la conservation : l\'énergie de hauteur qu\'on mesure en joules')],
+  'energie/puissance': [
+    p('energie/joule', 'un watt, c\'est un joule par seconde'),
+    p('robots/tension-courant', 'watts = volts × ampères')],
+  'energie/rendement': [p('energie/puissance', 'la LED de 7 W et l\'ampoule de 60 W qui éclairent autant')],
+  'energie/sources': [p('energie/joule', 'les exajoules et les puissances de 10 de la règle des énergies')],
+  'energie/machine': [p('energie/rendement', 'multiplier les rendements des convertisseurs d\'une chaîne')],
+  // ---------- 🔥 Les lois de la chaleur ----------
+  'energie/entropie': [
+    p('energie/transformations', 'le premier principe (rien ne se perd) avant le second'),
+    p('probabilites/somme-deux-des', 'le 7 sort plus souvent parce qu\'il a plus de façons : l\'idée de l\'entropie'),
+    p('cartes/combien-de-facons', 'compter les rangements, comme les façons de ranger les billes')],
+  'energie/qualite': [p('energie/entropie', 'l\'énergie qui s\'éparpille et l\'entropie qui grandit')],
+  'energie/moteur-thermique': [p('energie/qualite', 'la chaleur à 20 °C ne fait rien tourner : il faut du chaud et du froid')],
+  'energie/vie-entropie': [
+    p('energie/qualite', 'manger de l\'énergie de bonne qualité, rendre de la chaleur tiède'),
+    p('energie/puissance', 'le corps au repos, environ 100 W')],
+  'energie/zero-absolu': [p('energie/moteur-thermique', 'le kelvin, qui compte depuis le zéro absolu')],
 };

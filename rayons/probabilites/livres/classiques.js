@@ -294,7 +294,8 @@ export default {
           <li>Dizaines + unités avec deux D10 donne un D100 équitable ; additionner dix D10, non.</li>
         </ul></div>
         <p>Simule n'importe quel classique avec les boutons 🎲 de l'appli, ou ouvre-le en blocs avec 🧩 <b>Atelier</b> pour fabriquer ta propre version.</p>
-        <p><a href="livre.html?l=probabilites/atelier-blocs">Aller à l'atelier à blocs des dés</a></p>`,
+        <p><a href="livre.html?l=probabilites/atelier-blocs">Aller à l'atelier à blocs des dés</a></p>
+        <p>🔥 Pour aller plus loin : <a href="livre.html?l=energie/entropie">l'entropie</a>. « Plus on additionne de dés, plus on tombe au milieu » : avec des milliards de milliards d\'atomes, le milieu devient presque certain. C\'est le second principe de la thermodynamique.</p>`,
       entree(app) { app.montrer('d20-3d6'); },
       actions: {},
     },
