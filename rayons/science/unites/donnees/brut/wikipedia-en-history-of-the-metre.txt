@@ -1,0 +1,119 @@
+Source : Wikipédia (en), « History of the metre », révision 1386788064 du 2026-11-20T16:12:34Z
+https://en.wikipedia.org/w/index.php?oldid=1386788064
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-21
+
+During the French Revolution, the traditional units of measure were to be replaced by consistent measures based on natural phenomena. As a base unit of length, scientists had favoured the seconds pendulum (a pendulum with a half-period of one second) one century earlier, but this was rejected as it had been discovered that this length varied from place to place with local gravity. The mètre was introduced, defined as one ten-millionth of the shortest distance from the North Pole to the equator passing through Paris, assuming an Earth flattening of ⁠1/334⁠.
+Following the arc measurement of Delambre and Méchain, the historical French official standard of the metre was made available in the form of the Mètre des Archives, a platinum bar held in Paris. It was originally also planned to dematerialise the definition of the metre by counting the number of swings of a one-metre-long pendulum during a day at a latitude of 45°. However, dematerialising the definition of units of length by means of the pendulum would prove less reliable than artefacts.
+During the mid-19th century, following the American Revolution and the decolonisation of the Americas, the metre gained adoption in the Americas, particularly in scientific usage, and it was officially established as an international measurement unit by the Metre Convention of 1875 at the beginning of the Second Industrial Revolution.
+The Mètre des Archives and its copies such as the Committee Meter were replaced from 1889 by a new standard metre made of platinum-iridium, and 29 bars calibrated against it were distributed to different nations. This improved standardisation involved the development of specialised measuring equipment and the definition of a reproducible temperature scale.
+Progress in science finally allowed the definition of the metre to be dematerialised; thus in 1960 a new definition based on a specific number of wavelengths of light from a specific transition in krypton-86 allowed the standard to be universally available by measurement. In 1983 this was updated to a length defined in terms of the speed of light; this definition was reworded in 2019:
+
+The metre, symbol m, is the SI unit of length. It is defined by taking the fixed numerical value of the speed of light in vacuum c to be 299792458 when expressed in the unit m⋅s−1, where the second is defined in terms of the caesium frequency ΔνCs.
+Where older traditional length measures are still used, they are now defined in terms of the metre – for example the yard has since 1959 officially been defined as exactly 0.9144 metre.
+
+
+== Background ==
+
+Historically, units of measurement varied greatly, even when called by the same name. Some kingdoms and other polities standardised some measurements, but in others, such as France before the French Revolution, units could still vary from place to place. During the Scientific Revolution, various "universal measures" of length were proposed which would be based on reproducible natural phenomena, in particular the pendulum and the Earth.
+
+
+=== Decimals ===
+Using a decimal scale for measurements was proposed by Simon Stevin, a Flemish mathematician in 1586.
+
+
+=== The seconds pendulum and the Earth ===
+In the 18th century, the French Academy of Sciences organised work on cartography and geodesy which included measuring the size and shape of the Earth. Through surveys in Ecuador and Lapland it was found that the Earth is not a perfect sphere but rather an oblate spheroid, as Newton had deduced from the variations in the seconds pendulum's length with latitude.
+In around 1602, Galileo had observed that the regular swing of the pendulum depended on its length. In 1645 Giovanni Battista Riccioli had determined the length of a pendulum whose swing is one second each way, a "seconds pendulum".
+In 1671, Jean Picard proposed this length as a unit of measurement to be called the Rayon Astronomique (astronomical radius). In 1675, Tito Livio Burattini suggested calling it metro cattolico (universal measure). However in 1671–1673, astronomer Jean Richer discovered that the length of a seconds pendulum varies from place to place depending on latitude.
+In the 1790s, French scientists did not want to introduce another dimension (time) into the definition of the unit of length, which was the unit on which the metric system (metre and kilogram) was based. However, it was originally also planned to dematerialise the definition of the metre by counting the number of swings of a one-metre-long pendulum during a day (86,400 seconds), in a vacuum, at sea level, at the temperature of melting ice and at a latitude of 45°.
+The second was added to the system following a proposal by Carl Friedrich Gauss, in 1832, to base a system of absolute units on the three fundamental units of length, mass and time.
+
+
+== Mètre des Archives ==
+
+
+=== Meridional definition ===
+In 1790, during the French Revolution, the National Convention tasked the French Academy of Sciences with reforming the units of measurement. The Academy formed a commission, which rejected using the pendulum as a unit of length and decided that the new measure should be equal to one ten-millionth of the distance from the North Pole to the Equator (a quadrant of the Earth's circumference). This was to be measured along the meridian passing through the centre of Paris Observatory.
+
+However, pending completion of that work, a measurement from Dunkirk on the English Channel to Collioure on the Mediterranean coast made in 1740 was used, and following legislation on 7 April 1795, provisional metal metre bars were distributed in France in 1795-1796.
+
+In 1799, the measurement of part of the meridian, from Dunkirk to Barcelona, was completed and a correction for the Earth's non-spherical shape calculated from that and another survey. A metre bar was accordingly made of platinum and designated by law as the primary standard metre. This was kept in the National Archives and known as the Mètre des Archives. Another platinum metre, calibrated against the Mètre des Archives, and twelve iron ones were made as secondary standards.
+
+
+=== Adoption ===
+In the 19th century, measuring instruments calibrated on the metre were devised for American, Spanish and Egyptian cartography.
+One of the iron metre standards was brought to the United States in 1805. It became known as the Committee Meter in the United States and served as a standard of length in the United States Coast Survey until 1890.
+In 1855, the Dufour map (French: Carte Dufour), the first topographic map of Switzerland for which the metre was adopted as the unit of length, won the gold medal at the Exposition Universelle. On the sidelines of the Exposition Universelle (1855) and the second Congress of Statistics held in Paris, an association with a view to obtaining a uniform decimal system of measures, weights and currencies was created in 1855. A Committee for Weights and Measures and Monies (French: Comité des poids, mesures et monnaies) was created during the Exposition Universelle (1867) in Paris and called for the international adoption of the metric system.
+In the United States, the Metric Act of 1866 allowed the use of the metre in the United States, and in 1867 the General Conference of the European Arc Measurement (German: Europäische Gradmessung) proposed the creation of the International Bureau of Weights and Measures.
+In 1869, the Saint Petersburg Academy of Sciences sent a report  inviting his French counterpart to undertake joint action to ensure the universal use of the metric system in all scientific work. The French Academy of Sciences and the Bureau des Longitudes in Paris drew the attention of the French government to this issue. The same year, Napoleon III issued invitations to join the International Metre Commission.
+The Commission called for the creation of a new international prototype metre which length would be as close as possible to that of the Mètre des Archives and the arrangement of a system where national standards could be compared with it.
+At the Metre Convention of 1875 the metre was adopted as an international scientific unit of length.
+
+
+== International prototype metre ==
+
+In the late 19th century, a new international standard metre, called a "prototype", was made along with copies to serve as national standards. It was a "line standard": the metre was defined as the distance between two lines marked on the bar, to make any wear at the ends irrelevant. When replacing British standard measurements after the burning of parliament, William Simms inaugurated the principle, which inspired Henri Tresca, of marking lines indicating the length of the unit on the neutral plane of the standard.
+The construction was at the limits of technology. The bars were made of a special alloy, 90% platinum and 10% iridium, significantly harder than pure platinum, and have a special X-shaped cross section (a "Tresca section", named after French engineer Henri Tresca) to minimise the effects of torsional strain during length comparisons. The first castings proved unsatisfactory, and the job was given to the London firm of Johnson Matthey who succeeded in producing thirty bars to the required specification. One of these, No. 6, was determined to be identical in length to the mètre des Archives, and was designated the international prototype metre at the first meeting of the CGPM in 1889. The other bars, duly calibrated against the international prototype, were distributed to the signatory nations of the Metre Convention for use as national standards. For example, the United States received No. 27 with a calibrated length of 0.9999984 m ± 0.2 μm (1.6 μm short of the international prototype).
+As bar lengths vary with temperature, precise measurements required known and stable temperatures and could even be affected by a scientist's body heat, so standard metres were provided with precise thermometers.
+The first (and only) follow-up comparison of the national standards with the international prototype was carried out between 1921 and 1936, and indicated that the definition of the metre was preserved to within 0.2 μm. At this time, it was decided that a more formal definition of the metre was required (the 1889 decision had said merely that the "prototype, at the temperature of melting ice, shall henceforth represent the metric unit of length"), and this was agreed at the 7th CGPM in 1927.
+
+The unit of length is the metre, defined by the distance, at 0°, between the axes of the two central lines marked on the bar of platinum–iridium kept at the Bureau International des Poids et Mesures and declared Prototype of the metre by the 1st Conférence Générale des Poids et Mesures, this bar being subject to standard atmospheric pressure and supported on two cylinders of at least one centimetre diameter, symmetrically placed in the same horizontal plane at a distance of 571 mm from each other.
+These support locations are at the Bessel points of the prototype – the support points, separated by 0.5594 of the total length of the bar, that minimise shortening of the bar due to bending under its own weight. Because the prototype is a line standard, its full length is 102 cm, slightly longer than 1 metre. Cross-sectionally, it measures 16 mm × 16 mm.
+The representation of the unit of length by means of the distance between two fine lines on the surface of a bar of metal at a certain temperature is never itself free from uncertainty and probable error, owing to the difficulty of knowing at any moment the precise temperature of the bar; and the transference of this unit, or a multiple of it, to a measuring bar will be affected not only with errors of observation, but with errors arising from uncertainty of temperature of both bars. If the measuring bar be not self-compensating for temperature, its expansion must be determined by very careful experiments. The thermometers required for this purpose must be very carefully studied, and their errors of division and index error determined. In the 19th century, careful comparisons with several standard toises showed that the Mètre des Archives was not exactly equal to the legal metre or 443.296 lines of the toise of Peru, but, in round numbers, ⁠⁠1/75 000⁠⁠ of the length smaller, or approximately 0.013 millimetres. Moreover, we now know that the metre is 0.197 millimetres shorter than it should be according to its original proposed definition, mainly due to not taking into account a vertical deflection in the southern end of the arc measurement of Delambre and Méchain.
+
+
+== From standard bars to wavelength of light ==
+Charles Sanders Peirce's work promoted the advent of American science at the forefront of global metrology. Alongside his intercomparisons of artefacts of the metre and contributions to gravimetry through improvement of the reversible pendulum, Peirce was the first to tie experimentally the metre to the wave length of a spectral line. According to him the standard length might be compared with that of a wave of light identified by a line in the solar spectrum. Albert Abraham Michelson soon took up the idea and improved it.
+
+
+=== Interferometric options ===
+
+The first interferometric measurements carried out using the international prototype metre were those of Albert A. Michelson and Jean-René Benoît (1892–1893) and of Benoît, Fabry and Perot (1906), both using the red line of cadmium. These results, which gave the wavelength of the cadmium line (λ ≈ 644 nm), led to the definition of the ångström as a secondary unit of length for spectroscopic measurements, first by the International Union for Cooperation in Solar Research (1907) and later by the CIPM (1927). Michelson's work in "measuring" the prototype metre to within 1⁄10 of a wavelength (< 0.1 μm) was one of the reasons for which he was awarded the Nobel Prize in Physics in 1907.
+By the 1950s, interferometry had become the method of choice for precise measurements of length, but there remained a practical problem imposed by the system of units used. The natural unit for expressing a length measured by interferometry was the ångström, but this result then had to be converted into metres using an experimental conversion factor – the wavelength of light used, but measured in metres rather than in ångströms. This added an additional measurement uncertainty to any length result in metres, over and above the uncertainty of the actual interferometric measurement.
+The solution was to define the metre in the same manner as the angstrom had been defined in 1907, that is in terms of the best interferometric wavelength available. Advances in both experimental technique and theory showed that the cadmium line was actually a cluster of closely separated lines, and that this was due to the presence of different isotopes in natural cadmium (eight in total). To get the most precisely defined line, it was necessary to use a monoisotopic source and this source should contain an isotope with even numbers of protons and neutrons (so as to have zero nuclear spin).
+Several isotopes of cadmium, krypton and mercury both fulfil the condition of zero nuclear spin and have bright lines in the visible region of the spectrum.
+
+
+=== Krypton standard ===
+Krypton is a gas at room temperature, allowing for easier isotopic enrichment and lower operating temperatures for the lamp (which reduces broadening of the line due to the Doppler effect), and so it was decided to select the orange line of krypton-86 (λ ≈ 606 nm) as the new wavelength standard.
+Accordingly, the 11th CGPM in 1960 agreed a new definition of the metre:
+
+The metre is the length equal to 1 650 763.73 wavelengths in vacuum of the radiation corresponding to the transition between the levels 2p10 and 5d5 of the krypton 86 atom.
+The measurement of the wavelength of the krypton line was not made directly against the international prototype metre; instead, the ratio of the wavelength of the krypton line to that of the cadmium line was determined in vacuum. This was then compared to the 1906 Fabry–Perot determination of the wavelength of the cadmium line in air (with a correction for the refractive index of air). In this way, the new definition of the metre was traceable to both the old prototype metre and the old definition of the angstrom.
+
+
+=== Speed of light standard ===
+
+The krypton-86 discharge lamp operating at the triple point of nitrogen (63.14 K, −210.01 °C) was the state-of-the-art light source for interferometry in 1960, but it was soon to be superseded by a new invention: the laser, of which the first working version was constructed in the same year as the redefinition of the metre. Laser light is usually highly monochromatic, and is also coherent (all the light has the same phase, unlike the light from a discharge lamp), both of which are advantageous for interferometry.
+The shortcomings of the krypton standard were demonstrated by the measurement of the wavelength of the light from a methane-stabilised helium–neon laser (λ ≈ 3.39 μm). The krypton line was found to be asymmetrical, so different wavelengths could be found for the laser light depending on which point on the krypton line was taken for reference. The asymmetry also affected the precision to which the wavelengths could be measured.
+Developments in electronics also made it possible for the first time to measure the frequency of light in or near the visible region of the spectrum, instead of inferring the frequency from the wavelength and the speed of light. Although visible and infrared frequencies were still too high to be directly measured, it was possible to construct a "chain" of laser frequencies that, by suitable multiplication, differ from each other by only a directly measurable frequency in the microwave region. The frequency of the light from the methane-stabilised laser was found to be 88.376 181 627(50) THz.
+Independent measurements of frequency and wavelength are, in effect, a measurement of the speed of light (c = fλ), and the results from the methane-stabilised laser gave the value for the speed of light with an uncertainty almost 100 times lower than previous measurements in the microwave region. Or, somewhat inconveniently, the results gave two values for the speed of light, depending on which point on the krypton line was chosen to define the metre. This ambiguity was resolved in 1975, when the 15th CGPM approved a conventional value of the speed of light as exactly 299 792 458 m s−1.
+Nevertheless, the infrared light from a methane-stabilised laser was inconvenient for use in practical interferometry. It was not until 1983 that the chain of frequency measurements reached the 633 nm line of the helium–neon laser, stabilised using molecular iodine. That same year, the 17th CGPM adopted a definition of the metre, in terms of the 1975 conventional value for the speed of light:
+
+The metre is the length of the path travelled by light in vacuum during a time interval of 1⁄299,792,458 of a second.
+This definition was reworded in 2019:
+
+The metre, symbol m, is the SI unit of length. It is defined by taking the fixed numerical value of the speed of light in vacuum c to be 299792458 when expressed in the unit m⋅s−1, where the second is defined in terms of the caesium frequency ΔνCs.
+The concept of defining a unit of length in terms of a time received some comment. In both cases, the practical issue is that time can be measured more accurately than length (one part in 1013 for a second using a caesium clock as opposed to four parts in 109 for the metre in 1983). The definition in terms of the speed of light also means that the metre can be realised using any light source of known frequency, rather than defining a "preferred" source in advance. Given that there are more than 22,000 lines in the visible spectrum of iodine, any of which could be potentially used to stabilise a laser source, the advantages of flexibility are obvious.
+
+
+== Summary of definitions since 1798 ==
+
+
+== See also ==
+Hebdomometre
+Length measurement
+History of geodesy#Prime meridian and standard of length
+Seconds pendulum § Relationship to the figure of the Earth
+Paris meridian#History
+
+
+== Notes ==
+
+
+== References ==
+
+
+== External links ==
+ 
+Chisholm, Hugh, ed. (1911). "Metric System" . Encyclopædia Britannica. Vol. 18 (11th ed.). Cambridge University Press. p. 299.

@@ -15,6 +15,7 @@ export default {
     ] },
     { titre: '📏 Mesurer et modéliser', livres: [
       { id: 'mesurer', titre: 'Mesurer, c\'est se tromper un peu', couleur: '#4a6a7a' },
+      { id: 'unites-si', titre: 'Le Système international : les unités du monde', couleur: '#3a5f80', icone: '📐' },
       { id: 'modeles', titre: 'Tous les modèles sont faux…', couleur: '#3f5f6f' },
       { id: 'vrai-ou-utile', titre: 'Vrai ou utile ?', couleur: '#4f6f5f', icone: '⚖️' },
       { id: 'intuitions', titre: 'Quand l\'intuition se trompe', couleur: '#556a8a' },
