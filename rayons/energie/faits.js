@@ -130,6 +130,8 @@ const FAITS = {
   pMicroondes: { v: 1100, ecrit: '1.1 × 10<sup>3</sup>', u: 'W', src: P, cite: '|1.1 × 10<sup>3</sup> W |\'\'tech:\'\' power of a [[microwave oven]]' },
   pEolienne: { v: 2e6, ecrit: '2.0 × 10<sup>6</sup>', u: 'W', src: P, cite: '|2.0 × 10<sup>6</sup> W |\'\'tech:\'\' peak power output of [[GE Energy|GE]]\'s standard wind turbine' },
   pHumanite: { v: 2.04e13, ecrit: '2.04 × 10<sup>13</sup>', u: 'W', src: P, cite: '|2.04 × 10<sup>13</sup> |\'\'tech:\'\' average rate of [[World energy supply and consumption|power consumption of humanity]] over 2022.' },
+  wattVoltAmpere: { v: null, src: 'wikipedia-en-watt.txt', cite: 'one watt is the rate at which electrical work is performed when a current of one ampere (A) flows across an electrical potential difference of one volt (V)' },
+  wattNom: { v: 1776, ecrit: '1776', src: 'wikipedia-en-watt.txt', cite: 'The watt is named in honor of James Watt (1736–1819), an 18th-century Scottish inventor, mechanical engineer, and chemist who in 1776 improved the Newcomen engine with his own steam engine' },
   bouilloireKw: { v: [2000, 3000], ecrit: '2–3', facteur: 1000, u: 'W', src: 'wikipedia-en-kettle.txt', cite: 'The heating element is typically fully enclosed, with a power rating of 2–3 kW.' },
 
   // ---- Rendements ----
