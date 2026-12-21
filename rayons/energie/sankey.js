@@ -31,7 +31,7 @@ export function sankey(depart, etapes, { unite = 'J', id = 'sankey' } = {}) {
     const yT = yHaut + hOut, Ro = hPerte + 12, Ri = 12, yB = H - 40;
     const perte = s('path', { d: `M${xs} ${yT} A${Ro} ${Ro} 0 0 1 ${xs + Ro} ${yT + Ro} V${yB} H${xs + Ri} V${yT + Ro} A${Ri} ${Ri} 0 0 0 ${xs} ${yT + hPerte} Z`, fill: '#d0402a', opacity: 0.8 });
     S.append(fleche, perte,
-      s('text', { x: xa + 4, y: yHaut - 8, class: 'etiq-en', texte: `${etapes[i].icone || ''} ${etapes[i].t}` }),
+      s('text', { x: xa + 4, y: yHaut - 8 - (etapes.length > 2 && i % 2 ? 16 : 0), class: 'etiq-en', texte: `${etapes[i].icone || ''} ${etapes[i].t.split(' (')[0]}` }),
       s('text', { x: xs + Ri + hPerte / 2, y: H - 22, 'text-anchor': 'middle', class: 'etiq-en petit', texte: `🔥 ${fmt(e.perte)}` }));
     lisible(fleche, `${etapes[i].icone || ''} ${etapes[i].t} reçoit ${fmt(e.entree)} et en rend ${fmt(e.sortie)} : son rendement est de ${nb(etapes[i].r * 100, 1)} %.`, lecture);
     lisible(perte, `${etapes[i].icone || ''} ${etapes[i].t} : ${fmt(e.perte)} partent en chaleur (${nb((1 - etapes[i].r) * 100, 1)} % de ce qu'il reçoit).`, lecture);
@@ -41,7 +41,7 @@ export function sankey(depart, etapes, { unite = 'J', id = 'sankey' } = {}) {
   const hF = fin * ech;
   const sortie = s('path', { d: `M${x} ${yHaut} H${W - 30} L${W - 10} ${yHaut + hF / 2} L${W - 30} ${yHaut + hF} H${x} Z`, fill: '#2e8b57' });
   S.append(sortie, s('text', { x: W - 10, y: yHaut + hF + 18, 'text-anchor': 'end', class: 'etiq-en', texte: `✅ ${etapes[etapes.length - 1].utile} : ${fmt(fin)}` }),
-    s('text', { x: x0, y: 16, class: 'etiq-en petit', texte: `départ : ${depart.t}, ${fmt(depart.v)}` }));
+    s('text', { x: x0, y: 12, class: 'etiq-en petit', texte: `départ : ${depart.t}, ${fmt(depart.v)}` }));
   lisible(sortie, `Au bout : ${fmt(fin)} de ${etapes[etapes.length - 1].utile}, sur ${fmt(depart.v)} au départ. Rendement total : ${nb((fin / depart.v) * 100, 1)} %.`, lecture);
   return { el: el('div', { class: 'graphe-en' },
     commentLire(id, 'les flèches d\'énergie', ['L\'énergie coule de gauche à droite, comme une rivière. Plus une flèche est <b>large</b>, plus elle porte d\'énergie.', 'À chaque appareil, une partie tombe vers le bas en <b>rouge</b> : c\'est la chaleur, qu\'on n\'a pas voulue.', 'La flèche <b>verte</b> à droite, c\'est ce qui sert vraiment.', 'Additionne le vert et tous les rouges : tu retrouves l\'énergie du départ. Rien ne se perd !']),

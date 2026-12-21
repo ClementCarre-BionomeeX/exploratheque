@@ -14,7 +14,7 @@ export default {
       { id: 'puissance', titre: 'Énergie et puissance', couleur: '#9a4515' },
       { id: 'rendement', titre: 'Où va l\'énergie perdue ?', couleur: '#8c3e14' },
       { id: 'sources', titre: 'D\'où vient notre énergie ?', couleur: '#7e3812' },
-      { id: 'machine', titre: 'La machine à énergie', couleur: '#6f3010', gros: true, icone: '🔧', bientot: true },
+      { id: 'machine', titre: 'La machine à énergie', couleur: '#6f3010', gros: true, icone: '🔧' },
     ] },
     { titre: '🔥 Les lois de la chaleur (thermodynamique)', livres: [
       { id: 'entropie', titre: 'Du chaud vers le froid : l\'entropie', couleur: '#a8321e', icone: '🔥' },

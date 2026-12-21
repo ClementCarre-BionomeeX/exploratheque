@@ -111,6 +111,7 @@ async function gestes(p, id) {
         await p.evaluate((i) => window.livre.allerA(i), k); await p.waitForTimeout(250);
         if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errs.push(`page ${k + 1} : la page déborde en largeur`);
         if (dossier) await p.screenshot({ path: `${dossier}/${id}-p${k + 1}-${lw}.png` });
+        await p.evaluate(() => window.livre.app?.machine?.poserSolution?.()); // l'atelier : une chaîne juste avant l'hypothèse
         nhyp += await p.$$eval('[data-hypothese-id]', (l) => l.length);
         for (const x of await hypotheses(p)) errs.push(`page ${k + 1} : ${x}`);
         const nb = await p.$$eval('.texte button[data-action]', (l) => l.length);
