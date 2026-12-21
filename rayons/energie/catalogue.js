@@ -13,7 +13,7 @@ export default {
       { id: 'joule', titre: 'Le joule', couleur: '#a84d18' },
       { id: 'puissance', titre: 'Énergie et puissance', couleur: '#9a4515' },
       { id: 'rendement', titre: 'Où va l\'énergie perdue ?', couleur: '#8c3e14' },
-      { id: 'sources', titre: 'D\'où vient notre énergie ?', couleur: '#7e3812', bientot: true },
+      { id: 'sources', titre: 'D\'où vient notre énergie ?', couleur: '#7e3812' },
       { id: 'machine', titre: 'La machine à énergie', couleur: '#6f3010', gros: true, icone: '🔧', bientot: true },
     ] },
     { titre: '🔥 Les lois de la chaleur (thermodynamique)', livres: [
