@@ -48,3 +48,9 @@ button.carte-en { text-align: left; font-weight: 400; min-height: 44px; }
 .ligne-ranger-en button[aria-pressed=true] { background: #ffe1c4; border-color: var(--rayon-energie); }
 .ligne-ranger-en button.bonne-en { outline: 3px solid var(--bon); outline-offset: 1px; }
 @media (max-width: 700px) { .ligne-ranger-en { grid-template-columns: 2em 1fr; } .ligne-ranger-en .rangee-en { grid-column: 1 / -1; } }
+.ligne-barre-en { display: grid; grid-template-columns: 11em 1fr 9em; gap: .4em; align-items: center; margin: .3em 0; }
+.jauge-en { background: #f3ecd9; border-radius: 6px; height: 22px; overflow: hidden; }
+.jauge-en i { display: block; height: 100%; background: var(--rayon-energie); border-radius: 6px; }
+.regle-en { max-height: none !important; }
+.regle-en [data-point] text { cursor: pointer; }
+@media (max-width: 700px) { .ligne-barre-en { grid-template-columns: 1fr; } }

@@ -10,7 +10,7 @@ export default {
     { titre: '⚡ L\'énergie', livres: [
       { id: 'c-est-quoi', titre: 'C\'est quoi, l\'énergie ?', couleur: '#c4621a', icone: '⚡' },
       { id: 'transformations', titre: 'Rien ne se perd, tout se transforme', couleur: '#b5561a' },
-      { id: 'joule', titre: 'Le joule', couleur: '#a84d18', bientot: true },
+      { id: 'joule', titre: 'Le joule', couleur: '#a84d18' },
       { id: 'puissance', titre: 'Énergie et puissance', couleur: '#9a4515', bientot: true },
       { id: 'rendement', titre: 'Où va l\'énergie perdue ?', couleur: '#8c3e14', bientot: true },
       { id: 'sources', titre: 'D\'où vient notre énergie ?', couleur: '#7e3812', bientot: true },
