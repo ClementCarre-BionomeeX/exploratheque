@@ -159,8 +159,34 @@ async function gestes(p) {
   for (const z of [1, 3, 11, 19]) await clic(`.atm-mini-case[data-z="${z}"]`);
   if (!(await reussi('un-dehors'))) e.push('électrons du dehors : les 4 ne sont pas trouvés');
 
+  // qui réagit le plus fort avec l'eau ? d'abord l'hypothèse (une seule), puis l'observation et la rangée des pas
+  await aller(await p.evaluate(() => window.livre.pages.findIndex((x) => x.titre === 'Une couche pleine : tranquille')));
+  if (await p.isVisible('.texte [data-quand="hypothese-eau"]')) e.push('eau : la réponse se voit avant l\'hypothèse');
+  await clic('[data-hypothese-id=eau] .hyp-carte[data-v=magnesium]');
+  await clic('[data-hypothese-id=eau] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=eau] .hyp-comparaison');
+  if (!/Le sodium.*presque tout le monde/.test(await p.textContent('[data-hypothese-id=eau] .hyp-comparaison'))) e.push(`eau : comparaison ${await p.textContent('[data-hypothese-id=eau] .hyp-comparaison')}`);
+  if (await p.$$eval('.appli .atm-ion-barre', (b) => b.length) !== 3) e.push('eau : le graphique des efforts n\'a pas ses 3 barres');
+  if (await p.$$eval('.appli .atm-ecran .atm-ecran-electron', (b) => b.length) !== 6) e.push('eau : le dessin de l\'écran n\'a pas 1 + 2 + 3 électrons du dehors');
+  if (await p.$$eval('.appli .atm-ecran-boite .aide-lire summary', (b) => b.length) !== 2) e.push('eau : pas de « Comment lire » sous le dessin et le graphique');
+  if (!(await p.isVisible('.texte [data-quand="hypothese-eau"]'))) e.push('eau : l\'observation n\'apparaît pas');
+  if (await p.$$eval('.texte .atm-pas-case', (c) => c.map((x) => x.querySelector('span').textContent).join('')) !== '12343210') e.push('eau : la rangée des pas est fausse');
+  if (await p.evaluate(() => { const r = document.querySelector('.texte .atm-pas'); return r.scrollWidth > r.clientWidth + 1; })) e.push('eau : la rangée des pas déborde');
+
+  // et si le sodium avait 12 électrons ? la mesure est cachée avant l'hypothèse
+  await aller(await p.evaluate(() => window.livre.pages.findIndex((x) => x.titre === 'Et si on ajoutait un électron au sodium ?')));
+  if (await p.isVisible('.texte [data-quand="hypothese-sodide"]') || await p.$('.appli .atm-sodide-mesure .atm-efforts')) e.push('sodide : la réponse se voit avant l\'hypothèse');
+  await clic('[data-hypothese-id=sodide] .hyp-carte[data-v=moins]');
+  await clic('[data-hypothese-id=sodide] .hyp-raison >> nth=1');
+  await clic('[data-hypothese-id=sodide] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=sodide] .hyp-comparaison');
+  if (!(await p.isVisible('.texte [data-quand="hypothese-sodide"]'))) e.push('sodide : la réponse n\'apparaît pas');
+  if ((await p.$$eval('.appli .atm-efforts text.atm-ion-val', (t) => t.map((x) => x.textContent.replace(/\s/g, '')).join(','))) !== '53,496,738') e.push('sodide : barres 53 / 496 / 738 absentes');
+  if (!/12/.test(await p.textContent('[data-hypothese-id=sodide] .hyp-regle'))) e.push('sodide : le retour sur la raison choisie manque');
+  if (await p.locator('[data-hypothese-id=eau] .hyp-carte:not([disabled])').count() > 1) e.push('eau : on peut répondre deux fois');
+
   // le jeu : tous les niveaux, avec les vrais touchers
-  await aller(17);
+  await aller(18);
   const nb = await p.$$eval('.atm-niveaux button', (b) => b.length);
   for (let i = 0; i < nb; i++) {
     await p.locator('.atm-niveaux button').nth(i).click();
@@ -177,13 +203,13 @@ async function gestes(p) {
   if (/Bravo/.test(await p.textContent('.atm-resultat'))) e.push('jeu : toucher un trait ne le défait pas');
 
   // donner : le sodium devient +1, le chlore −1
-  await aller(19);
+  await aller(20);
   await clic('.texte button[data-action=donne]');
   const t = await p.textContent('.appli');
   if (!/ion positif \(\+1\)/.test(t) || !/ion négatif \(−1\)/.test(t)) e.push('donner : les ions ne s\'affichent pas');
 
   // le bilan : toutes les réussites cochées
-  await aller(21);
+  await aller(22);
   const coches = await p.$$eval('.atm-bilan li.fait', (l) => l.length);
   if (coches !== 8) e.push(`bilan : ${coches} réussites sur 8`);
 

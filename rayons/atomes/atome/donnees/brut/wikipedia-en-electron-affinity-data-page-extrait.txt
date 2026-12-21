@@ -1,0 +1,17 @@
+Source : Wikipédia (en), « Electron affinity (data page) », révision 1382065069 du 2026-10-26T10:44:59Z
+https://en.wikipedia.org/w/index.php?oldid=1382065069
+Licence : CC BY-SA 4.0 — extrait du wikitexte téléchargé le 2026-12-21
+
+|11||Na||[[Sodium]]||data-sort-value="0.547926"|0.547 926(25)||data-sort-value="52.867"|52.867(3)||<ref name=Hotop85 />
+|-
+|12||Mg||[[Magnesium]]||data-sort-value="-0.4"|−0.4(2)||data-sort-value="-40"|−40(19)||est.<ref name=Bratsch />
+|-
+|13||Al||[[Aluminium]]||data-sort-value="0.43283"|0.432 83(5)||data-sort-value="41.762"|41.762(5)||<ref name=ScheerAl />
+|-
+|14||Si||[[Silicon]]||data-sort-value="1.3895212"|1.389 521 2(8)||data-sort-value="134.068"|134.068 4(1)||<ref name=Chaibi />
+|-
+|15||P||[[Phosphorus]]||data-sort-value="0.746609"|0.746 609(11)||data-sort-value="72.037"|72.037(1)||<ref name=PelaezP />
+|-
+|16
+|<sup>32</sup>S
+|[[Sulfur]]||data-sort-value="2.0771042"|2.077 104 2(6)||data-s

@@ -95,6 +95,49 @@ vrai('les 4 éléments à un seul électron dehors sont H, Li, Na, K', [...Array
 pareil('silicium : 2 + 8 + 4, comme dans le livre des semi-conducteurs', C.couches(14), [2, 8, 4]);
 { const P = await imp('rayons/robots/puce/dessins.js').catch(() => null); if (P?.couches) for (let z = 1; z <= 18; z++) pareil(`couches(${z}) = celles du rayon Robots`, C.couches(z), P.couches(z)); }
 
+// ---------- 4 bis. Qui réagit fort ? « à un pas d'une couche pleine » (retour de Clément, 21/12) ----------
+pareil('rangée Na … Ar : 1, 2, 3, 4, 3, 2, 1, 0 pas jusqu\'à une couche pleine', LIVRE.PAS_LIGNE3.map((x) => x.pas), [1, 2, 3, 4, 3, 2, 1, 0]);
+pareil('rangée Na … Ar : les symboles du tableau', LIVRE.PAS_LIGNE3.map((x) => E(x.z).symbole), ['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar']);
+pareil('défi de l\'eau : sodium 1, magnésium 2, aluminium 3 électrons dehors (rappel du défi)', [11, 12, 13].map(C.dehors), [1, 2, 3]);
+egal('aluminium : 13 électrons, 3 au-delà d\'un gaz noble (fait aluminiumTrois)', C.couches(F.aluminiumTrois.v).slice(-1)[0], 3);
+egal('magnésium, calcium : 2 électrons dehors (fait alcalinoTerreuxDeux)', Math.max(C.dehors(12), C.dehors(20)), F.alcalinoTerreuxDeux.v);
+pareil('1 pas : la 1re colonne (Li, Na, K) et le chlore, le fluor', [3, 11, 19, 9, 17].map(C.pasCouchePleine), [1, 1, 1, 1, 1]);
+pareil('0 pas : les gaz nobles', [2, 10, 18].map(C.pasCouchePleine), [0, 0, 0]);
+{
+  const p = LIVRE.default.pages.find((x) => x.titre === 'Une couche pleine : tranquille');
+  const tx = p.texte;
+  vrai('défi de l\'eau : la réponse est cachée jusqu\'au verrou', /data-quand="hypothese-eau" class="cache"/.test(tx) && tx.indexOf('data-hypothese="eau"') < tx.indexOf('vivement'));
+  vrai('défi de l\'eau : d\'abord l\'hypothèse, puis la rangée des pas', tx.indexOf('data-hypothese="eau"') < tx.indexOf('atm-pas'));
+  vrai('défi de l\'eau : consigne de sécurité', /ne jamais les essayer à la maison/.test(tx));
+  vrai('défi de l\'eau : « à un pas d\'une couche pleine », pas « équilibre »', /à un pas d'une couche pleine/.test(tx) && !/équilibre/.test(tx));
+  vrai('défi de l\'eau : modèle simplifié, lien « Vrai ou utile ? »', /modèle simplifié/.test(tx) && tx.includes('science/vrai-ou-utile'));
+  for (const k of ['sodiumEau', 'magnesiumEau', 'aluminiumOxyde', 'halogenesUn', 'fluorPlus', 'gazNobles', 'ecran', 'chargeVisible', 'plusDeProtons', 'ecranFacile', 'chargeLigne', 'ieNa']) vrai(`défi de l'eau : source ${k} citée`, tx.includes(attribut(F[k].cite)));
+  const d = LIVRE.default.pages.find((x) => x.titre === 'Les électrons du dehors').texte;
+  vrai('« À retenir » : l\'hydrogène n\'est pas rangé parmi les métaux', /L'hydrogène y est rangé/.test(d) && !/Le sodium et le potassium sont des métaux qui réagissent très fort, justement/.test(d));
+  for (const k of ['alcalinsReactifs', 'alcalinsGazNoble', 'ieColonne', 'sodiumPotassium', 'hydrogenePasAlcalin']) vrai(`« À retenir » : source ${k} citée`, d.includes(attribut(F[k].cite)));
+  pareil('graphique de l\'eau : 1er électron, valeurs du tableau téléchargé (Na 495,8, Mg 737,7, Al 577,5)', A.IONISATION.map((a) => [E(a.z).symbole, a.energie]), [['Na', 495.8], ['Mg', 737.7], ['Al', 577.5]]);
+  pareil('2e électron : sodium 4 562 (couche pleine), magnésium 1 450,7 ; aluminium 3e 2 744,8 (tableau téléchargé)', [F.ieNa.v[1], F.ieMg.v[1], F.ieAl.v[2]], [4562, 1450.7, 2744.8]);
+  pareil('graphique de l\'eau : électrons donnés = électrons du dehors', A.IONISATION.map((a) => a.dehors), A.IONISATION.map((a) => C.dehors(a.z)));
+  pareil('modèle de l\'écran : il reste +1, +2, +3 visibles (Na, Mg, Al), écran de 10', [11, 12, 13].map(A.chargeVisible), [1, 2, 3]);
+  vrai('modèle de l\'écran : plus de charge visible, plus d\'effort pour le 1er électron (Na < Mg)', F.ieNa.v[0] < F.ieMg.v[0]);
+  vrai('aluminium un peu plus bas que le magnésium (dit dans « Comment lire »), mais plus haut que le sodium', F.ieAl.v[0] < F.ieMg.v[0] && F.ieAl.v[0] > F.ieNa.v[0]);
+  vrai('le texte dit 496 et 738 : arrondis des valeurs', Math.round(F.ieNa.v[0]) === 496 && Math.round(F.ieMg.v[0]) === 738 && /496 au sodium, 738 au magnésium/.test(tx));
+  vrai('défi de l\'eau : pas d\'image d\'aimant ni « le 2e tenu plus fort » comme explication principale', !/aimant|perle|trombone/i.test(tx) && tx.indexOf('ieSuivante') > tx.indexOf('chargeVisible') - 1e9 && /encore plus dur/.test(tx) && /tire fort sur chacun/.test(tx));
+  vrai('défi de l\'eau : l\'écran est dit simplifié (écran parfait)', /écran était parfait/.test(tx));
+  vrai('défi de l\'eau : « 2 fois plus fort » est un choix, la comparaison le nomme sans juger, le texte l\'explique', /Pourquoi pas « 2 électrons, 2 fois plus fort » \?/.test(tx) && /presque tout le monde au début/.test(String(p.entree)) && /2 fois plus fort', icone/.test(String(p.entree)));
+  vrai('pas d\'explosion mise en avant', !/explos/i.test(tx + d));
+  // « Et si on ajoutait un électron au sodium ? » : le sodide
+  const sp = LIVRE.default.pages.find((x) => x.titre === 'Et si on ajoutait un électron au sodium ?');
+  vrai('sodide : la page suit « Une couche pleine : tranquille »', LIVRE.default.pages.indexOf(sp) === LIVRE.default.pages.indexOf(p) + 1);
+  vrai('sodide : réponse cachée jusqu\'au verrou', /data-quand="hypothese-sodide" class="cache"/.test(sp.texte) && sp.texte.indexOf('data-hypothese="sodide"') < sp.texte.indexOf('Il existe'));
+  pareil('sodide : les barres 53 / 496 / 738 (affinité électronique du sodium, 1er électron du sodium et du magnésium)', A.SODIDE.map((b) => Math.round(b.energie)), [53, 496, 738]);
+  const r = F.ieNa.v[0] / F.eaNa.v;
+  vrai(`sodide : 496 ÷ 53 = ${r.toFixed(1)}, « à peu près 10 fois moins »`, r >= 8 && r <= 12 && /10 fois moins/.test(sp.texte));
+  for (const k of ['sodide', 'sodideNom', 'alcalides1970', 'alcalidesFaciles', 'sodideCage', 'alcalidesFragiles', 'eaNa']) vrai(`sodide : source ${k} citée`, sp.texte.includes(attribut(F[k].cite)));
+  vrai('sodide : pas de date ni de nom qu\'on n\'a pas pu sourcer (Dye, 1974)', !/Dye|1974/.test(sp.texte));
+  vrai('sodide : morale du modèle, lien « Vrai ou utile ? »', /prévoir/.test(sp.texte) && sp.texte.includes('science/vrai-ou-utile'));
+}
+
 // ---------- 5. Le jeu : chaque niveau a une solution, la formule est juste ----------
 const SYMB = { 1: 'H', 6: 'C', 7: 'N', 8: 'O', 17: 'Cl' };
 const SOUS = { '₂': 2, '₃': 3, '₄': 4 };
@@ -180,6 +223,7 @@ vrai('frise : pas de fission ni d\'arme dans les cartes', !/fission|weapon|bomb|
 // ---------- 7. Chaque nombre écrit dans le livre ----------
 const EXPLIQUES = {
   '1,7': 'calculé : 100 m ÷ 60 000', '3,7': 'calculé : 100 m ÷ 27 000', 10000000: 'calculé : 1 mm ÷ 100 pm', 1800: 'bouton « presque »', '1 800': '',
+  496: 'arrondi de 495,8 kJ/mol (fait ieNa)', 738: 'arrondi de 737,7 kJ/mol (fait ieMg)', 53: 'arrondi de 52,867 kJ/mol (fait eaNa)',
   '1,5': 'combien de neutrons : arrondi de 118/79, 126/82, 146/92 (vérifié plus haut)', 2000: 'hypothèse de la balance : « environ 2 000 » pour 1 836', '2,5': 'ADN : milieu de 2,2–2,6 nm (fait adn)', 20: 'les 20 premiers éléments (Z_MAX)', 14: 'silicium n° 14', 17: 'chlore n° 17', 18: 'chlore : 18 neutrons, argon 18', 100: 'fait taille ; terrain de 100 m',
   1000: '1 000 milliards (définition du picomètre)', 13: 'carbone 13 (fait carbones)', 21: 'arrondi de 20,95 % (fait air)', 78: 'arrondi de 78,08 % (fait air)', '0,08': 'cheveu dessiné de 0,08 mm (fait cheveu)', '0,002': 'bactérie de 2 µm', 118: 'les 118 éléments du tableau',
 };

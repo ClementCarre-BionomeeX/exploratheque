@@ -33,6 +33,13 @@ export function coucheDehorsPleine(n) {
  * Hydrogène : 1 (2 − 1). Gaz nobles : 0. Atomes à 1, 2 ou 3 électrons dehors (sodium, magnésium…) : null,
  * car ils préfèrent DONNER leurs électrons (voir la page « Donner au lieu de partager »).
  */
+/** Combien d'électrons à donner ou à prendre pour avoir une couche du dehors pleine (« à un pas » = 1) */
+export function pasCouchePleine(z) {
+  if (coucheDehorsPleine(z)) return 0;
+  const c = couches(z), d = dehors(z), plein = c.length === 1 ? 2 : 8;
+  return Math.min(d, plein - d);
+}
+
 export function mains(z) {
   if (z === 1) return 1;
   if (coucheDehorsPleine(z)) return 0;

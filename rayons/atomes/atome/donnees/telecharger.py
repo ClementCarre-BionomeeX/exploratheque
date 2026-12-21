@@ -36,12 +36,26 @@ PAGES = [
     ('en', 'Valley of stability'),  # combien de neutrons : la vallée de stabilité
     ('en', 'Neutron–proton ratio'),  # combien de neutrons : N/Z ≈ 1 pour les petits, plus pour les gros
     ('en', 'Nuclear force'),      # la « colle » du noyau
+    ('en', 'Alkali metal'),       # « un seul électron dehors » : il part très facilement, réaction très forte
+    ('en', 'Alkaline earth metal'),  # deux électrons dehors : réagissent, moins fort
+    ('en', 'Ionization energy'),  # l'énergie qu'il faut pour arracher un électron
+    ('en', 'Shielding effect'),   # défi de l'eau : les couches pleines font écran au noyau
+    ('en', 'Effective nuclear charge'),  # défi de l'eau : la charge qui reste « visible » (+1, +2, +3)
+    ('en', 'Alkalide'),           # « Et si… ? » : un sodium à 12 électrons (Na⁻, le sodide) existe, et donne ses électrons très facilement
+    ('en', 'Halogen'),            # chlore, fluor : il leur manque un électron
+    ('en', 'Magnesium'),          # défi de l'eau : très lent dans l'eau froide
+    ('en', 'Aluminium'),          # défi de l'eau : protégé par sa couche d'oxyde
+    ('en', 'Sodium'),             # défi de l'eau : réagit vivement
 ]
 
 # (langue, titre, début, longueur) : un extrait du wikitexte (les tableaux, que le texte brut perd)
 WIKITEXTE = [
     # les noyaux stables (Z, N) puis les radioactifs très lents (> 10^8 ans) : le graphique « Combien de neutrons ? »
     ('en', 'List of nuclides', '===Theoretically stable nuclides===', 66990),
+    # l'énergie pour arracher les électrons un par un (kJ/mol) : le graphique du défi de l'eau (Na, Mg, Al)
+    ('en', 'Molar ionization energies of the elements', '{|', 12000),
+    # l'énergie pour arracher l'électron en trop d'un sodium à 12 électrons (affinité électronique, kJ/mol) : « Et si… ? »
+    ('en', 'Electron affinity (data page)', '|11||Na||[[Sodium]]', 700),
 ]
 
 def get(url, essais=6):
@@ -53,7 +67,7 @@ def get(url, essais=6):
             time.sleep(5 + 10 * k)
 
 def nomFichier(langue, titre):
-    return f"wikipedia-{langue}-{titre.lower().replace(' ', '-').replace('–', '-').replace('(', '').replace(')', '').replace(chr(39), '').replace('é', 'e')}.txt"
+    return f"wikipedia-{langue}-{titre.lower().replace(' ', '-').replace('–', '-').replace('(', '').replace(')', '').replace(chr(39), '').replace('é', 'e').replace('è', 'e')}.txt"
 
 def entete(langue, page, rev, quoi='texte'):
     return (f"Source : Wikipédia ({langue}), « {page['title']} », révision {rev['revid']} du {rev['timestamp']}\n"

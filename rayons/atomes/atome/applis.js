@@ -646,7 +646,97 @@ export function couchesAppli(app, livre, { mode = 'couches' } = {}) {
   }
   app.choisirZ = choisir;
   app.animer = animer;
+  app.montrerEcranEau = () => montrerEcranEau(app);
   choisir(etat.z);
+}
+
+// ====================================================================
+//  Le défi de l'eau : l'écran des couches pleines, et l'effort pour arracher un électron
+// ====================================================================
+// 1er électron arraché (kJ/mol, faits ieNa, ieMg, ieAl) et l'électron en trop du sodium à 12 électrons (fait eaNa)
+export const IONISATION = [
+  { z: 11, energie: F.ieNa.v[0], dehors: 1 },
+  { z: 12, energie: F.ieMg.v[0], dehors: 2 },
+  { z: 13, energie: F.ieAl.v[0], dehors: 3 },
+];
+export const SODIDE = [
+  { nom: 'sodium à 12 e⁻', court: 'Na⁻', energie: F.eaNa.v, classe: 'sodide' },
+  { nom: 'sodium', court: 'Na', energie: F.ieNa.v[0] },
+  { nom: 'magnésium', court: 'Mg', energie: F.ieMg.v[0] },
+];
+/** Le modèle de l'écran : charge « visible » par les électrons du dehors = protons − électrons des couches pleines dessous */
+export const chargeVisible = (z) => z - (C.couches(z).slice(0, -1).reduce((x, y) => x + y, 0));
+
+/** Atomes dessinés côte à côte : noyau (+z), écran gris des couches pleines, électrons du dehors tirés par la charge visible */
+export function dessinEcran(atomes) {
+  const L = 128, H = 182;
+  const S = s('svg', { class: 'atm-ecran', viewBox: `0 0 ${L * atomes.length} ${H}`, role: 'img', 'aria-label': atomes.map((a) => `${a.nom} : ${a.z} protons, écran de ${a.ecran} électrons, il reste +${a.z - a.ecran} visible pour ${a.e - a.ecran} électron(s) du dehors`).join(' ; ') });
+  S.append(s('defs', {}, s('marker', { id: 'atm-fleche', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 9, markerHeight: 9, markerUnits: 'userSpaceOnUse', orient: 'auto-start-reverse' }, s('path', { d: 'M0,0 L10,5 L0,10 z', class: 'atm-ecran-pointe' }))));
+  atomes.forEach((a, i) => {
+    const cx = L * i + L / 2, cy = 74, visible = a.z - a.ecran, dehors = a.e - a.ecran, R = 50;
+    const g = s('g', { class: `atm-ecran-atome${a.classe ? ` ${a.classe}` : ''}` });
+    g.append(s('circle', { cx, cy, r: 31, class: 'atm-ecran-ecran' }), s('circle', { cx, cy, r: R, class: 'atm-ecran-orbite' }),
+      s('text', { x: cx, y: cy - 28, 'text-anchor': 'middle', class: 'atm-ecran-moins', texte: `écran ${a.ecran} −` }));
+    for (let k = 0; k < dehors; k++) {
+      const ang = -Math.PI / 6 + (k * 2 * Math.PI) / dehors;
+      const ex = cx + R * Math.cos(ang), ey = cy + R * Math.sin(ang);
+      const tx = cx + 18 * Math.cos(ang), ty = cy + 18 * Math.sin(ang);
+      g.append(s('line', { x1: ex - 7 * Math.cos(ang), y1: ey - 7 * Math.sin(ang), x2: tx, y2: ty, class: 'atm-ecran-tire', 'stroke-width': 1.2 + 1.6 * visible / Math.max(1, a.partage ? dehors : 1), 'marker-end': 'url(#atm-fleche)' }),
+        s('circle', { cx: ex, cy: ey, r: 6.5, class: 'atm-ecran-electron' }), s('text', { x: ex, y: ey + 3.5, 'text-anchor': 'middle', class: 'atm-ecran-e', texte: '−' }));
+    }
+    g.append(s('circle', { cx, cy, r: 15, class: 'atm-ecran-noyau' }), s('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', class: 'atm-ecran-plus', texte: `+${a.z}` }));
+    g.append(s('text', { x: cx, y: 146, 'text-anchor': 'middle', class: 'atm-ecran-nom', texte: a.nom }),
+      s('text', { x: cx, y: 163, 'text-anchor': 'middle', class: 'atm-ecran-reste', texte: a.partage ? `+${visible} pour ${dehors} électrons` : `il reste +${visible} visible` }),
+      s('text', { x: cx, y: 177, 'text-anchor': 'middle', class: 'atm-ecran-sous', texte: a.partage ? 'et ils se repoussent' : `sur ${dehors > 1 ? 'chacun des ' + dehors : 'son seul'} électron${dehors > 1 ? 's' : ''}` }));
+    S.append(g);
+  });
+  return S;
+}
+const LIRE_ECRAN = [
+  'Au centre, le <b>noyau</b> et son nombre de <b>+</b> (ses protons).',
+  'L\'anneau <b>gris</b> : les couches pleines de dessous, 10 électrons. Chacun de leurs − <b>cache</b> un + du noyau : c\'est l\'<b>écran</b>.',
+  'Les ronds <b>jaunes</b> : les électrons du dehors. La flèche montre le noyau qui les tire : plus elle est <b>épaisse</b>, plus il reste de + <b>visibles</b> derrière l\'écran, et plus l\'électron est tenu fort.',
+];
+/** Barres « effort pour arracher un électron » (kJ/mol) */
+export function grapheEfforts(barres, titre) {
+  const L = 330, H = 200, x0 = 46, y0 = 162, haut = 138;
+  const MAX = Math.ceil(Math.max(...barres.map((b) => b.energie)) / 200) * 200;
+  const Y = (v) => y0 - (v / MAX) * haut;
+  const S = s('svg', { class: 'atm-efforts', viewBox: `0 0 ${L} ${H}`, role: 'img', 'aria-label': `${titre} : ${barres.map((b) => `${b.nom} ${Math.round(b.energie)}`).join(', ')} kilojoules par mole` });
+  for (let v = 0; v <= MAX; v += 200) S.append(s('line', { x1: x0, x2: L - 6, y1: Y(v), y2: Y(v), class: 'atm-ion-grille' }), s('text', { x: x0 - 5, y: Y(v) + 4, 'text-anchor': 'end', class: 'atm-ion-nb', texte: nombre(v) }));
+  S.append(s('text', { x: 4, y: 12, class: 'atm-ion-axe', texte: '↑ effort pour arracher un électron (kJ/mol)' }));
+  const pas = (L - x0 - 10) / barres.length, larg = Math.min(54, pas - 18);
+  barres.forEach((b, i) => {
+    const x = x0 + 6 + i * pas + (pas - larg) / 2;
+    S.append(s('rect', { x, y: Y(b.energie), width: larg, height: y0 - Y(b.energie), class: `atm-ion-barre${b.classe ? ` ${b.classe}` : ''}` }),
+      s('text', { x: x + larg / 2, y: Y(b.energie) - 4, 'text-anchor': 'middle', class: 'atm-ion-val', texte: nombre(Math.round(b.energie)) }),
+      s('text', { x: x + larg / 2, y: y0 + 15, 'text-anchor': 'middle', class: 'atm-ion-nom', texte: b.court }),
+      s('text', { x: x + larg / 2, y: y0 + 29, 'text-anchor': 'middle', class: 'atm-ion-nb', texte: b.nom }));
+  });
+  return S;
+}
+const lireEfforts = (fin) => [
+  'Chaque <b>barre</b> est un atome. Sa <b>hauteur</b> : l\'effort (l\'énergie) qu\'il faut pour lui arracher un électron du dehors.',
+  'Les nombres sont en <b>kilojoules par mole</b> : une façon de compter l\'énergie pour une très grosse quantité d\'atomes. Seule la comparaison compte ici.',
+  fin,
+];
+/** Le défi de l'eau : l'écran (Na, Mg, Al) et l'effort pour leur 1er électron */
+export function montrerEcranEau(app) {
+  app.corps.querySelector('.atm-ecran-boite')?.remove();
+  app.corps.append(el('div', { class: 'carte-appli atm-ecran-boite' },
+    el('b', {}, 'Le modèle de l\'écran'), dessinEcran(IONISATION.map((a) => ({ z: a.z, e: a.z, ecran: a.z - chargeVisible(a.z), nom: E(a.z).nom }))), aideLecture(LIRE_ECRAN),
+    el('b', {}, 'Ce qu\'on mesure'), grapheEfforts(IONISATION.map((a) => ({ nom: E(a.z).nom, court: E(a.z).symbole, energie: a.energie })), 'Effort pour arracher le 1er électron'),
+    aideLecture(lireEfforts('Le magnésium tient son 1<sup>er</sup> électron plus fort que le sodium, et il doit en donner <b>deux</b>. L\'aluminium est un peu plus bas que le magnésium : son 3<sup>e</sup> électron est sur une étagère plus haute, la p.'), { titre: 'Comment lire ces barres' })));
+}
+/** « Et si… ? » : le sodium à 12 électrons */
+export function sodideAppli(app, livre) {
+  app.vider(); app.titre('Et si le sodium avait 12 électrons ?');
+  app.corps.append(el('div', { class: 'carte-appli' }, el('b', {}, 'Le modèle de l\'écran'),
+    dessinEcran([{ z: 11, e: 11, ecran: 10, nom: 'sodium' }, { z: 11, e: 12, ecran: 10, nom: 'sodium à 12 e⁻', partage: true, classe: 'sodide' }]), aideLecture(LIRE_ECRAN)));
+  const mesure = el('div', { class: 'carte-appli atm-sodide-mesure' }, el('p', { class: 'etiquette' }, '🔒 Ce qu\'on mesure apparaît après ton hypothèse.'));
+  app.corps.append(mesure);
+  app.montrerSodide = () => mesure.replaceChildren(el('b', {}, 'Ce qu\'on mesure'), grapheEfforts(SODIDE, 'Effort pour arracher un électron'),
+    aideLecture(lireEfforts('Le sodium à 12 électrons (Na⁻) lâche son électron en trop avec à peu près <b>10 fois moins</b> d\'effort que le sodium ordinaire son seul électron du dehors.'), { titre: 'Comment lire ces barres' }));
 }
 
 // ====================================================================

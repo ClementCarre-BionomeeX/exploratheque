@@ -8,7 +8,7 @@ import { adresseFiche } from '../atomes.js';
 import { F, src } from '../atome/faits.js';
 import * as C from '../atome/calculs.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
-import { appli, zoom, combien, photos, visite, balance, frise, constructeur, vallee, hypothese, couchesAppli, mainsJeu, donner, modele, bilan, E } from '../atome/applis.js';
+import { appli, zoom, combien, photos, visite, balance, frise, constructeur, vallee, hypothese, couchesAppli, sodideAppli, mainsJeu, donner, modele, bilan, E } from '../atome/applis.js';
 
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
 const fiche = (z, texte) => `<a href="${adresseFiche(z)}">${texte || E(z).nom}</a>`;
@@ -31,6 +31,13 @@ const MOLECULE = mot('molécule', 'Des atomes accrochés ensemble, qui forment u
 const COLLE = mot('force nucléaire', 'La « colle » du noyau : elle attire les protons et les neutrons les uns vers les autres, mais seulement quand ils se touchent presque.');
 const RADIOACTIF = mot('radioactif', 'Un noyau radioactif n\'est pas stable : un jour, il se transforme tout seul en un autre noyau. Certains le font en une seconde, d\'autres en des milliards d\'années.');
 const MODELE = mot('modèle', 'Une façon simplifiée de se représenter une chose, pour la comprendre et prédire ce qu\'elle va faire. Elle oublie volontairement des détails.');
+
+/** La rangée Na … Ar : combien de pas (électrons à donner ou à prendre) jusqu'à une couche pleine */
+export const PAS_LIGNE3 = [11, 12, 13, 14, 15, 16, 17, 18].map((z) => ({ z, pas: C.pasCouchePleine(z) }));
+function rangeePas() {
+  return `<div class="atm-pas" role="img" aria-label="Na 1, Mg 2, Al 3, Si 4, P 3, S 2, Cl 1, Ar 0 : le nombre de pas jusqu'à une couche pleine">${PAS_LIGNE3.map(({ z, pas }) => `<span class="atm-pas-case pas-${pas}"><b>${E(z).symbole}</b><span>${pas}</span><small>${z < 14 ? 'donne' : z === 14 ? '±' : pas ? 'prend' : 'plein'}</small></span>`).join('')}</div>
+    <p class="etiquette atm-pas-legende">↑ 1 pas : réagit très fort · 2-3 pas : moins · 0 : presque rien</p>`;
+}
 
 const NB = C.atomesSur(1e-3); // atomes sur 1 mm
 const ZOOMS = C.zoomsEntre(C.CHOSES[0].dessin, C.CHOSES[4].dessin); // du grain à l'atome
@@ -251,7 +258,10 @@ export default {
       texte: `<p>Les électrons les plus importants sont ceux de la <b>dernière couche</b>, celle du dehors : ce sont eux qui servent à s'accrocher aux autres atomes ${src('dehors')}. Ils sont en <span class="atm-jaune">jaune</span> sur le dessin.</p>
         <p>Regarde le petit tableau : dans une même colonne, tous ont <b>le même nombre d'électrons dehors</b>. Voilà pourquoi les éléments d'<a href="${COLONNES}">une colonne du tableau</a> se ressemblent !</p>
         <p><b>Défi</b> : trouve les 4 éléments qui n'ont qu'<b>un seul</b> électron dehors.</p>
-        <div data-quand="un-dehors" class="cache encadre retiens">Hydrogène, lithium, sodium, potassium : la 1<sup>re</sup> colonne. Le sodium et le potassium sont des métaux qui réagissent très fort, justement parce qu'ils n'ont qu'un électron dehors ${src('alcalins')}.</div>`,
+        <div data-quand="un-dehors" class="cache encadre retiens"><p>Hydrogène, lithium, sodium, potassium : la 1<sup>re</sup> colonne, <b>un seul</b> électron dehors. L'hydrogène y est rangé pour cet électron unique, mais ce n'est pas un métal comme les autres ${src('hydrogenePasAlcalin')}.</p>
+        <p>Le lithium, le sodium et le potassium sont des métaux qui réagissent très fort ${src('alcalinsReactifs')} : leur seul électron du dehors part <b>très facilement</b>, et dessous il reste une couche pleine, comme un gaz noble ${src('alcalinsGazNoble')}.</p>
+        <p>En descendant une colonne, l'électron du dehors est <b>plus loin du noyau</b> : il part encore plus facilement ${src('ieColonne')}. Le potassium réagit plus fort que le sodium ${src('sodiumPotassium')}.</p>
+        <p>Et avec 2 électrons dehors, est-ce 2 fois plus fort ? À toi de le prévoir, page suivante !</p></div>`,
       entree(app, livre) { couchesAppli(app, livre, { mode: 'dehors' }); },
     },
     {
@@ -259,9 +269,67 @@ export default {
       texte: `<p>Les atomes « aiment » avoir une couche du dehors <b>pleine</b> : <b>8</b> électrons ${src('octet')}, ou <b>2</b> pour ceux qui n'ont qu'une couche, comme l'hélium ${src('duet')}.</p>
         <p>L'hélium, le néon et l'argon ont déjà leur couche pleine. Ce sont les <b>gaz nobles</b> : ils ne réagissent presque avec rien ${src('gazNobles')}.</p>
         <p class="rangee"><button class="montre" data-action="voir" data-z="2">Hélium</button> <button class="montre" data-action="voir" data-z="10">Néon</button> <button class="montre" data-action="voir" data-z="18">Argon</button></p>
+        <p>Et les autres ? Une expérience que font les chimistes : poser un petit morceau de métal dans de l'eau froide. Fais d'abord ton hypothèse.</p>
+        <div data-hypothese="eau"></div>
+        <div data-quand="hypothese-eau" class="cache">
+        <p>Ce qu'on observe : le <b>sodium</b> réagit vivement avec l'eau ${src('sodiumEau')} ${src('alcalinsEau')}. Sur le <b>magnésium</b>, de petites bulles se forment lentement ${src('magnesiumEau')} : c'est bien plus calme ${src('magnesiumMoins')}. L'<b>aluminium</b> (3 électrons à donner ${src('aluminiumTrois')}) semble ne rien faire : une couche très fine, la rouille de l'aluminium, le protège en plus de l'eau ${src('aluminiumOxyde')}.</p>
+        <p class="etiquette">⚠️ Ce sont des expériences de laboratoire, avec des lunettes et un adulte du métier : ne jamais les essayer à la maison.</p>
+        <p><b>Pourquoi pas « 2 électrons, 2 fois plus fort » ?</b> Le noyau tire sur les électrons du dehors, mais les couches pleines de dessous lui font <b>écran</b> : leurs électrons repoussent ceux du dehors ${src('ecran')}. Disons que chacun de leurs − <b>cache</b> un + du noyau ; ce qui reste, c'est la charge <b>visible</b> ${src('chargeVisible')}.</p>
+        <ul><li><b>Sodium</b> : 11 + dans le noyau, un écran de 10 électrons. Il reste environ <b>+1</b> visible pour tenir son électron du dehors : il est mal tenu, il part facilement ${src('ecranFacile')}.</li>
+        <li><b>Magnésium</b> : 12 +, le même écran de 10. Il reste environ <b>+2</b> : chacun de ses électrons du dehors est tenu à peu près deux fois plus fort ${src('plusDeProtons')}… et il faut en arracher <b>deux</b>.</li>
+        <li><b>Aluminium</b> : il reste environ <b>+3</b>.</li></ul>
+        <p>Ce n'est donc pas « plus j'en ai, plus je pousse fort », mais « plus j'en ai, plus le noyau <b>tire fort sur chacun</b> » ${src('chargeLigne')}. Regarde le dessin et les mesures dans l'appli ${src('ieNa', 'valeurs')} : arracher le 1<sup>er</sup> électron demande 496 au sodium, 738 au magnésium. (Et une fois le 1<sup>er</sup> parti, le 2<sup>e</sup> est encore plus dur ${src('ieSuivante')}.)</p>
+        <div class="encadre retiens"><p>Ce qui compte, ce n'est pas d'avoir beaucoup ou peu d'électrons : c'est d'être <b>à un pas d'une couche pleine</b>.</p>
+        <p>Sous chaque atome de la 3<sup>e</sup> ligne : combien d'électrons il doit <b>donner</b> ou <b>prendre</b> pour avoir une couche pleine.</p>
+        ${rangeePas()}
+        <p>Aux <b>deux bords</b>, un seul pas : le sodium donne son électron ${src('alcalinsGazNoble')}, le chlore en attrape un ${src('halogenesUn')}. Ils réagissent très fort ; le fluor, au-dessus du chlore, est même l'élément qui réagit le plus de tous ${src('fluorPlus')}. À 2 ou 3 pas, c'est moins fort. À 0 pas, l'argon est déjà plein : il ne réagit presque pas ${src('gazNobles')}.</p></div>
+        <p class="etiquette">C'est un modèle simplifié : on fait comme si l'écran était parfait (un − cache exactement un +), et d'autres choses comptent aussi (la taille de l'atome, la couche qui protège l'aluminium…). Faux dans les détails, mais utile : lis <a href="${VRAI_UTILE}">« Vrai ou utile ? »</a>.</p></div>
         <p>Les autres doivent se débrouiller pour <b>compléter</b> leur couche… en se tenant la main !</p>`,
-      entree(app, livre) { couchesAppli(app, livre); },
+      entree(app, livre) {
+        couchesAppli(app, livre);
+        placerHypothese(livre, {
+          id: 'eau', question: 'Le magnésium a <b>2</b> électrons à donner, le sodium <b>1</b>. Qui réagit le plus fort avec l\'eau froide ?',
+          rappel: ['Sodium : 1 électron dehors. Magnésium : 2 (touche-les dans le petit tableau).', 'Pour avoir une couche pleine, un métal donne ses électrons du dehors.'],
+          choix: [
+            { v: 'magnesium', t: 'Le magnésium : 2 électrons à donner, donc 2 fois plus fort', icone: '2️⃣' },
+            { v: 'pareil', t: 'Pareil : chacun donne ses électrons', icone: '🟰' },
+            { v: 'sodium', t: 'Le sodium : un seul électron à donner', icone: '1️⃣' },
+          ],
+          pourquoiLibre: true,
+          reponse: 'sodium', motResultat: 'Ce qu\'on observe',
+          comparer: (pari, vrai, { defaut }) => (pari === 'magnesium' ? `${defaut} « 2 électrons, 2 fois plus fort » : c'est ce que pense presque tout le monde au début ! Le dessin de l'appli montre pourquoi c'est l'inverse.` : `${defaut} Le dessin de l'appli montre pourquoi.`),
+          reveler: () => { app.choisirZ(11); app.montrerEcranEau(); },
+        });
+      },
       actions: { voir(app, livre, d) { app.choisirZ(Number(d.z)); } },
+    },
+    {
+      chapitre: 'Les couches', titre: 'Et si on ajoutait un électron au sodium ?',
+      texte: `<p>Un bon modèle sert à <b>prévoir</b> des choses qu'on n'a jamais vues. Essayons avec le modèle de l'écran : un atome de sodium (11 protons) avec <b>12</b> électrons au lieu de 11.</p>
+        <div data-hypothese="sodide"></div>
+        <div data-quand="hypothese-sodide" class="cache">
+        <p>Il existe ! On l'appelle le <b>sodide</b>, Na<sup>−</sup> ${src('sodideNom')} ${src('sodide')}. Ses 2 électrons du dehors se partagent environ +1 visible, et ils se repoussent : ils sont <b>très mal tenus</b>. Arracher l'un d'eux coûte environ 53, contre 496 pour le seul électron du sodium ordinaire ${src('eaNa', 'valeurs')} : à peu près <b>10 fois moins</b>. Il donne ses électrons très, très facilement ${src('alcalidesFaciles')}.</p>
+        <p>Les chimistes l'ont obtenu pour la première fois dans les années 1970 ${src('alcalides1970')}. Le truc : enfermer un autre sodium dans une molécule en forme de cage, pour que le sodide ne lui rende pas son électron ${src('sodideCage')}. Ces composés sont fragiles ${src('alcalidesFragiles')} : on ne les trouve que dans les laboratoires.</p>
+        <div class="encadre retiens">Le modèle de l'écran a prévu quelque chose d'étonnant… et on a pu aller <b>vérifier</b>. C'est à ça que sert un bon modèle, même simplifié : lis <a href="${VRAI_UTILE}">« Vrai ou utile ? »</a>.</div></div>`,
+      entree(app, livre) {
+        sodideAppli(app, livre);
+        placerHypothese(livre, {
+          id: 'sodide', question: 'Un sodium avec 12 électrons au lieu de 11 : il donnerait un électron plus facilement, pareil, ou moins facilement que le sodium ordinaire ? Utilise le modèle de l\'écran.',
+          rappel: ['Sodium : 11 + dans le noyau, un écran de 10 électrons : il reste environ +1 visible.', 'Deux électrons se repoussent : − et −.'],
+          choix: [
+            { v: 'plus', t: 'Plus facilement', icone: '⬆️' },
+            { v: 'pareil', t: 'Pareil', icone: '🟰' },
+            { v: 'moins', t: 'Moins facilement', icone: '⬇️' },
+          ],
+          pourquoi: [
+            { v: 'partage', t: 'Deux électrons se partagent le même +1, et ils se repoussent', juste: true },
+            { v: 'plein', t: 'Avec 12 électrons, il est plus « rempli », donc plus tranquille', retour: 'Bonne idée à tester ! Mais ses couches pleines sont toujours les mêmes (10 électrons) : le 12<sup>e</sup> électron arrive dehors, à côté du 11<sup>e</sup>, et il n\'y a pas plus de + pour les tenir.' },
+          ],
+          pourquoiLibre: true,
+          reponse: 'plus', motResultat: 'Ce qu\'on mesure',
+          reveler: () => app.montrerSodide(),
+        });
+      },
     },
     // ------------------------------------------------------------------ Se tenir la main
     {

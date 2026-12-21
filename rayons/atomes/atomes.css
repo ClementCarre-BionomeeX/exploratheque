@@ -409,3 +409,35 @@
 .atm-hypo-nombre { width: 4.5em; min-height: 44px; font-size: 1.3em; text-align: center; border: 2px solid var(--trait); border-radius: 8px; }
 .atm-hypo-reponse { margin-top: .5em; }
 .atm-hypo-graphe.cache, .atm-hypo-autre.cache { display: none; }
+/* « à un pas d'une couche pleine » : la rangée Na … Ar */
+.atm-pas { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; margin: .4em 0 .1em; }
+.atm-pas-case { display: flex; flex-direction: column; align-items: center; border-radius: 8px; padding: .15em 0; background: var(--papier); border: 2px solid var(--trait); line-height: 1.15; }
+.atm-pas-case b { font-family: var(--police-titre); font-size: 1.1em; }
+.atm-pas-case > span { font-weight: 800; font-size: 1.15em; }
+.atm-pas-case small { font-size: .7em; opacity: .8; }
+.atm-pas-case.pas-1 { background: var(--erreur-doux); border-color: var(--erreur); }
+.atm-pas-case.pas-2, .atm-pas-case.pas-3 { background: var(--attention-doux); border-color: var(--attention); }
+.atm-pas-case.pas-0 { background: var(--bon-doux); border-color: var(--bon); }
+.atm-pas-legende { margin-top: 0; }
+/* le défi de l'eau : l'écran des couches pleines, l'effort pour arracher un électron */
+.atm-ecran-boite { margin-top: .6em; display: flex; flex-direction: column; gap: .3em; }
+.atm-ecran, .atm-efforts { width: 100%; max-width: 430px; height: auto; display: block; margin: 0 auto; }
+.atm-ecran-ecran { fill: none; stroke: #b9b4ab; stroke-width: 16; opacity: .75; }
+.atm-ecran-orbite { fill: none; stroke: var(--trait); stroke-dasharray: 3 3; }
+.atm-ecran-noyau { fill: var(--erreur); }
+.atm-ecran-plus { fill: #fff; font-size: 11px; font-weight: 800; }
+.atm-ecran-moins { fill: #3d3d3d; font-size: 8px; font-weight: 700; }
+.atm-ecran-electron { fill: #ffd84d; stroke: #a07a0c; }
+.atm-ecran-e { font-size: 10px; font-weight: 800; fill: #5a4300; }
+.atm-ecran-tire { stroke: var(--accent); stroke-linecap: round; }
+.atm-ecran-pointe { fill: var(--accent); }
+.atm-ecran-nom { font-size: 11px; font-weight: 800; fill: var(--encre); }
+.atm-ecran-reste { font-size: 10px; font-weight: 700; fill: var(--accent); }
+.atm-ecran-sous { font-size: 9px; fill: var(--encre-douce); }
+.atm-ion-grille { stroke: var(--trait); stroke-width: 1; }
+.atm-ion-nb { font-size: 9.5px; fill: var(--encre-douce); }
+.atm-ion-axe { font-size: 10.5px; fill: var(--encre); font-weight: 700; }
+.atm-ion-val { font-size: 10px; fill: var(--encre); font-weight: 700; }
+.atm-ion-nom { font-size: 11px; fill: var(--encre); font-weight: 800; }
+.atm-ion-barre { fill: var(--accent); }
+.atm-ion-barre.sodide { fill: var(--attention); }
