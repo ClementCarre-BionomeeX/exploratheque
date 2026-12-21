@@ -89,6 +89,8 @@ Fonctionnalité: L'étagère de la bibliothèque
       Quand j'ouvre l'adresse d'un livre qui n'existe pas : « livre.html?l=nimportequoi »
       Alors la page dit « Ce livre n'existe pas. » et propose « Retour à l'étagère »
 
+    # Le navigateur note exprès une erreur : le fichier du livre est introuvable (404).
+    @erreur-console
     Scénario: Un livre qui n'est dans aucun rayon
       Quand j'ouvre l'adresse d'un livre qui n'existe pas : « livre.html?l=creer/livre-jamais-ecrit »
       Alors la page dit « Impossible d'ouvrir ce livre. » et propose « Retour à l'étagère »
