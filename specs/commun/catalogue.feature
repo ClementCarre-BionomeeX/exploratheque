@@ -1,0 +1,23 @@
+# language: fr
+# Le catalogue de la bibliothèque (moteur, sans navigateur) : tous les rayons, et les « gros livres » à part.
+# Code : rayons/catalogue.js et rayons/<rayon>/catalogue.js, rayons/<rayon>/livres/<id>.js,
+#        gros-livres/atelier-chimie/index.html (une appli entière en un seul fichier).
+
+Fonctionnalité: Le catalogue de la bibliothèque
+  Chaque livre de l'étagère vient d'un catalogue. Un livre rangé doit exister pour de vrai.
+
+  Règle: Un livre rangé sur l'étagère existe pour de vrai
+
+    Scénario: Tous les livres rangés existent, une seule fois
+      Étant donné le catalogue de la bibliothèque
+      Alors le catalogue compte 9 rayons et 180 livres
+      Et aucun livre n'est rangé deux fois
+      Et chaque livre de l'étagère a un titre, et son fichier existe dans le rayon
+
+    Scénario: Le rayon « Créer et raconter »
+      Étant donné le catalogue de la bibliothèque
+      Alors le rayon « Créer et raconter » compte 28 livres sur 6 planches
+
+    Scénario: Un seul « gros livre » s'ouvre à part : l'Atelier de chimie
+      Étant donné le catalogue de la bibliothèque
+      Alors les seuls livres qui s'ouvrent ailleurs que dans la double page sont : L'atelier de chimie (gros-livres/atelier-chimie/)

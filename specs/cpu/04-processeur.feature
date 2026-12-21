@@ -75,11 +75,30 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
         | Multiplier par des additions (une boucle) |
 
   @navigateur
-  Règle: Dans le livre « Le processeur », on regarde le processeur travailler
+  Règle: Dans le livre « Le processeur », je dis d'abord mon hypothèse, puis je regarde le processeur travailler
+
+    Scénario: Tant que mon hypothèse n'est pas verrouillée, le processeur reste flou et intouchable
+      Étant donné le livre « robots/processeur » ouvert à la page « Une addition, tic par tic »
+      Alors le processeur qui tourne est flouté et ne se laisse pas toucher
+      Quand j'écris « 12 » comme hypothèse
+      Et je choisis la raison « 3 tics par instruction, STOP compris »
+      Et je verrouille mon hypothèse
+      Alors la comparaison de mon hypothèse dit « Pile la bonne valeur ! 4 instructions × 3 temps = 12 tics : même STOP doit être cherché et décodé avant d'arrêter l'horloge. »
+      Et le processeur qui tourne est net et se laisse toucher
+
+    Scénario: Une hypothèse à côté est comparée sans être jugée
+      Étant donné le livre « robots/processeur » ouvert à la page « Une addition, tic par tic »
+      Quand j'écris « 4 » comme hypothèse
+      Et je choisis la raison « Un tic par instruction »
+      Et je verrouille mon hypothèse
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 4 tics. Le résultat : 12 tics. Il y a 8 tics d'écart : le résultat est plus grand que ce que tu pensais. »
+      Et la règle rappelée sous la comparaison dit « Un tic ne suffit pas : il faut d'abord chercher l'instruction dans la mémoire, puis la décoder, puis l'exécuter. »
 
     Scénario: Une addition, tic par tic
       Étant donné le livre « robots/processeur » ouvert à la page « Une addition, tic par tic »
-      Quand je touche le bouton « ↺ Au début »
+      Quand j'écris « 12 » comme hypothèse
+      Et je verrouille mon hypothèse
+      Et je touche le bouton « ↺ Au début »
       Et je touche 2 fois le bouton « ⏭️ Un tic »
       Alors le processeur est au temps « exécuter » de l'instruction CHARGER 14
       Et la RAM parle sur le bus : le bus porte 25
@@ -90,10 +109,23 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
     Scénario: Sans processeur fabriqué, c'est celui de l'usine qui tourne
       Étant donné une bibliothèque du labo toute neuve
       Et le livre « robots/processeur » ouvert à la page « Une addition, tic par tic »
+      Quand j'écris « 12 » comme hypothèse
+      Et je verrouille mon hypothèse
       Alors le processeur dessiné est marqué « processeur de l'usine 🔒 »
 
-    Scénario: Le compte à rebours à fond
+    Scénario: Le compte à rebours à fond, après le piège du « un de plus »
       Étant donné le livre « robots/processeur » ouvert à la page « Compter à rebours »
+      Quand j'écris « 3 » comme hypothèse
+      Et je choisis la raison « On part de 3, donc 3 nombres »
+      Et je verrouille mon hypothèse
+      Alors la comparaison de mon hypothèse dit « L'écran montre 3, 2, 1, 0 : la boucle affiche 3, 2, 1, puis la case 5 affiche le 0. »
       Quand je choisis la vitesse « 🚀 à fond »
       Et je touche le bouton « ⏯ Jouer »
       Alors le processeur finit par s'arrêter et l'écran a affiché 3, 2, 1, 0
+
+    Scénario: Dans la mémoire unique, un nombre peut se lire comme une instruction
+      Étant donné le livre « robots/processeur » ouvert à la page « Le programme ET les nombres »
+      Quand je touche la case 14 du tableau « une seule mémoire »
+      Alors la phrase sous la mémoire unique dit « Pour le programme, c'est le nombre 25. Mais si CP tombait dessus, le processeur le lirait comme l'instruction CHARGER 9 »
+      Quand je touche la case 7 du tableau « une seule mémoire »
+      Alors la phrase sous la mémoire unique dit « Case 7 : 0, c'est-à-dire STOP. Une mémoire vide arrête tout. »

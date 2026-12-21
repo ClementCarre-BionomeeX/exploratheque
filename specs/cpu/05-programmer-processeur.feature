@@ -86,13 +86,25 @@ Fonctionnalité: Programmer mon processeur en blocs
       Alors sous la mémoire il est écrit « 🧩 1 bloc n'est pas accroché sous 🏁 : il ne compte pas. »
       Et le compteur dit « 0 instruction + 0 donnée = 0 case sur 16 · 16 libres »
 
-  Règle: Cinq défis, jugés avec plusieurs nombres de départ
+  Règle: Cinq défis : je prédis d'abord, puis le juge essaie plusieurs nombres de départ
+
+    Scénario: « ✅ Vérifier » ne lance pas le juge tout de suite : il me demande d'abord ma prédiction
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
+      Quand la solution de référence est chargée pour le défi « somme »
+      Et je touche le bouton « ✅ Vérifier mon programme »
+      Alors mon hypothèse me demande « Avant le juge : il fait tourner ton programme avec 4 jeux de nombres de départ. Avec combien va-t-il afficher ce qu'il faut, puis s'arrêter ? »
+      Et ce qu'on sait déjà rappelle « Les nombres du juge : case 14 = 30, case 15 = 12 ; case 14 = 200, case 15 = 55 ; case 14 = 0, case 15 = 0 ; case 14 = 7, case 15 = 250. »
+      Et le juge du programme n'a encore rien dit
 
     Plan du scénario: La solution de référence réussit chaque défi
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « <page> »
       Quand la solution de référence est chargée pour le défi « <defi> »
       Et je touche le bouton « ✅ Vérifier mon programme »
+      Et j'écris « <essais> » comme hypothèse
+      Et je choisis la raison « J'ai suivi mon programme ligne par ligne, avec les nombres du juge »
+      Et je verrouille mon hypothèse
       Alors le verdict dit « 🎉 Ton programme marche avec <essais> jeux de nombres différents ! »
+      Et la comparaison de mon hypothèse dit « Pile la bonne valeur ! Tu avais prévu que tout marcherait, et c'est le cas : tu connaissais ton programme avant le juge. »
       Et le défi « <defi> » est coché comme réussi
 
       Exemples:
@@ -103,7 +115,7 @@ Fonctionnalité: Programmer mon processeur en blocs
         | Défi : multiplier par des additions   | multiplier | 6      |
         | Défi : le compte à rebours            | rebours    | 5      |
 
-    Scénario: Un programme qui donne un mauvais résultat
+    Scénario: Un programme qui donne un mauvais résultat, alors que je croyais qu'il marchait
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
       Quand le programme est chargé en blocs :
         """
@@ -112,7 +124,14 @@ Fonctionnalité: Programmer mon processeur en blocs
         ⏹️ stop
         """
       Et je touche le bouton « ✅ Vérifier mon programme »
+      Et j'écris « 4 » comme hypothèse
+      Et je choisis la raison « Je l'ai fait tourner (⏯) et regardé »
+      Et je verrouille mon hypothèse
       Alors le verdict dit « 🤔 Avec case 14 = 30, case 15 = 12, ton programme affiche 30 au lieu de 42. »
+      # Un seul des 4 essais passe : 0 + 0, où afficher la case 14 suffit.
+      Et la comparaison de mon hypothèse dit « Ton hypothèse : 4 essais. Le résultat : 1 essai. Il y a 3 essais d'écart : le résultat est plus petit que ce que tu pensais. »
+      Et la comparaison de mon hypothèse dit « Ton programme rate plus de cas que tu ne pensais : le juge montre le premier qui cloche. Rejoue ce cas toi-même pour voir ce qui s'y passe. »
+      Et la règle rappelée sous la comparaison dit « Le faire tourner, c'est un bon essai… mais pour UN seul jeu de nombres (ou un seul labyrinthe). »
       Et le défi « somme » n'est pas coché
 
     Scénario: Un programme qui affiche le bon nombre mais ne s'arrête jamais
@@ -126,21 +145,29 @@ Fonctionnalité: Programmer mon processeur en blocs
         ↪️ aller à boucle
         """
       Et je touche le bouton « ✅ Vérifier mon programme »
+      Et j'écris « 0 » comme hypothèse
+      Et je verrouille mon hypothèse
       Alors le verdict dit « 🤔 Avec case 14 = 30, case 15 = 12, ton programme affiche bien 42, mais il ne s'arrête jamais (il manque un STOP au bon endroit ?). »
+      Et la comparaison de mon hypothèse dit « Tu savais déjà combien de cas clochaient : regarde lesquels (en rouge), ce sont eux qui disent quoi changer. »
 
-    Scénario: Vérifier un programme vide
+    Scénario: Un programme vide ne se laisse pas vérifier : mon hypothèse reste ouverte
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
       Quand je touche le bouton « ✅ Vérifier mon programme »
-      Alors le verdict dit « 🤔 Ton programme est vide : accroche des blocs sous 🏁 « mon programme ». »
+      Et je verrouille mon hypothèse
+      Alors la bulle dit « Ton programme est vide : accroche des blocs sous 🏁 « mon programme ». »
+      Et le juge du programme n'a encore rien dit
+      Et mon hypothèse attend toujours d'être verrouillée
 
-    Scénario: Vérifier un programme qui a une erreur
+    Scénario: Un programme qui a une erreur ne se laisse pas vérifier non plus
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : la somme »
       Quand le programme est chargé en blocs :
         """
         ↪️ aller à fin
         """
       Et je touche le bouton « ✅ Vérifier mon programme »
-      Alors le verdict dit « 🤔 Ton programme a une erreur (en rouge, sous la mémoire) : corrige-la d'abord. »
+      Et je verrouille mon hypothèse
+      Alors la bulle dit « Ton programme a une erreur (en rouge, sous la mémoire) : corrige-la d'abord. »
+      Et le juge du programme n'a encore rien dit
 
     Scénario: Les indices arrivent un par un, sans donner le programme
       Étant donné le livre « robots/programmer-processeur » ouvert à la page « Défi : multiplier par des additions »
@@ -161,6 +188,20 @@ Fonctionnalité: Programmer mon processeur en blocs
       Et le petit écran montre 42
       Et les LED allumées forment 42 en binaire : 0010 1010
       Et l'afficheur 7 segments montre 42
+
+    Scénario: L'exemple du saut : je prédis combien de nombres il affiche avant de le faire tourner
+      Étant donné le livre « robots/programmer-processeur » ouvert à la page « Des blocs aux octets »
+      Alors la partie « faire tourner » de l'atelier est floutée et ne se laisse pas toucher
+      Quand j'écris « 2 » comme hypothèse
+      Et je choisis la raison « Il y a deux blocs AFFICHER, donc deux nombres »
+      Et je verrouille mon hypothèse
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 2 nombres. Le résultat : 1 nombre. »
+      Et la comparaison de mon hypothèse dit « L'écran montre seulement 7 : le saut évite AJOUTER et le 2e AFFICHER. »
+      Et la règle rappelée sous la comparaison dit « Compter les blocs ne suffit pas : il faut suivre le chemin du processeur. »
+      Et la partie « faire tourner » de l'atelier est nette et se laisse toucher
+      Quand je choisis la vitesse « 🚀 à fond »
+      Et je touche le bouton « ⏯ Jouer »
+      Alors le processeur finit par s'arrêter et l'écran a affiché 7
 
     Scénario: Sans processeur fabriqué, le programme tourne sur celui de l'usine
       Étant donné une bibliothèque du labo toute neuve

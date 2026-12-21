@@ -255,3 +255,46 @@ When('le compilateur le traduit pour le processeur v2', function () { this.v.com
 Then("la traduction n'a aucune erreur", function () { verifier(this.v.compil.ok, `erreurs : ${this.v.compil.erreurs.map((e) => e.phrase).join(' | ')}`); });
 When(/^le juge le fait tourner avec (\d+) graines différentes du dé$/, function (n) { this.v.verdict = DG.jugerGeneration(this.v.defiGen, this.v.compil.octets, { essais: +n }); });
 Then('le juge refuse', function () { verifier(this.v.verdict.ok === false, `le juge a accepté : ${this.v.verdict.phrase}`); });
+
+// ---------------- Les défis de chaque livre, côté juge (specs/cpu/livres) ----------------
+When('je pose le montage de référence de ce niveau', function () { this.v.schema = SOLUTIONS[this.v.niveau.id](); });
+Then(/^ce niveau donne la boîte « (.+) »$/, function (nom) { egal(this.v.niveau.donne && this.v.niveau.donne.boite, nom, 'la boîte donnée'); });
+Then(/^ce niveau s'ouvre après : (.+)$/, function (t) { egal(this.v.niveau.apres.map((id) => NV.niveau(id).titre), t.split(/\s*;\s*/), 'les niveaux d\'avant'); });
+When(/^je note ce que montre la lampe (\w+)$/, function (x) { this.v.note = this.v.sim.lampes()[x]; });
+When(/^l'horloge monte (\d+) fois$/, function (n) { for (let k = 0; k < +n; k++) { this.v.sim.horloge(0); this.v.sim.stabiliser(); this.v.sim.horloge(1); this.v.sim.stabiliser(); } });
+Then(/^la lampe (\w+) montre 1 de plus que ce que j'avais noté, en faisant le tour après 15$/, function (x) { egal(this.v.sim.lampes()[x], (this.v.note + 1) % 16, `la lampe ${x}`); });
+
+// ---------------- L'assembleur des blocs-lignes (logique/assembleur.js) ----------------
+const ASM = await imp('rayons/robots/logique/assembleur.js');
+const { ligne: ligneBloc } = await import('./cpu-navigateur.mjs');
+When(/^l'assembleur traduit ce programme en blocs :$/, function (doc) {
+  this.v.asm = ASM.assembler(doc.split('\n').map((x) => x.trim()).filter(Boolean).map(ligneBloc));
+});
+Then(/^la traduction compte (\d+) instructions? et (\d+) données?, sans erreur$/, function (a, b) {
+  const r = this.v.asm;
+  egal({ instructions: r.instructions, donnees: r.donnees, erreurs: r.erreurs.map((e) => e.phrase), ok: r.ok }, { instructions: +a, donnees: +b, erreurs: [], ok: true });
+});
+Then(/^l'étiquette « (.+) » nomme la case (\d+)$/, function (nom, k) { egal(this.v.asm.etiquettes[nom], +k, `l'étiquette ${nom}`); });
+Then(/^la mémoire traduite contient :$/, function (table) {
+  for (const l of table.hashes()) {
+    const k = +l.case, x = this.v.asm.octets[k], c = this.v.asm.cases[k];
+    egal({ octet: `${I.binaire(x >> 4, 4)} ${I.binaire(x & 15, 4)}`, nom: String(c.nom) }, { octet: l.octet, nom: l['c\'est…'] }, `la case ${k}`);
+  }
+});
+Then(/^l'assembleur refuse et dit « (.+) »$/, function (t) {
+  verifier(!this.v.asm.ok, 'la traduction est acceptée');
+  contient(this.v.asm.erreurs.map((e) => e.phrase).join(' | '), t, 'les erreurs');
+});
+
+// ---------------- Le transistor, interrupteur commandé (logique/transistor.js) ----------------
+const TR = await imp('rayons/robots/logique/transistor.js');
+const MONTAGES = { 'la LED à la file': 'oui', 'la porte NON': 'non', 'deux transistors à la file': 'nonet', 'deux transistors côte à côte': 'nonou' };
+Given(/^le circuit à transistors « (.+) »$/, function (nom) {
+  verifier(MONTAGES[nom], `pas de circuit « ${nom} »`);
+  this.v.montage = MONTAGES[nom];
+});
+When(/^A vaut ([01]) et B vaut ([01]) dans ce circuit$/, function (a, b) { this.v.tr = TR.calculer(this.v.montage, +a, +b); });
+Then(/^la LED du circuit est (allumée|éteinte)$/, function (q) { egal(this.v.tr.S, q === 'allumée' ? 1 : 0, 'la LED'); });
+Then(/^le courant passe par (la LED|les transistors|aucun chemin)$/, function (q) {
+  egal(this.v.tr.courant, { 'la LED': 'led', 'les transistors': 'transistors', 'aucun chemin': 'aucun' }[q], 'le chemin du courant');
+});

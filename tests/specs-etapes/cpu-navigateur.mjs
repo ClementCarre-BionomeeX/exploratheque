@@ -14,7 +14,7 @@ const TEXTE_BLOC = Object.fromEntries(BLOCS.map((b) => [net(b.message0.replace(/
 const typeDe = (t) => { const x = TEXTE_BLOC[net(t)]; if (!x) throw new Error(`pas de bloc « ${t} » (${Object.keys(TEXTE_BLOC).join(' | ')})`); return x; };
 
 /** Une ligne de programme écrite comme sur le bloc → une ligne de l'assembleur */
-function ligne(t) {
+export function ligne(t) {
   t = net(t);
   let m;
   if ((m = t.match(/^📥 charger la case (\d+)$/))) return L.charger(+m[1]);
@@ -39,17 +39,26 @@ function ligne(t) {
 Given('une bibliothèque du labo toute neuve', function () { this.v.arbre = 'neuf'; });
 Given("une bibliothèque du labo où tout l'arbre est réussi avec les montages de référence", function () { this.v.arbre = 'complet'; });
 
+Given(/^une bibliothèque du labo où les niveaux d'avant « (.+) » sont réussis avec les montages de référence$/, function (titre) { this.v.arbre = { avant: titre }; });
+Given('une bibliothèque du labo passée en mode libre, tout débloqué', function () { this.v.arbre = 'libre'; });
+
 Given(/^le livre « (.+) » ouvert à la page « (.+) »$/, async function (chemin, titre) {
   const p = await this.ouvrirLivre(chemin);
-  if (this.v.arbre === 'complet') {
-    await p.evaluate(async () => {
+  if (this.v.arbre && this.v.arbre !== 'neuf') {
+    // (la bibliothèque est écrite dans le stockage du navigateur par les modules du site, puis la page est rechargée)
+    await p.evaluate(async (arbre) => {
       const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js');
       const { NIVEAUX } = await import('./rayons/robots/logique/niveaux.js');
       const B = await import('./rayons/robots/logique/bibliotheque.js');
       const etat = B.charger();
-      for (const n of NIVEAUX) if (!n.bientot) B.reussirDans(etat, n, SOLUTIONS[n.id] ? SOLUTIONS[n.id]() : undefined);
+      if (arbre === 'libre') B.toutDebloquerDans(etat);
+      else {
+        const fin = arbre === 'complet' ? NIVEAUX.length : NIVEAUX.findIndex((n) => n.titre === arbre.avant);
+        if (fin < 0) throw new Error(`pas de niveau « ${arbre.avant} »`);
+        for (const n of NIVEAUX.slice(0, fin)) if (!n.bientot) B.reussirDans(etat, n, SOLUTIONS[n.id] ? SOLUTIONS[n.id]() : undefined);
+      }
       B.sauver(etat);
-    });
+    }, this.v.arbre);
     await p.reload({ waitUntil: 'networkidle' });
     await p.waitForFunction(() => window.livre && window.livre.app);
   }
@@ -229,3 +238,29 @@ When('je recharge la page', async function () {
   await p.waitForFunction(() => window.livre && window.livre.app);
   await p.waitForTimeout(400);
 });
+
+// ---------------- « Hypothèse d'abord » (19/12) : ce qui est propre à la planche CPU ----------------
+Then(/^mon hypothèse me demande « (.+) »$/, async function (t) { contient(await (await this.p()).locator('.hypothese:visible .hyp-question').first().textContent(), t, 'la question'); });
+Then(/^ce qu'on sait déjà rappelle « (.+) »$/, async function (t) { contient(await (await this.p()).locator('.hypothese:visible .hyp-rappel').first().textContent(), t, 'le rappel'); });
+Then(/^la règle rappelée sous la comparaison dit « (.+) »$/, async function (t) {
+  const r = (await this.p()).locator('.hypothese:visible .hyp-regle').first();
+  await r.waitFor({ timeout: 15000 });
+  contient(await r.textContent(), t, 'la règle');
+});
+Then('mon hypothèse attend toujours d\'être verrouillée', async function () {
+  const p = await this.p();
+  verifier(await p.locator('.hypothese:visible .hyp-verrou').first().isEnabled(), 'plus de bouton « 🔒 Je verrouille »');
+  egal(await p.locator('.hypothese:visible .hyp-comparaison').count(), 0, 'des comparaisons déjà montrées');
+});
+Then("le juge du programme n'a encore rien dit", async function () { egal(net(await (await this.p()).textContent('.appli .ap-verdict')), '', 'le verdict'); });
+/** Un morceau de l'appli est-il flou et intouchable (bloquerAvant, prediction.js) ? */
+const bloque = async (p, sel) => p.$$eval(sel, (l) => l.map((e) => ({ flou: e.classList.contains('robots-avant-hyp') && getComputedStyle(e).filter.includes('blur'), inerte: e.inert === true })));
+async function verifierBlocage(monde, sel, attendu) {
+  const l = await bloque(await monde.p(), sel);
+  verifier(l.length > 0, `rien à regarder (${sel})`);
+  for (const e of l) egal(e, { flou: attendu, inerte: attendu }, sel);
+}
+Then(/^le processeur qui tourne est (flouté et ne se laisse pas toucher|net et se laisse toucher)$/, async function (q) { await verifierBlocage(this, '.appli .corps-logique > *', q.startsWith('flouté')); });
+Then(/^la partie « faire tourner » de l'atelier est (floutée et ne se laisse pas toucher|nette et se laisse toucher)$/, async function (q) { await verifierBlocage(this, '.appli .ap-vue, .appli .ap-proc', q.startsWith('floutée')); });
+When(/^je touche la case (\d+) du tableau « une seule mémoire »$/, async function (k) { const p = await this.p(); await p.click(`.appli .table-memoire-cpu tr[data-case="${k}"]`); await p.waitForTimeout(100); });
+Then(/^la phrase sous la mémoire unique dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli .phrase-cpu'), t, 'la phrase'); });

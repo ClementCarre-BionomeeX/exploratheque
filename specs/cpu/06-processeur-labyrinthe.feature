@@ -43,7 +43,10 @@ Fonctionnalité: Le processeur labyrinthe : une souris pilotée par des octets
       Étant donné le livre « robots/souris-programmer » ouvert à la page « <page> »
       Quand la solution de référence est chargée pour le défi souris « <defi> »
       Et je touche le bouton « ✅ Vérifier mon programme »
+      Et j'écris « <n> » comme hypothèse
+      Et je verrouille mon hypothèse
       Alors le verdict dit « 🎉 La souris trouve le fromage dans les <n> labyrinthes »
+      Et la comparaison de mon hypothèse dit « Tu avais prévu que tout marcherait, et c'est le cas : tu connaissais ton programme avant le juge. »
       Et le défi « <defi> » est coché comme réussi
 
       Exemples:
@@ -64,7 +67,11 @@ Fonctionnalité: Le processeur labyrinthe : une souris pilotée par des octets
         ⏹️ stop
         """
       Et je touche le bouton « ✅ Vérifier mon programme »
+      Alors mon hypothèse me demande « Avant le juge : dans combien des 6 labyrinthes du juge ta souris va-t-elle arriver au fromage et s'arrêter, sans jamais se cogner ? »
+      Quand j'écris « 6 » comme hypothèse
+      Et je verrouille mon hypothèse
       Alors le verdict dit « 🤔 Dans le labyrinthe 2 sur 6 (couloir de 2 pas), la souris arrive au fromage, mais elle s'est cognée 2 fois contre un mur (bonk !). Une bonne souris regarde avant d'avancer. »
+      Et la comparaison de mon hypothèse dit « Ton hypothèse : 6 labyrinthes. Le résultat : 1 labyrinthe. »
 
   Règle: Le processeur v2 fabrique des labyrinthes parfaits
 

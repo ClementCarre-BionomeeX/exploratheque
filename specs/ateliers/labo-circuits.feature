@@ -52,3 +52,54 @@ Fonctionnalité: Le labo des circuits
       Quand je choisis le défi « trois-volts » et que je pose deux piles rondes à la file
       Et le multimètre est posé aux deux bouts
       Alors le défi « trois-volts » est réussi
+
+  # Les étapes de cette règle sont dans tests/specs-etapes/robots-commun.mjs et robots-electricite.mjs.
+  # Sur le plan de travail, un point se nomme (colonne, rangée) en comptant depuis le coin en haut à gauche.
+  @navigateur
+  Règle: Le plan d'abord : avant de construire, je choisis mon plan (une seule réponse)
+
+    Contexte:
+      Étant donné le livre des robots « Le labo des circuits » ouvert à la page « Les défis »
+
+    Scénario: Le plan de travail reste fermé tant que je n'ai pas choisi mon plan
+      Quand je touche le bouton « 2. Allume une LED sans la griller »
+      Alors je lis « Allume une LED sans la griller — Une LED toute seule sur une pile de 9 V grille. » dans l'appli
+      Et je lis « Choisis d'abord ton plan (juste au-dessus), puis le plan de travail s'ouvre. » sur le bandeau d'attente de l'appli
+      Et l'appli reste bloquée tant que mon hypothèse n'est pas verrouillée
+
+    Scénario: Un plan qui surprend : la règle est expliquée, puis le plan de travail s'ouvre
+      Quand je touche le bouton « 2. Allume une LED sans la griller »
+      Et je choisis la carte « rien : la retourner suffit » de mon hypothèse
+      Alors la comparaison de mon hypothèse dit « Le bon plan : une résistance, à la file avec elle. Une surprise »
+      Et la comparaison de mon hypothèse dit « Sans résistance, rien ne limite le courant : la LED grille. Et la patte longue vers le + ! »
+      Et l'appli s'est ouverte
+
+    Scénario: Je construis moi-même la boucle du défi 1
+      Quand je touche le bouton « 1. Allume une lampe »
+      Et je choisis la carte « une boucle fermée : de la pile à la lampe, et retour à la pile » de mon hypothèse
+      Alors la comparaison de mon hypothèse dit « C'est bien ce qui se passe ! Le courant doit faire tout le tour : sortir par le + et revenir par le −. »
+      Quand je touche le bouton « 🔋 pile »
+      Et je touche, sur le plan de travail, le trait entre le point (1, 1) et le point (1, 2)
+      Et je touche le bouton « 💡 lampe »
+      Et je touche, sur le plan de travail, le trait entre le point (1, 1) et le point (2, 1)
+      Et je touche le bouton « 〰️ fil »
+      Et je touche, sur le plan de travail, le trait entre le point (2, 1) et le point (2, 2)
+      Et je touche, sur le plan de travail, le trait entre le point (1, 2) et le point (2, 2)
+      Alors 1 lampe du plan de travail est allumée
+      Et je lis « 🎉 Défi réussi : Allume une lampe ! Choisis le suivant. » dans l'appli
+
+  @navigateur
+  Règle: Le grand plan de travail garde mon circuit
+
+    Scénario: Mon circuit est encore là quand je rouvre le livre
+      Étant donné le livre des robots « Le labo des circuits » ouvert à la page « Bienvenue au labo »
+      Quand je touche le bouton « 🔋 pile »
+      Et je touche, sur le plan de travail, le trait entre le point (1, 1) et le point (1, 2)
+      Et je touche le bouton « 💡 lampe »
+      Et je touche, sur le plan de travail, le trait entre le point (1, 1) et le point (2, 1)
+      Et je touche le bouton « 〰️ fil »
+      Et je touche, sur le plan de travail, le trait entre le point (2, 1) et le point (2, 2)
+      Et je touche, sur le plan de travail, le trait entre le point (1, 2) et le point (2, 2)
+      Alors 1 lampe du plan de travail est allumée
+      Quand je rouvre le livre des robots « Le labo des circuits » à la page « Bienvenue au labo »
+      Alors 1 lampe du plan de travail est allumée
