@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
+/* Rayon ⚡ L'énergie */
+.corps-en { display: flex; flex-direction: column; gap: .6em; }
+.corps-en svg { width: 100%; height: auto; max-height: 380px; display: block; }
+.grands-en { display: flex; flex-wrap: wrap; gap: .4em; }
+.grands-en > div { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .25em .6em; font-size: .85em; color: var(--encre-douce); font-weight: 700; display: flex; flex-direction: column; }
+.grands-en b { font-family: var(--police-titre); font-size: 1.3em; color: var(--encre); }
+.attend-hyp-en[disabled] { opacity: .45; cursor: not-allowed; }
+.flou-hyp-en { filter: blur(14px) grayscale(1); opacity: .35; pointer-events: none; user-select: none; transition: filter .4s; }
+.source-en { font-size: .75em; color: var(--encre-douce); text-decoration: none; white-space: nowrap; }
+.source-en:hover { text-decoration: underline; }
+.etiq-en { font: 700 13px var(--police-texte); fill: var(--encre); }
+.etiq-en.petit { font-size: 11px; fill: var(--encre-douce); }
+.etiq-en.blanc { fill: #fff; }
+.etiq-en.grand { font-size: 17px; }
+.graphe-en { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .4em; }
+.rangee-en { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; }
+.rangee-en button { min-height: 44px; }
+.note-en { font-size: .88em; color: var(--encre-douce); margin: .2em 0; }
+.cartes-en { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .5em; }
+.carte-en { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .45em .55em; font-size: .9em; }
+.carte-en b { display: block; font-family: var(--police-titre); font-size: 1.05em; }
+.carte-en .icone-en { font-size: 1.8em; line-height: 1.1; display: block; }
+.carte-en.choisie { border-color: var(--rayon-energie); box-shadow: 0 0 0 3px #f6d2b4; }
+button.carte-en { text-align: left; font-weight: 400; min-height: 44px; }
+.curseur-en { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
+.curseur-en input[type=range] { flex: 1; min-width: 160px; height: 40px; accent-color: var(--rayon-energie); }
+.curseur-en output { font-weight: 800; min-width: 5em; }
+.chaine-en { display: flex; flex-wrap: wrap; gap: .3em; align-items: center; min-height: 60px; background: #fff; border: 2px dashed var(--trait); border-radius: 10px; padding: .4em; }
+.maillon-en { display: inline-flex; flex-direction: column; align-items: center; background: #fff4e8; border: 2px solid #e0a46a; border-radius: 10px; padding: .2em .5em; font-size: .85em; min-width: 76px; }
+.maillon-en .icone-en { font-size: 1.6em; }
+.maillon-en.faux { border-color: var(--erreur); background: var(--erreur-doux); }
+.fleche-en { font-size: 1.3em; color: var(--encre-douce); }
+.palette-en { display: flex; flex-wrap: wrap; gap: .35em; }
+.palette-en button { display: inline-flex; flex-direction: column; align-items: center; font-size: .8em; min-width: 82px; min-height: 56px; padding: .2em .4em; }
+.palette-en button .icone-en { font-size: 1.5em; }
+.tableau-en { border-collapse: collapse; font-size: .92em; background: #fff; }
+.tableau-en th, .tableau-en td { border: 1px solid var(--trait); padding: .25em .5em; text-align: center; }
+.tableau-en th { background: var(--papier-ombre); }
+.defi-en { background: #fff8ee; border: 2px solid #e0a46a; border-radius: 10px; padding: .5em .7em; }
+.bilan-en { background: var(--bon-doux); border-radius: 10px; padding: .4em .7em; }
+.formule-en { font-family: var(--police-titre); font-size: 1.15em; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .3em .7em; display: inline-block; }
+@media (max-width: 700px) { .palette-en button { min-width: 70px; } .cartes-en { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); } }
+.deux-en { display: grid; grid-template-columns: 1fr 1fr; gap: .4em; }
+.ranger-en { display: flex; flex-direction: column; gap: .3em; }
+.ligne-ranger-en { display: grid; grid-template-columns: 2em 9em 1fr; gap: .3em; align-items: center; background: #fff; border: 1px solid var(--trait); border-radius: 8px; padding: .2em .4em; }
+.ligne-ranger-en .rangee-en button { min-width: 40px; min-height: 40px; padding: 0 .2em; font-size: 1.1em; }
+.ligne-ranger-en button[aria-pressed=true] { background: #ffe1c4; border-color: var(--rayon-energie); }
+.ligne-ranger-en button.bonne-en { outline: 3px solid var(--bon); outline-offset: 1px; }
+@media (max-width: 700px) { .ligne-ranger-en { grid-template-columns: 2em 1fr; } .ligne-ranger-en .rangee-en { grid-column: 1 / -1; } }
