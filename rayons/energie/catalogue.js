@@ -18,7 +18,7 @@ export default {
     ] },
     { titre: '🔥 Les lois de la chaleur (thermodynamique)', livres: [
       { id: 'entropie', titre: 'Du chaud vers le froid : l\'entropie', couleur: '#a8321e', icone: '🔥' },
-      { id: 'qualite', titre: 'L\'énergie de bonne qualité', couleur: '#962c1b', bientot: true },
+      { id: 'qualite', titre: 'L\'énergie de bonne qualité', couleur: '#962c1b' },
       { id: 'moteur-thermique', titre: 'Le moteur à chaleur de Carnot', couleur: '#842718', bientot: true },
       { id: 'vie-entropie', titre: 'La vie et la flèche du temps', couleur: '#722215', bientot: true },
       { id: 'zero-absolu', titre: 'Le zéro absolu', couleur: '#3a4f7a', icone: '❄️', bientot: true },
