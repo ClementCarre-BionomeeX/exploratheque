@@ -140,6 +140,7 @@ const livreTableau = {
       chapitre: 'Comprendre', titre: 'Pourquoi cette drôle de forme ?',
       texte: `<p>Les lignes ne sont pas toutes aussi longues : plus on descend, plus il y a de place pour des électrons, donc plus il y a d'éléments par ligne.</p>
 <p>Les lignes 6 et 7 sont si longues que le tableau deviendrait très large. Alors on <b>découpe</b> deux morceaux de 15 cases et on les range en dessous.</p>
+<p>Et pourquoi ces longueurs-là ? Les électrons se rangent sur des « étagères » de 2, 6, 10 et 14 places : ce sont les morceaux du tableau. Lis <a href="livre.html?l=atomes/atome#p15">« Et après ? »</a> dans le livre « C'est quoi, un atome ? ».</p>
 <button class="montre" data-action="large">Montre-moi le tableau sans découpage</button>
 <button class="montre" data-action="normal">Remets-le comme avant</button>`,
       actions: { large(app) { app.elargir(true); }, normal(app) { app.elargir(false); } },

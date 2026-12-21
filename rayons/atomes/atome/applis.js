@@ -726,7 +726,7 @@ export function montrerEcranEau(app) {
   app.corps.append(el('div', { class: 'carte-appli atm-ecran-boite' },
     el('b', {}, 'Le modèle de l\'écran'), dessinEcran(IONISATION.map((a) => ({ z: a.z, e: a.z, ecran: a.z - chargeVisible(a.z), nom: E(a.z).nom }))), aideLecture(LIRE_ECRAN),
     el('b', {}, 'Ce qu\'on mesure'), grapheEfforts(IONISATION.map((a) => ({ nom: E(a.z).nom, court: E(a.z).symbole, energie: a.energie })), 'Effort pour arracher le 1er électron'),
-    aideLecture(lireEfforts('Le magnésium tient son 1<sup>er</sup> électron plus fort que le sodium, et il doit en donner <b>deux</b>. L\'aluminium est un peu plus bas que le magnésium : son 3<sup>e</sup> électron est sur une étagère plus haute, la p.'), { titre: 'Comment lire ces barres' })));
+    aideLecture(lireEfforts('Le magnésium tient son 1<sup>er</sup> électron plus fort que le sodium, et il doit en donner <b>deux</b>. L\'aluminium est un peu plus bas que le magnésium : son 3<sup>e</sup> électron est sur une étagère plus haute, la p (pages « Et après ? »).'), { titre: 'Comment lire ces barres' })));
 }
 /** « Et si… ? » : le sodium à 12 électrons */
 export function sodideAppli(app, livre) {

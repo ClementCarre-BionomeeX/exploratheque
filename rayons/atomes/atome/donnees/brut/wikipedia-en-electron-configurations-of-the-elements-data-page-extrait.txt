@@ -1,0 +1,801 @@
+Source : Wikipédia (en), « Electron configurations of the elements », révision 1386763170 du 2026-11-20T12:05:45Z
+https://en.wikipedia.org/w/index.php?oldid=1386763170
+Licence : CC BY-SA 4.0 — extrait du wikitexte téléchargé le 2026-12-21
+
+This page shows the [[electron configuration]]s of the neutral gaseous atoms in their ground states. For each atom the subshells are given first in concise form, then with all subshells written out, followed by the number of electrons per shell. For phosphorus (element 15) as an example, the concise form is [{{tooltip|Ne|1s² 2s² 2p⁶}}] 3s<sup>2</sup> 3p<sup>3</sup>. Here [{{tooltip|Ne|1s² 2s² 2p⁶}}] refers to the [[core electron]]s which are the same as for the element neon (Ne), the last [[noble gas]] before phosphorus in the periodic table. The [[valence electrons]] (here 3s<sup>2</sup> 3p<sup>3</sup>) are written explicitly for all atoms.
+
+Electron configurations of elements beyond [[hassium]] (element 108) have never been measured; predictions are used below.
+__NOTOC__
+As an approximate rule, electron configurations are given by the [[Electron configuration#Atoms: Aufbau principle and Madelung rule|Aufbau principle and the Madelung rule]]. However there are numerous exceptions; for example the lightest exception is chromium, which would be predicted to have the configuration {{nowrap|1=1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup> 3d<sup>4</sup> 4s<sup>2</sup>}}, written as {{nowrap|1=[{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>4</sup> 4s<sup>2</sup>}}, but whose actual configuration given in the table below is {{nowrap|1=[{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>5</sup> 4s<sup>1</sup>}}.
+
+Note that these electron configurations are given for neutral atoms in the gas phase, which are not the same as the electron configurations for the same atoms in chemical environments. In many cases, multiple configurations are within a small range of energies and the irregularities shown below do not necessarily have a clear relation to chemical behaviour.<ref name=Jorgensen>{{cite book |last=Jørgensen |first=Christian K. |date=1988 |title=Handbook on the Physics and Chemistry of Rare Earths |volume=11 |chapter=Influence of rare earths on chemical understanding and classification |pages=197–292 |doi=10.1016/S0168-1273(88)11007-6|isbn=9780444870803 }}</ref> For the undiscovered eighth-row elements, mixing of configurations is expected to be very important, and sometimes the result can no longer be well-described by a single configuration.<ref>{{cite journal |last1=Nefedov |first1=V. I. |last2=Trzhaskovskaya |first2=M. B. |last3=Yarzhemskii |first3=V. G. |title=Electronic Configurations and the Periodic Table for Superheavy Elements |journal=Doklady Physical Chemistry |date=2006 |volume=408 |issue=Part 2 |pages=149–151 |url=http://www.primefan.ru/stuff/chem/nefedov.pdf |access-date=25 September 2020 |publisher=Pleaides Publishing |doi=10.1134/S0012501606060029 |s2cid=95738861 |language=en|quote=configuration interaction is crucial in  more than 30% of cases since its consideration leads to another ground-state configuration.}}</ref>
+
+{|class=wikitable  style="text-align:center; font-size:90%;"
+|-
+|-
+! colspan=19 | Legend
+|-
+| 1s || 2s || 2p || 3s || 3p || 3d || 4s || 4p || 4d || 4f || 5s || 5p || 5d || 5f || 6s || 6p || 6d || 7s || 7p
+|-
+! colspan=19 | <!-- 1 H --> 1 H [[hydrogen]] : 1s<sup>1</sup>
+|-
+|1s<sup>1</sup> || || || || || || || || || || || || || || || || || || 
+|-
+|1 ||colspan=2 | ||colspan=3 | ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|- 
+! colspan=19 style="background:{{element color|noble gas}} | <!-- 2 He --> 2 He [[helium]] : 1s<sup>2</sup>
+|-
+|1s<sup>2</sup> || || || || || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 | ||colspan=3 | ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 3 Li --> 3 Li [[lithium]] : [{{tooltip|He|1s²}}] 2s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>1</sup> || || || || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |1 ||colspan=3 | ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 4 Be --> 4 Be [[beryllium]] : [{{tooltip|He|1s²}}] 2s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> || || || || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |2 ||colspan=3 | ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 5 B --> 5 B [[boron]] : [{{tooltip|He|1s²}}] 2s<sup>2</sup> 2p<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>1</sup> || || || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |3 ||colspan=3 | ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 6 C --> 6 C [[carbon]] : [{{tooltip|He|1s²}}] 2s<sup>2</sup> 2p<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>2</sup> || || || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |4 ||colspan=3 | ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 7 N --> 7 N [[nitrogen]] : [{{tooltip|He|1s²}}] 2s<sup>2</sup> 2p<sup>3</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>3</sup> || || || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |5 ||colspan=3 | ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 8 O --> 8 O [[oxygen]] : [{{tooltip|He|1s²}}] 2s<sup>2</sup> 2p<sup>4</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>4</sup> || || || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |6 ||colspan=3 | ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 9 F --> 9 F [[fluorine]] : [{{tooltip|He|1s²}}] 2s<sup>2</sup> 2p<sup>5</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>5</sup> || || || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |7 ||colspan=3 | ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 style="background:{{element color|noble gas}} | <!-- 10 Ne --> 10 Ne [[neon]] : [{{tooltip|He|1s²}}] 2s<sup>2</sup> 2p<sup>6</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> || || || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 | ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 11 Na --> 11 Na [[sodium]] : [{{tooltip|Ne|1s² 2s² 2p⁶}}] 3s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>1</sup> || || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |1 ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 12 Mg --> 12 Mg [[magnesium]] : [{{tooltip|Ne|1s² 2s² 2p⁶}}] 3s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> || || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |2 ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 13 Al --> 13 Al [[aluminium]] : [{{tooltip|Ne|1s² 2s² 2p⁶}}] 3s<sup>2</sup> 3p<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>1</sup> || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |3 ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 14 Si --> 14 Si [[silicon]] : [{{tooltip|Ne|1s² 2s² 2p⁶}}] 3s<sup>2</sup> 3p<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>2</sup> || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |4 ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 15 P --> 15 P [[phosphorus]] : [{{tooltip|Ne|1s² 2s² 2p⁶}}] 3s<sup>2</sup> 3p<sup>3</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>3</sup> || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |5 ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 16 S --> 16 S [[sulfur]] : [{{tooltip|Ne|1s² 2s² 2p⁶}}] 3s<sup>2</sup> 3p<sup>4</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>4</sup> || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |6 ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 17 Cl --> 17 Cl [[chlorine]] : [{{tooltip|Ne|1s² 2s² 2p⁶}}] 3s<sup>2</sup> 3p<sup>5</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>5</sup> || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |7 ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 style="background:{{element color|noble gas}} | <!-- 18 Ar --> 18 Ar [[argon]] : [{{tooltip|Ne|1s² 2s² 2p⁶}}] 3s<sup>2</sup> 3p<sup>6</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> || || || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |8 ||colspan=4 | ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 19 K --> 19 K [[potassium]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 4s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> || ||4s<sup>1</sup> || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |8 ||colspan=4 |1 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 20 Ca --> 20 Ca [[calcium]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 4s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> || ||4s<sup>2</sup> || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |8 ||colspan=4 |2 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 21 Sc --> 21 Sc [[scandium]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>1</sup> 4s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>1</sup> ||4s<sup>2</sup> || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |9 ||colspan=4 |2 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 22 Ti --> 22 Ti [[titanium]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>2</sup> 4s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>2</sup> ||4s<sup>2</sup> || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |10 ||colspan=4 |2 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 23 V --> 23 V [[vanadium]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>3</sup> 4s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>3</sup> ||4s<sup>2</sup> || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |11 ||colspan=4 |2 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 24 Cr --> 24 Cr [[chromium]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>5</sup> 4s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>5</sup> ||4s<sup>1</sup>|| || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |13 ||colspan=4 |1 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 25 Mn --> 25 Mn [[manganese]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>5</sup> 4s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>5</sup> ||4s<sup>2</sup> || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |13 ||colspan=4 |2 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 26 Fe --> 26 Fe [[iron]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>6</sup> 4s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>6</sup> ||4s<sup>2</sup> || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |14 ||colspan=4 |2 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 27 Co --> 27 Co [[cobalt]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>7</sup> 4s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>7</sup> ||4s<sup>2</sup> || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |15 ||colspan=4 |2 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 28 Ni --> 28 Ni [[nickel]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>8</sup> 4s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>8</sup> ||4s<sup>2</sup> || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |16 ||colspan=4 |2 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 29 Cu --> 29 Cu [[copper]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>10</sup> 4s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>1</sup> || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |1 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 30 Zn --> 30 Zn [[zinc]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>10</sup> 4s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> || || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |2 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 31 Ga --> 31 Ga [[gallium]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>10</sup> 4s<sup>2</sup> 4p<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>1</sup> || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |3 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 32 Ge --> 32 Ge [[germanium]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>10</sup> 4s<sup>2</sup> 4p<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>2</sup> || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |4 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 33 As --> 33 As [[arsenic]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>10</sup> 4s<sup>2</sup> 4p<sup>3</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>3</sup> || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |5 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 34 Se --> 34 Se [[selenium]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>10</sup> 4s<sup>2</sup> 4p<sup>4</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>4</sup> || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |6 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 35 Br --> 35 Br [[bromine]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>10</sup> 4s<sup>2</sup> 4p<sup>5</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>5</sup> || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |7 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 style="background:{{element color|noble gas}} | <!-- 36 Kr --> 36 Kr [[krypton]] : [{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}] 3d<sup>10</sup> 4s<sup>2</sup> 4p<sup>6</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> || || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |8 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 37 Rb --> 37 Rb [[rubidium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 5s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> || || ||5s<sup>1</sup> || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |8 ||colspan=4 |1 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 38 Sr --> 38 Sr [[strontium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 5s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> || || ||5s<sup>2</sup> || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |8 ||colspan=4 |2 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 39 Y --> 39 Y [[yttrium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>1</sup> 5s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>1</sup> || ||5s<sup>2</sup> || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |9 ||colspan=4 |2 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 40 Zr --> 40 Zr [[zirconium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>2</sup> 5s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>2</sup> || ||5s<sup>2</sup> || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |10 ||colspan=4 |2 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 41 Nb --> 41 Nb [[niobium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>4</sup> 5s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>4</sup> || ||5s<sup>1</sup> || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |12 ||colspan=4 |1 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 42 Mo --> 42 Mo [[molybdenum]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>5</sup> 5s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>5</sup> || ||5s<sup>1</sup> || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |13 ||colspan=4 |1 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 43 Tc --> 43 Tc [[technetium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>5</sup> 5s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>5</sup> || ||5s<sup>2</sup> || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |13 ||colspan=4 |2 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 44 Ru --> 44 Ru [[ruthenium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>7</sup> 5s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>7</sup> || ||5s<sup>1</sup> || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |15 ||colspan=4 |1 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 45 Rh --> 45 Rh [[rhodium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>8</sup> 5s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>8</sup> || ||5s<sup>1</sup> || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |16 ||colspan=4 |1 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 46 Pd --> 46 Pd [[palladium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>10</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || || || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 | ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 47 Ag --> 47 Ag [[silver]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>10</sup> 5s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || ||5s<sup>1</sup> || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 |1 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 48 Cd --> 48 Cd [[cadmium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>10</sup> 5s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || ||5s<sup>2</sup> || || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 |2 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 49 In --> 49 In [[indium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>10</sup> 5s<sup>2</sup> 5p<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || ||5s<sup>2</sup> ||5p<sup>1</sup> || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 |3 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 50 Sn --> 50 Sn [[tin]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>10</sup> 5s<sup>2</sup> 5p<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || ||5s<sup>2</sup> ||5p<sup>2</sup> || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 |4 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 51 Sb --> 51 Sb [[antimony]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>10</sup> 5s<sup>2</sup> 5p<sup>3</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || ||5s<sup>2</sup> ||5p<sup>3</sup> || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 |5 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 52 Te --> 52 Te [[tellurium]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>10</sup> 5s<sup>2</sup> 5p<sup>4</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || ||5s<sup>2</sup> ||5p<sup>4</sup> || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 |6 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 53 I --> 53 I [[iodine]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>10</sup> 5s<sup>2</sup> 5p<sup>5</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || ||5s<sup>2</sup> ||5p<sup>5</sup> || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 |7 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 style="background:{{element color|noble gas}} | <!-- 54 Xe --> 54 Xe [[xenon]] : [{{tooltip|Kr|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶}}] 4d<sup>10</sup> 5s<sup>2</sup> 5p<sup>6</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || ||5s<sup>2</sup> ||5p<sup>6</sup> || || || || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 |8 ||colspan=3 | ||colspan=2 | 
+|-
+! colspan=19 | <!-- 55 Cs --> 55 Cs [[caesium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 6s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>1</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 |8 ||colspan=3 |1 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 56 Ba --> 56 Ba [[barium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 57 La --> 57 La [[lanthanum]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 5d<sup>1</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> || ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>1</sup> || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |18 ||colspan=4 |9 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 58 Ce --> 58 Ce [[cerium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>1</sup> 5d<sup>1</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>1</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>1</sup> || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |19 ||colspan=4 |9 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 59 Pr --> 59 Pr [[praseodymium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>3</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>3</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |21 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 60 Nd --> 60 Nd [[neodymium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>4</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>4</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |22 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 61 Pm --> 61 Pm [[promethium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>5</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>5</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |23 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 62 Sm --> 62 Sm [[samarium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>6</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>6</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |24 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 63 Eu --> 63 Eu [[europium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>7</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>7</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |25 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 64 Gd --> 64 Gd [[gadolinium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>7</sup> 5d<sup>1</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>7</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>1</sup> || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |25 ||colspan=4 |9 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 65 Tb --> 65 Tb [[terbium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>9</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>9</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |27 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 66 Dy --> 66 Dy [[dysprosium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>10</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>10</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |28 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 67 Ho --> 67 Ho [[holmium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>11</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>11</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |29 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 68 Er --> 68 Er [[erbium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>12</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>12</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |30 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 69 Tm --> 69 Tm [[thulium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>13</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>13</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |31 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 70 Yb --> 70 Yb [[ytterbium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> || || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |8 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 71 Lu --> 71 Lu [[lutetium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>1</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>1</sup> || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |9 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 72 Hf --> 72 Hf [[hafnium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>2</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>2</sup> || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |10 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 73 Ta --> 73 Ta [[tantalum]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>3</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>3</sup> || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |11 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 74 W --> 74 W [[tungsten]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>4</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>4</sup> || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |12 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 75 Re --> 75 Re [[rhenium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>5</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>5</sup> || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |13 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 76 Os --> 76 Os [[osmium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>6</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>6</sup> || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |14 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 77 Ir --> 77 Ir [[iridium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>7</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>7</sup> || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |15 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 78 Pt --> 78 Pt [[platinum]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>9</sup> 6s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>9</sup> || ||6s<sup>1</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |17 ||colspan=3 |1 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 79 Au --> 79 Au [[gold]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>10</sup> 6s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>1</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |1 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 80 Hg --> 80 Hg [[mercury (element)|mercury]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>10</sup> 6s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>2</sup> || || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |2 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 81 Tl --> 81 Tl [[thallium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>10</sup> 6s<sup>2</sup> 6p<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>2</sup> ||6p<sup>1</sup> || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |3 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 82 Pb --> 82 Pb [[lead]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>10</sup> 6s<sup>2</sup> 6p<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>2</sup> ||6p<sup>2</sup> || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |4 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 83 Bi --> 83 Bi [[bismuth]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>10</sup> 6s<sup>2</sup> 6p<sup>3</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>2</sup> ||6p<sup>3</sup> || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |5 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 84 Po --> 84 Po [[polonium]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>10</sup> 6s<sup>2</sup> 6p<sup>4</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>2</sup> ||6p<sup>4</sup> || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |6 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 85 At --> 85 At [[astatine]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>10</sup> 6s<sup>2</sup> 6p<sup>5</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>2</sup> ||6p<sup>5</sup> || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |7 ||colspan=2 | 
+|-
+! colspan=19 style="background:{{element color|noble gas}} | <!-- 86 Rn --> 86 Rn [[radon]] : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>14</sup> 5d<sup>10</sup> 6s<sup>2</sup> 6p<sup>6</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>2</sup> ||6p<sup>6</sup> || || || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |8 ||colspan=2 | 
+|-
+! colspan=19 | <!-- 87 Fr --> 87 Fr [[francium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 7s<sup>1</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>2</sup> ||6p<sup>6</sup> || ||7s<sup>1</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |8 ||colspan=2 |1
+|-
+! colspan=19 | <!-- 88 Ra --> 88 Ra [[radium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>2</sup> ||6p<sup>6</sup> || ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |8 ||colspan=2 |2
+|-
+! colspan=19 | <!-- 89 Ac --> 89 Ac [[actinium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 6d<sup>1</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>1</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |9 ||colspan=2 |2
+|-
+! colspan=19 | <!-- 90 Th --> 90 Th [[thorium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 6d<sup>2</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> || ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>2</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |18 ||colspan=3 |10 ||colspan=2 |2
+|-
+! colspan=19 | <!-- 91 Pa --> 91 Pa [[protactinium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>2</sup> 6d<sup>1</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>2</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>1</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |20 ||colspan=3 |9 ||colspan=2 |2
+|-
+! colspan=19 | <!-- 92 U --> 92 U [[uranium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>3</sup> 6d<sup>1</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>3</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>1</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |21 ||colspan=3 |9 ||colspan=2 |2
+|-
+! colspan=19 | <!-- 93 Np --> 93 Np [[neptunium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>4</sup> 6d<sup>1</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>4</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>1</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |22 ||colspan=3 |9 ||colspan=2 |2
+|-
+! colspan=19 | <!-- 94 Pu --> 94 Pu [[plutonium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>6</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>6</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> || ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |24 ||colspan=3 |8 ||colspan=2 |2
+|-
+! colspan=19 | <!-- 95 Am --> 95 Am [[americium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>7</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>7</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> || ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |25 ||colspan=3 |8 ||colspan=2 |2
+|-
+! colspan=19 | <!-- 96 Cm --> 96 Cm [[curium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>7</sup> 6d<sup>1</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>7</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>1</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |25 ||colspan=3 |9 ||colspan=2 |2
+|-
+! colspan=19 | <!-- 97 Bk --> 97 Bk [[berkelium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>9</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>9</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> || ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |27 ||colspan=3 |8 ||colspan=2 |2
+|-
+! colspan=19 | <!-- 98 Cf --> 98 Cf [[californium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>10</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>10</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> || ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |28 ||colspan=3 |8 ||colspan=2 |2
+|-
+! colspan=19 | <!-- 99 Es --> 99 Es [[einsteinium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>11</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>11</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> || ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |29 ||colspan=3 |8 ||colspan=2 |2
+|-
+! colspan=19 | <!--100 Fm --> 100 Fm [[fermium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>12</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>12</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> || ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |30 ||colspan=3 |8 ||colspan=2 |2
+|-
+! colspan=19 | <!--101 Md --> 101 Md [[mendelevium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>13</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>13</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> || ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |31 ||colspan=3 |8 ||colspan=2 |2
+|-
+! colspan=19 | <!--102 No --> 102 No [[nobelium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> || ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |8 ||colspan=2 |2
+|-
+! colspan=19 | <!--103 Lr --> 103 Lr [[lawrencium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 7s<sup>2</sup> 7p<sup>1</sup> <!--YES, REALLY. THIS IS NOT A MISTAKE, BUT HAS BEEN EXPERIMENTALLY VERIFIED. SEE OUR MAIN LAWRENCIUM ARTICLE-->
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> || ||7s<sup>2</sup> || 7p<sup>1</sup>
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |8 ||colspan=2 |3
+|-
+! colspan=19 | <!--104 Rf --> 104 Rf [[rutherfordium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>2</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>2</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |10 ||colspan=2 |2
+|-
+! colspan=19 | <!--105 Db --> 105 Db [[dubnium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>3</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>3</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |11 ||colspan=2 |2
+|-
+! colspan=19 | <!--106 Sg --> 106 Sg [[seaborgium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>4</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>4</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |12 ||colspan=2 |2
+|-
+! colspan=19 | <!--107 Bh --> 107 Bh [[bohrium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>5</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>5</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |13 ||colspan=2 |2
+|-
+! colspan=19 | <!--108 Hs --> 108 Hs [[hassium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>6</sup> 7s<sup>2</sup>
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>6</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |14 ||colspan=2 |2
+|-
+! colspan=19 | <!--109 Mt --> 109 Mt [[meitnerium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>7</sup> 7s<sup>2</sup> (predicted)
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>7</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |15 ||colspan=2 |2
+|-
+! colspan=19 | <!--110 Ds --> 110 Ds [[darmstadtium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>8</sup> 7s<sup>2</sup> (predicted) <!--BECAUSE OF RELATIVISTIC EFFECTS, 7s IS LOWER THAN 6d IN ENERGY, SO THE IRREGULARITY OF PLATINUM IS NOT EXPECTED TO BE MATCHED-->
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>8</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |16 ||colspan=2 |2
+|-
+! colspan=19 | <!--111 Rg --> 111 Rg [[roentgenium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>9</sup> 7s<sup>2</sup> (predicted) <!--BECAUSE OF RELATIVISTIC EFFECTS, 7s IS LOWER THAN 6d IN ENERGY, SO THE IRREGULARITY OF GOLD IS NOT EXPECTED TO BE MATCHED-->
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>9</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |17 ||colspan=2 |2
+|-
+! colspan=19 | <!--112 Cn --> 112 Cn [[copernicium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>10</sup> 7s<sup>2</sup> (predicted)
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>10</sup> ||7s<sup>2</sup> || 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |18 ||colspan=2 |2
+|-
+! colspan=19 | <!--113 Nh --> 113 Nh [[nihonium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>10</sup> 7s<sup>2</sup> 7p<sup>1</sup> (predicted)
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>10</sup> ||7s<sup>2</sup> ||7p<sup>1</sup> 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |18 ||colspan=2 |3
+|-
+! colspan=19 | <!--114 Fl --> 114 Fl [[flerovium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>10</sup> 7s<sup>2</sup> 7p<sup>2</sup> (predicted)
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>10</sup> ||7s<sup>2</sup> ||7p<sup>2</sup> 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |18 ||colspan=2 |4
+|-
+! colspan=19 | <!--115 Mc --> 115 Mc [[moscovium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>10</sup> 7s<sup>2</sup> 7p<sup>3</sup> (predicted)
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>10</sup> ||7s<sup>2</sup> ||7p<sup>3</sup> 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |18 ||colspan=2 |5
+|-
+! colspan=19 | <!--116 Lv --> 116 Lv [[livermorium]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>10</sup> 7s<sup>2</sup> 7p<sup>4</sup> (predicted)
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>10</sup> ||7s<sup>2</sup> ||7p<sup>4</sup> 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |18 ||colspan=2 |6
+|-
+! colspan=19 | <!--117 Ts --> 117 Ts [[tennessine]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>10</sup> 7s<sup>2</sup> 7p<sup>5</sup> (predicted)
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>10</sup> ||7s<sup>2</sup> ||7p<sup>5</sup> 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |18 ||colspan=2 |7
+|-
+! colspan=19 style="background:{{element color|noble gas}} | <!--118 Og --> 118 Og [[oganesson]] : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>10</sup> 7s<sup>2</sup> 7p<sup>6</sup> (predicted)
+|-
+|1s<sup>2</sup> ||2s<sup>2</sup> ||2p<sup>6</sup> ||3s<sup>2</sup> ||3p<sup>6</sup> ||3d<sup>10</sup> ||4s<sup>2</sup> ||4p<sup>6</sup> ||4d<sup>10</sup> ||4f<sup>14</sup> ||5s<sup>2</sup> ||5p<sup>6</sup> ||5d<sup>10</sup> ||5f<sup>14</sup> ||6s<sup>2</sup> ||6p<sup>6</sup> ||6d<sup>10</sup> ||7s<sup>2</sup> ||7p<sup>6</sup> 
+|-
+|2 ||colspan=2 |8 ||colspan=3 |18 ||colspan=4 |32 ||colspan=4 |32 ||colspan=3 |18 ||colspan=2 |8
+|}
+
+:{{legend|{{element color|noble gas}} | Group 18 element ([[Noble gases|noble gas]]), has a complete shell. Complete shells are referred to as "[{{tooltip|Ar|1s² 2s² 2p⁶ 3s² 3p⁶}}]" for argon etc.}}
+
+==See also==
+*[[Periodic table (electron configurations)]] – The above information in a periodic table layout
+*[[Extended periodic table#Electron configurations]] – Predictions for undiscovered elements 119–173 and 184
+
+==References==
+{{reflist}}
+All sources concur with the data above except in the instances listed separately:
+
+===NIST===
+*http://physics.nist.gov/PhysRefData/IonEnergy/ionEnergy.html ; retrieved July 2005, (elements 1&ndash;104) based on:
+**''Atomic Spectroscopy'', by W.C. Martin and W.L. Wiese in ''Atomic, Molecular, & Optical Physics Handbook'', ed. by G.W.F. Drake (AIP, Woodbury, NY, 1996) Chapter 10, pp.&nbsp;135–153.
+This website is also cited in the CRC Handbook as source of Section 1, subsection Electron Configuration of Neutral Atoms in the Ground State.
+
+*91 Pa : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>2</sup>(<sup>3</sup>H<sub>4</sub>) 6d 7s<sup>2</sup>
+*92 U : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>3</sup>(<sup>4</sup>I<sup>o</sup><sub>9/2</sub>) 6d 7s<sup>2</sup>
+*93 Np : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>4</sup>(<sup>5</sup>I<sub>4</sub>) 6d 7s<sup>2</sup>
+*103 Lr : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 7s<sup>2</sup> 7p<sup>1</sup> question-marked
+*104 Rf : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>2</sup> 7s<sup>2</sup> question-marked
+
+===CRC===
+*David R. Lide (ed), ''CRC Handbook of Chemistry and Physics, 84th Edition'', online version. CRC Press. Boca Raton, Florida, 2003; Section 1, Basic Constants, Units, and Conversion Factors; Electron Configuration of Neutral Atoms in the Ground State. (elements 1&ndash;104)
+*Also subsection Periodic Table of the Elements, (elements 1&ndash;103) based on:
+**G. J. Leigh, Editor, ''Nomenclature of Inorganic Chemistry'', Blackwell Scientific Publications, Oxford, 1990.
+**''Chemical and Engineering News'', 63(5), 27, 1985.
+**Atomic Weights of the Elements, 1999, Pure Appl. Chem., 73, 667, 2001.
+
+===WebElements===
+*http://www.webelements.com/ ; retrieved July 2005, electron configurations based on:
+**''Atomic, Molecular, & Optical Physics Handbook'', Ed. Gordon W. F. Drake, American Institute of Physics, Woodbury, New York, 1996.
+**J.E. Huheey, E.A. Keiter, and R.L. Keiter in ''Inorganic Chemistry : Principles of Structure and Reactivity'', 4th edition, Harper Collins, New York, 1993.
+**R.L. DeKock and H.B. Gray in ''Chemical Structure and bonding'', Benjamin/Cummings, Menlo Park, California, 1980.
+**A.M. James and M.P. Lord in ''Macmillan's Chemical and Physical Data'', Macmillan, London, UK, 1992.
+*103 Lr : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.7s<sup>2</sup>.7p<sup>1</sup> tentative; 2.8.18.32.32.9.2 [inconsistent]
+*104 Rf : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>2</sup>.7s<sup>2</sup> tentative
+*105 Db : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>3</sup>.7s<sup>2</sup> (a guess based upon that of tantalum) ; 2.8.18.32.32.11.2
+*106 Sg : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>4</sup>.7s<sup>2</sup> (a guess based upon that of tungsten) ; 2.8.18.32.32.12.2
+*107 Bh : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>5</sup>.7s<sup>2</sup> (a guess based upon that of rhenium) ; 2.8.18.32.32.13.2
+*108 Hs : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>6</sup>.7s<sup>2</sup> (a guess based upon that of osmium) ; 2.8.18.32.32.14.2
+*109 Mt : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>7</sup>.7s<sup>2</sup> (a guess based upon that of iridium) ; 2.8.18.32.32.15.2
+*110 Ds : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>9</sup>.7s<sup>1</sup> (a guess based upon that of platinum) ; 2.8.18.32.32.17.1
+*111 Rg : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>10</sup>.7s<sup>1</sup> (a guess based upon that of gold) ; 2.8.18.32.32.18.1
+*112 Cn : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>10</sup>.7s<sup>2</sup> (a guess based upon that of mercury) ; 2.8.18.32.32.18.2
+*113 Nh : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>10</sup>.7s<sup>2</sup>.7p<sup>1</sup> (a guess based upon that of thallium) ; 2.8.18.32.32.18.3
+*114 Fl : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>10</sup>.7s<sup>2</sup>.7p<sup>2</sup> (a guess based upon that of lead) ; 2.8.18.32.32.18.4
+*115 Mc : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>10</sup>.7s<sup>2</sup>.7p<sup>3</sup> (a guess based upon that of bismuth) ; 2.8.18.32.32.18.5
+*116 Lv : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>10</sup>.7s<sup>2</sup>.7p<sup>4</sup> (a guess based upon that of polonium) ; 2.8.18.32.32.18.6
+*117 Ts : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>10</sup>.7s<sup>2</sup>.7p<sup>5</sup> (a guess based upon that of astatine) ; 2.8.18.32.32.18.7
+*118 Og : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}].5f<sup>14</sup>.6d<sup>10</sup>.7s<sup>2</sup>.7p<sup>6</sup> (a guess based upon that of radon) ; 2.8.18.32.32.18.8
+
+===Lange===
+*J.A. Dean (ed), ''Lange's Handbook of Chemistry'' (15th Edition), online version, McGraw-Hill, 1999; Section 4, Table 4.1 Electronic Configuration and Properties of the Elements. (Elements 1&ndash;103)
+*97 Bk : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>8</sup> 6d 7s<sup>2</sup>
+*103 Lr : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 4f<sup>14</sup> [sic] 6d 7s<sup>2</sup>
+
+===Hill and Petrucci===
+*Hill and Petrucci, ''General Chemistry: An Integrated Approach'' (3rd edition), Prentice Hall. (Elements 1&ndash;106)
+*58 Ce : [{{tooltip|Xe|1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d¹⁰ 5s² 5p⁶}}] 4f<sup>2</sup> 6s<sup>2</sup>
+*103 Lr : [{{tooltip|Rn|1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹⁰ 4p⁶ 5s² 4d¹⁰ 5p⁶ 6s² 4f¹⁴ 5d¹⁰ 6p⁶}}] 5f<sup>14</sup> 6d<sup>1</sup> 7s<sup>2</sup>
+
+===Hoffman, Lee, and Pershina===
+{{cite book| title = The Chemistry of the Actinide and Transactinide Elements| editor1-last = Morss|editor2-first = Norman M.| editor2-last = Edelstein| editor3-last = Fuger|editor3-first = Jean| last1 = Hoffman|first1 = Darleane C.|last2=Lee |first2=Diana M. |last3=Pershina |first3=Valeria |chapter = Transactinides and the future elements| publisher = [[Springer Science+Business Media]]| year = 2006| isbn = 1-4020-3555-1| location = Dordrecht, The Netherlands| edition = 3rd| ref = CITEREFHaire2006| page=1722}}
+
+This book contains predicted electron configurations for the elements up to 172, as well as 184, based on relativistic Dirac–Fock calculations by B. Fricke in {{cite journal |last1=Fricke |first1=B. |editor-last=Dunitz |editor-first=J. D. |year=1975 |journal=Structure and Bonding |volume=21 |pages=89–144 |title=Superheavy elements a prediction of their chemical and physical properties|publisher=Springer-Verlag |location=Berlin |doi=10.1007/BFb0116496|isbn=978-3-540-07109-9 }}
+
+{{navbox elements data}}
+{{Electron configuration navbox}}
+{{Navbox periodic table}}
+{{Use dmy dates|date=March 2018}}
+
+[[Category:Atoms|*]]
+[[Category:Chemical element data pages]]

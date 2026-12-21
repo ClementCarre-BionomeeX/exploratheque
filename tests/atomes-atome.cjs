@@ -154,8 +154,62 @@ async function gestes(p) {
   await clic('.texte button[data-action=remplir]');
   await p.waitForTimeout(11 * 450 + 600);
   if (!/2 \+ 8 \+ 1/.test(await p.textContent('.atm-resultat'))) e.push(`couches : sodium ${await p.textContent('.atm-resultat')}`);
+  // « Et après ? » : le lien remplace « Après, c'est plus compliqué »
+  if (await p.$('.texte .etg-lien-apres') === null || /plus compliqué/.test(await p.textContent('.texte'))) e.push('couches : pas de lien « Et après ? »');
+  await p.click('.texte .etg-lien-apres');
+  await p.waitForTimeout(300);
+  if (await p.evaluate(() => window.livre.pages[window.livre.page].titre) !== 'Et après ? Des étagères dans les couches') e.push('« Et après ? » : le lien ne mène pas à la bonne page');
+  // la 4e couche : hypothèse d'abord (la réponse et la règle sont cachées), une seule réponse
+  if (await p.isVisible('.texte [data-quand="hypothese-couche4"]') || /32 places/.test(await p.textContent('.appli'))) e.push('couche 4 : la réponse se voit avant l\'hypothèse');
+  await p.fill('[data-hypothese-id=couche4] .hyp-champ', '26'); await p.press('[data-hypothese-id=couche4] .hyp-champ', 'Enter');
+  await clic('[data-hypothese-id=couche4] .hyp-raison >> nth=1');
+  await clic('[data-hypothese-id=couche4] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=couche4] .hyp-comparaison');
+  if (!/32 places/.test(await p.textContent('[data-hypothese-id=couche4] .hyp-comparaison'))) e.push(`couche 4 : comparaison ${await p.textContent('[data-hypothese-id=couche4] .hyp-comparaison')}`);
+  if (!(await p.isVisible('.texte [data-quand="hypothese-couche4"]')) || !/2 × n × n/.test(await p.textContent('.texte [data-quand="hypothese-couche4"]'))) e.push('couche 4 : la règle 2 × n × n n\'apparaît pas');
+  if (!/32 places/.test(await p.textContent('.appli'))) e.push('couche 4 : l\'appli ne montre pas l\'étagère f');
+  if (!(await p.isDisabled('[data-hypothese-id=couche4] .hyp-champ'))) e.push('couche 4 : on peut répondre deux fois');
+  // le 19e électron : l'immeuble est bloqué avant l'hypothèse, puis 4s
+  await aller(await p.evaluate(() => window.livre.pages.findIndex((x) => x.titre === 'Quelle étagère d\'abord ?')));
+  if (await p.isVisible('.texte [data-quand="hypothese-etagere19"]')) e.push('19e électron : la réponse se voit avant l\'hypothèse');
+  if (!(await p.locator('.appli button:has-text("+1")').isDisabled())) e.push('19e électron : on peut avancer l\'immeuble avant l\'hypothèse');
+  if (!/argon/.test(await p.textContent('.etg-info'))) e.push('19e électron : l\'immeuble ne part pas de l\'argon');
+  await p.locator('.etg-t[data-z="40"]').click();
+  if (/zirconium/.test(await p.textContent('.etg-info'))) e.push('19e électron : le tableau répond avant l\'hypothèse');
+  await clic('[data-hypothese-id=etagere19] .hyp-carte[data-v="3d"]');
+  await clic('[data-hypothese-id=etagere19] .hyp-raison >> nth=1');
+  await clic('[data-hypothese-id=etagere19] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=etagere19] .hyp-comparaison', { timeout: 6000 });
+  if (!/4s/.test(await p.textContent('[data-hypothese-id=etagere19] .hyp-comparaison'))) e.push('19e électron : la comparaison ne dit pas 4s');
+  if (await p.locator('[data-hypothese-id=etagere19] .hyp-carte:not([disabled])').count() > 1) e.push('19e électron : on peut répondre deux fois');
+  await p.waitForTimeout(400);
+  if (!/potassium/.test(await p.textContent('.etg-info')) || !/4s¹/.test(await p.textContent('.etg-info'))) e.push(`19e électron : après l'hypothèse, ${await p.textContent('.etg-info')}`);
+  if (await p.$$eval('.etg-case.plein[data-etagere="4s"]', (c) => c.length) !== 1 || await p.$$eval('.etg-case.plein[data-etagere="3d"]', (c) => c.length) !== 0) e.push('19e électron : l\'immeuble n\'a pas posé l\'électron sur 4s');
+  // les exceptions : chrome et cuivre, marqués
+  await clic('.texte button[data-action=voir][data-z="24"]');
+  if (!/Exception/.test(await p.textContent('.etg-info')) || await p.$$eval('.etg-case.saute-vers', (c) => c.length) !== 1) e.push('chrome : l\'exception n\'est pas montrée');
+  await clic('.texte button[data-action=voir][data-z="29"]');
+  if (!/pleine/.test(await p.textContent('.etg-info'))) e.push('cuivre : « pleine » absent');
+  // le tableau : toucher l'or (79), une exception ; puis l'oganesson (118)
+  await p.locator('.etg-t[data-z="79"]').click();
+  if (!/or \(79/.test(await p.textContent('.etg-info')) || !/Exception/.test(await p.textContent('.etg-info'))) e.push('tableau : toucher l\'or ne montre pas l\'exception');
+  await p.locator('.etg-t[data-z="118"]').click();
+  if (!/7p⁶/.test(await p.textContent('.etg-info'))) e.push('tableau : oganesson sans 7p⁶');
+  if (await p.$$eval('.etg-case.plein', (c) => c.length) !== 118) e.push('oganesson : toutes les places ne sont pas pleines');
+  // remplir électron par électron jusqu'au fer
+  await p.locator('.etg-t[data-z="26"]').click();
+  await clic('.appli button:has-text("Remplir")');
+  await p.waitForTimeout(4500);
+  if (!/fer/.test(await p.textContent('.etg-info')) || !/3d⁶/.test(await p.textContent('.etg-info'))) e.push(`remplir : ${await p.textContent('.etg-info')}`);
+  // les diagonales
+  await clic('.texte button[data-action=diagonales]');
+  await p.waitForTimeout(19 * 380 + 500);
+  if ((await p.textContent('.etg-ordre')).replace(/\s/g, '') !== '1s→2s→2p→3s→3p→4s→3d→4p→5s→4d→5p→6s→4f→5d→6p→7s→5f→6d→7p') e.push(`diagonales : ${await p.textContent('.etg-ordre')}`);
+  if (!(await p.isVisible('.appli .aide-lire summary:has-text("diagonales")'))) e.push('diagonales : pas de « Comment lire »');
+  if (await p.evaluate(() => [...document.querySelectorAll('.appli svg')].some((x) => x.getBoundingClientRect().right > window.innerWidth + 1))) e.push('étagères : un dessin déborde');
+
   // un seul électron dehors : H, Li, Na, K
-  await aller(14);
+  await aller(16);
   for (const z of [1, 3, 11, 19]) await clic(`.atm-mini-case[data-z="${z}"]`);
   if (!(await reussi('un-dehors'))) e.push('électrons du dehors : les 4 ne sont pas trouvés');
 
@@ -186,7 +240,7 @@ async function gestes(p) {
   if (await p.locator('[data-hypothese-id=eau] .hyp-carte:not([disabled])').count() > 1) e.push('eau : on peut répondre deux fois');
 
   // le jeu : tous les niveaux, avec les vrais touchers
-  await aller(18);
+  await aller(20);
   const nb = await p.$$eval('.atm-niveaux button', (b) => b.length);
   for (let i = 0; i < nb; i++) {
     await p.locator('.atm-niveaux button').nth(i).click();
@@ -203,13 +257,13 @@ async function gestes(p) {
   if (/Bravo/.test(await p.textContent('.atm-resultat'))) e.push('jeu : toucher un trait ne le défait pas');
 
   // donner : le sodium devient +1, le chlore −1
-  await aller(20);
+  await aller(22);
   await clic('.texte button[data-action=donne]');
   const t = await p.textContent('.appli');
   if (!/ion positif \(\+1\)/.test(t) || !/ion négatif \(−1\)/.test(t)) e.push('donner : les ions ne s\'affichent pas');
 
   // le bilan : toutes les réussites cochées
-  await aller(22);
+  await aller(24);
   const coches = await p.$$eval('.atm-bilan li.fait', (l) => l.length);
   if (coches !== 8) e.push(`bilan : ${coches} réussites sur 8`);
 

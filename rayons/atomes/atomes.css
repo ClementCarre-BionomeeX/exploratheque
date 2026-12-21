@@ -441,3 +441,61 @@
 .atm-ion-nom { font-size: 11px; fill: var(--encre); font-weight: 800; }
 .atm-ion-barre { fill: var(--accent); }
 .atm-ion-barre.sodide { fill: var(--attention); }
+/* « Et après ? » : les étagères s, p, d, f (atome/etageres-applis.js) */
+.bloc-s { --bloc: #c2477f; --bloc-doux: #f6dbe7; }
+.bloc-p { --bloc: #2f6db5; --bloc-doux: #dbe8f7; }
+.bloc-d { --bloc: #2e8b57; --bloc-doux: #dcf1e4; }
+.bloc-f { --bloc: #d07a00; --bloc-doux: #fdeccc; }
+.bloc-txt-s { fill: #c2477f; } .bloc-txt-p { fill: #2f6db5; } .bloc-txt-d { fill: #2e8b57; } .bloc-txt-f { fill: #b06600; }
+.etg-places { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+.etg-couche { fill: var(--papier); stroke: var(--trait); }
+.etg-couche-nom { font-size: 12px; font-weight: 800; fill: var(--encre); }
+.etg-etiquette { font-size: 9.5px; font-weight: 700; fill: var(--encre-douce); }
+.etg-place { fill: var(--bloc-doux); stroke: var(--bloc); stroke-width: 1.2; }
+.etg-cache { fill: #eee; stroke: #999; stroke-dasharray: 3 2; }
+.etg-cache-txt { font-size: 12px; font-weight: 800; fill: #666; }
+.etg-total { font-size: 12px; font-weight: 800; fill: var(--accent); }
+.etg-onglets { justify-content: center; }
+.etg-onglet[aria-pressed="true"] { background: var(--accent-doux); border-color: var(--accent); }
+.etg-vue { display: flex; flex-direction: column; gap: .5em; }
+.etg-haut-rangee { display: flex; flex-wrap: wrap; gap: .6em; align-items: flex-start; justify-content: center; }
+.etg-immeuble-boite { flex: 1 1 260px; max-width: 330px; }
+.etg-immeuble { width: 100%; height: auto; display: block; }
+.etg-info { flex: 1 1 200px; margin: 0; }
+.etg-config { font-family: var(--police-code); font-size: .92em; word-break: break-word; }
+.etg-exception { margin-top: .4em; padding: .3em .5em; border-radius: 8px; background: var(--attention-doux); border-left: 5px solid var(--attention); }
+.etg-question { margin-top: .4em; font-weight: 700; color: var(--violet); }
+.etg-case { fill: #fff; stroke: #c9bda5; stroke-width: 1; }
+.etg-case.plein { fill: var(--bloc); stroke: var(--bloc); }
+.etg-case.saute-de { fill: #fff; stroke: var(--attention); stroke-width: 2; stroke-dasharray: 3 2; }
+.etg-case.saute-vers { fill: var(--attention); stroke: #8a4f00; stroke-width: 2; }
+.etg-nom-etagere { font-size: 11px; font-weight: 800; font-family: var(--police-code); }
+.etg-accolade { fill: none; stroke: var(--encre-douce); stroke-width: 1.2; }
+.etg-ligne, .etg-haut { font-size: 9.5px; fill: var(--encre-douce); font-weight: 700; }
+.etg-boutons { justify-content: center; }
+.etg-label-curseur { display: flex; align-items: center; gap: .5em; font-weight: 700; }
+.etg-curseur { flex: 1; min-height: 40px; }
+.etg-titre-tableau { margin-top: .3em; }
+.etg-tableau { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); grid-template-rows: repeat(7, auto) 8px auto auto; gap: 2px; width: 100%; max-width: 640px; margin: 0 auto; }
+.etg-t { font-size: clamp(8px, 1.6vw, 12px); font-weight: 800; text-align: center; padding: .35em 0; border-radius: 3px; cursor: pointer; background: var(--bloc-doux); border: 1px solid var(--bloc); color: var(--encre); position: relative; line-height: 1.2; min-width: 0; overflow: hidden; }
+.etg-tableau.sans-couleur .etg-t { background: var(--papier); border-color: var(--trait); }
+.etg-tableau.verrou .etg-t { cursor: not-allowed; opacity: .8; }
+.etg-t.exception::after { content: "⚠"; position: absolute; top: -2px; right: 0; font-size: .7em; color: var(--attention); }
+.etg-tableau.sans-couleur .etg-t.exception::after { content: ""; }
+.etg-t.choisi { outline: 3px solid var(--encre); outline-offset: 0; z-index: 2; background: #fff; }
+.etg-t:focus-visible { outline: 3px solid var(--accent); }
+.etg-legende { display: flex; flex-wrap: wrap; gap: .4em; justify-content: center; }
+.etg-leg { background: var(--bloc-doux); border: 2px solid var(--bloc); border-radius: 6px; padding: .1em .5em; font-weight: 700; font-size: .9em; }
+.etg-diag-boite { max-width: 300px; margin: 0 auto; width: 100%; }
+.etg-diag { width: 100%; height: auto; display: block; }
+.etg-diag-couche { font-size: 12px; font-weight: 800; fill: var(--encre-douce); }
+.etg-pastille circle { fill: var(--bloc-doux); stroke: var(--bloc); stroke-width: 1.5; opacity: .45; }
+.etg-pastille.allume circle { opacity: 1; stroke-width: 2.5; }
+.etg-pastille-txt { font-size: 11px; font-weight: 800; fill: var(--encre); font-family: var(--police-code); }
+.etg-rang { font-size: 10px; font-weight: 800; fill: var(--violet); }
+.etg-fleche { stroke: #c9bda5; stroke-width: 2.5; }
+.etg-fleche.allume { stroke: var(--violet); }
+.etg-pointe { fill: var(--violet); }
+.etg-ordre { font-family: var(--police-code); font-size: .9em; min-height: 2.6em; text-align: center; }
+.etg-places-boite { width: 100%; }
+.etg-vue[hidden] { display: none; }

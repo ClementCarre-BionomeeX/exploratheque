@@ -138,6 +138,79 @@ pareil('0 pas : les gaz nobles', [2, 10, 18].map(C.pasCouchePleine), [0, 0, 0]);
   vrai('sodide : morale du modèle, lien « Vrai ou utile ? »', /prévoir/.test(sp.texte) && sp.texte.includes('science/vrai-ou-utile'));
 }
 
+// ---------- 4 ter. Et après ? les étagères s, p, d, f et la règle de Klechkowski ----------
+{
+  const T = await imp('rayons/atomes/atome/etageres.js');
+  const EA = await imp('rayons/atomes/atome/etageres-applis.js').catch((x) => ({ erreur: x }));
+  vrai('etageres-applis.js se charge', !EA.erreur);
+  pareil('places des étagères s, p, d, f = 2, 6, 10, 14 (fait etageresPlaces)', ['s', 'p', 'd', 'f'].map((l) => T.PLACES[l]), F.etageresPlaces.v);
+  pareil('couches 1 à 4 : 2, 8, 18, 32 places', [1, 2, 3, 4].map(T.placesCouche), [2, 8, 18, 32]);
+  for (let k = 1; k <= 4; k++) egal(`couche ${k} : somme des étagères = 2 × n × n (fait deuxNCarre)`, T.placesCouche(k), F.deuxNCarre.v * k * k);
+  pareil('couches 1 à 3 = celles de la source (2, 8, 18)', [1, 2, 3].map(T.placesCouche), F.couches.v);
+  const ordreSource = F.ordreKlechkowski.cite.replace(/\.$/, '').split(' → ');
+  pareil('ordre de remplissage calculé (n + ℓ, puis n) = celui de la règle de Klechkowski (source)', T.ORDRE, ordreSource);
+  const ordreEN = brut('wikipedia-en-electron-configuration.txt').match(/1s, 2s, 2p, 3s, 3p, 4s, 3d[^(\n]*/)[0].replace(/,\s*$/, '').split(', ');
+  pareil('ordre de remplissage = celui de la page anglaise aussi', T.ORDRE, ordreEN);
+  egal('les étagères jusqu\'à 7p ont 118 places', T.Z_MAX, 118);
+  pareil('le 19e électron (potassium) va sur 4s, le 21e (scandium) sur 3d', [T.etagereDuNieme(19), T.etagereDuNieme(20), T.etagereDuNieme(21)], ['4s', '4s', '3d']);
+  pareil('3d se remplit du scandium (21) au zinc (30)', [...Array(118)].map((_, i) => i + 1).filter((z) => T.etagereDuNieme(z) === '3d'), [21, 22, 23, 24, 25, 26, 27, 28, 29, 30]);
+  vrai('4s plus basse que 3d dans l\'immeuble (fait calcium4s)', T.ORDRE.indexOf('4s') < T.ORDRE.indexOf('3d'));
+  // les 118 configurations : la règle + les exceptions = la table téléchargée
+  const lignes = brut('wikipedia-en-electron-configurations-of-the-elements-data-page-extrait.txt').split('\n');
+  const REF = {}; let cur = null;
+  for (const l of lignes) {
+    const m = /^!\s*colspan=19.*?<!--\s*(\d+)\s*\w+\s*-->/.exec(l);
+    if (m) { cur = Number(m[1]); continue; }
+    if (cur && l.startsWith('|1s')) { REF[cur] = Object.fromEntries([...l.matchAll(/(\d)([spdfg])<sup>(\d+)<\/sup>/g)].filter((x) => Number(x[3])).map((x) => [x[1] + x[2], Number(x[3])])); cur = null; }
+  }
+  egal('la table de référence a les 118 éléments', Object.keys(REF).length, 118);
+  const trie = (c) => JSON.stringify(Object.keys(c).sort().map((k) => [k, c[k]]));
+  let differentes = 0;
+  for (let z = 1; z <= 118; z++) {
+    pareil(`${E(z).nom} (${z}) : configuration = la référence`, trie(T.config(z)), trie(REF[z]));
+    egal(`${E(z).nom} : ${z} électrons en tout`, Object.values(T.config(z)).reduce((a, b) => a + b, 0), z);
+    if (trie(T.configRegle(z)) !== trie(REF[z])) differentes++;
+  }
+  egal('exactement les exceptions de la liste s\'écartent de la règle', differentes, Object.keys(T.EXCEPTIONS).length);
+  for (const z of Object.keys(T.EXCEPTIONS)) vrai(`exception ${z} : la règle seule se tromperait bien`, trie(T.configRegle(Number(z))) !== trie(REF[z]));
+  egal('20 exceptions', Object.keys(T.EXCEPTIONS).length, 20);
+  egal('la plus légère exception est le chrome (fait chromeException)', Math.min(...Object.keys(T.EXCEPTIONS).map(Number)), F.chromeException.v);
+  pareil('chrome : 4s¹ 3d⁵, à moitié pleine', [T.ecrire(T.config(24)).split(' ').slice(-2).join(' '), T.exception(24).moitie], ['4s¹ 3d⁵', true]);
+  pareil('cuivre : 4s¹ 3d¹⁰, 3d pleine (fait cuivreException)', [T.ecrire(T.config(29)).split(' ').slice(-2).join(' '), T.exception(29).plein], ['4s¹ 3d¹⁰', true]);
+  egal('palladium : deux électrons sautent', T.exception(46).sauts, 2);
+  // le petit tableau en blocs
+  const places = new Set();
+  for (let z = 1; z <= 118; z++) places.add(T.placeTableau(z).join());
+  egal('petit tableau : 118 cases différentes', places.size, 118);
+  for (let z = 1; z <= 118; z++) {
+    const [c, r] = T.placeTableau(z);
+    if (E(z).groupe && z !== 71 && z !== 103) vrai(`${E(z).nom} : même colonne que dans le grand tableau`, c === E(z).colonne);
+    if (r <= 7 && z !== 71 && z !== 103) vrai(`${E(z).nom} : même ligne que dans le grand tableau`, r === E(z).ligne);
+  }
+  for (const [l, n] of Object.entries(T.PLACES)) {
+    const cols = new Set([...Array(118)].map((_, i) => i + 1).filter((z) => z !== 2 && T.bloc(z) === l).map((z) => T.placeTableau(z)[0]));
+    egal(`bloc ${l} : ${n} colonnes (rectangles, fait blocsRectangles)`, cols.size, n);
+  }
+  egal('l\'hélium est un atome s rangé à droite (fait heliumBloc)', T.bloc(2) === 's' && T.placeTableau(2)[0] === 18 ? 1 : 0, 1);
+  // les pages
+  const pages = LIVRE.default.pages;
+  const i = pages.findIndex((x) => x.titre === 'Et après ? Des étagères dans les couches');
+  egal('« Et après ? » vient juste après « Les électrons se rangent en couches »', pages[i - 1] && pages[i - 1].titre === 'Les électrons se rangent en couches' ? 1 : 0, 1);
+  egal('PAGE_ETAGERES = numéro de la page « Et après ? »', LIVRE.PAGE_ETAGERES, i + 1);
+  vrai('« Après, c\'est plus compliqué » remplacé par le lien « Et après ? → »', !/plus compliqué/.test(pages[i - 1].texte) && pages[i - 1].texte.includes(`data-page="${i + 1}" class="etg-lien-apres">Et après ? →`));
+  vrai('« Quelle étagère d\'abord ? » suit', pages[i + 1].titre === 'Quelle étagère d\'abord ?');
+  for (const [pg, id] of [[pages[i], 'couche4'], [pages[i + 1], 'etagere19']]) vrai(`${id} : la réponse est cachée jusqu'au verrou`, pg.texte.includes(`data-quand="hypothese-${id}" class="cache"`) && pg.texte.indexOf(`data-hypothese="${id}"`) < pg.texte.indexOf(`data-quand="hypothese-${id}"`));
+  vrai('la règle 2 × n × n n\'est écrite qu\'après l\'hypothèse', pages[i].texte.indexOf('2 × n × n') > pages[i].texte.indexOf('data-quand="hypothese-couche4"'));
+  vrai('4s avant 3d n\'est écrit qu\'après l\'hypothèse', pages[i + 1].texte.indexOf('va sur <b>4s</b>') > pages[i + 1].texte.indexOf('data-quand="hypothese-etagere19"'));
+  vrai('lien vers « Pourquoi cette drôle de forme ? » (tableau, page 5)', pages[i + 1].texte.includes('livre.html?l=atomes/tableau#p5'));
+  const T5 = (await imp('rayons/atomes/livres/tableau.js')).default.pages[4];
+  egal('la page 5 du tableau est bien « Pourquoi cette drôle de forme ? »', T5.titre === 'Pourquoi cette drôle de forme ?' ? 1 : 0, 1);
+  vrai('et elle renvoie vers « Et après ? »', T5.texte.includes(`livre.html?l=atomes/atome#p${LIVRE.PAGE_ETAGERES}`));
+  for (const k of ['lettresSpdf', 'etageresPlaces', 'deuxNCarre', 'plusBasse', 'calcium4s', 'quatreAvant', 'nomsRegle', 'ordreKlechkowski', 'diagonales', 'chromeException', 'cuivreException', 'moitiePleine', 'regleMarche', 'blocsRectangles', 'heliumBloc', 'predits']) {
+    vrai(`« Et après ? » : source ${k} citée`, (pages[i].texte + pages[i + 1].texte).includes(attribut(F[k].cite)));
+  }
+}
+
 // ---------- 5. Le jeu : chaque niveau a une solution, la formule est juste ----------
 const SYMB = { 1: 'H', 6: 'C', 7: 'N', 8: 'O', 17: 'Cl' };
 const SOUS = { '₂': 2, '₃': 3, '₄': 4 };
@@ -223,6 +296,7 @@ vrai('frise : pas de fission ni d\'arme dans les cartes', !/fission|weapon|bomb|
 // ---------- 7. Chaque nombre écrit dans le livre ----------
 const EXPLIQUES = {
   '1,7': 'calculé : 100 m ÷ 60 000', '3,7': 'calculé : 100 m ÷ 27 000', 10000000: 'calculé : 1 mm ÷ 100 pm', 1800: 'bouton « presque »', '1 800': '',
+  32: 'couche 4 : 2 + 6 + 10 + 14 = 2 × 4 × 4 (vérifié plus haut)', 578: 'arrondi de 577,5 kJ/mol (fait ieAl)', 21: 'scandium n° 21 (début de 3d, vérifié)', 30: 'zinc n° 30 (fin de 3d, vérifié)', 108: 'fait predits', 24: 'chrome n° 24 (fait chromeException)', 29: 'cuivre n° 29 (fait couchesTard)',
   496: 'arrondi de 495,8 kJ/mol (fait ieNa)', 738: 'arrondi de 737,7 kJ/mol (fait ieMg)', 53: 'arrondi de 52,867 kJ/mol (fait eaNa)',
   '1,5': 'combien de neutrons : arrondi de 118/79, 126/82, 146/92 (vérifié plus haut)', 2000: 'hypothèse de la balance : « environ 2 000 » pour 1 836', '2,5': 'ADN : milieu de 2,2–2,6 nm (fait adn)', 20: 'les 20 premiers éléments (Z_MAX)', 14: 'silicium n° 14', 17: 'chlore n° 17', 18: 'chlore : 18 neutrons, argon 18', 100: 'fait taille ; terrain de 100 m',
   1000: '1 000 milliards (définition du picomètre)', 13: 'carbone 13 (fait carbones)', 21: 'arrondi de 20,95 % (fait air)', 78: 'arrondi de 78,08 % (fait air)', '0,08': 'cheveu dessiné de 0,08 mm (fait cheveu)', '0,002': 'bactérie de 2 µm', 118: 'les 118 éléments du tableau',

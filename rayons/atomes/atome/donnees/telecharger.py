@@ -46,16 +46,21 @@ PAGES = [
     ('en', 'Magnesium'),          # défi de l'eau : très lent dans l'eau froide
     ('en', 'Aluminium'),          # défi de l'eau : protégé par sa couche d'oxyde
     ('en', 'Sodium'),             # défi de l'eau : réagit vivement
+    ('en', 'Electron configuration'),  # Et après ? les étagères s, p, d, f, 2n², la règle de Madelung, les exceptions
+    ('en', 'Aufbau principle'),   # Et après ? l'ordre de remplissage (n + l), 4s avant 3d
+    ('fr', 'Règle de Klechkowski'),  # Et après ? la règle en français, le dessin en diagonales
 ]
 
 # (langue, titre, début, longueur) : un extrait du wikitexte (les tableaux, que le texte brut perd)
 WIKITEXTE = [
     # les noyaux stables (Z, N) puis les radioactifs très lents (> 10^8 ans) : le graphique « Combien de neutrons ? »
     ('en', 'List of nuclides', '===Theoretically stable nuclides===', 66990),
+    # la configuration de chacun des 118 éléments : la référence du test (tests/atomes-atome-check.mjs)
     # l'énergie pour arracher les électrons un par un (kJ/mol) : le graphique du défi de l'eau (Na, Mg, Al)
     ('en', 'Molar ionization energies of the elements', '{|', 12000),
     # l'énergie pour arracher l'électron en trop d'un sodium à 12 électrons (affinité électronique, kJ/mol) : « Et si… ? »
     ('en', 'Electron affinity (data page)', '|11||Na||[[Sodium]]', 700),
+    ('en', 'Electron configurations of the elements (data page)', 'This page shows', 200000),
 ]
 
 def get(url, essais=6):

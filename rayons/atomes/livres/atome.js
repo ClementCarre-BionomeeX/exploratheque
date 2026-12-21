@@ -8,6 +8,8 @@ import { adresseFiche } from '../atomes.js';
 import { F, src } from '../atome/faits.js';
 import * as C from '../atome/calculs.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
+import * as T from '../atome/etageres.js';
+import { placesAppli, immeubleAppli } from '../atome/etageres-applis.js';
 import { appli, zoom, combien, photos, visite, balance, frise, constructeur, vallee, hypothese, couchesAppli, sodideAppli, mainsJeu, donner, modele, bilan, E } from '../atome/applis.js';
 
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
@@ -26,6 +28,8 @@ const NANO = mot('nanomètres', 'Un nanomètre, c\'est un millionième de millim
 const CHARGE = mot('charge électrique', 'Une sorte d\'« étiquette » + ou −. Le + et le − s\'attirent ; deux + (ou deux −) se repoussent, comme des aimants.');
 const ION = mot('ion', 'Un atome qui a gagné ou perdu des électrons : il n\'est plus neutre, il a une charge + ou −.');
 const ISOTOPE = mot('isotopes', 'Des atomes du même élément (même nombre de protons) mais avec un nombre de neutrons différent.');
+const ETAGERE = mot('étagères', 'Les « sous-couches » : chaque couche est partagée en étagères s, p, d, f, qui ont 2, 6, 10 et 14 places.');
+const ENERGIE = mot('énergie', 'Ici : la « hauteur » d\'une étagère. Plus une étagère est haute, plus il faut d\'énergie à un électron pour y être.');
 const COUCHE = mot('couches', 'Un « étage » autour du noyau où les électrons se rangent. Chaque couche n\'a qu\'un nombre limité de places.');
 const MOLECULE = mot('molécule', 'Des atomes accrochés ensemble, qui forment un tout. L\'eau, par exemple, c\'est un oxygène et deux hydrogènes.');
 const COLLE = mot('force nucléaire', 'La « colle » du noyau : elle attire les protons et les neutrons les uns vers les autres, mais seulement quand ils se touchent presque.');
@@ -38,6 +42,11 @@ function rangeePas() {
   return `<div class="atm-pas" role="img" aria-label="Na 1, Mg 2, Al 3, Si 4, P 3, S 2, Cl 1, Ar 0 : le nombre de pas jusqu'à une couche pleine">${PAS_LIGNE3.map(({ z, pas }) => `<span class="atm-pas-case pas-${pas}"><b>${E(z).symbole}</b><span>${pas}</span><small>${z < 14 ? 'donne' : z === 14 ? '±' : pas ? 'prend' : 'plein'}</small></span>`).join('')}</div>
     <p class="etiquette atm-pas-legende">↑ 1 pas : réagit très fort · 2-3 pas : moins · 0 : presque rien</p>`;
 }
+
+// « Et après ? » : les pages des étagères
+const NB_EXCEPTIONS = Object.keys(T.EXCEPTIONS).length;
+export const PAGE_ETAGERES = 15; // numéro (à partir de 1) de la page « Et après ? Des étagères dans les couches »
+const DEFI_19 = { depart: 18 };
 
 const NB = C.atomesSur(1e-3); // atomes sur 1 mm
 const ZOOMS = C.zoomsEntre(C.CHOSES[0].dessin, C.CHOSES[4].dessin); // du grain à l'atome
@@ -247,11 +256,70 @@ export default {
     {
       chapitre: 'Les couches', titre: 'Les électrons se rangent en couches',
       texte: `<p>En ${F.bohr1913.v}, Niels Bohr propose que les électrons se rangent en ${COUCHE} autour du noyau ${src('bohr1913')}.</p>
-        <p>La 1<sup>re</sup> couche n'a que <b>2</b> places, la 2<sup>e</sup> en a <b>8</b> ${src('couches')}. Dans ce livre, la 3<sup>e</sup> en prend 8 aussi, puis on passe à la 4<sup>e</sup> : c'est vrai jusqu'au calcium (n° 20) ${src('couchesTard')}. Après, c'est plus compliqué.</p>
+        <p>La 1<sup>re</sup> couche n'a que <b>2</b> places, la 2<sup>e</sup> en a <b>8</b> ${src('couches')}. Dans ce livre, la 3<sup>e</sup> en prend 8 aussi, puis on passe à la 4<sup>e</sup> : c'est vrai jusqu'au calcium (n° 20) ${src('couchesTard')}. <a data-page="${PAGE_ETAGERES}" class="etg-lien-apres">Et après ? →</a></p>
         <button class="montre" data-action="remplir">Montre-moi le sodium, électron par électron</button>
         <div data-quand="rempli" class="cache"><p>Sodium : 2 + 8 + 1. Le 11<sup>e</sup> électron n'a plus de place dans les deux premières couches : il commence la 3<sup>e</sup>.</p></div>`,
       entree(app, livre) { couchesAppli(app, livre); },
       actions: { remplir(app) { app.choisirZ(11); app.animer(); } },
+    },
+    {
+      chapitre: 'Les couches', titre: 'Et après ? Des étagères dans les couches',
+      texte: `<p>Dans une couche, les électrons ne sont pas en vrac : ils se rangent sur des ${ETAGERE}. Il y en a quatre sortes, appelées <b>s</b>, <b>p</b>, <b>d</b> et <b>f</b> ${src('lettresSpdf')}.</p>
+        <p>Une étagère <b>s</b> a <b>2</b> places, une <b>p</b> en a <b>6</b>, une <b>d</b> en a <b>10</b> ${src('etageresPlaces')}.</p>
+        <p>La couche 1 n'a qu'une étagère : 1s. La couche 2 en a deux : 2s et 2p. La couche 3 en a trois : 3s, 3p et 3d. Chaque couche a <b>une étagère de plus</b> que celle d'avant. Regarde-les dans l'appli.</p>
+        <div data-hypothese="couche4"></div>
+        <div data-quand="hypothese-couche4" class="cache">
+        <p>La 4<sup>e</sup> couche a une étagère <b>f</b> de 14 places ${src('etageresPlaces')} : 2 + 6 + 10 + 14 = <b>32</b> places.</p>
+        <div class="encadre retiens">Regarde : 2 = 2 × 1 × 1, 8 = 2 × 2 × 2, 18 = 2 × 3 × 3, 32 = 2 × 4 × 4. La couche numéro n a <b>2 × n × n</b> places ${src('deuxNCarre')}.</div>
+        <p>Mais alors, pourquoi la 3<sup>e</sup> couche semblait-elle n'en prendre que 8 ? <a data-page="${PAGE_ETAGERES + 1}">Page suivante →</a></p></div>`,
+      entree(app, livre) {
+        placesAppli(app, livre);
+        placerHypothese(livre, {
+          id: 'couche4', question: 'Combien de places dans la 4<sup>e</sup> couche ?',
+          rappel: ['Couche 1 : 2 places. Couche 2 : 8 places. Couche 3 : 18 places.', 'Étagères : s 2 places, p 6, d 10. La couche 4 en a une de plus, la f.'],
+          nombre: { min: 8, max: 60, pas: 1, depart: 26, unite: 'places' }, tolerance: 0,
+          pourquoi: [
+            { v: 'regle', t: 'Je cherche une règle qui donne 2, 8, 18 avec le numéro de la couche', juste: true },
+            { v: 'etagere', t: 'Chaque nouvelle étagère a 4 places de plus (2, 6, 10…) : j\'ajoute la suivante', retour: 'Bien vu : 2, 6, 10, 14… chaque étagère a 4 places de plus, ça marche ! Et il y a une règle encore plus courte : 2 × n × n (regarde l\'encadré).' },
+            { v: 'huit', t: 'Chaque couche a 8 places de plus que la précédente', retour: 'De 2 à 8, il y a 6 de plus ; de 8 à 18, il y a 10 de plus : l\'écart grandit à chaque couche, parce que chaque couche ajoute une étagère plus grande.' },
+          ],
+          reponse: T.placesCouche(4),
+          reveler: () => app.reveler(),
+        });
+      },
+    },
+    {
+      chapitre: 'Les couches', titre: 'Quelle étagère d\'abord ?',
+      texte: `<p>Imagine un <b>immeuble</b> où chaque étagère est à une certaine <b>hauteur</b> (les savants disent : une ${ENERGIE}). Un électron se pose toujours sur l'étagère <b>la plus basse</b> qui a encore de la place ${src('plusBasse')}.</p>
+        <p>L'argon (18 électrons) a rempli 1s, 2s, 2p, 3s et 3p. Il reste de la place sur 3d (couche 3) et sur 4s (couche 4). Où va le 19<sup>e</sup>, celui du potassium ?</p>
+        <div data-hypothese="etagere19"></div>
+        <div data-quand="hypothese-etagere19" class="cache">
+        <p>Le 19<sup>e</sup> va sur <b>4s</b> ! Pour le potassium et le calcium, l'étagère 4s est <b>plus basse</b> que 3d ${src('calcium4s')}. Elle se remplit donc d'abord : potassium (19), calcium (20) ${src('quatreAvant')}. Ensuite seulement, on revient remplir 3d, du scandium (21) au zinc (30) ${src('couchesTard')}.</p>
+        <p>Voilà pourquoi la 3<sup>e</sup> couche semblait n'avoir que 8 places : ses 10 autres places attendent leur tour !</p>
+        <p><b>L'ordre complet</b> s'appelle la <b>règle de Klechkowski</b> (ou de Madelung) ${src('nomsRegle')} : ${T.ORDRE.join(', ')} ${src('ordreKlechkowski')}. Pour la retrouver sans l'apprendre par cœur, on lit un dessin en diagonales ${src('diagonales')}.</p>
+        <p class="rangee"><button class="montre" data-action="diagonales">Montre-moi les diagonales</button></p>
+        <p><b>Honnêtement, il y a des exceptions</b> : ${NB_EXCEPTIONS} éléments sur 118 ${src('regleMarche')}. Un électron (parfois deux) « saute » sur une étagère voisine, qui devient alors pleine ou à moitié pleine ${src('moitiePleine')}. Le plus léger est le chrome (24) ${src('chromeException')} ; le cuivre (29) aussi ${src('cuivreException')}. Ils sont marqués ⚠️ dans l'appli.</p>
+        <p class="rangee"><button class="montre" data-action="voir" data-z="24">Montre-moi le chrome</button> <button class="montre" data-action="voir" data-z="29">Montre-moi le cuivre</button></p>
+        <p>Regarde le tableau de l'appli : ses couleurs s, p, d, f forment des rectangles ${src('blocsRectangles')} de 2, 6, 10 et 14 colonnes. Voilà d'où vient <a href="${TABLEAU}#p5">la drôle de forme du tableau</a> ! Seul l'hélium est rangé à part ${src('heliumBloc')}.</p>
+        <p class="etiquette">Au-delà de l'élément 108, personne n'a pu mesurer : ce sont des prévisions ${src('predits')}. Et cette règle est un modèle : elle marche très bien, mais pas toujours.</p></div>`,
+      entree(app, livre) {
+        immeubleAppli(app, livre, { defi: DEFI_19 });
+        placerHypothese(livre, {
+          id: 'etagere19', question: 'Le 19<sup>e</sup> électron (le potassium) : sur quelle étagère se pose-t-il ?',
+          rappel: ['Un électron se pose sur l\'étagère la plus basse qui a encore de la place.', 'Après l\'argon, il reste de la place sur 3d (couche 3) et sur 4s (couche 4). Regarde leur hauteur dans l\'immeuble de l\'appli.'],
+          choix: [{ v: '3d', t: 'Sur 3d, pour finir la couche 3', icone: '3️⃣' }, { v: '4s', t: 'Sur 4s, en commençant la couche 4', icone: '4️⃣' }],
+          pourquoi: [
+            { v: 'bas', t: 'Dans l\'immeuble, 4s est plus bas que 3d', juste: true },
+            { v: 'couche', t: 'On finit une couche avant de commencer la suivante', retour: 'C\'est ce qu\'on croirait, et c\'est vrai jusqu\'à l\'argon ! Mais l\'ordre suit la <b>hauteur</b> des étagères, pas le numéro de la couche.' },
+          ],
+          reponse: T.etagereDuNieme(19), motResultat: 'Ce que dit l\'immeuble',
+          reveler: (pari, { restaure }) => app.etageresDeverrouiller(!restaure),
+        });
+      },
+      actions: {
+        diagonales(app) { app.etageresVue('diagonales'); },
+        voir(app, livre, d) { app.etageresChoisir(Number(d.z)); },
+      },
     },
     {
       chapitre: 'Les couches', titre: 'Les électrons du dehors',
@@ -278,7 +346,7 @@ export default {
         <ul><li><b>Sodium</b> : 11 + dans le noyau, un écran de 10 électrons. Il reste environ <b>+1</b> visible pour tenir son électron du dehors : il est mal tenu, il part facilement ${src('ecranFacile')}.</li>
         <li><b>Magnésium</b> : 12 +, le même écran de 10. Il reste environ <b>+2</b> : chacun de ses électrons du dehors est tenu à peu près deux fois plus fort ${src('plusDeProtons')}… et il faut en arracher <b>deux</b>.</li>
         <li><b>Aluminium</b> : il reste environ <b>+3</b>.</li></ul>
-        <p>Ce n'est donc pas « plus j'en ai, plus je pousse fort », mais « plus j'en ai, plus le noyau <b>tire fort sur chacun</b> » ${src('chargeLigne')}. Regarde le dessin et les mesures dans l'appli ${src('ieNa', 'valeurs')} : arracher le 1<sup>er</sup> électron demande 496 au sodium, 738 au magnésium. (Et une fois le 1<sup>er</sup> parti, le 2<sup>e</sup> est encore plus dur ${src('ieSuivante')}.)</p>
+        <p>Ce n'est donc pas « plus j'en ai, plus je pousse fort », mais « plus j'en ai, plus le noyau <b>tire fort sur chacun</b> » ${src('chargeLigne')}. Regarde le dessin et les mesures dans l'appli ${src('ieNa', 'valeurs')} : arracher le 1<sup>er</sup> électron demande 496 au sodium, 738 au magnésium. L'aluminium, 578, un peu moins que le magnésium : son 3<sup>e</sup> électron est sur une étagère plus haute, la p (lis <a data-page="${PAGE_ETAGERES}">« Et après ? »</a>). (Et une fois le 1<sup>er</sup> parti, le 2<sup>e</sup> est encore plus dur ${src('ieSuivante')}.)</p>
         <div class="encadre retiens"><p>Ce qui compte, ce n'est pas d'avoir beaucoup ou peu d'électrons : c'est d'être <b>à un pas d'une couche pleine</b>.</p>
         <p>Sous chaque atome de la 3<sup>e</sup> ligne : combien d'électrons il doit <b>donner</b> ou <b>prendre</b> pour avoir une couche pleine.</p>
         ${rangeePas()}
@@ -378,7 +446,7 @@ export default {
     {
       chapitre: 'Un modèle', titre: 'Un modèle utile',
       texte: `<p>Attention : les cercles et les billes de ce livre sont un ${MODELE}, pas une photo.</p>
-        <p>En vrai, les électrons ne tournent pas sur des cercles. Chacun forme plutôt un <b>nuage</b> : on sait seulement où il a des chances de se trouver ${src('nuage')}. Et les couches simples 2, 8, 8 ne marchent bien que pour les 20 premiers éléments ${src('couchesTard')}. Même la règle des 8 électrons est une « règle du pouce » qui a des exceptions ${src('regleDuPouce')}.</p>
+        <p>En vrai, les électrons ne tournent pas sur des cercles. Chacun forme plutôt un <b>nuage</b> : on sait seulement où il a des chances de se trouver ${src('nuage')}. Et les couches simples 2, 8, 8 ne marchent bien que pour les 20 premiers éléments ${src('couchesTard')} (ensuite, il faut <a data-page="${PAGE_ETAGERES}">les étagères</a>). Même la règle des 8 électrons est une « règle du pouce » qui a des exceptions ${src('regleDuPouce')}.</p>
         <p>Alors, faux ? Non : <b>utile</b>. Ce modèle explique les colonnes du tableau, les mains, le sel, le silicium.</p>
         <p>Pour aller plus loin : <a href="${MODELES}#p12">le modèle de Bohr</a>, <a href="${MODELES}#p13">le nuage</a>, et <a href="${VRAI_UTILE}">« Vrai ou utile ? »</a>.</p>`,
       entree(app) { modele(app); },
@@ -389,7 +457,7 @@ export default {
         <li>Tout est fait d'<b>atomes</b>, d'environ 100 picomètres : dix millions côte à côte sur un grain de sable de 1 mm.</li>
         <li>Au centre, un <b>noyau</b> minuscule et lourd : des <b>protons</b> (+) et des <b>neutrons</b>. Autour, des <b>électrons</b> (−).</li>
         <li>Le <b>nombre de protons</b> décide de l'élément. Autant d'électrons que de protons : <b>neutre</b> ; sinon, c'est un <b>ion</b>.</li>
-        <li>Les électrons se rangent en <b>couches</b> : 2, puis 8, puis 8…</li>
+        <li>Les électrons se rangent en <b>couches</b> : 2, puis 8, puis 8… Chaque couche a des <b>étagères</b> s, p, d, f (2, 6, 10, 14 places) : 2 × n × n places en tout, et 4s se remplit avant 3d.</li>
         <li>Les électrons <b>du dehors</b> font tenir les atomes ensemble : ils se <b>partagent</b> ou se <b>donnent</b>.</li></ul>
         <p>La suite : <a href="${TABLEAU}">le tableau des 118 éléments</a>, le <a href="${LEGO}">Lego d'atomes</a>, et les <a href="${SEMI}">semi-conducteurs</a>.</p>`,
       entree(app, livre) { bilan(app, livre); },
