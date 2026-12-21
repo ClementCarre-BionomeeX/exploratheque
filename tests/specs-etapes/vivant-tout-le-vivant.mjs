@@ -3,6 +3,7 @@
 // l'arbre du vivant et son atelier, le duel des espèces, « Qui suis-je ? », les fiches, le zoom des tailles.
 import { Given, When, Then } from '@cucumber/cucumber';
 import { imp, verifier, egal, contient, net } from './monde.mjs';
+import { allerPage } from './commun-livre.mjs';
 import * as monde from './monde.mjs';
 import { espece, ESPECES, visible, jusqua } from './vivant-commun.mjs';
 
@@ -161,7 +162,7 @@ async function ouvrirFiche(m, id, page) {
   await p.waitForFunction(() => window.livre && window.livre.pages, null, { timeout: 30000 });
   await p.waitForTimeout(200);
   m.v.livre = `vivant/espece (${id})`;
-  if (page) await m.allerPage(page);
+  if (page) await allerPage(m, page);
 }
 Given(/^la fiche de l'espèce « (.+) » ouverte à la page « (.+) »$/, async function (nom, page) { await ouvrirFiche(this, espece(nom).id, page); });
 Given("une fiche d'espèce ouverte avec un nom que les fiches ne connaissent pas", async function () { await ouvrirFiche(this, 'licorne-des-abysses', null); });

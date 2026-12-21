@@ -10,7 +10,7 @@ Fonctionnalité: Programmer avec des blocs
   Un petit robot sur une grille apprend les mots de tous les ateliers à blocs : une liste d'ordres, répéter,
   si, tant que, si… sinon, et la boîte qui garde un nombre. Six défis jugés, puis un bac à sable.
 
-  Règle: Le robot fait exactement ce qui est écrit, un bloc après l'autre
+  Règle: Le robot fait exactement ce qui est écrit, un bloc après l'autre (moteur, sans navigateur)
 
     Scénario: Dix ordres dans l'ordre amènent le robot sur l'étoile
       Étant donné le défi de blocs « Va chercher l'étoile »
@@ -56,7 +56,7 @@ Fonctionnalité: Programmer avec des blocs
       # après le virage vers le sud, la gauche du robot est l'est : il y a un mur
       Alors le robot s'est arrêté sur l'erreur « Bonk ! Le robot s'est cogné dans un mur : il y avait un mur devant lui. », au bout de 8 pas
 
-  Règle: Répéter raccourcit le programme, et le défi compte les blocs
+  Règle: Répéter raccourcit le programme, et le défi compte les blocs (moteur, sans navigateur)
 
     Scénario: Le tour du carré en 5 blocs
       Étant donné le défi de blocs « Le tour du carré »
@@ -99,7 +99,7 @@ Fonctionnalité: Programmer avec des blocs
       Alors ce programme compte 20 blocs, sans 🏁
       Et le juge des blocs refuse et dit « Ça marche… mais avec 20 blocs. Le défi : 7 blocs au plus. Le bloc « répéter » peut t'aider. »
 
-  Règle: Quand la grille change à chaque fois, le juge essaie le programme sur d'autres grilles
+  Règle: Quand la grille change à chaque fois, le juge essaie le programme sur d'autres grilles (moteur, sans navigateur)
 
     Scénario: Ramasser sans regarder : du vide
       Étant donné le défi de blocs « Les étoiles semées »
@@ -169,7 +169,7 @@ Fonctionnalité: Programmer avec des blocs
       Alors ce programme compte 5 blocs, sans 🏁
       Et le juge des blocs accepte et dit « Toutes les étoiles sont ramassées, en 35 pas. Et ton programme marche aussi sur les 30 autres grilles que j'ai essayées ! »
 
-  Règle: La boîte garde un nombre, et le juge la compare aux cases avancées
+  Règle: La boîte garde un nombre, et le juge la compare aux cases avancées (moteur, sans navigateur)
 
     Scénario: Compter ses pas jusqu'au mur
       Étant donné le défi de blocs « Compte tes pas », sur un couloir de 6 cases sans étoile
@@ -205,7 +205,7 @@ Fonctionnalité: Programmer avec des blocs
   Règle: Dans le livre, je pose mes blocs en les touchant, et je lance
 
     Scénario: Je touche trois blocs de la réserve, puis « ⏭ Un pas » : un seul bloc est fait
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Un programme, c'est une liste d'ordres »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Un programme, c'est une liste d'ordres »
       Alors le titre du bac à sable dit « 📜 Va chercher l'étoile Écris les ordres, dans l'ordre, pour amener le robot sur l'étoile et la ramasser. »
       Et la réserve du robot ne propose pas encore « répéter fois »
       Et le bouton « 🎲 Une autre grille » est caché
@@ -218,7 +218,7 @@ Fonctionnalité: Programmer avec des blocs
       Et le verdict du robot est vide
 
     Scénario: Mon programme s'arrête trop tôt : pas encore
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Un programme, c'est une liste d'ordres »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Un programme, c'est une liste d'ordres »
       Quand je touche 3 fois le bloc « 🤖 avancer d'une case » dans la réserve du robot
       Et je touche le bouton « × 1 »
       Et je touche le bouton « × 2 »
@@ -229,7 +229,7 @@ Fonctionnalité: Programmer avec des blocs
       Et le défi de blocs « Va chercher l'étoile » n'est pas coché
 
     Scénario: Je pose les dix blocs en les touchant, et le défi est réussi
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Un programme, c'est une liste d'ordres »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Un programme, c'est une liste d'ordres »
       Quand je touche 3 fois le bloc « 🤖 avancer d'une case » dans la réserve du robot
       Et je touche le bloc « tourner » dans la réserve du robot
       Et je touche 2 fois le bloc « 🤖 avancer d'une case » dans la réserve du robot
@@ -244,10 +244,10 @@ Fonctionnalité: Programmer avec des blocs
       Et le verdict du robot est vert : réussi
       Et la case « ⭐ ramassées » montre « 1 / 1 »
       Et le défi de blocs « Va chercher l'étoile » est coché comme réussi
-      Et le texte du livre dit « 🎉 Bravo ! Ton programme a 10 blocs, faits un par un, de haut en bas. »
+      Et je lis « 🎉 Bravo ! Ton programme a 10 blocs, faits un par un, de haut en bas. » dans la page de gauche
 
     Scénario: « ⏹ Recommencer » remet le robot au départ sans toucher à mes blocs
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Un programme, c'est une liste d'ordres »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Un programme, c'est une liste d'ordres »
       Quand je touche 2 fois le bloc « 🤖 avancer d'une case » dans la réserve du robot
       Et je touche 2 fois le bouton « ⏭ Un pas »
       Alors la case « 👣 pas faits » montre « 2 »
@@ -259,10 +259,10 @@ Fonctionnalité: Programmer avec des blocs
   Règle: Dans le livre, je dis d'abord mon hypothèse, puis le livre montre
 
     Scénario: « Montre-moi » attend que j'aie verrouillé mon hypothèse
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Un programme, c'est une liste d'ordres »
-      Alors mon hypothèse me demande « Regarde la grille : combien de blocs (sans compter 🏁) faudra-t-il pour aller ramasser l'étoile ? »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Un programme, c'est une liste d'ordres »
+      Alors mon hypothèse demande « Regarde la grille : combien de blocs (sans compter 🏁) faudra-t-il pour aller ramasser l'étoile ? »
       Quand je touche le bouton « Montre-moi »
-      Alors le livre me dit « 🔬 D'abord ton hypothèse (dans la page) : verrouille-la, puis je te montre. »
+      Alors la bulle du livre dit « 🔬 D'abord ton hypothèse (dans la page) : verrouille-la, puis je te montre. »
       Et mes blocs comptent 0 bloc, sans 🏁
       Quand j'écris « 7 » comme hypothèse
       Et je choisis la raison « Une case = un bloc »
@@ -271,11 +271,11 @@ Fonctionnalité: Programmer avec des blocs
       Et la comparaison de mon hypothèse dit « Avancer 3 fois, tourner, avancer 2 fois, tourner, avancer 2 fois, ramasser. À toi de l'écrire ! »
       Et la règle rappelée sous la comparaison dit « Les cases comptent… mais il faut aussi un bloc pour chaque virage, et un pour ramasser. »
       Quand je touche le bouton « Montre-moi »
-      Alors le livre me dit « Le programme est posé. Touche ⏭ Un pas pour le suivre bloc par bloc, ou ▶ Lancer. »
+      Alors la bulle du livre dit « Le programme est posé. Touche ⏭ Un pas pour le suivre bloc par bloc, ou ▶ Lancer. »
       Et mes blocs comptent 10 blocs, sans 🏁
 
     Scénario: Répéter : sans « répéter », il faudrait 20 blocs
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Répéter »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Répéter »
       # la réserve : 🏁, avancer, tourner à droite, tourner à gauche, ramasser, répéter
       Alors la réserve du robot propose 6 blocs, dont « répéter fois »
       Quand j'écris « 12 » comme hypothèse
@@ -286,7 +286,7 @@ Fonctionnalité: Programmer avec des blocs
       Et la règle rappelée sous la comparaison dit « 12 pour avancer… plus 4 « ramasser » et 4 « tourner ». »
 
     Scénario: Répéter : le programme sans « répéter » marche, mais il a trop de blocs
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Répéter »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Répéter »
       Quand ce programme est chargé dans les blocs du robot :
         """
         🤖 avancer d'une case
@@ -320,7 +320,7 @@ Fonctionnalité: Programmer avec des blocs
 
     Scénario: Si : je crois qu'un programme sans « si » ramasse tout, le robot ramasse du vide
       Étant donné un hasard du navigateur fixé d'avance, pour retrouver la même grille à chaque fois
-      Et le livre « robots/programmer-blocs » ouvert à la page « Si : faire seulement quand c'est vrai »
+      Et le livre « Programmer avec des blocs » ouvert à la page « Si : faire seulement quand c'est vrai »
       Alors le bouton « 🎲 Une autre grille » est montré
       Quand je choisis la carte « ⭐ Il ramasse tout, sans erreur » de mon hypothèse
       Et je choisis la raison « 7 cases, 7 ramassages : c'est juste »
@@ -332,7 +332,7 @@ Fonctionnalité: Programmer avec des blocs
 
     Scénario: Si : « Montre-moi le piège » pose le programme sans « si », et le livre dit où regarder
       Étant donné un hasard du navigateur fixé d'avance, pour retrouver la même grille à chaque fois
-      Et le livre « robots/programmer-blocs » ouvert à la page « Si : faire seulement quand c'est vrai »
+      Et le livre « Programmer avec des blocs » ouvert à la page « Si : faire seulement quand c'est vrai »
       Quand je choisis la carte « 🫙 Il ramasse du vide et s'arrête » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors le verdict du robot finit par dire « 👀 Le programme du livre : »
@@ -342,11 +342,11 @@ Fonctionnalité: Programmer avec des blocs
       Et je touche le bouton « × 2 »
       Et je touche le bouton « ▶ Lancer »
       Alors le verdict du robot finit par dire « 🔧 Pas encore. Il n'y a pas d'étoile sur cette case : le robot a ramassé du vide ! »
-      Et le texte du livre dit « 🔧 Regarde le bloc allumé quand le robot s'arrête : c'est là que ça coince. »
+      Et je lis « 🔧 Regarde le bloc allumé quand le robot s'arrête : c'est là que ça coince. » dans la page de gauche
 
     Scénario: Si : la solution du livre réussit, et le juge l'essaie sur 40 autres couloirs
       Étant donné un hasard du navigateur fixé d'avance, pour retrouver la même grille à chaque fois
-      Et le livre « robots/programmer-blocs » ouvert à la page « Si : faire seulement quand c'est vrai »
+      Et le livre « Programmer avec des blocs » ouvert à la page « Si : faire seulement quand c'est vrai »
       Quand ce programme est chargé dans les blocs du robot :
         """
         répéter 7 fois
@@ -360,10 +360,10 @@ Fonctionnalité: Programmer avec des blocs
       Alors le verdict du robot finit par dire « 🎉 Défi réussi ! Toutes les étoiles sont ramassées, en »
       Et le verdict du robot finit par dire « Et ton programme marche aussi sur les 40 autres grilles que j'ai essayées ! »
       Et le défi de blocs « Les étoiles semées » est coché comme réussi
-      Et le texte du livre dit « 🎉 Bravo ! Ton programme ne connaît pas la grille à l'avance : il la regarde. »
+      Et je lis « 🎉 Bravo ! Ton programme ne connaît pas la grille à l'avance : il la regarde. » dans la page de gauche
 
     Scénario: Tant que : je crois qu'un « tant que » finit toujours, le robot tourne en rond
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Tant que : quand on ne sait pas combien de fois »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Tant que : quand on ne sait pas combien de fois »
       Quand je choisis la carte « 🫙 Il ramasse du vide et s'arrête » de mon hypothèse
       Et je choisis la raison « Un « tant que » finit toujours par s'arrêter »
       Et je verrouille mon hypothèse
@@ -372,7 +372,7 @@ Fonctionnalité: Programmer avec des blocs
       Et la règle rappelée sous la comparaison dit « Seulement si quelque chose dans le C peut rendre la condition fausse. Ici, tourner ne change pas la case : la condition reste vraie pour toujours. »
 
     Scénario: Si… sinon : sans le « sinon », devant le mur, il ne se passe plus rien
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Si… sinon : choisir entre deux chemins »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Si… sinon : choisir entre deux chemins »
       Quand je choisis la carte « 💥 Il se cogne dans un mur » de mon hypothèse
       Et je choisis la raison « Il voit bien qu'il doit tourner »
       Et je verrouille mon hypothèse
@@ -381,7 +381,7 @@ Fonctionnalité: Programmer avec des blocs
       Et la règle rappelée sous la comparaison dit « Un programme ne devine jamais : sans « sinon », devant un mur, il ne fait rien… encore et encore. »
 
     Scénario: La boîte : le « +1 » hors du « répéter » compte une fois de plus
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « La boîte qui garde un nombre »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « La boîte qui garde un nombre »
       Alors la case « 📦 la boîte » est montrée
       Quand j'écris « 3 » comme hypothèse
       Et je choisis la raison « Il avance 3 fois, donc 3 »
@@ -395,7 +395,7 @@ Fonctionnalité: Programmer avec des blocs
   Règle: Les mêmes idées se retrouvent dans chaque atelier à blocs
 
     Scénario: Le même « si » dans sept ateliers
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Le même si dans chaque atelier »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Le même si dans chaque atelier »
       Alors les onglets des notions sont : 🏁 Le début ; 🔁 Répéter ; ❓ Si ; ⏳ Tant que ; 📦 La boîte
       Et l'onglet choisi est « ❓ Si », et sa phrase dit « Le bloc « si » : l'intérieur n'est fait que si c'est vrai. Les deux menus : de quoi on parle, puis ce qu'on en dit. »
       Et 7 ateliers sont montrés côte à côte, et « 📜 Ce livre » est marqué comme ce livre
@@ -403,7 +403,7 @@ Fonctionnalité: Programmer avec des blocs
       Et l'atelier « 🧩 Programmer mon processeur » montre le bloc « ❓ si zéro, aller à fin »
 
     Scénario: « Montre-moi les tant que » : les dés et les machines n'en ont pas
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Le même si dans chaque atelier »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Le même si dans chaque atelier »
       Quand je touche le bouton « Montre-moi les tant que »
       Alors l'onglet choisi est « ⏳ Tant que », et sa phrase dit « « tant que » regarde la condition, fait l'intérieur, puis regarde encore… et s'arrête dès que c'est faux. »
       Et l'atelier « 🎲 L'atelier à blocs des dés » n'a pas ce bloc, et sa note dit « Pas de « tant que » : un lancer de dés finit toujours. »
@@ -416,7 +416,7 @@ Fonctionnalité: Programmer avec des blocs
   Règle: Le bac à sable n'a pas de juge
 
     Scénario: Dans le bac à sable, « Montre-moi » pose un programme et le robot dit ce qu'il a fait
-      Étant donné le livre « robots/programmer-blocs » ouvert à la page « Tu sais maintenant lire leurs blocs »
+      Étant donné le livre « Programmer avec des blocs » ouvert à la page « Tu sais maintenant lire leurs blocs »
       Alors le titre du bac à sable dit « 🌟 Le bac à sable Pas de défi : tous les blocs, une grande grille, et tes idées. »
       Quand je touche le bouton « Montre-moi »
       Alors mes blocs comptent 8 blocs, sans 🏁

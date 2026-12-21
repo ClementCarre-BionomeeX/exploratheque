@@ -7,7 +7,7 @@ Fonctionnalité: Une expérience honnête : tester un engrais sans se tromper so
   Une publicité promet que l'engrais SuperPousse fait pousser les plantes deux fois plus vite. Je règle une expérience
   sur des pots simulés. Un juge me dit ce qui cloche : pas de témoin, pas de tirage au sort, trop peu de plantes…
 
-  Règle: Le juge des expériences trouve les défauts, du plus grave au moins grave
+  Règle: Le juge des expériences trouve les défauts, du plus grave au moins grave (moteur, sans navigateur)
 
     Scénario: L'expérience honnête n'a aucun défaut
       Quand le juge des expériences examine : témoin « oui », « 24 » plantes, engrais donné « au hasard (on tire au sort) », eau en plus « non », mesureur qui sait « non »
@@ -34,7 +34,7 @@ Fonctionnalité: Une expérience honnête : tester un engrais sans se tromper so
         | le mesureur qui sait  | 24      | au hasard (on tire au sort) | non | oui  | il peut lire la règle un peu plus haut pour elles                     |
         | trop peu de plantes   | 2       | au hasard (on tire au sort) | non | non  | Seulement 2 plantes                                                   |
 
-  Règle: Le hasard fait trembler les résultats : on ne conclut que si l'écart dépasse ce tremblement
+  Règle: Le hasard fait trembler les résultats : on ne conclut que si l'écart dépasse ce tremblement (moteur, sans navigateur)
 
     Scénario: Plus il y a de plantes, moins le hasard fait trembler l'écart
       Alors le tremblement du hasard calculé pour 2 plantes va jusqu'à ±6,00 cm
@@ -61,43 +61,43 @@ Fonctionnalité: Une expérience honnête : tester un engrais sans se tromper so
   Règle: À l'écran, le juge commente mon expérience sous le graphique
 
     Scénario: La première expérience montrée est pleine de défauts, et le juge le dit
-      Étant donné le livre de science « Une expérience honnête » ouvert à la page « Est-ce que ça marche vraiment ? »
-      Quand je touche le bouton de la page de gauche « Montre-moi »
-      Alors je lis dans l'appli du livre : « ⚖ Le juge des expériences : 3 problèmes »
-      Et je lis dans l'appli du livre : « Pas de témoin : toutes les plantes ont l'engrais »
+      Étant donné le livre « Une expérience honnête » ouvert à la page « Est-ce que ça marche vraiment ? »
+      Quand je touche le bouton « Montre-moi » de la page de gauche
+      Alors je lis « ⚖ Le juge des expériences : 3 problèmes » dans l'appli
+      Et je lis « Pas de témoin : toutes les plantes ont l'engrais » dans l'appli
 
     Scénario: Avec 24 pots et un témoin, la moitié des pots reçoit l'engrais
-      Étant donné le livre de science « Une expérience honnête » ouvert à la page « Le témoin »
-      Alors je lis dans l'appli du livre : « 12 pots sur 24 recevront l'engrais »
+      Étant donné le livre « Une expérience honnête » ouvert à la page « Le témoin »
+      Alors je lis « 12 pots sur 24 recevront l'engrais » dans l'appli
 
   @navigateur
   Règle: Les missions : je lance d'abord, je conclus ensuite, une seule fois
 
     Scénario: Je ne peux pas conclure avant d'avoir lancé l'expérience
-      Étant donné le livre de science « Une expérience honnête » ouvert à la page « Mission 1 : SuperPousse »
+      Étant donné le livre « Une expérience honnête » ouvert à la page « Mission 1 : SuperPousse »
       Quand je choisis la carte « SuperPousse fait pousser plus » de mon hypothèse
       Et je verrouille mon hypothèse
-      Alors la bulle du livre dit : « Lance d'abord ton expérience : on conclut sur un résultat, pas avant ! »
+      Alors la bulle du livre dit « Lance d'abord ton expérience : on conclut sur un résultat, pas avant ! »
 
     Scénario: Mission 1 réussie : une expérience honnête, et une conclusion qui respecte le tremblement du hasard
-      Étant donné le livre de science « Une expérience honnête » ouvert à la page « Mission 1 : SuperPousse »
-      Quand je touche dans l'appli le bouton « oui, la moitié sans engrais »
-      Et je touche dans l'appli le bouton « 24 »
-      Et je touche dans l'appli le bouton « au hasard (on tire au sort) »
-      Et je touche dans l'appli le bouton « le même pour toutes »
-      Et je touche dans l'appli le bouton « 🙈 ne sait pas »
-      Et je touche dans l'appli le bouton « ▶ Lancer l'expérience (4 semaines) »
-      Alors je lis dans l'appli du livre : « ⚖ Le juge des expériences : expérience honnête ✔ témoin, tirage au sort, une seule chose qui change, mesure en aveugle, 24 plantes. »
-      Et je lis dans l'appli du livre : « Le tremblement du hasard, pour 24 plantes, va jusqu'à environ ±2 cm : ton écart (1,7 cm) est dedans »
+      Étant donné le livre « Une expérience honnête » ouvert à la page « Mission 1 : SuperPousse »
+      Quand je touche le bouton « oui, la moitié sans engrais » de l'appli
+      Et je touche le bouton « 24 » de l'appli
+      Et je touche le bouton « au hasard (on tire au sort) » de l'appli
+      Et je touche le bouton « le même pour toutes » de l'appli
+      Et je touche le bouton « 🙈 ne sait pas (pots numérotés, faux engrais au témoin) » de l'appli
+      Et je touche le bouton « ▶ Lancer l'expérience (4 semaines) » de l'appli
+      Alors je lis « ⚖ Le juge des expériences : expérience honnête ✔ témoin, tirage au sort, une seule chose qui change, mesure en aveugle, 24 plantes. » dans l'appli
+      Et je lis « Le tremblement du hasard, pour 24 plantes, va jusqu'à environ ±2 cm : ton écart (1,7 cm) est dedans » dans l'appli
       Quand je choisis la carte « On ne voit pas de différence » de mon hypothèse
       Et je choisis la raison « L'écart reste dans le tremblement du hasard »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « ✔ C'est la bonne façon de conclure : l'écart (1,7 cm) est dans le tremblement du hasard. »
       Et la comparaison de mon hypothèse dit « Le secret de la simulation : SuperPousse ne fait rien du tout (c'est de l'eau colorée !). »
-      Et le trophée « mission-superpousse » de ce livre est gagné
+      Et la réussite « mission-superpousse » est notée dans le livre
 
     Scénario: Le défi du tricheur : avec des réglages honnêtes, SuperPousse n'a presque jamais l'air de marcher
-      Étant donné le livre de science « Une expérience honnête » ouvert à la page « Le défi du tricheur »
+      Étant donné le livre « Une expérience honnête » ouvert à la page « Le défi du tricheur »
       Quand j'écris « 50 » comme hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Le résultat : 1 fois sur 100. »

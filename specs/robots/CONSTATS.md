@@ -1,8 +1,11 @@
 # Constats — rayon « Les robots » (hors planche « Comment pense un ordinateur »)
 
 Ce que les specs ont fait apparaître en décrivant le site tel qu'il est. Le site n'a pas été modifié.
-Les scénarios marqués `@bug` décrivent le comportement observé aujourd'hui : ils sont verts, et devront
-être réécrits le jour où le site est corrigé.
+Dans les features, un scénario qui attend un de ces défauts porte `@bug` et le commentaire
+`# CONSTATS robots n° X` (X = le numéro ci-dessous ; la règle est dans `specs/LISEZMOI.md`). Il décrit ce qu'on voit
+aujourd'hui : il passe, et il cassera le jour où le défaut sera corrigé. La liste de tous les défauts du site, tous
+rayons confondus, est dans `specs/DEFAUTS.md`.
+Les numéros gardent leur lettre : « robots n° C4 ».
 
 ## Défauts (un scénario `@bug` les fixe)
 
@@ -47,30 +50,43 @@ Les scénarios marqués `@bug` décrivent le comportement observé aujourd'hui :
 - **Spec** : `vehicules.feature` — la Règle « Quatre câblages, quatre caractères » fixe le vrai comportement du simulateur,
   le scénario `@bug` fixe le texte fautif.
 
-## Défauts d'usage (décrits par un scénario ordinaire, ou seulement notés)
+## Défauts d'usage
 
 ### C5 — « Allumer une LED » : le banc d'essai oublie mes réglages dès que je passe par la page 1 ou par le défi
 - **Quoi** : le banc enregistre piles, couleur, résistance (`livre.garder('banc', …)`), mais la page 1 le remet d'office sur
   2 piles / rouge / 220 Ω et la page du défi sur les piles du défi. En tournant les pages de « Une LED a un sens » à
   « Et après ? », mes 3 piles redeviennent 2 ; et dès que la page 1 est affichée, tout est remis à zéro.
 - **Où** : `rayons/robots/livres/fabriquer-led.js` — `entree` de la page 1 (`app.banc.regler({ piles: 2, … })`) et `poserDefi`.
-- **Spec** : `fabriquer-led.feature`, scénario « En tournant les pages à travers le défi, mes 3 piles redeviennent 2 piles ».
+- **Spec** : `fabriquer-led.feature`, scénario `@bug` « Défaut : en tournant les pages à travers le défi, mes 3 piles redeviennent 2 piles ».
 
 ### C7 — « Les capteurs cachés de ta tablette », page « Un robot qui tient debout » : erreur dans la console
 - **Quoi** : au verrou de l'hypothèse, la console reçoit « <g> attribute transform: Expected number, "…translate(0 84) rotate(undefined)" ».
   Rien de visible pour l'enfant (le robot est dessiné à l'image suivante).
-- **Où** : `rayons/robots/livres/capteurs-tablette.js:303` — `rotate(${angle})` reçoit un angle non défini au premier dessin.
+- **Où** : `rayons/robots/livres/capteurs-tablette.js:310-311` — `rotate(${angle})` reçoit un angle non défini au premier dessin :
+  l'indice lu dans le tableau des angles peut être négatif à la première image (cause précisée à la revue du 21/12).
 - **Reproduire** : ouvrir la page, choisir une carte et une raison, verrouiller, regarder la console.
-- **Spec** : aucune (rien à l'écran).
+- **Spec** : aucune (rien à l'écran). Une erreur de console de ce genre doit faire échouer le scénario qui la provoque
+  (surveillance posée dans `tests/specs-etapes/monde.mjs`).
 
 ### C8 — « Voir avec des échos », page « Freiner avant le mur » : « 19 cm » annoncé, autre chose mesuré
 - **Quoi** : la comparaison annonce « Le résultat : 19 cm », alors que la jauge de l'ultrason du robot arrêté affichait
   16,5 cm lors d'un essai (la mesure a son bruit et le robot roule encore entre deux lectures). L'enfant qui compare
   les deux nombres ne retrouve pas le résultat annoncé.
 - **Où** : `rayons/robots/livres/ultrason.js` (`arretCalcule` pour la réponse, `cerveauArret` + bruit pour l'animation).
-- **Spec** : `ultrason.feature` fixe la comparaison ; la règle de calcul dit « entre 17 et 20 cm ».
+- **Spec** : `ultrason.feature` fixe la comparaison ; la règle de calcul dit « entre 17 et 20 cm ». Pas de `@bug` : le scénario
+  lit le résultat annoncé, qui est juste ; l'écart avec la jauge n'a pas été rejoué.
 
-### Petites observations
+### C9 — « Fabriquer une puce », page du jeu de la photolithographie : « 🔄 Nouvelle galette » n'arrête pas la démonstration
+- **Quoi** : après le verrou de l'hypothèse, le livre joue les 5 étapes tout seul (une toutes les 450 ms). Si l'enfant
+  touche « 🔄 Nouvelle galette » avant la fin, les étapes restantes s'appliquent à la galette neuve et le message
+  « Nouvelle galette, dopée P. » est aussitôt remplacé (par exemple par « On enlève toute la résine. On voit les zones dopées. »).
+- **Où** : `rayons/robots/livres/fabriquer-puce.js` (boucle de `reveler`, lignes 106-115) ; le bouton de
+  `rayons/robots/puce/litho.js:94` ne lève pas le drapeau `fini`.
+- **Spec** : `fabriquer-puce.feature`, « Après mon hypothèse, je refais les étapes moi-même sur une nouvelle galette », attend
+  la fin de la démonstration avant de toucher le bouton. Pas de `@bug` : aucun scénario n'attend le comportement fautif.
+  Trouvé le 21/12/2026 (le scénario échouait une fois sur deux selon la vitesse).
+
+### Petites observations (pas des défauts sûrs : pas de numéro, pas de `@bug`)
 - **Composants, « Un œil très simple »** : le texte dit que la LED « s'éteint presque », le dessin ne descend jamais sous
   25 % d'éclat (plancher de la formule dans `composants.js`).
 - **Transistor, « Amplifier »** : la comparaison dit 11,4 mA, la page et l'appli disent 11 mA (arrondis différents).

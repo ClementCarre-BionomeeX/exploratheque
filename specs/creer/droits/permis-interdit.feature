@@ -11,7 +11,7 @@ Fonctionnalité: Ce qu'on peut faire, ce qu'on ne peut pas avec l'œuvre de quel
   Règle: S'inspirer, copier ou parodier : une seule réponse par dessin
 
     Contexte:
-      Étant donné le livre du rayon Créer « Ce qu'on peut faire, ce qu'on ne peut pas » ouvert à la page « S'inspirer ou copier ? »
+      Étant donné le livre « Ce qu'on peut faire, ce qu'on ne peut pas » ouvert à la page « S'inspirer ou copier ? »
 
     Scénario: Décalquer, c'est copier
       Quand sur la ligne « Max a posé une feuille sur le dessin et a repassé les traits. », je réponds « S'inspirer »
@@ -27,36 +27,36 @@ Fonctionnalité: Ce qu'on peut faire, ce qu'on ne peut pas avec l'œuvre de quel
   Règle: La courte citation a trois règles, et le verdict vient après mon hypothèse
 
     Contexte:
-      Étant donné le livre du rayon Créer « Ce qu'on peut faire, ce qu'on ne peut pas » ouvert à la page « L'atelier de la citation »
+      Étant donné le livre « Ce qu'on peut faire, ce qu'on ne peut pas » ouvert à la page « L'atelier de la citation »
 
     Scénario: Je ne peux pas parier avant d'avoir fait mes trois choix
       Quand je choisis la carte « ✅ Permise » de mon hypothèse
-      Alors la bulle dit « Fais d'abord tes trois choix (quoi, le nom, pour quoi faire). »
-      Et dans l'appli, je lis « Fais tes trois choix, puis ton hypothèse : ta citation est-elle permise ? »
+      Alors la bulle du livre dit « Fais d'abord tes trois choix (quoi, le nom, pour quoi faire). »
+      Et je lis « Fais tes trois choix, puis ton hypothèse : ta citation est-elle permise ? » dans l'appli
 
     Scénario: Une phrase, avec le nom, pour mon exposé : c'est permis
-      Quand je touche « Une phrase »
-      Et je touche « Oui »
-      Et je touche « Pour mon exposé sur les dragons »
-      Alors dans l'appli, je lis « Et maintenant : ta citation est-elle permise ? Fais ton hypothèse. »
-      Et dans l'appli, je ne lis pas « C'est une courte citation permise »
+      Quand je touche le bouton « Une phrase »
+      Et je touche le bouton « Oui »
+      Et je touche le bouton « Pour mon exposé sur les dragons »
+      Alors je lis « Et maintenant : ta citation est-elle permise ? Fais ton hypothèse. » dans l'appli
+      Et je ne lis pas « C'est une courte citation permise » dans l'appli
       Quand je choisis la carte « ✅ Permise » de mon hypothèse
       Alors la comparaison de mon hypothèse dit « 👍 Ton hypothèse tient. Courte, avec le nom et la source, pour expliquer : les trois règles sont respectées. »
-      Et dans l'appli, je lis « ✅ C'est une courte citation permise : Le dragon Pistache avait peur des souris. — Sacha, « Pistache et la souris ». »
+      Et je lis « ✅ C'est une courte citation permise : Le dragon Pistache avait peur des souris. — Sacha, « Pistache et la souris ». » dans l'appli
 
     Scénario: Toute l'histoire, sans le nom, pour décorer : trois règles oubliées
-      Quand je touche « Toute l'histoire »
-      Et je touche « Non »
-      Et je touche « Pour décorer une affiche »
+      Quand je touche le bouton « Toute l'histoire »
+      Et je touche le bouton « Non »
+      Et je touche le bouton « Pour décorer une affiche »
       Et je choisis la carte « ✅ Permise » de mon hypothèse
-      Alors dans l'appli, je lis « ✋ Pas une citation permise : recopier toute l'histoire, ce n'est plus une courte citation »
-      Et dans l'appli, je lis « il faut écrire le nom de l'auteur et la source »
-      Et dans l'appli, je lis « pas seulement à décorer. Il faudrait demander à Sacha. »
+      Alors je lis « ✋ Pas une citation permise : recopier toute l'histoire, ce n'est plus une courte citation » dans l'appli
+      Et je lis « il faut écrire le nom de l'auteur et la source » dans l'appli
+      Et je lis « pas seulement à décorer. Il faudrait demander à Sacha. » dans l'appli
 
   Règle: À toi de juger : permis, il faut demander, ou jamais
 
     Contexte:
-      Étant donné le livre du rayon Créer « Ce qu'on peut faire, ce qu'on ne peut pas » ouvert à la page « À toi de juger »
+      Étant donné le livre « Ce qu'on peut faire, ce qu'on ne peut pas » ouvert à la page « À toi de juger »
 
     Scénario: Le compteur suit mes hypothèses confirmées
       Quand sur la ligne « Quelqu'un décalque ton dessin et écrit son nom dessous. », je réponds « Jamais »
@@ -73,9 +73,9 @@ Fonctionnalité: Ce qu'on peut faire, ce qu'on ne peut pas avec l'œuvre de quel
   Règle: Sur Internet, on cherche l'auteur, la licence et la source
 
     Scénario: Trois questions sur la ligne de crédit d'une vraie photo
-      Étant donné le livre du rayon Créer « Ce qu'on peut faire, ce qu'on ne peut pas » ouvert à la page « Et sur Internet ? »
+      Étant donné le livre « Ce qu'on peut faire, ce qu'on ne peut pas » ouvert à la page « Et sur Internet ? »
       Quand sur la ligne « Où est la licence ? », je réponds « Wikimedia Commons »
       Alors la ligne « Où est la licence ? » répond « C'est plutôt : CC BY 2.0. »
       Quand sur la ligne « Où est le nom de l'auteur ? », je réponds « Frank Vassen »
       Et sur la ligne « Où est la source », je réponds « Wikimedia Commons »
-      Alors dans le texte, je lis « Une licence, c'est une permission donnée d'avance. »
+      Alors je lis « Une licence, c'est une permission donnée d'avance. » dans la page de gauche

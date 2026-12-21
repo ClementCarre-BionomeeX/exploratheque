@@ -19,33 +19,33 @@ Fonctionnalité: Les genres et les grandes intrigues
   Règle: Les genres dans le livre
 
     Scénario: La carte de la science-fiction et ses ingrédients
-      Étant donné le livre du rayon Créer « Les genres et les grandes intrigues » ouvert à la page « Les genres : des recettes »
+      Étant donné le livre « Les genres et les grandes intrigues » ouvert à la page « Les genres : des recettes »
       Quand je touche la carte « Science-fiction » de l'appli
-      Alors dans l'appli, je lis « Des histoires qui imaginent des progrès scientifiques et techniques, souvent dans le futur »
-      Et dans l'appli, je lis « 🔬 « et si la science permettait… ? » »
+      Alors je lis « Des histoires qui imaginent des progrès scientifiques et techniques, souvent dans le futur » dans l'appli
+      Et je lis « 🔬 « et si la science permettait… ? » » dans l'appli
 
     Scénario: Le même événement, en merveilleux puis en fantastique
-      Étant donné le livre du rayon Créer « Les genres et les grandes intrigues » ouvert à la page « Merveilleux ou fantastique ? »
-      Alors dans l'appli, je lis « dans ce royaume, les chats parlaient souvent »
-      Quand je touche « 👻 Version fantastique »
-      Alors dans l'appli, je lis « Avait-elle rêvé ? Était-ce la radio des voisins ? »
+      Étant donné le livre « Les genres et les grandes intrigues » ouvert à la page « Merveilleux ou fantastique ? »
+      Alors je lis « dans ce royaume, les chats parlaient souvent » dans l'appli
+      Quand je touche le bouton « 👻 Version fantastique »
+      Alors je lis « Avait-elle rêvé ? Était-ce la radio des voisins ? » dans l'appli
 
     Scénario: Le bouton mélange deux genres différents
-      Étant donné le livre du rayon Créer « Les genres et les grandes intrigues » ouvert à la page « Mélange les genres ! »
-      Quand je touche « 🌀 Mélanger deux genres »
+      Étant donné le livre « Les genres et les grandes intrigues » ouvert à la page « Mélange les genres ! »
+      Quand je touche le bouton « 🌀 Mélanger deux genres »
       Alors l'appli écrit une idée d'histoire qui mélange deux genres différents
 
   @navigateur
   Règle: Les 7 grandes intrigues, et un quiz « une seule réponse »
 
     Scénario: La quête
-      Étant donné le livre du rayon Créer « Les genres et les grandes intrigues » ouvert à la page « Les 7 grandes intrigues »
+      Étant donné le livre « Les genres et les grandes intrigues » ouvert à la page « Les 7 grandes intrigues »
       Quand je touche la carte « La quête » de l'appli
-      Alors dans l'appli, je lis « Le héros et ses compagnons partent chercher un objet important ou atteindre un lieu. »
+      Alors je lis « Le héros et ses compagnons partent chercher un objet important ou atteindre un lieu. » dans l'appli
 
     Scénario: Thésée et le Minotaure : quelle intrigue ?
-      Étant donné le livre du rayon Créer « Les genres et les grandes intrigues » ouvert à la page « Quelle intrigue ? »
-      Alors dans l'appli, je lis « Question 1 sur 4 · 🔬 une seule réponse Thésée entre dans le labyrinthe pour affronter le Minotaure. »
+      Étant donné le livre « Les genres et les grandes intrigues » ouvert à la page « Quelle intrigue ? »
+      Alors je lis « Question 1 sur 4 · 🔬 une seule réponse Thésée entre dans le labyrinthe pour affronter le Minotaure. » dans l'appli
       Quand je choisis la carte « 🗝️ La quête » de mon hypothèse
       Alors la comparaison de mon hypothèse dit « Les spécialistes diraient plutôt 🐲 Vaincre le monstre. »
       Et la comparaison de mon hypothèse dit « Booker cite Thésée comme exemple de « vaincre le monstre ». »

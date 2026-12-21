@@ -7,7 +7,7 @@ Fonctionnalité: Comment tourne un moteur
   Une bobine entre deux aimants s'arrête dès qu'elle est en face. L'astuce du moteur : le collecteur
   inverse le courant deux fois par tour, et la bobine court après un aimant qu'elle ne rattrape jamais.
 
-  Règle: Sans collecteur la bobine s'arrête en face, avec lui elle tourne sans fin
+  Règle: Sans collecteur la bobine s'arrête en face, avec lui elle tourne sans fin (moteur, sans navigateur)
 
     Scénario: Sans collecteur, pas même un tour
       Alors en 10 secondes, la bobine sans collecteur fait moins d'un tour
@@ -20,15 +20,15 @@ Fonctionnalité: Comment tourne un moteur
   Règle: Les pôles contraires s'attirent, les mêmes se repoussent
 
     Contexte:
-      Étant donné le livre des robots « Comment tourne un moteur » ouvert à la page « Les aimants se courent après »
+      Étant donné le livre « Comment tourne un moteur » ouvert à la page « Les aimants se courent après »
 
     Scénario: Un sud face à un nord : clac
-      Quand je touche le bouton « Approcher »
+      Quand je touche le bouton « 🤏 Approcher »
       Alors je lis « Clac ! Un sud et un nord face à face : ils s'attirent et se collent. » dans l'appli
 
     Scénario: Deux sud face à face se repoussent
-      Quand je touche le bouton « Retourner l'aimant de droite »
-      Et je touche le bouton « Approcher »
+      Quand je touche le bouton « 🔄 Retourner l'aimant de droite »
+      Et je touche le bouton « 🤏 Approcher »
       Alors je lis « Deux sud face à face : ils se repoussent. L'aimant de droite glisse et s'éloigne. » dans l'appli
       Et je lis « Un moteur, c'est un aimant qui en poursuit un autre… sans jamais le rattraper. » dans la page de gauche
 
@@ -36,7 +36,7 @@ Fonctionnalité: Comment tourne un moteur
   Règle: Une bobine seule s'arrête en face de l'aimant
 
     Contexte:
-      Étant donné le livre des robots « Comment tourne un moteur » ouvert à la page « Une bobine qui s'arrête en face »
+      Étant donné le livre « Comment tourne un moteur » ouvert à la page « Une bobine qui s'arrête en face »
 
     Scénario: La bobine attend mon hypothèse, courant coupé
       Alors je lis « courant coupé » dans l'appli
@@ -47,7 +47,7 @@ Fonctionnalité: Comment tourne un moteur
       Et je choisis la raison « Avec son élan, elle continue »
       Et je verrouille mon hypothèse
       Alors à la question « On allume la bobine », la comparaison dit « Ce qui se passe : s'arrête, un bout en face d'un aimant. »
-      Et le rappel de la règle dit « elle dépasse et se balance… mais l'aimant la ramène, et elle finit collée en face »
+      Et la règle rappelée sous la comparaison dit « elle dépasse et se balance… mais l'aimant la ramène, et elle finit collée en face »
       Et je lis « Ce n'est pas un moteur, c'est une boussole ! » dans la page de gauche
       Et le moteur dessiné reste à 0 tour fait
 
@@ -55,7 +55,7 @@ Fonctionnalité: Comment tourne un moteur
   Règle: Avec le collecteur, le moteur complet tourne
 
     Scénario: « Montre-moi le moteur complet » le fait tourner
-      Étant donné le livre des robots « Comment tourne un moteur » ouvert à la page « Le collecteur : changer de sens au bon moment »
+      Étant donné le livre « Comment tourne un moteur » ouvert à la page « Le collecteur : changer de sens au bon moment »
       Quand je touche le bouton « Montre-moi le moteur complet »
       Alors le moteur dessiné a fait au moins 3 tours
 
@@ -63,7 +63,7 @@ Fonctionnalité: Comment tourne un moteur
   Règle: Deux inversions par tour
 
     Contexte:
-      Étant donné le livre des robots « Comment tourne un moteur » ouvert à la page « Sois le collecteur ! »
+      Étant donné le livre « Comment tourne un moteur » ouvert à la page « Sois le collecteur ! »
 
     Scénario: Le bouton d'inversion attend mon hypothèse
       Alors je ne peux pas encore toucher « Inverser le courant »
@@ -87,7 +87,7 @@ Fonctionnalité: Comment tourne un moteur
   Règle: Le film se lit image par image, en boucle
 
     Scénario: Quatre images, puis on revient à la première
-      Étant donné le livre des robots « Comment tourne un moteur » ouvert à la page « Le film, image par image »
+      Étant donné le livre « Comment tourne un moteur » ouvert à la page « Le film, image par image »
       Alors je lis « Image 1 sur 4 » dans l'appli
       Et je lis « Le bout bleu de la bobine est un pôle sud. » dans l'appli
       Quand je touche le bouton « Image suivante ▶ »
@@ -102,7 +102,7 @@ Fonctionnalité: Comment tourne un moteur
   Règle: Retourner la pile fait tourner à l'envers
 
     Contexte:
-      Étant donné le livre des robots « Comment tourne un moteur » ouvert à la page « Et pour tourner à l'envers ? »
+      Étant donné le livre « Comment tourne un moteur » ouvert à la page « Et pour tourner à l'envers ? »
 
     Scénario: La pile attend mon hypothèse
       Alors je ne peux pas encore toucher « Retourner la pile »
@@ -112,11 +112,11 @@ Fonctionnalité: Comment tourne un moteur
       Et je choisis la raison « <raison> »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « <comparaison> »
-      Et le rappel de la règle dit « <rappel> »
+      Et la règle rappelée sous la comparaison dit « <rappel> »
       Et je lis « Il tourne à l'envers ! Tous les pôles de la bobine s'échangent » dans la page de gauche
 
       Exemples:
         | pari              | raison                                  | comparaison                                 | rappel                                                         |
-        | tourne à l'envers | Les pôles de la bobine s'échangent      | C'est bien ce qui se passe !                | Ta raison était la bonne règle                                 |
+        | tourne à l'envers | Les pôles de la bobine s'échangent : toutes les poussées changent de côté | C'est bien ce qui se passe !                | Ta raison était la bonne règle                                 |
         | tourne pareil     | Le collecteur remet tout dans le bon sens | Ce qui se passe : tourne à l'envers.      | mais en partant de l'autre sens : il garde le nouveau sens     |
         | s'arrête          | Le moteur n'aime pas le courant à l'envers | Ce qui se passe : tourne à l'envers.     | Un petit moteur à aimants ne craint rien                       |

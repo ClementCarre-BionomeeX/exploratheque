@@ -30,8 +30,8 @@ Fonctionnalité: L'atelier à blocs des dés : exemples, comparaison, défis et 
   Règle: Chaque « Montre-moi » charge une règle, relue en une ligne et en français
 
     Plan du scénario: Les exemples des pages « Les blocs »
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « <page> »
-      Quand je touche « <bouton> »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « <page> »
+      Quand je touche le bouton « <bouton> »
       Alors la ligne de la règle dit « <ligne> »
       Et la lecture dit « <lecture> »
       Et le résumé dit « <resume> »
@@ -48,8 +48,8 @@ Fonctionnalité: L'atelier à blocs des dés : exemples, comparaison, défis et 
         | Relancer                   | Montre-moi le 6 à force de relancer    | D6 : somme ; relance tout si résultat < 6 (3× max) | on relance tout, 3 fois au plus : au bout, on garde le dernier lancer | 1 296 cas en tout (en comptant les relances).  |
 
     Scénario: La règle chargée reste quand je tourne la page
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Je prends… »
-      Quand je touche « Montre-moi l'avantage »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Je prends… »
+      Quand je touche le bouton « Montre-moi l'avantage »
       Et je tourne les pages jusqu'à « Le tableau des cas »
       Alors la ligne de la règle dit « 2D20 : grand »
 
@@ -57,16 +57,16 @@ Fonctionnalité: L'atelier à blocs des dés : exemples, comparaison, défis et 
   Règle: « Ou » ne compte pas deux fois la case commune
 
     Scénario: Le dé n°1 = 6 ou le dé n°2 = 6 : 11 cases, pas 12
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Et, ou : deux questions »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Et, ou : deux questions »
       Alors le bouton « Montre-moi : le dé n°1 = 6 ou le dé n°2 = 6 » reste bloqué tant que je n'ai pas verrouillé mon hypothèse
-      Quand je touche « Montre-moi : le dé n°1 = 6 et le dé n°2 = 6 »
+      Quand je touche le bouton « Montre-moi : le dé n°1 = 6 et le dé n°2 = 6 »
       Alors la chance de 1 est « 1/36 ≈ 2,8 % »
       Quand j'écris « 12 » comme hypothèse
       Et je choisis la raison « 6 + 6 = 12 »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 12 cases. Le résultat : 11 cases. »
-      Et la règle rappelée sous ma comparaison dit « la case « 6 et 6 » est dans la ligne ET dans la colonne »
-      Quand je touche « Montre-moi : le dé n°1 = 6 ou le dé n°2 = 6 »
+      Et la règle rappelée sous la comparaison dit « la case « 6 et 6 » est dans la ligne ET dans la colonne »
+      Quand je touche le bouton « Montre-moi : le dé n°1 = 6 ou le dé n°2 = 6 »
       Alors la ligne de la règle dit « 2D6 : 0 ; si dé1 = 6 ou dé2 = 6 alors [1] »
       Et la chance de 1 est « 11/36 ≈ 30,6 % »
 
@@ -74,18 +74,18 @@ Fonctionnalité: L'atelier à blocs des dés : exemples, comparaison, défis et 
   Règle: Le tableau des cas et la simulation
 
     Scénario: Six petites grilles pour trois dés, puis 1 000 lancers
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Le tableau des cas »
-      Quand je touche « Montre-moi les petites grilles de 3D6 »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Le tableau des cas »
+      Quand je touche le bouton « Montre-moi les petites grilles de 3D6 »
       Alors le tableau des cas de l'atelier montre 6 petites grilles de 36 cases
-      Quand je touche « Lance 1 000 fois »
+      Quand je touche le bouton « Lance 1 000 fois »
       Alors le compteur des lancers indique « 1 000 lancers »
 
   @navigateur
   Règle: Deux règles face à face : le comparateur et le duel
 
     Scénario: 3D6 contre 4D6 sans le plus petit
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Deux règles face à face »
-      Quand je touche « Montre-moi 3D6 contre 4D6 sans le plus petit »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Deux règles face à face »
+      Quand je touche le bouton « Montre-moi 3D6 contre 4D6 sans le plus petit »
       Alors la comparaison des deux règles dit « A : 3D6 : somme »
       Et la comparaison des deux règles dit « B : 4D6 : garde 3 grands ; somme »
       Et la comparaison des deux règles dit « A gagne : 13 633/46 656 ≈ 29,2 % »
@@ -98,12 +98,12 @@ Fonctionnalité: L'atelier à blocs des dés : exemples, comparaison, défis et 
   Règle: Dans un défi, je prédis ce que donnera ma règle avant de voir ses chances
 
     Scénario: Les chances restent cachées jusqu'à la prédiction
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Défi : le 7 avec trois dés »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Défi : le 7 avec trois dés »
       Alors les chances exactes, le tableau des cas et la simulation de l'atelier sont voilés
       Et mon hypothèse demande « Avec ta règle, quel résultat sortira le plus souvent ? »
 
     Scénario: Deviner juste ne suffit pas : deux dés au lieu de trois
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Défi : le 7 avec trois dés »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Défi : le 7 avec trois dés »
       Quand j'écris « 7 » comme hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Pile la bonne valeur ! »
@@ -111,7 +111,7 @@ Fonctionnalité: L'atelier à blocs des dés : exemples, comparaison, défis et 
       Et les chances exactes, le tableau des cas et la simulation de l'atelier ne sont plus voilés
 
     Scénario: Le plus petit plus le plus grand de trois D6 met le 7 seul en tête
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Défi : le 7 avec trois dés »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Défi : le 7 avec trois dés »
       Quand la règle de dés est chargée :
         """
         on lance 3D6
@@ -121,14 +121,14 @@ Fonctionnalité: L'atelier à blocs des dés : exemples, comparaison, défis et 
       Et j'écris « 7 » comme hypothèse
       Et je choisis la raison « J'ai cherché où est le milieu de ma règle »
       Et je verrouille mon hypothèse
-      Alors l'explication de mon hypothèse dit « 🏆 Défi réussi : Bravo ! Avec ta règle, 7 sort le plus souvent : 1/4 = 25 %. »
-      Et la bulle du livre finit par dire « 🏆 Bravo ! Avec ta règle, 7 sort le plus souvent »
+      Alors la comparaison de mon hypothèse dit « 🏆 Défi réussi : Bravo ! Avec ta règle, 7 sort le plus souvent : 1/4 = 25 %. »
+      Et la bulle du livre dit « 🏆 Bravo ! Avec ta règle, 7 sort le plus souvent »
       Quand je tourne les pages jusqu'à « Défi : mieux que 3D6 »
       Et je tourne les pages jusqu'à « Défi : le 7 avec trois dés »
-      Alors la page de gauche dit « ✔ Défi déjà réussi ! »
+      Alors je lis « ✔ Défi déjà réussi ! » dans la page de gauche
 
     Scénario: Trois D6 additionnés : le 10 et le 11 sont ex æquo, et changer la règle redemande une prédiction
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Défi : le 7 avec trois dés »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Défi : le 7 avec trois dés »
       Quand la règle de dés est chargée :
         """
         on lance 3D6
@@ -143,17 +143,17 @@ Fonctionnalité: L'atelier à blocs des dés : exemples, comparaison, défis et 
         je prends le plus petit dé
         j'ajoute le plus grand dé
         """
-      Alors mon hypothèse attend une nouvelle prédiction
+      Alors mon hypothèse attend une nouvelle réponse
       Et les chances exactes, le tableau des cas et la simulation de l'atelier sont voilés
 
     Plan du scénario: Une règle montrée par le livre réussit (ou non) un défi
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « <page> »
-      Et je touche « <exemple> »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « <page> »
+      Et je touche le bouton « <exemple> »
       Quand je tourne les pages jusqu'à « <defi> »
       Et j'écris « <prediction> » comme hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse me trouve proche du résultat
-      Et l'explication de mon hypothèse dit « <verdict> »
+      Et la comparaison de mon hypothèse dit « <verdict> »
 
       Exemples:
         | page                 | exemple                             | defi                            | prediction | verdict                                                                              |
@@ -163,39 +163,49 @@ Fonctionnalité: L'atelier à blocs des dés : exemples, comparaison, défis et 
         | Garder les meilleurs | Montre-moi 4D6 sans le plus petit   | Défi : battre 3D6 en duel       | 62         | Le défi : Au plus 3 dés, et seulement des D6.                                        |
         | Je prends…           | Montre-moi l'avantage               | Défi : mieux que 3D6            | 51         | Le défi : Seulement des D6 pour ce défi.                                             |
 
-    # Constat 1 (specs/probabilites/CONSTATS.md) : l'écart d'une prédiction en % s'écrit « 21 points % d'écart ».
-    Scénario: Une prédiction en pourcentage loin du compte
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Je prends… »
-      Et je touche « Montre-moi l'avantage »
-      Quand je tourne les pages jusqu'à « Défi : mieux que 3D6 »
+    Scénario: Une hypothèse en pourcentage loin du compte
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Je prends… »
+      Quand je touche le bouton « Montre-moi l'avantage »
+      Et je tourne les pages jusqu'à « Défi : mieux que 3D6 »
       Et j'écris « 30 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 30 %. Le résultat : 51 %. Il y a 21 points % d'écart : le résultat est plus grand que ce que tu pensais. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 30 %. Le résultat : 51 %. »
+      Et la comparaison de mon hypothèse dit « le résultat est plus grand que ce que tu pensais. »
+
+    # CONSTATS probabilites n° C1 : l'écart d'une hypothèse en pourcentage s'écrit « 21 points % d'écart ».
+    @bug
+    Scénario: Défaut : l'écart s'écrit « 21 points % d'écart »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Je prends… »
+      Quand je touche le bouton « Montre-moi l'avantage »
+      Et je tourne les pages jusqu'à « Défi : mieux que 3D6 »
+      Et j'écris « 30 » comme hypothèse
+      Et je verrouille mon hypothèse
+      Alors la comparaison de mon hypothèse dit « Il y a 21 points % d'écart »
 
     Scénario: Un D12 avec deux D6
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Défi : un D12 avec deux D6 »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Défi : un D12 avec deux D6 »
       Quand je choisis la carte « Oui, de 1 à 12, tous pareils » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce qui se passe : Non, pas encore. »
       Et la comparaison de mon hypothèse dit « Le défi : Ta règle donne : 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12. Il faut tous les nombres de 1 à 12, et rien d'autre. »
       Quand la règle de dés « un D12 avec deux D6 » est chargée en blocs dans l'atelier
-      Alors mon hypothèse attend une nouvelle prédiction
+      Alors mon hypothèse attend une nouvelle réponse
       Quand je choisis la carte « Oui, de 1 à 12, tous pareils » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « 🏆 Défi réussi : Parfait : chaque nombre de 1 à 12 a exactement 1 chance sur 12. Tu as fabriqué un D12 avec deux D6 ! »
 
     Scénario: L'indice se déplie
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Défi : le 6 une fois sur deux »
-      Alors la page de gauche ne montre pas encore « Seules les relances ont le droit d'aider. »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Défi : le 6 une fois sur deux »
+      Alors je ne lis pas « Seules les relances ont le droit d'aider. » dans la page de gauche
       Quand je déplie « Un indice ? » dans la page de gauche
-      Alors la page de gauche dit « Seules les relances ont le droit d'aider. Combien de relances faut-il au plus ? »
+      Alors je lis « Seules les relances ont le droit d'aider. Combien de relances faut-il au plus ? » dans la page de gauche
 
   @navigateur
   Règle: Les classiques s'ouvrent en blocs
 
     Plan du scénario: J'ouvre un classique
-      Étant donné le livre de dés « Atelier à blocs des dés » ouvert à la page « Ouvrir un classique »
-      Quand je touche « <classique> »
+      Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Ouvrir un classique »
+      Quand je touche le bouton « <classique> »
       Alors le bandeau de l'atelier dit « 🧩 Classique ouvert : <classique> »
       Et la ligne de la règle dit « <ligne> »
       Et le résumé dit « <resume> »

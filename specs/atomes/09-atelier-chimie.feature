@@ -2,6 +2,7 @@
 # L'Atelier de chimie (gros livre gros-livres/atelier-chimie/, une appli en un seul fichier index.html) :
 # l'accueil, les cinq parties et leurs visites guidées. Le « Lego d'atomes » lui-même est décrit dans
 # specs/ateliers/chimie.feature ; ce fichier le complète sans le répéter.
+# Code : gros-livres/atelier-chimie/index.html (l'appli entière), rayons/atomes/catalogue.js (sa place sur l'étagère).
 @navigateur
 Fonctionnalité: L'Atelier de chimie — l'accueil et ses cinq parties
   L'atelier de chimie est un gros livre à part : on y construit des atomes, puis des molécules,

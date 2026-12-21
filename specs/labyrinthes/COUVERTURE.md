@@ -6,7 +6,7 @@ Lancer : `cd tests && SPECS='../specs/{labyrinthes,villes}/**/*.feature' RAPPORT
 Chaque feature d'un livre a deux parties :
 
 - des règles **écrites à la main** sur le geste clé du livre (le jeu, le juge, l'atelier, la carte) ;
-- une règle **`@paris`** « Hypothèse d'abord, réponse ensuite » : pour **chaque** hypothèse du livre, deux scénarios
+- une règle « Hypothèse d'abord, réponse ensuite » : pour **chaque** hypothèse du livre, deux scénarios
   (la bonne réponse, puis une autre), avec le vrai texte de la comparaison et ce que le verrou débloque
   (bouton « Remontre-moi… », suite du texte, film, lecteur).
 
@@ -22,7 +22,7 @@ Chaque feature d'un livre a deux parties :
 
 ## Labyrinthes — Pour commencer
 
-| Livre | Feature | Couvert (hors `@paris`) |
+| Livre | Feature | Couvert (hors règle « Hypothèse d'abord ») |
 |---|---|---|
 | Le secret des labyrinthes parfaits (`secret`) | `01-secret.feature` | Le labyrinthe de démonstration (toucher deux cases : le seul chemin s'allume) ; l'atelier : 24 passages = parfait, 25 = une boucle, 23 = une partie coupée. + 4 hypothèses. |
 
@@ -31,7 +31,7 @@ Chaque feature d'un livre a deux parties :
 Pour les dix livres : la page « À toi de jouer » jouée **au doigt** (vrais clics sur les murs et le dé), le juge
 (félicitations ; une erreur réparée tout de suite avec « ↶ Annuler » n'est jamais signalée ; une erreur sur laquelle on
 continue est montrée — geste en rouge, bon geste en vert pointillé — et on reprend juste avant), le lien « 🧩 Voir en blocs ».
-Le film de la méthode (éteint avant le pari, débloqué ensuite) est dans la règle `@paris`.
+Le film de la méthode (éteint avant le pari, débloqué ensuite) est dans la règle « Hypothèse d'abord ».
 
 | Livre | Feature | Particularités |
 |---|---|---|
@@ -48,7 +48,7 @@ Le film de la méthode (éteint avant le pari, débloqué ensuite) est dans la r
 
 ## Labyrinthes — Labyrinthes bizarres
 
-| Livre | Feature | Couvert (hors `@paris`) |
+| Livre | Feature | Couvert (hors règle « Hypothèse d'abord ») |
 |---|---|---|
 | Le labyrinthe qui pousse tout seul (`automate`) | `bizarre-1-automate.feature`, `bizarre-1-automate-regle.feature` | Page « Change la règle » : générations, retour à 0, modèles de règle, nombres B/S, grille vide figée, « 📏 Mesurer » qui exige un pari, mesure lancée par la carte. + 4 hypothèses. |
 | La courbe de Hilbert (`hilbert`) | `bizarre-2-hilbert.feature` | Atelier : tracer la courbe 4 × 4 mur par mur ; un serpent n'est pas la courbe ; carrefour refusé ; grille vide. + 3 hypothèses. |
@@ -58,7 +58,7 @@ Le film de la méthode (éteint avant le pari, débloqué ensuite) est dans la r
 
 ## Labyrinthes — Sortir du labyrinthe
 
-| Livre | Feature | Couvert (hors `@paris`) |
+| Livre | Feature | Couvert (hors règle « Hypothèse d'abord ») |
 |---|---|---|
 | Un seul chemin (`un-seul-chemin`) | `sortir-1-un-seul-chemin.feature` | Tracer le seul chemin case par case ; une case à la fois ; pas à travers les murs ; « ↺ Recommencer ». + 3 hypothèses. |
 | La main sur le mur (`main-sur-le-mur`) | `sortir-2-main-sur-le-mur.feature` | Choisir chaque pas comme la main droite jusqu'au fromage ; un pas de travers est expliqué et corrigé. + 5 hypothèses. |
@@ -84,7 +84,7 @@ de la souris elles-mêmes sont vérifiées par les trois défis.
 
 Les gestes sont de vrais clics sur la carte (ville, fil, point de la grille) et un vrai glisser pour le carrefour.
 
-| Livre | Feature | Couvert (hors `@paris`) |
+| Livre | Feature | Couvert (hors règle « Hypothèse d'abord ») |
 |---|---|---|
 | Relier toutes les villes (`relier`) | `villes/1-relier.feature` | Carte en attente avant le pari ; « ✔ J'ai fini » : morceaux, boucle en rouge, 6 fils ; la comparaison n'arrive qu'à la fin de l'essai ; fil enlevé au doigt ; réseau gardé. + 3 hypothèses. |
 | Le moins de fil possible (`moins-de-fil`) | `villes/2-moins-de-fil.feature` | La règle (deux points de la grille) ; « ✔ Est-ce le plus court ? » (pas relié, boucle, échange proposé, minimum) ; « ⇄ Faire l'échange » jusqu'au minimum. + 4 hypothèses. |
@@ -96,5 +96,5 @@ Les gestes sont de vrais clics sur la carte (ville, fil, point de la grille) et 
 | Atelier des villes (`atelier`) | `villes/8-atelier.feature` | Ajouter/enlever des villes, 12 au plus, fils et boucles, carte gardée, saboteur ; méthodes sur ma carte : le plus court, films Kruskal et Prim, onde, crayon, meilleur tour, réseau solide, messages « il faut au moins N villes ». |
 
 **Non couvert dans Villes, volontairement** : les films des pages « Regarder » image par image (leur calcul est dans
-`0-calculs.feature`, leur déblocage dans les `@paris`) ; déplacer une ville de l'atelier en la faisant glisser ; les pages
+`0-calculs.feature`, leur déblocage dans les règles « Hypothèse d'abord ») ; déplacer une ville de l'atelier en la faisant glisser ; les pages
 « Pourquoi » sans interaction ; les cartes « au hasard » du défi du grand tour au-delà de la carte n° 1.

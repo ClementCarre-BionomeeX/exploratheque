@@ -49,10 +49,6 @@ Then(/^l'analyse trouve (\d+) boucles? et des cases qu'on ne peut pas atteindre 
   egal(a.nbBoucles, +b, 'les boucles'); verifier(a.nonAtteintes.length >= 1, 'toutes les cases sont atteintes');
 });
 Then(/^le juge libre dit « (.+) »$/, function (t) { contient(jugerLibre(this.v.lab).message.replace(/<[^>]+>/g, ''), t, 'le juge libre'); });
-Then(/^le juge libre colorie (\d+) cases? en rouge et (\d+) en violet$/, function (r, v) {
-  const d = Object.values(jugerLibre(this.v.lab).decor.cases);
-  egal({ rouge: d.filter((x) => x === 'boucle').length, violet: d.filter((x) => x === 'loin').length }, { rouge: +r, violet: +v }, 'les cases coloriées');
-});
 Then(/^le juge libre colorie au moins (\d+) cases en rouge$/, function (r) {
   verifier(Object.values(jugerLibre(this.v.lab).decor.cases).filter((x) => x === 'boucle').length >= +r, 'pas assez de cases rouges');
 });
@@ -67,9 +63,6 @@ Then(/^les (\d+) labyrinthes sont parfaits : tout relié, aucune boucle, (\d+) p
   egal(this.v.fabriques.length, +n, 'le nombre de labyrinthes');
   const rates = this.v.fabriques.filter((a) => !(a.parfait && a.relie && !a.boucle && a.passages === +p));
   egal(rates.length, 0, 'les labyrinthes ratés');
-});
-Then(/^les (\d+) labyrinthes sont tout reliés, mais tous ont des boucles$/, function (n) {
-  egal(this.v.fabriques.filter((a) => a.relie && a.boucle).length, +n, 'les labyrinthes reliés avec boucles');
 });
 
 // ---------------- Le juge silencieux ----------------
@@ -105,9 +98,9 @@ function gesteFaux(monde, attendu) {
 Given(/^une partie de « À toi de jouer » avec la méthode « (.+) », sur une grille (\d+) × (\d+)$/, function (t, c, l) {
   this.v.partie = { methode: methodeDe(t), colonnes: +c, lignes: +l, journal: [], hasard: hasardGraine(2026) };
 });
-When("l'enfant suit la méthode sans se tromper, jusqu'au bout", function () { verifier(jouerJuste(this), 'la partie ne finit pas'); });
-When(/^l'enfant suit la méthode sans se tromper pendant (\d+) gestes$/, function (n) { jouerJuste(this, +n); });
-When("l'enfant casse un mur que la méthode ne demandait pas", function () {
+When("le journal de la partie suit la méthode sans erreur, jusqu'au bout", function () { verifier(jouerJuste(this), 'la partie ne finit pas'); });
+When(/^le journal de la partie suit la méthode sans erreur pendant (\d+) gestes$/, function (n) { jouerJuste(this, +n); });
+When('le journal reçoit un mur cassé que la méthode ne demandait pas', function () {
   const attendu = jusquAuGeste(this);
   verifier(attendu && 'a' in attendu, 'la méthode n\'attend pas un geste sur un mur ici');
   this.v.partie.attendu = attendu;
@@ -115,9 +108,9 @@ When("l'enfant casse un mur que la méthode ne demandait pas", function () {
   this.v.partie.faute = gesteFaux(this, attendu);
   this.v.partie.journal.push(this.v.partie.faute);
 });
-When("l'enfant touche « ↶ Annuler » tout de suite", function () { this.v.partie.journal.push({ type: 'annuler' }); });
-When("l'enfant retouche le même mur tout de suite, pour le remettre", function () { const f = this.v.partie.faute; this.v.partie.journal.push({ type: 'fermer', a: f.a, b: f.b }); });
-When(/^l'enfant continue quand même, (\d+) gestes de plus$/, function (n) {
+When(/^le journal reçoit aussitôt une annulation \(« ↶ Annuler »\)$/, function () { this.v.partie.journal.push({ type: 'annuler' }); });
+When('le journal reçoit aussitôt le même mur, refermé', function () { const f = this.v.partie.faute; this.v.partie.journal.push({ type: 'fermer', a: f.a, b: f.b }); });
+When(/^le journal reçoit quand même (\d+) gestes de plus sur ce mur$/, function (n) {
   const { journal, faute } = this.v.partie;
   for (let k = 0; k < +n; k++) journal.push({ type: 'casser', a: faute.a, b: faute.b });
 });
@@ -131,14 +124,14 @@ When('la partie arrive à un moment où la méthode demande un dé', function ()
   }
   throw new Error('la méthode ne demande jamais de dé');
 });
-When("l'enfant casse un mur sans lancer ce dé", function () {
+When('le journal reçoit un mur cassé sans que ce dé ait été lancé', function () {
   const { methode, colonnes, lignes, journal } = this.v.partie;
   const p = nouveauPlateau(methode, colonnes, lignes);
   for (const e of juger(methode, colonnes, lignes, journal).eff) if (e.type !== 'de') appliquer(methode, p, e);
   const m = p.lab.murs().find(([a, b]) => !p.lab.ouvert(a, b));
   journal.push({ type: 'casser', a: m[0], b: m[1] });
 });
-When(/^l'enfant lance (\d+) fois de suite ce dé avant d'agir$/, function (n) {
+When(/^le journal reçoit (\d+) lancers de suite de ce dé avant le geste$/, function (n) {
   const { journal, hasard, de } = this.v.partie;
   const f = facesDe(de);
   for (let k = 0; k < +n; k++) journal.push({ type: 'de', de: de.de, valeur: f[Math.floor(hasard() * f.length)], faces: f.length });

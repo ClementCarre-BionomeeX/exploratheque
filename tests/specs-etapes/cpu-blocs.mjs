@@ -88,7 +88,6 @@ Then(/^le robot a fini sans erreur : (\d+) pas, (\d+) étoiles? ramassées?, la 
 });
 Then(/^le juge montre une autre grille, celle où le programme rate$/, function () { verifier(this.v.verdictBlocs.autre, 'pas de grille montrée'); });
 Then(/^le juge des blocs essaie aussi (\d+) autres grilles pour ce défi$/, function (n) { egal(this.v.defiBlocs.essais().length, +n, 'les grilles d\'essai'); });
-Then(/^la réserve de ce défi a les familles : (.+)$/, function (t) { egal(this.v.defiBlocs.familles, t.split(/,\s*/), 'les familles'); });
 
 // ---------------- le navigateur ----------------
 Given("un hasard du navigateur fixé d'avance, pour retrouver la même grille à chaque fois", async function () {

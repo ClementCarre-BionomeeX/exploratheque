@@ -7,7 +7,7 @@ Fonctionnalité: Le format d'une bande dessinée
   Une BD, c'est des pages A4 avec des cases, et des éléments posés dessus.
   Les modèles de planche découpent la feuille ; une BD entière peut voyager dans une adresse.
 
-  Règle: Chaque modèle de planche découpe la feuille en cases
+  Règle: Chaque modèle de planche découpe la feuille en cases (moteur, sans navigateur)
 
     Plan du scénario: Le modèle « <modèle> » fait <cases> cases, sans toucher le bord
       Étant donné le modèle de planche « <modèle> » sur une feuille A4 en portrait
@@ -39,7 +39,7 @@ Fonctionnalité: Le format d'une bande dessinée
       Alors ce modèle a 6 cases
       Et toutes ses cases restent à 10 mm au moins du bord de la feuille
 
-  Règle: Le vérificateur dit en français ce qui ne va pas dans une BD
+  Règle: Le vérificateur dit en français ce qui ne va pas dans une BD (moteur, sans navigateur)
 
     Scénario: Une BD neuve est en règle
       Étant donné une BD neuve intitulée « Ma première BD », avec le modèle « 4 cases »
@@ -54,7 +54,7 @@ Fonctionnalité: Le format d'une bande dessinée
       Quand on répare un fichier de BD presque vide, sans titre ni pages
       Alors la BD réparée s'appelle « Ma BD » et le vérificateur ne lui trouve aucun problème
 
-  Règle: Une BD entière tient dans une adresse
+  Règle: Une BD entière tient dans une adresse (moteur, sans navigateur)
 
     Scénario: Rangée dans une adresse puis relue, la BD est la même
       Étant donné une BD neuve intitulée « Le chat et la lune », avec le modèle « 3 cases »

@@ -21,7 +21,7 @@ Fonctionnalité: Chasse et tue
       Étant donné la page « À toi de jouer » du livre des labyrinthes « Chasse et tue »
       Quand je suis la méthode sans me tromper pendant 3 gestes
       Et je touche un mur que la méthode ne demande pas
-      Et je touche « ↶ Annuler »
+      Et je touche le bouton « ↶ Annuler »
       Et je fais valider mon labyrinthe, en passant le ralenti
       Alors le juge dit que tout est juste pour l'instant, mais pas fini
 
@@ -32,22 +32,21 @@ Fonctionnalité: Chasse et tue
       Et je continue quand même : je touche 2 autres murs
       Et je fais valider mon labyrinthe, en passant le ralenti
       Alors le juge s'arrête sur mon erreur : mon geste en rouge, le bon geste en vert pointillé
-      Et la bulle dit « Ensuite tu as continué 2 fois à partir de cet état faux : tout ce qui suit est construit dessus. »
-      Quand je touche « ✂ Reprendre juste avant l'erreur »
+      Et la bulle du livre dit « Ensuite tu as continué 2 fois à partir de cet état faux : tout ce qui suit est construit dessus. »
+      Quand je touche le bouton « ✂ Reprendre juste avant l'erreur »
       Alors mon labyrinthe est revenu juste avant l'erreur, prêt à continuer
 
   Règle: La même méthode s'ouvre en blocs
 
     Scénario: Le bouton « 🧩 Voir en blocs » mène à l'atelier à blocs
-      Étant donné le livre des labyrinthes « Chasse et tue » ouvert
+      Étant donné le livre « Chasse et tue » ouvert
       Alors le bouton « 🧩 Voir en blocs » mène à l'atelier à blocs, avec le programme de cette méthode
 
-  @paris
   Règle: Hypothèse d'abord, réponse ensuite — je verrouille mon pari, puis le livre montre et compare sans juger
 
     Scénario: Page « La chasse » : je parie « F1 », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Chasse et tue » ouvert à la page « La chasse »
-      Alors mon hypothèse me demande « Quelle case la chasse va-t-elle trouver ? »
+      Étant donné le livre « Chasse et tue » ouvert à la page « La chasse »
+      Alors mon hypothèse demande « Quelle case la chasse va-t-elle trouver ? »
       Et le bouton « Remontre-moi la chasse » du texte est encore caché
       Quand je choisis la carte « F1 » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -55,8 +54,8 @@ Fonctionnalité: Chasse et tue
       Et le bouton « Remontre-moi la chasse » du texte est maintenant visible
 
     Scénario: Page « La chasse » : je parie « C6 », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Chasse et tue » ouvert à la page « La chasse »
-      Alors mon hypothèse me demande « Quelle case la chasse va-t-elle trouver ? »
+      Étant donné le livre « Chasse et tue » ouvert à la page « La chasse »
+      Alors mon hypothèse demande « Quelle case la chasse va-t-elle trouver ? »
       Et le bouton « Remontre-moi la chasse » du texte est encore caché
       Quand je choisis la carte « C6 » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -64,8 +63,8 @@ Fonctionnalité: Chasse et tue
       Et le bouton « Remontre-moi la chasse » du texte est maintenant visible
 
     Scénario: Page « Regarde, pas à pas » : je parie « 0 », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Chasse et tue » ouvert à la page « Regarde, pas à pas »
-      Alors mon hypothèse me demande « Le fil d'Ariane reculait une fois par case. Et ici, combien de fois le pion reculera-t-il d'une case ? »
+      Étant donné le livre « Chasse et tue » ouvert à la page « Regarde, pas à pas »
+      Alors mon hypothèse demande « Le fil d'Ariane reculait une fois par case. Et ici, combien de fois le pion reculera-t-il d'une case ? »
       Et le film attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. Pointillés bleus : les choix possibles pour le » est encore cachée
       Quand j'écris « 0 » comme hypothèse
@@ -75,8 +74,8 @@ Fonctionnalité: Chasse et tue
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. Pointillés bleus : les choix possibles pour le » est maintenant visible
 
     Scénario: Page « Regarde, pas à pas » : je parie « 10 », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Chasse et tue » ouvert à la page « Regarde, pas à pas »
-      Alors mon hypothèse me demande « Le fil d'Ariane reculait une fois par case. Et ici, combien de fois le pion reculera-t-il d'une case ? »
+      Étant donné le livre « Chasse et tue » ouvert à la page « Regarde, pas à pas »
+      Alors mon hypothèse demande « Le fil d'Ariane reculait une fois par case. Et ici, combien de fois le pion reculera-t-il d'une case ? »
       Et le film attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. Pointillés bleus : les choix possibles pour le » est encore cachée
       Quand j'écris « 10 » comme hypothèse

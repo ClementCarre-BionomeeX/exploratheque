@@ -34,30 +34,30 @@ Fonctionnalité: Les cartes des contes — démonter un conte comme Propp
   Règle: Les cartes dans le livre
 
     Scénario: Les 8 cartes renvoient aux fonctions de Propp
-      Étant donné le livre du rayon Créer « Les cartes des contes » ouvert à la page « 8 cartes pour un conte »
-      Alors dans l'appli, je lis « 1 💔 Le manque ou le méfait Propp : fonction 8 »
-      Et dans l'appli, je lis « 8 👑 La reconnaissance et la récompense Propp : fonctions 25-31 »
+      Étant donné le livre « Les cartes des contes » ouvert à la page « 8 cartes pour un conte »
+      Alors je lis « 1 💔 Le manque ou le méfait Propp : fonction 8 » dans l'appli
+      Et je lis « 8 👑 La reconnaissance et la récompense Propp : fonctions 25-31 » dans l'appli
 
     Scénario: Tirer les cartes écrit un conte entier
-      Étant donné le livre du rayon Créer « Les cartes des contes » ouvert à la page « Tire les cartes »
-      Quand je touche « 🃏 Tirer les cartes »
-      Alors dans l'appli, je lis « 📖 Ton conte : »
+      Étant donné le livre « Les cartes des contes » ouvert à la page « Tire les cartes »
+      Quand je touche le bouton « 🃏 Tirer les cartes »
+      Alors je lis « 📖 Ton conte : » dans l'appli
       Et le conte écrit sous les cartes reprend les 8 phrases des cartes, dans l'ordre
       Et la carte « La victoire » n'a pas de bouton « Garder » : elle dit « suit le manque »
 
     Scénario: Garder une carte, puis retirer
-      Étant donné le livre du rayon Créer « Les cartes des contes » ouvert à la page « Tire les cartes »
-      Quand je touche « 🃏 Tirer les cartes »
+      Étant donné le livre « Les cartes des contes » ouvert à la page « Tire les cartes »
+      Quand je touche le bouton « 🃏 Tirer les cartes »
       Et je garde la carte du conte « Le don magique » et je retire 5 fois
       Alors la carte du conte « Le don magique » n'a jamais changé
 
     Scénario: Les 7 personnages des contes
-      Étant donné le livre du rayon Créer « Les cartes des contes » ouvert à la page « Les 7 personnages des contes »
+      Étant donné le livre « Les cartes des contes » ouvert à la page « Les 7 personnages des contes »
       Quand je touche la carte « Le faux héros » de l'appli
-      Alors dans l'appli, je lis « Il essaie de se faire passer pour le héros et de voler sa récompense »
+      Alors je lis « Il essaie de se faire passer pour le héros et de voler sa récompense » dans l'appli
 
     Scénario: Cendrillon, de l'Égypte à la Chine
-      Étant donné le livre du rayon Créer « Les cartes des contes » ouvert à la page « Le même conte partout dans le monde »
-      Alors dans l'appli, je lis « 🏷️ Conte-type ATU 510 A : « l'héroïne persécutée » »
+      Étant donné le livre « Les cartes des contes » ouvert à la page « Le même conte partout dans le monde »
+      Alors je lis « 🏷️ Conte-type ATU 510 A : « l'héroïne persécutée » » dans l'appli
       Quand je touche la carte « Yexian » de l'appli
-      Alors dans l'appli, je lis « Une histoire tirée d'un livre chinois écrit il y a plus de mille ans, au IXe siècle. »
+      Alors je lis « Une histoire tirée d'un livre chinois écrit il y a plus de mille ans, au IXe siècle. » dans l'appli

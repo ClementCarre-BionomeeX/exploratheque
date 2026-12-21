@@ -79,8 +79,8 @@ Fonctionnalité: Le livre ouvert, en double page
 
     Scénario: Ce que l'appli a dit ne reste pas sur la page suivante
       Étant donné le livre « Raconter en images » ouvert par son adresse, sans numéro de page
-      Quand je touche « Montre-moi quelle phrase va dans quelle case »
-      Alors la bulle dit « Chaque case porte le numéro de sa phrase. »
+      Quand je touche le bouton « Montre-moi quelle phrase va dans quelle case »
+      Alors la bulle du livre dit « Chaque case porte le numéro de sa phrase. »
       Quand je tourne la page avec « Suivant ▶ »
       Alors la bulle du livre est vide
 

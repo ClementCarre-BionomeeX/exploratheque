@@ -8,14 +8,14 @@
 Fonctionnalité: Les calculs du rayon Villes
   Ce que les livres affirment (« c'est le plus court », « personne ne peut faire mieux », « impossible ») repose sur ces calculs.
 
-  Règle: Un fil se mesure à vol d'oiseau, arrondi au dixième de km
+  Règle: Un fil se mesure à vol d'oiseau, arrondi au dixième de km (moteur, sans navigateur)
 
     Scénario: La diagonale d'un carreau, et le triangle 3-4-5
       Alors un fil de 1 carreau en largeur et 1 carreau en hauteur mesure « 1,4 » km
       Et un fil de 3 carreaux en largeur et 4 carreaux en hauteur mesure « 5,0 » km
       Et un fil de 6 carreaux en largeur et 8 carreaux en hauteur mesure « 10,0 » km
 
-  Règle: Relier — tout relié sans boucle, c'est toujours villes − 1 fils
+  Règle: Relier — tout relié sans boucle, c'est toujours villes − 1 fils (moteur, sans navigateur)
 
     Scénario: Deux fils posés sur 7 villes laissent 5 morceaux, sans boucle
       Étant donné la carte des 7 villes à relier du rayon Villes
@@ -29,7 +29,7 @@ Fonctionnalité: Les calculs du rayon Villes
       Alors le réseau est en 1 morceau
       Et 6 fils sont sur une boucle
 
-  Règle: Le moins de fil — les familles et la tache trouvent le même total, et personne ne fait mieux
+  Règle: Le moins de fil — les familles et la tache trouvent le même total, et personne ne fait mieux (moteur, sans navigateur)
 
     Scénario: Sur la carte du livre, 6 fils pour 21,2 km, quelle que soit la méthode
       Étant donné la carte du réseau le plus court du rayon Villes
@@ -48,7 +48,7 @@ Fonctionnalité: Les calculs du rayon Villes
       Alors un échange raccourcit ce réseau : ajouter « B–E », enlever « C–D »
       Et d'échange en échange, ce réseau arrive à « 21,2 » km en 2 échanges
 
-  Règle: Le chemin le plus court — l'onde passe les villes à l'encre de la plus proche à la plus lointaine
+  Règle: Le chemin le plus court — l'onde passe les villes à l'encre de la plus proche à la plus lointaine (moteur, sans navigateur)
 
     Scénario: De A à I par les routes
       Étant donné le réseau de routes du livre « Le chemin le plus court »
@@ -56,7 +56,7 @@ Fonctionnalité: Les calculs du rayon Villes
       Et les villes passent à l'encre dans l'ordre « A, C, B, E, D, F, G, H, I », de la plus proche à la plus lointaine
       Et il y a 18 chemins différents de A à I, et essayer tous les chemins donne la même longueur que l'onde
 
-  Règle: Le grand tour — le nombre de tours explose, et le plus proche voisin n'est pas toujours le meilleur
+  Règle: Le grand tour — le nombre de tours explose, et le plus proche voisin n'est pas toujours le meilleur (moteur, sans navigateur)
 
     Scénario: Combien de tours ?
       Alors 5 villes donnent 12 tours différents
@@ -71,7 +71,7 @@ Fonctionnalité: Les calculs du rayon Villes
       Étant donné la carte du piège du plus proche voisin du rayon Villes
       Alors décroiser le tour du voisin le raccourcit, sans jamais battre le meilleur tour
 
-  Règle: Le carrefour — au meilleur endroit, les fils font des angles de 120°
+  Règle: Le carrefour — au meilleur endroit, les fils font des angles de 120° (moteur, sans navigateur)
 
     Scénario: Trois villes en triangle
       Étant donné la carte des trois villes en triangle du rayon Villes
@@ -81,7 +81,7 @@ Fonctionnalité: Les calculs du rayon Villes
       Étant donné la carte des quatre villes en carré du rayon Villes
       Alors deux carrefours donnent « 16,4 » km au lieu de « 18,0 » km
 
-  Règle: Sans lever le crayon — 0 ou 2 points impairs, sinon c'est impossible
+  Règle: Sans lever le crayon — 0 ou 2 points impairs, sinon c'est impossible (moteur, sans navigateur)
 
     Scénario: Les ponts de Königsberg : 4 points impairs
       Étant donné le dessin « Les ponts de Königsberg » du livre « Tracer sans lever le crayon »
@@ -98,7 +98,7 @@ Fonctionnalité: Les calculs du rayon Villes
       Alors ce dessin a 0 point impair : « possible, en revenant au départ »
       Et un trajet passe une fois et une seule par chaque route
 
-  Règle: La panne — sans boucle tout fil est indispensable ; le réseau solide le moins cher se trouve en essayant tout
+  Règle: La panne — sans boucle tout fil est indispensable ; le réseau solide le moins cher se trouve en essayant tout (moteur, sans navigateur)
 
     Scénario: Sur la carte du saboteur
       Étant donné la carte du saboteur du rayon Villes

@@ -14,12 +14,6 @@ export function cheminLivre(rayon, titre) {
   for (const pl of CATALOGUES[rayon].planches) for (const l of pl.livres) if (l.titre === titre) return `${rayon}/${l.id}`;
   throw new Error(`pas de livre « ${titre} » au rayon ${rayon}`);
 }
-Given(/^le livre des (labyrinthes|villes) « (.+) » ouvert à la page « (.+) »$/, async function (rayon, titre, page) {
-  await this.ouvrirLivre(cheminLivre(rayon, titre));
-  await this.allerPage(page);
-});
-Given(/^le livre des (labyrinthes|villes) « ([^»]+) » ouvert$/, async function (rayon, titre) { await this.ouvrirLivre(cheminLivre(rayon, titre)); });
-When(/^je tourne jusqu'à la page « (.+) » du livre$/, async function (page) { await this.allerPage(page); });
 
 /** Un morceau du texte de gauche (bouton ou phrase) : est-il affiché ? */
 async function morceauVisible(monde, quoi, texte) {
@@ -41,28 +35,9 @@ Then(/^la suite du texte « (.+) » est maintenant visible$/, async function (t)
   const p = await this.p();
   await p.locator('.texte [data-quand]:visible', { hasText: t }).first().waitFor({ timeout: 30000 });
 });
-/** La bulle sous le texte, quand elle arrive après une animation */
-Then(/^la bulle finit par dire « (.+) »$/, async function (t) {
-  const p = await this.p();
-  await p.waitForFunction((m) => (document.querySelector('.bulle')?.textContent || '').replace(/[\s  ]+/g, ' ').includes(m), net(t), { timeout: 60000 })
-    .catch(async () => { contient(await p.textContent('.bulle'), t, 'la bulle'); });
-});
-Then(/^mon hypothèse est verrouillée sur « (.+) »$/, async function (t) {
-  const p = await this.p();
-  contient(await p.locator('.hypothese:visible .hyp-verrouillee').first().textContent(), t, 'l\'hypothèse verrouillée');
-});
-Then('aucune erreur ne s\'est produite dans la page', function () { egal(this.erreurs, [], 'les erreurs de la page'); });
 
 // ---------------- Une page avec deux hypothèses : on les désigne par leur rang ----------------
 const hyp = (p, n) => p.locator('.hypothese:visible').nth(+n - 1);
-Then(/^l'hypothèse n° (\d+) me demande « (.+) »$/, async function (n, t) { contient(await hyp(await this.p(), n).locator('.hyp-question').textContent(), t, 'la question'); });
-When(/^je choisis la carte « (.+) » de l'hypothèse n° (\d+)$/, async function (t, n) { await hyp(await this.p(), n).locator('.hyp-carte', { hasText: t }).first().click(); });
-When(/^je verrouille l'hypothèse n° (\d+)$/, async function (n) { await hyp(await this.p(), n).locator('.hyp-verrou').click(); });
-Then(/^la comparaison de l'hypothèse n° (\d+) dit « (.+) »$/, async function (n, t) {
-  const c = hyp(await this.p(), n).locator('.hyp-comparaison');
-  await c.waitFor({ timeout: 30000 });
-  contient(await c.textContent(), t, 'la comparaison');
-});
 
 // ---------------- Le lecteur pas à pas des livres « Sortir du labyrinthe » (chemins/vue.js) ----------------
 Then('le lecteur pas à pas attend mon hypothèse : ses boutons sont éteints', async function () {

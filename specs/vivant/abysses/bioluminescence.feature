@@ -11,32 +11,32 @@ Fonctionnalité: Les lumières des abysses : à quoi sert de briller dans le noi
   Règle: Hypothèse d'abord, réponse ensuite
 
     Scénario: Combien d'animaux savent faire de la lumière ?
-      Étant donné le livre du vivant « Les lumières des abysses » ouvert à la page « Trois animaux sur quatre »
-      Alors la page de gauche du livre cache encore : « Résultat : 76 % »
+      Étant donné le livre « Les lumières des abysses » ouvert à la page « Trois animaux sur quatre »
+      Alors je ne lis pas « Résultat : 76 % » dans la page de gauche
       Quand j'écris « 10 » comme hypothèse
-      Et je choisis la raison « Faire de la lumière, c'est un don rare »
+      Et je choisis la raison « Faire de la lumière, c'est un don rare, comme chez les lucioles »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 10 animaux sur 100. Le résultat : 76 animaux sur 100. Il y a 66 animaux sur 100 d'écart : le résultat est plus grand que ce que tu pensais. Presque trois sur quatre ! »
-      Et la règle rappelée après mon hypothèse est « Sur terre, c'est rare (lucioles, quelques champignons). Dans la mer, c'est la règle : la vie a inventé la lumière vivante encore et encore. »
-      Et je lis dans la page de gauche du livre : « Résultat : 76 % des animaux observés savent faire de la lumière ! »
+      Et la règle rappelée sous la comparaison dit « Sur terre, c'est rare (lucioles, quelques champignons). Dans la mer, c'est la règle : la vie a inventé la lumière vivante encore et encore. »
+      Et je lis « Résultat : 76 % des animaux observés savent faire de la lumière ! » dans la page de gauche
 
     Scénario: Proche du résultat : à 12 près, c'est « proche »
-      Étant donné le livre du vivant « Les lumières des abysses » ouvert à la page « Trois animaux sur quatre »
+      Étant donné le livre « Les lumières des abysses » ouvert à la page « Trois animaux sur quatre »
       Quand j'écris « 70 » comme hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Tu étais proche : seulement 6 animaux sur 100 d'écart. »
 
     Scénario: Sans leurre, la baudroie ne croque presque rien
-      Étant donné le livre du vivant « Les lumières des abysses » ouvert à la page « Jeu 1 : le leurre de la baudroie »
+      Étant donné le livre « Les lumières des abysses » ouvert à la page « Jeu 1 : le leurre de la baudroie »
       Quand je choisis la carte « Beaucoup moins de proies » de mon hypothèse
       Et je choisis la raison « Sans lumière, rien ne les attire vers la gueule »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « C'est bien ce qui se passe ! Une baudroie patiente, simulée sur 10 parties de 30 s : »
       Et la comparaison du leurre donne plus de proies leurre allumé que leurre éteint
-      Et je lis dans la page de gauche du livre : « À toi de jouer : allume le leurre »
+      Et je lis « À toi de jouer : allume le leurre » dans la page de gauche
 
     Scénario: Plus profond, le ventre doit briller moins fort
-      Étant donné le livre du vivant « Les lumières des abysses » ouvert à la page « Jeu 2 : effacer son ombre »
+      Étant donné le livre « Les lumières des abysses » ouvert à la page « Jeu 2 : effacer son ombre »
       Quand je choisis la carte « Plus fort » de mon hypothèse
       Et je choisis la raison « Plus il fait noir, plus il faut de lumière pour se cacher »
       Et je verrouille mon hypothèse
@@ -46,27 +46,27 @@ Fonctionnalité: Les lumières des abysses : à quoi sert de briller dans le noi
   Règle: Les jeux se jouent dans l'appli
 
     Scénario: Le jeu du leurre reste voilé tant que mon hypothèse n'est pas verrouillée
-      Étant donné le livre du vivant « Les lumières des abysses » ouvert à la page « Jeu 1 : le leurre de la baudroie »
-      Alors l'appli des abysses est voilée : le jeu ne se laisse pas toucher
+      Étant donné le livre « Les lumières des abysses » ouvert à la page « Jeu 1 : le leurre de la baudroie »
+      Alors l'appli des abysses est voilée : son premier bouton ne se laisse pas toucher
       Quand je choisis la carte « Plus de proies (elles n'ont pas peur) » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce que donne la simulation : Beaucoup moins de proies. »
       Et l'appli des abysses n'est plus voilée
-      Et je lis dans l'appli du livre : « ⚫ Leurre éteint »
-      Quand je touche dans l'appli le bouton « ⚫ Leurre éteint »
-      Alors je lis dans l'appli du livre : « 💡 Leurre allumé »
+      Et je lis « ⚫ Leurre éteint » dans l'appli
+      Quand je touche le bouton « ⚫ Leurre éteint » de l'appli
+      Alors je lis « 💡 Leurre allumé » dans l'appli
 
     Scénario: L'alarme de la méduse appelle un plus gros que l'attaquant
-      Étant donné le livre du vivant « Les lumières des abysses » ouvert à la page « Jeu 3 : le flash et l'alarme »
-      Alors je lis dans l'appli du livre : « Quelque chose approche dans le noir… »
-      Quand je touche dans l'appli le bouton « 🚨 Alarme (comme la méduse Atolla) »
-      Alors je lis dans l'appli du livre : « 🚨 Tes éclairs bleus attirent quelqu'un de plus gros… »
-      Et je lis dans l'appli du livre : « 🦈 Un plus gros prédateur arrive : ton attaquant s'enfuit ! »
-      Et je lis dans la page de gauche du livre : « ✔ Sauvé ! Rejoue et essaie l'autre ruse. »
+      Étant donné le livre « Les lumières des abysses » ouvert à la page « Jeu 3 : le flash et l'alarme »
+      Alors je lis « Quelque chose approche dans le noir… » dans l'appli
+      Quand je touche le bouton « 🚨 Alarme (comme la méduse Atolla) » de l'appli
+      Alors je lis « 🚨 Tes éclairs bleus attirent quelqu'un de plus gros… » dans l'appli
+      Et je lis « 🦈 Un plus gros prédateur arrive : ton attaquant s'enfuit ! » dans l'appli
+      Et je lis « ✔ Sauvé ! Rejoue et essaie l'autre ruse. » dans la page de gauche
 
     Scénario: Les trois jeux ont leur onglet
-      Étant donné le livre du vivant « Les lumières des abysses » ouvert à la page « Ce qu'il faut retenir »
-      Quand je touche dans l'appli le bouton « 🔦 L'ombre effacée »
-      Alors je lis dans l'appli du livre : « 🐟 Passer au-dessus du prédateur »
-      Quand je touche dans l'appli le bouton « ⚡ Le flash »
-      Alors je lis dans l'appli du livre : « ⚡ Flash ! »
+      Étant donné le livre « Les lumières des abysses » ouvert à la page « Ce qu'il faut retenir »
+      Quand je touche le bouton « 🔦 L'ombre effacée » de l'appli
+      Alors je lis « 🐟 Passer au-dessus du prédateur » dans l'appli
+      Quand je touche le bouton « ⚡ Le flash » de l'appli
+      Alors je lis « ⚡ Flash ! » dans l'appli

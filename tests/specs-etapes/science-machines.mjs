@@ -44,7 +44,6 @@ Then(/^ce test élimine (\d+) idées? :$/, function (n, table) {
   egal(this.v.eliminees.length, +n, 'idées éliminées');
   egal(textes(this.v.niv, this.v.eliminees).sort(), table.raw().map((l) => l[0]).sort(), 'les idées éliminées');
 });
-Then("ce test n'élimine aucune idée", function () { egal(this.v.eliminees, [], 'idées éliminées'); });
 Then(/^il reste (\d+) idées? possibles? :$/, function (n, table) {
   const v = M.ideesVivantes(this.v.niv, this.v.tests);
   egal(v.length, +n, 'idées encore possibles');

@@ -7,7 +7,7 @@ Fonctionnalité: Le bus partagé et la mémoire vive
   La mémoire vive range un octet dans la case choisie par l'adresse, au tic, et montre toujours
   le nombre de cette case.
 
-  Règle: Sur le bus, seul celui qui a la parole parle
+  Règle: Sur le bus, seul celui qui a la parole parle (moteur, sans navigateur)
 
     Contexte:
       Étant donné le montage de référence du niveau « Le bus partagé »
@@ -25,7 +25,7 @@ Fonctionnalité: Le bus partagé et la mémoire vive
       Quand les entrées valent A = 8, PA = 0, B = 2, PB = 0, C = 99, PC = 0
       Alors les lampes valent BUS = 0, CONFLIT = 0
 
-  Règle: La RAM écrit au tic dans la case AD, et montre toujours la case AD
+  Règle: La RAM écrit au tic dans la case AD, et montre toujours la case AD (moteur, sans navigateur)
 
     Scénario: La RAM de 16 cases range, puis relit
       Étant donné le montage de référence du niveau « La RAM de 16 cases »

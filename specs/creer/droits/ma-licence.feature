@@ -43,46 +43,46 @@ Fonctionnalité: Choisis la licence de ton œuvre
   Règle: Le questionnaire, le badge et la mention
 
     Contexte:
-      Étant donné le livre du rayon Créer « Choisis la licence de ton œuvre » ouvert à la page « Les questions »
+      Étant donné le livre « Choisis la licence de ton œuvre » ouvert à la page « Les questions »
       Et j'écris « Zoé » dans le champ « Ton nom ou ton surnom »
       Et j'écris « Mon dragon » dans le champ « Le titre de ton œuvre »
 
     Scénario: Cinq réponses, une licence, un badge à mon nom
-      Alors dans l'appli, je lis « QUESTION 1 Veux-tu donner des permissions à l'avance ? »
-      Quand je touche « Oui, je veux qu'on puisse s'en servir sans me demander »
-      Et je touche « Non, je pose mes conditions »
-      Et je touche « Oui, ils peuvent la changer »
-      Et je touche « Oui, ils partagent pareil »
-      Et je touche « Non, pas pour gagner de l'argent »
+      Alors je lis « QUESTION 1 Veux-tu donner des permissions à l'avance ? » dans l'appli
+      Quand je touche le bouton « 👍 Oui, je veux qu'on puisse s'en servir sans me demander »
+      Et je touche le bouton « ✋ Non, je pose mes conditions »
+      Et je touche le bouton « 👍 Oui, ils peuvent la changer »
+      Et je touche le bouton « 👍 Oui, ils partagent pareil »
+      Et je touche le bouton « ✋ Non, pas pour gagner de l'argent »
       Alors le message sous l'appli dit « Ton badge est prêt ! »
-      Et dans le texte, je lis « Ta licence est trouvée ! Va voir ton badge page suivante. »
-      Quand je vais à la page « Ton badge et ta mention » du livre
-      Alors dans l'appli, je lis « Mon dragon de Zoé »
-      Et dans l'appli, je lis « CC BY-NC-SA « Tu peux la copier et la changer si tu dis mon nom, pas pour gagner de l'argent, et en partageant ta version pareil. » »
-      Et dans l'appli, je lis « licence CC BY-NC-SA 4.0 : https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr »
+      Et je lis « Ta licence est trouvée ! Va voir ton badge page suivante. » dans la page de gauche
+      Quand je tourne les pages jusqu'à « Ton badge et ta mention »
+      Alors je lis « Mon dragon de Zoé » dans l'appli
+      Et je lis « CC BY-NC-SA « Tu peux la copier et la changer si tu dis mon nom, pas pour gagner de l'argent, et en partageant ta version pareil. » » dans l'appli
+      Et je lis « licence CC BY-NC-SA 4.0 : https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr » dans l'appli
 
     Scénario: « Non, on doit me demander » : tous droits réservés, en une seule question
-      Quand je touche « Non, on doit me demander à chaque fois »
+      Quand je touche le bouton « ✋ Non, on doit me demander à chaque fois »
       Alors le message sous l'appli dit « Ton badge est prêt ! »
-      Quand je vais à la page « Ton badge et ta mention » du livre
-      Alors dans l'appli, je lis « tous droits réservés : demande-moi la permission. »
+      Quand je tourne les pages jusqu'à « Ton badge et ta mention »
+      Alors je lis « tous droits réservés : demande-moi la permission. » dans l'appli
 
+    # CONSTATS commun n° 1 : la licence « tous droits réservés » n'a aucune brique, et la page écrit « null » à leur place.
     @bug
     Scénario: Avec « tous droits réservés », le mot « null » s'affiche au milieu de la page du badge
-      # Défaut du site (voir specs/commun/CONSTATS.md) : cette licence n'a aucune brique, et la page écrit « null » à leur place.
-      Quand je touche « Non, on doit me demander à chaque fois »
-      Et je vais à la page « Ton badge et ta mention » du livre
-      Alors dans l'appli, je lis « il faut me demander d'abord. » null À écrire sous ton œuvre »
+      Quand je touche le bouton « ✋ Non, on doit me demander à chaque fois »
+      Et je tourne les pages jusqu'à « Ton badge et ta mention »
+      Alors je lis « il faut me demander d'abord. » null À écrire sous ton œuvre » dans l'appli
 
     Scénario: Sans avoir répondu, pas de badge : on me renvoie aux questions
-      Quand je vais à la page « Ton badge et ta mention » du livre
-      Alors dans l'appli, je lis « ◀ Aller aux questions »
+      Quand je tourne les pages jusqu'à « Ton badge et ta mention »
+      Alors je lis « ◀ Aller aux questions » dans l'appli
 
     Scénario: Le badge est gardé sur l'appareil pour l'atelier de bande dessinée
-      Quand je touche « Oui, je veux qu'on puisse s'en servir sans me demander »
-      Et je touche « Oui, je donne tout »
-      Et je vais à la page « Dans ta bande dessinée » du livre
-      Et je touche « 🎨 Garder mon badge pour l'atelier BD »
+      Quand je touche le bouton « 👍 Oui, je veux qu'on puisse s'en servir sans me demander »
+      Et je touche le bouton « 👍 Oui, je donne tout »
+      Et je tourne les pages jusqu'à « Dans ta bande dessinée »
+      Et je touche le bouton « 🎨 Garder mon badge pour l'atelier BD »
       Alors le message sous l'appli dit « l'atelier de bande dessinée pourra retrouver ton badge sur cet appareil »
-      Et dans le texte, je lis « Ton badge est gardé pour l'atelier BD. »
+      Et je lis « Ton badge est gardé pour l'atelier BD. » dans la page de gauche
       Et le badge gardé pour l'atelier BD porte la licence « CC0 », le titre « Mon dragon » et le nom « Zoé »

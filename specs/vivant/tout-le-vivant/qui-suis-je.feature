@@ -9,25 +9,25 @@ Fonctionnalité: Qui suis-je ? Deviner un être vivant avec le moins d'indices p
   Je n'ai droit qu'à UNE réponse : moins j'ai lu d'indices, plus je gagne de points.
 
   Contexte:
-    Étant donné le livre du vivant « Qui suis-je ? (vivant) » ouvert à la page « Le jeu »
+    Étant donné le livre « Qui suis-je ? (vivant) » ouvert à la page « Le jeu »
     Et le jeu « Qui suis-je ? » est préparé avec « Calmar géant » comme être vivant mystère
 
   Règle: Les indices arrivent un par un et ne donnent jamais le nom
 
     Scénario: Le premier indice dit la planche et le côté de l'arbre
-      Alors je lis dans l'appli du livre : « 🕵️ Qui suis-je ? »
+      Alors je lis « 🕵️ Qui suis-je ? » dans l'appli
       Et le jeu « Qui suis-je ? » montre 1 indice
-      Et je lis dans l'appli du livre : « Je suis dans la planche 🌊 Abysses. Dans l'arbre du vivant, je suis du côté des Animaux. »
-      Et je lis dans l'appli du livre : « 💡 Un indice de plus (7) »
+      Et je lis « Je suis dans la planche 🌊 Abysses. Dans l'arbre du vivant, je suis du côté des Animaux. » dans l'appli
+      Et je lis « 💡 Un indice de plus (7) » dans l'appli
 
     Scénario: Tous les indices sans le nom, puis la photo floue
-      Quand je touche 6 fois dans l'appli le bouton « 💡 Un indice de plus »
+      Quand je touche 6 fois le bouton dont le nom commence par « 💡 Un indice de plus » de l'appli
       Alors le jeu « Qui suis-je ? » montre 7 indices
-      Et je lis dans l'appli du livre : « Je mesure jusqu'à 13 m »
-      Et je lis dans l'appli du livre : « On me trouve de 300 à 1 000 m de profondeur. »
+      Et je lis « Je mesure jusqu'à 13 m » dans l'appli
+      Et je lis « On me trouve de 300 à 1 000 m de profondeur. » dans l'appli
       Et aucun indice du jeu « Qui suis-je ? » ne contient le mot « calmar »
-      Et l'appli du livre ne montre pas : « Photo : »
-      Quand je touche dans l'appli le bouton « 💡 Un indice de plus »
+      Et je ne lis pas « Photo : » dans l'appli
+      Quand je touche le bouton dont le nom commence par « 💡 Un indice de plus » de l'appli
       Alors la photo mystère est montrée floue, sans son crédit
       Et dans l'appli, le bouton « 💡 Un indice de plus (0) » est grisé
 
@@ -37,14 +37,14 @@ Fonctionnalité: Qui suis-je ? Deviner un être vivant avec le moins d'indices p
       Quand je choisis la carte « Calmar géant » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « C'est bien le calmar géant, trouvé avec 1 indice : +7 points. »
-      Et je lis dans l'appli du livre : « Points : 7 · Parties : 1 »
-      Et je lis dans l'appli du livre : « C'était : Calmar géant (Architeuthis dux) »
-      Et je lis dans l'appli du livre : « 📇 Ouvrir la fiche »
-      Et je lis dans l'appli du livre : « Wikimedia Commons »
-      Et le trophée « trouve » de ce livre est gagné
+      Et je lis « Points : 7 · Parties : 1 » dans l'appli
+      Et je lis « C'était : Calmar géant (Architeuthis dux) » dans l'appli
+      Et je lis « 📇 Ouvrir la fiche » dans l'appli
+      Et je lis « Wikimedia Commons » dans l'appli
+      Et la réussite « trouve » est notée dans le livre
 
     Scénario: Trouvé après trois indices : moins de points
-      Quand je touche 2 fois dans l'appli le bouton « 💡 Un indice de plus »
+      Quand je touche 2 fois le bouton dont le nom commence par « 💡 Un indice de plus » de l'appli
       Et je choisis la carte « Calmar géant » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « trouvé avec 3 indices : +5 points. »
@@ -54,13 +54,13 @@ Fonctionnalité: Qui suis-je ? Deviner un être vivant avec le moins d'indices p
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « C'était le calmar géant. »
       Et la comparaison du jeu « Qui suis-je ? » explique l'indice qui ne collait pas, ou qu'il fallait un indice de plus
-      Et je lis dans l'appli du livre : « Points : 0 · Parties : 1 »
-      Et le trophée « trouve » de ce livre n'est pas gagné
-      Et je lis dans l'appli du livre : « Être vivant suivant ▶ »
+      Et je lis « Points : 0 · Parties : 1 » dans l'appli
+      Et la réussite « trouve » n'est pas notée dans le livre
+      Et je lis « Être vivant suivant ▶ » dans l'appli
 
   Règle: On peut jouer avec une seule planche
 
     Scénario: Seulement les champignons
-      Quand je tourne jusqu'à la page « Par planche » de ce livre
-      Et je touche le bouton de la page de gauche « 🍄 Champignons »
-      Alors je lis dans l'appli du livre : « Je suis dans la planche 🍄 Champignons. »
+      Quand je tourne les pages jusqu'à « Par planche »
+      Et je touche le bouton « 🍄 Champignons » de la page de gauche
+      Alors je lis « Je suis dans la planche 🍄 Champignons. » dans l'appli

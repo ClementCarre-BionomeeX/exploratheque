@@ -7,7 +7,7 @@ Fonctionnalité: Ensemble ne veut pas dire « à cause de » : chercher la cause
   Plus on vend de glaces, plus il y a de coups de soleil. Les glaces brûlent-elles la peau ? Je cherche la chose cachée
   qui fait bouger les deux (la chaleur), je teste par une expérience, et je vois ce que le pur hasard sait fabriquer.
 
-  Règle: La force du lien se calcule : de −100 % à 100 %
+  Règle: La force du lien se calcule : de −100 % à 100 % (moteur, sans navigateur)
 
     Scénario: Deux séries qui montent ensemble, ou en sens contraire
       Alors la force du lien entre les séries « 1, 2, 3 » et « 2, 4, 6 » vaut 100 %
@@ -33,41 +33,41 @@ Fonctionnalité: Ensemble ne veut pas dire « à cause de » : chercher la cause
   Règle: L'enquête des glaces : mon hypothèse d'abord, puis la cause cachée
 
     Scénario: Si je réponds « Oui », le livre ne me donne pas tort tout de suite : il m'invite à enquêter
-      Étant donné le livre de science « Ensemble ne veut pas dire « à cause de » » ouvert à la page « Les glaces et les coups de soleil »
+      Étant donné le livre « Ensemble ne veut pas dire « à cause de » » ouvert à la page « Les glaces et les coups de soleil »
       Quand je choisis la carte « Oui » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « C'est ce que les points ont l'air de dire… Mais méfie-toi : on va enquêter. »
-      Et la règle rappelée après mon hypothèse est « Une autre chose fait peut-être bouger les deux »
+      Et la règle rappelée sous la comparaison dit « Une autre chose fait peut-être bouger les deux »
 
     Scénario: Le nuage de points de toute l'année affiche la force du lien
-      Étant donné le livre de science « Ensemble ne veut pas dire « à cause de » » ouvert à la page « La force du lien »
-      Alors je lis dans l'appli du livre : « Force du lien entre glaces et coups de soleil (toute l'année) : 90 % »
+      Étant donné le livre « Ensemble ne veut pas dire « à cause de » » ouvert à la page « La force du lien »
+      Alors je lis « Force du lien entre glaces et coups de soleil (toute l'année) : 90 % » dans l'appli
 
     Scénario: À température égale, le lien disparaît
-      Étant donné le livre de science « Ensemble ne veut pas dire « à cause de » » ouvert à la page « À température égale »
-      Quand je touche le bouton de la page de gauche « Montre-moi les semaines de 18 à 22 °C »
-      Alors je lis dans l'appli du livre : « (seulement les 14 semaines de 18 à 22 °C) : −2 % »
+      Étant donné le livre « Ensemble ne veut pas dire « à cause de » » ouvert à la page « À température égale »
+      Quand je touche le bouton « Montre-moi les semaines de 18 à 22 °C » de la page de gauche
+      Alors je lis « (seulement les 14 semaines de 18 à 22 °C) : −2 % » dans l'appli
 
     Scénario: L'expérience du marchand fermé : avec ou sans glaces, presque autant de coups de soleil
-      Étant donné le livre de science « Ensemble ne veut pas dire « à cause de » » ouvert à la page « Tester une cause : l'expérience »
-      Quand je touche le bouton de la page de gauche « Montre-moi l'expérience »
-      Alors je lis dans l'appli du livre : « parmi les 17 semaines chaudes (au moins 18 °C), 8 tirées au sort ont le marchand fermé. »
-      Et je lis dans l'appli du livre : « Sans glaces : 14,1 coups de soleil par semaine ; avec glaces : 14,9. Presque pareil ! »
+      Étant donné le livre « Ensemble ne veut pas dire « à cause de » » ouvert à la page « Tester une cause : l'expérience »
+      Quand je touche le bouton « Montre-moi l'expérience » de la page de gauche
+      Alors je lis « parmi les 17 semaines chaudes (au moins 18 °C), 8 tirées au sort ont le marchand fermé. » dans l'appli
+      Et je lis « Sans glaces : 14,1 coups de soleil par semaine ; avec glaces : 14,9. Presque pareil ! » dans l'appli
 
   @navigateur
   Règle: D'autres liens trompeurs : les pieds et la lecture, le pur hasard
 
     Scénario: La cause cachée des « grands pieds, bons lecteurs » est l'âge
-      Étant donné le livre de science « Ensemble ne veut pas dire « à cause de » » ouvert à la page « Grands pieds, bons lecteurs ? »
+      Étant donné le livre « Ensemble ne veut pas dire « à cause de » » ouvert à la page « Grands pieds, bons lecteurs ? »
       Quand je choisis la carte « l'âge » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « C'est bien ce qui se passe ! Colorié par âge, le nuage se range en paquets »
-      Et la règle rappelée après mon hypothèse est « Colorié par cette chose, le nuage se range en paquets »
-      Et je lis dans la page de gauche du livre : « Regarde seulement les 8 ans : force du lien 17 %. »
+      Et la règle rappelée sous la comparaison dit « Colorié par cette chose, le nuage se range en paquets »
+      Et je lis « Regarde seulement les 8 ans : force du lien 17 %. » dans la page de gauche
 
     Scénario: Avec 500 courbes sans aucun rapport, on trouve une paire qui va toujours dans le même sens
-      Étant donné le livre de science « Ensemble ne veut pas dire « à cause de » » ouvert à la page « Rien que le hasard »
-      Quand je touche le bouton de la page de gauche « Montre-moi avec 500 courbes »
-      Alors je lis dans l'appli du livre : « Parmi 500 courbes, il y a 124 750 paires possibles. »
-      Et la bulle du livre dit : « Trouvé, avec 500 courbes : deux courbes qui n'ont rien à voir vont dans le même sens 9 années sur 9. Avec 124 750 paires, on en attendait environ 243,7. »
-      Et le trophée « hasard » de ce livre est gagné
+      Étant donné le livre « Ensemble ne veut pas dire « à cause de » » ouvert à la page « Rien que le hasard »
+      Quand je touche le bouton « Montre-moi avec 500 courbes » de la page de gauche
+      Alors je lis « Parmi 500 courbes, il y a 124 750 paires possibles. » dans l'appli
+      Et la bulle du livre dit « Trouvé, avec 500 courbes : deux courbes qui n'ont rien à voir vont dans le même sens 9 années sur 9. Avec 124 750 paires, on en attendait environ 243,7. »
+      Et la réussite « hasard » est notée dans le livre

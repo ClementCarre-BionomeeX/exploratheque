@@ -122,15 +122,18 @@ When(/^je choisis « (.+) » dans la liste « (.+) » de l'appli$/, async functi
   await p.locator(`.appli select[aria-label="${liste}"]`).selectOption({ label: option });
   await p.waitForTimeout(150);
 });
-When(/^je réponds juste aux (\d+) questions du quiz de la boîte$/, async function (n) {
+When('je réponds au quiz de la boîte comme dans ce tableau :', async function (table) {
   const p = await this.p();
-  const { QUIZ } = await imp('rayons/robots/livres/composants.js').catch(() => ({ QUIZ: null }));
-  for (let k = 0; k < +n; k++) {
+  const T = table.rows(); // la question, ma réponse, l'explication donnée
+  const exact = (t) => new RegExp(`^\\s*${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
+  for (let k = 0; k < T.length; k++) {
     const q = net(await p.locator('.appli .hyp-quiz-elec .hyp-question').textContent());
-    const Q = QUIZ ? QUIZ.find((x) => net(x.q) === q) : null;
-    verifier(Q, `question inconnue : ${q}`);
-    await p.locator('.appli .hyp-quiz-elec .hyp-carte', { hasText: Q.r[0] }).first().click();
-    contient(await p.locator('.appli .hyp-quiz-elec .hyp-comparaison').textContent(), Q.e, `l'explication de « ${q} »`);
+    const ligne = T.find((x) => net(x[0]) === q);
+    verifier(ligne, `le tableau n'a pas la question posée : « ${q} »`);
+    const carte = p.locator('.appli .hyp-quiz-elec .hyp-carte', { hasText: exact(ligne[1]) }).first();
+    verifier(await carte.count(), `pas de réponse « ${ligne[1]} » à la question « ${q} »`);
+    await carte.click();
+    contient(await p.locator('.appli .hyp-quiz-elec .hyp-comparaison').textContent(), ligne[2], `l'explication de « ${q} »`);
     await boutonVisible(p, 'Question suivante ▶').click();
   }
 });
@@ -171,7 +174,7 @@ When('je reconnais huit symboles de suite au jeu des symboles', async function (
   }
 });
 const caseEnigme = (p, nom) => p.locator(`.appli [data-enigme="${nom}"]`);
-When(/^je parie « (.+) » pour le schéma « (.+) »$/, async function (pari, nom) {
+When(/^je fais l'hypothèse « (.+) » pour le schéma « (.+) »$/, async function (pari, nom) {
   const p = await this.p();
   const c = caseEnigme(p, nom).locator('.hyp-carte', { hasText: pari }).first();
   await c.scrollIntoViewIfNeeded();

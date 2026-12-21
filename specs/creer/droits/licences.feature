@@ -31,18 +31,18 @@ Fonctionnalité: Les licences — donner la permission à l'avance
   Règle: Du « tout est interdit » au « tout est permis »
 
     Scénario: Chaque cran montre un badge et sa phrase
-      Étant donné le livre du rayon Créer « Les licences : donner la permission » ouvert à la page « Une permission donnée d'avance »
-      Alors dans l'appli, je lis « Touche un cran. »
-      Quand je touche « Presque tout »
-      Alors dans l'appli, je lis « CC BY Presque tout — On peut tout faire, à condition de citer le nom. »
+      Étant donné le livre « Les licences : donner la permission » ouvert à la page « Une permission donnée d'avance »
+      Alors je lis « Touche un cran. » dans l'appli
+      Quand je touche le bouton « Presque tout »
+      Alors je lis « CC BY Presque tout — On peut tout faire, à condition de citer le nom. » dans l'appli
 
     Scénario: Les quatre briques s'expliquent quand on les touche
-      Étant donné le livre du rayon Créer « Les licences : donner la permission » ouvert à la page « Les quatre briques »
-      Quand je touche « NC : Pas pour gagner de l'argent »
-      Alors dans l'appli, je lis « On n'a pas le droit de la vendre ni de s'en servir pour gagner de l'argent. »
+      Étant donné le livre « Les licences : donner la permission » ouvert à la page « Les quatre briques »
+      Quand je touche le bouton dont le nom commence par « NC : Pas pour gagner de l'argent »
+      Alors je lis « On n'a pas le droit de la vendre ni de s'en servir pour gagner de l'argent. » dans l'appli
 
     Scénario: Le tableau des six licences
-      Étant donné le livre du rayon Créer « Les licences : donner la permission » ouvert à la page « Les six licences »
+      Étant donné le livre « Les licences : donner la permission » ouvert à la page « Les six licences »
       Alors le tableau des licences dit pour chacune ce qu'on peut faire :
         | licence     | changer | gagner de l'argent | partager pareil |
         | CC BY       | ✅      | ✅                 | —               |
@@ -51,14 +51,14 @@ Fonctionnalité: Les licences — donner la permission à l'avance
         | CC BY-NC    | ✅      | —                  | —               |
         | CC BY-NC-SA | ✅      | —                  | ☑️              |
         | CC BY-NC-ND | —       | —                  | —               |
-      Quand je touche « Montre-moi la plus fermée »
-      Alors dans l'appli, je lis « Tu peux la copier et la partager si tu dis mon nom, sans la changer et sans gagner d'argent. »
+      Quand je touche le bouton « Montre-moi la plus fermée »
+      Alors je lis « Tu peux la copier et la partager si tu dis mon nom, sans la changer et sans gagner d'argent. » dans l'appli
 
   @navigateur
   Règle: « Partage pareil » : l'hypothèse d'abord
 
     Contexte:
-      Étant donné le livre du rayon Créer « Les licences : donner la permission » ouvert à la page « Partager dans les mêmes conditions »
+      Étant donné le livre « Les licences : donner la permission » ouvert à la page « Partager dans les mêmes conditions »
 
     Scénario: Avant mon hypothèse, la chaîne du partage est fermée
       Alors dans la chaîne du partage, les licences du suivant ne se touchent pas encore
@@ -69,22 +69,22 @@ Fonctionnalité: Les licences — donner la permission à l'avance
       Alors la comparaison de mon hypothèse dit « La règle SA dit : Non, ce n'est pas la même licence. Une surprise »
       Et la comparaison de mon hypothèse dit « SA oblige le remix à garder exactement CC BY-SA. Ce qui a été donné reste donné. »
       Et le message sous l'appli dit « Nour ne peut pas choisir CC BY-NC »
-      Et dans le texte, je lis « La règle qui aide ici : « SA oblige à garder CC BY-SA ». »
+      Et je lis « La règle qui aide ici : « SA oblige à garder CC BY-SA ». » dans la page de gauche
 
   @navigateur
   Règle: Le mélangeur de licences s'ouvre après l'hypothèse
 
     Contexte:
-      Étant donné le livre du rayon Créer « Les licences : donner la permission » ouvert à la page « Mélanger deux œuvres »
+      Étant donné le livre « Les licences : donner la permission » ouvert à la page « Mélanger deux œuvres »
 
     Scénario: D'abord mon hypothèse
-      Alors dans l'appli, je lis « 🔒 Fais d'abord ton hypothèse, à gauche : le mélangeur s'ouvre ensuite. »
+      Alors je lis « 🔒 Fais d'abord ton hypothèse, à gauche : le mélangeur s'ouvre ensuite. » dans l'appli
 
     Scénario: CC BY-SA et CC BY-NC se contredisent ; CC BY et CC BY-NC vont ensemble
       Quand je choisis la carte « Non, il faut demander » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : Non, il faut demander. C'est bien ce qui se passe ! »
-      Et dans l'appli, je lis « ❌ Ce mélange n'est pas possible sans demander aux auteurs. »
-      Et dans l'appli, je lis « CC BY-SA oblige à partager pareil (donc à permettre la vente), mais CC BY-NC interdit la vente. »
+      Et je lis « ❌ Ce mélange n'est pas possible sans demander aux auteurs. » dans l'appli
+      Et je lis « CC BY-SA oblige à partager pareil (donc à permettre la vente), mais CC BY-NC interdit la vente. » dans l'appli
       Quand je règle le mélangeur sur « CC BY » pour le dessin de Sacha et « CC BY-NC » pour l'histoire de Nour
-      Alors dans l'appli, je lis « ✅ C'est possible. Le remix peut être partagé sous : CC BY-NC, CC BY-NC-SA, CC BY-NC-ND. Et il faut citer les deux auteurs. »
+      Alors je lis « ✅ C'est possible. Le remix peut être partagé sous : CC BY-NC, CC BY-NC-SA, CC BY-NC-ND. Et il faut citer les deux auteurs. » dans l'appli

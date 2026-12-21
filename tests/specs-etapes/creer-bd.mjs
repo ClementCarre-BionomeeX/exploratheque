@@ -399,9 +399,6 @@ Then(/^la fenêtre « 💾 Mes projets » montre mes BD, dont « (.+) »$/, asyn
   const noms = (await (await this.p()).locator('.projets-fenetre .projet-carte .projet-nom').allInnerTexts()).map(net);
   verifier(noms.some((x) => x.includes(nom)), `pas de BD « ${nom} » dans : ${noms.join(' | ')}`);
 });
-Then(/^la fenêtre « 💾 Mes projets » montre (\d+) BD$/, async function (n) {
-  egal(await (await this.p()).locator('.projets-fenetre .projet-carte').count(), +n, 'les BD de la galerie');
-});
 When(/^une BD « (.+) », modèle « (.+) », m'arrive par son adresse$/, async function (titre, modele) {
   const p = await this.p();
   await format();

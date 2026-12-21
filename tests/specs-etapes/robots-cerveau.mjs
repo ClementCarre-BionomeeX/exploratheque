@@ -65,12 +65,6 @@ Then(/^s'il roule à fond, il s'arrête contre le mur et son pare-chocs est touc
   for (let k = 0; k < 2000; k++) R.pas(r, this.v.monde);
   proche(r.x, mur - R.RAYON, 'position du robot', 0.7); verifier(r.choc !== null, 'le pare-chocs ne dit rien');
 });
-Then(/^au-delà de (\d+) cm, l'ultrason n'entend plus d'écho$/, function (d) {
-  verifier(R.PORTEE_US === +d, `la portée réglée est ${R.PORTEE_US} cm`);
-  const m = R.creerMonde({ largeur: 1000, hauteur: 100, murs: [[900, 10, 900, 90]] });
-  const u = R.ultrason(R.creerRobot({ x: 50, y: 50, cap: 0 }), m, { bruite: false });
-  verifier(u.distance === null || u.distance === undefined || !Number.isFinite(u.distance), `il mesure ${u.distance}`);
-});
 Then(/^un écho revenu en ([\d,]+) ms veut dire un obstacle à (\d+) cm$/, function (ms, d) { proche(LU.distanceEcho(nb(ms) / 1000), +d, 'distance', 0.02); });
 Then(/^pour un mur à (\d+) cm, l'aller-retour du son dure ([\d,]+) ms$/, function (d, ms) { proche(LU.allerRetour(+d) * 1000, nb(ms), 'aller-retour', 0.0006); });
 Then(/^le robot qui freine « à 20 cm » en lisant 10 fois par seconde s'arrête entre (\d+) et (\d+) cm du mur, sans le toucher$/, function (a, b) {

@@ -74,9 +74,6 @@ When(/^je lance « × ([\d  ]+) » dans la simulation des cartes$/, async functi
   await p.locator('.simulateur:visible .boutons-sim button').nth(k).click();
   await p.waitForTimeout(200);
 });
-When('je touche « ↺ Recommencer » dans la simulation des cartes', async function () {
-  await (await this.p()).locator('.simulateur:visible .boutons-sim button', { hasText: 'Recommencer' }).click();
-});
 When(/^je touche la jauge de la série « (.+) »$/, async function (nom) { await serie(await this.p(), nom).click(); });
 Then(/^la phrase sous la simulation des cartes dit « (.+) »$/, async function (t) { contient(await texteVisible(await this.p(), '.simulateur .lecture-phrase'), t, 'la phrase sous la simulation'); });
 Then(/^la simulation des cartes dit « (.+) »$/, async function (t) { await attendreTexte(await this.p(), '.simulateur', t, 'la simulation', 5000); });
@@ -237,17 +234,17 @@ async function patienter(p, fn, message, ms = 10000) {
   const fin = Date.now() + ms;
   for (;;) { if (await fn()) return; if (Date.now() > fin) throw new Error(message); await p.waitForTimeout(150); }
 }
-Then("le mode de l'arbre attend ma prédiction", async function () { verifier(await attendMode(await this.p()), "le mode de l'arbre est déjà ouvert"); });
+Then("le mode de l'arbre attend mon hypothèse", async function () { verifier(await attendMode(await this.p()), "le mode de l'arbre est déjà ouvert"); });
 Then("le mode de l'arbre est ouvert", async function () {
   const p = await this.p();
   await patienter(p, async () => !(await attendMode(p)), "le mode de l'arbre reste fermé");
 });
-Then("l'arbre des chances attend mes prédictions", async function () { verifier(await attend(await this.p(), '.arbre-proba'), "l'arbre est déjà ouvert"); });
+Then("l'arbre des chances attend mes hypothèses", async function () { verifier(await attend(await this.p(), '.arbre-proba'), "l'arbre est déjà ouvert"); });
 Then("l'arbre des chances est ouvert", async function () {
   const p = await this.p();
   await patienter(p, async () => !(await attend(p, '.arbre-proba')), "l'arbre reste fermé");
 });
-When("mes deux prédictions sur l'arbre sont faites", async function () {
+When("mes deux hypothèses sur l'arbre sont faites", async function () {
   const p = await this.p();
   await p.locator('.hyp-compacte', { hasText: 'Défi 2' }).locator('.hyp-carte', { hasText: 'moins que 1 sur 4' }).first().click();
   await p.locator('.hyp-compacte', { hasText: 'Défi 3' }).locator('.hyp-carte', { hasText: 'avec remise' }).first().click();
@@ -295,7 +292,7 @@ When(/^je règle la machine à factorielles sur (\d+) cartes$/, async function (
 // ---------- Est-ce un jeu juste ? ----------
 Then(/^le bilan de la partie parfaite finit par dire « (.+) »$/, async function (t) { await attendreTexte(await this.p(), '.bilan', t, 'le bilan de la partie parfaite', 20000); });
 const PRIX = '.page-droite input[type=range][aria-label="jetons reçus"]';
-Then('le réglage du prix attend mes prédictions', async function () { verifier(await attend(await this.p(), PRIX), 'le réglage du prix est déjà ouvert'); });
+Then('le réglage du prix attend mes hypothèses', async function () { verifier(await attend(await this.p(), PRIX), 'le réglage du prix est déjà ouvert'); });
 Then('le réglage du prix est ouvert', async function () {
   const p = await this.p();
   await patienter(p, async () => !(await attend(p, PRIX)), 'le réglage du prix reste fermé');
@@ -316,7 +313,7 @@ Then(/^le bilan simulé de la série « (.+) » est entre (-?\d+) et (-?\d+) jet
 
 // ---------- Les pièges du hasard ----------
 const SAC = '.recto-verso ~ .rangee';
-Then('le tirage dans le sac attend mon pari', async function () { verifier(await attend(await this.p(), '.page-droite .recto-verso ~ .rangee button'), 'le tirage du sac est déjà ouvert'); });
+Then('le tirage dans le sac attend mon hypothèse', async function () { verifier(await attend(await this.p(), '.page-droite .recto-verso ~ .rangee button'), 'le tirage du sac est déjà ouvert'); });
 Then('le tirage dans le sac est ouvert', async function () {
   const p = await this.p();
   await patienter(p, async () => !(await attend(p, '.page-droite .recto-verso ~ .rangee button')), 'le tirage du sac reste fermé');

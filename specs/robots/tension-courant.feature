@@ -8,7 +8,7 @@ Fonctionnalité: Pousser et couler : tension et courant
   La tension pousse, le courant coule, la résistance freine. On mesure avec le multimètre du plan de travail,
   on trace les points de la loi d'Ohm, et chaque mesure est précédée d'une hypothèse.
 
-  Règle: Le calculateur donne les courants de la loi d'Ohm
+  Règle: Le calculateur donne les courants de la loi d'Ohm (moteur, sans navigateur)
 
     Scénario: Deux fois plus de piles, deux fois plus de courant
       Étant donné une résistance de 220 Ω branchée sur des piles rondes à la file
@@ -22,10 +22,10 @@ Fonctionnalité: Pousser et couler : tension et courant
   Règle: Le modèle de l'eau : la pompe pousse, le passage étroit freine
 
     Contexte:
-      Étant donné le livre des robots « Pousser et couler : tension et courant » ouvert à la page « De l'eau dans des tuyaux »
+      Étant donné le livre « Pousser et couler : tension et courant » ouvert à la page « De l'eau dans des tuyaux »
 
     Scénario: Les curseurs attendent mon hypothèse
-      Alors l'appli reste bloquée tant que mon hypothèse n'est pas verrouillée
+      Alors l'appli attend mon hypothèse : elle ne se laisse pas toucher
       Et je lis « Pompe moyenne, passage moyen : l'eau tourne moyennement vite. » dans l'appli
 
     Scénario: Les deux réglages comptent
@@ -43,7 +43,7 @@ Fonctionnalité: Pousser et couler : tension et courant
   Règle: La tension se mesure entre deux points
 
     Contexte:
-      Étant donné le livre des robots « Pousser et couler : tension et courant » ouvert à la page « La tension, en volts »
+      Étant donné le livre « Pousser et couler : tension et courant » ouvert à la page « La tension, en volts »
 
     Scénario: Aux deux bouts d'un fil, presque 0 V
       Quand je choisis la carte « environ 4,5 V, comme la pile » de mon hypothèse
@@ -51,7 +51,7 @@ Fonctionnalité: Pousser et couler : tension et courant
       Et je verrouille mon hypothèse
       Alors je lis « 0 V » sur le multimètre
       Et la comparaison de mon hypothèse dit « Le multimètre lit : presque 0 V. »
-      Et le rappel de la règle dit « la tension se mesure entre deux points : entre les deux bouts d'un fil, presque aucune différence »
+      Et la règle rappelée sous la comparaison dit « la tension se mesure entre deux points : entre les deux bouts d'un fil, presque aucune différence »
 
     Scénario: Je pose moi-même les deux fils du multimètre sur la pile
       Quand je choisis la carte « presque 0 V » de mon hypothèse
@@ -65,12 +65,12 @@ Fonctionnalité: Pousser et couler : tension et courant
   Règle: En série, le même courant partout et la tension se partage
 
     Scénario: La deuxième lampe reçoit le même courant que la première
-      Étant donné le livre des robots « Pousser et couler : tension et courant » ouvert à la page « Le courant, en ampères »
+      Étant donné le livre « Pousser et couler : tension et courant » ouvert à la page « Le courant, en ampères »
       Quand je choisis la carte « plus faible : la première lampe en a mangé » de mon hypothèse
       Et je choisis la raison « Une lampe mange des électrons pour briller »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « L'ampèremètre lit : le même. »
-      Et le rappel de la règle dit « Les lampes prennent de l'énergie, pas des électrons »
+      Et la règle rappelée sous la comparaison dit « Les lampes prennent de l'énergie, pas des électrons »
       Et je lis « 146,6 mA » sur le multimètre
       Quand je touche, sur le plan de travail, le trait entre le point (3, 1) et le point (4, 1)
       Alors je lis « 146,6 mA » sur le multimètre
@@ -79,19 +79,19 @@ Fonctionnalité: Pousser et couler : tension et courant
       Et je lis « dans : pile » sur le multimètre
 
     Scénario: Chaque lampe prend la moitié de la poussée
-      Étant donné le livre des robots « Pousser et couler : tension et courant » ouvert à la page « En série, les poussées se partagent »
+      Étant donné le livre « Pousser et couler : tension et courant » ouvert à la page « En série, les poussées se partagent »
       Quand je choisis la carte « environ 4,5 V chacune » de mon hypothèse
       Et je choisis la raison « Chaque lampe est branchée sur la pile »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Le multimètre lit : environ la moitié chacune. »
-      Et le rappel de la règle dit « Elles sont branchées à la file »
+      Et la règle rappelée sous la comparaison dit « Elles sont branchées à la file »
       Et je lis « 2,2 V » sur le multimètre
 
   @navigateur
   Règle: En parallèle, les courants s'ajoutent
 
     Scénario: La pile fournit la somme des deux lampes
-      Étant donné le livre des robots « Pousser et couler : tension et courant » ouvert à la page « En parallèle, les courants s'ajoutent »
+      Étant donné le livre « Pousser et couler : tension et courant » ouvert à la page « En parallèle, les courants s'ajoutent »
       Quand je choisis la carte « le même » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « L'ampèremètre lit : environ le double (la somme des deux). »
@@ -103,24 +103,24 @@ Fonctionnalité: Pousser et couler : tension et courant
   Règle: La loi d'Ohm : le courant est proportionnel à la tension
 
     Scénario: La série de mesures se trace après mon hypothèse
-      Étant donné le livre des robots « Pousser et couler : tension et courant » ouvert à la page « Plus on pousse, plus ça coule »
-      Alors je ne lis pas encore « Les points sont alignés » dans la page de gauche
+      Étant donné le livre « Pousser et couler : tension et courant » ouvert à la page « Plus on pousse, plus ça coule »
+      Alors je ne lis pas « Les points sont alignés » dans la page de gauche
       Quand je choisis la carte « rester pareil » de mon hypothèse
       Et je choisis la raison « La résistance limite le courant, quoi qu'on fasse »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce que montrent les mesures : doubler. »
-      Et le rappel de la règle dit « si on pousse deux fois plus fort, il passe deux fois plus »
+      Et la règle rappelée sous la comparaison dit « si on pousse deux fois plus fort, il passe deux fois plus »
       Et je lis « 6 piles (9 V) et 220 Ω : l'ampèremètre lit 40,7 mA. » dans l'appli
       Et le graphique de la loi d'Ohm montre 5 points
       Et je lis « Les points sont alignés, sur une droite qui part de zéro » dans la page de gauche
 
     Scénario: Je mesure moi-même avec une plus grande résistance
-      Étant donné le livre des robots « Pousser et couler : tension et courant » ouvert à la page « Plus on pousse, plus ça coule »
+      Étant donné le livre « Pousser et couler : tension et courant » ouvert à la page « Plus on pousse, plus ça coule »
       Quand je choisis la carte « doubler » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors le graphique de la loi d'Ohm montre 5 points
-      Quand je touche, dans l'appli, le bouton nommé exactement « 2 »
-      Et je touche, dans l'appli, le bouton nommé exactement « 1 kΩ »
+      Quand je touche le bouton « 2 » de l'appli
+      Et je touche le bouton « 1 kΩ » de l'appli
       Et je touche le bouton « 🌊 Mesurer le courant »
       Alors je lis « 2 piles (3 V) et 1 kΩ : l'ampèremètre lit 3 mA. » dans l'appli
       Et le graphique de la loi d'Ohm montre 6 points
@@ -128,7 +128,7 @@ Fonctionnalité: Pousser et couler : tension et courant
       Alors le graphique de la loi d'Ohm montre 0 points
 
     Plan du scénario: Le défi « combien de milliampères ? » compare sans juger (<pari> mA)
-      Étant donné le livre des robots « Pousser et couler : tension et courant » ouvert à la page « La loi d'Ohm »
+      Étant donné le livre « Pousser et couler : tension et courant » ouvert à la page « La loi d'Ohm »
       Quand j'écris « <pari> » comme hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Le résultat : 9 mA. <ecart> »
@@ -144,7 +144,7 @@ Fonctionnalité: Pousser et couler : tension et courant
   Règle: Le courant va du + au −, les électrons dans l'autre sens
 
     Scénario: Le bouton change de vue et de nom
-      Étant donné le livre des robots « Pousser et couler : tension et courant » ouvert à la page « Le courant va du + au −… et les électrons ? »
+      Étant donné le livre « Pousser et couler : tension et courant » ouvert à la page « Le courant va du + au −… et les électrons ? »
       Quand je touche le bouton « 🔵 Montrer les électrons »
       Alors je peux maintenant toucher « ➡️ Montrer le sens du courant »
       Et le plan de travail montre les électrons

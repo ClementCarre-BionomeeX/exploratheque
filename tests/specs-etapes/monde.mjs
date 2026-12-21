@@ -72,7 +72,7 @@ class Monde extends World {
   }
   async allerPage(titre) {
     const p = await this.p();
-    const k = await p.evaluate((t) => window.livre.pages.findIndex((x) => x.titre === t || (x.titre || '').startsWith(t)), titre);
+    const k = await p.evaluate((t) => window.livre.pages.findIndex((x) => x.titre === t), titre);
     if (k < 0) throw new Error(`pas de page « ${titre} » dans le livre ${this.v.livre} (${await p.evaluate(() => window.livre.pages.map((x) => x.titre).join(' | '))})`);
     await p.evaluate((i) => window.livre.allerA(i), k);
     await p.waitForTimeout(300);
@@ -82,12 +82,21 @@ class Monde extends World {
 setWorldConstructor(Monde);
 
 Before(function () { this.erreurs = []; });
-After(async function ({ result }) {
+After(async function ({ result, pickle }) {
+  // Une erreur JavaScript dans la page fait échouer le scénario, sauf s'il est marqué @erreur-console ou @bug.
+  const tags = (pickle.tags || []).map((t) => t.name);
+  const erreursPage = this.erreurs.slice();
+  if (erreursPage.length && process.env.ERREURS) {
+    fs.appendFileSync(process.env.ERREURS, `${JSON.stringify({ scenario: pickle.name, fichier: pickle.uri, tags, erreurs: erreursPage })}\n`);
+  }
   if (this.page && result && result.status === 'FAILED' && process.env.CAPTURES) {
     fs.mkdirSync(process.env.CAPTURES, { recursive: true });
     await this.page.screenshot({ path: path.join(process.env.CAPTURES, `${Date.now()}.png`) }).catch(() => {});
   }
   if (this.ctx) await this.ctx.close();
+  if (erreursPage.length && result && result.status === 'PASSED' && !tags.includes('@erreur-console') && !tags.includes('@bug')) {
+    throw new Error(`erreur JavaScript dans la page :\n${erreursPage.slice(0, 5).join('\n')}`);
+  }
 });
 
 /** Comparer deux textes sans se soucier des espaces (espaces fines insécables des nombres, retours à la ligne) */

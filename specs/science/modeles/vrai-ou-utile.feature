@@ -7,7 +7,7 @@ Fonctionnalité: Vrai ou utile ? Choisir le modèle le plus simple qui suffit
   La Terre plate est fausse, et pourtant je m'en sers pour le plan de mon jardin. Newton se trompe, et pourtant il
   suffit pour réparer une voiture. La bonne question n'est pas « est-il vrai ? » mais « est-il utile pour MA question ? ».
 
-  Règle: Les calculs : de combien chaque modèle se trompe
+  Règle: Les calculs : de combien chaque modèle se trompe (moteur, sans navigateur)
 
     Scénario: La Terre plate se trompe de presque rien sur un jardin, de beaucoup sur une ville
       Alors sur 20 m de terrain plat, la Terre ronde fait descendre le sol de 0,031 mm
@@ -28,7 +28,7 @@ Fonctionnalité: Vrai ou utile ? Choisir le modèle le plus simple qui suffit
       Alors pour une horloge de satellite GPS, la vitesse fait perdre 7,2, la hauteur fait gagner 45,7, en tout 38,5 millionièmes de seconde par jour
       Et sans correction, 38 millionièmes de seconde par jour font une erreur d'environ 11 km par jour
 
-  Règle: Le jeu : le plus simple qui suffit vaut 2 points, trop compliqué 1 point, insuffisant 0
+  Règle: Le jeu : le plus simple qui suffit vaut 2 points, trop compliqué 1 point, insuffisant 0 (moteur, sans navigateur)
 
     Scénario: Onze tâches, 22 points au plus
       Alors le jeu des modèles compte 11 tâches, pour 22 points au plus
@@ -51,70 +51,70 @@ Fonctionnalité: Vrai ou utile ? Choisir le modèle le plus simple qui suffit
   Règle: Trois Terres : chaque question a son modèle
 
     Scénario: Le plan du bus n'est pas vrai, et il n'est utile que pour certaines questions
-      Étant donné le livre de science « Vrai ou utile ? » ouvert à la page « Deux questions différentes »
-      Quand je touche dans l'appli le bouton « 🚶 Est-il UTILE pour savoir combien de temps marcher ? »
-      Alors je lis dans l'appli du livre : « Non. Il ne montre ni les détours, ni les vraies distances. Pour marcher, il faut un autre modèle : un plan des rues. »
+      Étant donné le livre « Vrai ou utile ? » ouvert à la page « Deux questions différentes »
+      Quand je touche le bouton « 🚶 Est-il UTILE pour savoir combien de temps marcher ? » de l'appli
+      Alors je lis « Non. Il ne montre ni les détours, ni les vraies distances. Pour marcher, il faut un autre modèle : un plan des rues. » dans l'appli
 
     Scénario: Pour un jardin de 20 m, la Terre plate suffit
-      Étant donné le livre de science « Vrai ou utile ? » ouvert à la page « La Terre plate… pour ton jardin »
-      Quand je touche le bouton de la page de gauche « Montre-moi un jardin de 20 m »
-      Alors je lis dans l'appli du livre : « au bout, le sol est plus bas de 0,031 mm »
-      Et je lis dans l'appli du livre : « 🟫 Terre plate : ✔ suffit »
-      Et je lis dans l'appli du livre : « 🌍 Terre en boule : ✔ marche (plus compliqué que nécessaire) »
+      Étant donné le livre « Vrai ou utile ? » ouvert à la page « La Terre plate… pour ton jardin »
+      Quand je touche le bouton « Montre-moi un jardin de 20 m » de la page de gauche
+      Alors je lis « au bout, le sol est plus bas de 0,031 mm » dans l'appli
+      Et je lis « 🟫 Terre plate : ✔ suffit » dans l'appli
+      Et je lis « 🌍 Terre en boule : ✔ marche (plus compliqué que nécessaire) » dans l'appli
 
     Scénario: Pour une ville de 10 km, la Terre plate ne suffit plus
-      Étant donné le livre de science « Vrai ou utile ? » ouvert à la page « La Terre plate… pour ton jardin »
-      Quand je touche le bouton de la page de gauche « Montre-moi une ville de 10 km »
-      Alors je lis dans l'appli du livre : « au bout, le sol est plus bas de 7,8 m »
-      Et je lis dans l'appli du livre : « 🟫 Terre plate : ✘ ne suffit pas »
+      Étant donné le livre « Vrai ou utile ? » ouvert à la page « La Terre plate… pour ton jardin »
+      Quand je touche le bouton « Montre-moi une ville de 10 km » de la page de gauche
+      Alors je lis « au bout, le sol est plus bas de 7,8 m » dans l'appli
+      Et je lis « 🟫 Terre plate : ✘ ne suffit pas » dans l'appli
 
     Scénario: Pour l'altitude du GPS, même la boule ne suffit pas
-      Étant donné le livre de science « Vrai ou utile ? » ouvert à la page « La boule un peu aplatie, pour le GPS »
-      Quand je touche le bouton de la page de gauche « Montre-moi »
-      Alors je lis dans l'appli du livre : « 🌍 Terre en boule : ✘ ne suffit pas elle place le sol jusqu'à 14 km trop haut ou trop bas. »
-      Et je lis dans l'appli du livre : « 🥚 Terre un peu aplatie : ✔ suffit »
+      Étant donné le livre « Vrai ou utile ? » ouvert à la page « La boule un peu aplatie, pour le GPS »
+      Quand je touche le bouton « Montre-moi » de la page de gauche
+      Alors je lis « 🌍 Terre en boule : ✘ ne suffit pas elle place le sol jusqu'à 14 km trop haut ou trop bas. » dans l'appli
+      Et je lis « 🥚 Terre un peu aplatie : ✔ suffit » dans l'appli
 
   @navigateur
   Règle: Newton ou la relativité : tout dépend de la vitesse
 
     Scénario: En voiture, Newton se trompe d'un rien
-      Étant donné le livre de science « Vrai ou utile ? » ouvert à la page « Newton, le modèle de tous les jours »
-      Quand je touche le bouton de la page de gauche « Montre-moi une voiture »
-      Alors je lis dans l'appli du livre : « 🚗 une voiture sur l'autoroute : 130 km/h »
-      Et je lis dans l'appli du livre : « ⏱️ La relativité dit : elle prend 0,63 milliardième de seconde de retard par jour. »
-      Et je lis dans l'appli du livre : « il faudrait voyager à cette vitesse pendant 4,4 millions d'années »
+      Étant donné le livre « Vrai ou utile ? » ouvert à la page « Newton, le modèle de tous les jours »
+      Quand je touche le bouton « Montre-moi une voiture » de la page de gauche
+      Alors je lis « 🚗 une voiture sur l'autoroute : 130 km/h » dans l'appli
+      Et je lis « ⏱️ La relativité dit : elle prend 0,63 milliardième de seconde de retard par jour. » dans l'appli
+      Et je lis « il faudrait voyager à cette vitesse pendant 4,4 millions d'années » dans l'appli
 
     Scénario: Pour les protons du grand accélérateur, Newton se trompe complètement
-      Étant donné le livre de science « Vrai ou utile ? » ouvert à la page « Plus vite, toujours plus vite »
-      Quand je touche le bouton de la page de gauche « Montre-moi les protons »
-      Alors je lis dans l'appli du livre : « pendant que ta montre fait une journée, la sienne n'avance que de 12 secondes. »
-      Et je lis dans l'appli du livre : « Écart entre les deux recettes : 99,98 % »
+      Étant donné le livre « Vrai ou utile ? » ouvert à la page « Plus vite, toujours plus vite »
+      Quand je touche le bouton « Montre-moi les protons » de la page de gauche
+      Alors je lis « pendant que ta montre fait une journée, la sienne n'avance que de 12 secondes. » dans l'appli
+      Et je lis « Écart entre les deux recettes : 99,98 % » dans l'appli
 
     Scénario: Sans la relativité, le GPS se perd de 80 km en une semaine ; avec, il me retrouve
-      Étant donné le livre de science « Vrai ou utile ? » ouvert à la page « Le GPS a besoin d'Einstein »
-      Quand je touche le bouton de la page de gauche « Montre-moi une semaine sans relativité »
-      Alors je lis dans l'appli du livre : « jours sans correction 7 erreur du GPS 80 km »
-      Quand je touche le bouton de la page de gauche « Montre-moi avec la relativité »
-      Alors je lis dans l'appli du livre : « ✔ le GPS te trouve au bon endroit »
+      Étant donné le livre « Vrai ou utile ? » ouvert à la page « Le GPS a besoin d'Einstein »
+      Quand je touche le bouton « Montre-moi une semaine sans relativité » de la page de gauche
+      Alors je lis « jours sans correction 7 erreur du GPS 80 km » dans l'appli
+      Quand je touche le bouton « Montre-moi avec la relativité » de la page de gauche
+      Alors je lis « ✔ le GPS te trouve au bon endroit » dans l'appli
 
   @navigateur
   Règle: Le jeu « quel modèle pour quelle tâche ? »
 
     Scénario: Le modèle le plus simple qui suffit rapporte 2 points
-      Étant donné le livre de science « Vrai ou utile ? » ouvert à la page « Jeu : quel modèle pour quelle tâche ? »
-      Alors je lis dans l'appli du livre : « tâche 1 / 11 »
-      Et je lis dans l'appli du livre : « La tâche : Dessiner le plan de ton jardin »
-      Quand je touche dans l'appli le bouton « 🟫 Terre plate »
-      Alors je lis dans l'appli du livre : « 🎉 Oui ! C'est le modèle le plus simple qui suffit. »
-      Et je lis dans l'appli du livre : « points 2 / 22 »
+      Étant donné le livre « Vrai ou utile ? » ouvert à la page « Jeu : quel modèle pour quelle tâche ? »
+      Alors je lis « tâche 1 / 11 » dans l'appli
+      Et je lis « La tâche : Dessiner le plan de ton jardin » dans l'appli
+      Quand je touche le bouton « 🟫 Terre plate » de l'appli
+      Alors je lis « 🎉 Oui ! C'est le modèle le plus simple qui suffit. » dans l'appli
+      Et je lis « points 2 / 22 » dans l'appli
 
     Scénario: Un modèle qui marche mais trop compliqué ne rapporte qu'un point, sans gronder
-      Étant donné le livre de science « Vrai ou utile ? » ouvert à la page « Jeu : quel modèle pour quelle tâche ? »
-      Quand je touche dans l'appli le bouton « 🥚 Terre un peu aplatie »
-      Alors je lis dans l'appli du livre : « 👍 Ça marcherait… mais c'est plus compliqué que nécessaire. Un modèle plus simple suffit. »
-      Et je lis dans l'appli du livre : « points 1 / 22 »
+      Étant donné le livre « Vrai ou utile ? » ouvert à la page « Jeu : quel modèle pour quelle tâche ? »
+      Quand je touche le bouton « 🥚 Terre un peu aplatie » de l'appli
+      Alors je lis « 👍 Ça marcherait… mais c'est plus compliqué que nécessaire. Un modèle plus simple suffit. » dans l'appli
+      Et je lis « points 1 / 22 » dans l'appli
 
     Scénario: Les quatre questions pour juger un modèle ne demandent jamais « est-il vrai ? »
-      Étant donné le livre de science « Vrai ou utile ? » ouvert à la page « Qu'est-ce qu'un modèle utile ? »
-      Quand je touche dans l'appli le bouton « Est-il adapté à MA question ? »
-      Alors je lis dans l'appli du livre : « Pour le plan du jardin : Terre plate. Pour le GPS : Terre aplatie et relativité. »
+      Étant donné le livre « Vrai ou utile ? » ouvert à la page « Qu'est-ce qu'un modèle utile ? »
+      Quand je touche le bouton « 🎯Est-il adapté à MA question ? » de l'appli
+      Alors je lis « Pour le plan du jardin : Terre plate. Pour le GPS : Terre aplatie et relativité. » dans l'appli

@@ -12,36 +12,35 @@ Fonctionnalité: Un seul chemin
   Règle: À toi de jouer — je trace le chemin en touchant les cases voisines
 
     Scénario: Je trace le seul chemin de la maison au fromage
-      Étant donné le livre des labyrinthes « Un seul chemin » ouvert à la page « Trace le chemin »
+      Étant donné le livre « Un seul chemin » ouvert à la page « Trace le chemin »
       Quand je trace le chemin de la maison au fromage, une case après l'autre
-      Alors la bulle dit « 🧀 Bravo ! Ton chemin fait »
+      Alors la bulle du livre dit « 🧀 Bravo ! Ton chemin fait »
       Et la bulle annonce un chemin d'autant de pas que le seul chemin du labyrinthe
-      Et la bulle dit « C'est le chemin : il n'y en a pas d'autre. »
-      Et la réussite « tracer » du livre est gardée
+      Et la bulle du livre dit « C'est le chemin : il n'y en a pas d'autre. »
+      Et la réussite « tracer » est notée dans le livre
 
     Scénario: On n'avance que d'une case à la fois
-      Étant donné le livre des labyrinthes « Un seul chemin » ouvert à la page « Trace le chemin »
+      Étant donné le livre « Un seul chemin » ouvert à la page « Trace le chemin »
       Quand je touche une case qui n'est pas à côté de la souris
-      Alors la bulle dit « Touche une case juste à côté du pion. »
+      Alors la bulle du livre dit « Touche une case juste à côté du pion. »
 
     Scénario: On ne traverse pas les murs
-      Étant donné le livre des labyrinthes « Un seul chemin » ouvert à la page « Trace le chemin »
+      Étant donné le livre « Un seul chemin » ouvert à la page « Trace le chemin »
       Quand je touche une case voisine de la maison, de l'autre côté d'un mur
-      Alors la bulle dit « Il y a un mur entre »
+      Alors la bulle du livre dit « Il y a un mur entre »
 
     Scénario: « ↺ Recommencer » remet la souris à la maison
-      Étant donné le livre des labyrinthes « Un seul chemin » ouvert à la page « Trace le chemin »
+      Étant donné le livre « Un seul chemin » ouvert à la page « Trace le chemin »
       Quand je trace les 3 premiers pas du chemin
-      Et je touche « ↺ Recommencer »
+      Et je touche le bouton « ↺ Recommencer »
       Et je trace le chemin de la maison au fromage, une case après l'autre
       Alors la bulle annonce un chemin d'autant de pas que le seul chemin du labyrinthe
 
-  @paris
   Règle: Hypothèse d'abord, réponse ensuite — je verrouille mon pari, puis le livre montre et compare sans juger
 
     Scénario: Page « Un seul chemin » : je parie « Plusieurs », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Un seul chemin » ouvert à la page « Un seul chemin »
-      Alors mon hypothèse me demande « Et dans un labyrinthe tressé, entre 🏠 et 🧀, combien de chemins ? »
+      Étant donné le livre « Un seul chemin » ouvert à la page « Un seul chemin »
+      Alors mon hypothèse demande « Et dans un labyrinthe tressé, entre 🏠 et 🧀, combien de chemins ? »
       Et le bouton « Remontre-moi le labyrinthe tressé » du texte est encore caché
       Quand je choisis la carte « Plusieurs » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -49,8 +48,8 @@ Fonctionnalité: Un seul chemin
       Et le bouton « Remontre-moi le labyrinthe tressé » du texte est maintenant visible
 
     Scénario: Page « Un seul chemin » : je parie « Toujours un seul », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Un seul chemin » ouvert à la page « Un seul chemin »
-      Alors mon hypothèse me demande « Et dans un labyrinthe tressé, entre 🏠 et 🧀, combien de chemins ? »
+      Étant donné le livre « Un seul chemin » ouvert à la page « Un seul chemin »
+      Alors mon hypothèse demande « Et dans un labyrinthe tressé, entre 🏠 et 🧀, combien de chemins ? »
       Et le bouton « Remontre-moi le labyrinthe tressé » du texte est encore caché
       Quand je choisis la carte « Toujours un seul » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -58,8 +57,8 @@ Fonctionnalité: Un seul chemin
       Et le bouton « Remontre-moi le labyrinthe tressé » du texte est maintenant visible
 
     Scénario: Page « Le chemin, pas à pas » : je parie « 28 », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Un seul chemin » ouvert à la page « Le chemin, pas à pas »
-      Alors mon hypothèse me demande « Combien de pas fait le chemin de 🏠 à 🧀 ? Suis-le des yeux sur la carte, ou estime. »
+      Étant donné le livre « Un seul chemin » ouvert à la page « Le chemin, pas à pas »
+      Alors mon hypothèse demande « Combien de pas fait le chemin de 🏠 à 🧀 ? Suis-le des yeux sur la carte, ou estime. »
       Et le lecteur pas à pas attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle : on suit le seul chemin de 🏠 à 🧀. » est encore cachée
       Quand j'écris « 28 » comme hypothèse
@@ -69,8 +68,8 @@ Fonctionnalité: Un seul chemin
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle : on suit le seul chemin de 🏠 à 🧀. » est maintenant visible
 
     Scénario: Page « Le chemin, pas à pas » : je parie « 10 », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Un seul chemin » ouvert à la page « Le chemin, pas à pas »
-      Alors mon hypothèse me demande « Combien de pas fait le chemin de 🏠 à 🧀 ? Suis-le des yeux sur la carte, ou estime. »
+      Étant donné le livre « Un seul chemin » ouvert à la page « Le chemin, pas à pas »
+      Alors mon hypothèse demande « Combien de pas fait le chemin de 🏠 à 🧀 ? Suis-le des yeux sur la carte, ou estime. »
       Et le lecteur pas à pas attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle : on suit le seul chemin de 🏠 à 🧀. » est encore cachée
       Quand j'écris « 10 » comme hypothèse
@@ -80,8 +79,8 @@ Fonctionnalité: Un seul chemin
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle : on suit le seul chemin de 🏠 à 🧀. » est maintenant visible
 
     Scénario: Page « Le même chemin pour tout le monde » : je parie « 9 », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Un seul chemin » ouvert à la page « Le même chemin pour tout le monde »
-      Alors mon hypothèse me demande « 9 méthodes cherchent la sortie de ce labyrinthe parfait, et toutes la trouvent. Combien trouveront exactement le même chemin ? »
+      Étant donné le livre « Un seul chemin » ouvert à la page « Le même chemin pour tout le monde »
+      Alors mon hypothèse demande « 9 méthodes cherchent la sortie de ce labyrinthe parfait, et toutes la trouvent. Combien trouveront exactement le même chemin ? »
       Et le bouton « Remontre-moi toutes les méthodes sur ce labyrinthe » du texte est encore caché
       Quand j'écris « 9 » comme hypothèse
       Et je verrouille mon hypothèse
@@ -89,8 +88,8 @@ Fonctionnalité: Un seul chemin
       Et le bouton « Remontre-moi toutes les méthodes sur ce labyrinthe » du texte est maintenant visible
 
     Scénario: Page « Le même chemin pour tout le monde » : je parie « 1 », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Un seul chemin » ouvert à la page « Le même chemin pour tout le monde »
-      Alors mon hypothèse me demande « 9 méthodes cherchent la sortie de ce labyrinthe parfait, et toutes la trouvent. Combien trouveront exactement le même chemin ? »
+      Étant donné le livre « Un seul chemin » ouvert à la page « Le même chemin pour tout le monde »
+      Alors mon hypothèse demande « 9 méthodes cherchent la sortie de ce labyrinthe parfait, et toutes la trouvent. Combien trouveront exactement le même chemin ? »
       Et le bouton « Remontre-moi toutes les méthodes sur ce labyrinthe » du texte est encore caché
       Quand j'écris « 1 » comme hypothèse
       Et je verrouille mon hypothèse

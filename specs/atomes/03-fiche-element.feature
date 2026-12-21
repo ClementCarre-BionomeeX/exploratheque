@@ -11,19 +11,19 @@ Fonctionnalité: La fiche d'un élément — chaque atome raconte son histoire
 
     Scénario: Le mercure se présente
       Étant donné la fiche de l'élément n° 80 ouverte à la page « Je suis le mercure »
-      Alors la page de gauche dit « Mon symbole est Hg et mon numéro est le 80. »
-      Et la page de gauche dit « chacun de mes atomes a 80 protons en son cœur. Un de moins, et ce serait l'or ! »
-      Et la page de gauche dit « Je fais partie de la famille des métaux de transition. »
+      Alors je lis « Mon symbole est Hg et mon numéro est le 80. » dans la page de gauche
+      Et je lis « chacun de mes atomes a 80 protons en son cœur. Un de moins, et ce serait l'or ! » dans la page de gauche
+      Et je lis « Je fais partie de la famille des métaux de transition. » dans la page de gauche
 
     Scénario: La dernière fiche le dit
       Étant donné la fiche de l'élément n° 118 ouverte à la page « À quoi je sers »
-      Alors la page de gauche dit « On ne me fabrique que pour la recherche : je disparais trop vite pour servir à autre chose. »
-      Et la page de gauche dit « Je suis le dernier élément connu… pour l'instant ! »
+      Alors je lis « On ne me fabrique que pour la recherche : je disparais trop vite pour servir à autre chose. » dans la page de gauche
+      Et je lis « Je suis le dernier élément connu… pour l'instant ! » dans la page de gauche
 
     Scénario: Une fiche mène à la suivante
       Étant donné la fiche de l'élément n° 2 ouverte à la page « À quoi je sers »
-      Alors la page de gauche dit « Prochain élément : lithium ▶ »
-      Et la page de gauche dit « Retour au tableau »
+      Alors je lis « Prochain élément : lithium ▶ » dans la page de gauche
+      Et je lis « Retour au tableau » dans la page de gauche
 
   Règle: Solide, liquide ou gaz ? Ce sont les températures qui décident
 
@@ -35,20 +35,20 @@ Fonctionnalité: La fiche d'un élément — chaque atome raconte son histoire
       Et je choisis la raison « Les métaux sont solides »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce qui se passe : Liquide. »
-      Et la règle rappelée sous ma comparaison dit « Pas toujours : le mercure est un métal, et pourtant il n'est pas solide à 20 °C. Ce sont les températures qui décident, pas la famille. »
+      Et la règle rappelée sous la comparaison dit « Pas toujours : le mercure est un métal, et pourtant il n'est pas solide à 20 °C. Ce sont les températures qui décident, pas la famille. »
       Et le thermomètre de la fiche est visible
-      Et la page de gauche dit « À la température d'une pièce (20 °C), le mercure est un liquide. »
+      Et je lis « À la température d'une pièce (20 °C), le mercure est un liquide. » dans la page de gauche
 
     Scénario: Je fais fondre le fer, puis je reviens à 20 °C
       Étant donné la fiche de l'élément n° 26 ouverte à la page « Solide, liquide ou gaz ? »
       Quand je choisis la carte « Solide » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « C'est bien ce qui se passe ! »
-      Quand je touche « Montre-moi quand je fonds »
-      Alors la bulle du livre finit par dire « À 1 574 °C, le fer est liquide. »
-      Et la page de gauche dit « Tu as changé mon état ! Regarde la bulle en dessous. »
-      Quand je touche « Reviens à 20 °C »
-      Alors la bulle du livre finit par dire « À 20 °C, le fer est solide. »
+      Quand je touche le bouton « Montre-moi quand je fonds »
+      Alors la bulle du livre dit « À 1 574 °C, le fer est liquide. »
+      Et je lis « Tu as changé mon état ! Regarde la bulle en dessous. » dans la page de gauche
+      Quand je touche le bouton « Reviens à 20 °C »
+      Alors la bulle du livre dit « À 20 °C, le fer est solide. »
 
   Règle: Lourd ou léger ? On compare un litre à un litre d'eau
 
@@ -67,15 +67,15 @@ Fonctionnalité: La fiche d'un élément — chaque atome raconte son histoire
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce qui se passe : Il flotte. »
       Et la comparaison de mon hypothèse dit « Un litre de sodium pèse 0,97 kg, moins qu'un litre d'eau (1 kg). »
-      Et la règle rappelée sous ma comparaison dit « Surprise : le sodium est un métal… et pourtant plus léger que l'eau ! Ses atomes sont légers et bien espacés. »
+      Et la règle rappelée sous la comparaison dit « Surprise : le sodium est un métal… et pourtant plus léger que l'eau ! Ses atomes sont légers et bien espacés. »
 
     Scénario: Pour un gaz, pas de question « flotte ou coule »
       Étant donné la fiche de l'élément n° 2 ouverte à la page « Lourd ou léger ? »
-      Alors la page de gauche dit « Et un litre d'hélium ? »
+      Alors je lis « Et un litre d'hélium ? » dans la page de gauche
       Et la page ne pose aucune hypothèse
-      Et la page de gauche dit « Montre-moi combien pèse un litre »
+      Et je lis « Montre-moi combien pèse un litre » dans la page de gauche
 
     Scénario: Quand personne n'a mesuré, la fiche le dit
       Étant donné la fiche de l'élément n° 118 ouverte à la page « Lourd ou léger ? »
-      Alors la page de gauche dit « Et un litre d'oganesson ? personne ne sait encore. »
+      Alors je lis « Et un litre d'oganesson ? personne ne sait encore. » dans la page de gauche
       Et la page ne pose aucune hypothèse

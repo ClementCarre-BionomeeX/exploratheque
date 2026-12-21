@@ -54,23 +54,7 @@ export async function attendreTexte(p, selecteur, morceau, quoi, ms = 20000) {
   contient(texte, morceau, quoi);
 }
 
-Given(/^le livre (de dés|de cartes|des atomes) « (.+) » ouvert à la page « (.+) »$/, async function (rayon, titre, page) {
-  await this.ouvrirLivre(cheminLivre(RAYONS[rayon], titre));
-  await this.allerPage(page);
-});
-When(/^je tourne les pages jusqu'à « (.+) »$/, async function (page) { await this.allerPage(page); });
 
-Then(/^la page de gauche dit « (.+) »$/, async function (t) { await attendreTexte(await this.p(), '.page-gauche .texte', t, 'la page de gauche'); });
-Then(/^la page de gauche ne montre pas encore « (.+) »$/, async function (t) {
-  const texte = await texteVisible(await this.p(), '.page-gauche .texte');
-  verifier(!texte.includes(net(t)), `la page de gauche montre déjà « ${t} »`);
-});
-Then(/^l'appli de droite dit « (.+) »$/, async function (t) { await attendreTexte(await this.p(), '.page-droite .appli', t, "l'appli de droite"); });
-Then(/^l'appli de droite ne dit pas « (.+) »$/, async function (t) {
-  const texte = await texteVisible(await this.p(), '.page-droite .appli');
-  verifier(!texte.includes(net(t)), `l'appli de droite dit « ${t} »`);
-});
-Then(/^la bulle du livre finit par dire « (.+) »$/, async function (t) { await attendreTexte(await this.p(), '.bulle', t, 'la bulle'); });
 
 // ---------- « 🔬 Mon hypothèse » : ce qui est caché ou bloqué avant le verrou ----------
 Then(/^le bouton « (.+) » reste bloqué tant que je n'ai pas verrouillé mon hypothèse$/, async function (t) {
@@ -82,17 +66,6 @@ Then(/^le bouton « (.+) » est maintenant utilisable$/, async function (t) {
   const b = (await this.p()).locator('.page-gauche .texte button:visible', { hasText: t }).first();
   verifier(await b.count(), `pas de bouton visible « ${t} »`);
   verifier(await b.isEnabled(), `le bouton « ${t} » est encore bloqué`);
-});
-Then(/^l'explication de mon hypothèse dit « (.+) »$/, async function (t) {
-  const p = await this.p();
-  await p.locator('.hypothese .hyp-comparaison').first().waitFor({ timeout: 30000 });
-  contient(await texteVisible(p, '.hypothese .hyp-comparaison'), t, "l'explication de l'hypothèse");
-});
-Then(/^mon hypothèse demande « (.+) »$/, async function (t) { contient(await texteVisible(await this.p(), '.hypothese'), t, "l'hypothèse"); });
-Then(/^mon hypothèse rappelle « (.+) »$/, async function (t) { contient(await texteVisible(await this.p(), '.hypothese'), t, "le rappel de l'hypothèse"); });
-Then(/^« 📒 Tes hypothèses » a noté (\d+) hypothèses?$/, async function (n) {
-  const k = await (await this.p()).evaluate(() => { const h = window.livre.lire('hypotheses', []); return Array.isArray(h) ? h.length : Object.keys(h || {}).length; });
-  egal(k, +n, 'le nombre d\'hypothèses gardées');
 });
 
 // ---------- « ❓ Comment lire » (rayons/graphiques/lecture.js) ----------

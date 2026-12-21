@@ -12,27 +12,26 @@ Fonctionnalité: La craie de Trémaux
   Règle: À toi de jouer — je choisis le couloir, la craie se met toute seule, et les règles sont vérifiées à chaque pas
 
     Scénario: Je suis les règles de la craie jusqu'au fromage
-      Étant donné le livre des labyrinthes « La craie de Trémaux » ouvert à la page « À toi, avec la craie »
+      Étant donné le livre « La craie de Trémaux » ouvert à la page « À toi, avec la craie »
       Quand je suis les règles de la craie à chaque pas, jusqu'au fromage
-      Alors la bulle dit « 🧀 Trouvé en »
+      Alors la bulle du livre dit « 🧀 Trouvé en »
       Et la bulle dit que j'ai suivi les règles à chaque fois
-      Et la bulle dit « Les couloirs à un seul trait (en vert) forment le chemin du retour »
-      Et la réussite « craie » du livre est gardée
+      Et la bulle du livre dit « Les couloirs à un seul trait (en vert) forment le chemin du retour »
+      Et la réussite « craie » est notée dans le livre
 
     Scénario: Un couloir interdit est refusé avec la règle, et la souris prend un couloir permis
-      Étant donné le livre des labyrinthes « La craie de Trémaux » ouvert à la page « À toi, avec la craie »
+      Étant donné le livre « La craie de Trémaux » ouvert à la page « À toi, avec la craie »
       Quand je prends un couloir que les règles de la craie interdisent
-      Alors la bulle dit « Pas là ! »
-      Et la bulle dit « pour toi. »
+      Alors la bulle du livre dit « Pas là ! »
+      Et la bulle du livre dit « pour toi. »
       Quand je suis les règles de la craie à chaque pas, jusqu'au fromage
       Alors la bulle dit que j'ai suivi les règles toutes les fois sauf une
 
-  @paris
   Règle: Hypothèse d'abord, réponse ensuite — je verrouille mon pari, puis le livre montre et compare sans juger
 
     Scénario: Page « Pas à pas » : je parie « Deux traits », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « La craie de Trémaux » ouvert à la page « Pas à pas »
-      Alors mon hypothèse me demande « Pendant toute la recherche, combien de traits de craie, au plus, un même couloir recevra-t-il ? »
+      Étant donné le livre « La craie de Trémaux » ouvert à la page « Pas à pas »
+      Alors mon hypothèse demande « Pendant toute la recherche, combien de traits de craie, au plus, un même couloir recevra-t-il ? »
       Et le lecteur pas à pas attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle : elle dit quelle règle sert à chaque pas. » est encore cachée
       Quand je choisis la carte « Deux traits » de mon hypothèse
@@ -42,8 +41,8 @@ Fonctionnalité: La craie de Trémaux
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle : elle dit quelle règle sert à chaque pas. » est maintenant visible
 
     Scénario: Page « Pas à pas » : je parie « Un trait », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « La craie de Trémaux » ouvert à la page « Pas à pas »
-      Alors mon hypothèse me demande « Pendant toute la recherche, combien de traits de craie, au plus, un même couloir recevra-t-il ? »
+      Étant donné le livre « La craie de Trémaux » ouvert à la page « Pas à pas »
+      Alors mon hypothèse demande « Pendant toute la recherche, combien de traits de craie, au plus, un même couloir recevra-t-il ? »
       Et le lecteur pas à pas attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle : elle dit quelle règle sert à chaque pas. » est encore cachée
       Quand je choisis la carte « Un trait » de mon hypothèse
@@ -53,8 +52,8 @@ Fonctionnalité: La craie de Trémaux
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle : elle dit quelle règle sert à chaque pas. » est maintenant visible
 
     Scénario: Page « Pourquoi ça marche partout » : je parie « 34 », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « La craie de Trémaux » ouvert à la page « Pourquoi ça marche partout »
-      Alors mon hypothèse me demande « Avec la craie, combien de pas fera la souris pour trouver le fromage ? »
+      Étant donné le livre « La craie de Trémaux » ouvert à la page « Pourquoi ça marche partout »
+      Alors mon hypothèse demande « Avec la craie, combien de pas fera la souris pour trouver le fromage ? »
       Et le bouton « Remontre-moi le piège de la main droite » du texte est encore caché
       Quand j'écris « 34 » comme hypothèse
       Et je verrouille mon hypothèse
@@ -62,8 +61,8 @@ Fonctionnalité: La craie de Trémaux
       Et le bouton « Remontre-moi le piège de la main droite » du texte est maintenant visible
 
     Scénario: Page « Pourquoi ça marche partout » : je parie « 55 », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « La craie de Trémaux » ouvert à la page « Pourquoi ça marche partout »
-      Alors mon hypothèse me demande « Avec la craie, combien de pas fera la souris pour trouver le fromage ? »
+      Étant donné le livre « La craie de Trémaux » ouvert à la page « Pourquoi ça marche partout »
+      Alors mon hypothèse demande « Avec la craie, combien de pas fera la souris pour trouver le fromage ? »
       Et le bouton « Remontre-moi le piège de la main droite » du texte est encore caché
       Quand j'écris « 55 » comme hypothèse
       Et je verrouille mon hypothèse

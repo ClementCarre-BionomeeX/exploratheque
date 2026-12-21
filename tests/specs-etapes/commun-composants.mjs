@@ -34,14 +34,12 @@ Then("mon hypothèse verrouillée ne peut plus être changée", async function (
   const p = await this.p();
   egal([await p.locator(`${H} .hyp-champ`).first().isDisabled(), await p.locator(`${H} .hyp-curseur`).first().isDisabled(), await p.locator(`${H} .hyp-verrou`).count()], [true, true, 0], 'champ grisé, curseur grisé, plus de bouton pour verrouiller');
 });
-Then(/^sous la comparaison, la règle qui aide dit « (.+) »$/, async function (t) { await finitParDire(await this.p(), `${H} .hyp-regle`, t, 'la règle qui aide'); });
 When("j'ouvre le carnet « 📒 Tes hypothèses »", async function () {
   const p = await this.p();
   await p.locator(`${H} .hyp-historique-bouton`).first().click();
   await p.waitForSelector('.hyp-historique');
 });
 Then(/^le carnet « 📒 Tes hypothèses » dit « (.+) »$/, async function (t) { contient(await (await this.p()).locator('.hyp-historique').innerText(), t, 'le carnet'); });
-Then(/^le carnet « 📒 Tes hypothèses » a (\d+) lignes?$/, async function (n) { egal(await (await this.p()).locator('.hyp-historique ol li').count(), +n, 'les lignes du carnet'); });
 When("je ferme le carnet « 📒 Tes hypothèses »", async function () {
   const p = await this.p();
   await p.locator('.hyp-historique button', { hasText: '✖ Fermer' }).click();
@@ -80,11 +78,6 @@ Then(/^la galerie 💾 montre ces projets : (.+)$/, async function (liste) {
   const p = await this.p();
   await p.waitForSelector(G);
   egal((await p.locator(`${G} .projet-carte .projet-nom`).allInnerTexts()).map(net).sort(), liste.split(', ').sort(), 'les projets de la galerie');
-});
-Then("la galerie 💾 ne montre encore aucun projet", async function () {
-  const p = await this.p();
-  await p.waitForSelector(G);
-  egal([await p.locator(`${G} .projet-carte`).count(), net(await p.locator(`${G} .projets-vide`).innerText())], [0, 'Pas encore de projet ici.'], 'la galerie vide');
 });
 Then(/^la galerie 💾 dit « (.+) »$/, async function (t) { await finitParDire(await this.p(), G, t, 'la galerie'); });
 When(/^dans la galerie 💾, je touche « 📄 Enregistrer sous… » et je nomme le projet « (.+) »$/, async function (nom) {

@@ -9,7 +9,7 @@ Fonctionnalité: Le processeur labyrinthe : brancher une souris sur mon processe
   Le labyrinthe 5 × 5 est un périphérique d'usine : on l'achète tout fait et on le branche. Quatre codes libres
   du processeur (8 à 11) deviennent AVANCER, TOURNER À GAUCHE, TOURNER À DROITE et REGARDER.
 
-  Règle: Les boîtes de l'étage de la souris
+  Règle: Les boîtes de l'étage de la souris (moteur, sans navigateur)
 
     Scénario: Le décodeur de la souris allume une ligne pour chacun des codes 8 à 11, et aucune pour les autres
       Étant donné le montage de référence du niveau « Le décodeur de la souris »
@@ -45,81 +45,82 @@ Fonctionnalité: Le processeur labyrinthe : brancher une souris sur mon processe
   Règle: Dans le livre, le périphérique tout seul
 
     Scénario: Les ordres ne comptent qu'au moment où l'horloge monte
-      Étant donné le livre « robots/souris-processeur » ouvert à la page « Un labyrinthe à brancher »
-      Alors l'appli du livre dit « Q = 0 : « un mur devant ? » → S = 0 (non, un passage). »
-      Et l'appli du livre dit « 👣 0 pas »
+      Étant donné le livre « Le processeur labyrinthe » ouvert à la page « Un labyrinthe à brancher »
+      Alors je lis « Q = 0 : « un mur devant ? » → S = 0 (non, un passage). » dans l'appli
+      Et je lis « 👣 0 pas » dans l'appli
       Quand je bascule l'interrupteur « AV » du plan
-      Alors l'appli du livre dit « 👣 0 pas »
+      Alors je lis « 👣 0 pas » dans l'appli
       Quand je touche le bouton « ⏭️ Un tic »
-      Alors l'appli du livre dit « 👣 1 pas »
-      Et l'appli du livre dit « en B1, regarde vers l'est → »
-      Et le texte du livre dit « ⏱️ Les ordres ne comptent qu'au moment où l'horloge MONTE (le tic) »
+      Alors je lis « 👣 1 pas » dans l'appli
+      Et je lis « en B1, regarde vers l'est → » dans l'appli
+      Et je lis « ⏱️ Les ordres ne comptent qu'au moment où l'horloge MONTE (le tic) » dans la page de gauche
       Quand je touche le bouton « ⏭️ Un tic »
-      Alors l'appli du livre dit « 👣 1 pas »
+      Alors je lis « 👣 1 pas » dans l'appli
 
     Scénario: Le « Montre-moi » fait deux pas vers l'est
-      Étant donné le livre « robots/souris-processeur » ouvert à la page « Un labyrinthe à brancher »
+      Étant donné le livre « Le processeur labyrinthe » ouvert à la page « Un labyrinthe à brancher »
       Quand je touche le bouton « Montre-moi »
-      Alors le livre me dit « Q = 0 (devant) : S vaut 0, un passage. Deux tics avec AV allumé : la souris a fait deux pas vers l'est. »
-      Et l'appli du livre dit « 👣 2 pas »
-      Et l'appli du livre dit « en C1, regarde vers l'est → »
+      Alors la bulle du livre dit « Q = 0 (devant) : S vaut 0, un passage. Deux tics avec AV allumé : la souris a fait deux pas vers l'est. »
+      Et je lis « 👣 2 pas » dans l'appli
+      Et je lis « en C1, regarde vers l'est → » dans l'appli
 
     Scénario: Le tableau des instructions de la souris
-      Étant donné le livre « robots/souris-processeur » ouvert à la page « Quatre codes libres prennent du service »
-      Alors l'appli du livre dit « 1000 0000 AVANCER »
-      Et l'appli du livre dit « 1011 0011 REGARDER 3 »
+      Étant donné le livre « Le processeur labyrinthe » ouvert à la page « Quatre codes libres prennent du service »
+      Alors je lis « 1000 0000 AVANCER » dans l'appli
+      Et je lis « 1011 0011 REGARDER 3 » dans l'appli
 
   @navigateur
   Règle: Dans le livre, le processeur labyrinthe tic par tic
 
     Scénario: La souris au bout du couloir
-      Étant donné le livre « robots/souris-processeur » ouvert à la page « La souris au bout du couloir »
+      Étant donné le livre « Le processeur labyrinthe » ouvert à la page « La souris au bout du couloir »
       Quand je choisis la vitesse « 🚀 à fond »
       Et je touche le bouton « ⏯ Jouer »
       Alors le processeur finit par s'arrêter
-      Et l'appli du livre dit « 🧀 sur le fromage ! »
-      Et l'appli du livre dit « 💥 0 bonk »
-      Et le texte du livre dit « 🧀 Le fromage ! Le dernier AFFICHER montre 0 : « j'y suis ». »
+      Et je lis « 🧀 sur le fromage ! » dans l'appli
+      Et je lis « 💥 0 bonk » dans l'appli
+      Et je lis « 🧀 Le fromage ! Le dernier AFFICHER montre 0 : « j'y suis ». » dans la page de gauche
 
     Scénario: Bonk : trois AVANCER ne font pas trois cases
-      Étant donné le livre « robots/souris-processeur » ouvert à la page « Bonk ! »
-      Alors l'appli du livre est floutée et ne se laisse pas toucher
+      Étant donné le livre « Le processeur labyrinthe » ouvert à la page « Bonk ! »
+      Alors l'appli attend mon hypothèse : elle ne se laisse pas toucher
       Quand j'écris « 3 » comme hypothèse
       Et je choisis la raison « Trois AVANCER, trois cases »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 3 cases. Le résultat : 2 cases. Il y a 1 case d'écart : le résultat est plus petit que ce que tu pensais. 2 pas et 1 bosse : le processeur ne « voit » rien tout seul, c'est au programme de regarder avant d'avancer. »
       Et la règle rappelée sous la comparaison dit « Le processeur obéit, mais le périphérique ne traverse pas les murs : le premier AVANCER fait juste « bonk ». »
       # Le 2e ordre (AVANCER) se cogne à son 3e tic : 6 tics en tout, un par un.
-      # (À la vitesse « 🚀 à fond », cette phrase n'apparaît pas : voir CONSTATS.md.)
+      # (CONSTATS cpu n° 2 : à la vitesse « 🚀 à fond », cette phrase n'apparaît pas. Ce scénario avance tic par tic
+      # et ne fige pas le défaut.)
       Quand je touche 6 fois le bouton « ⏭️ Un tic »
-      Alors l'appli du livre dit « 💥 1 bonk »
-      Et le texte du livre dit « 💥 Bonk ! Lis la phrase jaune pendant T2 »
+      Alors je lis « 💥 1 bonk » dans l'appli
+      Et je lis « 💥 Bonk ! Lis la phrase jaune pendant T2 » dans la page de gauche
       Quand je choisis la vitesse « 🚀 à fond »
       Et je touche le bouton « ⏯ Jouer »
       Alors le processeur finit par s'arrêter
-      Et l'appli du livre dit « 👣 2 pas »
-      Et l'appli du livre dit « 💥 1 bonk »
+      Et je lis « 👣 2 pas » dans l'appli
+      Et je lis « 💥 1 bonk » dans l'appli
 
   @navigateur
   Règle: Dans le livre, les défis
 
     Scénario: Le décodeur de la souris devient la boîte DÉCODEUR-SOURIS
       Étant donné une bibliothèque du labo où les niveaux d'avant « Le décodeur de la souris » sont réussis avec les montages de référence
-      Et le livre « robots/souris-processeur » ouvert à la page « Défi : le décodeur de la souris »
+      Et le livre « Le processeur labyrinthe » ouvert à la page « Défi : le décodeur de la souris »
       Quand le montage de référence du niveau « Le décodeur de la souris » est chargé sur le plan du défi
       Et je touche le bouton « ✅ Vérifier »
       Et j'écris « 16 » comme hypothèse
       Et je verrouille mon hypothèse
       Alors le juge du défi dit « 🎉 Toutes les lignes de la table sont justes ! »
       Et la boîte « DÉCODEUR-SOURIS » est rangée dans la bibliothèque du labo, et elle s'ouvre
-      Et le texte du livre dit « 🎉🎁 Ta boîte DÉCODEUR-SOURIS est prête. »
+      Et je lis « 🎉🎁 Ta boîte DÉCODEUR-SOURIS est prête. » dans la page de gauche
 
     Scénario: Le processeur labyrinthe : je parie « tout va passer », et le juge fait tourner 9 programmes
       Étant donné une bibliothèque du labo où les niveaux d'avant « Le processeur labyrinthe » sont réussis avec les montages de référence
-      Et le livre « robots/souris-processeur » ouvert à la page « Défi : le processeur labyrinthe »
+      Et le livre « Le processeur labyrinthe » ouvert à la page « Défi : le processeur labyrinthe »
       Quand le montage de référence du niveau « Le processeur labyrinthe » est chargé sur le plan du défi
       Et je touche le bouton « ✅ Vérifier »
-      Alors mon hypothèse me demande « Avant le juge : ton processeur va-t-il faire tourner les 9 programmes d'essai exactement comme l'ordinateur de référence ? »
+      Alors mon hypothèse demande « Avant le juge : ton processeur va-t-il faire tourner les 9 programmes d'essai exactement comme l'ordinateur de référence ? »
       Quand je choisis la carte « Tout va passer » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors le juge du défi dit « 🎉 Les 9 programmes d'essai tournent exactement comme sur l'ordinateur de référence : mêmes affichages, même arrêt, même mémoire ! »

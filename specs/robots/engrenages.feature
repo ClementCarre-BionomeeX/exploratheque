@@ -7,7 +7,7 @@ Fonctionnalité: Engrenages : vite ou fort ?
   Deux roues dentées avancent du même nombre de dents, pas du même nombre de tours. Ce qu'on perd en
   vitesse, on le gagne en force — et l'inverse.
 
-  Règle: Le rapport, c'est les dents du moteur divisées par les dents de la sortie
+  Règle: Le rapport, c'est les dents du moteur divisées par les dents de la sortie (moteur, sans navigateur)
 
     Plan du scénario: <moteur> dents mènent <sortie> dents
       Étant donné une roue de <moteur> dents au moteur qui mène une roue de <sortie> dents
@@ -24,7 +24,7 @@ Fonctionnalité: Engrenages : vite ou fort ?
     Scénario: Deux voisines tournent en sens contraires
       Alors deux roues qui se touchent tournent en sens contraires
 
-  Règle: Une roue au milieu change le sens, pas la vitesse
+  Règle: Une roue au milieu change le sens, pas la vitesse (moteur, sans navigateur)
 
     Scénario: Trois roues à la file
       Étant donné des roues de « 16, 8, 24 » dents posées à la file
@@ -35,7 +35,7 @@ Fonctionnalité: Engrenages : vite ou fort ?
       Étant donné des roues de « 16, 24 » dents posées à la file
       Alors la dernière roue tourne dans le sens inverse de la première
 
-  Règle: Les étages d'un réducteur se multiplient
+  Règle: Les étages d'un réducteur se multiplient (moteur, sans navigateur)
 
     Plan du scénario: <etages> étage(s) de 8 dents vers 40
       Étant donné un réducteur de <etages> étages où une roue de 8 dents mène une roue de 40 dents
@@ -47,7 +47,7 @@ Fonctionnalité: Engrenages : vite ou fort ?
         | 2      | 25   |
         | 3      | 125  |
 
-  Règle: Les solutions du défi parmi les huit roues de la boîte
+  Règle: Les solutions du défi parmi les huit roues de la boîte (moteur, sans navigateur)
 
     Scénario: Plusieurs paires donnent le même rapport
       Alors pour une sortie 3 fois plus lente que le moteur, la boîte de roues permet « 8 → 24, 12 → 36, 16 → 48 »
@@ -57,7 +57,7 @@ Fonctionnalité: Engrenages : vite ou fort ?
   Règle: Un tour de la petite, un demi-tour de la grande
 
     Contexte:
-      Étant donné le livre des robots « Engrenages : vite ou fort ? » ouvert à la page « Des roues qui ont des dents »
+      Étant donné le livre « Engrenages : vite ou fort ? » ouvert à la page « Des roues qui ont des dents »
 
     Scénario: Les roues attendent mon hypothèse
       Alors je ne peux pas encore toucher « Un tour de la petite »
@@ -67,7 +67,7 @@ Fonctionnalité: Engrenages : vite ou fort ?
       Et je choisis la raison « <raison> »
       Et je verrouille mon hypothèse
       Alors à la question « Quand la petite roue », la comparaison dit « <comparaison> »
-      Et le rappel de la règle dit « <rappel> »
+      Et la règle rappelée sous la comparaison dit « <rappel> »
       Et je lis « grande (24 dents) 0,50 tour » dans l'appli
 
       Exemples:
@@ -80,23 +80,23 @@ Fonctionnalité: Engrenages : vite ou fort ?
   Règle: Une roue glissée au milieu rend le sens du début
 
     Scénario: Deux contacts, deux inversions
-      Étant donné le livre des robots « Engrenages : vite ou fort ? » ouvert à la page « Chacune dans un sens »
+      Étant donné le livre « Engrenages : vite ou fort ? » ouvert à la page « Chacune dans un sens »
       Alors je lis « Deux roues : quand la première tourne dans un sens, la seconde tourne dans l'autre. » dans l'appli
       Et je ne peux pas encore toucher « Ajouter / enlever une roue au milieu »
       Quand je choisis la carte « dans le sens inverse » de mon hypothèse
       Et je choisis la raison « Des roues dentées tournent toujours en sens contraires »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce qui se passe : dans le même sens que la première. »
-      Et le rappel de la règle dit « la première et la dernière ne se touchent plus : il y a deux contacts entre elles »
+      Et la règle rappelée sous la comparaison dit « la première et la dernière ne se touchent plus : il y a deux contacts entre elles »
       Et je lis « Chaque contact inverse le sens : deux contacts, deux inversions, on revient au sens du début. » dans la page de gauche
-      Quand je touche le bouton « Ajouter / enlever une roue au milieu »
+      Quand je touche le bouton « ➕ Ajouter / enlever une roue au milieu »
       Alors je lis « Deux roues : quand la première tourne dans un sens, la seconde tourne dans l'autre. » dans l'appli
 
   @navigateur
   Règle: Le simulateur échange vitesse et force
 
     Contexte:
-      Étant donné le livre des robots « Engrenages : vite ou fort ? » ouvert à la page « Petit mène grand : plus lent, plus fort »
+      Étant donné le livre « Engrenages : vite ou fort ? » ouvert à la page « Petit mène grand : plus lent, plus fort »
 
     Scénario: 12 dents mènent 36 : trois fois plus lent, trois fois plus fort
       Alors je lis « moteur 6 000 tours/min roue de sortie 2 000 tours/min vitesse ÷ 3 force pour tourner × 3 » dans l'appli
@@ -106,7 +106,7 @@ Fonctionnalité: Engrenages : vite ou fort ?
       Et je choisis la raison « Une grande roue est toujours plus forte »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce qui se passe : 3 fois plus vite, et moins fort. »
-      Et le rappel de la règle dit « La grande roue n'est forte que si c'est elle qui est menée. »
+      Et la règle rappelée sous la comparaison dit « La grande roue n'est forte que si c'est elle qui est menée. »
       Et je lis « roue de sortie 18 000 tours/min vitesse × 3 force pour tourner ÷ 3 » dans l'appli
       Quand je choisis 24 dents pour la « Roue du moteur »
       Et je choisis 24 dents pour la « Roue de sortie »
@@ -116,7 +116,7 @@ Fonctionnalité: Engrenages : vite ou fort ?
   Règle: Trois étages : 125 fois plus lent
 
     Scénario: Je pensais « 15 fois »
-      Étant donné le livre des robots « Engrenages : vite ou fort ? » ouvert à la page « Le réducteur à étages »
+      Étant donné le livre « Engrenages : vite ou fort ? » ouvert à la page « Le réducteur à étages »
       Alors je lis « étages 2 moteur 6 000 tours/min sortie 240 tours/min force × 25 » dans l'appli
       Quand j'écris « 15 » comme hypothèse
       Et je choisis la raison « Chaque étage divise encore par 5 »
@@ -131,21 +131,21 @@ Fonctionnalité: Engrenages : vite ou fort ?
   Règle: Le défi des engrenages se vérifie une seule fois
 
     Contexte:
-      Étant donné le livre des robots « Engrenages : vite ou fort ? » ouvert à la page « Défi des engrenages »
+      Étant donné le livre « Engrenages : vite ou fort ? » ouvert à la page « Défi des engrenages »
 
     Scénario: 12 dents vers 36 : exactement trois fois plus lent
       Alors je lis « Niveau 1 sur 5. La roue du robot doit tourner 3 fois plus lentement que le moteur. » dans l'appli
       Quand je choisis 12 dents pour la « Roue du moteur »
       Et je choisis 36 dents pour la « Roue de sortie »
-      Et je touche le bouton « Je vérifie mes roues »
+      Et je touche le bouton « 🔒 Je vérifie mes roues »
       Alors je lis « Ton choix : 12 → 36. 12 ÷ 36 = 0,333 : c'est exactement ce qu'il fallait ! Une autre solution : 8 → 24. » dans l'appli
-      Quand je touche le bouton « Niveau suivant »
+      Quand je touche le bouton « Niveau suivant ▶ »
       Alors je lis « Niveau 2 sur 5. Le ventilateur doit tourner 2 fois plus vite que le moteur. » dans l'appli
 
     Scénario: À l'envers, le défi montre le bon calcul
       Quand je choisis 36 dents pour la « Roue du moteur »
       Et je choisis 12 dents pour la « Roue de sortie »
-      Et je touche le bouton « Je vérifie mes roues »
+      Et je touche le bouton « 🔒 Je vérifie mes roues »
       Alors je lis « Ton choix : 36 → 12. » dans l'appli
       Et je ne lis pas « c'est exactement ce qu'il fallait » dans l'appli
       Et je ne peux pas encore toucher « Je vérifie mes roues »
@@ -154,7 +154,7 @@ Fonctionnalité: Engrenages : vite ou fort ?
   Règle: Les vitesses du vélo
 
     Scénario: Grand plateau, petit pignon : pour descendre
-      Étant donné le livre des robots « Engrenages : vite ou fort ? » ouvert à la page « Le vélo »
+      Étant donné le livre « Engrenages : vite ou fort ? » ouvert à la page « Le vélo »
       Alors je lis « 1 tour de pédale 1,06 tours de roue pour ⛰️ monter (facile, lent) » dans l'appli
       Quand je touche le bouton « 50 dents »
       Et je touche le bouton « 11 dents »

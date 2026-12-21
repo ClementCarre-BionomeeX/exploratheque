@@ -4,6 +4,7 @@
 // Les autres fichiers creer-*.mjs et commun-*.mjs s'en servent (fonctions exportées).
 import { Given, When, Then } from '@cucumber/cucumber';
 import { imp, net, verifier, contient } from './monde.mjs';
+import { allerPage } from './commun-livre.mjs';
 
 let titres = null;
 /** Le chemin « creer/<id> » d'un livre, d'après son titre sur l'étagère (rayons/creer/catalogue.js) */
@@ -19,7 +20,7 @@ export async function cheminDuLivre(titre) {
 }
 export async function ouvrirCreer(monde, titre, page = null) {
   const p = await monde.ouvrirLivre(await cheminDuLivre(titre));
-  if (page) await monde.allerPage(page);
+  if (page) await allerPage(monde, page);
   return p;
 }
 /** Le texte visible d'une zone (les morceaux encore cachés ne comptent pas) */
@@ -38,22 +39,7 @@ export async function finitParDire(p, sel, t, quoi) {
   await attendre(async () => { vu = await visible(p, sel).catch(() => ''); return vu.includes(net(t)); }, '', { essais: 40 }).catch(() => { contient(vu, t, quoi); });
 }
 
-Given(/^le livre du rayon Créer « (.+) » ouvert à la page « (.+) »$/, async function (titre, page) { await ouvrirCreer(this, titre, page); });
-Given(/^le livre du rayon Créer « (.+) » ouvert$/, async function (titre) { await ouvrirCreer(this, titre); });
-When(/^je vais à la page « (.+) » du livre$/, async function (page) { await this.allerPage(page); });
 
-Then(/^dans le texte, je lis « (.+) »$/, async function (t) { await finitParDire(await this.p(), '.page-gauche .texte', t, 'le texte de gauche'); });
-Then(/^le texte ne montre pas encore « (.+) »$/, async function (t) {
-  const p = await this.p();
-  const tout = net(await p.locator('.page-gauche .texte').first().textContent());
-  verifier(tout.includes(net(t)), `« ${t} » n'est écrit nulle part dans la page, même caché`);
-  verifier(!(await visible(p, '.page-gauche .texte')).includes(net(t)), `« ${t} » est déjà visible dans le texte`);
-});
-Then(/^dans l'appli, je lis « (.+) »$/, async function (t) { await finitParDire(await this.p(), '.page-droite .appli', t, 'l\'appli de droite'); });
-Then(/^dans l'appli, je ne lis pas « (.+) »$/, async function (t) {
-  const vu = await visible(await this.p(), '.page-droite .appli');
-  verifier(!vu.includes(net(t)), `l'appli dit déjà « ${t} »`);
-});
 Then(/^le message sous l'appli dit « (.+) »$/, async function (t) { await finitParDire(await this.p(), '.appli .info-droits', t, 'le message sous l\'appli'); });
 
 // ----- Les lignes « une seule réponse » (ligneHypothese de rayons/creer/droits/droits.js, hypothèses compactes) -----
@@ -92,12 +78,6 @@ When(/^j'écris « (.*) » dans le champ « (.+) »$/, async function (t, champ)
 });
 /** Les hypothèses gardées par le livre ouvert (« 📒 Tes hypothèses ») */
 export const hypothesesGardees = (p) => p.evaluate(() => window.livre.lire('hypotheses', []) || []);
-Then(/^« 📒 Tes hypothèses » du livre garde (\d+) hypothèses?, dont (\d+) proches? du résultat$/, async function (n, k) {
-  const h = await hypothesesGardees(await this.p());
-  verifier(h.length === +n, `${h.length} hypothèse(s) gardée(s), attendu ${n}`);
-  const pr = h.filter((x) => x.proche).length;
-  verifier(pr === +k, `${pr} proche(s), attendu ${k}`);
-});
 When(/^je touche la carte « (.+) » de l'appli$/, async function (t) {
   const p = await this.p();
   const b = p.locator('.page-droite .appli button:visible', { hasText: t }).first();

@@ -60,7 +60,7 @@ const VOILES = ['.atelier .carte-appli:has(.atelier-resume)', '.atelier .carte-a
 const voiles = (p) => p.evaluate((s) => s.map((x) => { const n = document.querySelector(x); return !!(n && n.closest('.proba-voile-res')); }), VOILES);
 Then("les chances exactes, le tableau des cas et la simulation de l'atelier sont voilés", async function () { egal(await voiles(await this.p()), [true, true, true], 'les voiles'); });
 Then("les chances exactes, le tableau des cas et la simulation de l'atelier ne sont plus voilés", async function () { egal(await voiles(await this.p()), [false, false, false], 'les voiles'); });
-Then('mon hypothèse attend une nouvelle prédiction', async function () {
+Then('mon hypothèse attend une nouvelle réponse', async function () {
   const p = await this.p();
   await p.locator('.hypothese:visible .hyp-verrou').first().waitFor({ timeout: 10000 });
   egal(await p.locator('.hypothese:visible .hyp-comparaison').count(), 0, 'comparaisons encore affichées');

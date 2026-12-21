@@ -281,10 +281,6 @@ Then(/^la mémoire traduite contient :$/, function (table) {
     egal({ octet: `${I.binaire(x >> 4, 4)} ${I.binaire(x & 15, 4)}`, nom: String(c.nom) }, { octet: l.octet, nom: l['c\'est…'] }, `la case ${k}`);
   }
 });
-Then(/^l'assembleur refuse et dit « (.+) »$/, function (t) {
-  verifier(!this.v.asm.ok, 'la traduction est acceptée');
-  contient(this.v.asm.erreurs.map((e) => e.phrase).join(' | '), t, 'les erreurs');
-});
 
 // ---------------- Le transistor, interrupteur commandé (logique/transistor.js) ----------------
 const TR = await imp('rayons/robots/logique/transistor.js');

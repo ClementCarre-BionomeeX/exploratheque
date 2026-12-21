@@ -12,7 +12,7 @@ Fonctionnalité: Lire un schéma
   Règle: Un bouton passe du dessin au schéma
 
     Scénario: Je regarde le même circuit en schéma, puis de nouveau en dessin
-      Étant donné le livre des robots « Lire un schéma » ouvert à la page « Dessin ou schéma ? »
+      Étant donné le livre « Lire un schéma » ouvert à la page « Dessin ou schéma ? »
       Alors le plan de travail est montré en dessin
       Quand je touche le bouton « 📐 Voir le schéma »
       Alors le plan de travail est montré en schéma
@@ -23,7 +23,7 @@ Fonctionnalité: Lire un schéma
   Règle: Le jeu des symboles : une seule réponse, puis ce qui reconnaît le symbole
 
     Contexte:
-      Étant donné le livre des robots « Lire un schéma » ouvert à la page « Les symboles »
+      Étant donné le livre « Lire un schéma » ouvert à la page « Les symboles »
 
     Scénario: Je reconnais le symbole dessiné
       Quand je touche, au jeu des symboles, le nom du symbole dessiné
@@ -43,8 +43,8 @@ Fonctionnalité: Lire un schéma
   Règle: Les énigmes : le labo calcule chaque schéma après ma réponse
 
     Plan du scénario: Schéma <schema> : je parie « <pari> »
-      Étant donné le livre des robots « Lire un schéma » ouvert à la page « Suivre la boucle avec le doigt »
-      Quand je parie « <pari> » pour le schéma « <schema> »
+      Étant donné le livre « Lire un schéma » ouvert à la page « Suivre la boucle avec le doigt »
+      Quand je fais l'hypothèse « <pari> » pour le schéma « <schema> »
       Alors la comparaison du schéma « <schema> » dit « <verdict> »
       Et la comparaison du schéma « <schema> » dit « <explication> »
       Et le schéma « <schema> » de l'appli est marqué <marque>
@@ -62,21 +62,21 @@ Fonctionnalité: Lire un schéma
   Règle: Une boucle complète ne suffit pas : il faut assez de courant
 
     Scénario: Le petit robot « qui aime la lumière » ne bouge pas
-      Étant donné le livre des robots « Lire un schéma » ouvert à la page « Le schéma d'un robot »
-      Alors l'appli reste bloquée tant que mon hypothèse n'est pas verrouillée
+      Étant donné le livre « Lire un schéma » ouvert à la page « Le schéma d'un robot »
+      Alors l'appli attend mon hypothèse : elle ne se laisse pas toucher
       Quand je choisis la carte « Oui, il tourne » de mon hypothèse
       Et je choisis la raison « La boucle est complète, donc ça marche »
       Et je verrouille mon hypothèse
       Alors je lis « 8,9 mA » sur le multimètre
       Et je lis « dans : moteur » sur le multimètre
       Et la comparaison de mon hypothèse dit « L'ampèremètre et le moteur disent : Non, il reste immobile. »
-      Et le rappel de la règle dit « La boucle complète est nécessaire… mais pas suffisante : il faut aussi assez de courant. »
+      Et la règle rappelée sous la comparaison dit « La boucle complète est nécessaire… mais pas suffisante : il faut aussi assez de courant. »
       Et je lis « Raté pour ce robot » dans la page de gauche
 
   Règle: Du schéma au circuit : les mêmes pièces, la LED qui brille, l'interrupteur fermé
 
     Contexte:
-      Étant donné le livre des robots « Lire un schéma » ouvert à la page « Du schéma au circuit »
+      Étant donné le livre « Lire un schéma » ouvert à la page « Du schéma au circuit »
 
     Scénario: Je construis la boucle pile, résistance, LED, interrupteur
       Quand je touche le bouton « 🔋 pile »
@@ -88,11 +88,11 @@ Fonctionnalité: Lire un schéma
       Et je touche le bouton « 🔘 interrupteur »
       Et je touche, sur le plan de travail, le trait entre le point (1, 2) et le point (2, 2)
       Alors la LED du plan de travail est éteinte
-      Et je ne lis pas encore « Tu sais passer d'un schéma à un circuit » dans la page de gauche
+      Et je ne lis pas « Tu sais passer d'un schéma à un circuit » dans la page de gauche
       Quand je touche le bouton « ✋ Toucher »
       Et je touche, sur le plan de travail, le trait entre le point (1, 2) et le point (2, 2)
       Alors la LED du plan de travail brille
-      Et la bulle sous le texte dit « 🎉 C'est le circuit du schéma : la LED brille, protégée par sa résistance, et l'interrupteur la commande ! »
+      Et la bulle du livre dit « 🎉 C'est le circuit du schéma : la LED brille, protégée par sa résistance, et l'interrupteur la commande ! »
       Et je lis « 🎉 Tu sais passer d'un schéma à un circuit. » dans la page de gauche
 
     Scénario: Sans la résistance, la LED grille et le livre le dit
@@ -104,4 +104,4 @@ Fonctionnalité: Lire un schéma
       Et je touche, sur le plan de travail, le trait entre le point (1, 1) et le point (2, 1)
       Et je touche, sur le plan de travail, le trait entre le point (1, 2) et le point (2, 2)
       Alors la LED du plan de travail a grillé
-      Et la bulle sous le texte dit « 💥 La LED a grillé : il manque peut-être la résistance ? »
+      Et la bulle du livre dit « 💥 La LED a grillé : il manque peut-être la résistance ? »

@@ -10,7 +10,7 @@ Fonctionnalité: Réunir les projets de deux appareils
   Contexte:
     Étant donné deux appareils de la famille, la tablette et l'ordinateur, sans aucun projet
 
-  Règle: Projet par projet, le plus récent gagne, et rien d'autre ne se perd
+  Règle: Projet par projet, le plus récent gagne, et rien d'autre ne se perd (sans navigateur)
 
     Scénario: Les projets faits sur un seul appareil se retrouvent tous
       Étant donné sur la tablette, le projet « Dragon » contient « un dragon vert », changé à l'heure 1

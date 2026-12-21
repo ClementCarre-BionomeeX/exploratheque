@@ -13,7 +13,6 @@ When(/^je touche l'idée « (.+) »$/, async function (t) {
   verifier(await b.count(), `pas d'idée « ${t} » à toucher`);
   await b.click(); await p.waitForTimeout(150);
 });
-When(/^j'ouvre le livre du rayon Créer « (.+) » à la page « (.+) »$/, async function (titre, page) { await ouvrirCreer(this, titre, page); });
 Then(/^le bouton « (.+) » ne peut plus être touché$/, async function (t) {
   const b = (await this.p()).locator('.appli button:visible', { hasText: t }).first();
   verifier(await b.isDisabled(), `le bouton « ${t} » se touche encore`);

@@ -8,7 +8,7 @@ Fonctionnalité: Inventer des règles de dés et voir leurs chances exactes
   L'atelier la relit en français, compte TOUS les cas possibles et donne la chance exacte de chaque résultat,
   en fraction et en pourcentage.
 
-  Règle: Le moteur compte tous les cas, sans hasard
+  Règle: Le moteur compte tous les cas, sans hasard (moteur, sans navigateur)
 
     Plan du scénario: La somme de deux dés
       Étant donné deux dés à 6 faces dont on fait la somme

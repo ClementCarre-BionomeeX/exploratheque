@@ -7,7 +7,7 @@ Fonctionnalité: Les règles de l'atome et de la lumière
   Derrière les livres du rayon Atomes, il y a de petits calculs. Ils disent comment les électrons
   se rangent, combien de « mains » a un atome, si un noyau tient, et ce que devient la lumière.
 
-  Règle: Les électrons se rangent par couches de 2, puis 8, puis 8
+  Règle: Les électrons se rangent par couches de 2, puis 8, puis 8 (moteur, sans navigateur)
 
     Plan du Scénario: Les couches de <atome>
       Quand je range les électrons de l'atome « <atome> »
@@ -35,7 +35,7 @@ Fonctionnalité: Les règles de l'atome et de la lumière
         | 17      | 18        | ion négatif (−1)   |
         | 8       | 10        | ion négatif (−2)   |
 
-  Règle: Dans une molécule, chaque atome tient toutes ses mains
+  Règle: Dans une molécule, chaque atome tient toutes ses mains (moteur, sans navigateur)
 
     Plan du Scénario: Le niveau « <niveau> » a une solution
       Quand je cherche comment relier les atomes du niveau « <niveau> »
@@ -59,7 +59,7 @@ Fonctionnalité: Les règles de l'atome et de la lumière
       Mais je ne peux plus relier l'oxygène au premier hydrogène
       Et le niveau n'est pas fini : il reste 1 main libre à l'oxygène
 
-  Règle: Le nombre de neutrons décide si le noyau tient
+  Règle: Le nombre de neutrons décide si le noyau tient (moteur, sans navigateur)
 
     Plan du Scénario: <neutrons> neutrons pour le <atome>
       Alors pour le noyau de « <atome> » avec <neutrons> neutrons, l'avis est « <avis> »
@@ -78,7 +78,7 @@ Fonctionnalité: Les règles de l'atome et de la lumière
       Et mon estimation est à 2 neutrons du plus proche, ce qui compte comme tout près
       Et la règle qui marche le mieux ici est « autant de neutrons que de protons »
 
-  Règle: Le zoom va de 1 centimètre jusqu'au noyau, dix fois plus près à chaque étape
+  Règle: Le zoom va de 1 centimètre jusqu'au noyau, dix fois plus près à chaque étape (moteur, sans navigateur)
 
     Scénario: Huit zooms pour passer du centimètre à l'atome
       Alors la fenêtre de zoom n° 0 mesure « 1 centimètre »
@@ -90,7 +90,7 @@ Fonctionnalité: Les règles de l'atome et de la lumière
     Scénario: Si l'atome était un terrain de foot, le noyau serait un grain de quelques millimètres
       Alors le noyau d'un atome grand comme un terrain de 100 m mesurerait entre 1,6 et 3,8 mm
 
-  Règle: La lumière : énergie, diffusion, lampes et peintures
+  Règle: La lumière : énergie, diffusion, lampes et peintures (moteur, sans navigateur)
 
     Scénario: Le violet porte plus d'énergie que le rouge, et l'air le diffuse davantage
       Alors un grain de lumière de 700 nm porte environ 1,77 eV

@@ -7,7 +7,7 @@ Fonctionnalité: Le séquenceur et l'unité de contrôle, le chef d'orchestre
   Chaque instruction se joue en trois temps : chercher, décoder, exécuter. À chaque temps, l'unité de contrôle
   allume des fils de commande : qui parle sur le bus (PR, PA), qui écoute (EI, EA, ER, EE), qui avance ou saute.
 
-  Règle: Les boîtes du chef
+  Règle: Les boîtes du chef (moteur, sans navigateur)
 
     Scénario: Le séquenceur compte un, deux, trois, puis recommence, et STOP allume ARRÊT
       Étant donné le montage de référence du niveau « Le séquenceur : un, deux, trois »
@@ -62,28 +62,28 @@ Fonctionnalité: Le séquenceur et l'unité de contrôle, le chef d'orchestre
   Règle: Dans le livre, les trois temps
 
     Scénario: Trois tics font une instruction entière
-      Étant donné le livre « robots/unite-controle » ouvert à la page « Chercher, décoder, exécuter »
-      Alors l'appli du livre dit « T0 · chercher : CP vaut 0, donc la RAM montre la case 0 (0001 1101) et la dit sur le bus. Au tic, RI la range, et CP avance à 1. »
+      Étant donné le livre « Le chef d'orchestre » ouvert à la page « Chercher, décoder, exécuter »
+      Alors je lis « T0 · chercher : CP vaut 0, donc la RAM montre la case 0 (0001 1101) et la dit sur le bus. Au tic, RI la range, et CP avance à 1. » dans l'appli
       Quand je touche le bouton « ⏭️ Un tic »
-      Alors l'appli du livre dit « T1 · décoder : RI contient 0001 1101 = CHARGER 13. Le décodeur allume la ligne CHARGER ; l'adresse de la RAM vient maintenant de l'instruction : la case 13 (elle contient 3). »
+      Alors je lis « T1 · décoder : RI contient 0001 1101 = CHARGER 13. Le décodeur allume la ligne CHARGER ; l'adresse de la RAM vient maintenant de l'instruction : la case 13 (elle contient 3). » dans l'appli
       Quand je touche le bouton « ⏭️ Un tic »
-      Alors l'appli du livre dit « T2 · exécuter CHARGER 13 : la RAM dit 3 sur le bus ; au tic, ACC le prend. »
+      Alors je lis « T2 · exécuter CHARGER 13 : la RAM dit 3 sur le bus ; au tic, ACC le prend. » dans l'appli
       Quand je touche le bouton « ⏭️ Un tic »
-      Alors l'appli du livre dit « 👉 CP = 1 · 📜 RI = CHARGER 13 · 🏺 ACC = 3 · 3 tics »
-      Et le texte du livre dit « ⏭️ Un tic = un temps. Trois tics = une instruction entière. »
+      Alors je lis « 👉 CP = 1 · 📜 RI = CHARGER 13 · 🏺 ACC = 3 · 3 tics » dans l'appli
+      Et je lis « ⏭️ Un tic = un temps. Trois tics = une instruction entière. » dans la page de gauche
 
     Scénario: Jusqu'au STOP, le compte à rebours affiche 3, 2, 1, 0
-      Étant donné le livre « robots/unite-controle » ouvert à la page « Chercher, décoder, exécuter »
+      Étant donné le livre « Le chef d'orchestre » ouvert à la page « Chercher, décoder, exécuter »
       Quand je touche 66 fois le bouton « ⏭️ Un tic »
-      Alors l'appli du livre dit « 📺 Affichés : 3, 2, 1, 0 »
-      Et l'appli du livre dit « ⏹️ Arrêté : le programme a rencontré STOP. »
-      Et le texte du livre dit « ⏹️ STOP : le programme a affiché 3, 2, 1, 0, puis s'est arrêté. »
+      Alors je lis « 📺 Affichés : 3, 2, 1, 0 » dans l'appli
+      Et je lis « ⏹️ Arrêté : le programme a rencontré STOP. » dans l'appli
+      Et je lis « ⏹️ STOP : le programme a affiché 3, 2, 1, 0, puis s'est arrêté. » dans la page de gauche
 
   @navigateur
   Règle: Dans le livre, la table de commande : je propose toute la table, puis je la vérifie une seule fois
 
     Scénario: La bonne table, du premier coup
-      Étant donné le livre « robots/unite-controle » ouvert à la page « Qui parle, qui écoute ? »
+      Étant donné le livre « Le chef d'orchestre » ouvert à la page « Qui parle, qui écoute ? »
       Quand je coche ces cases dans la table de commande :
         | ligne                         | cases      |
         | T2 · STOP                     | STOP       |
@@ -95,17 +95,17 @@ Fonctionnalité: Le séquenceur et l'unité de contrôle, le chef d'orchestre
         | T2 · SAUTER SI ZÉRO (Z = 1)   | SA         |
         | T2 · AFFICHER                 | PA, EE     |
       Et je touche le bouton « 🔒 Je vérifie ma table »
-      Alors l'appli du livre dit « 🎉 Ta table de commande est juste du premier coup ! C'est exactement ce que fera ton unité de contrôle. »
-      Et le texte du livre dit « ✅ Cette table, c'est le plan de ton unité de contrôle : chaque colonne deviendra une porte ou deux. »
+      Alors je lis « 🎉 Ta table de commande est juste du premier coup ! C'est exactement ce que fera ton unité de contrôle. » dans l'appli
+      Et je lis « ✅ Cette table, c'est le plan de ton unité de contrôle : chaque colonne deviendra une porte ou deux. » dans la page de gauche
 
     Scénario: Une table où j'ai seulement coché CHARGER : les lignes qui clochent sont nommées, et la table est figée
-      Étant donné le livre « robots/unite-controle » ouvert à la page « Qui parle, qui écoute ? »
+      Étant donné le livre « Le chef d'orchestre » ouvert à la page « Qui parle, qui écoute ? »
       Quand je coche ces cases dans la table de commande :
         | ligne        | cases     |
         | T2 · CHARGER | PR, EA, P |
       Et je touche le bouton « 🔒 Je vérifie ma table »
-      Alors l'appli du livre dit « 75 cases justes sur 87. 12 cases ne collent pas (en rouge), dans : T2 · STOP ; T2 · RANGER ; T2 · ADDITIONNER ; T2 · SOUSTRAIRE ; T2 · SAUTER ; T2 · SAUTER SI ZÉRO (Z = 1) ; T2 · AFFICHER. »
-      Et l'appli du livre dit « Pour chacune, demande-toi : qui doit PARLER sur le bus ? qui doit ÉCOUTER ? »
+      Alors je lis « 75 cases justes sur 87. 12 cases ne collent pas (en rouge), dans : T2 · STOP ; T2 · RANGER ; T2 · ADDITIONNER ; T2 · SOUSTRAIRE ; T2 · SAUTER ; T2 · SAUTER SI ZÉRO (Z = 1) ; T2 · AFFICHER. » dans l'appli
+      Et je lis « Pour chacune, demande-toi : qui doit PARLER sur le bus ? qui doit ÉCOUTER ? » dans l'appli
       Et la table de commande montre 12 cases en rouge
       Et la table de commande ne se laisse plus cocher
       Quand je touche le bouton « 👀 Montre-moi la bonne table »
@@ -119,11 +119,11 @@ Fonctionnalité: Le séquenceur et l'unité de contrôle, le chef d'orchestre
 
     Scénario: Le décodeur d'instructions devient la boîte DÉCODEUR-CODE
       Étant donné une bibliothèque du labo où les niveaux d'avant « Le décodeur d'instructions » sont réussis avec les montages de référence
-      Et le livre « robots/unite-controle » ouvert à la page « Défi : le décodeur d'instructions »
+      Et le livre « Le chef d'orchestre » ouvert à la page « Défi : le décodeur d'instructions »
       Quand le montage de référence du niveau « Le décodeur d'instructions » est chargé sur le plan du défi
       Et je touche le bouton « ✅ Vérifier »
       Et j'écris « 16 » comme hypothèse
       Et je verrouille mon hypothèse
       Alors le juge du défi dit « 🎉 Toutes les lignes de la table sont justes ! »
       Et la boîte « DÉCODEUR-CODE » est rangée dans la bibliothèque du labo, et elle s'ouvre
-      Et le texte du livre dit « 🎁 Ta boîte DÉCODEUR-CODE est prête. »
+      Et je lis « 🎁 Ta boîte DÉCODEUR-CODE est prête. » dans la page de gauche

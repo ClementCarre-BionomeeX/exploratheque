@@ -12,12 +12,12 @@ Fonctionnalité: C'est quoi, l'électricité ?
   Règle: Plus on frotte le ballon, plus il attire de papiers
 
     Contexte:
-      Étant donné le livre des robots « C'est quoi, l'électricité ? » ouvert à la page « L'ambre qui attire »
+      Étant donné le livre « C'est quoi, l'électricité ? » ouvert à la page « L'ambre qui attire »
 
     Scénario: Un ballon pas frotté n'attire rien
       Quand je touche le bouton « 🎈 Approcher des papiers »
       Alors je lis « Rien ne bouge : le ballon n'est pas chargé. Frotte-le d'abord ! » dans l'appli
-      Et je ne lis pas encore « Un ballon frotté sur les cheveux se charge en « moins » » dans la page de gauche
+      Et je ne lis pas « Un ballon frotté sur les cheveux se charge en « moins » » dans la page de gauche
 
     Plan du scénario: <fois> frottement(s) font sauter <papiers>
       Quand je touche <fois> fois le bouton « 💇 Frotter sur les cheveux »
@@ -42,7 +42,7 @@ Fonctionnalité: C'est quoi, l'électricité ?
   Règle: La pile fait glisser tous les électrons dans le même sens
 
     Scénario: Je branche puis je débranche la pile
-      Étant donné le livre des robots « C'est quoi, l'électricité ? » ouvert à la page « Des électrons qui se promènent »
+      Étant donné le livre « C'est quoi, l'électricité ? » ouvert à la page « Des électrons qui se promènent »
       Alors je lis « Sans pile, les électrons s'agitent au hasard. » dans l'appli
       Quand je touche le bouton « 🔋 Brancher / débrancher la pile »
       Alors je lis « Ce glissement d'ensemble, c'est le courant. » dans l'appli
@@ -52,15 +52,15 @@ Fonctionnalité: C'est quoi, l'électricité ?
   Règle: Les électrons sont lents : la réponse ne s'écrit qu'après mon hypothèse
 
     Contexte:
-      Étant donné le livre des robots « C'est quoi, l'électricité ? » ouvert à la page « Lents… mais tout de suite là »
+      Étant donné le livre « C'est quoi, l'électricité ? » ouvert à la page « Lents… mais tout de suite là »
 
     Scénario: Je parie « très vite » et je découvre le piège
-      Alors je ne lis pas encore « les électrons avancent très lentement » dans la page de gauche
+      Alors je ne lis pas « les électrons avancent très lentement » dans la page de gauche
       Quand je choisis la carte « Oui, très vite, comme la lumière » de mon hypothèse
       Et je choisis la raison « La lampe s'allume tout de suite, donc ils vont vite »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce qu'on mesure : Non, ils avancent très lentement. Une surprise : c'est comme ça qu'on apprend quelque chose de nouveau. »
-      Et le rappel de la règle dit « C'est le piège : la lampe s'allume tout de suite parce que le fil est déjà plein d'électrons »
+      Et la règle rappelée sous la comparaison dit « C'est le piège : la lampe s'allume tout de suite parce que le fil est déjà plein d'électrons »
       Et je lis « à 23 micromètres par seconde » dans la page de gauche
       Et je lis « Tu pousses une bille à gauche : au même instant, une bille tombe à droite. » dans l'appli
 
@@ -69,7 +69,7 @@ Fonctionnalité: C'est quoi, l'électricité ?
       Et je choisis la raison « Le fil est déjà plein : pas besoin qu'ils aillent vite »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « C'est bien ce qui se passe ! »
-      Et le rappel de la règle dit « Ta raison était la bonne règle : « Le fil est déjà plein : pas besoin qu'ils aillent vite ». »
+      Et la règle rappelée sous la comparaison dit « Ta raison était la bonne règle : « Le fil est déjà plein : pas besoin qu'ils aillent vite ». »
 
     Scénario: « Montre-moi » donne la réponse sans rien noter
       Quand je touche le bouton « Montre-moi »
@@ -79,7 +79,7 @@ Fonctionnalité: C'est quoi, l'électricité ?
   Règle: Le testeur cache la lampe jusqu'à mon hypothèse, une seule réponse par objet
 
     Contexte:
-      Étant donné le livre des robots « C'est quoi, l'électricité ? » ouvert à la page « Conducteur ou isolant ? »
+      Étant donné le livre « C'est quoi, l'électricité ? » ouvert à la page « Conducteur ou isolant ? »
 
     Scénario: Le trombone est un conducteur, comme je le pensais
       Quand je touche le bouton « 📎 un trombone »
@@ -110,7 +110,7 @@ Fonctionnalité: C'est quoi, l'électricité ?
   Règle: Les poussées des éléments empilés s'ajoutent
 
     Contexte:
-      Étant donné le livre des robots « C'est quoi, l'électricité ? » ouvert à la page « La pile de Volta »
+      Étant donné le livre « C'est quoi, l'électricité ? » ouvert à la page « La pile de Volta »
 
     Scénario: Tant que je n'ai pas parié, je ne peux pas empiler
       Alors je ne peux pas encore toucher « ➕ Ajouter un élément »
@@ -134,12 +134,12 @@ Fonctionnalité: C'est quoi, l'électricité ?
       Et je choisis la raison « On compte 1 volt par élément »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « La colonne pousse : 6 V. Une surprise »
-      Et le rappel de la règle dit « Un élément pousse avec 1,5 V, pas 1 V : 4 éléments, 4 fois 1,5 V. »
+      Et la règle rappelée sous la comparaison dit « Un élément pousse avec 1,5 V, pas 1 V : 4 éléments, 4 fois 1,5 V. »
 
   Règle: La prise du mur pousse bien plus fort que les piles
 
     Scénario: Les barres comparent les piles et la prise
-      Étant donné le livre des robots « C'est quoi, l'électricité ? » ouvert à la page « Jamais la prise du mur »
+      Étant donné le livre « C'est quoi, l'électricité ? » ouvert à la page « Jamais la prise du mur »
       Alors je lis « C'est plus de 153 fois la poussée d'une pile ronde ! » dans la page de gauche
       Et je lis « la prise pousse plus de 153 fois plus fort qu'une pile ronde » dans l'appli
       Et les barres de l'appli montrent « 1,5 V », « 4,5 V », « 9 V » et « 230 V »

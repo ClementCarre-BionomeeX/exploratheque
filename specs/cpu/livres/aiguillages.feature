@@ -6,7 +6,7 @@ Fonctionnalité: Aiguilleurs, décodeur et nombres sur 4 fils
   L'aiguilleur choisit entre deux chemins, le décodeur allume une seule sortie parmi quatre,
   et quatre fils rangés ensemble (un bus) écrivent un nombre de 0 à 15.
 
-  Règle: Les boîtes du livre font ce que dit leur table
+  Règle: Les boîtes du livre font ce que dit leur table (moteur, sans navigateur)
 
     Scénario: L'aiguilleur laisse passer A quand C vaut 0, et B quand C vaut 1
       Étant donné le montage de référence du niveau « L'aiguilleur (multiplexeur) »
@@ -52,37 +52,37 @@ Fonctionnalité: Aiguilleurs, décodeur et nombres sur 4 fils
   Règle: Dans le livre
 
     Scénario: Le plus grand nombre sur 4 fils : « 16, car 4 fils font 16 nombres »
-      Étant donné le livre « robots/aiguillages » ouvert à la page « Compter avec des 0 et des 1 »
-      Alors l'appli du livre est floutée et ne se laisse pas toucher
+      Étant donné le livre « Aiguilleurs et bus » ouvert à la page « Compter avec des 0 et des 1 »
+      Alors l'appli attend mon hypothèse : elle ne se laisse pas toucher
       Quand j'écris « 16 » comme hypothèse
       Et je choisis la raison « 16, car 4 fils font 16 nombres »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 16. Le résultat : 15. »
       Et la règle rappelée sous la comparaison dit « Bien vu : il y a 16 nombres… mais on commence à 0. De 0 à 15, ça fait 16 nombres. »
       Et la lampe « L » du plan montre 15
-      Et le texte du livre dit « Avec 4 fils, on va de 0 (tout éteint) à 8 + 4 + 2 + 1 = 15 (tout allumé). »
+      Et je lis « Avec 4 fils, on va de 0 (tout éteint) à 8 + 4 + 2 + 1 = 15 (tout allumé). » dans la page de gauche
 
     Scénario: Écrire 10 en touchant les fils du bus
-      Étant donné le livre « robots/aiguillages » ouvert à la page « Compter avec des 0 et des 1 »
+      Étant donné le livre « Aiguilleurs et bus » ouvert à la page « Compter avec des 0 et des 1 »
       Quand j'écris « 15 » comme hypothèse
       Et je verrouille mon hypothèse
       Et je règle le bus « N » du plan sur 10, fil par fil
       Alors la lampe « L » du plan montre 10
-      Et le texte du livre dit « ✅ 10 = 8 + 2 : les fils 8 et 2 sont allumés. »
+      Et je lis « ✅ 10 = 8 + 2 : les fils 8 et 2 sont allumés. » dans la page de gauche
 
     Scénario: L'aiguilleur réussi devient la boîte AIGUILLEUR
       Étant donné une bibliothèque du labo où les niveaux d'avant « L'aiguilleur (multiplexeur) » sont réussis avec les montages de référence
-      Et le livre « robots/aiguillages » ouvert à la page « L'aiguilleur »
+      Et le livre « Aiguilleurs et bus » ouvert à la page « L'aiguilleur »
       Quand le montage de référence du niveau « L'aiguilleur (multiplexeur) » est chargé sur le plan du défi
       Et je touche le bouton « ✅ Vérifier »
-      Alors mon hypothèse me demande « Avant le juge : sur les 8 lignes de la table de vérité, combien ton montage va-t-il en réussir ? »
+      Alors mon hypothèse demande « Avant le juge : sur les 8 lignes de la table de vérité, combien ton montage va-t-il en réussir ? »
       Quand j'écris « 8 » comme hypothèse
       Et je verrouille mon hypothèse
       Alors le juge du défi dit « 🎉 Toutes les lignes de la table sont justes ! »
       Et la boîte « AIGUILLEUR » est rangée dans la bibliothèque du labo, et elle s'ouvre
-      Et le texte du livre dit « 🎁 Ta boîte AIGUILLEUR est prête. »
+      Et je lis « 🎁 Ta boîte AIGUILLEUR est prête. » dans la page de gauche
 
     Scénario: Sans la boîte d'avant, le défi dit laquelle il me faut et où la fabriquer
       Étant donné une bibliothèque du labo toute neuve
-      Et le livre « robots/aiguillages » ouvert à la page « L'aiguilleur de bus »
-      Alors l'appli du livre dit « 🔒 Il te faut d'abord ta boîte AIGUILLEUR (« L'aiguilleur (multiplexeur) »). Tu peux aussi tout débloquer dans le mode libre de l'atelier « Le labo de logique ». »
+      Et le livre « Aiguilleurs et bus » ouvert à la page « L'aiguilleur de bus »
+      Alors je lis « 🔒 Il te faut d'abord ta boîte AIGUILLEUR (« L'aiguilleur (multiplexeur) »). Tu peux aussi tout débloquer dans le mode libre de l'atelier « Le labo de logique ». » dans l'appli

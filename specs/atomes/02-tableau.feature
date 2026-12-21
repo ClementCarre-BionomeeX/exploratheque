@@ -10,15 +10,15 @@ Fonctionnalité: Le tableau des 118 éléments — ranger, colorier, ouvrir une 
   Règle: Le livre montre comment le tableau est rangé
 
     Scénario: 118 cases, et le bouton « Montre-moi les 118 » les surligne toutes
-      Étant donné le livre des atomes « Le tableau des 118 éléments » ouvert à la page « Les briques de tout »
+      Étant donné le livre « Le tableau des 118 éléments » ouvert à la page « Les briques de tout »
       Alors le tableau périodique montre 118 cases
       Et la ligne d'aide du tableau dit « Touche un élément pour voir sa valeur, touche-le encore pour ouvrir sa fiche. »
-      Quand je touche « Montre-moi les 118 »
+      Quand je touche le bouton « Montre-moi les 118 »
       Alors 118 cases du tableau sont surlignées
 
     Plan du Scénario: « <bouton> » surligne <nombre> cases
-      Étant donné le livre des atomes « Le tableau des 118 éléments » ouvert à la page « <page> »
-      Quand je touche « <bouton> »
+      Étant donné le livre « Le tableau des 118 éléments » ouvert à la page « <page> »
+      Quand je touche le bouton « <bouton> »
       Alors <nombre> cases du tableau sont surlignées
       Et la case « <exemple> » du tableau est surlignée
 
@@ -30,17 +30,17 @@ Fonctionnalité: Le tableau des 118 éléments — ranger, colorier, ouvrir une 
         | Les colonnes : des familles | La colonne 1   | 7      | sodium    |
 
     Scénario: Le tableau sans découpage remonte les deux morceaux du bas
-      Étant donné le livre des atomes « Le tableau des 118 éléments » ouvert à la page « Pourquoi cette drôle de forme ? »
+      Étant donné le livre « Le tableau des 118 éléments » ouvert à la page « Pourquoi cette drôle de forme ? »
       Alors la case « lanthane » est rangée sous le tableau, à la ligne 9
-      Quand je touche « Montre-moi le tableau sans découpage »
+      Quand je touche le bouton « Montre-moi le tableau sans découpage »
       Alors la case « lanthane » est rangée dans le tableau, à la ligne 6
-      Quand je touche « Remets-le comme avant »
+      Quand je touche le bouton « Remets-le comme avant »
       Alors la case « lanthane » est rangée sous le tableau, à la ligne 9
 
   Règle: Je fais une hypothèse avant de colorier
 
     Scénario: Seulement deux éléments liquides à 20 °C
-      Étant donné le livre des atomes « Le tableau des 118 éléments » ouvert à la page « Colorier le tableau »
+      Étant donné le livre « Le tableau des 118 éléments » ouvert à la page « Colorier le tableau »
       Alors la légende du tableau dit « métal alcalin »
       Quand j'écris « 10 » comme hypothèse
       Et je choisis la raison « Il y a beaucoup d'éléments, donc beaucoup de liquides »
@@ -55,19 +55,19 @@ Fonctionnalité: Le tableau des 118 éléments — ranger, colorier, ouvrir une 
       Et la légende du tableau dit « valeur prévue par le calcul, jamais mesurée »
 
     Scénario: Les éléments qui fondent le plus chaud sont au milieu
-      Étant donné le livre des atomes « Le tableau des 118 éléments » ouvert à la page « Chaud, froid, lourd, léger »
+      Étant donné le livre « Le tableau des 118 éléments » ouvert à la page « Chaud, froid, lourd, léger »
       Quand je choisis la carte « À droite (les gaz et leurs voisins) » de mon hypothèse
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce qui se passe : Au milieu. »
       Et la comparaison de mon hypothèse dit « Le tungstène fond à plus de 3 400 °C. »
       Et le tableau est colorié selon « Température de fonte »
       Et la légende du tableau dit « Couleur claire = petite valeur, couleur foncée = grande valeur. »
-      Et la page de gauche dit « Et maintenant la lourdeur (le poids d'un litre) : où sont les plus lourds ? »
+      Et je lis « Et maintenant la lourdeur (le poids d'un litre) : où sont les plus lourds ? » dans la page de gauche
 
   Règle: Toucher un élément montre sa valeur, le toucher encore ouvre sa fiche
 
     Plan du Scénario: La valeur du fer pour « <propriete> »
-      Étant donné le livre des atomes « Le tableau des 118 éléments » ouvert à la page « À toi ! »
+      Étant donné le livre « Le tableau des 118 éléments » ouvert à la page « À toi ! »
       Quand je touche la case « fer » du tableau
       Et je colorie le tableau selon « <propriete> »
       Alors la ligne d'aide du tableau dit « 26 · Fe · fer »
@@ -84,13 +84,13 @@ Fonctionnalité: Le tableau des 118 éléments — ranger, colorier, ouvrir une 
         | Radioactif ?                      | stable                                                                    |
 
     Scénario: Une règle étirée prévient que chaque couleur vaut beaucoup plus
-      Étant donné le livre des atomes « Le tableau des 118 éléments » ouvert à la page « À toi ! »
+      Étant donné le livre « Le tableau des 118 éléments » ouvert à la page « À toi ! »
       Quand je colorie le tableau selon « Quantité dans la croûte terrestre »
       Alors la légende du tableau dit « ⚠️ Règle étirée : chaque couleur vaut environ 219 fois plus que celle d'avant (pas « un peu plus »). »
       Et la légende du tableau dit « pas de valeur connue »
 
     Scénario: Ce que personne ne sait, le tableau le dit
-      Étant donné le livre des atomes « Le tableau des 118 éléments » ouvert à la page « À toi ! »
+      Étant donné le livre « Le tableau des 118 éléments » ouvert à la page « À toi ! »
       Quand je touche la case « fermium » du tableau
       Et je colorie le tableau selon « Quantité dans la croûte terrestre »
       Alors la ligne d'aide du tableau dit « personne ne sait encore »
@@ -98,17 +98,17 @@ Fonctionnalité: Le tableau des 118 éléments — ranger, colorier, ouvrir une 
       Alors la ligne d'aide du tableau dit « 1 527 °C (prévu, jamais mesuré) »
 
     Scénario: Un toucher montre la valeur, « Effacer la sélection » remet l'aide
-      Étant donné le livre des atomes « Le tableau des 118 éléments » ouvert à la page « À toi ! »
+      Étant donné le livre « Le tableau des 118 éléments » ouvert à la page « À toi ! »
       Alors le bouton « ✖ Effacer la sélection » du tableau est grisé
       Quand je touche la case « fer » du tableau
-      Alors la page de gauche dit « Bon choix ! Touche-le encore pour ouvrir sa fiche. »
+      Alors je lis « Bon choix ! Touche-le encore pour ouvrir sa fiche. » dans la page de gauche
       Et la ligne d'aide du tableau dit « Ouvrir la fiche ▶ »
-      Quand je touche « ✖ Effacer la sélection »
+      Quand je touche le bouton « ✖ Effacer la sélection »
       Alors la ligne d'aide du tableau dit « Touche un élément pour voir sa valeur, touche-le encore pour ouvrir sa fiche. »
       Et le bouton « ✖ Effacer la sélection » du tableau est grisé
 
     Scénario: Deux touchers sur le fer ouvrent sa fiche
-      Étant donné le livre des atomes « Le tableau des 118 éléments » ouvert à la page « À toi ! »
+      Étant donné le livre « Le tableau des 118 éléments » ouvert à la page « À toi ! »
       Quand je touche la case « fer » du tableau
       Et je touche la case « fer » du tableau
       Alors la fiche qui s'ouvre commence par « Je suis le fer »

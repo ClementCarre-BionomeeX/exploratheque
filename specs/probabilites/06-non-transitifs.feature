@@ -11,45 +11,45 @@ Fonctionnalité: Des dés où chacun est battu par un autre
   Règle: Aucun dé n'est le meilleur
 
     Scénario: Je parie sur le Rouge à cause de son 9
-      Étant donné le livre de dés « Les dés qui tournent en rond » ouvert à la page « Trois dés bizarres »
+      Étant donné le livre « Les dés qui tournent en rond » ouvert à la page « Trois dés bizarres »
       Quand je choisis la carte « Rouge » de mon hypothèse
       Et je choisis la raison « Celui qui a le plus gros nombre (le 9 du Rouge) »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « La réponse : Aucun : chacun est battu par un autre. Une surprise »
-      Et la règle rappelée sous ma comparaison dit « le Rouge a aussi deux petits 2 qui perdent presque toujours »
-      Et la page de gauche dit « il existe un autre dé qui le bat le plus souvent »
+      Et la règle rappelée sous la comparaison dit « le Rouge a aussi deux petits 2 qui perdent presque toujours »
+      Et je lis « il existe un autre dé qui le bat le plus souvent » dans la page de gauche
 
     Scénario: Rouge contre Vert : 16 cases sur 36 seulement
-      Étant donné le livre de dés « Les dés qui tournent en rond » ouvert à la page « Un duel »
+      Étant donné le livre « Les dés qui tournent en rond » ouvert à la page « Un duel »
       Quand j'écris « 18 » comme hypothèse
       Et je choisis la raison « La moitié : même moyenne »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 18 cases. Le résultat : 16 cases. Il y a 2 cases d'écart »
       Et la grille des duels montre 16 ✔ et 20 ✘
-      Et l'appli de droite dit « Toi : Rouge — Ordi : Vert »
-      Et l'appli de droite dit « Tu gagnes 4/9 ≈ 44,4 % des duels, l'ordi 5/9 ≈ 55,6 %. »
+      Et je lis « Toi : Rouge — Ordi : Vert » dans l'appli
+      Et je lis « Tu gagnes 4/9 ≈ 44,4 % des duels, l'ordi 5/9 ≈ 55,6 %. » dans l'appli
       Quand je touche, dans la grille des deux dés, la case de la ligne 5 et de la colonne 1
-      Alors la bulle dit « Ton 9 contre son 3 : tu gagnes. »
+      Alors la bulle du livre dit « Ton 9 contre son 3 : tu gagnes. »
       Quand je touche, dans la grille des deux dés, la case de la ligne 1 et de la colonne 1
-      Alors la bulle dit « Ton 2 contre son 3 : l'ordinateur gagne. »
+      Alors la bulle du livre dit « Ton 2 contre son 3 : l'ordinateur gagne. »
 
   Règle: Quel que soit mon dé, l'ordinateur prend celui qui le bat 5 fois sur 9
 
     Contexte:
-      Étant donné le livre de dés « Les dés qui tournent en rond » ouvert à la page « Ça tourne en rond »
+      Étant donné le livre « Les dés qui tournent en rond » ouvert à la page « Ça tourne en rond »
       Et je choisis la carte « Le Vert » de mon hypothèse
       Et je choisis la raison « Le Vert a battu le Rouge, donc c'est le plus fort »
       Et je verrouille mon hypothèse
 
     Scénario: Le Vert bat le Rouge, mais pas le Bleu
       Alors la comparaison de mon hypothèse dit « Ce qui se passe : Le Rouge. Une surprise »
-      Et la règle rappelée sous ma comparaison dit « le Vert bat le Rouge, mais pas le Bleu. Les dés tournent en rond. »
+      Et la règle rappelée sous la comparaison dit « le Vert bat le Rouge, mais pas le Bleu. Les dés tournent en rond. »
       Et le dessin « Qui bat qui ? » montre 3 flèches « bat 5/9 »
 
     Plan du scénario: Je change de dé, l'ordinateur change aussi
       Quand je prends le dé « <moi> » parmi les dés spéciaux
-      Alors la bulle du livre finit par dire « Tu prends <moi> → l'ordinateur prend <ordi>, et gagne 5/9 ≈ 55,6 % des duels. »
-      Et l'appli de droite dit « Les 36 duels possibles : <moi> (lignes) contre <ordi> (colonnes). »
+      Alors la bulle du livre dit « Tu prends <moi> → l'ordinateur prend <ordi>, et gagne 5/9 ≈ 55,6 % des duels. »
+      Et je lis « Les 36 duels possibles : <moi> (lignes) contre <ordi> (colonnes). » dans l'appli
 
       Exemples:
         | moi   | ordi  |
@@ -60,12 +60,12 @@ Fonctionnalité: Des dés où chacun est battu par un autre
   Règle: Un duel est imprévisible, mille duels penchent du côté de l'ordinateur
 
     Contexte:
-      Étant donné le livre de dés « Les dés qui tournent en rond » ouvert à la page « Un duel ou mille duels »
+      Étant donné le livre « Les dés qui tournent en rond » ouvert à la page « Un duel ou mille duels »
 
     Scénario: Un seul duel
-      Quand je touche « Un duel »
+      Quand je touche le bouton « Un duel »
       Alors le compteur des lancers indique « 1 duel »
-      Et la bulle du livre finit par dire « ce duel »
+      Et la bulle du livre dit « ce duel »
 
     Scénario: Mille duels, combien pour l'ordinateur ?
       Quand j'écris « 550 » comme hypothèse
@@ -75,7 +75,7 @@ Fonctionnalité: Des dés où chacun est battu par un autre
       Et la comparaison de mon hypothèse me trouve proche du résultat
       Et la comparaison de mon hypothèse dit « Le calcul : 20/36 de 1 000, environ 556. »
       Et le compteur des lancers indique « 1 000 duels »
-      Et la bulle du livre finit par dire « (exact : 55,6 %) »
+      Et la bulle du livre dit « (exact : 55,6 %) »
 
     Scénario: L'aide du graphique des duels
       Quand je déplie l'aide « Comment lire ce graphique »
@@ -84,12 +84,12 @@ Fonctionnalité: Des dés où chacun est battu par un autre
   Règle: Les quatre dés d'Efron tournent aussi en rond, encore plus fort
 
     Scénario: Le Jaune bat l'Orange 4 fois sur 6, et se fait battre par le Gris
-      Étant donné le livre de dés « Les dés qui tournent en rond » ouvert à la page « Les quatre dés d'Efron »
+      Étant donné le livre « Les dés qui tournent en rond » ouvert à la page « Les quatre dés d'Efron »
       Quand j'écris « 2 » comme hypothèse
       Et je choisis la raison « Le Jaune a une moyenne de 2,67, moins que 3 : il perd »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 2 fois sur 6. Le résultat : 4 fois sur 6. »
-      Et la règle rappelée sous ma comparaison dit « ce qui compte, c'est combien de fois il gagne : 4 faces sur 6 »
+      Et la règle rappelée sous la comparaison dit « ce qui compte, c'est combien de fois il gagne : 4 faces sur 6 »
       Quand je prends le dé « Jaune » parmi les dés spéciaux
-      Alors la bulle du livre finit par dire « Tu prends Jaune → l'ordinateur prend Gris et gagne 2/3 ≈ 66,7 % des duels. »
+      Alors la bulle du livre dit « Tu prends Jaune → l'ordinateur prend Gris et gagne 2/3 ≈ 66,7 % des duels. »
       Et le dessin « Qui bat qui ? » montre 4 flèches « bat 2/3 »

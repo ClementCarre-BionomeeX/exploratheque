@@ -9,7 +9,7 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
   fils disent quoi faire (le code), les 4 petits fils disent sur quelle case (l'adresse).
   Chaque instruction prend trois tics : chercher, décoder, exécuter.
 
-  Règle: Une instruction, c'est un octet : le code puis la case
+  Règle: Une instruction, c'est un octet : le code puis la case (moteur, sans navigateur)
 
     Plan du scénario: Écrire une instruction en binaire
       Quand j'écris l'instruction <instruction> en octet
@@ -23,7 +23,7 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
         | AFFICHER          | 0111 0000 | AFFICHER : montrer ACC sur l'écran                                         |
         | STOP              | 0000 0000 | STOP : arrêter le programme                                                |
 
-  Règle: L'ordinateur de référence suit le cycle chercher, décoder, exécuter
+  Règle: L'ordinateur de référence suit le cycle chercher, décoder, exécuter (moteur, sans navigateur)
 
     Scénario: Additionner 5 et 3, trois tics par instruction
       Étant donné le programme « CHARGER 14, ADDITIONNER 15, AFFICHER, STOP » avec 5 dans la case 14 et 3 dans la case 15
@@ -57,7 +57,7 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
         | Multiplier par des additions (une boucle) | 6, 12, 18, 24, 24  |
         | Sauts et codes libres                     | 255                |
 
-  Règle: Le processeur monté avec les boîtes fait exactement comme l'ordinateur de référence
+  Règle: Le processeur monté avec les boîtes fait exactement comme l'ordinateur de référence (moteur, sans navigateur)
 
     Plan du scénario: Comparer tic après tic avec l'ordinateur de référence
       Étant donné le processeur de référence, monté avec les boîtes de tout l'arbre
@@ -78,7 +78,7 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
   Règle: Dans le livre « Le processeur », je dis d'abord mon hypothèse, puis je regarde le processeur travailler
 
     Scénario: Tant que mon hypothèse n'est pas verrouillée, le processeur reste flou et intouchable
-      Étant donné le livre « robots/processeur » ouvert à la page « Une addition, tic par tic »
+      Étant donné le livre « Le processeur » ouvert à la page « Une addition, tic par tic »
       Alors le processeur qui tourne est flouté et ne se laisse pas toucher
       Quand j'écris « 12 » comme hypothèse
       Et je choisis la raison « 3 tics par instruction, STOP compris »
@@ -87,7 +87,7 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
       Et le processeur qui tourne est net et se laisse toucher
 
     Scénario: Une hypothèse à côté est comparée sans être jugée
-      Étant donné le livre « robots/processeur » ouvert à la page « Une addition, tic par tic »
+      Étant donné le livre « Le processeur » ouvert à la page « Une addition, tic par tic »
       Quand j'écris « 4 » comme hypothèse
       Et je choisis la raison « Un tic par instruction »
       Et je verrouille mon hypothèse
@@ -95,7 +95,7 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
       Et la règle rappelée sous la comparaison dit « Un tic ne suffit pas : il faut d'abord chercher l'instruction dans la mémoire, puis la décoder, puis l'exécuter. »
 
     Scénario: Une addition, tic par tic
-      Étant donné le livre « robots/processeur » ouvert à la page « Une addition, tic par tic »
+      Étant donné le livre « Le processeur » ouvert à la page « Une addition, tic par tic »
       Quand j'écris « 12 » comme hypothèse
       Et je verrouille mon hypothèse
       Et je touche le bouton « ↺ Au début »
@@ -108,13 +108,13 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
 
     Scénario: Sans processeur fabriqué, c'est celui de l'usine qui tourne
       Étant donné une bibliothèque du labo toute neuve
-      Et le livre « robots/processeur » ouvert à la page « Une addition, tic par tic »
+      Et le livre « Le processeur » ouvert à la page « Une addition, tic par tic »
       Quand j'écris « 12 » comme hypothèse
       Et je verrouille mon hypothèse
       Alors le processeur dessiné est marqué « processeur de l'usine 🔒 »
 
     Scénario: Le compte à rebours à fond, après le piège du « un de plus »
-      Étant donné le livre « robots/processeur » ouvert à la page « Compter à rebours »
+      Étant donné le livre « Le processeur » ouvert à la page « Compter à rebours »
       Quand j'écris « 3 » comme hypothèse
       Et je choisis la raison « On part de 3, donc 3 nombres »
       Et je verrouille mon hypothèse
@@ -124,7 +124,7 @@ Fonctionnalité: Le processeur à 8 instructions, tic par tic
       Alors le processeur finit par s'arrêter et l'écran a affiché 3, 2, 1, 0
 
     Scénario: Dans la mémoire unique, un nombre peut se lire comme une instruction
-      Étant donné le livre « robots/processeur » ouvert à la page « Le programme ET les nombres »
+      Étant donné le livre « Le processeur » ouvert à la page « Le programme ET les nombres »
       Quand je touche la case 14 du tableau « une seule mémoire »
       Alors la phrase sous la mémoire unique dit « Pour le programme, c'est le nombre 25. Mais si CP tombait dessus, le processeur le lirait comme l'instruction CHARGER 9 »
       Quand je touche la case 7 du tableau « une seule mémoire »

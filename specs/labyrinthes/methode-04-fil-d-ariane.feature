@@ -21,7 +21,7 @@ Fonctionnalité: Le fil d'Ariane
       Étant donné la page « À toi de jouer » du livre des labyrinthes « Le fil d'Ariane »
       Quand je suis la méthode sans me tromper pendant 3 gestes
       Et je touche un mur que la méthode ne demande pas
-      Et je touche « ↶ Annuler »
+      Et je touche le bouton « ↶ Annuler »
       Et je fais valider mon labyrinthe, en passant le ralenti
       Alors le juge dit que tout est juste pour l'instant, mais pas fini
 
@@ -32,22 +32,21 @@ Fonctionnalité: Le fil d'Ariane
       Et je continue quand même : je touche 2 autres murs
       Et je fais valider mon labyrinthe, en passant le ralenti
       Alors le juge s'arrête sur mon erreur : mon geste en rouge, le bon geste en vert pointillé
-      Et la bulle dit « Ensuite tu as continué 2 fois à partir de cet état faux : tout ce qui suit est construit dessus. »
-      Quand je touche « ✂ Reprendre juste avant l'erreur »
+      Et la bulle du livre dit « Ensuite tu as continué 2 fois à partir de cet état faux : tout ce qui suit est construit dessus. »
+      Quand je touche le bouton « ✂ Reprendre juste avant l'erreur »
       Alors mon labyrinthe est revenu juste avant l'erreur, prêt à continuer
 
   Règle: La même méthode s'ouvre en blocs
 
     Scénario: Le bouton « 🧩 Voir en blocs » mène à l'atelier à blocs
-      Étant donné le livre des labyrinthes « Le fil d'Ariane » ouvert
+      Étant donné le livre « Le fil d'Ariane » ouvert
       Alors le bouton « 🧩 Voir en blocs » mène à l'atelier à blocs, avec le programme de cette méthode
 
-  @paris
   Règle: Hypothèse d'abord, réponse ensuite — je verrouille mon pari, puis le livre montre et compare sans juger
 
     Scénario: Page « Regarde, pas à pas » : je parie « 16 », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Le fil d'Ariane » ouvert à la page « Regarde, pas à pas »
-      Alors mon hypothèse me demande « Du début à la fin (pile vide), combien de fois le pion reculera-t-il ? »
+      Étant donné le livre « Le fil d'Ariane » ouvert à la page « Regarde, pas à pas »
+      Alors mon hypothèse demande « Du début à la fin (pile vide), combien de fois le pion reculera-t-il ? »
       Et le film attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. Les cases en pointillés bleus : les voisins » est encore cachée
       Quand j'écris « 16 » comme hypothèse
@@ -57,8 +56,8 @@ Fonctionnalité: Le fil d'Ariane
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. Les cases en pointillés bleus : les voisins » est maintenant visible
 
     Scénario: Page « Regarde, pas à pas » : je parie « 5 », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Le fil d'Ariane » ouvert à la page « Regarde, pas à pas »
-      Alors mon hypothèse me demande « Du début à la fin (pile vide), combien de fois le pion reculera-t-il ? »
+      Étant donné le livre « Le fil d'Ariane » ouvert à la page « Regarde, pas à pas »
+      Alors mon hypothèse demande « Du début à la fin (pile vide), combien de fois le pion reculera-t-il ? »
       Et le film attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. Les cases en pointillés bleus : les voisins » est encore cachée
       Quand j'écris « 5 » comme hypothèse
@@ -68,8 +67,8 @@ Fonctionnalité: Le fil d'Ariane
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. Les cases en pointillés bleus : les voisins » est maintenant visible
 
     Scénario: Page « Personne n'est oublié » : je parie « Des cases coupées du reste », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Le fil d'Ariane » ouvert à la page « Personne n'est oublié »
-      Alors mon hypothèse me demande « Invente ta variante : et si, coincé, on sautait vers une case pas visitée au hasard (sans casser de mur) au lieu de reculer ? »
+      Étant donné le livre « Le fil d'Ariane » ouvert à la page « Personne n'est oublié »
+      Alors mon hypothèse demande « Invente ta variante : et si, coincé, on sautait vers une case pas visitée au hasard (sans casser de mur) au lieu de reculer ? »
       Et le bouton « Remontre-moi » du texte est encore caché
       Quand je choisis la carte « Des cases coupées du reste » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -77,8 +76,8 @@ Fonctionnalité: Le fil d'Ariane
       Et le bouton « Remontre-moi » du texte est maintenant visible
 
     Scénario: Page « Personne n'est oublié » : je parie « Toujours parfait », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Le fil d'Ariane » ouvert à la page « Personne n'est oublié »
-      Alors mon hypothèse me demande « Invente ta variante : et si, coincé, on sautait vers une case pas visitée au hasard (sans casser de mur) au lieu de reculer ? »
+      Étant donné le livre « Le fil d'Ariane » ouvert à la page « Personne n'est oublié »
+      Alors mon hypothèse demande « Invente ta variante : et si, coincé, on sautait vers une case pas visitée au hasard (sans casser de mur) au lieu de reculer ? »
       Et le bouton « Remontre-moi » du texte est encore caché
       Quand je choisis la carte « Toujours parfait » de mon hypothèse
       Et je verrouille mon hypothèse

@@ -9,7 +9,7 @@ Fonctionnalité: L'atelier du robot
   Six missions à programmer avec des blocs, puis un monde libre. Avant chaque lancement, l'enfant
   prédit ce que fera son programme ; le robot roule, et l'atelier rend son verdict.
 
-  Règle: Un bloc moteur ne fait rouler que pendant un bloc « attendre »
+  Règle: Un bloc moteur ne fait rouler que pendant un bloc « attendre » (moteur, sans navigateur)
 
     Scénario: Avancer vite pendant 5 secondes, c'est 150 cm
       Étant donné le programme « avancer vite, attendre 5 secondes »
@@ -31,7 +31,7 @@ Fonctionnalité: L'atelier du robot
       Quand l'interprète de l'atelier l'exécute jusqu'au bout
       Alors rien ne s'exécute : il manque le départ
 
-  Règle: Chaque mission a un programme d'exemple qui réussit, et un programme vide échoue
+  Règle: Chaque mission a un programme d'exemple qui réussit, et un programme vide échoue (moteur, sans navigateur)
 
     Scénario: Six missions
       Alors l'atelier propose 6 missions
@@ -53,7 +53,7 @@ Fonctionnalité: L'atelier du robot
   Règle: Combien de secondes jusqu'au drapeau ?
 
     Contexte:
-      Étant donné le livre des robots « L'atelier du robot » ouvert à la page « Ton robot, tes blocs »
+      Étant donné le livre « L'atelier du robot » ouvert à la page « Ton robot, tes blocs »
 
     Scénario: 150 cm à 30 cm par seconde
       Quand j'écris « 3 » comme hypothèse
@@ -65,7 +65,7 @@ Fonctionnalité: L'atelier du robot
     Scénario: « Montre-moi » pose le programme d'exemple, je prédis, le robot roule, l'atelier juge
       Quand je touche le bouton « Montre-moi »
       Alors je lis « attendre 5 secondes » dans l'appli
-      Quand je touche le bouton « Lancer »
+      Quand je touche le bouton « ▶ Lancer »
       Alors l'atelier me demande « 🔮 Avant de lancer : où ton robot va-t-il s'arrêter ? »
       Quand je prédis « dans le cercle » avant le lancement
       Alors le verdict de l'atelier dit « 🎉 Mission réussie ! Arrêté pile dans le cercle ! »
@@ -75,7 +75,7 @@ Fonctionnalité: L'atelier du robot
   Règle: Les missions suivantes s'ouvrent avec leur consigne
 
     Plan du scénario: La page « <page> »
-      Étant donné le livre des robots « L'atelier du robot » ouvert à la page « <page> »
+      Étant donné le livre « L'atelier du robot » ouvert à la page « <page> »
       Alors je lis « <consigne> » dans l'appli
 
       Exemples:

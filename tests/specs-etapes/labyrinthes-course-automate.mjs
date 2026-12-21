@@ -8,7 +8,7 @@ const { CHERCHEURS } = await imp('rayons/labyrinthes/chemins/chercheurs.js');
 
 // ---------------- La course des chercheurs ----------------
 const boutonCourse = (p, t) => p.locator('.course .cc-partie:not(.cache) button', { hasText: t }).first();
-Then(/^le bouton « (.+) » de la course est éteint tant que je n'ai pas parié$/, async function (t) {
+Then(/^le bouton « (.+) » de la course est éteint tant que mon hypothèse n'est pas verrouillée$/, async function (t) {
   const b = boutonCourse(await this.p(), t);
   verifier(await b.count(), `pas de bouton « ${t} » dans la course`);
   verifier(await b.isDisabled(), `le bouton « ${t} » marche déjà`);
@@ -23,11 +23,6 @@ Then('la course montre un labyrinthe par chercheur, avec son nom', async functio
   const noms = (await p.locator('.course .cc-partie:not(.cache) .cc-nom').allTextContents()).map(net);
   egal(noms.length, CHERCHEURS.length, 'chercheurs sur la ligne de départ');
   for (const c of CHERCHEURS) verifier(noms.some((n) => n.includes(c.nom)), `pas de carte pour « ${c.nom} »`);
-});
-When(/^je touche « (.+) » dans la course$/, async function (t) {
-  const p = await this.p(); const b = boutonCourse(p, t);
-  verifier(await b.count(), `pas de bouton « ${t} » dans la course`);
-  await b.scrollIntoViewIfNeeded(); await b.click();
 });
 Then('le tableau de la course montre une barre par chercheur', async function () {
   const p = await this.p();

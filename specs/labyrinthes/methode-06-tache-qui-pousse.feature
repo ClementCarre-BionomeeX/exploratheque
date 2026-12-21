@@ -21,7 +21,7 @@ Fonctionnalité: La tache qui pousse
       Étant donné la page « À toi de jouer » du livre des labyrinthes « La tache qui pousse »
       Quand je suis la méthode sans me tromper pendant 3 gestes
       Et je touche un mur que la méthode ne demande pas
-      Et je touche « ↶ Annuler »
+      Et je touche le bouton « ↶ Annuler »
       Et je fais valider mon labyrinthe, en passant le ralenti
       Alors le juge dit que tout est juste pour l'instant, mais pas fini
 
@@ -32,22 +32,21 @@ Fonctionnalité: La tache qui pousse
       Et je continue quand même : je touche 2 autres murs
       Et je fais valider mon labyrinthe, en passant le ralenti
       Alors le juge s'arrête sur mon erreur : mon geste en rouge, le bon geste en vert pointillé
-      Et la bulle dit « Ensuite tu as continué 2 fois à partir de cet état faux : tout ce qui suit est construit dessus. »
-      Quand je touche « ✂ Reprendre juste avant l'erreur »
+      Et la bulle du livre dit « Ensuite tu as continué 2 fois à partir de cet état faux : tout ce qui suit est construit dessus. »
+      Quand je touche le bouton « ✂ Reprendre juste avant l'erreur »
       Alors mon labyrinthe est revenu juste avant l'erreur, prêt à continuer
 
   Règle: La même méthode s'ouvre en blocs
 
     Scénario: Le bouton « 🧩 Voir en blocs » mène à l'atelier à blocs
-      Étant donné le livre des labyrinthes « La tache qui pousse » ouvert
+      Étant donné le livre « La tache qui pousse » ouvert
       Alors le bouton « 🧩 Voir en blocs » mène à l'atelier à blocs, avec le programme de cette méthode
 
-  @paris
   Règle: Hypothèse d'abord, réponse ensuite — je verrouille mon pari, puis le livre montre et compare sans juger
 
     Scénario: Page « Regarde, pas à pas » : je parie « 15 », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « La tache qui pousse » ouvert à la page « Regarde, pas à pas »
-      Alors mon hypothèse me demande « Combien de fois la tache va-t-elle pousser avant que la liste « à visiter » soit vide ? »
+      Étant donné le livre « La tache qui pousse » ouvert à la page « Regarde, pas à pas »
+      Alors mon hypothèse demande « Combien de fois la tache va-t-elle pousser avant que la liste « à visiter » soit vide ? »
       Et le film attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. Cases grises : la tache. » est encore cachée
       Quand j'écris « 15 » comme hypothèse
@@ -57,8 +56,8 @@ Fonctionnalité: La tache qui pousse
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. Cases grises : la tache. » est maintenant visible
 
     Scénario: Page « Regarde, pas à pas » : je parie « 30 », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « La tache qui pousse » ouvert à la page « Regarde, pas à pas »
-      Alors mon hypothèse me demande « Combien de fois la tache va-t-elle pousser avant que la liste « à visiter » soit vide ? »
+      Étant donné le livre « La tache qui pousse » ouvert à la page « Regarde, pas à pas »
+      Alors mon hypothèse demande « Combien de fois la tache va-t-elle pousser avant que la liste « à visiter » soit vide ? »
       Et le film attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. Cases grises : la tache. » est encore cachée
       Quand j'écris « 30 » comme hypothèse
@@ -68,8 +67,8 @@ Fonctionnalité: La tache qui pousse
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. Cases grises : la tache. » est maintenant visible
 
     Scénario: Page « Une seule porte à chaque fois » : je parie « Une boucle (deux chemins) », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « La tache qui pousse » ouvert à la page « Une seule porte à chaque fois »
-      Alors mon hypothèse me demande « Et si, une seule fois, une case qui touche la tache de deux côtés entrait par deux portes ? »
+      Étant donné le livre « La tache qui pousse » ouvert à la page « Une seule porte à chaque fois »
+      Alors mon hypothèse demande « Et si, une seule fois, une case qui touche la tache de deux côtés entrait par deux portes ? »
       Et le bouton « Remontre-moi » du texte est encore caché
       Quand je choisis la carte « Une boucle (deux chemins) » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -77,8 +76,8 @@ Fonctionnalité: La tache qui pousse
       Et le bouton « Remontre-moi » du texte est maintenant visible
 
     Scénario: Page « Une seule porte à chaque fois » : je parie « Toujours parfait », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « La tache qui pousse » ouvert à la page « Une seule porte à chaque fois »
-      Alors mon hypothèse me demande « Et si, une seule fois, une case qui touche la tache de deux côtés entrait par deux portes ? »
+      Étant donné le livre « La tache qui pousse » ouvert à la page « Une seule porte à chaque fois »
+      Alors mon hypothèse demande « Et si, une seule fois, une case qui touche la tache de deux côtés entrait par deux portes ? »
       Et le bouton « Remontre-moi » du texte est encore caché
       Quand je choisis la carte « Toujours parfait » de mon hypothèse
       Et je verrouille mon hypothèse

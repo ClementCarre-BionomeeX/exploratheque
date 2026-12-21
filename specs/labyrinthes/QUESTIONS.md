@@ -9,8 +9,9 @@
    Choix appliqué : deux scénarios par hypothèse (la bonne réponse, une autre). Toutes les cartes ont été explorées pour
    relever les textes, mais écrire un scénario par carte triplerait la suite sans décrire de règle nouvelle.
 
-3. **Étiquette `@paris`.** Les règles « Hypothèse d'abord » de chaque livre portent `@paris`, pour pouvoir lancer
-   seulement les jeux (`--tags "not @paris"`) ou seulement les paris. À retirer si l'étiquette gêne.
+3. **Étiquette `@paris` : retirée.** Elle n'existait que dans les rayons Labyrinthes et Villes et n'était décrite nulle part
+   (revue du 21/12). Les règles « Hypothèse d'abord, réponse ensuite » se reconnaissent à leur titre. Les trois étiquettes du
+   dépôt sont décrites dans `specs/LISEZMOI.md`.
 
 4. **Atelier à blocs : programmes chargés par l'atelier, pas posés au doigt.** Les défis (fabriquer et souris) chargent
    le programme par `app.atelier.charger` / `app.souris.charger`, avec une formulation neutre (« est chargée »). Poser des
@@ -31,3 +32,13 @@
 
 8. **Valeurs en dur.** Les scénarios Villes citent les km des cartes d'exemple (21,2 km, 12,6 km, 27,4 km…). Si
    `rayons/villes/donnees.js` change, ces nombres changeront : c'est voulu (les nombres font partie de ce que lit l'enfant).
+
+## Mise à jour après la revue du 21/12/2026
+
+- **`@bug` : une seule règle pour tout le dépôt**, écrite dans `specs/LISEZMOI.md`. Tout scénario dont un « Alors » attend un
+  défaut noté dans un `CONSTATS.md` porte `@bug` et le commentaire `# CONSTATS <dossier> n° X` ; la ligne fautive est isolée
+  dans un petit scénario. Les choix notés plus haut sur ce sujet sont remplacés par cette règle.
+- **Vocabulaire commun** : ouvrir un livre, tourner les pages, lire la page de gauche, l'appli et la bulle, toucher un bouton,
+  « Mon hypothèse » se disent d'une seule façon dans tous les rayons (`tests/specs-etapes/commun-livre.mjs` et
+  `commun-hypothese.mjs`, tableau dans `specs/LISEZMOI.md`). Les phrases propres à cette tranche citées plus haut ont été réécrites.
+- Les nombres de scénarios écrits dans `COUVERTURE.md` datent d'avant cette revue : les scénarios `@bug` isolés en ajoutent quelques-uns.

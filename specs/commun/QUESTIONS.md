@@ -18,3 +18,15 @@ que Clément puisse dire s'il veut autre chose.
 | 11 | Le dossier `gros-livres/` (l'Atelier de chimie) | Son contenu est décrit ailleurs (`specs/ateliers/chimie.feature`, `specs/atomes/`). Ici : sa place sur l'étagère, son adresse, le bouton du joueur, et le lien cassé hors du site en ligne (CONSTATS.md). |
 | 12 | L'étape « le livre a noté la réussite « clé » » parlait avec des noms du code | Supprimée (personne ne s'en servait). Les réussites se voient par ce que l'enfant voit : la bulle, la marque sur l'étagère. |
 | 13 | Les nombres du catalogue (9 rayons, 180 livres, 15 parcours) sont écrits en dur | Oui : ces scénarios servent d'inventaire. Ils sont à mettre à jour quand un livre est ajouté (le message d'échec donne le nouveau nombre). |
+
+## Mise à jour après la revue du 21/12/2026
+
+- **`@bug` : une seule règle pour tout le dépôt**, écrite dans `specs/LISEZMOI.md`. Tout scénario dont un « Alors » attend un
+  défaut noté dans un `CONSTATS.md` porte `@bug` et le commentaire `# CONSTATS <dossier> n° X` ; la ligne fautive est isolée
+  dans un petit scénario. Les choix notés plus haut sur ce sujet sont remplacés par cette règle.
+- **Vocabulaire commun** : ouvrir un livre, tourner les pages, lire la page de gauche, l'appli et la bulle, toucher un bouton,
+  « Mon hypothèse » se disent d'une seule façon dans tous les rayons (`tests/specs-etapes/commun-livre.mjs` et
+  `commun-hypothese.mjs`, tableau dans `specs/LISEZMOI.md`). Les phrases propres à cette tranche citées plus haut ont été réécrites.
+- Les nombres de scénarios écrits dans `COUVERTURE.md` datent d'avant cette revue : les scénarios `@bug` isolés en ajoutent quelques-uns.
+- Ligne 6 du tableau : « je touche « … » » et « la bulle dit « … » » n'existent plus ; ce sont « je touche le bouton « Nom entier » »
+  et « la bulle du livre dit « … » ».

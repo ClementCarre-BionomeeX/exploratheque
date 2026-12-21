@@ -8,7 +8,7 @@ Fonctionnalité: La boîte des composants
   Treize pièces et leurs fiches, les anneaux de couleur des résistances, la LED et sa résistance, la diode,
   la photorésistance, et un quiz : une seule réponse à chaque fois, puis l'explication.
 
-  Règle: Les anneaux donnent deux chiffres puis un nombre de zéros
+  Règle: Les anneaux donnent deux chiffres puis un nombre de zéros (moteur, sans navigateur)
 
     Plan du scénario: Les anneaux d'une résistance de <ohms> Ω
       Alors les anneaux d'une résistance de <ohms> Ω sont « <couleurs> »
@@ -21,7 +21,7 @@ Fonctionnalité: La boîte des composants
         | 47000 | jaune, violet, orange |
         | 10    | marron, noir, noir    |
 
-  Règle: La résistance d'une LED se calcule, puis on prend la valeur de la boîte juste au-dessus
+  Règle: La résistance d'une LED se calcule, puis on prend la valeur de la boîte juste au-dessus (moteur, sans navigateur)
 
     Plan du scénario: Pile de <pile> V, LED à seuil <seuil> V, <mA> mA
       Alors pour une pile de <pile> V, un seuil de <seuil> V et <mA> mA, le calcul donne <calcul> Ω et la boîte <boite> Ω
@@ -36,9 +36,9 @@ Fonctionnalité: La boîte des composants
   Règle: Chaque pièce de la boîte a sa fiche
 
     Scénario: J'ouvre la fiche de la LED
-      Étant donné le livre des robots « La boîte des composants » ouvert à la page « Ouvre la boîte »
-      Alors je ne lis pas encore « Les symboles servent à dessiner des schémas » dans la page de gauche
-      Quand je touche, dans l'appli, le bouton nommé exactement « LED »
+      Étant donné le livre « La boîte des composants » ouvert à la page « Ouvre la boîte »
+      Alors je ne lis pas « Les symboles servent à dessiner des schémas » dans la page de gauche
+      Quand je touche le bouton « LED » de l'appli
       Alors je lis « À quoi ça sert : Une petite lumière qui ne laisse passer le courant que dans un sens. Il lui faut une résistance. » dans l'appli
       Et je lis « Dans un robot : Les yeux qui s'allument, les voyants, les capteurs de ligne. » dans l'appli
       Et je lis « Les symboles servent à dessiner des schémas » dans la page de gauche
@@ -47,7 +47,7 @@ Fonctionnalité: La boîte des composants
   Règle: Le jeu des anneaux : une seule réponse par résistance, puis la lecture
 
     Contexte:
-      Étant donné le livre des robots « La boîte des composants » ouvert à la page « Le jeu des anneaux »
+      Étant donné le livre « La boîte des composants » ouvert à la page « Le jeu des anneaux »
 
     Scénario: Je lis bien les anneaux
       Quand je lis les anneaux de la résistance dessinée et je touche la valeur qu'ils donnent
@@ -71,19 +71,19 @@ Fonctionnalité: La boîte des composants
   Règle: Une LED seule grille, avec sa résistance elle brille
 
     Scénario: La LED seule sur 9 V grille
-      Étant donné le livre des robots « La boîte des composants » ouvert à la page « La LED : une lumière à sens unique »
+      Étant donné le livre « La boîte des composants » ouvert à la page « La LED : une lumière à sens unique »
       Alors la LED du plan de travail est éteinte
       Quand je choisis la carte « Elle brille très fort, sans souci » de mon hypothèse
       Et je choisis la raison « Une LED est faite pour s'allumer »
       Et je verrouille mon hypothèse
       Alors la LED du plan de travail a grillé
-      Et la bulle sous le texte dit « 💥 La LED a grillé : beaucoup trop de courant ! Touche-la avec ✋ pour en mettre une neuve. »
+      Et la bulle du livre dit « 💥 La LED a grillé : beaucoup trop de courant ! Touche-la avec ✋ pour en mettre une neuve. »
       Et la comparaison de mon hypothèse dit « Ce qui se passe : Elle grille. »
-      Et le rappel de la règle dit « Elle est faite pour quelques milliampères seulement. »
+      Et la règle rappelée sous la comparaison dit « Elle est faite pour quelques milliampères seulement. »
       Et je lis « 💥 Elle grille ! » dans la page de gauche
 
     Scénario: Avec 470 Ω, 15 milliampères ; retournée, elle s'éteint
-      Étant donné le livre des robots « La boîte des composants » ouvert à la page « Avec sa résistance »
+      Étant donné le livre « La boîte des composants » ouvert à la page « Avec sa résistance »
       Quand je choisis la carte « Quelques milliampères (entre 2 et 20) » de mon hypothèse
       Et je choisis la raison « La résistance freine juste ce qu'il faut »
       Et je verrouille mon hypothèse
@@ -100,23 +100,23 @@ Fonctionnalité: La boîte des composants
   Règle: La calculatrice de la LED dit quand c'est impossible
 
     Contexte:
-      Étant donné le livre des robots « La boîte des composants » ouvert à la page « Calculer la résistance »
+      Étant donné le livre « La boîte des composants » ouvert à la page « Calculer la résistance »
 
-    # Défaut du site (voir CONSTATS.md, n° 1) : le livre demande à la calculatrice une pile « ronde » qui n'existe pas
-    # sous ce nom (elle s'appelle « aa ») ; la calculatrice plante, et la comparaison écrit « undefined ».
+    # CONSTATS robots n° C1 : le livre demande à la calculatrice une pile « ronde » qui n'existe pas sous ce nom (elle s'appelle « aa ») ;
+    #   la calculatrice plante, et la comparaison écrit « undefined ».
     @bug
     Scénario: Après le verrou, la comparaison écrit « undefined » et la calculatrice ne montre pas le cas impossible
       Quand je choisis la carte « Une toute petite résistance » de mon hypothèse
       Et je choisis la raison « La pile est faible, donc il faut peu de résistance »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Le calcul dit : undefined. »
-      Et je ne lis pas « impossible » dans l'appli
+      Et je ne lis pas « résultat impossible » dans l'appli
       Et je lis « (9 V − 1,8 V) ÷ 0,02 A = 360 Ω. » dans l'appli
 
     Scénario: Je règle moi-même la pile ronde et la LED bleue : impossible
       Quand je choisis la carte « Aucune ne marche : elle ne s'allumera pas » de mon hypothèse
       Et je verrouille mon hypothèse
-      Alors l'appli s'est ouverte
+      Alors l'appli n'attend plus mon hypothèse : elle se laisse toucher
       Quand je choisis « pile ronde 1,5 V » dans la liste « Pile : » de l'appli
       Et je choisis « bleue » dans la liste « LED : » de l'appli
       Alors je lis « résultat impossible » dans l'appli
@@ -135,7 +135,7 @@ Fonctionnalité: La boîte des composants
   Règle: La diode est un clapet, la photorésistance un œil
 
     Scénario: Diode retournée, la lampe s'éteint ; retournée encore, elle se rallume
-      Étant donné le livre des robots « La boîte des composants » ouvert à la page « La diode, un clapet »
+      Étant donné le livre « La boîte des composants » ouvert à la page « La diode, un clapet »
       Alors 1 lampe du plan de travail est allumée
       Quand je choisis la carte « brille pareil » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -145,13 +145,13 @@ Fonctionnalité: La boîte des composants
       Alors 1 lampe du plan de travail est allumée
 
     Scénario: Dans le noir, la LED s'éteint presque
-      Étant donné le livre des robots « La boîte des composants » ouvert à la page « Un œil très simple »
+      Étant donné le livre « La boîte des composants » ouvert à la page « Un œil très simple »
       Alors la LED du plan de travail brille
       Quand je choisis la carte « brille plus fort » de mon hypothèse
       Et je choisis la raison « La nuit, on a besoin de lumière »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce qui se passe : s'éteint presque. »
-      Et le rappel de la règle dit « le circuit ne « sait » pas qu'il fait nuit : il freine plus, donc moins de courant »
+      Et la règle rappelée sous la comparaison dit « le circuit ne « sait » pas qu'il fait nuit : il freine plus, donc moins de courant »
       Et la LED du plan de travail brille à peine (moins de 30 % de son éclat)
       Et je lis « Dans le noir, la LED s'éteint presque » dans la page de gauche
 
@@ -159,7 +159,7 @@ Fonctionnalité: La boîte des composants
   Règle: Le quiz de la boîte : une réponse par question, puis l'explication
 
     Contexte:
-      Étant donné le livre des robots « La boîte des composants » ouvert à la page « Le quiz de la boîte »
+      Étant donné le livre « La boîte des composants » ouvert à la page « Le quiz de la boîte »
 
     Scénario: Une réponse qui surprend
       Alors je lis « Question 1 sur 8 » dans l'appli
@@ -170,5 +170,14 @@ Fonctionnalité: La boîte des composants
       Alors je lis « Question 2 sur 8 » dans l'appli
 
     Scénario: Huit bonnes réponses
-      Quand je réponds juste aux 8 questions du quiz de la boîte
+      Quand je réponds au quiz de la boîte comme dans ce tableau :
+        | la question | ma réponse | l'explication donnée |
+        | Quelle pièce freine le courant ? | la résistance | La résistance freine : c'est même son nom. |
+        | Une LED branchée à l'envers… | reste éteinte | Une LED ne laisse passer le courant que dans un sens. |
+        | Pourquoi met-on une résistance avec une LED ? | pour qu'elle ne grille pas | Sans résistance, trop de courant passe dans la LED. |
+        | Rouge, rouge, marron : combien d'ohms ? | 220 Ω | Rouge = 2, rouge = 2, marron = 1 zéro : 220 Ω. |
+        | Quelle pièce est un clapet qui ne laisse passer que dans un sens ? | la diode | La diode, comme un clapet anti-retour. |
+        | Quel capteur change avec la lumière ? | la photorésistance | La photorésistance freine moins quand il y a de la lumière. |
+        | Quelle patte d'une LED va vers le + ? | la plus longue | La patte longue va vers le +. |
+        | Le pare-chocs d'un robot, c'est souvent… | un bouton-poussoir | Quand le robot cogne, le poussoir se ferme : le cerveau le sent. |
       Alors je lis « 🏁 Fini : 8 sur 8 comme tu le pensais. Tu connais ta boîte ! » dans l'appli

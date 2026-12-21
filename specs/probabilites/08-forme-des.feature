@@ -44,18 +44,18 @@ Fonctionnalité: La forme des dés
   Règle: La fiche de chaque dé compte ses faces, ses sommets et ses arêtes
 
     Scénario: Le cube, puis le D20
-      Étant donné le livre de dés « La forme des dés » ouvert à la page « Qu'est-ce qu'un dé juste ? »
-      Alors l'appli de droite dit « D6 : cube »
+      Étant donné le livre « La forme des dés » ouvert à la page « Qu'est-ce qu'un dé juste ? »
+      Alors je lis « D6 : cube » dans l'appli
       Et la fiche du dé dit « 6 faces 8 sommets 12 arêtes »
       Et la fiche du dé dit « S − A + F = 8 − 12 + 6 = 2 »
       Et la fiche du dé dit « Faces toutes pareilles : oui ✔ (des carrés) »
       Et la fiche du dé dit « Chance de chaque résultat : 1/6 ≈ 16,7 % »
-      Quand je touche « Et un D20 »
+      Quand je touche le bouton « Et un D20 »
       Alors la fiche du dé dit « S − A + F = 12 − 30 + 20 = 2 »
       Et la fiche du dé dit « Chance de chaque résultat : 1/20 = 5 % »
 
     Scénario: Le compte d'Euler du D30
-      Étant donné le livre de dés « La forme des dés » ouvert à la page « Le compte d'Euler »
+      Étant donné le livre « La forme des dés » ouvert à la page « Le compte d'Euler »
       Alors la fiche du dé est voilée
       Et le bouton « Le D30 » reste bloqué tant que je n'ai pas verrouillé mon hypothèse
       Quand j'écris « 30 » comme hypothèse
@@ -63,7 +63,7 @@ Fonctionnalité: La forme des dés
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 30. Le résultat : 2. »
       Et la comparaison de mon hypothèse dit « Le D30 : 32 − 60 + 30 = 2. »
-      Et la règle rappelée sous ma comparaison dit « 32 − 60 + 30 = 2 quand même »
+      Et la règle rappelée sous la comparaison dit « 32 − 60 + 30 = 2 quand même »
       Et la fiche du dé n'est plus voilée
       Et la fiche du dé dit « S − A + F = 32 − 60 + 30 = 2 »
 
@@ -71,14 +71,14 @@ Fonctionnalité: La forme des dés
   Règle: Autour d'un coin, les angles doivent faire moins de 360° pour qu'on puisse plier
 
     Contexte:
-      Étant donné le livre de dés « La forme des dés » ouvert à la page « Plier autour d'un coin »
+      Étant donné le livre « La forme des dés » ouvert à la page « Plier autour d'un coin »
 
     Scénario: Trois carrés font le coin du cube
-      Alors l'appli de droite dit « 3 carrés autour d'un coin »
+      Alors je lis « 3 carrés autour d'un coin » dans l'appli
       Et la jauge des angles dit « 3 × 90° = 270° : moins que 360°. Il reste un trou de 90°. »
       Et la jauge des angles dit « celui du cube (D6) »
-      Quand je touche « 🖐 Plier »
-      Alors la page de gauche dit « Tu as plié un coin ! »
+      Quand je touche le bouton « 🖐 Plier »
+      Alors je lis « Tu as plié un coin ! » dans la page de gauche
 
     Plan du scénario: Je choisis le polygone et combien j'en mets
       Quand je choisis « <polygone> » pour « Polygone »
@@ -98,69 +98,69 @@ Fonctionnalité: La forme des dés
   Règle: Pas de sixième solide parfait
 
     Scénario: Six triangles restent à plat
-      Étant donné le livre de dés « La forme des dés » ouvert à la page « Pourquoi pas un sixième ? »
+      Étant donné le livre « La forme des dés » ouvert à la page « Pourquoi pas un sixième ? »
       Quand je choisis la carte « Ça fait un coin pointu, un 6e solide » de mon hypothèse
       Et je choisis la raison « Plus de triangles, plus pointu »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce qui se passe : Rien : ils restent à plat, sans trou. Une surprise »
       Et la comparaison de mon hypothèse dit « 6 × 60° = 360° : un tour complet, aucun trou à refermer. »
       Et la jauge des angles dit « 6 × 60° = 360° : pile un tour complet. »
-      Et la page de gauche dit « Ça fait 5 façons, donc 5 solides, pas un de plus. »
+      Et je lis « Ça fait 5 façons, donc 5 solides, pas un de plus. » dans la page de gauche
 
   @navigateur
   Règle: Doubles pyramides et trapézoèdres : des faces pareilles, en nombre pair
 
     Scénario: Je règle n et la hauteur d'une double pyramide
-      Étant donné le livre de dés « La forme des dés » ouvert à la page « Les doubles pyramides »
-      Alors l'appli de droite dit « Double pyramide à 8 faces »
+      Étant donné le livre « La forme des dés » ouvert à la page « Les doubles pyramides »
+      Alors je lis « Double pyramide à 8 faces » dans l'appli
       Quand je règle le curseur « n : la moitié du nombre de faces » de la forme des dés sur 7
-      Alors l'appli de droite dit « Double pyramide à 14 faces »
-      Et l'appli de droite dit « n = 7 → 2 × 7 = 14 faces »
+      Alors je lis « Double pyramide à 14 faces » dans l'appli
+      Et je lis « n = 7 → 2 × 7 = 14 faces » dans l'appli
       Et la fiche du dé dit « Chance de chaque résultat : 1/14 ≈ 7,1 % »
       Et la fiche du dé dit « ✔ Bonne forme pour rouler et s'arrêter. »
       Quand je règle le curseur « hauteur des pointes » de la forme des dés sur 0.3
       Alors la fiche du dé dit « ⚠ Très plat : il retombe presque toujours sur une moitié, comme un palet. »
 
     Scénario: L'octaèdre est une double pyramide, le cube est un trapézoèdre
-      Étant donné le livre de dés « La forme des dés » ouvert à la page « Les doubles pyramides »
-      Quand je touche « Une double pyramide célèbre »
-      Alors la page de gauche dit « C'est l'octaèdre, notre D8 ! »
+      Étant donné le livre « La forme des dés » ouvert à la page « Les doubles pyramides »
+      Quand je touche le bouton « Une double pyramide célèbre »
+      Alors je lis « C'est l'octaèdre, notre D8 ! » dans la page de gauche
       Et la fiche du dé dit « Faces régulières (côtés et coins tous égaux) : oui »
       Quand je tourne les pages jusqu'à « Le D10, un trapézoèdre »
-      Alors l'appli de droite dit « Trapézoèdre à 10 faces »
-      Quand je touche « Un trapézoèdre surprise »
-      Alors l'appli de droite dit « Trapézoèdre à 6 faces »
+      Alors je lis « Trapézoèdre à 10 faces » dans l'appli
+      Quand je touche le bouton « Un trapézoèdre surprise »
+      Alors je lis « Trapézoèdre à 6 faces » dans l'appli
       Et la fiche du dé dit « Faces toutes pareilles : oui ✔ (des carrés) »
-      Et la page de gauche dit « le trapézoèdre devient… un cube posé sur un coin ! »
+      Et je lis « le trapézoèdre devient… un cube posé sur un coin ! » dans la page de gauche
 
   @navigateur
   Règle: Les dés longs : on lit la face du dessus, ou l'arête du haut quand le nombre de faces est impair
 
     Scénario: Je lance un D4 long, puis un D5 long
-      Étant donné le livre de dés « La forme des dés » ouvert à la page « Les dés imprimés à la maison »
-      Alors l'appli de droite dit « Dé long à 4 faces, posé sur la table »
-      Et l'appli de droite dit « On lit la face du dessus. »
+      Étant donné le livre « La forme des dés » ouvert à la page « Les dés imprimés à la maison »
+      Alors je lis « Dé long à 4 faces, posé sur la table » dans l'appli
+      Et je lis « On lit la face du dessus. » dans l'appli
       Et la fiche du dé dit « Faces qui comptent : les 4 rectangles. »
-      Quand je touche « 🎲 Lancer le dé long »
-      Alors l'appli de droite dit « (la face du dessus, en jaune) »
+      Quand je touche le bouton « 🎲 Lancer le dé long »
+      Alors je lis « (la face du dessus, en jaune) » dans l'appli
       Et le compteur des lancers indique « 1 lancer »
-      Et la page de gauche dit « Il s'est arrêté couché sur un rectangle : jamais sur une pointe ! »
+      Et je lis « Il s'est arrêté couché sur un rectangle : jamais sur une pointe ! » dans la page de gauche
       Quand je choisis « D5 » pour « Dé long »
-      Alors l'appli de droite dit « On lit l'arête du haut. »
-      Quand je touche « 🎲 Lancer le dé long »
-      Alors l'appli de droite dit « (écrit sur l'arête du haut, en orange) »
+      Alors je lis « On lit l'arête du haut. » dans l'appli
+      Quand je touche le bouton « 🎲 Lancer le dé long »
+      Alors je lis « (écrit sur l'arête du haut, en orange) » dans l'appli
 
     Scénario: En haut d'un dé long à 5 faces, il y a une arête
-      Étant donné le livre de dés « La forme des dés » ouvert à la page « Pourquoi lire l'arête du haut ? »
+      Étant donné le livre « La forme des dés » ouvert à la page « Pourquoi lire l'arête du haut ? »
       Quand je choisis la carte « Une face bien à plat » de mon hypothèse
       Et je choisis la raison « Comme le D4 long : une face »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce qui se passe : Une arête (un bord). Une surprise »
-      Et la règle rappelée sous ma comparaison dit « Avec un nombre impair de côtés, il y a toujours un coin en face d'un côté. »
+      Et la règle rappelée sous la comparaison dit « Avec un nombre impair de côtés, il y a toujours un coin en face d'un côté. »
       Et la fiche du dé dit « Posé sur une face, en haut il y a une arête. »
 
     Scénario: 10 000 lancers du D7 long : chaque face environ 1 fois sur 7
-      Étant donné le livre de dés « La forme des dés » ouvert à la page « Vérifier : chaque face 1 fois sur N »
+      Étant donné le livre « La forme des dés » ouvert à la page « Vérifier : chaque face 1 fois sur N »
       Quand j'écris « 1400 » comme hypothèse
       Et je choisis la raison « 10 000 ÷ 7, à peu près »
       Et je verrouille mon hypothèse

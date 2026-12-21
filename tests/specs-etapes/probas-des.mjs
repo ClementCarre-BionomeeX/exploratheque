@@ -62,11 +62,6 @@ When(/^je touche la colonne (.+) du graphique des lancers$/, async function (v) 
 Then(/^la phrase sous le graphique des lancers dit « (.+) »$/, async function (t) {
   contient(await texteVisible(await this.p(), '.simulation .lecture-phrase'), t, 'la phrase de lecture');
 });
-When(/^je lance (\d[\d  ]*) fois avec le bouton « 🎲 » du graphique$/, async function (n) {
-  const p = await this.p();
-  await p.locator(`.sim-lancer[data-n="${n.replace(/\D/g, '')}"]:visible`).first().click();
-  await finLancers(p);
-});
 Then(/^chaque barre pleine du graphique des lancers est à moins de (\d+) points? de pourcentage de son contour pointillé$/, async function (pts) {
   const p = await this.p();
   await finLancers(p);
@@ -80,11 +75,6 @@ Then(/^chaque barre pleine du graphique des lancers est à moins de (\d+) points
 });
 
 // ---------- « 🔬 Mon hypothèse » ----------
-Then(/^la règle rappelée sous ma comparaison dit « (.+) »$/, async function (t) {
-  const p = await this.p();
-  await p.locator('.hypothese .hyp-regle').first().waitFor({ timeout: 30000 });
-  contient(await p.locator('.hypothese .hyp-regle').first().innerText(), t, 'la règle rappelée');
-});
 Then(/^mon hypothèse reste verrouillée sur « (.+) », sans rien de modifiable$/, async function (t) {
   const p = await this.p();
   contient(await texteVisible(p, '.hypothese .hyp-verrouillee'), `Hypothèse verrouillée : ${t}`, "l'hypothèse verrouillée");

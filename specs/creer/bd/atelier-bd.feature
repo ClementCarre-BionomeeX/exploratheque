@@ -18,7 +18,7 @@ Fonctionnalité: L'atelier de bande dessinée, outil par outil
 
     Scénario: Un modèle de planche remplace les cases de la page
       Quand je prends l'outil « Modèles » de l'atelier BD
-      Alors dans l'appli, je lis « Choisis un découpage : les cases de la page sont remplacées (tes dessins restent). »
+      Alors je lis « Choisis un découpage : les cases de la page sont remplacées (tes dessins restent). » dans l'appli
       Quand je choisis le modèle de planche « 6 cases »
       Alors la feuille a 6 cases
       Quand je choisis le modèle de planche « Grande case + 3 »
@@ -33,9 +33,9 @@ Fonctionnalité: L'atelier de bande dessinée, outil par outil
 
     Scénario: L'atelier s'ouvre en grand ; le texte revient, et son « Montre-moi » prend l'outil pour moi
       Alors la page de texte du livre est rangée pour laisser toute la place à l'atelier
-      Quand je touche « 📖 Remettre le texte »
-      Et je vais à la page « Découper la feuille en cases » du livre
-      Et je touche « Montre-moi les modèles »
+      Quand je touche le bouton « 📖 Remettre le texte »
+      Et je tourne les pages jusqu'à « Découper la feuille en cases »
+      Et je touche le bouton « Montre-moi les modèles »
       Alors l'outil « Modèles » de l'atelier BD est allumé
 
   Règle: Les décors et les personnages
@@ -48,7 +48,7 @@ Fonctionnalité: L'atelier de bande dessinée, outil par outil
 
     Scénario: Je fabrique mon personnage, puis je le pose avec une humeur
       Quand je prends l'outil « Héros » de l'atelier BD
-      Alors dans l'appli, je lis « Fabrique ton premier personnage ! »
+      Alors je lis « Fabrique ton premier personnage ! » dans l'appli
       Quand j'ouvre la fabrique de personnages
       Et je nomme mon personnage « Lila »
       Et dans la fabrique, je choisis « Couettes »
@@ -70,14 +70,14 @@ Fonctionnalité: L'atelier de bande dessinée, outil par outil
 
     Scénario: Un récitatif pour la voix du narrateur
       Quand je prends l'outil « Récitatif » de l'atelier BD
-      Alors dans l'appli, je lis « L'encadré du narrateur : « Le lendemain… », « Pendant ce temps… ». Touche la feuille pour le poser. »
+      Alors je lis « L'encadré du narrateur : « Le lendemain… », « Pendant ce temps… ». Touche la feuille pour le poser. » dans l'appli
       Quand je touche la case 3 de la feuille
       Et j'écris « Pendant ce temps, au château… » dans le texte de l'élément choisi
       Alors la feuille montre un récitatif qui dit « Pendant ce temps, au château… »
 
     Scénario: Un bruit écrit en gros
       Quand je prends l'outil « Bruits » de l'atelier BD
-      Alors dans l'appli, je lis « Les grands disent « onomatopées » : des mots qui imitent un bruit. »
+      Alors je lis « Les grands disent « onomatopées » : des mots qui imitent un bruit. » dans l'appli
       Quand je choisis le bruit « PAF »
       Et je touche la case 4 de la feuille
       Alors la feuille montre le bruit « PAF »
@@ -92,16 +92,16 @@ Fonctionnalité: L'atelier de bande dessinée, outil par outil
       Quand je prends l'outil « Choisir » de l'atelier BD
       Et je fais glisser le dernier élément posé de la case 3 vers la case 4
       Alors cet élément a suivi mon doigt vers la droite
-      Quand je touche « Annuler »
-      Et je touche « Annuler »
+      Quand je touche le bouton « ↶Annuler »
+      Et je touche le bouton « ↶Annuler »
       Alors la feuille a 0 élément
-      Quand je touche « Refaire »
+      Quand je touche le bouton « ↷Refaire »
       Alors la feuille a 1 élément
 
     Scénario: Une image de mon appareil reste dans l'appareil
       Quand je prends l'outil « Image » de l'atelier BD
-      Alors dans l'appli, je lis « L'image reste dans l'appareil : rien n'est envoyé sur Internet. »
-      Et dans l'appli, je lis « si ce n'est pas toi qui l'as faite, demande la permission avant de la publier ! »
+      Alors je lis « L'image reste dans l'appareil : rien n'est envoyé sur Internet. » dans l'appli
+      Et je lis « si ce n'est pas toi qui l'as faite, demande la permission avant de la publier ! » dans l'appli
       Quand je choisis une petite image PNG de mon appareil
       Alors l'image est dessinée sur la feuille
       Et l'image est gardée dans l'appareil, pas dans une adresse d'Internet
@@ -109,7 +109,7 @@ Fonctionnalité: L'atelier de bande dessinée, outil par outil
     Scénario: Le badge de licence porte ma signature
       Quand j'écris « Lila » dans « Par », en haut de l'atelier BD
       Et je prends l'outil « Licence » de l'atelier BD
-      Alors dans l'appli, je lis « Le badge dit ce que les autres ont le droit de faire avec ta BD. »
+      Alors je lis « Le badge dit ce que les autres ont le droit de faire avec ta BD. » dans l'appli
       Quand je choisis la licence « CC BY-NC » pour mon badge
       Et je touche la case 4 de la feuille
       Alors la feuille porte le badge de cette licence, signé « Lila »

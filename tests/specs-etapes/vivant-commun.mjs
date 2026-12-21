@@ -42,30 +42,13 @@ export const lit = (m, sel, t, quoi, delai = 15000) => jusqua(() => visible(m, s
 export const boite = (p, question) => p.locator('.hypothese:visible', { hasText: question }).first();
 
 // ===================== Ouvrir un livre =====================
-Given(/^le livre (du vivant|de science) « (.+) » ouvert à la page « (.+) »$/, async function (rayon, titre, page) {
-  await this.ouvrirLivre(cheminLivre(rayon, titre));
-  await this.allerPage(page);
-});
-Given(/^le livre (du vivant|de science) « ([^»]+) » ouvert$/, async function (rayon, titre) { await this.ouvrirLivre(cheminLivre(rayon, titre)); });
-When(/^je tourne jusqu'à la page « (.+) » de ce livre$/, async function (titre) { await this.allerPage(titre); });
 Then(/^ce livre a (\d+) pages$/, async function (n) { egal(await (await this.p()).evaluate(() => window.livre.pages.length), +n, 'le nombre de pages'); });
 
 // ===================== Lire l'écran (seulement ce qui est visible) =====================
-Then(/^je lis dans la page de gauche du livre : « (.+) »$/, async function (t) { await lit(this, '.page-gauche .texte', t, 'la page de gauche'); });
-Then(/^la page de gauche du livre cache encore : « (.+) »$/, async function (t) {
-  verifier(!net(await visible(this, '.page-gauche .texte')).includes(net(t)), `la page de gauche montre déjà « ${t} »`);
-});
-Then(/^je lis dans l'appli du livre : « (.+) »$/, async function (t) { await lit(this, '.page-droite .appli', t, "l'appli"); });
-Then(/^l'appli du livre ne montre pas : « (.+) »$/, async function (t) {
-  verifier(!net(await visible(this, '.page-droite .appli')).includes(net(t)), `l'appli montre « ${t} »`);
-});
-Then(/^la bulle du livre dit : « (.+) »$/, async function (t) { await lit(this, '.page-gauche .bulle', t, 'la bulle sous le texte'); });
-Then(/^la règle rappelée après mon hypothèse est « (.+) »$/, async function (t) { await lit(this, '.hypothese .hyp-regle', t, 'le rappel de la règle (💡)'); });
-Then(/^le rappel « Ce qu'on sait » de mon hypothèse dit « (.+) »$/, async function (t) { await lit(this, '.hypothese .hyp-rappel', t, 'le rappel'); });
 Then("le bouton « 🔒 Je verrouille mon hypothèse » a disparu : une seule réponse", async function () {
   egal(await (await this.p()).locator('.hypothese:visible .hyp-verrou').count(), 0, 'boutons « Je verrouille » encore là');
 });
-Then(/^l'appli des abysses est voilée : (.+) ne se laisse pas toucher$/, async function (_quoi) {
+Then("l'appli des abysses est voilée : son premier bouton ne se laisse pas toucher", async function () {
   const p = await this.p();
   const v = p.locator('.appli .aby-voile:visible').first();
   verifier(await v.count(), "rien n'est voilé dans l'appli");
@@ -81,25 +64,6 @@ Then("aucune comparaison n'apparaît tant que je n'ai pas fait ce qui est demand
 });
 
 // ===================== Les boutons =====================
-/** Un bouton « Montre-moi » de la page de gauche (le texte du bouton, entier ou son début) */
-When(/^je touche le bouton de la page de gauche « (.+) »$/, async function (t) {
-  const p = await this.p();
-  const b = p.locator('.page-gauche .texte button:visible', { hasText: t }).first();
-  verifier(await b.count(), `pas de bouton « ${t} » visible dans la page de gauche`);
-  await b.click();
-  await p.waitForTimeout(350);
-});
-When(/^je touche dans l'appli le bouton « (.+) »$/, async function (t) {
-  const p = await this.p();
-  const b = p.locator('.page-droite .appli button:visible', { hasText: t }).first();
-  verifier(await b.count(), `pas de bouton « ${t} » visible dans l'appli`);
-  await b.click();
-  await p.waitForTimeout(350);
-});
-When(/^je touche (\d+) fois dans l'appli le bouton « (.+) »$/, async function (n, t) {
-  const p = await this.p();
-  for (let k = 0; k < +n; k++) { await p.locator('.page-droite .appli button:visible', { hasText: t }).first().click(); await p.waitForTimeout(120); }
-});
 Then(/^dans l'appli, le bouton « (.+) » est (grisé|utilisable)$/, async function (t, etat) {
   const b = (await this.p()).locator('.page-droite .appli button:visible', { hasText: t }).first();
   verifier(await b.count(), `pas de bouton « ${t} » visible dans l'appli`);
@@ -123,32 +87,8 @@ export async function curseur(m, nom, valeur) {
   verifier(Math.abs(obtenu - v) < 1e-6, `le curseur « ${nom} » est à ${obtenu}, pas à ${v}`);
   await p.waitForTimeout(250);
 }
-When(/^je glisse le curseur « (.+) » de l'appli jusqu'à (-?[\d,. ]+)$/, async function (nom, v) { await curseur(this, nom, v); });
 
 // ===================== Plusieurs hypothèses sur une page =====================
-When(/^pour « (.+) », je choisis « (.+) »$/, async function (q, t) {
-  const b = boite(await this.p(), q);
-  verifier(await b.count(), `pas de question « ${q} » à l'écran`);
-  await b.locator('.hyp-carte', { hasText: t }).first().click();
-  await (await this.p()).waitForTimeout(200);
-});
-When(/^pour « (.+) », je verrouille ma réponse$/, async function (q) { await boite(await this.p(), q).locator('.hyp-verrou').first().click(); });
-Then(/^pour « (.+) », la comparaison me dit « (.+) »$/, async function (q, t) {
-  const b = boite(await this.p(), q);
-  await jusqua(async () => ((await b.locator('.hyp-comparaison').count()) ? b.locator('.hyp-comparaison').first().innerText() : ''), (x) => net(x).includes(net(t)),
-    (x) => `la comparaison de « ${q} » ne dit pas « ${net(t)} » ; elle dit : « ${net(x)} »`);
-});
-Then(/^pour « (.+) », les autres cartes sont grisées$/, async function (q) {
-  const b = boite(await this.p(), q);
-  const libres = await b.locator('.hyp-carte:not(.choisie)').evaluateAll((l) => l.filter((x) => !x.disabled).length);
-  egal(libres, 0, 'cartes encore touchables');
-});
-Then(/^« 📒 Tes hypothèses » de ce livre a gardé (\d+) hypothèses?$/, async function (n) {
-  egal(await (await this.p()).evaluate(() => (window.livre.lire('hypotheses', []) || []).length), +n, 'hypothèses gardées');
-});
-Then(/^le trophée « (.+) » de ce livre (est gagné|n'est pas gagné)$/, async function (cle, etat) {
-  egal(await (await this.p()).evaluate((x) => x in window.livre.reussites(), cle), etat === 'est gagné', `le trophée ${cle}`);
-});
 
 // ===================== Les photos =====================
 /** Toutes les images visibles d'une zone : chargées ? */
@@ -176,7 +116,7 @@ When(/^je touche la vignette « (.+) »$/, async function (n) {
   await p.locator('.page-gauche .texte figure.vignette', { hasText: n }).first().locator('img').click();
   await p.waitForTimeout(250);
 });
-Then(/^la photo s'ouvre en grand avec son crédit « (.+) »$/, async function (t) {
+Then(/^la photo s'ouvre en grand, avec la marque de crédit « (.+) »$/, async function (t) {
   const p = await this.p();
   await p.waitForSelector('.zoom-image', { timeout: 5000 });
   verifier(await p.locator('.zoom-image-photo').evaluate((i) => i.naturalWidth > 0), "l'image agrandie n'est pas chargée");

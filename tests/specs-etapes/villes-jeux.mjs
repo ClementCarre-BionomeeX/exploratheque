@@ -134,7 +134,6 @@ When('je fais chaque échange que le livre propose, jusqu\'à ce qu\'il n\'en pr
   }
   throw new Error('après 12 échanges, le livre en propose encore');
 });
-Then(/^il a fallu (\d+) échanges?$/, function (n) { egal(this.v.echanges, +n, 'échanges faits'); });
 
 // ---------------- Le chemin le plus court : « sois l'onde » ----------------
 /** Les villes qui ont un nombre au crayon, lues sur la carte */

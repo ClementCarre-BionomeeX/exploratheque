@@ -55,7 +55,7 @@ Fonctionnalité: Les parcours, des chemins de livres
       Quand je touche la carte du parcours « Ce que je crée m'appartient »
       Et dans l'arbre, je touche le livre « C'est moi qui l'ai créé ! »
       Alors la barre du livre montre le bouton de parcours « 🧭 Parcours »
-      Quand je vais à la page « Signe ton œuvre » du livre
+      Quand je tourne les pages jusqu'à « Signe ton œuvre »
       Alors la fin du livre dit « 🧭 Et maintenant ? »
       Et la fin du livre dit « Après ce livre, tu peux lire : « Ce qu'on peut faire, ce qu'on ne peut pas » »
       Et la fin du livre dit « Dans le parcours 🏷️ « Ce que je crée m'appartient » : 1 / 4 livres. »

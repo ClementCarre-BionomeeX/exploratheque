@@ -4,6 +4,7 @@
 // sont dans probas-outils.mjs et commun-hypothese.mjs.
 import { Given, When, Then } from '@cucumber/cucumber';
 import { verifier, egal, net } from './monde.mjs';
+import { allerPage } from './commun-livre.mjs';
 import { texteVisible, attendreTexte, contient } from './probas-outils.mjs';
 
 async function patienter(p, fn, message, ms = 10000) {
@@ -53,7 +54,7 @@ Then(/^la fiche qui s'ouvre commence par « (.+) »$/, async function (titre) {
 // ---------------------------------------------------------------- les fiches
 Given(/^la fiche de l'élément n° (\d+) ouverte à la page « (.+) »$/, async function (z, page) {
   await this.ouvrirLivre(`atomes/element&z=${z}&cle=atomes/element-${z}`);
-  await this.allerPage(page);
+  await allerPage(this, page);
 });
 const thermoMasque = (p) => p.evaluate(() => { const c = document.querySelector('.page-droite [data-carte="thermo"]'); return !!c && c.classList.contains('at-masque'); });
 Then("le thermomètre de la fiche est caché tant que je n'ai pas répondu", async function () { verifier(await thermoMasque(await this.p()), 'le thermomètre est déjà visible'); });

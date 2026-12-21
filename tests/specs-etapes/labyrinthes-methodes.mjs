@@ -77,7 +77,6 @@ When('je touche un mur que la méthode ne demande pas', async function () {
   }
   throw new Error('pas trouvé de moment où toucher un mauvais mur');
 });
-When('je retouche ce mur pour le remettre', async function () { await toucherMur(await this.p(), this.v.murFaux[0], this.v.murFaux[1]); });
 When(/^je continue quand même : je touche (\d+) autres murs$/, async function (n) {
   const p = await this.p();
   for (let k = 0; k < +n; k++) {
@@ -99,30 +98,11 @@ When(/^je continue quand même : je touche (\d+) autres murs$/, async function (
     verifier(fait, 'aucun geste de plus n\'a été noté');
   }
 });
-When('je touche un mur sans lancer le dé que la méthode demande', async function () {
-  const p = await this.p();
-  for (let k = 0; k < 400; k++) {
-    const e = await attendue(this, p);
-    verifier(e, 'la partie est finie');
-    if (e.type === 'de') {
-      const m = await p.evaluate(() => { const pl = window.livre.app.jeu.plateau; const lab = pl.lab; const c = pl.courante ?? 0; const v = lab.voisins(c).find((x) => !lab.ouvert(c, x.c)); return [c, v.c]; });
-      await toucherMur(p, m[0], m[1]);
-      return;
-    }
-    await faire(p, e);
-  }
-});
 When('je fais valider mon labyrinthe, en passant le ralenti', async function () {
   const p = await this.p();
   await p.click('.vue-jeu button.valider');
   await p.locator('.vue-jeu .barre-verdict button', { hasText: 'Passer le ralenti' }).click();
   await p.waitForSelector('.vue-jeu .etabli[data-etat="verdict"]', { timeout: 30000 });
-});
-When('je fais valider mon labyrinthe, et je regarde le ralenti jusqu\'au bout', async function () {
-  const p = await this.p();
-  await p.click('.vue-jeu button.valider');
-  contient(await p.textContent('.bulle'), 'Je rejoue ce que tu as fait, au ralenti', 'la bulle pendant le ralenti');
-  await p.waitForSelector('.vue-jeu .etabli[data-etat="verdict"]', { timeout: 60000 });
 });
 const verdict = async (monde) => (await monde.p()).evaluate(() => ({
   verdict: document.querySelector('.vue-jeu .etabli').dataset.verdict,
@@ -156,10 +136,6 @@ Then('mon labyrinthe est revenu juste avant l\'erreur, prêt à continuer', asyn
   const r = await p.evaluate(() => ({ etat: window.livre.app.jeu.etat, n: window.livre.app.jeu.journal.effectif().length }));
   egal(r, { etat: 'jeu', n: this.v.gestesAvant }, 'le jeu');
 });
-Then(/^le compteur du jeu affiche (\d+) passages pour (\d+) attendus$/, async function (a, b) {
-  const t = await (await this.p()).textContent('.vue-jeu .panneau.compteur');
-  contient(t, `Passages${a}`, 'le compteur'); contient(t, `Cases − 1${b}`, 'le compteur');
-});
 
 // ---------------- Le film « Regarder » ----------------
 const film = (p) => p.locator('.vue-film:not(.cache)');
@@ -175,20 +151,6 @@ Then('le film est débloqué : ses boutons marchent', async function () {
   await p.waitForFunction(() => !document.querySelector('.vue-film .etabli').classList.contains('film-bloque'), null, { timeout: 30000 });
   verifier(!(await film(p).locator('.film-voile').isVisible()), 'le voile est encore là');
   verifier(await film(p).locator('button', { hasText: 'Tout seul' }).isEnabled(), 'le bouton « ⏵ Tout seul » est encore éteint');
-});
-Then(/^le film s'est arrêté (au début|à sa dernière image)$/, async function (ou) {
-  const r = await (await this.p()).evaluate(() => ({ k: window.livre.app.film.k, n: window.livre.app.film.images.length }));
-  egal(r.k, ou === 'au début' ? 0 : r.n - 1, 'l\'image du film');
-});
-When(/^je fais défiler le film jusqu'au bout avec « Étape ▶ »$/, async function () {
-  const p = await this.p();
-  const b = film(p).locator('button', { hasText: 'Étape ▶' });
-  for (let k = 0; k < 3000 && await b.isEnabled(); k++) await b.click();
-  verifier(await b.isDisabled(), 'le film ne finit pas');
-});
-Then(/^le compteur du film affiche (\d+) passages pour (\d+) attendus$/, async function (a, b) {
-  const t = await film(await this.p()).locator('.panneau.compteur').textContent();
-  contient(t, `Passages${a}`, 'le compteur'); contient(t, `Cases − 1${b}`, 'le compteur');
 });
 Then('le bouton « 🧩 Voir en blocs » mène à l\'atelier à blocs, avec le programme de cette méthode', async function () {
   const p = await this.p();

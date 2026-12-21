@@ -49,25 +49,25 @@ Fonctionnalité: La méthode du flocon — partir d'une phrase et faire grandir
   Règle: Le flocon dans le livre
 
     Scénario: Ma phrase est relue : le prénom est signalé
-      Étant donné le livre du rayon Créer « La méthode du flocon » ouvert à la page « 1️⃣ Une phrase »
+      Étant donné le livre « La méthode du flocon » ouvert à la page « 1️⃣ Une phrase »
       Quand j'écris « Lou veut voir la neige. » dans le champ « ex. Un hérisson timide »
-      Alors dans l'appli, je lis « Moins de 15 mots (tu en as 5) »
-      Et dans l'appli, je lis « Pas de prénom : « Lou » → dis plutôt qui c'est (« une petite fille »…) »
-      Et dans l'appli, je lis « 1 étape sur 5 : le flocon grandit à chaque étape finie. »
-      Et dans le texte, je lis « ❄️ Ton flocon a grandi ! »
+      Alors je lis « Moins de 15 mots (tu en as 5) » dans l'appli
+      Et je lis « Pas de prénom : « Lou » → dis plutôt qui c'est (« une petite fille »…) » dans l'appli
+      Et je lis « 1 étape sur 5 : le flocon grandit à chaque étape finie. » dans l'appli
+      Et je lis « ❄️ Ton flocon a grandi ! » dans la page de gauche
 
     Scénario: Le flocon d'exemple remplit les cinq étapes
-      Étant donné le livre du rayon Créer « La méthode du flocon » ouvert à la page « Les 5 étapes (en version simple) »
-      Quand je touche « Montre-moi un flocon déjà rempli »
-      Alors dans l'appli, je lis « Les 5 étapes sont finies : ton plan est prêt ! Tu peux l'imprimer ou en faire une BD. »
+      Étant donné le livre « La méthode du flocon » ouvert à la page « Les 5 étapes (en version simple) »
+      Quand je touche le bouton « Montre-moi un flocon déjà rempli »
+      Alors je lis « Les 5 étapes sont finies : ton plan est prêt ! Tu peux l'imprimer ou en faire une BD. » dans l'appli
 
     Scénario: Sans carte de scène, pas de BD
-      Étant donné le livre du rayon Créer « La méthode du flocon » ouvert à la page « 5️⃣ Les cartes de scènes »
-      Quand je touche « 🎨 En faire une BD (Atelier BD) »
-      Alors la bulle dit « Ajoute d'abord des cartes de scènes (étape 5) : chacune deviendra une case. »
+      Étant donné le livre « La méthode du flocon » ouvert à la page « 5️⃣ Les cartes de scènes »
+      Quand je touche le bouton « 🎨 En faire une BD (Atelier BD) »
+      Alors la bulle du livre dit « Ajoute d'abord des cartes de scènes (étape 5) : chacune deviendra une case. »
 
     Scénario: Mes cartes de scènes deviennent une BD, une case par scène
-      Étant donné le livre du rayon Créer « La méthode du flocon » ouvert à la page « 5️⃣ Les cartes de scènes »
+      Étant donné le livre « La méthode du flocon » ouvert à la page « 5️⃣ Les cartes de scènes »
       Quand j'ajoute la carte de scène « La fille rencontre une oie blessée »
       Et j'ajoute la carte de scène « La tempête les sépare »
       Et je touche le bouton « 🎨 En faire une BD (Atelier BD) » qui ouvre l'atelier

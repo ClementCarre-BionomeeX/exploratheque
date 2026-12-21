@@ -13,7 +13,7 @@ Fonctionnalité: Le processeur labyrinthe : une souris pilotée par des octets
   Le processeur v2 (deux octets par instruction, 256 cases, une pile, un dé) sait en plus FABRIQUER des labyrinthes,
   avec les programmes en blocs de l'atelier des labyrinthes traduits par un petit compilateur.
 
-  Règle: La souris sent les murs et se cogne
+  Règle: La souris sent les murs et se cogne (moteur, sans navigateur)
 
     Scénario: Les quatre capteurs, au début du virage
       # Les 4 premiers nombres : mur devant, mur à gauche, mur à droite, fromage (1 = pas encore sur le fromage) ;
@@ -40,14 +40,14 @@ Fonctionnalité: Le processeur labyrinthe : une souris pilotée par des octets
   Règle: Les défis de la souris, dans le livre « Ma souris a un processeur »
 
     Plan du scénario: La solution de référence de chaque défi est acceptée
-      Étant donné le livre « robots/souris-programmer » ouvert à la page « <page> »
+      Étant donné le livre « Ma souris a un processeur » ouvert à la page « <page> »
       Quand la solution de référence est chargée pour le défi souris « <defi> »
       Et je touche le bouton « ✅ Vérifier mon programme »
       Et j'écris « <n> » comme hypothèse
       Et je verrouille mon hypothèse
       Alors le verdict dit « 🎉 La souris trouve le fromage dans les <n> labyrinthes »
       Et la comparaison de mon hypothèse dit « Tu avais prévu que tout marcherait, et c'est le cas : tu connaissais ton programme avant le juge. »
-      Et le défi « <defi> » est coché comme réussi
+      Et la réussite « defi-<defi> » est notée dans le livre
 
       Exemples:
         | page                               | defi        | n  |
@@ -57,7 +57,7 @@ Fonctionnalité: Le processeur labyrinthe : une souris pilotée par des octets
         | Défi : compter ses pas             | compter     | 11 |
 
     Scénario: Avancer quatre fois sans regarder ne suffit pas
-      Étant donné le livre « robots/souris-programmer » ouvert à la page « Défi : sortir d'un couloir »
+      Étant donné le livre « Ma souris a un processeur » ouvert à la page « Défi : sortir d'un couloir »
       Quand le programme est chargé en blocs :
         """
         🐭 avancer d'une case
@@ -67,13 +67,13 @@ Fonctionnalité: Le processeur labyrinthe : une souris pilotée par des octets
         ⏹️ stop
         """
       Et je touche le bouton « ✅ Vérifier mon programme »
-      Alors mon hypothèse me demande « Avant le juge : dans combien des 6 labyrinthes du juge ta souris va-t-elle arriver au fromage et s'arrêter, sans jamais se cogner ? »
+      Alors mon hypothèse demande « Avant le juge : dans combien des 6 labyrinthes du juge ta souris va-t-elle arriver au fromage et s'arrêter, sans jamais se cogner ? »
       Quand j'écris « 6 » comme hypothèse
       Et je verrouille mon hypothèse
       Alors le verdict dit « 🤔 Dans le labyrinthe 2 sur 6 (couloir de 2 pas), la souris arrive au fromage, mais elle s'est cognée 2 fois contre un mur (bonk !). Une bonne souris regarde avant d'avancer. »
       Et la comparaison de mon hypothèse dit « Ton hypothèse : 6 labyrinthes. Le résultat : 1 labyrinthe. »
 
-  Règle: Le processeur v2 fabrique des labyrinthes parfaits
+  Règle: Le processeur v2 fabrique des labyrinthes parfaits (moteur, sans navigateur)
 
     Plan du scénario: Chaque méthode, compilée, fabrique 40 labyrinthes parfaits
       Étant donné la méthode « <methode> » de l'atelier à blocs des labyrinthes

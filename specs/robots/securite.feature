@@ -10,7 +10,7 @@ Fonctionnalité: Avant de bricoler : la sécurité
   Règle: La prise pousse 153 fois plus fort qu'une pile
 
     Contexte:
-      Étant donné le livre des robots « Avant de bricoler : la sécurité » ouvert à la page « Une pile, pas la prise »
+      Étant donné le livre « Avant de bricoler : la sécurité » ouvert à la page « Une pile, pas la prise »
 
     Scénario: Je pensais « dix fois »
       Quand j'écris « 10 » comme hypothèse
@@ -31,18 +31,18 @@ Fonctionnalité: Avant de bricoler : la sécurité
   Règle: Le court-circuit se regarde en dessin
 
     Scénario: Sans la LED, la pile chauffe
-      Étant donné le livre des robots « Avant de bricoler : la sécurité » ouvert à la page « Pas de court-circuit »
+      Étant donné le livre « Avant de bricoler : la sécurité » ouvert à la page « Pas de court-circuit »
       Alors je lis « Avec une LED et sa résistance au milieu : un petit courant, la LED brille, rien ne chauffe. » dans l'appli
-      Quand je touche le bouton « Enlever la LED (court-circuit) »
+      Quand je touche le bouton « ✂️ Enlever la LED (court-circuit) »
       Alors je lis « Plus rien entre le + et le − : le courant est énorme, il ne fait rien d'utile, et la pile chauffe. » dans l'appli
-      Quand je touche le bouton « Avec la LED »
+      Quand je touche le bouton « 💡 Avec la LED »
       Alors je lis « rien ne chauffe » dans l'appli
 
   @navigateur
   Règle: Le jeu « D'accord ou pas d'accord ? »
 
     Contexte:
-      Étant donné le livre des robots « Avant de bricoler : la sécurité » ouvert à la page « D'accord ou pas d'accord ? »
+      Étant donné le livre « Avant de bricoler : la sécurité » ouvert à la page « D'accord ou pas d'accord ? »
 
     Scénario: Huit situations bien jugées : prêt pour l'atelier
       Quand je réponds à toutes les situations du jeu comme dans ce tableau :

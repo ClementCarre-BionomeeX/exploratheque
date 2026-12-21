@@ -29,28 +29,28 @@ Fonctionnalité: Partir de la fin — remonter le fil d'une histoire
   Règle: L'atelier du fil
 
     Scénario: Choisir une fin la pose en bas du fil
-      Étant donné le livre du rayon Créer « Partir de la fin » ouvert à la page « Choisis ta fin »
-      Quand je touche « Le dragon devient le gardien de la bibliothèque du village. »
-      Alors dans le texte, je lis « Bien ! Ta fin est en bas du fil. »
-      Et dans l'appli, je lis « ⭐ Ce qui compte dans ma fin : le dragon ✖ la bibliothèque ✖ »
+      Étant donné le livre « Partir de la fin » ouvert à la page « Choisis ta fin »
+      Quand je touche le bouton « Le dragon devient le gardien de la bibliothèque du village. »
+      Alors je lis « Bien ! Ta fin est en bas du fil. » dans la page de gauche
+      Et je lis « ⭐ Ce qui compte dans ma fin : le dragon ✖ la bibliothèque ✖ » dans l'appli
 
     Scénario: Ajouter une étape avant, puis vérifier le fil
-      Étant donné le livre du rayon Créer « Partir de la fin » ouvert à la page « Choisis ta fin »
-      Et je touche « Le dragon devient le gardien de la bibliothèque du village. »
-      Quand je vais à la page « « Qu'est-ce qui doit s'être passé juste avant ? » » du livre
+      Étant donné le livre « Partir de la fin » ouvert à la page « Choisis ta fin »
+      Et je touche le bouton « Le dragon devient le gardien de la bibliothèque du village. »
+      Quand je tourne les pages jusqu'à « « Qu'est-ce qui doit s'être passé juste avant ? » »
       Et j'écris « Le dragon apprend à lire. » dans le champ « Écris ce qui s'est passé »
-      Et je touche « ⬆ Ajouter avant »
-      Alors dans le texte, je lis « ✔ Une étape de plus ! »
+      Et je touche le bouton « ⬆ Ajouter avant »
+      Alors je lis « ✔ Une étape de plus ! » dans la page de gauche
       Et le fil de l'atelier a 1 étape avant la fin
-      Quand je touche « 🔍 Vérifier le fil »
-      Alors dans l'appli, je lis « 🧵 Il manque quelque chose : la bibliothèque apparaît à la fin, mais jamais avant. »
-      Et dans l'appli, je lis « ✔ le dragon »
-      Quand je touche « 📓 Ranger dans mon carnet »
-      Alors la bulle dit « 📓 Ton fil est rangé dans le plan de ton carnet d'écrivain. »
+      Quand je touche le bouton « 🔍 Vérifier le fil »
+      Alors je lis « 🧵 Il manque quelque chose : la bibliothèque apparaît à la fin, mais jamais avant. » dans l'appli
+      Et je lis « ✔ le dragon » dans l'appli
+      Quand je touche le bouton « 📓 Ranger dans mon carnet »
+      Alors la bulle du livre dit « 📓 Ton fil est rangé dans le plan de ton carnet d'écrivain. »
 
     Scénario: Une enquête avec des indices et une fausse piste
-      Étant donné le livre du rayon Créer « Partir de la fin » ouvert à la page « Le coup de théâtre »
-      Quand je touche « Montre-moi une enquête avec indices et fausse piste »
-      Alors dans l'appli, je lis « 🐟 fausse piste »
-      Et dans l'appli, je lis « ⭐ Ce qui compte dans ma fin : le perroquet Coco ✖ la fenêtre ✖ la tarte ✖ »
-      Et dans le texte, je lis « les 🔎 indices montrent le vrai coupable, et la 🐟 fausse piste accuse Max »
+      Étant donné le livre « Partir de la fin » ouvert à la page « Le coup de théâtre »
+      Quand je touche le bouton « Montre-moi une enquête avec indices et fausse piste »
+      Alors je lis « 🐟 fausse piste » dans l'appli
+      Et je lis « ⭐ Ce qui compte dans ma fin : le perroquet Coco ✖ la fenêtre ✖ la tarte ✖ » dans l'appli
+      Et je lis « les 🔎 indices montrent le vrai coupable, et la 🐟 fausse piste accuse Max » dans la page de gauche

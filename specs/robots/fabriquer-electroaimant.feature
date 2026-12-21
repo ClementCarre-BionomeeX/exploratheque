@@ -11,7 +11,7 @@ Fonctionnalité: Fabriquer un électroaimant
   Règle: Mon carnet garde mes mesures et les montre sur le graphique
 
     Contexte:
-      Étant donné le livre des robots « Fabriquer un électroaimant » ouvert à la page « Ce qu'on va fabriquer »
+      Étant donné le livre « Fabriquer un électroaimant » ouvert à la page « Ce qu'on va fabriquer »
 
     Scénario: Une mesure devient un point rouge qu'on peut relire
       Quand je note dans mon carnet 40 tours et 3 trombones
@@ -29,7 +29,7 @@ Fonctionnalité: Fabriquer un électroaimant
     Scénario: Mes mesures sont encore là quand je rouvre le livre, jusqu'à ce que je les efface
       Quand je note dans mon carnet 20 tours et 1 trombone
       Et je note dans mon carnet 60 tours et 0 trombone sans le clou
-      Et je rouvre le livre des robots « Fabriquer un électroaimant » à la page « Expérience 1 : plus de tours »
+      Et je rouvre le livre « Fabriquer un électroaimant » à la page « Expérience 1 : plus de tours »
       Alors mon carnet montre 2 points de mesure sur le graphique
       Quand je touche le point de mesure n° 2 de mon carnet
       Alors je lis « Ta mesure : 60 tours (sans clou), 0 trombone » dans l'appli
@@ -40,16 +40,16 @@ Fonctionnalité: Fabriquer un électroaimant
   Règle: Avant chaque expérience, je parie ; le livre dit ce que prévoit le modèle, pas ce que fera ma bobine
 
     Scénario: De 20 à 40 tours
-      Étant donné le livre des robots « Fabriquer un électroaimant » ouvert à la page « Expérience 1 : plus de tours »
+      Étant donné le livre « Fabriquer un électroaimant » ouvert à la page « Expérience 1 : plus de tours »
       Quand je choisis la carte « ne change pas » de mon hypothèse
       Et je choisis la raison « C'est la pile qui compte, pas les tours »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce que prévoit le modèle : augmente. »
       Et la comparaison de mon hypothèse dit « Le modèle jouet prévoit 1 trombone avec 20 tours et 2 avec 40. À toi de voir ce que fait TA bobine »
-      Et le rappel de la règle dit « La règle qui aide ici : « Chaque tour ajoute son petit aimant ». »
+      Et la règle rappelée sous la comparaison dit « La règle qui aide ici : « Chaque tour ajoute son petit aimant ». »
 
     Scénario: Sans le clou
-      Étant donné le livre des robots « Fabriquer un électroaimant » ouvert à la page « Expérience 2 : sans le clou »
+      Étant donné le livre « Fabriquer un électroaimant » ouvert à la page « Expérience 2 : sans le clou »
       Quand je choisis la carte « moins, ou rien » de mon hypothèse
       Et je choisis la raison « Sans fer, le champ n'est plus concentré »
       Et je verrouille mon hypothèse
@@ -57,7 +57,7 @@ Fonctionnalité: Fabriquer un électroaimant
       Et je lis « sans lui, ta bobine soulève sans doute beaucoup moins, peut-être rien du tout » dans la page de gauche
 
     Scénario: La pile retournée devant la boussole
-      Étant donné le livre des robots « Fabriquer un électroaimant » ouvert à la page « Expérience 3 : la boussole »
+      Étant donné le livre « Fabriquer un électroaimant » ouvert à la page « Expérience 3 : la boussole »
       Quand je choisis la carte « fait pareil » de mon hypothèse
       Et je choisis la raison « Une pile marche pareil dans les deux sens »
       Et je verrouille mon hypothèse
@@ -69,7 +69,7 @@ Fonctionnalité: Fabriquer un électroaimant
   Règle: La fiche de montage se coche étape par étape
 
     Scénario: Je coche puis décoche une étape
-      Étant donné le livre des robots « Fabriquer un électroaimant » ouvert à la page « La fiche de montage »
+      Étant donné le livre « Fabriquer un électroaimant » ouvert à la page « La fiche de montage »
       Alors la fiche de montage compte 8 étapes
       Quand je coche l'étape 3 de la fiche de montage
       Alors les étapes cochées de la fiche de montage sont « 3 »

@@ -7,7 +7,7 @@ Fonctionnalité: Les parcours, calculés depuis les prérequis
   Un parcours part d'un livre-but et remonte tout ce qu'il faut avoir lu avant.
   L'arbre se range en étages : en bas les livres pour commencer, en haut le but.
 
-  Règle: Les parcours et les prérequis tiennent debout
+  Règle: Les parcours et les prérequis tiennent debout (sans navigateur)
 
     Scénario: Quinze parcours, sans livre inconnu ni boucle
       Alors la bibliothèque propose 15 parcours, et chacun mène à un livre qui existe
@@ -18,7 +18,7 @@ Fonctionnalité: Les parcours, calculés depuis les prérequis
       Alors avant « Les licences : donner la permission », il faut avoir lu « Ce qu'on peut faire, ce qu'on ne peut pas », parce que : « donner la permission de ce qui est interdit »
       Et après « Jardinier ou architecte ? », on peut lire : Partir de la fin ; Partir du début et déambuler ; La méthode du flocon
 
-  Règle: Un parcours se range en étages, du premier livre jusqu'au but
+  Règle: Un parcours se range en étages, du premier livre jusqu'au but (sans navigateur)
 
     Scénario: « Ce que je crée m'appartient » : quatre livres à la file
       Étant donné le parcours « Ce que je crée m'appartient »
@@ -33,7 +33,7 @@ Fonctionnalité: Les parcours, calculés depuis les prérequis
       Étant donné le parcours « Faire sa BD »
       Alors ce parcours a 9 livres, et son but est « L'atelier de bande dessinée »
 
-  Règle: L'état d'un livre dépend de ce que j'ai lu
+  Règle: L'état d'un livre dépend de ce que j'ai lu (sans navigateur)
 
     Scénario: Au début, seul le premier livre est prêt
       Étant donné le parcours « Ce que je crée m'appartient »

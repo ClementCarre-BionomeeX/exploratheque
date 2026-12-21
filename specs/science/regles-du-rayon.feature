@@ -7,7 +7,7 @@ Fonctionnalité: Les règles du rayon « Faire de la science » : des exemples s
   Ce rayon s'adresse à un enfant de 10 ans : aucun exemple morbide ou angoissant, même quand on parle de médecine,
   de hasard ou d'histoire des sciences.
 
-  Règle: Pas d'exemple morbide ou angoissant
+  Règle: Pas d'exemple morbide ou angoissant (moteur, sans navigateur)
 
     Plan du Scénario: « <livre> » n'emploie aucun mot morbide
       Alors le livre de science « <livre> » n'emploie aucun de ces mots : maladie, malade, mort, accident, noyad, cancer, virus, blessé

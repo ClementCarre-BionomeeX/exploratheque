@@ -9,7 +9,7 @@ Fonctionnalité: Construis tes composants
   un transistor… L'atelier le dit, puis le banc d'essai le mesure. Dans les pages de défi, on prédit d'abord
   ce qu'on a fabriqué.
 
-  Règle: Les zones de la barre décident de ce qu'on a fabriqué
+  Règle: Les zones de la barre décident de ce qu'on a fabriqué (moteur, sans navigateur)
 
     Plan du scénario: La barre « <barre> » en <materiau>
       Étant donné une barre « <barre> » en <materiau>
@@ -30,7 +30,7 @@ Fonctionnalité: Construis tes composants
         | PPP···NNNN | silicium | une diode « PIN » (pas calculée ici)       |
         | NPNPNNNNNN | silicium | quatre couches ou plus (pas calculé ici)   |
 
-  Règle: Une case N freine 20 Ω, une case P le double, une case pure un million d'ohms
+  Règle: Une case N freine 20 Ω, une case P le double, une case pure un million d'ohms (moteur, sans navigateur)
 
     Plan du scénario: Le courant dans la barre « <barre> » sous 2 V
       Étant donné une barre « <barre> » en silicium
@@ -53,7 +53,7 @@ Fonctionnalité: Construis tes composants
       Et sous 1,5 V elle ne brille pas
       Et sous −3 V elle ne brille pas
 
-  Règle: Les défis se valident sur des essais faits pour de vrai
+  Règle: Les défis se valident sur des essais faits pour de vrai (moteur, sans navigateur)
 
     Scénario: La résistance doit être essayée dans les deux sens
       Étant donné une barre « NNNNNNNNNN » en silicium
@@ -70,7 +70,7 @@ Fonctionnalité: Construis tes composants
   Règle: Je dope la barre case par case, et le banc mesure
 
     Contexte:
-      Étant donné le livre des robots « Construis tes composants » ouvert à la page « Ta barre de silicium »
+      Étant donné le livre « Construis tes composants » ouvert à la page « Ta barre de silicium »
 
     Scénario: Au départ, du silicium pur
       Alors je lis « Tu as fabriqué : presque un isolant (que du silicium pur). » dans l'appli
@@ -82,10 +82,10 @@ Fonctionnalité: Construis tes composants
       Et je lis « Bouge la réglette de la pile pour tester. » dans l'appli
       Quand je règle le curseur « Pile (+ à gauche) » de l'appli sur 2
       Alors je lis « 2,0 V (+ à gauche) → courant : 10 mA (de gauche à droite) » dans l'appli
-      Et la bulle sous le texte dit « 🏆 Défi réussi : La barre la plus conductrice ! »
+      Et la bulle du livre dit « 🏆 Défi réussi : La barre la plus conductrice ! »
       Quand je règle le curseur « Pile (+ à gauche) » de l'appli sur -2
       Alors je lis « 2,0 V (+ à droite) → courant : 10 mA (de droite à gauche) » dans l'appli
-      Et la bulle sous le texte dit « 🏆 Défi réussi : Une résistance ! »
+      Et la bulle du livre dit « 🏆 Défi réussi : Une résistance ! »
       Et je lis « Une résistance : Fabrique une barre qui laisse passer le courant dans les deux sens, puis essaie-la dans les deux sens. ✔️ Réussi ! » dans l'appli
 
     Scénario: « Tout effacer » remet du silicium pur
@@ -101,14 +101,14 @@ Fonctionnalité: Construis tes composants
       Et je touche le bouton « 🟠 Dope N (phosphore) »
       Et je dope les cases 6 à 10 de la barre
       Alors je lis « Tu as fabriqué : une diode. » dans l'appli
-      Quand je rouvre le livre des robots « Construis tes composants » à la page « Ta barre de silicium »
+      Quand je rouvre le livre « Construis tes composants » à la page « Ta barre de silicium »
       Alors je lis « Tu as fabriqué : une diode. » dans l'appli
 
   @navigateur
   Règle: Dans les défis, je prédis ce que j'ai fabriqué avant de voir le verdict et le banc
 
     Scénario: Tant que je n'ai pas prédit, ni verdict ni banc d'essai
-      Étant donné le livre des robots « Construis tes composants » ouvert à la page « Défi 3 : une diode »
+      Étant donné le livre « Construis tes composants » ouvert à la page « Défi 3 : une diode »
       Quand je touche le bouton « 🟢 Dope P (bore) »
       Et je dope les cases 1 à 5 de la barre
       Et je touche le bouton « 🟠 Dope N (phosphore) »
@@ -118,7 +118,7 @@ Fonctionnalité: Construis tes composants
       Et je ne lis pas « Le banc d'essai » dans l'appli
 
     Scénario: Ma diode : prédite, puis essayée dans les deux sens
-      Étant donné le livre des robots « Construis tes composants » ouvert à la page « Défi 3 : une diode »
+      Étant donné le livre « Construis tes composants » ouvert à la page « Défi 3 : une diode »
       Quand je touche le bouton « 🟢 Dope P (bore) »
       Et je dope les cases 1 à 5 de la barre
       Et je touche le bouton « 🟠 Dope N (phosphore) »
@@ -130,10 +130,10 @@ Fonctionnalité: Construis tes composants
       Alors je lis « 2,0 V (+ à gauche) → courant : 4,4 mA (de gauche à droite) » dans l'appli
       Quand je règle le curseur « Pile (+ à gauche) » de l'appli sur -2
       Alors je lis « 2,0 V (+ à droite) → courant : presque rien » dans l'appli
-      Et la bulle sous le texte dit « 🏆 Défi réussi : Une diode ! »
+      Et la bulle du livre dit « 🏆 Défi réussi : Une diode ! »
 
     Scénario: Une base de trois cases : je croyais avoir un transistor
-      Étant donné le livre des robots « Construis tes composants » ouvert à la page « Défi 5 : un transistor NPN »
+      Étant donné le livre « Construis tes composants » ouvert à la page « Défi 5 : un transistor NPN »
       Quand je touche le bouton « 🟠 Dope N (phosphore) »
       Et je dope les cases 1 à 10 de la barre
       Et je touche le bouton « 🟢 Dope P (bore) »
@@ -145,7 +145,7 @@ Fonctionnalité: Construis tes composants
       Alors je lis « base : 150 µA → collecteur : 0 mA ; LED témoin éteinte » dans l'appli
 
     Scénario: Un vrai transistor NPN : la LED témoin s'allume
-      Étant donné le livre des robots « Construis tes composants » ouvert à la page « Défi 5 : un transistor NPN »
+      Étant donné le livre « Construis tes composants » ouvert à la page « Défi 5 : un transistor NPN »
       Quand je touche le bouton « 🟠 Dope N (phosphore) »
       Et je dope les cases 1 à 10 de la barre
       Et je touche le bouton « 🟢 Dope P (bore) »
@@ -154,11 +154,11 @@ Fonctionnalité: Construis tes composants
       Alors la comparaison de mon hypothèse dit « C'est bien ce qui se passe ! »
       Quand je règle le curseur « Robinet de base » de l'appli sur 50
       Alors je lis « base : 50 µA → collecteur : 5 mA ; LED témoin allumée 💡 » dans l'appli
-      Et la bulle sous le texte dit « 🏆 Défi réussi : Un transistor NPN ! »
+      Et la bulle du livre dit « 🏆 Défi réussi : Un transistor NPN ! »
 
     Scénario: La LED rouge demande le bon matériau
-      Étant donné le livre des robots « Construis tes composants » ouvert à la page « Défi 4 : une LED rouge »
-      Quand je touche, dans l'appli, le bouton nommé exactement « GaAsP »
+      Étant donné le livre « Construis tes composants » ouvert à la page « Défi 4 : une LED rouge »
+      Quand je touche le bouton « GaAsP » de l'appli
       Et je touche le bouton « 🟢 Dope P (bore) »
       Et je dope les cases 1 à 5 de la barre
       Et je touche le bouton « 🟠 Dope N (phosphore) »
@@ -167,16 +167,16 @@ Fonctionnalité: Construis tes composants
       Alors la comparaison de mon hypothèse dit « Ce que voit l'atelier : Une LED. »
       Quand je règle le curseur « Pile (+ à gauche) » de l'appli sur 3
       Alors je lis « 3,0 V (+ à gauche) → courant : 3,9 mA (de gauche à droite) 💡 » dans l'appli
-      Et la bulle sous le texte dit « 🏆 Défi réussi : Une LED rouge ! »
+      Et la bulle du livre dit « 🏆 Défi réussi : Une LED rouge ! »
 
   @navigateur
   Règle: Le défi 2 commence par une hypothèse sur les barres N et P
 
     Scénario: Les trous avancent moins facilement
-      Étant donné le livre des robots « Construis tes composants » ouvert à la page « Défi 2 : la barre la plus conductrice »
+      Étant donné le livre « Construis tes composants » ouvert à la page « Défi 2 : la barre la plus conductrice »
       Quand à la question « Avant de construire », je choisis la carte « Pareil »
       Et je choisis la raison « Autant de cases dopées, autant de courant »
       Et à la question « Avant de construire », je verrouille
       Alors à la question « Avant de construire », la comparaison dit « Ce qui se passe : 10 cases N. »
       Et à la question « Avant de construire », la comparaison dit « Dans l'atelier, une case N freine 20 Ω, une case P 40 Ω. À toi de le vérifier sur le banc ! »
-      Et le rappel de la règle dit « Autant de porteurs, oui… mais pas aussi rapides : les trous avancent moins facilement. »
+      Et la règle rappelée sous la comparaison dit « Autant de porteurs, oui… mais pas aussi rapides : les trous avancent moins facilement. »

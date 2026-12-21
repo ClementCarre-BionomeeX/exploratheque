@@ -7,13 +7,13 @@ Fonctionnalité: Champignons : on ne goûte jamais, et on ne joue jamais à « c
   Reconnaître un champignon qui se mange est un travail de spécialiste. Le site ne propose donc aucun jeu
   qui entraînerait un enfant à deviner si un champignon est bon : il répète partout la règle d'or.
 
-  Règle: La règle d'or ouvre la planche
+  Règle: La règle d'or ouvre la planche (moteur, sans navigateur)
 
     Scénario: « On ne goûte jamais » est le premier livre de l'étagère des champignons
       Alors « On ne goûte jamais » est le premier livre de la planche des champignons
       Et la planche des champignons compte 7 livres
 
-  Règle: Aucun jeu ne fait deviner si un champignon se mange
+  Règle: Aucun jeu ne fait deviner si un champignon se mange (moteur, sans navigateur)
 
     Scénario: Aucune carte à choisir ne parle de manger
       Alors aucun livre de la planche des champignons ne propose de carte ou de bouton « comestible », « mortel », « ça se mange » à choisir
@@ -25,5 +25,5 @@ Fonctionnalité: Champignons : on ne goûte jamais, et on ne joue jamais à « c
       Alors sur chaque page de chaque livre de la planche des champignons, l'appli montre le bandeau « 🖐️ On ne goûte jamais un champignon cueilli »
 
     Scénario: Le bandeau dit aussi quoi faire si quelqu'un en a mangé
-      Étant donné le livre du vivant « Le réseau sous la forêt » ouvert à la page « Le marché sous la forêt »
+      Étant donné le livre « Le réseau sous la forêt » ouvert à la page « Le marché sous la forêt »
       Alors le bandeau « 🖐️ On ne goûte jamais un champignon cueilli » est affiché en haut de l'appli, avec « centre antipoison ou 15 »

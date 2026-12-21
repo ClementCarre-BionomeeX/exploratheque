@@ -53,7 +53,7 @@ Then(/^le processeur v2 s'est arrêté sans rien afficher, après (\d+) instruct
   verifier(o.phase < 0, 'le processeur ne s\'est pas arrêté');
   egal([o.instructions, o.tics], [+n, +tics], 'instructions et tics');
 });
-Then(/^le labyrinthe du processeur v2 a (\d+) murs cassés$/, function (n) { egal(this.v.res2.lab.casses, +n, 'les murs cassés'); });
+Then(/^le labyrinthe du processeur v2 a (\d+) murs? cassés?$/, function (n) { egal(this.v.res2.lab.casses, +n, 'les murs cassés'); });
 Then(/^la case (\d+) de la mémoire du processeur v2 contient (\d+)$/, function (k, v) { egal(this.v.res2.mem[+k], +v, `la case ${k}`); });
 Then(/^les (\d+) cases du labyrinthe du processeur v2 portent toutes la marque (\d+)$/, function (n, m) {
   const marques = Array.from(this.v.res2.lab.marques);
@@ -66,12 +66,6 @@ Then(/^le tableau des instructions du processeur v2 a (\d+) lignes, de « (.+) �
   const noms = await (await this.p()).$$eval('.appli .instr2-table tr td:nth-child(2) b', (l) => l.map((x) => x.textContent));
   egal(noms.length, +n, 'les lignes du tableau');
   egal([noms[0], noms[noms.length - 1]], [a, b], 'la première et la dernière instruction');
-});
-Then(/^la ligne du code (\d+) du tableau des instructions dit « (.+) » : « (.+) »$/, async function (code, nom, phrase) {
-  const l = await (await this.p()).$$eval('.appli .instr2-table tr', (trs, c) => { const tr = trs.find((t) => t.cells[0] && t.cells[0].tagName === 'TD' && t.cells[0].textContent.trim() === c); return tr ? [...tr.cells].map((x) => x.innerText) : null; }, String(code));
-  verifier(l, `pas de ligne pour le code ${code}`);
-  contient(l[1], nom, `l'instruction du code ${code}`);
-  contient(l[2], phrase, `ce que fait le code ${code}`);
 });
 Then(/^la ligne des cases « (\d+, \d+) » du programme de deux octets se lit « (.+) » et elle est (allumée en vert|sans couleur)$/, async function (cases, nom, q) {
   const l = await (await this.p()).$$eval('.appli tr[data-adresse]', (trs, c) => { const tr = trs.find((t) => t.cells[0].textContent.trim() === c); return tr ? { nom: tr.cells[3].innerText, bon: tr.classList.contains('bon') } : null; }, cases);
@@ -108,7 +102,7 @@ Then(/^la pile d'assiettes est vide$/, async function () {
   egal(await p.locator('.appli .pile-assiettes .assiette').count(), 0, 'les assiettes');
   contient(await p.locator('.appli .pile-assiettes').innerText(), '(la pile est vide)', 'la pile');
 });
-Then(/^le labyrinthe dessiné du processeur v2 a (\d+) murs cassés$/, async function (n) {
+Then(/^le labyrinthe dessiné du processeur v2 a (\d+) murs? cassés?$/, async function (n) {
   const k = await (await this.p()).evaluate(() => { const a = window.livre.app; const v = a.cpu || a.vue; const lab = v ? v.ordi.lab : a.plan.sim.peripherique('b'); return lab.casses; });
   egal(k, +n, 'les murs cassés');
 });

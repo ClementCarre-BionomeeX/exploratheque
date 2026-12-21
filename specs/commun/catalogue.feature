@@ -6,8 +6,10 @@
 Fonctionnalité: Le catalogue de la bibliothèque
   Chaque livre de l'étagère vient d'un catalogue. Un livre rangé doit exister pour de vrai.
 
-  Règle: Un livre rangé sur l'étagère existe pour de vrai
+  Règle: Un livre rangé sur l'étagère existe pour de vrai (sans navigateur)
 
+    # (Les totaux « 9 rayons et 180 livres » sont voulus : ajouter un livre oblige à repasser ici. Ils changent à chaque
+    #  nouveau livre : c'est normal, et ce n'est pas un défaut du site.)
     Scénario: Tous les livres rangés existent, une seule fois
       Étant donné le catalogue de la bibliothèque
       Alors le catalogue compte 9 rayons et 180 livres

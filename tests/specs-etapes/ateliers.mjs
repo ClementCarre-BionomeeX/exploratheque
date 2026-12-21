@@ -3,6 +3,7 @@
 // labo des circuits, bande dessinée, Mes projets.
 import { Given, When, Then } from '@cucumber/cucumber';
 import { imp, verifier, egal, contient, net, BASE as _BASE } from './monde.mjs';
+import { allerPage, reussites } from './commun-livre.mjs';
 import * as monde from './monde.mjs';
 
 const base = () => monde.BASE;
@@ -15,17 +16,6 @@ const frac = (n, d) => { const s = simplifier(n, d); return `${s.n}/${s.d}`; };
 const attendre = async (monde, ms) => (await monde.p()).waitForTimeout(ms);
 
 // ===================== Commun =====================
-/** Toucher un bouton visible par son texte (n'importe où dans la page) */
-When(/^je touche « (.+) »$/, async function (t) {
-  const p = await this.p();
-  const b = p.locator('button:visible', { hasText: t }).first();
-  if (!(await b.count())) throw new Error(`pas de bouton visible « ${t} »`);
-  await b.click();
-  await p.waitForTimeout(200);
-});
-Then(/^la bulle dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.bulle'), t, 'la bulle'); });
-Then(/^le défi « (.+) » est réussi$/, async function (d) { verifier(await (await this.p()).evaluate((x) => x in window.livre.reussites(), d), `le défi ${d} n'est pas réussi`); });
-Then(/^le défi « (.+) » n'est pas réussi$/, async function (d) { verifier(!(await (await this.p()).evaluate((x) => x in window.livre.reussites(), d)), `le défi ${d} est réussi`); });
 
 // ===================== Labyrinthes à blocs =====================
 const ATELIER_LABY = 'labyrinthes/atelier-blocs';
@@ -42,7 +32,7 @@ const { PROGRAMMES: OFFICIELS } = await imp('rayons/labyrinthes/blocs/programmes
 const idMethode = (titre) => { const m = OFFICIELS.find((x) => x.titre === titre); if (!m) throw new Error(`méthode inconnue : « ${titre} »`); return m.id; };
 Given(/^l'atelier à blocs des labyrinthes ouvert avec la méthode « (.+) »$/, async function (t) { await ouvrirLaby(this, `&programme=${idMethode(t)}`); });
 Given(/^l'atelier à blocs des labyrinthes ouvert$/, async function () { await ouvrirLaby(this); });
-Given(/^l'atelier à blocs des labyrinthes ouvert à la page « (.+) »$/, async function (t) { await ouvrirLaby(this); await this.allerPage(t); });
+Given(/^l'atelier à blocs des labyrinthes ouvert à la page « (.+) »$/, async function (t) { await ouvrirLaby(this); await allerPage(this, t); });
 Then(/^le programme est chargé en plus de (\d+) blocs$/, async function (n) {
   const k = await (await this.p()).evaluate(() => window.livre.app.atelier.espace.getAllBlocks(false).length);
   verifier(k > +n, `${k} blocs seulement`);
@@ -92,7 +82,6 @@ When(/^le programme « (.+) » est chargé, sur une grille 5 × 5$/, async funct
   await attendre(this, 200);
 });
 When("l'atelier est mis en pause", async function () { await (await this.p()).evaluate(() => window.livre.app.atelier.pause()); });
-When("je touche le « Montre-moi » du programme qui ne s'arrête jamais", async function () { await (await this.p()).click('.texte button[data-action="rond"]'); });
 Then("l'atelier finit par s'arrêter tout seul", async function () { await (await this.p()).waitForSelector('.atelier-blocs[data-verdict="arret"]', { timeout: 30000 }); });
 
 // ===================== Dés =====================
@@ -240,33 +229,60 @@ Then('la LED est bloquée et le courant est presque nul', function () {
 Given('une pile ronde de 1,5 V reliée par un simple fil', function () { this.v.circuit = S.resoudre([pile('p', 'A', 'B', 1.5, 0.2), { id: 'f', type: 'fil', a: 'A', b: 'B' }]); });
 Then('le calculateur détecte un court-circuit', function () { verifier(this.v.circuit.courtCircuit.includes('p'), 'pas de court-circuit détecté'); });
 
-Given(/^le livre « (.+) » ouvert à sa première page de défis$/, async function (chemin) {
-  const p = await this.ouvrirLivre(chemin);
-  await p.evaluate(() => window.livre.allerA(1));
-  await p.waitForTimeout(300);
-});
-When(/^je choisis le défi « (.+) » et que je pose le circuit tout prêt « (.+) » \(.*\)$/, async function (defi, plan) {
-  await (await this.p()).evaluate(async ([defi, plan]) => {
+/** Les défis du labo, par le titre écrit sur leur bouton (« Allume une LED sans la griller ») → leur identifiant */
+const idDefiLabo = (p, titre) => p.evaluate(async (t) => {
+  const { DEFIS } = await import('./rayons/robots/livres/labo-circuits.js');
+  const d = DEFIS.find((x) => x.titre === t);
+  if (!d) throw new Error(`pas de défi « ${t} » au labo (${DEFIS.map((x) => x.titre).join(' | ')})`);
+  return d.id;
+}, titre);
+/** Les circuits tout prêts (rayons/robots/circuits/plans.js), désignés par ce qu'ils contiennent : la phrase est vérifiée */
+const CIRCUITS = {
+  'une pile de 9 V, une résistance de 470 Ω et une LED rouge, à la file': { plan: 'led', pieces: { led: 1, pile: 1, resistance: 1 }, pile: 'neuf', R: 470, couleur: 'rouge' },
+  'une pile de 9 V et une LED rouge, sans résistance': { plan: 'ledSeule', pieces: { led: 1, pile: 1 }, pile: 'neuf', couleur: 'rouge' },
+  'une pile plate et deux lampes à la file': { plan: 'serie', pieces: { lampe: 2, pile: 1 }, pile: 'plate' },
+  'une pile plate et deux lampes, chacune sur sa boucle': { plan: 'parallele', pieces: { lampe: 2, pile: 1 }, pile: 'plate' },
+  'une pile plate, une lampe et deux inverseurs': { plan: 'vaEtVient', pieces: { inverseur: 2, lampe: 1, pile: 1 }, pile: 'plate' },
+};
+// (Ces étapes passent par le programme : le défi est choisi et le circuit posé sans gestes. Les vrais gestes sur le
+//  plan de travail sont décrits plus bas dans la même feature, avec les étapes de robots-electricite.mjs.)
+When(/^le défi « (.+) » est choisi et le circuit tout prêt « (.+) » est posé sur le plan de travail$/, async function (titre, quoi) {
+  const c = CIRCUITS[quoi];
+  if (!c) throw new Error(`circuit tout prêt inconnu : « ${quoi} » (${Object.keys(CIRCUITS).join(' | ')})`);
+  const p = await this.p();
+  const id = await idDefiLabo(p, titre);
+  const vu = await p.evaluate(async ([defi, plan]) => {
     const { PLANS } = await import('./rayons/robots/circuits/plans.js');
     window.livre.app.labo.choisir(defi);
     for (const x of PLANS[plan]) window.livre.app.bac.poser(x);
-  }, [defi, plan]);
+    const pieces = {};
+    for (const x of PLANS[plan]) if (x.type !== 'fil') pieces[x.type] = (pieces[x.type] || 0) + 1;
+    const un = (type) => PLANS[plan].find((x) => x.type === type) || {};
+    return { pieces: Object.fromEntries(Object.entries(pieces).sort()), pile: un('pile').pile, R: un('resistance').R, couleur: un('led').couleur };
+  }, [id, c.plan]);
+  egal(vu, { pieces: c.pieces, pile: c.pile, R: c.R, couleur: c.couleur }, `le circuit tout prêt « ${quoi} »`);
   await attendre(this, 200);
 });
-When('le premier inverseur bascule, puis le second, puis le premier', async function () {
+When('le premier inverseur est basculé, puis le second, puis le premier', async function () {
   await (await this.p()).evaluate(() => { const b = window.livre.app.bac; const [i, j] = b.trouver('inverseur'); b.toucherPiece(i.id); b.toucherPiece(j.id); b.toucherPiece(i.id); });
   await attendre(this, 200);
 });
-When(/^je choisis le défi « (.+) » et que je pose deux piles rondes à la file$/, async function (defi) {
-  await (await this.p()).evaluate((defi) => {
+When(/^le défi « (.+) » est choisi et deux piles rondes sont posées à la file sur le plan de travail$/, async function (titre) {
+  const p = await this.p();
+  const id = await idDefiLabo(p, titre);
+  await p.evaluate((defi) => {
     window.livre.app.labo.choisir(defi);
     const b = window.livre.app.bac;
     b.poser({ type: 'pile', pile: 'aa', de: [1, 0], vers: [2, 0] }); b.poser({ type: 'pile', pile: 'aa', de: [2, 0], vers: [3, 0] });
-  }, defi);
+  }, id);
 });
-When('le multimètre est posé aux deux bouts', async function () {
+When('le multimètre est posé aux deux bouts des piles', async function () {
   await (await this.p()).evaluate(() => window.livre.app.bac.mesurerV([1, 0], [3, 0]));
   await attendre(this, 200);
+});
+Then(/^le défi « (.+) » du labo (est noté réussi|n'est pas noté réussi) dans le livre$/, async function (titre, etat) {
+  const id = await idDefiLabo(await this.p(), titre);
+  egal((await reussites(this)).includes(id), etat === 'est noté réussi', `le défi « ${titre} » noté réussi`);
 });
 
 // ===================== Bande dessinée =====================
@@ -441,7 +457,3 @@ When(/^j'ouvre « (.+) »$/, async function (nom) {
 Then(/^« (.+) » n'a pas changé d'un octet$/, async function (nom) { verifier(memes(await parNom(await this.p(), nom), this.v.avant[nom]), `« ${nom} » a changé`); });
 
 // (labo des circuits) la LED de trop a grillé
-Then('la LED a grillé', async function () {
-  const b = await (await this.p()).evaluate(() => window.livre.app.bac.bilan());
-  verifier(b.pieces.some((x) => x.type === 'led' && x.grillee), `aucune LED grillée : ${JSON.stringify(b.pieces.map((x) => [x.type, x.grillee]))}`);
-});

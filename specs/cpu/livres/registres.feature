@@ -7,7 +7,7 @@ Fonctionnalité: Le tiroir à nombre et le compteur
   Un registre range un nombre au tic, seulement si son fil C (« charger ») vaut 1.
   Un compteur ajoute 1 à chaque tic, et fait le tour après 15.
 
-  Règle: Les boîtes du livre
+  Règle: Les boîtes du livre (moteur, sans navigateur)
 
     Scénario: Le registre de 8 bits garde un octet tant que C vaut 0
       Étant donné le montage de référence du niveau « Le registre de 8 bits »
@@ -44,7 +44,7 @@ Fonctionnalité: Le tiroir à nombre et le compteur
 
     Scénario: Le registre de 4 bits réussi devient un tiroir à nombre
       Étant donné une bibliothèque du labo où les niveaux d'avant « Le registre de 4 bits » sont réussis avec les montages de référence
-      Et le livre « robots/registres » ouvert à la page « Un tiroir à nombre »
+      Et le livre « Registres et compteur » ouvert à la page « Un tiroir à nombre »
       Alors la réserve du plan propose « 📸 BASCULE-D »
       Quand le montage de référence du niveau « Le registre de 4 bits » est chargé sur le plan du défi
       Et je touche le bouton « ✅ Vérifier »
@@ -52,11 +52,11 @@ Fonctionnalité: Le tiroir à nombre et le compteur
       Et je verrouille mon hypothèse
       Alors le juge du défi dit « 🎉 Ton chronogramme suit exactement celui qu'on attendait ! »
       Et la boîte « REGISTRE-4 » est rangée dans la bibliothèque du labo, et elle s'ouvre
-      Et le texte du livre dit « 🎁 Ta boîte REGISTRE-4 est prête : un tiroir à nombre. »
+      Et je lis « 🎁 Ta boîte REGISTRE-4 est prête : un tiroir à nombre. » dans la page de gauche
 
     Scénario: Un registre vide (rien de branché) : le juge compte les instants suivis
       Étant donné une bibliothèque du labo où les niveaux d'avant « Le registre de 4 bits » sont réussis avec les montages de référence
-      Et le livre « robots/registres » ouvert à la page « Un tiroir à nombre »
+      Et le livre « Registres et compteur » ouvert à la page « Un tiroir à nombre »
       Quand je touche le bouton « ✅ Vérifier »
       Et j'écris « 0 » comme hypothèse
       Et je verrouille mon hypothèse

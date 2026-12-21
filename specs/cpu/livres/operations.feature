@@ -6,7 +6,7 @@ Fonctionnalité: ET bit à bit, OU bit à bit, et le décalage
   Le ET fil par fil sert de pochoir, le OU fil par fil allume des fils, et décaler tous les fils
   d'un cran multiplie (ou divise) par 2.
 
-  Règle: Les boîtes du livre
+  Règle: Les boîtes du livre (moteur, sans navigateur)
 
     Scénario: Le pochoir (ET) et l'allumeur (OU), fil par fil
       Étant donné le montage de référence du niveau « ET bit à bit »
@@ -45,7 +45,7 @@ Fonctionnalité: ET bit à bit, OU bit à bit, et le décalage
 
     Scénario: Le décalage réussi devient la boîte DÉCALER
       Étant donné une bibliothèque du labo où les niveaux d'avant « Le décalage » sont réussis avec les montages de référence
-      Et le livre « robots/operations » ouvert à la page « Décaler = multiplier par 2 »
+      Et le livre « ET, OU et décalage » ouvert à la page « Décaler = multiplier par 2 »
       Quand le montage de référence du niveau « Le décalage » est chargé sur le plan du défi
       Et je règle le bus « A » du plan sur 5, fil par fil
       Alors la lampe « G » du plan montre 10
@@ -55,11 +55,11 @@ Fonctionnalité: ET bit à bit, OU bit à bit, et le décalage
       Et je verrouille mon hypothèse
       Alors le juge du défi dit « 🎉 Toutes les lignes de la table sont justes ! »
       Et la boîte « DÉCALER » est rangée dans la bibliothèque du labo, et elle s'ouvre
-      Et le texte du livre dit « 🎁 Ta boîte DÉCALER est prête. »
+      Et je lis « 🎁 Ta boîte DÉCALER est prête. » dans la page de gauche
 
     Scénario: Un pochoir sans rien dedans : le juge montre le premier cas qui cloche
       Étant donné une bibliothèque du labo où les niveaux d'avant « ET bit à bit » sont réussis avec les montages de référence
-      Et le livre « robots/operations » ouvert à la page « ET bit à bit : le pochoir »
+      Et le livre « ET, OU et décalage » ouvert à la page « ET bit à bit : le pochoir »
       Quand je touche le bouton « ✅ Vérifier »
       Et j'écris « 0 » comme hypothèse
       Et je verrouille mon hypothèse

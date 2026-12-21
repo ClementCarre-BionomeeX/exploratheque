@@ -15,7 +15,7 @@ Fonctionnalité: Le labo de logique, l'atelier qui grandit
 
     Scénario: Dans un atelier tout neuf, seul le premier niveau est ouvert
       Étant donné une bibliothèque du labo toute neuve
-      Et le livre « robots/labo-logique » ouvert à la page « L'atelier qui grandit »
+      Et le livre « Le labo de logique » ouvert à la page « L'atelier qui grandit »
       Alors l'arbre de l'atelier annonce « 🌳 0 niveau réussi sur 56. On monte de bas en haut : chaque niveau réussi ouvre ceux qui en ont besoin. »
       Et l'arbre de l'atelier a 9 étages, du bas vers le haut : 🚪 Les portes ; 🔀 Les aiguillages ; 🧠 La mémoire ; ➕ Le calcul ; 🗂️ Le bus et la mémoire vive ; 👉 Suivre un programme ; 💻 L'ordinateur ; 🐭 Le processeur labyrinthe ; 🧭 Le processeur labyrinthe v2
       Et dans l'arbre de l'atelier, le niveau « NON avec un transistor » est marqué « à toi ! »
@@ -25,20 +25,20 @@ Fonctionnalité: Le labo de logique, l'atelier qui grandit
 
     Scénario: Un niveau fermé dit ce qu'il faut réussir d'abord
       Étant donné une bibliothèque du labo toute neuve
-      Et le livre « robots/labo-logique » ouvert à la page « L'atelier qui grandit »
+      Et le livre « Le labo de logique » ouvert à la page « L'atelier qui grandit »
       Quand je touche le niveau « Le OU exclusif » dans l'arbre de l'atelier
       Alors l'atelier du labo me répond « 🔒 Le OU exclusif s'ouvre quand tu auras réussi : ♻️ Un ET fait de NON-ET, ♻️ Un OU fait de NON-ET, 🔱 NON-OU et OU avec deux transistors. »
       Et l'arbre de l'atelier est montré
 
     Scénario: Les niveaux à transistors renvoient vers leur livre
       Étant donné une bibliothèque du labo toute neuve
-      Et le livre « robots/labo-logique » ouvert à la page « L'atelier qui grandit »
+      Et le livre « Le labo de logique » ouvert à la page « L'atelier qui grandit »
       Quand je touche le niveau « NON avec un transistor » dans l'arbre de l'atelier
       Alors l'atelier du labo me répond « 🔁 NON avec un transistor se joue avec de vrais transistors dans « Une porte NON avec un transistor ». »
 
     Scénario: Je joue un niveau dans l'arbre : je pose une porte, je tire trois fils, je vérifie
       Étant donné une bibliothèque du labo où les niveaux d'avant « Un NON fait de NON-ET » sont réussis avec les montages de référence
-      Et le livre « robots/labo-logique » ouvert à la page « L'atelier qui grandit »
+      Et le livre « Le labo de logique » ouvert à la page « L'atelier qui grandit »
       Alors l'arbre de l'atelier annonce « 🌳 3 niveaux réussis sur 56. »
       Quand je touche le niveau « Un NON fait de NON-ET » dans l'arbre de l'atelier
       Alors l'arbre de l'atelier est caché
@@ -50,11 +50,11 @@ Fonctionnalité: Le labo de logique, l'atelier qui grandit
       Alors le plan a 3 pièces et 3 fils
       Et la lampe « S » du plan est allumée
       Quand je touche le bouton « ✅ Vérifier »
-      Alors mon hypothèse me demande « Avant le juge : sur les 2 lignes de la table de vérité, combien ton montage va-t-il en réussir ? »
+      Alors mon hypothèse demande « Avant le juge : sur les 2 lignes de la table de vérité, combien ton montage va-t-il en réussir ? »
       Quand j'écris « 2 » comme hypothèse
       Et je verrouille mon hypothèse
       Alors le juge du défi dit « 🎉 Toutes les lignes de la table sont justes ! »
-      Et le texte du livre dit « 🎉 Niveau réussi ! Touche ⬅️ Retour à l'arbre pour voir ce qui s'est ouvert. »
+      Et je lis « 🎉 Niveau réussi ! Touche ⬅️ Retour à l'arbre pour voir ce qui s'est ouvert. » dans la page de gauche
       Quand je touche le bouton « ⬅️ Retour à l'arbre »
       Alors l'arbre de l'atelier annonce « 🌳 4 niveaux réussis sur 56. »
       Et dans l'arbre de l'atelier, le niveau « Un NON fait de NON-ET » est marqué « ✔️ réussi »
@@ -63,7 +63,7 @@ Fonctionnalité: Le labo de logique, l'atelier qui grandit
 
     Scénario: Un mauvais montage ne compte pas : le niveau reste « à toi ! »
       Étant donné une bibliothèque du labo où les niveaux d'avant « Un NON fait de NON-ET » sont réussis avec les montages de référence
-      Et le livre « robots/labo-logique » ouvert à la page « L'atelier qui grandit »
+      Et le livre « Le labo de logique » ouvert à la page « L'atelier qui grandit »
       Quand je touche le niveau « Un NON fait de NON-ET » dans l'arbre de l'atelier
       Et je tire un fil de l'interrupteur « A » jusqu'à la lampe « S »
       Et je touche le bouton « ✅ Vérifier »
@@ -77,7 +77,7 @@ Fonctionnalité: Le labo de logique, l'atelier qui grandit
 
     Scénario: Quand tout est réussi, chaque niveau montre la boîte qu'il a donnée
       Étant donné une bibliothèque du labo où tout l'arbre est réussi avec les montages de référence
-      Et le livre « robots/labo-logique » ouvert à la page « L'atelier qui grandit »
+      Et le livre « Le labo de logique » ouvert à la page « L'atelier qui grandit »
       Alors l'arbre de l'atelier annonce « 🌳 56 niveaux réussis sur 56. »
       Et dans l'arbre de l'atelier, le niveau « Le OU exclusif » est marqué « 🎁 OU-X »
       Et dans l'arbre de l'atelier, le niveau « La bascule RS » est marqué « 🎁 RS »
@@ -87,12 +87,12 @@ Fonctionnalité: Le labo de logique, l'atelier qui grandit
 
     Scénario: Sans aucune porte débloquée, le plan libre dit où les trouver
       Étant donné une bibliothèque du labo toute neuve
-      Et le livre « robots/labo-logique » ouvert à la page « Le plan libre »
-      Alors l'appli du livre dit « Pas encore de porte dans ta réserve : elles se débloquent avec les transistors de « Une porte NON avec un transistor » (ou avec le mode libre, page 4). »
+      Et le livre « Le labo de logique » ouvert à la page « Le plan libre »
+      Alors je lis « Pas encore de porte dans ta réserve : elles se débloquent avec les transistors de « Une porte NON avec un transistor » (ou avec le mode libre, page 4). » dans l'appli
 
     Scénario: Je fabrique un inverseur et je le mets en boîte
       Étant donné une bibliothèque du labo où les niveaux d'avant « Un NON fait de NON-ET » sont réussis avec les montages de référence
-      Et le livre « robots/labo-logique » ouvert à la page « Le plan libre »
+      Et le livre « Le labo de logique » ouvert à la page « Le plan libre »
       Quand je touche « 🔘 Interrupteur » dans la réserve du plan libre
       Et je touche « 💡 Lampe » dans la réserve du plan libre
       Alors l'interrupteur et la lampe que je viens de poser s'appellent « A » et « S »
@@ -106,26 +106,26 @@ Fonctionnalité: Le labo de logique, l'atelier qui grandit
       Quand j'écris « mon inverseur » comme nom de la nouvelle boîte
       Et je touche le bouton « 🎁 Mettre en boîte »
       Alors l'atelier du labo me répond « 🎁 Ta boîte MON-INVERSEUR est rangée : ses interrupteurs sont devenus ses entrées, ses lampes ses sorties. »
-      Et le texte du livre dit « 🎁 Boîte rangée ! »
-      Quand je passe à la page « Ta bibliothèque » du même livre
+      Et je lis « 🎁 Boîte rangée ! » dans la page de gauche
+      Quand je tourne les pages jusqu'à « Ta bibliothèque »
       Alors la bibliothèque affichée compte 1 boîte
       Et la bibliothèque affichée montre la boîte « MON-INVERSEUR » : « 1 entrée, 1 sortie · 1 porte de base · libre »
       Quand je touche « 🔍 Ouvrir » sur la boîte « MON-INVERSEUR » de la bibliothèque affichée
       Alors une fenêtre s'ouvre, titrée « 🔍 Dans la boîte MON-INVERSEUR », et elle dit « Le montage qui est caché dans la boîte. »
       Et la fenêtre ouverte montre un montage de 3 pièces, qu'on ne peut pas changer
       Quand je ferme la fenêtre avec « ✖ Fermer »
-      Et je passe à la page « Le plan libre » du même livre
+      Et je tourne les pages jusqu'à « Le plan libre »
       Alors le plan a 3 pièces et 2 fils
       Et la réserve du plan propose « 🎁 MON-INVERSEUR »
 
     Plan du scénario: « Mettre en boîte » refuse et dit pourquoi : <cas>
       Étant donné une bibliothèque du labo où les niveaux d'avant « Un NON fait de NON-ET » sont réussis avec les montages de référence
-      Et le livre « robots/labo-logique » ouvert à la page « Le plan libre »
+      Et le livre « Le labo de logique » ouvert à la page « Le plan libre »
       Quand je touche « <piece> » dans la réserve du plan libre
       Et j'écris « <nom> » comme nom de la nouvelle boîte
       Et je touche le bouton « 🎁 Mettre en boîte »
       Alors l'atelier du labo me répond « 🤔 <refus> »
-      Et le texte du livre ne dit pas encore « 🎁 Boîte rangée ! »
+      Et je ne lis pas « 🎁 Boîte rangée ! » dans la page de gauche
 
       Exemples:
         | cas                   | piece           | nom     | refus                                                                                                                  |
@@ -135,7 +135,7 @@ Fonctionnalité: Le labo de logique, l'atelier qui grandit
 
     Scénario: Une boîte libre ne peut pas contenir d'horloge
       Étant donné une bibliothèque du labo où les niveaux d'avant « Un NON fait de NON-ET » sont réussis avec les montages de référence
-      Et le livre « robots/labo-logique » ouvert à la page « Le plan libre »
+      Et le livre « Le labo de logique » ouvert à la page « Le plan libre »
       Quand je touche « 💡 Lampe » dans la réserve du plan libre
       Et je touche « ⏱️ Horloge » dans la réserve du plan libre
       Et j'écris « tic tac » comme nom de la nouvelle boîte
@@ -146,12 +146,12 @@ Fonctionnalité: Le labo de logique, l'atelier qui grandit
 
     Scénario: Sans boîte, la bibliothèque dit comment en gagner une
       Étant donné une bibliothèque du labo toute neuve
-      Et le livre « robots/labo-logique » ouvert à la page « Ta bibliothèque »
-      Alors l'appli du livre dit « Pas encore de boîte : réussis un niveau de l'arbre (le OU exclusif est la première), ou fabrique une boîte libre. »
+      Et le livre « Le labo de logique » ouvert à la page « Ta bibliothèque »
+      Alors je lis « Pas encore de boîte : réussis un niveau de l'arbre (le OU exclusif est la première), ou fabrique une boîte libre. » dans l'appli
 
     Scénario: Une boîte que j'ai fabriquée s'ouvre sur son montage
       Étant donné une bibliothèque du labo où les niveaux d'avant « L'aiguilleur (multiplexeur) » sont réussis avec les montages de référence
-      Et le livre « robots/labo-logique » ouvert à la page « Ta bibliothèque »
+      Et le livre « Le labo de logique » ouvert à la page « Ta bibliothèque »
       Alors la bibliothèque affichée compte 1 boîte
       Et la bibliothèque affichée montre la boîte « OU-X » : « 2 entrées, 1 sortie »
       Quand je touche « 🔍 Ouvrir » sur la boîte « OU-X » de la bibliothèque affichée
@@ -161,30 +161,31 @@ Fonctionnalité: Le labo de logique, l'atelier qui grandit
 
     Scénario: « 🔓 Tout débloquer » ouvre l'arbre sans rien réussir à ma place
       Étant donné une bibliothèque du labo toute neuve
-      Et le livre « robots/labo-logique » ouvert à la page « Tout débloquer »
-      Alors le texte du livre dit « Le mode libre n'est pas activé. »
+      Et le livre « Le labo de logique » ouvert à la page « Tout débloquer »
+      Alors je lis « Le mode libre n'est pas activé. » dans la page de gauche
       Quand je touche le bouton « 🔓 Tout débloquer »
       Alors l'atelier du labo me répond « 🔓 Tout est ouvert. Les boîtes qui te manquaient sont arrivées de l'usine (scellées). »
-      Et le texte du livre dit « 🔓 Le mode libre est activé. »
-      Quand je passe à la page « Ta bibliothèque » du même livre
+      Et je lis « 🔓 Le mode libre est activé. » dans la page de gauche
+      Quand je tourne les pages jusqu'à « Ta bibliothèque »
       Alors la bibliothèque affichée montre la boîte « OU-X » : « 🔒 usine »
       Quand je touche « 🔍 Ouvrir » sur la boîte « OU-X » de la bibliothèque affichée
       Alors une fenêtre s'ouvre, titrée « 🔍 Dans la boîte OU-X », et elle dit « 🔒 Boîte d'usine, scellée. Elle vient du mode libre : elle marche, mais on ne peut pas regarder dedans »
       Et la fenêtre ouverte ne montre aucun montage
       Quand je ferme la fenêtre avec « ✖ Fermer »
-      Et je passe à la page « L'atelier qui grandit » du même livre
+      Et je tourne les pages jusqu'à « L'atelier qui grandit »
       Alors l'arbre de l'atelier annonce « 🌳 0 niveau réussi sur 56 · 🔓 mode libre : tout est ouvert. »
       Et dans l'arbre de l'atelier, le niveau « Le OU exclusif » est marqué « à toi ! »
 
     Scénario: « 🗑️ Tout oublier » demande deux touches avant de remettre l'atelier à zéro
       Étant donné une bibliothèque du labo où tout l'arbre est réussi avec les montages de référence
-      Et le livre « robots/labo-logique » ouvert à la page « Tout débloquer »
+      Et le livre « Le labo de logique » ouvert à la page « Tout débloquer »
       Quand je touche le bouton « 🗑️ Tout oublier (recommencer l'atelier) »
       Alors le bouton pour tout oublier dit maintenant « ⚠️ Sûr ? Touche encore pour tout oublier »
-      Quand je passe à la page « L'atelier qui grandit » du même livre
+      Quand je tourne les pages jusqu'à « L'atelier qui grandit »
       Alors l'arbre de l'atelier annonce « 🌳 56 niveaux réussis sur 56. »
-      Quand je passe à la page « Tout débloquer » du même livre
-      Et je touche 2 fois le bouton « Tout oublier »
+      Quand je tourne les pages jusqu'à « Tout débloquer »
+      Et je touche le bouton « 🗑️ Tout oublier (recommencer l'atelier) »
+      Et je touche le bouton « ⚠️ Sûr ? Touche encore pour tout oublier »
       Alors l'atelier du labo me répond « L'atelier est remis à zéro. »
-      Quand je passe à la page « L'atelier qui grandit » du même livre
+      Quand je tourne les pages jusqu'à « L'atelier qui grandit »
       Alors l'arbre de l'atelier annonce « 🌳 0 niveau réussi sur 56. »

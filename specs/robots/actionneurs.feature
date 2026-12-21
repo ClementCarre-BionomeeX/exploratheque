@@ -7,7 +7,7 @@ Fonctionnalité: Les muscles des robots
   Servomoteur, moteur pas à pas, vérin, haut-parleur, électroaimant : chaque muscle a son travail.
   Le servo sait où il est ; le pas à pas compte ses pas.
 
-  Règle: La largeur de l'impulsion dit l'angle au servo
+  Règle: La largeur de l'impulsion dit l'angle au servo (moteur, sans navigateur)
 
     Plan du scénario: Une impulsion de <impulsion> ms
       Alors une impulsion de <impulsion> ms met le bras du servo à <angle>°
@@ -24,7 +24,7 @@ Fonctionnalité: Les muscles des robots
       Alors pour viser 45°, il faut une impulsion de 1,5 ms
       Et pour viser 90°, il faut une impulsion de 2,0 ms
 
-  Règle: Le pas à pas compte : 200 pas par tour, 1,8° par pas
+  Règle: Le pas à pas compte : 200 pas par tour, 1,8° par pas (moteur, sans navigateur)
 
     Scénario: Un quart de tour
       Alors un pas du moteur pas à pas vaut 1,8°
@@ -35,7 +35,7 @@ Fonctionnalité: Les muscles des robots
   Règle: Le servo revient tout seul à son angle
 
     Contexte:
-      Étant donné le livre des robots « Les muscles des robots » ouvert à la page « Le servomoteur sait où il est »
+      Étant donné le livre « Les muscles des robots » ouvert à la page « Le servomoteur sait où il est »
 
     Scénario: Le doigt attend mon hypothèse
       Alors je ne peux pas encore toucher « Pousser le bras avec le doigt »
@@ -45,7 +45,7 @@ Fonctionnalité: Les muscles des robots
       Et je choisis la raison « Un moteur ne sait pas où il est »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ce qui se passe : revient tout seul à son angle. »
-      Et le rappel de la règle dit « mais le servo a un capteur d'angle : lui, il sait »
+      Et la règle rappelée sous la comparaison dit « mais le servo a un capteur d'angle : lui, il sait »
       Et je lis « Il revient tout seul ! Le capteur a vu l'écart, le moteur a corrigé. » dans la page de gauche
 
     Scénario: Poussé, le bras revient à 60° et le moteur s'arrête
@@ -53,14 +53,14 @@ Fonctionnalité: Les muscles des robots
       Et je choisis la raison « Le capteur voit l'écart, et le moteur corrige »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « C'est bien ce qui se passe ! »
-      Quand je touche le bouton « Pousser le bras avec le doigt »
+      Quand je touche le bouton « 👉 Pousser le bras avec le doigt »
       Alors je lis « on veut 60° le capteur mesure 60° donc le moteur ⏹ s'arrête » dans l'appli
 
   @navigateur
   Règle: Le défi de l'impulsion
 
     Contexte:
-      Étant donné le livre des robots « Les muscles des robots » ouvert à la page « Le langage du servo »
+      Étant donné le livre « Les muscles des robots » ouvert à la page « Le langage du servo »
 
     Scénario: 1,5 ms pour 45°
       Alors le curseur « largeur de l'impulsion » de l'appli est bloqué
@@ -72,7 +72,7 @@ Fonctionnalité: Les muscles des robots
       Quand je touche le bouton « 2,0 ms »
       Alors je lis « impulsion 2,0 ms toutes les 20 ms angle demandé 90° » dans l'appli
 
-    # Constat C4 (CONSTATS.md) : la comparaison écrit « 1,5 m » au lieu de « 1,5 ms » (l'unité perd son « s »)
+    # CONSTATS robots n° C4 : la comparaison écrit « 1,5 m » au lieu de « 1,5 ms » (l'unité perd son « s »).
     @bug
     Scénario: Avec 2 ms, la comparaison perd le « s » de « ms »
       Quand j'écris « 2 » comme hypothèse
@@ -85,7 +85,7 @@ Fonctionnalité: Les muscles des robots
   Règle: Le pas à pas avance cran par cran
 
     Contexte:
-      Étant donné le livre des robots « Les muscles des robots » ouvert à la page « Le moteur pas à pas compte ses pas »
+      Étant donné le livre « Les muscles des robots » ouvert à la page « Le moteur pas à pas compte ses pas »
 
     Scénario: Les boutons de pas attendent mon hypothèse
       Alors je ne peux pas encore toucher « +10 pas »
@@ -114,7 +114,7 @@ Fonctionnalité: Les muscles des robots
   Règle: Air ou huile : deux vérins
 
     Scénario: L'huile, plus lente mais bien plus forte
-      Étant donné le livre des robots « Les muscles des robots » ouvert à la page « Les vérins poussent tout droit »
+      Étant donné le livre « Les muscles des robots » ouvert à la page « Les vérins poussent tout droit »
       Alors je lis « Pneumatique (air comprimé) : rapide et léger » dans l'appli
       Quand je touche le bouton « Huile »
       Alors je lis « Hydraulique (huile) : plus lent, mais énormément de force. Les pelleteuses en sont pleines. » dans l'appli
@@ -123,7 +123,7 @@ Fonctionnalité: Les muscles des robots
   Règle: Le jeu « Quel muscle pour quel travail ? »
 
     Contexte:
-      Étant donné le livre des robots « Les muscles des robots » ouvert à la page « Quel muscle pour quel travail ? »
+      Étant donné le livre « Les muscles des robots » ouvert à la page « Quel muscle pour quel travail ? »
 
     Scénario: Six travaux, six muscles
       Quand je réponds à toutes les situations du jeu comme dans ce tableau :

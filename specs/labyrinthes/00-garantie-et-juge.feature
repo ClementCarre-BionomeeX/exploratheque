@@ -11,7 +11,7 @@ Fonctionnalité: La garantie des méthodes et le juge silencieux des labyrinthes
   Dans « À toi de jouer », le juge ne dit rien pendant que je fabrique : à la fin, il rejoue la méthode
   avec mes dés, et ne me montre que la première erreur sur laquelle j'ai continué à construire.
 
-  Règle: Parfait = tout est relié, et aucune boucle
+  Règle: Parfait = tout est relié, et aucune boucle (moteur, sans navigateur)
 
     Scénario: Une grille pleine de murs, c'est une famille par case
       Étant donné une grille de labyrinthe 3 × 3 pleine de murs
@@ -47,7 +47,7 @@ Fonctionnalité: La garantie des méthodes et le juge silencieux des labyrinthes
       Et le nom de la case n° 7 d'une grille 5 × 5 est « C2 »
       Et le nom de la case n° 24 d'une grille 5 × 5 est « E5 »
 
-  Règle: Chaque méthode fabrique un labyrinthe parfait, quel que soit le hasard
+  Règle: Chaque méthode fabrique un labyrinthe parfait, quel que soit le hasard (moteur, sans navigateur)
 
     Plan du scénario: La méthode « <méthode> » ne rate jamais
       Quand la méthode « <méthode> » fabrique 30 labyrinthes 6 × 5, chacun avec un hasard différent
@@ -66,11 +66,11 @@ Fonctionnalité: La garantie des méthodes et le juge silencieux des labyrinthes
         | Ligne par ligne                     |
         | La division                         |
 
-  Règle: Une partie jouée juste est validée, quels que soient mes dés
+  Règle: Une partie jouée juste est validée, quels que soient mes dés (moteur, sans navigateur)
 
     Plan du scénario: Suivre « <méthode> » sans se tromper
       Étant donné une partie de « À toi de jouer » avec la méthode « <méthode> », sur une grille 5 × 5
-      Quand l'enfant suit la méthode sans se tromper, jusqu'au bout
+      Quand le journal de la partie suit la méthode sans erreur, jusqu'au bout
       Et le juge regarde la partie
       Alors le juge dit que tout est juste et fini
 
@@ -87,14 +87,14 @@ Fonctionnalité: La garantie des méthodes et le juge silencieux des labyrinthes
         | Ligne par ligne                     |
         | La division                         |
 
-  Règle: Une erreur réparée tout de suite est oubliée
+  Règle: Une erreur réparée tout de suite est oubliée (moteur, sans navigateur)
 
     Plan du scénario: Avec « <méthode> », un mauvais mur annulé aussitôt ne compte pas
       Étant donné une partie de « À toi de jouer » avec la méthode « <méthode> », sur une grille 5 × 5
-      Quand l'enfant suit la méthode sans se tromper pendant 4 gestes
-      Et l'enfant casse un mur que la méthode ne demandait pas
-      Et l'enfant touche « ↶ Annuler » tout de suite
-      Et l'enfant suit la méthode sans se tromper, jusqu'au bout
+      Quand le journal de la partie suit la méthode sans erreur pendant 4 gestes
+      Et le journal reçoit un mur cassé que la méthode ne demandait pas
+      Et le journal reçoit aussitôt une annulation (« ↶ Annuler »)
+      Et le journal de la partie suit la méthode sans erreur, jusqu'au bout
       Et le juge regarde la partie
       Alors le juge dit que tout est juste et fini
 
@@ -108,20 +108,20 @@ Fonctionnalité: La garantie des méthodes et le juge silencieux des labyrinthes
 
     Scénario: Retoucher le mur qu'on vient de casser le remet, et l'erreur est oubliée aussi
       Étant donné une partie de « À toi de jouer » avec la méthode « Le serpentin », sur une grille 5 × 5
-      Quand l'enfant suit la méthode sans se tromper pendant 3 gestes
-      Et l'enfant casse un mur que la méthode ne demandait pas
-      Et l'enfant retouche le même mur tout de suite, pour le remettre
-      Et l'enfant suit la méthode sans se tromper, jusqu'au bout
+      Quand le journal de la partie suit la méthode sans erreur pendant 3 gestes
+      Et le journal reçoit un mur cassé que la méthode ne demandait pas
+      Et le journal reçoit aussitôt le même mur, refermé
+      Et le journal de la partie suit la méthode sans erreur, jusqu'au bout
       Et le juge regarde la partie
       Alors le juge dit que tout est juste et fini
 
-  Règle: Seule l'erreur sur laquelle j'ai continué à construire est signalée
+  Règle: Seule l'erreur sur laquelle j'ai continué à construire est signalée (moteur, sans navigateur)
 
     Plan du scénario: Avec « <méthode> », le juge s'arrête là où j'ai continué sur un état faux
       Étant donné une partie de « À toi de jouer » avec la méthode « <méthode> », sur une grille 5 × 5
-      Quand l'enfant suit la méthode sans se tromper pendant 4 gestes
-      Et l'enfant casse un mur que la méthode ne demandait pas
-      Et l'enfant continue quand même, 3 gestes de plus
+      Quand le journal de la partie suit la méthode sans erreur pendant 4 gestes
+      Et le journal reçoit un mur cassé que la méthode ne demandait pas
+      Et le journal reçoit quand même 3 gestes de plus sur ce mur
       Et le juge regarde la partie
       Alors le juge s'arrête sur ce geste-là, et dit « Ensuite tu as continué 3 fois à partir de cet état faux : tout ce qui suit est construit dessus. »
 
@@ -139,40 +139,40 @@ Fonctionnalité: La garantie des méthodes et le juge silencieux des labyrinthes
 
     Scénario: Une erreur au tout dernier geste est signalée sans « ensuite »
       Étant donné une partie de « À toi de jouer » avec la méthode « L'arbre binaire », sur une grille 5 × 5
-      Quand l'enfant suit la méthode sans se tromper pendant 6 gestes
-      Et l'enfant casse un mur que la méthode ne demandait pas
+      Quand le journal de la partie suit la méthode sans erreur pendant 6 gestes
+      Et le journal reçoit un mur cassé que la méthode ne demandait pas
       Et le juge regarde la partie
       Alors le juge s'arrête sur ce geste-là, et dit « Il fallait casser le mur »
 
-  Règle: Le hasard, c'est le dé : pas de geste sans le lancer demandé
+  Règle: Le hasard, c'est le dé : pas de geste sans le lancer demandé (moteur, sans navigateur)
 
     Scénario: Casser un mur sans lancer la pièce de l'arbre binaire
       Étant donné une partie de « À toi de jouer » avec la méthode « L'arbre binaire », sur une grille 5 × 5
       Quand la partie arrive à un moment où la méthode demande un dé
-      Et l'enfant casse un mur sans lancer ce dé
+      Et le journal reçoit un mur cassé sans que ce dé ait été lancé
       Et le juge regarde la partie
       Alors le juge signale un dé oublié : « sans lancer la pièce. Il fallait d'abord le lancer : c'est le hasard qui choisit. »
 
     Scénario: Avancer sans lancer le dé des directions du fil d'Ariane
       Étant donné une partie de « À toi de jouer » avec la méthode « Le fil d'Ariane », sur une grille 5 × 5
       Quand la partie arrive à un moment où la méthode demande un dé
-      Et l'enfant casse un mur sans lancer ce dé
+      Et le journal reçoit un mur cassé sans que ce dé ait été lancé
       Et le juge regarde la partie
       Alors le juge signale un dé oublié : « sans lancer le dé des directions »
 
     Scénario: Relancer avant d'agir n'est pas une faute : c'est le dernier lancer qui compte
       Étant donné une partie de « À toi de jouer » avec la méthode « L'arbre binaire », sur une grille 5 × 5
       Quand la partie arrive à un moment où la méthode demande un dé
-      Et l'enfant lance 3 fois de suite ce dé avant d'agir
-      Et l'enfant suit la méthode sans se tromper, jusqu'au bout
+      Et le journal reçoit 3 lancers de suite de ce dé avant le geste
+      Et le journal de la partie suit la méthode sans erreur, jusqu'au bout
       Et le juge regarde la partie
       Alors le juge dit que tout est juste et fini
       Et le juge n'a retenu pour ce geste que le dernier des lancers
 
-  Règle: S'arrêter trop tôt n'est pas une erreur
+  Règle: S'arrêter trop tôt n'est pas une erreur (moteur, sans navigateur)
 
     Scénario: Une partie juste mais pas finie
       Étant donné une partie de « À toi de jouer » avec la méthode « Chasse et tue », sur une grille 5 × 5
-      Quand l'enfant suit la méthode sans se tromper pendant 5 gestes
+      Quand le journal de la partie suit la méthode sans erreur pendant 5 gestes
       Et le juge regarde la partie
       Alors le juge ne signale aucune erreur : c'est juste, mais pas fini

@@ -12,20 +12,6 @@ const NOMS_PORTES = { NON: 'non', ET: 'et', OU: 'ou', 'NON-ET': 'nonet', 'NON-OU
 
 // ---------------- Ce que le livre dit (seulement ce qui est VISIBLE : innerText) ----------------
 const visible = async (monde, sel) => (await monde.p()).evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.innerText).join(' '), sel);
-Then(/^l'appli du livre dit « (.+) »$/, async function (t) { contient(await visible(this, '.appli'), t, 'l\'appli'); });
-Then(/^l'appli du livre ne dit pas « (.+) »$/, async function (t) { verifier(!net(await visible(this, '.appli')).includes(net(t)), `l'appli dit déjà « ${t} »`); });
-Then(/^le texte du livre dit « (.+) »$/, async function (t) { contient(await visible(this, '.texte'), t, 'le texte'); });
-Then(/^le texte du livre ne dit pas encore « (.+) »$/, async function (t) { verifier(!net(await visible(this, '.texte')).includes(net(t)), `le texte dit déjà « ${t} »`); });
-Then(/^l'appli du livre finit par dire « (.+) »$/, async function (t) {
-  const p = await this.p();
-  await p.waitForFunction((x) => document.querySelector('.appli').innerText.replace(/[\s\u00a0\u202f]+/g, ' ').includes(x), net(t), { timeout: 60000 }).catch(() => {});
-  contient(await visible(this, '.appli'), t, 'l\'appli');
-});
-Then(/^l'appli du livre est (floutée et ne se laisse pas toucher|nette et se laisse toucher)$/, async function (q) {
-  const l = await (await this.p()).$$eval('.appli .robots-avant-hyp', (x) => x.map((e) => e.inert === true && getComputedStyle(e).filter.includes('blur')));
-  if (q.startsWith('floutée')) verifier(l.length > 0 && l.every(Boolean), `rien n'est flouté et bloqué (${JSON.stringify(l)})`);
-  else egal(l.length, 0, 'morceaux encore floutés');
-});
 
 // ---------------- Un défi de l'arbre joué dans un livre ----------------
 When(/^le montage de référence du niveau « (.+) » est chargé sur le plan du défi$/, async function (titre) {
@@ -114,17 +100,6 @@ When(/^je touche « (NON|ET|OU|NON-ET|NON-OU|OU-X) » dans la réserve du plan$/
   this.v.porte = neuves[0];
   (this.v.portes = this.v.portes || []).push(neuves[0]);
 });
-When(/^je touche la boîte « (.+) » dans la réserve du plan$/, async function (nom) {
-  const p = await this.p();
-  const avant = await p.evaluate(`${PLAN}.schema.pieces.map((x) => x.id)`);
-  const b = p.locator(`.appli .reserve-logique [data-reserve="boite:${nom}"]`).first();
-  await b.scrollIntoViewIfNeeded();
-  await b.click();
-  await p.waitForTimeout(150);
-  const neuves = (await p.evaluate(`${PLAN}.schema.pieces.map((x) => x.id)`)).filter((x) => !avant.includes(x));
-  egal(neuves.length, 1, 'pièces arrivées sur le plan');
-  this.v.porte = neuves[0];
-});
 Then(/^la réserve du plan propose seulement : (.+)$/, async function (t) {
   egal((await (await this.p()).locator('.appli .reserve-logique [data-reserve]').allTextContents()).map(net), t.split(/,\s*/), 'la réserve');
 });
@@ -162,7 +137,17 @@ When(/^je bascule l'interrupteur « (\S+) » du plan$/, async function (a) {
 Then(/^la lampe « (\S+) » du plan (?:est|reste) (allumée|éteinte)$/, async function (s, q) {
   const p = await this.p();
   const id = await idPiece(p, 'lampe', s);
-  egal(await p.evaluate(`${PLAN}.sim.lampe(${JSON.stringify(id)})`), q === 'allumée' ? 1 : 0, `la lampe ${s}`);
+  // lu sur le dessin : la broche d'entrée de la lampe est dessinée allumée (classe « un ») quand elle reçoit 1
+  const b = p.locator(`.appli [data-broche="${id}|A|e"]`).first();
+  verifier(await b.count(), `la lampe « ${s} » n'est pas dessinée sur le plan`);
+  const fin = Date.now() + 3000;
+  let vu;
+  for (;;) {
+    vu = await b.evaluate((x) => x.classList.contains('un'));
+    if (vu === (q === 'allumée') || Date.now() > fin) break;
+    await p.waitForTimeout(100);
+  }
+  egal(vu ? 'allumée' : 'éteinte', q, `la lampe « ${s} », telle qu'elle est dessinée`);
 });
 Then(/^la lampe « (\S+) » du plan montre (\d+)$/, async function (s, n) {
   const p = await this.p();
@@ -224,7 +209,6 @@ When('je choisis le nom de porte qui va avec la table que j\'ai remplie', async 
 });
 
 // ---------------- Se promener dans le livre, et le chronogramme ----------------
-When(/^je passe à la page « (.+) » du même livre$/, async function (t) { await this.allerPage(t); });
 Then(/^le chronogramme de la page a (\d+) instants?$/, async function (n) {
   // (le dessin a toujours au moins 8 colonnes : on compte les instants vraiment joués)
   egal(await (await this.p()).evaluate(() => window.livre.app.chrono.instants.length), +n, 'les instants joués');
@@ -317,7 +301,6 @@ Then(/^la table du circuit a (\d+) lignes? remplies? sur (\d+)$/, async function
   const l = await (await this.p()).$$eval('.appli .corps-logique > table.table-verite tr', (trs) => trs.slice(1).map((tr) => tr.lastElementChild.textContent.trim()));
   egal([l.filter((x) => x !== '?').length, l.length], [+a, +b], 'la table');
 });
-Then(/^le livre me dit « (.+) »$/, async function (t) { contient(await (await this.p()).locator('.bulle').first().innerText(), t, 'la bulle du livre'); });
 When(/^je touche la case (\d+) de la colonne « langage machine »$/, async function (k) { const p = await this.p(); await p.locator(`.appli .traduction-pas [data-case="${k}"]`).click(); await p.waitForTimeout(80); });
 When(/^je touche le bloc « (.+) » de la colonne des blocs$/, async function (t) { const p = await this.p(); await p.locator('.appli .traduction-pas [data-ligne]', { hasText: t }).first().click(); await p.waitForTimeout(80); });
 Then('3 lignes sont allumées, une dans chaque langue', async function () {

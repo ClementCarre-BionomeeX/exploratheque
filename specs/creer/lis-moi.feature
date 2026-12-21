@@ -11,7 +11,7 @@ Fonctionnalité: « 🔊 Lis-moi », la lecture à voix haute
   Règle: Le livre demande au navigateur de lire la page de gauche
 
     Scénario: Le bouton lit le texte de la page, sans les émojis ni les boutons
-      Étant donné le livre du rayon Créer « Raconter en images » ouvert à la page « D'une histoire écrite à des cases »
+      Étant donné le livre « Raconter en images » ouvert à la page « D'une histoire écrite à des cases »
       Et j'écoute ce que le livre demande au navigateur de lire à voix haute
       Alors le bouton de lecture dit « 🔊 Lis-moi »
       Quand je touche le bouton de lecture « 🔊 Lis-moi »
@@ -21,7 +21,7 @@ Fonctionnalité: « 🔊 Lis-moi », la lecture à voix haute
       Et le bouton de lecture dit « ⏹ Arrêter »
 
     Scénario: Un deuxième appui arrête la lecture
-      Étant donné le livre du rayon Créer « Raconter en images » ouvert à la page « D'une histoire écrite à des cases »
+      Étant donné le livre « Raconter en images » ouvert à la page « D'une histoire écrite à des cases »
       Et j'écoute ce que le livre demande au navigateur de lire à voix haute
       Quand je touche le bouton de lecture « 🔊 Lis-moi »
       Et je touche le bouton de lecture « ⏹ Arrêter »
@@ -29,7 +29,7 @@ Fonctionnalité: « 🔊 Lis-moi », la lecture à voix haute
       Et le bouton de lecture dit « 🔊 Lis-moi »
 
     Scénario: Chaque page d'un livre du rayon a son bouton
-      Étant donné le livre du rayon Créer « Comment marche une BD » ouvert à la page « Les bulles »
+      Étant donné le livre « Comment marche une BD » ouvert à la page « Les bulles »
       Alors le bouton de lecture dit « 🔊 Lis-moi »
-      Quand je vais à la page « Petit dictionnaire de la BD » du livre
+      Quand je tourne les pages jusqu'à « Petit dictionnaire de la BD »
       Alors le bouton de lecture dit « 🔊 Lis-moi »

@@ -21,7 +21,7 @@ Fonctionnalité: Ligne par ligne
       Étant donné la page « À toi de jouer » du livre des labyrinthes « Ligne par ligne »
       Quand je suis la méthode sans me tromper pendant 3 gestes
       Et je touche un mur que la méthode ne demande pas
-      Et je touche « ↶ Annuler »
+      Et je touche le bouton « ↶ Annuler »
       Et je fais valider mon labyrinthe, en passant le ralenti
       Alors le juge dit que tout est juste pour l'instant, mais pas fini
 
@@ -32,22 +32,21 @@ Fonctionnalité: Ligne par ligne
       Et je continue quand même : je touche 2 autres murs
       Et je fais valider mon labyrinthe, en passant le ralenti
       Alors le juge s'arrête sur mon erreur : mon geste en rouge, le bon geste en vert pointillé
-      Et la bulle dit « Ensuite tu as continué 2 fois à partir de cet état faux : tout ce qui suit est construit dessus. »
-      Quand je touche « ✂ Reprendre juste avant l'erreur »
+      Et la bulle du livre dit « Ensuite tu as continué 2 fois à partir de cet état faux : tout ce qui suit est construit dessus. »
+      Quand je touche le bouton « ✂ Reprendre juste avant l'erreur »
       Alors mon labyrinthe est revenu juste avant l'erreur, prêt à continuer
 
   Règle: La même méthode s'ouvre en blocs
 
     Scénario: Le bouton « 🧩 Voir en blocs » mène à l'atelier à blocs
-      Étant donné le livre des labyrinthes « Ligne par ligne » ouvert
+      Étant donné le livre « Ligne par ligne » ouvert
       Alors le bouton « 🧩 Voir en blocs » mène à l'atelier à blocs, avec le programme de cette méthode
 
-  @paris
   Règle: Hypothèse d'abord, réponse ensuite — je verrouille mon pari, puis le livre montre et compare sans juger
 
     Scénario: Page « Regarde, pas à pas » : je parie « 9 », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Ligne par ligne » ouvert à la page « Regarde, pas à pas »
-      Alors mon hypothèse me demande « Sur les 24 murs intérieurs, combien seront gardés (encore debout à la fin) ? »
+      Étant donné le livre « Ligne par ligne » ouvert à la page « Regarde, pas à pas »
+      Alors mon hypothèse demande « Sur les 24 murs intérieurs, combien seront gardés (encore debout à la fin) ? »
       Et le film attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. La flèche violette : le mur qu'on regarde. » est encore cachée
       Quand j'écris « 9 » comme hypothèse
@@ -57,8 +56,8 @@ Fonctionnalité: Ligne par ligne
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. La flèche violette : le mur qu'on regarde. » est maintenant visible
 
     Scénario: Page « Regarde, pas à pas » : je parie « 12 », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Ligne par ligne » ouvert à la page « Regarde, pas à pas »
-      Alors mon hypothèse me demande « Sur les 24 murs intérieurs, combien seront gardés (encore debout à la fin) ? »
+      Étant donné le livre « Ligne par ligne » ouvert à la page « Regarde, pas à pas »
+      Alors mon hypothèse demande « Sur les 24 murs intérieurs, combien seront gardés (encore debout à la fin) ? »
       Et le film attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. La flèche violette : le mur qu'on regarde. » est encore cachée
       Quand j'écris « 12 » comme hypothèse
@@ -68,8 +67,8 @@ Fonctionnalité: Ligne par ligne
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ et lis la bulle. La flèche violette : le mur qu'on regarde. » est maintenant visible
 
     Scénario: Page « Aucune famille abandonnée » : je parie « Des cases coupées du reste », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Ligne par ligne » ouvert à la page « Aucune famille abandonnée »
-      Alors mon hypothèse me demande « Et si on oubliait l'obligation de descendre, et que la pièce décidait toujours ? »
+      Étant donné le livre « Ligne par ligne » ouvert à la page « Aucune famille abandonnée »
+      Alors mon hypothèse demande « Et si on oubliait l'obligation de descendre, et que la pièce décidait toujours ? »
       Et le bouton « Remontre-moi » du texte est encore caché
       Quand je choisis la carte « Des cases coupées du reste » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -77,8 +76,8 @@ Fonctionnalité: Ligne par ligne
       Et le bouton « Remontre-moi » du texte est maintenant visible
 
     Scénario: Page « Aucune famille abandonnée » : je parie « Toujours parfait », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Ligne par ligne » ouvert à la page « Aucune famille abandonnée »
-      Alors mon hypothèse me demande « Et si on oubliait l'obligation de descendre, et que la pièce décidait toujours ? »
+      Étant donné le livre « Ligne par ligne » ouvert à la page « Aucune famille abandonnée »
+      Alors mon hypothèse demande « Et si on oubliait l'obligation de descendre, et que la pièce décidait toujours ? »
       Et le bouton « Remontre-moi » du texte est encore caché
       Quand je choisis la carte « Toujours parfait » de mon hypothèse
       Et je verrouille mon hypothèse

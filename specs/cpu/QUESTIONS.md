@@ -38,3 +38,15 @@ Aucune de ces questions n'a arrêté le travail : le choix recommandé a été a
 8. **Durée du passage complet : environ 8 minutes** (402 scénarios, machine partagée). Proche de la limite de
    10 minutes d'une commande ; si la tranche grossit, la lancer en deux moitiés (`specs/cpu/*.feature`, puis
    `specs/cpu/livres/*.feature`).
+
+## Mise à jour après la revue du 21/12/2026
+
+- **`@bug` : une seule règle pour tout le dépôt**, écrite dans `specs/LISEZMOI.md`. Tout scénario dont un « Alors » attend un
+  défaut noté dans un `CONSTATS.md` porte `@bug` et le commentaire `# CONSTATS <dossier> n° X` ; la ligne fautive est isolée
+  dans un petit scénario. Les choix notés plus haut sur ce sujet sont remplacés par cette règle.
+- **Vocabulaire commun** : ouvrir un livre, tourner les pages, lire la page de gauche, l'appli et la bulle, toucher un bouton,
+  « Mon hypothèse » se disent d'une seule façon dans tous les rayons (`tests/specs-etapes/commun-livre.mjs` et
+  `commun-hypothese.mjs`, tableau dans `specs/LISEZMOI.md`). Les phrases propres à cette tranche citées plus haut ont été réécrites.
+- Les nombres de scénarios écrits dans `COUVERTURE.md` datent d'avant cette revue : les scénarios `@bug` isolés en ajoutent quelques-uns.
+- Question 4 : tranchée par la règle ci-dessus. Les défauts n° 1, 3, 4 et 6 ont maintenant un scénario `@bug`.
+- Les livres sont nommés par leur titre sur l'étagère, plus par leur chemin (« robots/operations »).

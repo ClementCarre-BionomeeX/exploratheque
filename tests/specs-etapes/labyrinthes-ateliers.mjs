@@ -16,11 +16,6 @@ Given(/^l'atelier « À toi de jouer » du livre des labyrinthes « (.+) »$/, a
   await p.evaluate(() => window.livre.allerA(window.livre.pages.findIndex((x) => x.vue === 'jeu')));
   await p.waitForSelector('.vue-jeu:not(.cache) .lab-svg', { timeout: 30000 });
 });
-When(/^je choisis la taille « (.+) » pour la grille de l'atelier$/, async function (t) {
-  const p = await this.p();
-  await p.locator('.atelier:visible select[aria-label="Taille de la grille"]').selectOption({ label: t });
-  await p.waitForTimeout(150);
-});
 
 /** Les passages du labyrinthe à obtenir, calculés dans la page avec le code du site */
 const RECETTES = {
@@ -119,9 +114,6 @@ Then(/^le bouton « ✔ Valide mon labyrinthe » de l'atelier est (caché|visibl
 });
 Then(/^mon labyrinthe de l'atelier a toujours ses (\d+) passages$/, async function (n) {
   egal(await (await this.p()).evaluate(() => window.livre.app.atelier.plateau.lab.nbPassages), +n, 'les passages');
-});
-Then(/^la réussite « (.+) » du livre est gardée$/, async function (cle) {
-  verifier(await (await this.p()).evaluate((k) => k in window.livre.reussites(), cle), `pas de réussite « ${cle} »`);
 });
 
 When('je casse dans l\'atelier un mur qui traverse un mur rouge du modèle', async function () {

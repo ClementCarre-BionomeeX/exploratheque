@@ -17,11 +17,11 @@ Fonctionnalité: Rendre une histoire meilleure — six exemples transformés
   Règle: Une page par exemple, avec ses deux versions
 
     Plan du scénario: La première idée, puis la transformation
-      Étant donné le livre du rayon Créer « Rendre une histoire meilleure » ouvert à la page « <page> »
+      Étant donné le livre « Rendre une histoire meilleure » ouvert à la page « <page> »
       Alors l'onglet allumé est « <page> »
-      Et dans l'appli, je lis « 1. Une première idée »
-      Et dans l'appli, je lis « <avant> »
-      Et dans l'appli, je lis « ⬇️ on transforme ⬇️ 2. On peut faire autrement : voilà une idée »
+      Et je lis « 1. Une première idée » dans l'appli
+      Et je lis « <avant> » dans l'appli
+      Et je lis « ⬇️ on transforme ⬇️ 2. On peut faire autrement : voilà une idée » dans l'appli
 
       Exemples:
         | page                      | avant                                              |
@@ -30,11 +30,11 @@ Fonctionnalité: Rendre une histoire meilleure — six exemples transformés
         | Une fin qui vient du héros | Soudain, une fée arriva                           |
 
     Scénario: Toucher un onglet tourne la page du livre
-      Étant donné le livre du rayon Créer « Rendre une histoire meilleure » ouvert à la page « Une fin qui vient du héros »
-      Quand je touche « 1. Il ne se passe rien »
+      Étant donné le livre « Rendre une histoire meilleure » ouvert à la page « Une fin qui vient du héros »
+      Quand je touche le bouton « 1. Il ne se passe rien »
       Alors le livre est à la page « Il ne se passe rien »
 
     Scénario: Chaque version s'ouvre dans l'atelier de bande dessinée
-      Étant donné le livre du rayon Créer « Rendre une histoire meilleure » ouvert à la page « Il ne se passe rien »
+      Étant donné le livre « Rendre une histoire meilleure » ouvert à la page « Il ne se passe rien »
       Quand je touche le premier lien « ✏️ Ouvrir dans l'atelier BD »
       Alors l'atelier de bande dessinée s'ouvre sur une BD de 3 cases qui raconte « Plume voulait voir la mer. »

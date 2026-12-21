@@ -6,6 +6,7 @@ import { Given, When, Then } from '@cucumber/cucumber';
 import fs from 'node:fs';
 import path from 'node:path';
 import { imp, net, verifier, egal, contient, BASE, RACINE } from './monde.mjs';
+import { allerPage } from './commun-livre.mjs';
 import { attendre, finitParDire } from './creer-base.mjs';
 
 const exact = (t) => new RegExp(`^\\s*${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`);
@@ -166,7 +167,7 @@ async function cheminPartout(titre) {
   if (!l) throw new Error(`pas de livre « ${titre} » sur l'étagère`);
   return l.cle;
 }
-Given(/^le livre « (.+) » ouvert par son adresse, à la page « (.+) »$/, async function (titre, page) { await ouvrirParAdresse(this, titre); await this.allerPage(page); });
+Given(/^le livre « (.+) » ouvert par son adresse, à la page « (.+) »$/, async function (titre, page) { await ouvrirParAdresse(this, titre); await allerPage(this, page); });
 Given(/^le livre « (.+) » ouvert par son adresse, sans numéro de page$/, async function (titre) { await ouvrirParAdresse(this, titre); });
 Given(/^le livre « (.+) » ouvert par son adresse, avec « (#p\d+) » au bout$/, async function (titre, ancre) { await ouvrirParAdresse(this, titre, ancre); });
 When(/^je rouvre le livre « (.+) » par son adresse, sans numéro de page$/, async function (titre) { await ouvrirParAdresse(this, titre); });
@@ -553,13 +554,13 @@ Then(/^la page « (.+) » ne charge pas l'inscription du service worker$/, funct
   const html = fs.readFileSync(path.join(RACINE, fichier), 'utf8');
   verifier(!/sw-inscrire\.js/.test(html), `${fichier} charge commun/sw-inscrire.js`);
 });
-Given("le site servi en « http », comme pendant les tests", async function () {
-  const p = await ouvrirEtagere(this, 'Joueur 1');
-  verifier((await p.evaluate(() => location.protocol)) === 'http:', 'le site de test n\'est pas en http');
-});
-Then("aucun service worker n'est inscrit : l'inscription attend une adresse « https »", async function () {
-  const p = await this.p();
-  egal(await p.evaluate(async () => ('serviceWorker' in navigator ? (await navigator.serviceWorker.getRegistrations()).length : 0)), 0, 'les service workers inscrits');
+Then(/^le fichier d'inscription ne demande le service worker que si l'adresse de la page commence par « (.+) »$/, function (protocole) {
+  const js = fs.readFileSync(path.join(RACINE, 'commun/sw-inscrire.js'), 'utf8').replace(/\/\/.*$/gm, '');
+  // un seul appel à register, et il est dans un « si » qui exige ce protocole
+  egal((js.match(/serviceWorker\.register\(/g) || []).length, 1, 'appels à register');
+  const m = /if \(([^{]*)\) \{\s*navigator\.serviceWorker\.register\(/.exec(js);
+  verifier(m, "l'inscription n'est pas dans un « si »");
+  verifier(m[1].includes(`location.protocol === '${protocole}'`) && !m[1].includes('||'), `la condition de l'inscription est : ${m && m[1]}`);
 });
 Then(/^le fichier du service worker garde ses copies sous un nom de cache qui commence par « (.+) »$/, function (debut) {
   const m = /const CACHE = '([^']+)'/.exec(fs.readFileSync(path.join(RACINE, 'sw.js'), 'utf8'));

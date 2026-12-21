@@ -3,6 +3,7 @@
 // « Programmer mon processeur » / « Ma souris a un processeur » (specs/cpu/04, 05, 06).
 import { Given, When, Then } from '@cucumber/cucumber';
 import { imp, verifier, egal, contient, net } from './monde.mjs';
+import { apresOuverture } from './commun-livre.mjs';
 
 const { BLOCS } = await imp('rayons/robots/logique/blocs-processeur.js');
 const { L } = await imp('rayons/robots/logique/assembleur.js');
@@ -40,30 +41,24 @@ Given('une bibliothèque du labo toute neuve', function () { this.v.arbre = 'neu
 Given("une bibliothèque du labo où tout l'arbre est réussi avec les montages de référence", function () { this.v.arbre = 'complet'; });
 
 Given(/^une bibliothèque du labo où les niveaux d'avant « (.+) » sont réussis avec les montages de référence$/, function (titre) { this.v.arbre = { avant: titre }; });
-Given('une bibliothèque du labo passée en mode libre, tout débloqué', function () { this.v.arbre = 'libre'; });
-
-Given(/^le livre « (.+) » ouvert à la page « (.+) »$/, async function (chemin, titre) {
-  const p = await this.ouvrirLivre(chemin);
-  if (this.v.arbre && this.v.arbre !== 'neuf') {
-    // (la bibliothèque est écrite dans le stockage du navigateur par les modules du site, puis la page est rechargée)
-    await p.evaluate(async (arbre) => {
-      const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js');
-      const { NIVEAUX } = await import('./rayons/robots/logique/niveaux.js');
-      const B = await import('./rayons/robots/logique/bibliotheque.js');
-      const etat = B.charger();
-      if (arbre === 'libre') B.toutDebloquerDans(etat);
-      else {
-        const fin = arbre === 'complet' ? NIVEAUX.length : NIVEAUX.findIndex((n) => n.titre === arbre.avant);
-        if (fin < 0) throw new Error(`pas de niveau « ${arbre.avant} »`);
-        for (const n of NIVEAUX.slice(0, fin)) if (!n.bientot) B.reussirDans(etat, n, SOLUTIONS[n.id] ? SOLUTIONS[n.id]() : undefined);
-      }
-      B.sauver(etat);
-    }, this.v.arbre);
-    await p.reload({ waitUntil: 'networkidle' });
-    await p.waitForFunction(() => window.livre && window.livre.app);
-  }
-  await this.allerPage(titre);
+// (la bibliothèque est écrite dans le stockage du navigateur par les modules du site, puis la page est rechargée ;
+//  l'ouverture du livre elle-même est l'étape commune « le livre « Titre » ouvert à la page « Page » », commun-livre.mjs)
+apresOuverture.push(async (monde, p) => {
+  if (!monde.v.arbre || monde.v.arbre === 'neuf') return;
+  await p.evaluate(async (arbre) => {
+    const { SOLUTIONS } = await import('./rayons/robots/logique/solutions.js');
+    const { NIVEAUX } = await import('./rayons/robots/logique/niveaux.js');
+    const B = await import('./rayons/robots/logique/bibliotheque.js');
+    const etat = B.charger();
+    const fin = arbre === 'complet' ? NIVEAUX.length : NIVEAUX.findIndex((n) => n.titre === arbre.avant);
+    if (fin < 0) throw new Error(`pas de niveau « ${arbre.avant} »`);
+    for (const n of NIVEAUX.slice(0, fin)) if (!n.bientot) B.reussirDans(etat, n, SOLUTIONS[n.id] ? SOLUTIONS[n.id]() : undefined);
+    B.sauver(etat);
+  }, monde.v.arbre);
+  await p.reload({ waitUntil: 'networkidle' });
+  await p.waitForFunction(() => window.livre && window.livre.app);
 });
+
 
 // ---------------- Les boutons ----------------
 async function bouton(monde, texte) {
@@ -74,8 +69,6 @@ async function bouton(monde, texte) {
   await b.click();
   await p.waitForTimeout(120);
 }
-When(/^je touche le bouton « (.+) »$/, async function (t) { await bouton(this, t); });
-When(/^je touche (\d+) fois le bouton « (.+) »$/, async function (n, t) { for (let k = 0; k < +n; k++) await bouton(this, t); });
 When(/^je choisis la vitesse « (.+) »$/, async function (t) {
   const p = await this.p();
   await p.selectOption('.appli [data-vitesse]', { label: t });
@@ -212,12 +205,6 @@ When(/^la solution de référence est chargée pour le défi souris « (.+) »$/
   await p.waitForTimeout(200);
 });
 Then(/^le verdict dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli .ap-verdict'), t, 'le verdict'); });
-Then(/^le défi « (.+) » est coché comme réussi$/, async function (d) {
-  verifier(await (await this.p()).evaluate((x) => `defi-${x}` in window.livre.reussites(), d), `le défi ${d} n'est pas coché`);
-});
-Then(/^le défi « (.+) » n'est pas coché$/, async function (d) {
-  verifier(!(await (await this.p()).evaluate((x) => `defi-${x}` in window.livre.reussites(), d)), `le défi ${d} est coché`);
-});
 Then(/^(\d+) indices? (?:est|sont) montrés?$/, async function (n) { egal(await (await this.p()).locator('.appli .ap-indices li').count(), +n, 'les indices'); });
 Then(/^le bouton des indices dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli [data-indice]'), t, 'le bouton des indices'); });
 When("je touche les indices jusqu'au dernier", async function () {
@@ -232,26 +219,8 @@ Then(/^les LED allumées forment (\d+) en binaire : ([01]{4}) ([01]{4})$/, async
 });
 Then(/^l'atelier dit « (.+) »$/, async function (t) { contient(await (await this.p()).textContent('.appli .ap-proc'), t, 'l\'atelier'); });
 When("j'attends l'enregistrement automatique", async function () { await (await this.p()).waitForTimeout(1500); });
-When('je recharge la page', async function () {
-  const p = await this.p();
-  await p.reload({ waitUntil: 'networkidle' });
-  await p.waitForFunction(() => window.livre && window.livre.app);
-  await p.waitForTimeout(400);
-});
 
 // ---------------- « Hypothèse d'abord » (19/12) : ce qui est propre à la planche CPU ----------------
-Then(/^mon hypothèse me demande « (.+) »$/, async function (t) { contient(await (await this.p()).locator('.hypothese:visible .hyp-question').first().textContent(), t, 'la question'); });
-Then(/^ce qu'on sait déjà rappelle « (.+) »$/, async function (t) { contient(await (await this.p()).locator('.hypothese:visible .hyp-rappel').first().textContent(), t, 'le rappel'); });
-Then(/^la règle rappelée sous la comparaison dit « (.+) »$/, async function (t) {
-  const r = (await this.p()).locator('.hypothese:visible .hyp-regle').first();
-  await r.waitFor({ timeout: 15000 });
-  contient(await r.textContent(), t, 'la règle');
-});
-Then('mon hypothèse attend toujours d\'être verrouillée', async function () {
-  const p = await this.p();
-  verifier(await p.locator('.hypothese:visible .hyp-verrou').first().isEnabled(), 'plus de bouton « 🔒 Je verrouille »');
-  egal(await p.locator('.hypothese:visible .hyp-comparaison').count(), 0, 'des comparaisons déjà montrées');
-});
 Then("le juge du programme n'a encore rien dit", async function () { egal(net(await (await this.p()).textContent('.appli .ap-verdict')), '', 'le verdict'); });
 /** Un morceau de l'appli est-il flou et intouchable (bloquerAvant, prediction.js) ? */
 const bloque = async (p, sel) => p.$$eval(sel, (l) => l.map((e) => ({ flou: e.classList.contains('robots-avant-hyp') && getComputedStyle(e).filter.includes('blur'), inerte: e.inert === true })));

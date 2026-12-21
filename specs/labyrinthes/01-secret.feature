@@ -12,7 +12,7 @@ Fonctionnalité: Le secret des labyrinthes parfaits
   Règle: Entre deux cases d'un labyrinthe parfait, il y a un chemin, et un seul
 
     Scénario: Je touche deux cases, et le seul chemin entre les deux s'allume
-      Étant donné le livre des labyrinthes « Le secret des labyrinthes parfaits » ouvert à la page « Un labyrinthe parfait »
+      Étant donné le livre « Le secret des labyrinthes parfaits » ouvert à la page « Un labyrinthe parfait »
       Alors la suite du texte « Recommence avec d'autres cases » est encore cachée
       Et l'établi de démonstration dit « Touche une case de départ… »
       Quand je touche la première case (A1) puis la dernière case du labyrinthe de démonstration
@@ -29,8 +29,8 @@ Fonctionnalité: Le secret des labyrinthes parfaits
       Alors le compteur de l'atelier affiche 24 passages pour 24 attendus
       Quand je fais valider le labyrinthe de l'atelier
       Alors l'atelier juge mon labyrinthe réussi
-      Et la bulle dit « Bravo, ton labyrinthe est parfait ! »
-      Et la bulle dit « Aucune boucle : entre deux cases, il n'y a qu'un seul chemin. »
+      Et la bulle du livre dit « Bravo, ton labyrinthe est parfait ! »
+      Et la bulle du livre dit « Aucune boucle : entre deux cases, il n'y a qu'un seul chemin. »
 
     Scénario: Un mur cassé de trop : 25 passages, donc une boucle
       Étant donné l'atelier « À toi de jouer » du livre des labyrinthes « Le secret des labyrinthes parfaits »
@@ -39,8 +39,8 @@ Fonctionnalité: Le secret des labyrinthes parfaits
       Alors le compteur de l'atelier affiche 25 passages pour 24 attendus
       Quand je fais valider le labyrinthe de l'atelier
       Alors l'atelier juge mon labyrinthe pas encore réussi
-      Et la bulle dit « Une boucle (cases en rouge) »
-      Et la bulle dit « Compteur : 25 passages pour 25 cases (il en faut 24). »
+      Et la bulle du livre dit « Une boucle (cases en rouge) »
+      Et la bulle du livre dit « Compteur : 25 passages pour 25 cases (il en faut 24). »
 
     Scénario: Un passage en moins : 23 passages, donc une partie coupée
       Étant donné l'atelier « À toi de jouer » du livre des labyrinthes « Le secret des labyrinthes parfaits »
@@ -49,15 +49,14 @@ Fonctionnalité: Le secret des labyrinthes parfaits
       Alors le compteur de l'atelier affiche 23 passages pour 24 attendus
       Quand je fais valider le labyrinthe de l'atelier
       Alors l'atelier juge mon labyrinthe pas encore réussi
-      Et la bulle dit « Pas tout relié »
+      Et la bulle du livre dit « Pas tout relié »
       Et le plateau de l'atelier montre au moins 1 case en violet
 
-  @paris
   Règle: Hypothèse d'abord, réponse ensuite — je verrouille mon pari, puis le livre montre et compare sans juger
 
     Scénario: Page « Règle 1 : tout est relié » : je parie « Une partie est coupée du reste », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Le secret des labyrinthes parfaits » ouvert à la page « Règle 1 : tout est relié »
-      Alors mon hypothèse me demande « Dans ce labyrinthe parfait, on remet un seul mur, sur un passage. Que se passe-t-il ? »
+      Étant donné le livre « Le secret des labyrinthes parfaits » ouvert à la page « Règle 1 : tout est relié »
+      Alors mon hypothèse demande « Dans ce labyrinthe parfait, on remet un seul mur, sur un passage. Que se passe-t-il ? »
       Et le bouton « Remontre-moi un labyrinthe coupé » du texte est encore caché
       Quand je choisis la carte « Une partie est coupée du reste » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -65,8 +64,8 @@ Fonctionnalité: Le secret des labyrinthes parfaits
       Et le bouton « Remontre-moi un labyrinthe coupé » du texte est maintenant visible
 
     Scénario: Page « Règle 1 : tout est relié » : je parie « Rien : on passe par un autre chemin », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Le secret des labyrinthes parfaits » ouvert à la page « Règle 1 : tout est relié »
-      Alors mon hypothèse me demande « Dans ce labyrinthe parfait, on remet un seul mur, sur un passage. Que se passe-t-il ? »
+      Étant donné le livre « Le secret des labyrinthes parfaits » ouvert à la page « Règle 1 : tout est relié »
+      Alors mon hypothèse demande « Dans ce labyrinthe parfait, on remet un seul mur, sur un passage. Que se passe-t-il ? »
       Et le bouton « Remontre-moi un labyrinthe coupé » du texte est encore caché
       Quand je choisis la carte « Rien : on passe par un autre chemin » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -74,8 +73,8 @@ Fonctionnalité: Le secret des labyrinthes parfaits
       Et le bouton « Remontre-moi un labyrinthe coupé » du texte est maintenant visible
 
     Scénario: Page « Règle 2 : pas de boucle » : je parie « Toujours une boucle », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Le secret des labyrinthes parfaits » ouvert à la page « Règle 2 : pas de boucle »
-      Alors mon hypothèse me demande « Dans ce labyrinthe parfait, on casse un seul mur de plus, n'importe lequel. Est-ce qu'on fabrique forcément une boucle ? »
+      Étant donné le livre « Le secret des labyrinthes parfaits » ouvert à la page « Règle 2 : pas de boucle »
+      Alors mon hypothèse demande « Dans ce labyrinthe parfait, on casse un seul mur de plus, n'importe lequel. Est-ce qu'on fabrique forcément une boucle ? »
       Et le bouton « Remontre-moi une boucle » du texte est encore caché
       Quand je choisis la carte « Toujours une boucle » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -83,8 +82,8 @@ Fonctionnalité: Le secret des labyrinthes parfaits
       Et le bouton « Remontre-moi une boucle » du texte est maintenant visible
 
     Scénario: Page « Règle 2 : pas de boucle » : je parie « Seulement si on n'a pas de chance », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Le secret des labyrinthes parfaits » ouvert à la page « Règle 2 : pas de boucle »
-      Alors mon hypothèse me demande « Dans ce labyrinthe parfait, on casse un seul mur de plus, n'importe lequel. Est-ce qu'on fabrique forcément une boucle ? »
+      Étant donné le livre « Le secret des labyrinthes parfaits » ouvert à la page « Règle 2 : pas de boucle »
+      Alors mon hypothèse demande « Dans ce labyrinthe parfait, on casse un seul mur de plus, n'importe lequel. Est-ce qu'on fabrique forcément une boucle ? »
       Et le bouton « Remontre-moi une boucle » du texte est encore caché
       Quand je choisis la carte « Seulement si on n'a pas de chance » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -92,8 +91,8 @@ Fonctionnalité: Le secret des labyrinthes parfaits
       Et le bouton « Remontre-moi une boucle » du texte est maintenant visible
 
     Scénario: Page « Le compteur magique » : je parie « 11 », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Le secret des labyrinthes parfaits » ouvert à la page « Le compteur magique »
-      Alors mon hypothèse me demande « Combien de murs faut-il casser, au minimum, pour qu'il ne reste qu'une seule famille sur ces 12 cases ? »
+      Étant donné le livre « Le secret des labyrinthes parfaits » ouvert à la page « Le compteur magique »
+      Alors mon hypothèse demande « Combien de murs faut-il casser, au minimum, pour qu'il ne reste qu'une seule famille sur ces 12 cases ? »
       Et le bouton « Casse un mur au hasard » du texte est encore caché
       Quand j'écris « 11 » comme hypothèse
       Et je verrouille mon hypothèse
@@ -101,8 +100,8 @@ Fonctionnalité: Le secret des labyrinthes parfaits
       Et le bouton « Casse un mur au hasard » du texte est maintenant visible
 
     Scénario: Page « Le compteur magique » : je parie « 6 », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Le secret des labyrinthes parfaits » ouvert à la page « Le compteur magique »
-      Alors mon hypothèse me demande « Combien de murs faut-il casser, au minimum, pour qu'il ne reste qu'une seule famille sur ces 12 cases ? »
+      Étant donné le livre « Le secret des labyrinthes parfaits » ouvert à la page « Le compteur magique »
+      Alors mon hypothèse demande « Combien de murs faut-il casser, au minimum, pour qu'il ne reste qu'une seule famille sur ces 12 cases ? »
       Et le bouton « Casse un mur au hasard » du texte est encore caché
       Quand j'écris « 6 » comme hypothèse
       Et je verrouille mon hypothèse
@@ -110,8 +109,8 @@ Fonctionnalité: Le secret des labyrinthes parfaits
       Et le bouton « Casse un mur au hasard » du texte est maintenant visible
 
     Scénario: Page « Regarde les familles fusionner » : je parie « 6 », et c'est ce qui arrive
-      Étant donné le livre des labyrinthes « Le secret des labyrinthes parfaits » ouvert à la page « Regarde les familles fusionner »
-      Alors mon hypothèse me demande « Cette grille de 4 × 3 a 17 murs intérieurs. Quand il ne restera qu'une famille, combien de murs intérieurs seront encore debout ? »
+      Étant donné le livre « Le secret des labyrinthes parfaits » ouvert à la page « Regarde les familles fusionner »
+      Alors mon hypothèse demande « Cette grille de 4 × 3 a 17 murs intérieurs. Quand il ne restera qu'une famille, combien de murs intérieurs seront encore debout ? »
       Et le film attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « 12 familles au départ, 1 à la fin : il a fallu exactement 11 fusions, donc 11 passages. » est encore cachée
       Quand j'écris « 6 » comme hypothèse
@@ -121,8 +120,8 @@ Fonctionnalité: Le secret des labyrinthes parfaits
       Et la suite du texte « 12 familles au départ, 1 à la fin : il a fallu exactement 11 fusions, donc 11 passages. » est maintenant visible
 
     Scénario: Page « Regarde les familles fusionner » : je parie « 9 », et la comparaison m'explique l'écart
-      Étant donné le livre des labyrinthes « Le secret des labyrinthes parfaits » ouvert à la page « Regarde les familles fusionner »
-      Alors mon hypothèse me demande « Cette grille de 4 × 3 a 17 murs intérieurs. Quand il ne restera qu'une famille, combien de murs intérieurs seront encore debout ? »
+      Étant donné le livre « Le secret des labyrinthes parfaits » ouvert à la page « Regarde les familles fusionner »
+      Alors mon hypothèse demande « Cette grille de 4 × 3 a 17 murs intérieurs. Quand il ne restera qu'une famille, combien de murs intérieurs seront encore debout ? »
       Et le film attend mon hypothèse : ses boutons sont éteints
       Et la suite du texte « 12 familles au départ, 1 à la fin : il a fallu exactement 11 fusions, donc 11 passages. » est encore cachée
       Quand j'écris « 9 » comme hypothèse

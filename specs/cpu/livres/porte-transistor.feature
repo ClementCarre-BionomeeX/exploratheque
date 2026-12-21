@@ -7,7 +7,7 @@ Fonctionnalité: Le transistor, un interrupteur que l'électricité commande
   Quand un petit courant arrive sur sa patte de commande, le transistor laisse passer. Avec une pile,
   une résistance et une LED, un transistor fait une porte NON ; deux transistors font NON-ET ou NON-OU.
 
-  Règle: Le modèle d'interrupteur parfait
+  Règle: Le modèle d'interrupteur parfait (moteur, sans navigateur)
 
     Plan du scénario: La LED selon le branchement et les interrupteurs
       Étant donné le circuit à transistors « <branchement> »
@@ -30,35 +30,35 @@ Fonctionnalité: Le transistor, un interrupteur que l'électricité commande
   Règle: Dans le livre
 
     Scénario: Le transistor tout seul : la LED recopie A
-      Étant donné le livre « robots/porte-transistor » ouvert à la page « D'abord, le transistor tout seul »
+      Étant donné le livre « Une porte NON avec un transistor » ouvert à la page « D'abord, le transistor tout seul »
       Alors la LED du circuit de la page est éteinte
       Quand je touche l'interrupteur « A » du circuit à transistors
       Alors la LED du circuit de la page est allumée
-      Et le texte du livre dit « Quand A vaut 1, deux chemins jaunes font le tour »
+      Et je lis « Quand A vaut 1, deux chemins jaunes font le tour » dans la page de gauche
 
     Scénario: Le monde à l'envers : croire que la LED s'allume quand A envoie du courant
-      Étant donné le livre « robots/porte-transistor » ouvert à la page « Le monde à l'envers »
-      Alors l'appli du livre est floutée et ne se laisse pas toucher
+      Étant donné le livre « Une porte NON avec un transistor » ouvert à la page « Le monde à l'envers »
+      Alors l'appli attend mon hypothèse : elle ne se laisse pas toucher
       Quand je choisis la carte « Elle s'allume » de mon hypothèse
       Et je choisis la raison « A envoie du courant, donc la LED reçoit du courant »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : Elle s'allume. Ce qui se passe : Elle s'éteint. »
       Et la règle rappelée sous la comparaison dit « A commande le transistor, pas la LED »
       Et la LED du circuit de la page est éteinte
-      Et le texte du livre dit « La LED fait toujours le contraire de A. On vient de fabriquer une porte logique : la porte NON. »
+      Et je lis « La LED fait toujours le contraire de A. On vient de fabriquer une porte logique : la porte NON. » dans la page de gauche
 
     Scénario: Remplir la table de NON débloque la porte NON dans l'atelier
       Étant donné une bibliothèque du labo toute neuve
-      Et le livre « robots/porte-transistor » ouvert à la page « La table de vérité »
+      Et le livre « Une porte NON avec un transistor » ouvert à la page « La table de vérité »
       Alors la table du circuit a 1 ligne remplie sur 2
       Quand je touche l'interrupteur « A » du circuit à transistors
       Alors la table du circuit a 2 lignes remplies sur 2
-      Et le livre me dit « 🎁 Table complète ! La porte NON est débloquée dans l'atelier « Le labo de logique ». »
+      Et la bulle du livre dit « 🎁 Table complète ! La porte NON est débloquée dans l'atelier « Le labo de logique ». »
       Et le niveau « NON avec un transistor » est coché comme réussi dans le livre et dans l'arbre du labo
 
     Scénario: Deux transistors à la file : la LED reste allumée dans 3 réglages sur 4
       Étant donné une bibliothèque du labo toute neuve
-      Et le livre « robots/porte-transistor » ouvert à la page « À la file : NON-ET »
+      Et le livre « Une porte NON avec un transistor » ouvert à la page « À la file : NON-ET »
       Quand j'écris « 1 » comme hypothèse
       Et je choisis la raison « Un seul transistor ouvert suffit pour le raccourci »
       Et je verrouille mon hypothèse
@@ -71,18 +71,18 @@ Fonctionnalité: Le transistor, un interrupteur que l'électricité commande
       Quand je touche l'interrupteur « A » du circuit à transistors
       Et je touche l'interrupteur « B » du circuit à transistors
       Alors la table du circuit a 4 lignes remplies sur 4
-      Et le texte du livre dit « 🎁 Les portes NON-ET et ET sont débloquées dans l'atelier. »
+      Et je lis « 🎁 Les portes NON-ET et ET sont débloquées dans l'atelier. » dans la page de gauche
       Et le niveau « NON-ET et ET avec deux transistors » est coché comme réussi dans le livre et dans l'arbre du labo
 
     Scénario: Deux transistors côte à côte : un seul ouvert suffit à éteindre la LED
-      Étant donné le livre « robots/porte-transistor » ouvert à la page « Côte à côte : NON-OU »
+      Étant donné le livre « Une porte NON avec un transistor » ouvert à la page « Côte à côte : NON-OU »
       Quand j'écris « 1 » comme hypothèse
       Et je choisis la raison « Un seul transistor ouvert suffit pour faire le raccourci »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Pile la bonne valeur ! La LED ne reste allumée que quand A = 0 et B = 0 : aucun raccourci. »
-      Et le texte du livre dit « C'est la porte NON-OU (« OU, puis on retourne tout »). »
+      Et je lis « C'est la porte NON-OU (« OU, puis on retourne tout »). » dans la page de gauche
 
     Scénario: Le bilan de la dernière page dit ce qui est débloqué
       Étant donné une bibliothèque du labo toute neuve
-      Et le livre « robots/porte-transistor » ouvert à la page « Des milliards de petites portes »
-      Alors l'appli du livre dit « Ce que tu as débloqué : ⬜ NON avec un transistor · ⬜ NON-ET et ET avec deux transistors · ⬜ NON-OU et OU avec deux transistors »
+      Et le livre « Une porte NON avec un transistor » ouvert à la page « Des milliards de petites portes »
+      Alors je lis « Ce que tu as débloqué : ⬜ NON avec un transistor · ⬜ NON-ET et ET avec deux transistors · ⬜ NON-OU et OU avec deux transistors » dans l'appli

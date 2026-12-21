@@ -7,7 +7,7 @@ Fonctionnalité: Pour aller plus loin
   Trois cartes à programmer présentées à égalité, et une calculette pour dessiner des engrenages à
   imprimer : le module fois le nombre de dents donne le diamètre.
 
-  Règle: Diamètre = module × dents ; les axes sont à la demi-somme des diamètres
+  Règle: Diamètre = module × dents ; les axes sont à la demi-somme des diamètres (moteur, sans navigateur)
 
     Scénario: Les roues de la calculette et celles de la question
       Alors avec un module de 1,5 mm, une roue de 12 dents a un diamètre de 18 mm
@@ -18,7 +18,7 @@ Fonctionnalité: Pour aller plus loin
   Règle: Les trois cartes sont comparées sans classement
 
     Scénario: micro:bit, Arduino, Raspberry Pi Pico
-      Étant donné le livre des robots « Pour aller plus loin » ouvert à la page « Trois cartes, à égalité »
+      Étant donné le livre « Pour aller plus loin » ouvert à la page « Trois cartes, à égalité »
       Alors je lis « Comparer, sans juger » dans l'appli
       Et je lis « Les trois font très bien l'affaire pour un premier robot. » dans l'appli
 
@@ -26,7 +26,7 @@ Fonctionnalité: Pour aller plus loin
   Règle: La calculette d'engrenages attend mon hypothèse, puis montre la question
 
     Contexte:
-      Étant donné le livre des robots « Pour aller plus loin » ouvert à la page « Des engrenages à imprimer »
+      Étant donné le livre « Pour aller plus loin » ouvert à la page « Des engrenages à imprimer »
 
     Scénario: Avant de parier, les curseurs sont bloqués sur l'exemple
       Alors le curseur « Module (mm) » de l'appli est bloqué
@@ -34,7 +34,7 @@ Fonctionnalité: Pour aller plus loin
 
     Scénario: 40 mm entre les axes
       Quand j'écris « 80 » comme hypothèse
-      Et je choisis la raison « 2 × (10 + 30) »
+      Et je choisis la raison « 2 × (10 + 30) ÷ 2 »
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Le résultat : 40 mm. Il y a 40 mm d'écart : le résultat est plus petit que ce que tu pensais. »
       Et je lis « diamètre roue A 20,0 mm diamètre roue B 60,0 mm entre les deux axes 40,0 mm rapport 0,33 » dans l'appli

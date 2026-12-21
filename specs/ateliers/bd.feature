@@ -19,9 +19,9 @@ Fonctionnalité: L'atelier de bande dessinée
     Quand je choisis l'outil « crayon »
     Et je dessine une vague sur la feuille
     Alors la page a 1 trait de plus de 5 points
-    Quand je touche « Annuler »
+    Quand je touche le bouton « ↶Annuler »
     Alors la page n'a aucun élément
-    Quand je touche « Refaire »
+    Quand je touche le bouton « ↷Refaire »
     Alors la page a 1 trait de plus de 5 points
 
   Scénario: La règle fait un trait droit, de deux points

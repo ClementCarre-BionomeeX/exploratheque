@@ -220,17 +220,6 @@ When(/^je touche le point de mesure n° (\d+) de mon carnet$/, async function (n
 });
 
 // ---- Garder le doigt sur un bouton (sonnette)
-When(/^je garde le doigt (\d+) secondes? sur le bouton « (.+) »$/, async function (s, t) {
-  const p = await this.p();
-  const b = p.locator('.appli button:visible', { hasText: t }).first();
-  await b.scrollIntoViewIfNeeded();
-  const r = await b.boundingBox();
-  await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
-  await p.mouse.down();
-  await p.waitForTimeout(+s * 1000);
-  this.v.doigt = true;
-});
-When('je relâche le doigt', async function () { const p = await this.p(); await p.mouse.up(); this.v.doigt = false; await p.waitForTimeout(200); });
 
 // ---- Le compteur de tours du moteur dessiné
 Then(/^le moteur dessiné a fait au moins (\d+) tours?$/, async function (n) {

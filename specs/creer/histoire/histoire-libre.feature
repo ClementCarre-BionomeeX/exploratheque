@@ -11,26 +11,26 @@ Fonctionnalité: Toutes les histoires sont permises — casser les règles, puis
   Règle: Six petites histoires qui cassent une habitude
 
     Scénario: Chaque carte montre son histoire et l'habitude cassée
-      Étant donné le livre du rayon Créer « Toutes les histoires sont permises » ouvert à la page « Toutes les histoires sont permises »
-      Alors dans l'appli, je lis « Elle casse une habitude : Pas d'antagoniste : juste un défi, et des amis. »
-      Quand je touche « 🐱 Le méchant raconte »
-      Alors dans l'appli, je lis « L'histoire racontée par celui qu'on prenait pour le méchant. »
-      Et dans l'appli, je lis « Moi, Grignot, on me traite de voleur. »
-      Quand je touche « ❓ Une fin ouverte »
-      Alors dans l'appli, je lis « … et toi, qu'est-ce que tu crois qu'elle a vu ? »
+      Étant donné le livre « Toutes les histoires sont permises » ouvert à la page « Toutes les histoires sont permises »
+      Alors je lis « Elle casse une habitude : Pas d'antagoniste : juste un défi, et des amis. » dans l'appli
+      Quand je touche le bouton « 🐱 Le méchant raconte »
+      Alors je lis « L'histoire racontée par celui qu'on prenait pour le méchant. » dans l'appli
+      Et je lis « Moi, Grignot, on me traite de voleur. » dans l'appli
+      Quand je touche le bouton « ❓ Une fin ouverte »
+      Alors je lis « … et toi, qu'est-ce que tu crois qu'elle a vu ? » dans l'appli
 
     Scénario: L'histoire à l'envers se remet à l'endroit
-      Étant donné le livre du rayon Créer « Toutes les histoires sont permises » ouvert à la page « Une histoire à l'envers »
+      Étant donné le livre « Toutes les histoires sont permises » ouvert à la page « Une histoire à l'envers »
       Alors l'histoire de l'appli commence par « Tom serrait un cerf-volant tout neuf, et il riait. »
-      Quand je touche « 🔁 Remettre à l'endroit »
+      Quand je touche le bouton « 🔁 Remettre à l'endroit »
       Alors l'histoire de l'appli commence par « La veille au soir, il avait dit »
-      Et dans le texte, je lis « Les mêmes phrases, dans un autre ordre, et ce n'est plus la même histoire. »
-      Et dans l'appli, je lis « 🔁 Relire à l'envers »
+      Et je lis « Les mêmes phrases, dans un autre ordre, et ce n'est plus la même histoire. » dans la page de gauche
+      Et je lis « 🔁 Relire à l'envers » dans l'appli
 
   Règle: Mon plan d'histoire, en cinq étapes
 
     Contexte:
-      Étant donné le livre du rayon Créer « Toutes les histoires sont permises » ouvert à la page « Mon plan d'histoire »
+      Étant donné le livre « Toutes les histoires sont permises » ouvert à la page « Mon plan d'histoire »
 
     Scénario: Une idée toute prête pour chaque étape
       Quand je touche la première « 🃏 Une idée »
@@ -38,10 +38,10 @@ Fonctionnalité: Toutes les histoires sont permises — casser les règles, puis
 
     Scénario: Une péripétie de plus, puis une de moins
       Alors mon plan a 5 étapes
-      Quand je touche « ➕/➖ une péripétie de plus »
+      Quand je touche le bouton « ➕/➖ une péripétie de plus »
       Alors mon plan a 6 étapes
-      Et dans l'appli, je lis « Péripéties (suite) »
-      Quand je touche « ➕/➖ une péripétie de plus »
+      Et je lis « Péripéties (suite) » dans l'appli
+      Quand je touche le bouton « ➕/➖ une péripétie de plus »
       Alors mon plan a 5 étapes
 
     Scénario: Mon plan est gardé, et il devient une BD d'une case par étape
@@ -49,8 +49,8 @@ Fonctionnalité: Toutes les histoires sont permises — casser les règles, puis
       Et j'écris « Il était une fois Tom, qui gardait un phare. » dans le champ « Situation initiale »
       Et j'écris « Un jour, la lampe s'éteignit. » dans le champ « Élément perturbateur »
       Et je recharge la page
-      Et je vais à la page « De mon plan à ma BD » du livre
-      Alors dans l'appli, je lis « 2 étape(s) écrite(s) sur 5 »
-      Quand je touche « 🎨 Créer ma BD dans l'atelier »
+      Et je tourne les pages jusqu'à « De mon plan à ma BD »
+      Alors je lis « 2 étape(s) écrite(s) sur 5 » dans l'appli
+      Quand je touche le bouton « 🎨 Créer ma BD dans l'atelier »
       Alors l'atelier de bande dessinée s'ouvre sur une BD de 5 cases qui raconte « Il était une fois Tom, qui gardait un phare. »
       Et le titre de cette BD est « Le phare de Tom »
