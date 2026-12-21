@@ -17,7 +17,7 @@ export default {
       { id: 'machine', titre: 'La machine à énergie', couleur: '#6f3010', gros: true, icone: '🔧', bientot: true },
     ] },
     { titre: '🔥 Les lois de la chaleur (thermodynamique)', livres: [
-      { id: 'entropie', titre: 'Du chaud vers le froid : l\'entropie', couleur: '#a8321e', icone: '🔥', bientot: true },
+      { id: 'entropie', titre: 'Du chaud vers le froid : l\'entropie', couleur: '#a8321e', icone: '🔥' },
       { id: 'qualite', titre: 'L\'énergie de bonne qualité', couleur: '#962c1b', bientot: true },
       { id: 'moteur-thermique', titre: 'Le moteur à chaleur de Carnot', couleur: '#842718', bientot: true },
       { id: 'vie-entropie', titre: 'La vie et la flèche du temps', couleur: '#722215', bientot: true },

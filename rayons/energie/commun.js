@@ -115,3 +115,29 @@ export function barres(lignes, { log = false, format = (v) => nb(v), max, min, t
   S.append(s('text', { x: gauche, y: H - 6, class: 'etiq-en petit', texte: titreAxe }));
   return el('div', { class: 'graphe-en' }, S, lecture);
 }
+
+/**
+ * Un graphique en colonnes (verticales), chaque colonne lisible au toucher.
+ * valeurs : [{ t: 'étiquette sous la colonne', v, phrase, couleur }] ; options : { titreAxe, max, H, etiquettes: true|'peu' }
+ */
+export function colonnes(valeurs, { titreAxe = '', max, H = 200, etiquettes = true, format = (v) => nb(v) } = {}) {
+  const W = 480, bas = H - 34, n = valeurs.length, pas = (W - 20) / n, l = Math.max(1, pas * 0.8);
+  const vmax = max ?? Math.max(...valeurs.map((x) => x.v));
+  const S = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'colonnes-en', role: 'img', 'aria-label': titreAxe });
+  const lecture = zoneLecture('Touche une colonne pour lire sa valeur en phrase.');
+  S.append(s('line', { x1: 10, y1: bas, x2: W - 10, y2: bas, stroke: '#555' }));
+  valeurs.forEach((x, i) => {
+    const h = vmax ? (x.v / vmax) * (bas - 24) : 0;
+    const cx = 10 + i * pas + (pas - l) / 2;
+    const r = s('rect', { x: cx, y: bas - Math.max(h, x.v > 0 ? 1 : 0), width: l, height: Math.max(h, x.v > 0 ? 1 : 0), fill: x.couleur || 'var(--rayon-energie)' });
+    // une zone de toucher haute, même pour une colonne minuscule
+    const toucher = s('rect', { x: 10 + i * pas, y: 10, width: pas, height: bas - 10, fill: 'transparent' });
+    const g = s('g', {}, toucher, r);
+    S.append(g);
+    if (etiquettes === true || (etiquettes === 'peu' && i % Math.ceil((n - 1) / 10) === 0)) S.append(s('text', { x: cx + l / 2, y: bas + 15, 'text-anchor': 'middle', class: 'etiq-en petit', texte: x.t }));
+    if (etiquettes === true && n <= 12) S.append(s('text', { x: cx + l / 2, y: bas - h - 5, 'text-anchor': 'middle', class: 'etiq-en petit', texte: format(x.v) }));
+    lisible(g, x.phrase || `${x.t} : ${format(x.v)}`, lecture);
+  });
+  S.append(s('text', { x: W / 2, y: H - 3, 'text-anchor': 'middle', class: 'etiq-en petit', texte: titreAxe }));
+  return el('div', { class: 'graphe-en' }, S, lecture);
+}

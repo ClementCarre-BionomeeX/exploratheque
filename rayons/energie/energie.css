@@ -54,3 +54,7 @@ button.carte-en { text-align: left; font-weight: 400; min-height: 44px; }
 .regle-en { max-height: none !important; }
 .regle-en [data-point] text { cursor: pointer; }
 @media (max-width: 700px) { .ligne-barre-en { grid-template-columns: 1fr; } }
+.facons-en { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3em; align-items: start; }
+.col-facons-en { display: flex; flex-direction: column; gap: 3px; align-items: center; font-size: .8em; }
+.col-facons-en svg.mini-boite-en { width: 100%; max-width: 90px; }
+.colonnes-en { max-height: 260px !important; }
