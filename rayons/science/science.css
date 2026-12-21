@@ -739,3 +739,94 @@ button.actif { outline: 3px solid var(--accent); outline-offset: 1px; }
 .pa-essais li { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
 .pa-texte { margin: .3em 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pa-relecture ul { margin: .3em 0; padding-left: 1.2em; }
+
+/* ===== Livre UNITES-SI (Le Système international) — début ===== */
+.si-figure img { max-height: 220px; }
+.si-deux { display: grid; grid-template-columns: 1fr 1fr; gap: .5em; align-items: start; }
+.si-deux .figure-sci img { max-height: 180px; }
+.si-barre { cursor: pointer; }
+.si-barre-rect { fill: #c9a227; stroke: #6b5410; stroke-width: 1.2; }
+.si-barre.choisie .si-barre-rect { fill: var(--accent); stroke: #1d4c85; }
+.si-barre-vraie { fill: var(--bon); stroke: #1d5c39; stroke-width: 1.2; }
+.si-meridien { max-height: 300px; }
+.si-terre { fill: #dbe8f7; stroke: #3a6ea5; stroke-width: 2; }
+.si-meridien-arc { fill: none; stroke: #3a6ea5; stroke-width: 4; }
+.si-meridien-mesure { fill: none; stroke: var(--erreur); stroke-width: 8; stroke-linecap: round; }
+.si-ville { fill: #2b2620; }
+.si-meridien-reponse { font-family: var(--police-titre); font-size: 26px; font-weight: 800; fill: var(--bon); }
+.graphe-sci .cache, .dessin-sci .cache { display: none; }
+.si-date { cursor: pointer; }
+.si-date circle { fill: #fff; stroke: var(--accent); stroke-width: 3; }
+.si-date.choisie circle { fill: var(--accent); }
+.si-briques { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: .4em; }
+.si-brique { display: flex; flex-direction: column; align-items: center; gap: .1em; min-height: 92px; }
+.si-brique-icone { font-size: 1.8rem; line-height: 1; }
+.si-symbole { font-family: var(--police-code); font-weight: 800; font-size: 1.1em; color: var(--accent); }
+.si-lignes { display: flex; flex-direction: column; gap: .35em; }
+.si-ligne-objet { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .35em .5em; }
+.si-ligne-objet.bon { border-color: var(--bon); background: var(--bon-doux); }
+.si-ligne-objet.surprise { border-color: var(--attention); background: var(--attention-doux); }
+.si-objet { font-weight: 700; }
+.si-choix { display: flex; flex-wrap: wrap; gap: .25em; margin-top: .25em; }
+.si-choix-u { min-width: 48px; min-height: 40px; font-family: var(--police-code); font-weight: 800; }
+.si-choix-u.juste { outline: 3px solid var(--bon); outline-offset: 1px; }
+.si-explication { font-size: .92em; margin-top: .3em; }
+.si-constantes .si-lien { stroke: #b9ab90; stroke-width: 2; fill: none; }
+.si-constantes .si-lien-besoin { stroke-dasharray: 5 4; }
+.si-constantes .si-lien.allume { stroke: var(--accent); stroke-width: 3.5; }
+.si-noeud-c, .si-noeud-u { cursor: pointer; }
+.si-noeud-c circle { fill: #efe3fa; stroke: var(--violet); stroke-width: 2; }
+.si-noeud-c text { font-size: 12px; font-weight: 800; fill: #4f2f80; }
+.si-noeud-u rect { fill: #fff; stroke: var(--trait); stroke-width: 2; }
+.si-noeud-u text { font-size: 15px; font-weight: 800; font-family: var(--police-code); fill: var(--encre); }
+.si-noeud-u.allume rect { fill: var(--accent-doux); stroke: var(--accent); }
+.si-noeud-c.allume circle { fill: var(--violet); }
+.si-noeud-c.allume text { fill: #fff; }
+.si-terre-rond { fill: #3a7fcc; stroke: #1d4c85; stroke-width: 2; }
+.si-lune-rond { fill: #ddd6c6; stroke: #8a8070; stroke-width: 2; }
+.si-eclair { fill: #ffd23f; stroke: #a07800; stroke-width: 2; }
+.si-prefixes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .25em; }
+.si-prefixe { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nom sym" "fois neuf"; text-align: left; min-height: 44px; padding: .2em .5em; font-weight: 400; color: var(--encre-douce); }
+.si-prefixe.courant { font-weight: 800; color: var(--encre); }
+.si-prefixe.zero { background: var(--papier-ombre); }
+.si-prefixe.nouveau { border-color: var(--violet); }
+.si-p-nom { grid-area: nom; } .si-p-sym { grid-area: sym; font-family: var(--police-code); }
+.si-p-fois { grid-area: fois; font-size: .85em; } .si-p-neuf { grid-area: neuf; font-size: .75em; color: var(--violet); font-weight: 800; }
+.si-regle { touch-action: manipulation; cursor: crosshair; }
+.si-regle-fond { cursor: crosshair; }
+.si-marque line { stroke-width: 3; }
+.si-pari line { stroke: var(--violet); stroke-dasharray: 4 3; }
+.si-vrai line { stroke: var(--bon); }
+.si-marque-icone { font-size: 16px; }
+.si-zoom { fill: rgba(58, 127, 204, .18); stroke: var(--accent); stroke-width: 2; }
+.si-puces { display: flex; flex-wrap: wrap; gap: .3em; }
+.si-puce { min-height: 40px; }
+.si-puce.placee { background: var(--bon-doux); border-color: var(--bon); }
+.si-escalier { max-height: 280px; }
+.si-marche-rect { fill: #f6e7b8; stroke: #a58a3e; stroke-width: 1.5; }
+.si-marche.allume .si-marche-rect { fill: var(--accent-doux); stroke: var(--accent); stroke-width: 2.5; }
+.si-fleche { fill: none; stroke: var(--accent); stroke-width: 3; }
+.si-cibles, .si-reglages { display: flex; flex-wrap: wrap; gap: .35em; }
+.si-cible.fait { background: var(--bon-doux); border-color: var(--bon); }
+.si-reglage { display: flex; align-items: center; gap: .3em; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .25em .45em; }
+.si-brique-lego { font-family: var(--police-code); font-size: 1.2em; min-width: 2.2em; text-align: center; background: #f2b632; border-radius: 6px; padding: .1em .3em; }
+.si-brique-lego[data-k="m"] { background: #7fb3e8; } .si-brique-lego[data-k="s"] { background: #9fd9a8; }
+.si-exposant { min-width: 6.5em; text-align: center; font-weight: 700; }
+.si-formule-lego { font-size: 1.2em; background: var(--papier); border-radius: 10px; padding: .3em .6em; }
+.si-sens-liste { display: flex; flex-direction: column; gap: .3em; }
+.si-sens { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .3em .6em; }
+.si-sens summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; gap: .4em; flex-wrap: wrap; }
+.si-sens summary span { font-family: var(--police-code); color: var(--encre-douce); }
+.si-sens p { margin: .3em 0; }
+.si-detective { display: flex; flex-direction: column; gap: .5em; }
+.si-formule { font-size: 1.25em; font-weight: 800; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .5em .7em; text-align: center; }
+.si-calcul { background: var(--papier); border-radius: 10px; padding: .45em .7em; }
+.si-intrus-liste { display: flex; flex-direction: column; gap: .4em; }
+.si-intrus { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .3em .5em; }
+.si-intrus .hyp-carte { font-family: var(--police-code); }
+.si-ligne-champ { display: flex; align-items: center; gap: .4em; font-weight: 700; }
+.si-champ { max-width: 8em; }
+.si-sortie { font-size: 1.2em; background: var(--papier); border-radius: 10px; padding: .45em .7em; }
+.si-sortie small { font-size: .75em; color: var(--encre-douce); }
+@media (max-width: 700px) { .si-deux { grid-template-columns: 1fr; } }
+/* ===== Livre UNITES-SI — fin ===== */

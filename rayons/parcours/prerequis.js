@@ -11,7 +11,7 @@ const p = (id, pourquoi) => ({ id, pourquoi });
 
 export default {
   'vivant/couleurs-insectes': [p('atomes/lumiere-couleurs', 'les couleurs sans peinture : la structure')],
-  'atomes/lumiere-couleurs': [p('science/modeles', 'un électron qui change de marche donne une couleur (modèle de Bohr)')],
+  'atomes/lumiere-couleurs': [p('science/modeles', 'un électron qui change de marche donne une couleur (modèle de Bohr)'), p('science/unites-si', 'la règle des couleurs est en nanomètres, et la lumière vibre en hertz')],
   'atomes/atelier-chimie': [p('atomes/atome', 'protons, neutrons et électrons : ce qu\'on assemble dans le Lego d\'atomes')],
   // ---------- Atomes ----------
   'atomes/tableau': [p('atomes/atelier-chimie', 'les atomes et leurs électrons du dehors, qu\'on assemble dans l\'atelier, expliquent la forme du tableau')],
@@ -204,6 +204,7 @@ export default {
   'science/cause-ou-hasard': [p('science/bonne-experience', 'une expérience honnête pour séparer cause et hasard')],
   'science/carnet': [p('science/cause-ou-hasard', 'noter et juger ses propres expériences')],
   'science/mesurer': [p('science/bonne-experience', 'mesurer plusieurs fois, comme on répète une expérience')],
+  'science/unites-si': [p('science/mesurer', 'une mesure, puis dans quelle unité l\'écrire et la convertir')],
   'science/modeles': [p('science/mesurer', 'un modèle se compare aux mesures'), p('atomes/atome', 'les particules de l\'atome, avant ses modèles')],
   'science/vrai-ou-utile': [
     p('science/modeles', 'tous les modèles sont faux… mais certains sont utiles'),

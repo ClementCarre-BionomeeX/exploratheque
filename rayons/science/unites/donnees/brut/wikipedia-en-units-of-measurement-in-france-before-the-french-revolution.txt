@@ -1,0 +1,113 @@
+Source : Wikipédia (en), « Traditional French units of measurement », révision 1383581153 du 2026-11-03T13:47:54Z
+https://en.wikipedia.org/w/index.php?oldid=1383581153
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-21
+
+The traditional French units of measurement prior to metrication were established under Charlemagne during the Carolingian Renaissance. Based on contemporary Byzantine and ancient Roman measures, the system established some consistency across his empire but, after his death, the empire fragmented and subsequent rulers and various localities introduced their own variants. Some of Charlemagne's units, such as the king's foot (French: pied du Roi) remained virtually unchanged for about a thousand years, while others important to commerce—such as the French ell (aune) used for cloth and the French pound (livre) used for amounts—varied dramatically from locality to locality. By the 18th century, the number of units of measure had grown to the extent that it was almost impossible to keep track of them and one of the major legacies of the French Revolution was the dramatic rationalization of measures by the new metric system. The change was extremely unpopular, however, and a metricized version of the traditional units—the mesures usuelles—had to be brought back into use for several decades.
+
+
+== History ==
+
+Although in the pre-revolutionary era (before 1795) France used a system and units of measure that had many of the characteristics of contemporary English units (or the later Imperial System of units), France still lacked a unified, countrywide system of measurement. Whereas in England Magna Carta had decreed that "there shall be one unit of measure throughout the realm", Charlemagne and successive kings had tried but failed to impose a unified system of measurement in France.
+The names and relationships of many units of measure were adopted from Roman units of measure, and many more were added – it has been estimated that there were seven or eight hundred different names for the various units of measure. Moreover, the quantity associated with each unit of measure differed from town to town and even from trade to trade. Some of the differences were large: for example the lieue (league) could vary from 3.268 km in Beauce to 5.849 km in Provence. It has been estimated that on the eve of the Revolution a quarter of a million different units of measure were in use in France.
+Although certain standards, such as the pied du Roi (the King's foot) had a degree of pre-eminence and were used by savants, many traders chose to use their own measuring devices, giving scope for fraud and hindering commerce and industry.
+
+
+== Tables of units of measure ==
+
+These definitions use the Paris definitions for the coutume of Paris, and definitions for other Ancien régime civil jurisdictions varied, at times quite significantly.
+
+
+=== Length ===
+The medieval royal units of length were based on the toise, and in particular the toise de l'Écritoire, the distance between the fingertips of the outstretched arms of a man, which was introduced in 790 by Charlemagne.
+The toise had 6 pieds (feet) each of 326.6 mm (12.86 in). In 1668 the reference standard was found to have been deformed, and it was replaced by the toise du Châtelet which, to accommodate the deformation of the earlier standard, was around 11 mm (0.56%) shorter.
+In 1747 this toise was replaced by a new toise of near-identical length – the Toise du Pérou, custody of which was given to l'Académie des Sciences au Louvre.
+Although the pouce (inch), pied (foot) and toise (fathom) were fairly consistent throughout most of pre-revolutionary France, some areas had local variants of the toise. Other units of measure such as the aune (ell), the perche (perch or rood), the arpent and the lieue (league) had a number of variations, particularly the aune (which was used to measure cloth).
+The loi du 19 frimaire an VIII (Law of 10 December 1799) states that one decimal metre is exactly 443.296 French lines, or 3 pieds 11.296 lignes de la "Toise du Pérou".
+Thus the French royal foot is exactly ⁠4500/13 853⁠ metres (about 0.3248 m (12.79 in)).
+In Quebec, the surveys in French units were converted using the relationship 1 pied (of the French variety, the same word being used for English feet as well) = 12.789 English inches. This makes the Quebec pied very slightly smaller (about 4 parts in one million) than the pied used in France.
+
+The French typographic point, the Didot point, was 1⁄72 of a French inch, i.e. two royal points. The French pica, called Cicéro, measured 12 Didot points or 12 × 0.376 = 4.512 mm (0.1776 in).
+
+
+=== Area ===
+
+
+=== Volume – liquid measures ===
+
+
+=== Volume – dry measures ===
+
+
+=== Weight ===
+
+Charlemagne's system had 12 onces (ounces) to the livre (pound).
+Between 1076 and 1093 Philip I (1052–1108) instituted a system of poids de marc (mark weight) used for minting coin, with 8 onces to a marc.
+Jean II (1319–1364) constructed a new standard of measures, including a livre actuelle ("current" pound, also known as a livre de poids de marc or "mark weight" pound) of 2 marcs, i.e. 16 onces.
+The Charlemagne 12-ounce livre became known as the livre esterlin ("true" pound) in order to distinguish it.
+″Esterlin″ was an Old French word (ca. 1190, Anglo-Norman dialect) that referred to Scottish coin (sterling, or ″denier″). As references cited later on this page show, its application changed over time in accordance with the changing historical context, though it is not current in Modern French.
+The livre actuelle could be sub-divided into 2 demi-livres (half-pounds), 4 quarterons, or 8 demi-quarterons.
+Conversely, there were 100 livres in a quintal (cf. English hundredweight).
+The fractional parts of an once had different names in Apothecary measure (used in medicine) and measure of precious metals, but the fractional ratios were themselves the same: 1 once was 8 drachme (Apothecary, cf. English dram) or gros; 1 drachme/gros was 3 scruples (Apothecary, cf. English scruple) or deniers, and 1 scruple/denier was 24 grains.
+This makes 384 deniers in a livre in weight measure, which contrasts with the old monetary livre in France which was divided into 240 deniers.
+Jean II's standards are preserved in the Conservatoire Nationale des Arts et Métiers, which also holds a set of later-still physical standards from the 15th century, the so-called pile de Charlemagne.
+This pile defined the weight of 50 marcs, i.e. 400 onces, and thus 25 livres actuelles, or 331⁄3 livres esterlins.
+It had been kept in the royal palaces originally.
+In 1540 François I (1494–1547) had transferred it to the Cour des monnaies, where it had been held in a cabinet with three locks, whose keys had been held separately by the president of the Cour, one of its counsellors, and a clerk.
+The thirteen individual pieces that made up the Parisian pile de Charlemagne comprised an outer containing cylinder nominally weighing 20 marcs, and a set of hollow nesting cups within, topped with a filled weight as the smallest piece.
+The heaviest cups were nominally 14, 8, 4, and 2 marcs, sub-totalling 48 marcs (including the 20 marc outer container); followed by a nominally 1 marc hollow cup which was termed the marc creux (hollow mark); and followed by 6 further cups (4, 2, and 1 onces, and 4, 2, and 1 gros) with a final seventh filled 1 gros weight, all totalling 1 marc, which was termed the marc plein (filled mark).
+Unfortunately, the weights were not consistent, with the marc plein not being the same weight as the marc creux, and neither being the same as a mean 1 marc weight determined from the weight of the whole pile.
+So when the time came to work out the conversion factors between these measures and the metric system, the whole pile was taken to define 50 Parisian standard marcs, and thus 230 400 grains (the number of grains in 50 marcs).
+Louis Lefèvre‑Gineau initially determined that the metric weight of the whole pile was 12.227 947 5 kg, later corrected to 12.2376 kg, thereby making (by division and rounded to three decimal places) a marc 244.753 g, a livre esterlin 367.129 g, and a livre actuelle 489.506 g.
+Hence further the (Parisian) once was 30.594 g, the gros/drachme was 3.824 g, the denier/scruple was 1.274 g, and the grain was 0.053 g.
+However, the actual weights of the pre-metric measures were nowhere near even this simple.
+These were just the Parisian standards, and individual provinces, cities, and even guilds, all had their own reference physical standards, which were not checked against one another and which sometimes conflated esterlin and actuelle.
+For just some examples: the Marseille livre was 399.6 g, the Montpelier one 394.9 g, the Toulon one 465.5 g, and the Toulouse one 413.2 g; with all of the fractional subdivisions having different values accordingly.
+The Limoges marc was 240.929 g, the Tours one 237.869 g, and the Troyes one 250.050 g.
+Furthermore, there were also livres comprising different numbers of onces to both the actuelle and esterlin, including livres of 14, 18, and 20 onces, confusing things yet further.
+The livre in the poids de table (table weight) systems used in Provence and Languedoc (and a common name for provincial weight systems in general alongside poids de pays, country weight, and poids de ville, town weight) was the same weight as 15 onces or even as low as 13 onces in the Parisian poids de marc, and the livre in the poids de soie (silk weight) system of Lyon was similarly just 15⁄16 the weight of the Parisian livre.
+This caused an erroneous belief that these livres comprised 13, 14, or 15 onces, however this was a confusion stemming from the equivalent poids de marc weights, and both poids de table and poids de soie had 16 of their own, lighter, onces and so forth,
+Rouen had a poids de vicomté system.
+
+
+== See also ==
+
+
+== Notes ==
+
+
+== References ==
+
+
+=== Sources ===
+Adler, Ken (2002). The Measure of all Things—The Seven-Year-Odyssey that Transformed the World. London: Abacus. ISBN 0349115079.
+Blome, Walter Henry; Stocking, Charles Howard; Watts, Edward Cecil (1939). Fundamentals of Pharmacy: Theoretical and Practical. Lea & Febiger.
+Crease, Robert P. (2011). "France: 'Realities of life and labour'". World in the Balance: The Historic Quest for an Absolute System of Measurement. W. W. Norton & Company. ISBN 9780393082043.
+Darcy-Bertuletti, Yvette (2005). "Tableau des mesures les plus courantes en usage dans le pays beaunois" [Table of the most widely used measurements in the Beaune locality] (PDF) (in French). Ville de Beaune. Retrieved 2011-02-25.
+Daumas, Maurice, ed. (1970). A History of Technology & Invention: The expansion of mechanization, 1725–1860. Vol. 2. Crown Publishers. ISBN 9780517520376.
+Débarbat, Suzanne. "Fixation de la longueur définitive du mètre" [Establishing the definitive metre] (in French). Ministère de la culture et de la communication (French ministry of culture and communications). Archived from the original on 5 June 2011. Retrieved 2011-03-01.
+Doursther, Horace (1840). "Pile de Charlemagne". Dictionnaire universel des poids et mesures anciens et modernes. Brussels: l ́académie.
+Du Mersan (1833). "Livre (poids et monnaie)". Encyclopédie des gens du monde. Paris: Treuttel et Würtz. (Encyclopédie des gens du monde at the Internet Archive)
+Expilly, Jean-Joseph (1768). "Poids". Dictionnaire géographique, historique et politique des Gaules et de la France. Amsterdam: Desaint et Saillant. (Dictionnaire géographique, historique et politique des Gaules et de la France at the Internet Archive)
+Février, Denis. "Un historique du mètre" (in French). Ministère de l'Economie, des Finances et de l'Industrie. Retrieved 2011-03-10.
+Garnier, Joseph (1841a). "Livre (poids)". In Guillaumin, M. (ed.). Encyclopédie du commerçant: Dictionnaire du commerce et des marchandises. Vol. 2. Paris: Guillaumin et Cie. (Encyclopédie du commerçant at the Internet Archive)
+Garnier, Joseph (1841b). "Marc (poids)". In Guillaumin, M. (ed.). Encyclopédie du commerçant: Dictionnaire du commerce et des marchandises. Vol. 2. Paris: Guillaumin et Cie. (Encyclopédie du commerçant at the Internet Archive)
+Guilhiermoz, P. (1906). "Note sure les poids do Moyen Age". Bibliothèque de l'École des chartes. 67. Librairie Droz: 402–450. doi:10.3406/bec.1906.460058. JSTOR 43004870.
+Harkness, William (1888). On the Progress of Science as Exemplified in the Art of Weighing and Measuring. Judd & Detweiler.
+Kelly, Patrick (1811). "Lyons". The universal cambist, and commercial instructor. Vol. 1. London: Lackington, Allen, & Co.
+Mongez, Jean André; de La Métherie, Jean-Claude, eds. (1799). "Suite du rapport fait à l'Institut national des sciences et arts sur le mètre, etc". Journal de physique, de chemie, d'histoire naturelle et des arts. 49. Paris: Bachelier.
+Morin, A. (1864). Catalogue des collections (4th ed.). Paris: Bourdier.
+Peuchet, Jacques (1801). Vocabulaire des termes de commerce, banque, manufactures, navigation marchande, finance mercantile et statistique. Paris: Testu. {{cite encyclopedia}}: Missing or empty |title= (help)
+Rowlett, Russ. "How Many? A Dictionary of Units of Measurement". Center for Mathematics and Science Education, University of North Carolina at Chapel Hill. Archived from the original on 2012-12-24. Retrieved 2011-02-28.
+Sabot, Thierry (1 October 2000). "Les poids et mesures sous l'Ancien Régime" [The weights and measures of the Ancien Régime] (in French). histoire-genealogie. Retrieved 2011-02-10.
+Saigey, Jacques Frédéric (1834). "Système Français". Traité de métrologie ancienne et moderne: suivi d'un précis de chronologie et des signes numériques. Paris: Hachette. (Traité de métrologie ancienne et moderne at the Internet Archive)
+Savary, Jacques; Savary, Philemon Louis (1742). "Étalon". Dictionnaire universel de commerce, d'histoire naturelle et des arts et metiers. Geneva: Les heretiers Cramer.
+Witthöft, Harald (2018). "numerical Communication in Intercontinental Trade and Monetary Matters: Coins, Weights, and Measures in China and East Asia in Merchants' Picketbooks and Commercial Guides". In Theobald, Ulrich; Cao, Jin (eds.). Southwest China in a Regional and Global Perspective (c.1600–1911): Metals, Transport, Trade and Society. BRILL. ISBN 9789004353718.
+Zupko, Ronald Edward (1990). "Beginning of Revolution in France". Revolution in Measurement: Western European Weights and Measures Since the Age of Science. American Philosophical Society. ISBN 9780871691866. ISSN 0065-9738.
+
+
+== Further reading ==
+"Pile de poids de 50 marcs dite "pile de Charlemagne" et son écrin". Musée des Arts et Métiers.
+Charbonnier, Pierre, ed. (1990). Les anciennes mesures locales du Midi méditerranéen, d'après les tables de conversion. Clermont-Ferrand: Presses universitaires Blaise Pascal. ISBN 9782877410649.
+Lavagne, François-G. (1971). "Étalons bisontins de poids et de mesure". Revue d'histoire des sciences. 24 (3): 213–232. doi:10.3406/rhs.1971.3211.
+Cardarelli, François (2003). Encyclopaedia of Scientific Units, Weights and Measures: Their SI Equivalences and Origins. Springer Science & Business Media. pp. 79–83. ISBN 978-1-85233-682-0.
+Palaiseau, Jean-François-Gaspard (October 1816). Métrologie universelle, ancienne et moderne. Bordeaux: Lavigne jeune. (Métrologie universelle, ancienne et moderne at the Internet Archive)
