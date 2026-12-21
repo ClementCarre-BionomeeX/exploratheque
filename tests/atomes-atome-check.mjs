@@ -35,7 +35,8 @@ for (const [cle, f] of Object.entries(F)) {
   for (const x of f.v === null ? [] : [].concat(f.v)) vrai(`fait ${cle} : ${x} dans la citation`, nombres.includes(x) || (MOTS[x] && new RegExp(`\\b${MOTS[x]}\\b`).test(c)));
 }
 for (const f of readdirSync(path.join(DOSSIER, 'donnees/brut'))) {
-  vrai(`brut ${f} : en-tête source + révision + licence`, /^Source : Wikipédia .*révision \d+/.test(brut(f)) && /oldid=\d+/.test(brut(f).split('\n')[1]) && /Licence : CC BY-SA/.test(brut(f)));
+  if (f.startsWith('crossref-')) vrai(`brut ${f} : en-tête Crossref + DOI + licence CC0`, /^Source : Crossref .*DOI 10\.\S+/.test(brut(f)) && /^https:\/\/api\.crossref\.org\/works\/10\./.test(brut(f).split('\n')[1]) && /CC0/.test(brut(f)));
+  else vrai(`brut ${f} : en-tête source + révision + licence`, /^Source : Wikipédia .*révision \d+/.test(brut(f)) && /oldid=\d+/.test(brut(f).split('\n')[1]) && /Licence : CC BY-SA/.test(brut(f)));
   vrai(`brut ${f} : listé dans SOURCES.md`, readFileSync(path.join(DOSSIER, 'donnees/SOURCES.md'), 'utf8').includes(f));
 }
 
@@ -134,7 +135,7 @@ pareil('0 pas : les gaz nobles', [2, 10, 18].map(C.pasCouchePleine), [0, 0, 0]);
   const r = F.ieNa.v[0] / F.eaNa.v;
   vrai(`sodide : 496 ÷ 53 = ${r.toFixed(1)}, « à peu près 10 fois moins »`, r >= 8 && r <= 12 && /10 fois moins/.test(sp.texte));
   for (const k of ['sodide', 'sodideNom', 'alcalides1970', 'alcalidesFaciles', 'sodideCage', 'alcalidesFragiles', 'eaNa']) vrai(`sodide : source ${k} citée`, sp.texte.includes(attribut(F[k].cite)));
-  vrai('sodide : pas de date ni de nom qu\'on n\'a pas pu sourcer (Dye, 1974)', !/Dye|1974/.test(sp.texte));
+  vrai('sodide : « en 1974, James Dye et son équipe », source Crossref', /en 1974, James Dye et son équipe/.test(sp.texte) && sp.texte.includes(attribut(F.dye1974.cite)) && sp.texte.includes(attribut(F.dyeAuteurs.cite)) && F.dye1974.v === 1974);
   vrai('sodide : morale du modèle, lien « Vrai ou utile ? »', /prévoir/.test(sp.texte) && sp.texte.includes('science/vrai-ou-utile'));
 }
 
@@ -209,6 +210,39 @@ pareil('0 pas : les gaz nobles', [2, 10, 18].map(C.pasCouchePleine), [0, 0, 0]);
   for (const k of ['lettresSpdf', 'etageresPlaces', 'deuxNCarre', 'plusBasse', 'calcium4s', 'quatreAvant', 'nomsRegle', 'ordreKlechkowski', 'diagonales', 'chromeException', 'cuivreException', 'moitiePleine', 'regleMarche', 'blocsRectangles', 'heliumBloc', 'predits']) {
     vrai(`« Et après ? » : source ${k} citée`, (pages[i].texte + pages[i + 1].texte).includes(attribut(F[k].cite)));
   }
+}
+
+// ---------- 4 quater. Au milieu : partager ; bore + azote ----------
+{
+  const pages = LIVRE.default.pages;
+  const i = pages.findIndex((x) => x.titre === 'Au milieu de la rangée : partager');
+  egal('PAGE_MILIEU = numéro de la page « Au milieu »', LIVRE.PAGE_MILIEU, i + 1);
+  const m = pages[i].texte, b = pages[i + 1].texte, tq = pages.find((x) => x.titre === 'Une couche pleine : tranquille').texte;
+  vrai('la rangée des pas renvoie vers « Au milieu »', tq.includes(`data-page="${i + 1}">Au milieu : partager`));
+  vrai('« Bore + azote » suit « Au milieu »', pages[i + 1].titre === 'Bore + azote = deux carbones ?');
+  for (const [t, id] of [[m, 'milieu'], [b, 'bn']]) vrai(`${id} : réponse cachée jusqu'au verrou`, t.includes(`data-quand="hypothese-${id}" class="cache"`) && t.indexOf(`data-hypothese="${id}"`) < t.indexOf(`data-quand="hypothese-${id}"`));
+  vrai('milieu : « partage » n\'est écrit qu\'après le verrou', m.indexOf('Il <b>partage</b>') > m.indexOf('data-quand="hypothese-milieu"'));
+  vrai('bn : « nitrure de bore » n\'est écrit qu\'après le verrou', b.indexOf('nitrure de bore') > b.indexOf('data-quand="hypothese-bn"'));
+  egal('silicium et carbone : 4 électrons dehors (faits siliciumQuatre, carboneQuatre)', C.dehors(14) === F.siliciumQuatre.v && C.dehors(6) === F.carboneQuatre.v ? 1 : 0, 1);
+  egal('silicium : 4 pas des deux côtés', C.pasCouchePleine(14), 4);
+  pareil('bore 3, azote 5, aluminium 3, phosphore 5 électrons dehors', [5, 7, 13, 15].map(C.dehors), [3, 5, 3, 5]);
+  egal('bore + azote = carbone + carbone (3 + 5 = 4 + 4)', C.dehors(5) + C.dehors(7), 2 * C.dehors(6));
+  vrai('colonnes 13 et 15 (fait troisCinq) : bore, aluminium, gallium / azote, phosphore, arsenic', [5, 13, 31].every((z) => E(z).groupe === F.troisCinq.v[0]) && [7, 15, 33].every((z) => E(z).groupe === F.troisCinq.v[1]));
+  vrai('azote, phosphore : 3 liaisons = 8 − 5 (règle des 8) ; ammoniac NH₃', C.mains(7) === 3 && C.mains(15) === 3 && F.ammoniac.v === 3);
+  egal('bore dans BF₃ : 3 dehors + 3 partagés = 6, il en manque 2 pour 8', 8 - (C.dehors(5) + 3), 2);
+  vrai('aluminium plus bas que le bore : son 1er électron coûte moins (577,5 < 800,6)', F.ieAl.v[0] < F.ieB.v[0] && E(13).groupe === E(5).groupe && E(13).periode > E(5).periode);
+  vrai('le texte dit 578 et 801 : arrondis', /578 pour arracher le 1<sup>er<\/sup>, contre 801 au bore/.test(m) && Math.round(F.ieAl.v[0]) === 578 && Math.round(F.ieB.v[0]) === 801);
+  vrai('phosphore 5 = électron en trop, bore 3 = trou (dopage)', C.dehors(15) === C.dehors(14) + 1 && C.dehors(5) === C.dehors(14) - 1);
+  for (const k of ['siliciumQuatre', 'partage', 'siliciumDiamant', 'diamantQuatre', 'carboneQuatre', 'catenation', 'methaneQuatre', 'carboneVie', 'dopageN', 'dopageP', 'halogeneDiatomique', 'azoteTriple', 'ammoniac', 'boreTrois', 'bf3Affame', 'ieColonne', 'ieB', 'aluminiumMetal']) vrai(`milieu : source ${k} citée`, m.includes(attribut(F[k].cite)));
+  for (const k of ['boreTrois', 'bnCousin', 'bnFeuillets', 'bnBlanc', 'bnDiamant', 'diamantRaye', 'graphiteTrois', 'troisCinq', 'gaasIIIV', 'alpLed', 'gaasLed']) vrai(`bore + azote : source ${k} citée`, b.includes(attribut(F[k].cite)));
+  for (const l of ['livre.html?l=robots/semi-conducteurs#p4', 'livre.html?l=robots/dopage', 'science/vrai-ou-utile']) vrai(`milieu : lien ${l}`, m.includes(l));
+  for (const l of ['livre.html?l=robots/jonction-pn#p5', 'gros-livres/atelier-chimie/#molecules', 'gros-livres/atelier-chimie/#formes', 'science/vrai-ou-utile']) vrai(`bore + azote : lien ${l}`, b.includes(l));
+  const SC = (await imp('rayons/robots/livres/semi-conducteurs.js')).default.pages[3];
+  egal('robots/semi-conducteurs page 4 = « Chacun partage ses 4 »', SC.titre === 'Chacun partage ses 4' ? 1 : 0, 1);
+  const JP = (await imp('rayons/robots/livres/jonction-pn.js')).default.pages[4];
+  vrai('robots/jonction-pn page 5 = la LED', /LED/.test(JP.titre));
+  vrai('« Formes et cristaux » existe dans l\'Atelier de chimie', /href="#formes"/.test(readFileSync(path.join(RACINE, 'gros-livres/atelier-chimie/index.html'), 'utf8')));
+  vrai('pas d\'usage toxique cité (phosphure d\'aluminium)', !/toxic|fumigant/i.test(b.replace(/title="[^"]*"/g, '')) && !/toxic|fumigant/i.test(F.alpLed.cite));
 }
 
 // ---------- 5. Le jeu : chaque niveau a une solution, la formule est juste ----------
@@ -296,6 +330,7 @@ vrai('frise : pas de fission ni d\'arme dans les cartes', !/fission|weapon|bomb|
 // ---------- 7. Chaque nombre écrit dans le livre ----------
 const EXPLIQUES = {
   '1,7': 'calculé : 100 m ÷ 60 000', '3,7': 'calculé : 100 m ÷ 27 000', 10000000: 'calculé : 1 mm ÷ 100 pm', 1800: 'bouton « presque »', '1 800': '',
+  801: 'arrondi de 800,6 kJ/mol (fait ieB)', 1974: 'fait dye1974',
   32: 'couche 4 : 2 + 6 + 10 + 14 = 2 × 4 × 4 (vérifié plus haut)', 578: 'arrondi de 577,5 kJ/mol (fait ieAl)', 21: 'scandium n° 21 (début de 3d, vérifié)', 30: 'zinc n° 30 (fin de 3d, vérifié)', 108: 'fait predits', 24: 'chrome n° 24 (fait chromeException)', 29: 'cuivre n° 29 (fait couchesTard)',
   496: 'arrondi de 495,8 kJ/mol (fait ieNa)', 738: 'arrondi de 737,7 kJ/mol (fait ieMg)', 53: 'arrondi de 52,867 kJ/mol (fait eaNa)',
   '1,5': 'combien de neutrons : arrondi de 118/79, 126/82, 146/92 (vérifié plus haut)', 2000: 'hypothèse de la balance : « environ 2 000 » pour 1 836', '2,5': 'ADN : milieu de 2,2–2,6 nm (fait adn)', 20: 'les 20 premiers éléments (Z_MAX)', 14: 'silicium n° 14', 17: 'chlore n° 17', 18: 'chlore : 18 neutrons, argon 18', 100: 'fait taille ; terrain de 100 m',

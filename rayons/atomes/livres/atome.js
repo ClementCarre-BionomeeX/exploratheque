@@ -10,7 +10,7 @@ import * as C from '../atome/calculs.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
 import * as T from '../atome/etageres.js';
 import { placesAppli, immeubleAppli } from '../atome/etageres-applis.js';
-import { appli, zoom, combien, photos, visite, balance, frise, constructeur, vallee, hypothese, couchesAppli, sodideAppli, mainsJeu, donner, modele, bilan, E } from '../atome/applis.js';
+import { appli, zoom, combien, photos, visite, balance, frise, constructeur, vallee, hypothese, couchesAppli, sodideAppli, cousinsAppli, mainsJeu, donner, modele, bilan, E } from '../atome/applis.js';
 
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
 const fiche = (z, texte) => `<a href="${adresseFiche(z)}">${texte || E(z).nom}</a>`;
@@ -21,6 +21,10 @@ const MOLECULES = 'gros-livres/atelier-chimie/#molecules';
 const MODELES = 'livre.html?l=science/modeles';
 const VRAI_UTILE = 'livre.html?l=science/vrai-ou-utile';
 const SEMI = 'livre.html?l=robots/semi-conducteurs#p3';
+const SEMI_PARTAGE = 'livre.html?l=robots/semi-conducteurs#p4';
+const DOPAGE = 'livre.html?l=robots/dopage';
+const LED = 'livre.html?l=robots/jonction-pn#p5';
+const FORMES = 'gros-livres/atelier-chimie/#formes';
 const DEMOCRITE = 'livre.html?l=atomes/materiaux-anciens#p9';
 const PM = mot('picomètres', 'Un picomètre, c\'est un milliardième de millimètre. Il en faut 1 000 milliards bout à bout pour faire un mètre.');
 const MICRO = mot('micromètres', 'Un micromètre, c\'est un millième de millimètre. Il en faut mille pour faire un millimètre.');
@@ -47,6 +51,11 @@ function rangeePas() {
 const NB_EXCEPTIONS = Object.keys(T.EXCEPTIONS).length;
 export const PAGE_ETAGERES = 15; // numéro (à partir de 1) de la page « Et après ? Des étagères dans les couches »
 const DEFI_19 = { depart: 18 };
+export const PAGE_MILIEU = 20; // numéro (à partir de 1) de la page « Au milieu de la rangée : partager »
+/** Les trois façons d'avoir une couche pleine, sur la rangée Na … Ar (frontières floues) */
+function rangeeFacons() {
+  return `<div class="atm-facons" role="img" aria-label="De gauche à droite : donner, partager, prendre ; les frontières sont floues">${rangeePas()}<div class="atm-facons-bande"></div><div class="atm-facons-mots"><span>← donner</span><span>partager</span><span>prendre →</span></div></div>`;
+}
 
 const NB = C.atomesSur(1e-3); // atomes sur 1 mm
 const ZOOMS = C.zoomsEntre(C.CHOSES[0].dessin, C.CHOSES[4].dessin); // du grain à l'atome
@@ -350,7 +359,8 @@ export default {
         <div class="encadre retiens"><p>Ce qui compte, ce n'est pas d'avoir beaucoup ou peu d'électrons : c'est d'être <b>à un pas d'une couche pleine</b>.</p>
         <p>Sous chaque atome de la 3<sup>e</sup> ligne : combien d'électrons il doit <b>donner</b> ou <b>prendre</b> pour avoir une couche pleine.</p>
         ${rangeePas()}
-        <p>Aux <b>deux bords</b>, un seul pas : le sodium donne son électron ${src('alcalinsGazNoble')}, le chlore en attrape un ${src('halogenesUn')}. Ils réagissent très fort ; le fluor, au-dessus du chlore, est même l'élément qui réagit le plus de tous ${src('fluorPlus')}. À 2 ou 3 pas, c'est moins fort. À 0 pas, l'argon est déjà plein : il ne réagit presque pas ${src('gazNobles')}.</p></div>
+        <p>Aux <b>deux bords</b>, un seul pas : le sodium donne son électron ${src('alcalinsGazNoble')}, le chlore en attrape un ${src('halogenesUn')}. Ils réagissent très fort ; le fluor, au-dessus du chlore, est même l'élément qui réagit le plus de tous ${src('fluorPlus')}. À 2 ou 3 pas, c'est moins fort. À 0 pas, l'argon est déjà plein : il ne réagit presque pas ${src('gazNobles')}.</p>
+        <p>Et au milieu, le silicium, à 4 pas des deux côtés ? <a data-page="${PAGE_MILIEU}">Au milieu : partager →</a></p></div>
         <p class="etiquette">C'est un modèle simplifié : on fait comme si l'écran était parfait (un − cache exactement un +), et d'autres choses comptent aussi (la taille de l'atome, la couche qui protège l'aluminium…). Faux dans les détails, mais utile : lis <a href="${VRAI_UTILE}">« Vrai ou utile ? »</a>.</p></div>
         <p>Les autres doivent se débrouiller pour <b>compléter</b> leur couche… en se tenant la main !</p>`,
       entree(app, livre) {
@@ -377,7 +387,7 @@ export default {
         <div data-hypothese="sodide"></div>
         <div data-quand="hypothese-sodide" class="cache">
         <p>Il existe ! On l'appelle le <b>sodide</b>, Na<sup>−</sup> ${src('sodideNom')} ${src('sodide')}. Ses 2 électrons du dehors se partagent environ +1 visible, et ils se repoussent : ils sont <b>très mal tenus</b>. Arracher l'un d'eux coûte environ 53, contre 496 pour le seul électron du sodium ordinaire ${src('eaNa', 'valeurs')} : à peu près <b>10 fois moins</b>. Il donne ses électrons très, très facilement ${src('alcalidesFaciles')}.</p>
-        <p>Les chimistes l'ont obtenu pour la première fois dans les années 1970 ${src('alcalides1970')}. Le truc : enfermer un autre sodium dans une molécule en forme de cage, pour que le sodide ne lui rende pas son électron ${src('sodideCage')}. Ces composés sont fragiles ${src('alcalidesFragiles')} : on ne les trouve que dans les laboratoires.</p>
+        <p>Les chimistes l'ont obtenu pour la première fois dans les années 1970 ${src('alcalides1970')} : en 1974, James Dye et son équipe en ont fait un cristal ${src('dyeAuteurs', 'article')} ${src('dye1974', '1974')}. Le truc : enfermer un autre sodium dans une molécule en forme de cage, pour que le sodide ne lui rende pas son électron ${src('sodideCage')}. Ces composés sont fragiles ${src('alcalidesFragiles')} : on ne les trouve que dans les laboratoires.</p>
         <div class="encadre retiens">Le modèle de l'écran a prévu quelque chose d'étonnant… et on a pu aller <b>vérifier</b>. C'est à ça que sert un bon modèle, même simplifié : lis <a href="${VRAI_UTILE}">« Vrai ou utile ? »</a>.</div></div>`,
       entree(app, livre) {
         sodideAppli(app, livre);
@@ -396,6 +406,69 @@ export default {
           pourquoiLibre: true,
           reponse: 'plus', motResultat: 'Ce qu\'on mesure',
           reveler: () => app.montrerSodide(),
+        });
+      },
+    },
+    {
+      chapitre: 'Les couches', titre: 'Au milieu de la rangée : partager',
+      texte: `<p>Au milieu de la rangée, le <b>silicium</b> a 4 électrons dehors ${src('siliciumQuatre')}. Pour avoir une couche pleine, il devrait en <b>donner</b> 4… ou en <b>prendre</b> 4.</p>
+        <div data-hypothese="milieu"></div>
+        <div data-quand="hypothese-milieu" class="cache">
+        <p>Il <b>partage</b> ! Donner 4 électrons ou en prendre 4 coûterait bien trop d'effort. Alors il met ses électrons en commun avec ses voisins : chaque liaison est une paire d'électrons partagée ${src('partage')}. Dans un cristal de silicium, chaque atome a <b>4 voisins</b> ${src('siliciumDiamant')}, comme dans le diamant ${src('diamantQuatre')}.</p>
+        <p>Le <b>carbone</b>, juste au-dessus, fait pareil : jusqu'à 4 liaisons ${src('carboneQuatre')}. Il s'accroche même à d'autres carbones en très longues chaînes ${src('catenation')} : ce sont les squelettes du méthane CH₄ ${src('methaneQuatre')}, du diamant, et des molécules de tous les êtres vivants ${src('carboneVie')}.</p>
+        <p>Le silicium de nos puces : lis <a href="${SEMI_PARTAGE}">« Chacun partage ses 4 »</a>. Si on glisse dans le cristal un atome à 5 électrons dehors (le phosphore), il y a un électron en trop ${src('dopageN')} ; à 3 (le bore), il manque un électron : un « trou » ${src('dopageP')}. C'est <a href="${DOPAGE}">le dopage</a>.</p>
+        <div class="encadre retiens"><p>Trois façons d'avoir une couche pleine : <b>donner</b> (à gauche), <b>partager</b> (au milieu), <b>prendre</b> (à droite).</p>
+        ${rangeeFacons()}
+        <p>Les frontières sont <b>floues</b>. Le chlore aime prendre, mais deux chlores peuvent aussi partager : Cl₂ ${src('halogeneDiatomique')}. Plus on s'éloigne des bords, plus partager gagne.</p></div>
+        <ul><li><b>Azote et phosphore</b> (5 dehors) partagent avec 3 liaisons : la triple liaison de l'azote de l'air, N≡N ${src('azoteTriple')}, ou l'ammoniac NH₃ ${src('ammoniac')}.</li>
+        <li><b>Bore</b> (3 dehors) partage avec 3 liaisons ${src('boreTrois')}… et reste « affamé » : dans BF₃, il n'a que 6 électrons autour de lui, il lui en manque 2 ${src('bf3Affame')}.</li>
+        <li><b>Aluminium</b> (3 dehors aussi) est plus bas dans la colonne : ses électrons du dehors sont plus loin du noyau, moins tenus ${src('ieColonne')} (578 pour arracher le 1<sup>er</sup>, contre 801 au bore ${src('ieB', 'valeurs')}). Il préfère donner, et reste un métal ${src('aluminiumMetal')}.</li></ul>
+        <p class="etiquette">Toujours un modèle simplifié : il range bien les grandes familles, pas tous les détails. Lis <a href="${VRAI_UTILE}">« Vrai ou utile ? »</a>.</p></div>`,
+      entree(app, livre) {
+        couchesAppli(app, livre);
+        placerHypothese(livre, {
+          id: 'milieu', question: 'Le silicium, à 4 pas des deux côtés : il donne ses 4 électrons, il en prend 4, ou autre chose ?',
+          rappel: ['Modèle de l\'écran : chaque électron arraché coûte plus que le précédent.', 'Prendre 4 électrons, c\'est en loger 4 de plus que ses protons : ils se repousseraient fort.'],
+          choix: [
+            { v: 'donne', t: 'Il donne ses 4 électrons', icone: '⬅️' },
+            { v: 'prend', t: 'Il en prend 4', icone: '➡️' },
+            { v: 'partage', t: 'Autre chose : il partage', icone: '🤝' },
+          ],
+          pourquoi: [
+            { v: 'cher', t: 'Donner 4 ou prendre 4, ça coûte trop', juste: true },
+            { v: 'gauche', t: 'Il est plus près des métaux : il donne', retour: 'Il est pile au milieu : 4 de chaque côté. Et donner 4 électrons demanderait 4 efforts de plus en plus durs.' },
+          ],
+          pourquoiLibre: true,
+          reponse: 'partage', motResultat: 'Ce qu\'il fait',
+          reveler: () => app.choisirZ(14),
+        });
+      },
+    },
+    {
+      chapitre: 'Les couches', titre: 'Bore + azote = deux carbones ?',
+      texte: `<p>Le <b>bore</b> a 3 électrons dehors ${src('boreTrois')}, l'<b>azote</b> 5. Ensemble : 3 + 5 = 8, autant que deux carbones (4 + 4).</p>
+        <div data-hypothese="bn"></div>
+        <div data-quand="hypothese-bn" class="cache">
+        <p>Il ressemble au <b>carbone</b> ! Le <b>nitrure de bore</b> (BN) existe sous des formes rangées comme celles du carbone ${src('bnCousin')} : en feuillets comme le graphite ${src('bnFeuillets')}, au point qu'on l'appelle le « graphite blanc » ${src('bnBlanc')} ; et en cristal comme le diamant ${src('bnDiamant')}, si dur qu'il peut rayer certains diamants ${src('diamantRaye')}. Compare dans l'appli : dans un feuillet, chaque atome a 3 voisins ${src('graphiteTrois')} ; dans le cristal dur, 4.</p>
+        <p>Même idée un peu plus bas dans le tableau : aluminium (3) + phosphore (5) = AlP, gallium (3) + arsenic (5) = GaAs. Ce sont des <b>semi-conducteurs</b>, comme le silicium, faits d'éléments des colonnes 13 et 15 ${src('troisCinq')} ${src('gaasIIIV')}. On en fait des LED ${src('alpLed')} et des lasers ${src('gaasLed')} : lis <a href="${LED}">« La LED »</a> et <a href="${SEMI}">« Conducteurs, isolants… et entre les deux »</a>.</p>
+        <p>Pour assembler toi-même des atomes : le <a href="${MOLECULES}">Constructeur de molécules</a> et <a href="${FORMES}">« Formes et cristaux »</a> de l'Atelier de chimie.</p>
+        <p class="etiquette">« 3 + 5 = deux 4 » est une façon simple de voir les choses : elle ne dit pas tout (le nitrure de bore n'est pas noir comme le graphite, par exemple). Lis <a href="${VRAI_UTILE}">« Vrai ou utile ? »</a>.</p></div>`,
+      entree(app, livre) {
+        cousinsAppli(app, livre);
+        placerHypothese(livre, {
+          id: 'bn', question: 'Des bores et des azotes accrochés en très grand nombre : à quoi ça ressemble ?',
+          rappel: ['Bore : 3 électrons dehors. Azote : 5. Carbone : 4.', 'Le carbone fait des feuillets (graphite) ou un cristal très dur (diamant) : regarde l\'appli.'],
+          choix: [
+            { v: 'metal', t: 'À un métal', icone: '🔩' },
+            { v: 'rien', t: 'À rien : ils ne s\'accrochent pas', icone: '💨' },
+            { v: 'carbone', t: 'Au carbone : feuillets ou cristal dur', icone: '💎' },
+          ],
+          pourquoi: [
+            { v: 'deux4', t: '3 + 5, c\'est comme 4 + 4 : de quoi partager comme le carbone', juste: true },
+            { v: 'trop', t: 'Le bore a trop peu d\'électrons pour s\'accrocher', retour: 'Seul, le bore reste « affamé ». Mais à côté d\'un azote, qui en a 5, les deux ensemble ont de quoi partager comme deux carbones.' },
+          ],
+          reponse: 'carbone', motResultat: 'Ce qu\'on trouve',
+          reveler: () => app.montrerBN(),
         });
       },
     },
