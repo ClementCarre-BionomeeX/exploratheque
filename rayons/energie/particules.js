@@ -41,6 +41,7 @@ export function agitation(app, { n = 24, temperature = 293, W = 320, H = 200, co
  */
 export function boiteDeux(app, { n = 10, W = 420, H = 190, alea = Math.random } = {}) {
   const B = boite(n, alea);
+  // basculer(i) change de côté la bille i sans compter d'échange (pour rejouer un film à l'envers)
   const S = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'boite-en', role: 'img', 'aria-label': `Une boîte à deux compartiments avec ${n} billes` });
   S.append(s('rect', { x: 2, y: 2, width: W - 4, height: H - 4, rx: 8, fill: '#fffaf2', stroke: '#8a6a3a', 'stroke-width': 3 }),
     s('line', { x1: W / 2, y1: 2, x2: W / 2, y2: H / 2 - 22, stroke: '#8a6a3a', 'stroke-width': 5 }),
@@ -75,6 +76,7 @@ export function boiteDeux(app, { n = 10, W = 420, H = 190, alea = Math.random } 
     el: el('div', {}, S, compteur), boite: B,
     lancer(v) { vitesse = v; dernier = performance.now(); cancelAnimationFrame(id); id = requestAnimationFrame(boucle); },
     arreter() { vitesse = 0; cancelAnimationFrame(id); },
+    basculer(i, dessiner = true) { B.basculer(i); if (dessiner) { placer(); majCompteur(); } },
     sauter(k) { for (let j = 0; j < k; j++) { B.bouger(); if (quand) quand(B, false); } placer(); majCompteur(); },
     quand(f) { quand = f; },
   };

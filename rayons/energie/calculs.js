@@ -95,6 +95,8 @@ export function boite(n, alea = Math.random) {
   return {
     get nG() { return nG; }, get pas() { return pas; }, gauche,
     bouger() { const i = Math.floor(alea() * n); gauche[i] = !gauche[i]; nG += gauche[i] ? 1 : -1; pas++; return i; },
+    /** change de côté la bille i (pour rejouer un film à l'envers) */
+    basculer(i) { gauche[i] = !gauche[i]; nG += gauche[i] ? 1 : -1; },
   };
 }
 export const retourMoyen = (n) => 2 ** n;
