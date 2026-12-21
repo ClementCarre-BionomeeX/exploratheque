@@ -239,8 +239,26 @@ async function gestes(p) {
   if (!/12/.test(await p.textContent('[data-hypothese-id=sodide] .hyp-regle'))) e.push('sodide : le retour sur la raison choisie manque');
   if (await p.locator('[data-hypothese-id=eau] .hyp-carte:not([disabled])').count() > 1) e.push('eau : on peut répondre deux fois');
 
+  // au milieu : le silicium partage ; bore + azote ressemble au carbone
+  await aller(await p.evaluate(() => window.livre.pages.findIndex((x) => x.titre === 'Au milieu de la rangée : partager')));
+  if (await p.isVisible('.texte [data-quand="hypothese-milieu"]')) e.push('milieu : la réponse se voit avant l\'hypothèse');
+  await clic('[data-hypothese-id=milieu] .hyp-carte[data-v=donne]');
+  await clic('[data-hypothese-id=milieu] .hyp-raison >> nth=1');
+  await clic('[data-hypothese-id=milieu] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=milieu] .hyp-comparaison');
+  if (!/partage/.test(await p.textContent('[data-hypothese-id=milieu] .hyp-comparaison'))) e.push('milieu : la comparaison ne dit pas « partage »');
+  if (!(await p.isVisible('.texte [data-quand="hypothese-milieu"] .atm-facons-bande'))) e.push('milieu : la bande donner / partager / prendre manque');
+  if (await p.evaluate(() => { const r = document.querySelector('.texte .atm-facons'); return r.scrollWidth > r.clientWidth + 1; })) e.push('milieu : la rangée déborde');
+  await aller(await p.evaluate(() => window.livre.pages.findIndex((x) => x.titre === 'Bore + azote = deux carbones ?')));
+  if (await p.isVisible('.texte [data-quand="hypothese-bn"]') || await p.$$eval('.appli .atm-cousin-atome[data-e="B"]', (c) => c.length)) e.push('bn : la réponse se voit avant l\'hypothèse');
+  await clic('[data-hypothese-id=bn] .hyp-carte[data-v=carbone]');
+  await clic('[data-hypothese-id=bn] .hyp-verrou');
+  await p.waitForSelector('[data-hypothese-id=bn] .hyp-comparaison');
+  if (!(await p.$$eval('.appli .atm-cousin-atome[data-e="B"]', (c) => c.length)) || !(await p.$$eval('.appli .atm-cousin-atome[data-e="N"]', (c) => c.length))) e.push('bn : les dessins du nitrure de bore n\'apparaissent pas');
+  if (await p.$$eval('.appli .atm-cousin', (c) => c.length) !== 4) e.push('bn : il faut 4 dessins (graphite, BN feuillets, diamant, BN cubique)');
+
   // le jeu : tous les niveaux, avec les vrais touchers
-  await aller(20);
+  await aller(22);
   const nb = await p.$$eval('.atm-niveaux button', (b) => b.length);
   for (let i = 0; i < nb; i++) {
     await p.locator('.atm-niveaux button').nth(i).click();
@@ -257,13 +275,13 @@ async function gestes(p) {
   if (/Bravo/.test(await p.textContent('.atm-resultat'))) e.push('jeu : toucher un trait ne le défait pas');
 
   // donner : le sodium devient +1, le chlore −1
-  await aller(22);
+  await aller(24);
   await clic('.texte button[data-action=donne]');
   const t = await p.textContent('.appli');
   if (!/ion positif \(\+1\)/.test(t) || !/ion négatif \(−1\)/.test(t)) e.push('donner : les ions ne s\'affichent pas');
 
   // le bilan : toutes les réussites cochées
-  await aller(24);
+  await aller(26);
   const coches = await p.$$eval('.atm-bilan li.fait', (l) => l.length);
   if (coches !== 8) e.push(`bilan : ${coches} réussites sur 8`);
 

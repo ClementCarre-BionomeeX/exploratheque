@@ -740,6 +740,55 @@ export function sodideAppli(app, livre) {
 }
 
 // ====================================================================
+//  Bore + azote = deux carbones ? (graphite / « graphite blanc », diamant / c-BN)
+// ====================================================================
+const ATOME_COULEUR = { C: '#555555', B: '#e58fb0', N: '#3a6fd8' };
+/** Un morceau de feuillet en nid d'abeilles : chaque atome a 3 voisins ; `deux` = [A, B] alternés */
+function dessinFeuillet(deux, titre) {
+  const S = s('svg', { class: 'atm-cousin', viewBox: '0 0 150 132', role: 'img', 'aria-label': `${titre} : feuillet en nid d'abeilles, chaque atome a 3 voisins` });
+  const a = 15, w = Math.sqrt(3) * a, pts = new Map(), liens = new Map();
+  const cle = ([x, y]) => `${Math.round(x)},${Math.round(y)}`;
+  const dans = ([x, y]) => x > 6 && x < 144 && y > 6 && y < 126;
+  for (let r = -1; r < 7; r++) for (let q = -1; q < 7; q++) {
+    const cx = 10 + q * w + (r % 2 ? w / 2 : 0), cy = 8 + r * 1.5 * a;
+    const v = [...Array(6)].map((_, k) => [cx + a * Math.cos(Math.PI / 6 + k * Math.PI / 3), cy + a * Math.sin(Math.PI / 6 + k * Math.PI / 3)]);
+    v.forEach((p, k) => { pts.set(cle(p), [p, deux[k % 2]]); const n = v[(k + 1) % 6]; liens.set([cle(p), cle(n)].sort().join('|'), [p, n]); });
+  }
+  for (const [p, q] of liens.values()) if (dans(p) && dans(q)) S.append(s('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: 'atm-cousin-lien' }));
+  for (const [[x, y], e] of pts.values()) if (dans([x, y])) S.append(s('circle', { cx: x, cy: y, r: 5.5, fill: ATOME_COULEUR[e], class: 'atm-cousin-atome', 'data-e': e }));
+  return S;
+}
+/** Un atome et ses 4 voisins (le motif du diamant), en perspective */
+function dessinQuatre(centre, voisin, titre) {
+  const S = s('svg', { class: 'atm-cousin', viewBox: '0 0 150 132', role: 'img', 'aria-label': `${titre} : chaque atome a 4 voisins` });
+  const c = [75, 70], v = [[75, 18], [28, 100], [122, 100], [88, 92]];
+  for (const p of v) S.append(s('line', { x1: c[0], y1: c[1], x2: p[0], y2: p[1], class: 'atm-cousin-lien' }));
+  for (const [i, p] of v.entries()) S.append(s('circle', { cx: p[0], cy: p[1], r: i === 3 ? 9 : 11, fill: ATOME_COULEUR[voisin], class: 'atm-cousin-atome', 'data-e': voisin, opacity: i === 3 ? .75 : 1 }));
+  S.append(s('circle', { cx: c[0], cy: c[1], r: 12, fill: ATOME_COULEUR[centre], class: 'atm-cousin-atome', 'data-e': centre }));
+  return S;
+}
+const LIRE_COUSINS = [
+  'Chaque rond est un atome : <b>gris</b> = carbone, <b>rose</b> = bore, <b>bleu</b> = azote. Chaque trait est une liaison (des électrons partagés).',
+  'En haut, les <b>feuillets</b> : chaque atome a 3 voisins, en nid d\'abeilles. À gauche le graphite (carbone), à droite le nitrure de bore : un bore, un azote, un bore…',
+  'En bas, le <b>cristal dur</b> : chaque atome a 4 voisins (un est derrière). À gauche le diamant, à droite le nitrure de bore « cubique ».',
+];
+export function cousinsAppli(app, livre) {
+  app.vider(); app.titre('Bore + azote, carbone + carbone');
+  const bn = [];
+  const carte = (titre, dessin) => el('figure', { class: 'atm-cousin-carte' }, dessin, el('figcaption', { html: titre }));
+  const cachee = (titre, dessin) => { const c = el('figure', { class: 'atm-cousin-carte atm-cousin-bn cache-bn' }, el('div', { class: 'atm-cousin-mystere' }, '❓'), el('figcaption', {}, 'bore + azote ?')); bn.push([c, titre, dessin]); return c; };
+  app.corps.append(el('div', { class: 'atm-cousins' },
+    carte('<b>graphite</b> (carbone)', dessinFeuillet(['C', 'C'], 'graphite')), cachee('<b>nitrure de bore</b> en feuillets', () => dessinFeuillet(['B', 'N'], 'nitrure de bore en feuillets')),
+    carte('<b>diamant</b> (carbone)', dessinQuatre('C', 'C', 'diamant')), cachee('<b>nitrure de bore</b> cubique', () => dessinQuatre('B', 'N', 'nitrure de bore cubique'))),
+  el('p', { class: 'etiquette atm-cousins-note' }, 'Les cases ❓ : après ton hypothèse.'),
+  aideLecture(LIRE_COUSINS, { titre: 'Comment lire ces dessins' }));
+  app.montrerBN = () => {
+    for (const [c, titre, dessin] of bn) { c.classList.remove('cache-bn'); c.replaceChildren(dessin(), el('figcaption', { html: titre })); }
+    app.corps.querySelector('.atm-cousins-note')?.remove();
+  };
+}
+
+// ====================================================================
 //  Le jeu « qui se tient la main »
 // ====================================================================
 const COULEUR = { 1: '#ffffff', 6: '#555555', 7: '#3a6fd8', 8: '#d33c3c', 17: '#4caf50' };

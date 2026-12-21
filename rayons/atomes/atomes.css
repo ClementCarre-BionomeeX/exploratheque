@@ -499,3 +499,13 @@
 .etg-ordre { font-family: var(--police-code); font-size: .9em; min-height: 2.6em; text-align: center; }
 .etg-places-boite { width: 100%; }
 .etg-vue[hidden] { display: none; }
+/* au milieu : partager ; bore + azote */
+.atm-facons { margin: .3em 0 .1em; }
+.atm-facons-bande { height: 14px; border-radius: 7px; background: linear-gradient(90deg, var(--erreur-doux) 0%, #f3c7c2 18%, var(--bon-doux) 42%, var(--bon-doux) 58%, var(--accent-doux) 82%, #b9d2ef 100%); margin-top: 3px; }
+.atm-facons-mots { display: flex; justify-content: space-between; font-size: .8em; font-weight: 800; color: var(--encre-douce); }
+.atm-cousins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em; }
+.atm-cousin-carte { margin: 0; text-align: center; background: var(--papier); border: 2px solid var(--trait); border-radius: 10px; padding: .3em; transition: filter .4s; }
+.atm-cousin-mystere { font-size: 3em; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+.atm-cousin { width: 100%; max-width: 200px; height: auto; }
+.atm-cousin-lien { stroke: #8a8378; stroke-width: 3; }
+.atm-cousin-atome { stroke: #333; stroke-width: 1; }

@@ -42,6 +42,18 @@ PAGES = [
     ('en', 'Shielding effect'),   # défi de l'eau : les couches pleines font écran au noyau
     ('en', 'Effective nuclear charge'),  # défi de l'eau : la charge qui reste « visible » (+1, +2, +3)
     ('en', 'Alkalide'),           # « Et si… ? » : un sodium à 12 électrons (Na⁻, le sodide) existe, et donne ses électrons très facilement
+    ('en', 'Carbon'),             # au milieu : le carbone partage, chaînes et squelettes (caténation)
+    ('en', 'Silicon'),            # au milieu : cristal où chaque atome a 4 voisins
+    ('en', 'Diamond'),            # carbone : chaque atome lié à 4 voisins
+    ('en', 'Graphite'),           # carbone en feuillets
+    ('en', 'Doping (semiconductor)'),  # un atome à 3 ou 5 électrons dehors : un trou ou un électron en plus
+    ('en', 'Nitrogen'),           # N₂ : triple liaison
+    ('en', 'Boron trifluoride'),  # BF₃ : le bore reste « affamé »
+    ('en', 'Boron'),              # le bore partage (pas un métal)
+    ('en', 'Boron nitride'),      # bore + azote : feuillets (graphite blanc) et forme diamant
+    ('en', 'Gallium arsenide'),   # semi-conducteur III-V : LED, lasers
+    ('en', 'Aluminium phosphide'),  # semi-conducteur III-V
+    ('en', 'III-V compound semiconductor'),  # (redirige vers « List of semiconductor materials ») colonnes 13 et 15
     ('en', 'Halogen'),            # chlore, fluor : il leur manque un électron
     ('en', 'Magnesium'),          # défi de l'eau : très lent dans l'eau froide
     ('en', 'Aluminium'),          # défi de l'eau : protégé par sa couche d'oxyde
@@ -96,6 +108,9 @@ def wikitexte(langue, titre, debut, longueur):
     t = rev['slots']['main']['*']; i = t.index(debut)
     with open(os.path.join(BRUT, nomFichier(langue, titre).replace('.txt', '-extrait.txt')), 'w') as f:
         f.write(entete(langue, page, rev, 'extrait du wikitexte') + t[i:i + longueur])
+
+# l'article où le sodide a été obtenu en cristal (1974) : métadonnées Crossref (CC0), écrites à la main dans
+# brut/crossref-10.1021-ja00809a060.txt depuis https://api.crossref.org/works/10.1021/ja00809a060
 
 if __name__ == '__main__':
     os.makedirs(BRUT, exist_ok=True)

@@ -1,0 +1,53 @@
+Source : Wikipédia (en), « Aluminium phosphide », révision 1389936594 du 2026-12-06T16:27:51Z
+https://en.wikipedia.org/w/index.php?oldid=1389936594
+Licence : CC BY-SA 4.0 — texte téléchargé le 2026-12-21
+
+Aluminium phosphide is a highly toxic inorganic compound with the chemical formula AlP, used as a wide band gap semiconductor and a fumigant. Commercial samples are generally grey, but vapor-grown crystals are green-yellow.  Because it readily releases toxic phosphine gas, it is used as a fumigant pesticide.
+
+
+== Properties ==
+AlP adopts a zincblende crystal structure with a lattice constant of 5.4635 Å at 300 K. Crystals are stable up to 1,000 °C (1,830 °F).
+Aluminium phosphide reacts vigorously with water or acids to release phosphine: 
+
+AlP + 3 H2O  →  Al(OH)3 + PH3
+The phosphine is the basis of the toxicity of AlP.
+
+
+== Preparation ==
+AlP is synthesized by heating a mixture of aluminium powder with red phosphorus.
+
+Al + P  →  AlP
+
+
+== Uses ==
+
+
+=== Pesticide ===
+AlP reacts with water to release toxic phosphine.  It is thus used as a fumigant for stored cereal grains to kill small verminous mammals such as moles and rodents. It is used as a fumigant when other pesticide applications are impractical and when structures and installations are being treated, such as in ships, aircraft, and grain silos. All of these structures can be effectively sealed or enclosed in a gastight membrane, thereby containing and concentrating the phosphine fumes. Fumigants are also applied directly to rodent burrows.
+The tablets or pellets, known as "wheat pills", typically also contain other chemicals that evolve ammonia and carbon dioxide (e.g. ammonium carbamate), which help to minimize the potential for spontaneous ignition or explosion of the phosphine gas.
+Other pesticides similar to aluminium phosphide are zinc phosphide and calcium phosphide. They also release phosphine gas upon exposure to moisture.
+
+
+=== Semiconductor applications ===
+Industrially, AlP is a semiconductor material that is usually alloyed with other III-V materials for applications in devices such as light-emitting diodes (e.g. aluminium gallium indium phosphide).
+
+
+== Toxicology ==
+
+Highly poisonous, aluminium phosphide has been used for suicide. In a study of suicide deaths in Pakistan, ingestion of "wheat pills" was the method used in 4.6% of cases. 
+Fumigation has also caused unintentional deaths. Known as "rice tablet" in Iran, for its use to preserve rice, there have been frequent incidents of accidental or intentional death. There is a campaign by the Iranian Forensic Medicine Organization to stop its use as a pesticide.
+Recycling of used aluminium phosphide containers caused the death of three family members in Alcalá de Guadaira, Spain.
+Aluminium phosphide poisoning is a wide-scale problem in the Indian subcontinent.
+
+
+== Manufacturers ==
+It is manufactured by UPL Corporation globally, Intech Organics in India, Scimplify in the USA and others. Aluminium phosphide can be encountered under various brand names, e.g. PestPhos, Quickphos, Celphos, Fostox, Fumitoxin, Phostek, Phostoxin, Talunex, Fieldphos, PH3, and Weevil-Cide. It generates phosphine gas according to the following hydrolysis equation:
+
+
+== Regulation ==
+In the UK, a license and "appropriate training" are required to purchase it.
+As of 2010, it was still available over the counter in India though "stricter norms" according to one author had been adopted.
+In the EU, it is an approved pesticide. The expiration of the approval was postponed twice, the last time on November 13, 2025.
+
+
+== References ==
