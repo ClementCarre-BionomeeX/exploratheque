@@ -78,13 +78,11 @@ Fonctionnalité: Allumer une LED
       Et je tourne les pages jusqu'à « Et après ? »
       Alors je lis « piles 4,5 V LED rouge (2,0 V) résistance 470 Ω courant 5,3 mA » dans l'appli
 
-    # CONSTATS robots n° C5 : traverser la page du défi remet le banc sur les piles du défi (2 piles) ; mes réglages sont oubliés.
-    @bug
-    Scénario: Défaut : en tournant les pages à travers le défi, mes 3 piles redeviennent 2 piles
+    Scénario: En tournant les pages à travers le défi, le banc garde mes 3 piles
       Quand je touche le bouton « 3 piles »
       Et je touche le bouton « 470 Ω » de l'appli
       Et je tourne les pages jusqu'à « Et après ? »
-      Alors je lis « piles 3,0 V LED rouge (2,0 V) résistance 470 Ω courant 2,1 mA » dans l'appli
+      Alors je lis « piles 4,5 V LED rouge (2,0 V) résistance 470 Ω courant 5,3 mA » dans l'appli
 
   @navigateur
   Règle: Le défi de la résistance : calculer, choisir, vérifier une fois

@@ -45,15 +45,20 @@ Fonctionnalité: La lumière et les couleurs — du prisme de Newton aux LED
       Et la comparaison de mon hypothèse dit « Il y a 67 nm d'écart : le résultat est plus petit que ce que tu pensais. »
       Et la comparaison de mon hypothèse dit « Le vert va de 500 à 565 nm. »
 
-    # CONSTATS probabilites n° C10 : la règle affiche déjà « 530 nanomètres : du vert. » et son curseur reste libre avant que j'aie verrouillé mon hypothèse.
-    @bug
-    Scénario: Défaut : la règle des couleurs montre déjà « 530 nanomètres : du vert. » avant mon hypothèse
+    Scénario: La règle des couleurs reste fermée avant mon hypothèse, puis s'ouvre sur le vert
       Étant donné le livre « La lumière et les couleurs » ouvert à la page « La règle des couleurs »
-      Alors je lis « 530 nanomètres : du vert. » dans l'appli
+      Alors je lis « 🔒 Fais d'abord ton hypothèse, à gauche : la règle s'ouvre ensuite. » dans l'appli
+      Et je ne lis pas « nanomètres : du vert. » dans l'appli
+      Quand j'écris « 600 » comme hypothèse
+      Et je verrouille mon hypothèse
+      Alors je lis « 533 nanomètres : du vert. » dans l'appli
+      Et je ne lis pas « 🔒 Fais d'abord ton hypothèse » dans l'appli
 
     Scénario: Les trois défis de la règle : le vert, le rouge, l'invisible
       Étant donné le livre « La lumière et les couleurs » ouvert à la page « La règle des couleurs »
-      Quand je règle la règle des couleurs sur 700 nanomètres
+      Quand j'écris « 600 » comme hypothèse
+      Et je verrouille mon hypothèse
+      Et je règle la règle des couleurs sur 700 nanomètres
       Alors je lis « 700 nanomètres : du rouge. » dans l'appli
       Quand je règle la règle des couleurs sur 320 nanomètres
       Alors je lis « 320 nanomètres : invisible pour nos yeux (ultraviolet, plus court que le violet). » dans l'appli
@@ -124,13 +129,11 @@ Fonctionnalité: La lumière et les couleurs — du prisme de Newton aux LED
       Alors je lis « longueur d'onde entre 450 et 500 nm. Pour l'allumer, il faut entre 2,48 et 3,7 volts. » dans l'appli
       Et je lis « Matériaux : ZnSe, InGaN. » dans l'appli
 
-    # CONSTATS probabilites n° C7 : accords et élision oubliés dans les phrases fabriquées (« des atomes de aluminium », « LED bleu »).
-    @bug
-    Scénario: Défaut : l'appli des LED écrit « des atomes de aluminium » et « LED bleu »
+    Scénario: L'appli des LED accorde ses phrases : « il y a ces atomes : aluminium… » et « LED bleue »
       Étant donné le livre « La lumière et les couleurs » ouvert à la page « Une LED, une couleur »
-      Alors je lis « Dedans, des atomes de aluminium » dans l'appli
+      Alors je lis « Dedans, il y a ces atomes : aluminium, gallium, arsenic, phosphore, indium. » dans l'appli
       Quand je choisis la LED « Bleu »
-      Alors je lis « LED bleu : » dans l'appli
+      Alors je lis « LED bleue : longueur d'onde » dans l'appli
 
     Scénario: La lumière libère des électrons dans le silicium, sauf l'infrarouge lointain
       Étant donné le livre « La lumière et les couleurs » ouvert à la page « La lumière libère des électrons »
@@ -140,12 +143,10 @@ Fonctionnalité: La lumière et les couleurs — du prisme de Newton aux LED
       Quand je touche le bouton « infrarouge lointain »
       Alors je lis « 🤔 Cette lumière infrarouge lointaine traverse le silicium sans rien faire : ses photons n'ont pas assez d'énergie pour libérer un électron. » dans l'appli
 
-    # CONSTATS probabilites n° C7 : la couleur de la lampe, au féminin, est accolée à « photon » (« Chaque photon verte »).
-    @bug
-    Scénario: Défaut : l'appli du silicium écrit « Chaque photon verte »
+    Scénario: L'appli du silicium écrit « Chaque photon de lumière verte »
       Étant donné le livre « La lumière et les couleurs » ouvert à la page « La lumière libère des électrons »
       Quand je touche le bouton « 💡 forte »
-      Alors je lis « Chaque photon verte qui arrive libère un électron » dans l'appli
+      Alors je lis « ☀️ Chaque photon de lumière verte qui arrive libère un électron » dans l'appli
 
   Règle: Pigment, structure ou lumière : trois façons d'être coloré
 
@@ -160,6 +161,8 @@ Fonctionnalité: La lumière et les couleurs — du prisme de Newton aux LED
 
     Scénario: L'aide de la règle des couleurs
       Étant donné le livre « La lumière et les couleurs » ouvert à la page « La règle des couleurs »
+      Quand j'écris « 600 » comme hypothèse
+      Et je verrouille mon hypothèse
       Alors l'aide « Comment lire cette règle » est repliée
       Quand je déplie l'aide « Comment lire cette règle »
       Alors l'aide dépliée explique « nanomètre »

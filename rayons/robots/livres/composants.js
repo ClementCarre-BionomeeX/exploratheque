@@ -272,7 +272,7 @@ ${modele(`Dans notre labo, la LED suit un ${MOTS.modele} « à seuil » : en des
           choix: [{ v: 'petite', t: 'Une toute petite résistance', icone: '🔹' }, { v: 'grande', t: 'Une grande résistance', icone: '🔷' }, { v: 'impossible', t: 'Aucune ne marche : elle ne s\'allumera pas', icone: '🚫' }],
           reponse: 'impossible', motResultat: 'Le calcul dit',
           pourquoi: [{ v: 'seuil', t: 'La pile pousse moins fort que le seuil de la LED', juste: true }, { v: 'faible', t: 'La pile est faible, donc il faut peu de résistance', retour: 'Bien vu que la pile est faible… trop faible : 1,5 V, c\'est moins que le seuil de la bleue. Le calcul donne un nombre négatif : impossible.' }],
-          reveler: (v, { restaure }) => { if (!restaure) app.ledChoisir('ronde', 'bleue'); } });
+          reveler: (v, { restaure }) => { if (!restaure) app.ledChoisir('aa', 'bleue'); } });
       },
     },
     {

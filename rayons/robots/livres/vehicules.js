@@ -56,7 +56,7 @@ function mysteres(app, livre) {
   const question1 = (type) => {
     const v = R.VEHICULES[type];
     return { id: type, q: 'Lance-le, regarde (tu peux déplacer la lampe et relancer), puis fais ton hypothèse : lequel est-ce ?', bon: type,
-      pourquoi: `Fils ${v.fils === 'croise' ? 'croisés' : 'du même côté'}, qui ${v.effet === 'excite' ? 'poussent' : 'freinent'} : ${v.fils === 'croise' ? 'il tourne vers la lampe' : 'il se détourne de la lampe'}${v.effet === 'excite' ? ', et va plus vite quand elle est près.' : ', et ralentit quand elle est près.'}`,
+      pourquoi: `Fils ${v.fils === 'croise' ? 'croisés' : 'du même côté'}, qui ${v.effet === 'excite' ? 'poussent' : 'freinent'} : ${(v.fils === 'croise') === (v.effet === 'excite') ? 'il tourne vers la lampe' : 'il se détourne de la lampe'}${v.effet === 'excite' ? ', et va plus vite quand elle est près.' : ', et ralentit quand elle est près.'}`,
       avant: () => { if (app.labo) app.labo.pause(); const L = creerLabo(app, { monde: MONDE, depart: DEPART, voir: { oeils: true }, tableau: [], toucher: 'lampe', duree: 25, cerveau: R.cerveauVehicule(type, { reflexe: true }) }); L.lancer(); app.labo = L; return L.el; } };
   };
   app.quiz = questionnaire(app, livre, { id: 'mysteres', ordre: () => melanger(TYPES).map(question1), choix: TYPES.map((t) => ({ v: t, t: R.VEHICULES[t].nom })), motResultat: 'C\'était',

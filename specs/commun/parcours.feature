@@ -10,11 +10,11 @@ Fonctionnalité: Les parcours, des chemins de livres
 
   Règle: La page des parcours
 
-    Scénario: Quinze parcours, chacun avec son but et ma progression
+    Scénario: Dix-sept parcours, chacun avec son but et ma progression
       Étant donné la page des parcours ouverte, avec « Joueur 1 »
       Alors la page des parcours dit « Un parcours, c'est un chemin de livres : on commence par ceux du bas, et chaque livre prépare les suivants, jusqu'au livre-but tout en haut. »
       Et la page des parcours dit « Tu peux toujours ouvrir n'importe quel livre : le parcours te conseille seulement le prochain. »
-      Et la page des parcours montre 15 cartes de parcours
+      Et la page des parcours montre 17 cartes de parcours
       Et la carte du parcours « Ce que je crée m'appartient » dit « 🏁 But : Choisis la licence de ton œuvre »
       Et la carte du parcours « Ce que je crée m'appartient » dit « 0 / 4 livres »
 
@@ -43,10 +43,10 @@ Fonctionnalité: Les parcours, des chemins de livres
 
     Scénario: Sans parcours choisi, l'étagère invite à en choisir un
       Étant donné l'étagère de la bibliothèque ouverte, avec « Joueur 1 »
-      Alors l'entrée « 🧭 Parcours » de l'étagère dit « 15 chemins de livres, des premiers jusqu'à un livre-but »
+      Alors l'entrée « 🧭 Parcours » de l'étagère dit « 17 chemins de livres, des premiers jusqu'à un livre-but »
       Et l'entrée « 🧭 Parcours » de l'étagère dit « Choisir un parcours ▶ »
       Quand je touche l'entrée « 🧭 Parcours » de l'étagère
-      Alors la page des parcours montre 15 cartes de parcours
+      Alors la page des parcours montre 17 cartes de parcours
 
   Règle: Dans un livre, je vois sa place dans le parcours
 

@@ -95,13 +95,11 @@ Fonctionnalité: Les familles qui fusionnent
       Et la comparaison de mon hypothèse dit « Seuls 23 tirages ont été utiles. Le filtré n'en fait que 23, et l'exact aussi : compare avec les boutons ci-dessous. »
       Et le bouton « Lancer 200 fois » du texte est maintenant visible
 
-    # CONSTATS commun n° 10 : une hypothèse exactement égale au résultat est commentée « Presque pile ! » au lieu de « Pile la bonne valeur ! ».
-    @bug
-    Scénario: Défaut : je parie exactement 90 tirages, et le livre répond « Presque pile ! »
+    Scénario: Je parie exactement 90 tirages, et le livre répond « Pile la bonne valeur ! »
       Étant donné le livre « Les familles qui fusionnent » ouvert à la page « Aller plus vite ? »
       Quand j'écris « 90 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Le résultat : 90 tirages. Presque pile ! »
+      Alors la comparaison de mon hypothèse dit « Le résultat : 90 tirages. Pile la bonne valeur ! »
 
     Scénario: Page « Aller plus vite ? » : je parie « 23 », et la comparaison m'explique l'écart
       Étant donné le livre « Les familles qui fusionnent » ouvert à la page « Aller plus vite ? »

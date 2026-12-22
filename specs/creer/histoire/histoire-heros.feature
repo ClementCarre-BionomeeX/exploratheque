@@ -43,6 +43,16 @@ Fonctionnalité: Le héros et ce qu'il veut — la fiche personnage
       Quand je recharge la page
       Alors je lis « Lila veut voir la mer, mais a peur de l'eau profonde. » dans l'appli
 
+    Scénario: « Le noir », « les orages » : la phrase dit « peur du noir », « peur des orages »
+      Quand je touche l'idée « Lila »
+      Et je touche l'idée « voir la mer »
+      Et je touche l'idée « le noir »
+      Alors je lis « Lila veut voir la mer, mais a peur du noir. » dans l'appli
+      Quand je touche l'idée « les orages »
+      Alors je lis « Lila veut voir la mer, mais a peur des orages. » dans l'appli
+      Quand je touche l'idée « être seul »
+      Alors je lis « Lila veut voir la mer, mais a peur d'être seul. » dans l'appli
+
     Scénario: Je peux écrire moi-même au lieu de toucher une idée
       Quand j'écris « Capucine » dans le champ « Son nom »
       Et j'écris « réparer le vélo de son frère » dans le champ « Ce qu'il ou elle veut »

@@ -307,7 +307,7 @@ function debout(app, livre) {
     cancelAnimationFrame(app.raf);
     const angles = balancier(k), debut = performance.now();
     const image = (m) => {
-      const i = Math.min(angles.length - 1, Math.floor((m - debut) / 10));
+      const i = Math.max(0, Math.min(angles.length - 1, Math.floor((m - debut) / 10)));   // l'heure de la 1re image peut précéder `debut`
       dessiner(angles[i]);
       if (i < angles.length - 1) { app.raf = requestAnimationFrame(image); return; }
       const fin = Math.abs(angles[i]);

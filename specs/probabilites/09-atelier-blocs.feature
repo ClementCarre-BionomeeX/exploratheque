@@ -172,15 +172,13 @@ Fonctionnalité: L'atelier à blocs des dés : exemples, comparaison, défis et 
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 30 %. Le résultat : 51 %. »
       Et la comparaison de mon hypothèse dit « le résultat est plus grand que ce que tu pensais. »
 
-    # CONSTATS probabilites n° C1 : l'écart d'une hypothèse en pourcentage s'écrit « 21 points % d'écart ».
-    @bug
-    Scénario: Défaut : l'écart s'écrit « 21 points % d'écart »
+    Scénario: L'écart d'une hypothèse en pourcentage s'écrit « 21 points d'écart »
       Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Je prends… »
       Quand je touche le bouton « Montre-moi l'avantage »
       Et je tourne les pages jusqu'à « Défi : mieux que 3D6 »
       Et j'écris « 30 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Il y a 21 points % d'écart »
+      Alors la comparaison de mon hypothèse dit « Il y a 21 points d'écart : le résultat est plus grand que ce que tu pensais. »
 
     Scénario: Un D12 avec deux D6
       Étant donné le livre « Atelier à blocs des dés » ouvert à la page « Défi : un D12 avec deux D6 »

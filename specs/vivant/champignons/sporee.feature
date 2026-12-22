@@ -45,6 +45,13 @@ Fonctionnalité: Des milliards de spores : rare × énorme = presque sûr
       Et la comparaison de mon hypothèse dit « 4 650 000 000 ÷ 1 000 000 = 4 650. »
       Et la règle rappelée sous la comparaison dit « mais répété 4,65 milliards de fois, ça arrive des milliers de fois. »
 
+    Scénario: Le jeu écrit « 4,65 milliards de spores », avec « de »
+      Étant donné le livre « Des milliards de spores » ouvert à la page « Rare × énorme = presque sûr »
+      Quand j'écris « 100 » comme hypothèse
+      Et je verrouille mon hypothèse
+      Alors je lis « 4,65 milliards de spores » dans l'appli
+      Et je ne lis pas « milliards spores » dans l'appli
+
     Scénario: La sporée du champignon de Paris est brune
       Étant donné le livre « Des milliards de spores » ouvert à la page « Fais ta sporée (avec un adulte) »
       Quand je choisis la carte « Blanche » de mon hypothèse

@@ -84,8 +84,9 @@ export function creerJonction(parent, { materiau = 'silicium', quand = () => {},
     bornes[0].textContent = signe[0]; bornes[1].textContent = signe[1];
     bornes[0].setAttribute('class', `borne-puce ${signe[0] === '+' ? 'plus' : 'moins'}`); bornes[1].setAttribute('class', `borne-puce ${signe[1] === '+' ? 'plus' : 'moins'}`);
     pileTexte.textContent = etat.V === 0 ? 'pile débranchée' : `pile : ${String(Math.abs(etat.V).toFixed(1)).replace('.', ',')} V ${etat.V > 0 ? '(+ du côté P : sens passant)' : '(+ du côté N : à l\'envers)'}`;
-    texteI.textContent = `courant : ${texteCourant(etat.I + (etat.lumiere ? -etat.photo : 0))}`;
-    quand('calcul', { V: etat.V, I: etat.I, w: etat.w, brille });
+    const affiche = etat.I + (etat.lumiere ? -etat.photo : 0);   // avec le petit courant fait par la lumière
+    texteI.textContent = `courant : ${texteCourant(affiche)}`;
+    quand('calcul', { V: etat.V, I: etat.I, affiche, w: etat.w, brille });
   }
 
   let anim = 0, dernier = 0, attente = 0;

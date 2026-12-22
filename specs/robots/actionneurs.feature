@@ -72,13 +72,11 @@ Fonctionnalité: Les muscles des robots
       Quand je touche le bouton « 2,0 ms »
       Alors je lis « impulsion 2,0 ms toutes les 20 ms angle demandé 90° » dans l'appli
 
-    # CONSTATS robots n° C4 : la comparaison écrit « 1,5 m » au lieu de « 1,5 ms » (l'unité perd son « s »).
-    @bug
-    Scénario: Avec 2 ms, la comparaison perd le « s » de « ms »
+    Scénario: Avec 2 ms, la comparaison garde l'unité « ms » (des millisecondes, pas des mètres)
       Quand j'écris « 2 » comme hypothèse
       Et je choisis la raison « Je place l'angle entre 0° et 90°, comme sur une règle »
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 2,0 ms. Le résultat : 1,5 m. Il y a 0,5 m d'écart »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 2,0 ms. Le résultat : 1,5 ms. Il y a 0,5 ms d'écart »
       Et la comparaison de mon hypothèse dit « Avec 2,0 ms, le bras va à 90° (on voulait 45°). »
 
   @navigateur

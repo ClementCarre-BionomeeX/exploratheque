@@ -610,7 +610,26 @@
   "taille_m": null,
   "profondeur_m": null,
   "poids_kg": null,
-  "faits": [],
+  "faits": [
+   {
+    "texte": "Il fait partie des scarabées, dont les carapaces sont une des rares sources naturelles de « lumière qui tourne » (polarisée circulairement).",
+    "source": {
+     "nom": "PubMed 20302426",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/20302426/",
+     "citation": "Circularly polarized light is rare in the terrestrial environment, and cuticular reflections from scarab beetles are one of the few natural sources",
+     "brut": "insectes/donnees/brut/pubmed-brady-2010-chrysina.txt"
+    }
+   },
+   {
+    "texte": "Chez les scarabées, de minuscules structures en spirale dans la carapace donnent des couleurs irisées, qui changent selon l'angle.",
+    "source": {
+     "nom": "Wikipédia en : Structural coloration",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1388627879",
+     "citation": "Spiral microstructures are also found in scarab beetles where they produce iridescent colours",
+     "brut": "insectes/donnees/brut/wikipedia-en-structural-coloration.txt"
+    }
+   }
+  ],
   "liens": [
    {
     "l": "vivant/couleurs-insectes",

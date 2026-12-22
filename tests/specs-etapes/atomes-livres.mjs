@@ -175,6 +175,10 @@ Then("elle montre l'indice qui ne collait pas, ou dit qu'il fallait un indice de
 });
 
 // ---------------------------------------------------------------- c'est quoi, un atome ?
+Then(/^le bouton « 🔍 Zoomer ×10 » du grand zoom est (grisé|utilisable)$/, async function (etat) {
+  const b = (await this.p()).locator('.page-droite button', { hasText: 'Zoomer ×10' });
+  egal(await b.isDisabled(), etat === 'grisé', 'le bouton « Zoomer ×10 » est grisé');
+});
 When(/^je touche « 🔍 Zoomer ×10 » jusqu'à ce que le bouton se grise$/, async function () {
   const p = await this.p();
   const b = p.locator('.page-droite button', { hasText: 'Zoomer ×10' });

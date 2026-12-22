@@ -72,8 +72,6 @@ Fonctionnalité: La règle de l'automate qui fait pousser un labyrinthe
         | couper les boucles   |
 
     Scénario: La tresse enlève presque tous les culs-de-sac, et fabrique beaucoup de boucles
-      # (CONSTATS labyrinthes n° 5 : le livre écrit « Plus de culs-de-sac », en vrai il en reste quelques-uns.
-      # Ce scénario décrit le moteur, qui est juste ; il ne fige pas le texte inexact.)
       Quand l'automate pousse jusqu'au bout, avec la règle « Mazectric », sur 20 graines différentes
       Et chaque labyrinthe est réparé avec le choix « la tresse »
       Alors chaque labyrinthe réparé a au plus 7 culs-de-sac, alors qu'il en avait au moins 30 avant ce choix

@@ -241,7 +241,7 @@ function fauteProgramme(d, essai, octets) {
   const att = d.attendu(essai);
   const avec = Object.entries(essai).map(([k, v]) => `case ${k} = ${v}`).join(', ');
   const dit = (t) => (t.length ? t.slice(0, 10).join(', ') + (t.length > 10 ? '…' : '') : 'rien');
-  if (o.affiches.slice(0, att.length + 1).join() !== att.join()) return `Avec ${avec}, ton programme affiche ${dit(o.affiches)} au lieu de ${dit(att)}.`;
+  if (o.affiches.slice(0, att.length + 1).join() !== att.join()) return `Avec ${avec}, ton programme ${o.affiches.length ? `affiche ${dit(o.affiches)}` : 'n\'affiche rien'} au lieu de ${dit(att)}.`;
   if (o.phase >= 0) return `Avec ${avec}, ton programme affiche bien ${dit(att)}, mais il ne s'arrête jamais (il manque un STOP au bon endroit ?).`;
   return null;
 }

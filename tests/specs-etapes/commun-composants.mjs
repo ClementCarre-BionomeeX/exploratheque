@@ -19,6 +19,7 @@ Then(/^ma boîte « 🔬 Mon hypothèse » ne dit pas encore « (.+) »$/, async
   verifier(!vu.includes(net(t)), `la boîte dit déjà « ${t} »`);
 });
 Then(/^le nombre de mon hypothèse est « (.+) »$/, async function (t) { egal(net(await (await this.p()).locator(`${H} .hyp-valeur`).first().innerText()), net(t), 'le nombre affiché'); });
+Then(/^le champ de mon hypothèse montre « (.+) »$/, async function (t) { egal(net(await (await this.p()).locator(`${H} .hyp-champ`).first().inputValue()), net(t), 'le champ « ou écris-le »'); });
 When(/^dans ma boîte d'hypothèse, je touche « (.+) »$/, async function (t) {
   const p = await this.p();
   await p.locator(`${H} button`, { hasText: exact(t) }).first().click();

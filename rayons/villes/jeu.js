@@ -4,7 +4,7 @@
 import { el } from '../../commun/outils.js';
 import {
   km, nomVille, cle, total, longueur, familles, nbMorceaux, filsDansBoucle, kruskal, prim, dijkstra, cheminDijkstra,
-  plusProcheVoisin, longueurTour, filsIndispensables, villesFragiles, villesCoupees, reseauSolideSimple,
+  plusProcheVoisin, longueurTour, filsIndispensables, villesFragiles, reseauSolideSimple,
 } from './geo.js';
 
 export const pastille = (texte, ton = '') => `<span class="pastille-info ${ton}">${texte}</span>`;
@@ -234,6 +234,24 @@ export { longueurTour };
 
 // ---------------------------------------------------------------- Le saboteur
 /**
+ * Les villes que LA PANNE coupe : on ne regarde que le morceau du réseau où elle a lieu. Une ville qui n'avait déjà
+ * aucun lien avec ce morceau (carte pas toute reliée, à l'atelier) n'est pas comptée : la panne ne lui change rien.
+ * Sur un réseau tout relié, c'est exactement villesCoupees (geo.js).
+ */
+function coupeesParLaPanne(n, fils, { fil = null, ville = null }) {
+  const depart = ville ?? (fils[fil] ? fils[fil].a : null);
+  if (depart === null) return [];
+  const avant = familles(n, fils);
+  const apres = familles(n, fils.filter((f, k) => k !== fil && f.a !== ville && f.b !== ville));
+  const morceau = [...Array(n).keys()].filter((i) => i !== ville && avant.meme(i, depart));
+  // dans ce morceau, le plus gros bout garde le courant, les autres villes sont coupées
+  const tailles = new Map();
+  for (const i of morceau) tailles.set(apres.chef(i), (tailles.get(apres.chef(i)) || 0) + 1);
+  let gros = null; for (const [c, t] of tailles) if (gros === null || t > tailles.get(gros)) gros = c;
+  return morceau.filter((i) => apres.chef(i) !== gros);
+}
+
+/**
  * Le saboteur : toucher un fil le coupe (ou toucher une ville la met en panne si villes=true).
  * Les villes qui perdent le contact deviennent grises. etat = { villes, fils }.
  */
@@ -243,7 +261,7 @@ export function modeSaboteur(app, etat, { villes: pannesVilles = false, apres } 
     const V = etat.villes; const n = V.length;
     const ind = new Set(filsIndispensables(n, etat.fils));
     const fragiles = new Set(villesFragiles(n, etat.fils));
-    const perdues = coupe ? new Set(villesCoupees(n, etat.fils, coupe)) : new Set();
+    const perdues = coupe ? new Set(coupeesParLaPanne(n, etat.fils, coupe)) : new Set();
     const tons = {};
     for (const i of perdues) tons[i] = 'pale';
     if (coupe && coupe.ville !== undefined && coupe.ville !== null) tons[coupe.ville] = 'erreur';

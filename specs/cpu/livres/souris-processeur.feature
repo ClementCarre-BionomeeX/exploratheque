@@ -90,8 +90,6 @@ Fonctionnalité: Le processeur labyrinthe : brancher une souris sur mon processe
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 3 cases. Le résultat : 2 cases. Il y a 1 case d'écart : le résultat est plus petit que ce que tu pensais. 2 pas et 1 bosse : le processeur ne « voit » rien tout seul, c'est au programme de regarder avant d'avancer. »
       Et la règle rappelée sous la comparaison dit « Le processeur obéit, mais le périphérique ne traverse pas les murs : le premier AVANCER fait juste « bonk ». »
       # Le 2e ordre (AVANCER) se cogne à son 3e tic : 6 tics en tout, un par un.
-      # (CONSTATS cpu n° 2 : à la vitesse « 🚀 à fond », cette phrase n'apparaît pas. Ce scénario avance tic par tic
-      # et ne fige pas le défaut.)
       Quand je touche 6 fois le bouton « ⏭️ Un tic »
       Alors je lis « 💥 1 bonk » dans l'appli
       Et je lis « 💥 Bonk ! Lis la phrase jaune pendant T2 » dans la page de gauche
@@ -100,6 +98,16 @@ Fonctionnalité: Le processeur labyrinthe : brancher une souris sur mon processe
       Alors le processeur finit par s'arrêter
       Et je lis « 👣 2 pas » dans l'appli
       Et je lis « 💥 1 bonk » dans l'appli
+
+    Scénario: Bonk : à pleine vitesse aussi, le livre dit de lire la phrase jaune
+      Étant donné le livre « Le processeur labyrinthe » ouvert à la page « Bonk ! »
+      Quand j'écris « 2 » comme hypothèse
+      Et je verrouille mon hypothèse
+      Et je choisis la vitesse « 🚀 à fond »
+      Et je touche le bouton « ⏯ Jouer »
+      Alors le processeur finit par s'arrêter
+      Et je lis « 💥 1 bonk » dans l'appli
+      Et je lis « 💥 Bonk ! Lis la phrase jaune pendant T2 » dans la page de gauche
 
   @navigateur
   Règle: Dans le livre, les défis

@@ -89,15 +89,12 @@ Fonctionnalité: Les 57 fiches des espèces, chacune avec sa photo et ses source
       Et je lis « 🧒 toi (140 cm) » dans l'appli
       Et je lis « D'autres repères, dessinés à la même échelle » dans la page de gauche
 
-    # CONSTATS vivant n° 3 : 13 m ÷ 1,40 m ≈ 9,3, mais l'hypothèse 9,3 et le résultat sont affichés « 9 fois ».
-    # CONSTATS commun n° 10 : une hypothèse exactement égale au résultat est commentée « Presque pile ! » au lieu de « Pile la bonne valeur ! ».
-    @bug
-    Scénario: Défaut : j'écris 9,3, le livre affiche « 9 fois » des deux côtés et répond « Presque pile ! »
+    Scénario: J'écris 9,3 : le livre garde la virgule, « 9,3 fois » des deux côtés, et c'est pile
       Étant donné la fiche de l'espèce « Calmar géant » ouverte à la page « Grand ou petit ? »
       Quand j'écris « 9,3 » comme hypothèse
       Et je choisis la raison « J'ai divisé la plus grande taille par la plus petite »
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 9 fois. Le résultat : 9 fois. Presque pile ! »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 9,3 fois. Le résultat : 9,3 fois. Pile la bonne valeur ! »
 
     Scénario: Une hypothèse loin du compte est comparée sans être jugée
       Étant donné la fiche de l'espèce « Calmar géant » ouverte à la page « Grand ou petit ? »

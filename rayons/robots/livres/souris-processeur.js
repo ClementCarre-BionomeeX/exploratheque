@@ -53,8 +53,9 @@ function essaiPeripherique(app, livre) {
 function ticParTic(app, livre, id) {
   app.vider(); app.titre(`Tic par tic : ${programmeSouris(id).titre.toLowerCase()}`);
   const p = programmeSouris(id);
+  let bosses = 0;   // on compte les bosses : en jouant vite, plusieurs tics passent entre deux dessins et le choc n'est plus « le dernier »
   app.cpu = creerVueCPU(app.corps, { boites: boitesCompletes(app.etat), octets: p.octets, souris: true, plan: FIXES[p.plan](), quand: (ev, e) => {
-    if (ev === 'tic' && e.souris && e.souris.dernier === 'bonk') livre.signaler('bonk', e);
+    if (ev === 'tic' && e.souris) { if (e.souris.bosses > bosses) livre.signaler('bonk', e); bosses = e.souris.bosses; }
     if (ev === 'arret') livre.signaler('arret', e);
   } });
   return app.cpu;

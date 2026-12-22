@@ -137,13 +137,11 @@ Fonctionnalité: Le grand tour
       Et la comparaison de mon hypothèse dit « Bien plus que l'âge des dinosaures (66 millions d'années, c'est à peine 7 fois plus) ! »
       Et la suite du texte « Personne au monde ne connaît une méthode rapide qui trouve toujours le meilleur grand » est maintenant visible
 
-    # CONSTATS commun n° 10 : une hypothèse exactement égale au résultat est commentée « Presque pile ! » au lieu de « Pile la bonne valeur ! ».
-    @bug
-    Scénario: Défaut : je parie exactement 9,8 millions d'années, et le livre répond « Presque pile ! »
+    Scénario: Je parie exactement 9,8 millions d'années, et le livre répond « Pile la bonne valeur ! »
       Étant donné le livre « Le grand tour » ouvert à la page « Un grand mystère des maths »
       Quand j'écris « 9830411,7190984 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Le résultat : 9,8 millions d'années. Presque pile ! »
+      Alors la comparaison de mon hypothèse dit « Le résultat : 9,8 millions d'années. Pile la bonne valeur ! »
 
     Scénario: Page « Un grand mystère des maths » : je parie « 100 », et la comparaison m'explique l'écart
       Étant donné le livre « Le grand tour » ouvert à la page « Un grand mystère des maths »

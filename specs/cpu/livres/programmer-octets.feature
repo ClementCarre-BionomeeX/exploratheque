@@ -77,14 +77,12 @@ Fonctionnalité: Programmer en octets, case par case
       Et je lis « au lieu de 42. » dans l'appli
       Et la réussite « defi-somme » n'est pas notée dans le livre
 
-    # CONSTATS cpu n° 6 : le juge écrit « ton programme affiche rien au lieu de 42 » (il faudrait « n'affiche rien »).
-    @bug
-    Scénario: Défaut : le juge écrit « ton programme affiche rien au lieu de 42 »
+    Scénario: Mémoire vide : le juge écrit « ton programme n'affiche rien au lieu de 42 »
       Étant donné le livre « Programmer en octets » ouvert à la page « Défi : la somme »
       Quand je touche le bouton « ✅ Vérifier mon programme »
       Et j'écris « 0 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors je lis « ton programme affiche rien au lieu de 42. » dans l'appli
+      Alors je lis « ton programme n'affiche rien au lieu de 42. » dans l'appli
 
     Scénario: « 🧽 Tout effacer » remet la mémoire du défi à son départ
       Étant donné le livre « Programmer en octets » ouvert à la page « Défi : le compte à rebours »

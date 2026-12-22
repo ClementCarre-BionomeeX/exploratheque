@@ -66,16 +66,14 @@ Fonctionnalité: Atelier des villes
       Quand je touche sur la carte la ville « B »
       Alors les pastilles de la carte disent « coupée »
 
-    # CONSTATS labyrinthes n° 6 : les villes E, F, G, qui n'avaient déjà aucun fil, sont comptées elles aussi comme « coupées ».
-    @bug
-    Scénario: Défaut : couper le fil C–D annonce « 4 villes coupées ! », en comptant les villes qui n'avaient aucun fil
+    Scénario: Couper le fil C–D annonce « 1 ville coupée ! » : les villes qui n'avaient aucun fil ne comptent pas
       Étant donné le livre « Atelier des villes » ouvert à la page « Fabrique ta carte »
       Quand je touche l'outil « Fils » sous la carte
       Et je relie sur la carte les villes « A–B, B–C, C–D »
       Et je touche l'outil « Saboteur » sous la carte
       Et je touche sur la carte la ville « B »
       Et je touche sur la carte le fil « C–D »
-      Alors les pastilles de la carte disent « 4 villes coupées ! »
+      Alors les pastilles de la carte disent « 1 ville coupée ! »
 
   Règle: Les méthodes, sur ta carte — chaque bouton lance une méthode des autres livres, ou dit ce qui manque
 

@@ -44,7 +44,7 @@ Fonctionnalité: Quand une baleine tombe : une oasis qui dure plus d'un siècle
       Quand j'écris « 375 » comme hypothèse
       Et je choisis la raison « 15 000 kg partagés en parts de 40 kg : une division »
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 380 jours. Le résultat : 375 jours. Presque pile ! 15 000 ÷ 40 = 375 jours, à peu près un an. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 375 jours. Le résultat : 375 jours. Pile la bonne valeur ! 15 000 ÷ 40 = 375 jours, à peu près un an. »
       Et la règle rappelée sous la comparaison dit « Ta raison était la bonne règle »
       Et je lis « Le calcul : 15 000 ÷ 40 = 375 jours, et 15 000 ÷ 60 = 250 jours » dans la page de gauche
 

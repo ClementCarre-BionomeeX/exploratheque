@@ -67,12 +67,11 @@ Fonctionnalité: Choisis la licence de ton œuvre
       Quand je tourne les pages jusqu'à « Ton badge et ta mention »
       Alors je lis « tous droits réservés : demande-moi la permission. » dans l'appli
 
-    # CONSTATS commun n° 1 : la licence « tous droits réservés » n'a aucune brique, et la page écrit « null » à leur place.
-    @bug
-    Scénario: Avec « tous droits réservés », le mot « null » s'affiche au milieu de la page du badge
+    Scénario: Avec « tous droits réservés », la page du badge n'a pas de briques, et rien d'autre à leur place
       Quand je touche le bouton « ✋ Non, on doit me demander à chaque fois »
       Et je tourne les pages jusqu'à « Ton badge et ta mention »
-      Alors je lis « il faut me demander d'abord. » null À écrire sous ton œuvre » dans l'appli
+      Alors je lis « il faut me demander d'abord. » À écrire sous ton œuvre » dans l'appli
+      Et je ne lis pas « null » dans l'appli
 
     Scénario: Sans avoir répondu, pas de badge : on me renvoie aux questions
       Quand je tourne les pages jusqu'à « Ton badge et ta mention »

@@ -75,6 +75,7 @@ Fonctionnalité: Le tableau des 118 éléments — ranger, colorier, ouvrir une 
 
       Exemples:
         | propriete                         | valeur                                                                    |
+        | Solide, liquide ou gaz à 20 °C    | solide, liquide ou gaz à 20 °C : solide                                   |
         | Température de fonte              | 1 538 °C                                                                  |
         | Lourdeur (densité)                | 7,87 fois l'eau                                                           |
         | Conduit l'électricité             | 17,5 % du cuivre                                                          |

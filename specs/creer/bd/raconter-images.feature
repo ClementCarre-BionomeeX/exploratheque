@@ -83,6 +83,11 @@ Fonctionnalité: Raconter en images
       Alors la comparaison de mon hypothèse dit « 👍 Ton hypothèse tient. »
       Et la comparaison de mon hypothèse dit « Lou est joyeuse : ses yeux, ses sourcils et sa bouche le montrent. En plan large, c'était presque impossible à voir ! »
 
+    Scénario: Une autre émotion que la bonne est expliquée avec un mot qui va dans la phrase
+      Étant donné le livre « Raconter en images » ouvert à la page « Montrer l'émotion sur le visage »
+      Quand je choisis la carte « 😨 Peur » de mon hypothèse
+      Alors la comparaison de mon hypothèse dit « Lou aurait l'air effrayée avec d'autres sourcils, d'autres yeux, une autre bouche. »
+
   Règle: Les mots : récitatif, bulle, onomatopée… ou rien
 
     Scénario: « Un matin, au parc… » est un récitatif

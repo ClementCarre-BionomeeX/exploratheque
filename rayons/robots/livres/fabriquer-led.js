@@ -20,7 +20,8 @@ export const COULEURS = {
 };
 const COURANT_DOUX = 10; // mA : on vise ce courant, bien sous le maximum courant de 20 mA
 
-function banc(app, livre, { avecDefi = false } = {}) {
+// `garde: false` (la page 1 et le défi imposent leurs réglages) : le banc ne remplace pas les réglages gardés de l'enfant
+function banc(app, livre, { avecDefi = false, garde = !avecDefi } = {}) {
   app.vider(); app.titre(avecDefi ? 'Défi : la bonne résistance' : 'Le banc d\'essai de la LED');
   const etat = livre.lire('banc', { piles: 2, couleur: 'rouge', ohms: 220, retournee: false });
   const W = 500, H = 250;
@@ -56,7 +57,8 @@ function banc(app, livre, { avecDefi = false } = {}) {
       : i === 0 ? `La pile ne pousse pas assez : il faut plus que le ${SEUIL} de la LED (${fixe(c.tension, 1)} V ici).`
       : trop ? `🔥 ${nombre(i, 0)} mA, c'est trop pour une petite LED (souvent au plus ${V.ledCourantMax} mA). Elle chaufferait et grillerait : prends une résistance plus grande.`
       : `💡 La LED brille avec ${nombre(i, 1)} mA. ${i < 3 ? 'Un peu faible.' : 'Parfait.'}`;
-    livre.garder('banc', etat); livre.signaler('banc', { i, ...etat });
+    if (garde) livre.garder('banc', etat);
+    livre.signaler('banc', { i, ...etat });
   }
   const choix = (cle, valeurs, nom) => el('div', { class: 'choix-dents' }, el('b', {}, nom), el('div', { class: 'rangee' }, ...valeurs.map(([v, t]) => el('button', { class: 'petit', 'aria-pressed': String(etat[cle] === v), onclick: (e) => { etat[cle] = v; for (const b of e.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); dessiner(); } }, t))));
   const zoneDefi = el('p', { class: 'q-rob' });
@@ -137,7 +139,7 @@ export default {
         <div data-hypothese="une-pile"></div>
         <div data-quand="hypothese-une-pile" class="cache"><button class="montre" data-action="une">1 pile</button> <button class="montre" data-action="deux">2 piles + 220 Ω</button></div>`,
       entree: (app, livre) => {
-        banc(app, livre);
+        banc(app, livre, { garde: false });
         app.banc.regler({ piles: 2, couleur: 'rouge', ohms: 220, retournee: false });
         avantDeVoir(livre, {
           id: 'une-pile', question: `Avec <b>une seule pile</b> (${fixe(V.pile, 1)} V), la LED rouge…`,

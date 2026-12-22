@@ -119,3 +119,5 @@ Fonctionnalité: Voir avec des échos
       Alors la comparaison de mon hypothèse dit « Le résultat : 19 cm. Tu étais proche : seulement 1 cm d'écart. »
       Et la comparaison de mon hypothèse dit « Entre deux lectures (un dixième de seconde), il roule encore de 3 cm. »
       Et la règle rappelée sous la comparaison dit « il ne le voit qu'à sa lecture suivante »
+      # le robot du labo fait ce que le livre a calculé d'avance : même arrêt, à chaque fois
+      Et la bulle du livre dit « Arrêté à 19,0 cm du mur (le nez du robot). »

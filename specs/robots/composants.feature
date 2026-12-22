@@ -102,19 +102,14 @@ Fonctionnalité: La boîte des composants
     Contexte:
       Étant donné le livre « La boîte des composants » ouvert à la page « Calculer la résistance »
 
-    # CONSTATS robots n° C1 : le livre demande à la calculatrice une pile « ronde » qui n'existe pas sous ce nom (elle s'appelle « aa ») ;
-    #   la calculatrice plante, et la comparaison écrit « undefined ».
-    @bug
-    Scénario: Après le verrou, la comparaison écrit « undefined » et la calculatrice ne montre pas le cas impossible
+    Scénario: Après le verrou, la calculatrice montre toute seule la pile ronde et la LED bleue : impossible
       Quand je choisis la carte « Une toute petite résistance » de mon hypothèse
       Et je choisis la raison « La pile est faible, donc il faut peu de résistance »
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Le calcul dit : undefined. »
-      Et je ne lis pas « résultat impossible » dans l'appli
-      Et je lis « (9 V − 1,8 V) ÷ 0,02 A = 360 Ω. » dans l'appli
+      Alors la comparaison de mon hypothèse dit « Le calcul dit : Aucune ne marche : elle ne s'allumera pas. »
+      Et je lis « résultat impossible » dans l'appli
+      Et je lis « La pile (1,5 V) pousse moins fort que le seuil de la LED bleue (3 V dans notre modèle) : elle ne s'allumera pas, avec ou sans résistance. » dans l'appli
 
-    # CONSTATS robots n° C1 : la page lance une TypeError (composants.js, maj) ; ce que l'enfant voit ici est juste.
-    @erreur-console
     Scénario: Je règle moi-même la pile ronde et la LED bleue : impossible
       Quand je choisis la carte « Aucune ne marche : elle ne s'allumera pas » de mon hypothèse
       Et je verrouille mon hypothèse
@@ -124,8 +119,6 @@ Fonctionnalité: La boîte des composants
       Alors je lis « résultat impossible » dans l'appli
       Et je lis « La pile (1,5 V) pousse moins fort que le seuil de la LED bleue (3 V dans notre modèle) : elle ne s'allumera pas, avec ou sans résistance. » dans l'appli
 
-    # CONSTATS robots n° C1 : la page lance une TypeError (composants.js, maj) ; ce que l'enfant voit ici est juste.
-    @erreur-console
     Scénario: Pile plate, LED verte, 10 mA : 230 Ω, donc 330 Ω dans la boîte
       Quand je choisis la carte « Une grande résistance » de mon hypothèse
       Et je verrouille mon hypothèse

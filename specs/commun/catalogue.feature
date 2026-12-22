@@ -8,11 +8,11 @@ Fonctionnalité: Le catalogue de la bibliothèque
 
   Règle: Un livre rangé sur l'étagère existe pour de vrai (sans navigateur)
 
-    # (Les totaux « 9 rayons et 180 livres » sont voulus : ajouter un livre oblige à repasser ici. Ils changent à chaque
+    # (Les totaux « 10 rayons et 193 livres » sont voulus : ajouter un livre oblige à repasser ici. Ils changent à chaque
     #  nouveau livre : c'est normal, et ce n'est pas un défaut du site.)
     Scénario: Tous les livres rangés existent, une seule fois
       Étant donné le catalogue de la bibliothèque
-      Alors le catalogue compte 9 rayons et 180 livres
+      Alors le catalogue compte 10 rayons et 193 livres
       Et aucun livre n'est rangé deux fois
       Et chaque livre de l'étagère a un titre, et son fichier existe dans le rayon
 
@@ -23,3 +23,7 @@ Fonctionnalité: Le catalogue de la bibliothèque
     Scénario: Un seul « gros livre » s'ouvre à part : l'Atelier de chimie
       Étant donné le catalogue de la bibliothèque
       Alors les seuls livres qui s'ouvrent ailleurs que dans la double page sont : L'atelier de chimie (gros-livres/atelier-chimie/)
+
+    Scénario: Les liens de l'Atelier de chimie marchent partout, pas seulement sur le site en ligne
+      Alors aucun lien de la page « gros-livres/atelier-chimie/index.html » ne part de la racine du serveur
+      Et la page « gros-livres/atelier-chimie/index.html » a un lien vers « ../../livre.html?l=atomes/atome#p10 »

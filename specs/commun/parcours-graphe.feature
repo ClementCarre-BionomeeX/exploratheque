@@ -1,7 +1,7 @@
 # language: fr
 # Les parcours : des chemins de livres, calculés d'après « ce qu'il faut avoir lu avant » (moteur, sans navigateur).
 # Code : commun/parcours-graphe.js (livres, avant, apres, pourquoi, arbre, etat, suivant, nombreLus),
-#        rayons/parcours.js (les quinze parcours et leur livre-but), rayons/parcours/prerequis.js (qui prépare qui).
+#        rayons/parcours.js (les dix-sept parcours et leur livre-but), rayons/parcours/prerequis.js (qui prépare qui).
 
 Fonctionnalité: Les parcours, calculés depuis les prérequis
   Un parcours part d'un livre-but et remonte tout ce qu'il faut avoir lu avant.
@@ -9,8 +9,8 @@ Fonctionnalité: Les parcours, calculés depuis les prérequis
 
   Règle: Les parcours et les prérequis tiennent debout (sans navigateur)
 
-    Scénario: Quinze parcours, sans livre inconnu ni boucle
-      Alors la bibliothèque propose 15 parcours, et chacun mène à un livre qui existe
+    Scénario: Dix-sept parcours, sans livre inconnu ni boucle
+      Alors la bibliothèque propose 17 parcours, et chacun mène à un livre qui existe
       Et chaque livre demandé « avant » un autre existe dans les catalogues
       Et aucun livre ne se demande lui-même avant, même de loin
 

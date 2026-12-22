@@ -64,13 +64,11 @@ Fonctionnalité: La neige marine : ce qui reste de la nourriture quand elle arri
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 1,4 g. Le résultat : 1,4 g. »
       Et la comparaison de mon hypothèse dit « 10 g × 14 % ≈ 1,4 g. »
 
-    # CONSTATS commun n° 10 : une hypothèse exactement égale au résultat est commentée « Presque pile ! » au lieu de « Pile la bonne valeur ! ».
-    @bug
-    Scénario: Défaut : je parie exactement 1,4 g, et le livre répond « Presque pile ! »
+    Scénario: Je parie exactement 1,4 g, et le livre répond « Pile la bonne valeur ! »
       Étant donné le livre « La neige marine » ouvert à la page « La courbe de Martin »
       Quand j'écris « 1,4 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Le résultat : 1,4 g. Presque pile ! »
+      Alors la comparaison de mon hypothèse dit « Le résultat : 1,4 g. Pile la bonne valeur ! »
 
     Scénario: Au fond d'une plaine abyssale
       Étant donné le livre « La neige marine » ouvert à la page « Ce qui arrive au fond »
@@ -85,5 +83,5 @@ Fonctionnalité: La neige marine : ce qui reste de la nourriture quand elle arri
       Quand j'écris « 1,7 » comme hypothèse
       Et je choisis la raison « 4 fois plus au départ, donc 4 fois plus à l'arrivée »
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Presque pile ! 0,42 g × 4 ≈ 1,7 g. »
+      Alors la comparaison de mon hypothèse dit « Pile la bonne valeur ! 0,42 g × 4 ≈ 1,7 g. »
       Et la règle rappelée sous la comparaison dit « Ta raison était la bonne règle »

@@ -17,12 +17,10 @@ Fonctionnalité: Les règles du rayon « Le vivant » : une photo pour chaque an
 
   Règle: Des sources citées pour chaque fait (moteur, sans navigateur)
 
-    # (Le total « 237 faits » est voulu : ajouter ou retirer un fait dans rayons/vivant/donnees/especes.json oblige à
+    # (Le total « 239 faits » est voulu : ajouter ou retirer un fait dans rayons/vivant/donnees/especes.json oblige à
     #  repasser ici, donc à relire la source du nouveau fait. Il change à chaque ajout de contenu : c'est normal.)
     Scénario: Chaque fait d'une fiche cite sa source
-      Alors les fiches donnent en tout 237 faits, et chacun cite sa source : un nom et une adresse
+      Alors les fiches donnent en tout 239 faits, et chacun cite sa source : un nom et une adresse
 
-    # CONSTATS vivant n° 7 : la fiche du Scarabée doré n'a qu'une photo, aucun fait.
-    @bug
-    Scénario: Défaut : la fiche du Scarabée doré n'a aucun fait à lire
-      Alors une seule fiche n'a aucun fait à lire : « Scarabée doré »
+    Scénario: Chaque fiche a au moins un fait à lire, le Scarabée doré aussi
+      Alors aucune fiche n'est sans fait à lire

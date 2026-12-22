@@ -21,7 +21,7 @@ export const PLANS = [
 export const PLAN = Object.fromEntries(PLANS.map((p) => [p.id, p]));
 
 export const EXPRESSIONS = [['joyeux', '😄 Joyeux'], ['triste', '😢 Triste'], ['surpris', '😮 Surpris'], ['fache', '😠 Fâché'], ['peur', '😨 Peur'], ['neutre', '🙂 Calme']];
-export const NOM_EXPRESSION = { joyeux: 'joyeuse', triste: 'triste', surpris: 'surprise', fache: 'fâchée', peur: 'a peur', neutre: 'calme' };
+export const NOM_EXPRESSION = { joyeux: 'joyeuse', triste: 'triste', surpris: 'surprise', fache: 'fâchée', peur: 'effrayée', neutre: 'calme' };
 
 export const TYPES_TEXTE = [
   { id: 'recitatif', nom: '📜 Récitatif' }, { id: 'parole', nom: '💬 Bulle' }, { id: 'pensee', nom: '💭 Pensée' },

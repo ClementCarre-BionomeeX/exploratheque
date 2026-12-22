@@ -70,6 +70,14 @@ Fonctionnalité: Une expérience honnête : tester un engrais sans se tromper so
       Étant donné le livre « Une expérience honnête » ouvert à la page « Le témoin »
       Alors je lis « 12 pots sur 24 recevront l'engrais » dans l'appli
 
+    Scénario: Avec 2 pots seulement, la phrase s'accorde : « 1 pot sur 2 recevra l'engrais »
+      Étant donné le livre « Une expérience honnête » ouvert à la page « Le témoin »
+      Quand je touche le bouton « 2 » de l'appli
+      Alors je lis « 1 pot sur 2 recevra l'engrais (marqué E et en bleu). » dans l'appli
+      Quand je touche le bouton « au hasard (on tire au sort) » de l'appli
+      Alors je lis « 1 pot sur 2 recevra l'engrais : on le tirera au sort quand tu lanceras l'expérience. » dans l'appli
+      Et je ne lis pas « 1 pots » dans l'appli
+
   @navigateur
   Règle: Les missions : je lance d'abord, je conclus ensuite, une seule fois
 

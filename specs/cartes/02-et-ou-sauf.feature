@@ -81,15 +81,13 @@ Fonctionnalité: Et, ou, sauf : deux conditions sur une carte
       Et je verrouille mon hypothèse
       Alors la comparaison de mon hypothèse dit « Pile la bonne valeur ! »
 
-    # CONSTATS probabilites n° C2 : le bilan écrit « 1 cartes » (pas d'accord au singulier).
-    @bug
-    Scénario: Défaut : avec une seule carte commune, le bilan écrit « A ET B : 1 cartes »
+    Scénario: Avec une seule carte commune, le bilan écrit « A ET B : 1 carte »
       Quand je choisis « as » comme condition A du laboratoire
       Et je choisis « pique » comme condition B du laboratoire
       Et je choisis l'opération « A ET B » du laboratoire
       Et j'écris « 1 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors le bilan des deux conditions dit « A ET B : 1 cartes (celles qui ont les deux cadres) »
+      Alors le bilan des deux conditions dit « A ET B : 1 carte (celle qui a les deux cadres) »
 
     Scénario: « A OU B » qui donne exactement A
       Quand je choisis « rouge » comme condition A du laboratoire

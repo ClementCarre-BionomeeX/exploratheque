@@ -58,13 +58,11 @@ Fonctionnalité: Le promeneur qui efface ses boucles
       Et le film est débloqué : ses boutons marchent
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ (ou ⏵ Tout seul) et lis la bulle. Cases grises : le labyrinthe. » est maintenant visible
 
-    # CONSTATS commun n° 10 : une hypothèse exactement égale au résultat est commentée « Presque pile ! » au lieu de « Pile la bonne valeur ! ».
-    @bug
-    Scénario: Défaut : je parie exactement 67 pas, et le livre répond « Presque pile ! »
+    Scénario: Je parie exactement 67 pas, et le livre répond « Pile la bonne valeur ! »
       Étant donné le livre « Le promeneur qui efface ses boucles » ouvert à la page « Regarde, pas à pas »
       Quand j'écris « 67 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Le résultat : 67 pas. Presque pile ! »
+      Alors la comparaison de mon hypothèse dit « Le résultat : 67 pas. Pile la bonne valeur ! »
 
     Scénario: Page « Regarde, pas à pas » : je parie « 300 », et la comparaison m'explique l'écart
       Étant donné le livre « Le promeneur qui efface ses boucles » ouvert à la page « Regarde, pas à pas »

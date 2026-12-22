@@ -107,7 +107,7 @@ export function grilleCartes({ choisir = true, quandChange } = {}) {
     g.grises.clear();
     for (const c of PAQUET) {
       const v = t(c);
-      if (v) { g.grises.add(c.id); basculer(c.id, false); }
+      if (v) { basculer(c.id, false); g.grises.add(c.id); }
       cases.get(c.id).classList.toggle('grisee', v);
     }
     changer();

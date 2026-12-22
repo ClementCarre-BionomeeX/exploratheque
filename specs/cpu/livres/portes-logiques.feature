@@ -53,9 +53,7 @@ Fonctionnalité: Les portes logiques NON, ET, OU sur le plan de travail
       Et je bascule l'interrupteur « B » du plan
       Alors je lis « ✅ Tu as essayé les 4 lignes : une seule allume la lampe. » dans la page de gauche
 
-    # CONSTATS cpu n° 4 : le réglage de départ (A = 0, B = 0) ne compte que lorsqu'on y revient ; après avoir vu les 4 lignes, il faut un 5e réglage.
-    @bug
-    Scénario: Défaut : j'ai vu les 4 lignes de la porte ET, mais le livre attend que je revienne au réglage de départ
+    Scénario: Le réglage de départ compte : trois bascules suffisent pour avoir vu les 4 lignes de la porte ET
       Étant donné le livre « Les portes logiques » ouvert à la page « La porte ET »
       Quand j'écris « 1 » comme hypothèse
       Et je choisis la raison « Il faut les deux à 1, et ça n'arrive qu'une fois »
@@ -63,7 +61,7 @@ Fonctionnalité: Les portes logiques NON, ET, OU sur le plan de travail
       Et je bascule l'interrupteur « A » du plan
       Et je bascule l'interrupteur « B » du plan
       Et je bascule l'interrupteur « A » du plan
-      Alors je ne lis pas « ✅ Tu as essayé les 4 lignes » dans la page de gauche
+      Alors je lis « ✅ Tu as essayé les 4 lignes : une seule allume la lampe. » dans la page de gauche
 
     Scénario: Confondre le OU des ordinateurs avec « l'un ou l'autre, mais pas les deux »
       Étant donné le livre « Les portes logiques » ouvert à la page « La porte OU »

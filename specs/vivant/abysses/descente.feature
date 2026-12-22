@@ -48,12 +48,11 @@ Fonctionnalité: La grande descente, de la surface au fond de la fosse des Maria
       Quand je touche le bouton « Montre-moi le sommet de l'Everest » de la page de gauche
       Alors je lis « Zone bathypélagique — la zone de minuit » dans l'appli
 
-    # CONSTATS vivant n° 6 : la descente s'arrête à 2 088 m alors que le texte annonce 2 087 m.
-    @bug
-    Scénario: Défaut : « Montre-moi le sommet de l'Everest » s'arrête à 2 088 m au lieu de 2 087 m
+    Scénario: « Montre-moi le sommet de l'Everest » s'arrête pile à 2 087 m
       Étant donné le livre « La grande descente » ouvert à la page « Une colonne de 11 km »
       Quand je touche le bouton « Montre-moi le sommet de l'Everest » de la page de gauche
-      Alors je lis « 2 088 m » dans l'appli
+      Alors je lis « 2 087 m » dans l'appli
+      Et je ne lis pas « 2 088 m » dans l'appli
 
     Scénario: Toucher le nom d'un animal ouvre sa carte, avec sa photo
       Étant donné le livre « La grande descente » ouvert à la page « Chacun son étage »

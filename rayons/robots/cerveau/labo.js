@@ -6,7 +6,7 @@
 //   L.t (le terrain), L.robot, L.recommencer(), L.lancer(), L.pause(), L.toutDeSuite(), L.conduire(vg, vd)
 //   tableau : liste parmi 'choc', 'lumiere', 'ultrason', 'ligne', 'encodeurs', 'distance'
 //   toucher : 'lampe' (toucher le terrain y pose la lampe), 'obstacle' (y pose la boîte), 'robot', ou une fonction
-import { el, nombre } from '../../../commun/outils.js';
+import { el, nombre, hasardGraine } from '../../../commun/outils.js';
 import * as R from './robot.js';
 import { terrain, moteurAnim, jauge, fixe } from './dessin.js';
 
@@ -26,8 +26,14 @@ export function creerLabo(app, { monde: defMonde, depart = { x: 30, y: 40, cap: 
   L.t = terrain({ monde, robot: L.robot, voir, surToucher });
   L.monde = monde;
 
+  // Le tableau de bord lit les capteurs avec son propre hasard : sinon chaque affichage décale le bruit que reçoit le
+  // cerveau, et le robot ne fait plus ce que le livre a calculé d'avance (même graine = mêmes mesures).
+  const hasardTableau = hasardGraine(graine + 1000);
   function majTableau() {
-    const r = L.robot, c = R.capteurs(r, monde);
+    const r = L.robot, hasardRobot = r.hasard;
+    r.hasard = hasardTableau;
+    const c = R.capteurs(r, monde);
+    r.hasard = hasardRobot;
     L.derniers = c;
     const cases = [];
     for (const k of tableau) {

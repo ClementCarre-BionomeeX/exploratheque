@@ -88,12 +88,11 @@ Fonctionnalité: Le problème et le méchant — ce qui empêche le héros
       Quand je touche le bouton « 💾 Garder dans ma fiche »
       Alors la bulle du livre dit « C'est gardé dans ta fiche personnage, sur cet appareil. »
 
-    # CONSTATS commun n° 2 : les trois morceaux retirés de la page s'écrivent « null ».
-    @bug
-    Scénario: Quand j'ai déjà une fiche, « nullnullnull » s'affiche à la place des champs retirés
+    Scénario: Quand j'ai déjà une fiche, les champs du nom et du but sont retirés, sans rien à leur place
       Étant donné le livre « Le héros et ce qu'il veut » ouvert à la page « À toi : ta fiche personnage »
       Et je touche le bouton « ➕ Nouvelle fiche »
       Et je touche l'idée « Lila »
       Quand j'ouvre le livre « Le problème et le méchant » à la page « À toi : le problème de ton héros »
       Alors je lis « Lila veut …, mais …. » dans l'appli
-      Et je lis « nullnullnull » dans l'appli
+      Et je ne lis pas « null » dans l'appli
+      Et je ne lis pas « Pas encore de fiche ? » dans l'appli

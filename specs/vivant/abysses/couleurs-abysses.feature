@@ -50,14 +50,12 @@ Fonctionnalité: Rouge dans le noir : pourquoi tant d'animaux des abysses sont r
       Et la comparaison de mon hypothèse dit « Orange : 23 m, jaune : 59 m, vert : 129 m, bleu : 444 m. »
       Et la règle rappelée sous la comparaison dit « Ta raison était la bonne règle »
 
-    # CONSTATS commun n° 10 : une hypothèse exactement égale au résultat est commentée « Presque pile ! » au lieu de « Pile la bonne valeur ! ».
-    @bug
-    Scénario: Défaut : je parie exactement 12 m, et le livre répond « Presque pile ! »
+    Scénario: Je parie exactement 12 m, et le livre répond « Pile la bonne valeur ! »
       Étant donné le livre « Rouge dans le noir » ouvert à la page « L'eau avale les couleurs »
       Quand j'écris « 12 » comme hypothèse
       Et je choisis la raison « Beaucoup plus vite que le bleu : bien moins profond »
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Le résultat : 12 m. Presque pile ! »
+      Alors la comparaison de mon hypothèse dit « Le résultat : 12 m. Pile la bonne valeur ! »
 
     Plan du scénario: La meilleure cachette à 50 m : chaque couleur est expliquée
       Étant donné le livre « Rouge dans le noir » ouvert à la page « Défi : la meilleure cachette »

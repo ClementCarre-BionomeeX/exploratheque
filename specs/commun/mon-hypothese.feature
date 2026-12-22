@@ -42,9 +42,21 @@ Fonctionnalité: « 🔬 Mon hypothèse » : je parie d'abord, je regarde ensuit
 
     Scénario: Un nombre trop grand est ramené au plus grand nombre permis
       Étant donné le livre « Le chemin le plus court » ouvert par son adresse, à la page « Essayer tous les chemins ? »
-      # (CONSTATS commun n° 9 : le champ, lui, garde « 99999999 » à l'écran ; ce scénario ne fige pas ce défaut.)
       Quand j'écris « 99999999 » comme hypothèse
       Alors le nombre de mon hypothèse est « 10 000 chemins »
+      Et le champ de mon hypothèse montre « 10 000 »
+
+    Scénario: Si j'écris des lettres, mon hypothèse ne bouge pas et le champ la redit
+      Étant donné le livre « Le chemin le plus court » ouvert par son adresse, à la page « Essayer tous les chemins ? »
+      Quand j'écris « abc » comme hypothèse
+      Alors le nombre de mon hypothèse est « 100 chemins »
+      Et le champ de mon hypothèse montre « 100 »
+
+    Scénario: Le nombre que j'écris est gardé tel quel, sans être arrondi
+      Étant donné le livre « Le chemin le plus court » ouvert par son adresse, à la page « Essayer tous les chemins ? »
+      Quand j'écris « 273 » comme hypothèse
+      Alors le nombre de mon hypothèse est « 273 chemins »
+      Et le champ de mon hypothèse montre « 273 »
 
   Règle: Une fois verrouillée, mon hypothèse est comparée au résultat, sans jugement
 
@@ -59,14 +71,12 @@ Fonctionnalité: « 🔬 Mon hypothèse » : je parie d'abord, je regarde ensuit
       Et mon hypothèse verrouillée ne peut plus être changée
       Et je lis « Sur cette petite carte, il y a déjà 18 chemins différents de A à I. » dans la page de gauche
 
-    # CONSTATS commun n° 7 : la raison est recopiée après « parce que » sans élision (« parce que il »).
-    @bug
-    Scénario: Défaut : l'hypothèse verrouillée écrit « parce que il y a peu de routes »
+    Scénario: L'hypothèse verrouillée rappelle ma raison : « parce qu'il y a peu de routes »
       Étant donné le livre « Le chemin le plus court » ouvert par son adresse, à la page « Essayer tous les chemins ? »
       Quand j'écris « 30 » comme hypothèse
       Et je choisis la raison « Il y a peu de routes, donc peu de chemins »
       Et je verrouille mon hypothèse
-      Alors ma boîte « 🔬 Mon hypothèse » dit « — parce que il y a peu de routes, donc peu de chemins »
+      Alors ma boîte « 🔬 Mon hypothèse » dit « — parce qu'il y a peu de routes, donc peu de chemins »
 
     Scénario: 20 chemins contre 18 : « très proche »
       Étant donné le livre « Le chemin le plus court » ouvert par son adresse, à la page « Essayer tous les chemins ? »
@@ -90,15 +100,13 @@ Fonctionnalité: « 🔬 Mon hypothèse » : je parie d'abord, je regarde ensuit
       Quand je ferme le carnet « 📒 Tes hypothèses »
       Alors ma boîte « 🔬 Mon hypothèse » dit « 📒 Tes hypothèses »
 
-    # CONSTATS commun n° 7 : la raison est recopiée après « parce que » sans élision (« parce que il »).
-    @bug
-    Scénario: Défaut : le carnet écrit « parce que il y a peu de routes »
+    Scénario: Le carnet rappelle ma raison : « parce qu'il y a peu de routes »
       Étant donné le livre « Le chemin le plus court » ouvert par son adresse, à la page « Essayer tous les chemins ? »
       Quand j'écris « 30 » comme hypothèse
       Et je choisis la raison « Il y a peu de routes, donc peu de chemins »
       Et je verrouille mon hypothèse
       Et j'ouvre le carnet « 📒 Tes hypothèses »
-      Alors le carnet « 📒 Tes hypothèses » dit « (parce que il y a peu de routes, donc peu de chemins) »
+      Alors le carnet « 📒 Tes hypothèses » dit « (parce qu'il y a peu de routes, donc peu de chemins) »
 
     Scénario: En revenant sur la page, ma manche est remontrée, sans être comptée deux fois
       Étant donné le livre « Le chemin le plus court » ouvert par son adresse, à la page « Essayer tous les chemins ? »
@@ -122,10 +130,19 @@ Fonctionnalité: « 🔬 Mon hypothèse » : je parie d'abord, je regarde ensuit
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 18 chemins. Le résultat : 18 chemins. »
       Et le livre a gardé 2 hypothèses en mémoire, dont 1 proche du résultat
 
-    # CONSTATS commun n° 10 : une hypothèse exactement égale au résultat est commentée « Presque pile ! » au lieu de « Pile la bonne valeur ! ».
-    @bug
-    Scénario: Défaut : une hypothèse exactement juste (18 chemins) est commentée « Presque pile ! »
+    Scénario: Une hypothèse exactement juste (18 chemins) est commentée « Pile la bonne valeur ! »
       Étant donné le livre « Le chemin le plus court » ouvert par son adresse, à la page « Essayer tous les chemins ? »
       Quand j'écris « 18 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Le résultat : 18 chemins. Presque pile ! »
+      Alors la comparaison de mon hypothèse dit « Le résultat : 18 chemins. Pile la bonne valeur ! »
+
+  Règle: Les petites boîtes d'hypothèse (questionnaires, planche de BD) ouvrent aussi le carnet
+
+    Scénario: Après une réponse dans une petite boîte, « 📒 Tes hypothèses » permet de la relire
+      Étant donné le livre « Comment marche une BD » ouvert à la page « Le temps caché dans la gouttière »
+      Quand je choisis la carte « Des années » de mon hypothèse
+      Alors ma boîte « 🔬 Mon hypothèse » dit « 📒 Tes hypothèses »
+      Quand j'ouvre le carnet « 📒 Tes hypothèses »
+      Alors le carnet « 📒 Tes hypothèses » dit « 1 hypothèse, dont 0 proche du résultat. »
+      Et le carnet « 📒 Tes hypothèses » dit « 🤔 Des années »
+      Et le carnet « 📒 Tes hypothèses » dit « → 👀 Quelques secondes 💡 »

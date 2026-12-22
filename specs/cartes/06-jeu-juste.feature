@@ -28,13 +28,11 @@ Fonctionnalité: Est-ce un jeu juste ? — la partie parfaite et le stand du for
       Et la réponse à la question « Sur la partie parfaite (52 parties), quel est ton bilan ? » dit « Tu étais proche : seulement 3 jetons d'écart. »
       Et la réponse à la question « Sur la partie parfaite (52 parties), quel est ton bilan ? » dit « 39 reçus − 52 payés = −13. »
 
-    # CONSTATS probabilites n° C11 : les nombres négatifs sont écrits tantôt avec le signe moins (« −13 »), tantôt avec un tiret (« -13 »).
-    @bug
-    Scénario: Défaut : le bilan et la comparaison écrivent « -13 » avec un tiret, la phrase d'à côté « −13 » avec le signe moins
+    Scénario: Le bilan et la comparaison écrivent « −13 » avec le signe moins, comme la phrase d'à côté
       Étant donné le livre « Est-ce un jeu juste ? » ouvert à la page « La partie parfaite »
       Quand j'écris « -10 » et je verrouille à la question « Sur la partie parfaite (52 parties), quel est ton bilan ? »
-      Alors le bilan de la partie parfaite finit par dire « Bilan : -13 jetons »
-      Et la réponse à la question « Sur la partie parfaite (52 parties), quel est ton bilan ? » dit « Le résultat : -13 jetons. »
+      Alors le bilan de la partie parfaite finit par dire « Bilan : −13 jetons »
+      Et la réponse à la question « Sur la partie parfaite (52 parties), quel est ton bilan ? » dit « Ton hypothèse : −10 jetons. Le résultat : −13 jetons. »
 
     Scénario: Avec 4 jetons par cœur, le jeu devient juste
       Étant donné le livre « Est-ce un jeu juste ? » ouvert à la page « Rendre le jeu juste »

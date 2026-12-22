@@ -89,6 +89,13 @@ Fonctionnalité: Comment on fabrique une puce
       Et je lis « 🎉 Deux zones N dans du silicium P : la base d'un MOSFET ! » dans l'appli
       Et je lis « 🎉 Bravo ! Dans une vraie usine, on recommence des dizaines de fois avec d'autres masques » dans la page de gauche
 
+    Scénario: « 🔄 Nouvelle galette » arrête la démonstration du livre : la galette neuve reste neuve
+      Quand à la question « Quel masque donnera deux zones N », je choisis la carte « tout ouvert »
+      Et je verrouille mon hypothèse
+      Et je touche le bouton « 🔄 Nouvelle galette »
+      Alors 3 secondes plus tard, la galette de l'appli se lit toujours « PPPPPPPPPPPP »
+      Et je lis « Nouvelle galette, dopée P. » dans l'appli
+
     Scénario: Après mon hypothèse, je refais les étapes moi-même sur une nouvelle galette
       Quand à la question « Quel masque donnera deux zones N », je choisis la carte « tout ouvert »
       Et je verrouille mon hypothèse

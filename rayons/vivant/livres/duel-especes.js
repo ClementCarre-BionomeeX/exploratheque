@@ -65,7 +65,7 @@ export default {
       },
       dessiner(resultat) {
         const moi = app.joueur[0]; const lui = app.ordi[0];
-        const score = el('div', { class: 'vv-score' }, `Toi : ${app.joueur.length} cartes · Ordinateur : ${app.ordi.length} cartes`);
+        const score = el('div', { class: 'vv-score' }, `Toi : ${app.joueur.length} carte${app.joueur.length > 1 ? 's' : ''} · Ordinateur : ${app.ordi.length} carte${app.ordi.length > 1 ? 's' : ''}`);
         const table = el('div', { class: 'vv-table-jeu' });
         if (!moi || !lui) {
           const gagne = !lui;

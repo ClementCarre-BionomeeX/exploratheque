@@ -92,6 +92,13 @@ export function lireFiches() {
   try { const t = JSON.parse(localStorage.getItem(CLE_FICHES) || '[]'); return Array.isArray(t) ? t : []; } catch { return []; }
 }
 export function garderFiches(fiches) { try { localStorage.setItem(CLE_FICHES, JSON.stringify(fiches)); } catch { /* stockage bloqué */ } }
+/** « de » + ce que l'enfant a écrit, pour « a peur… » : « du noir », « des orages », « de l'eau profonde », « d'être seul » */
+export function deQuoi(quoi) {
+  const t = String(quoi || '').trim();
+  if (/^le\s/i.test(t)) return `du ${t.replace(/^le\s+/i, '')}`;
+  if (/^les\s/i.test(t)) return `des ${t.replace(/^les\s+/i, '')}`;
+  return `${/^[aeiouyàâéèêëîïôûh]/i.test(t) ? 'd\'' : 'de '}${t}`;
+}
 export function nouvelleFiche() { return { id: `f${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`, perso: { ...PERSO_DEFAUT }, nom: '', aime: '', peur: '', veut: '', pourquoi: '', qualite: '', defaut: '' }; }
 // Champs ajoutés par la planche « Créer un personnage » (livre perso-fabrique) : même fiche, mêmes clés qu'avant,
 // ces champs en plus (absents = vides). Ils suivent la fiche papier A4 « Mon personnage ».

@@ -84,6 +84,12 @@ Then(/^la galette de l'appli, vue en coupe, se lit « ([NP]+) »$/, async functi
   const lire = () => p.evaluate(() => [...document.querySelectorAll('.appli svg.litho-puce text.etiquette')].map((t) => t.textContent).filter((t) => /^[NP]$/.test(t)).join(''));
   await jusqua(lire, (t) => t === coupe, (t) => `la galette se lit « ${t} » au lieu de « ${coupe} »`, 12000);
 });
+Then(/^(\d+) secondes plus tard, la galette de l'appli se lit toujours « ([NP]+) »$/, async function (s, coupe) {
+  const p = await this.p();
+  await p.waitForTimeout(+s * 1000);
+  const t = await p.evaluate(() => [...document.querySelectorAll('.appli svg.litho-puce text.etiquette')].map((x) => x.textContent).filter((x) => /^[NP]$/.test(x)).join(''));
+  egal(t, coupe, 'la coupe de la galette');
+});
 
 // ---------------- Le cristal (semi-conducteurs, dopage) ----------------
 async function compteurs(p) {

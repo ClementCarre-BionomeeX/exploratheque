@@ -21,12 +21,14 @@ Fonctionnalité: C'est quoi, un atome ? — zoomer, construire, relier
       Et je lis « Largeur de la fenêtre : 1 dix-millionième de millimètre (100 picomètres) » dans l'appli
       Et je lis « Un seul atome remplit la fenêtre. » dans l'appli
 
-    # CONSTATS probabilites n° C5 : le bouton « 🔍 Zoomer ×10 » marche avant l'hypothèse « combien de zooms ? » : on peut compter au lieu de prévoir.
-    @bug
-    Scénario: Défaut : le zoom marche déjà avant mon hypothèse
+    Scénario: Le zoom reste fermé avant mon hypothèse
       Étant donné le livre « C'est quoi, un atome ? » ouvert à la page « Le grand zoom »
-      Quand je touche le bouton « 🔍 Zoomer ×10 »
-      Alors je lis « Zoom ×10 depuis le début » dans l'appli
+      Alors le bouton « 🔍 Zoomer ×10 » du grand zoom est grisé
+      Et je lis « 🔒 Fais d'abord ton hypothèse, à gauche : le zoom s'ouvre ensuite. » dans l'appli
+      Quand j'écris « 5 » comme hypothèse
+      Et je verrouille mon hypothèse
+      Alors je ne lis pas « 🔒 Fais d'abord ton hypothèse » dans l'appli
+      Et le bouton « 🔍 Zoomer ×10 » du grand zoom est utilisable
 
     Scénario: Je zoome jusqu'au noyau, et le zoom s'arrête là
       Étant donné le livre « C'est quoi, un atome ? » ouvert à la page « Le grand zoom »

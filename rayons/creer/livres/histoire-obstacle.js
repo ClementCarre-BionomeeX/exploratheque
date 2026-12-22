@@ -171,8 +171,8 @@ function monter(zone, livre) {
           idees ? el('div', { class: 'hs-idees' }, ...idees.map((x) => el('button', { type: 'button', class: 'petit', onclick: () => { i.value = x; brouillon[cle] = x; dessiner(); } }, x))) : null);
       };
       p.append(image, phrase,
-        f ? null : el('p', { class: 'hs-dit', html: 'Pas encore de fiche ? Tu peux en créer une dans <a href="livre.html?l=creer/histoire-heros#p6">Le héros et ce qu\'il veut</a>, ou écrire ici.' }),
-        f ? null : champ('nom', 'Le nom du héros'), f ? null : champ('veut', 'Ce qu\'il ou elle veut'),
+        f ? '' : el('p', { class: 'hs-dit', html: 'Pas encore de fiche ? Tu peux en créer une dans <a href="livre.html?l=creer/histoire-heros#p6">Le héros et ce qu\'il veut</a>, ou écrire ici.' }),
+        f ? '' : champ('nom', 'Le nom du héros'), f ? '' : champ('veut', 'Ce qu\'il ou elle veut'),
         champ('obstacle', 'Mais… (le problème)', OBSTACLES.map((o) => o.ex[0])),
         el('div', { class: 'hs-etiquette' }, 'Où ?'), rangeeChoix(LIEUX, brouillon.lieu, (v) => { brouillon.lieu = v; dessiner(); }),
         el('div', { class: 'hs-etiquette' }, 'Quand ?'), rangeeChoix(MOMENTS, brouillon.moment, (v) => { brouillon.moment = v; dessiner(); }),

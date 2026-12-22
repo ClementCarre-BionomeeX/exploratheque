@@ -397,7 +397,7 @@ export function monterAtelier(zone, livre) {
       el('div', { class: 'titre-appli' }, trouve ? '🎉 Machine trouvée !' : '🏳 La règle dévoilée'),
       el('p', { html: `La règle de « ${echapper(niv.nom.replace('👥 ', ''))} » : <b>« ${echapper(niv.texte)} »</b>. Exemple de départ : ${ecrire(niv, niv.exemple)}.` }),
       el('div', { class: 'etiquette' }, `Tous les tests (${b.n}), dans l'ordre :`),
-      el('ol', { class: 'at-histoire' }, ...panneau.tests.map((e) => el('li', { html: `${ecrire(niv, e.t)} → ${ouiNon(e.oui)} <small>(pari ${e.pari ? 'OUI' : 'NON'}${e.pari === false ? ' 🎯' : ''}${e.pari !== e.oui ? ', 😮 surprise' : ''})</small>` }))),
+      el('ol', { class: 'at-histoire' }, ...panneau.tests.map((e) => el('li', { html: `${ecrire(niv, e.t)} → ${ouiNon(e.oui)} <small>(${e.pari === undefined ? 'essai montré par la machine' : `pari ${e.pari ? 'OUI' : 'NON'}${e.pari === false ? ' 🎯' : ''}${e.pari !== e.oui ? ', 😮 surprise' : ''}`})</small>` }))),
       el('p', {}, b.n ? `${b.chercheNon} test${b.chercheNon > 1 ? 's' : ''} sur ${b.n} cherchai${b.chercheNon > 1 ? 'ent' : 't'} le NON. À votre tour d'échanger les rôles : celui qui cherchait fabrique une machine !` : '')));
   };
 

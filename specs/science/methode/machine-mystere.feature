@@ -100,13 +100,13 @@ Fonctionnalité: La machine mystère : trouver une règle cachée en cherchant l
       Et le verdict de la machine mystère dit « Un seul test bien choisi a suffi pour éliminer cette idée. Continue à tester ! »
       Et la bulle du livre dit « Pas encore ! Teste encore, en cherchant des nombres pour lesquels ton idée dit NON. »
 
-    # CONSTATS vivant n° 2 : le contre-exemple montré par la machine est ajouté à mes tests comme un pari « NON » que je n'ai pas fait.
-    @bug
-    Scénario: Défaut : le contre-exemple de la machine est compté comme un de mes paris NON
+    Scénario: Le contre-exemple de la machine s'ajoute à mes tests, mais ce n'est pas un de mes paris
       Étant donné le livre « La machine mystère » ouvert à la page « Annoncer la règle »
       Quand j'annonce à la machine mystère la règle « chaque nombre = celui d'avant + 2 »
-      Alors je lis « 1 – 2 – 3 → OUI (tu pariais NON 🎯 — 😮 surprise) » dans l'appli
-      Et je lis « Tests : 1 · 🎯 tests qui cherchaient le NON : 1 · 😮 surprises : 1 » dans l'appli
+      Alors je lis « 1 – 2 – 3 → OUI (essai montré par la machine) » dans l'appli
+      Et je lis « Tests : 1 · 🎯 tests qui cherchaient le NON : 0 · 😮 surprises : 0 » dans l'appli
+      Et je ne lis pas « tu pariais NON » dans l'appli
+      Et je ne lis pas « 😮 surprise ! » dans l'appli
 
     Scénario: La bonne règle, mais par chance : mes tests ne la prouvaient pas
       Étant donné le livre « La machine mystère » ouvert à la page « Annoncer la règle »

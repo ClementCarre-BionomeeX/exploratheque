@@ -114,7 +114,8 @@ export function zoom(app, livre) {
     oninput: (e) => { etat.cible = C.ZOOM_MIN - Number(e.target.value); etat.k = etat.cible; dessiner(); } });
   const plus = el('button', { class: 'principal', onclick: () => aller(Math.round(etat.cible) - 1) }, '🔍 Zoomer ×10');
   const moins = el('button', { onclick: () => aller(Math.round(etat.cible) + 1) }, '↩ Reculer ×10');
-  app.corps.append(largeur, el('div', { class: 'atm-zoom-boite' }, S), voit, el('div', { class: 'rangee atm-zoom-boutons' }, moins, curseur, plus),
+  const verrou = el('p', { class: 'etiquette cache' }, '🔒 Fais d\'abord ton hypothèse, à gauche : le zoom s\'ouvre ensuite.');
+  app.corps.append(largeur, el('div', { class: 'atm-zoom-boite' }, S), voit, el('div', { class: 'rangee atm-zoom-boutons' }, moins, curseur, plus), verrou,
     phrase('Les tailles sont vraies (d\'après les sources), mais tout est posé l\'un sur l\'autre pour le voyage : un cheveu sur un grain de sable, une bactérie sur le cheveu… C\'est un dessin.', 'etiquette'));
 
   function aller(k) {
@@ -129,6 +130,8 @@ export function zoom(app, livre) {
   }
   app.zoomAller = aller;
   app.zoomEtat = etat;
+  /** Ferme le zoom tant que l'hypothèse de la page n'est pas faite (sinon on compte les zooms au lieu de prévoir) */
+  app.zoomFermer = (oui) => { etat.ferme = oui; verrou.classList.toggle('cache', !oui); dessiner(); };
 
   function dessiner() {
     const W = 10 ** etat.k, px = COTE / W; // pixels par mètre
@@ -221,7 +224,7 @@ export function zoom(app, livre) {
     largeur.innerHTML = `Largeur de la fenêtre : <b>${C.nomLargeur(kr)}</b><br><small>Zoom ×${nombre(C.grossissement(kr))} depuis le début</small>`;
     voit.textContent = VOIT[String(kr)];
     curseur.value = String(C.ZOOM_MIN - etat.k);
-    plus.disabled = etat.cible <= C.ZOOM_MAX; moins.disabled = etat.cible >= C.ZOOM_MIN;
+    plus.disabled = !!etat.ferme || etat.cible <= C.ZOOM_MAX; moins.disabled = !!etat.ferme || etat.cible >= C.ZOOM_MIN; curseur.disabled = !!etat.ferme;
     if (Math.abs(etat.k - etat.cible) < 0.02 && kr < etat.plusLoin) { etat.plusLoin = kr; livre.signaler('zoom', { k: kr }); }
   }
   dessiner();

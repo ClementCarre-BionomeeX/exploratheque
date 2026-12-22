@@ -86,6 +86,12 @@ Fonctionnalité: Le labyrinthe tressé
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : Toujours parfait. Ce qui arrive : Une boucle (deux chemins). Une surprise : c'est comme ça qu'on apprend quelque chose de nouveau. »
       Et la suite du texte « Règle 1 : toujours vraie. On n'a fait que casser des murs, jamais en remettre : ce qui » est maintenant visible
 
+    Scénario: Page « Ce n'est plus un labyrinthe parfait » : je parie « Une boucle ET des cases coupées », et la comparaison dit « Il n'y a qu'une boucle »
+      Étant donné le livre « Le labyrinthe tressé » ouvert à la page « Ce n'est plus un labyrinthe parfait »
+      Quand je choisis la carte « Une boucle ET des cases coupées » de mon hypothèse
+      Et je verrouille mon hypothèse
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : une boucle et des cases coupées. Il n'y a qu'une boucle (deux chemins) : la moitié de ton hypothèse se vérifie. »
+
     Scénario: Page « Regarde, pas à pas » : je parie « 40 », et c'est ce qui arrive
       Étant donné le livre « Le labyrinthe tressé » ouvert à la page « Regarde, pas à pas »
       Alors mon hypothèse demande « Le film part d'un labyrinthe parfait 6 × 6, puis le tresse. À la fin, combien de passages affichera le compteur ? »

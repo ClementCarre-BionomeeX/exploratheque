@@ -224,12 +224,14 @@ Fonctionnalité: Le processeur labyrinthe v2
       Et je lis « C = 12, A = 0, Q = 0 → S = 7 : la voisine de C3 vers nord : la case 7 (C2). » dans l'appli
       Et je lis « 🔨 Les ordres CA et MQ comptent au tic (l'horloge qui monte) ; la réponse S, elle, est là tout de suite. » dans la page de gauche
 
-    # CONSTATS cpu n° 1 : la bulle dit « la case 7, B2 », alors que la case 7 est C2 (l'appli, elle, dit bien C2).
-    @bug
-    Scénario: Défaut : la bulle de « Montre-moi » appelle la case 7 « B2 » au lieu de « C2 »
+    Scénario: L'exemple de la page « Une instruction, deux octets » dit que le code 1 charge une case, pas un nombre
+      Étant donné le livre « Le processeur labyrinthe v2 » ouvert à la page « Une instruction, deux octets »
+      Alors je lis « code 1, adresse 200 = CHARGER 200 : ACC prend ce qu'il y a dans la case 200. » dans la page de gauche
+
+    Scénario: La bulle de « Montre-moi » appelle la case 7 « C2 », comme l'appli
       Étant donné le livre « Le processeur labyrinthe v2 » ouvert à la page « Un labyrinthe qu'on peut casser »
       Quand je touche le bouton « Montre-moi »
-      Alors la bulle du livre dit « vers le nord : la case 7, B2. »
+      Alors la bulle du livre dit « vers le nord : la case 7, C2. »
 
     Scénario: La pile au travail : 3, 2, 1, puis deux fois 7
       Étant donné le livre « Le processeur labyrinthe v2 » ouvert à la page « La pile au travail »

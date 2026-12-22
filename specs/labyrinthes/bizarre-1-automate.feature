@@ -53,13 +53,11 @@ Fonctionnalité: Le labyrinthe qui pousse tout seul
       Et la bulle du livre dit « ❌ 862 boucles (en rouge). »
       Et la comparaison de mon hypothèse dit « Ton hypothèse : Toujours parfait. Ce qui arrive : Une boucle ET des cases coupées. Une surprise : c'est comme ça qu'on apprend quelque chose de nouveau. »
 
-    # CONSTATS labyrinthes n° 4 : la bulle de la mesure écrit « 1 cases » et « 1 culs-de-sac » (pas d'accord au singulier).
-    @bug
-    Scénario: Défaut : la bulle de la mesure écrit « 1 cases » et « 1 culs-de-sac »
+    Scénario: La bulle de la mesure accorde au singulier : « 1 case » et « 1 cul-de-sac »
       Étant donné le livre « Le labyrinthe qui pousse tout seul » ouvert à la page « Change la règle »
       Quand je choisis la carte « Toujours parfait » de mon hypothèse
-      Alors la bulle du livre dit « ❌ 2 morceaux : 1 cases (en violet) coupées du plus grand. »
-      Et la bulle du livre dit « 🔢 1 culs-de-sac. »
+      Alors la bulle du livre dit « ❌ 2 morceaux : 1 case (en violet) coupée du plus grand. »
+      Et la bulle du livre dit « 🔢 1 cul-de-sac. »
 
     Scénario: Je parie « Une boucle ET des cases coupées » : c'est bien ce qui se passe, et je peux reparier pour une nouvelle mesure
       Étant donné le livre « Le labyrinthe qui pousse tout seul » ouvert à la page « Change la règle »
@@ -69,6 +67,12 @@ Fonctionnalité: Le labyrinthe qui pousse tout seul
       Alors la bulle du livre dit « Avant de mesurer, parie dans « Mon hypothèse » »
       Quand je choisis la carte « Toujours parfait » de mon hypothèse
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : Toujours parfait. Ce qui arrive : Une boucle ET des cases coupées. »
+
+  Règle: Réparer — le texte ne promet pas plus que ce que fait la tresse
+
+    Scénario: La page « 3) La tresse » dit « Presque plus de culs-de-sac »
+      Étant donné le livre « Le labyrinthe qui pousse tout seul » ouvert à la page « 3) La tresse »
+      Alors je lis « Presque plus de culs-de-sac, mais plein de boucles. » dans la page de gauche
 
   Règle: Hypothèse d'abord, réponse ensuite — je verrouille mon pari, puis le livre montre et compare sans juger
 

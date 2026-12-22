@@ -59,12 +59,8 @@ Fonctionnalité: Mon processeur fabrique des labyrinthes
       Étant donné le livre « Mon processeur fabrique des labyrinthes » ouvert à la page « Des blocs au code machine »
       Alors le code machine nomme le sous-programme « marquer la case X (et compter les cases marquées) »
 
-    # CONSTATS cpu n° 3 : tant qu'un bloc est choisi, la 1re touche le lâche et l'explication ne reste qu'un instant ; elle ne tient qu'à la 2e touche.
-    @bug
-    Scénario: Défaut : il faut toucher deux fois une ligne de sous-programme pour que son explication reste
+    Scénario: Toucher une fois une ligne de sous-programme suffit : son explication reste
       Étant donné le livre « Mon processeur fabrique des labyrinthes » ouvert à la page « Des blocs au code machine »
-      Quand je touche la ligne de la case 48 dans le code machine
-      Alors le lien dit « 🔗 Touche un bloc : ses instructions s'allument dans le code machine (et l'inverse). »
       Quand je touche la ligne de la case 48 dans le code machine
       Alors le lien dit « 🔗 Case 48 : RETOUR, dans le sous-programme « marquer la case X (et compter les cases marquées) » (écrit une fois par le compilateur, appelé par APPELER). »
 

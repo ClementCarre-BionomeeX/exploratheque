@@ -96,13 +96,11 @@ Fonctionnalité: Le chemin le plus court
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : 18 chemins. Le résultat : 18 chemins. »
       Et la suite du texte « Sur cette petite carte, il y a déjà 18 chemins différents de A à I. » est maintenant visible
 
-    # CONSTATS commun n° 10 : une hypothèse exactement égale au résultat est commentée « Presque pile ! » au lieu de « Pile la bonne valeur ! ».
-    @bug
-    Scénario: Défaut : je parie exactement 18 chemins, et le livre répond « Presque pile ! »
+    Scénario: Je parie exactement 18 chemins, et le livre répond « Pile la bonne valeur ! »
       Étant donné le livre « Le chemin le plus court » ouvert à la page « Essayer tous les chemins ? »
       Quand j'écris « 18 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Le résultat : 18 chemins. Presque pile ! »
+      Alors la comparaison de mon hypothèse dit « Le résultat : 18 chemins. Pile la bonne valeur ! »
 
     Scénario: Page « Essayer tous les chemins ? » : je parie « 100 », et la comparaison m'explique l'écart
       Étant donné le livre « Le chemin le plus court » ouvert à la page « Essayer tous les chemins ? »

@@ -58,13 +58,11 @@ Fonctionnalité: La promenade au hasard
       Et le film est débloqué : ses boutons marchent
       Et la suite du texte « Appuie sur ⏮ puis Étape ▶ (ou ⏵ Tout seul) et lis la bulle. Les cases grises sont » est maintenant visible
 
-    # CONSTATS labyrinthes n° 2 : le nombre écrit est arrondi sur l'échelle (273 devient 270) ; on ne peut pas parier la valeur exacte.
-    @bug
-    Scénario: Défaut : j'écris 273, mon hypothèse verrouillée devient « 270 pas »
+    Scénario: J'écris 273 : mon hypothèse reste « 273 pas », pile la bonne valeur
       Étant donné le livre « La promenade au hasard » ouvert à la page « Regarde, pas à pas »
       Quand j'écris « 273 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 270 pas. Le résultat : 273 pas. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 273 pas. Le résultat : 273 pas. Pile la bonne valeur ! »
 
     Scénario: Page « Regarde, pas à pas » : je parie « 30 », et la comparaison m'explique l'écart
       Étant donné le livre « La promenade au hasard » ouvert à la page « Regarde, pas à pas »

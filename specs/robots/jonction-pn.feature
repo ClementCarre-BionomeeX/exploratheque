@@ -93,10 +93,9 @@ Fonctionnalité: La jonction PN : la diode
   @navigateur
   Règle: La lumière fait un petit courant dans la jonction
 
-    # CONSTATS robots n° C2 : le dessin annonce le courant fait par la lumière, mais la phrase sous le dessin continue de dire « presque rien ».
-    @bug
-    Scénario: Le dessin dit 0,02 mA, la phrase en dessous dit « presque rien »
+    Scénario: Le dessin et la phrase en dessous disent le même courant : 0,02 mA
       Étant donné le livre « La jonction PN : la diode » ouvert à la page « La lumière fait du courant »
       Quand je touche le bouton « ☀️ Allumer la lumière »
       Alors je lis « courant : 0,02 mA (dans l'autre sens) » dans l'appli
-      Et je lis « Courant : presque rien (moins d'un millième de milliampère). » dans l'appli
+      Et je lis « Courant : 0,02 mA (dans l'autre sens). » dans l'appli
+      Et je ne lis pas « Courant : presque rien » dans l'appli

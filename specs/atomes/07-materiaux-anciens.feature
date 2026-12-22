@@ -112,14 +112,13 @@ Fonctionnalité: Les matériaux des Anciens — ce qu'on fabriquait avant de con
       Quand je réponds « calcium » pour « L'alun » dans la liste
       Alors la ligne « L'alun » de la liste dit « 🤔 »
       Quand je réponds « étain » pour « Le bronze » dans la liste
-      Alors je lis « 2 hypothèses sur 8 · 1 confirmée » dans l'appli
+      Alors la ligne « Le bronze » de la liste dit « 👍 Ton hypothèse tient : c'est bien l'étain. »
+      Et je lis « 2 hypothèses sur 8 · 1 confirmée » dans l'appli
 
-    # CONSTATS probabilites n° C6 : la phrase de correction oublie l'article et l'élision (« Ce n'est pas calcium : c'est le aluminium. »).
-    @bug
-    Scénario: Défaut : la correction écrit « Ce n'est pas calcium : c'est le aluminium. »
+    Scénario: La correction écrit « Ce n'est pas le calcium : c'est l'aluminium. »
       Étant donné le livre « Les matériaux des Anciens » ouvert à la page « L'élément caché »
       Quand je réponds « calcium » pour « L'alun » dans la liste
-      Alors la ligne « L'alun » de la liste dit « 🤔 Ce n'est pas calcium : c'est le aluminium. »
+      Alors la ligne « L'alun » de la liste dit « 🤔 Ce n'est pas le calcium : c'est l'aluminium. »
 
   Règle: Une annonce se lit avec un esprit scientifique
 

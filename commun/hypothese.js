@@ -71,7 +71,7 @@ import { el, nombre, echapper } from './outils.js';
 
 const CLE = 'hypotheses';
 
-const INVARIABLES = new Set(['fois', 'mois', 'pas', 'nm', 'cm', 'mm', 'km', 'kg', 'g', 's', 'pm', 'gaz', 'prix', 'choix', 'cas']);
+const INVARIABLES = new Set(['fois', 'mois', 'pas', 'nm', 'cm', 'mm', 'km', 'kg', 'g', 's', 'pm', 'gaz', 'prix', 'choix', 'cas', 'ms', 'N·s', 'intrus']);
 /**
  * L'unité accordée au nombre : 1 ligne, 0,5 ligne, 2 lignes. `unite` est un mot au pluriel (« lignes », « fois sur 100 »)
  * ou une paire [singulier, pluriel] pour les cas irréguliers. Sous 2, le premier mot perd son « s » (sauf « fois », « cm »…).
@@ -92,6 +92,8 @@ export function avecUnite(texte, unite, v) {
   return `${texte} ${unite}`;
 }
 const minuscule = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+/** « parce que » devant une raison, avec l'élision : « parce qu'il y a… », « parce que les… » */
+const parceQue = (t) => { const r = minuscule(t) || ''; return /^(?!oui\b)[aeiouyàâéèêëîïôûh]/i.test(r) ? ['parce qu\'', r] : ['parce que ', r]; };
 const MAX_HISTORIQUE = 200;
 const enCours = new Map(); // manche en cours (pari choisi mais pas encore vu), par livre + id : survit à un retour de page
 
@@ -152,7 +154,8 @@ export function ecartNombre(pari, vrai, { echelle = 'log', tolerance, unite = ''
   const tol = tolerance ?? 2;
   const proche = f <= tol;
   let mot;
-  if (f <= 1.1) mot = 'Presque pile !';
+  if (f <= 1.1 && format(pari) === format(vrai)) mot = 'Pile la bonne valeur !'; // même nombre à l'écran : c'est pile
+  else if (f <= 1.1) mot = 'Presque pile !';
   else if (f <= 1.5) mot = 'Tu étais très proche.';
   else if (f <= tol) mot = 'Tu étais proche : moins de ' + nombre(tol) + ' fois d\'écart.';
   else mot = `Le résultat est <b>${facteurLisible(f)} fois ${r < 1 ? 'plus grand' : 'plus petit'}</b> que ce que tu pensais.`;
@@ -253,11 +256,12 @@ export function hypothese(options) {
     const champ = el('input', { class: 'hyp-champ', type: 'text', inputmode: 'decimal', 'aria-label': 'Écris ton nombre', value: nombre(choisi, 4), disabled: verrou });
     const curseur = el('input', { class: 'hyp-curseur', type: 'range', min: 0, max: 1000, step: 1, value: versCurseur(n, choisi), 'aria-label': o.question, disabled: verrou });
     const poser = (v, depuis) => {
-      if (!Number.isFinite(v)) return;
-      choisi = arrondir(n, v);
+      if (!Number.isFinite(v)) { champ.value = nombre(choisi, 4); return; } // pas un nombre : le champ redit l'hypothèse
+      // un nombre ÉCRIT est gardé tel quel sur l'échelle des ordres de grandeur (273 reste 273) ; le curseur, lui, arrondit
+      choisi = depuis === 'champ' && n.echelle === 'log' ? Math.min(n.max, Math.max(n.min, v)) : arrondir(n, v);
       affiche.textContent = ecrire(choisi);
       if (depuis !== 'curseur') curseur.value = versCurseur(n, choisi);
-      if (depuis !== 'champ') champ.value = nombre(choisi, 4);
+      champ.value = nombre(choisi, 4);
       majBouton();
     };
     curseur.addEventListener('input', () => poser(versValeur(n, Number(curseur.value)), 'curseur'));
@@ -351,6 +355,11 @@ export function hypothese(options) {
       h.bilan && h.etat !== 'verrouille' ? el('div', { class: `hyp-comparaison${h.bilan.proche ? ' proche' : ''}${h.etat === 'montre' ? ' montree' : ''}`, html: h.bilan.html }) : null,
       h.etat === 'revele' && h.bilan.htmlRaison ? el('div', { class: 'hyp-regle', html: `💡 ${h.bilan.htmlRaison}` }) : null,
       h.etat === 'revele' && o.rejouer ? el('button', { type: 'button', class: 'petit hyp-refaire', onclick: () => h.recommencer() }, o.rejouer) : null].filter(Boolean));
+    // « 📒 Tes hypothèses » : un seul bouton pour toutes les petites boîtes de la page, sous la dernière qui a répondu
+    if (h.etat === 'revele') {
+      for (const b of document.querySelectorAll('.hyp-compacte .hyp-historique-bouton')) b.remove();
+      racine.append(boutonHistorique(livre));
+    }
   }
 
   function dessiner() {
@@ -360,7 +369,7 @@ export function hypothese(options) {
     bouton = h.etat === 'question'
       ? el('button', { type: 'button', class: 'principal hyp-verrou', disabled: choisi === null, onclick: () => verrouiller() }, '🔒 Je verrouille mon hypothèse')
       : null;
-    const verrouillee = verrou && choisi !== null ? el('div', { class: 'hyp-verrouillee' }, '🔒 Hypothèse verrouillée : ', el('b', {}, ecrire(choisi)), raison ? el('span', {}, ' — parce que ', el('i', {}, minuscule(texteRaison(o, raison)))) : null) : null;
+    const verrouillee = verrou && choisi !== null ? el('div', { class: 'hyp-verrouillee' }, '🔒 Hypothèse verrouillée : ', el('b', {}, ecrire(choisi)), raison ? el('span', {}, ` — ${parceQue(texteRaison(o, raison))[0]}`, el('i', {}, parceQue(texteRaison(o, raison))[1])) : null) : null;
     const etape2 = etape(o.rappel ? 2 : 1, '🤔 Mon hypothèse', el('div', { class: 'hyp-question', html: o.question }), saisie, saisieRaison(verrou), bouton, verrouillee);
     const k = o.rappel ? 3 : 2;
     const etape3 = h.etat === 'question' ? null
@@ -419,8 +428,8 @@ function montrerHistorique(livre, bouton) {
   const proches = h.filter((x) => x.proche).length;
   const liste = h.length
     ? el('ol', {}, ...h.map((x) => el('li', { class: x.proche ? 'proche' : '' },
-      el('div', { class: 'hyp-h-q', html: x.question }),
-      el('div', {}, '🤔 ', el('b', {}, x.pari), x.raison ? el('i', {}, ` (parce que ${minuscule(x.raison)})`) : null, ' → 👀 ', el('b', {}, x.reponse), x.proche ? ' ✔️' : ' 💡'))))
+      x.question ? el('div', { class: 'hyp-h-q', html: x.question }) : null,
+      el('div', {}, '🤔 ', el('b', {}, x.pari), x.raison ? el('i', {}, ` (${parceQue(x.raison).join('')})`) : null, ' → 👀 ', el('b', {}, x.reponse), x.proche ? ' ✔️' : ' 💡'))))
     : el('p', {}, 'Pas encore d\'hypothèse dans ce livre.');
   const boite = el('div', { class: 'hyp-historique', role: 'dialog', 'aria-label': 'Tes hypothèses' },
     el('div', { class: 'hyp-h-tete' }, el('b', {}, '📒 Tes hypothèses'), el('button', { type: 'button', class: 'petit', onclick: () => boite.remove() }, '✖ Fermer')),

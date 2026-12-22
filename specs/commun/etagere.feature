@@ -14,7 +14,7 @@ Fonctionnalité: L'étagère de la bibliothèque
 
   Règle: Un rayon par sujet, des planches dans chaque rayon
 
-    Scénario: Les neuf rayons, de haut en bas
+    Scénario: Les dix rayons, de haut en bas
       Alors l'en-tête de l'étagère dit « Tire un livre de l'étagère pour l'ouvrir ! »
       Et l'étagère montre ces rayons, de haut en bas :
         | rayon                     | livres |
@@ -24,8 +24,9 @@ Fonctionnalité: L'étagère de la bibliothèque
         | Atomes                    | 7      |
         | Villes et réseaux         | 8      |
         | Le vivant                 | 28     |
-        | Faire de la science       | 11     |
+        | Faire de la science       | 12     |
         | Les robots                | 57     |
+        | L'énergie                 | 12     |
         | Créer et raconter         | 28     |
 
     Scénario: Le rayon « Créer et raconter » a six planches

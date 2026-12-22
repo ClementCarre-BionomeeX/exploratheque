@@ -254,8 +254,8 @@ Then(/^les fiches donnent en tout (\d+) faits, et chacun cite sa source : un nom
   for (const e of ESPECES) { for (const f of e.faits) if (!f.source?.nom || !/^https?:\/\//.test(f.source?.url || '')) mal.push(`${e.nomFr} : ${f.texte.slice(0, 40)}`); }
   egal(mal.join(' | '), '', 'les faits sans source');
 });
-Then(/^une seule fiche n'a aucun fait à lire : « (.+) »$/, function (nom) {
-  egal(ESPECES.filter((e) => !e.faits.length).map((e) => e.nomFr).join(', '), nom, 'les fiches sans aucun fait');
+Then("aucune fiche n'est sans fait à lire", function () {
+  egal(ESPECES.filter((e) => !e.faits.length).map((e) => e.nomFr).join(', '), '', 'les fiches sans aucun fait');
 });
 /** Le texte d'un fichier du site, sans ses commentaires de programmeur */
 const texteDe = (f) => fs.readFileSync(path.join(RACINE, 'rayons/science', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');

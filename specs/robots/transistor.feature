@@ -60,13 +60,11 @@ Fonctionnalité: Le transistor, un robinet à électrons
       Quand je règle le curseur « Robinet de base » de l'appli sur 0
       Alors je lis « La LED est éteinte. » dans l'appli
 
-    # CONSTATS robots n° C3 : la raison proposée parle de « 0,05 mA », mais le champ avance par pas de 0,5 mA : « 0,05 » est arrondi à 0.
-    @bug
-    Scénario: Je ne peux pas écrire 0,05 mA : le champ l'arrondit à 0
+    Scénario: Je peux écrire 0,05 mA, le nombre dont parle une des raisons
       Quand j'écris « 0,05 » comme hypothèse
       Et je choisis la raison « Ce qui entre par la base ressort par la LED : 0,05 mA »
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 0 mA. Le résultat : 5 mA. Il y a 5 mA d'écart »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 0,05 mA. Le résultat : 5 mA. Il y a 4,95 mA d'écart »
       Et la règle rappelée sous la comparaison dit « c'est la pile qui fournit le gros courant, 100 fois plus »
 
   @navigateur

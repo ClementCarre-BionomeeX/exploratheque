@@ -13,6 +13,8 @@ import { hypothese, noterHypothese } from '../../../commun/hypothese.js';
 const ELEMENTS = await chargerElements();
 const E = (z) => ELEMENTS[z - 1];
 const mot = (m, def) => `<span class="mot" data-def="${def}">${m}</span>`;
+/** L'article devant un nom d'élément : « le calcium », « l'aluminium » */
+const le = (nom) => (/^[aeiouyéèêh]/i.test(nom) ? 'l\'' : 'le ');
 const fiche = (z, texte) => `<a href="${adresseFiche(z)}">${texte || E(z).nom}</a>`;
 const MODELES = 'livre.html?l=science/modeles';
 const DALTON = `${MODELES}#p9`;
@@ -532,8 +534,8 @@ function caches(app, livre) {
       livre, id: `cache-${i}`, compact: true, question: '',
       choix: c.choix.map((z) => ({ v: z, t: `${E(z).symbole} ${E(z).nom}` })),
       reponse: c.z,
-      comparer: (pari, vrai) => (pari === vrai ? `👍 Ton hypothèse tient : c'est bien le ${fiche(c.z)}. ${src(c.fait)}` : `🤔 Ce n'est pas ${E(pari).nom} : c'est le ${fiche(c.z)}. ${src(c.fait)}`),
-      expliquer: () => `C'est le ${fiche(c.z)}. ${src(c.fait)}`,
+      comparer: (pari, vrai) => (pari === vrai ? `👍 Ton hypothèse tient : c'est bien ${le(E(c.z).nom)}${fiche(c.z)}. ${src(c.fait)}` : `🤔 Ce n'est pas ${le(E(pari).nom)}${E(pari).nom} : c'est ${le(E(c.z).nom)}${fiche(c.z)}. ${src(c.fait)}`),
+      expliquer: () => `C'est ${le(E(c.z).nom)}${fiche(c.z)}. ${src(c.fait)}`,
       apres: (b) => { bilans[i] = b.proche; majScore(); },
     });
     hs.push(h);

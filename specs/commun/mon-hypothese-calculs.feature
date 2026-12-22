@@ -21,11 +21,9 @@ Fonctionnalité: Comparer une hypothèse au résultat, sans juger
         | 90   | 18       | une surprise | Ton hypothèse : 90 chemins. Le résultat : 18 chemins. Le résultat est 5 fois plus petit que ce que tu pensais. |
         | 2    | 18       | une surprise | Ton hypothèse : 2 chemins. Le résultat : 18 chemins. Le résultat est 9 fois plus grand que ce que tu pensais. |
 
-    # CONSTATS commun n° 10 : une hypothèse exactement égale au résultat est commentée « Presque pile ! » au lieu de « Pile la bonne valeur ! ».
-    @bug
-    Scénario: Défaut : 18 contre 18, exactement juste, est commenté « Presque pile ! »
+    Scénario: 18 contre 18, exactement juste : « Pile la bonne valeur ! »
       Quand on compare l'hypothèse 18 au résultat 18, en ordres de grandeur, avec « chemins » pour unité
-      Alors la comparaison calculée dit « Ton hypothèse : 18 chemins. Le résultat : 18 chemins. Presque pile ! »
+      Alors la comparaison calculée dit « Ton hypothèse : 18 chemins. Le résultat : 18 chemins. Pile la bonne valeur ! »
       Et cette hypothèse compte comme « proche »
 
     Scénario: Un livre peut être plus exigeant : avec un écart toléré de 1,5 fois, 30 contre 18 devient une surprise
@@ -56,6 +54,8 @@ Fonctionnalité: Comparer une hypothèse au résultat, sans juger
       Alors 1 avec l'unité « lignes » s'écrit « 1 ligne »
       Et 2 avec l'unité « lignes » s'écrit « 2 lignes »
       Et 1 avec l'unité « fois » s'écrit « 1 fois »
+      Et 1 avec l'unité « ms » s'écrit « 1 ms »
+      Et 1 avec l'unité « intrus » s'écrit « 1 intrus »
       Et « 1 million » suivi de l'unité « atomes » s'écrit « 1 million d'atomes »
       Et « 2 000 » suivi de l'unité « atomes » s'écrit « 2 000 atomes »
       Et « mille » suivi de l'unité « atomes » s'écrit « mille atomes »

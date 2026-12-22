@@ -17,6 +17,7 @@ Fonctionnalité: « 🔊 Lis-moi », la lecture à voix haute
       Quand je touche le bouton de lecture « 🔊 Lis-moi »
       Alors le navigateur reçoit à lire, en français, un texte qui commence par « D'une histoire écrite à des cases »
       Et le texte à lire dit aussi « Tu as une histoire dans la tête, ou écrite en phrases. Pour en faire une BD, il faut la découper en cases. »
+      Et le texte à lire dit aussi « D'une histoire écrite à des cases. Tu as une histoire »
       Et le texte à lire ne contient ni émoji, ni le nom des boutons « Montre-moi quelle phrase va dans quelle case »
       Et le bouton de lecture dit « ⏹ Arrêter »
 

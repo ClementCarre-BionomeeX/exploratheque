@@ -53,7 +53,7 @@ const livreTableau = {
         t.marquer([z], 'choisi');
         majEffacer();
         info.replaceChildren(
-          el('b', {}, `${e.z} · ${e.symbole} · ${e.nom}`), ' — ', app.propriete.nom.toLowerCase(), ' : ',
+          el('b', {}, `${e.z} · ${e.symbole} · ${e.nom}`), ' — ', app.propriete.nom.replace(/^./, (c) => c.toLowerCase()), ' : ',
           el('span', { html: texteValeur(app.propriete, e) }), ' ',
           el('a', { class: 'bouton', href: adresseFiche(z) }, 'Ouvrir la fiche ▶'));
       },

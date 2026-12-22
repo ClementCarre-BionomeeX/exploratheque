@@ -2,8 +2,11 @@
 // Livre 6 : est-ce un jeu juste ? (on compte « la partie parfaite » : chaque carte sort une fois)
 import { el, nombre, simplifier } from '../../../commun/outils.js';
 import { PAQUET, CONDITIONS as C, MOTS, mot, brute, simple, tirerUne } from '../jeu.js';
+import { joliNombre } from '../../../commun/hypothese.js';
 import { grilleCartes, pari, simulateur, panneau, vues, questionCompacte, predireSimulation } from '../widgets.js';
 
+/** Un nombre de jetons, avec le vrai signe moins (« −13 », comme dans les textes du livre) */
+const jetons = (v) => joliNombre(v).replace('-', '−');
 const MOYENNE = mot('en moyenne', 'Si on partage le total entre toutes les parties, chaque partie en reçoit autant : c\'est la moyenne.');
 const JUSTE = mot('juste', 'Un jeu est juste quand, si on joue très longtemps, personne ne gagne ni ne perd en moyenne : ni le joueur, ni l\'organisateur.');
 
@@ -60,7 +63,7 @@ export default {
     app.ecrireBilan = (jeu) => {
       const b = bilan(jeu.recu);
       app.compteur.innerHTML = `<div>Sur 52 parties (chaque carte une fois) : tu paies <b>52</b> jetons, tu reçois <b>${b.recu}</b> jetons.</div>`
-        + `<div>Bilan : <span class="gros ${b.net > 0 ? 'plus' : b.net < 0 ? 'moins' : ''}">${b.net > 0 ? '+' : ''}${b.net}</span> jeton${Math.abs(b.net) > 1 ? 's' : ''}`
+        + `<div>Bilan : <span class="gros ${b.net > 0 ? 'plus' : b.net < 0 ? 'moins' : ''}">${b.net > 0 ? '+' : ''}${jetons(b.net)}</span> jeton${Math.abs(b.net) > 1 ? 's' : ''}`
         + ` &nbsp; Par partie, ${MOYENNE} : ${parPartieHTML(b.net)}</div>`;
       return b;
     };
@@ -152,7 +155,7 @@ export default {
         app.remettre();
         questionCompacte(livre, {
           id: 'bilan-coeur3', question: 'Sur la partie parfaite (52 parties), quel est ton bilan ? (négatif = tu perds)',
-          nombre: { min: -52, max: 104, pas: 1, depart: 0, unite: 'jetons' }, tolerance: 3, reponse: -13,
+          nombre: { min: -52, max: 104, pas: 1, depart: 0, unite: 'jetons', format: jetons }, tolerance: 3, reponse: -13,
           reveler: () => app.parfaitePuis(JEUX.coeur3),
           expliquer: () => '39 reçus − 52 payés = −13.',
         });
@@ -173,7 +176,7 @@ export default {
         app.remettre(); app.poser(JEUX.coeur3);
         questionCompacte(livre, {
           id: 'prix-juste', question: 'Combien de jetons un cœur doit-il rapporter pour que le jeu soit juste ?',
-          nombre: { min: 1, max: 20, pas: 1, depart: 3, unite: 'jetons' }, tolerance: 0, reponse: 4,
+          nombre: { min: 1, max: 20, pas: 1, depart: 3, unite: 'jetons', format: jetons }, tolerance: 0, reponse: 4,
           reveler: () => app.parfaitePuis(JEUX.coeur4),
           expliquer: () => '13 cœurs × 4 jetons = 52 jetons reçus, autant que les 52 payés : bilan 0.',
         });
@@ -195,7 +198,7 @@ export default {
         app.remettre(); app.poser(JEUX.deuxPrix);
         questionCompacte(livre, {
           id: 'bilan-deux-prix', question: 'Sur la partie parfaite (52 parties), quel est ton bilan à ce stand ?',
-          nombre: { min: -52, max: 104, pas: 1, depart: 0, unite: 'jetons' }, tolerance: 3, reponse: 12,
+          nombre: { min: -52, max: 104, pas: 1, depart: 0, unite: 'jetons', format: jetons }, tolerance: 3, reponse: 12,
           pourquoi: [
             { v: 'compte', t: '4 as × 10, plus 12 figures × 2, moins les 52 payés', juste: true },
             { v: 'rare', t: 'On gagne rarement, donc on perd', retour: 'On gagne 16 fois sur 52, mais les prix sont gros : c\'est le total reçu qui compte.' },
@@ -238,7 +241,7 @@ export default {
         for (const [k, rep] of [[4, 13], [26, 2], [1, 52]]) {
           hs.push(questionCompacte(livre, {
             id: `juste-${k}`, question: `${k} carte${k > 1 ? 's gagnent' : ' gagne'} : quel prix rend le jeu juste ?`,
-            nombre: { min: 1, max: 60, pas: 1, depart: 5, unite: 'jetons' }, tolerance: 0, reponse: rep,
+            nombre: { min: 1, max: 60, pas: 1, depart: 5, unite: 'jetons', format: jetons }, tolerance: 0, reponse: rep,
             expliquer: () => `${k} × ${rep} = 52 : on reçoit autant qu'on paie.`,
             apres: () => setTimeout(ouvrir),
           }));
@@ -306,7 +309,7 @@ export default {
           id: 'sim-forain', essais: 10000, mesure: (s) => s.series[0].somme,
           question: 'Après <b>10 000</b> parties chez le forain, quel sera ton bilan ? (négatif = tu perds)',
           rappel: 'Chez le forain, tu perds en moyenne 1/13 de jeton par partie (environ 0,077).',
-          nombre: { min: -3000, max: 1000, pas: 10, depart: 0, unite: 'jetons' }, tolerance: 400,
+          nombre: { min: -3000, max: 1000, pas: 10, depart: 0, unite: 'jetons', format: jetons }, tolerance: 400,
           pourquoi: [
             { v: 'calcul', t: '10 000 parties × un petit bout perdu (1/13)', juste: true },
             { v: 'chance', t: 'Ça dépend de la chance, on ne peut rien prévoir', retour: 'Pour une partie, oui. Mais sur 10 000 parties, les petits bouts s\'additionnent : la chance ne compense presque plus.' },

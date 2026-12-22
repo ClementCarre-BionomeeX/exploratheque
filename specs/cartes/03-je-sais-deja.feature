@@ -76,19 +76,17 @@ Fonctionnalité: Un indice change les chances
       Quand je pose l'indice « rouge »
       Alors 12 cartes de la grille sont grisées
 
-    # CONSTATS probabilites n° C3 : les 2 as noirs choisis à la 1re question restent « choisis » une fois grisés ; le compteur annonce
-    #   « 2 cartes qui gagnent sur 12 » alors que le texte dit « aucun as n'est possible », puis « 2 sur 20 » sans que j'aie rien choisi.
-    @bug
-    Scénario: Défaut : des cartes grisées restent comptées comme gagnantes sous la grille
+    Scénario: Une carte grisée ne compte plus comme gagnante sous la grille
       Étant donné le livre « Je sais déjà quelque chose » ouvert à la page « Le labo des indices »
       Quand je réponds « 1 sur 26 » à la question « Indice « noire » : quelle chance d'avoir un as ? »
       Et je réponds « 1 sur 3 » à la question « Indices « rouge » et « figure » : quelle chance d'avoir une dame ? »
-      Et je réponds « « noire » » à la question « Quel indice fait baisser la chance d'avoir un as (1 sur 13 sans indice) ? »
-      Alors la fraction sous la grille dit « 2 cartes qui gagnent sur 12 cartes encore possibles »
+      Alors la fraction sous la grille dit « 2 cartes qui gagnent sur 6 cartes encore possibles »
+      Quand je réponds « « noire » » à la question « Quel indice fait baisser la chance d'avoir un as (1 sur 13 sans indice) ? »
+      Alors la fraction sous la grille dit « 0 carte qui gagne sur 12 cartes encore possibles »
       Quand je pose l'indice « aucun »
       Et je pose l'indice « rouge »
       Et je pose l'indice « pas une figure »
-      Alors la fraction sous la grille dit « 2 cartes qui gagnent sur 20 cartes encore possibles »
+      Alors la fraction sous la grille dit « 0 carte qui gagne sur 20 cartes encore possibles »
 
   Règle: Devine la carte : chaque indice grise des cartes et fait monter ma chance
 

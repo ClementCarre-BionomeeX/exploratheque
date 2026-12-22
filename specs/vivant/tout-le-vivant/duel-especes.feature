@@ -35,15 +35,14 @@ Fonctionnalité: Le duel des espèces, un jeu de bataille avec les fiches
       Et la bulle du livre dit « contre Calmar géant 13 m. Tu gagnes ! »
       Et je lis « Fiche : Calmar géant » dans l'appli
       Quand je touche le bouton « Carte suivante ▶ » de l'appli
-      Alors je lis « Toi : 2 cartes · Ordinateur : 0 cartes » dans l'appli
+      Alors je lis « Toi : 2 cartes · Ordinateur : 0 carte » dans l'appli
       Et je lis « 🏆 Tu as gagné toutes les cartes ! » dans l'appli
       Et la réussite « duel-gagne » est notée dans le livre
 
-    # CONSTATS vivant n° 8 : le compteur du duel écrit « 1 cartes » (pas d'accord au singulier).
-    @bug
-    Scénario: Défaut : avec une carte chacun, le compteur écrit « 1 cartes »
+    Scénario: Avec une carte chacun, le compteur écrit « 1 carte », au singulier
       Quand les cartes du duel sont distribuées : « Baleine bleue » pour moi, « Calmar géant » pour l'ordinateur
-      Alors je lis « Toi : 1 cartes · Ordinateur : 1 cartes » dans l'appli
+      Alors je lis « Toi : 1 carte · Ordinateur : 1 carte » dans l'appli
+      Et je ne lis pas « 1 cartes » dans l'appli
 
     Scénario: Une valeur inconnue perd : l'humain n'a pas de profondeur dans nos sources
       Quand les cartes du duel sont distribuées : « Humain » pour moi, « Calmar géant » pour l'ordinateur

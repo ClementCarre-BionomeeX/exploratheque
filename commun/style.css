@@ -592,6 +592,7 @@ div.hyp-rappel { padding-left: 0; }
 .hyp-compacte .hyp-cartes { grid-template-columns: repeat(auto-fit, minmax(6.5em, 1fr)); gap: .3em; }
 .hyp-compacte .hyp-carte { min-height: 44px; }
 .hyp-compacte .hyp-carte .hyp-icone { font-size: 1.2em; }
+.hyp-compacte .hyp-historique-bouton { min-height: 44px; align-self: flex-start; }
 .hyp-carte.juste { outline: 4px solid var(--bon); outline-offset: 1px; opacity: 1; }
 .hyp-carte.juste::after { content: "👀 résultat"; font-size: .75em; font-weight: 700; color: var(--bon); }
 .hyp-carte.choisie.juste::after { color: #fff; }

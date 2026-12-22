@@ -78,10 +78,7 @@ Fonctionnalité: Les petits véhicules qui ont peur ou qui aiment
       Et l'explication du véhicule mystère « Fonceur » était « Fils croisés, qui poussent : il tourne vers la lampe, et va plus vite quand elle est près. »
       Et l'explication du véhicule mystère « Peureux » était « Fils du même côté, qui poussent : il se détourne de la lampe, et va plus vite quand elle est près. »
 
-    # CONSTATS robots n° C6 : pour les fils qui freinent, l'explication dit le contraire du simulateur et de la page
-    #   « Des fils qui freinent » (« l'Amoureux […] se tourne vers la lampe »).
-    @bug
-    Scénario: L'explication de l'Amoureux et de l'Explorateur dit l'inverse de ce qu'ils font
+    Scénario: L'explication de l'Amoureux et de l'Explorateur dit ce qu'ils font : avec des fils qui freinent, le sens s'inverse
       Quand je réponds « Amoureux » aux quatre véhicules mystères
-      Alors l'explication du véhicule mystère « Amoureux » était « Fils du même côté, qui freinent : il se détourne de la lampe, et ralentit quand elle est près. »
-      Et l'explication du véhicule mystère « Explorateur » était « Fils croisés, qui freinent : il tourne vers la lampe, et ralentit quand elle est près. »
+      Alors l'explication du véhicule mystère « Amoureux » était « Fils du même côté, qui freinent : il tourne vers la lampe, et ralentit quand elle est près. »
+      Et l'explication du véhicule mystère « Explorateur » était « Fils croisés, qui freinent : il se détourne de la lampe, et ralentit quand elle est près. »

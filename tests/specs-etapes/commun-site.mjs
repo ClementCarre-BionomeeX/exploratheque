@@ -546,6 +546,13 @@ Then(/^je suis sur la page « (.+) »$/, async function (fichier) {
   const chemin = u.pathname === '/' ? 'index.html' : u.pathname.replace(/^\//, '');
   egal(chemin, fichier, 'la page ouverte');
 });
+Then(/^aucun lien de la page « (.+) » ne part de la racine du serveur$/, function (fichier) {
+  const html = fs.readFileSync(path.join(RACINE, fichier), 'utf8');
+  egal([...html.matchAll(/(?:href|src)="(\/[^"/][^"]*)"/g)].map((m) => m[1]), [], `liens absolus de ${fichier}`);
+});
+Then(/^la page « (.+) » a un lien vers « (.+) »$/, function (fichier, lien) {
+  verifier(fs.readFileSync(path.join(RACINE, fichier), 'utf8').includes(`href="${lien}"`), `${fichier} n'a pas de lien vers ${lien}`);
+});
 Then(/^la page « (.+) » charge l'inscription du service worker$/, function (fichier) {
   const html = fs.readFileSync(path.join(RACINE, fichier), 'utf8');
   verifier(/sw-inscrire\.js/.test(html), `${fichier} ne charge pas commun/sw-inscrire.js`);
