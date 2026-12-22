@@ -12,6 +12,9 @@
 //     id: 'pg1', orientation: 'portrait' | 'paysage',          // feuille A4 : 210 × 297 mm ou 297 × 210 mm
 //     cases: [ { id: 'c1', x, y, w, h } ],                      // en millimètres, depuis le coin en haut à gauche
 //     elements: [ { id, type, x, y, w, h, … } ],                // dessinés dans l'ordre (le dernier est devant)
+//     emplacements: [ { id, type, x, y, w, h, case, aide, … } ] // facultatif (ajouté le 22/12/2026, patrons) : les places
+//                   « à remplir » laissées par un patron (« ici, un personnage qui parle »). Montrées seulement dans
+//                   l'atelier : svgPage ne les dessine pas (ni PNG, ni impression). Absent quand il n'y en a pas.
 //   } ]
 // }
 // Champs communs à tous les éléments : id, type, x, y, w, h (mm), rot (degrés, 0), miroir (false),
@@ -24,7 +27,9 @@
 //   recitatif   { texte, couleur ('#fff3b0'), police (mm) }       — l'encadré du narrateur
 //   onomatopee  { texte: 'BOUM', couleur, style: 'boum'|'doux'|'dodo' }
 //   trait       { outil: 'crayon'|'feutre'|'regle'|'gomme', couleur, epaisseur (mm), points: [[x, y], …] (mm, sur la page) }
-//               (x, y, w, h = la boîte autour des points ; une gomme efface les traits dessinés avant elle)
+//               (x, y, w, h = la boîte autour des points ; une gomme efface ce qui a été dessiné avant elle dans son calque)
+//               decors: true (gomme seulement, facultatif, ajouté le 22/12/2026) : elle efface aussi le calque « fond » posé
+//               avant elle (décors, images). Absent dans les BD d'avant : leurs gommes n'effacent pas les décors.
 //   image       { src: 'data:…' ou 'idb:<clé>' (image importée gardée dans l'appareil), ajuster: 'contenir'|'remplir' }
 //   autocollant { nom: 'etoile'|'coeur'|… (voir autocollants.js) }
 //   badge       { licence: 'CC BY-SA', auteur: '…', svg: '<svg…>' (facultatif, dessin fourni par les livres du droit d'auteur),
@@ -36,6 +41,7 @@
 //   nouveauDocument({ titre, auteur, orientation, modele })
 //   casesModele(modele, orientation) → cases d'un modèle de planche ('1', '2', '3', '4', '6', 'bande3', 'bande4', 'grand-haut', 'gauffrier9')
 //   svgPage(doc, { page, images, calques, prefixe, cadre }) → texte SVG d'une page (viewBox en mm ; cadre = ne montrer qu'un rectangle)
+//   svgElement(doc, e, { page, images })  → texte SVG d'un seul élément (le <g data-id> de svgPage), pour le redessiner seul
 //   dessinerPlanche(conteneur, doc, { page, cadre }) → dessine la page (lecture seule) dans le conteneur ; renvoie l'élément <svg>
 //   encoderDoc(doc) / decoderDoc(texte) → texte compact pour une adresse (« z » + deflate base64url, ou « j » + JSON base64url)
 //
@@ -56,6 +62,7 @@ export const CALQUES = ['fond', 'dessin', 'bulles'];
 export const FORMES_BULLE = ['parole', 'pensee', 'cri', 'chuchote'];
 export const OUTILS_TRAIT = ['crayon', 'feutre', 'regle', 'gomme'];
 export const STYLES_ONOMATOPEE = ['boum', 'doux', 'dodo'];
+export const TYPES_EMPLACEMENT = ['decor', 'personnage', 'texte', 'bruit', 'dessin'];
 export const MARGE = 10;      // marge de la feuille (mm)
 export const GOUTTIERE = 5;   // espace blanc entre deux cases (mm) : les grands l'appellent la « gouttière »
 export const POLICE_BD = '"Baloo 2", "Comic Sans MS", "Trebuchet MS", sans-serif';
@@ -227,6 +234,17 @@ function normaliserPage(p, idsPersos) {
     vusE.add(n.id);
     page.elements.push(n);
   }
+  const emp = [];
+  for (const e of Array.isArray(p?.emplacements) ? p.emplacements : []) {
+    if (!e || !TYPES_EMPLACEMENT.includes(e.type) || ![e.x, e.y, e.w, e.h].every(estNombre)) continue;
+    const n = { id: typeof e.id === 'string' && e.id ? e.id : nouvelId('em'), type: e.type, x: e.x, y: e.y, w: Math.max(1, e.w), h: Math.max(1, e.h) };
+    if (typeof e.case === 'string' && vus.has(e.case)) n.case = e.case;
+    n.aide = texte(e.aide, 80);
+    if (CHOIX_PERSO.expression.some((x) => x.id === e.humeur)) n.humeur = e.humeur;
+    if (typeof e.element === 'string' && vusE.has(e.element)) n.element = e.element;
+    emp.push(n);
+  }
+  if (emp.length) page.emplacements = emp;
   return page;
 }
 
@@ -243,6 +261,7 @@ function normaliserElement(e, l, h, idsCases, idsPersos) {
     n.couleur = COULEUR.test(e.couleur || '') ? e.couleur : '#2b2620';
     n.epaisseur = borne(e.epaisseur, 0.2, 30, 1);
     n.points = pts;
+    if (n.outil === 'gomme' && e.decors === true) n.decors = true;
     Object.assign(n, boiteTrait(pts));
     return n;
   }
@@ -315,7 +334,7 @@ export function boiteElement(page, e) {
     const { l, h } = A4[page.orientation] || A4.portrait;
     return { x: 0, y: 0, w: l, h };
   }
-  if (e.type === 'trait') return boiteTrait(e.points);
+  if (e.type === 'trait') return { ...boiteTraitCache(e.points) };
   return { x: e.x, y: e.y, w: e.w, h: e.h };
 }
 
@@ -428,15 +447,33 @@ function dessinBadge(e) {
 ${texteDans(`${e.licence}${e.auteur ? `\npar ${e.auteur}` : ''}`, e.x + e.h + (e.w - e.h) / 2, e.y + e.h / 2, e.w - e.h - 2, e.h * 0.85, e.h * 0.3, { gras: 700 })}`;
 }
 
+// Le tracé d'un trait, gardé en cache : les tableaux de points ne sont jamais modifiés sur place
+// (déplacer ou agrandir un trait lui donne un nouveau tableau), donc le tableau sert de clé.
+const tracesEnCache = new WeakMap();
 function cheminTrait(pts) {
-  if (pts.length === 1) return `M${f(pts[0][0])} ${f(pts[0][1])} l0.01 0`;
-  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
-  for (let i = 1; i < pts.length - 1; i++) {
-    const [x, y] = pts[i], [x2, y2] = pts[i + 1];
-    d += ` Q${f(x)} ${f(y)} ${f((x + x2) / 2)} ${f((y + y2) / 2)}`;
+  const deja = tracesEnCache.get(pts);
+  if (deja) return deja;
+  let d;
+  if (pts.length === 1) d = `M${f(pts[0][0])} ${f(pts[0][1])} l0.01 0`;
+  else {
+    const morceaux = [`M${f(pts[0][0])} ${f(pts[0][1])}`];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x, y] = pts[i], [x2, y2] = pts[i + 1];
+      morceaux.push(`Q${f(x)} ${f(y)} ${f((x + x2) / 2)} ${f((y + y2) / 2)}`);
+    }
+    const z = pts[pts.length - 1];
+    morceaux.push(`L${f(z[0])} ${f(z[1])}`);
+    d = morceaux.join(' ');
   }
-  const z = pts[pts.length - 1];
-  return `${d} L${f(z[0])} ${f(z[1])}`;
+  tracesEnCache.set(pts, d);
+  return d;
+}
+const boitesEnCache = new WeakMap();
+/** La boîte d'un trait (en cache, même clé que le tracé) */
+function boiteTraitCache(pts) {
+  let b = boitesEnCache.get(pts);
+  if (!b) { b = boiteTrait(pts); boitesEnCache.set(pts, b); }
+  return b;
 }
 const attributsTrait = (e) => (e.outil === 'feutre'
   ? `stroke="${e.couleur}" stroke-width="${f(e.epaisseur)}" stroke-opacity=".85"`
@@ -489,6 +526,30 @@ function resoudreImage(images, src) {
   return typeof images === 'function' ? images(cle) : images instanceof Map ? images.get(cle) : images[cle];
 }
 
+const estGomme = (e) => e.type === 'trait' && e.outil === 'gomme';
+/** Le dessin d'un seul élément (trait compris), tel qu'il est dans la page, sans sa découpe ni son masque */
+function dessinUn(doc, page, e, opts) {
+  if (estGomme(e)) return `<g data-id="${esc(e.id)}" data-type="trait" data-gomme="1"><path d="${cheminTrait(e.points)}" fill="none" stroke="transparent" stroke-width="${f(e.epaisseur)}" stroke-linecap="round"/></g>`;
+  if (e.type === 'trait') return `<g data-id="${esc(e.id)}" data-type="trait"><path d="${cheminTrait(e.points)}" fill="none" ${attributsTrait(e)} stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  return dessinElement(doc, page, e, opts);
+}
+/** Le texte SVG d'un seul élément de la page (le <g data-id> que svgPage dessine) : pour le redessiner seul */
+export function svgElement(doc, e, { page = 0, images = null } = {}) {
+  const pg = doc.pages[page] || doc.pages[0];
+  return dessinUn(doc, pg, e, { images });
+}
+/** La zone qu'un élément peut couvrir (boîte, épaisseur, rotation, débordements), en mm : sert à borner les masques */
+function zoneElement(page, e) {
+  const b = boiteElement(page, e);
+  let x0 = b.x, y0 = b.y, x1 = b.x + b.w, y1 = b.y + b.h;
+  if (e.rot) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = Math.hypot(b.w, b.h) / 2; x0 = cx - r; x1 = cx + r; y0 = cy - r; y1 = cy + r; }
+  if (e.queue && estNombre(e.queue.x) && estNombre(e.queue.y)) { x0 = Math.min(x0, e.queue.x); y0 = Math.min(y0, e.queue.y); x1 = Math.max(x1, e.queue.x); y1 = Math.max(y1, e.queue.y); }
+  const m = 2 + (e.type === 'trait' ? e.epaisseur : 0.3 * Math.max(b.w, b.h));
+  return { x: x0 - m, y: y0 - m, w: x1 - x0 + 2 * m, h: y1 - y0 + 2 * m };
+}
+const croise = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const unir = (a, b) => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; };
+
 let compteurRendu = 0;
 /**
  * Le texte SVG d'une page.
@@ -503,27 +564,53 @@ export function svgPage(doc, { page = 0, images = null, calques = null, prefixe 
   const vis = { fond: true, dessin: true, bulles: true, ...(calques || {}) };
   const opts = { images };
   const defs = pg.cases.map((c) => `<clipPath id="${pre}-${esc(c.id)}"><rect x="${f(c.x)}" y="${f(c.y)}" width="${f(c.w)}" height="${f(c.h)}"/></clipPath>`);
-  const clip = (e, s) => (e.case && pg.cases.some((c) => c.id === e.case) ? `<g clip-path="url(#${pre}-${esc(e.case)})">${s}</g>` : s);
-
+  
   const parCalque = { fond: [], dessin: [], bulles: [] };
   for (const e of pg.elements) (parCalque[e.calque] || parCalque[calqueParDefaut(e.type)]).push(e);
 
-  // Les traits et la gomme : une gomme cache (masque) les traits dessinés avant elle dans le même calque.
-  let nMasque = 0;
+  // Les traits et la gomme : une gomme cache (masque) ce qui a été dessiné avant elle dans le même calque.
+  // Chaque élément touché reçoit un masque borné à sa boîte, fait des seules gommes qui le recouvrent
+  // (au lieu d'un masque pleine page par coup de gomme, imbriqué dans les précédents : bien plus léger à peindre).
+  const masques = new Map(); // gommes touchées → { id, zone }
+  const gommesVues = new Map(); // gomme → id de son tracé dans <defs>
+  const traceGomme = (g) => {
+    if (!gommesVues.has(g)) {
+      const id = `${pre}-t${gommesVues.size}`;
+      gommesVues.set(g, id);
+      defs.push(`<path id="${id}" d="${cheminTrait(g.points)}" fill="none" stroke="#000" stroke-width="${f(g.epaisseur)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+    }
+    return gommesVues.get(g);
+  };
+  const envelopper = (e, s, gommes) => {
+    const coupe = e.case && pg.cases.some((c) => c.id === e.case) ? ` clip-path="url(#${pre}-${esc(e.case)})"` : '';
+    const zone = zoneElement(pg, e);
+    const touche = gommes.filter((g) => croise(zone, zoneElement(pg, g)));
+    let masque = '';
+    if (touche.length) {
+      const cle = touche.map(traceGomme).join(' ');
+      let m = masques.get(cle);
+      if (!m) { m = { id: `${pre}-g${masques.size}`, zone, gommes: cle }; masques.set(cle, m); } else m.zone = unir(m.zone, zone);
+      masque = ` mask="url(#${m.id})"`;
+    }
+    return coupe || masque ? `<g data-pour="${esc(e.id)}"${coupe}${masque}>${s}</g>` : s;
+  };
+  // Les gommes qui touchent un élément : celles de son calque posées après lui, et pour le calque « fond »,
+  // les gommes « decors » du calque dessin posées après lui (si ce calque est visible)
+  const rang = new Map(pg.elements.map((e, i) => [e, i]));
+  const gommes = pg.elements.filter(estGomme);
+  const calqueDe = (e) => (CALQUES.includes(e.calque) ? e.calque : calqueParDefaut(e.type));
+  const gommesSur = (e) => gommes.filter((g) => rang.get(g) > rang.get(e)
+    && (calqueDe(g) === calqueDe(e) || (calqueDe(e) === 'fond' && g.decors && vis[calqueDe(g)])));
   const rendreCalque = (liste) => {
     let acc = '';
     for (const e of liste) {
-      if (e.type === 'trait' && e.outil === 'gomme') {
-        const id = `${pre}-g${nMasque++}`;
-        defs.push(`<mask id="${id}" maskUnits="userSpaceOnUse" x="-50" y="-50" width="${l + 100}" height="${h + 100}"><rect x="-50" y="-50" width="${l + 100}" height="${h + 100}" fill="#fff"/><path d="${cheminTrait(e.points)}" fill="none" stroke="#000" stroke-width="${f(e.epaisseur)}" stroke-linecap="round" stroke-linejoin="round"/></mask>`);
-        acc = `<g mask="url(#${id})">${acc}</g><g data-id="${esc(e.id)}" data-type="trait" data-gomme="1"><path d="${cheminTrait(e.points)}" fill="none" stroke="transparent" stroke-width="${f(e.epaisseur)}" stroke-linecap="round"/></g>`;
-      } else if (e.type === 'trait') {
-        acc += clip(e, `<g data-id="${esc(e.id)}" data-type="trait"><path d="${cheminTrait(e.points)}" fill="none" ${attributsTrait(e)} stroke-linecap="round" stroke-linejoin="round"/></g>`);
-      } else acc += clip(e, dessinElement(doc, pg, e, opts));
+      const s = dessinUn(doc, pg, e, opts);
+      if (!s) continue;
+      acc += estGomme(e) ? s : envelopper(e, s, gommesSur(e));
     }
     return acc;
   };
-  const fondsCases = pg.cases.map((c) => `<rect x="${f(c.x)}" y="${f(c.y)}" width="${f(c.w)}" height="${f(c.h)}" fill="#fff"/>`).join('');
+  const fondsCases = pg.cases.map((c) => `<rect data-fond-case="${esc(c.id)}" x="${f(c.x)}" y="${f(c.y)}" width="${f(c.w)}" height="${f(c.h)}" fill="#fff"/>`).join('');
   const bords = pg.cases.filter((c) => c.bord !== false).map((c) => `<rect data-case="${esc(c.id)}" x="${f(c.x)}" y="${f(c.y)}" width="${f(c.w)}" height="${f(c.h)}" fill="none" stroke="#2b2620" stroke-width="0.9"/>`).join('');
   const corps = [
     `<rect width="${l}" height="${h}" fill="#fff"/>`, fondsCases,
@@ -532,6 +619,10 @@ export function svgPage(doc, { page = 0, images = null, calques = null, prefixe 
     `<g class="cases">${bords}</g>`,
     `<g class="calque-bulles"${vis.bulles ? '' : ' display="none"'}>${rendreCalque(parCalque.bulles)}</g>`,
   ].join('');
+  for (const m of masques.values()) {
+    const z = m.zone;
+    defs.push(`<mask id="${m.id}" maskUnits="userSpaceOnUse" x="${f(z.x)}" y="${f(z.y)}" width="${f(z.w)}" height="${f(z.h)}"><rect x="${f(z.x)}" y="${f(z.y)}" width="${f(z.w)}" height="${f(z.h)}" fill="#fff"/>${m.gommes.split(' ').map((id) => `<use href="#${id}"/>`).join('')}</mask>`);
+  }
   const taille = `${largeur ? ` width="${largeur}"` : ''}${hauteur ? ` height="${hauteur}"` : ''}`;
   const vue = cadre && [cadre.x, cadre.y, cadre.w, cadre.h].every(estNombre) ? `${f(cadre.x)} ${f(cadre.y)} ${f(cadre.w)} ${f(cadre.h)}` : `0 0 ${l} ${h}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" class="${classe}" viewBox="${vue}"${taille} data-orientation="${pg.orientation}" role="img" aria-label="${esc(doc.titre || 'BD')} — page ${page + 1}"><defs>${defs.join('')}</defs>${corps}</svg>`;
