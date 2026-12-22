@@ -5,6 +5,7 @@ import { el, nombre, melanger } from '../../../commun/outils.js';
 import { appli, figure, schema, securite, grands, graphe, s, mot, fixe, avantDeVoir } from '../moteurs/dessins.js';
 import { F, V, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const ACTIONNEUR = mot('actionneur', 'Tout ce qui fait bouger quelque chose dans une machine : moteur, vérin, électroaimant… C\'est le muscle du robot.');
 const BOUCLE = mot('boucle fermée', 'La machine vérifie elle-même le résultat (avec un capteur) et corrige jusqu\'à ce que ce soit bon. Comme toi quand tu remplis un verre en regardant le niveau.');
@@ -289,6 +290,7 @@ function quiz(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Les muscles des robots',
   sousTitre: 'servos, pas à pas, vérins et haut-parleurs',
   monter(zone) { return appli(zone); },

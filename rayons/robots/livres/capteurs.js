@@ -6,6 +6,7 @@ import { appli, photo, pari, mot, fixe, enAttente, question, questionnaire } fro
 import { creerLabo } from '../cerveau/labo.js';
 import { F, src } from '../cerveau/faits.js';
 import * as R from '../cerveau/robot.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const CAPTEUR = mot('capteur', 'Une pièce qui mesure quelque chose du monde (la lumière, un choc, une distance…) et le change en signal électrique que le cerveau du robot peut lire.');
 const SIGNAL = mot('signal', 'Un petit courant électrique qui porte une information : allumé ou éteint, un peu ou beaucoup.');
@@ -135,6 +136,7 @@ function quiz(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Les sens des robots',
   sousTitre: 'toucher, lumière, écho, et sentir ses propres roues',
   monter(zone, livre) { const app = appli(zone); app.livre = livre; return app; },

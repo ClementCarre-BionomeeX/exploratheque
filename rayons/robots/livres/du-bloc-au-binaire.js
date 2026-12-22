@@ -16,6 +16,7 @@ import { DEFIS } from '../logique/emulateur.js';
 import { EXEMPLE } from '../logique/atelier-processeur.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant } from '../logique/prediction.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const octetHTML = (x) => `<span class="code-instr">${binaire(x >> 4, 4)}</span> <span class="adr-instr">${binaire(x & 15, 4)}</span>`;
 const COULEUR_BLOC = Object.fromEntries(BLOCS.map((b) => [b.type, b.colour]));
@@ -187,6 +188,7 @@ function grandVoyage(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Du bloc au binaire',
   sousTitre: 'l\'assembleur, et le grand voyage du transistor au programme',
   appliLarge: true,

@@ -9,6 +9,7 @@ import { creerBac } from '../circuits/bac.js';
 import { PLANS, chemin, TOUR } from '../circuits/plans.js';
 import { PILES, SEUILS_LED, LED, VALEURS_R, ohms } from '../circuits/pieces.js';
 import CREDITS from '../circuits/images/credits.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** Une photo de la planche, avec son crédit (Wikimedia Commons) */
 export function photo(id, legende) {
@@ -177,6 +178,7 @@ function bacPage(app, livre, titre, circuit, options = {}, surveiller) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'La boîte des composants',
   sousTitre: 'les pièces des robots, une par une',
   monter(zone) { return appli(zone); },

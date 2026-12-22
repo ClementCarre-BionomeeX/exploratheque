@@ -8,6 +8,7 @@ import { aideLecture } from '../../graphiques/lecture.js';
 import { appli, modele, phrase, pari, hypothesePage, apresHypothese, MOTS, LIENS, dessinCouches, couches, compteurs, miniTableau, s } from '../puce/dessins.js';
 import { F, src } from '../puce/faits.js';
 import { creerCristal } from '../puce/cristal.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const P = couches(15), B = couches(5);
 const dehors = (c) => c[c.length - 1];
@@ -56,6 +57,7 @@ function carreDixMille() {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Le dopage : N et P',
   sousTitre: 'quelques intrus qui changent tout',
   monter(zone) { return appli(zone); },

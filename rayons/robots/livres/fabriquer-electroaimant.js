@@ -6,6 +6,7 @@ import { appli, securite, essai, graphe, s, mot, etapes, boutonImprimer } from '
 import { placerHypothese } from '../../../commun/hypothese.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const EMAILLE = mot('fil émaillé', 'Du fil de cuivre recouvert d\'un vernis très fin (souvent rouge ou doré). Le vernis empêche les tours de se toucher. On le gratte aux deux bouts pour que le courant puisse entrer.');
 
@@ -53,6 +54,7 @@ function carnet(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Fabriquer un électroaimant',
   sousTitre: 'fiche à fabriquer : un clou, du fil, une pile',
   monter(zone) { return appli(zone); },

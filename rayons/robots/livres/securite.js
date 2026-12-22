@@ -5,6 +5,7 @@
 import { el, nombre, melanger } from '../../../commun/outils.js';
 import { appli, schema, grands, graphe, s, mot, fixe, symbolePile, avantDeVoir } from '../moteurs/dessins.js';
 import { F, V, src } from '../moteurs/faits.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const COURT = mot('court-circuit', 'Quand le + et le − d\'une pile sont reliés directement par un fil, sans rien au milieu (ni lampe, ni moteur).');
 const LITHIUM = mot('batterie au lithium', 'La batterie rechargeable des téléphones, des tablettes, des trottinettes. Très puissante pour sa taille.');
@@ -120,6 +121,7 @@ function jeu(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Avant de bricoler : la sécurité',
   sousTitre: 'six règles pour bricoler tranquille',
   monter(zone) { return appli(zone); },

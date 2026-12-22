@@ -5,6 +5,7 @@ import { el, nombre } from '../../../commun/outils.js';
 import { appli, figure, schema, securite, essai, grands, graphe, s, mot, symbolePile, piece, parcourir, avantDeVoir } from '../moteurs/dessins.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const BOBINE = mot('bobine', 'Du fil enroulé en spirale, tour après tour, comme du fil sur une bobine de couture.');
 const COURANT = mot('courant', 'Les minuscules grains d\'électricité (les électrons) qui avancent tous ensemble dans le fil, comme de l\'eau dans un tuyau.');
@@ -260,6 +261,7 @@ function sonnette(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'L\'aimant qu\'on allume',
   sousTitre: 'l\'électroaimant, premier muscle des machines',
   monter(zone) { return appli(zone); },

@@ -3,6 +3,7 @@
 // (chaque fil avec son voisin de même rang) et le décalage (multiplier ou diviser par 2 en poussant les fils).
 // Niveaux et8, ou8, decalage.
 import { appli, LIENS, niveauDansLivre, modele } from '../logique/outils.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** Un exemple écrit : deux octets l'un sous l'autre et le résultat */
 function exemple(a, b, op, r, nom) {
@@ -11,6 +12,7 @@ function exemple(a, b, op, r, nom) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'ET, OU et décalage',
   sousTitre: 'des calculs fil par fil, et pousser les fils pour multiplier',
   monter(zone) { return appli(zone); },

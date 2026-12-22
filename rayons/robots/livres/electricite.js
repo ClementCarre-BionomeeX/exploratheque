@@ -5,6 +5,7 @@ import { el, nombre } from '../../../commun/outils.js';
 import { appli, mot, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE, pari, s, hypothese, hypotheseAvant } from '../circuits/outils-livres.js';
 import { F, src } from '../circuits/faits.js';
 import { dessin } from '../circuits/symboles.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const E_AA = F.pileAA.v, E_PLATE = F.pilePlate.v, E_9 = F.pile9V.v, SECTEUR = F.secteur230.v[1];
 const virg = (x) => String(x).replace('.', ',');
@@ -225,6 +226,7 @@ function barres(app) {
 
 // ====================================================================
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'C\'est quoi, l\'électricité ?',
   sousTitre: 'des grains minuscules qui avancent tous ensemble',
   monter(zone) { return appli(zone); },

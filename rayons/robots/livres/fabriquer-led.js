@@ -8,6 +8,7 @@ import { appli, figure, schema, securite, grands, s, mot, fixe, etapes, boutonIm
 import { noterHypothese } from '../../../commun/hypothese.js';
 import { F, V, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const LED = mot('LED', 'Diode électroluminescente : une toute petite lampe qui ne laisse passer le courant que dans un sens, et qui s\'allume quand il passe.');
 const RESISTANCE = mot('résistance', 'Un petit composant qui freine le courant, comme un tuyau étroit freine l\'eau. Sa valeur se mesure en ohms (Ω).');
@@ -124,6 +125,7 @@ const ETAPES = [
 ];
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Allumer une LED',
   sousTitre: 'fiche à fabriquer : piles, résistance, LED',
   monter(zone) { return appli(zone); },

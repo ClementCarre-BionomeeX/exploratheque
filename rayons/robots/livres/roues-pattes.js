@@ -7,6 +7,7 @@ import { appli, photo, pari, mot, fixe, s, enAttente, question, questionnaire } 
 import { creerLabo } from '../cerveau/labo.js';
 import { F, src } from '../cerveau/faits.js';
 import * as R from '../cerveau/robot.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 export const VITESSES_ROUES = [-20, -10, 0, 10, 20, 30]; // cm/s, les boutons
 export const DUREE_ESSAI = 4;   // s : la prédiction et l'essai durent 4 secondes
@@ -200,6 +201,7 @@ function jeu(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Roues, chenilles ou pattes ?',
   sousTitre: 'comment un robot se déplace',
   monter(zone, livre) { const app = appli(zone); app.livre = livre; return app; },

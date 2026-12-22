@@ -9,6 +9,7 @@ import { INSTRUCTIONS, decoder, coder, binaire, lire, PROGRAMME_EXEMPLE } from '
 import { aideLecture, phraseLecture } from '../../graphiques/lecture.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant } from '../logique/prediction.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** Un octet coupé en deux, avec des couleurs : CODE (violet) et ADRESSE (bleu) */
 const octetHTML = (x) => `<span class="code-instr">${binaire(x >> 4, 4)}</span> <span class="adr-instr">${binaire(x & 15, 4)}</span>`;
@@ -111,6 +112,7 @@ function chercher(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Suivre un programme',
   sousTitre: 'le compteur de programme et le registre d\'instruction',
   monter(zone) { return appli(zone); },

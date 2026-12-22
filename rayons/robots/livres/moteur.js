@@ -7,6 +7,7 @@ import { el, nombre } from '../../../commun/outils.js';
 import { appli, figure, schema, securite, grands, s, mot, avantDeVoir } from '../moteurs/dessins.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const ROTOR = mot('rotor', 'La partie du moteur qui tourne (comme « rotation »).');
 const STATOR = mot('stator', 'La partie du moteur qui ne bouge pas (comme « statue »).');
@@ -189,6 +190,7 @@ function versions(app) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Comment tourne un moteur',
   sousTitre: 'des aimants qui se courent après',
   monter(zone) { return appli(zone); },

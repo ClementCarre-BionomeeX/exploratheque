@@ -154,7 +154,7 @@ export function tableauPeriodique(elements, options = {}) {
     const c = el('button', {
       class: 'at-case', type: 'button',
       style: { gridColumn: String(e.colonne), gridRow: String(e.ligne) }, // lignes 9 et 10 : sous le tableau
-      title: `${e.z} ${e.nom}`, 'aria-label': `${e.nom}, numéro ${e.z}`,
+      title: `${e.z} ${e.nom}`, 'aria-label': `${e.nom}, numéro ${e.z}`, 'data-tranche': String(Math.ceil(e.colonne / 6)),
       onclick: () => options.choix && options.choix(e),
     },
     el('span', { class: 'z' }, e.z), el('b', {}, e.symbole), el('span', { class: 'nom' }, e.nom));
@@ -165,6 +165,15 @@ export function tableauPeriodique(elements, options = {}) {
   racine.append(el('div', { class: 'at-renvoi', style: { gridColumn: '3', gridRow: '6' } }, '57-71'));
   racine.append(el('div', { class: 'at-renvoi', style: { gridColumn: '3', gridRow: '7' } }, '89-103'));
   racine.append(el('div', { class: 'at-espace', style: { gridColumn: '1 / -1', gridRow: '8' } }));
+  // Sur téléphone (commun/telephone.js) : 18 colonnes de cases à 44 px ne tiennent pas ; le tableau se lit en trois tranches
+  // de six colonnes, choisies d'un toucher (les cases gardent leur place : la colonne d'un élément ne change pas)
+  racine.dataset.trancheVue = '1';
+  const tranches = el('div', { class: 'at-tranches tel-ui', role: 'group', 'aria-label': 'Quelles colonnes du tableau' },
+    ...[1, 2, 3].map((k) => el('button', { type: 'button', 'aria-pressed': String(k === 1), 'data-tranche-bouton': k, onclick: () => {
+      racine.dataset.trancheVue = String(k);
+      for (const b of tranches.children) b.setAttribute('aria-pressed', String(b.dataset.trancheBouton === String(k)));
+    } }, `${k === 1 ? '◀ ' : ''}colonnes ${6 * k - 5}–${6 * k}${k === 3 ? ' ▶' : ''}`)));
+  racine.append(tranches);
   const api = {
     racine, cases,
     colorier(prop) {

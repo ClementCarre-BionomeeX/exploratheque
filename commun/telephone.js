@@ -151,6 +151,8 @@ class Telephone {
       const bandeau = this.elBandeau && !this.elBandeau.hidden;
       // (avec le bandeau, on ne recommence que si l'appli a changé de taille depuis le dernier ajustement)
       if (deborde && (!bandeau || this.signature !== signatureDe(livre.zoneAppli))) this.ajusterPlusTard();
+      // le bandeau d'un ajustement raté alors que tout tient maintenant (l'appli a fini de se dessiner) : on revoit
+      else if (!deborde && bandeau && !livre.def.telephoneTablette) this.ajusterPlusTard();
     }, 700);
     surEcran((tel) => this.appliquer(tel));
     this.appliquer(estTelephone());

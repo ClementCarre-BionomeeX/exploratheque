@@ -672,10 +672,11 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-raisons { display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: .3em; width: 100%; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-raison { font-size: .82em; text-align: left; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-carte .hyp-icone { font-size: 1.1em; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .6em; row-gap: .3em; align-items: end; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; column-gap: .6em; row-gap: .3em; align-items: end; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > * { grid-column: 1 / -1; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > .hyp-pourquoi { grid-column: 1; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > .hyp-verrou { grid-column: 2; align-self: end; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > :is(.hyp-cartes, .hyp-nombre) { grid-column: 1; }
+  /* le verrou à droite des cartes (rangée libre la plus haute : grid-auto-flow dense) */
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > .hyp-verrou { grid-column: 2; align-self: end; max-width: 11em; white-space: normal; line-height: 1.15; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-pourquoi { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-pourquoi .hyp-sous { font-size: .9em; }
   /* couché : un nombre à parier tient sur une rangée (la valeur, − curseur +, « ou écris-le ») */

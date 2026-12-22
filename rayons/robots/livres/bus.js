@@ -9,6 +9,7 @@ import { compiler } from '../logique/moteur.js';
 import { aideLecture, phraseLecture } from '../../graphiques/lecture.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant } from '../logique/prediction.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const NOMS = ['A', 'B', 'C'];
@@ -95,6 +96,7 @@ function essaiBus(app) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Le bus : chacun son tour',
   sousTitre: 'un seul chemin de fils pour tout le monde',
   monter(zone) { return appli(zone); },

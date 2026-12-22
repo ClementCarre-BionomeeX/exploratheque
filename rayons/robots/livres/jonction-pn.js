@@ -8,6 +8,7 @@ import { creerJonction, texteCourant, R_JONCTION } from '../puce/jonction.js';
 import { courbeIV } from '../puce/courbe.js';
 import { MATERIAUX, courantSaturation, courantDiode } from '../puce/composant.js';
 import { SEUILS_LED } from '../circuits/pieces.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const v = (x) => String(x).replace('.', ',');
 /** Le courant de la jonction du livre (matériau, résistance en série R_JONCTION), en ampères */
@@ -55,6 +56,7 @@ function banc(app, livre, titre, { Vmin = 0, Vmax = 3, V = 0, materiaux = null, 
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'La jonction PN : la diode',
   sousTitre: 'quand une zone N touche une zone P',
   monter(zone) { return appli(zone); },

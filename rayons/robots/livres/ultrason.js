@@ -9,6 +9,7 @@ import { appli, photo, pari, mot, fixe, s, question } from '../cerveau/dessin.js
 import { creerLabo } from '../cerveau/labo.js';
 import { F, V, src } from '../cerveau/faits.js';
 import * as R from '../cerveau/robot.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const SON_CM = V.son * 100; // cm par seconde
 const RALENTI = 500;        // l'animation de l'écho est 500 fois plus lente que la réalité
@@ -170,6 +171,7 @@ function arret(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Voir avec des échos',
   sousTitre: 'l\'ultrason, comme la chauve-souris',
   monter(zone, livre) { const app = appli(zone); app.livre = livre; return app; },

@@ -10,6 +10,7 @@ import { niveau } from '../logique/niveaux.js';
 import { reussirDans, sauver, reussi } from '../logique/bibliotheque.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant, compte } from '../logique/prediction.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** Une table qui se remplit toute seule quand on essaie les combinaisons */
 function tableQuiSeRemplit(noms, sortie) {
@@ -51,6 +52,7 @@ function essai(app, livre, { titre, montage, noms, sortie, idNiveau, signal, hyp
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Une porte NON avec un transistor',
   sousTitre: 'l\'interrupteur que l\'électricité commande',
   monter(zone) { return appli(zone); },

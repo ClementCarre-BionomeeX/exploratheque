@@ -38,6 +38,12 @@ function pageMachine(i, titre, intro) {
 
 export default {
   titre: 'La machine mystère',
+  // Sur téléphone (commun/telephone.js) : la machine, ta règle, les niveaux, chacun dans son panneau
+  telephonePanneaux: [
+    { nom: '🤖 Machine', el: '.mt-app > .mt-machine, .mt-app > .carte-appli:has(.mt-entree)' },
+    { nom: '🎯 Ta règle', el: '.mt-app > .carte-appli:has(.mt-choix), .mt-app > .carte-appli:has(.mt-historique)' },
+    { nom: '🗺️ Niveaux', el: '.mt-app > .carte-appli:has(.mt-niveaux), .mt-app > .mt-vers-atelier' },
+  ],
   sousTitre: 'trouver une règle cachée… en cherchant à se tromper',
 
   monter(zone, livre) { return monterMachine(zone, livre); },

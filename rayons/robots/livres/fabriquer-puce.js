@@ -5,6 +5,7 @@ import { el, nombre } from '../../../commun/outils.js';
 import { appli, modele, phrase, MOTS, LIENS, photo, reglette, s, hypothesePage } from '../puce/dessins.js';
 import { F, src } from '../puce/faits.js';
 import { creerLitho, MASQUES, ETAPES } from '../puce/litho.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** 99,9999999 % pur : il reste 0,0000001 % d'autre chose, soit 1 atome sur un milliard */
 export const IMPURETES_SUR = Number((100 / (100 - F.purete.v)).toPrecision(6)); // (arrondi : les virgules des ordinateurs ne sont pas exactes)
@@ -37,6 +38,7 @@ function tirage(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Comment on fabrique une puce',
   sousTitre: 'du sable aux milliards de transistors',
   monter(zone) { return appli(zone); },
