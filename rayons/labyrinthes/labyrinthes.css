@@ -354,3 +354,11 @@
   html[data-ecran="telephone"] .rayon-labyrinthes .etabli-corps { flex-wrap: nowrap; }
   html[data-ecran="telephone"] .rayon-labyrinthes .etabli-cote { flex: 1 1 200px; flex-direction: column; }
 }
+
+/* Téléphone, ateliers à blocs en panneaux (def.telephonePanneaux, commun/telephone.js) : un panneau prend toute la hauteur */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .tel-avec-panneaux :is(.atelier-blocs, .ab-deux-modes) { min-height: 0; }
+  html[data-ecran="telephone"] .tel-avec-panneaux .ab-corps { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  html[data-ecran="telephone"] .tel-avec-panneaux .ab-blocs { min-height: 0; }
+  html[data-ecran="telephone"] .tel-avec-panneaux .ab-plateau { min-height: 0; overflow: hidden; }
+}

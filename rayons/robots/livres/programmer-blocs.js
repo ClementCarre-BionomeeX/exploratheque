@@ -226,6 +226,11 @@ export default {
   titre: 'Programmer avec des blocs',
   sousTitre: 'ordres, répéter, si, tant que et la boîte : les mots de tous les ateliers',
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
+  // Sur téléphone (commun/telephone.js) : un panneau à la fois ; la réserve est dans le tiroir « ➕ Blocs »
+  telephonePanneaux: [
+    { nom: '🧩 Programme', el: '.ab-blocs' },
+    { nom: '🤖 Robot', el: '.ab-plateau, .ab-commandes' },
+  ],
   flechesPourAppli: true,
   monter,
   pages: [

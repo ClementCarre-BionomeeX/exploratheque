@@ -290,3 +290,9 @@ button[data-apres]:disabled { opacity: .55; cursor: not-allowed; }
 .texte .hypothese + p, .texte .hypothese + div { margin-top: .5em; }
 .atelier .proba-voile-res { filter: blur(7px) grayscale(.4); opacity: .7; pointer-events: none; user-select: none; }
 .proba-voile-exact .sim-boutons, .proba-voile-exact .sim-bilan { pointer-events: none; opacity: .45; }
+
+/* Téléphone (commun/telephone.js) : l'atelier à blocs en panneaux, le programme prend toute la largeur */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .tel-avec-panneaux .atelier-bloc { padding: 4px; margin-bottom: 0; }
+  html[data-ecran="telephone"] .tel-avec-panneaux .atelier-cadre { padding: 0; border: 0; }
+}

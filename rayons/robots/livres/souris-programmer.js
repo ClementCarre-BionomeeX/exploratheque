@@ -22,6 +22,14 @@ export default {
   titre: 'Ma souris a un processeur',
   sousTitre: 'les algorithmes du labyrinthe, sur TON processeur',
   appliLarge: true,
+  // Sur téléphone (commun/telephone.js) : un panneau à la fois ; la réserve est dans le tiroir « ➕ Blocs »
+  telephonePanneaux: [
+    { nom: '🧩 Programme', el: '.ap-titre, .ap-gauche > .ap-blocs, .ap-verdict, .ap-indices', remplir: '.ap-blocs' },
+    { nom: '🐭 Labyrinthe', el: '.ap-col-lab' },
+    { nom: '💾 Mémoire', el: '.ap-memoire' },
+    { nom: '⚙️ Processeur', el: '.ap-vue, .ap-gauche > .ap-lien' },
+    { nom: '📺 Sorties', el: '.ap-sous-titre, .ap-proc, .atelier-proc > div:has(> .sorties-cpu)' },
+  ],
   // 💾 Mes projets (commun/projets.js) : un projet = le programme de chaque défi et du mode libre
   projets: { atelier: 'robots-souris-processeur', titre: '🐭 Ma souris a un processeur', icone: '🐭', cles: /^prog-.+$/ },
   async monter(zone, livre) { return creerAtelierProcesseur(zone, livre, { souris: true }); },

@@ -635,6 +635,7 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"] .double-page.texte-replie .page-gauche .texte { display: block; }
   html[data-ecran="telephone"] .page-gauche .texte { overflow: hidden; padding: 4px 16px 6px; }
   html[data-ecran="telephone"] .page-gauche .texte h2 { font-size: 1.4rem; margin-top: .25em; }
+  html[data-ecran="telephone"] p.tel-bout { margin: 0; }
   html[data-ecran="telephone"] .tel-hors,
   html[data-ecran="telephone"] .tel-coupe { display: none !important; }
   html[data-ecran="telephone"] .texte :is(.hypothese, figure, table, img, svg, button, li, .hyp-etape, .encadre) { break-inside: avoid; }
@@ -760,6 +761,7 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
 
 /* ----- TÉLÉPHONE : l'appli (Faire) — réduite pour tenir (commun/telephone.js, ajuster), cibles de 44 px à l'écran ----- */
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .page-droite .appli { padding: 8px 6px; }
   html[data-ecran="telephone"] .appli.tel-reduite { transform-origin: 0 0; }
   html[data-ecran="telephone"] .page-droite { --e: var(--tel-echelle, 1); }
   html[data-ecran="telephone"] .page-droite .appli { --cible: calc(44px / var(--tel-echelle, 1)); }
@@ -775,4 +777,37 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   .tel-bandeau span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tel-bandeau button { min-height: 44px; min-width: 44px; height: 44px; padding: 0; margin: 0 2px; box-shadow: none; border: 0; background: transparent; font-size: 1.1rem; }
   html[data-ecran="telephone"] .page-droite.tel-avec-bandeau > .appli { min-height: calc(100% - 46px); }
+}
+
+/* ----- TÉLÉPHONE : les ateliers à blocs (commun/blocs-telephone.js) — la réserve dans un tiroir « ➕ Blocs » ----- */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .tel-blocs-barre {
+    position: absolute; z-index: 6; left: 6px; bottom: 10px; display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 6px; max-width: calc(100% - 12px);
+    pointer-events: none;
+  }
+  .tel-blocs-barre > * { pointer-events: auto; }
+  .tel-blocs-barre button { min-height: 44px; min-width: 44px; height: 44px; margin: 0; padding: 0 .6em; box-shadow: 0 2px 0 var(--bois-fonce), var(--ombre); }
+  .tel-blocs-barre .tel-blocs-tiroir { background: var(--accent); color: #fff; border-color: #1d4c85; }
+  .tel-blocs-barre .tel-blocs-tiroir[aria-expanded="true"] { background: #1d4c85; }
+  .tel-blocs-barre button[hidden] { display: none; }
+  .tel-en-main { white-space: nowrap; max-width: 100%; overflow: hidden; display: inline-flex; align-items: center; gap: 4px; padding: 0 0 0 .6em; background: var(--attention-doux); border: 2px solid var(--attention); border-radius: 10px; font-weight: 800; }
+  .tel-en-main[hidden] { display: none; }
+  .tel-en-main button { border: 0; box-shadow: none; background: transparent; }
+  html[data-ecran="telephone"] .tel-tiroir-ferme svg.blocklyFlyout,
+  html[data-ecran="telephone"] .tel-tiroir-ferme .blocklyFlyoutScrollbar,
+  html[data-ecran="telephone"] .tel-tiroir-ferme .blocklyToolboxDiv { display: none !important; }
+  html[data-ecran="telephone"] .page-droite svg.blocklyFlyout[data-tel="tiroir"] { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35)); }
+}
+
+/* ----- TÉLÉPHONE : les panneaux d'une appli trop grande (def.telephonePanneaux, commun/telephone.js) ----- */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .tel-panneau-cache { display: none !important; }
+  .tel-panneaux { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; gap: 4px; padding: 4px 6px 0; background: #efe5cf; border-bottom: 2px solid var(--trait); height: 50px; }
+  .tel-panneaux button {
+    flex: 1 1 0; min-width: 44px; min-height: 44px; height: 44px; margin: 0; padding: 0 .4em; border-radius: 10px 10px 0 0; border-bottom: 0; box-shadow: none;
+    background: transparent; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tel-panneaux button[aria-selected="true"] { background: #fffdf7; border-color: var(--bois-fonce); }
+  /* la bande des panneaux est posée sur le bord haut de la page « Faire » : l'appli (et ses unités cqh) a le reste */
+  html[data-ecran="telephone"] .page-droite.tel-avec-panneaux { padding-top: 50px; }
 }

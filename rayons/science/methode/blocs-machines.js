@@ -19,6 +19,7 @@
 import { el } from '../../../commun/outils.js';
 import { reserveLisible, plancher } from '../../../commun/reserve-blocs.js';
 import { MONDES, ORDRE_MONDES, lire, versArbre, compiler, desaccord, echantillon } from './briques.js';
+import { brancherBlocsTelephone, prendreEnMain } from '../../../commun/blocs-telephone.js';
 
 const BASE = new URL('../../../vendor/blockly/', import.meta.url).href;
 let chargement = null;
@@ -377,6 +378,7 @@ export function creerEspace(div, monde, { surChangement, dire, eviter = null } =
   obs.observe(scene);
   ws.mb.fermer = () => { obs.disconnect(); ws.dispose(); };
   toucherPourPoser(ws);
+  brancherBlocsTelephone(ws, ws.getInjectionDiv().parentElement, (m) => poserCopie(ws, m));
   boutons(ws, barre);
   return ws;
 }
@@ -467,6 +469,7 @@ function toucherPourPoser(ws) {
     const modele = reserve.getWorkspace().getBlockById(e.blockId);
     if (!modele) return;
     const champ = nomDuChampTouche(modele);
+    if (prendreEnMain(ws, modele.getRootBlock())) return; // téléphone : pris en main, posé au toucher suivant (commun/blocs-telephone.js)
     const nouveau = poserCopie(ws, modele.getRootBlock());
     setTimeout(() => {
       if (modele.unselect && !modele.isDisposed()) modele.unselect();

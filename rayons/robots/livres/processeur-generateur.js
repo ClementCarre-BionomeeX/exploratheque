@@ -59,6 +59,14 @@ export default {
   titre: 'Mon processeur fabrique des labyrinthes',
   sousTitre: 'les blocs des labyrinthes, compilés pour TON processeur v2',
   appliLarge: true,
+  // Sur téléphone (commun/telephone.js) : un panneau à la fois ; la réserve est dans le tiroir « ➕ Blocs »
+  telephonePanneaux: [
+    { nom: '🧩 Programme', el: '.ap-titre, .ap-gauche > .ap-blocs, .ap-verdict, .ap-indices', remplir: '.ap-blocs' },
+    { nom: '🐭 Labyrinthe', el: '.ap-col-lab' },
+    { nom: '💾 Mémoire', el: '.ap-memoire' },
+    { nom: '⚙️ Processeur', el: '.ap-vue, .ap-gauche > .ap-lien' },
+    { nom: '📺 Sorties', el: '.ap-sous-titre, .ap-proc, .atelier-proc > div:has(> .sorties-cpu)' },
+  ],
   // 💾 Mes projets (commun/projets.js) : un projet = le programme de chaque défi et du mode libre
   projets: { atelier: 'robots-generateur', titre: '🏭 Mon processeur fabrique des labyrinthes', icone: '🏭', cles: /^gen-.+$/ },
   async monter(zone, livre) { return creerAtelierGenerateur(zone, livre); },

@@ -20,6 +20,7 @@
 // =====================================================================
 import { reserveLisible } from '../../../commun/reserve-blocs.js';
 import { FACES_POSSIBLES, MAX_RELANCES, VERBES, SOURCES, AVEC_NOMBRE, MOTIFS, COMPARAISONS, LIENS, DEUX_QUESTIONS } from './programme-des.js';
+import { brancherBlocsTelephone, prendreEnMain } from '../../../commun/blocs-telephone.js';
 
 const BASE = new URL('../../../vendor/blockly/', import.meta.url).href;
 let chargement = null;
@@ -481,12 +482,9 @@ function toucherPourPoser(ws) {
       if (b && !b.isShadow()) selection = b;
     }
   });
-  reserve.getWorkspace().addChangeListener((e) => {
-    if (e.type !== B.Events.CLICK || e.targetType !== 'block' || !e.blockId) return;
-    const modele = reserve.getWorkspace().getBlockById(e.blockId);
-    if (!modele) return;
-    const champ = nomDuChampTouche(modele);
-    const etat = B.serialization.blocks.save(modele.getRootBlock(), { addCoordinates: false, saveIds: false });
+  // Sur téléphone (commun/blocs-telephone.js) : le bloc touché est pris en main, posé au toucher suivant
+  const poser = (racine, champ = null) => {
+    const etat = B.serialization.blocks.save(racine, { addCoordinates: false, saveIds: false });
     B.Events.setGroup(true);
     const nouveau = B.serialization.blocks.append(etat, ws);
     const prog = ws.getTopBlocks(true).find((b) => b.type === 'prog');
@@ -504,6 +502,15 @@ function toucherPourPoser(ws) {
     if (sel) sel.select();
     nouveau.getSvgRoot().classList.add('clignote-bloc');
     setTimeout(() => nouveau.getSvgRoot()?.classList.remove('clignote-bloc'), 900);
-    setTimeout(() => ouvrirChamp(nouveau, champ), 80);
+    if (champ) setTimeout(() => ouvrirChamp(nouveau, champ), 80);
+    return nouveau;
+  };
+  brancherBlocsTelephone(ws, ws.getInjectionDiv().parentElement, (m) => poser(m));
+  reserve.getWorkspace().addChangeListener((e) => {
+    if (e.type !== B.Events.CLICK || e.targetType !== 'block' || !e.blockId) return;
+    const modele = reserve.getWorkspace().getBlockById(e.blockId);
+    if (!modele) return;
+    if (prendreEnMain(ws, modele.getRootBlock())) return;
+    poser(modele.getRootBlock(), nomDuChampTouche(modele));
   });
 }

@@ -672,6 +672,12 @@ const livreAtelierBlocs = {
   titre: 'Atelier à blocs',
   sousTitre: 'programme tes propres méthodes',
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
+  // Sur téléphone (commun/telephone.js) : trois panneaux, un seul à l'écran ; la réserve est dans le tiroir « ➕ Blocs »
+  telephonePanneaux: [
+    { nom: '🧩 Programme', el: '.ab-blocs' },
+    { nom: '🗺️ Labyrinthe', el: '.ab-plateau, .ab-commandes > .rangee:first-child' },
+    { nom: '⚙️ Réglages', el: '.ab-modes, .ab-commandes > :not(.rangee:first-child)' },
+  ],
   async monter(zone, livre) {
     const atelier = await creerAtelierBlocs({ livre, enregistrer: (d) => app.projets.fabriquer.enregistrer(d) });
     // Deux modes : « 🔨 Fabriquer » (l'atelier d'avant) et « 🐭 Sortir » (la souris), choisis en haut ou par &mode=sortir

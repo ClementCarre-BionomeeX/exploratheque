@@ -165,6 +165,13 @@ const livreAtelier = {
   // 💾 Mes projets (commun/projets.js) : un projet = les deux règles (et les blocs d'avant le 09/12, pas encore recopiés)
   projets: { atelier: 'probabilites-des', titre: '🎲 Atelier à blocs des dés', icone: '🎲', cles: ['pileA', 'pileB', 'etatA', 'etatB'] },
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
+  // Sur téléphone (commun/telephone.js) : un panneau à la fois ; la réserve est dans le tiroir « ➕ Blocs »
+  telephonePanneaux: [
+    { nom: '🧩 Programme', el: '.atelier-bloc > .atelier-ligne, .atelier-bloc > .atelier-cadre', remplir: '.atelier-espace' },
+    { nom: '🎯 Chances', el: '.proba-app.atelier > .atelier-barre, .atelier-bloc > .atelier-lecture, .proba-app.atelier > :has(.atelier-chances)' },
+    { nom: '🎲 Lancers', el: '.proba-app.atelier > :has(> .simulation)' },
+    { nom: '🔍 Les cas', el: '.proba-app.atelier > :has(.atelier-cas)' },
+  ],
 
   async monter(zone, livre) {
     const app = { courante: 'A', comparer: false, progs: { A: null, B: null }, etats: { A: null, B: null }, resultats: { A: null, B: null }, choisie: null };

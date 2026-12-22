@@ -212,6 +212,11 @@ export default {
   titre: 'L\'atelier du robot',
   sousTitre: 'programme le petit robot avec des blocs',
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
+  // Sur téléphone (commun/telephone.js) : un panneau à la fois ; la réserve est dans le tiroir « ➕ Blocs »
+  telephonePanneaux: [
+    { nom: '🧩 Programme', el: '.ab-blocs' },
+    { nom: '🤖 Robot', el: '.ab-plateau, .ab-commandes' },
+  ],
   flechesPourAppli: true,
   // 💾 Mes projets (commun/projets.js) : un projet = les programmes de chaque mission + « Mon monde » dessiné
   projets: { atelier: 'robots-atelier', titre: '🤖 L\'atelier du robot', icone: '🤖', cles: /^(prog-.+|monde-libre|depart-libre)$/ },

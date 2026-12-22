@@ -20,6 +20,7 @@
 import { BLOCS, CONDITIONS, AVEC_CONDITION, RESERVE as RESERVE_ROBOT } from './blocs.js';
 import { el } from '../../../commun/outils.js';
 import { reserveLisible } from '../../../commun/reserve-blocs.js';
+import { brancherBlocsTelephone, prendreEnMain } from '../../../commun/blocs-telephone.js';
 
 const BASE = new URL('../../../vendor/blockly/', import.meta.url).href;
 let chargement = null;
@@ -144,6 +145,7 @@ export function creerEspace(div, { surChangement, dire, reserve: boite = RESERVE
   }
   new ResizeObserver(() => { reserve.ajuster(); B.svgResize(ws); }).observe(scene);
   toucherPourPoser(ws);
+  brancherBlocsTelephone(ws, ws.getInjectionDiv().parentElement, (m) => poserCopie(ws, m));
   boutons(ws, barre, avecReplier);
   return ws;
 }
@@ -259,6 +261,7 @@ function toucherPourPoser(ws) {
     const modele = reserve.getWorkspace().getBlockById(e.blockId);
     if (!modele) return;
     const champ = nomDuChampTouche(modele);
+    if (prendreEnMain(ws, modele.getRootBlock())) return; // téléphone : pris en main, posé au toucher suivant (commun/blocs-telephone.js)
     const nouveau = poserCopie(ws, modele.getRootBlock());
     // Blockly sélectionne le bloc de la réserve après nous : on rend la sélection au bloc posé
     setTimeout(() => {

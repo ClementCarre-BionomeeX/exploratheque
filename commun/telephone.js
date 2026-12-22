@@ -54,20 +54,21 @@ const HORS = 'tel-hors'; // classe : pas sur cette sous-page (display: none)
 /** Ce qui ne se coupe jamais entre deux sous-pages */
 // (une boîte « Mon hypothèse » plus haute que l'écran s'ouvre : ses étapes vont sur des sous-pages, chacune entière)
 const INSECABLE = 'figure, table, img, svg, canvas, button, h2, h3, h4, pre, details, p, .vignette, .fin-parcours, .hyp-historique, .hyp-etape, .hyp-compacte';
-const TITRE = 'h2, h3, h4, .hyp-entete';
+const TITRE = 'h2, h3, h4, .hyp-entete'; // un titre ne reste jamais seul en bas d'une sous-page
 // Couché, le texte va sur deux colonnes (la gauche pleine avant la droite, aucun bloc à cheval) ; une sous-page qui
 // commence par un bloc large (boîte d'hypothèse, tableau, figure) reste sur une colonne, toute la largeur.
 const LARGE = '.hypothese, table, figure:not(.vignette), .fin-parcours, pre';
-const estLarge = (u) => u.matches(LARGE) || !!u.closest(LARGE) || !!u.querySelector(LARGE); // un titre ne reste jamais seul en bas d'une sous-page
+const estLarge = (u) => u.matches(LARGE) || !!u.closest(LARGE) || !!u.querySelector(LARGE);
 const COUPABLE = new Set(['DIV', 'SECTION', 'UL', 'OL', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'DL']);
 
-/** Range les morceaux de texte nus (directement dans le conteneur) dans des <span> qu'on peut cacher */
+/** Range les morceaux de texte nus (directement dans le conteneur) dans des paragraphes <p class="tel-bout"> qu'on peut
+ *  cacher : ce sont des phrases (un lien dedans est un lien « dans une phrase », comme dans un <p>) */
 function envelopperTexte(conteneur) {
   let enCours = null;
   for (const n of [...conteneur.childNodes]) {
-    const enLigne = n.nodeType === 3 ? n.textContent.trim() !== '' : n.nodeType === 1 && getComputedStyle(n).display.startsWith('inline') && !n.matches('button, img, svg');
+    const enLigne = n.nodeType === 3 ? n.textContent.trim() !== '' : n.nodeType === 1 && getComputedStyle(n).display.startsWith('inline') && !n.matches('button, img, svg, input, select, textarea, label');
     if (enLigne) {
-      if (!enCours) { enCours = document.createElement('div'); enCours.className = 'tel-bout'; n.before(enCours); }
+      if (!enCours) { enCours = document.createElement('p'); enCours.className = 'tel-bout'; n.before(enCours); }
       enCours.append(n);
     } else if (n.nodeType === 1) enCours = null;
   }
@@ -77,6 +78,17 @@ function envelopperTexte(conteneur) {
 const MARQUES = [['[data-camera="plus"]', 'zoom-plus'], ['[data-camera="moins"]', 'zoom-moins']];
 function marquerAppli(zone, oui) {
   for (const [sel, nom] of MARQUES) for (const e of zone.querySelectorAll(sel)) { if (oui) e.dataset.tel = nom; else if (e.dataset.tel === nom) delete e.dataset.tel; }
+}
+
+/** Dans un bloc qui n'est pas un paragraphe, une phrase avec un lien devient un paragraphe (texte et appli) */
+export function phrasesAvecLiens(racine) {
+  for (const a of racine.querySelectorAll('a[href]')) {
+    const parent = a.parentElement;
+    if (!parent || parent.closest('p, li, td, th, small, figcaption, blockquote, dd, button, svg, [contenteditable]')) continue;
+    if (!getComputedStyle(a).display.startsWith('inline')) continue;
+    const texte = [...parent.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== '');
+    if (texte) envelopperTexte(parent);
+  }
 }
 
 /** Contrôle générique : aucun élément visible de l'appli ne sort de la zone « Faire » (ni à droite, ni en bas, ni à gauche) */
@@ -208,6 +220,9 @@ class Telephone {
       this.mettreEchelle(1);
       this.bandeau(false);
       marquerAppli(L.droite, false);
+      for (const e of L.zoneAppli.querySelectorAll('.tel-panneau-cache')) e.classList.remove('tel-panneau-cache');
+      for (const e of L.zoneAppli.querySelectorAll('[style*="height"]')) if (e.style.minHeight === '0px') { e.style.height = ''; e.style.minHeight = ''; }
+      L.droite.classList.remove('tel-avec-panneaux');
     }
     this.largeur = -1; // la rotation ramène à la première sous-page
     this.pageChangee({ rotation: true });
@@ -295,6 +310,52 @@ class Telephone {
     a.style.marginLeft = `${Math.max(0, (W - w) / 2)}px`;
     if (e === 1) a.style.removeProperty('transform'); else a.style.transform = `scale(${e})`;
   }
+  // ---------- Les panneaux d'une appli trop grande (def.telephonePanneaux) : un seul à l'écran, les autres à un toucher ----------
+  // def.telephonePanneaux = [{ nom: '🧩 Programme', el: '.ab-blocs', remplir: true }, { nom: '🗺 Labyrinthe', el: '.ab-plateau, …' }, …]
+  //   el : les éléments de l'appli de ce panneau (sélecteur, relu à chaque fois : l'appli peut se redessiner) ;
+  //   ce qui n'est dans aucun panneau reste toujours visible ; remplir : true (le premier élément) ou un sélecteur : il prend la
+  //   hauteur qui reste.
+  //   livre.panneau(k) ouvre un panneau (un « Montre-moi » peut l'appeler pour montrer où il se passe quelque chose).
+  panneaux() {
+    const L = this.livre, P = L.def.telephonePanneaux;
+    if (!P || !P.length) return false;
+    if (!this.elPanneaux) {
+      this.panneauOuvert = 0;
+      this.boutonsPanneaux = P.map((p, k) => el('button', { type: 'button', role: 'tab', class: 'tel-panneau-onglet', 'aria-selected': String(k === 0), onclick: () => this.ouvrirPanneau(k) }, p.nom));
+      this.elPanneaux = el('div', { class: 'tel-panneaux tel-ui', role: 'tablist', 'data-variante': 'telephone', 'aria-label': 'Les parties de l\'appli' }, ...this.boutonsPanneaux);
+      L.droite.insertBefore(this.elPanneaux, L.zoneAppli);
+      L.panneau = (k) => this.ouvrirPanneau(k);
+      // l'appli se redessine (changement de mode…) : on range à nouveau ses éléments
+      new MutationObserver((l) => { if (this.actif && l.some((m) => !(m.target instanceof SVGElement) && !m.target.closest('svg, .injectionDiv'))) this.ajusterPlusTard(); })
+        .observe(L.zoneAppli, { childList: true, subtree: true });
+    }
+    L.droite.classList.toggle('tel-avec-panneaux', this.actif);
+    const a = L.zoneAppli;
+    P.forEach((p, k) => {
+      for (const e of a.querySelectorAll(p.el)) e.classList.toggle('tel-panneau-cache', k !== this.panneauOuvert);
+      this.boutonsPanneaux[k].setAttribute('aria-selected', String(k === this.panneauOuvert));
+    });
+    const p = P[this.panneauOuvert];
+    const r = p.remplir ? [...a.querySelectorAll(typeof p.remplir === 'string' ? p.remplir : p.el)].find((e) => e.getClientRects().length) : null;
+    if (r) {
+      r.style.height = ''; r.style.minHeight = '';
+      const d = L.droite;
+      const bas = d.getBoundingClientRect().top + d.clientHeight - (parseFloat(getComputedStyle(a).paddingBottom) || 0);
+      let fin = 0;
+      for (const c of a.querySelectorAll('*:not(svg *)')) { const q = c.getBoundingClientRect(); if (q.height && c.getClientRects().length && !c.closest('.injectionDiv')) fin = Math.max(fin, q.bottom); }
+      const h = Math.max(110, Math.floor(r.getBoundingClientRect().height + bas - fin - 2));
+      r.style.height = `${h}px`; r.style.minHeight = '0';
+      window.dispatchEvent(new Event('resize'));
+    }
+    return true;
+  }
+  ouvrirPanneau(k) {
+    this.panneauOuvert = k;
+    if (this.actif && this.onglet !== 'faire') this.ouvrir('faire');
+    this.panneaux();
+    this.ajusterPlusTard();
+  }
+
   ajusterPlusTard() {
     if (!this.actif || this.ajustement) return;
     this.ajustement = requestAnimationFrame(() => { this.ajustement = 0; this.ajuster(); });
@@ -307,6 +368,8 @@ class Telephone {
     this.enAjustement = true;
     try {
       marquerAppli(d, true);
+      this.panneaux();
+      phrasesAvecLiens(a);
       const variante = !!d.querySelector('[data-variante="telephone"]');
       const force = !variante && !!L.def.telephoneTablette && !this.bandeauFerme; // l'atelier le dit lui-même (ex. l'atelier de BD)
       this.bandeau(force);
@@ -366,6 +429,7 @@ class Telephone {
       t.classList.remove('tel-deux-colonnes');
       if (!this.actif || !L.pages.length) { this.unites = []; this.coupes = [0]; this.sousPage = 0; return; }
       envelopperTexte(t);
+      phrasesAvecLiens(t);
       const style = getComputedStyle(t);
       const pb = parseFloat(style.paddingBottom) || 0;
       const hauteur = t.clientHeight - (parseFloat(style.paddingTop) || 0) - pb;
