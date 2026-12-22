@@ -99,11 +99,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   } finally { await b.close(); }
   console.log(JSON.stringify(res, null, 1));
   if (process.env.PROFIL) return;
-  const G = res.gestes, echecs = [];
-  if (!(G.frappe_10_touches.toucheAffichee.moy < 50)) echecs.push(`frappe : ${G.frappe_10_touches.toucheAffichee.moy} ms par lettre (objectif < 50)`);
-  if (G.frappe_10_touches.reconstructions !== 0) echecs.push(`frappe : ${G.frappe_10_touches.reconstructions} reconstruction(s) de la feuille`);
-  for (const g of ['glisser_case', 'glisser_personnage']) if (!(G[g].imagesParS >= 30)) echecs.push(`${g} : ${G[g].imagesParS} images/s (objectif ≥ 30)`);
-  if (G.glisser_case.reconstructions > 1) echecs.push(`glisser_case : ${G.glisser_case.reconstructions} reconstructions (une seule, au lâcher)`);
+  const R = res.gestes, echecs = [];
+  if (!(R.frappe_10_touches.toucheAffichee.moy < 50)) echecs.push(`frappe : ${R.frappe_10_touches.toucheAffichee.moy} ms par lettre (objectif < 50)`);
+  if (R.frappe_10_touches.reconstructions !== 0) echecs.push(`frappe : ${R.frappe_10_touches.reconstructions} reconstruction(s) de la feuille`);
+  for (const g of ['glisser_case', 'glisser_personnage']) if (!(R[g].imagesParS >= 30)) echecs.push(`${g} : ${R[g].imagesParS} images/s (objectif ≥ 30)`);
+  if (R.glisser_case.reconstructions > 1) echecs.push(`glisser_case : ${R.glisser_case.reconstructions} reconstructions (une seule, au lâcher)`);
   console.log(echecs.length ? `ÉCHEC : ${echecs.join(' | ')}` : 'objectifs tenus');
   process.exit(echecs.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

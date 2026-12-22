@@ -185,16 +185,18 @@ Scripts dans le dossier temporaire de session (non versionnés) : `perf.cjs` (sc
 
 Mesures refaites avec le même scénario « BD bien remplie » (§ 2.2 : 3 pages, 180 traits de feutre de 120 points et 20 coups de gomme par page), CPU ×6, Chrome headless `--disable-gpu`, gestes tactiles CDP, à 1024 × 768. Le script est maintenant versionné : `tests/creer-bd-perf.cjs` (il vérifie les objectifs et sort en erreur sinon). « Avant » = le même script sur `main`, le même jour.
 
-| Geste (CPU ×6) | Avant | Après | Objectif |
+| Geste (CPU ×6) | Avant | Après (fin du lot 1) | Objectif |
 |---|---|---|---|
-| Taper une lettre dans une bulle (jusqu'à l'image suivante) | 158 ms (max 235), 10 reconstructions de la feuille | **19 ms** (max 48), 0 reconstruction | < 50 ms ✔ |
-| Glisser une case : images par seconde | 16 images/s, 197 ms par mouvement, 31 reconstructions | **60 images/s**, 35 ms par mouvement, 1 reconstruction (au lâcher) | ≥ 30 ✔ |
-| Glisser une case : raster | 2 066 ms | 544 ms | |
-| Glisser un héros | 44 images/s, 217 ms au lâcher | **60 images/s**, 76 ms au lâcher | ≥ 30 ✔ |
-| Finir un trait de crayon (lâcher) | 164 ms | 64 ms | |
-| ↶ Annuler | 600 ms | **173 ms** | |
-| Poser un décor | 263 ms | 154 ms | |
+| Taper une lettre dans une bulle (jusqu'à l'image suivante) | 158 ms (max 235), 10 reconstructions de la feuille | **20 ms** (max 35), 0 reconstruction | < 50 ms ✔ |
+| Glisser une case : images par seconde | 16 images/s, 197 ms par mouvement, 31 reconstructions | **58 images/s**, 36 ms par mouvement, 1 reconstruction (au lâcher) | ≥ 30 ✔ |
+| Glisser une case : lâcher, raster | 284 ms, raster 2 066 ms | 102 ms, raster 615 ms (la case emporte maintenant ses ≈ 30 traits) | |
+| Glisser un héros | 44 images/s, 217 ms au lâcher | **60 images/s**, 73 ms au lâcher | ≥ 30 ✔ |
+| Finir un trait de crayon (lâcher) | 164 ms | 63 ms | |
+| ↶ Annuler | 600 ms | **230 ms** (une seule reconstruction, aucune copie) | |
+| Poser un décor | 263 ms | 122 ms | |
 | Historique, 5 instantanés | 3 914 Ko de texte | 326 Ko (les tracés sont partagés) | |
+
+Mesures intermédiaires juste après le commit « vitesse » (avant la barre de case) : 19 ms par lettre, 60 images/s, Annuler 173 ms ; l'écart avec la fin du lot est du bruit de mesure, sauf le lâcher d'une case, qui déplace maintenant aussi son contenu.
 
 Ce qui a changé (commit « vitesse ») :
 - `cheminTrait` et la boîte d'un trait sont gardés en cache (`WeakMap` par tableau de points : un trait déplacé reçoit un nouveau tableau, jamais modifié sur place).
@@ -206,3 +208,5 @@ Ce qui a changé (commit « vitesse ») :
 - Sauvegarde groupée : une écriture 500 ms après le dernier changement, au plus tard 3 s après le premier (même si l'on dessine sans arrêt), et tout de suite quand on quitte la page ou qu'on change d'appli.
 
 Limite : comme au § 2, le raster n'est pas ralenti par l'émulation ; glisser un héros au-dessus de 30 traits masqués coûte encore ≈ 30 ms de raster par image.
+
+Le reste du lot 1 (commits 2 à 5) : poignées de 44 px et ↶ ↷ à côté de la feuille ; barre de case (🔍 Cette case, ⇄ Échanger, ◀ ▶ Avant / Après, ✖ Enlever, ✔ Fini), une case emporte son contenu ; mode « 🔍 Cette case » ; les outils de pose choisissent l'objet touché au lieu d'en ajouter un autre ; la gomme efface aussi les décors (nouvelles gommes). Choix détaillés : `QUESTIONS.md`, section « Atelier BD, lot 1 ». Tests : `tests/creer-bd.cjs` (partie « au doigt », vrais gestes tactiles à 1280 × 800, 1024 × 768 et 800 × 1200), `tests/projets.cjs … bd` (une BD d'avant s'ouvre et se garde à l'identique, échanger puis ↶ la remet à l'octet près), `tests/etat-pages.cjs … creer/atelier-bd` (0 fuite), `tests/creer-bd-perf.cjs` (objectifs tenus).
