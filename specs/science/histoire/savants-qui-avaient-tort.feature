@@ -42,11 +42,10 @@ Fonctionnalité: Les savants qui avaient tort : sept enquêtes où la science a 
       Alors je lis « 🤔 Ton pari : « ☁️ Elles se forment dans les nuages ». C'est ce que pensaient beaucoup de savants de l'époque ! Ce qui s'est passé : « 🌌 Elles viennent de l'espace ». » dans l'appli
       Et je lis « Se tromper avec de bons indices, ce n'est pas bête » dans l'appli
 
-    # CONSTATS vivant n° 1 : sans pari, la page demande de revenir parier… et donne la réponse dans la même phrase.
-    @bug
-    Scénario: Sans pari, la page « Ce qui s'est passé » me renvoie parier mais montre déjà la réponse
+    Scénario: Sans pari, la page « Ce qui s'est passé » me renvoie parier sans donner la réponse
       Étant donné le livre « Les savants qui avaient tort » ouvert à la page « ☄️ Ce qui s'est passé »
-      Alors je lis « Tu n'as pas encore parié : reviens à la page précédente pour faire ton hypothèse avant de lire la suite. Ce qui s'est passé : « 🌌 Elles viennent de l'espace ». » dans l'appli
+      Alors je lis « Tu n'as pas encore parié : reviens à la page précédente pour faire ton hypothèse avant de lire la suite. » dans l'appli
+      Et je ne lis pas « Ce qui s'est passé : « 🌌 Elles viennent de l'espace » » dans l'appli
 
   @navigateur
   Règle: Ce qui s'est passé : l'expérience de l'histoire, à refaire soi-même

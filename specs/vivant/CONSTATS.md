@@ -16,7 +16,7 @@ Ce fichier couvre les deux rayons : un défaut de « Faire de la science » se n
    Ce qui s'est passé : « 🌌 Elles viennent de l'espace ». » La règle « hypothèse d'abord » est contournée, pour les 7 enquêtes.
    Scénario `@bug` : `specs/science/histoire/savants-qui-avaient-tort.feature`. La phrase est écrite exprès dans le code :
    c'est peut-être un choix plus qu'un défaut (à trancher).
-   ⏸ non corrigé : à trancher par Clément. Recommandation : enlever « Ce qui s'est passé : « … » » de la phrase sans pari (une ligne, `remise-en-question.js` l. 249) ; le scénario `@bug` reste en place en attendant.
+   ✅ corrigé le 22/12 (`rayons/science/livres/remise-en-question.js`:249), tranché par Clément : sans pari, la phrase s'arrête à « … avant de lire la suite. » ; la réponse n'est écrite qu'après un pari. Le scénario n'est plus `@bug` et vérifie que la réponse n'est pas lue.
 
 2. **La machine mystère : annoncer une règle fausse ajoute un test « pari NON » que je n'ai pas fait.**
    Où : `rayons/science/methode/machine-ui.js` l. 241-266 (`app.annoncer` : `app.poser(ex.t); app.tester(ex.idee, ex.t)`).

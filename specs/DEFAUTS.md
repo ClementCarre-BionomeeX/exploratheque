@@ -12,10 +12,10 @@ code, comment le voir) est dans le `CONSTATS.md` indiqué au bout de la ligne.
 
 48 défauts au 21 décembre 2026 : 3 grands, 21 moyens, 24 petits.
 
-**Bilan du 22 décembre 2026** : ✅ 46 corrigés (branche `corrections-defauts`, specs remises à l'endroit),
-⏸ 2 restent : l'hypothèse verrouillée perdue quand on quitte un livre de Villes pendant l'essai (la correction
-touche `commun/hypothese.js` : la garder par `livre.garder` au verrou), et « Les savants qui avaient tort »,
-à trancher par Clément (recommandation : enlever « Ce qui s'est passé : … » de la phrase quand il n'y a pas de pari).
+**Bilan du 22 décembre 2026** : ✅ 48 corrigés (branche `corrections-defauts`, specs remises à l'endroit), il n'en reste aucun.
+Les deux derniers, approuvés par Clément le 22/12 : l'hypothèse verrouillée n'est plus perdue quand on quitte un livre
+de Villes pendant l'essai (`commun/hypothese.js` la garde par `livre.garder` au verrou), et « Les savants qui avaient tort »
+ne donne plus la réponse quand il n'y a pas de pari.
 
 ## Dans tous les livres : « 🔬 Mon hypothèse »
 
@@ -82,7 +82,7 @@ touche `commun/hypothese.js` : la garder par `livre.garder` au verrou), et « Le
 | Livre | Ce qui ne va pas | Gravité | Figé | Détail |
 |---|---|---|---|---|
 | ✅ Atelier des villes, le saboteur | Les villes qui n'avaient déjà aucun fil sont comptées comme « coupées » par la panne : « 4 villes coupées ! ». | moyenne | oui | [labyrinthes n° 6](labyrinthes/CONSTATS.md) |
-| ⏸ Relier toutes les villes, Le moins de fil, Le chemin le plus court, Sans lever le crayon | Si on quitte le livre pendant l'essai, l'hypothèse verrouillée est perdue : il faut la refaire. À confirmer. | moyenne | oui | [labyrinthes n° 7](labyrinthes/CONSTATS.md) |
+| ✅ Relier toutes les villes, Le moins de fil, Le chemin le plus court, Sans lever le crayon | Si on quitte le livre pendant l'essai, l'hypothèse verrouillée est perdue : il faut la refaire. | moyenne | oui | [labyrinthes n° 7](labyrinthes/CONSTATS.md) |
 
 ## Labyrinthes
 
@@ -106,7 +106,7 @@ touche `commun/hypothese.js` : la garder par `livre.garder` au verrou), et « Le
 
 | Livre | Ce qui ne va pas | Gravité | Figé | Détail |
 |---|---|---|---|---|
-| ⏸ Les savants qui avaient tort, les 7 pages « Ce qui s'est passé » | Sans hypothèse, la page demande de revenir en faire une… et donne la réponse dans la même phrase. (Peut-être voulu : à trancher.) | moyenne | oui | [vivant n° 1](vivant/CONSTATS.md) |
+| ✅ Les savants qui avaient tort, les 7 pages « Ce qui s'est passé » | Sans hypothèse, la page demande de revenir en faire une… et donne la réponse dans la même phrase. | moyenne | oui | [vivant n° 1](vivant/CONSTATS.md) |
 | ✅ La machine mystère, « Annoncer la règle » | Annoncer une règle fausse ajoute à mes tests un « pari NON » que je n'ai pas fait. | moyenne | oui | [vivant n° 2](vivant/CONSTATS.md) |
 | ✅ Une expérience honnête, « Combien de plantes ? » | « 1 pots sur 2 recevront l'engrais ». | petite | non | [vivant n° 5](vivant/CONSTATS.md) |
 

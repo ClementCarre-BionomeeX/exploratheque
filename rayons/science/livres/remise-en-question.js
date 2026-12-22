@@ -246,7 +246,7 @@ function sceneResultat(app, livre, h) {
   app.corps.append(el('div', { class: `hi-verdict ${pari ? (pari === h.vrai ? 'juste' : 'surprise') : ''}`, html:
     pari ? (pari === h.vrai ? `👍 Ton pari « ${tonPari.t} » tient${appui ? `, et tu t'appuyais sur ${appui}` : ''}. Mais à l'époque, beaucoup de savants pariaient autrement, avec les mêmes indices !`
       : `🤔 Ton pari : « ${tonPari.t} »${appui ? `, en t'appuyant sur ${appui}` : ''}. C'est ce que pensaient beaucoup de savants de l'époque ! Ce qui s'est passé : « ${bon.t} ». Se tromper avec de bons indices, ce n'est pas bête : c'est comme ça que la science avance. Regarde ci-dessous ce qui a fait changer d'avis.`)
-      : `Tu n'as pas encore parié : reviens à la page précédente pour faire ton hypothèse avant de lire la suite. Ce qui s'est passé : « ${bon.t} ».` }));
+      : `Tu n'as pas encore parié : reviens à la page précédente pour faire ton hypothèse avant de lire la suite.` }));
   if (pari && !historique(livre).some((x) => x.id === `enquete-${h.id}`)) {
     noterHypothese(livre, { id: `enquete-${h.id}`, question: h.question, pari: tonPari.t, raison: appui, reponse: bon.t, proche: pari === h.vrai });
   }

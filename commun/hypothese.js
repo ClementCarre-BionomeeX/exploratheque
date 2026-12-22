@@ -96,6 +96,15 @@ const minuscule = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
 const parceQue = (t) => { const r = minuscule(t) || ''; return /^(?!oui\b)[aeiouyàâéèêëîïôûh]/i.test(r) ? ['parce qu\'', r] : ['parce que ', r]; };
 const MAX_HISTORIQUE = 200;
 const enCours = new Map(); // manche en cours (pari choisi mais pas encore vu), par livre + id : survit à un retour de page
+const CLE_EN_COURS = 'hypotheses-en-cours'; // la même, gardée dans le livre : survit aussi à un rechargement ou à une sortie du livre
+const lireEnCours = (livre) => { const t = livre.lire(CLE_EN_COURS, {}); return t && typeof t === 'object' ? t : {}; };
+/** Garde (ou efface, sans `manche`) le pari verrouillé dont le résultat n'est pas encore sorti */
+function garderEnCours(livre, id, manche) {
+  const t = { ...lireEnCours(livre) };
+  if (!manche && !(id in t)) return;
+  if (manche) t[id] = manche; else delete t[id];
+  livre.garder(CLE_EN_COURS, t);
+}
 
 /** L'historique des hypothèses du joueur dans ce livre (plus récente à la fin) */
 export function historique(livre) { const h = livre.lire(CLE, []); return Array.isArray(h) ? h : []; }
@@ -307,6 +316,7 @@ export function hypothese(options) {
     if (o.pret && !restaure) { const m = o.pret(); if (m !== true) { livre.dire(m, 'attention'); return; } }
     h.etat = 'verrouille';
     enCours.set(cle, { choisi, raison });
+    if (!restaure) garderEnCours(livre, o.id, { choisi, raison, question: o.question });
     dessiner();
     let reponse;
     try {
@@ -332,6 +342,7 @@ export function hypothese(options) {
     h.etat = 'revele';
     h.bilan = bilan;
     enCours.delete(cle);
+    garderEnCours(livre, o.id, null);
     if (!restaure) noter(livre, { id: o.id, question: o.question, pari: ecrire(choisi), raison: texteRaison(o, raison), reponse: ecrire(reponse), proche: bilan.proche, quand: Date.now(), page: livre.page, v: choisi, r: raison, vrai: reponse });
     dessiner();
     livre.signaler('hypothese', { id: o.id, ...bilan });
@@ -394,10 +405,12 @@ export function hypothese(options) {
     livre.signaler(`hypothese-${o.id}`, h.bilan); // la réponse écrite (data-quand) apparaît aussi
   };
   h.parier = (v, r = null) => { if (h.etat !== 'question') return Promise.resolve(false); choisi = v; raison = r; return verrouiller().then(() => true); };
-  h.recommencer = () => { h.etat = 'question'; choisi = null; raison = null; h.bilan = null; enCours.delete(cle); if (o.recommencer) o.recommencer(); dessiner(); };
+  h.recommencer = () => { h.etat = 'question'; choisi = null; raison = null; h.bilan = null; enCours.delete(cle); garderEnCours(livre, o.id, null); if (o.recommencer) o.recommencer(); dessiner(); };
 
-  // Revenir sur la page : une manche en cours reste verrouillée ; une manche finie est remontrée (memoire)
-  const attente = enCours.get(cle);
+  // Revenir sur la page : une manche en cours reste verrouillée (même après un rechargement ou une sortie du livre :
+  // elle est relue dans le livre, si la question est restée la même) ; une manche finie est remontrée (memoire)
+  const gardee = lireEnCours(livre)[o.id];
+  const attente = enCours.get(cle) || (gardee && gardee.question === o.question ? gardee : null);
   const dernier = historique(livre).filter((x) => x.id === o.id).pop();
   if (attente) { choisi = attente.choisi; raison = attente.raison; dessiner(); verrouiller(); }
   else if (o.memoire && dernier && 'v' in dernier) { choisi = dernier.v; raison = dernier.r || null; dessiner(); verrouiller({ reponse: dernier.vrai }); }

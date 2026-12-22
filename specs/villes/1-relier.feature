@@ -59,9 +59,7 @@ Fonctionnalité: Relier toutes les villes
       Et la comparaison de mon hypothèse dit « Ton réseau le montre : 7 villes, 6 fils, sans boucle. »
       Et la suite du texte « 6 fils pour 7 villes » est maintenant visible
 
-    # CONSTATS labyrinthes n° 7 : si on quitte le livre pendant l'essai, l'hypothèse verrouillée est perdue et il faut la refaire.
-    @bug
-    Scénario: Mon réseau est gardé, mais un pari resté sans résultat est à refaire : en rouvrant le livre, je reparie et je retrouve mes fils
+    Scénario: Mon réseau et mon pari verrouillé sont gardés : en rouvrant le livre pendant l'essai, je continue sans reparier
       Étant donné le livre « Relier toutes les villes » ouvert à la page « À toi : le moins de fils »
       Quand j'écris « 6 » comme hypothèse
       Et je verrouille mon hypothèse
@@ -69,13 +67,15 @@ Fonctionnalité: Relier toutes les villes
       Et je touche l'outil « J'ai fini » sous la carte
       Et je recharge la page
       Et je tourne les pages jusqu'à « À toi : le moins de fils »
-      Alors la carte des villes attend mon hypothèse : « D'abord ton hypothèse »
-      Et mon hypothèse attend toujours d'être verrouillée
-      Quand j'écris « 6 » comme hypothèse
-      Et je verrouille mon hypothèse
-      Alors la carte montre 3 fils
-      Quand je touche l'outil « Tout enlever » sous la carte
-      Alors la carte montre 0 fil
+      Alors mon hypothèse reste verrouillée sur « 6 fils », sans rien de modifiable
+      Et mon hypothèse est verrouillée et attend la fin de mon essai : « On regarde… »
+      Et la carte montre 3 fils
+      Quand je relie sur la carte les villes « D–G, G–F, F–E »
+      Et je touche l'outil « J'ai fini » sous la carte
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 6 fils. Le résultat : 6 fils. Pile la bonne valeur ! »
+      Quand je recharge la page
+      Et je tourne les pages jusqu'à « À toi : le moins de fils »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 6 fils. Le résultat : 6 fils. Pile la bonne valeur ! »
 
   Règle: Hypothèse d'abord, réponse ensuite — je verrouille mon pari, puis le livre montre et compare sans juger
 
