@@ -12,6 +12,9 @@
 //     id: 'pg1', orientation: 'portrait' | 'paysage',          // feuille A4 : 210 × 297 mm ou 297 × 210 mm
 //     cases: [ { id: 'c1', x, y, w, h } ],                      // en millimètres, depuis le coin en haut à gauche
 //     elements: [ { id, type, x, y, w, h, … } ],                // dessinés dans l'ordre (le dernier est devant)
+//     emplacements: [ { id, type, x, y, w, h, case, aide, … } ] // facultatif (ajouté le 22/12/2026, patrons) : les places
+//                   « à remplir » laissées par un patron (« ici, un personnage qui parle »). Montrées seulement dans
+//                   l'atelier : svgPage ne les dessine pas (ni PNG, ni impression). Absent quand il n'y en a pas.
 //   } ]
 // }
 // Champs communs à tous les éléments : id, type, x, y, w, h (mm), rot (degrés, 0), miroir (false),
@@ -59,6 +62,7 @@ export const CALQUES = ['fond', 'dessin', 'bulles'];
 export const FORMES_BULLE = ['parole', 'pensee', 'cri', 'chuchote'];
 export const OUTILS_TRAIT = ['crayon', 'feutre', 'regle', 'gomme'];
 export const STYLES_ONOMATOPEE = ['boum', 'doux', 'dodo'];
+export const TYPES_EMPLACEMENT = ['decor', 'personnage', 'texte', 'bruit', 'dessin'];
 export const MARGE = 10;      // marge de la feuille (mm)
 export const GOUTTIERE = 5;   // espace blanc entre deux cases (mm) : les grands l'appellent la « gouttière »
 export const POLICE_BD = '"Baloo 2", "Comic Sans MS", "Trebuchet MS", sans-serif';
@@ -230,6 +234,17 @@ function normaliserPage(p, idsPersos) {
     vusE.add(n.id);
     page.elements.push(n);
   }
+  const emp = [];
+  for (const e of Array.isArray(p?.emplacements) ? p.emplacements : []) {
+    if (!e || !TYPES_EMPLACEMENT.includes(e.type) || ![e.x, e.y, e.w, e.h].every(estNombre)) continue;
+    const n = { id: typeof e.id === 'string' && e.id ? e.id : nouvelId('em'), type: e.type, x: e.x, y: e.y, w: Math.max(1, e.w), h: Math.max(1, e.h) };
+    if (typeof e.case === 'string' && vus.has(e.case)) n.case = e.case;
+    n.aide = texte(e.aide, 80);
+    if (CHOIX_PERSO.expression.some((x) => x.id === e.humeur)) n.humeur = e.humeur;
+    if (typeof e.element === 'string' && vusE.has(e.element)) n.element = e.element;
+    emp.push(n);
+  }
+  if (emp.length) page.emplacements = emp;
   return page;
 }
 
