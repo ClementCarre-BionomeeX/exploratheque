@@ -97,7 +97,8 @@ async function gestesAuDoigt(b, base, W, H, dossier, surveiller) {
     await outil('onomatopee'); await toucher(await caseEcran(3, 0.5, 0.5));
     await outil('main');
     const contenu = (id) => p.evaluate((i) => window.livre.app.contenuCase(i).map((e) => e.id).sort().join(' '), id);
-    const dans = (e, c) => { if (e.type === 'fond' && e.w == null) return e.case === c.id; const b = e.type === 'trait' ? { x: e.x, y: e.y, w: e.w, h: e.h } : e; const cx = b.x + b.w / 2, cy = b.y + b.h / 2; return cx >= c.x && cx <= c.x + c.w && cy >= c.y && cy <= c.y + c.h; };
+    const boiteDe = (e) => { const xs = e.points.map((q) => q[0]), ys = e.points.map((q) => q[1]); const x = Math.min(...xs), y = Math.min(...ys); return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }; };
+    const dans = (e, c) => { if (e.type === 'fond' && e.w == null) return e.case === c.id; const b = e.type === 'trait' ? boiteDe(e) : e; const cx = b.x + b.w / 2, cy = b.y + b.h / 2; return cx >= c.x && cx <= c.x + c.w && cy >= c.y && cy <= c.y + c.h; };
     const contenu1 = await contenu(c1), contenu4 = await contenu(c4);
     ok(contenu1.split(' ').length === 3 && contenu4.split(' ').length === 1, `contenu des cases : « ${contenu1} » / « ${contenu4} »`);
     // un toucher sur le décor de la case 1 choisit la case (pas le décor)
@@ -147,6 +148,31 @@ async function gestesAuDoigt(b, base, W, H, dossier, surveiller) {
     apres = await pg();
     const dxC = parId(apres.cases, c1).x - parId(avantEnlever.cases, c1).x, dxB = parId(apres.elements, bulle0.id).x - bulle0.x;
     ok(Math.abs(dxC) > 2 && Math.abs(dxC - dxB) < 0.01, `glisser la case : la bulle ne suit pas (case ${dxC.toFixed(1)}, bulle ${dxB.toFixed(1)})`);
+    await bouton('.bd-annuler');
+
+    // --- 🔍 Cette case : la case 2 en grand, on y dessine, ◀ ▶ vers les voisines, ✔ revient à la page
+    const largeurCase = async (i) => { const c = (await pg()).cases[i]; const a = await ecran(c.x, c.y), z = await ecran(c.x + c.w, c.y + c.h); return z.x - a.x; };
+    const avantVue = await largeurCase(1);
+    await toucher(await caseEcran(1, 0.85, 0.85));
+    await bouton('.bd-case-zoom');
+    ok(await p.evaluate(() => window.livre.app.vueCase) === c2, '🔍 ne montre pas la case 2');
+    const vb = await p.evaluate(() => document.querySelector('.bd-feuille > svg').getAttribute('viewBox').split(' ').map(Number));
+    const k2v = (await pg()).cases[1];
+    ok(vb[0] <= k2v.x && vb[1] <= k2v.y && vb[0] + vb[2] >= k2v.x + k2v.w && vb[2] < k2v.w + 10, `🔍 : vue ${vb.join(' ')} pour la case ${geo(k2v)}`);
+    ok(await largeurCase(1) > avantVue * 1.6, `🔍 : la case n'est pas plus grande (${Math.round(avantVue)} → ${Math.round(await largeurCase(1))} px)`);
+    await outil('crayon');
+    const nTraits = (await pg()).elements.filter((e) => e.type === 'trait').length;
+    await glisser(await caseEcran(1, 0.1, 0.6), await caseEcran(1, 0.9, 0.65));
+    const t = (await pg()).elements.filter((e) => e.type === 'trait');
+    ok(t.length === nTraits + 1 && dans(t.at(-1), k2v) && boiteDe(t.at(-1)).w > k2v.w * 0.6, '🔍 : le trait n\'est pas dans la case');
+    ok(await p.locator('.bd-vue-apres').isVisible(), '🔍 : pas de bouton ▶');
+    await bouton('.bd-vue-apres');
+    ok(await p.evaluate(() => window.livre.app.vueCase) === c3, '🔍 ▶ ne va pas à la case 3');
+    await bouton('.bd-vue-avant');
+    ok(await p.evaluate(() => window.livre.app.vueCase) === c2, '🔍 ◀ ne revient pas à la case 2');
+    if (dossier) await p.screenshot({ path: `${dossier}/doigt-vue-case-${W}x${H}.png` });
+    await bouton('.bd-vue-page');
+    ok(await p.evaluate(() => window.livre.app.vueCase) === null && await p.evaluate(() => document.querySelector('.bd-feuille > svg').getAttribute('viewBox')) === '0 0 210 297', '✔ ne revient pas à la page');
     await bouton('.bd-annuler');
     if (dossier) await p.screenshot({ path: `${dossier}/doigt-${W}x${H}.png` });
   } catch (e) { errs.push(`exception : ${e.message.split('\n')[0]}`); }

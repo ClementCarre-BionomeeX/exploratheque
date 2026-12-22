@@ -246,6 +246,8 @@ button.grand { min-height: 56px; font-size: 1.2em; }
 .bd-barre-case button .bd-icone { font-size: 1.5rem; }
 .bd-barre-case button.actif { background: #ffd98a; border-color: #b86a00; box-shadow: inset 0 0 0 3px #f0a020; }
 .bd-barre-titre { font-weight: 800; color: var(--bois-fonce); margin-right: 4px; }
+.bd-barre-case.vue-case { background: #e6f0fb; border-color: #2f6db5; }
+.bd-mode-case .bd-zone-feuille { box-shadow: inset 0 0 0 4px #2f6db5; }
 .bd-fenetre { position: absolute; inset: 0; z-index: 30; background: rgba(43,38,32,.45); display: flex; align-items: center; justify-content: center; padding: 10px; }
 .bd-fenetre-boite { background: var(--papier); border-radius: 14px; box-shadow: var(--ombre-forte); padding: 10px 14px; max-width: 100%; max-height: 100%; overflow: auto; width: 900px; }
 .bd-fenetre-boite h3 { margin: 0 0 .3em; color: var(--bois-fonce); }

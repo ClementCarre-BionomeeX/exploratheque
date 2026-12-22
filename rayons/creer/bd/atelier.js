@@ -51,6 +51,7 @@ const MAX_HISTOIRE = 80;
 const POIGNEE_PX = 44;          // une poignée se touche sur 44 px (taille d'un doigt d'enfant)
 const POIGNEE_VISIBLE_PX = 28;  // le rond dessiné
 const BANDE_BORD_PX = 28;       // la bande, le long du bord d'une case, qui choisit la case avec 👆
+const MARGE_VUE_CASE = 4;       // mm montrés autour de la case en mode « 🔍 Cette case »
 const DELAI_SAUVEGARDE = 500;   // ms sans changement avant d'écrire la BD
 const ATTENTE_MAX_SAUVEGARDE = 3000; // ms : même si l'on n'arrête pas de changer, on écrit au moins aussi souvent
 const DELAI_VIGNETTE = 1000;    // ms : la vignette de la page se refait après une pause
@@ -72,6 +73,7 @@ export async function creerAtelier(zone, livre) {
     visibles: { fond: true, dessin: true, bulles: true }, verrous: { fond: false, dessin: false, bulles: false },
     histoire: [], futur: [], stylet: false, zoom: 1,
     echange: null, // id de la case à échanger : le prochain toucher sur une autre case l'échange
+    vueCase: null, // « 🔍 Cette case » : { page: id de la page, id: id de la case } montrée en grand
   };
 
   // ------------------------------------------------------------------ Construction de l'interface
@@ -189,12 +191,27 @@ export async function creerAtelier(zone, livre) {
   const nouveau = (balise, attrs = {}) => { const n = document.createElementNS(NS, balise); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
 
   /** Le rectangle de la page montré à l'écran (en mm) */
-  function vue() { const { l, h } = A4[pageCourante().orientation]; return { x: 0, y: 0, w: l, h }; }
+  // En mode « 🔍 Cette case », la vue est la case (et une marge de MARGE_VUE_CASE mm), comme une caméra qui zoome
+  function caseVue() {
+    const v = E.vueCase;
+    if (!v) return null;
+    const c = v.page === pageCourante().id ? casePar(v.id) : null;
+    if (!c) E.vueCase = null;
+    return c;
+  }
+  function vue() {
+    const { l, h } = A4[pageCourante().orientation];
+    const c = caseVue();
+    if (!c) return { x: 0, y: 0, w: l, h };
+    const x = Math.max(0, c.x - MARGE_VUE_CASE), y = Math.max(0, c.y - MARGE_VUE_CASE);
+    return { x, y, w: Math.min(l, c.x + c.w + MARGE_VUE_CASE) - x, h: Math.min(h, c.y + c.h + MARGE_VUE_CASE) - y };
+  }
 
   function dessinerFeuille() {
     const pg = pageCourante();
     const v = vue();
-    feuille.innerHTML = svgPage(E.doc, { page: E.page, images: E.images, calques: E.visibles, prefixe: 'ed', classe: 'planche-bd bd-edition' });
+    feuille.innerHTML = svgPage(E.doc, { page: E.page, images: E.images, calques: E.visibles, prefixe: 'ed', classe: 'planche-bd bd-edition', cadre: caseVue() ? v : null });
+    racine.classList.toggle('bd-mode-case', !!caseVue());
     svg = feuille.firstElementChild;
     for (const c of ['fond', 'dessin', 'bulles']) if (E.verrous[c]) svg.querySelector(`.calque-${c}`)?.setAttribute('pointer-events', 'none');
     feuille.dataset.orientation = pg.orientation;
@@ -230,6 +247,12 @@ export async function creerAtelier(zone, livre) {
     // En mode « Choisir », les bords des cases se touchent pour choisir une case
     if (E.outil === 'main') {
       for (const c of pg.cases) surcouche.append(nouveau('rect', { x: c.x, y: c.y, width: c.w, height: c.h, fill: 'none', stroke: 'transparent', 'stroke-width': Math.max(3, BANDE_BORD_PX * k), 'data-bord-case': c.id, 'pointer-events': 'stroke' }));
+    }
+    // « 🔍 Cette case » : autour de la case, la page est voilée
+    const cv = caseVue();
+    if (cv) {
+      const v = vue();
+      surcouche.append(nouveau('path', { d: `M${v.x} ${v.y}h${v.w}v${v.h}h${-v.w}Z M${cv.x} ${cv.y}v${cv.h}h${cv.w}v${-cv.h}Z`, fill: 'rgba(140,151,164,.55)', 'fill-rule': 'evenodd', 'pointer-events': 'none', class: 'bd-voile-case' }));
     }
     const sel = nouveau('g', { class: 'bd-sel' });
     surcouche.append(sel);
@@ -317,7 +340,7 @@ export async function creerAtelier(zone, livre) {
     }));
   }
   function allerPage(i) {
-    E.page = Math.max(0, Math.min(E.doc.pages.length - 1, i)); E.selection = null; E.selectionCase = null; E.zoom = 1;
+    E.page = Math.max(0, Math.min(E.doc.pages.length - 1, i)); E.selection = null; E.selectionCase = null; E.zoom = 1; E.vueCase = null;
     dessinerFeuille(); dessinerOptions();
     if (listePages.children.length !== E.doc.pages.length) dessinerPages();
     else { refaireVignettes(); [...listePages.children].forEach((b, j) => b.classList.toggle('actif', j === E.page)); }
@@ -373,7 +396,7 @@ export async function creerAtelier(zone, livre) {
         if (e.queue) e.queue = { x: e.queue.x * sx, y: e.queue.y * sy };
       }
     }
-    E.zoom = 1;
+    E.zoom = 1; E.vueCase = null;
     changer(); dessinerPages();
   }
 
@@ -633,15 +656,35 @@ export async function creerAtelier(zone, livre) {
     livre?.signaler?.('case-enlevee', {});
   }
   function finirCase() { E.selectionCase = null; E.echange = null; dessinerSurcouche(); dessinerOptions(); }
+  /** 🔍 : la case en grand, avec tous les outils ; ◀ ▶ vont à la case voisine ; ✔ revient à la page */
+  function voirCase(id) {
+    const c = id && casePar(id);
+    E.vueCase = c ? { page: pageCourante().id, id: c.id } : null;
+    E.selection = null; E.selectionCase = null; E.echange = null; E.zoom = 1;
+    dessinerFeuille(); dessinerOptions();
+    livre?.signaler?.('vue-case', { case: c ? numeroCase(c.id) : 0 });
+  }
   function dessinerBarreCase() {
-    const c = E.selectionCase && casePar(E.selectionCase);
-    pages.classList.toggle('avec-barre-case', !!c);
-    barreCase.hidden = !c;
+    const cv = caseVue();
+    const c = !cv && E.selectionCase && casePar(E.selectionCase);
+    pages.classList.toggle('avec-barre-case', !!(c || cv));
+    barreCase.hidden = !(c || cv);
+    barreCase.classList.toggle('vue-case', !!cv);
+    const b = (cls, icone, nom, action, attrs = {}) => el('button', { type: 'button', class: cls, onclick: action, ...attrs }, el('span', { class: 'bd-icone', 'aria-hidden': 'true' }, icone), el('span', {}, nom));
+    if (cv) {
+      const ordre = ordreLecture(), i = ordre.findIndex((x) => x.id === cv.id);
+      barreCase.replaceChildren(
+        b('bd-vue-avant', '◀', 'Case d\'avant', () => voirCase(ordre[i - 1]?.id), i <= 0 ? { disabled: '' } : {}),
+        el('span', { class: 'bd-barre-titre' }, `🔍 Case ${i + 1} sur ${ordre.length}`),
+        b('bd-vue-apres', '▶', 'Case d\'après', () => voirCase(ordre[i + 1]?.id), i >= ordre.length - 1 ? { disabled: '' } : {}),
+        b('bd-vue-page bd-fini', '✔', 'Toute la page', () => voirCase(null)));
+      return;
+    }
     if (!c) { barreCase.replaceChildren(); return; }
     const ordre = ordreLecture(), i = ordre.findIndex((x) => x.id === c.id);
-    const b = (cls, icone, nom, action, attrs = {}) => el('button', { type: 'button', class: cls, onclick: action, ...attrs }, el('span', { class: 'bd-icone', 'aria-hidden': 'true' }, icone), el('span', {}, nom));
     barreCase.replaceChildren(
       el('span', { class: 'bd-barre-titre' }, `Case ${i + 1}`),
+      b('bd-case-zoom', '🔍', 'Cette case', () => voirCase(c.id)),
       b(`bd-case-echanger${E.echange ? ' actif' : ''}`, '⇄', E.echange ? 'Touche l\'autre case' : 'Échanger', () => {
         E.echange = E.echange ? null : c.id;
         if (E.echange) dire('⇄ Touche la case avec laquelle échanger.');
@@ -1117,7 +1160,7 @@ export async function creerAtelier(zone, livre) {
   // ------------------------------------------------------------------ Mes BD
   async function ouvrirDoc(doc, { garder = false } = {}) {
     E.doc = normaliserDocument(doc);
-    E.page = 0; E.selection = null; E.selectionCase = null; E.histoire = []; E.futur = []; E.zoom = 1;
+    E.page = 0; E.selection = null; E.selectionCase = null; E.histoire = []; E.futur = []; E.zoom = 1; E.vueCase = null;
     // Les images importées de ce document
     for (const pg of E.doc.pages) for (const e of pg.elements) {
       if (e.type === 'image' && e.src.startsWith('idb:') && !E.images.has(e.src.slice(4))) {
@@ -1314,7 +1357,7 @@ export async function creerAtelier(zone, livre) {
     get etat() { return E; },
     get page() { return E.page; },
     projets, choisirOutil, allerPage, ajouterPage, nouvelleBD, ouvrirMesBD, ouvrirDoc, annuler, refaire, fabriquer, appliquerModele,
-    echangerCases, enleverCase, ordreLecture, contenuCase: (id) => contenuCase(pageCourante(), casePar(id)),
+    echangerCases, enleverCase, ordreLecture, voirCase, get vueCase() { return caseVue()?.id || null; }, contenuCase: (id) => contenuCase(pageCourante(), casePar(id)),
     sauver: sauverMaintenant, exporterPNG, lancerImpression,
     choisir(id) { E.selection = id; E.selectionCase = null; dessinerSurcouche(); dessinerOptions(); },
     regler(o) { Object.assign(E, o); dessinerOptions(); },
