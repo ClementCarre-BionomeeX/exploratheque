@@ -38,7 +38,7 @@ async function gestesAuDoigt(b, base, W, H, dossier, surveiller) {
     const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((q, i) => ({ x: q.x, y: q.y, id: i })) });
     const toucher = async (q) => { await touch('touchStart', [q]); await touch('touchEnd', []); await p.waitForTimeout(120); };
     const glisser = async (a, z, n = 10) => { await touch('touchStart', [a]); for (let i = 1; i <= n; i++) { await touch('touchMove', [{ x: a.x + (z.x - a.x) * i / n, y: a.y + (z.y - a.y) * i / n }]); await p.waitForTimeout(16); } await p.waitForTimeout(120); await touch('touchEnd', []); await p.waitForTimeout(150); }; // le doigt s'arrête avant de se lever (sinon Chrome lance un « fling » qui mange le toucher suivant)
-    const centre = async (sel) => { const r = await p.locator(sel).first().boundingBox(); return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2, r } : null; };
+    const centre = async (sel) => { const r = await p.locator(sel).first().boundingBox({ timeout: 3000 }).catch(() => null); return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2, r } : null; };
     const bouton = async (sel) => { const c = await centre(sel); if (!c) { errs.push(`bouton absent : ${sel}`); return; } await toucher(c); };
     const ecran = (x, y) => p.evaluate(([x, y]) => { const svg = document.querySelector('.bd-feuille > svg'); const q = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return { x: q.x, y: q.y }; }, [x, y]);
     const pg = () => p.evaluate(() => JSON.parse(JSON.stringify(window.livre.app.doc.pages[window.livre.app.page])));
@@ -83,10 +83,70 @@ async function gestesAuDoigt(b, base, W, H, dossier, surveiller) {
     ok((await E()).selCase, 'toucher une case vide avec 👆 ne la choisit pas');
     ok(await p.locator('.bd-poignee[data-quoi="case"]').count() === 8, 'une case choisie n\'a pas 8 poignées');
     const cote = await centre('.bd-poignee[data-poignee="e"]');
-    const c2 = (await pg()).cases[2];
+    const k2 = (await pg()).cases[2];
     await glisser(cote, { x: cote.x - 30, y: cote.y + 25 });
     const c2b = (await pg()).cases[2];
-    ok(c2b.w < c2.w - 3 && Math.abs(c2b.h - c2.h) < 0.01 && c2b.x === c2.x, `la poignée de côté ne change que la largeur (${JSON.stringify(c2)} → ${JSON.stringify(c2b)})`);
+    ok(c2b.w < k2.w - 3 && Math.abs(c2b.h - k2.h) < 0.01 && c2b.x === k2.x, `la poignée de côté ne change que la largeur (${JSON.stringify(k2)} → ${JSON.stringify(c2b)})`);
+    await bouton('.bd-annuler');
+
+    // --- la barre de case : un décor, une bulle et un trait dans la case 1, un bruit dans la case 4
+    const ids = async () => (await pg()).cases.map((c) => c.id);
+    const [c1, c2, c3, c4] = await ids();
+    await outil('decor'); await toucher(await caseEcran(0));
+    await outil('bulle'); await toucher(await caseEcran(0, 0.35, 0.2));
+    await outil('onomatopee'); await toucher(await caseEcran(3, 0.5, 0.5));
+    await outil('main');
+    const contenu = (id) => p.evaluate((i) => window.livre.app.contenuCase(i).map((e) => e.id).sort().join(' '), id);
+    const dans = (e, c) => { if (e.type === 'fond' && e.w == null) return e.case === c.id; const b = e.type === 'trait' ? { x: e.x, y: e.y, w: e.w, h: e.h } : e; const cx = b.x + b.w / 2, cy = b.y + b.h / 2; return cx >= c.x && cx <= c.x + c.w && cy >= c.y && cy <= c.y + c.h; };
+    const contenu1 = await contenu(c1), contenu4 = await contenu(c4);
+    ok(contenu1.split(' ').length === 3 && contenu4.split(' ').length === 1, `contenu des cases : « ${contenu1} » / « ${contenu4} »`);
+    // un toucher sur le décor de la case 1 choisit la case (pas le décor)
+    await toucher(await caseEcran(0, 0.75, 0.85));
+    ok((await E()).selCase === c1 && !(await E()).sel, `toucher le décor ne choisit pas la case (${JSON.stringify(await E())})`);
+    ok(await p.locator('.bd-barre-case').isVisible(), 'pas de barre de case');
+    const petitsBarre = await p.$$eval('.bd-barre-case button', (bs) => bs.filter((x) => { const r = x.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length);
+    ok(petitsBarre === 0, `${petitsBarre} bouton(s) de la barre de case sous 44 px`);
+    // ⇄ puis la case 4 : les deux cases changent de place, chacune avec son contenu
+    const avantEchange = await pg();
+    await bouton('.bd-case-echanger');
+    await toucher(await caseEcran(3));
+    let apres = await pg();
+    const geo = (c) => [c.x, c.y, c.w, c.h].join(',');
+    const parId = (l, id) => l.find((x) => x.id === id);
+    ok(geo(parId(apres.cases, c1)) === geo(parId(avantEchange.cases, c4)) && geo(parId(apres.cases, c4)) === geo(parId(avantEchange.cases, c1)), 'échanger : les rectangles ne sont pas échangés');
+    ok(contenu1.split(' ').every((id) => dans(parId(apres.elements, id), parId(apres.cases, c1))) && dans(parId(apres.elements, contenu4), parId(apres.cases, c4)), 'échanger : le contenu ne suit pas sa case');
+    ok(await contenu(c1) === contenu1 && await contenu(c4) === contenu4, 'échanger : le contenu a changé');
+    await bouton('.bd-annuler');
+    ok(JSON.stringify(await pg()) === JSON.stringify(avantEchange), '↶ après échanger ne remet pas la page à l\'identique');
+    await bouton('.bd-refaire');
+    ok(JSON.stringify(await pg()) === JSON.stringify(apres), '↷ après échanger ne refait pas l\'échange');
+    await bouton('.bd-annuler');
+    // ◀ ▶ : la case 1 avance d'une place dans l'ordre de lecture, puis revient
+    await toucher(await caseEcran(0, 0.75, 0.85));
+    ok(await p.locator('.bd-case-avant').isDisabled(), '◀ actif sur la première case');
+    await bouton('.bd-case-apres');
+    const ordre = await p.evaluate(() => window.livre.app.ordreLecture().map((c) => c.id));
+    apres = await pg();
+    ok(ordre[1] === c1 && ordre[0] === c2 && (await E()).selCase === c1, `▶ : ordre ${ordre.join(' ')}`);
+    ok(contenu1.split(' ').every((id) => dans(parId(apres.elements, id), parId(apres.cases, c1))), '▶ : le contenu ne suit pas');
+    await bouton('.bd-case-avant');
+    ok(JSON.stringify((await pg()).cases) === JSON.stringify(avantEchange.cases), '◀ après ▶ ne remet pas les cases');
+    // ✖ Enlever : la case 1 part avec son contenu ; ↶ la remet
+    const avantEnlever = await pg();
+    await bouton('.bd-case-enlever');
+    apres = await pg();
+    ok(apres.cases.length === 3 && !apres.cases.some((c) => c.id === c1) && contenu1.split(' ').every((id) => !parId(apres.elements, id)), '✖ n\'enlève pas la case et son contenu');
+    ok(!(await p.locator('.bd-barre-case').isVisible()), 'la barre reste après ✖');
+    await bouton('.bd-annuler');
+    ok(JSON.stringify(await pg()) === JSON.stringify(avantEnlever), '↶ après ✖ ne remet pas la case à l\'identique');
+    // glisser une case par son bord : la bulle et le trait la suivent
+    const bulle0 = parId(avantEnlever.elements, contenu1.split(' ').find((id) => parId(avantEnlever.elements, id).type === 'bulle'));
+    await toucher(await caseEcran(0, 0.75, 0.85));
+    const bordHaut = await caseEcran(0, 0.25, 0);
+    await glisser(bordHaut, { x: bordHaut.x + 20, y: bordHaut.y + 20 });
+    apres = await pg();
+    const dxC = parId(apres.cases, c1).x - parId(avantEnlever.cases, c1).x, dxB = parId(apres.elements, bulle0.id).x - bulle0.x;
+    ok(Math.abs(dxC) > 2 && Math.abs(dxC - dxB) < 0.01, `glisser la case : la bulle ne suit pas (case ${dxC.toFixed(1)}, bulle ${dxB.toFixed(1)})`);
     await bouton('.bd-annuler');
     if (dossier) await p.screenshot({ path: `${dossier}/doigt-${W}x${H}.png` });
   } catch (e) { errs.push(`exception : ${e.message.split('\n')[0]}`); }

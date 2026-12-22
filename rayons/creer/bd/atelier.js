@@ -71,6 +71,7 @@ export async function creerAtelier(zone, livre) {
     selection: null, selectionCase: null, images: new Map(), persosCommuns: [],
     visibles: { fond: true, dessin: true, bulles: true }, verrous: { fond: false, dessin: false, bulles: false },
     histoire: [], futur: [], stylet: false, zoom: 1,
+    echange: null, // id de la case à échanger : le prochain toucher sur une autre case l'échange
   };
 
   // ------------------------------------------------------------------ Construction de l'interface
@@ -116,6 +117,9 @@ export async function creerAtelier(zone, livre) {
       el('span', { class: 'bd-zoom' },
         el('button', { type: 'button', title: 'Rapetisser la feuille', onclick: () => zoomer(1 / 1.4) }, '🔍−'),
         el('button', { type: 'button', title: 'Agrandir la feuille', onclick: () => zoomer(1.4) }, '🔍+'))));
+  // La barre de case : sur la rangée des pages, tant qu'une case est choisie (un toucher par action)
+  const barreCase = el('div', { class: 'bd-barre-case', role: 'toolbar', 'aria-label': 'La case choisie', hidden: '' });
+  pages.append(barreCase);
   const fichier = el('input', { type: 'file', accept: 'image/*', class: 'bd-fichier', hidden: '' });
   racine.append(haut, el('div', { class: 'bd-milieu' }, outils, zoneFeuille, options), pages, fichier);
   zone.append(racine);
@@ -134,7 +138,7 @@ export async function creerAtelier(zone, livre) {
   function restaurer(instant) {
     const idsAvant = E.doc.pages.map((pg) => pg.id).join(' ');
     E.doc = instant.doc; E.page = Math.min(instant.page, E.doc.pages.length - 1);
-    E.selection = null; E.selectionCase = null;
+    E.selection = null; E.selectionCase = null; E.echange = null;
     titre.value = E.doc.titre; auteur.value = E.doc.auteur;
     dessinerFeuille(); dessinerOptions(); majBoutons();
     if (E.doc.pages.map((pg) => pg.id).join(' ') !== idsAvant) dessinerPages(); else dessinerPagesBientot();
@@ -248,6 +252,9 @@ export async function creerAtelier(zone, livre) {
       }
     } else if (E.selectionCase) {
       const c = casePar(E.selectionCase);
+      if (c) sel.append(nouveau('rect', { x: c.x, y: c.y, width: c.w, height: c.h, fill: 'none', stroke: '#f0a020', 'stroke-width': 5 * k, 'stroke-opacity': 0.85, 'pointer-events': 'none', class: 'bd-halo-case' }));
+      // ⇄ : les autres cases attendent qu'on en touche une
+      if (c && E.echange) for (const o of pg.cases) if (o.id !== c.id) surcouche.append(nouveau('rect', { x: o.x, y: o.y, width: o.w, height: o.h, fill: 'rgba(240,160,32,.14)', stroke: '#b86a00', 'stroke-width': 3 * k, 'stroke-dasharray': `${8 * k} ${5 * k}`, 'pointer-events': 'none', class: 'bd-cible-echange' }));
       if (c) poignees(c, 'case'); else E.selectionCase = null;
     }
   }
@@ -451,6 +458,7 @@ export async function creerAtelier(zone, livre) {
         el('button', { type: 'button', class: `bd-oeil${E.visibles[c] ? ' actif' : ''}`, 'data-calque': c, title: 'Montrer / cacher', onclick: () => { E.visibles[c] = !E.visibles[c]; dessinerFeuille(); dessinerOptions(); } }, E.visibles[c] ? '👁 Visible' : '🙈 Caché'),
         el('button', { type: 'button', class: `bd-verrou${E.verrous[c] ? ' actif' : ''}`, title: 'Verrouiller', onclick: () => { E.verrous[c] = !E.verrous[c]; dessinerFeuille(); dessinerOptions(); } }, E.verrous[c] ? '🔒 Verrouillé' : '🔓 Libre')))];
     options.replaceChildren(...contenu.filter(Boolean));
+    dessinerBarreCase();
   }
 
   function panneauPersonnages() {
@@ -537,12 +545,112 @@ export async function creerAtelier(zone, livre) {
   }
 
   function panneauCase(c) {
-    return [el('h4', {}, '⬜ Case choisie'), el('p', { class: 'bd-aide' }, 'Glisse-la pour la déplacer, tire un rond pour changer sa taille.'),
+    const decor = pageCourante().elements.find((e) => e.type === 'fond' && e.case === c.id);
+    return [el('h4', {}, `⬜ Case ${numeroCase(c.id)} choisie`), el('p', { class: 'bd-aide' }, 'Glisse-la pour la déplacer (tout ce qu\'elle contient la suit), tire un rond pour changer sa taille. Les gros boutons sont sous la feuille.'),
       el('div', { class: 'bd-actions' },
-        el('button', { type: 'button', class: 'bd-supprimer', onclick: () => { memoriser(); pageCourante().cases = pageCourante().cases.filter((k) => k.id !== c.id); for (const e of pageCourante().elements) if (e.case === c.id) { if (e.type === 'fond') { const b = { x: c.x, y: c.y, w: c.w, h: c.h }; Object.assign(e, b); } delete e.case; } E.selectionCase = null; changer(); } }, '🗑 Effacer la case'),
+        el('button', { type: 'button', class: 'bd-supprimer', onclick: () => enleverCase(c.id) }, '✖ Enlever'),
         el('button', { type: 'button', onclick: () => { memoriser(); const n = { ...copie(c), id: nouvelId('c'), x: Math.min(c.x + 8, A4[pageCourante().orientation].l - c.w), y: Math.min(c.y + 8, A4[pageCourante().orientation].h - c.h) }; pageCourante().cases.push(n); E.selectionCase = n.id; changer(); } }, '⧉ Copier'),
-        el('button', { type: 'button', onclick: () => { memoriser(); const k = casePar(c.id); if (k.bord === false) delete k.bord; else k.bord = false; changer(); } }, c.bord === false ? '▭ Montrer le bord' : '⬚ Cacher le bord')),
-      el('button', { type: 'button', class: 'bd-large bd-fini', onclick: () => { E.selectionCase = null; dessinerSurcouche(); dessinerOptions(); } }, '✔ Fini')];
+        el('button', { type: 'button', onclick: () => { memoriser(); const k = casePar(c.id); if (k.bord === false) delete k.bord; else k.bord = false; changer(); } }, c.bord === false ? '▭ Montrer le bord' : '⬚ Cacher le bord'),
+        decor ? el('button', { type: 'button', class: 'bd-son-decor', onclick: () => { E.selection = decor.id; E.selectionCase = null; E.echange = null; dessinerSurcouche(); dessinerOptions(); } }, '🏞️ Son décor') : null),
+      el('button', { type: 'button', class: 'bd-large bd-fini', onclick: () => finirCase() }, '✔ Fini')];
+  }
+
+  // ------------------------------------------------------------------ Les cases : ordre de lecture, contenu, barre de case
+  /** Les cases dans l'ordre de lecture : par rangées (de haut en bas), puis de gauche à droite */
+  function ordreLecture(pg = pageCourante()) {
+    const rangees = [];
+    for (const c of [...pg.cases].sort((a, b) => (a.y + a.h / 2) - (b.y + b.h / 2))) {
+      const r = rangees.find((x) => Math.abs((x.y + x.h / 2) - (c.y + c.h / 2)) < Math.min(x.h, c.h) / 2);
+      if (r) r.cases.push(c); else rangees.push({ y: c.y, h: c.h, cases: [c] });
+    }
+    return rangees.flatMap((r) => r.cases.sort((a, b) => a.x - b.x));
+  }
+  const numeroCase = (id) => ordreLecture().findIndex((c) => c.id === id) + 1;
+  /** Ce qu'une case contient : ce qui y est découpé, et ce dont le centre y tombe (bulles, traits, autocollants, bruits…) ;
+   *  pas un objet bien plus grand que la case (un décor de toute la page) */
+  function contenuCase(pg, k) {
+    return pg.elements.filter((e) => {
+      if (e.case && pg.cases.some((c) => c.id === e.case)) return e.case === k.id;
+      if (e.type === 'fond') return false;
+      const b = boiteElement(pg, e);
+      if (b.w > k.w * 1.5 || b.h > k.h * 1.5) return false;
+      return caseSous(pg, b.x + b.w / 2, b.y + b.h / 2) === k;
+    });
+  }
+  /** Emmène un élément d'un rectangle à un autre (les tailles peuvent différer : il est mis à l'échelle) */
+  function transporter(e, de, vers) {
+    if (e.type === 'fond' && e.w == null) return; // il remplit sa case : il la suit tout seul
+    const sx = vers.w / de.w, sy = vers.h / de.h;
+    const tx = (x) => vers.x + (x - de.x) * sx, ty = (y) => vers.y + (y - de.y) * sy;
+    if (e.type === 'trait') { e.points = e.points.map(([x, y]) => [tx(x), ty(y)]); Object.assign(e, boiteTrait(e.points)); return; }
+    const cx = tx(e.x + e.w / 2), cy = ty(e.y + e.h / 2);
+    // un personnage, un autocollant, un bruit ou un badge garde ses proportions ; une bulle, un récitatif, une image s'étirent
+    const garde = ['personnage', 'autocollant', 'badge', 'onomatopee'].includes(e.type);
+    const sw = garde ? Math.min(sx, sy) : sx, sh = garde ? Math.min(sx, sy) : sy;
+    e.w *= sw; e.h *= sh; e.x = cx - e.w / 2; e.y = cy - e.h / 2;
+    if (e.queue) e.queue = { x: tx(e.queue.x), y: ty(e.queue.y) };
+  }
+  /** Échange deux cases de place, chacune avec tout son contenu */
+  function echangerCases(idA, idB) {
+    const pg = pageCourante(), a = casePar(idA), b = casePar(idB);
+    if (!a || !b || a === b) return false;
+    memoriser();
+    const ma = contenuCase(pg, a), mb = contenuCase(pg, b);
+    const ra = { x: a.x, y: a.y, w: a.w, h: a.h }, rb = { x: b.x, y: b.y, w: b.w, h: b.h };
+    for (const e of ma) transporter(e, ra, rb);
+    for (const e of mb) transporter(e, rb, ra);
+    Object.assign(a, rb); Object.assign(b, ra);
+    changer();
+    livre?.signaler?.('case-echangee', {});
+    return true;
+  }
+  function echangerAvec(idB) {
+    const idA = E.echange;
+    E.echange = null;
+    const na = numeroCase(idA), nb = numeroCase(idB);
+    if (echangerCases(idA, idB)) dire(`⇄ Cases ${na} et ${nb} échangées. ↶ Annuler pour revenir.`, 'bon');
+  }
+  /** ◀ ▶ : la case choisie change de place avec sa voisine dans l'ordre de lecture */
+  function avancerCase(d) {
+    const ordre = ordreLecture(), i = ordre.findIndex((c) => c.id === E.selectionCase), j = i + d;
+    if (i < 0) return;
+    if (j < 0 || j >= ordre.length) { dire(d < 0 ? 'C\'est déjà la première case.' : 'C\'est déjà la dernière case.'); return; }
+    E.echange = null;
+    echangerCases(ordre[i].id, ordre[j].id);
+    dire(`La case est maintenant la n° ${j + 1}.`, 'bon');
+  }
+  /** ✖ : la case part avec tout ce qu'elle contient (↶ Annuler la remet) */
+  function enleverCase(id) {
+    const pg = pageCourante(), k = casePar(id);
+    if (!k) return;
+    memoriser();
+    const partis = new Set(contenuCase(pg, k));
+    pg.elements = pg.elements.filter((e) => !partis.has(e));
+    pg.cases = pg.cases.filter((c) => c !== k);
+    E.selectionCase = null; E.echange = null;
+    changer();
+    dire('✖ Case enlevée, avec tout ce qu\'elle contenait. ↶ Annuler pour la remettre.', 'bon');
+    livre?.signaler?.('case-enlevee', {});
+  }
+  function finirCase() { E.selectionCase = null; E.echange = null; dessinerSurcouche(); dessinerOptions(); }
+  function dessinerBarreCase() {
+    const c = E.selectionCase && casePar(E.selectionCase);
+    pages.classList.toggle('avec-barre-case', !!c);
+    barreCase.hidden = !c;
+    if (!c) { barreCase.replaceChildren(); return; }
+    const ordre = ordreLecture(), i = ordre.findIndex((x) => x.id === c.id);
+    const b = (cls, icone, nom, action, attrs = {}) => el('button', { type: 'button', class: cls, onclick: action, ...attrs }, el('span', { class: 'bd-icone', 'aria-hidden': 'true' }, icone), el('span', {}, nom));
+    barreCase.replaceChildren(
+      el('span', { class: 'bd-barre-titre' }, `Case ${i + 1}`),
+      b(`bd-case-echanger${E.echange ? ' actif' : ''}`, '⇄', E.echange ? 'Touche l\'autre case' : 'Échanger', () => {
+        E.echange = E.echange ? null : c.id;
+        if (E.echange) dire('⇄ Touche la case avec laquelle échanger.');
+        dessinerSurcouche(); dessinerBarreCase();
+      }, { 'aria-pressed': String(!!E.echange) }),
+      b('bd-case-avant', '◀', 'Avant', () => avancerCase(-1), i <= 0 ? { disabled: '' } : {}),
+      b('bd-case-apres', '▶', 'Après', () => avancerCase(1), i >= ordre.length - 1 ? { disabled: '' } : {}),
+      b('bd-case-enlever bd-supprimer', '✖', 'Enlever', () => enleverCase(c.id)),
+      b('bd-case-fini bd-fini', '✔', 'Fini', () => finirCase()));
   }
 
   // ------------------------------------------------------------------ Modifier les éléments
@@ -747,6 +855,14 @@ export async function creerAtelier(zone, livre) {
     const cible = ev.target;
     try { zoneFeuille.setPointerCapture?.(ev.pointerId); } catch { /* pointeur déjà relâché */ }
     ev.preventDefault();
+    // ⇄ Échanger : ce toucher choisit l'autre case (ou annule, hors d'une autre case)
+    if (E.echange) {
+      const bordE = cible.closest?.('[data-bord-case]');
+      const k = bordE ? casePar(bordE.dataset.bordCase) : caseSous(pageCourante(), p.x, p.y);
+      if (k && k.id !== E.echange) echangerAvec(k.id);
+      else { E.echange = null; dire('Échange annulé.'); dessinerSurcouche(); dessinerOptions(); }
+      return;
+    }
     const poignee = cible.closest?.('[data-poignee]');
     if (poignee) {
       if (poignee.dataset.poignee === 'queue') { memoriser(); geste = { type: 'queue', id: ev.pointerId }; return; }
@@ -770,7 +886,9 @@ export async function creerAtelier(zone, livre) {
     }
     if (E.outil === 'main') {
       const bord = cible.closest?.('[data-bord-case]');
-      const elt = cible.closest?.('[data-id]');
+      let elt = cible.closest?.('[data-id]');
+      // Toucher un décor dans une case choisit la case (on pense « la case », pas « son décor »)
+      if (elt && elt.dataset.type === 'fond' && caseSous(pageCourante(), p.x, p.y)) elt = null;
       if (elt && !bord && !elt.dataset.gomme) {
         const id = elt.dataset.id;
         const changement = E.selection !== id;
@@ -782,7 +900,7 @@ export async function creerAtelier(zone, livre) {
         return;
       }
       const k = bord ? casePar(bord.dataset.bordCase) : caseSous(pageCourante(), p.x, p.y);
-      E.selection = null; E.selectionCase = k ? k.id : null;
+      E.selection = null; E.selectionCase = k ? k.id : null; E.echange = null;
       dessinerSurcouche(); dessinerOptions();
       if (k) geste = { type: 'deplacerCase', id: ev.pointerId, depart: p, avant: { ...k }, bouge: false };
       return;
@@ -892,13 +1010,13 @@ export async function creerAtelier(zone, livre) {
   });
   let rafFeuille = 0;
   const dessinerFeuilleBientot = () => { cancelAnimationFrame(rafFeuille); rafFeuille = requestAnimationFrame(dessinerFeuille); };
-  /** Les éléments qu'une case emporte quand elle bouge */
-  const membresCase = (pg, k) => pg.elements.filter((e) => e.case === k.id && !(e.type === 'fond' && e.w == null));
+  /** Les éléments qu'une case emporte quand elle bouge (un décor sans boîte suit sa case tout seul) */
+  const membresCase = (pg, k) => contenuCase(pg, k).filter((e) => !(e.type === 'fond' && e.w == null));
   /** Les nœuds de la feuille qui bougent avec une case (avec leur transform d'origine) */
   function noeudsCase(k) {
     const pg = pageCourante(), id = CSS.escape(k.id);
     const noeuds = [...svg.querySelectorAll(`[data-fond-case="${id}"], [data-case="${id}"]`)];
-    for (const e of pg.elements.filter((x) => x.case === k.id)) {
+    for (const e of contenuCase(pg, k)) {
       const i = CSS.escape(e.id);
       const n = svg.querySelector(`[data-pour="${i}"]`) || svg.querySelector(`[data-id="${i}"]`);
       if (n && !noeuds.includes(n)) noeuds.push(n);
@@ -960,7 +1078,7 @@ export async function creerAtelier(zone, livre) {
         // La case et ce qu'elle emporte prennent leur nouvelle place, puis la feuille est redessinée une fois
         memoriser();
         const k = casePar(E.selectionCase);
-        for (const e of membresCase(pg, k)) deplacer(e, g.dx, g.dy);
+        for (const e of membresCase(pg, k)) deplacer(e, g.dx, g.dy); // calculé avant de bouger la case
         k.x = g.avant.x + g.dx; k.y = g.avant.y + g.dy;
         changer();
       }
@@ -972,7 +1090,7 @@ export async function creerAtelier(zone, livre) {
 
   document.addEventListener('keydown', (ev) => {
     if (!racine.isConnected || ev.target.closest?.('input, textarea')) return;
-    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); if (ev.shiftKey) refaire(); else annuler(); } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); refaire(); } else if ((ev.key === 'Delete' || ev.key === 'Backspace') && E.selection) { ev.preventDefault(); supprimerSelection(); } else if (ev.key === 'Escape') { E.selection = null; E.selectionCase = null; dessinerSurcouche(); dessinerOptions(); }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); if (ev.shiftKey) refaire(); else annuler(); } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); refaire(); } else if ((ev.key === 'Delete' || ev.key === 'Backspace') && E.selection) { ev.preventDefault(); supprimerSelection(); } else if (ev.key === 'Escape') { E.selection = null; E.selectionCase = null; E.echange = null; dessinerSurcouche(); dessinerOptions(); }
   });
 
   // ------------------------------------------------------------------ Titre, auteur
@@ -1196,6 +1314,7 @@ export async function creerAtelier(zone, livre) {
     get etat() { return E; },
     get page() { return E.page; },
     projets, choisirOutil, allerPage, ajouterPage, nouvelleBD, ouvrirMesBD, ouvrirDoc, annuler, refaire, fabriquer, appliquerModele,
+    echangerCases, enleverCase, ordreLecture, contenuCase: (id) => contenuCase(pageCourante(), casePar(id)),
     sauver: sauverMaintenant, exporterPNG, lancerImpression,
     choisir(id) { E.selection = id; E.selectionCase = null; dessinerSurcouche(); dessinerOptions(); },
     regler(o) { Object.assign(E, o); dessinerOptions(); },

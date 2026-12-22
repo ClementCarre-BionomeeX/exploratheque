@@ -172,3 +172,20 @@ du rayon (bloc pour `tests/demarche-revue.cjs` dans le rapport) : 41 pages conve
    « bd-lire, hypothèse d'abord ») et creer-methodes répondent d'abord à l'hypothèse et vérifient : réponse cachée avant,
    une seule réponse (les autres cartes désactivées), comparaison présente et sans « essaie encore », une seule
    vérification pour les rangements, noté dans « Tes hypothèses ».
+
+## Atelier BD, lot 1 (22/12, branche `bd` ; enquête : ENQUETE-BD.md)
+
+Choix faits sans attendre (recommandation appliquée), à relire :
+
+1. **Format inchangé** : aucune clé nouvelle dans une BD gardée ni dans `#bd=` (échanger ou déplacer une case = changer les x, y, w, h des cases et des éléments). Donc pas de migration : les BD gardées s'ouvrent telles quelles, leurs copies de sécurité 🔒 restent intactes. `svgPage` ajoute seulement des attributs de dessin (`data-fond-case`, `data-pour`) et change la façon de peindre les gommes (même résultat à l'écran, vérifié pixel à pixel).
+2. **Historique** : instantanés par partage de structure (cases et éléments recopiés à plat, tableaux de points partagés), plafond gardé à 80. Pas de plafond par taille : un instantané d'une BD chargée pèse ≈ 65 Ko au lieu de ≈ 780 Ko.
+3. **Sauvegarde** : 500 ms après le dernier changement (400 avant), au plus tard 3 s après le premier, et tout de suite en quittant la page. Le test de Mes projets attend 700 ms : il passe toujours.
+4. **Une case emporte son contenu** quand elle glisse, s'échange, avance ou recule : ce qui y est découpé, plus tout objet dont le centre est dans la case (bulles, traits, autocollants, bruits, héros non découpés). Un objet plus d'une fois et demie plus grand que la case (un décor de toute la page) reste en place.
+5. **✖ Enlever une case enlève aussi son contenu** (avant : le contenu restait sur la page, sans case). Pas de question « Es-tu sûre ? » : ↶ Annuler, juste à côté de la feuille, remet tout, et le message le dit. Le bouton du panneau (« 🗑 Effacer la case ») fait maintenant la même chose et s'appelle « ✖ Enlever ».
+6. **Échanger deux cases de tailles différentes** : le contenu est mis à l'échelle. Bulles, récitatifs et images s'étirent avec la case ; héros, autocollants, bruits et badges gardent leurs proportions (la plus petite des deux échelles), centrés au même endroit. L'épaisseur des traits ne change pas.
+7. **◀ ▶ Avant / Après** = échanger avec la case voisine dans l'ordre de lecture (rangées de haut en bas, puis de gauche à droite ; deux cases sont dans la même rangée si leurs centres sont à moins d'une demi-hauteur). La case choisie reste choisie : on peut la faire avancer plusieurs fois.
+8. **Toucher un décor avec 👆 choisit la case** (et non le décor) ; le panneau de la case a un bouton « 🏞️ Son décor » pour le choisir quand même. Un décor de toute la page (hors des cases) se choisit toujours directement.
+9. **La barre de case** se pose sur la rangée des pages (même hauteur, rien ne bouge à l'écran) tant qu'une case est choisie ; elle disparaît avec « ✔ Fini ». ⇄ : les autres cases sont entourées de tirets orange ; toucher hors d'une autre case annule l'échange.
+10. **Poignées** : 44 px à toucher, un rond visible de 28 px ; aux coins, elles débordent vers l'extérieur de l'objet pour que le milieu d'un petit objet reste libre à glisser. Une case a aussi 4 poignées au milieu des côtés (une seule dimension change). Bande du bord d'une case : 28 px.
+11. **↶ ↷** quittent la barre du haut pour la tête de la colonne d'outils, à côté de la feuille, de la taille d'un outil (libellés « Annuler » et « Refaire » gardés pour les scénarios Gherkin).
+12. **Glisser une case** : les aimants ne la collent plus à sa propre place d'avant (avant, elle s'aimantait à elle-même, ce qui empêchait les petits réglages).
