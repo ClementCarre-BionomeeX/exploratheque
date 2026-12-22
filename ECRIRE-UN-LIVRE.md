@@ -89,6 +89,7 @@ Un même module peut servir à plusieurs livres : `livre.html?l=atomes/element&z
 - Les couleurs viennent des jetons de `commun/style.css` (`var(--accent)`…).
 - Cibles : tablette paysage (1024×768, 1280×800) et ordinateur. En portrait, le texte passe en bandeau repliable : l'appli doit tenir dans la largeur.
 - Gros boutons (au moins 40 px de haut), tout se fait au doigt (pas de survol obligatoire, pas de clic droit).
+- **Tout en un clic** (règle de Clément, 22/12) : chaque action fréquente s'atteint en un toucher, sans défiler, sans appui long, sans geste à deux doigts ni combinaison de touches ; un glissement ou un pincement n'est qu'un raccourci (toujours des boutons + / −, et pour un glisser-déposer un « toucher pour choisir, toucher pour poser »). Sur téléphone : voir `CADRAGE-TELEPHONE.md`.
 - Tester chaque livre : `python3 -m http.server` à la racine, puis
   `node tests/verif.cjs "http://127.0.0.1:PORT/livre.html?l=rayon/id" capture.png 1280 800` → doit dire « aucune erreur ».
 

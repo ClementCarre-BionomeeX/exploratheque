@@ -83,3 +83,20 @@ tests/parcours.cjs. Choix appliqués (à revoir si besoin) :
   les prérequis sont lus, sinon le plus bas de l'arbre dont les prérequis sont lus.
 - PA8. Seul état gardé : le parcours choisi (« exploratheque.parcours.choisi », par joueur grâce à la couche des profils, synchronisé
   comme les autres clés : le plus récent gagne). Le reste se calcule depuis la progression.
+
+## Téléphone (onglets 📖 Lire / 🛠 Faire) — 22/12
+Cadrage : CADRAGE-TELEPHONE.md (audit, barres, inventaire de la navigation, verdicts par atelier). Le code attend les specs Gherkin
+(fil specs). Choix appliqués dans le cadrage (à revoir si besoin) :
+- T1. Détection : `(max-width: 600px), (max-height: 500px) and (pointer: coarse)` ; une fenêtre d'ordinateur de moins de 600 px
+  de large prend aussi la mise en page téléphone.
+- T2. Barres : en haut 📚 / 📖 Lire / 🛠 Faire / ☰ ; en bas ◀ page n/N · sous-page ▶ + points. En paysage, les boutons du haut
+  passent dans une gouttière à gauche (la hauteur est rare). 💾 Mes projets, 👤 Qui joue ?, 🧭 Parcours, 📑 Sommaire vont dans ☰
+  (2 touchers) : l'enregistrement est automatique, Mes projets n'est pas une action fréquente.
+- T3. Seul le verrou d'un « Mon hypothèse » complet bascule sur Faire ; les lignes compactes d'un questionnaire non (sinon un
+  aller-retour à chaque ligne). Le point ● sur l'onglet Lire signale la comparaison et les réponses écrites.
+- T4. Échelle plancher de l'appli ajustée : 0,75 (en dessous le texte SVG passe sous 12 px) ; en dessous, variante ou bandeau
+  « 📱 Plus confortable sur tablette » qui ne bloque pas.
+- T5. Les pages d'accueil (bibliothèque, Parcours, Qui joue ?) sont des listes et défilent ; une rangée de raccourcis amène à
+  chaque rayon en un toucher. Réglages de la famille restent derrière Qui joue ? (réservés aux parents).
+- T6. ⤢ Agrandir et ▲ Replier disparaissent sur téléphone (les onglets les remplacent) ; `livre.agrandir(true)` → Faire.
+- T7. L'Atelier de chimie (gros livre, autre dépôt) est hors de ce chantier.
