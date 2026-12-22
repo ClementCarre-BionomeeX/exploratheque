@@ -494,7 +494,10 @@ class Telephone {
         }, 0);
       }, true);
       // l'appli se redessine (changement de mode…) : on range à nouveau ses éléments
-      new MutationObserver((l) => { if (this.actif && l.some((m) => !(m.target instanceof SVGElement) && !m.target.closest('svg, .injectionDiv'))) this.ajusterPlusTard(); })
+      // (un dessin SVG remplacé par un autre — l'appli le redessine quand sa taille change — ne compte pas : sinon le réglage
+      //  et le dessin se relancent sans fin ; un changement de taille passe par la signature de l'appli)
+      const redessin = (m) => [...m.addedNodes, ...m.removedNodes].every((n) => n instanceof SVGElement);
+      new MutationObserver((l) => { if (this.actif && l.some((m) => !(m.target instanceof SVGElement) && !m.target.closest('svg, .injectionDiv') && !redessin(m))) this.ajusterPlusTard(); })
         .observe(L.zoneAppli, { childList: true, subtree: true });
     }
     const a = L.zoneAppli;
@@ -661,7 +664,10 @@ class Telephone {
       for (const sv of a.querySelectorAll('svg:not(svg svg):not(.blocklySvg):not(.blocklyFlyout):not(.plan-logique):not(.bac-circuits)')) {
         const vb = sv.viewBox && sv.viewBox.baseVal;
         const large = vb && vb.width ? vb.width >= vb.height : (Number(sv.getAttribute('width')) || 1) >= (Number(sv.getAttribute('height')) || 1);
-        sv.classList.toggle('tel-svg-plafond', !!large);
+        sv.toggleAttribute('data-tel-plafond', !!large);
+        // (marqué aussi sur sa boîte : une appli qui redessine son SVG en entier — à chaque changement de taille — garde le
+        //  plafond, sinon dessin et réglage se relancent sans fin)
+        if (sv.parentElement && sv.parentElement !== a) sv.parentElement.toggleAttribute('data-tel-plafond-dessin', !!large);
       }
       this.panneaux();
       try { this.fenetres(); } catch (e) { console.warn('fenêtres :', e); }

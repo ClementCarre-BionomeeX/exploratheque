@@ -914,7 +914,7 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
 }
 @media (max-height: 500px) and (pointer: coarse) {
   /* couché : un dessin plus large que haut (commun/telephone.js le marque) ne prend pas plus de 42 % de la hauteur */
-  html[data-ecran="telephone"][data-sens="paysage"] .page-droite .appli svg.tel-svg-plafond:not([data-tel-taille-libre]) { max-height: 42vh; }
+  html[data-ecran="telephone"][data-sens="paysage"] .page-droite .appli :is(svg[data-tel-plafond], [data-tel-plafond-dessin] > svg:not(svg svg)):not([data-tel-taille-libre]) { max-height: 42vh; }
 }
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
   /* les panneaux automatiques sous ceux du livre : une deuxième bande */
