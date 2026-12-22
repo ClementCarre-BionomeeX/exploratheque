@@ -108,6 +108,7 @@ export default avecLisMoi({
       texte: `<p>Beaucoup d'histoires suivent le même chemin en <b>5 étapes</b>. Les grands l'appellent le <b>schéma narratif</b> :</p>
         <ol class="hs-etapes">${ETAPES.map((e) => `<li style="--c:${e.couleur}"><b>${e.nom}</b> <i>${e.debut}</i></li>`).join('')}</ol>
         <p>1. Tout est calme, on découvre le héros. 2. Quelque chose casse l'équilibre. 3. Le héros agit pour atteindre son but. 4. Ce qui règle le problème. 5. Le nouveau calme, à la fin.</p>
+        <p><a class="bouton bd-lien-patron" href="livre.html?l=creer/atelier-bd&patron=cinq-etapes">🎨 Montre-moi ce patron dans l'atelier</a> : une page de BD en cinq cases, une par étape.</p>
         ${sourceHTML('schemaCinq', 'situationInitiale', 'perturbateur', 'peripeties', 'resolution', 'situationFinale')}`,
       entree(app) { app.frise(); },
     },

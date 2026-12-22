@@ -31,7 +31,7 @@ const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
+  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new', '--disable-gpu'] });
   const erreurs = [];
   const nouvellePage = async (ctx) => {
     const p = await ctx.newPage();

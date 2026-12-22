@@ -166,6 +166,7 @@ const profilDistant = (nom) => donnees().profils.find((p) => p.profil.nom === no
     await bd(A, async () => {
       const s = await import('./rayons/creer/bd/stockage.js');
       await s.garderDoc({ id: 'bd-a', titre: 'BD de Alice' });
+      await s.garderPatron({ id: 'pt-a', nom: 'Patron de Alice', niveau: 'case' }); // magasin « patrons » (base version 2)
       await s.ecrire('images', 'img-a', 'data:image/png;base64,iVBORw0KGgo=');
       await s.garderDoc({ id: 'bd-jetee', titre: 'BD à jeter' });
       await s.ecrire('images', 'img-lourde', `data:image/png;base64,${'A'.repeat(1.2e6)}`); // trop lourde : reste sur A
@@ -197,6 +198,7 @@ const profilDistant = (nom) => donnees().profils.find((p) => p.profil.nom === no
     verifier(pa && pa.id === ALICE && JSON.parse(pa.stockage['exploratheque.progression.v1'])['probabilites/somme-deux-des'].reussites['etoile-A'], 'fichier : progression d\'Alice');
     verifier(pa && pa.bases['exploratheque-bd'].magasins.docs.entrees.filter(([c]) => ['bd-a', 'bd-jetee'].includes(c)).length === 2, `fichier : BD d'Alice ${JSON.stringify(pa.bases).slice(0, 300)}`);
     verifier(pa && pa.bases['exploratheque-bd'].magasins.images.entrees.length === 1, 'fichier : image trop lourde laissée sur A');
+    verifier(pa && pa.bases['exploratheque-bd'].version === 2 && pa.bases['exploratheque-bd'].magasins.patrons?.entrees.some(([c]) => c === 'pt-a'), 'fichier : patron d\'Alice (magasin patrons)');
     verifier(!faux.fichier.includes(CLES.BON), 'fichier : la clé n\'y est pas');
     verifier(/trop lourde/.test(await A.p.locator('[data-etat=exclues]').textContent().catch(() => '')), 'réglages : image trop lourde signalée');
     // Brancher un autre appareil : QR + lien
@@ -236,7 +238,8 @@ const profilDistant = (nom) => donnees().profils.find((p) => p.profil.nom === no
     const progB = await progression(B, 'probabilites/somme-deux-des');
     verifier(progB.reussites['etoile-A'] && progB.donnees.record === 7, 'B : progression d\'Alice arrivée');
     verifier((await lire(B, 'exploratheque.creer.carnet')).idees[0].texte === 'carnet de A', 'B : carnet d\'Alice arrivé');
-    const bdB = await bd(B, async () => { const s = await import('./rayons/creer/bd/stockage.js'); return { docs: (await s.listeDocs()).map((d) => d.titre), img: await s.lire('images', 'img-a'), lourde: await s.lire('images', 'img-lourde') }; });
+    const bdB = await bd(B, async () => { const s = await import('./rayons/creer/bd/stockage.js'); return { docs: (await s.listeDocs()).map((d) => d.titre), img: await s.lire('images', 'img-a'), lourde: await s.lire('images', 'img-lourde'), patrons: (await s.listePatrons()).map((x) => x.nom) }; });
+    verifier(bdB.patrons.includes('Patron de Alice'), `B : patron d'Alice arrivé ${JSON.stringify(bdB.patrons)}`);
     verifier(bdB.docs.includes('BD de Alice') && bdB.img && !bdB.lourde, `B : BD et image d'Alice arrivées (pas la lourde) ${JSON.stringify(bdB).slice(0, 120)}`);
     await B.p.goto(`${base}/atelier-chimie/`);
     verifier(JSON.parse(await B.p.evaluate(() => localStorage.getItem('jeux-chimie'))).disc[0] === 'H2O', 'B : Atelier de chimie d\'Alice arrivé');

@@ -506,6 +506,35 @@ async function testerBD(b, { base, dossier, nouvellePage }) {
   await p.evaluate((id) => Profils.choisir(id), a);
   await ouvrir(p);
   ok((await docs(p)).length === tout.length, 'Alice : ses BD sont là');
+  // Lot 1 (22/12) : une BD d'avant (gommes sur un décor, bulles dans les cases) s'ouvre et se garde à l'identique ;
+  // échanger deux cases puis ↶ la remet à l'octet près ; aucune BD perdue
+  const ancienne = await p.evaluate(async () => {
+    const F = await import('./rayons/creer/bd/format.js');
+    const S = await import('./rayons/creer/bd/stockage.js');
+    const d = F.nouveauDocument({ titre: 'La forêt d\'avant', modele: 4 });
+    const pg = d.pages[0], [k1, k2] = pg.cases;
+    pg.elements.push({ id: 'f1', type: 'fond', decor: 'foret', case: k1.id, calque: 'fond' },
+      { id: 't1', type: 'trait', outil: 'crayon', couleur: '#e8536a', epaisseur: 1.2, points: [[20, 30], [60, 40], [90, 35]], x: 20, y: 30, w: 70, h: 10, calque: 'dessin' },
+      { id: 'g1', type: 'trait', outil: 'gomme', couleur: '#ffffff', epaisseur: 6, points: [[15, 32], [80, 38]], x: 15, y: 32, w: 65, h: 6, calque: 'dessin' },
+      { id: 'b1', type: 'bulle', forme: 'parole', texte: 'Chut !', x: k2.x + 10, y: k2.y + 10, w: 40, h: 20, queue: { x: k2.x + 20, y: k2.y + 40 }, police: 6, calque: 'bulles' });
+    const n = F.normaliserDocument(d);
+    await S.ecrire('docs', n.id, { ...n, modifie: Date.now() + 60000 });
+    return n;
+  });
+  await ouvrir(p);
+  await p.evaluate((id) => window.livre.app.projets.ouvrirProjet(id), ancienne.id);
+  ok(await p.evaluate(() => window.livre.app.doc.titre) === 'La forêt d\'avant', 'la BD d\'avant est ouverte');
+  ok(JSON.stringify(await p.evaluate(() => window.livre.app.doc.pages)) === JSON.stringify(ancienne.pages), 'la BD d\'avant s\'ouvre identique (pages)');
+  ok(await p.evaluate(() => !document.querySelector('.bd-feuille [data-pour="f1"]')?.getAttribute('mask')), 'une gomme d\'avant ne troue pas le décor');
+  await p.evaluate(() => window.livre.app.sauver());
+  const gardee = (await docs(p)).find((d) => d.id === ancienne.id);
+  ok(gardee && JSON.stringify(gardee.pages) === JSON.stringify(ancienne.pages), 'la BD d\'avant est gardée identique');
+  await p.evaluate(() => { const a = window.livre.app, [k1, , , k4] = a.doc.pages[0].cases; a.echangerCases(k1.id, k4.id); });
+  ok(await p.evaluate(() => window.livre.app.doc.pages[0].elements.find((e) => e.id === 'b1').x) === ancienne.pages[0].elements.find((e) => e.id === 'b1').x, 'échanger les cases 1 et 4 ne bouge pas la bulle de la case 2');
+  await p.evaluate(() => window.livre.app.annuler());
+  await p.evaluate(() => window.livre.app.sauver());
+  ok(JSON.stringify((await docs(p)).find((d) => d.id === ancienne.id).pages) === JSON.stringify(ancienne.pages), 'échanger puis ↶ : la BD gardée est identique');
+  ok((await docs(p)).length === tout.length + 1, `aucune BD perdue (${(await docs(p)).length} BD)`);
   await c.close();
   for (const [w, h, doigt] of [[1024, 768, true], [800, 1200, false]]) {
     const cx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: doigt });
