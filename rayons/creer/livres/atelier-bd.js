@@ -24,8 +24,6 @@ const page = (chapitre, titre, texte, id, extra = {}) => ({
 
 export default {
   titre: 'L\'atelier de bande dessinée',
-  // sur téléphone : « 📱 Plus confortable sur tablette » (commun/telephone.js), même avec ses panneaux (spec 10 ; A-SIGNALER 6)
-  telephoneTablette: 'toujours',
   // sur téléphone : la colonne d'outils et la feuille ; les réglages, les pages et « Ma BD » dans leurs panneaux
   telephonePanneaux: [
     { nom: '✏️ Dessiner', el: '.bd-milieu > :is(.bd-outils, .bd-zone-feuille)', remplir: '.bd-milieu' },
