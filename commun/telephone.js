@@ -54,7 +54,11 @@ const HORS = 'tel-hors'; // classe : pas sur cette sous-page (display: none)
 /** Ce qui ne se coupe jamais entre deux sous-pages */
 // (une boîte « Mon hypothèse » plus haute que l'écran s'ouvre : ses étapes vont sur des sous-pages, chacune entière)
 const INSECABLE = 'figure, table, img, svg, canvas, button, h2, h3, h4, pre, details, p, .vignette, .fin-parcours, .hyp-historique, .hyp-etape, .hyp-compacte';
-const TITRE = 'h2, h3, h4, .hyp-entete'; // un titre ne reste jamais seul en bas d'une sous-page
+const TITRE = 'h2, h3, h4, .hyp-entete';
+// Couché, le texte va sur deux colonnes (la gauche pleine avant la droite, aucun bloc à cheval) ; une sous-page qui
+// commence par un bloc large (boîte d'hypothèse, tableau, figure) reste sur une colonne, toute la largeur.
+const LARGE = '.hypothese, table, figure:not(.vignette), .fin-parcours, pre';
+const estLarge = (u) => u.matches(LARGE) || !!u.closest(LARGE) || !!u.querySelector(LARGE); // un titre ne reste jamais seul en bas d'une sous-page
 const COUPABLE = new Set(['DIV', 'SECTION', 'UL', 'OL', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'DL']);
 
 /** Range les morceaux de texte nus (directement dans le conteneur) dans des <span> qu'on peut cacher */
@@ -73,6 +77,22 @@ function envelopperTexte(conteneur) {
 const MARQUES = [['[data-camera="plus"]', 'zoom-plus'], ['[data-camera="moins"]', 'zoom-moins']];
 function marquerAppli(zone, oui) {
   for (const [sel, nom] of MARQUES) for (const e of zone.querySelectorAll(sel)) { if (oui) e.dataset.tel = nom; else if (e.dataset.tel === nom) delete e.dataset.tel; }
+}
+
+/** Contrôle générique : aucun élément visible de l'appli ne sort de la zone « Faire » (ni à droite, ni en bas, ni à gauche) */
+export function toutVisible(zone, appli) {
+  const z = zone.getBoundingClientRect();
+  const bas = z.top + zone.clientHeight, droite = z.left + zone.clientWidth;
+  for (const e of appli.querySelectorAll('*:not(svg *)')) {
+    const r = e.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    if (r.bottom > bas + 1 || r.right > droite + 1 || r.left < z.left - 1) {
+      if (e.checkVisibility && !e.checkVisibility({ visibilityProperty: true })) continue;
+      if (e.closest('[data-tel-hors-ecran]')) continue; // (rare) ce qui sort exprès, et le dit
+      return false;
+    }
+  }
+  return true;
 }
 
 class Telephone {
@@ -214,6 +234,7 @@ class Telephone {
     if (quoi === 'lire') this.pastille.hidden = true;
     else this.ajusterPlusTard();
     this.fermerPanneaux();
+    this.majNumero();
     window.dispatchEvent(new CustomEvent('exploratheque-onglet', { detail: quoi }));
   }
 
@@ -298,7 +319,7 @@ class Telephone {
         let bas = 0;
         for (const c of a.children) { const r = c.getBoundingClientRect(); if (r.width || r.height) bas = Math.max(bas, r.bottom - ra.top); }
         const h = Math.max(bas / e + (parseFloat(cs.paddingBottom) || 0), a.scrollHeight > a.clientHeight + 1 ? a.scrollHeight : 0);
-        return h * e <= H + 1 && a.scrollWidth * e <= w + 1;
+        return h * e <= H + 1 && a.scrollWidth * e <= w + 1 && toutVisible(d, a);
       };
       if (essai(1, W)) return this.bandeau(force);
       if (variante) { this.mettreEchelle(1); return this.bandeau(false); }
@@ -341,7 +362,8 @@ class Telephone {
       ancre = k >= debut && k < fin ? this.unites[k] : this.unites[debut];
     }
     this.silence(() => {
-      for (const e of t.querySelectorAll(`.${HORS}, .tel-coupe`)) e.classList.remove(HORS, 'tel-coupe');
+      for (const e of t.querySelectorAll(`.${HORS}, .tel-coupe, .tel-ouvert`)) e.classList.remove(HORS, 'tel-coupe', 'tel-ouvert');
+      t.classList.remove('tel-deux-colonnes');
       if (!this.actif || !L.pages.length) { this.unites = []; this.coupes = [0]; this.sousPage = 0; return; }
       envelopperTexte(t);
       const style = getComputedStyle(t);
@@ -350,7 +372,7 @@ class Telephone {
       // Les unités : les enfants du texte ; un bloc plus haut que l'écran qui n'est pas insécable est ouvert (ses enfants)
       const unites = [];
       const ouverts = [];
-      const colonnes = parseInt(style.columnCount, 10) > 1;
+      const colonnes = document.documentElement.dataset.sens === 'paysage';
       const voir = (parent) => {
         for (const e of parent.children) {
           // (un bloc qui contient une boîte « sur toute la largeur » — column-span — a une boîte vide : on prend ses enfants)
@@ -364,6 +386,7 @@ class Telephone {
           const ouvrir = r.height > hauteur || (colonnes && /^(UL|OL|DL)$/.test(e.tagName));
           if (ouvrir && COUPABLE.has(e.tagName) && !e.matches(INSECABLE) && e.children.length >= 1) {
             envelopperTexte(e);
+            e.classList.add('tel-ouvert');
             ouverts.push(e);
             voir(e);
           } else unites.push(e);
@@ -373,33 +396,44 @@ class Telephone {
       this.unites = unites;
       this.ouverts = ouverts;
       const n = unites.length;
-      const coupes = [];
+      const coupes = [], modes = [];
       let i = 0;
       const montrer = (de, a) => { unites.forEach((u, k) => u.classList.toggle(HORS, k < de || k > a)); this.cacherVides(); };
       while (i < n) {
         coupes.push(i);
-        montrer(i, n - 1);
-        const cadre = t.getBoundingClientRect();
-        const limite = cadre.top + t.clientTop + t.clientHeight - pb + 1;
-        const droite = cadre.left + t.clientLeft + t.clientWidth - (parseFloat(style.paddingRight) || 0) + 1; // en paysage, le texte est sur deux colonnes
-        let j = i;
-        while (j + 1 < n) {
-          const u = unites[j + 1];
-          const r = u.getBoundingClientRect();
-          if (r.height === 0 && r.width === 0) { j++; continue; } // caché (.cache) : il suit
-          const mb = colonnes ? 0 : parseFloat(getComputedStyle(u).marginBottom) || 0; // (sur deux colonnes, la marge du bas tombe au pied de la colonne)
-          if (r.bottom + Math.max(0, mb) > limite || r.right > droite) break;
-          j++;
-        }
-        // vérification sur la vraie mise en page
-        const deborde = () => t.scrollHeight - t.clientHeight > 1 || t.scrollWidth - t.clientWidth > 1;
-        while (j > i && j + 1 < n && unites[j].matches(TITRE)) j--;
-        montrer(i, j);
-        while (j > i && deborde()) { j--; montrer(i, j); }
+        // jusqu'où va une sous-page qui commence à l'unité i, sur deux colonnes ou sur une seule ?
+        const jusque = (deux) => {
+          t.classList.toggle('tel-deux-colonnes', deux);
+          montrer(i, n - 1);
+          const cadre = t.getBoundingClientRect();
+          const limite = cadre.top + t.clientTop + t.clientHeight - pb + 1;
+          const droite = cadre.left + t.clientLeft + t.clientWidth - (parseFloat(style.paddingRight) || 0) + 1;
+          let j = i;
+          while (j + 1 < n) {
+            const u = unites[j + 1];
+            const r = u.getBoundingClientRect();
+            if (r.height === 0 && r.width === 0) { j++; continue; } // caché (.cache) : il suit
+            if (deux && estLarge(u)) break; // un bloc large ne va pas dans une colonne
+            const mb = deux ? 0 : parseFloat(getComputedStyle(u).marginBottom) || 0; // (sur deux colonnes, la marge du bas tombe au pied de la colonne)
+            if (r.bottom + Math.max(0, mb) > limite || r.right > droite) break;
+            j++;
+          }
+          // vérification sur la vraie mise en page
+          const deborde = () => t.scrollHeight - t.clientHeight > 1 || t.scrollWidth - t.clientWidth > 1;
+          while (j > i && j + 1 < n && unites[j].matches(TITRE)) j--;
+          montrer(i, j);
+          while (j > i && deborde()) { j--; montrer(i, j); }
+          return j;
+        };
+        let deux = false;
+        let j = jusque(false);
+        if (colonnes && !estLarge(unites[i])) { const j2 = jusque(true); if (j2 >= j) { j = j2; deux = true; } else jusque(false); }
+        modes.push(deux);
         i = j + 1;
       }
       if (!coupes.length) coupes.push(0);
       this.coupes = coupes;
+      this.modes = modes;
       let k = 0;
       if (ancre) { const a = this.uniteDe(ancre); if (a >= 0) k = Math.max(0, coupes.findLastIndex((c) => c <= a)); }
       this.montrerSousPage(k);
@@ -419,6 +453,7 @@ class Telephone {
     this.sousPage = k;
     const de = this.coupes[k], a = (this.coupes[k + 1] ?? this.unites.length) - 1;
     this.unites.forEach((u, x) => u.classList.toggle(HORS, x < de || x > a));
+    this.livre.zoneTexte.classList.toggle('tel-deux-colonnes', !!(this.modes && this.modes[k]));
     this.cacherVides();
     this.livre.sousPages = n;
     this.livre.sousPage = k;
@@ -434,14 +469,15 @@ class Telephone {
   // ---------- Tourner les pages (et les sous-pages) ----------
   suivant() {
     const L = this.livre;
-    if (this.actif && this.sousPage < this.coupes.length - 1) { this.allerSousPage(this.sousPage + 1); return true; }
+    if (this.actif && this.onglet === 'lire' && this.sousPage < this.coupes.length - 1) { this.allerSousPage(this.sousPage + 1); return true; }
     L.suivantPage();
     return true;
   }
   precedent() {
     const L = this.livre;
-    if (this.actif && this.sousPage > 0) { this.allerSousPage(this.sousPage - 1); return true; }
-    if (L.page > 0) { L.allerA(L.page - 1); if (this.actif) this.allerSousPage(this.coupes.length - 1); }
+    // (sur Faire, ◀ ▶ tournent les pages : les sous-pages ne concernent que le texte)
+    if (this.actif && this.onglet === 'lire' && this.sousPage > 0) { this.allerSousPage(this.sousPage - 1); return true; }
+    if (L.page > 0) { L.allerA(L.page - 1); if (this.actif && this.onglet === 'lire') this.allerSousPage(this.coupes.length - 1); }
     return true;
   }
 
@@ -449,13 +485,15 @@ class Telephone {
     const L = this.livre;
     const n = L.pages.length;
     const sp = this.actif ? this.coupes.length : 1, s = this.actif ? this.sousPage : 0;
-    this.numero.textContent = n ? `Page ${L.page + 1}/${n}${sp > 1 ? ` · ${s + 1}/${sp}` : ''}` : '';
+    // la sous-page ne se dit que sur Lire (sur Faire, ◀ ▶ tournent les pages)
+    const lire = this.onglet === 'lire';
+    this.numero.textContent = n ? `Page ${L.page + 1}/${n}${sp > 1 && lire ? ` · ${s + 1}/${sp}` : ''}` : '';
     Object.assign(this.numero.dataset, { page: L.page + 1, pages: Math.max(n, 1), sousPage: s + 1, sousPages: sp });
     const vues = L.pagesVues ? L.pagesVues() : new Set();
     this.points.replaceChildren(...L.pages.map((_, i) => el('i', { class: i === L.page ? 'ici' : vues.has(i) ? 'vu' : '' })));
     this.points.classList.toggle('serres', n > 16);
-    this.btnPrec.disabled = L.page === 0 && s === 0;
-    const fin = L.page >= n - 1 && s >= sp - 1;
+    this.btnPrec.disabled = L.page === 0 && (s === 0 || !lire);
+    const fin = L.page >= n - 1 && (s >= sp - 1 || !lire);
     this.btnSuiv.textContent = fin ? '📚 Autre activité' : '▶';
     this.btnSuiv.setAttribute('aria-label', fin ? 'Autre activité : revenir à la bibliothèque' : 'Page suivante');
     this.btnSuiv.classList.toggle('tel-fin', fin);

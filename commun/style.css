@@ -640,8 +640,10 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"] .texte :is(.hypothese, figure, table, img, svg, button, li, .hyp-etape, .encadre) { break-inside: avoid; }
   html[data-ecran="telephone"] .texte :is(h2, h3, h4) { break-after: avoid; }
   /* couché : le texte sur deux colonnes (des lignes de 700 px se lisent mal, et la hauteur est rare) */
-  html[data-ecran="telephone"][data-sens="paysage"] .page-gauche .texte { columns: 2; column-gap: 32px; column-fill: auto; font-size: 16px; padding: 2px 18px 4px; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte :is(.hypothese, table, figure:not(.vignette), .fin-parcours) { column-span: all; }
+  html[data-ecran="telephone"][data-sens="paysage"] .page-gauche .texte { font-size: 16px; padding: 2px 18px 4px; }
+  html[data-ecran="telephone"][data-sens="paysage"] .page-gauche .texte.tel-deux-colonnes { columns: 2; column-gap: 32px; column-fill: auto; column-rule: 1px solid var(--trait); }
+  /* aucun bloc à cheval sur les deux colonnes (sauf une liste ouverte en lignes par le découpage) */
+  html[data-ecran="telephone"] .texte.tel-deux-colonnes :not(.tel-ouvert) { break-inside: avoid; }
   /* « Mon hypothèse » plus serrée (elle doit tenir sur une sous-page) */
   html[data-ecran="telephone"] .texte .hypothese { padding: .35em .5em .45em; gap: .3em; margin: .4em 0; font-size: .95em; }
   html[data-ecran="telephone"] .texte .hyp-etape { gap: .4em; }

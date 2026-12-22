@@ -347,3 +347,10 @@
 /* Hypothèse d'abord (19/12) : le film attend que l'hypothèse soit verrouillée */
 .film-voile { margin-top: .4rem; padding: .45rem .7rem; border-radius: 10px; background: var(--accent-doux); border: 2px dashed var(--accent); font-weight: 700; text-align: center; }
 .etabli.film-bloque .etabli-corps { opacity: .55; }
+
+/* Téléphone couché (commun/telephone.js) : la hauteur est rare, le plateau se règle sur elle et le côté passe à droite */
+@media (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .rayon-labyrinthes .lab-plateau { min-width: 0; max-width: max(140px, calc(100cqh - 90px)); }
+  html[data-ecran="telephone"] .rayon-labyrinthes .etabli-corps { flex-wrap: nowrap; }
+  html[data-ecran="telephone"] .rayon-labyrinthes .etabli-cote { flex: 1 1 200px; flex-direction: column; }
+}
