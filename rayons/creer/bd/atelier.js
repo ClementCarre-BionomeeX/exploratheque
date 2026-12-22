@@ -48,6 +48,9 @@ const NOMS_CALQUES = { fond: '🏞️ Fond (décors, images)', dessin: '✏️ D
 const DECOUPE = new Set(['fond', 'personnage', 'image']); // découpés par leur case
 const TEXTE = new Set(['bulle', 'recitatif', 'onomatopee']);
 const MAX_HISTOIRE = 80;
+const POIGNEE_PX = 44;          // une poignée se touche sur 44 px (taille d'un doigt d'enfant)
+const POIGNEE_VISIBLE_PX = 28;  // le rond dessiné
+const BANDE_BORD_PX = 28;       // la bande, le long du bord d'une case, qui choisit la case avec 👆
 const DELAI_SAUVEGARDE = 500;   // ms sans changement avant d'écrire la BD
 const ATTENTE_MAX_SAUVEGARDE = 3000; // ms : même si l'on n'arrête pas de changer, on écrit au moins aussi souvent
 const DELAI_VIGNETTE = 1000;    // ms : la vignette de la page se refait après une pause
@@ -74,20 +77,23 @@ export async function creerAtelier(zone, livre) {
   const racine = el('div', { class: 'bd-atelier' });
   const titre = el('input', { type: 'text', class: 'bd-titre', maxlength: '120', placeholder: 'Titre de ma BD', 'aria-label': 'Titre de la BD' });
   const auteur = el('input', { type: 'text', class: 'bd-auteur', maxlength: '80', placeholder: 'Auteur ou autrice', 'aria-label': 'Auteur' });
-  const btnAnnuler = el('button', { type: 'button', class: 'bd-annuler', title: 'Annuler (revenir en arrière)', onclick: () => annuler() }, '↶', el('span', {}, 'Annuler'));
-  const btnRefaire = el('button', { type: 'button', class: 'bd-refaire', title: 'Refaire', onclick: () => refaire() }, '↷', el('span', {}, 'Refaire'));
+  // ↶ ↷ en tête de la colonne d'outils, juste à côté de la feuille (un toucher, de la taille d'un outil)
+  const btnAnnuler = el('button', { type: 'button', class: 'bd-annuler bd-bouton-histoire', title: 'Annuler (revenir en arrière)', onclick: () => annuler() },
+    el('span', { class: 'bd-icone', 'aria-hidden': 'true' }, '↶'), el('span', { class: 'bd-nom' }, 'Annuler'));
+  const btnRefaire = el('button', { type: 'button', class: 'bd-refaire bd-bouton-histoire', title: 'Refaire', onclick: () => refaire() },
+    el('span', { class: 'bd-icone', 'aria-hidden': 'true' }, '↷'), el('span', { class: 'bd-nom' }, 'Refaire'));
   const etat = el('span', { class: 'bd-etat', 'aria-live': 'polite' }, '');
   const haut = el('div', { class: 'bd-haut' },
     el('button', { type: 'button', class: 'bd-mes', onclick: () => ouvrirMesBD() }, '📚', el('span', {}, 'Mes BD')),
     el('label', { class: 'bd-champ' }, el('span', {}, 'Titre'), titre),
     el('label', { class: 'bd-champ' }, el('span', {}, 'Par'), auteur),
-    btnAnnuler, btnRefaire,
     el('button', { type: 'button', class: 'bd-png', title: 'Enregistrer cette page en image PNG', onclick: () => exporterPNG() }, '🖼️', el('span', {}, 'PNG')),
     el('button', { type: 'button', class: 'bd-imprimer', title: 'Imprimer (ou enregistrer en PDF) : une page A4 par feuille', onclick: () => lancerImpression() }, '🖨️', el('span', {}, 'Imprimer')),
     etat);
 
   const boutonsOutils = new Map();
   const outils = el('div', { class: 'bd-outils', role: 'toolbar', 'aria-label': 'Outils' },
+    btnAnnuler, btnRefaire,
     ...OUTILS.map((o) => {
       const b = el('button', { type: 'button', class: 'bd-outil', 'data-outil': o.id, 'aria-pressed': 'false', onclick: () => choisirOutil(o.id) },
         el('span', { class: 'bd-icone', 'aria-hidden': 'true' }, o.icone), el('span', { class: 'bd-nom' }, o.nom));
@@ -219,16 +225,18 @@ export async function creerAtelier(zone, livre) {
     const pg = pageCourante();
     // En mode « Choisir », les bords des cases se touchent pour choisir une case
     if (E.outil === 'main') {
-      for (const c of pg.cases) surcouche.append(nouveau('rect', { x: c.x, y: c.y, width: c.w, height: c.h, fill: 'none', stroke: 'transparent', 'stroke-width': Math.max(3, 16 * k), 'data-bord-case': c.id, 'pointer-events': 'stroke' }));
+      for (const c of pg.cases) surcouche.append(nouveau('rect', { x: c.x, y: c.y, width: c.w, height: c.h, fill: 'none', stroke: 'transparent', 'stroke-width': Math.max(3, BANDE_BORD_PX * k), 'data-bord-case': c.id, 'pointer-events': 'stroke' }));
     }
     const sel = nouveau('g', { class: 'bd-sel' });
     surcouche.append(sel);
     const poignees = (b, quoi) => {
       sel.append(nouveau('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', stroke: '#2f6db5', 'stroke-width': 2.5 * k, 'stroke-dasharray': `${6 * k} ${4 * k}`, 'pointer-events': 'none', class: 'bd-cadre-selection' }));
-      const r = 11 * k;
-      for (const [cx, cy, coin] of [[b.x, b.y, 'nw'], [b.x + b.w, b.y, 'ne'], [b.x, b.y + b.h, 'sw'], [b.x + b.w, b.y + b.h, 'se']]) {
-        sel.append(nouveau('circle', { cx, cy, r, fill: '#fff', stroke: '#2f6db5', 'stroke-width': 3 * k, 'data-poignee': coin, 'data-quoi': quoi, class: 'bd-poignee' }));
-      }
+      // Poignées de 44 px à toucher (rond visible plus petit) ; aux coins, elles débordent vers l'extérieur
+      // pour laisser le milieu d'un petit objet libre (le glisser) ; une case a aussi des poignées au milieu des côtés.
+      const d = (POIGNEE_PX / 4) * k;
+      const coins = [[b.x - d, b.y - d, 'nw'], [b.x + b.w + d, b.y - d, 'ne'], [b.x - d, b.y + b.h + d, 'sw'], [b.x + b.w + d, b.y + b.h + d, 'se']];
+      if (quoi === 'case') coins.push([b.x + b.w / 2, b.y - d, 'n'], [b.x + b.w / 2, b.y + b.h + d, 's'], [b.x - d, b.y + b.h / 2, 'w'], [b.x + b.w + d, b.y + b.h / 2, 'e']);
+      for (const [cx, cy, coin] of coins) sel.append(poignee(cx, cy, k, { 'data-poignee': coin, 'data-quoi': quoi, class: `bd-poignee bd-poignee-${coin}` }));
     };
     if (E.selection) {
       const e = elementPar(E.selection);
@@ -236,12 +244,20 @@ export async function creerAtelier(zone, livre) {
       poignees(boiteElement(pg, e), 'element');
       if (e.type === 'bulle') {
         const q = e.queue || { x: e.x + e.w * 0.3, y: e.y + e.h + 12 };
-        sel.append(nouveau('circle', { cx: q.x, cy: q.y, r: 12 * k, fill: '#ffd84a', stroke: '#2b2620', 'stroke-width': 3 * k, 'data-poignee': 'queue', class: 'bd-poignee bd-poignee-queue' }));
+        sel.append(poignee(q.x, q.y, k, { 'data-poignee': 'queue', class: 'bd-poignee bd-poignee-queue' }, '#ffd84a', '#2b2620'));
       }
     } else if (E.selectionCase) {
       const c = casePar(E.selectionCase);
       if (c) poignees(c, 'case'); else E.selectionCase = null;
     }
+  }
+
+  /** Une poignée : un rond de 44 px à toucher, un rond visible de 28 px */
+  function poignee(cx, cy, k, attrs, fond = '#fff', trait = '#2f6db5') {
+    const g = nouveau('g', attrs);
+    g.append(nouveau('circle', { cx, cy, r: (POIGNEE_PX / 2) * k, fill: 'transparent' }),
+      nouveau('circle', { cx, cy, r: (POIGNEE_VISIBLE_PX / 2) * k, fill: fond, stroke: trait, 'stroke-width': 3 * k }));
+    return g;
   }
 
   // La feuille garde ses proportions A4 et tient dans la zone (× zoom)
@@ -844,8 +860,9 @@ export async function creerAtelier(zone, livre) {
       const a = geste.avant;
       let x0 = a.x, y0 = a.y, x1 = a.x + a.w, y1 = a.y + a.h;
       const q = geste.quoi === 'case' ? aimanter(p) : p;
-      if (geste.coin.includes('w')) x0 = Math.min(q.x, x1 - 3); else x1 = Math.max(q.x, x0 + 3);
-      if (geste.coin.includes('n')) y0 = Math.min(q.y, y1 - 3); else y1 = Math.max(q.y, y0 + 3);
+      // un coin (nw, ne, sw, se) bouge deux bords ; une poignée de côté (n, s, e, w) un seul
+      if (geste.coin.includes('w')) x0 = Math.min(q.x, x1 - 3); else if (geste.coin.includes('e')) x1 = Math.max(q.x, x0 + 3);
+      if (geste.coin.includes('n')) y0 = Math.min(q.y, y1 - 3); else if (geste.coin.includes('s')) y1 = Math.max(q.y, y0 + 3);
       let n = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
       if (geste.quoi === 'case') {
         const k = casePar(E.selectionCase), { l, h } = A4[pageCourante().orientation];

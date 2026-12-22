@@ -186,6 +186,10 @@ button.grand { min-height: 56px; font-size: 1.2em; }
 .bd-atelier[data-outil="main"] .bd-feuille svg { cursor: pointer; }
 .bd-atelier[data-outil="crayon"] .bd-feuille svg, .bd-atelier[data-outil="feutre"] .bd-feuille svg, .bd-atelier[data-outil="regle"] .bd-feuille svg, .bd-atelier[data-outil="case"] .bd-feuille svg { cursor: crosshair; }
 .bd-poignee { cursor: nwse-resize; }
+.bd-poignee-n, .bd-poignee-s { cursor: ns-resize; } .bd-poignee-e, .bd-poignee-w { cursor: ew-resize; } .bd-poignee-queue { cursor: move; }
+.bd-bouton-histoire { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px; line-height: 1.05; gap: 1px; min-height: 64px !important; background: #fff6e0; box-shadow: 0 2px 0 var(--bois-fonce); }
+.bd-bouton-histoire .bd-icone { font-size: 1.9rem; font-weight: 800; }
+.bd-bouton-histoire .bd-nom { font-size: .75rem; font-weight: 700; }
 .bd-options { overflow-y: auto; background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: 6px 8px; min-width: 0; }
 .bd-options h4 { margin: .1em 0 .3em; font-size: 1.15rem; color: var(--bois-fonce); }
 .bd-aide { font-size: .92rem; margin: .2em 0 .5em; color: var(--encre-douce); line-height: 1.35; }

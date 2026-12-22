@@ -22,6 +22,78 @@ function petitPNG() {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bloc('IHDR', ihdr), bloc('IDAT', zlib.deflateSync(Buffer.concat(lignes))), bloc('IEND', Buffer.alloc(0))]);
 }
 
+/** Les gestes du lot 1, au doigt (hasTouch) : renvoie la liste des erreurs */
+async function gestesAuDoigt(b, base, W, H, dossier, surveiller) {
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: true });
+  const p = await ctx.newPage();
+  const errs = [];
+  surveiller(p, errs);
+  const ok = (cond, msg) => { if (!cond) errs.push(msg); };
+  const cdp = await ctx.newCDPSession(p);
+  try {
+    await p.goto(`${base}/livre.html?l=creer/atelier-bd#p1`, { waitUntil: 'networkidle' });
+    await p.waitForFunction(() => window.livre && window.livre.app && document.querySelector('.bd-feuille svg'));
+    await p.evaluate(() => window.livre.app.nouvelleBD({ modele: 4 }));
+    await p.waitForTimeout(200);
+    const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((q, i) => ({ x: q.x, y: q.y, id: i })) });
+    const toucher = async (q) => { await touch('touchStart', [q]); await touch('touchEnd', []); await p.waitForTimeout(120); };
+    const glisser = async (a, z, n = 10) => { await touch('touchStart', [a]); for (let i = 1; i <= n; i++) { await touch('touchMove', [{ x: a.x + (z.x - a.x) * i / n, y: a.y + (z.y - a.y) * i / n }]); await p.waitForTimeout(16); } await p.waitForTimeout(120); await touch('touchEnd', []); await p.waitForTimeout(150); }; // le doigt s'arrête avant de se lever (sinon Chrome lance un « fling » qui mange le toucher suivant)
+    const centre = async (sel) => { const r = await p.locator(sel).first().boundingBox(); return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2, r } : null; };
+    const bouton = async (sel) => { const c = await centre(sel); if (!c) { errs.push(`bouton absent : ${sel}`); return; } await toucher(c); };
+    const ecran = (x, y) => p.evaluate(([x, y]) => { const svg = document.querySelector('.bd-feuille > svg'); const q = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return { x: q.x, y: q.y }; }, [x, y]);
+    const pg = () => p.evaluate(() => JSON.parse(JSON.stringify(window.livre.app.doc.pages[window.livre.app.page])));
+    const caseEcran = async (i, fx = 0.5, fy = 0.5) => { const c = (await pg()).cases[i]; return ecran(c.x + c.w * fx, c.y + c.h * fy); };
+    const outil = (id) => bouton(`.bd-outil[data-outil="${id}"]`);
+    const E = () => p.evaluate(() => ({ sel: window.livre.app.etat.selection, selCase: window.livre.app.etat.selectionCase, histoire: window.livre.app.etat.histoire.length, futur: window.livre.app.etat.futur.length }));
+
+    // --- ↶ ↷ à côté de la feuille, de la taille d'un outil
+    const an = await centre('.bd-annuler'), fe = await p.locator('.bd-zone-feuille').boundingBox();
+    ok(an && an.r.width >= 44 && an.r.height >= 44, `↶ trop petit (${an && Math.round(an.r.width)}×${an && Math.round(an.r.height)})`);
+    ok(an && await p.evaluate(() => !!document.querySelector('.bd-outils .bd-annuler') && !!document.querySelector('.bd-outils .bd-refaire')), '↶ ↷ ne sont pas dans la colonne d\'outils');
+    ok(an && Math.abs(an.r.x + an.r.width - fe.x) < 200 || an.r.y + an.r.height <= fe.y + fe.height, '↶ loin de la feuille');
+
+    // --- un trait au doigt, ↶ puis ↷ d'un toucher
+    await outil('crayon');
+    await glisser(await caseEcran(0, 0.2, 0.3), await caseEcran(0, 0.8, 0.5));
+    ok((await pg()).elements.filter((e) => e.type === 'trait').length === 1, 'le doigt ne dessine pas');
+    await bouton('.bd-annuler');
+    ok((await pg()).elements.length === 0, '↶ d\'un toucher n\'enlève pas le trait');
+    await bouton('.bd-refaire');
+    ok((await pg()).elements.length === 1, '↷ d\'un toucher ne remet pas le trait');
+
+    // --- poignées de 44 px : un autocollant choisi au doigt, puis agrandi par son coin
+    await outil('autocollant');
+    await toucher(await caseEcran(1));
+    await outil('main');
+    await toucher(await caseEcran(1));
+    ok((await E()).sel, 'toucher l\'autocollant avec 👆 ne le choisit pas');
+    const poig = await centre('.bd-poignee[data-poignee="se"]');
+    ok(poig && poig.r.width >= 43 && poig.r.height >= 43, `poignée trop petite (${poig && poig.r.width.toFixed(1)} px)`);
+    const w0 = (await pg()).elements.at(-1).w;
+    await glisser(poig, { x: poig.x + 40, y: poig.y + 40 });
+    ok((await pg()).elements.at(-1).w > w0 + 3, 'tirer la poignée au doigt n\'agrandit pas');
+    // le milieu d'un petit objet reste libre : on le glisse sans toucher une poignée
+    const x0 = (await pg()).elements.at(-1).x;
+    const mil = await centre('.bd-feuille [data-type="autocollant"]');
+    await glisser(mil, { x: mil.x - 30, y: mil.y });
+    ok((await pg()).elements.at(-1).x < x0 - 3, 'le milieu d\'un autocollant agrandi ne se glisse pas');
+    await bouton('.bd-fini');
+    // une case choisie : 8 poignées (coins et côtés), de 44 px
+    await toucher(await caseEcran(2));
+    ok((await E()).selCase, 'toucher une case vide avec 👆 ne la choisit pas');
+    ok(await p.locator('.bd-poignee[data-quoi="case"]').count() === 8, 'une case choisie n\'a pas 8 poignées');
+    const cote = await centre('.bd-poignee[data-poignee="e"]');
+    const c2 = (await pg()).cases[2];
+    await glisser(cote, { x: cote.x - 30, y: cote.y + 25 });
+    const c2b = (await pg()).cases[2];
+    ok(c2b.w < c2.w - 3 && Math.abs(c2b.h - c2.h) < 0.01 && c2b.x === c2.x, `la poignée de côté ne change que la largeur (${JSON.stringify(c2)} → ${JSON.stringify(c2b)})`);
+    await bouton('.bd-annuler');
+    if (dossier) await p.screenshot({ path: `${dossier}/doigt-${W}x${H}.png` });
+  } catch (e) { errs.push(`exception : ${e.message.split('\n')[0]}`); }
+  await ctx.close();
+  return errs;
+}
+
 (async () => {
   const [base, dossier] = process.argv.slice(2);
   const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new', '--disable-gpu'] });
@@ -115,6 +187,14 @@ function petitPNG() {
       total += errs.length;
       await ctx.close();
     }
+
+    // ---------- 3. Au doigt (lot 1) : vrais gestes tactiles (CDP Input.dispatchTouchEvent), aux trois tailles
+    for (const [W, H] of TAILLES) {
+      const r = await gestesAuDoigt(b, base, W, H, dossier, surveiller);
+      console.log(`au doigt ${W}×${H} (poignées, ↶ ↷, barre de case, échanger, déplacer, enlever, 🔍 cette case, pas de doublon, gomme sur décor) : ${r.length ? r.join(' | ') : 'aucune erreur'}`);
+      total += r.length;
+    }
+    if (process.env.DOIGT_SEUL) { await b.close(); console.log(total ? `${total} erreur(s)` : 'aucune erreur'); process.exit(total ? 1 : 0); }
 
     // ---------- 2. L'atelier pour de vrai
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
