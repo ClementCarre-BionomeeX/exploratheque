@@ -122,7 +122,7 @@ Les huit ateliers à blocs : `labyrinthes/atelier-blocs`, `probabilites/atelier-
 ## 9. Bandeau « tablette » et interrupteur
 
 - Bandeau : `[data-tel="bandeau-tablette"]`, texte contenant « 📱 Plus confortable sur tablette », ≤ 48 px de haut, ne recouvre pas le milieu de l'appli ;
-  `[data-tel="bandeau-fermer"]` le ferme, et il ne revient pas aux pages suivantes. Obligatoire dans l'atelier de BD ; permis (T4) pour une appli qui attend sa variante :
+  `[data-tel="bandeau-fermer"]` le ferme, et il ne revient pas aux pages suivantes. Plus demandé dans l'atelier de BD depuis le 22/12 (il a sa variante en panneaux) ; permis (T4) pour une appli qui attend sa variante :
   les invariants acceptent alors que « Faire » défile, et `MESURES.md` compte ces livres à part. Jamais sur tablette ni ordinateur.
 - vitesse-sens, page « Allumer, éteindre… à la main » : un `[role="switch"]` dans `.page-droite`, nom contenant « Marche », `aria-checked`, ≥ 44 px (lui ou son `<label>`).
   Sur marche, le bouton `.gros-bouton-rob` porte la classe `appuye` (comme quand on le tient) ; changer de page le remet sur arrêt.

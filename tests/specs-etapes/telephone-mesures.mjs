@@ -89,6 +89,8 @@ const DANS_LA_PAGE = String.raw`(() => {
     for (const e of texte.querySelectorAll('*')) {
       if (e instanceof SVGElement && !(e instanceof SVGSVGElement)) continue;
       if (!visible(e)) continue;
+      // un contenu de <details> fermé garde une boîte dans Chrome : checkVisibility le dit invisible
+      if (e.checkVisibility && !e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
       const r = e.getBoundingClientRect();
       if (!r.height || r.top >= bas - 1) continue; // entièrement plus bas : une autre sous-page
       const d = r.bottom - bas;
