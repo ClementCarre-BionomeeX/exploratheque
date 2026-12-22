@@ -134,7 +134,14 @@ class Telephone {
     // une image qui arrive change la hauteur du texte
     livre.zoneTexte.addEventListener('load', () => this.plusTard(), true);
     // L'appli (Faire) : ajustée pour tenir sans défiler (échelle ≥ PLANCHER), sinon variante ou bandeau « tablette »
-    this.tailleAppli = new ResizeObserver(() => this.ajusterPlusTard());
+    // (la barre d'adresse de Chrome Android qui se cache ou revient en défilant change la hauteur de Faire de ~60 px :
+    //  si l'appli défile déjà avec le bandeau, on ne réajuste pas — sinon le réajustement la ramenait en haut, 22/12)
+    this.tailleAppli = new ResizeObserver(() => {
+      const d = livre.droite, w = d.clientWidth, h = d.clientHeight, avant = this.tailleFaire || { w: -1, h: -1 };
+      this.tailleFaire = { w, h };
+      if (w === avant.w && Math.abs(h - avant.h) < 120 && this.elBandeau && !this.elBandeau.hidden) return;
+      this.ajusterPlusTard();
+    });
     this.tailleAppli.observe(livre.droite);
     // L'appli grandit pendant qu'on joue (un panneau s'ouvre…) : si Faire se met à déborder, on réajuste
     setInterval(() => {
@@ -457,6 +464,7 @@ class Telephone {
     if (!this.actif || this.enAjustement) return;
     const L = this.livre, d = L.droite, a = L.zoneAppli;
     this.enAjustement = true;
+    const gardeHaut = d.scrollTop; // les essais d'échelle ne doivent pas ramener en haut ce que l'enfant regardait
     try {
       marquerAppli(d, true);
       // le bandeau d'abord (seulement s'il est demandé par l'atelier) : les panneaux et la galerie se mesurent sans lui
@@ -490,6 +498,7 @@ class Telephone {
       // (l'appli finit peut-être de se dessiner : Blockly, images… on réessaie deux fois avant de s'y tenir)
       if ((this.reessais = (this.reessais || 0) + 1) <= 2) setTimeout(() => this.ajusterPlusTard(), 600 * this.reessais);
     } finally {
+      if (gardeHaut && d.scrollHeight > d.clientHeight + 1) d.scrollTop = gardeHaut;
       this.signature = signatureDe(a);
       requestAnimationFrame(() => { this.enAjustement = false; });
     }

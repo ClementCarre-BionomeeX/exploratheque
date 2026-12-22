@@ -509,3 +509,9 @@
 .atm-cousin { width: 100%; max-width: 200px; height: auto; }
 .atm-cousin-lien { stroke: #8a8378; stroke-width: 3; }
 .atm-cousin-atome { stroke: #333; stroke-width: 1; }
+/* Téléphone : la phrase sous le zoom garde la même hauteur à tous les niveaux (3 lignes réservées) — sinon les boutons
+   sautaient à chaque niveau et l'appli se réajustait (Clément, 22/12) */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .atm-largeur { height: 4.1em; line-height: 1.3; overflow: hidden; }
+  html[data-ecran="telephone"] .atm-voit { height: 4.5em; min-height: 0; line-height: 1.5; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+}
