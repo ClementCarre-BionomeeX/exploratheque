@@ -46,6 +46,9 @@ const NOMS_TYPES = { fond: 'Décor', personnage: 'Personnage', bulle: 'Bulle', r
 const NOMS_FORMES = { parole: '💬 Parole', pensee: '💭 Pensée', cri: '🗯️ Cri', chuchote: '🤫 Chuchoté' };
 const NOMS_CALQUES = { fond: '🏞️ Fond (décors, images)', dessin: '✏️ Dessin (traits, personnages)', bulles: '💬 Bulles et textes' };
 const DECOUPE = new Set(['fond', 'personnage', 'image']); // découpés par leur case
+const OUTILS_POSE = new Set(['personnage', 'bulle', 'recitatif', 'onomatopee', 'autocollant', 'badge']);
+// ce qu'un outil de pose reprend au lieu de poser par-dessus (pas un décor, une image ou un trait : on pose dessus)
+const REPRENABLES = new Set(['personnage', 'bulle', 'recitatif', 'onomatopee', 'autocollant', 'badge']);
 const TEXTE = new Set(['bulle', 'recitatif', 'onomatopee']);
 const MAX_HISTOIRE = 80;
 const POIGNEE_PX = 44;          // une poignée se touche sur 44 px (taille d'un doigt d'enfant)
@@ -435,7 +438,7 @@ export async function creerAtelier(zone, livre) {
     else if (o === 'crayon' || o === 'feutre') contenu = [...titreOptions(o === 'crayon' ? '✏️ Crayon' : '🖍️ Feutre', o === 'crayon' ? 'Un trait net, comme un crayon bien taillé.' : 'Un trait un peu transparent : on peut colorier par-dessus un contour.'),
       paletteCouleurs(E.couleur, (c) => { E.couleur = c; dessinerOptions(); }), choixEpaisseur()];
     else if (o === 'regle') contenu = [...titreOptions('📏 Règle', 'Pose le doigt au début du trait, glisse jusqu\'à la fin : le trait est bien droit.'), paletteCouleurs(E.couleur, (c) => { E.couleur = c; dessinerOptions(); }), choixEpaisseur()];
-    else if (o === 'gomme') contenu = [...titreOptions('🧽 Gomme', 'Elle efface les traits et les personnages déjà dessinés en dessous. Pour enlever un objet entier : 👆 Choisir puis 🗑.'), choixEpaisseur()];
+    else if (o === 'gomme') contenu = [...titreOptions('🧽 Gomme', 'Elle efface ce qui est dessous : traits, personnages, autocollants et décors (pas les bulles). Pour enlever un objet entier : 👆 Choisir puis 🗑.'), choixEpaisseur()];
     else if (o === 'case') contenu = [...titreOptions('⬜ Tracer une case', 'Glisse ton doigt en diagonale : un rectangle apparaît. Les bords s\'alignent tout seuls sur les autres cases.'),
       el('button', { type: 'button', class: 'bd-large', onclick: () => { if (!pageCourante().cases.length) return; memoriser(); pageCourante().cases = []; changer(); } }, '🧹 Enlever toutes les cases')];
     else if (o === 'modele') contenu = [...titreOptions('▦ Modèles de planche', 'Choisis un découpage : les cases de la page sont remplacées (tes dessins restent).'),
@@ -788,7 +791,12 @@ export async function creerAtelier(zone, livre) {
         pg.elements = pg.elements.filter((e) => !(e.type === 'fond' && (k ? e.case === k.id : !e.case)));
         const f = k ? { id: nouvelId(), type: 'fond', decor: E.decor, case: k.id, calque: 'fond' }
           : { id: nouvelId(), type: 'fond', decor: E.decor, calque: 'fond', x: 0, y: 0, w: A4[pg.orientation].l, h: A4[pg.orientation].h };
-        pg.elements.unshift(f);
+        // Un nouveau décor se pose après les coups de gomme déjà passés à cet endroit (sinon il naîtrait troué) ;
+        // ailleurs, il va tout au fond, comme avant
+        const b = boiteElement(pg, f);
+        let apres = -1;
+        pg.elements.forEach((e, i) => { if (e.type === 'trait' && e.outil === 'gomme' && e.decors) { const g = boiteElement(pg, e); if (g.x < b.x + b.w && b.x < g.x + g.w && g.y < b.y + b.h && b.y < g.y + g.h) apres = i; } });
+        pg.elements.splice(apres + 1, 0, f);
         changer();
         livre?.signaler?.('element', { type: 'fond' });
         return;
@@ -932,16 +940,7 @@ export async function creerAtelier(zone, livre) {
       let elt = cible.closest?.('[data-id]');
       // Toucher un décor dans une case choisit la case (on pense « la case », pas « son décor »)
       if (elt && elt.dataset.type === 'fond' && caseSous(pageCourante(), p.x, p.y)) elt = null;
-      if (elt && !bord && !elt.dataset.gomme) {
-        const id = elt.dataset.id;
-        const changement = E.selection !== id;
-        E.selection = id; E.selectionCase = null;
-        if (changement) { dessinerSurcouche(); dessinerOptions(); }
-        // l'objet glisse avec sa découpe et son masque (le nœud qui les porte), sans repeindre ce qu'il y a autour
-        const noeud = elt.parentElement?.dataset.pour === id ? elt.parentElement : elt;
-        geste = { type: 'deplacer', id: ev.pointerId, depart: p, cible: id, noeud, transformation: noeud.getAttribute('transform') || '', bouge: false };
-        return;
-      }
+      if (elt && !bord && !elt.dataset.gomme) { prendre(elt, p, ev); return; }
       const k = bord ? casePar(bord.dataset.bordCase) : caseSous(pageCourante(), p.x, p.y);
       E.selection = null; E.selectionCase = k ? k.id : null; E.echange = null;
       dessinerSurcouche(); dessinerOptions();
@@ -949,10 +948,26 @@ export async function creerAtelier(zone, livre) {
       return;
     }
     if (E.outil === 'modele' || E.outil === 'calques' || E.outil === 'image') return;
+    // Un outil de pose qui touche un objet déjà posé le choisit (et le fait glisser) au lieu d'en ajouter un autre
+    if (OUTILS_POSE.has(E.outil)) {
+      const elt = cible.closest?.('[data-id]');
+      if (elt && REPRENABLES.has(elt.dataset.type)) { prendre(elt, p, ev); return; }
+      if (E.selection) { E.selection = null; dessinerSurcouche(); dessinerOptions(); }
+    }
     geste = { type: 'poser', id: ev.pointerId, depart: p, rect: nouveau('rect', { fill: 'rgba(255,216,74,.18)', stroke: '#d07a00', 'stroke-width': 0.6, 'stroke-dasharray': '2 2' }) };
     surcouche.append(geste.rect);
   });
 
+  /** Choisit l'objet touché et commence à le glisser */
+  function prendre(elt, p, ev) {
+    const id = elt.dataset.id;
+    const changement = E.selection !== id;
+    E.selection = id; E.selectionCase = null; E.echange = null;
+    if (changement) { dessinerSurcouche(); dessinerOptions(); }
+    // l'objet glisse avec sa découpe et son masque (le nœud qui les porte), sans repeindre ce qu'il y a autour
+    const noeud = elt.parentElement?.dataset.pour === id ? elt.parentElement : elt;
+    geste = { type: 'deplacer', id: ev.pointerId, depart: p, cible: id, noeud, transformation: noeud.getAttribute('transform') || '', bouge: false };
+  }
   const centreContacts = () => { const l = [...contacts.values()]; return { x: l.reduce((a, c) => a + c.x, 0) / l.length, y: l.reduce((a, c) => a + c.y, 0) / l.length }; };
   function annulerGeste() {
     if (!geste) return;
@@ -1090,7 +1105,7 @@ export async function creerAtelier(zone, livre) {
     if (annule) { dessinerFeuille(); return; }
     const pg = pageCourante();
     if (g.type === 'trait') {
-      ajouter({ type: 'trait', outil: E.outil, couleur: E.outil === 'gomme' ? '#ffffff' : E.couleur, epaisseur: E.outil === 'gomme' ? E.epaisseur * 3 : E.epaisseur, points: g.points.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]), calque: 'dessin' }, { choisir: false });
+      ajouter({ type: 'trait', outil: E.outil, couleur: E.outil === 'gomme' ? '#ffffff' : E.couleur, epaisseur: E.outil === 'gomme' ? E.epaisseur * 3 : E.epaisseur, points: g.points.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]), calque: 'dessin', ...(E.outil === 'gomme' ? { decors: true } : {}) }, { choisir: false });
       livre?.signaler?.('trait', { outil: E.outil });
     } else if (g.type === 'regle') {
       if (g.fin && dist(g.depart, g.fin) > 1) {

@@ -174,6 +174,45 @@ async function gestesAuDoigt(b, base, W, H, dossier, surveiller) {
     await bouton('.bd-vue-page');
     ok(await p.evaluate(() => window.livre.app.vueCase) === null && await p.evaluate(() => document.querySelector('.bd-feuille > svg').getAttribute('viewBox')) === '0 0 210 297', '✔ ne revient pas à la page');
     await bouton('.bd-annuler');
+
+    // --- un outil de pose qui touche un objet déjà posé le choisit, sans doublon
+    const compte = async (type) => (await pg()).elements.filter((e) => e.type === type).length;
+    await outil('bulle');
+    await toucher(await caseEcran(2, 0.5, 0.3));
+    const nBulles = await compte('bulle');
+    const derniere = (await pg()).elements.filter((e) => e.type === 'bulle').at(-1);
+    const surBulle = await ecran(derniere.x + derniere.w / 2, derniere.y + derniere.h / 2);
+    await toucher(surBulle);
+    ok(await compte('bulle') === nBulles, `💬 sur une bulle en ajoute une autre (${nBulles} → ${await compte('bulle')})`);
+    ok((await E()).sel === derniere.id, '💬 sur une bulle ne la choisit pas');
+    await glisser(surBulle, { x: surBulle.x + 25, y: surBulle.y + 15 });
+    ok(await compte('bulle') === nBulles && (await pg()).elements.find((e) => e.id === derniere.id).x > derniere.x + 3, '💬 : glisser la bulle ne la déplace pas');
+    await toucher(await caseEcran(2, 0.5, 0.8));
+    ok(await compte('bulle') === nBulles + 1, '💬 dans le vide ne pose pas de bulle');
+    await outil('autocollant');
+    const nAuto = await compte('autocollant');
+    const auto = (await pg()).elements.find((e) => e.type === 'autocollant');
+    await toucher(await ecran(auto.x + auto.w / 2, auto.y + auto.h / 2));
+    ok(await compte('autocollant') === nAuto && (await E()).sel === auto.id, '⭐ sur un autocollant en ajoute un autre');
+    await outil('onomatopee');
+    const bruit = (await pg()).elements.find((e) => e.type === 'onomatopee');
+    await toucher(await ecran(bruit.x + bruit.w / 2, bruit.y + bruit.h / 2));
+    ok(await compte('onomatopee') === 1 && (await E()).sel === bruit.id, '💥 sur un bruit en ajoute un autre');
+
+    // --- la gomme efface aussi le décor de la case 1
+    await outil('gomme');
+    await glisser(await caseEcran(0, 0.1, 0.9), await caseEcran(0, 0.9, 0.9));
+    const gomme = (await pg()).elements.at(-1);
+    const decor = (await pg()).elements.find((e) => e.type === 'fond' && e.case === c1);
+    ok(gomme.outil === 'gomme' && gomme.decors === true, 'la nouvelle gomme ne dit pas qu\'elle efface les décors');
+    ok(await p.evaluate((id) => !!document.querySelector(`.bd-feuille [data-pour="${id}"]`)?.getAttribute('mask'), decor.id), 'la gomme ne masque pas le décor');
+    // un nouveau décor posé ensuite n'est pas troué par cette gomme
+    await outil('decor');
+    await bouton('.bd-decor[data-decor="mer"]');
+    await toucher(await caseEcran(0, 0.5, 0.5));
+    const mer = (await pg()).elements.find((e) => e.type === 'fond' && e.case === c1);
+    ok(mer.decor === 'mer' && !(await p.evaluate((id) => document.querySelector(`.bd-feuille [data-pour="${id}"]`)?.getAttribute('mask'), mer.id)), 'le nouveau décor est troué par une gomme d\'avant');
+    await bouton('.bd-annuler');
     if (dossier) await p.screenshot({ path: `${dossier}/doigt-${W}x${H}.png` });
   } catch (e) { errs.push(`exception : ${e.message.split('\n')[0]}`); }
   await ctx.close();

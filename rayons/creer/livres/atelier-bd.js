@@ -66,7 +66,7 @@ export default {
     page('Dessiner', 'Crayon, feutre, règle et gomme', `
 <p><b>✏️ Crayon</b> : un trait net. <b>🖍️ Feutre</b> : un trait un peu transparent, pour colorier.</p>
 <p>Choisis la couleur et l'épaisseur à droite. <b>📏 Règle</b> : un trait bien droit, du doigt posé au doigt levé.</p>
-<p><b>🧽 Gomme</b> : elle efface ce qui est dessous. Une erreur ? <b>↶ Annuler</b> en haut revient en arrière, autant de fois que tu veux.</p>
+<p><b>🧽 Gomme</b> : elle efface ce qui est dessous, même le décor. Une erreur ? <b>↶ Annuler</b>, tout en haut des outils, revient en arrière, autant de fois que tu veux.</p>
 <p>Avec un stylet, pose ta main sur l'écran sans crainte : seul le stylet dessine.</p>
 <p><b>Défi :</b> trace l'horizon à la règle dans une case, puis dessine une maison dessus.</p>
 <button class="montre" data-action="outilCrayon">Le crayon</button>
@@ -110,7 +110,7 @@ export default {
 
     page('Arranger', 'Choisir, déplacer, calques', `
 <p><b>👆 Choisir</b> : touche un objet. Glisse-le pour le déplacer, tire un rond bleu pour changer sa taille. À droite : effacer, copier, devant, derrière, tourner.</p>
-<p>Touche le <b>bord</b> d'une case pour déplacer la case ou l'effacer.</p>
+<p>Touche une <b>case</b> : une barre apparaît sous la feuille. <b>🔍 Cette case</b> la montre en grand pour dessiner dedans, <b>⇄ Échanger</b> puis une autre case les fait changer de place, <b>◀ ▶</b> la font avancer ou reculer, <b>✖ Enlever</b> l'enlève. Tout ce qu'il y a dans la case la suit.</p>
 <p><b>🗂️ Calques</b> : la feuille a trois couches transparentes (fond, dessin, bulles). Cache-en une, ou verrouille-la pour ne pas la toucher par erreur.</p>
 <p>🔍+ agrandit la feuille pour les détails. Glisse-la avec deux doigts.</p>
 <button class="montre" data-action="outilMain">Choisir</button>

@@ -24,7 +24,9 @@
 //   recitatif   { texte, couleur ('#fff3b0'), police (mm) }       — l'encadré du narrateur
 //   onomatopee  { texte: 'BOUM', couleur, style: 'boum'|'doux'|'dodo' }
 //   trait       { outil: 'crayon'|'feutre'|'regle'|'gomme', couleur, epaisseur (mm), points: [[x, y], …] (mm, sur la page) }
-//               (x, y, w, h = la boîte autour des points ; une gomme efface les traits dessinés avant elle)
+//               (x, y, w, h = la boîte autour des points ; une gomme efface ce qui a été dessiné avant elle dans son calque)
+//               decors: true (gomme seulement, facultatif, ajouté le 22/12/2026) : elle efface aussi le calque « fond » posé
+//               avant elle (décors, images). Absent dans les BD d'avant : leurs gommes n'effacent pas les décors.
 //   image       { src: 'data:…' ou 'idb:<clé>' (image importée gardée dans l'appareil), ajuster: 'contenir'|'remplir' }
 //   autocollant { nom: 'etoile'|'coeur'|… (voir autocollants.js) }
 //   badge       { licence: 'CC BY-SA', auteur: '…', svg: '<svg…>' (facultatif, dessin fourni par les livres du droit d'auteur),
@@ -244,6 +246,7 @@ function normaliserElement(e, l, h, idsCases, idsPersos) {
     n.couleur = COULEUR.test(e.couleur || '') ? e.couleur : '#2b2620';
     n.epaisseur = borne(e.epaisseur, 0.2, 30, 1);
     n.points = pts;
+    if (n.outil === 'gomme' && e.decors === true) n.decors = true;
     Object.assign(n, boiteTrait(pts));
     return n;
   }
@@ -576,14 +579,20 @@ export function svgPage(doc, { page = 0, images = null, calques = null, prefixe 
     }
     return coupe || masque ? `<g data-pour="${esc(e.id)}"${coupe}${masque}>${s}</g>` : s;
   };
+  // Les gommes qui touchent un élément : celles de son calque posées après lui, et pour le calque « fond »,
+  // les gommes « decors » du calque dessin posées après lui (si ce calque est visible)
+  const rang = new Map(pg.elements.map((e, i) => [e, i]));
+  const gommes = pg.elements.filter(estGomme);
+  const calqueDe = (e) => (CALQUES.includes(e.calque) ? e.calque : calqueParDefaut(e.type));
+  const gommesSur = (e) => gommes.filter((g) => rang.get(g) > rang.get(e)
+    && (calqueDe(g) === calqueDe(e) || (calqueDe(e) === 'fond' && g.decors && vis[calqueDe(g)])));
   const rendreCalque = (liste) => {
     let acc = '';
-    liste.forEach((e, i) => {
+    for (const e of liste) {
       const s = dessinUn(doc, pg, e, opts);
-      if (!s) return;
-      if (estGomme(e)) { acc += s; return; }
-      acc += envelopper(e, s, liste.slice(i + 1).filter(estGomme));
-    });
+      if (!s) continue;
+      acc += estGomme(e) ? s : envelopper(e, s, gommesSur(e));
+    }
     return acc;
   };
   const fondsCases = pg.cases.map((c) => `<rect data-fond-case="${esc(c.id)}" x="${f(c.x)}" y="${f(c.y)}" width="${f(c.w)}" height="${f(c.h)}" fill="#fff"/>`).join('');
