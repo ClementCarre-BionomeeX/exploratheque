@@ -76,10 +76,13 @@ function pageChute(app, livre) {
 // ---------- Page 4 : chaleur = agitation ----------
 function pageChaleur(app) {
   app.vider(); app.titre('Chaud ou froid : des atomes qui s\'agitent');
-  const froid = agitation(app, { n: 18, temperature: C.kelvin(5), etiquette: 'eau à 5 °C', couleur: '#4a86c8', W: 300, H: 170 });
-  const chaud = agitation(app, { n: 18, temperature: C.kelvin(80), etiquette: 'eau à 80 °C', couleur: '#d0502a', W: 300, H: 170 });
+  // En vrai, de 5 °C à 80 °C, la vitesse ne gagne qu'un huitième (elle suit √T en kelvins) : à l'œil, ça ne se voit pas.
+  // Le dessin exagère donc l'écart (et le dit dans la note) : l'eau chaude va deux fois plus vite que la froide.
+  const exagere = (k) => 9 * Math.sqrt(C.kelvin(5)) * (1 + (k - C.kelvin(5)) / (C.kelvin(80) - C.kelvin(5)));
+  const froid = agitation(app, { n: 18, temperature: C.kelvin(5), etiquette: 'eau à 5 °C', couleur: '#4a86c8', W: 300, H: 170, vitesse: exagere });
+  const chaud = agitation(app, { n: 18, temperature: C.kelvin(80), etiquette: 'eau à 80 °C', couleur: '#d0502a', W: 300, H: 170, vitesse: exagere });
   const deux = el('div', { class: 'deux-en' }, froid.el, chaud.el);
-  app.corps.append(deux, el('p', { class: 'note-en' }, 'Dessin : chaque bille représente un petit groupe de molécules d\'eau. En vrai, elles sont bien trop petites pour être vues, et bien plus nombreuses.'));
+  app.corps.append(deux, el('p', { class: 'note-en' }, 'Dessin : chaque bille représente un petit groupe de molécules d\'eau. En vrai, elles sont bien trop petites pour être vues, et bien plus nombreuses. Le dessin exagère aussi l\'écart pour que tu le voies : en vrai, les molécules de l\'eau à 80 °C vont seulement un huitième plus vite, à peu près.'));
   app.chaleur = { deux };
 }
 
@@ -198,7 +201,7 @@ export default {
       texte: `<p>La <b>chaleur</b>, c'est du mouvement caché : les atomes et les molécules d'un objet s'agitent sans arrêt. Plus c'est chaud, plus ils s'agitent vite.</p>
         <p>La <b>lumière</b> transporte aussi de l'énergie, par tout petits grains appelés photons. Un photon bleu en porte plus qu'un photon rouge : tu l'as vu dans le livre <a href="livre.html?l=atomes/lumiere-couleurs">La lumière et les couleurs</a>.</p>
         <div data-hypothese="agite"></div>
-        <div data-quand="hypothese-agite" class="cache"><p>À droite, l'eau à 80 °C : ses billes filent bien plus vite. C'est pour ça qu'un thé chaud réchauffe tes mains : ses molécules agitées cognent celles de ta peau et leur donnent un peu de leur mouvement.</p></div>`,
+        <div data-quand="hypothese-agite" class="cache"><p>À droite, l'eau à 80 °C : ses billes filent plus vite. C'est pour ça qu'un thé chaud réchauffe tes mains : ses molécules agitées cognent celles de ta peau et leur donnent un peu de leur mouvement.</p></div>`,
       entree(app, livre) {
         pageChaleur(app);
         avantDeVoir(livre, {

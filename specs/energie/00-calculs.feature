@@ -230,3 +230,10 @@ Fonctionnalité: Les calculs du rayon « L'énergie »
       Alors la règle du froid descend de « 🏠 une chambre (20 °C) » à « ❄️ record, 2018 », toujours plus froid
       Et sur la règle du froid, « 💧 Dewar, 1898 » est à 21,15 kelvins
       Et sur la règle du froid, « ❄️ record, 2018 » est à 3,8e-11 kelvin
+
+  Règle: Un nombre géant s'écrit en puissance de dix, pas en vingt chiffres (moteur, sans navigateur)
+
+    Scénario: Jusqu'à mille milliards on garde les mots, au-delà on écrit « × 10 puissance… »
+      Alors le nombre 500000000000000 s'écrit pour un enfant « 500 mille milliards »
+      Et le nombre 100000000000000000000 s'écrit pour un enfant « 1 × 10²⁰ »
+      Et le nombre 1000000000000000000000000000000 s'écrit pour un enfant « 1 × 10³⁰ »

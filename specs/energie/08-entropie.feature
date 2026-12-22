@@ -212,13 +212,12 @@ Fonctionnalité: Du chaud vers le froid : l'entropie
       Alors la règle rappelée sous la comparaison dit « Ça grandit bien plus vite que le nombre de billes : chaque bille ajoutée multiplie presque par deux. »
       Et la comparaison de mon hypothèse dit « c'est le nombre de zéros (l'« ordre de grandeur ») qui compte : il y en a 26 de plus. »
 
-    # CONSTATS energie n° 7 : le résultat de l'hypothèse des 100 billes est écrit en toutes lettres avec vingt chiffres, « 100 891 344 545 564 210 mille milliards de fois » : illisible pour un enfant, et faux à partir du 17e chiffre (le vrai nombre est 100 891 344 545 564 193 334 812 497 256). Le reste de la page écrit « 1,01 × 10²⁹ ».
-    @bug
-    Scénario: Défaut : le résultat des 100 billes est un nombre de vingt chiffres suivi de « mille milliards »
+    Scénario: Le résultat des 100 billes s'écrit comme dans la page : « 1,01 × 10²⁹ fois »
       Étant donné le livre « Du chaud vers le froid : l'entropie » ouvert à la page « 100 billes : un nombre géant »
       Quand je touche le bouton « 10³⁰ »
-      Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Le résultat : 100 891 344 545 564 210 mille milliards de fois. »
+      Alors le nombre de mon hypothèse est « 1 × 10³⁰ fois »
+      Quand je verrouille mon hypothèse
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 1 × 10³⁰ fois. Le résultat : 1,01 × 10²⁹ fois. Le résultat est 10 fois plus petit que ce que tu pensais. »
 
   Règle: Page « L'entropie : compter les façons » : comme les deux dés
 

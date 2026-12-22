@@ -396,9 +396,9 @@ Then(/^les billes de l'eau à (\d+) °C vont plus vite que celles de l'eau à (\
   const r = await rapportVitesses(this, chaud, froid);
   verifier(r > 1.05, `les billes chaudes ne vont que ${r} fois plus vite`);
 });
-Then(/^les billes de l'eau à (\d+) °C ne vont même pas un quart plus vite que celles de l'eau à (\d+) °C$/, async function (chaud, froid) {
+Then(/^les billes de l'eau à (\d+) °C vont au moins une fois et demie plus vite que celles de l'eau à (\d+) °C$/, async function (chaud, froid) {
   const r = await rapportVitesses(this, chaud, froid);
-  verifier(r > 1 && r < 1.25, `les billes chaudes vont ${r} fois plus vite`);
+  verifier(r >= 1.5, `les billes chaudes ne vont que ${r} fois plus vite`);
 });
 Then(/^les billes de l'appli (bougent|ne bougent presque plus)$/, async function (etat) {
   const p = await this.p();

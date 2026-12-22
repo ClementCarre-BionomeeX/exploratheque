@@ -1,11 +1,9 @@
 # Constats — rayon « L'énergie »
 
-Ce que les specs ont fait remonter en décrivant les douze livres tels qu'ils sont (22 décembre 2026). Rien n'a été
-corrigé dans le site. Dans les features, un scénario qui attend un de ces défauts porte `@bug` et le commentaire
-`# CONSTATS energie n° X` (la règle est dans `specs/LISEZMOI.md`). Il décrit ce qu'on voit aujourd'hui : il passe, et il
-cassera le jour où le défaut sera corrigé.
-
-À reporter dans `specs/DEFAUTS.md` (hors de la tranche de l'agent qui a écrit ces specs : la table n'a pas été touchée).
+Ce que les specs ont fait remonter en décrivant les douze livres tels qu'ils étaient (22 décembre 2026).
+**Les dix défauts sont corrigés depuis le 22 décembre 2026** (chaque entrée dit où) ; leurs scénarios `@bug` décrivent
+maintenant le bon comportement, sans étiquette ni commentaire `# CONSTATS energie n° X`. Ce qui suit garde la trace de
+ce qui avait été vu. Les dix lignes sont aussi dans `specs/DEFAUTS.md`, section « L'énergie ».
 
 ## Défauts visibles par l'enfant
 
@@ -17,6 +15,7 @@ cassera le jour où le défaut sera corrigé.
    les deux tasses : à l'œil, elles se ressemblent.
    Scénario `@bug` : `01-c-est-quoi.feature`, « Défaut : à 80 °C, les billes vont à peine plus vite qu'à 5 °C… ».
    Gravité : moyenne (le dessin ne montre pas ce que la page veut faire découvrir).
+   ✅ corrigé le 22/12 (`rayons/energie/livres/c-est-quoi.js`:81, `rayons/energie/particules.js`:11) : la physique dit bien 13 % (un huitième) ; le dessin de cette page exagère donc l'écart (l'eau à 80 °C va deux fois plus vite) et la note sous les tasses le dit : « Le dessin exagère aussi l'écart… en vrai… seulement un huitième plus vite ». Le texte dit « filent plus vite » (plus « bien plus vite »). Choix à valider par Clément (l'autre voie : garder le dessin exact et ne changer que le texte). « Le zéro absolu » garde la vraie loi.
 
 2. **La chaîne donnée par le livre compte comme ma réussite.**
    Où : `rayons/energie/livres/transformations.js`, page « Les convertisseurs » : l'action `solution`
@@ -27,6 +26,7 @@ cassera le jour où le défaut sera corrigé.
    Scénario `@bug` : `02-transformations.feature`, « Défaut : la chaîne montrée par le livre, une fois vérifiée, compte
    comme ma réussite ».
    Gravité : moyenne.
+   ✅ corrigé le 22/12 (`rayons/energie/livres/transformations.js`:116) : une chaîne posée par « Montre-moi une chaîne qui marche » puis vérifiée n'est notée ni comme réussite ni comme hypothèse ; le bilan dit « c'est le livre qui te l'a montrée… Passe au défi suivant pour en construire une toi-même ».
 
 3. **Le mot « null » est écrit dans l'appli de la rampe.**
    Où : `rayons/energie/livres/transformations.js`, `pageRampe` : `app.corps.append(…, reglable ? … : null, …)` ; quand
@@ -36,6 +36,7 @@ cassera le jour où le défaut sera corrigé.
    Scénario `@bug` : `02-transformations.feature`, « Défaut : le mot « null » est écrit dans l'appli de la rampe sans
    frottement ».
    Gravité : moyenne (visible à chaque visite).
+   ✅ corrigé le 22/12 (`rayons/energie/livres/transformations.js`:192) : sans curseur de frottement, rien n'est ajouté.
 
 4. **« 10 joules » pour « 10 joules », et le livre répond « seulement 0 joule d'écart ».**
    Où : `rayons/energie/livres/joule.js`, page « Une pomme, un mètre » : la réponse est le calcul exact (9,9998 J, une
@@ -45,6 +46,7 @@ cassera le jour où le défaut sera corrigé.
    Pour le voir : « Le joule » → page « Une pomme, un mètre » → écrire 10 → verrouiller.
    Scénario `@bug` : `03-joule.feature`, « Défaut : 10 joules pour 10 joules… ».
    Gravité : moyenne. Même famille que le n° 8 ; la cause première est dans le composant commun (voir plus bas).
+   ✅ corrigé le 22/12 (`commun/hypothese.js`:166) : en différences aussi, quand l'hypothèse et le résultat s'écrivent pareil à l'écran, la comparaison dit « Pile la bonne valeur ! » (et l'hypothèse compte comme proche).
 
 5. **Sur la règle des énergies, la pomme vaut « 1 × 10⁰ J ».**
    Où : `rayons/energie/echelle.js` (l'écriture des valeurs de la règle) : la valeur calculée du repère
@@ -54,6 +56,7 @@ cassera le jour où le défaut sera corrigé.
    valeur à droite de la pomme.
    Scénario `@bug` : `03-joule.feature`, « Défaut : sur la règle, la pomme vaut « 1 × 10⁰ J » ».
    Gravité : moyenne (c'est LE repère du livre : « un joule = une pomme, un mètre »).
+   ✅ corrigé le 22/12 (`rayons/energie/echelle.js`:56) : la valeur est arrondie à trois chiffres avant de choisir l'écriture : « 1 J ».
 
 6. **Le diagramme des flèches ne retombe pas sur l'énergie du départ.**
    Où : `rayons/energie/sankey.js`, ligne 22 : `fmt` écrit une décimale sous 10 et aucune au-dessus, flèche par flèche.
@@ -66,6 +69,7 @@ cassera le jour où le défaut sera corrigé.
    Scénario `@bug` : `05-rendement.feature`, « Défaut : le vert et les rouges du diagramme ne redonnent pas les 100 joules
    du départ ».
    Gravité : moyenne (l'enfant qui fait l'addition demandée trouve que de l'énergie est apparue).
+   ✅ corrigé le 22/12 (`rayons/energie/sankey.js`:22, `rayons/energie/livres/rendement.js`:117) : toutes les flèches d'un diagramme ont la même précision (une décimale sous 1 000 J au départ, aucune au-dessus) : 80 + 3 + 3,4 + 13,6 = 100. L'hypothèse de la page se compte au dixième de joule : on peut écrire 13,6.
 
 7. **Le résultat des 100 billes est un nombre de vingt chiffres suivi de « mille milliards ».**
    Où : `rayons/energie/livres/entropie.js`, page « 100 billes : un nombre géant » (hypothèse `cent`, vers la ligne
@@ -76,6 +80,7 @@ cassera le jour où le défaut sera corrigé.
    verrouiller.
    Scénario `@bug` : `08-entropie.feature`, « Défaut : le résultat des 100 billes est un nombre de vingt chiffres… ».
    Gravité : moyenne.
+   ✅ corrigé le 22/12 (`commun/hypothese.js`:124-135, `joliNombre`) : à partir d'un million de milliards (10¹⁵), le nombre s'écrit « 1,01 × 10²⁹ », comme dans la page ; jusqu'à « 999 mille milliards », rien ne change.
 
 8. **La comparaison arrondit à trois chiffres ce que la page enseigne avec cinq : 273,15 devient « 273 ».**
    Où : `rayons/energie/livres/moteur-thermique.js`, pages « Compter depuis le plus froid possible » (vers la ligne 95)
@@ -91,6 +96,7 @@ cassera le jour où le défaut sera corrigé.
    Scénarios `@bug` : `10-moteur-thermique.feature` (trois scénarios « Défaut : … ») et `12-zero-absolu.feature`,
    « Défaut : -273 °C pour -273 °C… ».
    Gravité : moyenne.
+   ✅ corrigé le 22/12 (`rayons/energie/livres/moteur-thermique.js`:95, `rayons/energie/livres/zero-absolu.js`:80, `commun/hypothese.js`:166) : les deux pages en kelvins et en °C écrivent deux décimales (« 273,15 kelvins », « -273,15 °C ») ; pour 62,5 %, c'est la règle « même écriture = pile » du n° 4. « Pile la bonne valeur ! » est atteignable sur les trois pages.
 
 9. **293 K vaut « 20 °C » à l'ouverture, puis « 19,85 °C ».**
    Où : `rayons/energie/livres/zero-absolu.js`, page « Plus froid, plus lent » (vers les lignes 55 à 57) : l'étiquette
@@ -100,6 +106,7 @@ cassera le jour où le défaut sera corrigé.
    sur 293.
    Scénario `@bug` : `12-zero-absolu.feature`, « Défaut : 293 K vaut « 20 °C » à l'ouverture, puis « 19,85 °C »… ».
    Gravité : petite.
+   ✅ corrigé le 22/12 (`rayons/energie/livres/zero-absolu.js`:55) : l'étiquette de départ est calculée comme les autres : « 19,85 °C = 293 K » dès l'ouverture.
 
 10. **Le record de froid est annoncé à « 0 kelvin ».**
     Où : `rayons/energie/livres/zero-absolu.js`, page « La course au froid » (hypothèse `record`, vers la ligne 98) :
@@ -109,6 +116,7 @@ cassera le jour où le défaut sera corrigé.
     Pour le voir : « Le zéro absolu » → page « La course au froid » → toucher « un milliardième » → verrouiller.
     Scénario `@bug` : `12-zero-absolu.feature`, « Défaut : le record de froid est annoncé à « 0 kelvin » ».
     Gravité : grande (le livre dit le contraire de sa leçon).
+    ✅ corrigé le 22/12 (`commun/hypothese.js`:124-136 et 235) : un nombre qui n'est pas zéro ne s'écrit plus jamais « 0 » : « 0,0038 » sous le centième, « 3,8 × 10⁻¹¹ » sous le dix-millième ; le champ « ou écris-le » écrit tous les zéros (« 0,000000001 »).
 
 ## Pour `specs/commun/CONSTATS.md` (code commun, hors de cette tranche)
 
@@ -119,6 +127,10 @@ le propriétaire du composant : (a) juger « pile » quand l'hypothèse et le r�
 puissances de dix et plus de chiffres. Le rayon peut aussi passer un `format` page par page. Si `commun/hypothese.js`
 change (un autre agent y travaillait pendant l'écriture de ces specs), les scénarios `@bug` des n° 4, 7, 8 et 10
 casseront : c'est le signal attendu.
+
+✅ Fait le 22/12 : les deux remèdes ont été appliqués dans `commun/hypothese.js` (a : « pile » quand les deux nombres
+s'écrivent pareil, aussi en différences ; b : puissances de dix pour les très grands et les très petits nombres), sans
+changer l'interface du composant. Les deux pages à 273,15 passent en plus un `format` à deux décimales.
 
 ## Remarques (pas des défauts, ou à confirmer)
 

@@ -98,27 +98,23 @@ Fonctionnalité: Le moteur à chaleur de Carnot
       Étant donné le livre « Le moteur à chaleur de Carnot » ouvert à la page « Compter depuis le plus froid possible »
       Quand je choisis la raison « 0 reste 0 »
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 0 kelvin. Le résultat : 273 kelvins. Il y a 273 kelvins d'écart : le résultat est plus grand que ce que tu pensais. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 0 kelvin. Le résultat : 273,15 kelvins. Il y a 273,15 kelvins d'écart : le résultat est plus grand que ce que tu pensais. »
       Et la règle rappelée sous la comparaison dit « Les deux échelles ne commencent pas au même endroit : le 0 des kelvins est tout en bas, bien plus froid. »
       Et plus rien n'est flouté dans l'appli de l'énergie
       Et je lis « 0 °C = 273,15 K : pour passer des degrés Celsius aux kelvins, on ajoute 273,15 [source]. Ton corps, à 37 °C, est à 310,15 K. » dans la page de gauche
 
-    # CONSTATS energie n° 8 : la page enseigne « 0 °C = 273,15 K », mais la comparaison de l'hypothèse arrondit à trois chiffres : j'écris 273,15 (la valeur exacte), elle me relit « 273 kelvins », annonce « Le résultat : 273 kelvins »… et « seulement 0 kelvin d'écart » au lieu de « Pile la bonne valeur ! ».
-    @bug
-    Scénario: Défaut : j'écris 273,15 et le livre répond « 273 kelvins », « 0 kelvin d'écart »
+    Scénario: J'écris 273,15 : « Pile la bonne valeur ! »
       Étant donné le livre « Le moteur à chaleur de Carnot » ouvert à la page « Compter depuis le plus froid possible »
       Quand j'écris « 273,15 » comme hypothèse
       Et je choisis la raison « Pour aller de −273,15 à 0, on monte de 273,15 »
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 273 kelvins. Le résultat : 273 kelvins. Tu étais proche : seulement 0 kelvin d'écart. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 273,15 kelvins. Le résultat : 273,15 kelvins. Pile la bonne valeur ! »
 
-    # CONSTATS energie n° 8 : même arrondi vu de l'autre côté : j'écris 273, le livre écrit deux fois « 273 kelvins »… et me trouve 0,15 kelvin d'écart.
-    @bug
-    Scénario: Défaut : 273 kelvins pour 273 kelvins, « seulement 0,15 kelvin d'écart »
+    Scénario: J'écris 273 : le résultat s'écrit avec ses deux décimales, 0,15 kelvin d'écart
       Étant donné le livre « Le moteur à chaleur de Carnot » ouvert à la page « Compter depuis le plus froid possible »
       Quand j'écris « 273 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 273 kelvins. Le résultat : 273 kelvins. Tu étais proche : seulement 0,15 kelvin d'écart. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 273 kelvins. Le résultat : 273,15 kelvins. Tu étais proche : seulement 0,15 kelvin d'écart. »
 
   Règle: Page « Ce que Carnot dit du rendement » : 1 − T froid ÷ T chaud, en kelvins
 
@@ -136,13 +132,11 @@ Fonctionnalité: Le moteur à chaleur de Carnot
       Et l'appli de l'énergie affiche « rendement maximal » : « 62,5 % »
       Et je lis « 527 °C = 800,15 K et 27 °C = 300,15 K. 1 − 300,15 ÷ 800,15 ≈ 62,5 %. Même parfait, ce moteur rejette plus d'un tiers de sa chaleur vers le froid. » dans la page de gauche
 
-    # CONSTATS energie n° 8 : même arrondi : le texte, l'appli et la comparaison écrivent tous « 62,5 % », j'écris 62,5, et le livre me trouve « 0,01 % d'écart » (le résultat exact est 62,49 %).
-    @bug
-    Scénario: Défaut : 62,5 % pour 62,5 %, « seulement 0,01 % d'écart »
+    Scénario: 62,5 % pour 62,5 % : « Pile la bonne valeur ! »
       Étant donné le livre « Le moteur à chaleur de Carnot » ouvert à la page « Ce que Carnot dit du rendement »
       Quand j'écris « 62,5 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 62,5 %. Le résultat : 62,5 %. Tu étais proche : seulement 0,01 % d'écart. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 62,5 %. Le résultat : 62,5 %. Pile la bonne valeur ! »
 
     Scénario: Je calcule en degrés Celsius : 95 %
       Étant donné le livre « Le moteur à chaleur de Carnot » ouvert à la page « Ce que Carnot dit du rendement »
