@@ -83,6 +83,15 @@ function boiteDefis(livre) {
 
 export default {
   titre: 'C\'est quoi, un atome ?',
+  // Sur téléphone (commun/telephone.js) : la frise et les étagères de l'atome en panneaux, (ailleurs, rien)
+  telephonePanneaux: [
+    { nom: '🔭 Frise', el: '.atm-corps:has(> .atm-carte-frise) > :not(.atm-carte-frise), .atm-carte-frise > :nth-child(1)' },
+    { nom: '📜 Récit', el: '.atm-carte-frise > :is(:nth-child(2), :nth-child(3))' },
+    { nom: '🧩 Modèle', el: '.atm-carte-frise > :nth-child(n+4)' },
+    { nom: '🏢 Immeuble', el: '.etg-haut-rangee > .etg-immeuble-boite, .etg-vue > .etg-boutons' },
+    { nom: 'ℹ️ Fiche', el: '.etg-haut-rangee > .etg-info, .etg-vue > .etg-label-curseur' },
+    { nom: '📊 Tableau', el: '.etg-vue > :is(details, .etg-titre-tableau, .etg-tableau)' },
+  ],
   sousTitre: 'le noyau, les électrons, et comment les atomes se tiennent la main',
   monter(zone) { return appli(zone); },
   pages: [

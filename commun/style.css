@@ -641,6 +641,10 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"] :is(.page-droite, .page-gauche, .texte, [data-tel="tiroir"], [data-tel="menu-panneau"], .tel-panneau, .qui-joue, .projets-panneau) { overscroll-behavior: contain; }
   html[data-ecran="telephone"] .page-gauche .texte h2 { font-size: 1.4rem; margin-top: .25em; }
   html[data-ecran="telephone"] p.tel-bout { margin: 0; }
+  /* un tableau coupé entre ses lignes garde les mêmes colonnes d'une sous-page à l'autre */
+  html[data-ecran="telephone"] .texte table.tel-ouvert { table-layout: fixed; width: 100%; font-size: .92em; overflow-wrap: anywhere; }
+  /* un bloc réduit pour tenir sur sa sous-page : ses cibles gardent 44 px à l'écran */
+  html[data-ecran="telephone"] .texte .tel-zoome :is(button, select, input:not([type="checkbox"]):not([type="radio"])) { min-height: calc(44px / var(--tel-zu, 1)); min-width: calc(44px / var(--tel-zu, 1)); }
   html[data-ecran="telephone"] .tel-hors,
   html[data-ecran="telephone"] .tel-coupe { display: none !important; }
   html[data-ecran="telephone"] .texte :is(.hypothese, figure, table, img, svg, button, li, .hyp-etape, .encadre) { break-inside: avoid; }
@@ -684,6 +688,8 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-nombre > .hyp-reperes { grid-column: 1 / -1; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-valeur { font-size: 1.2em; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-ligne-champ .hyp-champ { width: 5em; }
+  /* une photo du texte tient toujours sur une sous-page (avec sa légende) */
+  html[data-ecran="telephone"] .texte figure img { max-height: 55vh; width: auto; max-width: 100%; object-fit: contain; }
   html[data-ecran="telephone"] .texte img:not([width]),
   html[data-ecran="telephone"] .texte svg:not([width]) { max-width: 100%; }
 
@@ -852,6 +858,7 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
 
 /* ----- TÉLÉPHONE : une galerie qu'on feuillette (def.telephoneGalerie, commun/telephone.js) ----- */
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .tel-galerie-pages[hidden] { display: none; }
   .tel-galerie-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
   .tel-galerie-pages button { min-height: 44px; }
   .tel-galerie-num { font-weight: 800; color: var(--encre-douce); }

@@ -19,5 +19,6 @@ export const PANNEAUX_ROBOTS = [
   { nom: '🔬 Mon pari', el: '.corps-sci:not(.corps-logique) > section.hypothese' },
   { nom: '👀 L\'expérience', el: `${PARI} > :not(section.hypothese, .boite-graphe-sci)`, },
   { nom: '📈 Le graphique', el: '.corps-sci:not(.corps-logique) > .boite-graphe-sci' },
+  { nom: '📐 Le schéma', el: '.corps-elec:has(.boite-bac) > :is(.schemas-elec, .tel-galerie-pages, b)' },
   ...PANNEAUX_CPU,
 ];

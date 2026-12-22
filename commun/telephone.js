@@ -115,10 +115,11 @@ export function toutVisible(zone, appli) {
 const SCI = '.corps-sci:not(.corps-logique)';
 export const PANNEAUX_DEFAUT = [
   { nom: '🔬 Mon pari', el: `${SCI} > section.hypothese` },
-  { nom: '👀 L\'expérience', el: `${SCI}:has(> section.hypothese, > .boite-graphe-sci) > :not(section.hypothese, .boite-graphe-sci, details.aide-lire, .lecture-phrase)` },
-  { nom: '📈 Le graphique', el: `${SCI}:has(> .boite-graphe-sci) > :is(.boite-graphe-sci, details.aide-lire, .lecture-phrase)` },
+  { nom: '👀 L\'expérience', el: `${SCI} > :not(section.hypothese, .boite-graphe-sci, details.aide-lire, .lecture-phrase, figure.figure-sci, .rangee:has(> a.bouton))` },
+  { nom: '📈 Le graphique', el: `${SCI} > :is(.boite-graphe-sci, details.aide-lire, .lecture-phrase)` },
+  { nom: '🖼️ Image', el: `${SCI} > :is(figure.figure-sci, .rangee:has(> a.bouton))` },
 ];
-export const GALERIE_DEFAUT = { el: '.corps-sci > :is(.si-lignes, .schemas-elec, .atm-photos, .lu-deux-images)' };
+export const GALERIE_DEFAUT = { el: '.corps-sci > :is(.si-lignes, .schemas-elec, .atm-photos, .lu-deux-images, .si-intrus-liste)' };
 const panneauxDe = (def) => def.telephonePanneaux || PANNEAUX_DEFAUT;
 
 const signatureDe = (a) => `${a.scrollWidth}×${a.scrollHeight}×${a.childElementCount}`;
@@ -318,6 +319,7 @@ class Telephone {
     this.decouper({ garder: false });
     this.observer.takeRecords();
     this.reessais = 0;
+    this.sansPanneaux = false;
     this.ajusterPlusTard();
   }
 
@@ -350,6 +352,12 @@ class Telephone {
   panneaux() {
     const L = this.livre, P = panneauxDe(L.def);
     if (!P || !P.length) return false;
+    if (this.sansPanneaux && this.elPanneaux) { // (panneaux par défaut : seulement si l'appli ne tient pas sans eux)
+      this.elPanneaux.hidden = true; this.elPanneaux.removeAttribute('data-variante');
+      L.droite.classList.remove('tel-avec-panneaux');
+      for (const e of L.zoneAppli.querySelectorAll('.tel-panneau-cache')) e.classList.remove('tel-panneau-cache');
+      return false;
+    }
     if (!this.elPanneaux) {
       this.panneauOuvert = 0;
       this.boutonsPanneaux = P.map((p, k) => el('button', { type: 'button', role: 'tab', class: 'tel-panneau-onglet', 'aria-selected': String(k === 0), onclick: () => this.ouvrirPanneau(k) }, p.nom));
@@ -446,6 +454,7 @@ class Telephone {
     this.pagePrec.disabled = this.pageGalerie === 0;
     this.pageSuiv.disabled = this.pageGalerie >= pages.length - 1;
     this.pageNum.textContent = `${this.pageGalerie + 1} / ${pages.length}`;
+    this.pager.hidden = pages.length < 2; // (une seule page : pas de boutons)
   }
 
   /** Après un « Montre-moi » : on ouvre le panneau où il s'est passé quelque chose (ce qui vient d'apparaître, ou ce vers
@@ -513,6 +522,13 @@ class Telephone {
         const h = Math.max(bas / e + (parseFloat(cs.paddingBottom) || 0), a.scrollHeight > a.clientHeight + 1 ? a.scrollHeight : 0);
         return h * e <= H + 1 && a.scrollWidth * e <= w + 1 && d.scrollHeight <= d.clientHeight + 1 && toutVisible(d, a);
       };
+      // les panneaux par défaut ne servent qu'à une appli qui ne tient pas sans eux
+      if (!L.def.telephonePanneaux && !this.sansPanneaux) {
+        this.panneaux(); // (crée la bande la première fois)
+        this.sansPanneaux = true; this.panneaux();
+        if (essai(1, W)) return this.bandeau(force);
+        this.sansPanneaux = false; this.panneaux(); this.galerie();
+      }
       if (essai(1, W)) return this.bandeau(force);
       // (une appli rangée en variante peut encore être réduite un peu ; elle ne montre jamais le bandeau)
       const largeurs = [W, ...[0.8, 0.65, 0.5, 0.42, 0.35].map((k) => Math.round(W * k)).filter((w) => w >= 240)];
@@ -559,6 +575,7 @@ class Telephone {
     }
     this.silence(() => {
       for (const e of t.querySelectorAll(`.${HORS}, .tel-coupe, .tel-ouvert`)) e.classList.remove(HORS, 'tel-coupe', 'tel-ouvert');
+      for (const e of t.querySelectorAll('.tel-zoome')) { e.classList.remove('tel-zoome'); e.style.removeProperty('zoom'); e.style.removeProperty('--tel-zu'); }
       t.classList.remove('tel-deux-colonnes');
       if (!this.actif || !L.pages.length) { this.unites = []; this.coupes = [0]; this.sousPage = 0; return; }
       envelopperTexte(t);
@@ -581,6 +598,16 @@ class Telephone {
           }
           // sur deux colonnes, une liste s'ouvre toujours (ses lignes passent d'une colonne à l'autre)
           const ouvrir = r.height > hauteur || (colonnes && /^(UL|OL|DL)$/.test(e.tagName));
+          // un tableau plus haut que l'écran se coupe entre ses lignes ; sa ligne d'en-tête reste sur chaque sous-page
+          if (r.height > hauteur && e.tagName === 'TABLE') {
+            e.classList.add('tel-ouvert');
+            ouverts.push(e);
+            for (const tr of e.querySelectorAll(':scope > tr, :scope > tbody > tr, :scope > thead > tr')) {
+              const entete = !!tr.closest('thead') || (!tr.querySelector('td') && !!tr.querySelector('th'));
+              if (!entete) unites.push(tr);
+            }
+            continue;
+          }
           if (ouvrir && COUPABLE.has(e.tagName) && !e.matches(INSECABLE) && e.children.length >= 1) {
             envelopperTexte(e);
             e.classList.add('tel-ouvert');
@@ -612,7 +639,7 @@ class Telephone {
             if (r.height === 0 && r.width === 0) { j++; continue; } // caché (.cache) : il suit
             if (deux && estLarge(u)) break; // un bloc large ne va pas dans une colonne
             const mb = deux ? 0 : parseFloat(getComputedStyle(u).marginBottom) || 0; // (sur deux colonnes, la marge du bas tombe au pied de la colonne)
-            if (r.bottom + Math.max(0, mb) > limite || r.right > droite) break;
+            if (r.bottom + Math.max(0, mb) > limite || (deux && r.right > droite)) break; // (à droite : seulement sur deux colonnes)
             j++;
           }
           // vérification sur la vraie mise en page
@@ -620,6 +647,14 @@ class Telephone {
           while (j > i && j + 1 < n && unites[j].matches(TITRE)) j--;
           montrer(i, j);
           while (j > i && deborde()) { j--; montrer(i, j); }
+          // un seul bloc, encore trop haut (une étape d'hypothèse avec un dessin…) : on le réduit un peu (jamais sous 0,75 ;
+          // ses boutons gardent 44 px à l'écran)
+          for (let essai = 0; essai < 3 && j === i && deborde(); essai++) {
+            const u = unites[i], z0 = Number(u.style.zoom) || 1;
+            const z = Math.max(PLANCHER, z0 * Math.min((t.clientHeight - pb) / (t.scrollHeight - pb), t.clientWidth / t.scrollWidth) * 0.98); // (trop haut, ou trop large : un tableau)
+            if (z >= z0 - 0.001) break;
+            u.classList.add('tel-zoome'); u.style.zoom = String(z); u.style.setProperty('--tel-zu', String(z));
+          }
           return j;
         };
         let deux = false;
