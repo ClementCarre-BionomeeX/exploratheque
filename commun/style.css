@@ -634,6 +634,11 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"] .double-page[data-onglet="faire"] .page-gauche { transform: translateX(-100%); }
   html[data-ecran="telephone"] .double-page.texte-replie .page-gauche .texte { display: block; }
   html[data-ecran="telephone"] .page-gauche .texte { overflow: hidden; padding: 4px 16px 6px; }
+  /* Jamais de « tirer pour actualiser » (Chrome Android rechargeait la page au moindre glissement vers le bas, 22/12) :
+     rien ne remonte jusqu'à la page, et ce qui défile (une appli encore trop grande, un tiroir, le menu) défile chez lui */
+  html[data-ecran="telephone"], html[data-ecran="telephone"] body { overscroll-behavior: none; }
+  html[data-ecran="telephone"] body.livre { height: 100dvh; overflow: hidden; }
+  html[data-ecran="telephone"] :is(.page-droite, .page-gauche, .texte, [data-tel="tiroir"], [data-tel="menu-panneau"], .tel-panneau, .qui-joue, .projets-panneau) { overscroll-behavior: contain; }
   html[data-ecran="telephone"] .page-gauche .texte h2 { font-size: 1.4rem; margin-top: .25em; }
   html[data-ecran="telephone"] p.tel-bout { margin: 0; }
   html[data-ecran="telephone"] .tel-hors,
