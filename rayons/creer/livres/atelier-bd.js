@@ -24,6 +24,7 @@ const page = (chapitre, titre, texte, id, extra = {}) => ({
 
 export default {
   titre: 'L\'atelier de bande dessinée',
+  telephoneTablette: true, // sur téléphone : « 📱 Plus confortable sur tablette » (commun/telephone.js), l'atelier reste utilisable
   sousTitre: 'une feuille A4, des cases, des héros',
   async monter(zone, livre) {
     zone.classList.add('appli-bd');

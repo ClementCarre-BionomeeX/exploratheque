@@ -7,6 +7,7 @@ import { el } from './outils.js';
 import { toutesProgressions, majLivre } from './progression.js';
 import { demarrer as demarrerSynchro } from './synchro.js';
 import { parcours, livres, arbre, avant, pourquoi, etat, suivant, nombreLus, adresse, trouverParcours, parcoursChoisi, choisirParcours } from './parcours-graphe.js';
+import './telephone.js'; // <html data-ecran="telephone"> (commun/telephone.js)
 
 const ETATS = {
   lu: { marque: '✔', texte: 'Lu' },

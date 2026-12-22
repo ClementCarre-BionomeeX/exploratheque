@@ -600,3 +600,177 @@ div.hyp-rappel { padding-left: 0; }
 /* La barre du haut a beaucoup de boutons (bibliothèque, joueur, projets, parcours, agrandir) : elle passe à la ligne dès qu'il le faut, à toutes les largeurs */
 .barre-livre { flex-wrap: wrap; row-gap: 4px; }
 .hyp-carte.choisie:hover:not(:disabled), .hyp-raison.choisie:hover:not(:disabled) { background: #6a3f9e; color: #fff; }
+
+/* ======================================================================
+   TÉLÉPHONE (commun/telephone.js ; cadrage : CADRAGE-TELEPHONE.md ; contrat : specs/telephone/CONTRAT.md)
+   Détection : (max-width: 600px), (max-height: 500px) and (pointer: coarse) — la même règle que commun/telephone.js,
+   qui pose <html data-ecran="telephone" data-sens="portrait|paysage">. Hors de cette règle, rien ne change.
+   Un livre : deux onglets 📖 Lire / 🛠 Faire (une moitié à la fois, plein écran), barre de navigation en haut (debout)
+   ou en gouttière à gauche (couché), barre des pages en bas, texte en sous-pages, jamais de défilement.
+   ====================================================================== */
+html:not([data-ecran="telephone"]) .tel-ui,
+html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] { --tel-haut: 48px; --tel-gauche: 0px; --tel-bas: 56px; --tel-barre: #4f321b; }
+  html[data-ecran="telephone"][data-sens="paysage"] { --tel-haut: 0px; --tel-gauche: 56px; --tel-bas: 44px; }
+
+  /* ----- Le livre : ce que les onglets remplacent disparaît ----- */
+  html[data-ecran="telephone"] body.livre { display: block; }
+  html[data-ecran="telephone"] .barre-livre,
+  html[data-ecran="telephone"] .page-gauche .rabat,
+  html[data-ecran="telephone"] .page-gauche nav.chapitres,
+  html[data-ecran="telephone"] .page-gauche .nav-pages,
+  html[data-ecran="telephone"] .page-droite .vers-bibliotheque { display: none !important; }
+  html[data-ecran="telephone"] .double-page,
+  html[data-ecran="telephone"] .double-page.appli-large,
+  html[data-ecran="telephone"] .double-page.agrandie {
+    position: fixed; top: var(--tel-haut); left: var(--tel-gauche); right: 0; bottom: calc(var(--tel-bas) + var(--tel-bulle, 0px));
+    margin: 0; border-radius: 0; box-shadow: none; display: block; overflow: hidden;
+  }
+  html[data-ecran="telephone"] .double-page .page-gauche,
+  html[data-ecran="telephone"] .double-page .page-droite { position: absolute; inset: 0; max-height: none; border: 0; }
+  html[data-ecran="telephone"] .double-page .page-gauche { background: var(--papier); visibility: visible; }
+  html[data-ecran="telephone"] .double-page[data-onglet="lire"] .page-droite { transform: translateX(100%); }
+  html[data-ecran="telephone"] .double-page[data-onglet="faire"] .page-gauche { transform: translateX(-100%); }
+  html[data-ecran="telephone"] .double-page.texte-replie .page-gauche .texte { display: block; }
+  html[data-ecran="telephone"] .page-gauche .texte { overflow: hidden; padding: 4px 16px 6px; }
+  html[data-ecran="telephone"] .page-gauche .texte h2 { font-size: 1.4rem; margin-top: .25em; }
+  html[data-ecran="telephone"] .tel-hors,
+  html[data-ecran="telephone"] .tel-coupe { display: none !important; }
+  html[data-ecran="telephone"] .texte :is(.hypothese, figure, table, img, svg, button, li, .hyp-etape, .encadre) { break-inside: avoid; }
+  html[data-ecran="telephone"] .texte :is(h2, h3, h4) { break-after: avoid; }
+  /* couché : le texte sur deux colonnes (des lignes de 700 px se lisent mal, et la hauteur est rare) */
+  html[data-ecran="telephone"][data-sens="paysage"] .page-gauche .texte { columns: 2; column-gap: 32px; column-fill: auto; font-size: 16px; padding: 2px 18px 4px; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte :is(.hypothese, table, figure:not(.vignette), .fin-parcours) { column-span: all; }
+  /* « Mon hypothèse » plus serrée (elle doit tenir sur une sous-page) */
+  html[data-ecran="telephone"] .texte .hypothese { padding: .35em .5em .45em; gap: .3em; margin: .4em 0; font-size: .95em; }
+  html[data-ecran="telephone"] .texte .hyp-etape { gap: .4em; }
+  html[data-ecran="telephone"] .texte .hyp-num { flex-basis: 1.45em; height: 1.45em; }
+  html[data-ecran="telephone"] .texte .hyp-corps { gap: .3em; }
+  html[data-ecran="telephone"] .texte .hyp-cartes { gap: .35em; }
+  html[data-ecran="telephone"] .texte .hyp-carte { min-height: 48px; padding: .25em .4em; line-height: 1.15; }
+  html[data-ecran="telephone"] .texte .hyp-carte .hyp-icone { font-size: 1.25em; }
+  html[data-ecran="telephone"] .texte .hyp-raison { padding: .15em .6em; font-size: .9em; line-height: 1.2; }
+  html[data-ecran="telephone"] .texte .hyp-raisons { gap: .3em; }
+  html[data-ecran="telephone"] .texte .hyp-verrou { min-height: 44px; padding: .2em .8em; }
+  html[data-ecran="telephone"] .texte .hyp-rappel li { margin: .1em 0; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-cartes { grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); }
+  html[data-ecran="telephone"] .texte img:not([width]),
+  html[data-ecran="telephone"] .texte svg:not([width]) { max-width: 100%; }
+
+  /* ----- La barre de navigation : en haut (debout), gouttière à gauche (couché) ----- */
+  .tel-nav {
+    position: fixed; z-index: 40; top: 0; left: 0; right: 0; height: 48px; display: flex; align-items: stretch; gap: 4px;
+    padding: 2px 4px; background: var(--tel-barre); color: #fff3dc;
+  }
+  .tel-onglets { display: contents; }
+  .tel-nav > a, .tel-nav button {
+    flex: 1 1 0; min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 0 4px; margin: 0; border: 0; border-radius: 10px; box-shadow: none; background: transparent; color: #fff3dc;
+    font: 800 1rem var(--police-titre); text-decoration: none; position: relative; line-height: 1;
+  }
+  .tel-nav button:active:not(:disabled) { transform: none; }
+  .tel-nav button:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
+  .tel-nav button.tel-onglet[aria-selected="true"], .tel-nav button.tel-onglet[aria-selected="true"]:hover { background: var(--papier); color: var(--bois-fonce); }
+  .tel-nav .tel-menu-bouton[aria-expanded="true"] { background: rgba(255, 255, 255, .22); }
+  .tel-icone { font-size: 1.15rem; line-height: 1; }
+  .tel-nouveau { position: absolute; top: 3px; right: 6px; color: #e0431f; font-size: 1rem; line-height: 1; text-shadow: 0 0 2px #fff; }
+  .tel-nouveau[hidden] { display: none; }
+  html[data-sens="paysage"] .tel-nav { right: auto; bottom: var(--tel-bas); width: 56px; height: auto; flex-direction: column; padding: 4px 6px; }
+  html[data-sens="paysage"] .tel-nav > a, html[data-sens="paysage"] .tel-nav button { flex-direction: column; gap: 2px; padding: 2px 0; }
+  html[data-sens="paysage"] .tel-libelle { font-size: 12px; }
+
+  /* ----- La barre des pages : ◀ numéro et points ▶ ----- */
+  .tel-pages {
+    position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; height: 56px; display: flex; align-items: center; gap: 6px;
+    padding: 0 6px; background: var(--tel-barre); color: #fff3dc;
+  }
+  .tel-pages button { min-width: 56px; min-height: 44px; height: 44px; margin: 0; padding: 0 .6em; font-size: 1.2rem; flex: none; white-space: nowrap; }
+  .tel-pages button.tel-fin { font-size: 1rem; }
+  .tel-pages button:disabled { opacity: .35; }
+  .tel-centre { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .tel-numero { font-weight: 800; font-size: 15px; line-height: 1.15; white-space: nowrap; }
+  .tel-points { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; max-height: 18px; overflow: hidden; }
+  .tel-points i { width: 8px; height: 8px; border-radius: 50%; background: #8d6a49; display: block; }
+  .tel-points i.vu { background: var(--bois-clair); }
+  .tel-points i.ici { background: #fff3dc; transform: scale(1.3); }
+  .tel-points.serres { gap: 2px; }
+  .tel-points.serres i { width: 5px; height: 5px; }
+  html[data-sens="paysage"] .tel-pages { height: 44px; }
+  html[data-sens="paysage"] .tel-centre { flex-direction: row; gap: 12px; }
+
+  /* ----- La bulle du livre : au-dessus de la barre des pages, dans les deux onglets ----- */
+  html[data-ecran="telephone"] body > .bulle { position: fixed; z-index: 35; left: var(--tel-gauche); right: 0; bottom: var(--tel-bas); margin: 0 6px 3px; max-height: 30vh; }
+
+  /* ----- Le menu ☰, le sommaire, le carnet des hypothèses ----- */
+  .tel-panneau {
+    position: fixed; z-index: 60; top: calc(var(--tel-haut) + 4px); right: 4px; width: min(340px, calc(100vw - 56px));
+    max-height: calc(100vh - var(--tel-haut) - var(--tel-bas) - 8px); display: flex; flex-direction: column; gap: 6px; padding: 8px;
+    background: var(--papier); border: 2px solid var(--bois-clair); border-radius: 14px; box-shadow: var(--ombre-forte); overflow: hidden;
+  }
+  .tel-panneau[hidden] { display: none; }
+  html[data-sens="paysage"] .tel-panneau { top: 4px; right: auto; left: calc(var(--tel-gauche) + 4px); width: min(560px, calc(100vw - var(--tel-gauche) - 64px)); }
+  .tel-panneau-tete { display: flex; align-items: center; gap: 8px; }
+  .tel-panneau-titre { flex: 1; min-width: 0; font-family: var(--police-titre); color: var(--bois-fonce); font-size: 1.1rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .tel-panneau button.tel-fermer { min-height: 44px; min-width: 44px; flex: none; }
+  .tel-entrees { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  html[data-sens="paysage"] .tel-entrees.nombreuses { grid-template-columns: 1fr 1fr; }
+  .tel-entree { min-height: 44px; display: flex; align-items: center; justify-content: flex-start; gap: .5em; text-align: left; padding: .2em .7em; line-height: 1.15; text-decoration: none; color: var(--encre); font-weight: 800; }
+  a.tel-entree { border: 2px solid var(--bois-fonce); border-radius: 10px; background: #fff8ea; box-shadow: 0 2px 0 var(--bois-fonce); }
+  .tel-entree.actif { background: var(--accent-doux); border-color: var(--accent); }
+  .tel-entree-detail { font-weight: 600; color: var(--encre-douce); }
+  .tel-carnet .hyp-historique {
+    position: fixed; z-index: 70; left: calc(var(--tel-gauche) + 8px); right: 8px; top: calc(var(--tel-haut) + 8px);
+    max-height: calc(100vh - var(--tel-haut) - var(--tel-bas) - 16px);
+  }
+
+  /* ----- Les cibles : 44 px au moins, pour un doigt ----- */
+  html[data-ecran="telephone"] .page-gauche button,
+  html[data-ecran="telephone"] .page-gauche .bouton,
+  html[data-ecran="telephone"] .page-gauche select,
+  html[data-ecran="telephone"] .page-gauche input:not([type="checkbox"]):not([type="radio"]),
+  html[data-ecran="telephone"] .hyp-historique button,
+  html[data-ecran="telephone"] .qui-joue button,
+  html[data-ecran="telephone"] .projets-fenetre button { min-height: 44px; min-width: 44px; }
+  html[data-ecran="telephone"] .page-gauche summary { min-height: 44px; padding: 10px 0; }
+  html[data-ecran="telephone"] .infobulle { max-width: calc(100vw - 16px); }
+}
+
+/* ----- TÉLÉPHONE : les pages d'accueil (étagère, parcours) — des listes, qui défilent de haut en bas seulement ----- */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .raccourcis-rayons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-width: 46em; margin: .6em auto 0; }
+  html[data-sens="paysage"] .raccourcis-rayons { grid-template-columns: repeat(5, 1fr); }
+  .raccourcis-rayons a {
+    min-height: 44px; display: flex; align-items: center; gap: .4em; padding: .1em .5em; text-align: left; line-height: 1.1;
+    background: var(--papier); border: 2px solid var(--c); border-radius: 10px; color: var(--bois-fonce); font-weight: 800; text-decoration: none; font-size: .92rem;
+  }
+  .raccourcis-rayons .pastille { width: .8em; height: .8em; border-radius: 50%; background: var(--c); flex: none; }
+  html[data-ecran="telephone"] .entete-etagere { padding-top: 3.4em; }
+  html[data-ecran="telephone"] .entete-etagere h1 { font-size: 2rem; }
+  html[data-ecran="telephone"] .entete-etagere p { font-size: .95rem; line-height: 1.35; }
+  html[data-ecran="telephone"][data-sens="paysage"] .entete-etagere { padding-top: .5em; padding-right: 4em; }
+  html[data-ecran="telephone"][data-sens="paysage"] .entete-etagere .profil-bouton { top: 6px; }
+  html[data-ecran="telephone"] .profil-bouton,
+  html[data-ecran="telephone"] .barre-parcours .retour { min-height: 44px; min-width: 44px; }
+  html[data-ecran="telephone"] .pied a { display: inline-flex; align-items: center; min-height: 44px; }
+  html[data-ecran="telephone"] .rayon { scroll-margin-top: 8px; }
+}
+
+/* ----- TÉLÉPHONE : l'appli (Faire) — réduite pour tenir (commun/telephone.js, ajuster), cibles de 44 px à l'écran ----- */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .appli.tel-reduite { transform-origin: 0 0; }
+  html[data-ecran="telephone"] .page-droite { --e: var(--tel-echelle, 1); }
+  html[data-ecran="telephone"] .page-droite .appli { --cible: calc(44px / var(--tel-echelle, 1)); }
+  html[data-ecran="telephone"] .page-droite :is(button, .bouton, select, summary, [role="tab"], [role="button"], [role="switch"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"])) { min-height: var(--cible, 44px); min-width: var(--cible, 44px); }
+  html[data-ecran="telephone"] .page-droite input[type="range"] { min-height: var(--cible, 44px); }
+  html[data-ecran="telephone"] .page-droite label:has(> input[type="checkbox"], > input[type="radio"]) { display: inline-flex; align-items: center; min-height: var(--cible, 44px); min-width: var(--cible, 44px); }
+  html[data-ecran="telephone"] .page-droite summary { padding-top: .5em; padding-bottom: .5em; }
+  .tel-bandeau {
+    position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 0 0 12px;
+    background: var(--attention-doux); border-bottom: 2px solid var(--attention); font-weight: 800; color: var(--encre);
+  }
+  .tel-bandeau[hidden] { display: none; }
+  .tel-bandeau span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tel-bandeau button { min-height: 44px; min-width: 44px; height: 44px; padding: 0; margin: 0 2px; box-shadow: none; border: 0; background: transparent; font-size: 1.1rem; }
+  html[data-ecran="telephone"] .page-droite.tel-avec-bandeau > .appli { min-height: calc(100% - 46px); }
+}

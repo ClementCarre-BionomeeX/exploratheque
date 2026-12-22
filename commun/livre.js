@@ -37,6 +37,7 @@ import { progressionLivre, majLivre } from './progression.js';
 import './zoom-image.js';
 import { demarrer as demarrerSynchro } from './synchro.js';
 import { brancherProjets, boutonProjets } from './projets.js';
+import { brancherLivre, estTelephone } from './telephone.js';
 
 // Dossier de la famille : seulement si un parent a branché l'appareil (sinon aucun appel réseau)
 if (window.Profils) demarrerSynchro();
@@ -121,6 +122,8 @@ class Livre {
         this.projets.abonner(() => this.boutonProjets.maj());
       }
     }
+    // Sur téléphone : onglets Lire / Faire, barres, sous-pages, menu ☰ (commun/telephone.js) ; hors téléphone, rien ne change
+    this.tel = brancherLivre(this);
     this.app = d.monter ? await d.monter(this.zoneAppli, this) : null;
     if (!this.pages.length) this.gauche.classList.add('cache');
 
@@ -153,12 +156,21 @@ class Livre {
     }));
     this.dessinerNav();
     this.zoneTexte.scrollTop = 0;
+    if (this.tel) this.tel.pageChangee();
   }
   suivant() {
+    if (this.tel && estTelephone()) { this.tel.suivant(); return; } // sur téléphone, ▶ passe d'abord par les sous-pages
+    this.suivantPage();
+  }
+  suivantPage() {
     if (this.page < this.pages.length - 1) this.allerA(this.page + 1);
     else location.href = this.def.retour || `./#${this.rayon}`; // dernière page : retour à la bibliothèque
   }
-  precedent() { if (this.page > 0) this.allerA(this.page - 1); }
+  precedent() {
+    if (this.tel && estTelephone()) { this.tel.precedent(); return; }
+    if (this.page > 0) this.allerA(this.page - 1);
+  }
+  pagesVues() { return new Set(progressionLivre(this.cle).pagesVues); }
 
   dessinerTexte() {
     const p = this.pages[this.page];
@@ -203,7 +215,8 @@ class Livre {
       this.dernierMontre = b.textContent; // le nom d'un exemple (commun/projets.js)
       if (f) {
         f(this.app, this, b.dataset);
-        if (this.double.classList.contains('texte-replie') === false && window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches) {
+        if (this.tel && estTelephone()) this.tel.ouvrir('faire'); // sur téléphone : on va voir l'appli
+        else if (this.double.classList.contains('texte-replie') === false && window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches) {
           this.droite.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       } else console.warn('Action inconnue :', nom);
@@ -219,7 +232,7 @@ class Livre {
     const cible = e.target;
     if (cible.closest && cible.closest('input, textarea, select, [contenteditable], .blocklyWidgetDiv, .injectionDiv')) return;
     if (e.altKey || e.ctrlKey || e.metaKey || !this.pages.length || this.def.flechesPourAppli) return;
-    if (e.key === 'ArrowRight') { if (this.page < this.pages.length - 1) this.suivant(); }
+    if (e.key === 'ArrowRight') { if (this.page < this.pages.length - 1 || this.sousPage < this.sousPages - 1) this.suivant(); }
     else if (e.key === 'ArrowLeft') this.precedent();
   }
 
@@ -249,6 +262,7 @@ class Livre {
 
   agrandir(oui) {
     const v = oui === undefined ? !this.double.classList.contains('agrandie') : oui;
+    if (this.tel) this.tel.ouvrir(v ? 'faire' : 'lire'); // sur téléphone : agrandi = l'onglet Faire
     this.double.classList.toggle('agrandie', v);
     this.btnAgrandir.textContent = v ? '📖 Remettre le texte' : '⤢ Agrandir';
     window.dispatchEvent(new Event('resize'));

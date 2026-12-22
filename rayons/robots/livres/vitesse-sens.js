@@ -74,7 +74,14 @@ function aLaMain(app, livre) {
     app.anim = requestAnimationFrame(tic);
   };
   const b = el('button', { class: 'principal gros-bouton-rob', onpointerdown: (e) => { e.preventDefault(); etat.allume = true; b.classList.add('appuye'); }, onpointerup: () => { etat.allume = false; b.classList.remove('appuye'); }, onpointerleave: () => { etat.allume = false; b.classList.remove('appuye'); }, oncontextmenu: (e) => e.preventDefault() }, '⚡ Appuie (garde le doigt)');
-  app.corps.append(el('div', { class: 'disque-boite' }, D.svg), jauge, el('p', { class: 'etiquette' }, 'La zone verte : entre 40 % et 60 % de la vitesse à fond. Restes-y 3 secondes.'), el('div', { class: 'rangee' }, b), texte);
+  // Sur téléphone (commun/telephone.js) : un interrupteur Marche / Arrêt fait la même chose sans garder le doigt appuyé
+  const inter = el('button', { type: 'button', role: 'switch', 'aria-checked': 'false', class: 'interrupteur-rob tel-ui', onclick: () => {
+    const oui = inter.getAttribute('aria-checked') !== 'true';
+    inter.setAttribute('aria-checked', String(oui));
+    inter.textContent = oui ? '🟢 Marche (touche pour arrêter)' : '⚪ Marche / Arrêt';
+    etat.allume = oui; b.classList.toggle('appuye', oui);
+  } }, '⚪ Marche / Arrêt');
+  app.corps.append(el('div', { class: 'disque-boite' }, D.svg), jauge, el('p', { class: 'etiquette' }, 'La zone verte : entre 40 % et 60 % de la vitesse à fond. Restes-y 3 secondes.'), el('div', { class: 'rangee' }, b, inter), texte);
   app.main = { etat, bouton: b };
   tic();
 }

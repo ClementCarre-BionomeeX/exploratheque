@@ -1,0 +1,519 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// La mise en page « téléphone » (cadrage : CADRAGE-TELEPHONE.md ; contrat des specs : specs/telephone/CONTRAT.md).
+//
+// Détection par les capacités de l'écran, jamais par le nom du navigateur. La règle est écrite à l'identique ici et dans
+// commun/style.css (bloc « TÉLÉPHONE ») :
+//     (max-width: 600px), (max-height: 500px) and (pointer: coarse)
+// Quand elle est vraie, <html> porte data-ecran="telephone" (et data-sens="portrait" | "paysage").
+//
+// Dans un livre (brancherLivre, appelé par commun/livre.js) :
+//   - deux onglets 📖 Lire / 🛠 Faire : une moitié du livre à la fois, plein écran ; l'autre hors de l'écran et inert ;
+//   - une barre de navigation (📚, Lire, Faire, ☰) en haut (debout) ou en gouttière à gauche (couché) ;
+//   - une barre des pages en bas : ◀, « Page n/N · a/b », les points, ▶ ;
+//   - un texte trop long est coupé en sous-pages (jamais de défilement) : livre.sousPages, livre.sousPage, livre.allerSousPage(k) ;
+//   - le menu ☰ : Qui joue ?, Mes projets, Parcours, Sommaire, Mes hypothèses ;
+//   - « Montre-moi » et le verrou d'un « Mon hypothèse » passent sur Faire ; le point ● de Lire dit qu'il y a du nouveau.
+// Hors téléphone, rien de tout cela n'est visible et la double page habituelle ne change pas.
+
+import { el } from './outils.js';
+
+export const REGLE = '(max-width: 600px), (max-height: 500px) and (pointer: coarse)';
+const requete = window.matchMedia(REGLE);
+/** Vrai si l'écran est (ou se comporte comme) un téléphone */
+export const estTelephone = () => requete.matches;
+const abonnes = new Set();
+/** f(estTelephone, paysage) à chaque changement d'écran (rotation, fenêtre redimensionnée) */
+export function surEcran(f) { abonnes.add(f); return () => abonnes.delete(f); }
+export const enPaysage = () => innerWidth > innerHeight;
+
+function marquer() {
+  const r = document.documentElement;
+  if (requete.matches) { r.dataset.ecran = 'telephone'; r.dataset.sens = enPaysage() ? 'paysage' : 'portrait'; } else {
+    if (r.dataset.ecran === 'telephone') delete r.dataset.ecran;
+    delete r.dataset.sens;
+  }
+}
+marquer();
+let sensAvant = document.documentElement.dataset.sens || '';
+let telAvant = estTelephone();
+function changement() {
+  marquer();
+  const sens = document.documentElement.dataset.sens || '';
+  if (sens === sensAvant && telAvant === estTelephone()) return;
+  sensAvant = sens; telAvant = estTelephone();
+  for (const f of abonnes) f(estTelephone(), sens === 'paysage');
+}
+requete.addEventListener('change', changement);
+window.addEventListener('resize', changement);
+
+// ---------------------------------------------------------------------------------------------------------
+// Les sous-pages : découper le texte d'une page en morceaux qui tiennent à l'écran
+// ---------------------------------------------------------------------------------------------------------
+const PLANCHER = 0.75; // en dessous, l'appli devient illisible : il lui faut une variante (ou le bandeau « tablette »)
+const HORS = 'tel-hors'; // classe : pas sur cette sous-page (display: none)
+/** Ce qui ne se coupe jamais entre deux sous-pages */
+// (une boîte « Mon hypothèse » plus haute que l'écran s'ouvre : ses étapes vont sur des sous-pages, chacune entière)
+const INSECABLE = 'figure, table, img, svg, canvas, button, h2, h3, h4, pre, details, p, .vignette, .fin-parcours, .hyp-historique, .hyp-etape, .hyp-compacte';
+const TITRE = 'h2, h3, h4, .hyp-entete'; // un titre ne reste jamais seul en bas d'une sous-page
+const COUPABLE = new Set(['DIV', 'SECTION', 'UL', 'OL', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'DL']);
+
+/** Range les morceaux de texte nus (directement dans le conteneur) dans des <span> qu'on peut cacher */
+function envelopperTexte(conteneur) {
+  let enCours = null;
+  for (const n of [...conteneur.childNodes]) {
+    const enLigne = n.nodeType === 3 ? n.textContent.trim() !== '' : n.nodeType === 1 && getComputedStyle(n).display.startsWith('inline') && !n.matches('button, img, svg');
+    if (enLigne) {
+      if (!enCours) { enCours = document.createElement('div'); enCours.className = 'tel-bout'; n.before(enCours); }
+      enCours.append(n);
+    } else if (n.nodeType === 1) enCours = null;
+  }
+}
+
+/** Les boutons communs de l'appli que le contrat des specs nomme (zoom de commun/plan-zoom.js…), seulement sur téléphone */
+const MARQUES = [['[data-camera="plus"]', 'zoom-plus'], ['[data-camera="moins"]', 'zoom-moins']];
+function marquerAppli(zone, oui) {
+  for (const [sel, nom] of MARQUES) for (const e of zone.querySelectorAll(sel)) { if (oui) e.dataset.tel = nom; else if (e.dataset.tel === nom) delete e.dataset.tel; }
+}
+
+class Telephone {
+  constructor(livre) {
+    this.livre = livre;
+    this.onglet = 'lire';
+    this.unites = [];
+    this.coupes = [0]; // indice de la première unité de chaque sous-page
+    this.sousPage = 0;
+    this.ancre = null;
+    this.actif = false;
+    livre.sousPages = 1;
+    livre.sousPage = 0;
+    livre.allerSousPage = (k) => this.allerSousPage(k);
+    this.construire();
+    this.observer = new MutationObserver((l) => this.texteChange(l));
+    this.observerTexte();
+    this.taille = new ResizeObserver(() => this.redimensionne());
+    this.taille.observe(livre.zoneTexte);
+    this.tailleBulle = new ResizeObserver(() => this.majBulle());
+    this.tailleBulle.observe(livre.zoneBulle);
+    // une image qui arrive change la hauteur du texte
+    livre.zoneTexte.addEventListener('load', () => this.plusTard(), true);
+    // L'appli (Faire) : ajustée pour tenir sans défiler (échelle ≥ PLANCHER), sinon variante ou bandeau « tablette »
+    this.tailleAppli = new ResizeObserver(() => this.ajusterPlusTard());
+    this.tailleAppli.observe(livre.droite);
+    // L'appli grandit pendant qu'on joue (un panneau s'ouvre…) : si Faire se met à déborder, on réajuste
+    setInterval(() => {
+      const d = livre.droite;
+      if (this.actif && this.onglet === 'faire' && !this.enAjustement && !(this.elBandeau && !this.elBandeau.hidden)
+        && (d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1)) this.ajusterPlusTard();
+    }, 700);
+    surEcran((tel) => this.appliquer(tel));
+    this.appliquer(estTelephone());
+  }
+
+  // ---------- Construction des barres, du menu, du sommaire ----------
+  construire() {
+    const L = this.livre;
+    const retour = L.def.retour || `./#${L.rayon}`;
+    this.pastille = el('span', { class: 'tel-nouveau', 'data-tel': 'nouveau', hidden: true, 'aria-label': 'du nouveau dans le texte' }, '●');
+    this.btnLire = el('button', { type: 'button', role: 'tab', class: 'tel-onglet', 'data-tel': 'onglet-lire', 'aria-selected': 'true', 'aria-label': 'Lire le texte', onclick: () => this.ouvrir('lire') },
+      el('span', { class: 'tel-icone', 'aria-hidden': 'true' }, '📖'), el('span', { class: 'tel-libelle' }, 'Lire'), this.pastille);
+    this.btnFaire = el('button', { type: 'button', role: 'tab', class: 'tel-onglet', 'data-tel': 'onglet-faire', 'aria-selected': 'false', 'aria-label': 'Faire : l\'appli', onclick: () => this.ouvrir('faire') },
+      el('span', { class: 'tel-icone', 'aria-hidden': 'true' }, '🛠'), el('span', { class: 'tel-libelle' }, 'Faire'));
+    this.btnMenu = el('button', { type: 'button', class: 'tel-menu-bouton', 'data-tel': 'menu', 'aria-expanded': 'false', 'aria-label': 'Menu', onclick: () => this.menu() },
+      el('span', { class: 'tel-icone', 'aria-hidden': 'true' }, '☰'), el('span', { class: 'tel-libelle' }, 'Menu'));
+    this.nav = el('nav', { class: 'tel-nav tel-ui', 'data-tel': 'barre-navigation', 'aria-label': 'Navigation du livre' },
+      el('a', { class: 'tel-biblio', 'data-tel': 'bibliotheque', href: retour, 'aria-label': 'Bibliothèque' },
+        el('span', { class: 'tel-icone', 'aria-hidden': 'true' }, '📚'), el('span', { class: 'tel-libelle' }, 'Biblio')),
+      el('div', { class: 'tel-onglets', role: 'tablist', 'aria-label': 'Lire ou faire' }, this.btnLire, this.btnFaire),
+      this.btnMenu);
+
+    this.btnPrec = el('button', { type: 'button', class: 'tel-prec', 'data-tel': 'precedent', 'aria-label': 'Page précédente', onclick: () => this.precedent() }, '◀');
+    this.btnSuiv = el('button', { type: 'button', class: 'tel-suiv', 'data-tel': 'suivant', 'aria-label': 'Page suivante', onclick: () => this.suivant() }, '▶');
+    this.numero = el('div', { class: 'tel-numero', 'data-tel': 'numero' });
+    this.points = el('div', { class: 'tel-points points', 'data-tel': 'points' });
+    this.barrePages = el('nav', { class: 'tel-pages tel-ui', 'data-tel': 'barre-pages', 'aria-label': 'Pages du livre' },
+      this.btnPrec, el('div', { class: 'tel-centre' }, this.numero, this.points), this.btnSuiv);
+
+    this.panneau = el('div', { class: 'tel-panneau tel-ui', 'data-tel': 'menu-panneau', role: 'dialog', 'aria-label': 'Menu du livre', hidden: true });
+    this.sommaire = el('div', { class: 'tel-panneau tel-sommaire tel-ui', 'data-tel': 'sommaire', role: 'dialog', 'aria-label': 'Sommaire', hidden: true });
+    // le carnet des hypothèses (commun/hypothese.js) s'ouvre ici, au-dessus du livre
+    this.carnet = el('div', { class: 'tel-carnet tel-ui' });
+    document.body.append(this.nav, this.barrePages, this.panneau, this.sommaire, this.carnet);
+
+    // Toucher à côté du menu (ou du sommaire) le ferme
+    document.addEventListener('pointerdown', (e) => {
+      if (!this.actif) return;
+      for (const [p, b] of [[this.panneau, this.btnMenu], [this.sommaire, null]]) {
+        if (!p.hidden && !p.contains(e.target) && !(b && b.contains(e.target))) this.fermerPanneaux();
+      }
+    }, true);
+
+    // Bascules depuis le texte : le verrou d'une boîte « Mon hypothèse » complète → Faire
+    L.zoneTexte.addEventListener('click', (e) => {
+      if (!this.actif) return;
+      const v = e.target.closest && e.target.closest('.hyp-verrou');
+      if (!v || v.disabled || v.closest('.hyp-compacte')) return;
+      const boite = v.closest('.hypothese');
+      setTimeout(() => { if (boite && !boite.querySelector('.hyp-verrou:not(:disabled)')) { this.ouvrir('faire'); this.pastille.hidden = false; } }, 0);
+    }, true);
+    // On retient ce que l'enfant a touché dans le texte : après un redécoupage, on reste sur sa sous-page
+    L.zoneTexte.addEventListener('pointerdown', (e) => { this.touche = e.target; }, true);
+    // Glissement (bonus) : vers la gauche sur le texte → Faire ; vers la droite sur Faire (hors dessin, canevas, blocs, champ) → Lire
+    const glisser = (zone, sens, permis) => {
+      let x0 = null, y0 = 0;
+      zone.addEventListener('touchstart', (e) => { if (!this.actif || e.touches.length !== 1 || !permis(e.target)) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      zone.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const t = e.changedTouches[0]; const dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+        if (Math.abs(dx) > 60 && Math.abs(dy) < 50 && Math.sign(dx) === sens) this.ouvrir(sens < 0 ? 'faire' : 'lire');
+      }, { passive: true });
+    };
+    glisser(L.zoneTexte, -1, (t) => !t.closest('input, textarea, select, [contenteditable]'));
+    glisser(L.droite, +1, (t) => !t.closest('svg, canvas, input, textarea, select, [contenteditable], .blocklyDiv, .injectionDiv, [data-tel="plan"], [data-tel="tiroir"]'));
+  }
+
+  // ---------- Entrer / sortir du mode téléphone ----------
+  appliquer(tel) {
+    const L = this.livre;
+    this.actif = tel;
+    if (tel) {
+      document.body.append(L.zoneBulle); // la bulle se lit dans les deux onglets, au-dessus de la barre des pages
+      this.ouvrir(this.onglet, { force: true });
+      this.majBulle();
+    } else {
+      L.gauche.insertBefore(L.zoneBulle, L.gauche.querySelector('.nav-pages'));
+      document.documentElement.style.removeProperty('--tel-bulle');
+      delete L.double.dataset.onglet;
+      L.gauche.inert = false; L.droite.inert = false;
+      this.fermerPanneaux();
+      this.mettreEchelle(1);
+      this.bandeau(false);
+      marquerAppli(L.droite, false);
+    }
+    this.largeur = -1; // la rotation ramène à la première sous-page
+    this.pageChangee({ rotation: true });
+  }
+
+  majBulle() {
+    if (!this.actif) return;
+    const b = this.livre.zoneBulle;
+    const h = b.innerHTML.trim() ? Math.ceil(b.getBoundingClientRect().height) + 4 : 0;
+    document.documentElement.style.setProperty('--tel-bulle', `${h}px`);
+  }
+
+  // ---------- Les onglets ----------
+  ouvrir(quoi, { force = false } = {}) {
+    const L = this.livre;
+    if (!force && quoi === this.onglet && this.actif && L.double.dataset.onglet === quoi) { if (quoi === 'lire') this.pastille.hidden = true; return; }
+    this.onglet = quoi;
+    this.btnLire.setAttribute('aria-selected', String(quoi === 'lire'));
+    this.btnFaire.setAttribute('aria-selected', String(quoi === 'faire'));
+    if (!this.actif) return;
+    L.double.dataset.onglet = quoi;
+    L.gauche.inert = quoi !== 'lire';
+    L.droite.inert = quoi !== 'faire';
+    if (quoi === 'lire') this.pastille.hidden = true;
+    else this.ajusterPlusTard();
+    this.fermerPanneaux();
+    window.dispatchEvent(new CustomEvent('exploratheque-onglet', { detail: quoi }));
+  }
+
+  // ---------- Le texte change : redécouper, et peut-être allumer le point ● ----------
+  observerTexte() { this.observer.observe(this.livre.zoneTexte, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'open'], attributeOldValue: true, characterData: true }); }
+  silence(f) {
+    this.observer.disconnect();
+    try { f(); } finally { this.observer.takeRecords(); this.observerTexte(); }
+  }
+  texteChange(liste) {
+    if (!this.actif) return;
+    const vraies = liste.filter((m) => !(m.type === 'attributes' && m.attributeName === 'class' && [HORS, 'tel-coupe'].some((c) => String(m.oldValue || '').includes(c) !== m.target.classList.contains(c))));
+    if (!vraies.length) return;
+    const nouveau = vraies.some((m) => m.type === 'childList' || m.type === 'characterData'
+      || (m.type === 'attributes' && m.attributeName === 'class' && /\bcache\b/.test(m.oldValue || '') && !m.target.classList.contains('cache')));
+    if (nouveau && this.onglet === 'faire') this.pastille.hidden = false;
+    this.plusTard();
+  }
+  plusTard() {
+    if (!this.actif || this.attente) return;
+    this.attente = true;
+    queueMicrotask(() => { this.attente = false; this.decouper({ garder: true }); });
+  }
+  redimensionne() {
+    if (!this.actif) return;
+    const l = Math.round(this.livre.zoneTexte.clientWidth);
+    const rotation = l !== this.largeur;
+    this.largeur = l;
+    this.decouper({ garder: !rotation });
+  }
+
+  /** La page a changé (ou l'écran) : nouveau découpage, première sous-page, point ● éteint */
+  pageChangee({ rotation = false } = {}) {
+    this.observer.takeRecords();
+    this.pastille.hidden = true;
+    this.touche = null;
+    if (rotation) this.largeur = this.actif ? Math.round(this.livre.zoneTexte.clientWidth) : -1;
+    this.decouper({ garder: false });
+    this.observer.takeRecords();
+    this.ajusterPlusTard();
+  }
+
+  // ---------- L'appli : la faire tenir dans l'écran « Faire » ----------
+  /** L'appli à l'échelle e, dans une colonne de w px (centrée) : sa largeur logique est w / e, elle s'y remet en page */
+  mettreEchelle(e, w = null) {
+    const a = this.livre.zoneAppli;
+    this.echelle = e;
+    const W = this.livre.droite.clientWidth;
+    if (e === 1 && (!w || w >= W)) {
+      a.style.removeProperty('--tel-echelle'); a.classList.remove('tel-reduite');
+      for (const k of ['width', 'transform', 'margin-left']) a.style.removeProperty(k);
+      return;
+    }
+    w = Math.min(w || W, W);
+    a.style.setProperty('--tel-echelle', String(e));
+    a.classList.add('tel-reduite');
+    a.style.width = `${w / e}px`;
+    a.style.marginLeft = `${Math.max(0, (W - w) / 2)}px`;
+    if (e === 1) a.style.removeProperty('transform'); else a.style.transform = `scale(${e})`;
+  }
+  ajusterPlusTard() {
+    if (!this.actif || this.ajustement) return;
+    this.ajustement = requestAnimationFrame(() => { this.ajustement = 0; this.ajuster(); });
+  }
+  /** Ajuste l'appli : elle tient telle quelle ; sinon dans une colonne plus étroite (un dessin proportionnel rapetisse),
+   *  puis réduite (jamais sous PLANCHER) ; sinon sa variante, ou le bandeau « tablette » */
+  ajuster() {
+    if (!this.actif || this.enAjustement) return;
+    const L = this.livre, d = L.droite, a = L.zoneAppli;
+    this.enAjustement = true;
+    try {
+      marquerAppli(d, true);
+      const variante = !!d.querySelector('[data-variante="telephone"]');
+      const force = !variante && !!L.def.telephoneTablette && !this.bandeauFerme; // l'atelier le dit lui-même (ex. l'atelier de BD)
+      this.bandeau(force);
+      const W = d.clientWidth;
+      const H = d.clientHeight - (this.elBandeau && !this.elBandeau.hidden ? this.elBandeau.offsetHeight : 0);
+      if (!W || !H) return;
+      const essai = (e, w) => {
+        this.mettreEchelle(e, w);
+        const ra = a.getBoundingClientRect(), cs = getComputedStyle(a);
+        let bas = 0;
+        for (const c of a.children) { const r = c.getBoundingClientRect(); if (r.width || r.height) bas = Math.max(bas, r.bottom - ra.top); }
+        const h = Math.max(bas / e + (parseFloat(cs.paddingBottom) || 0), a.scrollHeight > a.clientHeight + 1 ? a.scrollHeight : 0);
+        return h * e <= H + 1 && a.scrollWidth * e <= w + 1;
+      };
+      if (essai(1, W)) return this.bandeau(force);
+      if (variante) { this.mettreEchelle(1); return this.bandeau(false); }
+      const largeurs = [W, ...[0.8, 0.65, 0.5, 0.42, 0.35].map((k) => Math.round(W * k)).filter((w) => w >= 240)];
+      for (const e of [1, 0.95, 0.9, 0.85, 0.8, PLANCHER]) {
+        for (const w of largeurs) if (!(e === 1 && w === W) && essai(e, w)) return this.bandeau(force);
+      }
+      this.mettreEchelle(1);
+      this.bandeau(true); // T4 : en attendant sa variante, l'appli défile, et on le dit honnêtement
+    } finally {
+      requestAnimationFrame(() => { this.enAjustement = false; });
+    }
+  }
+  /** Le bandeau « 📱 Plus confortable sur tablette » (fermé d'un toucher, il ne revient pas dans ce livre) */
+  bandeau(oui) {
+    if (!this.elBandeau) {
+      if (!oui) return;
+      this.elBandeau = el('div', { class: 'tel-bandeau tel-ui', 'data-tel': 'bandeau-tablette', role: 'note' },
+        el('span', {}, '📱 Plus confortable sur tablette'),
+        el('button', { type: 'button', 'data-tel': 'bandeau-fermer', 'aria-label': 'Fermer ce message', onclick: () => { this.bandeauFerme = true; this.bandeau(false); this.ajusterPlusTard(); } }, '✖'));
+      this.livre.droite.prepend(this.elBandeau);
+    }
+    this.elBandeau.hidden = !oui || !!this.bandeauFerme;
+    this.livre.droite.classList.toggle('tel-avec-bandeau', !this.elBandeau.hidden);
+  }
+
+  /** L'unité (morceau qu'on ne coupe pas) qui contient ce nœud */
+  uniteDe(n) {
+    if (!n) return -1;
+    return this.unites.findIndex((u) => u === n || u.contains(n));
+  }
+
+  decouper({ garder = false } = {}) {
+    const L = this.livre;
+    const t = L.zoneTexte;
+    let ancre = null;
+    if (garder && this.unites.length) {
+      const k = this.uniteDe(this.touche);
+      const debut = this.coupes[this.sousPage] || 0, fin = this.coupes[this.sousPage + 1] ?? this.unites.length;
+      ancre = k >= debut && k < fin ? this.unites[k] : this.unites[debut];
+    }
+    this.silence(() => {
+      for (const e of t.querySelectorAll(`.${HORS}, .tel-coupe`)) e.classList.remove(HORS, 'tel-coupe');
+      if (!this.actif || !L.pages.length) { this.unites = []; this.coupes = [0]; this.sousPage = 0; return; }
+      envelopperTexte(t);
+      const style = getComputedStyle(t);
+      const pb = parseFloat(style.paddingBottom) || 0;
+      const hauteur = t.clientHeight - (parseFloat(style.paddingTop) || 0) - pb;
+      // Les unités : les enfants du texte ; un bloc plus haut que l'écran qui n'est pas insécable est ouvert (ses enfants)
+      const unites = [];
+      const ouverts = [];
+      const colonnes = parseInt(style.columnCount, 10) > 1;
+      const voir = (parent) => {
+        for (const e of parent.children) {
+          // (un bloc qui contient une boîte « sur toute la largeur » — column-span — a une boîte vide : on prend ses enfants)
+          let r = e.getBoundingClientRect();
+          if (e.children.length) {
+            let haut = Infinity, bas = -Infinity;
+            for (const x of [e, ...e.children]) { const q = x.getBoundingClientRect(); if (q.height > 0) { haut = Math.min(haut, q.top); bas = Math.max(bas, q.bottom); } }
+            if (bas > haut) r = { height: bas - haut };
+          }
+          // sur deux colonnes, une liste s'ouvre toujours (ses lignes passent d'une colonne à l'autre)
+          const ouvrir = r.height > hauteur || (colonnes && /^(UL|OL|DL)$/.test(e.tagName));
+          if (ouvrir && COUPABLE.has(e.tagName) && !e.matches(INSECABLE) && e.children.length >= 1) {
+            envelopperTexte(e);
+            ouverts.push(e);
+            voir(e);
+          } else unites.push(e);
+        }
+      };
+      voir(t);
+      this.unites = unites;
+      this.ouverts = ouverts;
+      const n = unites.length;
+      const coupes = [];
+      let i = 0;
+      const montrer = (de, a) => { unites.forEach((u, k) => u.classList.toggle(HORS, k < de || k > a)); this.cacherVides(); };
+      while (i < n) {
+        coupes.push(i);
+        montrer(i, n - 1);
+        const cadre = t.getBoundingClientRect();
+        const limite = cadre.top + t.clientTop + t.clientHeight - pb + 1;
+        const droite = cadre.left + t.clientLeft + t.clientWidth - (parseFloat(style.paddingRight) || 0) + 1; // en paysage, le texte est sur deux colonnes
+        let j = i;
+        while (j + 1 < n) {
+          const u = unites[j + 1];
+          const r = u.getBoundingClientRect();
+          if (r.height === 0 && r.width === 0) { j++; continue; } // caché (.cache) : il suit
+          const mb = colonnes ? 0 : parseFloat(getComputedStyle(u).marginBottom) || 0; // (sur deux colonnes, la marge du bas tombe au pied de la colonne)
+          if (r.bottom + Math.max(0, mb) > limite || r.right > droite) break;
+          j++;
+        }
+        // vérification sur la vraie mise en page
+        const deborde = () => t.scrollHeight - t.clientHeight > 1 || t.scrollWidth - t.clientWidth > 1;
+        while (j > i && j + 1 < n && unites[j].matches(TITRE)) j--;
+        montrer(i, j);
+        while (j > i && deborde()) { j--; montrer(i, j); }
+        i = j + 1;
+      }
+      if (!coupes.length) coupes.push(0);
+      this.coupes = coupes;
+      let k = 0;
+      if (ancre) { const a = this.uniteDe(ancre); if (a >= 0) k = Math.max(0, coupes.findLastIndex((c) => c <= a)); }
+      this.montrerSousPage(k);
+    });
+    this.majNumero();
+  }
+  /** Un bloc ouvert dont aucune unité n'est sur la sous-page est caché aussi (sinon on verrait son cadre vide) */
+  cacherVides() {
+    for (const o of [...(this.ouverts || [])].reverse()) {
+      const vide = this.unites.every((u) => !o.contains(u) || u.classList.contains(HORS));
+      o.classList.toggle('tel-coupe', vide);
+    }
+  }
+  montrerSousPage(k) {
+    const n = this.coupes.length;
+    k = Math.max(0, Math.min(n - 1, k));
+    this.sousPage = k;
+    const de = this.coupes[k], a = (this.coupes[k + 1] ?? this.unites.length) - 1;
+    this.unites.forEach((u, x) => u.classList.toggle(HORS, x < de || x > a));
+    this.cacherVides();
+    this.livre.sousPages = n;
+    this.livre.sousPage = k;
+    this.livre.zoneTexte.scrollTop = 0;
+  }
+  allerSousPage(k) {
+    if (!this.actif) return;
+    this.silence(() => this.montrerSousPage(k));
+    this.touche = null;
+    this.majNumero();
+  }
+
+  // ---------- Tourner les pages (et les sous-pages) ----------
+  suivant() {
+    const L = this.livre;
+    if (this.actif && this.sousPage < this.coupes.length - 1) { this.allerSousPage(this.sousPage + 1); return true; }
+    L.suivantPage();
+    return true;
+  }
+  precedent() {
+    const L = this.livre;
+    if (this.actif && this.sousPage > 0) { this.allerSousPage(this.sousPage - 1); return true; }
+    if (L.page > 0) { L.allerA(L.page - 1); if (this.actif) this.allerSousPage(this.coupes.length - 1); }
+    return true;
+  }
+
+  majNumero() {
+    const L = this.livre;
+    const n = L.pages.length;
+    const sp = this.actif ? this.coupes.length : 1, s = this.actif ? this.sousPage : 0;
+    this.numero.textContent = n ? `Page ${L.page + 1}/${n}${sp > 1 ? ` · ${s + 1}/${sp}` : ''}` : '';
+    Object.assign(this.numero.dataset, { page: L.page + 1, pages: Math.max(n, 1), sousPage: s + 1, sousPages: sp });
+    const vues = L.pagesVues ? L.pagesVues() : new Set();
+    this.points.replaceChildren(...L.pages.map((_, i) => el('i', { class: i === L.page ? 'ici' : vues.has(i) ? 'vu' : '' })));
+    this.points.classList.toggle('serres', n > 16);
+    this.btnPrec.disabled = L.page === 0 && s === 0;
+    const fin = L.page >= n - 1 && s >= sp - 1;
+    this.btnSuiv.textContent = fin ? '📚 Autre activité' : '▶';
+    this.btnSuiv.setAttribute('aria-label', fin ? 'Autre activité : revenir à la bibliothèque' : 'Page suivante');
+    this.btnSuiv.classList.toggle('tel-fin', fin);
+  }
+
+  // ---------- Le menu ☰ et le sommaire ----------
+  fermerPanneaux() {
+    this.panneau.hidden = true;
+    this.sommaire.hidden = true;
+    this.btnMenu.setAttribute('aria-expanded', 'false');
+  }
+  menu() {
+    if (!this.panneau.hidden) { this.fermerPanneaux(); return; }
+    const L = this.livre;
+    this.sommaire.hidden = true;
+    const entree = (cle, icone, texte, action, extra = null) => el('button', { type: 'button', class: 'tel-entree', 'data-tel-menu': cle, onclick: () => { this.fermerPanneaux(); action(); } },
+      el('span', { class: 'tel-icone', 'aria-hidden': 'true' }, icone), el('span', { class: 'tel-entree-texte' }, texte, extra));
+    const titre = typeof L.def.titre === 'function' ? L.def.titre(L) : L.def.titre;
+    const parcours = L.barre.querySelector('.vers-parcours');
+    const projets = L.barre.querySelector('.projets-bouton'); // « 💾 Mes projets » (commun/projets.js, posé par le livre ou l'atelier)
+    const entrees = [
+      entree('qui-joue', '👤', 'Qui joue ?', () => import('./qui-joue.js').then((m) => m.ouvrirQuiJoue({})).catch((e) => console.warn(e))),
+      projets ? entree('mes-projets', '💾', 'Mes projets', () => projets.click(), el('small', { class: 'tel-entree-detail' }, ` (${(projets.querySelector('.projets-bouton-nom') || projets).textContent.trim()})`)) : null,
+      parcours ? el('a', { class: 'tel-entree', 'data-tel-menu': 'parcours', href: parcours.getAttribute('href') }, el('span', { class: 'tel-icone', 'aria-hidden': 'true' }, '🧭'), el('span', { class: 'tel-entree-texte' }, 'Parcours')) : null,
+      entree('sommaire', '📑', 'Sommaire', () => this.ouvrirSommaire()),
+      entree('hypotheses', '📒', 'Mes hypothèses', () => this.ouvrirCarnet()),
+    ].filter(Boolean);
+    this.panneau.replaceChildren(
+      el('div', { class: 'tel-panneau-tete' }, el('b', { class: 'tel-panneau-titre' }, titre),
+        el('button', { type: 'button', class: 'tel-fermer', 'data-tel': 'menu-fermer', 'aria-label': 'Fermer le menu', onclick: () => this.fermerPanneaux() }, '✖ Fermer')),
+      el('div', { class: `tel-entrees${entrees.length > 4 ? ' nombreuses' : ''}` }, ...entrees));
+    this.panneau.hidden = false;
+    this.btnMenu.setAttribute('aria-expanded', 'true');
+  }
+  ouvrirSommaire() {
+    const L = this.livre;
+    const chapitres = [];
+    L.pages.forEach((p, i) => { const nom = p.chapitre || (chapitres.length ? null : 'Début'); if (nom && !chapitres.find((c) => c.nom === nom)) chapitres.push({ nom, debut: i }); });
+    const ici = L.pages[L.page] && L.pages[L.page].chapitre;
+    this.sommaire.replaceChildren(
+      el('div', { class: 'tel-panneau-tete' }, el('b', { class: 'tel-panneau-titre' }, '📑 Sommaire'),
+        el('button', { type: 'button', class: 'tel-fermer', 'aria-label': 'Fermer le sommaire', onclick: () => this.fermerPanneaux() }, '✖')),
+      el('div', { class: `tel-entrees${chapitres.length > 4 ? ' nombreuses' : ''}` }, ...chapitres.map((c) => el('button', {
+        type: 'button', class: `tel-entree${c.nom === ici ? ' actif' : ''}`, 'data-page': c.debut + 1,
+        onclick: () => { this.fermerPanneaux(); L.allerA(c.debut); this.ouvrir('lire'); },
+      }, el('span', { class: 'tel-entree-texte' }, c.nom), el('small', { class: 'tel-entree-detail' }, ` p. ${c.debut + 1}`)))));
+    this.sommaire.hidden = false;
+  }
+  ouvrirCarnet() {
+    import('./hypothese.js').then(({ boutonHistorique }) => {
+      this.carnet.replaceChildren();
+      const b = boutonHistorique(this.livre);
+      b.hidden = true;
+      this.carnet.append(b);
+      b.click();
+    }).catch((e) => console.warn(e));
+  }
+}
+
+/** Branche la mise en page téléphone sur un livre ouvert (commun/livre.js) */
+export function brancherLivre(livre) { return new Telephone(livre); }

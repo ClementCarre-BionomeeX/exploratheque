@@ -6,6 +6,7 @@ import { rayons } from '../rayons/catalogue.js';
 import { ouvrirQuiJoue } from './qui-joue.js';
 import { demarrer as demarrerSynchro } from './synchro.js';
 import { parcours, arbre, nombreLus, suivant, livres as tousLivres, parcoursChoisi } from './parcours-graphe.js';
+import './telephone.js'; // <html data-ecran="telephone"> : la rangée de raccourcis des rayons n'existe que sur téléphone
 
 // Joueur actif (commun/profils.js) : bouton en haut, et écran « Qui joue ? » au premier lancement,
 // à chaque visite s'il y a plusieurs joueurs, ou avec ?joueur dans l'adresse (bouton des applis).
@@ -28,6 +29,11 @@ import { parcours, arbre, nombreLus, suivant, livres as tousLivres, parcoursChoi
 }
 
 const meuble = document.getElementById('meuble');
+
+// Sur téléphone : une rangée de raccourcis, un par rayon, visible à l'arrivée (l'étagère est une longue liste)
+document.querySelector('.entete-etagere')?.append(el('nav', { class: 'raccourcis-rayons tel-ui', 'data-tel': 'raccourcis-rayons', 'aria-label': 'Aller à un rayon' },
+  ...rayons.map((r) => el('a', { href: `#${r.id}`, style: { '--c': r.couleur }, title: r.titre },
+    el('span', { class: 'pastille', 'aria-hidden': 'true' }), r.titre.replace(/^(Les |Le |La |L')/, '').replace(/^./, (c) => c.toUpperCase())))));
 const progressions = toutesProgressions();
 
 function adresse(rayon, livre) {
