@@ -1,4 +1,4 @@
-# Conception : les patrons de l'atelier BD (lot 2, rien n'est codé)
+# Conception : les patrons de l'atelier BD (lot 2, codé le 22/12 sur la branche `patrons-bd`)
 
 22/12/2026, branche `bd`. Idée de Clément (fin de `ENQUETE-BD.md`) : garder ce qu'on a réussi comme **patron**, à plusieurs niveaux, et le réutiliser. Ce document fixe l'ergonomie, les données, les patrons tout prêts et les scénarios Gherkin. Il s'appuie sur le lot 1 : la barre de case, « 🔍 Cette case », l'échange de cases qui emporte le contenu (`transporter`), l'historique ↶ ↷.
 
@@ -375,3 +375,12 @@ Fonctionnalité: Les patrons de l'atelier BD
     Alors elle est identique, octet pour octet
     Et son adresse « #bd= » est la même qu'avant
 ```
+
+## 7. Ce qui a changé en codant (22/12, branche `patrons-bd`)
+
+Les scénarios du § 6 sont exécutables : `tests/creer-bd-patrons.cjs` (au doigt, 1024 × 768, plus les trois tailles pour « tout en un toucher »). Écarts avec ce document, détaillés dans `QUESTIONS.md` (« Atelier BD, lot 2 ») :
+- ⭐ **Garder** et 📐 **Patrons** sont dans la barre du haut (à côté de 🖼️ PNG), pas sous ↶ ↷ : la colonne d'outils est pleine à 1024 × 768 et il aurait fallu la faire défiler.
+- **Poser relâche le patron** (un toucher pour choisir, un pour poser) : pas de tampon. En tampon, toucher un emplacement qu'on venait de poser reposait le patron au lieu de le remplir.
+- Les emplacements sont rangés **dans la page** (`page.emplacements`, clé facultative), pas dans `doc.emplacements` : ils suivent leur page quand on la déplace, la copie ou l'enlève.
+- Un emplacement **décor** ou **dessin** couvre toute la case : seule son étiquette (en haut à gauche) se touche, pour qu'on puisse encore choisir la case ou dessiner dedans. Les emplacements héros, texte et bruit se touchent partout.
+- Dans le panneau ⭐, la case « les cadres » n'existe que pour l'onglet Case (une bande, une page, une histoire gardent toujours leurs cases).
