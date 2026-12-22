@@ -822,7 +822,7 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
     flex: 1 1 0; min-width: 44px; min-height: 44px; height: 44px; margin: 0; padding: 0 .4em; border-radius: 10px 10px 0 0; border-bottom: 0; box-shadow: none;
     background: transparent; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .tel-panneaux button[hidden] { display: none; }
+  .tel-panneaux[hidden], .tel-panneaux button[hidden] { display: none; }
   .tel-panneaux button[aria-selected="true"] { background: #fffdf7; border-color: var(--bois-fonce); }
   /* la bande des panneaux est posée sur le bord haut de la page « Faire » : l'appli (et ses unités cqh) a le reste */
   html[data-ecran="telephone"] .page-droite.tel-avec-panneaux { padding-top: 50px; }
@@ -848,4 +848,11 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
   /* un lien dans un titre (ex. « 🧩 L'atelier à blocs des labyrinthes ») se touche du doigt */
   html[data-ecran="telephone"] :is(h2, h3, h4, h5) > a[href] { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* le bouton du tiroir partage sa rangée avec les outils qui suivent (la hauteur est rare, surtout couché) */
+  html[data-ecran="telephone"] :is(.boite-logique, .boite-bac):has(> .tel-tiroir-barre) { flex-flow: row wrap; align-items: center; }
+  html[data-ecran="telephone"] :is(.boite-logique, .boite-bac):has(> .tel-tiroir-barre) > * { flex: 1 1 100%; }
+  html[data-ecran="telephone"] :is(.boite-logique, .boite-bac) > .tel-tiroir-barre { flex: 0 0 auto; }
+  html[data-ecran="telephone"] :is(.boite-logique, .boite-bac) > .tel-tiroir-barre ~ :is(.outils-logique, .reglage-bac) { flex: 1 1 0; min-width: 12em; }
 }

@@ -231,6 +231,7 @@ export default {
     { nom: '🧩 Programme', el: '.ab-blocs' },
     { nom: '🤖 Robot', el: '.ab-plateau, .ab-commandes' },
   ],
+  telephoneGalerie: { el: '.pb-liste' }, // (la page qui compare les ateliers : une liste qu'on feuillette)
   flechesPourAppli: true,
   monter,
   pages: [

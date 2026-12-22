@@ -134,8 +134,9 @@ export default {
   telephonePanneaux: [
     { nom: '🔌 Plan', el: '.boite-bac > .tel-tiroir-barre, .boite-bac > .palette-bac, .boite-bac > .reglage-bac, .boite-bac > .cadre-bac, .boite-bac > .info-bac', remplir: '.cadre-bac > svg.bac-circuits' },
     { nom: '📏 Mesures', el: '.boite-bac > .rangee:not(.reglage-bac)' },
-    { nom: '📋 Défi', el: '.q-sci, .plan-defi-elec' },
+    { nom: '📋 Défi', el: '.q-sci, .plan-defi-elec, .defis-elec' },
   ],
+  telephoneGalerie: { el: '.corps-elec:has(> .carte-exemple)' }, // (la page des exemples : des cartes qu'on feuillette)
   // 💾 Mes projets (commun/projets.js) : un projet = le circuit du grand plan de travail (les défis restent à part)
   projets: { atelier: 'robots-circuits', titre: '🔌 Le labo des circuits', icone: '🔌', cles: [CLE_PLAN] },
   monter(zone) { return appli(zone); },

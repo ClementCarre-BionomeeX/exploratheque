@@ -334,10 +334,15 @@ class Telephone {
       new MutationObserver((l) => { if (this.actif && l.some((m) => !(m.target instanceof SVGElement) && !m.target.closest('svg, .injectionDiv'))) this.ajusterPlusTard(); })
         .observe(L.zoneAppli, { childList: true, subtree: true });
     }
-    L.droite.classList.toggle('tel-avec-panneaux', this.actif);
     const a = L.zoneAppli;
     // un panneau sans rien à cette page n'a pas d'onglet ; si c'était l'ouvert, on ouvre le premier qui a quelque chose
     const pleins = P.map((p) => a.querySelector(p.el) !== null);
+    // à une page où aucun panneau n'a rien (autre appli), pas de bande : l'appli est ajustée comme les autres
+    const utile = pleins.includes(true);
+    this.elPanneaux.hidden = !utile;
+    if (utile) this.elPanneaux.setAttribute('data-variante', 'telephone'); else this.elPanneaux.removeAttribute('data-variante');
+    L.droite.classList.toggle('tel-avec-panneaux', this.actif && utile);
+    if (!utile) { for (const e of a.querySelectorAll('.tel-panneau-cache')) e.classList.remove('tel-panneau-cache'); return false; }
     for (let k = 0; pleins.filter(Boolean).length < 2 && k < P.length; k++) pleins[k] = true; // (au moins deux onglets : la bande ne change pas de forme d'une page à l'autre)
     P.forEach((p, k) => { this.boutonsPanneaux[k].hidden = !pleins[k]; });
     if (!pleins[this.panneauOuvert] && pleins.includes(true)) this.panneauOuvert = pleins.indexOf(true);
@@ -471,7 +476,7 @@ class Telephone {
         for (const w of largeurs) if (!(e === 1 && w === W) && essai(e, w)) return this.bandeau(force);
       }
       this.mettreEchelle(1);
-      this.bandeau(!variante); // T4 : en attendant sa variante, l'appli défile, et on le dit honnêtement
+      this.bandeau(true); // T4 : en attendant sa variante (ou un panneau encore trop grand), l'appli défile, et on le dit honnêtement
     } finally {
       requestAnimationFrame(() => { this.enAjustement = false; });
     }
