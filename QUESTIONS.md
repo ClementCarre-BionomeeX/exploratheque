@@ -100,3 +100,32 @@ Cadrage : CADRAGE-TELEPHONE.md (audit, barres, inventaire de la navigation, verd
   chaque rayon en un toucher. Réglages de la famille restent derrière Qui joue ? (réservés aux parents).
 - T6. ⤢ Agrandir et ▲ Replier disparaissent sur téléphone (les onglets les remplacent) ; `livre.agrandir(true)` → Faire.
 - T7. L'Atelier de chimie (gros livre, autre dépôt) est hors de ce chantier.
+
+### Téléphone — choix du code (branche `telephone-code`, 22/12), appliqués sans attendre
+- T8. Couché, le texte (Lire) passe sur **deux colonnes** seulement si l'ordre de lecture est gardé : la colonne de gauche se
+  remplit d'abord, aucun bloc n'est à cheval (break-inside), et une sous-page qui contient une boîte d'hypothèse, un tableau
+  ou une figure reste sur une colonne, toute la largeur. Pour chaque sous-page, le mode qui place le plus de texte gagne.
+  (Une seule colonne partout donnerait plus de sous-pages et casserait deux specs : « Les bulles » doit tenir sur une
+  sous-page en 740 × 360, et le premier « Montre-moi » doit être visible en 915 × 412.)
+- T9. Sur Faire, ◀ ▶ tournent les **pages** (pas les sous-pages du texte) et le numéro dit seulement « Page n/N ».
+- T10. Une boîte « Mon hypothèse » plus haute que l'écran s'ouvre : ses **étapes** vont sur des sous-pages (chacune entière,
+  le cadre de la boîte répété). Couché, l'étape des cartes est serrée (cartes en largeur, raisons sur deux colonnes, verrou à
+  côté) pour que cartes et verrou restent sur la même sous-page.
+- T11. L'ajustement de l'appli essaie dans l'ordre : telle quelle, une colonne plus étroite (un dessin proportionnel
+  rapetisse), puis le zoom jusqu'à 0,75 ; les cibles gardent 44 px à l'écran (leur taille minimale est divisée par le zoom).
+  Sinon : la variante du livre, ou le bandeau « 📱 Plus confortable sur tablette » (aussi quand un panneau de variante est
+  encore trop grand). Contrôle générique : aucun élément visible de l'appli ne sort de la zone Faire.
+- T12. Les variantes sont **déclarées par le livre**, sans toucher à l'appli : `telephonePanneaux` (des onglets en haut de
+  Faire, un panneau à la fois, choisis par sélecteurs ; un onglet sans rien à cette page est caché ; au moins deux onglets)
+  et `telephoneGalerie` (une liste qu'on feuillette par pages, « ◀ précédentes / suivantes ▶ »). Un « Montre-moi » ouvre
+  le panneau où il s'est passé quelque chose.
+- T13. Ateliers à blocs : la réserve est cachée par la feuille de style (pas par Blockly, qui détruirait ses blocs) et ne
+  compte plus dans la largeur ; « ✋ en main » se pose au toucher suivant (sur le fond : à l'endroit touché ; sur un bloc :
+  accroché dessous). 🗑 jette le dernier bloc touché. Les boutons ＋ / − du téléphone doublent ceux de l'atelier.
+- T14. Labos : toucher une pièce de la réserve de logique ne la pose plus tout de suite (sur téléphone) : elle est en main,
+  et se pose là où l'on touche le plan. Au labo des circuits, l'outil choisi reste en main (on pose plusieurs fils d'affilée),
+  et un toucher hors d'un trait pose sur le trait le plus proche.
+- T15. vitesse-sens : l'interrupteur « Marche / Arrêt » n'existe que sur téléphone (sur tablette, garder le doigt appuyé est
+  facile) ; le bouton à tenir reste là.
+- T16. Atelier de BD : sur un écran peu haut (moins de 640 px, ex. 1024 × 560), outils sur trois colonnes et options
+  serrées ; aux tailles habituelles rien ne change.
