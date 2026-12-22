@@ -355,6 +355,8 @@ class Telephone {
       for (const c of a.querySelectorAll('*:not(svg *)')) { const q = c.getBoundingClientRect(); if (q.height && c.getClientRects().length && !c.closest('.injectionDiv')) fin = Math.max(fin, q.bottom); }
       const h = Math.max(80, Math.floor(r.getBoundingClientRect().height + bas - fin - 2));
       r.style.height = `${h}px`; r.style.minHeight = '0';
+      const trop = d.scrollHeight - d.clientHeight; // (marges, arrondis) : on reprend ce qui dépasse encore
+      if (trop > 0) r.style.height = `${Math.max(80, h - trop - 1)}px`;
       window.dispatchEvent(new Event('resize'));
     }
     return true;

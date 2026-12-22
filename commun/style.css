@@ -658,6 +658,21 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-verrou { min-height: 44px; padding: .2em .8em; }
   html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-rappel li { margin: .1em 0; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-cartes { grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); }
+  /* couché (la hauteur est rare) : l'étape « Mon hypothèse » se serre — cartes en largeur, icône à gauche ;
+     « parce que… » et le verrou sur la même rangée ; le numéro et le titre de l'étape cachés (le titre de la boîte reste) */
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-etape:has(.hyp-cartes, .hyp-nombre) > .hyp-num,
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-etape:has(.hyp-cartes, .hyp-nombre) .hyp-titre { display: none; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-cartes { grid-template-columns: repeat(auto-fill, minmax(8em, 1fr)); gap: .3em; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-carte { flex-direction: row; min-height: 44px; gap: .3em; font-size: .88em; padding: .15em .3em; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-raisons { display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: .3em; width: 100%; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-raison { font-size: .82em; text-align: left; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-carte .hyp-icone { font-size: 1.1em; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .6em; row-gap: .3em; align-items: end; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > * { grid-column: 1 / -1; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > .hyp-pourquoi { grid-column: 1; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > .hyp-verrou { grid-column: 2; align-self: end; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-pourquoi { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-pourquoi .hyp-sous { font-size: .9em; }
   html[data-ecran="telephone"] .texte img:not([width]),
   html[data-ecran="telephone"] .texte svg:not([width]) { max-width: 100%; }
 
@@ -829,4 +844,8 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   .tel-galerie-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
   .tel-galerie-pages button { min-height: 44px; }
   .tel-galerie-num { font-weight: 800; color: var(--encre-douce); }
+}
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* un lien dans un titre (ex. « 🧩 L'atelier à blocs des labyrinthes ») se touche du doigt */
+  html[data-ecran="telephone"] :is(h2, h3, h4, h5) > a[href] { display: inline-flex; align-items: center; min-height: 44px; }
 }
