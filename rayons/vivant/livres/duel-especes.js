@@ -49,6 +49,12 @@ export function comparer(s, a, b) {
 export default {
   titre: 'Le duel des espèces',
   sousTitre: 'un jeu de cartes à jouer ici ou à imprimer',
+  // sur téléphone, si les deux cartes ne tiennent pas côte à côte : une carte à la fois (commun/telephone.js)
+  telephonePanneaux: [
+    { nom: '🃏 Ta carte', el: '.vv-duel .vv-table-jeu > div:first-child' },
+    { nom: '🤖 L\'ordinateur', el: '.vv-duel .vv-table-jeu > div:nth-child(2)' },
+  ],
+  telephonePanneauxSiBesoin: true,
 
   monter(zone, livre) {
     const jeu = el('div', { class: 'vv-duel' });

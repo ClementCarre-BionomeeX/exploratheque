@@ -140,3 +140,18 @@
   html[data-ecran="telephone"] .vv-carte-espece .vv-photo img, html[data-ecran="telephone"] .vv-carte-espece .vv-vide { width: 96px; height: 100%; max-height: 110px; object-fit: cover; }
   html[data-ecran="telephone"] .vv-carte-espece .vv-mini { display: none; }
 }
+/* téléphone couché : la scène du zoom des tailles juste assez haute pour ses 6 barres de 44 px (commun/telephone.js) */
+html[data-ecran="telephone"][data-sens="paysage"] .vv-zoom-scene { height: 290px; }
+/* téléphone couché : une carte d'espèce à plat (titre, photo à gauche, caractéristiques sur deux colonnes à droite) */
+html[data-ecran="telephone"][data-sens="paysage"] .vv-carte { width: min(100%, 580px); display: grid; grid-template-columns: minmax(0, 32%) minmax(0, 1fr); align-items: start; }
+html[data-ecran="telephone"][data-sens="paysage"] .vv-carte > .haut { grid-column: 1 / -1; }
+html[data-ecran="telephone"][data-sens="paysage"] .vv-carte > :is(img, .vv-vide) { grid-column: 1; grid-row: 2; }
+html[data-ecran="telephone"][data-sens="paysage"] .vv-carte > ul { grid-column: 2; grid-row: 2 / span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4px; }
+html[data-ecran="telephone"][data-sens="paysage"] .vv-carte > .credit { grid-column: 1; grid-row: 3; }
+html[data-ecran="telephone"][data-sens="paysage"] .vv-dos { height: 200px; }
+html[data-ecran="telephone"][data-sens="paysage"] .vv-duel .vv-table-jeu > div { flex: 1 1 100%; }
+html[data-ecran="telephone"][data-sens="paysage"] .vv-duel .vv-table-jeu > div > .vv-carte { margin-inline: auto; }
+html[data-ecran="telephone"][data-sens="paysage"] .vv-carte > .haut { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6em; }
+/* téléphone : la fenêtre sur l'arbre (qui défile d'elle-même) laisse la place au reste, sans rapetisser les étiquettes de 44 px */
+html[data-ecran="telephone"][data-sens="portrait"] .vv-arbre-zone { max-height: 50vh !important; }
+html[data-ecran="telephone"][data-sens="paysage"] .vv-arbre-zone { max-height: 33vh !important; }

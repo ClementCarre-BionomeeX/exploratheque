@@ -27,7 +27,7 @@ function monter(zone, livre) {
   const niveaux = el('div', {});
   const curZ = el('input', { type: 'range', min: 0, max: 6000, step: 50, value: etat.z, oninput: () => { etat.z = Number(curZ.value); maj(); } });
   const curE = el('input', { type: 'range', min: F('neige_export_min'), max: F('neige_export_max'), step: 1, value: etat.export, oninput: () => { etat.export = Number(curE.value); maj(); } });
-  const lireZ = el('b', {}), lireE = el('b', {}), resultat = el('p', {}), chaine = el('div', {});
+  const lireZ = el('b', {}), lireE = el('b', {}), resultat = el('p', {}), chaine = el('div', { class: 'aby-neige-chaine' });
   const lecture = zoneLecture('Touche une barre pour lire combien de grammes arrivent à cette profondeur.');
   const lireBarres = commentLire('neige-barres', 'les barres des grammes', [
     'On part de <b>100 g</b> de nourriture fabriqués par les algues en surface.',
@@ -42,8 +42,8 @@ function monter(zone, livre) {
     'En bas, le compteur dit combien de flocons sur 100 sont <b>arrivés au fond</b>.']);
   const bLacher = el('button', { class: 'principal', onclick: () => app.lacher() }, '❄ Lâcher 100 flocons');
   // ce qui donne la réponse (les flocons, les grammes) : voilé tant que l'hypothèse de la page n'est pas verrouillée
-  const voileNeige = el('div', {}, lireNeige, canvas, el('div', { class: 'rangee', style: { marginTop: '.4em' } }, bLacher));
-  const voileGrammes = el('div', {}, resultat, lireBarres, el('div', { class: 'aby-niveau aby-entete' }, el('span', {}, 'profondeur'), el('span', {}, 'grammes qui arrivent (sur 100 g)'), el('span', {}, '')), niveaux, lecture);
+  const voileNeige = el('div', { class: 'aby-neige-vue' }, lireNeige, canvas, el('div', { class: 'rangee', style: { marginTop: '.4em' } }, bLacher));
+  const voileGrammes = el('div', { class: 'aby-neige-grammes' }, resultat, lireBarres, el('div', { class: 'aby-niveau aby-entete' }, el('span', {}, 'profondeur'), el('span', {}, 'grammes qui arrivent (sur 100 g)'), el('span', {}, '')), niveaux, lecture);
   zone.append(el('div', { class: 'titre-appli' }, 'Il neige dans la mer'),
     el('div', { class: 'aby-neige' },
       voileNeige,
@@ -134,6 +134,15 @@ const livreNeige = {
   titre: 'La neige marine',
   sousTitre: 'la nourriture qui tombe du ciel… de la mer',
   monter,
+  // sur téléphone : un panneau à la fois (commun/telephone.js)
+  telephonePanneaux: [
+    { nom: '❄️ La neige', el: '.aby-neige-vue', remplir: 'canvas' },
+    { nom: '🎚️ Réglages', el: '.aby-neige .aby-trait, .appli > details.aby-sources' },
+    { nom: '📊 Grammes', el: '.aby-neige-grammes' },
+    { nom: '🐟 Qui mange ?', el: '.aby-neige-chaine' },
+  ],
+  // les huit profondeurs, et les animaux de la chaîne : feuilletés ◀ ▶ si l'écran est trop petit
+  telephoneGalerie: { el: '.aby-neige-grammes > div:has(> .aby-niveau:nth-child(4)), .aby-neige-chaine' },
   actions: {
     regler(app, livre, d) { app.regler(JSON.parse(d.etat)); },
     lacher(app) { app.lacher(); },

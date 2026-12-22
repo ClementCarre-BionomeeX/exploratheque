@@ -314,6 +314,10 @@ export default {
   titre: 'L\'arbre du vivant',
   sousTitre: 'qui est cousin de qui ? fabrique ton arbre',
   monter: construire,
+  // sur téléphone, la fenêtre ne défile pas au doigt : boutons ▲ ▼ (◀ ▶) (commun/telephone.js)
+  telephoneFenetres: '.vv-arbre-zone',
+  // sur téléphone : le tableau des caractères se feuillette par lignes ◀ ▶, l'en-tête reste (commun/telephone.js)
+  telephoneGalerie: { el: '.vv-matrice', entete: true },
   actions: {
     paire(app, livre, d) { app.mode('arbre'); app.q = null; app.montrerPaire(d.ids.split(',')); },
     auHasard(app) { app.mode('cousins'); app.poser(questionAuHasard()); },

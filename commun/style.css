@@ -929,3 +929,15 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   /* un <details> fermé : son contenu n'existe pas à l'écran (ni pour le découpage en sous-pages, ni pour les mesures) */
   html[data-ecran="telephone"] details:not([open]) > :not(summary) { display: none; }
 }
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* un dessin en canvas plus haut que l'écran (neige marine, descente…) : il garde ses proportions et laisse de la place */
+  html[data-ecran="telephone"][data-sens="portrait"] .page-droite .appli canvas:not([data-tel-taille-libre]) { max-height: 52vh; width: auto !important; max-width: 100%; margin-inline: auto; }
+  html[data-ecran="telephone"][data-sens="paysage"] .page-droite .appli canvas:not([data-tel-taille-libre]) { max-height: 68vh; width: auto !important; max-width: 100%; margin-inline: auto; }
+}
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* une fenêtre feuilletée (commun/telephone.js, def.telephoneFenetres) : elle ne défile plus au doigt, ses boutons ▲ ▼ ◀ ▶ l'avancent */
+  html[data-ecran="telephone"] .page-droite .tel-fenetre { overflow: hidden !important; }
+  .tel-fenetre-boutons { display: flex; justify-content: center; gap: 8px; margin: 4px 0; }
+  .tel-fenetre-boutons[hidden], .tel-fenetre-boutons button[hidden] { display: none; }
+  .tel-fenetre-boutons button { min-width: 64px; min-height: 44px; height: 44px; margin: 0; padding: 0 .6em; font-size: 1.1rem; }
+}

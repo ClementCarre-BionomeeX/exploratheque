@@ -60,7 +60,7 @@ function monter(zone, livre) {
   const frise = el('div', { class: 'aby-frise' });
   const cur = el('input', { type: 'range', min: 0, max: 1000, value: Math.round(posDe(etat.t) * 1000), style: { width: '100%' }, oninput: () => poser(tDe(cur.value / 1000)) });
   const lecture = el('div', { class: 'aby-thermo' });
-  const qui = el('div', {});
+  const qui = el('div', { class: 'aby-baleine-qui' });
   const lu = zoneLecture('Touche une étape de la frise pour lire quand elle commence et quand elle finit.');
   const lire = commentLire('baleine-frise', 'la frise du temps', [
     'La frise se lit de <b>gauche à droite</b> : à gauche, le jour où la baleine touche le fond ; à droite, 150 ans plus tard.',
@@ -74,7 +74,7 @@ function monter(zone, livre) {
   for (const e of E) {
     const a = posDe(e.debut) * 100, b = Math.min(100, posDe(e.fin) * 100);
     const phrase = `Étape ${e.n}, <b>${e.nom}</b> : elle commence ${e.debut < 1 ? 'dès que la baleine touche le fond' : `environ ${texteDuree(e.debut)} après la chute`} et ${e.fin === Infinity ? 'on ne sait pas quand elle finit (la frise s\'arrête à 150 ans)' : `peut durer jusqu'à ${texteDuree(e.fin)} après la chute`}.`;
-    frise.append(lisible(el('div', { class: 'etape', style: { left: `${a}%`, width: `${b - a}%`, top: `${(e.n % 2) * 26}px`, background: e.couleur }, title: e.nom }, `${e.n}. ${e.nom}`), phrase, lu));
+    frise.append(lisible(el('div', { class: 'etape', style: { left: `min(${a}%, calc(100% - 44px))`, width: `max(${b - a}%, 44px)`, top: `${(e.n % 2) * 26}px`, background: e.couleur }, title: e.nom }, `${e.n}. ${e.nom}`), phrase, lu));
   }
   const marque = el('div', { class: 'curseur-frise' });
   frise.append(marque);
@@ -103,6 +103,12 @@ const livreBaleine = {
   titre: 'Quand une baleine tombe',
   sousTitre: 'un festin qui dure un siècle',
   monter,
+  // sur téléphone, si l'appli ne tient pas : la baleine et sa frise, puis qui vient la manger (commun/telephone.js)
+  telephonePanneaux: [
+    { nom: '🐋 La baleine', el: '.appli > :is(.aby-baleine, .aby-thermo, details.lire-graphique, input, .aby-frise, .lecture-valeur)' },
+    { nom: '🦀 Qui est là ?', el: '.appli > :is(.aby-baleine-qui, .aby-note, details.aby-sources)' },
+  ],
+  telephonePanneauxSiBesoin: true,
   actions: { aller(app, livre, d) { app.annees(Number(d.ans)); } },
   pages: [
     {

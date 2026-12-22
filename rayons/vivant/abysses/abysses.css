@@ -98,7 +98,7 @@
 .aby-baleine svg { width: 100%; height: auto; display: block; border-radius: 12px; background: var(--aby-nuit); }
 .aby-frise { position: relative; height: 50px; margin: .4em 1.2em 1.8em; }
 .aby-frise > div:not(.etape):not(.curseur-frise) { white-space: nowrap; }
-.aby-frise .etape { position: absolute; height: 22px; border-radius: 6px; font-size: .72em; color: #fff; padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aby-frise .etape { position: absolute; height: 22px; border-radius: 6px; font-size: .72em; color: #fff; padding: 2px 5px; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .aby-frise .curseur-frise { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--erreur); }
 
 /* ---------- Fabrique ---------- */
@@ -123,3 +123,13 @@
   content: "🔬 Fais d'abord ton hypothèse (à gauche)"; position: absolute; inset: 2em 1em auto; text-align: center; z-index: 2;
   font-weight: 800; color: var(--encre); background: #f7f1fd; border: 2px solid var(--violet); border-radius: 10px; padding: .4em;
 }
+/* téléphone : un panneau à la fois (def.telephonePanneaux) : une seule colonne, toute la largeur */
+html[data-ecran="telephone"] .aby-neige { grid-template-columns: 1fr; }
+/* téléphone : les étapes de la frise font 44 px de haut (cibles) : deux rangées qui ne se chevauchent pas */
+html[data-ecran="telephone"] .aby-frise { height: 94px; }
+html[data-ecran="telephone"] .aby-frise .etape { height: 44px; line-height: 40px; }
+html[data-ecran="telephone"] .aby-frise .etape[style*="top: 26px"] { top: 48px !important; }
+/* téléphone : la descente en deux panneaux ; la colonne prend la hauteur de « Faire », le tableau se feuillette ◀ ▶ */
+html[data-ecran="telephone"] .aby-descente { grid-template-columns: 1fr; min-height: 0; }
+html[data-ecran="telephone"] .aby-descente:has(> .aby-colonne.tel-panneau-cache) { height: auto !important; }
+html[data-ecran="telephone"] .aby-descente > .aby-tableau { overflow: visible; }

@@ -147,6 +147,26 @@ export function liensCibles(racine) {
 export function retirerZonesSvg(racine) { for (const z of racine.querySelectorAll('rect.tel-zone')) z.remove(); }
 
 /** Contrôle générique : aucun élément visible de l'appli ne sort de la zone « Faire » (ni à droite, ni en bas, ni à gauche) */
+/** Les boutons d'une fenêtre feuilletée : seulement ceux qui servent (◀ ▶ pour une fenêtre plus large), grisés au bord */
+function majFenetre(f, barre) {
+  const [h, b, g, d] = barre.children;
+  const vue = !!f.getClientRects().length;
+  const haute = f.scrollHeight > f.clientHeight + 2, large = f.scrollWidth > f.clientWidth + 2;
+  barre.hidden = !vue || !(haute || large);
+  h.hidden = b.hidden = !haute; g.hidden = d.hidden = !large;
+  h.disabled = f.scrollTop <= 1; b.disabled = f.scrollTop + f.clientHeight >= f.scrollHeight - 1;
+  g.disabled = f.scrollLeft <= 1; d.disabled = f.scrollLeft + f.clientWidth >= f.scrollWidth - 1;
+}
+
+/** Dans l'appli, une boîte qui coupe ce qui dépasse (overflow hidden/clip, ex. une fenêtre feuilletée) contient ce nœud : il peut sortir de l'écran */
+function dansUnDefilant(e, appli) {
+  for (let x = e.parentElement; x && x !== appli; x = x.parentElement) {
+    const o = getComputedStyle(x);
+    if (/(hidden|clip)/.test(o.overflowY + o.overflowX)) return true; // (une boîte à ascenseur, elle, défile : elle ne compte pas ici)
+  }
+  return false;
+}
+
 export function toutVisible(zone, appli) {
   const z = zone.getBoundingClientRect();
   const bas = z.top + zone.clientHeight, droite = z.left + zone.clientWidth;
@@ -156,6 +176,7 @@ export function toutVisible(zone, appli) {
     if (r.bottom > bas + 1 || r.right > droite + 1 || r.left < z.left - 1) {
       if (e.checkVisibility && !e.checkVisibility({ visibilityProperty: true })) continue;
       if (e.closest('[data-tel-hors-ecran]')) continue; // (rare) ce qui sort exprès, et le dit
+      if (dansUnDefilant(e, appli)) continue; // (le contenu d'une boîte qui défile exprès : la colonne d'eau de la descente…)
       return false;
     }
   }
@@ -171,7 +192,7 @@ export const PANNEAUX_DEFAUT = [
   { nom: '📈 Le graphique', el: `${SCI} > :is(.boite-graphe-sci, details.aide-lire, .lecture-phrase)` },
   { nom: '🖼️ Image', el: `${SCI} > :is(figure.figure-sci, .rangee:has(> a.bouton))` },
 ];
-export const GALERIE_DEFAUT = { el: '.corps-sci > :is(.si-lignes, .schemas-elec, .atm-photos, .lu-deux-images, .si-intrus-liste, .cartes-elec:has(> :nth-child(5)))' };
+export const GALERIE_DEFAUT = { el: '.corps-sci > :is(.si-lignes, .schemas-elec, .atm-photos, .lu-deux-images, .si-intrus-liste, .cartes-elec:has(> :nth-child(5))), .ch-scene > :is(ol.ch-etapes, table.ch-tableau)', entete: true };
 const panneauxDe = (def) => def.telephonePanneaux || PANNEAUX_DEFAUT;
 
 /** Le corps d'une appli : en descendant les enveloppes à un seul enfant visible, le premier bloc qui en a plusieurs */
@@ -179,13 +200,15 @@ function corpsDe(a) {
   for (const x of a.querySelectorAll('.tel-appli-colonnes')) x.classList.remove('tel-appli-colonnes');
   let x = a;
   for (let k = 0; k < 6; k++) {
-    const enfants = [...x.children].filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 1 && !c.matches('.tel-ui, .tel-panneaux, h3.titre-appli, .titre-appli'));
+    const enfants = [...x.children].filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 1 && !c.matches('.tel-ui, .tel-panneaux, h3.titre-appli, .titre-appli') && !/absolute|fixed/.test(getComputedStyle(c).position));
+    const absolus = [...x.children].filter((c) => c.getClientRects().length && /absolute|fixed/.test(getComputedStyle(c).position) && !c.matches('.tel-ui')).length;
+    if (x !== a && enfants.length < 2 && absolus >= 2) return null; // (un dessin fait de morceaux posés en absolu : une scène, pas un corps)
     if (enfants.length >= 2) {
       // (un petit bloc à côté d'un grand qui fait toute l'appli — un « Comment lire » et la carte de l'appli : on entre dans le grand)
       const h = enfants.map((c) => c.getBoundingClientRect().height), tot = h.reduce((t, v) => t + v, 0);
       const k = h.indexOf(Math.max(...h));
-      const dedans = [...enfants[k].children].filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 1);
-      if (enfants.length === 2 && h[k] > 0.75 * tot && dedans.length >= 2 && !enfants[k].matches('svg, canvas, table, .injectionDiv')) { x = enfants[k]; continue; }
+      const dedans = [...enfants[k].children].filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 1 && !/absolute|fixed/.test(getComputedStyle(c).position));
+      if (enfants.length === 2 && h[k] > 0.75 * tot && tot - h[k] < 120 && dedans.length >= 2 && !enfants[k].matches('svg, canvas, table, .injectionDiv')) { x = enfants[k]; continue; }
       return x;
     }
     if (enfants.length !== 1 || enfants[0].matches('svg, canvas, table, .injectionDiv')) return null;
@@ -498,7 +521,7 @@ class Telephone {
       const d = L.droite;
       const bas = d.getBoundingClientRect().top + d.clientHeight - (parseFloat(getComputedStyle(a).paddingBottom) || 0);
       let fin = 0;
-      for (const c of a.querySelectorAll('*:not(svg *)')) { const q = c.getBoundingClientRect(); if (q.height && c.getClientRects().length && !c.closest('.injectionDiv')) fin = Math.max(fin, q.bottom); }
+      for (const c of a.querySelectorAll('*:not(svg *)')) { const q = c.getBoundingClientRect(); if (q.height && c.getClientRects().length && !c.closest('.injectionDiv') && !dansUnDefilant(c, a)) fin = Math.max(fin, q.bottom); }
       const h = Math.max(80, Math.floor(r.getBoundingClientRect().height + bas - fin - 2));
       r.style.height = `${h}px`; r.style.minHeight = '0';
       const trop = d.scrollHeight - d.clientHeight; // (marges, arrondis) : on reprend ce qui dépasse encore
@@ -507,12 +530,36 @@ class Telephone {
     }
     return true;
   }
+  // ---------- Une fenêtre qu'on feuillette (def.telephoneFenetres = '.vv-arbre-zone') : sur téléphone, une boîte à ascenseur
+  // de l'appli ne défile plus au doigt ; des boutons ▲ ▼ (et ◀ ▶ si elle est plus large) l'avancent de 80 % de sa taille ----------
+  fenetres() {
+    const L = this.livre, sel = L.def.telephoneFenetres;
+    if (!sel) return;
+    for (const f of L.zoneAppli.querySelectorAll(sel)) {
+      let barre = f.nextElementSibling && f.nextElementSibling.matches('.tel-fenetre-boutons') ? f.nextElementSibling : null;
+      if (!this.actif) { f.classList.remove('tel-fenetre'); if (barre) barre.hidden = true; continue; }
+      f.classList.add('tel-fenetre');
+      if (!barre) {
+        const bouton = (txt, nom, dx, dy) => el('button', { type: 'button', 'aria-label': nom,
+          onclick: () => f.scrollBy({ left: dx * f.clientWidth * 0.8, top: dy * f.clientHeight * 0.8, behavior: 'auto' }) }, txt);
+        barre = el('div', { class: 'tel-fenetre-boutons tel-ui' },
+          bouton('▲', 'Monter', 0, -1), bouton('▼', 'Descendre', 0, 1), bouton('◀', 'Vers la gauche', -1, 0), bouton('▶', 'Vers la droite', 1, 0));
+        f.after(barre);
+        f.addEventListener('scroll', () => majFenetre(f, barre), { passive: true });
+      }
+      majFenetre(f, barre);
+    }
+  }
+
   // ---------- Une galerie qu'on feuillette (def.telephoneGalerie = { el: '.vv-galerie' }) : des pages de cartes, ◀ ▶ ----------
   galerie() {
     const L = this.livre, G = L.def.telephoneGalerie || GALERIE_DEFAUT;
     if (!G) return;
-    let g = L.zoneAppli.querySelector(G.el);
+    // (plusieurs galeries possibles, une par panneau : celle qui est à l'écran)
+    const tous = [...L.zoneAppli.querySelectorAll(G.el)];
+    let g = tous.find((x) => x.getClientRects().length && !x.closest('.tel-panneau-cache, .tel-auto-cache')) || tous[0] || null;
     if (!g && !L.def.telephoneGalerie) g = listeHomogene(L.zoneAppli, L.droite.clientHeight); // (une liste de cartes pareilles)
+    for (const x of tous) if (x !== g) for (const c of x.children) c.classList.remove(HORS);
     if (g && g.tagName === 'TABLE' && g.tBodies.length === 1 && !g.querySelector(':scope > tr')) g = g.tBodies[0]; // (lignes dans un <tbody>)
     if (!this.pager) {
       this.pagePrec = el('button', { type: 'button', 'data-tel': 'galerie-precedente', 'aria-label': 'Fiches précédentes', onclick: () => { this.pageGalerie--; this.galerie(); } }, '◀ précédentes');
@@ -526,7 +573,7 @@ class Telephone {
     if (this.galerieVue !== g || this.galerieN !== g.children.length) { this.pageGalerie = 0; this.galerieVue = g; this.galerieN = g.children.length; }
     const cartes = [...g.children].slice(G.entete && g.firstElementChild && g.firstElementChild.querySelector('th') ? 1 : 0); // (entete : la première rangée reste, ex. l'en-tête d'un tableau)
     for (const c of cartes) c.classList.remove(HORS);
-    if (!g.getClientRects().length) return;
+    if (!g.getClientRects().length) { this.pager.hidden = true; return; } // (sa galerie est dans un panneau fermé)
     const d = L.droite;
     const limite = d.getBoundingClientRect().top + d.clientHeight - this.pager.offsetHeight - 6 - (parseFloat(getComputedStyle(L.zoneAppli).paddingBottom) || 0) - 2;
     // les pages : autant de cartes qu'il en tient au-dessus des boutons, de rangée en rangée
@@ -543,6 +590,14 @@ class Telephone {
       while (j > i && d.scrollHeight - d.clientHeight > 1) { j--; montrer(); }
       i = j + 1;
     }
+    // (la carte « en cours » de l'appli — l'étape où on en est — : quand elle change, on va à sa page)
+    const ici = cartes.findIndex((c) => c.matches('.ici, .actif, [aria-current]:not([aria-current="false"])'));
+    if (ici >= 0 && cartes[ici] !== this.galerieIci) {
+      let k = pages.length - 1;
+      while (k > 0 && pages[k] > ici) k--;
+      this.pageGalerie = k;
+    }
+    this.galerieIci = ici >= 0 ? cartes[ici] : null;
     this.pageGalerie = Math.max(0, Math.min(pages.length - 1, this.pageGalerie));
     const de = pages[this.pageGalerie], a = (pages[this.pageGalerie + 1] ?? cartes.length) - 1;
     cartes.forEach((c, k) => c.classList.toggle(HORS, k < de || k > a));
@@ -577,6 +632,7 @@ class Telephone {
   }
 
   ouvrirPanneau(k) {
+    if (this.panneauOuvert !== k) this.autoOuvert = null; // (les parties automatiques d'un autre panneau)
     this.panneauOuvert = k;
     this.reessais = 0;
     if (this.actif && this.onglet !== 'faire') this.ouvrir('faire');
@@ -607,6 +663,7 @@ class Telephone {
         sv.classList.toggle('tel-svg-plafond', !!large);
       }
       this.panneaux();
+      try { this.fenetres(); } catch (e) { console.warn('fenêtres :', e); }
       try { this.galerie(); } catch (e) { console.warn('galerie :', e); }
       phrasesAvecLiens(a);
       const variante = !!d.querySelector('[data-variante="telephone"]');
@@ -644,7 +701,7 @@ class Telephone {
       };
       const siBesoin = !L.def.telephonePanneaux || !!L.def.telephonePanneauxSiBesoin;
       // (déjà en panneaux automatiques à cette page et à cet écran : on y reste, sans tout réessayer — un onglet touché)
-      if (this.autoActif === `${L.page}:${W}`) {
+      if (this.autoActif === `${L.page}:${W}:${this.panneauOuvert}`) {
         if (this.panneauxAuto({ a, tenter, essai, echelles, W })) return this.bandeau(force);
         this.autoActif = null;
       }
@@ -656,7 +713,7 @@ class Telephone {
       }
       if (tenter(true)) return this.bandeau(force);
       // Dernier recours avant le bandeau : les blocs du corps de l'appli répartis en panneaux automatiques
-      if (this.panneauxAuto({ a, tenter, essai, echelles, W })) { this.autoActif = `${L.page}:${W}`; return this.bandeau(force); }
+      if (this.panneauxAuto({ a, tenter, essai, echelles, W })) { this.autoActif = `${L.page}:${W}:${this.panneauOuvert}`; return this.bandeau(force); }
       this.mettreEchelle(1);
       this.bandeau(true); // T4 : en attendant sa variante (ou un panneau encore trop grand), l'appli défile, et on le dit honnêtement
       // (l'appli finit peut-être de se dessiner : Blockly, images… on réessaie deux fois avant de s'y tenir)
@@ -685,6 +742,8 @@ class Telephone {
     const dessous = !!(this.elPanneaux && !this.elPanneaux.hidden);
     const { a, tenter } = outils;
     const corps = corpsDe(a);
+    this.raisonAuto = corps ? '' : 'pas de corps'; // (pour les relevés : pourquoi pas de panneaux automatiques)
+    this.corpsAuto = corps;
     if (!corps) return false;
     // les blocs : les enfants du corps ; un bloc bien plus haut que l'écran qui a lui-même plusieurs enfants est ouvert
     const visibles = (x) => [...x.children].filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 1 && !c.matches('.tel-ui'));
@@ -697,7 +756,7 @@ class Telephone {
       }
     };
     ouvrir(corps, 0);
-    if (blocs.length < 2) return false;
+    if (blocs.length < 2) { this.raisonAuto = 'un seul bloc'; return false; }
     if (!this.elAuto) {
       this.elAuto = el('div', { class: 'tel-panneaux tel-panneaux-auto tel-ui', role: 'tablist', 'aria-label': 'Les parties de l\'appli' });
       d.insertBefore(this.elAuto, L.zoneAppli);
@@ -712,13 +771,21 @@ class Telephone {
     // les groupes : on ajoute les blocs un à un tant que le groupe tient (essais complets : colonnes, réduction)
     const groupes = [];
     let courant = [];
-    for (const b of blocs) {
+    const ouvrable = (b) => !b.matches('svg, canvas, table, figure, .injectionDiv, .hypothese') && visibles(b).length >= 2;
+    for (let i = 0; i < blocs.length; i++) {
+      const b = blocs[i];
       montrer([...courant, b]);
       if (tenter(true)) { courant.push(b); continue; }
       if (courant.length) groupes.push(courant);
       courant = [b];
       montrer(courant);
-      if (!tenter(true)) { remettre(); return false; } // un bloc seul ne tient pas : il faudra une vraie variante
+      if (tenter(true)) continue;
+      // un bloc seul ne tient pas : on le remplace par ses enfants, s'il en a ; sinon il faudra une vraie variante
+      if (!ouvrable(b)) { this.raisonAuto = `trop grand : ${b.tagName.toLowerCase()}.${b.getAttribute('class') || ''}`; remettre(); return false; }
+      const enf = visibles(b);
+      b.classList.remove('tel-auto-cache');
+      blocs.splice(i, 1, ...enf);
+      courant = []; i--;
     }
     if (courant.length) groupes.push(courant);
     if (groupes.length < 2) { remettre(); return false; }

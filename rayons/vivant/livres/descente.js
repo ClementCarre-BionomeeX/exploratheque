@@ -191,6 +191,14 @@ const livreDescente = {
   titre: 'La grande descente',
   sousTitre: 'de la surface au fond de la fosse des Mariannes',
   monter,
+  // sur téléphone, la fenêtre ne défile pas au doigt : boutons ▲ ▼ (◀ ▶) (commun/telephone.js)
+  telephoneFenetres: '.aby-colonne',
+  // sur téléphone : la colonne d'eau (toute la hauteur) ou ce qu'on mesure au trait jaune, feuilleté ◀ ▶ (commun/telephone.js)
+  telephonePanneaux: [
+    { nom: '🌊 Descendre', el: '.appli > details.lire-graphique, .aby-descente > .aby-colonne', remplir: '.aby-descente' },
+    { nom: '📋 Au trait jaune', el: '.aby-descente > .aby-tableau' },
+  ],
+  telephoneGalerie: { el: '.aby-descente > .aby-tableau' },
   actions: {
     aller(app, livre, d) { app.aller(Number(d.z)); },
     voir(app, livre, d) { app.choisir(d.id); app.aller((espece(d.id).profondeur_m.min + espece(d.id).profondeur_m.max) / 2); },
