@@ -187,6 +187,23 @@ function corpsDe(a) {
   return null;
 }
 
+/** Une longue liste de blocs pareils (même balise, même classe, au moins 4) plus haute que la moitié de l'écran :
+ *  elle se feuillette comme une galerie */
+function listeHomogene(a, hEcran) {
+  let mieux = null, n = 0;
+  for (const x of a.querySelectorAll('div, ul, ol, section')) {
+    if (x.closest('svg, .injectionDiv, .tel-ui, table') || !x.getClientRects().length) continue;
+    const enf = [...x.children].filter((c) => !c.matches('.tel-ui'));
+    if (enf.length < 4 || enf.length <= n) continue;
+    const cle = (c) => `${c.tagName}.${(c.getAttribute('class') || '').replace(/\b(tel-[a-z-]+|actif|choisi|lu|fait|ouvert)\b/g, '').trim()}`;
+    const k0 = cle(enf[0]);
+    if (!enf.every((c) => cle(c) === k0)) continue;
+    if (x.getBoundingClientRect().height < hEcran * 0.5) continue;
+    mieux = x; n = enf.length;
+  }
+  return mieux;
+}
+
 const signatureDe = (a) => `${a.scrollWidth}×${a.scrollHeight}×${a.childElementCount}`;
 
 class Telephone {
@@ -386,7 +403,7 @@ class Telephone {
     this.observer.takeRecords();
     this.reessais = 0;
     this.sansPanneaux = false;
-    this.autoActif = null; this.autoOuvert = 0;
+    this.autoActif = null; this.autoOuvert = null;
     this.ajusterPlusTard();
   }
 
@@ -486,6 +503,7 @@ class Telephone {
     const L = this.livre, G = L.def.telephoneGalerie || GALERIE_DEFAUT;
     if (!G) return;
     let g = L.zoneAppli.querySelector(G.el);
+    if (!g && !L.def.telephoneGalerie) g = listeHomogene(L.zoneAppli, L.droite.clientHeight); // (une liste de cartes pareilles)
     if (g && g.tagName === 'TABLE' && g.tBodies.length === 1 && !g.querySelector(':scope > tr')) g = g.tBodies[0]; // (lignes dans un <tbody>)
     if (!this.pager) {
       this.pagePrec = el('button', { type: 'button', 'data-tel': 'galerie-precedente', 'aria-label': 'Fiches précédentes', onclick: () => { this.pageGalerie--; this.galerie(); } }, '◀ précédentes');
@@ -573,8 +591,14 @@ class Telephone {
       // le bandeau d'abord (seulement s'il est demandé par l'atelier) : les panneaux et la galerie se mesurent sans lui
       this.bandeau(!!L.def.telephoneTablette && !this.bandeauFerme);
       this.panneauxAuto(null); // (on repart sans les panneaux automatiques)
+      // les dessins plus larges que hauts (selon leur viewBox) pourront être limités en hauteur, couché (feuille de style)
+      for (const sv of a.querySelectorAll('svg:not(svg svg):not(.blocklySvg):not(.blocklyFlyout):not(.plan-logique):not(.bac-circuits)')) {
+        const vb = sv.viewBox && sv.viewBox.baseVal;
+        const large = vb && vb.width ? vb.width >= vb.height : (Number(sv.getAttribute('width')) || 1) >= (Number(sv.getAttribute('height')) || 1);
+        sv.classList.toggle('tel-svg-plafond', !!large);
+      }
       this.panneaux();
-      this.galerie();
+      try { this.galerie(); } catch (e) { console.warn('galerie :', e); }
       phrasesAvecLiens(a);
       const variante = !!d.querySelector('[data-variante="telephone"]');
       const force = !variante && !!L.def.telephoneTablette && !this.bandeauFerme; // l'atelier le dit lui-même (ex. l'atelier de BD)
@@ -668,7 +692,7 @@ class Telephone {
     if (!this.elAuto) {
       this.elAuto = el('div', { class: 'tel-panneaux tel-panneaux-auto tel-ui', role: 'tablist', 'aria-label': 'Les parties de l\'appli' });
       d.insertBefore(this.elAuto, L.zoneAppli);
-      this.autoOuvert = 0;
+      this.autoOuvert = null;
     }
     this.elAuto.hidden = false;
     if (!dessous) this.elAuto.setAttribute('data-variante', 'telephone');
@@ -694,7 +718,16 @@ class Telephone {
       const x = ((t || g[0]).innerText || '').split('\n').map((l) => l.trim()).find((l) => l.length > 1) || '';
       return x ? `${k + 1}. ${x.slice(0, 16)}${x.length > 16 ? '…' : ''}` : `Partie ${k + 1}`;
     };
-    this.autoOuvert = Math.min(this.autoOuvert || 0, groupes.length - 1);
+    // à l'arrivée sur la page, on ouvre le groupe le plus grand (l'appli elle-même, plutôt que son mode d'emploi)
+    if (this.autoOuvert === null || this.autoOuvert === undefined) {
+      // (le plus grand : celui qui a le plus de choses à toucher, puis la plus grande surface)
+      const CIBLES = 'a[href], button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"]), canvas, .injectionDiv';
+      for (const b of blocs) b.classList.remove('tel-auto-cache');
+      const aire = (g) => g.reduce((t, b) => { const r = b.getBoundingClientRect(); return t + r.width * r.height; }, 0);
+      const aires = groupes.map((g) => g.reduce((t, b) => t + b.querySelectorAll(CIBLES).length, 0) * 1e7 + aire(g));
+      this.autoOuvert = aires.indexOf(Math.max(...aires));
+    }
+    this.autoOuvert = Math.min(this.autoOuvert, groupes.length - 1);
     this.elAuto.replaceChildren(...groupes.map((g, k) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(k === this.autoOuvert), onclick: () => { this.autoOuvert = k; this.ajusterPlusTard(); } }, nom(g, k))));
     montrer(groupes[this.autoOuvert]);
     return tenter(true);

@@ -903,8 +903,8 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"] .page-droite figure img { max-height: 45vh; width: auto; max-width: 100%; object-fit: contain; }
 }
 @media (max-height: 500px) and (pointer: coarse) {
-  /* couché : un dessin de l'appli ne prend pas plus de la moitié de la hauteur (il garde ses proportions) */
-  html[data-ecran="telephone"][data-sens="paysage"] .page-droite .appli svg:not(svg svg):not(.blocklySvg):not(.blocklyFlyout):not(.plan-logique):not(.bac-circuits):not([data-tel-taille-libre]) { max-height: 42vh; }
+  /* couché : un dessin plus large que haut (commun/telephone.js le marque) ne prend pas plus de 42 % de la hauteur */
+  html[data-ecran="telephone"][data-sens="paysage"] .page-droite .appli svg.tel-svg-plafond:not([data-tel-taille-libre]) { max-height: 42vh; }
 }
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
   /* les panneaux automatiques sous ceux du livre : une deuxième bande */

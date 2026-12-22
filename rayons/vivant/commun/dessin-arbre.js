@@ -30,7 +30,7 @@ export function dessinerArbre(racine, { dx: dxVoulu = 72, dy = 26, largeurFeuill
   const xFeuilles = marge + niveaux * dx;
   for (const info of noeuds.values()) info.x = info.feuille ? xFeuilles : marge + (info.prof + decal) * dx;
   const L = xFeuilles + largeurFeuille + 6; const H = 16 + ligne * dy;
-  const s = svg('svg', { viewBox: `0 0 ${L} ${H}`, width: L, height: H, class: 'vv-arbre-svg', role: 'img', 'aria-label': 'Arbre du vivant' });
+  const s = svg('svg', { viewBox: `0 0 ${L} ${H}`, width: L, height: H, class: 'vv-arbre-svg', role: 'img', 'aria-label': 'Arbre du vivant', 'data-tel-taille-libre': '' }); // (sur téléphone couché : pas réduit à la hauteur de l'écran, il défile dans sa zone)
   const gBranches = svg('g'); const gNoeuds = svg('g'); const gFeuilles = svg('g');
   s.append(gBranches, gNoeuds, gFeuilles);
   for (const info of noeuds.values()) {
