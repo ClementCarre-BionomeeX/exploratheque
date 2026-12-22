@@ -402,6 +402,30 @@ class Telephone {
     this.pageNum.textContent = `${this.pageGalerie + 1} / ${pages.length}`;
   }
 
+  /** Après un « Montre-moi » : on ouvre le panneau où il s'est passé quelque chose (ce qui vient d'apparaître, ou ce vers
+   *  quoi l'appli a fait défiler la page) ; si le panneau ouvert en a, on y reste */
+  apresMontre() {
+    const L = this.livre, P = L.def.telephonePanneaux;
+    if (!this.actif || !P || !P.length) return;
+    const d = L.droite, a = L.zoneAppli;
+    const touches = new Set();
+    const obs = new MutationObserver((l) => { for (const m of l) for (const n of m.addedNodes) if (n.nodeType === 1 && !(n instanceof SVGElement)) touches.add(n); });
+    obs.observe(a, { childList: true, subtree: true });
+    const ou = (n) => P.findIndex((p) => [...a.querySelectorAll(p.el)].some((e) => e.contains(n)));
+    const regarder = (fin) => {
+      if (fin) obs.disconnect();
+      if (d.scrollTop > 0) { const r = d.getBoundingClientRect(); const ici = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 120)); if (ici) touches.add(ici); d.scrollTop = 0; }
+      const compte = P.map(() => 0);
+      for (const n of touches) if (n.isConnected) { const k = ou(n); if (k >= 0) compte[k]++; }
+      if (compte[this.panneauOuvert] > 0) return;
+      const k = compte.indexOf(Math.max(...compte));
+      if (compte[k] > 0) this.ouvrirPanneau(k);
+    };
+    queueMicrotask(() => regarder(false)); // (l'appli a souvent déjà tout dessiné)
+    setTimeout(() => regarder(false), 80);
+    setTimeout(() => regarder(true), 450); // (défilement doux, dessin un peu plus tard)
+  }
+
   ouvrirPanneau(k) {
     this.panneauOuvert = k;
     if (this.actif && this.onglet !== 'faire') this.ouvrir('faire');

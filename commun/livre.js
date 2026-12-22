@@ -215,7 +215,7 @@ class Livre {
       this.dernierMontre = b.textContent; // le nom d'un exemple (commun/projets.js)
       if (f) {
         f(this.app, this, b.dataset);
-        if (this.tel && estTelephone()) this.tel.ouvrir('faire'); // sur téléphone : on va voir l'appli
+        if (this.tel && estTelephone()) { this.tel.ouvrir('faire'); this.tel.apresMontre(); } // sur téléphone : on va voir l'appli (et le panneau où il se passe quelque chose)
         else if (this.double.classList.contains('texte-replie') === false && window.matchMedia('(orientation: portrait) and (max-width: 1100px)').matches) {
           this.droite.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }

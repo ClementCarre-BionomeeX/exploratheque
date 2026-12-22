@@ -830,3 +830,9 @@ button.actif { outline: 3px solid var(--accent); outline-offset: 1px; }
 .si-sortie small { font-size: .75em; color: var(--encre-douce); }
 @media (max-width: 700px) { .si-deux { grid-template-columns: 1fr; } }
 /* ===== Livre UNITES-SI — fin ===== */
+
+/* Téléphone (commun/telephone.js) : la règle en blocs prend toute la largeur de son panneau */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .tel-avec-panneaux .at-panneau > .carte-appli:has(.mt-choix) { padding: 2px; border-width: 0; margin: 0; }
+  html[data-ecran="telephone"] .tel-avec-panneaux .mt-choix { margin: 0; }
+}

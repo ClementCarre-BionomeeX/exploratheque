@@ -60,6 +60,13 @@ function tableauHonneur(livre) {
 
 const livreAtelier = {
   titre: 'L\'atelier des machines mystères',
+  // Sur téléphone (commun/telephone.js) : la machine, la règle en blocs, la vérification et les mondes dans des panneaux
+  telephonePanneaux: [
+    { nom: '🤖 Machine', el: '.at-panneau > .lb-bascule, .at-panneau > .mt-machine, .at-panneau > .carte-appli:has(.mt-entree), .at-panneau > .mt-idees' },
+    { nom: '🧩 Ta règle', el: '.at-panneau > .carte-appli:has(.mt-choix) > .mt-choix', remplir: '.mb-blocs' },
+    { nom: '✔️ Vérifier', el: '.at-panneau > .carte-appli:has(.mt-choix) > :not(.mt-choix), .at-panneau > .carte-appli:has(.mt-historique)' },
+    { nom: '🗺️ Mondes', el: '.mt-app > .at-onglets, .mt-app > .at-mode' },
+  ],
   sousTitre: `${NB} machines, une infinité d'inventées, et les tiennes`,
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
   // 💾 Mes projets (commun/projets.js) : un projet = les machines fabriquées + la séance du mode scientifique (carnet de
