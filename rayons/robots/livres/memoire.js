@@ -6,8 +6,10 @@ import { appli, MOTS, LIENS, niveauDansLivre, planAvecChrono, modele } from '../
 import { symbolePorte } from '../logique/dessins.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant } from '../logique/prediction.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'La mémoire : des portes qui se tiennent la main',
   sousTitre: 'comment des portes qui oublient tout fabriquent un souvenir',
   monter(zone) { return appli(zone); },

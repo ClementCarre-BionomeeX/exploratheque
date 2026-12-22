@@ -5,6 +5,7 @@ import { appli, securite, modele, phrase, MOTS, LIENS, SECURITE_BASE, pari, hypo
 import { F, src } from '../circuits/faits.js';
 import { creerBac } from '../circuits/bac.js';
 import { PLANS } from '../circuits/plans.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** Monte un bac à sable dans la page ; chaque changement est raconté au livre par « surveiller » */
 function bac(app, livre, titre, options, surveiller) {
@@ -16,6 +17,7 @@ const lampes = (d) => d.pieces.filter((p) => p.type === 'lampe');
 const allumees = (d) => lampes(d).filter((p) => p.allume > 0.05);
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Le circuit qui fait le tour',
   sousTitre: 'pourquoi le courant a besoin d\'une boucle',
   monter(zone) { return appli(zone); },

@@ -6,6 +6,7 @@ import { appli, MOTS, LIENS, niveauDansLivre } from '../logique/outils.js';
 import { creerPlan } from '../logique/plan.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant } from '../logique/prediction.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** Un petit tableau : les nombres de 0 à 15 en binaire */
 function tableBinaire(max = 15) {
@@ -15,6 +16,7 @@ function tableBinaire(max = 15) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Aiguilleurs et bus',
   sousTitre: 'choisir un chemin, et écrire des nombres avec des fils',
   monter(zone) { return appli(zone); },

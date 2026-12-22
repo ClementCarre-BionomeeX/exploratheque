@@ -5,6 +5,7 @@ import { el } from '../../../commun/outils.js';
 import { appli, modele, phrase, pari, hypothesePage, apresHypothese, MOTS, LIENS, photo, changerPhoto, cheminPhoto, s, dessinCouches, couches, reglette, compteurs, miniTableau } from '../puce/dessins.js';
 import { F, src } from '../puce/faits.js';
 import { creerCristal } from '../puce/cristal.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const SI = couches(14), C = couches(6);
 
@@ -57,6 +58,7 @@ function dessinLibres(c) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Conducteurs, isolants… et entre les deux',
   sousTitre: 'le silicium, ses 4 électrons et son cristal',
   monter(zone) { return appli(zone); },

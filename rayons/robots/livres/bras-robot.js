@@ -7,6 +7,7 @@ import { el, nombre } from '../../../commun/outils.js';
 import { appli, photo, pari, mot, fixe, s, enAttente, question } from '../cerveau/dessin.js';
 import { src } from '../cerveau/faits.js';
 import * as B from '../cerveau/bras.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const VITESSE_SERVO = 120; // degrés par seconde pour l'animation (réglage)
 const L1 = B.BRAS, L2 = B.AVANT_BRAS;
@@ -240,6 +241,7 @@ function vrais(app) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Le bras qui attrape',
   sousTitre: 'épaule, coude, et le calcul à l\'envers',
   monter(zone, livre) { const app = appli(zone); app.livre = livre; return app; },

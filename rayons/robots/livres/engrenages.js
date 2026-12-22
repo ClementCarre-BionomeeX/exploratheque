@@ -7,6 +7,7 @@ import { appli, figure, schema, grands, s, mot, fixe, avantDeVoir } from '../mot
 import { noterHypothese } from '../../../commun/hypothese.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const PIGNON = mot('pignon', 'La plus petite des deux roues dentées qui s\'engrènent.');
 const ENGRENER = mot('s\'engrènent', 'Les dents de l\'une entrent dans les creux de l\'autre : quand l\'une tourne, elle pousse l\'autre.');
@@ -275,6 +276,7 @@ function velo(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Engrenages : vite ou fort ?',
   sousTitre: 'des roues dentées pour échanger la vitesse contre la force',
   monter(zone) { return appli(zone); },

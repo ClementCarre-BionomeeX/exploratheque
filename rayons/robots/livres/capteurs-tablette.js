@@ -8,6 +8,7 @@ import { el, nombre } from '../../../commun/outils.js';
 import { aideLecture, phraseLecture } from '../../graphiques/lecture.js';
 import { appli, pari, mot, fixe, s, question } from '../cerveau/dessin.js';
 import { F, src } from '../cerveau/faits.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const G = F.accelero.v; // 9,81 m/s² (Wikipédia « Accelerometer »)
 const rad = (d) => (d * Math.PI) / 180;
@@ -323,6 +324,7 @@ function debout(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Les capteurs cachés de ta tablette',
   sousTitre: 'elle sent le bas, le nord et quand on la tourne',
   monter(zone, livre) { const app = appli(zone); app.livre = livre; app.capt = creerCapteurs(); return app; },

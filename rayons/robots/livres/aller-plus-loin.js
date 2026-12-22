@@ -5,6 +5,7 @@ import { el, nombre } from '../../../commun/outils.js';
 import { appli, figure, schema, securite, grands, s, mot, fixe, piece, avantDeVoir } from '../moteurs/dessins.js';
 import { F, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const MICRO = mot('microcontrôleur', 'Un tout petit ordinateur dans une seule puce. Il lit des capteurs, suit un programme et commande des moteurs ou des LED.');
 const BROCHE = mot('broche', 'Une petite patte (ou un trou) de la carte où l\'on branche un fil : pour lire un capteur ou envoyer un signal.');
@@ -74,6 +75,7 @@ const PROJETS = [
 ];
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Pour aller plus loin',
   sousTitre: 'un petit cerveau, une imprimante 3D, et des idées de robots',
   monter(zone) { return appli(zone); },

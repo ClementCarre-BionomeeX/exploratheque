@@ -8,6 +8,7 @@ import { appli, MOTS, LIENS, niveauDansLivre, modele, boitesCompletes, mot } fro
 import { creerPlan } from '../logique/plan.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant, compte } from '../logique/prediction.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** Une table de vérité écrite (pour le texte) */
 const table = (tete, lignes) => `<table class="table-verite"><tr>${tete.map((t, k) => `<th class="${k < tete.length - 2 ? 'entree-table' : 'attendu-table'}">${t}</th>`).join('')}</tr>${lignes.map((l) => `<tr>${l.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
@@ -53,6 +54,7 @@ function septPlusUn(plan) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'L\'additionneur',
   sousTitre: 'des portes qui savent faire une addition posée',
   monter(zone) { return appli(zone); },

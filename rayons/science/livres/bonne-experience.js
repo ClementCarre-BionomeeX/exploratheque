@@ -49,6 +49,15 @@ function mission(engrais, titre, intro) {
 
 export default {
   titre: 'Une expérience honnête',
+  // Sur téléphone (commun/telephone.js) : un panneau à la fois — les réglages en deux, la pousse, le nuage, le jugement, l'histogramme
+  telephonePanneaux: [
+    { nom: '⚙️ Groupes', el: '.je-reglages > :nth-child(-n+4)' },
+    { nom: '🧪 Choix', el: '.je-reglages > :nth-child(n+5)' },
+    { nom: '🌱 Pousse', el: '.je-app > .carte-appli:has(.je-etagere)' },
+    { nom: '☁️ Nuage', el: '.carte-appli:has(> .je-nuage) > :is(.etiquette, .axe-titre, .je-nuage, .je-cols, .lecture-phrase)' },
+    { nom: '⚖️ Juger', el: '.carte-appli:has(> .je-nuage) > :is(details, .je-bilan, .je-juge)' },
+    { nom: '📶 Barres', el: '.je-app > .carte-appli:has(.je-histo)' },
+  ],
   sousTitre: 'comment savoir si un engrais marche vraiment',
 
   monter(zone, livre) { return monterJardin(zone, livre); },

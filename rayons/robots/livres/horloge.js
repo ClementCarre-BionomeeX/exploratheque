@@ -6,6 +6,7 @@ import { appli, MOTS, LIENS, niveauDansLivre, planAvecChrono } from '../logique/
 import { creerChrono, AIDE_CHRONO } from '../logique/chrono.js';
 import { placerHypothese, noterHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant } from '../logique/prediction.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 // Un chronogramme d'exemple, pour apprendre à lire : l'horloge H, un interrupteur A, une lampe S = H ET A
 const EXEMPLE = [
@@ -19,6 +20,7 @@ const QUESTIONS = [
 ];
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'L\'horloge et le chronogramme',
   sousTitre: 'le chef d\'orchestre, et le dessin du temps',
   monter(zone) { return appli(zone); },

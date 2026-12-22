@@ -4,6 +4,7 @@
 import { el } from '../../../commun/outils.js';
 import { appli, figure, schema, securite, essai, s, mot, etapes, boutonImprimer, avantDeVoir } from '../moteurs/dessins.js';
 import { F, src } from '../moteurs/faits.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const HOMOPOLAIRE = mot('homopolaire', 'Un nom savant qui veut dire « un seul pôle » : le fil touche toujours le même côté de l\'aimant. Il n\'y a pas de collecteur.');
 const NEODYME = mot('aimant au néodyme', 'Un petit aimant argenté très puissant. Il faut le manipuler doucement : il pince et peut se casser.');
@@ -51,6 +52,7 @@ const ETAPES = [
 ];
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Le moteur le plus simple du monde',
   sousTitre: 'fiche à fabriquer avec un adulte : le moteur homopolaire',
   monter(zone) { return appli(zone); },

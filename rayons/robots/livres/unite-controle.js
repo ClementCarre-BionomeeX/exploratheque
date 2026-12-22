@@ -10,6 +10,7 @@ import { INSTRUCTIONS } from '../logique/instructions.js';
 import { phraseTemps, mnemonique } from '../logique/vue-cpu.js';
 import { aideLecture } from '../../graphiques/lecture.js';
 import { noterHypothese } from '../../../commun/hypothese.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const SIGNAUX_MOT = mot('signaux de commande', 'Des fils que le chef d\'orchestre allume pour dire à une pièce : « parle sur le bus », « écoute le bus », « avance »…');
 
@@ -127,6 +128,7 @@ function tableCommande(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Le chef d\'orchestre',
   sousTitre: 'le séquenceur et l\'unité de contrôle',
   monter(zone) { return appli(zone); },

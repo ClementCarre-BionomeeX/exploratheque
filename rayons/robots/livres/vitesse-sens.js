@@ -7,6 +7,7 @@ import { appli, schema, securite, grands, graphe, s, mot, fixe, symboleMoteur, s
 import { noterHypothese } from '../../../commun/hypothese.js';
 import { F, V, src } from '../moteurs/faits.js';
 import * as C from '../moteurs/calculs.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const TENSION = mot('tension', 'La « poussée » que la pile donne à l\'électricité. Elle se mesure en volts (V). Une pile AA : 1,5 V.');
 const MLI = mot('MLI', 'Modulation de largeur d\'impulsion : allumer et éteindre très vite, en choisissant combien de temps on reste allumé. En anglais : PWM.');
@@ -263,6 +264,7 @@ function pont(app, livre, { table = false, joystick = false } = {}) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Plus vite, moins vite, à l\'envers',
   sousTitre: 'commander un moteur avec des interrupteurs',
   monter(zone) { return appli(zone); },

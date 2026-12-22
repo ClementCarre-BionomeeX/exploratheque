@@ -7,6 +7,7 @@ import { appli, photo, pari, mot, fixe, s, enAttente, question, questionnaire } 
 import { creerLabo } from '../cerveau/labo.js';
 import { F, src } from '../cerveau/faits.js';
 import * as R from '../cerveau/robot.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const MONDE = { largeur: 200, hauteur: 140, lumieres: [{ x: 140, y: 95 }] };
 const DEPART = { x: 40, y: 45, cap: 0.25 };
@@ -69,6 +70,7 @@ function mysteres(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Les petits véhicules qui ont peur ou qui aiment',
   sousTitre: 'deux yeux, deux moteurs, deux fils',
   monter(zone, livre) { const app = appli(zone); app.livre = livre; return app; },

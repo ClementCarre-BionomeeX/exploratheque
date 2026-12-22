@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
-// Les livres du processeur sur téléphone (commun/telephone.js, def.telephonePanneaux) : l'appli rangée en panneaux,
-// un seul à l'écran. Un même jeu pour toute la famille (UAL, registres, mémoire vive, processeur, octets, souris, v2) :
-// un panneau sans rien dedans à cette page n'a pas d'onglet.
+// Les livres des robots sur téléphone (commun/telephone.js, def.telephonePanneaux) : l'appli rangée en panneaux, un seul à
+// l'écran. Un même jeu pour tout le rayon (portes et circuits logiques, processeur, plans de circuits électriques) :
+// un panneau sans rien dedans à cette page n'a pas d'onglet ; une page où aucun panneau ne trouve rien n'a pas de bande.
+const L = '.corps-logique';
 export const PANNEAUX_CPU = [
-  { nom: '🔧 Montage', el: '.corps-logique > div:has(> .boite-logique), .corps-logique > .boite-logique', remplir: '.plan-logique' },
-  { nom: '💾 Mémoire', el: '.corps-logique > :is(.memoire-cpu, .table-memoire-cpu), .corps-logique > div:has(> .defile-table) > .defile-table' },
-  { nom: '⚙️ Processeur', el: '.corps-logique > :is(.commandes-cpu, svg, .phrase-cpu, .affiches-cpu)' },
-  { nom: '📺 Sorties', el: '.corps-logique > :is(.sorties-cpu, div:has(> .sorties-cpu))' },
-  { nom: '⏱️ Chronogramme', el: '.corps-logique > div:has(> .boite-chrono)' },
-  { nom: '📋 Consigne', el: '.corps-logique > :is(.bulle-logique, .q-sci, .indices-logique, .resultat-logique, .rangee:not(.commandes-cpu), p.petit-texte), .corps-logique > div:has(> .defile-table) > p.petit-texte' },
+  { nom: '🔧 Montage', el: `${L} > div:has(> .boite-logique), ${L} > .boite-logique, .corps-sci > div:has(> .boite-bac), .corps-sci > .boite-bac`, remplir: '.plan-logique, .cadre-bac > svg.bac-circuits' },
+  { nom: '💾 Mémoire', el: `${L} > :is(.memoire-cpu, .table-memoire-cpu), ${L} > div:has(> .defile-table) > .defile-table, ${L} > .defile-table, ${L} > div:has(> .table-instructions), ${L} > .table-programme` },
+  { nom: '⚙️ Processeur', el: `${L} > :is(.commandes-cpu, svg, .phrase-cpu, .affiches-cpu, .octet-instr, .lecture-phrase)` },
+  { nom: '📺 Sorties', el: `${L} > :is(.sorties-cpu, div:has(> .sorties-cpu))` },
+  { nom: '⏱️ Chronogramme', el: `${L} > div:has(> .boite-chrono)` },
+  { nom: '📋 Consigne', el: `${L} > :is(.bulle-logique, .q-sci, .indices-logique, .resultat-logique, .rangee:not(.commandes-cpu), p.petit-texte, details), ${L} > div:has(> .defile-table) > p.petit-texte, .corps-sci:not(${L}) > :is(.q-sci, .bulle-logique, .plan-defi-elec):has(~ div > .boite-bac, ~ .boite-bac)` },
 ];
 /** Les grands tableaux (la mémoire, les instructions) se feuillettent par pages de lignes */
-export const GALERIE_CPU = { el: '.table-memoire-cpu, .instr2-table', entete: true };
+export const GALERIE_CPU = { el: '.table-memoire-cpu, .instr2-table, .table-instructions, .table-programme, .defile-table > table', entete: true };
+export const PANNEAUX_ROBOTS = PANNEAUX_CPU;

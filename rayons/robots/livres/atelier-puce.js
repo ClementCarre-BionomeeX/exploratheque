@@ -8,6 +8,7 @@ import { modele, MOTS, LIENS } from '../puce/dessins.js';
 import { src } from '../puce/faits.js';
 import { creerAtelier } from '../puce/atelier.js';
 import { BASE_MAX, R_N, R_P, R_PUR, BETA, MATERIAUX, DEFIS } from '../puce/composant.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** Une page de défi : le défi choisi, et la prédiction (« qu'as-tu fabriqué ? ») avant le verdict et le banc */
 const defi = (id, plus) => ({ entree(app, livre) { app.atelier.choisir(id); app.atelier.prediction(true); if (plus) plus(app, livre); } });
@@ -15,6 +16,7 @@ const PREDIRE = '<p>🔬 Quand ta barre est prête, dis d\'abord <b>ce que tu as
 const v = (x) => String(x).replace('.', ',');
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Construis tes composants',
   sousTitre: 'dope ta barre de silicium, et teste ce que tu as fabriqué',
   appliLarge: true,

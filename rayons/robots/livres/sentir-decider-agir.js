@@ -6,6 +6,7 @@ import { appli, photo, pari, mot, fixe, question, questionnaire } from '../cerve
 import { creerLabo } from '../cerveau/labo.js';
 import { src } from '../cerveau/faits.js';
 import * as R from '../cerveau/robot.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const BOUCLE = mot('boucle', 'Quelque chose qui recommence sans arrêt : sentir, décider, agir, sentir, décider, agir…');
 // ---------- Le thermostat (un modèle de pièce très simple : réglages, pas des mesures) ----------
@@ -118,6 +119,7 @@ function boucleFermee(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Sentir, décider, agir',
   sousTitre: 'la boucle qui fait d\'une machine un robot',
   monter(zone, livre) { const app = appli(zone); app.livre = livre; return app; },

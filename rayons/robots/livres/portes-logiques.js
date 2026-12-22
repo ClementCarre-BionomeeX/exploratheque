@@ -9,6 +9,7 @@ import { monterNiveau, ouvrirBoite } from '../logique/jeu.js';
 import { PORTES, definirBoite } from '../logique/moteur.js';
 import { hypothese, placerHypothese, noterHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant, compte } from '../logique/prediction.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** « Hypothèse d'abord » (19/12) : combien des 4 lignes allument la lampe ? Le plan reste flou jusqu'au verrou */
 function combienAllument(app, livre, { id, porte: type, reponse, rappel, pourquoi }) {
@@ -118,6 +119,7 @@ const ROBOT_PRUDENT = {
 };
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Les portes logiques',
   sousTitre: 'NON, ET, OU : des règles avec des 0 et des 1',
   monter(zone) { return appli(zone); },

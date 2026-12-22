@@ -9,6 +9,7 @@ import { creerBac } from '../circuits/bac.js';
 import { PLANS } from '../circuits/plans.js';
 import { resoudre } from '../circuits/solveur.js';
 import { PILES, ohms, volts, amperes } from '../circuits/pieces.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const E1 = PILES.aa.E;
 /** Le courant dans une résistance R branchée sur n piles rondes en série (calculé par le solveur) */
@@ -97,6 +98,7 @@ function ohm(app, livre) {
 
 // ====================================================================
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Pousser et couler : tension et courant',
   sousTitre: 'les volts poussent, les ampères coulent, les ohms freinent',
   monter(zone) { return appli(zone); },

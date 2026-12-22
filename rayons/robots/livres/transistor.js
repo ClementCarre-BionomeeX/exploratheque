@@ -8,6 +8,7 @@ import { creerNPN, creerMOSFET, IB_MAX, micro, milli, TRANSISTOR_LIVRE } from '.
 import { analyser, courantCollecteur, BETA, PILE_TRANSISTOR, R_CHARGE } from '../puce/composant.js';
 import { graphe } from '../../science/modeles/dessins.js';
 import { s } from '../puce/dessins.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** Combien d'années pour compter 184 milliards à un par seconde (année de 365,25 jours) */
 export const ANNEES_COMPTER = Math.round((F.transistorsM3.v[1] * 1e9) / (365.25 * 24 * 3600));
@@ -57,6 +58,7 @@ function grapheTransistor(app) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Le transistor, un robinet à électrons',
   sousTitre: 'un petit courant qui en commande un gros',
   monter(zone) { return appli(zone); },

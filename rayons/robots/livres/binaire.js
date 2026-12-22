@@ -8,6 +8,7 @@ import { creerPlan } from '../logique/plan.js';
 import { hasard } from '../logique/niveaux.js';
 import { placerHypothese, noterHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant, compte } from '../logique/prediction.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** Les nombres à écrire dans le défi « Un octet » */
 const CIBLES = [13, 100, 255];
@@ -81,6 +82,7 @@ function additionPosee(app, livre) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Compter en binaire',
   sousTitre: 'des nombres écrits avec des lampes allumées et éteintes',
   monter(zone) { return appli(zone); },

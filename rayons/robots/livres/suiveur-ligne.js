@@ -7,6 +7,7 @@ import { creerLabo } from '../cerveau/labo.js';
 import { src } from '../cerveau/faits.js';
 import * as R from '../cerveau/robot.js';
 import * as C from '../cerveau/cerveaux.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const REFLET = { blanc: 90, gris: 45, noir: 8 }; // part de la lumière qui revient (sur 100) : réglages du modèle
 const TACHE = 10;  // mm : la tache de lumière du capteur sur le sol (réglage)
@@ -153,6 +154,7 @@ function vraie(app) {
 }
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Voir une ligne noire',
   sousTitre: 'le robot qui suit un ruban',
   monter(zone, livre) { const app = appli(zone); app.livre = livre; return app; },

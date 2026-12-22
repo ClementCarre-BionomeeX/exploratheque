@@ -8,6 +8,7 @@ import { svgSymbole, NOMS } from '../circuits/symboles.js';
 import { creerBac } from '../circuits/bac.js';
 import { PLANS, chemin, TOUR } from '../circuits/plans.js';
 import { photo } from './composants.js';
+import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const PILE = { type: 'pile', pile: 'plate', inverse: true };
 /** Les énigmes « la lampe va-t-elle s'allumer ? » : chaque circuit est calculé par le labo, la réponse n'est pas écrite à la main */
@@ -121,6 +122,7 @@ function construire(app, livre) {
 const compter = (pieces) => pieces.reduce((n, p) => ({ ...n, [p.type]: (n[p.type] || 0) + 1 }), {});
 
 export default {
+  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
   titre: 'Lire un schéma',
   sousTitre: 'le langage secret des électroniciens',
   monter(zone) { return appli(zone); },
