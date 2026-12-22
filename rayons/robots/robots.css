@@ -939,3 +939,6 @@ input.attend-hyp-rob[disabled] { filter: grayscale(1); }
   html[data-ecran="telephone"] .carte-elec :is(img, .vignette-elec, svg) { width: 48px; height: 48px; flex: none; object-fit: cover; }
   html[data-ecran="telephone"] .cartes-elec { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 }
+/* téléphone debout : la table des instructions tient dans la largeur (elle se feuillette par lignes, commun/telephone.js) */
+html[data-ecran="telephone"][data-sens="portrait"] .table-instructions { font-size: .8rem; width: 100%; }
+html[data-ecran="telephone"][data-sens="portrait"] .table-instructions :is(td, th) { padding: 2px 4px; }
