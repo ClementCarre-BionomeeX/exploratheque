@@ -12,6 +12,7 @@ import { ARBRE, NOEUDS, ancetreCommun } from '../commun/arbre.js';
 import { vigRangee } from '../commun/vignettes-especes.js';
 import { commentLire } from '../../../commun/lire-graphique.js';
 import { dessinerArbre } from '../commun/dessin-arbre.js';
+import { surEcran } from '../../../commun/telephone.js';
 import { ATELIER, REFERENCE, CARACTERES, GROUPES_REF, juger, especesDe } from '../commun/caracteres.js';
 
 const ESPECES = await chargerEspeces();
@@ -73,8 +74,17 @@ function construire(zone, livre) {
   const info = el('div', { class: 'carte-appli vv-info-arbre', html: AIDE });
   const conteneur = el('div', { class: 'vv-arbre-zone', style: { maxHeight: '62vh' } });
   let choisies = [];
-  const arbre = dessinerArbre(arbreComplet(), { clicFeuille: (n) => app.toucher(n.id), largeur: Math.max(560, (zone.clientWidth || 700) - 40), largeurFeuille: 215, marge: 64 });
+  const dessiner = () => dessinerArbre(arbreComplet(), { clicFeuille: (n) => app.toucher(n.id), largeur: Math.max(560, (zone.clientWidth || 700) - 40), largeurFeuille: 215, marge: 64 });
+  let arbre = dessiner();
   conteneur.append(arbre.racine);
+  // Téléphone tourné (ou fenêtre passée en mode téléphone, et retour) : l'arbre est redessiné, étiquettes à 44 px sur téléphone,
+  // et la paire choisie reste choisie
+  surEcran(() => {
+    const neuf = dessiner();
+    arbre.racine.replaceWith(neuf.racine);
+    arbre = neuf;
+    if (choisies.length) app.montrerPaire(choisies);
+  });
   vue.append(commentLire('arbre-du-vivant', 'l\'arbre', [
     'On lit l\'arbre de <b>gauche à droite</b> : à gauche le tronc (« Le vivant », l\'ancêtre de tous), à droite les feuilles : les espèces d\'aujourd\'hui.',
     'Chaque <b>fourche</b> (un rond où une branche se sépare en deux ou plus) est un <b>ancêtre commun</b> : toutes les espèces au bout de ces branches descendent de lui.',
