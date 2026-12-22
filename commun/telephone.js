@@ -583,7 +583,8 @@ class Telephone {
     //  feuilletée en douce, et la page n'avait pas la même mise en page selon qu'on l'ouvrait seule ou en feuilletant)
     if (this.galerieVue && this.galerieVue !== g) { for (const c of this.galerieVue.children) c.classList.remove(HORS); this.galerieVue = null; }
     if (!g || !this.actif) { if (g) for (const c of g.children) c.classList.remove(HORS); this.pager.hidden = true; return; }
-    if (this.pager.previousElementSibling !== g) g.after(this.pager);
+    const apres = g.tagName === 'TBODY' ? g.parentElement : g; // (les boutons sous le tableau, pas dedans)
+    if (this.pager.previousElementSibling !== apres) apres.after(this.pager);
     if (this.galerieVue !== g || this.galerieN !== g.children.length) { this.pageGalerie = 0; this.galerieVue = g; this.galerieN = g.children.length; }
     // (entete : la première rangée reste, ex. l'en-tête d'un tableau ; garde : ce qui reste toujours, ex. la règle d'une frise)
     const cartes = [...g.children].slice(G.entete && g.firstElementChild && g.firstElementChild.querySelector('th') ? 1 : 0).filter((c) => !c.matches('.tel-ui') && !(G.garde && c.matches(G.garde)));
@@ -606,7 +607,7 @@ class Telephone {
       i = j + 1;
     }
     // (la carte « en cours » de l'appli — l'étape où on en est — : quand elle change, on va à sa page)
-    const ici = cartes.findIndex((c) => c.matches('.ici, .actif, [aria-current]:not([aria-current="false"])'));
+    const ici = cartes.findIndex((c) => c.matches('.ici, .actif, .en-cours, [aria-current]:not([aria-current="false"])'));
     if (ici >= 0 && cartes[ici] !== this.galerieIci) {
       let k = pages.length - 1;
       while (k > 0 && pages[k] > ici) k--;
