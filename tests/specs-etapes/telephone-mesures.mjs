@@ -78,6 +78,24 @@ const DANS_LA_PAGE = String.raw`(() => {
     }
     return { px: Math.round(pire), qui };
   };
+  /** Un contenu de Lire coupé en bas sans ascenseur (texte en overflow hidden) : de combien de pixels le plus coupé dépasse-t-il
+   *  le bas visible du texte (ou le haut de la barre des pages) ? Un tableau, une photo ou un paragraphe à moitié caché compte. */
+  const coupe = (texte) => {
+    if (!texte || !visible(texte)) return { px: 0, qui: '' };
+    const barre = document.querySelector('[data-tel="barre-pages"]');
+    let bas = texte.getBoundingClientRect().bottom;
+    if (barre && visible(barre)) bas = Math.min(bas, barre.getBoundingClientRect().top);
+    let pire = 0, qui = '';
+    for (const e of texte.querySelectorAll('*')) {
+      if (e instanceof SVGElement && !(e instanceof SVGSVGElement)) continue;
+      if (!visible(e)) continue;
+      const r = e.getBoundingClientRect();
+      if (!r.height || r.top >= bas - 1) continue; // entièrement plus bas : une autre sous-page
+      const d = r.bottom - bas;
+      if (d > pire) { pire = d; qui = e.className && typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : e.tagName.toLowerCase(); }
+    }
+    return { px: pire > 2 ? Math.round(pire) : 0, qui: qui ? qui + ' (coupé)' : '' };
+  };
   /** La zone sort-elle de l'écran par le bas (il faudrait alors faire défiler la page entière) ? */
   const depasse = (zone) => {
     if (!zone || !visible(zone)) return 0;
@@ -140,7 +158,9 @@ const DANS_LA_PAGE = String.raw`(() => {
     lire() {
       const z = document.querySelector('.page-gauche');
       const t = document.querySelector('.page-gauche .texte');
-      const d = defile(z);
+      let d = defile(z);
+      const c = coupe(t);
+      if (c.px > d.px) d = c;
       return { visible: visible(z), defile: d.px, qui: d.qui, depasse: depasse(z), ecrans: t ? Math.round(10 * t.scrollHeight / innerHeight) / 10 : 0,
         montre: montre(), cibles: cibles([z, ...document.querySelectorAll('[data-tel="barre-navigation"], [data-tel="barre-pages"], .barre-livre')]), largeur: largeur() };
     },
