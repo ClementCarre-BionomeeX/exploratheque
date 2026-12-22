@@ -834,5 +834,7 @@ button.actif { outline: 3px solid var(--accent); outline-offset: 1px; }
 /* Téléphone (commun/telephone.js) : la règle en blocs prend toute la largeur de son panneau */
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
   html[data-ecran="telephone"] .tel-avec-panneaux .at-panneau > .carte-appli:has(.mt-choix) { padding: 2px; border-width: 0; margin: 0; }
-  html[data-ecran="telephone"] .tel-avec-panneaux .mt-choix { margin: 0; }
+  html[data-ecran="telephone"] .tel-avec-panneaux .mt-choix { margin: 0; min-width: 0; }
+  /* (Blockly garde la largeur d'un essai plus large : les boîtes ne prennent jamais la largeur de leur contenu) */
+  html[data-ecran="telephone"] :is(.br-editeur, .mb-blocs, .mb-scene) { min-width: 0; max-width: 100%; overflow: hidden; }
 }

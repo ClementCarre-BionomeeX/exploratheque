@@ -110,6 +110,8 @@ export function toutVisible(zone, appli) {
   return true;
 }
 
+const signatureDe = (a) => `${a.scrollWidth}×${a.scrollHeight}×${a.childElementCount}`;
+
 class Telephone {
   constructor(livre) {
     this.livre = livre;
@@ -137,8 +139,11 @@ class Telephone {
     // L'appli grandit pendant qu'on joue (un panneau s'ouvre…) : si Faire se met à déborder, on réajuste
     setInterval(() => {
       const d = livre.droite;
-      if (this.actif && this.onglet === 'faire' && !this.enAjustement && !(this.elBandeau && !this.elBandeau.hidden)
-        && (d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1)) this.ajusterPlusTard();
+      if (!this.actif || this.onglet !== 'faire' || this.enAjustement) return;
+      const deborde = d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1;
+      const bandeau = this.elBandeau && !this.elBandeau.hidden;
+      // (avec le bandeau, on ne recommence que si l'appli a changé de taille depuis le dernier ajustement)
+      if (deborde && (!bandeau || this.signature !== signatureDe(livre.zoneAppli))) this.ajusterPlusTard();
     }, 700);
     surEcran((tel) => this.appliquer(tel));
     this.appliquer(estTelephone());
@@ -292,6 +297,7 @@ class Telephone {
     if (rotation) this.largeur = this.actif ? Math.round(this.livre.zoneTexte.clientWidth) : -1;
     this.decouper({ garder: false });
     this.observer.takeRecords();
+    this.reessais = 0;
     this.ajusterPlusTard();
   }
 
@@ -435,6 +441,7 @@ class Telephone {
 
   ouvrirPanneau(k) {
     this.panneauOuvert = k;
+    this.reessais = 0;
     if (this.actif && this.onglet !== 'faire') this.ouvrir('faire');
     this.panneaux();
     this.ajusterPlusTard();
@@ -452,6 +459,8 @@ class Telephone {
     this.enAjustement = true;
     try {
       marquerAppli(d, true);
+      // le bandeau d'abord (seulement s'il est demandé par l'atelier) : les panneaux et la galerie se mesurent sans lui
+      this.bandeau(!!L.def.telephoneTablette && !this.bandeauFerme);
       this.panneaux();
       this.galerie();
       phrasesAvecLiens(a);
@@ -478,7 +487,10 @@ class Telephone {
       }
       this.mettreEchelle(1);
       this.bandeau(true); // T4 : en attendant sa variante (ou un panneau encore trop grand), l'appli défile, et on le dit honnêtement
+      // (l'appli finit peut-être de se dessiner : Blockly, images… on réessaie deux fois avant de s'y tenir)
+      if ((this.reessais = (this.reessais || 0) + 1) <= 2) setTimeout(() => this.ajusterPlusTard(), 600 * this.reessais);
     } finally {
+      this.signature = signatureDe(a);
       requestAnimationFrame(() => { this.enAjustement = false; });
     }
   }
