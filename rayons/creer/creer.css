@@ -875,3 +875,35 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .cp-carte-sil.rate { border-color: var(--attention); }
 .ri-phrase.manque { outline: 3px dashed var(--bon); outline-offset: -3px; }
 .em-echantillon mark { background: #ffd84a; }
+/* Atelier BD : les patrons (⭐ Garder, 📐 Mes patrons) */
+.bd-onglets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin: .2em 0 .4em; }
+.bd-onglet { display: flex; align-items: center; justify-content: center; gap: .3em; padding: 2px 4px; font-size: .9rem; }
+.bd-onglet.actif, .bd-garde[aria-pressed="true"], .bd-garde-bulles.actif, .bd-patron.actif { background: #ffd98a; border-color: #b86a00; box-shadow: inset 0 0 0 3px #f0a020; }
+.bd-garder-boutons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin: .3em 0; }
+.bd-garder-ok { background: var(--bon-doux); border-color: var(--bon); font-size: 1.05rem; }
+.bd-garder-nombre { display: flex; align-items: center; gap: 6px; font-weight: 700; margin: .2em 0; }
+.bd-garder-nombre button { min-width: 48px; font-size: 1.3rem; padding: 0; }
+.bd-garder-nom, .bd-patron-nom { font: inherit; font-size: 1rem; font-weight: 700; width: 100%; min-height: 44px; border: 2px solid var(--trait); border-radius: 10px; padding: 0 .5em; margin: .2em 0; background: #fff; color: var(--encre); }
+.bd-garder-cases, .bd-garder-bulles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin: .2em 0 .4em; }
+.bd-garder-bulles { grid-template-columns: repeat(3, 1fr); }
+.bd-garde, .bd-garde-bulles { font-size: .8rem; padding: 2px 3px; text-align: left; line-height: 1.1; }
+.bd-garde-bulles { text-align: center; }
+.bd-garder-panneau h4, .bd-tiroir h4 { margin: 0 0 .2em; }
+.bd-garder-panneau .etiquette { margin-top: .1em; }
+@media (orientation: portrait) and (max-width: 1100px) { .bd-onglets { grid-template-columns: repeat(4, 1fr); } .bd-garder-cases { grid-template-columns: repeat(4, 1fr); } }
+.bd-patrons-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 5px; margin: .2em 0 .5em; }
+.bd-patron { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; font-size: .75rem; line-height: 1.15; }
+.bd-patron-vignette { display: block; width: 100%; height: 56px; }
+.bd-patron-vignette svg { width: 100%; height: 100%; display: block; }
+.bd-poser-fin { display: inline-flex; align-items: center; gap: .3em; background: #fff3d6; border-color: #b86a00; }
+.bd-poser-fin[hidden] { display: none; }
+.bd-patron-source { font-style: italic; }
+.bd-emplacements { cursor: pointer; }
+.bd-mes-patrons { margin-top: 10px; }
+.bd-mes-patrons h3 { margin: .2em 0; color: var(--bois-fonce); }
+.bd-patrons-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.bd-patron-carte { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+.bd-patron-carte .bd-patron-vignette { height: 90px; }
+.bd-patron-boutons { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; }
+.bd-patron-boutons button { min-height: 48px; font-size: .78rem; padding: 2px; }
+.bd-patron-titre { font-size: .74rem; font-weight: 700; line-height: 1.1; }

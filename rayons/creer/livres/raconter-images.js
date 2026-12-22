@@ -600,6 +600,7 @@ ${sourceHTML('gouttiereTemps', 'transitionMoment', 'mccloudBD')}`,
 <p>Une <b>grande case</b>, c'est comme un arrêt sur image : le lecteur ralentit et regarde. On la garde pour le moment le plus fort, celui où tout bascule.</p>
 <p>Des petites cases, au contraire, font aller l'histoire plus vite.</p>
 <p>Choisis le moment de ton découpage qui mérite la grande case.</p>
+<p><a class="bouton bd-lien-patron" href="livre.html?l=creer/atelier-bd&patron=grande-case">🎨 Montre-moi ce patron dans l'atelier</a> : une page avec une grande case, prête à remplir.</p>
 ${JAMAIS_OBLIGE}
 ${sourceHTML('rythme')}`,
       entree: entree(jouerGrande),

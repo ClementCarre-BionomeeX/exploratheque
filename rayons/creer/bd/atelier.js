@@ -14,6 +14,7 @@ import { CHOIX_PERSO } from './personnage.js';
 import { ouvrirFabrique, vignettePerso } from './fabrique.js';
 import * as stock from './stockage.js';
 import { ouvrirGalerie } from '../../../commun/projets.js';
+import * as patrons from './patrons.js';
 import { telechargerPNG, imprimer, preparerImpression } from './export.js';
 import { elementBadge, badgeSVG, dernierBadge, phraseBadge, cleLicence, RATIO_BADGE } from '../droits/badge.js';
 import { LICENCES as LICENCES_CC } from '../droits/licences.js';
@@ -62,7 +63,7 @@ const DELAI_VIGNETTE = 1000;    // ms : la vignette de la page se refait après 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 // Historique par partage de structure : une copie légère de chaque page (cases et éléments recopiés à plat).
 // Les tableaux de points des traits sont partagés, car ils ne sont jamais modifiés sur place (on en fait toujours un nouveau).
-const clonerPage = (pg) => ({ ...pg, cases: pg.cases.map((c) => ({ ...c })), elements: pg.elements.map((e) => (e.queue ? { ...e, queue: { ...e.queue } } : { ...e })) });
+const clonerPage = (pg) => ({ ...pg, cases: pg.cases.map((c) => ({ ...c })), elements: pg.elements.map((e) => (e.queue ? { ...e, queue: { ...e.queue } } : { ...e })), ...(pg.emplacements ? { emplacements: pg.emplacements.map((x) => ({ ...x })) } : {}) });
 const clonerDoc = (d) => ({ ...d, personnages: copie(d.personnages || []), pages: d.pages.map(clonerPage) });
 const COPIE_SECURITE = ' — copie de sécurité';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -77,6 +78,9 @@ export async function creerAtelier(zone, livre) {
     histoire: [], futur: [], stylet: false, zoom: 1,
     echange: null, // id de la case à échanger : le prochain toucher sur une autre case l'échange
     vueCase: null, // « 🔍 Cette case » : { page: id de la page, id: id de la case } montrée en grand
+    // Patrons : le panneau de droite ('garder' ou 'patrons'), ce qu'on garde, l'onglet du tiroir, le patron qu'on pose,
+    // l'emplacement qu'on remplit, et les patrons du joueur (magasin « patrons »)
+    panneau: null, garder: null, tiroir: 'case', pose: null, cibleEmplacement: null, mesPatrons: [],
   };
 
   // ------------------------------------------------------------------ Construction de l'interface
@@ -93,6 +97,8 @@ export async function creerAtelier(zone, livre) {
     el('button', { type: 'button', class: 'bd-mes', onclick: () => ouvrirMesBD() }, '📚', el('span', {}, 'Mes BD')),
     el('label', { class: 'bd-champ' }, el('span', {}, 'Titre'), titre),
     el('label', { class: 'bd-champ' }, el('span', {}, 'Par'), auteur),
+    el('button', { type: 'button', class: 'bd-garder', title: 'Garder comme patron (une case, une bande, une page ou toute l\'histoire)', onclick: () => ouvrirGarder() }, '⭐', el('span', {}, 'Garder')),
+    el('button', { type: 'button', class: 'bd-patrons', title: 'Mes patrons : les reprendre en deux touchers', onclick: () => ouvrirTiroir() }, '📐', el('span', {}, 'Patrons')),
     el('button', { type: 'button', class: 'bd-png', title: 'Enregistrer cette page en image PNG', onclick: () => exporterPNG() }, '🖼️', el('span', {}, 'PNG')),
     el('button', { type: 'button', class: 'bd-imprimer', title: 'Imprimer (ou enregistrer en PDF) : une page A4 par feuille', onclick: () => lancerImpression() }, '🖨️', el('span', {}, 'Imprimer')),
     etat);
@@ -110,8 +116,9 @@ export async function creerAtelier(zone, livre) {
   const zoneFeuille = el('div', { class: 'bd-zone-feuille' }, feuille);
   const options = el('div', { class: 'bd-options' });
   const listePages = el('div', { class: 'bd-liste-pages' });
+  const btnPoserFin = el('button', { type: 'button', class: 'bd-poser-fin', hidden: '', title: 'Poser le patron à la fin de la BD', onclick: () => poserPages(E.doc.pages.length - 1) }, '➕', el('span', {}, 'À la fin'));
   const pages = el('div', { class: 'bd-pages' },
-    listePages,
+    listePages, btnPoserFin,
     el('div', { class: 'bd-pages-boutons' },
       el('button', { type: 'button', class: 'bd-page-plus', onclick: () => ajouterPage() }, '➕ Page'),
       el('button', { type: 'button', onclick: () => dupliquerPage() }, '⧉ Copier'),
@@ -257,6 +264,14 @@ export async function creerAtelier(zone, livre) {
       const v = vue();
       surcouche.append(nouveau('path', { d: `M${v.x} ${v.y}h${v.w}v${v.h}h${-v.w}Z M${cv.x} ${cv.y}v${cv.h}h${cv.w}v${-cv.h}Z`, fill: 'rgba(140,151,164,.55)', 'fill-rule': 'evenodd', 'pointer-events': 'none', class: 'bd-voile-case' }));
     }
+    // Les emplacements à remplir (jamais dans svgPage : ni PNG, ni impression)
+    if (pg.emplacements?.length) {
+      const g = nouveau('g', { class: 'bd-emplacements' });
+      g.innerHTML = patrons.svgEmplacements(pg.emplacements);
+      surcouche.append(g);
+    }
+    // ⭐ : ce qui sera gardé est entouré ; 📐 : les endroits où poser sont en tirets orange
+    for (const z of zonesEntourees()) surcouche.append(nouveau('rect', { x: z.x, y: z.y, width: z.w, height: z.h, fill: z.cible ? 'rgba(240,160,32,.12)' : 'none', stroke: z.cible ? '#b86a00' : '#f0a020', 'stroke-width': (z.cible ? 3 : 5) * k, 'stroke-dasharray': z.cible ? `${8 * k} ${5 * k}` : '', 'pointer-events': 'none', class: z.cible ? 'bd-cible-pose' : 'bd-garde-zone' }));
     const sel = nouveau('g', { class: 'bd-sel' });
     surcouche.append(sel);
     const poignees = (b, quoi) => {
@@ -337,7 +352,7 @@ export async function creerAtelier(zone, livre) {
     clearTimeout(minuteurPages);
     vignettesSales.clear();
     listePages.replaceChildren(...E.doc.pages.map((pg, i) => {
-      const b = el('button', { type: 'button', class: `bd-vignette-page ${pg.orientation}${i === E.page ? ' actif' : ''}`, title: `Page ${i + 1}`, 'aria-label': `Page ${i + 1}`, onclick: () => allerPage(i) });
+      const b = el('button', { type: 'button', class: `bd-vignette-page ${pg.orientation}${i === E.page ? ' actif' : ''}`, title: `Page ${i + 1}`, 'aria-label': `Page ${i + 1}`, onclick: () => (posePages() ? poserPages(i) : allerPage(i)) });
       b.innerHTML = contenuVignette(i);
       return b;
     }));
@@ -399,6 +414,7 @@ export async function creerAtelier(zone, livre) {
         if (e.queue) e.queue = { x: e.queue.x * sx, y: e.queue.y * sy };
       }
     }
+    for (const x of pg.emplacements || []) echelle(x);
     E.zoom = 1; E.vueCase = null;
     changer(); dessinerPages();
   }
@@ -407,6 +423,7 @@ export async function creerAtelier(zone, livre) {
   function choisirOutil(id) {
     if (!boutonsOutils.has(id)) return;
     E.outil = id;
+    E.panneau = null; E.pose = null; E.cibleEmplacement = null;
     if (id !== 'main') { E.selection = null; E.selectionCase = null; }
     for (const [k, b] of boutonsOutils) { b.classList.toggle('actif', k === id); b.setAttribute('aria-pressed', String(k === id)); }
     racine.dataset.outil = id;
@@ -432,7 +449,10 @@ export async function creerAtelier(zone, livre) {
   function dessinerOptions() {
     const o = E.outil;
     let contenu = [];
-    if (E.selection && elementPar(E.selection)) contenu = panneauSelection(elementPar(E.selection));
+    btnPoserFin.hidden = !posePages();
+    if (E.panneau === 'garder') contenu = [panneauGarder()];
+    else if (E.panneau === 'patrons') contenu = [panneauTiroir()];
+    else if (E.selection && elementPar(E.selection)) contenu = panneauSelection(elementPar(E.selection));
     else if (E.selectionCase && casePar(E.selectionCase)) contenu = panneauCase(casePar(E.selectionCase));
     else if (o === 'main') contenu = titreOptions('👆 Choisir', 'Touche un dessin, une bulle, un personnage… pour le déplacer, le grandir ou l\'effacer. Touche le bord d\'une case pour choisir la case.');
     else if (o === 'crayon' || o === 'feutre') contenu = [...titreOptions(o === 'crayon' ? '✏️ Crayon' : '🖍️ Feutre', o === 'crayon' ? 'Un trait net, comme un crayon bien taillé.' : 'Un trait un peu transparent : on peut colorier par-dessus un contour.'),
@@ -450,7 +470,7 @@ export async function creerAtelier(zone, livre) {
       }))];
     else if (o === 'decor') contenu = [...titreOptions('🏞️ Décors', 'Choisis un décor, puis touche une case pour le mettre dedans (ou la feuille s\'il n\'y a pas de case).'),
       el('div', { class: 'bd-decors' }, ...Object.entries(DECORS).map(([id, d]) => {
-        const b = el('button', { type: 'button', class: `bd-decor${E.decor === id ? ' actif' : ''}`, 'data-decor': id, onclick: () => { E.decor = id; dessinerOptions(); } });
+        const b = el('button', { type: 'button', class: `bd-decor${E.decor === id ? ' actif' : ''}`, 'data-decor': id, onclick: () => { E.decor = id; if (!remplirAvec({ decor: id })) dessinerOptions(); } });
         b.innerHTML = `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">${svgDecor(id)}</svg><span>${d.nom}</span>`;
         return b;
       }))];
@@ -460,7 +480,7 @@ export async function creerAtelier(zone, livre) {
     else if (o === 'recitatif') contenu = [...titreOptions('📜 Récitatif', 'L\'encadré du narrateur : « Le lendemain… », « Pendant ce temps… ». Touche la feuille pour le poser.'),
       paletteCouleurs(E.couleurRecit, (c) => { E.couleurRecit = c; dessinerOptions(); })];
     else if (o === 'onomatopee') contenu = [...titreOptions('💥 Bruits', 'Les grands disent « onomatopées » : des mots qui imitent un bruit. Choisis-en un (ou écris le tien), puis touche la feuille.'),
-      el('div', { class: 'bd-mots' }, ...MOTS_BRUIT.map((m) => boutonChoix(m, E.bruit === m, () => { E.bruit = m; dessinerOptions(); }, { 'data-mot': m }))),
+      el('div', { class: 'bd-mots' }, ...MOTS_BRUIT.map((m) => boutonChoix(m, E.bruit === m, () => { E.bruit = m; if (!remplirAvec({ bruit: m })) dessinerOptions(); }, { 'data-mot': m }))),
       el('input', { type: 'text', class: 'bd-mot-libre', maxlength: '30', placeholder: 'Mon bruit…', value: MOTS_BRUIT.includes(E.bruit) ? '' : E.bruit, oninput: (ev) => { E.bruit = ev.target.value.toUpperCase() || 'BOUM'; } }),
       el('div', { class: 'bd-grille3' }, ...[['boum', '💥 Explosion'], ['doux', '🌸 Doux'], ['dodo', '😴 Penché']].map(([s, n]) => boutonChoix(n, E.styleBruit === s, () => { E.styleBruit = s; dessinerOptions(); }))),
       paletteCouleurs(E.couleurBruit, (c) => { E.couleurBruit = c; dessinerOptions(); })];
@@ -493,7 +513,7 @@ export async function creerAtelier(zone, livre) {
     return [...titreOptions('🧑 Personnages', tous.length ? 'Choisis un personnage, son humeur, puis touche la feuille pour le poser. Le même personnage peut revenir dans toutes les cases.' : 'Fabrique ton premier personnage !'),
       el('button', { type: 'button', class: 'bd-large principal bd-fabriquer', onclick: () => fabriquer() }, '➕ Fabriquer un personnage'),
       el('div', { class: 'bd-persos' }, ...tous.map((p) => {
-        const b = el('button', { type: 'button', class: `bd-perso${E.persoChoisi === p.id ? ' actif' : ''}`, 'data-perso': p.id, onclick: () => { E.persoChoisi = p.id; dessinerOptions(); } });
+        const b = el('button', { type: 'button', class: `bd-perso${E.persoChoisi === p.id ? ' actif' : ''}`, 'data-perso': p.id, onclick: () => { E.persoChoisi = p.id; if (!remplirAvec({ perso: p.id })) dessinerOptions(); } });
         b.innerHTML = `${vignettePerso(p, { expression: E.expression })}<span>${p.nom.replace(/[<&]/g, '')}</span>`;
         return b;
       })),
@@ -537,6 +557,8 @@ export async function creerAtelier(zone, livre) {
         if (premier) { memoriser(); premier = false; }
         const x = elementPar(e.id); if (!x) return;
         x.texte = e.type === 'onomatopee' ? zoneTexte.value.toUpperCase() : zoneTexte.value;
+        // l'emplacement « ici, ce qu'il dit » de cette bulle est rempli
+        if (x.texte && retirerEmplacements((q) => q.element === x.id)) dessinerSurcouche();
         redessinerElement(x.id); dessinerPagesBientot(); sauverBientot();
       });
       blocs.push(el('label', { class: 'bd-etiquette-texte' }, 'Le texte :'), zoneTexte);
@@ -582,46 +604,16 @@ export async function creerAtelier(zone, livre) {
   }
 
   // ------------------------------------------------------------------ Les cases : ordre de lecture, contenu, barre de case
-  /** Les cases dans l'ordre de lecture : par rangées (de haut en bas), puis de gauche à droite */
-  function ordreLecture(pg = pageCourante()) {
-    const rangees = [];
-    for (const c of [...pg.cases].sort((a, b) => (a.y + a.h / 2) - (b.y + b.h / 2))) {
-      const r = rangees.find((x) => Math.abs((x.y + x.h / 2) - (c.y + c.h / 2)) < Math.min(x.h, c.h) / 2);
-      if (r) r.cases.push(c); else rangees.push({ y: c.y, h: c.h, cases: [c] });
-    }
-    return rangees.flatMap((r) => r.cases.sort((a, b) => a.x - b.x));
-  }
+  // l'ordre de lecture, le contenu d'une case et le transport d'un rectangle à l'autre sont dans patrons.js
+  const ordreLecture = (pg = pageCourante()) => patrons.ordreLecture(pg);
   const numeroCase = (id) => ordreLecture().findIndex((c) => c.id === id) + 1;
-  /** Ce qu'une case contient : ce qui y est découpé, et ce dont le centre y tombe (bulles, traits, autocollants, bruits…) ;
-   *  pas un objet bien plus grand que la case (un décor de toute la page) */
-  function contenuCase(pg, k) {
-    return pg.elements.filter((e) => {
-      if (e.case && pg.cases.some((c) => c.id === e.case)) return e.case === k.id;
-      if (e.type === 'fond') return false;
-      const b = boiteElement(pg, e);
-      if (b.w > k.w * 1.5 || b.h > k.h * 1.5) return false;
-      return caseSous(pg, b.x + b.w / 2, b.y + b.h / 2) === k;
-    });
-  }
-  /** Emmène un élément d'un rectangle à un autre (les tailles peuvent différer : il est mis à l'échelle) */
-  function transporter(e, de, vers) {
-    if (e.type === 'fond' && e.w == null) return; // il remplit sa case : il la suit tout seul
-    const sx = vers.w / de.w, sy = vers.h / de.h;
-    const tx = (x) => vers.x + (x - de.x) * sx, ty = (y) => vers.y + (y - de.y) * sy;
-    if (e.type === 'trait') { e.points = e.points.map(([x, y]) => [tx(x), ty(y)]); Object.assign(e, boiteTrait(e.points)); return; }
-    const cx = tx(e.x + e.w / 2), cy = ty(e.y + e.h / 2);
-    // un personnage, un autocollant, un bruit ou un badge garde ses proportions ; une bulle, un récitatif, une image s'étirent
-    const garde = ['personnage', 'autocollant', 'badge', 'onomatopee'].includes(e.type);
-    const sw = garde ? Math.min(sx, sy) : sx, sh = garde ? Math.min(sx, sy) : sy;
-    e.w *= sw; e.h *= sh; e.x = cx - e.w / 2; e.y = cy - e.h / 2;
-    if (e.queue) e.queue = { x: tx(e.queue.x), y: ty(e.queue.y) };
-  }
+  const { contenuCase, transporter, emplacementsCase } = patrons;
   /** Échange deux cases de place, chacune avec tout son contenu */
   function echangerCases(idA, idB) {
     const pg = pageCourante(), a = casePar(idA), b = casePar(idB);
     if (!a || !b || a === b) return false;
     memoriser();
-    const ma = contenuCase(pg, a), mb = contenuCase(pg, b);
+    const ma = [...contenuCase(pg, a), ...emplacementsCase(pg, a)], mb = [...contenuCase(pg, b), ...emplacementsCase(pg, b)];
     const ra = { x: a.x, y: a.y, w: a.w, h: a.h }, rb = { x: b.x, y: b.y, w: b.w, h: b.h };
     for (const e of ma) transporter(e, ra, rb);
     for (const e of mb) transporter(e, rb, ra);
@@ -650,8 +642,9 @@ export async function creerAtelier(zone, livre) {
     const pg = pageCourante(), k = casePar(id);
     if (!k) return;
     memoriser();
-    const partis = new Set(contenuCase(pg, k));
+    const partis = new Set([...contenuCase(pg, k), ...emplacementsCase(pg, k)]);
     pg.elements = pg.elements.filter((e) => !partis.has(e));
+    if (pg.emplacements) { pg.emplacements = pg.emplacements.filter((x) => !partis.has(x)); if (!pg.emplacements.length) delete pg.emplacements; }
     pg.cases = pg.cases.filter((c) => c !== k);
     E.selectionCase = null; E.echange = null;
     changer();
@@ -697,6 +690,231 @@ export async function creerAtelier(zone, livre) {
       b('bd-case-apres', '▶', 'Après', () => avancerCase(1), i >= ordre.length - 1 ? { disabled: '' } : {}),
       b('bd-case-enlever bd-supprimer', '✖', 'Enlever', () => enleverCase(c.id)),
       b('bd-case-fini bd-fini', '✔', 'Fini', () => finirCase()));
+  }
+
+  // ------------------------------------------------------------------ Patrons : ⭐ Garder, 📐 Mes patrons, poser, emplacements
+  const dans = (q, b) => q.x >= b.x && q.x <= b.x + b.w && q.y >= b.y && q.y <= b.y + b.h;
+  const NOM_NIVEAU = Object.fromEntries(patrons.NIVEAUX.map((n) => [n.id, n.nom]));
+  const posePages = () => !!(E.pose && ['page', 'histoire'].includes(E.pose.niveau));
+  async function chargerPatrons() { E.mesPatrons = (await stock.listePatrons()) || []; }
+  /** Retire les emplacements qui vérifient f ; renvoie vrai s'il y en avait */
+  function retirerEmplacements(f) {
+    const pg = pageCourante();
+    if (!pg.emplacements) return false;
+    const restent = pg.emplacements.filter((q) => !f(q));
+    if (restent.length === pg.emplacements.length) return false;
+    if (restent.length) pg.emplacements = restent; else delete pg.emplacements;
+    return true;
+  }
+  /** La case de départ de ⭐ : la case choisie, celle de « 🔍 Cette case », ou celle de l'objet choisi */
+  function caseDeDepart() {
+    if (E.selectionCase && casePar(E.selectionCase)) return casePar(E.selectionCase);
+    if (caseVue()) return caseVue();
+    const e = E.selection && elementPar(E.selection);
+    if (e) { const b = boiteElement(pageCourante(), e); return caseSous(pageCourante(), b.x + b.w / 2, b.y + b.h / 2); }
+    return null;
+  }
+  function ouvrirGarder() {
+    const k = caseDeDepart();
+    E.pose = null; E.cibleEmplacement = null;
+    E.garder = { niveau: k ? 'case' : 'page', caseId: k?.id || null, n: 2, pages: E.doc.pages.length, garde: { ...patrons.GARDE_DEFAUT }, nom: '' };
+    E.panneau = 'garder';
+    dessinerOptions(); dessinerSurcouche();
+  }
+  const nomPropose = (g) => (g.niveau === 'case' ? `Ma case ${numeroCase(g.caseId) || 1}` : g.niveau === 'bande' ? `Ma bande de ${g.n} cases` : g.niveau === 'page' ? `Ma page de « ${E.doc.titre || 'Ma BD'} »` : `L'histoire « ${E.doc.titre || 'Ma BD'} »`);
+  /** Ce que ⭐ entoure, ou les endroits où poser le patron choisi */
+  function zonesEntourees() {
+    const pg = pageCourante(), { l, h } = A4[pg.orientation];
+    if (E.panneau === 'garder' && E.garder) {
+      const g = E.garder, k = (g.caseId && casePar(g.caseId)) || ordreLecture()[0];
+      if (g.niveau === 'case') return k ? [k] : [];
+      if (g.niveau === 'bande') return k ? patrons.casesBande(pg, k, g.n) : [];
+      return [{ x: 1, y: 1, w: l - 2, h: h - 2 }];
+    }
+    if (E.pose && ['case', 'bande'].includes(E.pose.niveau)) return pg.cases.map((c) => ({ ...c, cible: true }));
+    return [];
+  }
+  function onglets(choisi, choisir) {
+    return el('div', { class: 'bd-onglets', role: 'tablist' }, ...patrons.NIVEAUX.map((n) => el('button', { type: 'button', class: `bd-onglet${choisi === n.id ? ' actif' : ''}`, role: 'tab', 'data-niveau': n.id, 'aria-pressed': String(choisi === n.id), 'aria-selected': String(choisi === n.id), onclick: () => choisir(n.id) },
+      el('span', { class: 'bd-icone', 'aria-hidden': 'true' }, n.icone), el('span', {}, n.nom))));
+  }
+  function panneauGarder() {
+    const g = E.garder;
+    if (g.niveau !== 'page' && g.niveau !== 'histoire' && !casePar(g.caseId)) g.caseId = ordreLecture()[0]?.id || null;
+    const maj = () => { dessinerOptions(); dessinerSurcouche(); };
+    const bascule = (cle, nom) => el('button', { type: 'button', class: 'bd-garde', 'data-garde': cle, 'aria-pressed': String(!!g.garde[cle]), onclick: () => { g.garde[cle] = !g.garde[cle]; maj(); } }, `${g.garde[cle] ? '☑' : '☐'} ${nom}`);
+    const nombre = g.niveau === 'bande' || g.niveau === 'histoire';
+    const max = g.niveau === 'bande' ? Math.min(4, pageCourante().cases.length) : E.doc.pages.length;
+    const valeur = g.niveau === 'bande' ? g.n : g.pages;
+    const changerNombre = (d) => { if (g.niveau === 'bande') g.n = Math.max(2, Math.min(max, g.n + d)); else g.pages = Math.max(1, Math.min(max, g.pages + d)); maj(); };
+    const nom = el('input', { type: 'text', class: 'bd-garder-nom', maxlength: '60', 'aria-label': 'Le nom du patron', placeholder: nomPropose(g), value: g.nom || '' });
+    nom.addEventListener('input', () => { g.nom = nom.value; });
+    const peutGarder = g.niveau === 'page' || g.niveau === 'histoire' || !!g.caseId;
+    return el('div', { class: 'bd-garder-panneau' },
+      el('h4', {}, '⭐ Garder'),
+      onglets(g.niveau, (n) => { g.niveau = n; if (n === 'bande') g.n = Math.max(2, Math.min(g.n, Math.min(4, pageCourante().cases.length))); maj(); }),
+      el('div', { class: 'bd-garder-boutons' },
+        el('button', { type: 'button', class: 'bd-garder-ok principal', onclick: () => garderMaintenant(), ...(peutGarder ? {} : { disabled: '' }) }, '✔ Garder'),
+        el('button', { type: 'button', class: 'bd-garder-non', onclick: () => { E.panneau = null; maj(); } }, '✖ Non merci')),
+      nombre ? el('div', { class: 'bd-garder-nombre' },
+        el('span', {}, g.niveau === 'bande' ? `${valeur} cases` : `Pages 1 à ${valeur}`),
+        el('button', { type: 'button', class: 'bd-nombre-moins', 'aria-label': 'Une de moins', onclick: () => changerNombre(-1), ...(valeur <= (g.niveau === 'bande' ? 2 : 1) ? { disabled: '' } : {}) }, '−'),
+        el('button', { type: 'button', class: 'bd-nombre-plus', 'aria-label': 'Une de plus', onclick: () => changerNombre(1), ...(valeur >= max ? { disabled: '' } : {}) }, '+')) : null,
+      nom,
+      el('div', { class: 'etiquette' }, 'Ce que je garde :'),
+      el('div', { class: 'bd-garder-cases' },
+        g.niveau === 'case' ? bascule('forme', 'les cadres') : null, bascule('decors', 'les décors'), bascule('personnages', 'les héros'), bascule('dessins', 'mes dessins')),
+      el('div', { class: 'etiquette' }, 'Les bulles :'),
+      el('div', { class: 'bd-garder-bulles' }, ...[['vides', 'vides'], ['texte', 'avec le texte'], ['non', 'pas de bulle']].map(([v, n]) => el('button', { type: 'button', class: `bd-garde-bulles${g.garde.bulles === v ? ' actif' : ''}`, 'data-v': v, 'aria-pressed': String(g.garde.bulles === v), onclick: () => { g.garde.bulles = v; maj(); } }, n))),
+      el('p', { class: 'bd-aide' }, 'Pas gardé = une place à remplir.'));
+  }
+  async function garderMaintenant() {
+    const g = E.garder;
+    const k = g.caseId && casePar(g.caseId);
+    const pt = patrons.fabriquerPatron(E.doc, E.page, { niveau: g.niveau, k, n: g.niveau === 'bande' ? g.n : g.pages, garde: g.garde, nom: g.nom || nomPropose(g) });
+    await stock.garderPatron(pt);
+    await chargerPatrons();
+    E.panneau = null;
+    dessinerOptions(); dessinerSurcouche();
+    dire(`⭐ Gardé dans 📐 Mes patrons, onglet ${NOM_NIVEAU[g.niveau]} : « ${pt.nom} ».`, 'bon');
+    livre?.signaler?.('patron-garde', { niveau: g.niveau });
+  }
+  function ouvrirTiroir(niveau = null, choisi = null) {
+    E.panneau = 'patrons'; E.selection = null; E.selectionCase = null; E.echange = null; E.cibleEmplacement = null;
+    if (niveau) E.tiroir = niveau;
+    if (choisi) choisirPatron(choisi, { redessiner: false });
+    dessinerOptions(); dessinerSurcouche();
+    chargerPatrons().then(() => { if (E.panneau === 'patrons') dessinerOptions(); });
+  }
+  const BANDEAUX = { case: 'Touche la case à remplir (ou la feuille, hors des cases, pour une case neuve).', bande: 'Touche une rangée de cases : la bande la remplace.', page: 'Touche une page en bas : la nouvelle page se mettra après elle.', histoire: 'Touche ➕ au bout des pages (ou une page en bas) : les pages s\'ajoutent.' };
+  function choisirPatron(pt, { redessiner = true } = {}) {
+    E.pose = E.pose && E.pose.id === pt.id && redessiner ? null : pt;
+    E.tiroir = pt.niveau;
+    if (E.pose) dire(`📐 « ${pt.nom} » : ${BANDEAUX[pt.niveau]}`);
+    if (redessiner) { dessinerOptions(); dessinerSurcouche(); }
+  }
+  function carteTiroir(pt) {
+    const b = el('button', { type: 'button', class: `bd-patron${E.pose?.id === pt.id ? ' actif' : ''}`, 'data-patron': pt.id, 'aria-pressed': String(E.pose?.id === pt.id), title: pt.nom, onclick: () => choisirPatron(pt), ...(pt.toutPret ? { 'data-tout-pret': '1' } : {}) });
+    b.innerHTML = `<span class="bd-patron-vignette">${patrons.apercuSVG(pt, { images: E.images })}</span>`;
+    b.append(el('span', { class: 'bd-patron-titre' }, pt.nom));
+    return b;
+  }
+  function panneauTiroir() {
+    const n = E.tiroir;
+    const prets = patrons.TOUT_PRETS.filter((p) => p.niveau === n), miens = E.mesPatrons.filter((p) => p.niveau === n);
+    const pose = E.pose && E.pose.niveau === n ? E.pose : null;
+    return el('div', { class: 'bd-tiroir' },
+      el('h4', {}, '📐 Mes patrons'),
+      onglets(n, (x) => { E.tiroir = x; if (E.pose && E.pose.niveau !== x) E.pose = null; dessinerOptions(); dessinerSurcouche(); }),
+      pose ? el('div', { class: 'bd-pose' },
+        el('p', { class: 'bd-aide' }, `« ${pose.nom} » : ${BANDEAUX[pose.niveau]}`),
+        pose.livre ? el('p', { class: 'bd-aide bd-patron-source' }, `📖 D'où vient ce patron : « ${pose.nomLivre} », page « ${pose.titrePage} ».`) : null,
+        el('div', { class: 'bd-garder-boutons' },
+          pose.livre ? el('button', { type: 'button', class: 'bd-patron-livre', onclick: async () => { await sauverMaintenant(); location.href = `livre.html?l=${pose.livre}#p${pose.page}`; } }, '📖 Le livre') : null,
+          el('button', { type: 'button', class: 'bd-poser-fini bd-fini', onclick: () => { E.pose = null; dessinerOptions(); dessinerSurcouche(); } }, '✔ Fini'))) : null,
+      el('div', { class: 'etiquette' }, 'Tout prêts'),
+      el('div', { class: 'bd-patrons-liste' }, ...prets.map(carteTiroir)),
+      el('div', { class: 'etiquette' }, 'Les miens'),
+      miens.length ? el('div', { class: 'bd-patrons-liste' }, ...miens.map(carteTiroir)) : el('p', { class: 'bd-aide' }, '⭐ Garder, en haut, range ici une case, une bande, une page ou une histoire que tu as réussie.'));
+  }
+  /** Le patron choisi, posé là où l'on a touché la feuille */
+  function poserSurFeuille(p) {
+    const pt = E.pose, pg = pageCourante();
+    const k = caseSous(pg, p.x, p.y);
+    if (pt.niveau === 'case') {
+      if (!k && !pt.garde?.forme && !pt.toutPret) { dire('Touche une case pour y poser ce patron.'); return; }
+      memoriser();
+      if (k) patrons.poserCase(E.doc, pg, k, pt.case, { forme: !!pt.garde?.forme }); else patrons.poserCaseIci(E.doc, pg, p, pt.case);
+      dire(`📐 Case remplie avec « ${pt.nom} ». ↶ pour revenir.`, 'bon');
+    } else if (pt.niveau === 'bande') {
+      memoriser();
+      patrons.poserBande(E.doc, pg, k, pt.bande, p);
+      dire(`📐 Bande « ${pt.nom} » posée. ↶ pour revenir.`, 'bon');
+    } else { dire(BANDEAUX[pt.niveau]); return; }
+    E.pose = null; // un toucher pour choisir, un pour poser : pour reposer, on retouche le patron
+    changer();
+    livre?.signaler?.('patron-pose', { niveau: pt.niveau });
+  }
+  /** Un patron de page ou d'histoire : ses pages neuves se mettent après la page i (aucune page n'est écrasée) */
+  function poserPages(i) {
+    const pt = E.pose;
+    if (!pt) return;
+    memoriser();
+    const neuves = patrons.pagesDuPatron(E.doc, pt);
+    E.pose = null;
+    E.doc.pages.splice(i + 1, 0, ...neuves);
+    E.page = i + 1; E.selection = null; E.selectionCase = null; E.vueCase = null; E.zoom = 1;
+    changer(); dessinerPages();
+    dire(`📐 ${neuves.length > 1 ? `${neuves.length} pages ajoutées` : 'Une page ajoutée'} avec « ${pt.nom} ». ↶ pour revenir.`, 'bon');
+    livre?.signaler?.('patron-pose', { niveau: pt.niveau });
+  }
+  /** Toucher un emplacement : l'outil qu'il faut s'ouvre, le panneau sert à le remplir */
+  function remplirEmplacement(id) {
+    const pg = pageCourante(), q = (pg.emplacements || []).find((x) => x.id === id);
+    if (!q) return;
+    if (q.type === 'texte') {
+      let e = q.element && elementPar(q.element);
+      if (!e) { e = ajouter({ type: 'bulle', forme: 'parole', texte: '', x: q.x, y: q.y, w: q.w, h: q.h, queue: null, police: 6, calque: 'bulles' }); q.element = e.id; }
+      if (E.outil !== 'main') choisirOutil('main');
+      E.selection = e.id; E.selectionCase = null;
+      dessinerSurcouche(); dessinerOptions(); focaliserTexte();
+      return;
+    }
+    if (q.type === 'dessin') { if (q.case && casePar(q.case)) voirCase(q.case); choisirOutil('crayon'); dire('✏️ Dessine dans la case : le crayon est prêt.'); return; }
+    const outil = { decor: 'decor', personnage: 'personnage', bruit: 'onomatopee' }[q.type];
+    choisirOutil(outil);
+    if (q.type === 'personnage' && q.humeur) E.expression = q.humeur;
+    E.cibleEmplacement = q.id;
+    dessinerOptions();
+    dire({ decor: '🏞️ Choisis un décor à droite : il ira dans la case.', personnage: '🧑 Choisis un héros à droite : il ira à sa place.', bruit: '💥 Choisis un bruit à droite : il ira à sa place.' }[q.type]);
+  }
+  /** Le panneau a servi à remplir l'emplacement visé : renvoie vrai si c'est fait */
+  function remplirAvec(choix) {
+    const pg = pageCourante(), q = E.cibleEmplacement && (pg.emplacements || []).find((x) => x.id === E.cibleEmplacement);
+    if (!q) { E.cibleEmplacement = null; return false; }
+    memoriser();
+    const b = { x: q.x, y: q.y, w: q.w, h: q.h };
+    const k = q.case && casePar(q.case);
+    if (choix.decor && q.type === 'decor') {
+      pg.elements = pg.elements.filter((e) => !(e.type === 'fond' && k && e.case === k.id));
+      pg.elements.unshift(k ? { id: nouvelId(), type: 'fond', decor: choix.decor, case: k.id, calque: 'fond' } : { id: nouvelId(), type: 'fond', decor: choix.decor, ...b, calque: 'fond' });
+    } else if (choix.perso && q.type === 'personnage') {
+      if (!E.doc.personnages.some((x) => x.id === choix.perso)) { const c = E.persosCommuns.find((x) => x.id === choix.perso); if (c) E.doc.personnages.push(copie(c)); }
+      pg.elements.push({ id: nouvelId(), type: 'personnage', persoId: choix.perso, expression: q.humeur || E.expression, ...b, ...(k ? { case: k.id } : {}), calque: 'dessin' });
+    } else if (choix.bruit && q.type === 'bruit') {
+      pg.elements.push({ id: nouvelId(), type: 'onomatopee', texte: choix.bruit, couleur: E.couleurBruit, style: E.styleBruit, ...b, rot: E.styleBruit === 'boum' ? -8 : 0, calque: 'bulles' });
+    } else { E.histoire.pop(); return false; }
+    retirerEmplacements((x) => x.id === q.id);
+    E.cibleEmplacement = null;
+    changer();
+    dire('✔ Rempli !', 'bon');
+    return true;
+  }
+  /** « 💾 Mes projets » : les patrons du joueur, sous les BD (renommer, 🔒, jeter en deux touchers) */
+  function sectionPatrons() {
+    const z = el('div', { class: 'bd-mes-patrons' });
+    const dessiner = async () => {
+      await chargerPatrons();
+      z.replaceChildren(el('h3', {}, '📐 Mes patrons'),
+        E.mesPatrons.length ? el('div', { class: 'bd-patrons-cartes' }, ...E.mesPatrons.map((pt) => {
+          const v = el('span', { class: 'bd-patron-vignette' });
+          v.innerHTML = patrons.apercuSVG(pt, { images: E.images });
+          const nom = el('input', { type: 'text', class: 'bd-patron-nom', value: pt.nom, maxlength: '60', 'aria-label': 'Le nom du patron', ...(pt.verrou ? { disabled: '' } : {}) });
+          nom.addEventListener('change', async () => { const t = nom.value.trim(); if (t) { await stock.garderPatron({ ...pt, nom: t.slice(0, 60) }); await chargerPatrons(); } });
+          let sur = false;
+          const jeter = el('button', { type: 'button', class: 'bd-patron-jeter', ...(pt.verrou ? { disabled: '' } : {}), onclick: async () => {
+            if (!sur) { sur = true; jeter.textContent = '🗑 Oui, jeter ?'; jeter.classList.add('bd-supprimer'); return; }
+            await stock.effacer('patrons', pt.id); if (E.pose?.id === pt.id) E.pose = null; dessiner();
+          } }, '🗑 Jeter');
+          return el('div', { class: 'bd-patron-carte' }, v, nom, el('span', { class: 'bd-aide' }, `${patrons.NIVEAUX.find((x) => x.id === pt.niveau)?.icone || ''} ${NOM_NIVEAU[pt.niveau] || ''}`),
+            el('div', { class: 'bd-patron-boutons' },
+              el('button', { type: 'button', class: 'bd-patron-poser', onclick: () => { document.querySelector('.projets-fenetre .projets-fermer')?.click(); ouvrirTiroir(pt.niveau, pt); } }, '📐 Poser'),
+              el('button', { type: 'button', class: 'bd-patron-verrou', 'aria-pressed': String(!!pt.verrou), onclick: async () => { await stock.garderPatron({ ...pt, verrou: !pt.verrou }); dessiner(); } }, pt.verrou ? '🔓 Libérer' : '🔒 Verrou'),
+              jeter));
+        })) : el('p', { class: 'bd-aide' }, 'Pas encore de patron : ⭐ Garder, dans l\'atelier, en range un ici.'));
+    };
+    dessiner();
+    return z;
   }
 
   // ------------------------------------------------------------------ Modifier les éléments
@@ -907,6 +1125,11 @@ export async function creerAtelier(zone, livre) {
     try { zoneFeuille.setPointerCapture?.(ev.pointerId); } catch { /* pointeur déjà relâché */ }
     ev.preventDefault();
     // ⇄ Échanger : ce toucher choisit l'autre case (ou annule, hors d'une autre case)
+    // Un patron choisi dans 📐 : ce toucher le pose
+    if (E.pose) { poserSurFeuille(p); return; }
+    // Un emplacement « à remplir » : le toucher ouvre ce qu'il faut pour le remplir
+    const place = cible.closest?.('[data-emplacement]');
+    if (place) { remplirEmplacement(place.dataset.emplacement); return; }
     if (E.echange) {
       const bordE = cible.closest?.('[data-bord-case]');
       const k = bordE ? casePar(bordE.dataset.bordCase) : caseSous(pageCourante(), p.x, p.y);
@@ -1107,6 +1330,8 @@ export async function creerAtelier(zone, livre) {
     if (g.type === 'trait') {
       ajouter({ type: 'trait', outil: E.outil, couleur: E.outil === 'gomme' ? '#ffffff' : E.couleur, epaisseur: E.outil === 'gomme' ? E.epaisseur * 3 : E.epaisseur, points: g.points.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]), calque: 'dessin', ...(E.outil === 'gomme' ? { decors: true } : {}) }, { choisir: false });
       livre?.signaler?.('trait', { outil: E.outil });
+      const t = pg.elements.at(-1), bt = t && t.type === 'trait' ? boiteElement(pg, t) : null;
+      if (bt && E.outil !== 'gomme' && retirerEmplacements((q) => q.type === 'dessin' && dans({ x: bt.x + bt.w / 2, y: bt.y + bt.h / 2 }, q))) { dessinerSurcouche(); sauverBientot(); }
     } else if (g.type === 'regle') {
       if (g.fin && dist(g.depart, g.fin) > 1) {
         ajouter({ type: 'trait', outil: 'regle', couleur: E.couleur, epaisseur: E.epaisseur, points: [[g.depart.x, g.depart.y], [g.fin.x, g.fin.y]], calque: 'dessin' }, { choisir: false });
@@ -1136,7 +1361,7 @@ export async function creerAtelier(zone, livre) {
         // La case et ce qu'elle emporte prennent leur nouvelle place, puis la feuille est redessinée une fois
         memoriser();
         const k = casePar(E.selectionCase);
-        for (const e of membresCase(pg, k)) deplacer(e, g.dx, g.dy); // calculé avant de bouger la case
+        for (const e of [...membresCase(pg, k), ...emplacementsCase(pg, k)]) deplacer(e, g.dx, g.dy); // calculé avant de bouger la case
         k.x = g.avant.x + g.dx; k.y = g.avant.y + g.dy;
         changer();
       }
@@ -1268,7 +1493,7 @@ export async function creerAtelier(zone, livre) {
         boutonChoix('▭ Paysage', choixNouvelle.orientation === 'paysage', () => { choixNouvelle.orientation = 'paysage'; dessiner(); }),
         ...['1', '3', '4', '6', 'bande3'].map((m) => boutonChoix(MODELES[m].nom, choixNouvelle.modele === m, () => { choixNouvelle.modele = m; dessiner(); })));
       dessiner();
-      return z;
+      return el('div', { class: 'bd-entete-projets' }, z, sectionPatrons());
     },
     galerie: () => ouvrirGalerie(projets),
   };
@@ -1354,6 +1579,14 @@ export async function creerAtelier(zone, livre) {
   else await ouvrirDoc(nouveauDocument({ titre: 'Ma première BD', modele: 4 }), { garder: true });
   choisirOutil('crayon');
   if (message) dire(message, 'bon');
+  await chargerPatrons();
+  // Un livre envoie un patron tout prêt (…&patron=<id>) : le tiroir s'ouvre avec lui, prêt à poser
+  if (params.get('patron')) {
+    const pt = patrons.toutPret(params.get('patron')) || E.mesPatrons.find((x) => x.id === params.get('patron'));
+    params.delete('patron');
+    history.replaceState(null, '', `${location.pathname}?${params}${location.hash}`);
+    if (pt) ouvrirTiroir(pt.niveau, pt);
+  }
   // Une BD envoyée par un lien #bd=… alors que l'atelier est déjà ouvert
   window.addEventListener('hashchange', async () => {
     const m = /[#&]bd=([^&]+)/.exec(location.hash);
@@ -1372,7 +1605,8 @@ export async function creerAtelier(zone, livre) {
     get etat() { return E; },
     get page() { return E.page; },
     projets, choisirOutil, allerPage, ajouterPage, nouvelleBD, ouvrirMesBD, ouvrirDoc, annuler, refaire, fabriquer, appliquerModele,
-    echangerCases, enleverCase, ordreLecture, voirCase, get vueCase() { return caseVue()?.id || null; }, contenuCase: (id) => contenuCase(pageCourante(), casePar(id)),
+    echangerCases, enleverCase, ordreLecture, voirCase, ouvrirGarder, ouvrirTiroir,
+    async rechargerPersos() { E.persosCommuns = ((await stock.tout('persos')) || []); dessinerOptions(); }, get vueCase() { return caseVue()?.id || null; }, contenuCase: (id) => contenuCase(pageCourante(), casePar(id)),
     sauver: sauverMaintenant, exporterPNG, lancerImpression,
     choisir(id) { E.selection = id; E.selectionCase = null; dessinerSurcouche(); dessinerOptions(); },
     regler(o) { Object.assign(E, o); dessinerOptions(); },

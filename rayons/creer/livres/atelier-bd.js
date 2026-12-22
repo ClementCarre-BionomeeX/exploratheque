@@ -17,7 +17,8 @@ function fermerFenetres() {
 }
 const page = (chapitre, titre, texte, id, extra = {}) => ({
   chapitre, titre, texte,
-  entree(app, livre) { fermerFenetres(); ajouterBoutonLire(livre); if (id && app) app.choisirOutil(id); },
+  // (un patron envoyé par un livre, …&patron=<id>, attend d'être posé : on ne change pas d'outil sous lui)
+  entree(app, livre) { fermerFenetres(); ajouterBoutonLire(livre); if (id && app && !app.etat.pose) app.choisirOutil(id); },
   ...extra,
 });
 

@@ -21,6 +21,7 @@ async function tablette(b, { W = 1024, H = 768 } = {}) {
   const T = {
     ctx, p, erreurs,
     async ouvrir(url = `${ADR}#p1`) {
+      await p.goto('about:blank'); // un vrai rechargement (pas une simple ancre)
       await p.goto(url, { waitUntil: 'networkidle' });
       await p.waitForFunction(() => window.livre && window.livre.app && window.livre.app.doc && document.querySelector('.bd-feuille svg'));
       await p.waitForTimeout(200);
@@ -28,7 +29,8 @@ async function tablette(b, { W = 1024, H = 768 } = {}) {
     async nouvelle(modele = 4) { await p.evaluate((m) => window.livre.app.nouvelleBD({ modele: m }), modele); await p.waitForTimeout(200); },
     async toucher(q) { await touch('touchStart', [q]); await touch('touchEnd', []); await p.waitForTimeout(150); },
     async centre(sel) { const r = await p.locator(sel).first().boundingBox({ timeout: 3000 }).catch(() => null); return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2, r } : null; },
-    async bouton(sel) { const c = await T.centre(sel); if (!c) { ok(false, `bouton absent : ${sel}`); return false; } await T.toucher(c); return true; },
+    // comme un doigt : on fait d'abord venir le bouton à l'écran s'il est dans une liste qui défile
+    async bouton(sel) { await p.locator(sel).first().scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); const c = await T.centre(sel); if (!c) { ok(false, `bouton absent : ${sel}`); return false; } await T.toucher(c); return true; },
     ecran: (x, y) => p.evaluate(([x, y]) => { const svg = document.querySelector('.bd-feuille > svg'); const q = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return { x: q.x, y: q.y }; }, [x, y]),
     pg: () => p.evaluate(() => JSON.parse(JSON.stringify(window.livre.app.doc.pages[window.livre.app.page]))),
     doc: () => p.evaluate(() => JSON.parse(JSON.stringify(window.livre.app.doc))),
@@ -67,6 +69,8 @@ const dans = (b, c) => { const cx = b.x + b.w / 2, cy = b.y + b.h / 2; return cx
       await T.bouton('.bd-garder');
       const g = await T.centre('.bd-garder-ok');
       ok(g && g.r.height >= 44 && g.r.y + g.r.height <= H && await T.p.evaluate(() => { const o = document.querySelector('.bd-options'); const r = document.querySelector('.bd-garder-ok').getBoundingClientRect(), ro = o.getBoundingClientRect(); return r.bottom <= ro.bottom + 1 && r.top >= ro.top - 1; }), `${W}×${H} : ✔ Garder visible sans défiler`);
+      const caches = await T.p.evaluate(() => { const ro = document.querySelector('.bd-options').getBoundingClientRect(); return [...document.querySelectorAll('.bd-garder-panneau button, .bd-garder-panneau input')].filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > ro.bottom + 1 || r.top < ro.top - 1; }).map((x) => x.textContent || x.className); });
+      ok(caches.length === 0, `${W}×${H} : tout le panneau ⭐ se voit sans défiler ${caches.join(' | ')}`);
       const petits = await T.p.$$eval('.bd-garder-panneau button', (bs) => bs.filter((x) => { const r = x.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).map((x) => x.textContent));
       ok(petits.length === 0, `${W}×${H} : boutons du panneau ⭐ ≥ 44 px ${petits.join(' | ')}`);
       if (dossier) await T.p.screenshot({ path: `${dossier}/patrons-garder-${W}x${H}.png` });
