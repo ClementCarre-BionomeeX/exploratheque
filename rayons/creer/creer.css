@@ -284,6 +284,19 @@ button.grand { min-height: 56px; font-size: 1.2em; }
   .bd-options { grid-column: 1 / -1; max-height: 34vh; }
   .fab-corps { grid-template-columns: 1fr; } .fab-apercu svg { height: 180px; }
 }
+/* Écran peu haut (1024 × 560, téléphone couché…) : les outils sur trois colonnes, la colonne des options plus serrée,
+   pour que rien ne défile (aux tailles habituelles, 1280 × 800, 1024 × 768, 800 × 1200, rien ne change) */
+@media (max-height: 640px) {
+  .bd-outils { grid-template-columns: repeat(3, 58px); grid-auto-rows: minmax(48px, auto); gap: 3px; }
+  .bd-outil .bd-icone { font-size: 1.25rem; }
+  .bd-outil .bd-nom { font-size: .64rem; }
+  .bd-atelier .bd-outils button { min-height: 48px; }
+  .bd-options { padding: 4px 6px; }
+  .bd-options h4 { font-size: 1.02rem; margin: 0 0 .15em; }
+  .bd-aide { font-size: .82rem; margin: .1em 0 .3em; line-height: 1.25; }
+  .bd-palette { gap: 3px; margin: .25em 0; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); }
+  .bd-couleur { min-height: 30px !important; }
+}
 /* Le livre « Comment marche une BD » */
 .bdl { display: flex; flex-direction: column; gap: 10px; max-width: 900px; margin: 0 auto; }
 .bdl-scene svg.planche-bd { width: 100%; height: auto; max-height: 62vh; box-shadow: var(--ombre); border-radius: 4px; }
