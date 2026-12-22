@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Rayon ⚡ L'énergie : des boîtes de petites billes dessinées (un modèle, pas une photo des atomes).
-//   agitation(app, { n, temperature })  des billes qui bougent d'autant plus vite que c'est chaud (vitesse ∝ √T en kelvins)
+//   agitation(app, { n, temperature })  des billes qui bougent d'autant plus vite que c'est chaud (vitesse ∝ √T en kelvins ;
+//                                       `vitesse` : une autre loi, pour un dessin qui exagère, à dire à l'enfant)
 //   boiteDeux(app, { n, … })            la boîte à deux compartiments de l'entropie (calculs.boite : une bille au hasard
 //                                       passe de l'autre côté à chaque pas)
 import { el } from '../../commun/outils.js';
 import { s } from './commun.js';
 import { boite } from './calculs.js';
 
-/** Billes agitées. Renvoie { el, regler(kelvins), arreter() } ; l'animation s'arrête avec app.vider() */
-export function agitation(app, { n = 24, temperature = 293, W = 320, H = 200, couleur = '#c4621a', etiquette = '' } = {}) {
+/** Billes agitées. `vitesse(kelvins)` donne les pixels par seconde (défaut : 9 × √T). Renvoie { el, regler(kelvins), arreter() } ; l'animation s'arrête avec app.vider() */
+export function agitation(app, { n = 24, temperature = 293, W = 320, H = 200, couleur = '#c4621a', etiquette = '', vitesse = (k) => 9 * Math.sqrt(k) } = {}) {
   const S = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'agitation-en', role: 'img', 'aria-label': 'Des atomes dessinés comme des billes qui s\'agitent' });
   S.append(s('rect', { x: 1, y: 1, width: W - 2, height: H - 2, rx: 10, fill: '#fffaf2', stroke: '#b9a37c', 'stroke-width': 2 }));
   if (etiquette) S.append(s('text', { x: 10, y: 20, class: 'etiq-en', texte: etiquette }));
@@ -20,7 +21,7 @@ export function agitation(app, { n = 24, temperature = 293, W = 320, H = 200, co
   let T = temperature, dernier = performance.now(), id = 0;
   const boucle = (t) => {
     const dt = Math.min(0.05, (t - dernier) / 1000); dernier = t;
-    const v = 9 * Math.sqrt(T); // pixels par seconde (≈ 150 à 20 °C)
+    const v = vitesse(T); // pixels par seconde (≈ 150 à 20 °C)
     for (const b of billes) {
       b.x += b.dx * v * dt; b.y += b.dy * v * dt;
       if (b.x < 9) { b.x = 9; b.dx = Math.abs(b.dx); } if (b.x > W - 9) { b.x = W - 9; b.dx = -Math.abs(b.dx); }

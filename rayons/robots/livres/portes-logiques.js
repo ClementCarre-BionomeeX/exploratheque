@@ -32,9 +32,10 @@ const B = (y = 150) => ({ id: 'b', type: 'interrupteur', nom: 'B', x: 20, y, fix
 const L = (y = 95) => ({ id: 's', type: 'lampe', nom: 'S', x: 460, y, fixe: true });
 const porte = (type, y = 80) => ({ id: 'g', type, x: 230, y });
 const fils2 = [{ de: ['a', 'S'], vers: ['g', 'A'] }, { de: ['b', 'S'], vers: ['g', 'B'] }, { de: ['g', 'S'], vers: ['s', 'A'] }];
-/** Signale « essaye » quand toutes les combinaisons des interrupteurs ont été vues */
-function compteur(noms) {
-  const vues = new Set();
+/** Signale « essaye » quand toutes les combinaisons des interrupteurs ont été vues.
+ *  `depart` : le réglage affiché à l'ouverture (tout à 0, montage déjà relié) compte comme vu. */
+function compteur(noms, { depart = false } = {}) {
+  const vues = new Set(depart ? [noms.map(() => 0).join('')] : []);
   return (ev, d, livre, app) => {
     if (ev !== 'valeurs' && ev !== 'bascule') return;
     const s = app.plan ? app.plan.schema : null;
@@ -155,7 +156,7 @@ export default {
 <button class="montre" data-action="deux">Montre-moi</button></div>
 <p data-quand="tout-essaye" class="cache">✅ Tu as essayé les 4 lignes : une seule allume la lampe.</p>`,
       entree(app, livre) {
-        plan(app, livre, 'La porte ET', { pieces: [A(), B(), porte('et'), L()], fils: fils2 }, { surveiller: compteur(['A', 'B']) });
+        plan(app, livre, 'La porte ET', { pieces: [A(), B(), porte('et'), L()], fils: fils2 }, { surveiller: compteur(['A', 'B'], { depart: true }) });
         combienAllument(app, livre, { id: 'et-lignes', porte: 'et', reponse: 1,
           rappel: ['La règle du ET : 1 seulement si A <b>et</b> B valent 1 (le manteau ET les chaussures).', 'Les 4 lignes : A = 0 ou 1, et B = 0 ou 1.'],
           pourquoi: [{ v: 'une', t: 'Il faut les deux à 1, et ça n\'arrive qu\'une fois', juste: true }, { v: 'un-suffit', t: 'Dès qu\'un des deux vaut 1', retour: 'Ça, c\'est la règle du OU (page suivante). Le ET est plus exigeant : un seul ne suffit pas.' }] });
@@ -174,7 +175,7 @@ export default {
 <div data-quand="hypothese-ou-lignes" class="cache"><button class="montre" data-action="un">Montre-moi</button></div>
 <p data-quand="tout-essaye" class="cache">✅ Trois lignes sur quatre allument la lampe.</p>`,
       entree(app, livre) {
-        plan(app, livre, 'La porte OU', { pieces: [A(), B(), porte('ou'), L()], fils: fils2 }, { surveiller: compteur(['A', 'B']) });
+        plan(app, livre, 'La porte OU', { pieces: [A(), B(), porte('ou'), L()], fils: fils2 }, { surveiller: compteur(['A', 'B'], { depart: true }) });
         combienAllument(app, livre, { id: 'ou-lignes', porte: 'ou', reponse: 3,
           rappel: ['La règle du OU des ordinateurs : 1 si A <b>ou</b> B vaut 1, <b>et aussi</b> si les deux valent 1 (le gâteau, la glace, ou les deux).', 'Les 4 lignes : A = 0 ou 1, et B = 0 ou 1. Le ET n\'en allumait qu\'une.'],
           pourquoi: [{ v: 'sauf', t: 'Toutes, sauf quand A et B valent 0', juste: true }, { v: 'exclusif', t: 'L\'un ou l\'autre, mais pas les deux', retour: 'Ça, c\'est le OU de « gâteau ou glace ? » : le OU exclusif. Le OU des ordinateurs accepte aussi les deux.' }] });

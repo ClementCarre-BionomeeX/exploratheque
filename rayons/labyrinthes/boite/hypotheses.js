@@ -47,7 +47,7 @@ export function variante({ id, question, reponse, reveler, rappel = REGLES_PARFA
       if (pari === vrai) return defaut;
       const t = (v) => ISSUES.find((x) => x.v === v).t.toLowerCase();
       if (vrai === 'deux' && (pari === 'boucle' || pari === 'coupe')) return `Ton hypothèse : <b>${t(pari)}</b>. Tu avais vu juste… à moitié : il y a <b>les deux</b>, une boucle <b>et</b> des cases coupées.`;
-      if (pari === 'deux' && (vrai === 'boucle' || vrai === 'coupe')) return `Ton hypothèse : <b>${t(pari)}</b>. Il n'y a que <b>${t(vrai)}</b> : la moitié de ton hypothèse se vérifie.`;
+      if (pari === 'deux' && (vrai === 'boucle' || vrai === 'coupe')) return `Ton hypothèse : <b>${t(pari)}</b>. Il n'y a ${/^[aeiouyéèê]/.test(t(vrai)) ? 'qu\'' : 'que '}<b>${t(vrai)}</b> : la moitié de ton hypothèse se vérifie.`;
       return defaut;
     },
     ...reste,

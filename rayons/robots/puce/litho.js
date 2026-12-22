@@ -91,7 +91,7 @@ export function creerLitho(parent, { quand = () => {}, masque: depart = 'milieu'
     if (r.ok && reussi(etat)) { info.textContent += ' 🎉 Deux zones N dans du silicium P : la base d\'un MOSFET !'; quand('reussi'); }
     quand('etape', { id, ok: r.ok });
   }
-  const recommencer = el('button', { onclick: () => { etat = nouvelle(); info.textContent = 'Nouvelle galette, dopée P.'; dessiner(); } }, '🔄 Nouvelle galette');
+  const recommencer = el('button', { onclick: () => { quand('nouvelle'); etat = nouvelle(); info.textContent = 'Nouvelle galette, dopée P.'; dessiner(); } }, '🔄 Nouvelle galette');
   const boite = el('div', { class: 'corps-elec' }, el('div', { class: 'outils-puce' }, el('b', {}, 'Masque : '), ...boutonsMasque), el('div', { class: 'boite-cristal' }, S), el('div', { class: 'etapes-puce' }, ...boutonsEtapes, recommencer), info);
   parent.append(boite);
   dessiner();

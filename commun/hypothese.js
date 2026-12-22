@@ -71,7 +71,7 @@ import { el, nombre, echapper } from './outils.js';
 
 const CLE = 'hypotheses';
 
-const INVARIABLES = new Set(['fois', 'mois', 'pas', 'nm', 'cm', 'mm', 'km', 'kg', 'g', 's', 'pm', 'gaz', 'prix', 'choix', 'cas']);
+const INVARIABLES = new Set(['fois', 'mois', 'pas', 'nm', 'cm', 'mm', 'km', 'kg', 'g', 's', 'pm', 'gaz', 'prix', 'choix', 'cas', 'ms', 'N·s', 'intrus']);
 /**
  * L'unité accordée au nombre : 1 ligne, 0,5 ligne, 2 lignes. `unite` est un mot au pluriel (« lignes », « fois sur 100 »)
  * ou une paire [singulier, pluriel] pour les cas irréguliers. Sous 2, le premier mot perd son « s » (sauf « fois », « cm »…).
@@ -92,8 +92,19 @@ export function avecUnite(texte, unite, v) {
   return `${texte} ${unite}`;
 }
 const minuscule = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+/** « parce que » devant une raison, avec l'élision : « parce qu'il y a… », « parce que les… » */
+const parceQue = (t) => { const r = minuscule(t) || ''; return /^(?!oui\b)[aeiouyàâéèêëîïôûh]/i.test(r) ? ['parce qu\'', r] : ['parce que ', r]; };
 const MAX_HISTORIQUE = 200;
 const enCours = new Map(); // manche en cours (pari choisi mais pas encore vu), par livre + id : survit à un retour de page
+const CLE_EN_COURS = 'hypotheses-en-cours'; // la même, gardée dans le livre : survit aussi à un rechargement ou à une sortie du livre
+const lireEnCours = (livre) => { const t = livre.lire(CLE_EN_COURS, {}); return t && typeof t === 'object' ? t : {}; };
+/** Garde (ou efface, sans `manche`) le pari verrouillé dont le résultat n'est pas encore sorti */
+function garderEnCours(livre, id, manche) {
+  const t = { ...lireEnCours(livre) };
+  if (!manche && !(id in t)) return;
+  if (manche) t[id] = manche; else delete t[id];
+  livre.garder(CLE_EN_COURS, t);
+}
 
 /** L'historique des hypothèses du joueur dans ce livre (plus récente à la fin) */
 export function historique(livre) { const h = livre.lire(CLE, []); return Array.isArray(h) ? h : []; }
@@ -108,10 +119,21 @@ function noter(livre, entree) {
   livre.garder(CLE, h.slice(-MAX_HISTORIQUE));
 }
 
-/** Un nombre lisible par un enfant : 1 000, 1 million, 2,5 milliards */
+const EXPOSANTS = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+/** « 3,8 × 10⁻¹¹ », « 1,01 × 10²⁹ » : pour les nombres trop petits ou trop grands pour s'écrire avec des mots */
+function puissanceDeDix(v) {
+  let e = Math.floor(Math.log10(Math.abs(v)));
+  let m = v / Math.pow(10, e);
+  if (Math.abs(Number(m.toFixed(2))) >= 10) { m /= 10; e += 1; }
+  return `${nombre(m, 2)} × 10${String(e).split('').map((c) => EXPOSANTS[c]).join('')}`;
+}
+
+/** Un nombre lisible par un enfant : 1 000, 1 million, 2,5 milliards ; 0,0025 ; 3,8 × 10⁻¹¹ (jamais « 0 » pour un nombre qui n'est pas zéro) */
 export function joliNombre(v) {
   if (v === null || v === undefined || Number.isNaN(v)) return '?';
   const a = Math.abs(v);
+  if (a >= 1e15 || (a > 0 && a < 1e-4)) return puissanceDeDix(v);
+  if (a > 0 && a < 0.01) return Number(v).toLocaleString('fr-FR', { maximumSignificantDigits: 2 });
   const mots = [[1e12, 'mille milliards'], [1e9, 'milliard'], [1e6, 'million']];
   for (const [seuil, mot] of mots) {
     if (a >= seuil) {
@@ -141,8 +163,9 @@ export function ecartNombre(pari, vrai, { echelle = 'log', tolerance, unite = ''
   if (echelle === 'lin' || vrai === 0 || pari === 0 || Math.sign(pari) !== Math.sign(vrai)) {
     const d = pari - vrai;
     const tol = tolerance ?? Math.max(Math.abs(vrai) * 0.1, 1e-9);
-    const proche = Math.abs(d) <= tol;
-    const mot = d === 0 ? 'Pile la bonne valeur !'
+    const pile = d === 0 || format(pari) === format(vrai); // même nombre à l'écran : c'est pile
+    const proche = pile || Math.abs(d) <= tol;
+    const mot = pile ? 'Pile la bonne valeur !'
       : proche ? `Tu étais proche : seulement ${formatEcart(Math.abs(d))}${u(Math.abs(d))} d'écart.`
         : `Il y a ${formatEcart(Math.abs(d))}${u(Math.abs(d))} d'écart : le résultat est ${d < 0 ? 'plus grand' : 'plus petit'} que ce que tu pensais.`;
     return { html: `${dit} ${mot}`, proche, difference: d, rapport: vrai ? pari / vrai : null };
@@ -152,7 +175,8 @@ export function ecartNombre(pari, vrai, { echelle = 'log', tolerance, unite = ''
   const tol = tolerance ?? 2;
   const proche = f <= tol;
   let mot;
-  if (f <= 1.1) mot = 'Presque pile !';
+  if (f <= 1.1 && format(pari) === format(vrai)) mot = 'Pile la bonne valeur !'; // même nombre à l'écran : c'est pile
+  else if (f <= 1.1) mot = 'Presque pile !';
   else if (f <= 1.5) mot = 'Tu étais très proche.';
   else if (f <= tol) mot = 'Tu étais proche : moins de ' + nombre(tol) + ' fois d\'écart.';
   else mot = `Le résultat est <b>${facteurLisible(f)} fois ${r < 1 ? 'plus grand' : 'plus petit'}</b> que ce que tu pensais.`;
@@ -207,6 +231,8 @@ function arrondir(n, v) {
   const pas = n.pas || 1;
   return Math.round(v / pas) * pas;
 }
+/** Le nombre dans le champ « ou écris-le » : 4 décimales, et tous ses chiffres s'il est minuscule (jamais « 0 » pour 0,000000001) */
+const pourChamp = (v) => (v !== 0 && Math.abs(v) < 0.001 ? Number(v).toLocaleString('fr-FR', { maximumSignificantDigits: 3, maximumFractionDigits: 20 }) : nombre(v, 4));
 /** « 1 000 000 », « 1 million », « 2,5 » → nombre */
 function lireNombre(t) {
   const s = String(t).toLowerCase().replace(/\s| | /g, '').replace(',', '.');
@@ -250,14 +276,15 @@ export function hypothese(options) {
     const n = { echelle: 'lin', ...o.nombre };
     if (choisi === null) choisi = arrondir(n, n.depart ?? (n.echelle === 'log' ? Math.sqrt(n.min * n.max) : (n.min + n.max) / 2));
     const affiche = el('output', { class: 'hyp-valeur', 'aria-live': 'polite' }, ecrire(choisi));
-    const champ = el('input', { class: 'hyp-champ', type: 'text', inputmode: 'decimal', 'aria-label': 'Écris ton nombre', value: nombre(choisi, 4), disabled: verrou });
+    const champ = el('input', { class: 'hyp-champ', type: 'text', inputmode: 'decimal', 'aria-label': 'Écris ton nombre', value: pourChamp(choisi), disabled: verrou });
     const curseur = el('input', { class: 'hyp-curseur', type: 'range', min: 0, max: 1000, step: 1, value: versCurseur(n, choisi), 'aria-label': o.question, disabled: verrou });
     const poser = (v, depuis) => {
-      if (!Number.isFinite(v)) return;
-      choisi = arrondir(n, v);
+      if (!Number.isFinite(v)) { champ.value = pourChamp(choisi); return; } // pas un nombre : le champ redit l'hypothèse
+      // un nombre ÉCRIT est gardé tel quel sur l'échelle des ordres de grandeur (273 reste 273) ; le curseur, lui, arrondit
+      choisi = depuis === 'champ' && n.echelle === 'log' ? Math.min(n.max, Math.max(n.min, v)) : arrondir(n, v);
       affiche.textContent = ecrire(choisi);
       if (depuis !== 'curseur') curseur.value = versCurseur(n, choisi);
-      if (depuis !== 'champ') champ.value = nombre(choisi, 4);
+      champ.value = pourChamp(choisi);
       majBouton();
     };
     curseur.addEventListener('input', () => poser(versValeur(n, Number(curseur.value)), 'curseur'));
@@ -303,6 +330,7 @@ export function hypothese(options) {
     if (o.pret && !restaure) { const m = o.pret(); if (m !== true) { livre.dire(m, 'attention'); return; } }
     h.etat = 'verrouille';
     enCours.set(cle, { choisi, raison });
+    if (!restaure) garderEnCours(livre, o.id, { choisi, raison, question: o.question });
     dessiner();
     let reponse;
     try {
@@ -328,6 +356,7 @@ export function hypothese(options) {
     h.etat = 'revele';
     h.bilan = bilan;
     enCours.delete(cle);
+    garderEnCours(livre, o.id, null);
     if (!restaure) noter(livre, { id: o.id, question: o.question, pari: ecrire(choisi), raison: texteRaison(o, raison), reponse: ecrire(reponse), proche: bilan.proche, quand: Date.now(), page: livre.page, v: choisi, r: raison, vrai: reponse });
     dessiner();
     livre.signaler('hypothese', { id: o.id, ...bilan });
@@ -351,6 +380,11 @@ export function hypothese(options) {
       h.bilan && h.etat !== 'verrouille' ? el('div', { class: `hyp-comparaison${h.bilan.proche ? ' proche' : ''}${h.etat === 'montre' ? ' montree' : ''}`, html: h.bilan.html }) : null,
       h.etat === 'revele' && h.bilan.htmlRaison ? el('div', { class: 'hyp-regle', html: `💡 ${h.bilan.htmlRaison}` }) : null,
       h.etat === 'revele' && o.rejouer ? el('button', { type: 'button', class: 'petit hyp-refaire', onclick: () => h.recommencer() }, o.rejouer) : null].filter(Boolean));
+    // « 📒 Tes hypothèses » : un seul bouton pour toutes les petites boîtes de la page, sous la dernière qui a répondu
+    if (h.etat === 'revele') {
+      for (const b of document.querySelectorAll('.hyp-compacte .hyp-historique-bouton')) b.remove();
+      racine.append(boutonHistorique(livre));
+    }
   }
 
   function dessiner() {
@@ -360,7 +394,7 @@ export function hypothese(options) {
     bouton = h.etat === 'question'
       ? el('button', { type: 'button', class: 'principal hyp-verrou', disabled: choisi === null, onclick: () => verrouiller() }, '🔒 Je verrouille mon hypothèse')
       : null;
-    const verrouillee = verrou && choisi !== null ? el('div', { class: 'hyp-verrouillee' }, '🔒 Hypothèse verrouillée : ', el('b', {}, ecrire(choisi)), raison ? el('span', {}, ' — parce que ', el('i', {}, minuscule(texteRaison(o, raison)))) : null) : null;
+    const verrouillee = verrou && choisi !== null ? el('div', { class: 'hyp-verrouillee' }, '🔒 Hypothèse verrouillée : ', el('b', {}, ecrire(choisi)), raison ? el('span', {}, ` — ${parceQue(texteRaison(o, raison))[0]}`, el('i', {}, parceQue(texteRaison(o, raison))[1])) : null) : null;
     const etape2 = etape(o.rappel ? 2 : 1, '🤔 Mon hypothèse', el('div', { class: 'hyp-question', html: o.question }), saisie, saisieRaison(verrou), bouton, verrouillee);
     const k = o.rappel ? 3 : 2;
     const etape3 = h.etat === 'question' ? null
@@ -385,10 +419,12 @@ export function hypothese(options) {
     livre.signaler(`hypothese-${o.id}`, h.bilan); // la réponse écrite (data-quand) apparaît aussi
   };
   h.parier = (v, r = null) => { if (h.etat !== 'question') return Promise.resolve(false); choisi = v; raison = r; return verrouiller().then(() => true); };
-  h.recommencer = () => { h.etat = 'question'; choisi = null; raison = null; h.bilan = null; enCours.delete(cle); if (o.recommencer) o.recommencer(); dessiner(); };
+  h.recommencer = () => { h.etat = 'question'; choisi = null; raison = null; h.bilan = null; enCours.delete(cle); garderEnCours(livre, o.id, null); if (o.recommencer) o.recommencer(); dessiner(); };
 
-  // Revenir sur la page : une manche en cours reste verrouillée ; une manche finie est remontrée (memoire)
-  const attente = enCours.get(cle);
+  // Revenir sur la page : une manche en cours reste verrouillée (même après un rechargement ou une sortie du livre :
+  // elle est relue dans le livre, si la question est restée la même) ; une manche finie est remontrée (memoire)
+  const gardee = lireEnCours(livre)[o.id];
+  const attente = enCours.get(cle) || (gardee && gardee.question === o.question ? gardee : null);
   const dernier = historique(livre).filter((x) => x.id === o.id).pop();
   if (attente) { choisi = attente.choisi; raison = attente.raison; dessiner(); verrouiller(); }
   else if (o.memoire && dernier && 'v' in dernier) { choisi = dernier.v; raison = dernier.r || null; dessiner(); verrouiller({ reponse: dernier.vrai }); }
@@ -419,8 +455,8 @@ function montrerHistorique(livre, bouton) {
   const proches = h.filter((x) => x.proche).length;
   const liste = h.length
     ? el('ol', {}, ...h.map((x) => el('li', { class: x.proche ? 'proche' : '' },
-      el('div', { class: 'hyp-h-q', html: x.question }),
-      el('div', {}, '🤔 ', el('b', {}, x.pari), x.raison ? el('i', {}, ` (parce que ${minuscule(x.raison)})`) : null, ' → 👀 ', el('b', {}, x.reponse), x.proche ? ' ✔️' : ' 💡'))))
+      x.question ? el('div', { class: 'hyp-h-q', html: x.question }) : null,
+      el('div', {}, '🤔 ', el('b', {}, x.pari), x.raison ? el('i', {}, ` (${parceQue(x.raison).join('')})`) : null, ' → 👀 ', el('b', {}, x.reponse), x.proche ? ' ✔️' : ' 💡'))))
     : el('p', {}, 'Pas encore d\'hypothèse dans ce livre.');
   const boite = el('div', { class: 'hyp-historique', role: 'dialog', 'aria-label': 'Tes hypothèses' },
     el('div', { class: 'hyp-h-tete' }, el('b', {}, '📒 Tes hypothèses'), el('button', { type: 'button', class: 'petit', onclick: () => boite.remove() }, '✖ Fermer')),

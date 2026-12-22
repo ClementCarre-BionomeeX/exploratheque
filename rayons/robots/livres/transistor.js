@@ -100,7 +100,7 @@ export default {
         hypothesePage(app, livre, {
           id: 'beta', question: 'Avec <b>50 µA</b> dans la base, combien de milliampères passeront dans la LED ?',
           rappel: [`Courant du collecteur ≈ β × courant de base, et ici β = ${BETA}.`, '1 mA = 1 000 µA.'],
-          nombre: { min: 0, max: 20, pas: 0.5, depart: 0.5, unite: 'mA', format: (x) => nombre(x, 1) }, tolerance: 0.5,
+          nombre: { min: 0, max: 20, pas: 0.05, depart: 0.5, unite: 'mA', format: (x) => nombre(x, 2) }, tolerance: 0.5,
           pourquoi: [
             { v: 'fois', t: `${BETA} × 50 µA, puis en mA`, juste: true },
             { v: 'pareil', t: 'Ce qui entre par la base ressort par la LED : 0,05 mA', retour: `Le courant de base ne fait qu'ouvrir le robinet : c'est la pile qui fournit le gros courant, ${BETA} fois plus.` },

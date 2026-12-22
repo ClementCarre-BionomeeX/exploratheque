@@ -97,7 +97,7 @@ const DEFIS = {
 // Ce que l'enfant prédit pour chaque défi, AVANT de voir les chances de sa règle (hypothèse d'abord, 19/12) :
 // la vérification porte sur ce résultat raisonné, pas sur un tâtonnement récompensé.
 const sur100 = (f) => Math.round(1000 * Number(f.n) / Number(f.d)) / 10;
-const enPourcent = { min: 0, max: 100, pas: 1, depart: 50, unite: '%', format: (v) => nombre(v, Number.isInteger(v) ? 0 : 1), formatEcart: (v) => `${nombre(v, Number.isInteger(v) ? 0 : 1)} points` };
+const enPourcent = { min: 0, max: 100, pas: 1, depart: 50, format: (v) => `${nombre(v, Number.isInteger(v) ? 0 : 1)} %`, formatEcart: (v) => `${nombre(v, Number.isInteger(v) ? 0 : 1)} points` };
 const PREDICTIONS = {
   sept: { question: 'Avec <b>ta</b> règle, quel résultat sortira <b>le plus souvent</b> ?', nombre: { min: 0, max: 40, pas: 1, depart: 10 }, tolerance: 0,
     mesure: (e) => e.res.plusFrequentes()[0], pourquoi: [{ v: 'bosse', t: 'J\'ai cherché où est le milieu de ma règle', juste: true }, { v: 'essai', t: 'Je ne sais pas, je regarde' }] },

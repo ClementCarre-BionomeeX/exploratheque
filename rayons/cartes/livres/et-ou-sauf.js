@@ -73,7 +73,7 @@ export default {
         + (app.op === 'sauf' ? '' : ` &nbsp; <span class="cle-b"></span> B = ${C[app.b].court} : <b>${e.nB}</b> cartes &nbsp; <span class="cle-ab"></span> les deux à la fois : <b>${e.nAB}</b>`);
       let formule = '';
       if (app.montrerResultat) {
-        if (app.op === 'et') formule = `A ET B : <span class="gros">${e.n}</span> cartes (celles qui ont les deux cadres)`;
+        if (app.op === 'et') formule = `A ET B : <span class="gros">${e.n}</span> ${e.n > 1 ? 'cartes (celles qui ont les deux cadres)' : e.n === 1 ? 'carte (celle qui a les deux cadres)' : 'carte (aucune n\'a les deux cadres)'}`;
         if (app.op === 'ou') formule = `A OU B : ${e.nA} + ${e.nB} − ${e.nAB} = <span class="gros">${e.n}</span> cartes`;
         if (app.op === 'sauf') formule = `SAUF A : 52 − ${e.nA} = <span class="gros">${e.n}</span> cartes`;
       }

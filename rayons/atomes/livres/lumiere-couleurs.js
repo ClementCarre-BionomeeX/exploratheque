@@ -189,7 +189,11 @@ function regle(app, livre) {
   const mesure = el('div', { class: 'lu-mesure' });
   const faits = new Set(livre.lire('regle', []));
   const defis = el('div', { class: 'lu-defis' });
+  // La règle reste fermée tant que l'hypothèse de la page n'est pas faite : ouverte, elle montre la réponse
+  let fermee = true;
+  const verrou = el('p', { class: 'lu-verrou' }, '🔒 Fais d\'abord ton hypothèse, à gauche : la règle s\'ouvre ensuite.');
   function maj() {
+    if (fermee) return;
     const nm = +curseur.value;
     const b = bandeDe(nm);
     const c = cssDe(nm);
@@ -210,14 +214,16 @@ function regle(app, livre) {
   }
   curseur.addEventListener('input', maj);
   app.aller = (nm) => { curseur.value = nm; maj(); };
-  maj();
-  app.corps.append(dessin, curseur, mesure, titreAxe('la vague de cette lumière (dessinée très, très grossie)', 'x'), vague, defis,
+  app.ouvrirRegle = () => { if (!fermee) return; fermee = false; verrou.remove(); for (const n of contenu) n.classList.remove('cache'); maj(); };
+  const contenu = [dessin, curseur, mesure, titreAxe('la vague de cette lumière (dessinée très, très grossie)', 'x'), vague, defis,
     aideLecture([
       'La règle va de 300 à 800 nanomètres, de gauche à droite. Les nombres sont écrits dessous.',
       'Chaque couleur a sa place : le violet vers 400, le vert vers 530, le rouge vers 700.',
       'Les deux bouts rayés de gris sont <b>invisibles</b> pour nos yeux : l\'ultraviolet à gauche, l\'infrarouge à droite.',
       'Fais glisser le curseur : la vague en dessous s\'allonge quand on va vers le rouge.',
-    ], { titre: 'Comment lire cette règle' }));
+    ], { titre: 'Comment lire cette règle' })];
+  for (const n of contenu) n.classList.add('cache');
+  app.corps.append(verrou, ...contenu);
 }
 
 // ====================================================================
@@ -494,6 +500,8 @@ function flammes(app, livre) {
 // ====================================================================
 //  11. Les LED
 // ====================================================================
+// « une LED » : la couleur s'accorde au féminin (les autres noms ne changent pas)
+const LED_AU_FEMININ = { vert: 'verte', bleu: 'bleue', violet: 'violette', ultraviolet: 'ultraviolette' };
 function leds(app, livre) {
   app.vider(); app.titre('Une LED, une couleur');
   const vues = new Set();
@@ -511,9 +519,9 @@ function leds(app, livre) {
       <rect x="122" y="100" width="56" height="8" fill="#ccc"/><line x1="140" y1="108" x2="140" y2="170" stroke="#bbb" stroke-width="4"/><line x1="160" y1="108" x2="160" y2="160" stroke="#bbb" stroke-width="4"/>
       ${L.invisible ? `<text x="150" y="30" text-anchor="middle" font-size="14" fill="#ddd">allumée… mais invisible pour nos yeux</text>` : ''}</svg>`;
     const atomes = [...new Set(L.materiaux.flatMap(atomesDe))].map((a) => fiche(ATOMES_LED[a][1], ATOMES_LED[a][0])).join(', ');
-    info.innerHTML = `<p><b>LED ${L.nom.toLowerCase()}</b> : longueur d'onde ${plage(L.nm, 'nm')}.</p>
+    info.innerHTML = `<p><b>LED ${LED_AU_FEMININ[L.id] || L.nom.toLowerCase()}</b> : longueur d'onde ${plage(L.nm, 'nm')}.</p>
       <p>Pour l'allumer, il faut ${plage(L.v, 'volts')}.</p>
-      <p>Matériaux : ${L.materiaux.join(', ')}. Dedans, des atomes de ${atomes}.</p>`;
+      <p>Matériaux : ${L.materiaux.join(', ')}. Dedans, il y a ces atomes : ${atomes}.</p>`;
     if (vues.size === LEDS.length) livre.reussir('leds');
     livre.signaler('led', L.id);
   }
@@ -543,7 +551,7 @@ function capteur(app, livre) {
     for (const b of couleurs) b.classList.toggle('actif', b.dataset.lumiere === etat.lumiere.id);
     const marche = etat.force > 0 && libereSilicium(etat.lumiere.nm, F.silicium.v);
     resistance.innerHTML = etat.force === 0 ? '🌑 Dans le noir, presque aucun électron n\'est libre : le courant passe très mal (la résistance est très grande).'
-      : marche ? `☀️ Chaque photon ${etat.lumiere.nom} qui arrive libère un électron : le courant passe. ${etat.force > 1 ? 'Plus de lumière = plus de photons = plus d\'électrons libres.' : 'Mets la lampe plus forte pour en libérer plus.'}`
+      : marche ? `☀️ Chaque photon de lumière ${etat.lumiere.nom} qui arrive libère un électron : le courant passe. ${etat.force > 1 ? 'Plus de lumière = plus de photons = plus d\'électrons libres.' : 'Mets la lampe plus forte pour en libérer plus.'}`
         : '🤔 Cette lumière infrarouge lointaine traverse le silicium sans rien faire : ses photons n\'ont <b>pas assez d\'énergie</b> pour libérer un électron.';
   }
   const ELECTRONS = Array.from({ length: 24 }, (_, i) => ({ x: 110 + (i % 8) * 22, y: 96 + Math.floor(i / 8) * 22 }));
@@ -715,7 +723,7 @@ export default {
           ],
           reponse: Math.round((vert.nm[0] + vert.nm[1]) / 2),
           comparer: (pari, vrai, { defaut }) => `${defaut} Le vert va de ${vert.nm[0]} à ${vert.nm[1]} nm.${pari >= vert.nm[0] && pari < vert.nm[1] ? ' Ton nombre tombe dans le vert !' : ''}`,
-          reveler: () => { app.aller(Math.round((vert.nm[0] + vert.nm[1]) / 2)); },
+          reveler: () => { app.ouvrirRegle(); app.aller(Math.round((vert.nm[0] + vert.nm[1]) / 2)); },
         });
       },
       actions: { vert(app) { app.aller(530); }, uv(app) { app.aller(340); } },

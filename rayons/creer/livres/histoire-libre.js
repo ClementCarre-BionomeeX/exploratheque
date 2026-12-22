@@ -6,7 +6,7 @@ import { el, echapper } from '../../../commun/outils.js';
 import { dessinerPlanche, adresseDocument } from '../bd/format.js';
 import { planDeBD } from '../histoire/exemples-source.js';
 import { ETAPES } from '../histoire/frise.js';
-import { JAMAIS_OBLIGE, avecLisMoi, lireFiches, ficheVersPersoBD, dessinerPerso } from '../histoire/commun.js';
+import { JAMAIS_OBLIGE, avecLisMoi, lireFiches, ficheVersPersoBD, dessinerPerso, deQuoi } from '../histoire/commun.js';
 
 export const LIBRES = [
   { id: 'sansmechant', titre: '🌱 Pas de méchant', casse: 'Pas d\'antagoniste : juste un défi, et des amis.',
@@ -96,7 +96,7 @@ function monter(zone, livre) {
       if (f && k === 0) {
         if (etape === 'si') return `Il était une fois ${f.nom}${f.aime ? `, qui aimait ${f.aime}` : ''}.`;
         if (etape === 'ep' && f.obstacle) return `Un jour, ${f.obstacle}.`;
-        if (etape === 'pe' && f.veut) return `Alors ${f.nom} décida de tout faire pour ${f.veut}${f.peur ? `, malgré sa peur de ${f.peur}` : ''}.`;
+        if (etape === 'pe' && f.veut) return `Alors ${f.nom} décida de tout faire pour ${f.veut}${f.peur ? `, malgré sa peur ${deQuoi(f.peur)}` : ''}.`;
       }
       try {
         const d = JSON.parse(localStorage.getItem('exploratheque.creer.histoire.des') || 'null');

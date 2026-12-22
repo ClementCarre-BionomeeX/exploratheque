@@ -193,7 +193,7 @@ ${modele('Ton premier processeur ne change pas : ses livres et ses programmes ma
 <ul><li>le <b>1er octet</b> : le <b>CODE</b> (8 fils : jusqu'à 256 instructions possibles ; 26 servent) ;</li>
 <li>le <b>2e octet</b> : l'<b>ADRESSE</b> (une case de 0 à 255) ou un <b>NOMBRE</b> (0 à 255), selon l'instruction.</li></ul>
 <p>Le processeur range le code dans <b>RI</b> et le 2e octet dans un nouveau registre, <b>RA</b>. Une instruction prend toujours 3 tics : <b>T0</b> chercher le code, <b>T1</b> chercher le 2e octet, <b>T2</b> exécuter.</p>
-<p>Exemple : <code>00000001 11001000</code> = code 1, nombre 200 = <b>CHARGER 200</b>.</p>
+<p>Exemple : <code>00000001 11001000</code> = code 1, adresse 200 = <b>CHARGER 200</b> : ACC prend ce qu'il y a dans la case 200.</p>
 <button class="montre" data-action="montrer">Montre-moi</button>
 <p data-quand="decode" class="cache">📖 Le premier octet dit QUOI faire, le deuxième dit AVEC QUOI. Certaines instructions (STOP, AFFICHER, EMPILER…) n'ont pas besoin du deuxième : il est là quand même, ignoré, pour que toutes les instructions aient la même taille.</p>`,
       entree(app) {
@@ -313,7 +313,7 @@ ${modele('Choix de l\'atelier : de vraies instructions plutôt que des « adress
 <button class="montre" data-action="montrer">Montre-moi</button>
 <p data-quand="tic" class="cache">🔨 Les ordres CA et MQ comptent au tic (l'horloge qui monte) ; la réponse S, elle, est là tout de suite.</p>`,
       entree(app, livre) { essaiLab2(app, livre); },
-      actions: { montrer(app, livre) { app.essai.regler({ C: 12, A: 1, Q: 1 }); app.essai.ordre('CA'); app.essai.regler({ A: 0, Q: 0 }); livre.dire('C3 → est : le mur est cassé (MUR ? répondait 1, maintenant 0). Puis Q = 0 (VOISIN) vers le nord : la case 7, B2.', ''); } },
+      actions: { montrer(app, livre) { app.essai.regler({ C: 12, A: 1, Q: 1 }); app.essai.ordre('CA'); app.essai.regler({ A: 0, Q: 0 }); livre.dire('C3 → est : le mur est cassé (MUR ? répondait 1, maintenant 0). Puis Q = 0 (VOISIN) vers le nord : la case 7, C2.', ''); } },
     },
     {
       chapitre: 'Le chef d\'orchestre', titre: 'Défi : le décodeur v2',

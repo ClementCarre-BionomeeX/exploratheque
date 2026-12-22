@@ -2,7 +2,7 @@
 // « Le héros et ce qu'il veut » : le personnage principal (protagoniste), son but, ses raisons, ses peurs,
 // et une fiche personnage à remplir, gardée sur l'appareil et imprimable.
 import { el, echapper } from '../../../commun/outils.js';
-import { dessinerPerso, MORCEAUX, CHAMPS_FICHE, lireFiches, garderFiches, nouvelleFiche, rangeeChoix, JAMAIS_OBLIGE, avecLisMoi } from '../histoire/commun.js';
+import { dessinerPerso, MORCEAUX, CHAMPS_FICHE, lireFiches, garderFiches, nouvelleFiche, deQuoi, rangeeChoix, JAMAIS_OBLIGE, avecLisMoi } from '../histoire/commun.js';
 import { sourceHTML } from '../histoire/faits.js';
 
 const EXEMPLE = {
@@ -29,7 +29,7 @@ function monter(zone, livre) {
     carte.innerHTML = `<div class="hs-carte-titre">Fiche personnage</div>
       <div class="hs-carte-haut">${dessinerPerso(f.perso, { titre: f.nom || 'mon héros' })}<div class="hs-nom">${f.nom ? echapper(f.nom) : '<i>sans nom</i>'}</div></div>
       ${CHAMPS_FICHE.filter((c) => c.cle !== 'nom').map(ligne).join('')}
-      ${f.veut ? `<p class="hs-phrase">${echapper(f.nom || 'Mon héros')} veut <b>${echapper(f.veut)}</b>${f.pourquoi ? ` ${echapper(f.pourquoi)}` : ''}${f.peur ? `, mais a peur de <b>${echapper(f.peur)}</b>` : ''}.</p>` : ''}`;
+      ${f.veut ? `<p class="hs-phrase">${echapper(f.nom || 'Mon héros')} veut <b>${echapper(f.veut)}</b>${f.pourquoi ? ` ${echapper(f.pourquoi)}` : ''}${f.peur ? `, mais a peur <b>${echapper(deQuoi(f.peur))}</b>` : ''}.</p>` : ''}`;
   }
 
   function dessinerBarre() {

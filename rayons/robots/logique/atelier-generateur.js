@@ -76,6 +76,8 @@ export async function creerAtelierGenerateur(zone, livre) {
 
   const choisirBloc = (b) => { if (B.common && B.common.setSelected) B.common.setSelected(b); else b.select(); A.ws.ab.selection = b; };
   let blocLie = null, ligneCP = -1;
+  let caseRoutine = null;   // la ligne de sous-programme touchée : son explication reste quand Blockly lâche le bloc choisi
+  const texteRoutine = (l) => `🔗 Case ${l.adresse} : <b>${l.nom}</b>, dans le sous-programme « ${ROUTINES[l.routine]} » (écrit une fois par le compilateur, appelé par APPELER).`;
   /** La liste des instructions : une ligne par instruction, celles du bloc choisi allumées */
   function dessinerListing() {
     const r = A.compilation;
@@ -96,7 +98,10 @@ export async function creerAtelierGenerateur(zone, livre) {
     if (!r) return;
     const adr = (id && r.parBloc[id]) || [];
     const b = id && A.ws.getBlockById(id);
-    if (!b) lien.innerHTML = '🔗 Touche un bloc : ses instructions s\'allument dans le code machine (et l\'inverse).';
+    if (b) caseRoutine = null;
+    const lr = caseRoutine === null ? null : r.lignes.find((x) => x.adresse === caseRoutine && x.routine);
+    if (!b && lr) lien.innerHTML = texteRoutine(lr);
+    else if (!b) lien.innerHTML = '🔗 Touche un bloc : ses instructions s\'allument dans le code machine (et l\'inverse).';
     else if (!adr.length) lien.innerHTML = '🔗 Ce bloc n\'a pas encore d\'instruction (il n\'est pas accroché sous 🏁, ou c\'est une erreur).';
     else {
       const appels = r.lignes.filter((l) => l.bloc === id && l.code === 19).map((l) => ROUTINES[(l.vers || '').slice(2)]).filter(Boolean);
@@ -112,7 +117,7 @@ export async function creerAtelierGenerateur(zone, livre) {
     const l = A.compilation.lignes.find((x) => x.adresse === adresse);
     if (!l) return;
     const b = l.bloc && A.ws.getBlockById(l.bloc);
-    if (b) { choisirBloc(b); if (A.ws.voirZone) A.ws.voirZone(b.getBoundingRectangle(), 40); A.lierBloc(b.id); } else lien.innerHTML = `🔗 Case ${adresse} : <b>${l.nom}</b>, dans le sous-programme « ${ROUTINES[l.routine]} » (écrit une fois par le compilateur, appelé par APPELER).`;
+    if (b) { choisirBloc(b); if (A.ws.voirZone) A.ws.voirZone(b.getBoundingRectangle(), 40); A.lierBloc(b.id); } else { caseRoutine = l.routine ? adresse : null; lien.innerHTML = texteRoutine(l); }
   };
   A.ws.addChangeListener((e) => { if (e.type === B.Events.SELECTED) A.lierBloc(e.newElementId); });
   /** Pendant que ça tourne : l'instruction en cours et son bloc */

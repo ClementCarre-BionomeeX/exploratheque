@@ -168,7 +168,7 @@ ${E.poids_kg ? `<p>Son poids : <b>${masse(E.poids_kg)}</b>.</p>` : ''}`
           id: 'fois-toi',
           question: PLUS_GRAND_QUE_TOI ? `${echapper(Le(E))} : combien de fois plus grand que toi ?` : `${echapper(Le(E))} : combien de fois plus petit que toi ? (combien en file pour faire ta taille)`,
           rappel: [`Sa taille : ${longueur(E.taille_m)}. Ta taille : ${nombre(toi)} cm (tu peux la régler dans la fiche).`, '1 m = 100 cm = 1 000 mm. On divise la plus grande taille par la plus petite.'],
-          nombre: { min: 1, max: 1e8, echelle: 'log', depart: 10, unite: 'fois', format: (x) => nombre(arrondiFois(x)), reperes: [{ v: 2, t: '2' }, { v: 10, t: '10' }, { v: 100, t: '100' }, { v: 1000, t: 'mille' }, { v: 1e6, t: 'un million' }] },
+          nombre: { min: 1, max: 1e8, echelle: 'log', depart: 10, unite: 'fois', format: (x) => nombre(arrondiFois(x), 1), reperes: [{ v: 2, t: '2' }, { v: 10, t: '10' }, { v: 100, t: '100' }, { v: 1000, t: 'mille' }, { v: 1e6, t: 'un million' }] },
           pourquoi: [
             { v: 'division', t: 'J\'ai divisé la plus grande taille par la plus petite', juste: true },
             { v: 'image', t: 'Je l\'imagine à côté de moi' },

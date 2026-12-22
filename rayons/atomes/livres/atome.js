@@ -104,6 +104,7 @@ export default {
         <div data-quand="zoom-atome" class="cache encadre retiens">Du grain de sable à l'atome : <b>${ZOOMS} zooms ×10</b>. 1 mm, c'est 10 × 10 × 10 × 10 × 10 × 10 × 10 fois 100 picomètres.</div>`,
       entree(app, livre) {
         zoom(app, livre);
+        app.zoomFermer(true);
         placerHypothese(livre, {
           id: 'zooms', question: 'Combien de zooms ×10 pour passer d\'une fenêtre grande comme un grain de sable de 1 mm à une fenêtre grande comme un atome ?',
           rappel: ['1 mm = 1 000 000 000 picomètres (un milliard). Un atome : environ 100 picomètres.', 'Chaque zoom ×10 enlève un zéro à la taille de la fenêtre.'],
@@ -114,7 +115,7 @@ export default {
             { v: 'peu', t: 'Quelques zooms suffisent, ×10 c\'est beaucoup' },
           ],
           reponse: ZOOMS,
-          reveler: () => new Promise((ok) => { app.zoomAller(-3); setTimeout(() => { app.zoomAller(-10); ok(); }, 900); }),
+          reveler: () => new Promise((ok) => { app.zoomFermer(false); app.zoomAller(-3); setTimeout(() => { app.zoomAller(-10); ok(); }, 900); }),
           comparer: (pari, vrai, { defaut }) => `${defaut} 1 mm ÷ 100 picomètres = 10 000 000 : sept zéros, donc ${vrai} zooms ×10. Regarde la fenêtre rétrécir.`,
         });
       },

@@ -42,6 +42,8 @@ function enMots(x) {
   }
   return nombre(x);
 }
+/** « 100 spores », mais « 4,65 milliards de spores » : après million et milliard, il faut « de » */
+const deSpores = (x) => `${enMots(x)}${x >= 1e6 ? ' de' : ''} spores`;
 const chanceEnMots = (p) => `1 chance sur ${enMots(Math.round(1 / p))}`;
 
 /** Schéma d'un chapeau coupé : lamelles, basides et leurs 4 spores */
@@ -159,14 +161,14 @@ export default {
         'Chaque pastille de « Tes essais » est un lâcher : le nombre de champignons obtenus cette fois-là (verte s\'il y en a au moins un). Touche-la pour la lire. Les 12 derniers essais sont gardés.']);
       const maj = () => {
         const n = NOMBRES[J.n]; const c = CHANCES[J.c];
-        lNombre.textContent = `${enMots(n)} spores`;
+        lNombre.textContent = deSpores(n);
         lChance.textContent = chanceEnMots(c);
         const m = attendus(n, c);
         if (bloqueJeu) { lAttendu.innerHTML = '🔒 Le calcul de la moyenne apparaît quand ton hypothèse est verrouillée.'; histo.replaceChildren(); return; }
         lAttendu.innerHTML = `En moyenne : ${enMots(n)} × (${chanceEnMots(c)}) = <b>${m < 0.01 ? 'presque 0' : nombre(m, m < 10 ? 2 : 0)}</b> nouveau(x) champignon(s).`;
         const debut = Math.max(0, J.essais.length - 12);
         histo.replaceChildren(...(J.essais.length ? [el('span', {}, 'Tes essais : '), ...J.essais.slice(debut).map((k, i) => lisible(el('span', { class: `pastille ${k > 0 ? 'bon' : ''}` }, nombre(k)),
-          `Essai n° ${debut + i + 1} : ${enMots(n)} spores lâchées, et <b>${nombre(k)}</b> nouveau(x) champignon(s). La moyenne attendue était ${m < 0.01 ? 'presque 0' : nombre(m, m < 10 ? 2 : 0)} : ${k === 0 ? 'rien cette fois, c\'est le hasard.' : 'le hasard fait un peu plus ou un peu moins à chaque essai.'}`, lecture))] : []));
+          `Essai n° ${debut + i + 1} : ${deSpores(n)} lâchées, et <b>${nombre(k)}</b> nouveau(x) champignon(s). La moyenne attendue était ${m < 0.01 ? 'presque 0' : nombre(m, m < 10 ? 2 : 0)} : ${k === 0 ? 'rien cette fois, c\'est le hasard.' : 'le hasard fait un peu plus ou un peu moins à chaque essai.'}`, lecture))] : []));
       };
       rN.addEventListener('input', () => { J.n = Number(rN.value); J.essais = []; maj(); });
       rC.addEventListener('input', () => { J.c = Number(rC.value); J.essais = []; maj(); });

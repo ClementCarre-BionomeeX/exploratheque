@@ -89,8 +89,8 @@ export default {
 <p class="cache" data-quand="reussi">🎉 Bravo ! Dans une vraie usine, on recommence des dizaines de fois avec d'autres masques : pour la grille, l'isolant, les fils… Plus la lumière a de petites vagues, plus le dessin peut être fin ${src('lithoFinesse')}.</p>`,
       entree(app, livre) {
         app.vider(); app.titre('Le jeu de la photolithographie');
-        app.litho = creerLitho(app.corps, { quand: (ev) => { if (ev === 'reussi') { livre.signaler('reussi'); livre.reussir('litho'); } } });
-        let fini = true;
+        let fini = true;   // la démonstration des 5 étapes (après le verrou) s'arrête si l'enfant prend une nouvelle galette
+        app.litho = creerLitho(app.corps, { quand: (ev) => { if (ev === 'nouvelle') fini = true; if (ev === 'reussi') { livre.signaler('reussi'); livre.reussir('litho'); } } });
         app.arreter = () => { fini = true; };
         hypothesePage(app, livre, {
           id: 'masque', question: 'Quel masque donnera deux zones N séparées par du P ?',

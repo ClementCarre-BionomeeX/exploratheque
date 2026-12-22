@@ -113,9 +113,9 @@ export function monterJardin(zone, livre) {
       svg.append(g);
     }
     if (!res) lectureEtagere.innerHTML = app.r.temoin && app.r.repartition === 'hasard'
-      ? `${n / 2} pots sur ${n} recevront l'engrais : on les tirera au sort quand tu lanceras l'expérience. Touche un pot pour lire sa fiche.`
+      ? `${n / 2} pot${n > 2 ? 's' : ''} sur ${n} recevr${n > 2 ? 'ont' : 'a'} l'engrais : on ${n > 2 ? 'les' : 'le'} tirera au sort quand tu lanceras l'expérience. Touche un pot pour lire sa fiche.`
       : app.r.temoin
-      ? `${traites.size} pot${traites.size > 1 ? 's' : ''} sur ${n} recevront l'engrais (marqués ${app.r.aveugle ? '•' : 'E'} et en bleu). Touche un pot pour lire sa fiche.`
+      ? `${traites.size} pot${traites.size > 1 ? 's' : ''} sur ${n} recevr${traites.size > 1 ? 'ont' : 'a'} l'engrais (marqué${traites.size > 1 ? 's' : ''} ${app.r.aveugle ? '•' : 'E'} et en bleu). Touche un pot pour lire sa fiche.`
       : `Les ${n} pots recevront tous l'engrais.`;
   }
   function phrasePot(p, traite, res) {

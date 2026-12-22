@@ -19,7 +19,8 @@ export function sankey(depart, etapes, { unite = 'J', id = 'sankey' } = {}) {
   const { etapes: E, fin } = C.chaine(depart.v, etapes.map((e) => e.r));
   let x = x0;
   const yHaut = 50;
-  const fmt = (v) => `${nb(v, v < 10 ? 1 : 0)} ${unite}`;
+  const dec = depart.v < 1000 ? 1 : 0; // la même précision pour toutes les flèches : le vert et les rouges redonnent le départ
+  const fmt = (v) => `${nb(v, dec)} ${unite}`;
   // la flèche d'entrée
   E.forEach((e, i) => {
     const hIn = e.entree * ech, hOut = e.sortie * ech, hPerte = e.perte * ech;

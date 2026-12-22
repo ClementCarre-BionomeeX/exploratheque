@@ -20,7 +20,7 @@ function banc(app, livre, titre, { Vmin = 0, Vmax = 3, V = 0, materiaux = null, 
   const info = phrase('');
   app.jonction = creerJonction(app.corps, { materiau: m, quand: (ev, d) => {
     if (ev !== 'calcul') return;
-    info.innerHTML = `Courant : <b>${texteCourant(d.I)}</b>. ${d.brille ? `💡 La jonction brille : lumière ${MATERIAUX[m].lumiere} !` : ''}`;
+    info.innerHTML = `Courant : <b>${texteCourant(d.affiche)}</b>. ${d.brille ? `💡 La jonction brille : lumière ${MATERIAUX[m].lumiere} !` : ''}`;
     if (d.V > 0 && d.I > 0.001) livre.signaler('passe', d);
     if (d.V < -1) livre.signaler('bloque', d);
     if (d.brille) livre.signaler('lumiere', { m });

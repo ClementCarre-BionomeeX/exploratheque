@@ -92,13 +92,13 @@ function pageConvertisseurs(app, livre) {
   app.vider(); app.titre('Relie les convertisseurs');
   let k = livre.lire('defi-conv', 0) % DEFIS.length;
   const ids = [];
-  let verifie = false;
+  let verifie = false, montree = false; // montree : c'est le livre qui a posé la chaîne (« Montre-moi… »)
   const enonce = el('div', { class: 'defi-en' });
   const zone = el('div', { class: 'chaine-en' });
   const palette = el('div', { class: 'palette-en' });
   const bilan = el('div');
   const verif = el('button', { class: 'principal', onclick: verifier }, '🔒 Je vérifie ma chaîne');
-  const suivant = el('button', { onclick: () => { k = (k + 1) % DEFIS.length; livre.garder('defi-conv', k); ids.length = 0; verifie = false; bilan.replaceChildren(); dessiner(); } }, 'Défi suivant ▶');
+  const suivant = el('button', { onclick: () => { k = (k + 1) % DEFIS.length; livre.garder('defi-conv', k); ids.length = 0; verifie = false; montree = false; bilan.replaceChildren(); dessiner(); } }, 'Défi suivant ▶');
   function dessiner() {
     const d = DEFIS[k];
     enonce.innerHTML = `<b>Défi ${k + 1} sur ${DEFIS.length}.</b> ${d.t}<br><span class="note-en">Départ : ${forme(d.de).icone} ${forme(d.de).nom} · arrivée : ${forme(d.vers).icone} ${forme(d.vers).nom}</span>`;
@@ -113,6 +113,12 @@ function pageConvertisseurs(app, livre) {
     verifie = true;
     const d = DEFIS[k];
     const ok = chaineValide(ids, d.de, d.vers);
+    if (montree) { // la chaîne du livre n'est ni mon hypothèse ni ma réussite
+      bilan.replaceChildren(el('div', { class: 'defi-en', html: '👀 Cette chaîne marche : chaque convertisseur reçoit la forme que le précédent donne. Mais c\'est le livre qui te l\'a montrée : elle ne compte pas comme ta réussite. Passe au défi suivant pour en construire une toi-même.' }));
+      dessiner();
+      livre.signaler('conv', { ok, montree });
+      return;
+    }
     noterHypothese(livre, { id: `conv-${k}`, question: `Chaîne : ${d.t.replace(/<[^>]+>/g, '')}`, pari: ids.join(' → '), reponse: d.solution.join(' → '), proche: ok });
     // où ça casse ?
     let f = d.de, casse = null;
@@ -127,7 +133,7 @@ function pageConvertisseurs(app, livre) {
   }
   app.corps.append(enonce, zone, palette, el('div', { class: 'rangee-en' }, verif, suivant), bilan);
   dessiner();
-  app.conv = { ids, verifier, dessiner, poser(t) { ids.length = 0; ids.push(...t); dessiner(); } };
+  app.conv = { ids, verifier, dessiner, poser(t) { montree = true; ids.length = 0; ids.push(...t); dessiner(); } };
 }
 
 // ---------- Pages 4-5 : la rampe ----------
@@ -183,7 +189,7 @@ function pageRampe(app, livre, { frottement = 0, reglable = false } = {}) {
     commentLire('rampe-barres', 'la colonne d\'énergie', ['La colonne de droite, c\'est <b>toute</b> l\'énergie du skateur au départ.', 'Le bleu, c\'est sa hauteur ; l\'orange, sa vitesse ; le rouge, la chaleur faite par le frottement.', 'Regarde le haut de la colonne : il ne bouge jamais. Les couleurs s\'échangent, le total reste le même.']),
     S, legende, sortie,
     el('div', { class: 'rangee-en' }, bouton, el('button', { onclick: remettre }, '↺ Remettre en haut')),
-    reglable ? el('label', { class: 'curseur-en' }, '🧽 Frottement : ', curseur, valeur) : null,
+    ...(reglable ? [el('label', { class: 'curseur-en' }, '🧽 Frottement : ', curseur, valeur)] : []),
     el('p', { class: 'note-en' }, `Modèle : un skateur de ${m} kg sur une rampe en arc de cercle de ${R} m de rayon, lâché à ${nb(hDepart, 2)} m de haut. La ligne verte : la hauteur du départ ; la rouge : la plus haute qu'il atteint de l'autre côté.`));
   remettre();
   app.rampe = { lacher, bouton, curseur, regler(v) { curseur.value = v; f = v / 100; valeur.textContent = String(v); remettre(); }, etat: () => ({ ...lire(), h0: hDepart, hmax }) };

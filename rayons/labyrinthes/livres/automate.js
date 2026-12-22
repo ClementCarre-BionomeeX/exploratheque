@@ -330,7 +330,7 @@ export default {
     pageReparation(3, '3) La tresse',
       `<p>Il reste plein de <b>culs-de-sac</b> (et peut-être quelques boucles). Il faut <b>choisir</b> :</p>
         <ul>
-          <li><b>La tresse</b> (le choix habituel pour Mazectric) : on ouvre le mur au bout de chaque cul-de-sac, quand il y a un couloir juste derrière. Plus de culs-de-sac, mais plein de boucles. Comme le <a href="livre.html?l=labyrinthes/tresse">labyrinthe tressé</a>.</li>
+          <li><b>La tresse</b> (le choix habituel pour Mazectric) : on ouvre le mur au bout de chaque cul-de-sac, quand il y a un couloir juste derrière. Presque plus de culs-de-sac, mais plein de boucles. Comme le <a href="livre.html?l=labyrinthes/tresse">labyrinthe tressé</a>.</li>
           <li><b>Couper les boucles</b> : on remplit de mur les cases des boucles, une par une, sans jamais couper un couloir en deux. On se rapproche d'un labyrinthe <b>parfait</b>… mais les culs-de-sac restent.</li>
         </ul>
         <p><button class="montre" data-action="choixTresse">Montre-moi la tresse</button> <button class="montre" data-action="choixCouper">Montre-moi « couper les boucles »</button></p>
@@ -472,7 +472,7 @@ function pageJouer(app, livre) {
     decor = { cases: casesMesure(m, ['loin', 'boucle']) };
     montrer(); app.mesures.montrer(m);
     const ok = m.relie && m.nbBoucles === 0 && m.sol > 0;
-    livre.dire(`${m.relie ? '✅ Tout est relié' : `❌ ${m.morceaux} morceaux : ${m.nonAtteintes.length} cases (en violet) coupées du plus grand`}.<br>${m.nbBoucles ? `❌ ${m.nbBoucles} boucle${m.nbBoucles > 1 ? 's' : ''} (en rouge)` : '✅ Aucune boucle'}.<br>🔢 ${m.culsDeSac.length} culs-de-sac.${ok ? '<br><b>Parfait ! Mais essaie une autre graine : est-ce garanti ?</b>' : ''}`, ok ? 'bon' : 'attention');
+    livre.dire(`${m.relie ? '✅ Tout est relié' : `❌ ${m.morceaux} morceaux : ${m.nonAtteintes.length > 1 ? `${m.nonAtteintes.length} cases (en violet) coupées` : '1 case (en violet) coupée'} du plus grand`}.<br>${m.nbBoucles ? `❌ ${m.nbBoucles} boucle${m.nbBoucles > 1 ? 's' : ''} (en rouge)` : '✅ Aucune boucle'}.<br>🔢 ${m.culsDeSac.length} cul${m.culsDeSac.length > 1 ? 's' : ''}-de-sac.${ok ? '<br><b>Parfait ! Mais essaie une autre graine : est-ce garanti ?</b>' : ''}`, ok ? 'bon' : 'attention');
     livre.signaler('mesure', m);
     return issue(m);
   };

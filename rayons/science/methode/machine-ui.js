@@ -189,7 +189,7 @@ export function monterPanneau(racine, livre, options = {}) {
     app.tests.push(test);
     test.elimine = eliminees(app.niv, avant, test);
     ecran.className = `mt-ecran ${test.oui ? 'oui' : 'non'}`;
-    ecran.innerHTML = `${ecrire(app.niv, t)} → ${ouiNon(test.oui)}${pari === test.oui ? '' : ' <span class="mt-surprise">😮 surprise !</span>'}`;
+    ecran.innerHTML = `${ecrire(app.niv, t)} → ${ouiNon(test.oui)}${pari === undefined || pari === test.oui ? '' : ' <span class="mt-surprise">😮 surprise !</span>'}`;
     ecran.classList.remove('clignote'); void ecran.offsetWidth; ecran.classList.add('clignote');
     dessinerTests();
     const b = bilan(app.tests);
@@ -202,7 +202,7 @@ export function monterPanneau(racine, livre, options = {}) {
     const b = bilan(app.tests);
     compteurs.innerHTML = `Tests : <b>${b.n}</b> · 🎯 tests qui cherchaient le NON : <b>${b.chercheNon}</b> · 😮 surprises : <b>${b.surprises}</b>`;
     historique.replaceChildren(...app.tests.map((e, i) => el('li', { class: e.pari === false ? 'cherche-non' : '', value: i + 1, html:
-      `${ecrire(app.niv, e.t)} → ${ouiNon(e.oui)} <small>(tu pariais ${e.pari ? 'OUI' : 'NON'}${e.pari === false ? ' 🎯' : ''}${e.pari !== e.oui ? ' — 😮 surprise' : ''})</small>${app.voirIdees && e.elimine.length ? `<br><small>✂ élimine : ${e.elimine.map((id) => `« ${R()[id].texte} »`).join(', ')}</small>` : ''}` })).reverse());
+      `${ecrire(app.niv, e.t)} → ${ouiNon(e.oui)} <small>(${e.pari === undefined ? 'essai montré par la machine' : `tu pariais ${e.pari ? 'OUI' : 'NON'}${e.pari === false ? ' 🎯' : ''}${e.pari !== e.oui ? ' — 😮 surprise' : ''}`})</small>${app.voirIdees && e.elimine.length ? `<br><small>✂ élimine : ${e.elimine.map((id) => `« ${R()[id].texte} »`).join(', ')}</small>` : ''}` })).reverse());
     dessinerIdees();
   }
 
@@ -263,7 +263,8 @@ export function monterPanneau(racine, livre, options = {}) {
       verdict.innerHTML = ex.deja
         ? `✘ Ce n'est pas ça. Regarde ton test ${ecrire(app.niv, ex.t)} : la machine a dit ${ouiNon(ex.machine)}, alors que l'idée « ${echapper(texte)} » dit ${ouiNon(ex.idee)}. Tes propres tests éliminaient déjà cette idée !`
         : `✘ Ce n'est pas ça. Essaie par exemple ${ecrire(app.niv, ex.t)} : l'idée « ${echapper(texte)} » dit ${ouiNon(ex.idee)}… et la machine dit ${ouiNon(ex.machine)}. <br>Un seul test bien choisi a suffi pour éliminer cette idée. Continue à tester !`;
-      if (!ex.deja) { app.poser(ex.t); app.tester(ex.idee, ex.t); }
+      // l'essai montré par la machine entre dans la liste (il élimine l'idée), mais sans pari : l'enfant n'a rien parié
+      if (!ex.deja) { app.poser(ex.t); app.tester(undefined, ex.t); }
     }
     livre.signaler('regle', r);
     return r;

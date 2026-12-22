@@ -92,7 +92,7 @@ export default {
         avantDeVoir(livre, {
           id: 'zero', question: 'La glace fond à 0 °C. Combien de <b>kelvins</b> est-ce ?',
           rappel: `Le zéro absolu : ${nb(F.zeroAbsolu.v, 2)} °C = 0 K.`,
-          nombre: { min: -300, max: 600, pas: 0.05, unite: 'kelvins', depart: 0 }, tolerance: 5,
+          nombre: { min: -300, max: 600, pas: 0.05, unite: 'kelvins', depart: 0, format: (v) => nb(v, 2), formatEcart: (v) => nb(v, 2) }, tolerance: 5,
           pourquoi: [{ v: 'monter', t: 'Pour aller de −273,15 à 0, on monte de 273,15', juste: true }, { v: 'zero', t: '0 reste 0', retour: 'Les deux échelles ne commencent pas au même endroit : le 0 des kelvins est tout en bas, bien plus froid.' }],
           reponse: C.ZERO_C,
         }, { flous: app.thermo.kCache });

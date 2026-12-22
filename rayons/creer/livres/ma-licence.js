@@ -100,7 +100,7 @@ function sceneBadge(app, livre) {
   app.corps.append(
     el('div', { class: 'apercu-badge', html: badgeSVG(b) }),
     el('p', { class: 'phrase-licence' }, `« ${phraseBadge(b)} »`),
-    pourquoi.length ? el('div', { class: 'pourquoi-briques' }, ...pourquoi.map((k) => el('span', { class: 'brique-mini' }, el('span', { html: pictoSVG(k, { taille: 22 }) }), ` ${ELEMENTS[k].code} : ${ELEMENTS[k].simple}`))) : null,
+    pourquoi.length ? el('div', { class: 'pourquoi-briques' }, ...pourquoi.map((k) => el('span', { class: 'brique-mini' }, el('span', { html: pictoSVG(k, { taille: 22 }) }), ` ${ELEMENTS[k].code} : ${ELEMENTS[k].simple}`))) : '',
     el('div', { class: 'carte-appli' }, el('p', { class: 'etiquette' }, 'À écrire sous ton œuvre (ou à côté, sur Internet) :'), zoneTexte,
       el('div', { class: 'rangee' }, el('button', { 'data-role': 'copier', onclick: async () => {
         try { await navigator.clipboard.writeText(texte); app.info('Copié ! Tu peux le coller où tu veux.', 'bon'); } catch { app.info('Sélectionne le texte et copie-le à la main.', 'attention'); }

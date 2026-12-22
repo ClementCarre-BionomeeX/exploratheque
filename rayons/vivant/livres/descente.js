@@ -131,6 +131,7 @@ function monter(zone, livre) {
   app.recentrer = () => { if (app.cible != null) app.aller(app.cible, false); };
   app.aller = (z, doux = true) => {
     app.cible = doux ? null : z;
+    app.visee = z;
     colonne.scrollTo({ top: yDe(z) - colonne.clientHeight / 2, behavior: doux ? 'smooth' : 'auto' });
   };
   app.majTableau = () => {
@@ -166,7 +167,10 @@ function monter(zone, livre) {
   let prevu = 0;
   // la profondeur sous le trait jaune (toujours au milieu de la colonne)
   function lireProfondeur(signaler = true) {
-    const z = Math.min(FOND, zDe(colonne.scrollTop + colonne.clientHeight / 2));
+    const y = colonne.scrollTop + colonne.clientHeight / 2;
+    let z = Math.min(FOND, zDe(y));
+    // le défilement tombe sur un pixel entier : à moins d'un pixel de la profondeur demandée, on affiche celle-ci (2 087 m, pas 2 088 m)
+    if (app.visee != null && Math.abs(yDe(app.visee) - y) <= 1) z = app.visee;
     app.z = Math.round(z);
     curseur.querySelector('span').textContent = `${nb(app.z)} m`;
     cancelAnimationFrame(prevu);

@@ -52,6 +52,9 @@ export function ajouterBoutonLire(livre, cible) {
     if (window.speechSynthesis.speaking) { arreterLecture(); maj(false); return; }
     const copie = zone.cloneNode(true);
     copie.querySelectorAll('.bouton-lire, button, .cache').forEach((n) => n.remove());
+    // une pause après chaque titre et entre les paragraphes (sinon la voix colle « …des casesTu as… »)
+    copie.querySelectorAll('h1, h2, h3, h4').forEach((n) => n.append(/[.!?…:]\s*$/.test(n.textContent) ? ' ' : '. '));
+    copie.querySelectorAll('p, li, div').forEach((n) => n.append(' '));
     if (lireTexte(copie.textContent, { surFin: () => maj(false) })) maj(true);
   });
   zone.prepend(b);
