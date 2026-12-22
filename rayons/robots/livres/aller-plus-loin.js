@@ -75,7 +75,7 @@ const PROJETS = [
 ];
 
 export default {
-  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
+  telephonePanneaux: PANNEAUX_ROBOTS, telephonePanneauxSiBesoin: true, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où l'appli ne tient pas sans eux (logique/telephone-cpu.js)
   titre: 'Pour aller plus loin',
   sousTitre: 'un petit cerveau, une imprimante 3D, et des idées de robots',
   monter(zone) { return appli(zone); },

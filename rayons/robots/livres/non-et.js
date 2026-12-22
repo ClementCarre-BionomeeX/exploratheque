@@ -9,7 +9,7 @@ import { PANNEAUX_ROBOTS, GALERIE_CPU } from '../logique/telephone-cpu.js';
 const tableNonEt = '<table class="table-verite"><tr><th class="entree-table">A</th><th class="entree-table">B</th><th class="attendu-table">A NON-ET B</th></tr><tr><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table>';
 
 export default {
-  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
+  telephonePanneaux: PANNEAUX_ROBOTS, telephonePanneauxSiBesoin: true, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où l'appli ne tient pas sans eux (logique/telephone-cpu.js)
   titre: 'NON-ET, la porte qui sait tout faire',
   sousTitre: 'une seule sorte de porte pour tout construire',
   monter(zone) { return appli(zone); },

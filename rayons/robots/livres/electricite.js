@@ -226,7 +226,7 @@ function barres(app) {
 
 // ====================================================================
 export default {
-  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
+  telephonePanneaux: PANNEAUX_ROBOTS, telephonePanneauxSiBesoin: true, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où l'appli ne tient pas sans eux (logique/telephone-cpu.js)
   titre: 'C\'est quoi, l\'électricité ?',
   sousTitre: 'des grains minuscules qui avancent tous ensemble',
   monter(zone) { return appli(zone); },

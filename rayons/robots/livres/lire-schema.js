@@ -122,7 +122,7 @@ function construire(app, livre) {
 const compter = (pieces) => pieces.reduce((n, p) => ({ ...n, [p.type]: (n[p.type] || 0) + 1 }), {});
 
 export default {
-  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
+  telephonePanneaux: PANNEAUX_ROBOTS, telephonePanneauxSiBesoin: true, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où l'appli ne tient pas sans eux (logique/telephone-cpu.js)
   titre: 'Lire un schéma',
   sousTitre: 'le langage secret des électroniciens',
   monter(zone) { return appli(zone); },

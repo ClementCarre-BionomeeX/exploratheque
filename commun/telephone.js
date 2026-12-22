@@ -164,15 +164,28 @@ export function toutVisible(zone, appli) {
 
 // Les panneaux et la galerie par défaut (un livre qui n'en déclare pas) : les pages « pari, expérience, graphique » des
 // rayons de science, et les longues listes de cartes. Ils ne servent qu'aux pages où ils trouvent quelque chose.
-const SCI = '.corps-sci:not(.corps-logique)';
+const SCI = ':is(.corps-sci:not(.corps-logique), .corps-rob, .corps-en)';
 export const PANNEAUX_DEFAUT = [
   { nom: '🔬 Mon pari', el: `${SCI} > section.hypothese` },
   { nom: '👀 L\'expérience', el: `${SCI} > :not(section.hypothese, .boite-graphe-sci, details.aide-lire, .lecture-phrase, figure.figure-sci, .rangee:has(> a.bouton))` },
   { nom: '📈 Le graphique', el: `${SCI} > :is(.boite-graphe-sci, details.aide-lire, .lecture-phrase)` },
   { nom: '🖼️ Image', el: `${SCI} > :is(figure.figure-sci, .rangee:has(> a.bouton))` },
 ];
-export const GALERIE_DEFAUT = { el: '.corps-sci > :is(.si-lignes, .schemas-elec, .atm-photos, .lu-deux-images, .si-intrus-liste)' };
+export const GALERIE_DEFAUT = { el: '.corps-sci > :is(.si-lignes, .schemas-elec, .atm-photos, .lu-deux-images, .si-intrus-liste, .cartes-elec:has(> :nth-child(5)))' };
 const panneauxDe = (def) => def.telephonePanneaux || PANNEAUX_DEFAUT;
+
+/** Le corps d'une appli : en descendant les enveloppes à un seul enfant visible, le premier bloc qui en a plusieurs */
+function corpsDe(a) {
+  for (const x of a.querySelectorAll('.tel-appli-colonnes')) x.classList.remove('tel-appli-colonnes');
+  let x = a;
+  for (let k = 0; k < 6; k++) {
+    const enfants = [...x.children].filter((c) => c.getClientRects().length && !c.matches('.tel-ui, .tel-panneaux, h3.titre-appli, .titre-appli'));
+    if (enfants.length >= 2) return x === a && enfants.length < 3 ? null : x;
+    if (enfants.length !== 1 || enfants[0].matches('svg, canvas, table, .injectionDiv')) return null;
+    x = enfants[0];
+  }
+  return null;
+}
 
 const signatureDe = (a) => `${a.scrollWidth}×${a.scrollHeight}×${a.childElementCount}`;
 
@@ -373,6 +386,7 @@ class Telephone {
     this.observer.takeRecords();
     this.reessais = 0;
     this.sansPanneaux = false;
+    this.autoActif = null; this.autoOuvert = 0;
     this.ajusterPlusTard();
   }
 
@@ -557,6 +571,7 @@ class Telephone {
       marquerAppli(d, true);
       // le bandeau d'abord (seulement s'il est demandé par l'atelier) : les panneaux et la galerie se mesurent sans lui
       this.bandeau(!!L.def.telephoneTablette && !this.bandeauFerme);
+      this.panneauxAuto(null); // (on repart sans les panneaux automatiques)
       this.panneaux();
       this.galerie();
       phrasesAvecLiens(a);
@@ -565,29 +580,49 @@ class Telephone {
       this.bandeau(force);
       const W = d.clientWidth;
       const ds = getComputedStyle(d);
-      const H = d.clientHeight - (parseFloat(ds.paddingTop) || 0) - (parseFloat(ds.paddingBottom) || 0) - (this.elBandeau && !this.elBandeau.hidden ? this.elBandeau.offsetHeight : 0);
-      if (!W || !H) return;
+      const hauteur = () => { const ds2 = getComputedStyle(d); return d.clientHeight - (parseFloat(ds2.paddingTop) || 0) - (parseFloat(ds2.paddingBottom) || 0) - (this.elBandeau && !this.elBandeau.hidden ? this.elBandeau.offsetHeight : 0); };
+      if (!W || !hauteur()) return;
       const essai = (e, w) => {
         this.mettreEchelle(e, w);
         const ra = a.getBoundingClientRect(), cs = getComputedStyle(a);
         let bas = 0;
         for (const c of a.children) { const r = c.getBoundingClientRect(); if (r.width || r.height) bas = Math.max(bas, r.bottom - ra.top); }
         const h = Math.max(bas / e + (parseFloat(cs.paddingBottom) || 0), a.scrollHeight > a.clientHeight + 1 ? a.scrollHeight : 0);
-        return h * e <= H + 1 && a.scrollWidth * e <= w + 1 && d.scrollHeight <= d.clientHeight + 1 && toutVisible(d, a);
+        return h * e <= hauteur() + 1 && a.scrollWidth * e <= w + 1 && d.scrollHeight <= d.clientHeight + 1 && toutVisible(d, a);
       };
-      // les panneaux par défaut ne servent qu'à une appli qui ne tient pas sans eux
-      if (!L.def.telephonePanneaux && !this.sansPanneaux) {
+      const largeurs = [W, ...[0.8, 0.65, 0.5, 0.42, 0.35].map((k) => Math.round(W * k)).filter((w) => w >= 240)];
+      const echelles = [1, 0.95, 0.9, 0.85, 0.8, PLANCHER];
+      // Les essais, du plus simple au plus serré : telle quelle ; couché, le corps sur deux colonnes ; une colonne plus
+      // étroite ; la réduction (jamais sous PLANCHER). Les panneaux par défaut (ou déclarés « si besoin ») ne servent qu'à
+      // une appli qui ne tient pas sans eux : on essaie d'abord sans (seulement les essais à l'échelle 1).
+      const tenter = (complet) => {
+        if (essai(1, W)) return true;
+        if (!complet) for (const e of [0.95, 0.9]) if (essai(e, W)) return true;
+        const corps = W >= 560 ? corpsDe(a) : null;
+        if (corps) {
+          corps.classList.add('tel-appli-colonnes');
+          for (const e of complet ? echelles : [1, 0.95, 0.9]) if (essai(e, W)) return true;
+          corps.classList.remove('tel-appli-colonnes');
+        }
+        if (!complet) return false;
+        for (const e of echelles) for (const w of largeurs) if (!(e === 1 && w === W) && essai(e, w)) return true;
+        return false;
+      };
+      const siBesoin = !L.def.telephonePanneaux || !!L.def.telephonePanneauxSiBesoin;
+      // (déjà en panneaux automatiques à cette page et à cet écran : on y reste, sans tout réessayer — un onglet touché)
+      if (this.autoActif === `${L.page}:${W}`) {
+        if (this.panneauxAuto({ a, tenter, essai, echelles, W })) return this.bandeau(force);
+        this.autoActif = null;
+      }
+      if (siBesoin) {
         this.panneaux(); // (crée la bande la première fois)
-        this.sansPanneaux = true; this.panneaux();
-        if (essai(1, W)) return this.bandeau(force);
+        this.sansPanneaux = true; this.panneaux(); this.galerie();
+        if (tenter(false)) return this.bandeau(force);
         this.sansPanneaux = false; this.panneaux(); this.galerie();
       }
-      if (essai(1, W)) return this.bandeau(force);
-      // (une appli rangée en variante peut encore être réduite un peu ; elle ne montre jamais le bandeau)
-      const largeurs = [W, ...[0.8, 0.65, 0.5, 0.42, 0.35].map((k) => Math.round(W * k)).filter((w) => w >= 240)];
-      for (const e of [1, 0.95, 0.9, 0.85, 0.8, PLANCHER]) {
-        for (const w of largeurs) if (!(e === 1 && w === W) && essai(e, w)) return this.bandeau(force);
-      }
+      if (tenter(true)) return this.bandeau(force);
+      // Dernier recours avant le bandeau : les blocs du corps de l'appli répartis en panneaux automatiques
+      if (this.panneauxAuto({ a, tenter, essai, echelles, W })) { this.autoActif = `${L.page}:${W}`; return this.bandeau(force); }
       this.mettreEchelle(1);
       this.bandeau(true); // T4 : en attendant sa variante (ou un panneau encore trop grand), l'appli défile, et on le dit honnêtement
       // (l'appli finit peut-être de se dessiner : Blockly, images… on réessaie deux fois avant de s'y tenir)
@@ -600,6 +635,60 @@ class Telephone {
       requestAnimationFrame(() => { this.enAjustement = false; });
     }
   }
+  /** Panneaux automatiques : quand rien d'autre ne tient, les blocs du corps de l'appli sont répartis en groupes qui tiennent
+   *  chacun à l'écran (dans l'ordre), un onglet par groupe. outils = null : tout remettre comme avant. */
+  panneauxAuto(outils) {
+    const L = this.livre, d = L.droite;
+    const remettre = () => {
+      for (const x of L.zoneAppli.querySelectorAll('.tel-auto-cache')) x.classList.remove('tel-auto-cache');
+      if (this.elAuto) { this.elAuto.hidden = true; this.elAuto.removeAttribute('data-variante'); }
+      if (!(this.elPanneaux && !this.elPanneaux.hidden)) d.classList.remove('tel-avec-panneaux');
+      d.classList.remove('tel-avec-deux-bandes');
+    };
+    remettre();
+    if (!outils) return false;
+    // (sous les panneaux déclarés par le livre, s'il y en a : une deuxième bande, pour le panneau ouvert)
+    const dessous = !!(this.elPanneaux && !this.elPanneaux.hidden);
+    const { a, tenter } = outils;
+    const corps = corpsDe(a);
+    if (!corps) return false;
+    const blocs = [...corps.children].filter((c) => c.getClientRects().length && !c.matches('.tel-ui'));
+    if (blocs.length < 2) return false;
+    if (!this.elAuto) {
+      this.elAuto = el('div', { class: 'tel-panneaux tel-panneaux-auto tel-ui', role: 'tablist', 'aria-label': 'Les parties de l\'appli' });
+      d.insertBefore(this.elAuto, L.zoneAppli);
+      this.autoOuvert = 0;
+    }
+    this.elAuto.hidden = false;
+    if (!dessous) this.elAuto.setAttribute('data-variante', 'telephone');
+    this.elAuto.classList.toggle('tel-sous', dessous);
+    d.classList.add('tel-avec-panneaux');
+    d.classList.toggle('tel-avec-deux-bandes', dessous);
+    const montrer = (groupe) => { for (const b of blocs) b.classList.toggle('tel-auto-cache', !groupe.includes(b)); };
+    // les groupes : on ajoute les blocs un à un tant que le groupe tient (essais complets : colonnes, réduction)
+    const groupes = [];
+    let courant = [];
+    for (const b of blocs) {
+      montrer([...courant, b]);
+      if (tenter(true)) { courant.push(b); continue; }
+      if (courant.length) groupes.push(courant);
+      courant = [b];
+      montrer(courant);
+      if (!tenter(true)) { remettre(); return false; } // un bloc seul ne tient pas : il faudra une vraie variante
+    }
+    if (courant.length) groupes.push(courant);
+    if (groupes.length < 2) { remettre(); return false; }
+    const nom = (g, k) => {
+      const t = g[0].querySelector('h3, h4, .titre-appli, legend, .etiquette, b, strong');
+      const x = ((t || g[0]).innerText || '').split('\n').map((l) => l.trim()).find((l) => l.length > 1) || '';
+      return x ? `${k + 1}. ${x.slice(0, 16)}${x.length > 16 ? '…' : ''}` : `Partie ${k + 1}`;
+    };
+    this.autoOuvert = Math.min(this.autoOuvert || 0, groupes.length - 1);
+    this.elAuto.replaceChildren(...groupes.map((g, k) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(k === this.autoOuvert), onclick: () => { this.autoOuvert = k; this.ajusterPlusTard(); } }, nom(g, k))));
+    montrer(groupes[this.autoOuvert]);
+    return tenter(true);
+  }
+
   /** Le bandeau « 📱 Plus confortable sur tablette » (fermé d'un toucher, il ne revient pas dans ce livre) */
   bandeau(oui) {
     if (!this.elBandeau) {

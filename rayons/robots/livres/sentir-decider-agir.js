@@ -119,7 +119,7 @@ function boucleFermee(app, livre) {
 }
 
 export default {
-  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
+  telephonePanneaux: PANNEAUX_ROBOTS, telephonePanneauxSiBesoin: true, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où l'appli ne tient pas sans eux (logique/telephone-cpu.js)
   titre: 'Sentir, décider, agir',
   sousTitre: 'la boucle qui fait d\'une machine un robot',
   monter(zone, livre) { const app = appli(zone); app.livre = livre; return app; },

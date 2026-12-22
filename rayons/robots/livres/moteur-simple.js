@@ -52,7 +52,7 @@ const ETAPES = [
 ];
 
 export default {
-  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
+  telephonePanneaux: PANNEAUX_ROBOTS, telephonePanneauxSiBesoin: true, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où l'appli ne tient pas sans eux (logique/telephone-cpu.js)
   titre: 'Le moteur le plus simple du monde',
   sousTitre: 'fiche à fabriquer avec un adulte : le moteur homopolaire',
   monter(zone) { return appli(zone); },

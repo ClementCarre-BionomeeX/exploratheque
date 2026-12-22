@@ -82,7 +82,7 @@ function additionPosee(app, livre) {
 }
 
 export default {
-  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
+  telephonePanneaux: PANNEAUX_ROBOTS, telephonePanneauxSiBesoin: true, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où l'appli ne tient pas sans eux (logique/telephone-cpu.js)
   titre: 'Compter en binaire',
   sousTitre: 'des nombres écrits avec des lampes allumées et éteintes',
   monter(zone) { return appli(zone); },

@@ -56,7 +56,7 @@ function retournePlusUn(app, livre) {
 }
 
 export default {
-  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
+  telephonePanneaux: PANNEAUX_ROBOTS, telephonePanneauxSiBesoin: true, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où l'appli ne tient pas sans eux (logique/telephone-cpu.js)
   titre: 'Soustraire et comparer',
   sousTitre: 'les nombres négatifs du compteur qui recule',
   monter(zone) { return appli(zone); },

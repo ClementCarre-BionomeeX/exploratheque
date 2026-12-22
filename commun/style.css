@@ -666,28 +666,28 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-raisons { gap: .3em; }
   html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-verrou { min-height: 44px; padding: .2em .8em; }
   html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-rappel li { margin: .1em 0; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-cartes { grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-cartes { grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); }
   /* couché (la hauteur est rare) : l'étape « Mon hypothèse » se serre — cartes en largeur, icône à gauche ;
      « parce que… » et le verrou sur la même rangée ; le numéro et le titre de l'étape cachés (le titre de la boîte reste) */
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-etape:has(.hyp-cartes, .hyp-nombre) > .hyp-num,
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-etape:has(.hyp-cartes, .hyp-nombre) .hyp-titre { display: none; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-cartes { grid-template-columns: repeat(auto-fill, minmax(8em, 1fr)); gap: .3em; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-carte { flex-direction: row; min-height: 44px; gap: .3em; font-size: .88em; padding: .15em .3em; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-raisons { display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: .3em; width: 100%; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-raison { font-size: .82em; text-align: left; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-carte .hyp-icone { font-size: 1.1em; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; column-gap: .6em; row-gap: .3em; align-items: end; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > * { grid-column: 1 / -1; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > :is(.hyp-cartes, .hyp-nombre) { grid-column: 1; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-etape:has(.hyp-cartes, .hyp-nombre) > .hyp-num,
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-etape:has(.hyp-cartes, .hyp-nombre) .hyp-titre { display: none; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-cartes { grid-template-columns: repeat(auto-fill, minmax(8em, 1fr)); gap: .3em; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-carte { flex-direction: row; min-height: 44px; gap: .3em; font-size: .88em; padding: .15em .3em; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-raisons { display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: .3em; width: 100%; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-raison { font-size: .82em; text-align: left; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-carte .hyp-icone { font-size: 1.1em; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-corps:has(> .hyp-pourquoi) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; column-gap: .6em; row-gap: .3em; align-items: end; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-corps:has(> .hyp-pourquoi) > * { grid-column: 1 / -1; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-corps:has(> .hyp-pourquoi) > :is(.hyp-cartes, .hyp-nombre) { grid-column: 1; }
   /* le verrou à droite des cartes (rangée libre la plus haute : grid-auto-flow dense) */
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > .hyp-verrou { grid-column: 2; align-self: end; max-width: 11em; white-space: normal; line-height: 1.15; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-pourquoi { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-pourquoi .hyp-sous { font-size: .9em; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-corps:has(> .hyp-pourquoi) > .hyp-verrou { grid-column: 2; align-self: end; max-width: 11em; white-space: normal; line-height: 1.15; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-pourquoi { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-pourquoi .hyp-sous { font-size: .9em; }
   /* couché : un nombre à parier tient sur une rangée (la valeur, − curseur +, « ou écris-le ») */
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-nombre { display: grid; grid-template-columns: auto minmax(8em, 1fr) auto; align-items: center; column-gap: .5em; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-nombre > .hyp-reperes { grid-column: 1 / -1; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-valeur { font-size: 1.2em; }
-  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-ligne-champ .hyp-champ { width: 5em; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-nombre { display: grid; grid-template-columns: auto minmax(8em, 1fr) auto; align-items: center; column-gap: .5em; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-nombre > .hyp-reperes { grid-column: 1 / -1; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-valeur { font-size: 1.2em; }
+  html[data-ecran="telephone"][data-sens="paysage"] :is(.texte, .page-droite) .hyp-ligne-champ .hyp-champ { width: 5em; }
   /* une photo du texte tient toujours sur une sous-page (avec sa légende) */
   html[data-ecran="telephone"] .texte figure img { max-height: 55vh; width: auto; max-width: 100%; object-fit: contain; }
   html[data-ecran="telephone"] .texte img:not([width]),
@@ -833,7 +833,7 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
 
 /* ----- TÉLÉPHONE : les panneaux d'une appli trop grande (def.telephonePanneaux, commun/telephone.js) ----- */
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
-  html[data-ecran="telephone"] .tel-panneau-cache { display: none !important; }
+  html[data-ecran="telephone"] :is(.tel-panneau-cache, .tel-auto-cache) { display: none !important; }
   .tel-panneaux { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; gap: 4px; padding: 4px 6px 0; background: #efe5cf; border-bottom: 2px solid var(--trait); height: 50px; }
   .tel-panneaux button {
     flex: 1 1 0; min-width: 44px; min-height: 44px; height: 44px; margin: 0; padding: 0 .4em; border-radius: 10px 10px 0 0; border-bottom: 0; box-shadow: none;
@@ -890,4 +890,24 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
   /* une case de tableau qu'on touche (table de vérité…) : min-height ne vaut rien sur une cellule, on donne la hauteur */
   html[data-ecran="telephone"] .page-droite :is(td, th):is([role="button"], [tabindex]:not([tabindex="-1"]), [onclick]) { height: var(--cible, 44px); min-width: var(--cible, 44px); }
+}
+
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* couché : le corps de l'appli sur deux colonnes (commun/telephone.js, corpsDe) ; aucun bloc à cheval */
+  html[data-ecran="telephone"] .page-droite .tel-appli-colonnes { display: block !important; columns: 2; column-gap: 16px; column-fill: balance; }
+  html[data-ecran="telephone"] .page-droite .tel-appli-colonnes > * { break-inside: avoid; max-width: 100%; margin-top: 0; margin-bottom: 8px; }
+  html[data-ecran="telephone"] .page-droite .tel-appli-colonnes > :is(svg, canvas, img) { display: block; height: auto; }
+}
+@media (max-height: 500px) and (pointer: coarse) {
+  /* couché : une photo de l'appli ne prend pas plus de la moitié de la hauteur */
+  html[data-ecran="telephone"] .page-droite figure img { max-height: 45vh; width: auto; max-width: 100%; object-fit: contain; }
+}
+@media (max-height: 500px) and (pointer: coarse) {
+  /* couché : un dessin de l'appli ne prend pas plus de la moitié de la hauteur (il garde ses proportions) */
+  html[data-ecran="telephone"][data-sens="paysage"] .page-droite .appli svg:not(svg svg):not(.blocklySvg):not(.blocklyFlyout):not(.plan-logique):not(.bac-circuits):not([data-tel-taille-libre]) { max-height: 42vh; }
+}
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* les panneaux automatiques sous ceux du livre : une deuxième bande */
+  .tel-panneaux.tel-sous { top: 50px; background: #f6efe0; }
+  html[data-ecran="telephone"] .page-droite.tel-avec-deux-bandes { padding-top: 100px; }
 }

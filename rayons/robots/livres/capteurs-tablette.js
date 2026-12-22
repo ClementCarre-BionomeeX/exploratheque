@@ -324,7 +324,7 @@ function debout(app, livre) {
 }
 
 export default {
-  telephonePanneaux: PANNEAUX_ROBOTS, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où ils servent (logique/telephone-cpu.js)
+  telephonePanneaux: PANNEAUX_ROBOTS, telephonePanneauxSiBesoin: true, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux là où l'appli ne tient pas sans eux (logique/telephone-cpu.js)
   titre: 'Les capteurs cachés de ta tablette',
   sousTitre: 'elle sent le bas, le nord et quand on la tourne',
   monter(zone, livre) { const app = appli(zone); app.livre = livre; app.capt = creerCapteurs(); return app; },

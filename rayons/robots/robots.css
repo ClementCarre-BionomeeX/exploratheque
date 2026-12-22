@@ -933,3 +933,9 @@ input.attend-hyp-rob[disabled] { filter: grayscale(1); }
   html[data-ecran="telephone"] .corps-rob:has(> .disque-boite) > * { grid-column: 2; }
   html[data-ecran="telephone"] .corps-rob > .disque-boite { grid-column: 1; grid-row: 1 / span 8; }
 }
+@media (max-height: 500px) and (pointer: coarse) {
+  /* couché : une carte de choix en largeur (image à gauche), pour garder la hauteur */
+  html[data-ecran="telephone"] .carte-elec { flex-direction: row; text-align: left; justify-content: flex-start; padding: .25em .4em; }
+  html[data-ecran="telephone"] .carte-elec :is(img, .vignette-elec, svg) { width: 48px; height: 48px; flex: none; object-fit: cover; }
+  html[data-ecran="telephone"] .cartes-elec { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+}
