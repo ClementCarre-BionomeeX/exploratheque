@@ -12,7 +12,7 @@ export const PANNEAUX_CPU = [
   { nom: '📋 Consigne', el: `${L} > :is(.bulle-logique, .q-sci, .indices-logique, .resultat-logique, .rangee:not(.commandes-cpu), p.petit-texte, details), ${L} > div:has(> .defile-table) > p.petit-texte, .corps-sci:not(${L}) > :is(.q-sci, .bulle-logique, .plan-defi-elec):has(~ div > .boite-bac, ~ .boite-bac)` },
 ];
 /** Les grands tableaux (la mémoire, les instructions) se feuillettent par pages de lignes */
-export const GALERIE_CPU = { el: '.table-memoire-cpu, .instr2-table, .table-instructions, .table-programme, .defile-table > table, .corps-sci > :is(.schemas-elec, .si-lignes, .cartes-elec:has(> :nth-child(5))), .table-rob', entete: true };
+export const GALERIE_CPU = { el: '.table-memoire-cpu, .instr2-table, .table-instructions, .table-programme, .defile-table > table, .corps-sci > :is(.schemas-elec, .si-lignes, .cartes-elec:has(> :nth-child(5))), .table-rob, .grande-ram', entete: true };
 /** Les pages « pari puis expérience » (une boîte « Mon hypothèse » dans l'appli, puis ce qu'on regarde) */
 const CORPS = ':is(.corps-sci:not(.corps-logique), .corps-rob)';
 const PARI = `${CORPS}:has(> section.hypothese, > .boite-graphe-sci, > figure.figure-sci)`;

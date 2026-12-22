@@ -19,3 +19,4 @@ prévoit `CONTRAT.md` § 11) ; voici ce que j'ai vu et comment je l'ai contourn�
 
 ## Suite côté code (22/12)
 4. Les cases de la puce et les autres cibles SVG ont maintenant une zone touchable de 44 px sur téléphone (`agrandirCiblesSvg`, commun/telephone.js) : « Construis tes composants » passe.
+| 5 | `telephone-mesures.mjs`, mesure « coupé en bas » (35e0ed1) | `visible()` ne voit pas qu'un élément est dans un `<details>` **fermé** : Chrome lui garde une boîte (961 px pour la table de commande de processeur-v2 p13), alors que rien n'est affiché (`checkVisibility()` dit faux). La page n'était pas coupée à l'écran ; ouverte, la table se coupe bien en sous-pages. | Contourné sans tricher : sur téléphone, le contenu d'un `<details>` fermé est en `display: none` (même rendu). Proposition : `visible()` pourrait utiliser `e.checkVisibility({ visibilityProperty: true })`. |

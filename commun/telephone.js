@@ -56,13 +56,13 @@ const PLANCHER = 0.75; // en dessous, l'appli devient illisible : il lui faut un
 const HORS = 'tel-hors'; // classe : pas sur cette sous-page (display: none)
 /** Ce qui ne se coupe jamais entre deux sous-pages */
 // (une boîte « Mon hypothèse » plus haute que l'écran s'ouvre : ses étapes vont sur des sous-pages, chacune entière)
-const INSECABLE = 'figure, table, img, svg, canvas, button, h2, h3, h4, pre, details, p, .vignette, .fin-parcours, .hyp-historique, .hyp-etape, .hyp-compacte';
+const INSECABLE = 'figure, table, img, svg, canvas, button, h2, h3, h4, pre, details:not([open]), summary, p, .vignette, .fin-parcours, .hyp-historique, .hyp-etape, .hyp-compacte';
 const TITRE = 'h2, h3, h4, .hyp-entete'; // un titre ne reste jamais seul en bas d'une sous-page
 // Couché, le texte va sur deux colonnes (la gauche pleine avant la droite, aucun bloc à cheval) ; une sous-page qui
 // commence par un bloc large (boîte d'hypothèse, tableau, figure) reste sur une colonne, toute la largeur.
 const LARGE = '.hypothese, table, figure:not(.vignette), .fin-parcours, pre';
 const estLarge = (u) => u.matches(LARGE) || !!u.closest(LARGE) || !!u.querySelector(LARGE);
-const COUPABLE = new Set(['DIV', 'SECTION', 'UL', 'OL', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'DL']);
+const COUPABLE = new Set(['DIV', 'SECTION', 'UL', 'OL', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'DL', 'DETAILS']); // (un <details> ouvert et trop haut s'ouvre aussi)
 
 /** Range les morceaux de texte nus (directement dans le conteneur) dans des paragraphes <p class="tel-bout"> qu'on peut
  *  cacher : ce sont des phrases (un lien dedans est un lien « dans une phrase », comme dans un <p>) */
@@ -179,7 +179,7 @@ function corpsDe(a) {
   for (const x of a.querySelectorAll('.tel-appli-colonnes')) x.classList.remove('tel-appli-colonnes');
   let x = a;
   for (let k = 0; k < 6; k++) {
-    const enfants = [...x.children].filter((c) => c.getClientRects().length && !c.matches('.tel-ui, .tel-panneaux, h3.titre-appli, .titre-appli'));
+    const enfants = [...x.children].filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 1 && !c.matches('.tel-ui, .tel-panneaux, h3.titre-appli, .titre-appli'));
     if (enfants.length >= 2) return x === a && enfants.length < 3 ? null : x;
     if (enfants.length !== 1 || enfants[0].matches('svg, canvas, table, .injectionDiv')) return null;
     x = enfants[0];
@@ -450,7 +450,8 @@ class Telephone {
     }
     const a = L.zoneAppli;
     // un panneau sans rien à cette page n'a pas d'onglet ; si c'était l'ouvert, on ouvre le premier qui a quelque chose
-    const pleins = P.map((p) => a.querySelector(p.el) !== null);
+    // (un élément caché par l'appli elle-même — .cache, hidden — ne compte pas)
+    const pleins = P.map((p) => [...a.querySelectorAll(p.el)].some((e) => !e.closest('.cache, [hidden]')));
     // à une page où aucun panneau n'a rien (autre appli), pas de bande : l'appli est ajustée comme les autres
     const utile = pleins.includes(true);
     this.elPanneaux.hidden = !utile;
@@ -652,7 +653,17 @@ class Telephone {
     const { a, tenter } = outils;
     const corps = corpsDe(a);
     if (!corps) return false;
-    const blocs = [...corps.children].filter((c) => c.getClientRects().length && !c.matches('.tel-ui'));
+    // les blocs : les enfants du corps ; un bloc bien plus haut que l'écran qui a lui-même plusieurs enfants est ouvert
+    const visibles = (x) => [...x.children].filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 1 && !c.matches('.tel-ui'));
+    const hEcran = L.droite.clientHeight;
+    const blocs = [];
+    const ouvrir = (x, prof) => {
+      for (const c of visibles(x)) {
+        if (prof < 2 && c.getBoundingClientRect().height > hEcran && !c.matches('svg, canvas, table, figure, .injectionDiv, .hypothese') && visibles(c).length >= 2) ouvrir(c, prof + 1);
+        else blocs.push(c);
+      }
+    };
+    ouvrir(corps, 0);
     if (blocs.length < 2) return false;
     if (!this.elAuto) {
       this.elAuto = el('div', { class: 'tel-panneaux tel-panneaux-auto tel-ui', role: 'tablist', 'aria-label': 'Les parties de l\'appli' });
