@@ -756,7 +756,9 @@ class Telephone {
     const visibles = (x) => [...x.children].filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 1 && !c.matches('.tel-ui'));
     const hEcran = L.droite.clientHeight;
     const blocs = [];
+    const ouverts = new Set([corps]); // (les boîtes dont les enfants sont devenus des blocs)
     const ouvrir = (x, prof) => {
+      ouverts.add(x);
       for (const c of visibles(x)) {
         if (prof < 2 && c.getBoundingClientRect().height > hEcran && !c.matches('svg, canvas, table, figure, .injectionDiv, .hypothese') && visibles(c).length >= 2) ouvrir(c, prof + 1);
         else blocs.push(c);
@@ -774,11 +776,16 @@ class Telephone {
     this.elAuto.classList.toggle('tel-sous', dessous);
     d.classList.add('tel-avec-panneaux');
     d.classList.toggle('tel-avec-deux-bandes', dessous);
-    const montrer = (groupe) => { for (const b of blocs) b.classList.toggle('tel-auto-cache', !groupe.includes(b)); };
+    const montrer = (groupe) => {
+      for (const b of blocs) b.classList.toggle('tel-auto-cache', !groupe.includes(b));
+      // (une boîte ouverte dont aucun bloc n'est dans la partie : cachée aussi, sinon ses marges restent)
+      for (const p of ouverts) if (p !== corps) p.classList.toggle('tel-auto-cache', !groupe.some((b) => p.contains(b)));
+    };
     // les groupes : on ajoute les blocs un à un tant que le groupe tient (essais complets : colonnes, réduction)
     const groupes = [];
     let courant = [];
-    const ouvrable = (b) => !b.matches('svg, canvas, table, figure, .injectionDiv, .hypothese') && visibles(b).length >= 2;
+    // (« Mon hypothèse » trop haute pour l'écran, couché : elle aussi se range en parties)
+    const ouvrable = (b) => !b.matches('svg, canvas, table, figure, .injectionDiv') && visibles(b).length >= 2;
     for (let i = 0; i < blocs.length; i++) {
       const b = blocs[i];
       montrer([...courant, b]);
@@ -789,25 +796,46 @@ class Telephone {
       if (tenter(true)) continue;
       // un bloc seul ne tient pas : on le remplace par ses enfants, s'il en a ; sinon il faudra une vraie variante
       let x = b; // (une boîte qui n'enveloppe qu'une autre boîte : on descend jusqu'à celle qui a plusieurs enfants)
-      while (visibles(x).length === 1 && !x.matches('svg, canvas, table, figure, .injectionDiv, .hypothese')) x = visibles(x)[0];
+      while (visibles(x).length === 1 && !x.matches('svg, canvas, table, figure, .injectionDiv')) x = visibles(x)[0];
       if (!ouvrable(x)) { this.raisonAuto = `trop grand : ${x.tagName.toLowerCase()}.${x.getAttribute('class') || ''}`; remettre(); return false; }
       const enf = visibles(x);
+      for (let y = b; y; y = y === x ? null : visibles(y)[0]) ouverts.add(y);
       b.classList.remove('tel-auto-cache');
       blocs.splice(i, 1, ...enf);
       courant = []; i--;
     }
     if (courant.length) groupes.push(courant);
     if (groupes.length < 2) { remettre(); return false; }
+    // les enfants des boîtes ouvertes qui n'étaient pas à l'écran (vides, cachés : un message qui se remplira plus tard)
+    // vont avec le bloc d'avant : sinon, en apparaissant, ils resteraient visibles dans toutes les parties
+    const groupeDe = new Map();
+    groupes.forEach((g, k) => { for (const b of g) groupeDe.set(b, k); });
+    for (const p of ouverts) {
+      let k = 0;
+      for (const c of p.children) {
+        if (c.matches('.tel-ui') || ouverts.has(c)) continue;
+        if (groupeDe.has(c)) { k = groupeDe.get(c); continue; }
+        groupes[k].push(c); blocs.push(c); groupeDe.set(c, k);
+      }
+    }
+    this.groupesAuto = groupes; // (pour les relevés)
     const nom = (g, k) => {
-      const t = g[0].querySelector('h3, h4, .titre-appli, legend, .etiquette, b, strong');
-      const x = ((t || g[0]).innerText || '').split('\n').map((l) => l.trim()).find((l) => l.length > 1) || '';
-      return x ? `${k + 1}. ${x.slice(0, 16)}${x.length > 16 ? '…' : ''}` : `Partie ${k + 1}`;
+      // (le titre du premier bloc qui en a un ; sinon son premier texte ; sinon celui du bloc suivant…)
+      const texte = (b) => { const t = b.querySelector('h3, h4, .titre-appli, legend, .etiquette, b, strong'); return ((t || b).textContent || '').split('\n').map((l) => l.trim()).find((l) => l.length > 1) || ''; };
+      let x = g.map(texte).find(Boolean) || '';
+      // (une partie qui continue la précédente — la suite d'une grille de cartes — porte son nom, « (suite) »)
+      if (k > 0 && x.length < 4 && !g[0].matches('h3, h4, .titre-appli, legend') && !g[0].querySelector('h3, h4, .titre-appli, legend')) {
+        const base = noms[k - 1].replace(/^\d+\. /, '').replace(/ \(suite\)$/, '').replace(/…$/, '');
+        return (noms[k] = `${k + 1}. ${base.slice(0, 9)}${base.length > 9 ? '…' : ''} (suite)`);
+      }
+      return (noms[k] = x ? `${k + 1}. ${x.slice(0, 16)}${x.length > 16 ? '…' : ''}` : `Partie ${k + 1}`);
     };
+    const noms = [];
     // à l'arrivée sur la page, on ouvre le groupe le plus grand (l'appli elle-même, plutôt que son mode d'emploi)
     if (this.autoOuvert === null || this.autoOuvert === undefined) {
       // (le plus grand : celui qui a le plus de choses à toucher, puis la plus grande surface)
       const CIBLES = 'a[href], button, input, select, textarea, [role="button"], [tabindex]:not([tabindex="-1"]), canvas, .injectionDiv';
-      for (const b of blocs) b.classList.remove('tel-auto-cache');
+      for (const b of [...blocs, ...ouverts]) b.classList.remove('tel-auto-cache');
       const aire = (g) => g.reduce((t, b) => { const r = b.getBoundingClientRect(); return t + r.width * r.height; }, 0);
       const aires = groupes.map((g) => g.reduce((t, b) => t + b.querySelectorAll(CIBLES).length, 0) * 1e7 + aire(g));
       this.autoOuvert = aires.indexOf(Math.max(...aires));
