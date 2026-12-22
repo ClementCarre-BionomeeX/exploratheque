@@ -3,12 +3,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light"><!-- refuse le mode sombre forcé de Chrome Android -->
 <title>L'aventure de mon personnage — fiche à remplir</title>
 <style>
   @font-face { font-family: 'Baloo 2'; src: url('../../../vendor/polices/baloo2.woff2') format('woff2'); font-weight: 400 800; }
   @font-face { font-family: 'Nunito'; src: url('../../../vendor/polices/nunito.woff2') format('woff2'); font-weight: 400 900; }
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
+  :root { color-scheme: only light; }
   html, body { margin: 0; padding: 0; background: #fff; color: #000; }
   body { font-family: 'Nunito', sans-serif; font-size: 12pt; }
   .page { width: 210mm; height: 297mm; padding: 8mm 11mm 6mm; page-break-after: always; break-after: page; display: flex; flex-direction: column; gap: 2mm; overflow: hidden; }
