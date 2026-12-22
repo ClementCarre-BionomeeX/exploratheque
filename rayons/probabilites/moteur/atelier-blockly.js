@@ -77,7 +77,7 @@ function sansAvertissement(B) {
 }
 
 // ---------- Couleurs (une par famille, comme dans Scratch) ----------
-const COULEURS = { des: '#b8432f', calculs: '#2f6db5', groupes: '#7d4fb3', conditions: '#d07a00', relances: '#2e8b57', programme: '#5e3a1f' };
+const COULEURS = { des: '#b8432f', calculs: '#2f6db5', groupes: '#7d4fb3', conditions: '#a65f00', relances: '#267a4c', programme: '#5e3a1f' }; // AA : texte blanc ≥ 4,5:1 (tests/blocs-contraste.cjs)
 
 const op = (liste) => liste.map((x) => (Array.isArray(x) ? x : [x, x]));
 // Le petit bouton « replier » (un triangle blanc dans un rond), sur les blocs en C

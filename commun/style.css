@@ -37,7 +37,7 @@
   --rayon-cartes: #6b3fa0;
   --rayon-atomes: #2a6fb0;
   --rayon-energie: #c4621a;
-  color-scheme: light;
+  color-scheme: only light; /* « only » : Chrome Android ne force pas le sombre (blocs devenus illisibles) */
 }
 
 * { box-sizing: border-box; }
@@ -829,6 +829,16 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"] .tel-tiroir-ferme .blocklyFlyoutScrollbar,
   html[data-ecran="telephone"] .tel-tiroir-ferme .blocklyToolboxDiv { display: none !important; }
   html[data-ecran="telephone"] .page-droite svg.blocklyFlyout[data-tel="tiroir"] { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35)); }
+  /* Une seule poubelle (🗑 de la barre) et une seule paire ＋ / − (celle de la barre du bas) ;
+     pas de barres de défilement de Blockly sur le programme (elles couvraient la barre) : on le déplace au doigt, ou ＋ / − */
+  html[data-ecran="telephone"] .page-droite :is(.blocklyTrash, .blocklyMainWorkspaceScrollbar) { display: none !important; }
+  html[data-ecran="telephone"] .page-droite :is(.ab-zoom-moins, .ab-zoom-plus, .mb-zoom-moins, .mb-zoom-plus, button[data-zoom="plus"], button[data-zoom="moins"]) { display: none !important; }
+  /* La barre du haut de l'atelier : la consigne en entier (sur deux lignes), « ▸ Replier » sur une ligne */
+  html[data-ecran="telephone"] .page-droite :is(.ab-astuce, .mb-astuce) {
+    white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.15;
+  }
+  html[data-ecran="telephone"][data-sens="portrait"] .page-droite :is(.ab-astuce, .mb-astuce) { font-size: .8em !important; }
+  html[data-ecran="telephone"] .page-droite :is(.ab-replier, .mb-replier) { flex: 0 0 auto; white-space: nowrap; min-width: 44px; min-height: 44px; }
 }
 
 /* ----- TÉLÉPHONE : les panneaux d'une appli trop grande (def.telephonePanneaux, commun/telephone.js) ----- */

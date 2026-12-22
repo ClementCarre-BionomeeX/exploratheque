@@ -53,6 +53,12 @@ export function brancherBlocsTelephone(ws, scene, poser) {
     for (const x of [btnJeter, btnPlus, btnMoins]) x.hidden = !!s.enMain; // une seule rangée : le programme reste libre à toucher
     nom.textContent = s.enMain ? String(s.enMain.toString()).slice(0, 14) : '';
   };
+  // Sur téléphone, la poubelle grise de Blockly est cachée (une seule poubelle : 🗑) : elle ne doit plus avaler un bloc lâché dans son coin
+  const poubelle = ws.trashcan;
+  if (poubelle && poubelle.getClientRect) {
+    const rect = poubelle.getClientRect.bind(poubelle);
+    poubelle.getClientRect = () => (estTelephone() ? null : rect());
+  }
   // Tiroir fermé : la réserve ne compte plus dans la place de Blockly (le programme prend toute la largeur)
   const largeurReserve = reserve.getWidth.bind(reserve), hauteurReserve = reserve.getHeight.bind(reserve);
   reserve.getWidth = () => (estTelephone() && !s.ouvert ? 0 : largeurReserve());

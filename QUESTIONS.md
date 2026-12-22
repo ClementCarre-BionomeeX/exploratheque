@@ -141,3 +141,8 @@ Cadrage : CADRAGE-TELEPHONE.md (audit, barres, inventaire de la navigation, verd
   cibles sont très serrées (nuage de points), les zones se chevauchent : la dernière dessinée gagne.
 - T20. Un lien seul dans son bloc (pas dans une phrase), une cellule de tableau à toucher, un champ de texte, une ligne de
   tableau cliquable : 44 px au moins sur téléphone.
+- T21. Ateliers à blocs sur téléphone : une seule poubelle (🗑 de la barre du bas ; la poubelle grise de Blockly est cachée
+  et n'avale plus un bloc lâché dans son coin) et une seule paire ＋ / − (celle du bas, à côté de « ➕ Blocs » ; celles de la
+  barre du haut sont cachées, « ⤢ Tout voir » reste). Les barres de défilement de Blockly sont cachées sur le programme (on le
+  déplace au doigt ou avec ＋ / −) ; celle de la réserve reste. Les couleurs « conditions » et « relances » des dés sont
+  foncées (#a65f00, #267a4c) pour un texte blanc AA.
