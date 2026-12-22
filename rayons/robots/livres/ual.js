@@ -7,6 +7,7 @@ import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, niveauDansLivre, modele, mot, boitesCompletes, planBoite } from '../logique/outils.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant } from '../logique/prediction.js';
+import { PANNEAUX_CPU, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const OPS = ['+', '−', 'ET', 'OU'];
 
@@ -63,6 +64,7 @@ function calculatrice(app, livre) {
 
 export default {
   titre: 'L\'UAL et l\'accumulateur',
+  telephonePanneaux: PANNEAUX_CPU, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux (logique/telephone-cpu.js)
   sousTitre: 'le cœur qui calcule, et sa mémoire',
   monter(zone) { return appli(zone); },
   pages: [

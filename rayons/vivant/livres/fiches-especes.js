@@ -22,6 +22,12 @@ const cartesRecord = (ids) => ids.filter((id) => ESPECES.some((e) => e.id === id
 
 const livreFiches = {
   titre: 'Les fiches des espèces',
+  // Sur téléphone (commun/telephone.js) : les fiches en pages (◀ ▶), les filtres dans un autre panneau
+  telephonePanneaux: [
+    { nom: '📇 Fiches', el: '.vv-compte, .vv-galerie' },
+    { nom: '🔎 Filtres', el: '.vv-filtres' },
+  ],
+  telephoneGalerie: { el: '.vv-galerie' },
   sousTitre: `${ESPECES.length} êtres vivants, chacun avec ses sources`,
 
   monter(zone, livre) {

@@ -18,6 +18,7 @@ import { planVide, nomCase } from '../logique/souris.js';
 import { aideLecture } from '../../graphiques/lecture.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant } from '../logique/prediction.js';
+import { PANNEAUX_CPU, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const LAB = (id, titre) => `<a href="livre.html?l=labyrinthes/${id}">« ${titre} »</a>`;
 const binaire8 = (x) => (x >>> 0).toString(2).padStart(8, '0');
@@ -167,6 +168,7 @@ function mesure(app) {
 
 export default {
   titre: 'Le processeur labyrinthe v2',
+  telephonePanneaux: PANNEAUX_CPU, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux (logique/telephone-cpu.js)
   sousTitre: 'un processeur plus grand, qui sait fabriquer des labyrinthes',
   appliLarge: true,
   monter(zone) { return appli(zone); },

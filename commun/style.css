@@ -646,17 +646,17 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   /* aucun bloc à cheval sur les deux colonnes (sauf une liste ouverte en lignes par le découpage) */
   html[data-ecran="telephone"] .texte.tel-deux-colonnes :not(.tel-ouvert) { break-inside: avoid; }
   /* « Mon hypothèse » plus serrée (elle doit tenir sur une sous-page) */
-  html[data-ecran="telephone"] .texte .hypothese { padding: .35em .5em .45em; gap: .3em; margin: .4em 0; font-size: .95em; }
-  html[data-ecran="telephone"] .texte .hyp-etape { gap: .4em; }
-  html[data-ecran="telephone"] .texte .hyp-num { flex-basis: 1.45em; height: 1.45em; }
-  html[data-ecran="telephone"] .texte .hyp-corps { gap: .3em; }
-  html[data-ecran="telephone"] .texte .hyp-cartes { gap: .35em; }
-  html[data-ecran="telephone"] .texte .hyp-carte { min-height: 48px; padding: .25em .4em; line-height: 1.15; }
-  html[data-ecran="telephone"] .texte .hyp-carte .hyp-icone { font-size: 1.25em; }
-  html[data-ecran="telephone"] .texte .hyp-raison { padding: .15em .6em; font-size: .9em; line-height: 1.2; }
-  html[data-ecran="telephone"] .texte .hyp-raisons { gap: .3em; }
-  html[data-ecran="telephone"] .texte .hyp-verrou { min-height: 44px; padding: .2em .8em; }
-  html[data-ecran="telephone"] .texte .hyp-rappel li { margin: .1em 0; }
+  html[data-ecran="telephone"] :is(.texte, .page-droite) .hypothese { padding: .35em .5em .45em; gap: .3em; margin: .4em 0; font-size: .95em; }
+  html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-etape { gap: .4em; }
+  html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-num { flex-basis: 1.45em; height: 1.45em; }
+  html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-corps { gap: .3em; }
+  html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-cartes { gap: .35em; }
+  html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-carte { min-height: 48px; padding: .25em .4em; line-height: 1.15; }
+  html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-carte .hyp-icone { font-size: 1.25em; }
+  html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-raison { padding: .15em .6em; font-size: .9em; line-height: 1.2; }
+  html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-raisons { gap: .3em; }
+  html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-verrou { min-height: 44px; padding: .2em .8em; }
+  html[data-ecran="telephone"] :is(.texte, .page-droite) .hyp-rappel li { margin: .1em 0; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-cartes { grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); }
   html[data-ecran="telephone"] .texte img:not([width]),
   html[data-ecran="telephone"] .texte svg:not([width]) { max-width: 100%; }
@@ -807,6 +807,7 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
     flex: 1 1 0; min-width: 44px; min-height: 44px; height: 44px; margin: 0; padding: 0 .4em; border-radius: 10px 10px 0 0; border-bottom: 0; box-shadow: none;
     background: transparent; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .tel-panneaux button[hidden] { display: none; }
   .tel-panneaux button[aria-selected="true"] { background: #fffdf7; border-color: var(--bois-fonce); }
   /* la bande des panneaux est posée sur le bord haut de la page « Faire » : l'appli (et ses unités cqh) a le reste */
   html[data-ecran="telephone"] .page-droite.tel-avec-panneaux { padding-top: 50px; }
@@ -821,4 +822,11 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
     position: absolute; z-index: 15; left: 0; right: 0; top: 50px; max-height: calc(100vh - 220px); overflow: hidden;
     display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--papier); border: 2px solid var(--bois-clair); border-radius: 12px; box-shadow: var(--ombre-forte);
   }
+}
+
+/* ----- TÉLÉPHONE : une galerie qu'on feuillette (def.telephoneGalerie, commun/telephone.js) ----- */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .tel-galerie-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+  .tel-galerie-pages button { min-height: 44px; }
+  .tel-galerie-num { font-weight: 800; color: var(--encre-douce); }
 }

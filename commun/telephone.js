@@ -336,6 +336,11 @@ class Telephone {
     }
     L.droite.classList.toggle('tel-avec-panneaux', this.actif);
     const a = L.zoneAppli;
+    // un panneau sans rien à cette page n'a pas d'onglet ; si c'était l'ouvert, on ouvre le premier qui a quelque chose
+    const pleins = P.map((p) => a.querySelector(p.el) !== null);
+    for (let k = 0; pleins.filter(Boolean).length < 2 && k < P.length; k++) pleins[k] = true; // (au moins deux onglets : la bande ne change pas de forme d'une page à l'autre)
+    P.forEach((p, k) => { this.boutonsPanneaux[k].hidden = !pleins[k]; });
+    if (!pleins[this.panneauOuvert] && pleins.includes(true)) this.panneauOuvert = pleins.indexOf(true);
     P.forEach((p, k) => {
       for (const e of a.querySelectorAll(p.el)) e.classList.toggle('tel-panneau-cache', k !== this.panneauOuvert);
       this.boutonsPanneaux[k].setAttribute('aria-selected', String(k === this.panneauOuvert));
@@ -354,6 +359,49 @@ class Telephone {
     }
     return true;
   }
+  // ---------- Une galerie qu'on feuillette (def.telephoneGalerie = { el: '.vv-galerie' }) : des pages de cartes, ◀ ▶ ----------
+  galerie() {
+    const L = this.livre, G = L.def.telephoneGalerie;
+    if (!G) return;
+    let g = L.zoneAppli.querySelector(G.el);
+    if (g && g.tagName === 'TABLE' && g.tBodies.length === 1 && !g.querySelector(':scope > tr')) g = g.tBodies[0]; // (lignes dans un <tbody>)
+    if (!this.pager) {
+      this.pagePrec = el('button', { type: 'button', 'data-tel': 'galerie-precedente', 'aria-label': 'Fiches précédentes', onclick: () => { this.pageGalerie--; this.galerie(); } }, '◀ précédentes');
+      this.pageSuiv = el('button', { type: 'button', 'data-tel': 'galerie-suivante', 'aria-label': 'Fiches suivantes', onclick: () => { this.pageGalerie++; this.galerie(); } }, 'suivantes ▶');
+      this.pageNum = el('span', { class: 'tel-galerie-num' });
+      this.pager = el('div', { class: 'tel-galerie-pages tel-ui' }, this.pagePrec, this.pageNum, this.pageSuiv);
+      this.pageGalerie = 0;
+    }
+    if (!g || !this.actif) { if (g) for (const c of g.children) c.classList.remove(HORS); return; }
+    if (this.pager.previousElementSibling !== g) g.after(this.pager);
+    if (this.galerieVue !== g || this.galerieN !== g.children.length) { this.pageGalerie = 0; this.galerieVue = g; this.galerieN = g.children.length; }
+    const cartes = [...g.children].slice(G.entete && g.firstElementChild && g.firstElementChild.querySelector('th') ? 1 : 0); // (entete : la première rangée reste, ex. l'en-tête d'un tableau)
+    for (const c of cartes) c.classList.remove(HORS);
+    if (!g.getClientRects().length) return;
+    const d = L.droite;
+    const limite = d.getBoundingClientRect().top + d.clientHeight - this.pager.offsetHeight - 6 - (parseFloat(getComputedStyle(L.zoneAppli).paddingBottom) || 0) - 2;
+    // les pages : autant de cartes qu'il en tient au-dessus des boutons, de rangée en rangée
+    const pages = [];
+    let i = 0;
+    while (i < cartes.length) {
+      pages.push(i);
+      cartes.forEach((c, k) => c.classList.toggle(HORS, k < i));
+      let j = i;
+      while (j + 1 < cartes.length && cartes[j + 1].getBoundingClientRect().bottom <= limite) j++;
+      // vérification : avec seulement cette page, « Faire » ne défile pas
+      const montrer = () => cartes.forEach((c, k) => c.classList.toggle(HORS, k < i || k > j));
+      montrer();
+      while (j > i && d.scrollHeight - d.clientHeight > 1) { j--; montrer(); }
+      i = j + 1;
+    }
+    this.pageGalerie = Math.max(0, Math.min(pages.length - 1, this.pageGalerie));
+    const de = pages[this.pageGalerie], a = (pages[this.pageGalerie + 1] ?? cartes.length) - 1;
+    cartes.forEach((c, k) => c.classList.toggle(HORS, k < de || k > a));
+    this.pagePrec.disabled = this.pageGalerie === 0;
+    this.pageSuiv.disabled = this.pageGalerie >= pages.length - 1;
+    this.pageNum.textContent = `${this.pageGalerie + 1} / ${pages.length}`;
+  }
+
   ouvrirPanneau(k) {
     this.panneauOuvert = k;
     if (this.actif && this.onglet !== 'faire') this.ouvrir('faire');
@@ -374,6 +422,7 @@ class Telephone {
     try {
       marquerAppli(d, true);
       this.panneaux();
+      this.galerie();
       phrasesAvecLiens(a);
       const variante = !!d.querySelector('[data-variante="telephone"]');
       const force = !variante && !!L.def.telephoneTablette && !this.bandeauFerme; // l'atelier le dit lui-même (ex. l'atelier de BD)
@@ -390,13 +439,13 @@ class Telephone {
         return h * e <= H + 1 && a.scrollWidth * e <= w + 1 && toutVisible(d, a);
       };
       if (essai(1, W)) return this.bandeau(force);
-      if (variante) { this.mettreEchelle(1); return this.bandeau(false); }
+      // (une appli rangée en variante peut encore être réduite un peu ; elle ne montre jamais le bandeau)
       const largeurs = [W, ...[0.8, 0.65, 0.5, 0.42, 0.35].map((k) => Math.round(W * k)).filter((w) => w >= 240)];
       for (const e of [1, 0.95, 0.9, 0.85, 0.8, PLANCHER]) {
         for (const w of largeurs) if (!(e === 1 && w === W) && essai(e, w)) return this.bandeau(force);
       }
       this.mettreEchelle(1);
-      this.bandeau(true); // T4 : en attendant sa variante, l'appli défile, et on le dit honnêtement
+      this.bandeau(!variante); // T4 : en attendant sa variante, l'appli défile, et on le dit honnêtement
     } finally {
       requestAnimationFrame(() => { this.enAjustement = false; });
     }

@@ -131,3 +131,12 @@
 /* Hypothèse d'abord (19/12) : Qui suis-je, l'indice qui contredisait l'hypothèse */
 .vv-contre { margin: .3em 0 .4em 1.1em; padding: 0; }
 .vv-contre li { margin: .2em 0; }
+
+/* Téléphone couché (commun/telephone.js) : la carte d'espèce en largeur (photo à gauche), pour en voir plusieurs par page */
+@media (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .vv-galerie { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  html[data-ecran="telephone"] .vv-carte-espece { flex-direction: row; align-items: stretch; }
+  html[data-ecran="telephone"] .vv-carte-espece .vv-photo { flex: 0 0 96px; }
+  html[data-ecran="telephone"] .vv-carte-espece .vv-photo img, html[data-ecran="telephone"] .vv-carte-espece .vv-vide { width: 96px; height: 100%; max-height: 110px; object-fit: cover; }
+  html[data-ecran="telephone"] .vv-carte-espece .vv-mini { display: none; }
+}

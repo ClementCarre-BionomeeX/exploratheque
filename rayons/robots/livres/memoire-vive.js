@@ -9,6 +9,7 @@ import { compiler, compterPortes } from '../logique/moteur.js';
 import { binaire } from '../logique/instructions.js';
 import { niveau } from '../logique/niveaux.js';
 import { aideLecture, phraseLecture } from '../../graphiques/lecture.js';
+import { PANNEAUX_CPU, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const ADRESSE = mot('adresse', 'Le numéro d\'une case de la mémoire, comme le numéro d\'une maison dans une rue. On l\'écrit en binaire sur des fils.');
 
@@ -143,6 +144,7 @@ function grandeMemoire(app, livre) {
 
 export default {
   titre: 'La mémoire vive',
+  telephonePanneaux: PANNEAUX_CPU, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux (logique/telephone-cpu.js)
   sousTitre: 'des cases numérotées pour ranger des nombres',
   monter(zone) { return appli(zone); },
   pages: [

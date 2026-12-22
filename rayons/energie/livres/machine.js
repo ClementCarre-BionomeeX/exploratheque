@@ -119,6 +119,12 @@ function atelier(app, livre, k) {
 
 export default {
   titre: 'La machine à énergie',
+  // Sur téléphone (commun/telephone.js) : la machine d'un côté, le défi et l'hypothèse de l'autre ; le tableau en pages
+  telephonePanneaux: [
+    { nom: '⚙️ Machine', el: '.corps-en > .chaine-en, .corps-en > .note-en, .corps-en > .palette-en, .corps-en > .tableau-en' },
+    { nom: '🎯 Défi', el: '.corps-en > .defi-en, .corps-en > div:has(> .hypothese)' },
+  ],
+  telephoneGalerie: { el: '.tableau-en', entete: true },
   sousTitre: 'l\'atelier des chaînes de convertisseurs',
   appliLarge: true,
   monter(zone) { return appli(zone); },

@@ -4,9 +4,11 @@
 import { el } from '../../../commun/outils.js';
 import { appli, MOTS, LIENS, niveauDansLivre, modele } from '../logique/outils.js';
 import { NIVEAUX } from '../logique/niveaux.js';
+import { PANNEAUX_CPU, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 export default {
   titre: 'Registres et compteur',
+  telephonePanneaux: PANNEAUX_CPU, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux (logique/telephone-cpu.js)
   sousTitre: 'ranger des nombres, et compter tout seul',
   monter(zone) { return appli(zone); },
   pages: [

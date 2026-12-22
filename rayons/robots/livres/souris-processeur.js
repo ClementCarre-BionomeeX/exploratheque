@@ -15,6 +15,7 @@ import { poserPlan, reponse } from '../logique/souris.js';
 import { aideLecture } from '../../graphiques/lecture.js';
 import { placerHypothese } from '../../../commun/hypothese.js';
 import { bloquerAvant, compte } from '../logique/prediction.js';
+import { PANNEAUX_CPU, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const LAB = (id, titre) => `<a href="livre.html?l=labyrinthes/${id}">« ${titre} »</a>`;
 const octetHTML = (x) => `<span class="code-instr">${binaire(x >> 4, 4)}</span> <span class="adr-instr">${binaire(x & 15, 4)}</span>`;
@@ -72,6 +73,7 @@ function tableInstructions() {
 
 export default {
   titre: 'Le processeur labyrinthe',
+  telephonePanneaux: PANNEAUX_CPU, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux (logique/telephone-cpu.js)
   sousTitre: 'une souris pilotée par TON processeur',
   appliLarge: true,
   monter(zone) { return appli(zone); },

@@ -8,6 +8,7 @@ import { appli, LIENS, modele, boitesCompletes } from '../logique/outils.js';
 import { programme, DEFIS, jugerProgramme, compterProgramme } from '../logique/emulateur.js';
 import { predictionJuge } from '../logique/prediction.js';
 import { creerVueCPU } from '../logique/vue-cpu.js';
+import { PANNEAUX_CPU, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 /** L'atelier : la mémoire à écrire et le processeur qui la joue. octets : le départ (sinon le programme gardé) */
 function atelier(app, livre, { cle, depart, defi = null }) {
@@ -48,6 +49,7 @@ const vide = (nombres = {}) => { const m = new Array(16).fill(0); for (const [k,
 
 export default {
   titre: 'Programmer en octets',
+  telephonePanneaux: PANNEAUX_CPU, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux (logique/telephone-cpu.js)
   sousTitre: 'écrire un programme case par case',
   appliLarge: true,
   monter(zone) { return appli(zone); },

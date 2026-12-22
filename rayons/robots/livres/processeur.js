@@ -11,6 +11,7 @@ import { bloquerAvant, compte } from '../logique/prediction.js';
 import { binaire } from '../logique/instructions.js';
 import { creerVueCPU, mnemonique } from '../logique/vue-cpu.js';
 import { aideLecture } from '../../graphiques/lecture.js';
+import { PANNEAUX_CPU, GALERIE_CPU } from '../logique/telephone-cpu.js';
 
 const octetHTML = (x) => `<span class="code-instr">${binaire(x >> 4, 4)}</span> <span class="adr-instr">${binaire(x & 15, 4)}</span>`;
 
@@ -52,6 +53,7 @@ function ticParTic(app, livre, id, { chrono = true } = {}) {
 
 export default {
   titre: 'Le processeur',
+  telephonePanneaux: PANNEAUX_CPU, telephoneGalerie: GALERIE_CPU, // sur téléphone : en panneaux (logique/telephone-cpu.js)
   sousTitre: 'un vrai petit ordinateur, tic par tic',
   appliLarge: true,
   monter(zone) { return appli(zone); },
