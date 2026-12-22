@@ -456,7 +456,22 @@ When(/^je touche (le premier bloc|la première pièce) du tiroir$/, async functi
   this.v.avant = await compte(this, programme ? 'programme' : 'plan');
   await duContrat(this, `${C.faire} ${C.tiroir}`, 'le tiroir');
   const loc = p.locator(programme ? `${C.faire} ${C.tiroir} .blocklyDraggable` : `${C.faire} ${C.tiroir} button`).first();
-  await toucher(this, loc, `${quoi} du tiroir`);
+  if (!programme) { await toucher(this, loc, `${quoi} du tiroir`); return; }
+  // Un bloc se touche par son bord, comme le ferait un doigt : son centre peut être la « bouche » vide d'un bloc en C.
+  if (!await loc.count() || !await loc.isVisible()) throw new Error('contrat téléphone : le premier bloc du tiroir n\'est pas à l\'écran');
+  // Le premier point (en partant du coin haut-gauche) où le doigt tombe vraiment sur le bloc.
+  const pt = await loc.evaluate((bloc) => {
+    const r = bloc.getBoundingClientRect();
+    for (let y = 4; y < r.height; y += 4) for (let x = 4; x < r.width; x += 4) {
+      const e = document.elementFromPoint(r.x + x, r.y + y);
+      if (e && bloc.contains(e)) return { x: r.x + x, y: r.y + y };
+    }
+    return null;
+  });
+  if (!pt) throw new Error('le premier bloc du tiroir ne se laisse pas toucher : aucun point du bloc n\'est au-dessus');
+  await p.touchscreen.tap(pt.x, pt.y);
+  this.v.touchers = (this.v.touchers || 0) + 1;
+  await p.waitForTimeout(250);
 });
 Then(/^(?:le bloc que j'ai choisi|la pièce que j'ai choisie) est « en main »$/, async function () { await duContrat(this, C.enMain, 'le rappel de ce que j\'ai « en main »'); });
 Then(/^je n'ai plus rien « en main »$/, async function () { await absent(this, C.enMain, 'le rappel « en main »'); });

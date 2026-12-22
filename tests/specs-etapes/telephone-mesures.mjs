@@ -86,7 +86,14 @@ const DANS_LA_PAGE = String.raw`(() => {
   };
   const CIBLES = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="switch"], [role="menuitem"], [role="slider"], [onclick], [tabindex]:not([tabindex="-1"])';
   /** Un lien dans une phrase (exception « en ligne » de WCAG 2.5.8) : on ne lui demande pas 44 px */
-  const dansUnePhrase = (e) => e.tagName === 'A' && getComputedStyle(e).display.startsWith('inline') && !!e.closest('p, li, td, th, small, figcaption, blockquote, dd');
+  // (un lien en ligne dont le bloc de texte parent contient aussi du texte hors du lien : p, div, li…)
+  const dansUnePhrase = (e) => {
+    if (e.tagName !== 'A' || !getComputedStyle(e).display.startsWith('inline')) return false;
+    let bloc = e.parentElement;
+    while (bloc && getComputedStyle(bloc).display.startsWith('inline')) bloc = bloc.parentElement;
+    if (!bloc) return false;
+    return bloc.textContent.replace(e.textContent, '').replace(/\s+/g, '').length > 0;
+  };
   const boite = (e) => {
     // une case à cocher ou un bouton radio se touche par son étiquette
     if (e.matches('input[type="checkbox"], input[type="radio"]')) { const l = e.closest('label') || (e.id && document.querySelector('label[for="' + CSS.escape(e.id) + '"]')); if (l) return l.getBoundingClientRect(); }
