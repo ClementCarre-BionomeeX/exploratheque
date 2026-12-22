@@ -82,6 +82,49 @@ const dans = (b, c) => { const cx = b.x + b.w / 2, cy = b.y + b.h / 2; return cx
       await T.ctx.close();
     }
 
+    // ------------------------------------------------------------------ Le tiroir sans défilement : pages ◀ ▶, mémoire
+    console.log('Le tiroir sans défilement');
+    const sansDefiler = (T) => T.p.evaluate(() => { const o = document.querySelector('.bd-options'); return o.scrollHeight <= o.clientHeight + 1 && o.scrollWidth <= o.clientWidth + 1; });
+    for (const [W, H] of [[1280, 800], [1024, 768], [800, 1200], [1024, 560]]) {
+      const T = await tablette(b, { W, H });
+      await T.ouvrir(); await T.nouvelle(4);
+      await T.bouton('.bd-patrons');
+      for (const n of ['case', 'bande', 'page', 'histoire']) {
+        await T.bouton(`.bd-tiroir .bd-onglet[data-niveau="${n}"]`);
+        ok(await sansDefiler(T), `${W}×${H}, onglet ${n} : aucune barre de défilement dans le tiroir`);
+        ok(await T.p.locator('.bd-tiroir .bd-patron').count() >= 1 && /^page \d+\/\d+$/.test(await T.p.textContent('.bd-page-n')), `${W}×${H}, onglet ${n} : des patrons et « page n/N » (${await T.p.textContent('.bd-page-n')})`);
+      }
+      for (const sel of ['.bd-page-avant', '.bd-page-apres']) { const c = await T.centre(sel); ok(c && c.r.width >= 44 && c.r.height >= 44, `${W}×${H} : ${sel} ≥ 44 px`); }
+      if (W === 1024 && H === 560) {
+        // panneau étroit : la liste des cases tient sur plusieurs pages
+        await T.bouton('.bd-tiroir .bd-onglet[data-niveau="case"]');
+        const n1 = await T.p.textContent('.bd-page-n');
+        const avant = await T.p.$$eval('.bd-tiroir .bd-patron', (xs) => xs.map((x) => x.dataset.patron).join(' '));
+        ok(/^page 1\/[2-9]$/.test(n1) && await T.p.locator('.bd-page-avant').isDisabled(), `panneau étroit : plusieurs pages, ◀ grisé à la première (${n1})`);
+        await T.bouton('.bd-page-apres');
+        const apres = await T.p.$$eval('.bd-tiroir .bd-patron', (xs) => xs.map((x) => x.dataset.patron).join(' '));
+        ok(/^page 2\//.test(await T.p.textContent('.bd-page-n')) && apres !== avant, `▶ montre la page 2 (${await T.p.textContent('.bd-page-n')})`);
+        ok(await sansDefiler(T), 'page 2 : aucune barre de défilement');
+        // mémoire : l'onglet et la page reviennent au rechargement
+        await T.ouvrir();
+        await T.bouton('.bd-patrons');
+        ok(await T.presse('.bd-tiroir .bd-onglet[data-niveau="case"]') && /^page 2\//.test(await T.p.textContent('.bd-page-n')), `rechargement : onglet Case, page 2 gardés (${await T.p.textContent('.bd-page-n')})`);
+        await T.bouton('.bd-tiroir .bd-onglet[data-niveau="bande"]');
+        await T.ouvrir(); await T.bouton('.bd-patrons');
+        ok(await T.presse('.bd-tiroir .bd-onglet[data-niveau="bande"]') && /^page 1\//.test(await T.p.textContent('.bd-page-n')), 'rechargement : l\'onglet Bande est gardé, à la page 1');
+        // une valeur invalide ramène à la page 1 (onglet Case)
+        await T.p.evaluate(() => window.livre.garder('tiroir-patrons', { onglet: 'n-importe', page: 99 }));
+        await T.ouvrir(); await T.bouton('.bd-patrons');
+        ok(await T.presse('.bd-tiroir .bd-onglet[data-niveau="case"]') && /^page 1\//.test(await T.p.textContent('.bd-page-n')), 'valeur invalide : onglet Case, page 1');
+        await T.p.evaluate(() => window.livre.garder('tiroir-patrons', { onglet: 'case', page: 99 }));
+        await T.ouvrir(); await T.bouton('.bd-patrons');
+        ok(/^page 1\//.test(await T.p.textContent('.bd-page-n')), 'page trop grande : page 1');
+      }
+      if (dossier) await T.p.screenshot({ path: `${dossier}/patrons-pages-${W}x${H}.png` });
+      ok(T.erreurs.length === 0, `${W}×${H} : aucune erreur console ${T.erreurs.join(' | ')}`);
+      await T.ctx.close();
+    }
+
     // ------------------------------------------------------------------ Garder
     console.log('Garder comme patron');
     {

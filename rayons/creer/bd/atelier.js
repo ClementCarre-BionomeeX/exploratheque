@@ -81,6 +81,7 @@ export async function creerAtelier(zone, livre) {
     // Patrons : le panneau de droite ('garder' ou 'patrons'), ce qu'on garde, l'onglet du tiroir, le patron qu'on pose,
     // l'emplacement qu'on remplit, et les patrons du joueur (magasin « patrons »)
     panneau: null, garder: null, tiroir: 'case', pose: null, cibleEmplacement: null, mesPatrons: [],
+    tiroirPage: 0, // la page de la liste du tiroir (0 = la première), gardée avec l'onglet (memoTiroir)
   };
 
   // ------------------------------------------------------------------ Construction de l'interface
@@ -324,6 +325,7 @@ export async function creerAtelier(zone, livre) {
     feuille.classList.toggle('zoomee', E.zoom > 1.01);
   }
   function ajusterFeuille() {
+    if (E.panneau === 'patrons') paginerTiroir();
     if (!svg) return;
     mesurerFeuille();
     appliquerTaille();
@@ -504,6 +506,7 @@ export async function creerAtelier(zone, livre) {
         el('button', { type: 'button', class: `bd-oeil${E.visibles[c] ? ' actif' : ''}`, 'data-calque': c, title: 'Montrer / cacher', onclick: () => { E.visibles[c] = !E.visibles[c]; dessinerFeuille(); dessinerOptions(); } }, E.visibles[c] ? '👁 Visible' : '🙈 Caché'),
         el('button', { type: 'button', class: `bd-verrou${E.verrous[c] ? ' actif' : ''}`, title: 'Verrouiller', onclick: () => { E.verrous[c] = !E.verrous[c]; dessinerFeuille(); dessinerOptions(); } }, E.verrous[c] ? '🔒 Verrouillé' : '🔓 Libre')))];
     options.replaceChildren(...contenu.filter(Boolean));
+    if (E.panneau === 'patrons') paginerTiroir();
     dessinerBarreCase();
   }
 
@@ -781,7 +784,8 @@ export async function creerAtelier(zone, livre) {
   }
   function ouvrirTiroir(niveau = null, choisi = null) {
     E.panneau = 'patrons'; E.selection = null; E.selectionCase = null; E.echange = null; E.cibleEmplacement = null;
-    if (niveau) E.tiroir = niveau;
+    if (niveau && niveau !== E.tiroir) { E.tiroir = niveau; E.tiroirPage = 0; }
+    if (choisi) E.tiroirVoirPose = true; // la page qui montre le patron choisi
     if (choisi) choisirPatron(choisi, { redessiner: false });
     dessinerOptions(); dessinerSurcouche();
     chargerPatrons().then(() => { if (E.panneau === 'patrons') dessinerOptions(); });
@@ -789,33 +793,72 @@ export async function creerAtelier(zone, livre) {
   const BANDEAUX = { case: 'Touche la case à remplir (ou la feuille, hors des cases, pour une case neuve).', bande: 'Touche une rangée de cases : la bande la remplace.', page: 'Touche une page en bas : la nouvelle page se mettra après elle.', histoire: 'Touche ➕ au bout des pages (ou une page en bas) : les pages s\'ajoutent.' };
   function choisirPatron(pt, { redessiner = true } = {}) {
     E.pose = E.pose && E.pose.id === pt.id && redessiner ? null : pt;
-    E.tiroir = pt.niveau;
+    if (E.tiroir !== pt.niveau) { E.tiroir = pt.niveau; E.tiroirPage = 0; }
     if (E.pose) dire(`📐 « ${pt.nom} » : ${BANDEAUX[pt.niveau]}`);
     if (redessiner) { dessinerOptions(); dessinerSurcouche(); }
   }
   function carteTiroir(pt) {
     const b = el('button', { type: 'button', class: `bd-patron${E.pose?.id === pt.id ? ' actif' : ''}`, 'data-patron': pt.id, 'aria-pressed': String(E.pose?.id === pt.id), title: pt.nom, onclick: () => choisirPatron(pt), ...(pt.toutPret ? { 'data-tout-pret': '1' } : {}) });
     b.innerHTML = `<span class="bd-patron-vignette">${patrons.apercuSVG(pt, { images: E.images })}</span>`;
-    b.append(el('span', { class: 'bd-patron-titre' }, pt.nom));
+    b.append(el('span', { class: 'bd-patron-titre' }, `${pt.toutPret ? '' : '⭐ '}${pt.nom}`));
     return b;
   }
   function panneauTiroir() {
     const n = E.tiroir;
-    const prets = patrons.TOUT_PRETS.filter((p) => p.niveau === n), miens = E.mesPatrons.filter((p) => p.niveau === n);
+    const miens = E.mesPatrons.filter((p) => p.niveau === n);
     const pose = E.pose && E.pose.niveau === n ? E.pose : null;
     return el('div', { class: 'bd-tiroir' },
       el('h4', {}, '📐 Mes patrons'),
-      onglets(n, (x) => { E.tiroir = x; if (E.pose && E.pose.niveau !== x) E.pose = null; dessinerOptions(); dessinerSurcouche(); }),
+      onglets(n, (x) => { if (x !== E.tiroir) E.tiroirPage = 0; E.tiroir = x; if (E.pose && E.pose.niveau !== x) E.pose = null; dessinerOptions(); dessinerSurcouche(); }),
       pose ? el('div', { class: 'bd-pose' },
         el('p', { class: 'bd-aide' }, `« ${pose.nom} » : ${BANDEAUX[pose.niveau]}`),
         pose.livre ? el('p', { class: 'bd-aide bd-patron-source' }, `📖 D'où vient ce patron : « ${pose.nomLivre} », page « ${pose.titrePage} ».`) : null,
         el('div', { class: 'bd-garder-boutons' },
           pose.livre ? el('button', { type: 'button', class: 'bd-patron-livre', onclick: async () => { await sauverMaintenant(); location.href = `livre.html?l=${pose.livre}#p${pose.page}`; } }, '📖 Le livre') : null,
           el('button', { type: 'button', class: 'bd-poser-fini bd-fini', onclick: () => { E.pose = null; dessinerOptions(); dessinerSurcouche(); } }, '✔ Fini'))) : null,
-      el('div', { class: 'etiquette' }, 'Tout prêts'),
-      el('div', { class: 'bd-patrons-liste' }, ...prets.map(carteTiroir)),
-      el('div', { class: 'etiquette' }, 'Les miens'),
-      miens.length ? el('div', { class: 'bd-patrons-liste' }, ...miens.map(carteTiroir)) : el('p', { class: 'bd-aide' }, '⭐ Garder, en haut, range ici une case, une bande, une page ou une histoire que tu as réussie.'));
+      miens.length ? null : el('p', { class: 'bd-aide bd-tiroir-aide' }, '⭐ Garder, en haut, range ici les tiens.'),
+      // la liste se découpe en pages (paginerTiroir, après la mise en page) : jamais de défilement pour atteindre un patron
+      el('div', { class: 'bd-patrons-liste' }),
+      el('div', { class: 'bd-tiroir-pages' },
+        el('button', { type: 'button', class: 'bd-page-avant', 'aria-label': 'Page d\'avant', onclick: () => changerPageTiroir(-1) }, '◀'),
+        el('span', { class: 'bd-page-n', 'aria-live': 'polite' }, ''),
+        el('button', { type: 'button', class: 'bd-page-apres', 'aria-label': 'Page d\'après', onclick: () => changerPageTiroir(1) }, '▶')));
+  }
+  /** Les patrons de l'onglet : les miens d'abord, puis les tout prêts */
+  const listeTiroir = () => [...E.mesPatrons.filter((p) => p.niveau === E.tiroir), ...patrons.TOUT_PRETS.filter((p) => p.niveau === E.tiroir)];
+  const CARTE_PATRON_H = 92, CARTE_PATRON_L = 80, ECART_CARTES = 5; // px, comme dans creer.css (.bd-patron)
+  /** Combien de cartes tiennent dans la place qui reste au panneau, sans défiler (au moins une) */
+  function cartesParPage(liste) {
+    const ro = options.getBoundingClientRect(), rl = liste.getBoundingClientRect();
+    const nav = options.querySelector('.bd-tiroir-pages')?.getBoundingClientRect().height || 48;
+    const st = getComputedStyle(options);
+    const bas = ro.top + options.clientHeight - parseFloat(st.paddingBottom || 0) - 2;
+    const hauteur = bas - (rl.top - ro.top + ro.top) - nav - 2 * ECART_CARTES;
+    const colonnes = Math.max(1, Math.floor((rl.width + ECART_CARTES) / (CARTE_PATRON_L + ECART_CARTES)));
+    const rangs = Math.max(1, Math.floor((hauteur + ECART_CARTES) / (CARTE_PATRON_H + ECART_CARTES)));
+    return colonnes * rangs;
+  }
+  function paginerTiroir() {
+    const liste = options.querySelector('.bd-tiroir .bd-patrons-liste');
+    if (!liste) return;
+    const tous = listeTiroir(), par = cartesParPage(liste), n = Math.max(1, Math.ceil(tous.length / par));
+    if (E.tiroirVoirPose && E.pose) { const i = tous.findIndex((p) => p.id === E.pose.id); if (i >= 0) E.tiroirPage = Math.floor(i / par); E.tiroirVoirPose = false; }
+    if (!Number.isInteger(E.tiroirPage) || E.tiroirPage < 0 || E.tiroirPage >= n) E.tiroirPage = 0;
+    liste.replaceChildren(...tous.slice(E.tiroirPage * par, (E.tiroirPage + 1) * par).map(carteTiroir));
+    const nav = options.querySelector('.bd-tiroir-pages');
+    nav.querySelector('.bd-page-n').textContent = `page ${E.tiroirPage + 1}/${n}`;
+    nav.querySelector('.bd-page-avant').disabled = E.tiroirPage <= 0;
+    nav.querySelector('.bd-page-apres').disabled = E.tiroirPage >= n - 1;
+    memoTiroir();
+  }
+  function changerPageTiroir(d) { E.tiroirPage += d; paginerTiroir(); }
+  // L'onglet et la page du tiroir sont gardés pour le joueur (progression du livre) ; une valeur invalide → page 1
+  const memoTiroir = () => { try { livre?.garder?.('tiroir-patrons', { onglet: E.tiroir, page: E.tiroirPage }); } catch { /* rien */ } };
+  function relireTiroir() {
+    let m = null;
+    try { m = livre?.lire ? livre.lire('tiroir-patrons', null) : null; } catch { /* rien */ }
+    E.tiroir = m && patrons.NIVEAUX.some((x) => x.id === m.onglet) ? m.onglet : 'case';
+    E.tiroirPage = m && E.tiroir === m.onglet && Number.isInteger(m.page) && m.page >= 0 ? m.page : 0; // trop grande : ramenée à 0 par paginerTiroir
   }
   /** Le patron choisi, posé là où l'on a touché la feuille */
   function poserSurFeuille(p) {
@@ -1580,6 +1623,7 @@ export async function creerAtelier(zone, livre) {
   choisirOutil('crayon');
   if (message) dire(message, 'bon');
   await chargerPatrons();
+  relireTiroir();
   // Un livre envoie un patron tout prêt (…&patron=<id>) : le tiroir s'ouvre avec lui, prêt à poser
   if (params.get('patron')) {
     const pt = patrons.toutPret(params.get('patron')) || E.mesPatrons.find((x) => x.id === params.get('patron'));
