@@ -192,7 +192,7 @@ export const PANNEAUX_DEFAUT = [
   { nom: '📈 Le graphique', el: `${SCI} > :is(.boite-graphe-sci, details.aide-lire, .lecture-phrase)` },
   { nom: '🖼️ Image', el: `${SCI} > :is(figure.figure-sci, .rangee:has(> a.bouton))` },
 ];
-export const GALERIE_DEFAUT = { el: '.corps-sci > :is(.si-lignes, .schemas-elec, .atm-photos, .lu-deux-images, .si-intrus-liste, .cartes-elec:has(> :nth-child(5))), .ch-scene > :is(ol.ch-etapes, table.ch-tableau), .proba-app table.grille-table', entete: true };
+export const GALERIE_DEFAUT = { el: '.corps-sci > :is(.si-lignes, .schemas-elec, .atm-photos, .lu-deux-images, .si-intrus-liste, .cartes-elec:has(> :nth-child(5))), .ch-scene > :is(ol.ch-etapes, table.ch-tableau), .proba-app table.grille-table, .corps-sci > table.vu-table', entete: true };
 const panneauxDe = (def) => def.telephonePanneaux || PANNEAUX_DEFAUT;
 
 /** Le corps d'une appli : en descendant les enveloppes à un seul enfant visible, le premier bloc qui en a plusieurs */
@@ -437,6 +437,13 @@ class Telephone {
     // sur téléphone, « 📖 Comment lire ce graphique » commence fermé (il prendrait la place de l'appli ; un toucher l'ouvre)
     if (this.actif) for (const x of this.livre.zoneAppli.querySelectorAll('details.lire-graphique[open], details.aide-lire[open]')) x.open = false;
     this.autoActif = null; this.autoOuvert = null;
+    // (une autre page repart du premier panneau et de la première page de la galerie : sinon l'état de la page d'avant
+    //  fuit — un panneau qui ne tient pas ici, une galerie à sa 3e page —, et la page n'a pas la même mise en page selon
+    //  qu'on l'ouvre seule ou en feuilletant ; un changement de sens, lui, garde tout)
+    if (!rotation) {
+      if (this.panneauOuvert) { this.panneauOuvert = 0; if (this.boutonsPanneaux) this.panneaux(); }
+      this.pageGalerie = 0; this.galerieIci = null;
+    }
     this.ajusterPlusTard();
   }
 
@@ -572,7 +579,10 @@ class Telephone {
       this.pager = el('div', { class: 'tel-galerie-pages tel-ui' }, this.pagePrec, this.pageNum, this.pageSuiv);
       this.pageGalerie = 0;
     }
-    if (!g || !this.actif) { if (g) for (const c of g.children) c.classList.remove(HORS); return; }
+    // (la galerie d'avant — une autre page, une liste devenue courte — rend ses cartes et ses boutons : sinon elle restait
+    //  feuilletée en douce, et la page n'avait pas la même mise en page selon qu'on l'ouvrait seule ou en feuilletant)
+    if (this.galerieVue && this.galerieVue !== g) { for (const c of this.galerieVue.children) c.classList.remove(HORS); this.galerieVue = null; }
+    if (!g || !this.actif) { if (g) for (const c of g.children) c.classList.remove(HORS); this.pager.hidden = true; return; }
     if (this.pager.previousElementSibling !== g) g.after(this.pager);
     if (this.galerieVue !== g || this.galerieN !== g.children.length) { this.pageGalerie = 0; this.galerieVue = g; this.galerieN = g.children.length; }
     // (entete : la première rangée reste, ex. l'en-tête d'un tableau ; garde : ce qui reste toujours, ex. la règle d'une frise)
@@ -729,6 +739,14 @@ class Telephone {
     } finally {
       if (gardeHaut && d.scrollHeight > d.clientHeight + 1) d.scrollTop = gardeHaut;
       agrandirCiblesSvg(a);
+      // (une image de l'appli pas encore chargée — on feuillette plus vite que le réseau — changera la mise en page :
+      //  on refera le réglage quand elle arrivera, sinon la page ne serait pas réglée comme ouverte seule)
+      for (const img of a.querySelectorAll('img')) {
+        if (img.complete || img.dataset.telAttend) continue;
+        img.dataset.telAttend = '1';
+        const fini = () => { delete img.dataset.telAttend; this.reessais = 0; this.autoActif = null; this.ajusterPlusTard(); };
+        img.addEventListener('load', fini, { once: true }); img.addEventListener('error', fini, { once: true });
+      }
       liensCibles(a);
       this.signature = signatureDe(a);
       requestAnimationFrame(() => { this.enAjustement = false; });
