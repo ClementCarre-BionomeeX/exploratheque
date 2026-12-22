@@ -538,3 +538,8 @@
   html[data-ecran="telephone"] .at-info-ligne .at-effacer { flex: 0 0 auto; width: 5.5em; font-size: .85rem; white-space: normal; line-height: 1.1; }
   html[data-ecran="telephone"] .at-tableau:not(.large) .at-case { height: 44px; }
 }
+/* téléphone couché : l'immeuble des électrons (dessin debout) pas plus haut que l'écran (commun/telephone.js) */
+html[data-ecran="telephone"][data-sens="paysage"] .etg-immeuble { max-height: 62vh; width: auto; max-width: 100%; margin-inline: auto; }
+/* téléphone debout : les étapes sur deux colonnes ; la flèche de la colonne de droite sortirait de l'écran */
+html[data-ecran="telephone"][data-sens="portrait"] .an-etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-ecran="telephone"][data-sens="portrait"] .an-etapes > .an-etape:nth-child(2n) > .an-fleche { display: none; }
