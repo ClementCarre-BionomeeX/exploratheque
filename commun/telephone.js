@@ -94,6 +94,58 @@ export function phrasesAvecLiens(racine) {
   }
 }
 
+/** Sur téléphone, une cible dessinée en SVG plus petite qu'un doigt (44 px) reçoit une zone touchable transparente de 44 px
+ *  (le dessin ne change pas). Un <g> la reçoit en enfant ; une forme seule (cercle, rectangle…) est rangée dans un <g> qui
+ *  prend son rôle, et la zone lui transmet le toucher. */
+const NS = 'http://www.w3.org/2000/svg';
+const CIBLE_SVG = 'svg [tabindex]:not([tabindex="-1"]), svg [role="button"], svg [onclick]';
+export function agrandirCiblesSvg(racine) {
+  for (const e of racine.querySelectorAll(CIBLE_SVG)) {
+    if (e.closest('.injectionDiv, [data-tel-hors-mesure]') || e.tagName === 'svg' || e.classList.contains('tel-zone')) continue;
+    if (!e.getClientRects().length) continue;
+    const r = e.getBoundingClientRect();
+    const deja = e.tagName === 'g' && e.querySelector(':scope > rect.tel-zone');
+    if (r.width >= 44 && r.height >= 44 && !deja) continue;
+    const m = e.getScreenCTM && e.getScreenCTM();
+    if (!m || !m.a) continue;
+    const kx = Math.hypot(m.a, m.b) || 1, ky = Math.hypot(m.c, m.d) || 1; // pixels d'écran par unité du dessin
+    let bb;
+    try { bb = e.getBBox(); } catch { continue; }
+    let g = e;
+    if (e.tagName !== 'g') { // une forme seule : on la range dans un <g> qui devient la cible
+      g = document.createElementNS(NS, 'g');
+      for (const at of ['tabindex', 'role', 'aria-label', 'aria-pressed']) if (e.hasAttribute(at)) { g.setAttribute(at, e.getAttribute(at)); e.removeAttribute(at); }
+      g.classList.add('tel-cible-svg');
+      e.replaceWith(g); g.append(e);
+      g.addEventListener('keydown', (ev) => { if (ev.target === g) e.dispatchEvent(new KeyboardEvent('keydown', { key: ev.key, bubbles: true })); });
+    }
+    let z = g.querySelector(':scope > rect.tel-zone');
+    if (!z) {
+      z = document.createElementNS(NS, 'rect');
+      z.setAttribute('class', 'tel-zone'); z.setAttribute('fill', 'transparent');
+      if (g !== e) z.addEventListener('click', (ev) => { ev.stopPropagation(); e.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: ev.clientX, clientY: ev.clientY })); });
+      g.prepend(z);
+    }
+    const w = Math.max(bb.width, 46 / kx), h = Math.max(bb.height, 46 / ky);
+    z.setAttribute('x', String(bb.x + bb.width / 2 - w / 2)); z.setAttribute('y', String(bb.y + bb.height / 2 - h / 2));
+    z.setAttribute('width', String(w)); z.setAttribute('height', String(h));
+  }
+}
+/** Un lien seul (pas dans une phrase : rien d'autre que lui dans son bloc) se touche du doigt : 44 px au moins */
+export function liensCibles(racine) {
+  for (const e of racine.querySelectorAll('a[href]')) {
+    if (e.classList.contains('tel-lien-cible') || !e.getClientRects().length || !getComputedStyle(e).display.startsWith('inline')) continue;
+    let bloc = e.parentElement;
+    while (bloc && getComputedStyle(bloc).display.startsWith('inline')) bloc = bloc.parentElement;
+    const phrase = bloc && bloc.textContent.replace(e.textContent, '').replace(/\s+/g, '').length > 0;
+    const r = e.getBoundingClientRect();
+    if (!phrase && (r.width < 44 || r.height < 44)) e.classList.add('tel-lien-cible');
+  }
+}
+
+/** Hors téléphone : les zones touchables ajoutées disparaissent (le dessin n'a jamais changé) */
+export function retirerZonesSvg(racine) { for (const z of racine.querySelectorAll('rect.tel-zone')) z.remove(); }
+
 /** Contrôle générique : aucun élément visible de l'appli ne sort de la zone « Faire » (ni à droite, ni en bas, ni à gauche) */
 export function toutVisible(zone, appli) {
   const z = zone.getBoundingClientRect();
@@ -249,6 +301,7 @@ class Telephone {
       this.mettreEchelle(1);
       this.bandeau(false);
       marquerAppli(L.droite, false);
+      retirerZonesSvg(L.zoneAppli);
       for (const e of L.zoneAppli.querySelectorAll('.tel-panneau-cache')) e.classList.remove('tel-panneau-cache');
       for (const e of L.zoneAppli.querySelectorAll('[style*="height"]')) if (e.style.minHeight === '0px') { e.style.height = ''; e.style.minHeight = ''; }
       L.droite.classList.remove('tel-avec-panneaux');
@@ -541,6 +594,8 @@ class Telephone {
       if ((this.reessais = (this.reessais || 0) + 1) <= 2) setTimeout(() => this.ajusterPlusTard(), 600 * this.reessais);
     } finally {
       if (gardeHaut && d.scrollHeight > d.clientHeight + 1) d.scrollTop = gardeHaut;
+      agrandirCiblesSvg(a);
+      liensCibles(a);
       this.signature = signatureDe(a);
       requestAnimationFrame(() => { this.enAjustement = false; });
     }
@@ -580,6 +635,7 @@ class Telephone {
       if (!this.actif || !L.pages.length) { this.unites = []; this.coupes = [0]; this.sousPage = 0; return; }
       envelopperTexte(t);
       phrasesAvecLiens(t);
+      liensCibles(t);
       const style = getComputedStyle(t);
       const pb = parseFloat(style.paddingBottom) || 0;
       const hauteur = t.clientHeight - (parseFloat(style.paddingTop) || 0) - pb;

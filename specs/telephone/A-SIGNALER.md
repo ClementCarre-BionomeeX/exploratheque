@@ -16,3 +16,6 @@ prévoit `CONTRAT.md` § 11) ; voici ce que j'ai vu et comment je l'ai contourn�
 2. Le premier bloc du tiroir est maintenant touché au premier point de son bord (en partant du coin haut-gauche) où le doigt tombe vraiment sur le bloc, jamais dans la bouche d'un bloc en C (`telephone-etapes.mjs`).
 3. Exception « lien dans une phrase » étendue à tout bloc de texte : un lien en ligne entouré de texte n'est pas mesuré (`telephone-mesures.mjs`, `dansUnePhrase`). Le `<p class="tel-bout">` peut rester ou partir.
 4. Les SVG avec `tabindex` restent des cibles mesurées (votre préférence) : les cases de la puce sont à agrandir côté code. `QUESTIONS.md` n° 3 mis à jour.
+
+## Suite côté code (22/12)
+4. Les cases de la puce et les autres cibles SVG ont maintenant une zone touchable de 44 px sur téléphone (`agrandirCiblesSvg`, commun/telephone.js) : « Construis tes composants » passe.

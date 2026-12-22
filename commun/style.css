@@ -874,3 +874,20 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"] :is(.boite-logique, .boite-bac) > .tel-tiroir-barre { flex: 0 0 auto; }
   html[data-ecran="telephone"] :is(.boite-logique, .boite-bac) > .tel-tiroir-barre ~ :is(.outils-logique, .reglage-bac) { flex: 1 1 0; min-width: 12em; }
 }
+
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* un lien seul (commun/telephone.js, liensCibles), un champ de texte, une ligne à toucher : 44 px au moins */
+  html[data-ecran="telephone"] a.tel-lien-cible { display: inline-flex; align-items: center; justify-content: center; min-height: var(--cible, 44px); min-width: var(--cible, 44px); }
+  html[data-ecran="telephone"] :is(.page-droite, .page-gauche) textarea { min-height: var(--cible, 44px); }
+}
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .page-droite tr:is([tabindex]:not([tabindex="-1"]), [role="button"], [onclick]) > * { height: var(--cible, 44px); }
+}
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* dans une appli réduite (zoom), les cartes d'une hypothèse gardent aussi 44 px à l'écran */
+  html[data-ecran="telephone"] .page-droite .appli :is(.hyp-carte, .hyp-raison, .hyp-verrou, .hyp-pm, .hyp-historique-bouton) { min-height: var(--cible, 44px); min-width: var(--cible, 44px); }
+}
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* une case de tableau qu'on touche (table de vérité…) : min-height ne vaut rien sur une cellule, on donne la hauteur */
+  html[data-ecran="telephone"] .page-droite :is(td, th):is([role="button"], [tabindex]:not([tabindex="-1"]), [onclick]) { height: var(--cible, 44px); min-width: var(--cible, 44px); }
+}

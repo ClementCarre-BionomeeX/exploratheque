@@ -135,3 +135,9 @@ Cadrage : CADRAGE-TELEPHONE.md (audit, barres, inventaire de la navigation, verd
   qu'aux pages où ils trouvent quelque chose. Un pari verrouillé dans l'appli ouvre le panneau suivant (l'expérience).
 - T18. Le tableau périodique se lit sur téléphone en trois tranches de six colonnes (« colonnes 1–6 / 7–12 / 13–18 »),
   pour garder des cases de 44 px ; la légende et les propriétés vont dans un second panneau.
+- T19. Cibles dessinées en SVG (graphiques lisibles, atomes du dopage, cases de la puce, points de cause-ou-hasard…) : sur
+  téléphone, chacune reçoit une zone touchable transparente de 44 px (un `<rect class="tel-zone">`, dans son `<g>` ou dans un
+  `<g>` qui l'enveloppe et prend son rôle) ; le dessin ne change pas, et les zones disparaissent hors téléphone. Quand les
+  cibles sont très serrées (nuage de points), les zones se chevauchent : la dernière dessinée gagne.
+- T20. Un lien seul dans son bloc (pas dans une phrase), une cellule de tableau à toucher, un champ de texte, une ligne de
+  tableau cliquable : 44 px au moins sur téléphone.
