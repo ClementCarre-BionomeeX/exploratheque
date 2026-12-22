@@ -116,3 +116,5 @@
 .frac-reponses button.choisi { outline: 3px dashed var(--accent); outline-offset: 2px; }
 .frac-tuile.propose { outline: 3px dashed var(--accent); outline-offset: -4px; }
 .frac-tuile.propose[data-groupe]::after, .frac-tuile.trouve[data-groupe]::after, .frac-tuile.faux-trio[data-groupe]::after { content: attr(data-groupe); position: absolute; top: 2px; right: 6px; font-weight: 800; font-size: .8em; color: var(--accent); }
+/* téléphone couché : la grille de 100 cases pas plus haute que l'écran (commun/telephone.js) */
+html[data-ecran="telephone"][data-sens="paysage"] .frac-grilles .frac-grille { width: min(100%, 300px, 58vh); }

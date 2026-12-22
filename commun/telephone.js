@@ -192,7 +192,7 @@ export const PANNEAUX_DEFAUT = [
   { nom: '📈 Le graphique', el: `${SCI} > :is(.boite-graphe-sci, details.aide-lire, .lecture-phrase)` },
   { nom: '🖼️ Image', el: `${SCI} > :is(figure.figure-sci, .rangee:has(> a.bouton))` },
 ];
-export const GALERIE_DEFAUT = { el: '.corps-sci > :is(.si-lignes, .schemas-elec, .atm-photos, .lu-deux-images, .si-intrus-liste, .cartes-elec:has(> :nth-child(5))), .ch-scene > :is(ol.ch-etapes, table.ch-tableau)', entete: true };
+export const GALERIE_DEFAUT = { el: '.corps-sci > :is(.si-lignes, .schemas-elec, .atm-photos, .lu-deux-images, .si-intrus-liste, .cartes-elec:has(> :nth-child(5))), .ch-scene > :is(ol.ch-etapes, table.ch-tableau), .proba-app table.grille-table', entete: true };
 const panneauxDe = (def) => def.telephonePanneaux || PANNEAUX_DEFAUT;
 
 /** Le corps d'une appli : en descendant les enveloppes à un seul enfant visible, le premier bloc qui en a plusieurs */
@@ -208,7 +208,8 @@ function corpsDe(a) {
       const h = enfants.map((c) => c.getBoundingClientRect().height), tot = h.reduce((t, v) => t + v, 0);
       const k = h.indexOf(Math.max(...h));
       const dedans = [...enfants[k].children].filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 1 && !/absolute|fixed/.test(getComputedStyle(c).position));
-      if (enfants.length === 2 && h[k] > 0.75 * tot && tot - h[k] < 120 && dedans.length >= 2 && !enfants[k].matches('svg, canvas, table, .injectionDiv')) { x = enfants[k]; continue; }
+      const petit = enfants.length === 2 ? enfants[1 - k] : null;
+      if (enfants.length === 2 && h[k] > 0.75 * tot && tot - h[k] < 120 && petit && (petit.matches('details') || !petit.querySelector('button, input, select, textarea')) && dedans.length >= 2 && !enfants[k].matches('svg, canvas, table, .injectionDiv')) { x = enfants[k]; continue; }
       return x;
     }
     if (enfants.length !== 1 || enfants[0].matches('svg, canvas, table, .injectionDiv')) return null;
