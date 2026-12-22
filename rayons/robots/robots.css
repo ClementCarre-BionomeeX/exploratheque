@@ -926,3 +926,10 @@ input.attend-hyp-rob[disabled] { filter: grayscale(1); }
 /* la table de commande vérifiée une fois : plus de clic avant la nouvelle manche */
 .table-commande.verrouillee td.clic { cursor: default; }
 /* ===== fin Hypothèse d'abord (19/12) — logique et processeur ===== */
+
+/* Téléphone couché (commun/telephone.js) : le disque du moteur à gauche, les commandes à droite (la hauteur est rare) */
+@media (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .corps-rob:has(> .disque-boite) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: start; }
+  html[data-ecran="telephone"] .corps-rob:has(> .disque-boite) > * { grid-column: 2; }
+  html[data-ecran="telephone"] .corps-rob > .disque-boite { grid-column: 1; grid-row: 1 / span 8; }
+}

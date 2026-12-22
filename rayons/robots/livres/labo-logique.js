@@ -94,6 +94,12 @@ export default {
   titre: 'Le labo de logique',
   sousTitre: 'l\'atelier qui grandit, du transistor au processeur',
   appliLarge: true,
+  // Sur téléphone (commun/telephone.js) : le plan de travail seul à l'écran (la réserve dans le tiroir « 🧰 Pièces »),
+  // la consigne et « Mettre en boîte » dans un autre panneau
+  telephonePanneaux: [
+    { nom: '🔧 Plan', el: '.boite-logique', remplir: '.plan-logique' },
+    { nom: '🎁 Consigne', el: '.corps-sci > :not(:has(.boite-logique)):not(.boite-logique)' },
+  ],
   // 💾 Mes projets (commun/projets.js) : un projet = les plans (le plan libre et les montages en cours des niveaux) ;
   // la bibliothèque des boîtes et les niveaux réussis restent au joueur, partagés par tous ses projets
   projets: {

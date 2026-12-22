@@ -14,6 +14,7 @@
 // l'inverseur : { type: 'inverseur', en: [i, j], axe: 'h' | 'v', ferme: 'haut' | 'bas' } (« haut » = gauche ou haut).
 import { el } from '../../../commun/outils.js';
 import { creerCamera } from '../../../commun/plan-zoom.js';
+import { tiroirTelephone } from '../../../commun/tiroir-telephone.js';
 import { symbole, dessin, NOMS } from './symboles.js';
 import { resoudre } from './solveur.js';
 import { PILES, VALEURS_R, SEUILS_LED, versSolveur, reaction, ohms, volts, amperes } from './pieces.js';
@@ -90,6 +91,26 @@ export function creerBac(zone, o = {}) {
   const camera = o.grand ? el('div', { class: 'camera-bac' }) : null;
   const boite = el('div', { class: `boite-bac${o.petit ? ' petit-bac' : ''}${o.grand ? ' grand-bac' : ''}` }, o.fige ? null : palette, o.fige ? null : reglage, el('div', { class: 'cadre-bac' }, S, camera), info, mesures, barre);
   zone.append(boite);
+  // Sur téléphone (commun/tiroir-telephone.js) : la palette dans un tiroir « 🧰 Outils » ; toucher le plan pose sur le trait le plus proche
+  if (!o.fige) {
+    tiroirTelephone({
+      palette, nom: 'Outils', plan: S, compter: () => etat.pieces.length,
+      poser: (b, x, y) => {
+        const m = S.getScreenCTM(); if (!m) return false;
+        const pt = new DOMPoint(x, y).matrixTransform(m.inverse());
+        let mieux = null;
+        for (let i = 0; i < C; i++) for (let j = 0; j < Lg; j++) for (const [di, dj] of [[1, 0], [0, 1]]) {
+          if (i + di >= C || j + dj >= Lg) continue;
+          const [x1, y1] = XY([i, j]), [x2, y2] = XY([i + di, j + dj]);
+          const dist = Math.hypot(pt.x - (x1 + x2) / 2, pt.y - (y1 + y2) / 2);
+          if (!mieux || dist < mieux.dist) mieux = { dist, a: [i, j], b: [i + di, j + dj] };
+        }
+        if (mieux) toucherArete(mieux.a, mieux.b);
+        return !!mieux;
+      },
+      annuler: () => choisirOutil('toucher'),
+    });
+  }
 
   // ---------- la grille ----------
   for (let i = 0; i < C; i++) for (let j = 0; j < Lg; j++) {

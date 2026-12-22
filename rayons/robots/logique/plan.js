@@ -25,6 +25,7 @@
 //                   chacun, quand(« calme », { pas }) à la fin. Sert à voir la retenue voyager dans l'additionneur.
 import { el } from '../../../commun/outils.js';
 import { creerCamera } from '../../../commun/plan-zoom.js';
+import { tiroirTelephone } from '../../../commun/tiroir-telephone.js';
 import { compiler, PORTES, copier } from './moteur.js';
 import { gabarit, corps, COULEURS } from './dessins.js';
 
@@ -95,6 +96,13 @@ export function creerPlan(zone, o = {}) {
     if (enRangee) reserve.append(el('div', { class: 'rangee-boites', 'aria-label': `tes ${lesBoites.length} boîtes (fais défiler de côté)` }, el('span', { class: 'titre-boites' }, `📦 ${lesBoites.length} boîtes ↔`), ...lesBoites.slice().reverse().map(bouton)));
   }
   majReserve(o.reserve);
+  // Sur téléphone (commun/tiroir-telephone.js) : la réserve dans un tiroir « 🧰 Pièces » ; la pièce choisie se pose où l'on touche le plan
+  if (!lecture) {
+    tiroirTelephone({
+      palette: reserve, nom: 'Pièces', plan: svg, compter: () => schema.pieces.length, retenir: true,
+      poser: (b, x, y) => (b.dataset.reserve ? !!poserNouvelle(b.dataset.reserve, camera.versSvg(x, y)) : false),
+    });
+  }
 
   // ---------- géométrie ----------
   const piece = (id) => schema.pieces.find((p) => p.id === id);
@@ -233,12 +241,13 @@ export function creerPlan(zone, o = {}) {
     }
     return [x0, y0];
   }
-  function poserNouvelle(cle) {
+  function poserNouvelle(cle, ou = null) {
     if (lecture) return null;
     const p = { id: nouvelId(), ...pieceDe(cle) };
     if (p.type === 'interrupteur' || p.type === 'lampe') p.nom = nomLibre(p.type === 'interrupteur' ? 'ABCDEFGHIJKLMNOP' : 'STUVWXYZ', p.type);
     const g = gabarit(p, boites);
-    [p.x, p.y] = placeLibre(g.w, g.h);
+    // (ou : le point du plan touché, sur téléphone ; la pièce y est centrée)
+    [p.x, p.y] = ou ? [caler(ou[0] - g.w / 2), caler(ou[1] - g.h / 2)] : placeLibre(g.w, g.h);
     schema.pieces.push(p);
     choix = { piece: p.id };
     recompiler();

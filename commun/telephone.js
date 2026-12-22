@@ -18,15 +18,18 @@
 import { el } from './outils.js';
 
 export const REGLE = '(max-width: 600px), (max-height: 500px) and (pointer: coarse)';
-const requete = window.matchMedia(REGLE);
+// (aussi chargé sans navigateur, par les tests des moteurs sous Node : alors, jamais un téléphone)
+const dansNavigateur = typeof window !== 'undefined' && typeof document !== 'undefined' && !!window.matchMedia;
+const requete = dansNavigateur ? window.matchMedia(REGLE) : { matches: false, addEventListener() {} };
 /** Vrai si l'écran est (ou se comporte comme) un téléphone */
 export const estTelephone = () => requete.matches;
 const abonnes = new Set();
 /** f(estTelephone, paysage) à chaque changement d'écran (rotation, fenêtre redimensionnée) */
 export function surEcran(f) { abonnes.add(f); return () => abonnes.delete(f); }
-export const enPaysage = () => innerWidth > innerHeight;
+export const enPaysage = () => dansNavigateur && innerWidth > innerHeight;
 
 function marquer() {
+  if (!dansNavigateur) return;
   const r = document.documentElement;
   if (requete.matches) { r.dataset.ecran = 'telephone'; r.dataset.sens = enPaysage() ? 'paysage' : 'portrait'; } else {
     if (r.dataset.ecran === 'telephone') delete r.dataset.ecran;
@@ -34,17 +37,17 @@ function marquer() {
   }
 }
 marquer();
-let sensAvant = document.documentElement.dataset.sens || '';
+let sensAvant = dansNavigateur ? document.documentElement.dataset.sens || '' : '';
 let telAvant = estTelephone();
 function changement() {
   marquer();
-  const sens = document.documentElement.dataset.sens || '';
+  const sens = (dansNavigateur && document.documentElement.dataset.sens) || '';
   if (sens === sensAvant && telAvant === estTelephone()) return;
   sensAvant = sens; telAvant = estTelephone();
   for (const f of abonnes) f(estTelephone(), sens === 'paysage');
 }
 requete.addEventListener('change', changement);
-window.addEventListener('resize', changement);
+if (dansNavigateur) window.addEventListener('resize', changement);
 
 // ---------------------------------------------------------------------------------------------------------
 // Les sous-pages : découper le texte d'une page en morceaux qui tiennent à l'écran
@@ -300,15 +303,17 @@ class Telephone {
     const W = this.livre.droite.clientWidth;
     if (e === 1 && (!w || w >= W)) {
       a.style.removeProperty('--tel-echelle'); a.classList.remove('tel-reduite');
-      for (const k of ['width', 'transform', 'margin-left']) a.style.removeProperty(k);
+      for (const k of ['width', 'zoom', 'margin-left']) a.style.removeProperty(k);
       return;
     }
     w = Math.min(w || W, W);
     a.style.setProperty('--tel-echelle', String(e));
     a.classList.add('tel-reduite');
+    // « zoom » (et pas transform) : la mise en page elle-même rapetisse, rien ne déborde en dessous
+    // (les longueurs de l'élément zoomé sont multipliées par e : largeur logique w / e, marge (W - w) / 2 / e)
     a.style.width = `${w / e}px`;
-    a.style.marginLeft = `${Math.max(0, (W - w) / 2)}px`;
-    if (e === 1) a.style.removeProperty('transform'); else a.style.transform = `scale(${e})`;
+    a.style.marginLeft = `${Math.max(0, (W - w) / 2) / e}px`;
+    if (e === 1) a.style.removeProperty('zoom'); else a.style.zoom = String(e);
   }
   // ---------- Les panneaux d'une appli trop grande (def.telephonePanneaux) : un seul à l'écran, les autres à un toucher ----------
   // def.telephonePanneaux = [{ nom: '🧩 Programme', el: '.ab-blocs', remplir: true }, { nom: '🗺 Labyrinthe', el: '.ab-plateau, …' }, …]
@@ -343,7 +348,7 @@ class Telephone {
       const bas = d.getBoundingClientRect().top + d.clientHeight - (parseFloat(getComputedStyle(a).paddingBottom) || 0);
       let fin = 0;
       for (const c of a.querySelectorAll('*:not(svg *)')) { const q = c.getBoundingClientRect(); if (q.height && c.getClientRects().length && !c.closest('.injectionDiv')) fin = Math.max(fin, q.bottom); }
-      const h = Math.max(110, Math.floor(r.getBoundingClientRect().height + bas - fin - 2));
+      const h = Math.max(80, Math.floor(r.getBoundingClientRect().height + bas - fin - 2));
       r.style.height = `${h}px`; r.style.minHeight = '0';
       window.dispatchEvent(new Event('resize'));
     }

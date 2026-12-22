@@ -130,6 +130,12 @@ function labo(app, livre, { avecDefis }) {
 export default {
   titre: 'Le labo des circuits',
   sousTitre: 'toutes les pièces, le multimètre et des défis',
+  // Sur téléphone (commun/telephone.js) : le plan seul à l'écran (la palette dans le tiroir « 🧰 Outils »), le reste à un toucher
+  telephonePanneaux: [
+    { nom: '🔌 Plan', el: '.boite-bac > .tel-tiroir-barre, .boite-bac > .palette-bac, .boite-bac > .reglage-bac, .boite-bac > .cadre-bac, .boite-bac > .info-bac', remplir: '.cadre-bac > svg.bac-circuits' },
+    { nom: '📏 Mesures', el: '.boite-bac > .rangee:not(.reglage-bac)' },
+    { nom: '📋 Défi', el: '.q-sci, .plan-defi-elec' },
+  ],
   // 💾 Mes projets (commun/projets.js) : un projet = le circuit du grand plan de travail (les défis restent à part)
   projets: { atelier: 'robots-circuits', titre: '🔌 Le labo des circuits', icone: '🔌', cles: [CLE_PLAN] },
   monter(zone) { return appli(zone); },

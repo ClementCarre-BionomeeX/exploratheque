@@ -72,6 +72,9 @@ export function brancherBlocsTelephone(ws, scene, poser) {
   };
   surEcran((tel) => appliquer(tel));
   appliquer(estTelephone());
+  // Un atelier peut avoir deux espaces (ex. « Fabriquer » et « Sortir ») : seul celui qui est à l'écran porte les noms du contrat
+  const noms = [[btnTiroir, 'tiroir-bouton'], [enMain, 'en-main'], [btnJeter, 'supprimer'], [btnPlus, 'zoom-plus'], [btnMoins, 'zoom-moins']];
+  setInterval(() => { const vu = !!scene.getClientRects().length; for (const [e, v] of noms) if (vu) e.dataset.tel = v; else delete e.dataset.tel; }, 300);
 
   // Où l'enfant a touché (pour poser le bloc à cet endroit)
   let point = null;

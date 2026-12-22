@@ -811,3 +811,14 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   /* la bande des panneaux est posée sur le bord haut de la page « Faire » : l'appli (et ses unités cqh) a le reste */
   html[data-ecran="telephone"] .page-droite.tel-avec-panneaux { padding-top: 50px; }
 }
+
+/* ----- TÉLÉPHONE : la palette d'un labo dans un tiroir (commun/tiroir-telephone.js) ----- */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .tel-tiroir-barre { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tel-tiroir-barre .tel-tiroir-bouton { min-height: 44px; background: var(--accent); color: #fff; border-color: #1d4c85; }
+  html[data-ecran="telephone"] .tel-palette-fermee { display: none !important; }
+  html[data-ecran="telephone"] .tel-palette-ouverte {
+    position: absolute; z-index: 15; left: 0; right: 0; top: 50px; max-height: calc(100vh - 220px); overflow: hidden;
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--papier); border: 2px solid var(--bois-clair); border-radius: 12px; box-shadow: var(--ombre-forte);
+  }
+}
