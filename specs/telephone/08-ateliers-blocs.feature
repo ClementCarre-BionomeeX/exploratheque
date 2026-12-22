@@ -45,7 +45,8 @@ Fonctionnalité: Les ateliers à blocs : la réserve dans un tiroir « ➕ Blocs
     Scénario: L'atelier des machines mystères, une fois ses blocs montrés
       Étant donné un petit téléphone en portrait
       Et le livre « L'atelier des machines mystères » ouvert à la page « Écrire une règle avec des blocs »
-      Quand je touche le premier « Montre-moi » de la page
+      # Le texte de cette page est long : le « Montre-moi » est sur une sous-page suivante, atteinte par ▶.
+      Quand j'avance avec ▶ jusqu'au premier « Montre-moi » de la page, sans défiler, et je le touche
       Alors l'onglet « Faire » est ouvert
       Et le tiroir est fermé
       Et le bouton du tiroir dit « Blocs »
@@ -82,7 +83,8 @@ Fonctionnalité: Les ateliers à blocs : la réserve dans un tiroir « ➕ Blocs
     Scénario: Dans l'atelier des machines mystères aussi
       Étant donné un petit téléphone en portrait
       Et le livre « L'atelier des machines mystères » ouvert à la page « Écrire une règle avec des blocs »
-      Et je touche le premier « Montre-moi » de la page
+      # Le texte de cette page est long : le « Montre-moi » est sur une sous-page suivante, atteinte par ▶.
+      Et j'avance avec ▶ jusqu'au premier « Montre-moi » de la page, sans défiler, et je le touche
       Quand je touche le bouton du tiroir
       Et je touche le premier bloc du tiroir
       Et je touche un endroit libre du programme

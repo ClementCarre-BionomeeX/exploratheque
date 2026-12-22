@@ -189,6 +189,25 @@ When(/^je glisse le doigt vers la (gauche|droite) sur (le texte|l'appli)$/, asyn
 When(/^je touche le premier « Montre-moi » de la page$/, async function () {
   await toucher(this, (await this.p()).locator(`${C.lire} .texte button[data-action]`).first(), 'le premier « Montre-moi »');
 });
+When(/^j'avance avec ▶ jusqu'au premier « Montre-moi » de la page, sans défiler, et je le touche$/, async function () {
+  // Le texte d'avant peut être long : le bouton est alors sur une sous-page suivante (même page du livre).
+  const p = await this.p();
+  const bouton = p.locator(`${C.lire} .texte button[data-action]`).first();
+  if (!await bouton.count()) throw new Error('aucun « Montre-moi » sur cette page');
+  const numero = async () => ((await p.locator(C.numero).first().textContent().catch(() => '')) || '').match(/\d+/)?.[0];
+  const pageAvant = await numero();
+  const aLEcran = async () => {
+    if (!await bouton.isVisible()) return false;
+    const b = await bouton.boundingBox(); const v = p.viewportSize();
+    return !!b && b.y >= 0 && b.y + b.height <= v.height && b.x >= 0 && b.x + b.width <= v.width;
+  };
+  for (let k = 0; k < 8 && !await aLEcran(); k++) await toucher(this, C.suivant, 'le bouton ▶');
+  if (!await aLEcran()) throw new Error('le premier « Montre-moi » reste hors de l\'écran après 8 ▶');
+  if (pageAvant !== undefined && (await numero()) !== pageAvant) throw new Error(`▶ a changé de page (${pageAvant} → ${await numero()}) au lieu de passer à la sous-page suivante`);
+  const avant = await p.evaluate(() => [document.scrollingElement.scrollTop, ...[...document.querySelectorAll('.texte')].map((e) => e.scrollTop)].join(','));
+  await toucher(this, bouton, 'le premier « Montre-moi »');
+  if (avant.split(',').some((x) => +x > 0)) throw new Error(`la page a défilé pour montrer le bouton (${avant})`);
+});
 When(/^le livre dit « (.+) » dans sa bulle$/, async function (t) { await (await this.p()).evaluate((x) => window.livre.dire(x, 'bon'), t); });
 When(/^l'appli envoie le signal « (.+) » au livre$/, async function (s) { await (await this.p()).evaluate((x) => window.livre.signaler(x), s); await (await this.p()).waitForTimeout(200); });
 
