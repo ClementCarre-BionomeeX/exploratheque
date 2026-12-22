@@ -805,7 +805,8 @@ class Telephone {
     const groupes = [];
     let courant = [];
     // (« Mon hypothèse » trop haute pour l'écran, couché : elle aussi se range en parties)
-    const ouvrable = (b) => !b.matches('svg, canvas, table, figure, .injectionDiv') && visibles(b).length >= 2;
+    // (un atelier à blocs ne se découpe pas : sa barre sans son espace de travail n'a pas de sens, et la boîte garde sa hauteur)
+    const ouvrable = (b) => !b.matches('svg, canvas, table, figure, .injectionDiv, :has(> .injectionDiv), :has(> * > .injectionDiv)') && visibles(b).length >= 2;
     for (let i = 0; i < blocs.length; i++) {
       const b = blocs[i];
       montrer([...courant, b]);

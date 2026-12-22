@@ -844,3 +844,5 @@ button.actif { outline: 3px solid var(--accent); outline-offset: 1px; }
   html[data-ecran="telephone"] .mt-entree > .mt-slot { flex: 1 1 0; min-width: 0; }
   html[data-ecran="telephone"] .mt-entree .mt-slot-boutons { justify-content: center; gap: 4px; }
 }
+/* téléphone couché : l'éditeur de blocs des machines (340 px au moins ailleurs) tient dans la hauteur de « Faire » */
+html[data-ecran="telephone"][data-sens="paysage"] .mb-blocs { height: 220px; }
