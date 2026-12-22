@@ -180,7 +180,14 @@ function corpsDe(a) {
   let x = a;
   for (let k = 0; k < 6; k++) {
     const enfants = [...x.children].filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 1 && !c.matches('.tel-ui, .tel-panneaux, h3.titre-appli, .titre-appli'));
-    if (enfants.length >= 2) return x === a && enfants.length < 3 ? null : x;
+    if (enfants.length >= 2) {
+      // (un petit bloc à côté d'un grand qui fait toute l'appli — un « Comment lire » et la carte de l'appli : on entre dans le grand)
+      const h = enfants.map((c) => c.getBoundingClientRect().height), tot = h.reduce((t, v) => t + v, 0);
+      const k = h.indexOf(Math.max(...h));
+      const dedans = [...enfants[k].children].filter((c) => c.getClientRects().length && c.getBoundingClientRect().height > 1);
+      if (enfants.length === 2 && h[k] > 0.75 * tot && dedans.length >= 2 && !enfants[k].matches('svg, canvas, table, .injectionDiv')) { x = enfants[k]; continue; }
+      return x;
+    }
     if (enfants.length !== 1 || enfants[0].matches('svg, canvas, table, .injectionDiv')) return null;
     x = enfants[0];
   }
@@ -191,8 +198,8 @@ function corpsDe(a) {
  *  elle se feuillette comme une galerie */
 function listeHomogene(a, hEcran) {
   let mieux = null, n = 0;
-  for (const x of a.querySelectorAll('div, ul, ol, section')) {
-    if (x.closest('svg, .injectionDiv, .tel-ui, table') || !x.getClientRects().length) continue;
+  for (const x of a.querySelectorAll('div, section')) {
+    if (x.closest('svg, .injectionDiv, .tel-ui, table, details, .hypothese') || !x.getClientRects().length) continue;
     const enf = [...x.children].filter((c) => !c.matches('.tel-ui'));
     if (enf.length < 4 || enf.length <= n) continue;
     const cle = (c) => `${c.tagName}.${(c.getAttribute('class') || '').replace(/\b(tel-[a-z-]+|actif|choisi|lu|fait|ouvert)\b/g, '').trim()}`;
@@ -403,6 +410,8 @@ class Telephone {
     this.observer.takeRecords();
     this.reessais = 0;
     this.sansPanneaux = false;
+    // sur téléphone, « 📖 Comment lire ce graphique » commence fermé (il prendrait la place de l'appli ; un toucher l'ouvre)
+    if (this.actif) for (const x of this.livre.zoneAppli.querySelectorAll('details.lire-graphique[open], details.aide-lire[open]')) x.open = false;
     this.autoActif = null; this.autoOuvert = null;
     this.ajusterPlusTard();
   }
