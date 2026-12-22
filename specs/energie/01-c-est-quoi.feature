@@ -148,15 +148,14 @@ Fonctionnalité: C'est quoi, l'énergie ?
       Alors la comparaison de mon hypothèse dit « Ton hypothèse : L'eau chaude. C'est bien ce qui se passe ! »
       Et plus rien n'est flouté dans l'appli de l'énergie
       Et les billes de l'eau à 80 °C vont plus vite que celles de l'eau à 5 °C
-      Et je lis « À droite, l'eau à 80 °C : ses billes filent bien plus vite. » dans la page de gauche
+      Et je lis « À droite, l'eau à 80 °C : ses billes filent plus vite. » dans la page de gauche
 
-    # CONSTATS energie n° 1 : le texte promet des billes qui « filent bien plus vite » à 80 °C, mais le dessin ne les fait aller que 13 % plus vite (la racine du rapport des kelvins) : à l'œil, les deux tasses se ressemblent.
-    @bug
-    Scénario: Défaut : à 80 °C, les billes vont à peine plus vite qu'à 5 °C, alors que le texte dit « bien plus vite »
+    Scénario: À 80 °C, les billes vont nettement plus vite qu'à 5 °C, et le dessin dit qu'il exagère
       Étant donné le livre « C'est quoi, l'énergie ? » ouvert à la page « La chaleur et la lumière »
       Quand je choisis la carte « L'eau chaude » de mon hypothèse
       Et je verrouille mon hypothèse
-      Alors les billes de l'eau à 80 °C ne vont même pas un quart plus vite que celles de l'eau à 5 °C
+      Alors les billes de l'eau à 80 °C vont au moins une fois et demie plus vite que celles de l'eau à 5 °C
+      Et je lis « Le dessin exagère aussi l'écart pour que tu le voies : en vrai, les molécules de l'eau à 80 °C vont seulement un huitième plus vite, à peu près. » dans l'appli
 
     Scénario: Je pense que le froid fait trembler les molécules
       Étant donné le livre « C'est quoi, l'énergie ? » ouvert à la page « La chaleur et la lumière »

@@ -13,7 +13,7 @@ Fonctionnalité: Le zéro absolu
     Scénario: Avant mon hypothèse, les billes s'agitent à 20 °C et le curseur est grisé
       Étant donné le livre « Le zéro absolu » ouvert à la page « Plus froid, plus lent »
       Alors le curseur « Température en kelvins » de l'appli attend mon hypothèse : il est grisé
-      Et je lis « 20 °C = 293 K » dans l'appli
+      Et je lis « 19,85 °C = 293 K » dans l'appli
       Et les billes de l'appli bougent
       Et je lis « Le curseur se libère après ton hypothèse. » dans la page de gauche
 
@@ -47,11 +47,9 @@ Fonctionnalité: Le zéro absolu
       Alors je lis « -273,15 °C = 0 K » dans l'appli
       Et les billes de l'appli ne bougent presque plus
 
-    # CONSTATS energie n° 9 : à l'ouverture, l'étiquette du curseur dit « 20 °C = 293 K » ; dès que je touche le curseur et le remets sur 293, elle dit « 19,85 °C = 293 K ». Deux valeurs en °C pour le même cran.
-    @bug
-    Scénario: Défaut : 293 K vaut « 20 °C » à l'ouverture, puis « 19,85 °C » quand j'y reviens
+    Scénario: 293 K vaut « 19,85 °C » à l'ouverture comme quand j'y reviens
       Étant donné le livre « Le zéro absolu » ouvert à la page « Plus froid, plus lent »
-      Alors je lis « 20 °C = 293 K » dans l'appli
+      Alors je lis « 19,85 °C = 293 K » dans l'appli
       Quand je choisis la carte « ralentissent jusqu'à presque s'arrêter : il y a un plus froid possible » de mon hypothèse
       Et je verrouille mon hypothèse
       Et je règle le curseur « Température en kelvins » de l'appli sur 293
@@ -85,7 +83,7 @@ Fonctionnalité: Le zéro absolu
       Quand j'écris « -270 » comme hypothèse
       Et je choisis la raison « Je me souviens des kelvins : on ajoute 273,15 »
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : -270 °C. Le résultat : -273 °C. Tu étais proche : seulement 3,15 °C d'écart. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : -270 °C. Le résultat : -273,15 °C. Tu étais proche : seulement 3,15 °C d'écart. »
       Et je lis « Le zéro absolu vaut -273,15 °C [source]. C'est le fond de l'échelle : rien ne peut être plus froid. » dans la page de gauche
 
     Scénario: Je pense à « des millions de degrés sous zéro » : le curseur s'arrête à −1 000 °C
@@ -93,16 +91,14 @@ Fonctionnalité: Le zéro absolu
       Quand j'écris « -1000 » comme hypothèse
       Et je choisis la raison « Des millions de degrés sous zéro »
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : -1 000 °C. Le résultat : -273 °C. Il y a 727 °C d'écart : le résultat est plus grand que ce que tu pensais. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : -1 000 °C. Le résultat : -273,15 °C. Il y a 726,85 °C d'écart : le résultat est plus grand que ce que tu pensais. »
       Et la règle rappelée sous la comparaison dit « Le chaud peut monter à des millions de degrés (le cœur du Soleil), mais le froid s'arrête bien plus tôt. »
 
-    # CONSTATS energie n° 8 : même arrondi à trois chiffres que dans « Le moteur à chaleur de Carnot » : la page enseigne −273,15 °C, la comparaison écrit « Le résultat : -273 °C » et trouve 0,15 °C d'écart à qui écrit −273.
-    @bug
-    Scénario: Défaut : -273 °C pour -273 °C, « seulement 0,15 °C d'écart »
+    Scénario: J'écris -273 : le résultat s'écrit avec ses deux décimales, 0,15 °C d'écart
       Étant donné le livre « Le zéro absolu » ouvert à la page « Le zéro absolu »
       Quand j'écris « -273 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : -273 °C. Le résultat : -273 °C. Tu étais proche : seulement 0,15 °C d'écart. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : -273 °C. Le résultat : -273,15 °C. Tu étais proche : seulement 0,15 °C d'écart. »
 
   Règle: Page « La course au froid » : le record de 2018, à 38 picokelvins
 
@@ -130,14 +126,12 @@ Fonctionnalité: Le zéro absolu
       Alors la règle rappelée sous la comparaison dit « Les laboratoires ont fait bien mieux que l'espace : des milliards de fois plus près du zéro. »
       Et la comparaison de mon hypothèse dit « c'est le nombre de zéros (l'« ordre de grandeur ») qui compte : il y en a 10 de moins. »
 
-    # CONSTATS energie n° 10 : la comparaison écrit le record (0,000 000 000 038 K) « 0 kelvin », et mon « milliardième » aussi : « Ton hypothèse : 0 kelvin. Le résultat : 0 kelvin. » sur la page même qui explique qu'on n'atteint jamais 0 K.
-    @bug
-    Scénario: Défaut : le record de froid est annoncé à « 0 kelvin »
+    Scénario: Le record de froid ne s'écrit jamais « 0 kelvin »
       Étant donné le livre « Le zéro absolu » ouvert à la page « La course au froid »
       Quand je touche le bouton « un milliardième »
-      Alors le nombre de mon hypothèse est « 0 kelvin »
+      Alors le nombre de mon hypothèse est « 1 × 10⁻⁹ kelvin »
       Quand je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 0 kelvin. Le résultat : 0 kelvin. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 1 × 10⁻⁹ kelvin. Le résultat : 3,8 × 10⁻¹¹ kelvin. Le résultat est 30 fois plus petit que ce que tu pensais. »
 
   Règle: Page « On s'approche, on n'arrive jamais » : le troisième principe
 

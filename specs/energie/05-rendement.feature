@@ -126,10 +126,10 @@ Fonctionnalité: Où va l'énergie perdue ?
       Et plus rien n'est flouté dans l'appli de l'énergie
       Et je lis « 100 × 0,20 = 20 ; 20 × 0,85 = 17 ; 17 × 0,80 = 13,6 joules. Le reste n'a pas disparu : il a réchauffé le panneau, la batterie et le moteur. » dans la page de gauche
 
-    Scénario: Mon hypothèse se compte en joules entiers : 13,6 devient 14
+    Scénario: Mon hypothèse se compte au dixième de joule : 13,6 reste 13,6
       Étant donné le livre « Où va l'énergie perdue ? » ouvert à la page « Une chaîne de pertes »
       Quand j'écris « 13,6 » comme hypothèse
-      Alors le nombre de mon hypothèse est « 14 joules »
+      Alors le nombre de mon hypothèse est « 13,6 joules »
 
     Scénario: Je soustrais les pourcentages : 0 joule
       Étant donné le livre « Où va l'énergie perdue ? » ouvert à la page « Une chaîne de pertes »
@@ -148,21 +148,20 @@ Fonctionnalité: Où va l'énergie perdue ?
       Quand je touche la 2e flèche jaune du diagramme
       Alors la zone de lecture du graphique dit « 👉 🔋 batterie reçoit 20 J et en rend 17 J : son rendement est de 85 %. »
       Quand je touche la 3e flèche jaune du diagramme
-      Alors la zone de lecture du graphique dit « 👉 ⚙️ moteur reçoit 17 J et en rend 14 J : son rendement est de 80 %. »
+      Alors la zone de lecture du graphique dit « 👉 ⚙️ moteur reçoit 17 J et en rend 13,6 J : son rendement est de 80 %. »
       Quand je touche la 3e flèche rouge du diagramme
       Alors la zone de lecture du graphique dit « 👉 ⚙️ moteur : 3,4 J partent en chaleur (20 % de ce qu'il reçoit). »
 
-    # CONSTATS energie n° 6 : le diagramme arrondit chaque flèche à sa façon (« 14 J » au bout, alors que le texte et le résultat de l'hypothèse disent 13,6 J ; la batterie perd « 3 J »). L'aide promet « Additionne le vert et tous les rouges : tu retrouves l'énergie du départ », or 14 + 80 + 3 + 3,4 = 100,4.
-    @bug
-    Scénario: Défaut : le vert et les rouges du diagramme ne redonnent pas les 100 joules du départ
+    Scénario: Le vert et les rouges du diagramme redonnent les 100 joules du départ, et j'écris 13,6 : pile
       Étant donné le livre « Où va l'énergie perdue ? » ouvert à la page « Une chaîne de pertes »
-      Quand j'écris « 14 » comme hypothèse
+      Quand j'écris « 13,6 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors je lis « Additionne le vert et tous les rouges : tu retrouves l'énergie du départ. Rien ne se perd ! » dans l'appli
-      Et le diagramme écrit : 🔥 80 J ; 🔥 3 J ; 🔥 3,4 J ; ✅ mouvement : 14 J ; départ : lumière du Soleil, 100 J
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 13,6 joules. Le résultat : 13,6 joules. Pile la bonne valeur ! »
+      Et je lis « Additionne le vert et tous les rouges : tu retrouves l'énergie du départ. Rien ne se perd ! » dans l'appli
+      Et le diagramme écrit : 🔥 80 J ; 🔥 3 J ; 🔥 3,4 J ; ✅ mouvement : 13,6 J ; départ : lumière du Soleil, 100 J
       Et la zone de lecture du graphique dit « 👆 Touche une flèche pour lire combien d'énergie elle porte. »
       Quand je touche la flèche verte du diagramme
-      Alors la zone de lecture du graphique dit « 👉 Au bout : 14 J de mouvement, sur 100 J au départ. Rendement total : 13,6 %. »
+      Alors la zone de lecture du graphique dit « 👉 Au bout : 13,6 J de mouvement, sur 100 J au départ. Rendement total : 13,6 %. »
 
   Règle: Page « Où va vraiment l'énergie « perdue » ? » : en chaleur tiède et éparpillée
 

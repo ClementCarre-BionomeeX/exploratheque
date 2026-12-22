@@ -7,10 +7,13 @@ Aucune n'a arrêté le travail : pour chacune, le choix appliqué est dit, et il
    n'est pas dans cette tranche. Choix appliqué : numérotés ici (ils se voient dans des pages précises du rayon, qui
    pourrait aussi les régler en passant un `format`), avec un paragraphe « Pour specs/commun/CONSTATS.md » prêt à
    recopier. À décider : les déplacer dans commun, ou les laisser ici.
+   → 22/12 : laissés ici et corrigés (dans `commun/hypothese.js` et, pour 273,15, par un `format` dans les deux pages).
 
 2. **`specs/DEFAUTS.md` et `specs/LISEZMOI.md` ne sont pas à jour pour ce rayon.**
    Ils sont hors de la tranche. Choix appliqué : rien n'y a été écrit ; les dix lignes à ajouter sont les dix titres
    de `CONSTATS.md`.
+   → 22/12 : `specs/DEFAUTS.md` a sa section « L'énergie » (dix lignes, toutes ✅). `specs/LISEZMOI.md` reste à mettre à jour
+   (193 livres, treize dossiers).
 
 3. **La réussite d'un défi de l'atelier après « Montre-moi une chaîne qui marche » : défaut ou non ?**
    Dans « Rien ne se perd » (CONSTATS n° 2), la chaîne EST la réponse : la donner puis la valider est un défaut.

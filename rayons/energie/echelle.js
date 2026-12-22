@@ -53,7 +53,7 @@ export function regleLog({ ids = null, flou = [] } = {}) {
     const g = s('g', { 'data-point': p.id });
     g.append(s('circle', { cx: x0, cy: yv, r: 5, fill: 'var(--rayon-energie)' }), s('line', { x1: x0 + 5, y1: yv, x2: x0 + 40, y2: ye, stroke: '#b9a37c' }),
       s('text', { x: x0 + 44, y: ye + 4, class: 'etiq-en', texte: `${p.icone} ${p.t}` }),
-      s('text', { x: W - 4, y: ye + 4, 'text-anchor': 'end', class: `etiq-en petit valeur-en${flou.includes(p.id) ? ' flou-hyp-en' : ''}`, texte: p.v < 1e4 && p.v >= 1 ? joules(p.v) : `${puissanceDix(p.v)} J` }));
+      s('text', { x: W - 4, y: ye + 4, 'text-anchor': 'end', class: `etiq-en petit valeur-en${flou.includes(p.id) ? ' flou-hyp-en' : ''}`, texte: p.v < 1e4 && Number(p.v.toPrecision(3)) >= 1 ? joules(p.v) : `${puissanceDix(p.v)} J` }));
     S.append(g);
     lisible(g, () => p.phrase, lecture);
     marques[p.id] = g;

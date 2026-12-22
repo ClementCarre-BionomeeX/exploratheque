@@ -164,14 +164,13 @@ Fonctionnalité: Rien ne se perd, tout se transforme
       Alors ma chaîne montre : lumière → panneau solaire → moteur → treuil qui monte un seau
       Et la réussite « conv-0 » n'est pas notée dans le livre
 
-    # CONSTATS energie n° 2 : après « Montre-moi une chaîne qui marche », « Je vérifie ma chaîne » note le défi comme réussi et l'hypothèse comme proche, alors que c'est le livre qui a donné la réponse.
-    @bug
-    Scénario: Défaut : la chaîne montrée par le livre, une fois vérifiée, compte comme ma réussite
+    Scénario: La chaîne montrée par le livre, une fois vérifiée, ne compte ni comme ma réussite ni comme mon hypothèse
       Étant donné le livre « Rien ne se perd, tout se transforme » ouvert à la page « Les convertisseurs »
       Quand je touche le bouton « Montre-moi une chaîne qui marche » de la page de gauche
       Et je touche le bouton « 🔒 Je vérifie ma chaîne » de l'appli
-      Alors la réussite « conv-0 » est notée dans le livre
-      Et le livre a gardé 1 hypothèse en mémoire, dont 1 proche du résultat
+      Alors je lis « c'est le livre qui te l'a montrée : elle ne compte pas comme ta réussite. Passe au défi suivant pour en construire une toi-même. » dans l'appli
+      Et la réussite « conv-0 » n'est pas notée dans le livre
+      Et le livre a gardé 0 hypothèse en mémoire
 
   Règle: Page « La rampe du skateur » : sans frottement, il remonte à la même hauteur
 
@@ -184,11 +183,10 @@ Fonctionnalité: Rien ne se perd, tout se transforme
       Et je lis « Modèle : un skateur de 30 kg sur une rampe en arc de cercle de 4 m de rayon, lâché à 2,55 m de haut. » dans l'appli
       Et mon hypothèse demande « Sans frottement, jusqu'où le skateur remonte-t-il de l'autre côté ? »
 
-    # CONSTATS energie n° 3 : sur cette page (sans curseur de frottement), le mot « null » est écrit dans l'appli, entre les boutons et la note sur le modèle.
-    @bug
-    Scénario: Défaut : le mot « null » est écrit dans l'appli de la rampe sans frottement
+    Scénario: Sans curseur de frottement, la note sur le modèle suit les boutons (pas de « null »)
       Étant donné le livre « Rien ne se perd, tout se transforme » ouvert à la page « La rampe du skateur »
-      Alors je lis « ↺ Remettre en haut null Modèle : un skateur de 30 kg » dans l'appli
+      Alors je lis « ↺ Remettre en haut Modèle : un skateur de 30 kg » dans l'appli
+      Et je ne lis pas « null » dans l'appli
 
     Scénario: Je verrouille « À la même hauteur » : il descend, remonte en face, et aucune chaleur n'apparaît
       Étant donné le livre « Rien ne se perd, tout se transforme » ouvert à la page « La rampe du skateur »

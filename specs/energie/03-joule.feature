@@ -33,13 +33,11 @@ Fonctionnalité: Le joule
       Et l'appli de l'énergie affiche « énergie » : « 10 J »
       Et je lis « Dix pommes, c'est dix fois plus lourd : il faut dix fois plus d'énergie, environ 10 joules. » dans la page de gauche
 
-    # CONSTATS energie n° 4 : j'écris exactement la valeur affichée (10 joules pour 10 joules), et le livre répond « seulement 0 joule d'écart » au lieu de « Pile la bonne valeur ! » (le résultat exact est 9,9998 J).
-    @bug
-    Scénario: Défaut : 10 joules pour 10 joules, et le livre parle de « 0 joule d'écart »
+    Scénario: 10 joules pour 10 joules : « Pile la bonne valeur ! »
       Étant donné le livre « Le joule » ouvert à la page « Une pomme, un mètre »
       Quand j'écris « 10 » comme hypothèse
       Et je verrouille mon hypothèse
-      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 10 joules. Le résultat : 10 joules. Tu étais proche : seulement 0 joule d'écart. »
+      Alors la comparaison de mon hypothèse dit « Ton hypothèse : 10 joules. Le résultat : 10 joules. Pile la bonne valeur ! »
 
     Scénario: Je pense qu'un mètre, c'est toujours 1 joule
       Étant donné le livre « Le joule » ouvert à la page « Une pomme, un mètre »
@@ -162,11 +160,9 @@ Fonctionnalité: Le joule
       Quand je touche l'étiquette « 🪜 monter un étage (enfant) » de la règle
       Alors la zone de lecture du graphique dit « 👉 Un enfant de 30 kg qui monte un étage de 3 m : 30 × 9,807 × 3 ≈ 883 joules (calcul). »
 
-    # CONSTATS energie n° 5 : sur la règle, le joule de la pomme est écrit « 1 × 10⁰ J » (la valeur calculée, 0,99998 J, passe sous 1 et prend l'écriture des tout petits nombres) au lieu de « 1 J ».
-    @bug
-    Scénario: Défaut : sur la règle, la pomme vaut « 1 × 10⁰ J »
+    Scénario: Sur la règle, la pomme vaut « 1 J »
       Étant donné le livre « Le joule » ouvert à la page « Du grain de lumière au Soleil »
-      Alors je lis « 🍎 monter une pomme de 1 m 1 × 10⁰ J » dans l'appli
+      Alors je lis « 🍎 monter une pomme de 1 m 1 J » dans l'appli
 
     Scénario: J'écris 600 000 fois : presque pile, et la règle montre le Soleil
       Étant donné le livre « Le joule » ouvert à la page « Du grain de lumière au Soleil »

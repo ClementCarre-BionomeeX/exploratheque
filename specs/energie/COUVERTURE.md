@@ -5,7 +5,7 @@ Pour lancer cette tranche :
 
 Steps : `tests/specs-etapes/energie-livres.mjs` (navigateur) et `tests/specs-etapes/energie-moteur.mjs` (sans
 navigateur), en plus des steps communs (`commun-livre`, `commun-hypothese`, `commun-composants`, `commun-site`).
-Les défauts trouvés sont dans `CONSTATS.md` (10 numérotés), les choix dans `QUESTIONS.md`.
+Les défauts trouvés sont dans `CONSTATS.md` (10 numérotés, tous corrigés le 22 décembre 2026), les choix dans `QUESTIONS.md`.
 
 ## Ce qui existait déjà, hors Gherkin
 

@@ -119,10 +119,21 @@ function noter(livre, entree) {
   livre.garder(CLE, h.slice(-MAX_HISTORIQUE));
 }
 
-/** Un nombre lisible par un enfant : 1 000, 1 million, 2,5 milliards */
+const EXPOSANTS = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+/** « 3,8 × 10⁻¹¹ », « 1,01 × 10²⁹ » : pour les nombres trop petits ou trop grands pour s'écrire avec des mots */
+function puissanceDeDix(v) {
+  let e = Math.floor(Math.log10(Math.abs(v)));
+  let m = v / Math.pow(10, e);
+  if (Math.abs(Number(m.toFixed(2))) >= 10) { m /= 10; e += 1; }
+  return `${nombre(m, 2)} × 10${String(e).split('').map((c) => EXPOSANTS[c]).join('')}`;
+}
+
+/** Un nombre lisible par un enfant : 1 000, 1 million, 2,5 milliards ; 0,0025 ; 3,8 × 10⁻¹¹ (jamais « 0 » pour un nombre qui n'est pas zéro) */
 export function joliNombre(v) {
   if (v === null || v === undefined || Number.isNaN(v)) return '?';
   const a = Math.abs(v);
+  if (a >= 1e15 || (a > 0 && a < 1e-4)) return puissanceDeDix(v);
+  if (a > 0 && a < 0.01) return Number(v).toLocaleString('fr-FR', { maximumSignificantDigits: 2 });
   const mots = [[1e12, 'mille milliards'], [1e9, 'milliard'], [1e6, 'million']];
   for (const [seuil, mot] of mots) {
     if (a >= seuil) {
@@ -152,8 +163,9 @@ export function ecartNombre(pari, vrai, { echelle = 'log', tolerance, unite = ''
   if (echelle === 'lin' || vrai === 0 || pari === 0 || Math.sign(pari) !== Math.sign(vrai)) {
     const d = pari - vrai;
     const tol = tolerance ?? Math.max(Math.abs(vrai) * 0.1, 1e-9);
-    const proche = Math.abs(d) <= tol;
-    const mot = d === 0 ? 'Pile la bonne valeur !'
+    const pile = d === 0 || format(pari) === format(vrai); // même nombre à l'écran : c'est pile
+    const proche = pile || Math.abs(d) <= tol;
+    const mot = pile ? 'Pile la bonne valeur !'
       : proche ? `Tu étais proche : seulement ${formatEcart(Math.abs(d))}${u(Math.abs(d))} d'écart.`
         : `Il y a ${formatEcart(Math.abs(d))}${u(Math.abs(d))} d'écart : le résultat est ${d < 0 ? 'plus grand' : 'plus petit'} que ce que tu pensais.`;
     return { html: `${dit} ${mot}`, proche, difference: d, rapport: vrai ? pari / vrai : null };
@@ -219,6 +231,8 @@ function arrondir(n, v) {
   const pas = n.pas || 1;
   return Math.round(v / pas) * pas;
 }
+/** Le nombre dans le champ « ou écris-le » : 4 décimales, et tous ses chiffres s'il est minuscule (jamais « 0 » pour 0,000000001) */
+const pourChamp = (v) => (v !== 0 && Math.abs(v) < 0.001 ? Number(v).toLocaleString('fr-FR', { maximumSignificantDigits: 3, maximumFractionDigits: 20 }) : nombre(v, 4));
 /** « 1 000 000 », « 1 million », « 2,5 » → nombre */
 function lireNombre(t) {
   const s = String(t).toLowerCase().replace(/\s| | /g, '').replace(',', '.');
@@ -262,15 +276,15 @@ export function hypothese(options) {
     const n = { echelle: 'lin', ...o.nombre };
     if (choisi === null) choisi = arrondir(n, n.depart ?? (n.echelle === 'log' ? Math.sqrt(n.min * n.max) : (n.min + n.max) / 2));
     const affiche = el('output', { class: 'hyp-valeur', 'aria-live': 'polite' }, ecrire(choisi));
-    const champ = el('input', { class: 'hyp-champ', type: 'text', inputmode: 'decimal', 'aria-label': 'Écris ton nombre', value: nombre(choisi, 4), disabled: verrou });
+    const champ = el('input', { class: 'hyp-champ', type: 'text', inputmode: 'decimal', 'aria-label': 'Écris ton nombre', value: pourChamp(choisi), disabled: verrou });
     const curseur = el('input', { class: 'hyp-curseur', type: 'range', min: 0, max: 1000, step: 1, value: versCurseur(n, choisi), 'aria-label': o.question, disabled: verrou });
     const poser = (v, depuis) => {
-      if (!Number.isFinite(v)) { champ.value = nombre(choisi, 4); return; } // pas un nombre : le champ redit l'hypothèse
+      if (!Number.isFinite(v)) { champ.value = pourChamp(choisi); return; } // pas un nombre : le champ redit l'hypothèse
       // un nombre ÉCRIT est gardé tel quel sur l'échelle des ordres de grandeur (273 reste 273) ; le curseur, lui, arrondit
       choisi = depuis === 'champ' && n.echelle === 'log' ? Math.min(n.max, Math.max(n.min, v)) : arrondir(n, v);
       affiche.textContent = ecrire(choisi);
       if (depuis !== 'curseur') curseur.value = versCurseur(n, choisi);
-      champ.value = nombre(choisi, 4);
+      champ.value = pourChamp(choisi);
       majBouton();
     };
     curseur.addEventListener('input', () => poser(versValeur(n, Number(curseur.value)), 'curseur'));

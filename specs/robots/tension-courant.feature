@@ -136,7 +136,7 @@ Fonctionnalité: Pousser et couler : tension et courant
 
       Exemples:
         | pari | ecart                                                                            |
-        | 9    | Tu étais proche : seulement 0,01 mA d'écart.                                     |
+        | 9    | Pile la bonne valeur !                                                           |
         | 20   | Il y a 11 mA d'écart : le résultat est plus petit que ce que tu pensais.         |
         | 1    | Il y a 7,99 mA d'écart : le résultat est plus grand que ce que tu pensais.       |
 

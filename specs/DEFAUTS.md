@@ -10,12 +10,15 @@ code, comment le voir) est dans le `CONSTATS.md` indiqué au bout de la ligne.
   le jour de la correction : c'est le signal pour retirer la ligne d'ici. La règle est dans `specs/LISEZMOI.md`.
 - « à confirmer » : lu dans le code ou vu une fois, pas rejoué à la main.
 
-48 défauts au 21 décembre 2026 : 3 grands, 21 moyens, 24 petits.
+48 défauts au 21 décembre 2026 : 3 grands, 21 moyens, 24 petits. Avec les 10 du rayon « L'énergie » (specs du 22 décembre :
+1 grand, 8 moyens, 1 petit) : 58 défauts, 4 grands, 29 moyens, 25 petits.
 
-**Bilan du 22 décembre 2026** : ✅ 48 corrigés (branche `corrections-defauts`, specs remises à l'endroit), il n'en reste aucun.
+**Bilan du 22 décembre 2026** : ✅ 58 corrigés (branche `corrections-defauts`, specs remises à l'endroit), il n'en reste aucun.
 Les deux derniers, approuvés par Clément le 22/12 : l'hypothèse verrouillée n'est plus perdue quand on quitte un livre
 de Villes pendant l'essai (`commun/hypothese.js` la garde par `livre.garder` au verrou), et « Les savants qui avaient tort »
-ne donne plus la réponse quand il n'y a pas de pari.
+ne donne plus la réponse quand il n'y a pas de pari. Les 10 du rayon « L'énergie » ont suivi le même jour ; quatre d'entre eux
+(n° 4, 7, 8, 10) venaient de l'écriture des nombres dans `commun/hypothese.js` : « pile » quand l'hypothèse et le résultat
+s'écrivent pareil, et puissances de dix pour les nombres géants ou minuscules.
 
 ## Dans tous les livres : « 🔬 Mon hypothèse »
 
@@ -119,6 +122,21 @@ ne donne plus la réponse quand il n'y a pas de pari.
 | ✅ Le héros et ce qu'il veut, la fiche | « … mais a peur de le noir » (il faudrait « du noir »). | petite | non | [commun n° 5](commun/CONSTATS.md) |
 | ✅ Raconter en images, « Montrer l'émotion sur le visage » | « Lou aurait l'air a peur avec d'autres sourcils… ». | petite | non | [commun n° 6](commun/CONSTATS.md) |
 | ✅ Tous les livres du rayon, « 🔊 Lis-moi » | La voix colle le titre à la première phrase, sans pause. À confirmer à l'oreille. | petite | non | [commun n° 8](commun/CONSTATS.md) |
+
+## L'énergie
+
+| Livre | Ce qui ne va pas | Gravité | Figé | Détail |
+|---|---|---|---|---|
+| ✅ Le zéro absolu, « La course au froid » | Le record de froid est annoncé à « 0 kelvin » (« Ton hypothèse : 0 kelvin. Le résultat : 0 kelvin. ») sur la page qui prépare « on n'atteint jamais 0 K ». | grande | oui | [energie n° 10](energie/CONSTATS.md) |
+| ✅ C'est quoi, l'énergie ?, « La chaleur et la lumière » | Les billes de l'eau à 80 °C vont à peine plus vite que celles de l'eau à 5 °C, alors que le texte dit « bien plus vite ». | moyenne | oui | [energie n° 1](energie/CONSTATS.md) |
+| ✅ Rien ne se perd, tout se transforme, « Les convertisseurs » | La chaîne donnée par « Montre-moi une chaîne qui marche », une fois vérifiée, compte comme ma réussite. | moyenne | oui | [energie n° 2](energie/CONSTATS.md) |
+| ✅ Rien ne se perd, tout se transforme, « La rampe du skateur » | Le mot « null » est écrit dans l'appli, entre les boutons et la note. | moyenne | oui | [energie n° 3](energie/CONSTATS.md) |
+| ✅ Le joule, « Une pomme, un mètre » | J'écris 10 joules, le résultat est « 10 joules », et le livre répond « seulement 0 joule d'écart ». | moyenne | oui | [energie n° 4](energie/CONSTATS.md) |
+| ✅ Le joule, la règle des énergies | La pomme, repère du livre, vaut « 1 × 10⁰ J » au lieu de « 1 J ». | moyenne | oui | [energie n° 5](energie/CONSTATS.md) |
+| ✅ Où va l'énergie perdue ?, « Une chaîne de pertes » | Le vert et les rouges du diagramme font 100,4 J pour 100 J au départ ; on ne peut pas écrire 13,6 comme hypothèse. | moyenne | oui | [energie n° 6](energie/CONSTATS.md) |
+| ✅ Du chaud vers le froid : l'entropie, « 100 billes : un nombre géant » | Le résultat est écrit « 100 891 344 545 564 210 mille milliards de fois ». | moyenne | oui | [energie n° 7](energie/CONSTATS.md) |
+| ✅ Le moteur à chaleur de Carnot et Le zéro absolu (trois pages) | 273,15 devient « 273 » dans la comparaison : « Pile la bonne valeur ! » est impossible, on lit « 0 kelvin d'écart » ou « 0,15 » entre deux nombres identiques. | moyenne | oui | [energie n° 8](energie/CONSTATS.md) |
+| ✅ Le zéro absolu, « Plus froid, plus lent » | 293 K vaut « 20 °C » à l'ouverture, puis « 19,85 °C » dès qu'on touche le curseur. | petite | oui | [energie n° 9](energie/CONSTATS.md) |
 
 ## Ce qui n'est pas dans cette liste
 

@@ -114,7 +114,7 @@ export default {
         avantDeVoir(livre, {
           id: 'chaine', question: 'Sur 100 joules de lumière, combien en reste-t-il en <b>mouvement</b> au bout de la chaîne ?',
           rappel: 'Chaque appareil garde sa part de ce qu\'il reçoit : on multiplie.',
-          nombre: { min: 0, max: 100, pas: 1, unite: 'joules', depart: 50 }, tolerance: 5,
+          nombre: { min: 0, max: 100, pas: 0.1, unite: 'joules', depart: 50 }, tolerance: 5,
           pourquoi: [{ v: 'multiplier', t: '20 % de 85 % de 80 %', juste: true }, { v: 'soustraire', t: 'On enlève les pertes une par une : 100 − 80 − 15 − 20', retour: 'On ne peut pas enlever des pourcentages comme ça : chaque appareil perd une part de ce qu\'IL reçoit, pas des 100 du départ.' }],
           reponse: C.chaine(100, [R.panneau, R.batterie, R.moteur]).fin,
         }, { flous: [app.diagramme] });

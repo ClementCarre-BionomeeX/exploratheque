@@ -52,9 +52,10 @@ export default {
       entree(app, livre) {
         app.vider(); app.titre('Des atomes qui ralentissent');
         const A = agitation(app, { n: 24, temperature: 293, etiquette: '' });
-        const sortie = el('output', {}, '20 °C = 293 K');
+        const lire = (k) => `${nb(k - C.ZERO_C, 2)} °C = ${k} K`;
+        const sortie = el('output', {}, lire(293));
         const cur = el('input', { type: 'range', min: 0, max: 400, step: 1, value: 293, 'aria-label': 'Température en kelvins' });
-        cur.addEventListener('input', () => { A.regler(Number(cur.value)); sortie.textContent = `${nb(Number(cur.value) - C.ZERO_C, 2)} °C = ${cur.value} K`; });
+        cur.addEventListener('input', () => { A.regler(Number(cur.value)); sortie.textContent = lire(Number(cur.value)); });
         app.corps.append(A.el, el('label', { class: 'curseur-en' }, '🌡️ ', cur, sortie));
         app.zero = { regler(k) { cur.value = k; cur.dispatchEvent(new Event('input')); } };
         avantDeVoir(livre, {
@@ -76,7 +77,7 @@ export default {
         avantDeVoir(livre, {
           id: 'degres', question: 'Le zéro absolu (0 K), c\'est combien en <b>degrés Celsius</b> ?',
           rappel: 'L\'eau gèle à 0 °C. Les gaz que liquéfiait Faraday : vers −130 °C.',
-          nombre: { min: -1000, max: 0, pas: 0.05, unite: '°C', depart: -100 }, tolerance: 30,
+          nombre: { min: -1000, max: 0, pas: 0.05, unite: '°C', depart: -100, format: (v) => nb(v, 2), formatEcart: (v) => nb(v, 2) }, tolerance: 30,
           pourquoi: [{ v: 'kelvin', t: 'Je me souviens des kelvins : on ajoute 273,15', juste: true }, { v: 'loin', t: 'Des millions de degrés sous zéro', retour: 'Le chaud peut monter à des millions de degrés (le cœur du Soleil), mais le froid s\'arrête bien plus tôt.' }],
           reponse: F.zeroAbsolu.v,
         });
