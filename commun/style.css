@@ -673,6 +673,11 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-corps:has(> .hyp-pourquoi) > .hyp-verrou { grid-column: 2; align-self: end; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-pourquoi { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; }
   html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-pourquoi .hyp-sous { font-size: .9em; }
+  /* couché : un nombre à parier tient sur une rangée (la valeur, − curseur +, « ou écris-le ») */
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-nombre { display: grid; grid-template-columns: auto minmax(8em, 1fr) auto; align-items: center; column-gap: .5em; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-nombre > .hyp-reperes { grid-column: 1 / -1; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-valeur { font-size: 1.2em; }
+  html[data-ecran="telephone"][data-sens="paysage"] .texte .hyp-ligne-champ .hyp-champ { width: 5em; }
   html[data-ecran="telephone"] .texte img:not([width]),
   html[data-ecran="telephone"] .texte svg:not([width]) { max-width: 100%; }
 

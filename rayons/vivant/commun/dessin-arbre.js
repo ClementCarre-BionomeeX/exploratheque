@@ -2,12 +2,16 @@
 // Dessine un arbre (cladogramme) en SVG : les feuilles alignées à droite, des branches « en équerre ».
 // Un nœud : { id, nom, enfants?: [...], espece?: {...}, invisible?: bool, gris?: bool }
 import { svg } from './dessins.js';
+import { estTelephone } from '../../../commun/telephone.js';
 
 /**
  * @returns {{ racine: SVGElement, surligner(ids: string[], ancetre?: string): void, choisir(ids: string[]): void, noeuds: Map }}
  */
 export function dessinerArbre(racine, { dx: dxVoulu = 72, dy = 26, largeurFeuille = 178, clicFeuille = null, clicNoeud = null, largeur = null, marge = 14 } = {}) {
   const noeuds = new Map();
+  // Sur téléphone (commun/telephone.js) : une étiquette d'espèce est une cible pour un doigt, 44 px de haut
+  const hf = estTelephone() ? 44 : 22;
+  if (estTelephone()) dy = Math.max(dy, 48);
   let ligne = 0; let profMax = 0;
   (function placer(n, parent, prof) {
     const info = { n, parent, prof, enfants: [] };
@@ -37,9 +41,9 @@ export function dessinerArbre(racine, { dx: dxVoulu = 72, dy = 26, largeurFeuill
     }
     if (info.n.invisible) continue;
     if (info.feuille) {
-      const g = svg('g', { class: `espece${info.n.gris ? ' gris' : ''}`, 'data-id': info.n.id, transform: `translate(${info.x},${info.y - 11})`, tabindex: info.n.gris ? undefined : 0 });
-      g.append(svg('rect', { x: 0, y: 0, width: largeurFeuille, height: 22, rx: 11, ...(info.n.gris ? { fill: '#f1ece0', 'stroke-dasharray': '3 3' } : {}) }));
-      g.append(svg('text', { x: 10, y: 15.5, ...(info.n.gris ? { fill: '#8a7d6a', 'font-style': 'italic' } : {}) }, info.n.nom));
+      const g = svg('g', { class: `espece${info.n.gris ? ' gris' : ''}`, 'data-id': info.n.id, transform: `translate(${info.x},${info.y - hf / 2})`, tabindex: info.n.gris ? undefined : 0 });
+      g.append(svg('rect', { x: 0, y: 0, width: largeurFeuille, height: hf, rx: 11, ...(info.n.gris ? { fill: '#f1ece0', 'stroke-dasharray': '3 3' } : {}) }));
+      g.append(svg('text', { x: 10, y: hf / 2 + 4.5, ...(info.n.gris ? { fill: '#8a7d6a', 'font-style': 'italic' } : {}) }, info.n.nom));
       const t = svg('title'); t.textContent = info.n.titre || info.n.nom; g.append(t);
       if (clicFeuille && !info.n.gris) {
         g.addEventListener('click', () => clicFeuille(info.n));

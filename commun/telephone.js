@@ -459,7 +459,8 @@ class Telephone {
       const force = !variante && !!L.def.telephoneTablette && !this.bandeauFerme; // l'atelier le dit lui-même (ex. l'atelier de BD)
       this.bandeau(force);
       const W = d.clientWidth;
-      const H = d.clientHeight - (this.elBandeau && !this.elBandeau.hidden ? this.elBandeau.offsetHeight : 0);
+      const ds = getComputedStyle(d);
+      const H = d.clientHeight - (parseFloat(ds.paddingTop) || 0) - (parseFloat(ds.paddingBottom) || 0) - (this.elBandeau && !this.elBandeau.hidden ? this.elBandeau.offsetHeight : 0);
       if (!W || !H) return;
       const essai = (e, w) => {
         this.mettreEchelle(e, w);
@@ -467,7 +468,7 @@ class Telephone {
         let bas = 0;
         for (const c of a.children) { const r = c.getBoundingClientRect(); if (r.width || r.height) bas = Math.max(bas, r.bottom - ra.top); }
         const h = Math.max(bas / e + (parseFloat(cs.paddingBottom) || 0), a.scrollHeight > a.clientHeight + 1 ? a.scrollHeight : 0);
-        return h * e <= H + 1 && a.scrollWidth * e <= w + 1 && toutVisible(d, a);
+        return h * e <= H + 1 && a.scrollWidth * e <= w + 1 && d.scrollHeight <= d.clientHeight + 1 && toutVisible(d, a);
       };
       if (essai(1, W)) return this.bandeau(force);
       // (une appli rangée en variante peut encore être réduite un peu ; elle ne montre jamais le bandeau)
