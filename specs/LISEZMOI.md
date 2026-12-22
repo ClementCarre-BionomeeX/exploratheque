@@ -3,7 +3,7 @@
 Chaque fichier `.feature` décrit ce que fait VRAIMENT le site, en phrases lisibles
 (Fonctionnalité / Règle / Scénario / Étant donné / Quand / Alors). Les 180 livres du catalogue ont chacun leur feature.
 
-## Les douze dossiers
+## Les dossiers
 
 | Dossier | Ce qu'il décrit |
 |---|---|
@@ -35,6 +35,9 @@ Chaque fichier `.feature` décrit ce que fait VRAIMENT le site, en phrases lisib
 | `specs/robots/CONSTATS.md` | `robots` |
 | `specs/vivant/CONSTATS.md` | `vivant`, `science` |
 
+Un treizième dossier, `specs/telephone/`, ne décrit pas ce que le site FAIT mais ce qu'il DOIT FAIRE sur téléphone
+(specs écrites avant le code, chantier « téléphone ») : voir « Les étiquettes » et `specs/telephone/CONTRAT.md`.
+
 `specs/ateliers/` n'a pas de CONSTATS (ses défauts sont notés dans la tranche du rayon) ; il a son `COUVERTURE.md`.
 
 **La liste de tous les défauts du site, en une page : `specs/DEFAUTS.md`.**
@@ -44,18 +47,21 @@ Chaque fichier `.feature` décrit ce que fait VRAIMENT le site, en phrases lisib
 ```sh
 cd tests
 npm install
-npx cucumber-js                                              # tout (plus d'une heure : 2 500 scénarios)
+npx cucumber-js                                              # tout ce qui est écrit (plus d'une heure), sans les @a-faire
 npx cucumber-js --tags "not @navigateur"                     # seulement les moteurs, sans navigateur (quelques secondes)
 npx cucumber-js --tags "@bug"                                # seulement les scénarios qui décrivent un défaut connu
 SPECS='../specs/vivant/**/*.feature' npx cucumber-js         # un seul dossier (ou un seul fichier)
 SPECS='../specs/cpu/**/*.feature' RAPPORT=/tmp/cpu.json npx cucumber-js   # et le rapport JSON où on veut
+TAGS='@telephone' SPECS='../specs/telephone/**/*.feature' npx cucumber-js  # le chantier téléphone, @a-faire compris
 ```
+
+`TAGS` remplace le filtre par défaut (`not @a-faire and not @complet`, dans `tests/cucumber.mjs`) ; `--tags` s'y ajoute (ET).
 
 Les étapes sont dans `tests/specs-etapes/` : `monde.mjs` lance un petit serveur sur le dépôt et Chrome
 sans fenêtre (`/usr/bin/google-chrome`, ou `CHROME=...`). `BASE=https://...` teste un site déjà en ligne.
 Une capture d'écran de chaque échec va dans `$CAPTURES` si cette variable est donnée.
 
-## Les trois étiquettes
+## Les étiquettes
 
 | Étiquette | Posée sur | Règle |
 |---|---|---|
@@ -63,7 +69,27 @@ Une capture d'écran de chaque échec va dans `$CAPTURES` si cette variable est 
 | `@bug` | un scénario | Le scénario attend un défaut connu du site (voir la règle ci-dessous). |
 | `@erreur-console` | un scénario | Le scénario provoque exprès une erreur JavaScript dans la page (sinon, une erreur dans la page fait échouer le scénario : voir `monde.mjs`). |
 
+| `@a-faire` | une fonctionnalité, une règle ou un scénario | Le scénario décrit un comportement VOULU qui n'est pas encore écrit : il échoue aujourd'hui, c'est attendu. **Il ne tourne pas par défaut** (filtre de `tests/cucumber.mjs`). On le lance avec `TAGS='@a-faire'` (ou `TAGS='@telephone'`). Quand le code le fait passer, on retire l'étiquette. C'est l'inverse de `@bug` (qui passe, et décrit un défaut). |
+| `@telephone` | les features de `specs/telephone/` | Le chantier « téléphone » : la mise en page sur petit écran tactile, et la non-régression sur tablette et ordinateur. Les scénarios `@telephone` sans `@a-faire` passent déjà (non-régression) et tournent avec tout le reste. |
+| `@complet` | `specs/telephone/21-invariants-tous-les-livres.feature` | Les cinq invariants du téléphone mesurés sur les 192 livres (une demi-heure). Hors de `@telephone` et du passage par défaut : `TAGS='@complet'`. L'échantillon (41 livres) est dans `@telephone`. |
+
 Il n'y a pas d'autre étiquette (`@paris`, qui n'existait que dans deux rayons, a été retirée).
+
+## Les specs du téléphone (`specs/telephone/`), écrites AVANT le code
+
+| Fichier | Ce qu'il tient |
+|---|---|
+| `00-non-regression.feature` | tablette et ordinateur ne changent pas (passe aujourd'hui) |
+| `01` à `13` | le comportement voulu : détection, barres, onglets Lire / Faire, sous-pages, menu ☰, « tout en un toucher », tiroirs, ateliers à blocs, variantes, atelier de BD, interrupteur, Mes projets, étagère |
+| `20-invariants-echantillon.feature`, `21-invariants-tous-les-livres.feature` | les cinq invariants, livre par livre, aux quatre écrans (360×740, 740×360, 412×915, 915×412) ; écrits par `generer-invariants.mjs` à partir du catalogue |
+| `CONTRAT.md` | les attributs que la mise en page doit fournir pour que les étapes la trouvent |
+| `MESURES.md` | les nombres de départ (avant tout code) |
+| `QUESTIONS.md` | les choix faits en écrivant, à confirmer |
+| `reference-mise-en-page.json` | les boîtes de la double page à 1280×800, 1024×768, 800×1200 (non-régression) |
+
+Les étapes sont dans `tests/specs-etapes/telephone-*.mjs` : `telephone-monde.mjs` (un écran par scénario : taille, doigt ou
+souris), `telephone-mesures.mjs` (les mesures et les sélecteurs du contrat), `telephone-etapes.mjs` (les phrases).
+`MESURES=/tmp/m.json` écrit le relevé livre par livre.
 
 ## La règle `@bug` (une seule pour tout le dépôt)
 
