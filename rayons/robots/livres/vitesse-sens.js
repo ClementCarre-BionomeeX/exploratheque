@@ -207,7 +207,7 @@ function pont(app, livre, { table = false, joystick = false } = {}) {
     inter.replaceChildren(...Object.entries(P).map(([n, [x, y]]) => {
       const ferme = etat[n];
       const g = s('g', { class: `inter-pont${ferme ? ' ferme' : ''}`, 'data-s': n, role: 'button', tabindex: 0, 'aria-label': `interrupteur ${n} ${ferme ? 'fermé' : 'ouvert'}`, onclick: () => basculer(n), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculer(n); } } },
-        s('rect', { x: x - 40, y: y - 42, width: 80, height: 84, fill: 'transparent' }), // (la zone à toucher : assez grande pour un doigt, même sur téléphone)
+        s('rect', { x: x - 44, y: y - 42, width: 88, height: 84, fill: 'transparent' }), // (la zone à toucher : assez grande pour un doigt, même sur téléphone)
         s('rect', { x: x - 36, y: y - 26, width: 72, height: 52, rx: 10, class: 'fond-inter' }),
         s('circle', { cx: x, cy: y - 20, r: 4, fill: '#333' }), s('circle', { cx: x, cy: y + 20, r: 4, fill: '#333' }),
         s('line', { x1: x, y1: y + 20, x2: ferme ? x : x + 16, y2: y - 18, stroke: '#333', 'stroke-width': 4, 'stroke-linecap': 'round' }),
