@@ -362,3 +362,8 @@
   html[data-ecran="telephone"] .tel-avec-panneaux .ab-blocs { min-height: 0; }
   html[data-ecran="telephone"] .tel-avec-panneaux .ab-plateau { min-height: 0; overflow: hidden; }
 }
+/* téléphone couché (740 px de large : la règle « tablette en portrait » ci-dessus s'y appliquait aussi) : le côté reste
+   à droite du plateau, en colonne ; ses panneaux gardent leur hauteur (commun/telephone.js règle le reste) */
+html[data-ecran="telephone"][data-sens="paysage"] .etabli:not(.ab-etabli):not(.ch-etabli) .etabli-cote { flex: 1 1 200px; flex-direction: column; flex-wrap: nowrap; }
+html[data-ecran="telephone"][data-sens="paysage"] .etabli:not(.ab-etabli):not(.ch-etabli) .etabli-cote > * { flex: 0 0 auto; }
+html[data-ecran="telephone"][data-sens="paysage"] .etabli:not(.ab-etabli) .etabli-corps { flex-wrap: nowrap; }

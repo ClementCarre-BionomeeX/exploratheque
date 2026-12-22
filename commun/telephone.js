@@ -845,9 +845,10 @@ class Telephone {
       // (une partie qui continue la précédente — la suite d'une grille de cartes — porte son nom, « (suite) »)
       if (k > 0 && x.length < 4 && !g[0].matches('h3, h4, .titre-appli, legend') && !g[0].querySelector('h3, h4, .titre-appli, legend')) {
         const base = noms[k - 1].replace(/^\d+\. /, '').replace(/ \(suite\)$/, '').replace(/…$/, '');
-        return (noms[k] = `${k + 1}. ${base.slice(0, 9)}${base.length > 9 ? '…' : ''} (suite)`);
+        return (noms[k] = `${k + 1}. ${Array.from(base).slice(0, 9).join('')}${Array.from(base).length > 9 ? '…' : ''} (suite)`);
       }
-      return (noms[k] = x ? `${k + 1}. ${x.slice(0, 16)}${x.length > 16 ? '…' : ''}` : `Partie ${k + 1}`);
+      const lettres = Array.from(x); // (par caractères : un émoji coupé en deux s'affichait « ? »)
+      return (noms[k] = x ? `${k + 1}. ${lettres.slice(0, 16).join('')}${lettres.length > 16 ? '…' : ''}` : `Partie ${k + 1}`);
     };
     const noms = [];
     // à l'arrivée sur la page, on ouvre le groupe le plus grand (l'appli elle-même, plutôt que son mode d'emploi)
