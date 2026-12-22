@@ -383,8 +383,9 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .reponse.faux { background: var(--erreur-doux); border-color: var(--erreur); box-shadow: 0 2px 0 var(--erreur); }
 .gros-bouton { min-height: 52px; font-size: 1.05em; }
 .frise-droits { position: relative; display: flex; flex-direction: column; gap: 4px; padding-top: 24px; }
-.regle-frise { position: absolute; top: 0; left: 150px; right: 0; height: 100%; pointer-events: none; }
+.regle-frise { position: absolute; top: 0; left: 150px; right: 0; height: 100%; pointer-events: none; overflow: clip; } /* (les pointillés s'arrêtent au bas de la frise) */
 .regle-frise span { position: absolute; top: 0; transform: translateX(-50%); font-size: .75rem; color: var(--encre-douce); }
+.regle-frise span[style^="left: 0%"] { transform: none; } .regle-frise span[style^="left: 100%"] { transform: translateX(-100%); } /* (les années des bords restent dans la règle) */ .regle-frise span[style^="left: 0%"]::after { left: 0; } .regle-frise span[style^="left: 100%"]::after { left: 100%; }
 .regle-frise span::after { content: ""; position: absolute; left: 50%; top: 18px; height: 1000px; border-left: 1px dashed var(--trait); }
 .regle-frise .aujourdhui { position: absolute; top: 0; height: 100%; border-right: 3px solid var(--erreur); font-size: .72rem; color: var(--erreur); padding-right: 3px; white-space: nowrap; transform: translateX(-100%); text-align: right; background: linear-gradient(#fffdf7, #fffdf7) top / 100% 16px no-repeat; }
 .frise-auteur { display: flex; align-items: center; gap: 0; padding: 0; min-height: 40px; background: transparent; box-shadow: none; border: 2px solid transparent; }
@@ -926,3 +927,27 @@ blockquote.loi-droits cite { display: block; font-family: var(--police-texte); f
 .bd-tiroir-pages { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .bd-tiroir-pages button { min-width: 48px; font-size: 1.2rem; padding: 0; }
 .bd-page-n { font-weight: 700; font-size: .9rem; }
+/* ---------- Téléphone (commun/telephone.js) : l'atelier de BD en panneaux (def.telephonePanneaux de atelier-bd.js) ----------
+   ✏️ Dessiner : la colonne d'outils à gauche, la feuille prend tout le reste ; 🎨 Réglages, 📄 Pages, 💾 Ma BD à part. */
+html[data-ecran="telephone"] .appli-bd .bd-milieu { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+html[data-ecran="telephone"] .appli-bd .bd-milieu:has(> .bd-outils.tel-panneau-cache) { height: auto !important; grid-template-columns: minmax(0, 1fr); }
+html[data-ecran="telephone"] .appli-bd .bd-options { grid-column: 1 / -1; grid-row: 1; overflow: visible; max-height: none; }
+html[data-ecran="telephone"] .appli-bd .bd-outils { overflow: visible; grid-auto-rows: 48px; gap: 3px; }
+html[data-ecran="telephone"] .appli-bd .bd-outils button { min-height: 48px; min-width: 44px; height: 48px; padding: 0 2px; }
+html[data-ecran="telephone"] .appli-bd .bd-outil .bd-icone, html[data-ecran="telephone"] .appli-bd .bd-bouton-histoire .bd-icone { font-size: 1.2rem; }
+html[data-ecran="telephone"] .appli-bd :is(.bd-outil, .bd-bouton-histoire) .bd-nom { font-size: .6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-ecran="telephone"][data-sens="portrait"] .appli-bd .bd-outils { grid-template-columns: repeat(2, 54px); }
+html[data-ecran="telephone"][data-sens="paysage"] .appli-bd .bd-outils { grid-auto-flow: column; grid-template-rows: repeat(4, 48px); grid-template-columns: none; grid-auto-columns: 54px; }
+html[data-ecran="telephone"] .appli-bd .bd-pages { padding-right: 0; flex-wrap: wrap; }
+html[data-ecran="telephone"] .page-droite.tel-avec-bandeau > .appli.appli-bd { height: calc(100% - 46px); }
+html[data-ecran="telephone"] .appli-bd .bd-outils .bd-bouton-histoire { min-height: 48px !important; }
+/* téléphone : le tableau des six licences tient dans la largeur (plus de défilement de côté) */
+html[data-ecran="telephone"] .tableau-licences { font-size: .78rem; width: 100%; }
+html[data-ecran="telephone"] .tableau-licences :is(th, td) { padding: 2px 3px; }
+html[data-ecran="telephone"] .tableau-licences tbody th { white-space: normal; }
+/* téléphone couché : l'aperçu de la planche (A4 debout) pas plus haut que l'écran */
+html[data-ecran="telephone"][data-sens="paysage"] .hs-apercu-bd { max-width: 34vh; }
+/* téléphone couché : une case de « Raconter en images » sur deux colonnes */
+html[data-ecran="telephone"][data-sens="paysage"] .ri-carte { columns: 2; column-gap: 14px; }
+html[data-ecran="telephone"][data-sens="paysage"] .ri-carte > * { break-inside: avoid; }
+html[data-ecran="telephone"] .page-droite .em-etape-texte { min-height: max(2.4em, var(--cible, 44px)) !important; }

@@ -146,3 +146,7 @@ Cadrage : CADRAGE-TELEPHONE.md (audit, barres, inventaire de la navigation, verd
   barre du haut sont cachées, « ⤢ Tout voir » reste). Les barres de défilement de Blockly sont cachées sur le programme (on le
   déplace au doigt ou avec ＋ / −) ; celle de la réserve reste. Les couleurs « conditions » et « relances » des dés sont
   foncées (#a65f00, #267a4c) pour un texte blanc AA.
+- T22. Phase 3, Vivant : une boîte qui défile d'elle-même (l'arbre du vivant, la colonne d'eau de la descente) compte comme
+  « Faire défile » pour la spec 21 ; sur téléphone elle devient une fenêtre feuilletée (def.telephoneFenetres) : plus de
+  défilement au doigt, des boutons ▲ ▼ (◀ ▶ si elle est plus large) l'avancent de 80 % de sa taille. L'atelier de BD a ses
+  panneaux mais garde le bandeau tant que la spec 10 le demande (A-SIGNALER 6).

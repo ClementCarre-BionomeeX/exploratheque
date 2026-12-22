@@ -165,6 +165,8 @@ function sceneExemples(app, livre) {
 
 export default avecLecture({
   titre: 'Les licences : donner la permission',
+  // sur téléphone : les six licences se feuillettent ◀ ▶ si l'écran est trop bas, l'en-tête reste (commun/telephone.js)
+  telephoneGalerie: { el: '.tableau-licences > tbody' },
   sousTitre: 'Creative Commons, CC0, logiciels libres',
   monter(zone) { return appli(zone, 'appli-licences'); },
   pages: [

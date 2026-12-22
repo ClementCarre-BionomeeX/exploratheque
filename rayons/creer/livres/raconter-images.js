@@ -492,6 +492,8 @@ const entree = (f) => (app) => { vider(app); f(app); };
 
 export default avecLisMoi({
   titre: 'Raconter en images',
+  // sur téléphone : les cases de la BD se feuillettent ◀ ▶, une ou deux à la fois (commun/telephone.js)
+  telephoneGalerie: { el: '.ri-cartes' },
   sousTitre: 'de l\'histoire écrite aux cases de BD',
   appliLarge: true,
   monter(zone, livre) {

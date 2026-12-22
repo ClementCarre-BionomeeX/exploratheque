@@ -218,6 +218,8 @@ function sceneSigner(app, livre) {
 // ---------- Le livre ----------
 export default avecLecture({
   titre: 'C\'est moi qui l\'ai créé !',
+  // sur téléphone : la frise des auteurs se feuillette ◀ ▶, sa règle des années reste (commun/telephone.js)
+  telephoneGalerie: { el: '.frise-droits', garde: '.regle-frise' },
   sousTitre: 'le droit d\'auteur, en France',
   monter(zone) { return appli(zone, 'appli-droit-auteur'); },
   pages: [

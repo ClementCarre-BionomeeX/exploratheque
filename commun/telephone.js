@@ -571,7 +571,8 @@ class Telephone {
     if (!g || !this.actif) { if (g) for (const c of g.children) c.classList.remove(HORS); return; }
     if (this.pager.previousElementSibling !== g) g.after(this.pager);
     if (this.galerieVue !== g || this.galerieN !== g.children.length) { this.pageGalerie = 0; this.galerieVue = g; this.galerieN = g.children.length; }
-    const cartes = [...g.children].slice(G.entete && g.firstElementChild && g.firstElementChild.querySelector('th') ? 1 : 0); // (entete : la première rangée reste, ex. l'en-tête d'un tableau)
+    // (entete : la première rangée reste, ex. l'en-tête d'un tableau ; garde : ce qui reste toujours, ex. la règle d'une frise)
+    const cartes = [...g.children].slice(G.entete && g.firstElementChild && g.firstElementChild.querySelector('th') ? 1 : 0).filter((c) => !c.matches('.tel-ui') && !(G.garde && c.matches(G.garde)));
     for (const c of cartes) c.classList.remove(HORS);
     if (!g.getClientRects().length) { this.pager.hidden = true; return; } // (sa galerie est dans un panneau fermé)
     const d = L.droite;
@@ -667,7 +668,7 @@ class Telephone {
       try { this.galerie(); } catch (e) { console.warn('galerie :', e); }
       phrasesAvecLiens(a);
       const variante = !!d.querySelector('[data-variante="telephone"]');
-      const force = !variante && !!L.def.telephoneTablette && !this.bandeauFerme; // l'atelier le dit lui-même (ex. l'atelier de BD)
+      const force = (!variante || L.def.telephoneTablette === 'toujours') && !!L.def.telephoneTablette && !this.bandeauFerme; // l'atelier le dit lui-même (ex. l'atelier de BD)
       this.bandeau(force);
       const W = d.clientWidth;
       const ds = getComputedStyle(d);
@@ -781,8 +782,10 @@ class Telephone {
       montrer(courant);
       if (tenter(true)) continue;
       // un bloc seul ne tient pas : on le remplace par ses enfants, s'il en a ; sinon il faudra une vraie variante
-      if (!ouvrable(b)) { this.raisonAuto = `trop grand : ${b.tagName.toLowerCase()}.${b.getAttribute('class') || ''}`; remettre(); return false; }
-      const enf = visibles(b);
+      let x = b; // (une boîte qui n'enveloppe qu'une autre boîte : on descend jusqu'à celle qui a plusieurs enfants)
+      while (visibles(x).length === 1 && !x.matches('svg, canvas, table, figure, .injectionDiv, .hypothese')) x = visibles(x)[0];
+      if (!ouvrable(x)) { this.raisonAuto = `trop grand : ${x.tagName.toLowerCase()}.${x.getAttribute('class') || ''}`; remettre(); return false; }
+      const enf = visibles(x);
       b.classList.remove('tel-auto-cache');
       blocs.splice(i, 1, ...enf);
       courant = []; i--;
