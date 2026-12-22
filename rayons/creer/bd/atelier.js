@@ -6,7 +6,7 @@
 import { el } from '../../../commun/outils.js';
 import {
   A4, MODELES, casesModele, nouvelId, nouvellePage, nouveauDocument, normaliserDocument, svgPage,
-  boiteElement, boiteTrait, caseSous, decoderDoc, FORMES_BULLE,
+  boiteElement, boiteTrait, caseSous, decoderDoc, FORMES_BULLE, svgElement,
 } from './format.js';
 import { DECORS, svgDecor } from './decors.js';
 import { AUTOCOLLANTS, svgAutocollant } from './autocollants.js';
@@ -48,8 +48,15 @@ const NOMS_CALQUES = { fond: '🏞️ Fond (décors, images)', dessin: '✏️ D
 const DECOUPE = new Set(['fond', 'personnage', 'image']); // découpés par leur case
 const TEXTE = new Set(['bulle', 'recitatif', 'onomatopee']);
 const MAX_HISTOIRE = 80;
+const DELAI_SAUVEGARDE = 500;   // ms sans changement avant d'écrire la BD
+const ATTENTE_MAX_SAUVEGARDE = 3000; // ms : même si l'on n'arrête pas de changer, on écrit au moins aussi souvent
+const DELAI_VIGNETTE = 1000;    // ms : la vignette de la page se refait après une pause
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
+// Historique par partage de structure : une copie légère de chaque page (cases et éléments recopiés à plat).
+// Les tableaux de points des traits sont partagés, car ils ne sont jamais modifiés sur place (on en fait toujours un nouveau).
+const clonerPage = (pg) => ({ ...pg, cases: pg.cases.map((c) => ({ ...c })), elements: pg.elements.map((e) => (e.queue ? { ...e, queue: { ...e.queue } } : { ...e })) });
+const clonerDoc = (d) => ({ ...d, personnages: copie(d.personnages || []), pages: d.pages.map(clonerPage) });
 const COPIE_SECURITE = ' — copie de sécurité';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -113,27 +120,33 @@ export async function creerAtelier(zone, livre) {
 
   // ------------------------------------------------------------------ Historique et sauvegarde
   function memoriser() {
-    E.histoire.push(JSON.stringify({ doc: E.doc, page: E.page }));
+    E.histoire.push({ doc: clonerDoc(E.doc), page: E.page });
     if (E.histoire.length > MAX_HISTOIRE) E.histoire.shift();
     E.futur = [];
   }
+  // Annuler / Refaire échangent le document vivant et l'instantané : aucune copie à ce moment-là
   function restaurer(instant) {
-    const s = JSON.parse(instant);
-    E.doc = s.doc; E.page = Math.min(s.page, E.doc.pages.length - 1);
+    const idsAvant = E.doc.pages.map((pg) => pg.id).join(' ');
+    E.doc = instant.doc; E.page = Math.min(instant.page, E.doc.pages.length - 1);
     E.selection = null; E.selectionCase = null;
-    toutRedessiner();
+    titre.value = E.doc.titre; auteur.value = E.doc.auteur;
+    dessinerFeuille(); dessinerOptions(); majBoutons();
+    if (E.doc.pages.map((pg) => pg.id).join(' ') !== idsAvant) dessinerPages(); else dessinerPagesBientot();
     sauverBientot();
   }
-  function annuler() { if (!E.histoire.length) return; E.futur.push(JSON.stringify({ doc: E.doc, page: E.page })); restaurer(E.histoire.pop()); }
-  function refaire() { if (!E.futur.length) return; E.histoire.push(JSON.stringify({ doc: E.doc, page: E.page })); restaurer(E.futur.pop()); }
+  function annuler() { if (!E.histoire.length) return; E.futur.push({ doc: E.doc, page: E.page }); restaurer(E.histoire.pop()); }
+  function refaire() { if (!E.futur.length) return; E.histoire.push({ doc: E.doc, page: E.page }); restaurer(E.futur.pop()); }
 
   let minuteur = null, sauvegarde = Promise.resolve();
   let sale = false; // un changement pas encore gardé
+  let saleDepuis = 0;
+  // Sauvegarde groupée : une écriture après une pause, au plus tard ATTENTE_MAX_SAUVEGARDE après le premier changement,
+  // et tout de suite quand on quitte la page (pagehide, visibilitychange plus bas)
   function sauverBientot() {
+    if (!sale) { saleDepuis = Date.now(); etat.textContent = '…'; }
     sale = true;
-    etat.textContent = '…';
     clearTimeout(minuteur);
-    minuteur = setTimeout(sauverMaintenant, 400);
+    minuteur = setTimeout(sauverMaintenant, Math.max(0, Math.min(DELAI_SAUVEGARDE, ATTENTE_MAX_SAUVEGARDE - (Date.now() - saleDepuis))));
   }
   function sauverMaintenant() {
     clearTimeout(minuteur);
@@ -165,36 +178,56 @@ export async function creerAtelier(zone, livre) {
   const NS = 'http://www.w3.org/2000/svg';
   const nouveau = (balise, attrs = {}) => { const n = document.createElementNS(NS, balise); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
 
+  /** Le rectangle de la page montré à l'écran (en mm) */
+  function vue() { const { l, h } = A4[pageCourante().orientation]; return { x: 0, y: 0, w: l, h }; }
+
   function dessinerFeuille() {
     const pg = pageCourante();
-    const { l, h } = A4[pg.orientation];
+    const v = vue();
     feuille.innerHTML = svgPage(E.doc, { page: E.page, images: E.images, calques: E.visibles, prefixe: 'ed', classe: 'planche-bd bd-edition' });
     svg = feuille.firstElementChild;
     for (const c of ['fond', 'dessin', 'bulles']) if (E.verrous[c]) svg.querySelector(`.calque-${c}`)?.setAttribute('pointer-events', 'none');
     feuille.dataset.orientation = pg.orientation;
-    feuille.style.setProperty('--ratio', `${l} / ${h}`);
+    feuille.style.setProperty('--ratio', `${v.w} / ${v.h}`);
     surcouche = nouveau('g', { class: 'bd-surcouche' });
     svg.append(surcouche);
+    // La taille à l'écran est gardée : pas de mesure (mise en page forcée) à chaque dessin, seulement si la vue change
+    if (!tailleEcran || tailleEcran.cle !== cleVue()) mesurerFeuille();
+    appliquerTaille();
     dessinerSurcouche();
-    ajusterFeuille();
   }
+  const cleVue = () => { const v = vue(); return `${v.x} ${v.y} ${v.w} ${v.h} ${E.zoom}`; };
 
-  function mmParPx() { const r = svg?.getBoundingClientRect(); return r && r.width ? A4[pageCourante().orientation].l / r.width : 0.3; }
+  /** Millimètres par pixel d'écran (sans mesurer : la taille de la feuille est connue) */
+  function mmParPx() { return tailleEcran && tailleEcran.largeur ? vue().w / tailleEcran.largeur : 0.3; }
+  /** Un nœud de la feuille par son id d'élément */
+  const noeudElement = (id) => svg?.querySelector(`[data-id="${CSS.escape(id)}"]`);
+  /** Redessine un seul élément (la bulle pendant qu'on écrit, l'objet qu'on agrandit…) sans refaire la feuille */
+  function redessinerElement(id) {
+    const e = elementPar(id), n = noeudElement(id);
+    if (!e || !n) { dessinerFeuilleBientot(); return; }
+    const t = document.createElementNS(NS, 'svg');
+    t.innerHTML = svgElement(E.doc, e, { page: E.page, images: E.images });
+    if (t.firstElementChild) n.replaceWith(t.firstElementChild);
+  }
 
   function dessinerSurcouche() {
     if (!surcouche) return;
     surcouche.replaceChildren();
+    surcouche.removeAttribute('transform');
     const k = mmParPx();
     const pg = pageCourante();
     // En mode « Choisir », les bords des cases se touchent pour choisir une case
     if (E.outil === 'main') {
       for (const c of pg.cases) surcouche.append(nouveau('rect', { x: c.x, y: c.y, width: c.w, height: c.h, fill: 'none', stroke: 'transparent', 'stroke-width': Math.max(3, 16 * k), 'data-bord-case': c.id, 'pointer-events': 'stroke' }));
     }
+    const sel = nouveau('g', { class: 'bd-sel' });
+    surcouche.append(sel);
     const poignees = (b, quoi) => {
-      surcouche.append(nouveau('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', stroke: '#2f6db5', 'stroke-width': 2.5 * k, 'stroke-dasharray': `${6 * k} ${4 * k}`, 'pointer-events': 'none', class: 'bd-cadre-selection' }));
+      sel.append(nouveau('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', stroke: '#2f6db5', 'stroke-width': 2.5 * k, 'stroke-dasharray': `${6 * k} ${4 * k}`, 'pointer-events': 'none', class: 'bd-cadre-selection' }));
       const r = 11 * k;
       for (const [cx, cy, coin] of [[b.x, b.y, 'nw'], [b.x + b.w, b.y, 'ne'], [b.x, b.y + b.h, 'sw'], [b.x + b.w, b.y + b.h, 'se']]) {
-        surcouche.append(nouveau('circle', { cx, cy, r, fill: '#fff', stroke: '#2f6db5', 'stroke-width': 3 * k, 'data-poignee': coin, 'data-quoi': quoi, class: 'bd-poignee' }));
+        sel.append(nouveau('circle', { cx, cy, r, fill: '#fff', stroke: '#2f6db5', 'stroke-width': 3 * k, 'data-poignee': coin, 'data-quoi': quoi, class: 'bd-poignee' }));
       }
     };
     if (E.selection) {
@@ -203,7 +236,7 @@ export async function creerAtelier(zone, livre) {
       poignees(boiteElement(pg, e), 'element');
       if (e.type === 'bulle') {
         const q = e.queue || { x: e.x + e.w * 0.3, y: e.y + e.h + 12 };
-        surcouche.append(nouveau('circle', { cx: q.x, cy: q.y, r: 12 * k, fill: '#ffd84a', stroke: '#2b2620', 'stroke-width': 3 * k, 'data-poignee': 'queue', class: 'bd-poignee bd-poignee-queue' }));
+        sel.append(nouveau('circle', { cx: q.x, cy: q.y, r: 12 * k, fill: '#ffd84a', stroke: '#2b2620', 'stroke-width': 3 * k, 'data-poignee': 'queue', class: 'bd-poignee bd-poignee-queue' }));
       }
     } else if (E.selectionCase) {
       const c = casePar(E.selectionCase);
@@ -212,16 +245,24 @@ export async function creerAtelier(zone, livre) {
   }
 
   // La feuille garde ses proportions A4 et tient dans la zone (× zoom)
-  function ajusterFeuille() {
-    if (!svg) return;
-    const { l, h } = A4[pageCourante().orientation];
+  let tailleEcran = null; // { largeur, hauteur } en px, et la vue mesurée (cle)
+  function mesurerFeuille() {
+    const { w: l, h } = vue();
     const r = zoneFeuille.getBoundingClientRect();
     const w = Math.max(120, r.width - 16), hh = Math.max(120, r.height - 16);
-    const base = Math.min(w, hh * l / h);
-    const largeur = base * E.zoom;
-    svg.style.width = `${largeur}px`;
-    svg.style.height = `${largeur * h / l}px`;
+    const largeur = Math.min(w, hh * l / h) * E.zoom;
+    tailleEcran = { largeur, hauteur: largeur * h / l, cle: cleVue() };
+  }
+  function appliquerTaille() {
+    if (!svg || !tailleEcran) return;
+    svg.style.width = `${tailleEcran.largeur}px`;
+    svg.style.height = `${tailleEcran.hauteur}px`;
     feuille.classList.toggle('zoomee', E.zoom > 1.01);
+  }
+  function ajusterFeuille() {
+    if (!svg) return;
+    mesurerFeuille();
+    appliquerTaille();
     dessinerSurcoucheBientot();
   }
   let rafSurcouche = 0;
@@ -231,17 +272,33 @@ export async function creerAtelier(zone, livre) {
   observateur.observe(zoneFeuille);
 
   // ------------------------------------------------------------------ Liste des pages
+  // Les vignettes : toutes refaites quand les pages changent (ajout, ordre…) ; sinon seulement celle de la page
+  // changée, après une pause (DELAI_VIGNETTE)
   let minuteurPages = null;
-  const dessinerPagesBientot = () => { clearTimeout(minuteurPages); minuteurPages = setTimeout(dessinerPages, 250); };
+  const vignettesSales = new Set();
+  const dessinerPagesBientot = () => { vignettesSales.add(E.page); clearTimeout(minuteurPages); minuteurPages = setTimeout(refaireVignettes, DELAI_VIGNETTE); };
+  function refaireVignettes() {
+    clearTimeout(minuteurPages);
+    if (listePages.children.length !== E.doc.pages.length) { dessinerPages(); return; }
+    for (const i of vignettesSales) { const b = listePages.children[i]; if (b && E.doc.pages[i]) b.innerHTML = contenuVignette(i); }
+    vignettesSales.clear();
+  }
+  const contenuVignette = (i) => svgPage(E.doc, { page: i, images: E.images, prefixe: `v${i}` }) + `<span>${i + 1}</span>`;
   function dessinerPages() {
     clearTimeout(minuteurPages);
+    vignettesSales.clear();
     listePages.replaceChildren(...E.doc.pages.map((pg, i) => {
       const b = el('button', { type: 'button', class: `bd-vignette-page ${pg.orientation}${i === E.page ? ' actif' : ''}`, title: `Page ${i + 1}`, 'aria-label': `Page ${i + 1}`, onclick: () => allerPage(i) });
-      b.innerHTML = svgPage(E.doc, { page: i, images: E.images, prefixe: `v${i}` }) + `<span>${i + 1}</span>`;
+      b.innerHTML = contenuVignette(i);
       return b;
     }));
   }
-  function allerPage(i) { E.page = Math.max(0, Math.min(E.doc.pages.length - 1, i)); E.selection = null; E.selectionCase = null; E.zoom = 1; dessinerFeuille(); dessinerOptions(); dessinerPages(); }
+  function allerPage(i) {
+    E.page = Math.max(0, Math.min(E.doc.pages.length - 1, i)); E.selection = null; E.selectionCase = null; E.zoom = 1;
+    dessinerFeuille(); dessinerOptions();
+    if (listePages.children.length !== E.doc.pages.length) dessinerPages();
+    else { refaireVignettes(); [...listePages.children].forEach((b, j) => b.classList.toggle('actif', j === E.page)); }
+  }
   function ajouterPage() {
     memoriser();
     E.doc.pages.splice(E.page + 1, 0, nouvellePage(pageCourante().orientation, 4));
@@ -430,7 +487,7 @@ export async function creerAtelier(zone, livre) {
         if (premier) { memoriser(); premier = false; }
         const x = elementPar(e.id); if (!x) return;
         x.texte = e.type === 'onomatopee' ? zoneTexte.value.toUpperCase() : zoneTexte.value;
-        dessinerFeuille(); dessinerPagesBientot(); sauverBientot();
+        redessinerElement(x.id); dessinerPagesBientot(); sauverBientot();
       });
       blocs.push(el('label', { class: 'bd-etiquette-texte' }, 'Le texte :'), zoneTexte);
       if (e.type !== 'onomatopee') blocs.push(el('div', { class: 'bd-grille3' }, ...[['Petit', 4], ['Moyen', 6], ['Grand', 8]].map(([n, v]) => boutonChoix(`Aa ${n}`, e.police === v, () => modifier((x) => { x.police = v; }))) ));
@@ -703,7 +760,9 @@ export async function creerAtelier(zone, livre) {
         const changement = E.selection !== id;
         E.selection = id; E.selectionCase = null;
         if (changement) { dessinerSurcouche(); dessinerOptions(); }
-        geste = { type: 'deplacer', id: ev.pointerId, depart: p, cible: id, noeud: elt, transformation: elt.getAttribute('transform') || '', bouge: false };
+        // l'objet glisse avec sa découpe et son masque (le nœud qui les porte), sans repeindre ce qu'il y a autour
+        const noeud = elt.parentElement?.dataset.pour === id ? elt.parentElement : elt;
+        geste = { type: 'deplacer', id: ev.pointerId, depart: p, cible: id, noeud, transformation: noeud.getAttribute('transform') || '', bouge: false };
         return;
       }
       const k = bord ? casePar(bord.dataset.bordCase) : caseSous(pageCourante(), p.x, p.y);
@@ -729,10 +788,11 @@ export async function creerAtelier(zone, livre) {
   }
 
   // Les bords d'une nouvelle case s'alignent sur les marges et les autres cases (à 3 mm près)
-  function aimanter(p) {
+  function aimanter(p, sauf = null) {
     const pg = pageCourante(), { l, h } = A4[pg.orientation];
     const xs = [10, l - 10, 0, l], ys = [10, h - 10, 0, h];
-    for (const c of pg.cases) { xs.push(c.x, c.x + c.w, c.x - 5, c.x + c.w + 5); ys.push(c.y, c.y + c.h, c.y - 5, c.y + c.h + 5); }
+    for (const c of pg.cases) {
+      if (c.id === sauf) continue; xs.push(c.x, c.x + c.w, c.x - 5, c.x + c.w + 5); ys.push(c.y, c.y + c.h, c.y - 5, c.y + c.h + 5); }
     const proche = (v, liste) => { let best = v, d = 3; for (const u of liste) if (Math.abs(u - v) < d) { d = Math.abs(u - v); best = u; } return best; };
     return { x: proche(Math.max(0, Math.min(l, p.x)), xs), y: proche(Math.max(0, Math.min(h, p.y)), ys) };
   }
@@ -772,14 +832,14 @@ export async function creerAtelier(zone, livre) {
       geste.noeud.setAttribute('transform', `translate(${dx} ${dy}) ${geste.transformation}`);
       surcouche.setAttribute('transform', `translate(${dx} ${dy})`);
     } else if (geste.type === 'deplacerCase') {
+      // La case et ce qu'elle emporte glissent par « transform » ; la feuille n'est redessinée qu'au lâcher
       const dx = p.x - geste.depart.x, dy = p.y - geste.depart.y;
       if (!geste.bouge && Math.hypot(dx, dy) < 1) return;
-      if (!geste.bouge) memoriser();
-      geste.bouge = true;
       const k = casePar(E.selectionCase), { l, h } = A4[pageCourante().orientation];
-      const ax = aimanter({ x: geste.avant.x + dx, y: geste.avant.y + dy });
-      k.x = Math.max(0, Math.min(l - k.w, ax.x)); k.y = Math.max(0, Math.min(h - k.h, ax.y));
-      dessinerFeuilleBientot();
+      if (!geste.bouge) { geste.bouge = true; geste.noeuds = noeudsCase(k); }
+      const ax = aimanter({ x: geste.avant.x + dx, y: geste.avant.y + dy }, k.id);
+      geste.dx = Math.max(0, Math.min(l - k.w, ax.x)) - geste.avant.x; geste.dy = Math.max(0, Math.min(h - k.h, ax.y)) - geste.avant.y;
+      for (const [n, t0] of geste.noeuds) n.setAttribute('transform', `translate(${geste.dx} ${geste.dy}) ${t0}`);
     } else if (geste.type === 'redim') {
       const a = geste.avant;
       let x0 = a.x, y0 = a.y, x1 = a.x + a.w, y1 = a.y + a.h;
@@ -791,6 +851,7 @@ export async function creerAtelier(zone, livre) {
         const k = casePar(E.selectionCase), { l, h } = A4[pageCourante().orientation];
         n = { x: Math.max(0, n.x), y: Math.max(0, n.y) }; n.w = Math.min(l, x1) - n.x; n.h = Math.min(h, y1) - n.y;
         Object.assign(k, n);
+        retoucherCase(k);
       } else {
         const e = elementPar(E.selection);
         // Personnages et autocollants gardent leurs proportions
@@ -802,16 +863,40 @@ export async function creerAtelier(zone, livre) {
         const e0 = copie(geste.original);
         redimensionner(e0, a, n);
         Object.assign(e, e0);
+        redessinerElement(e.id);
       }
-      dessinerFeuilleBientot();
+      dessinerSurcouche();
     } else if (geste.type === 'queue') {
       const e = elementPar(E.selection);
       e.queue = { x: p.x, y: p.y };
-      dessinerFeuilleBientot();
+      redessinerElement(e.id);
+      dessinerSurcouche();
     }
   });
   let rafFeuille = 0;
   const dessinerFeuilleBientot = () => { cancelAnimationFrame(rafFeuille); rafFeuille = requestAnimationFrame(dessinerFeuille); };
+  /** Les éléments qu'une case emporte quand elle bouge */
+  const membresCase = (pg, k) => pg.elements.filter((e) => e.case === k.id && !(e.type === 'fond' && e.w == null));
+  /** Les nœuds de la feuille qui bougent avec une case (avec leur transform d'origine) */
+  function noeudsCase(k) {
+    const pg = pageCourante(), id = CSS.escape(k.id);
+    const noeuds = [...svg.querySelectorAll(`[data-fond-case="${id}"], [data-case="${id}"]`)];
+    for (const e of pg.elements.filter((x) => x.case === k.id)) {
+      const i = CSS.escape(e.id);
+      const n = svg.querySelector(`[data-pour="${i}"]`) || svg.querySelector(`[data-id="${i}"]`);
+      if (n && !noeuds.includes(n)) noeuds.push(n);
+    }
+    const sel = surcouche?.querySelector('.bd-sel');
+    if (sel) noeuds.push(sel);
+    return noeuds.map((n) => [n, n.getAttribute('transform') || '']);
+  }
+  /** Une case agrandie : seuls son fond, son bord, sa découpe et son décor sont retouchés */
+  function retoucherCase(k) {
+    const id = CSS.escape(k.id);
+    const attrs = { x: k.x, y: k.y, width: k.w, height: k.h };
+    for (const n of svg.querySelectorAll(`[data-fond-case="${id}"], [data-case="${id}"], #ed-${id} > rect`)) for (const [a, v] of Object.entries(attrs)) n.setAttribute(a, v);
+    for (const e of pageCourante().elements) if (e.type === 'fond' && e.case === k.id && e.w == null) redessinerElement(e.id);
+  }
 
   const finir = (ev) => {
     contacts.delete(ev.pointerId);
@@ -855,9 +940,11 @@ export async function creerAtelier(zone, livre) {
       }
     } else if (g.type === 'deplacerCase') {
       if (g.bouge) {
-        // Les éléments découpés dans la case la suivent
-        const k = casePar(E.selectionCase), dx = k.x - g.avant.x, dy = k.y - g.avant.y;
-        for (const e of pg.elements) if (e.case === k.id && !(e.type === 'fond' && e.w == null)) deplacer(e, dx, dy);
+        // La case et ce qu'elle emporte prennent leur nouvelle place, puis la feuille est redessinée une fois
+        memoriser();
+        const k = casePar(E.selectionCase);
+        for (const e of membresCase(pg, k)) deplacer(e, g.dx, g.dy);
+        k.x = g.avant.x + g.dx; k.y = g.avant.y + g.dy;
         changer();
       }
     } else if (g.type === 'redim' || g.type === 'queue') changer();
@@ -880,7 +967,9 @@ export async function creerAtelier(zone, livre) {
     E.doc[cle] = input.value;
     for (const pg of E.doc.pages) for (const e of pg.elements) if (e.type === 'badge') Object.assign(e, badge(e.cle || e.licence, e, e));
     sauverBientot(); majBoutons();
-    dessinerFeuilleBientot();
+    // seuls les badges (signés du titre et du nom) changent sur la feuille
+    for (const e of pageCourante().elements) if (e.type === 'badge') redessinerElement(e.id);
+    if (E.doc.pages.some((pg) => pg.elements.some((e) => e.type === 'badge'))) { for (let i = 0; i < E.doc.pages.length; i++) vignettesSales.add(i); dessinerPagesBientot(); }
   });
   champ('titre', titre); champ('auteur', auteur);
 

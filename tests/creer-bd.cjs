@@ -24,7 +24,7 @@ function petitPNG() {
 
 (async () => {
   const [base, dossier] = process.argv.slice(2);
-  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new'] });
+  const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--headless=new', '--disable-gpu'] });
   let total = 0, montres = 0;
   const surveiller = (p, errs) => {
     p.on('console', (m) => { if (/favicon/.test(m.location().url || '')) return; if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
