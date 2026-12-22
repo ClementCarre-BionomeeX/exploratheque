@@ -838,3 +838,9 @@ button.actif { outline: 3px solid var(--accent); outline-offset: 1px; }
   /* (Blockly garde la largeur d'un essai plus large : les boîtes ne prennent jamais la largeur de leur contenu) */
   html[data-ecran="telephone"] :is(.br-editeur, .mb-blocs, .mb-scene) { min-width: 0; max-width: 100%; overflow: hidden; }
 }
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* la machine mystère : les cases à remplir côte à côte, leurs boutons en colonnes étroites */
+  html[data-ecran="telephone"] .mt-entree:has(> .mt-slot) { flex-wrap: nowrap; gap: 4px; }
+  html[data-ecran="telephone"] .mt-entree > .mt-slot { flex: 1 1 0; min-width: 0; }
+  html[data-ecran="telephone"] .mt-entree .mt-slot-boutons { justify-content: center; gap: 4px; }
+}

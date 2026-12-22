@@ -11,6 +11,11 @@ const colonneLarge = (e) => (e.ligne >= 9 ? e.z - (e.ligne === 9 ? 57 : 89) + 3 
 
 const livreTableau = {
   titre: 'Le tableau des 118 éléments',
+  // Sur téléphone (commun/telephone.js) : les propriétés à colorier d'un côté, le tableau (en trois tranches) et sa fiche de l'autre
+  telephonePanneaux: [
+    { nom: '🧪 Tableau', el: '.at-appli-tableau > :is(.at-info-ligne, .at-tableau)' },
+    { nom: '🎨 Propriétés', el: '.at-appli-tableau > :is(.titre-appli, .at-proprietes), .at-appli-tableau > div:has(> .at-legende)' },
+  ],
   sousTitre: 'toutes les briques de l\'Univers, bien rangées',
 
   monter(zone, livre) {

@@ -509,3 +509,26 @@
 .atm-cousin { width: 100%; max-width: 200px; height: auto; }
 .atm-cousin-lien { stroke: #8a8378; stroke-width: 3; }
 .atm-cousin-atome { stroke: #333; stroke-width: 1; }
+
+/* Téléphone (commun/telephone.js) : le tableau en trois tranches de six colonnes (cases de 44 px au moins) */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .at-tableau:not(.large) { gap: 2px; }
+  html[data-ecran="telephone"] .at-tableau:not(.large) .at-tranches { grid-column: 1 / -1; grid-row: 11; display: flex; gap: 4px; margin-top: 4px; }
+  html[data-ecran="telephone"] .at-tableau:not(.large) .at-tranches button { flex: 1 1 0; min-height: 44px; padding: 0 .3em; font-size: .85rem; }
+  html[data-ecran="telephone"] .at-tableau:not(.large) .at-tranches button[aria-pressed="true"] { background: var(--accent-doux); border-color: var(--accent); }
+  html[data-ecran="telephone"] .at-tableau:not(.large) { grid-template-rows: repeat(7, auto) 6px auto auto auto; }
+  html[data-ecran="telephone"] .at-tableau:not(.large) .at-case { aspect-ratio: auto; min-height: 44px; font-size: 11px; }
+  html[data-ecran="telephone"] .at-tableau:not(.large)[data-tranche-vue="1"] { grid-template-columns: repeat(6, minmax(0, 1fr)) repeat(12, 0); }
+  html[data-ecran="telephone"] .at-tableau:not(.large)[data-tranche-vue="2"] { grid-template-columns: repeat(6, 0) repeat(6, minmax(0, 1fr)) repeat(6, 0); }
+  html[data-ecran="telephone"] .at-tableau:not(.large)[data-tranche-vue="3"] { grid-template-columns: repeat(12, 0) repeat(6, minmax(0, 1fr)); }
+  html[data-ecran="telephone"] .at-tableau:not(.large)[data-tranche-vue="1"] .at-case:not([data-tranche="1"]),
+  html[data-ecran="telephone"] .at-tableau:not(.large)[data-tranche-vue="2"] .at-case:not([data-tranche="2"]),
+  html[data-ecran="telephone"] .at-tableau:not(.large)[data-tranche-vue="3"] .at-case:not([data-tranche="3"]),
+  html[data-ecran="telephone"] .at-tableau:not(.large) .at-renvoi { display: none; }
+}
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  html[data-ecran="telephone"] .at-info-ligne { flex-flow: row nowrap; align-items: stretch; gap: 6px; }
+  html[data-ecran="telephone"] .at-info-ligne .at-info { flex: 1 1 0; font-size: .9rem; line-height: 1.25; padding: .3em .5em; min-width: 0; }
+  html[data-ecran="telephone"] .at-info-ligne .at-effacer { flex: 0 0 auto; width: 5.5em; font-size: .85rem; white-space: normal; line-height: 1.1; }
+  html[data-ecran="telephone"] .at-tableau:not(.large) .at-case { height: 44px; }
+}
