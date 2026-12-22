@@ -12,5 +12,12 @@ export const PANNEAUX_CPU = [
   { nom: '📋 Consigne', el: `${L} > :is(.bulle-logique, .q-sci, .indices-logique, .resultat-logique, .rangee:not(.commandes-cpu), p.petit-texte, details), ${L} > div:has(> .defile-table) > p.petit-texte, .corps-sci:not(${L}) > :is(.q-sci, .bulle-logique, .plan-defi-elec):has(~ div > .boite-bac, ~ .boite-bac)` },
 ];
 /** Les grands tableaux (la mémoire, les instructions) se feuillettent par pages de lignes */
-export const GALERIE_CPU = { el: '.table-memoire-cpu, .instr2-table, .table-instructions, .table-programme, .defile-table > table', entete: true };
-export const PANNEAUX_ROBOTS = PANNEAUX_CPU;
+export const GALERIE_CPU = { el: '.table-memoire-cpu, .instr2-table, .table-instructions, .table-programme, .defile-table > table, .corps-sci > :is(.schemas-elec, .si-lignes)', entete: true };
+/** Les pages « pari puis expérience » (une boîte « Mon hypothèse » dans l'appli, puis ce qu'on regarde) */
+const PARI = '.corps-sci:not(.corps-logique):has(> section.hypothese, > .boite-graphe-sci)';
+export const PANNEAUX_ROBOTS = [
+  { nom: '🔬 Mon pari', el: '.corps-sci:not(.corps-logique) > section.hypothese' },
+  { nom: '👀 L\'expérience', el: `${PARI} > :not(section.hypothese, .boite-graphe-sci)`, },
+  { nom: '📈 Le graphique', el: '.corps-sci:not(.corps-logique) > .boite-graphe-sci' },
+  ...PANNEAUX_CPU,
+];

@@ -110,6 +110,17 @@ export function toutVisible(zone, appli) {
   return true;
 }
 
+// Les panneaux et la galerie par défaut (un livre qui n'en déclare pas) : les pages « pari, expérience, graphique » des
+// rayons de science, et les longues listes de cartes. Ils ne servent qu'aux pages où ils trouvent quelque chose.
+const SCI = '.corps-sci:not(.corps-logique)';
+export const PANNEAUX_DEFAUT = [
+  { nom: '🔬 Mon pari', el: `${SCI} > section.hypothese` },
+  { nom: '👀 L\'expérience', el: `${SCI}:has(> section.hypothese, > .boite-graphe-sci) > :not(section.hypothese, .boite-graphe-sci, details.aide-lire, .lecture-phrase)` },
+  { nom: '📈 Le graphique', el: `${SCI}:has(> .boite-graphe-sci) > :is(.boite-graphe-sci, details.aide-lire, .lecture-phrase)` },
+];
+export const GALERIE_DEFAUT = { el: '.corps-sci > :is(.si-lignes, .schemas-elec, .atm-photos, .lu-deux-images)' };
+const panneauxDe = (def) => def.telephonePanneaux || PANNEAUX_DEFAUT;
+
 const signatureDe = (a) => `${a.scrollWidth}×${a.scrollHeight}×${a.childElementCount}`;
 
 class Telephone {
@@ -330,7 +341,7 @@ class Telephone {
   //   hauteur qui reste.
   //   livre.panneau(k) ouvre un panneau (un « Montre-moi » peut l'appeler pour montrer où il se passe quelque chose).
   panneaux() {
-    const L = this.livre, P = L.def.telephonePanneaux;
+    const L = this.livre, P = panneauxDe(L.def);
     if (!P || !P.length) return false;
     if (!this.elPanneaux) {
       this.panneauOuvert = 0;
@@ -338,6 +349,19 @@ class Telephone {
       this.elPanneaux = el('div', { class: 'tel-panneaux tel-ui', role: 'tablist', 'data-variante': 'telephone', 'aria-label': 'Les parties de l\'appli' }, ...this.boutonsPanneaux);
       L.droite.insertBefore(this.elPanneaux, L.zoneAppli);
       L.panneau = (k) => this.ouvrirPanneau(k);
+      // un pari verrouillé dans un panneau : on passe au panneau suivant (l'expérience qui répond)
+      L.zoneAppli.addEventListener('click', (e) => {
+        const v = e.target.closest && e.target.closest('.hyp-verrou');
+        if (!v || v.disabled || !this.actif) return;
+        const boite = v.closest('.hypothese');
+        setTimeout(() => {
+          if (!boite || boite.querySelector('.hyp-verrou:not(:disabled)')) return;
+          const P2 = panneauxDe(L.def);
+          const k = P2.findIndex((p) => [...L.zoneAppli.querySelectorAll(p.el)].some((x) => x.contains(boite)));
+          if (k < 0) return;
+          for (let j = k + 1; j < P2.length; j++) if (!this.boutonsPanneaux[j].hidden) { this.ouvrirPanneau(j); return; }
+        }, 0);
+      }, true);
       // l'appli se redessine (changement de mode…) : on range à nouveau ses éléments
       new MutationObserver((l) => { if (this.actif && l.some((m) => !(m.target instanceof SVGElement) && !m.target.closest('svg, .injectionDiv'))) this.ajusterPlusTard(); })
         .observe(L.zoneAppli, { childList: true, subtree: true });
@@ -376,7 +400,7 @@ class Telephone {
   }
   // ---------- Une galerie qu'on feuillette (def.telephoneGalerie = { el: '.vv-galerie' }) : des pages de cartes, ◀ ▶ ----------
   galerie() {
-    const L = this.livre, G = L.def.telephoneGalerie;
+    const L = this.livre, G = L.def.telephoneGalerie || GALERIE_DEFAUT;
     if (!G) return;
     let g = L.zoneAppli.querySelector(G.el);
     if (g && g.tagName === 'TABLE' && g.tBodies.length === 1 && !g.querySelector(':scope > tr')) g = g.tBodies[0]; // (lignes dans un <tbody>)
@@ -420,7 +444,7 @@ class Telephone {
   /** Après un « Montre-moi » : on ouvre le panneau où il s'est passé quelque chose (ce qui vient d'apparaître, ou ce vers
    *  quoi l'appli a fait défiler la page) ; si le panneau ouvert en a, on y reste */
   apresMontre() {
-    const L = this.livre, P = L.def.telephonePanneaux;
+    const L = this.livre, P = panneauxDe(L.def);
     if (!this.actif || !P || !P.length) return;
     const d = L.droite, a = L.zoneAppli;
     const touches = new Set();

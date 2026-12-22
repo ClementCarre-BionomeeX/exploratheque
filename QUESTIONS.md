@@ -129,3 +129,9 @@ Cadrage : CADRAGE-TELEPHONE.md (audit, barres, inventaire de la navigation, verd
   facile) ; le bouton à tenir reste là.
 - T16. Atelier de BD : sur un écran peu haut (moins de 640 px, ex. 1024 × 560), outils sur trois colonnes et options
   serrées ; aux tailles habituelles rien ne change.
+- T17. Parcours CPU : un jeu de panneaux commun à tout le rayon des robots (`rayons/robots/logique/telephone-cpu.js` :
+  pari, expérience, graphique, montage, mémoire, processeur, sorties, chronogramme, consigne) et un jeu par défaut pour les
+  livres qui n'en déclarent pas (pari, expérience, graphique : `PANNEAUX_DEFAUT` dans commun/telephone.js). Ils ne s'affichent
+  qu'aux pages où ils trouvent quelque chose. Un pari verrouillé dans l'appli ouvre le panneau suivant (l'expérience).
+- T18. Le tableau périodique se lit sur téléphone en trois tranches de six colonnes (« colonnes 1–6 / 7–12 / 13–18 »),
+  pour garder des cases de 44 px ; la légende et les propriétés vont dans un second panneau.

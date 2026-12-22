@@ -675,6 +675,13 @@ function resume(app, livre) {
 // ====================================================================
 export default {
   titre: 'La lumière et les couleurs',
+  // Sur téléphone (commun/telephone.js) : l'expérience, l'image, les questions, chacune dans son panneau ; les listes feuilletées
+  telephonePanneaux: [
+    { nom: '💡 Expérience', el: '.lu-corps > :not(.lu-figure, .lu-deux-images, .lu-questions, .lu-trois, .lu-score)' },
+    { nom: '🖼️ Image', el: '.lu-corps > :is(.lu-figure, .lu-deux-images)' },
+    { nom: '❓ Questions', el: '.lu-corps > :is(.lu-questions, .lu-trois)' },
+  ],
+  telephoneGalerie: { el: '.lu-corps > :is(.lu-deux-images, .lu-questions, .lu-trois)' },
   sousTitre: 'du prisme de Newton aux LED et aux papillons',
   monter(zone) { return appli(zone); },
 
