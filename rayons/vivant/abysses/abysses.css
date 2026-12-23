@@ -133,3 +133,7 @@ html[data-ecran="telephone"] .aby-frise .etape[style*="top: 26px"] { top: 48px !
 html[data-ecran="telephone"] .aby-descente { grid-template-columns: 1fr; min-height: 0; }
 html[data-ecran="telephone"] .aby-descente:has(> .aby-colonne.tel-panneau-cache) { height: auto !important; }
 html[data-ecran="telephone"] .aby-descente > .aby-tableau { overflow: visible; }
+/* téléphone : les noms des bêtes de la colonne et des étapes de la frise ne sont jamais coupés (tests/telephone-scan.cjs) */
+html[data-ecran="telephone"] .aby-nom-bete { white-space: normal; overflow: visible; text-overflow: clip; max-width: 36%; line-height: 1.05; font-size: .66em; text-align: left; }
+html[data-ecran="telephone"] .aby-frise .etape { text-overflow: clip; text-align: center; }
+html[data-ecran="telephone"] .aby-frise .etape .etape-nom { display: none; } /* (le numéro ; toucher l'étape la lit en entier) */

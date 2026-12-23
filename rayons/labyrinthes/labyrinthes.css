@@ -367,3 +367,5 @@
 html[data-ecran="telephone"][data-sens="paysage"] .etabli:not(.ab-etabli):not(.ch-etabli) .etabli-cote { flex: 1 1 200px; flex-direction: column; flex-wrap: nowrap; }
 html[data-ecran="telephone"][data-sens="paysage"] .etabli:not(.ab-etabli):not(.ch-etabli) .etabli-cote > * { flex: 0 0 auto; }
 html[data-ecran="telephone"][data-sens="paysage"] .etabli:not(.ab-etabli) .etabli-corps { flex-wrap: nowrap; }
+/* téléphone : le nom d'un coureur n'est jamais coupé (il passe à la ligne) */
+html[data-ecran="telephone"] .cc-nom span { white-space: normal; overflow: visible; text-overflow: clip; }

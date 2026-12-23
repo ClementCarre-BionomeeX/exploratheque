@@ -74,7 +74,7 @@ function monter(zone, livre) {
   for (const e of E) {
     const a = posDe(e.debut) * 100, b = Math.min(100, posDe(e.fin) * 100);
     const phrase = `Étape ${e.n}, <b>${e.nom}</b> : elle commence ${e.debut < 1 ? 'dès que la baleine touche le fond' : `environ ${texteDuree(e.debut)} après la chute`} et ${e.fin === Infinity ? 'on ne sait pas quand elle finit (la frise s\'arrête à 150 ans)' : `peut durer jusqu'à ${texteDuree(e.fin)} après la chute`}.`;
-    frise.append(lisible(el('div', { class: 'etape', style: { left: `min(${a}%, calc(100% - 44px))`, width: `max(${b - a}%, 44px)`, top: `${(e.n % 2) * 26}px`, background: e.couleur }, title: e.nom }, `${e.n}. ${e.nom}`), phrase, lu));
+    frise.append(lisible(el('div', { class: 'etape', style: { left: `min(${a}%, calc(100% - 44px))`, width: `max(${b - a}%, 44px)`, top: `${(e.n % 2) * 26}px`, background: e.couleur }, title: e.nom }, el('b', {}, `${e.n}.`), el('span', { class: 'etape-nom' }, ` ${e.nom}`)), phrase, lu));
   }
   const marque = el('div', { class: 'curseur-frise' });
   frise.append(marque);

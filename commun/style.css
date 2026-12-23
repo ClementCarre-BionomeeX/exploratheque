@@ -941,3 +941,11 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   .tel-fenetre-boutons[hidden], .tel-fenetre-boutons button[hidden] { display: none; }
   .tel-fenetre-boutons button { min-width: 64px; min-height: 44px; height: 44px; margin: 0; padding: 0 .6em; font-size: 1.1rem; }
 }
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* un bloc de texte préformaté (attribution d'une licence…) passe à la ligne : pas de glissement de côté (tests/telephone-scan.cjs) */
+  html[data-ecran="telephone"] :is(.page-droite, .page-gauche) pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; }
+}
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  /* en colonnes, un tableau prend toute la largeur (sinon il glisse de côté dans sa demi-colonne) */
+  html[data-ecran="telephone"] .page-droite .tel-appli-colonnes > table { column-span: all; }
+}

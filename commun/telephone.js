@@ -564,8 +564,8 @@ class Telephone {
   // ---------- Une fenêtre qu'on feuillette (def.telephoneFenetres = '.vv-arbre-zone') : sur téléphone, une boîte à ascenseur
   // de l'appli ne défile plus au doigt ; des boutons ▲ ▼ (et ◀ ▶ si elle est plus large) l'avancent de 80 % de sa taille ----------
   fenetres() {
-    const L = this.livre, sel = L.def.telephoneFenetres;
-    if (!sel) return;
+    // (par défaut : les boîtes « qui défilent » des robots — chronogrammes, grands tableaux —, si elles débordent)
+    const L = this.livre, sel = L.def.telephoneFenetres || '.defile-chrono, .defile-table';
     for (const f of L.zoneAppli.querySelectorAll(sel)) {
       let barre = f.telBarre && f.telBarre.isConnected ? f.telBarre : null; // (ses boutons ; une galerie peut se glisser entre eux)
       if (!this.actif) { f.classList.remove('tel-fenetre'); if (barre) barre.hidden = true; continue; }

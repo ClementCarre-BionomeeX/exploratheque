@@ -548,3 +548,6 @@ html[data-ecran="telephone"][data-sens="portrait"] .an-etapes > .an-etape:nth-ch
 html[data-ecran="telephone"][data-sens="paysage"] .at-carte { width: min(100%, 400px); }
 html[data-ecran="telephone"][data-sens="paysage"] .at-carte ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .3em; }
 html[data-ecran="telephone"][data-sens="paysage"] .at-table-jeu > div { flex: 1 1 300px; max-width: 400px; }
+/* téléphone : une case du tableau est trop étroite pour le nom de l'élément : le symbole et le numéro seulement (toucher
+   la case ouvre sa fiche, avec son nom) — jamais un nom coupé */
+html[data-ecran="telephone"] .at-case .nom { display: none; }

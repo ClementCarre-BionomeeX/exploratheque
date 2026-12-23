@@ -944,7 +944,7 @@ html[data-ecran="telephone"][data-sens="portrait"] .table-instructions { font-si
 html[data-ecran="telephone"][data-sens="portrait"] .table-instructions :is(td, th) { padding: 2px 4px; }
 /* téléphone : la grille de la mémoire (256 cases) tient en largeur et se feuillette par lignes d'adresses (telephone-cpu.js) */
 html[data-ecran="telephone"] .memoire-cpu2 .grille-mem2 { min-width: 0; }
-html[data-ecran="telephone"][data-sens="portrait"] .memoire-cpu2 .grille-mem2 { font-size: .6em; }
+html[data-ecran="telephone"] .memoire-cpu2 .grille-mem2 { font-size: .6em; }
 html[data-ecran="telephone"][data-sens="portrait"] .instr2-table { font-size: .74rem; width: 100%; table-layout: fixed; }
 html[data-ecran="telephone"][data-sens="portrait"] .instr2-table :is(td, th) { padding: 2px 3px; }
 html[data-ecran="telephone"][data-sens="portrait"] .instr2-table tr > :first-child { width: 3.2em; }

@@ -846,3 +846,7 @@ button.actif { outline: 3px solid var(--accent); outline-offset: 1px; }
 }
 /* téléphone couché : l'éditeur de blocs des machines (340 px au moins ailleurs) tient dans la hauteur de « Faire » */
 html[data-ecran="telephone"][data-sens="paysage"] .mb-blocs { height: 220px; }
+/* téléphone : le tableau du carnet tient dans la largeur (plus de glissement de côté) */
+html[data-ecran="telephone"] .cn-tableau table { min-width: 0; table-layout: fixed; }
+html[data-ecran="telephone"] .cn-tableau input { min-width: 0; padding: .2em; }
+html[data-ecran="telephone"] .cn-tableau th { font-size: .72rem; overflow-wrap: anywhere; }
