@@ -939,6 +939,9 @@ html:not([data-ecran="telephone"]) [data-tel-seul] { display: none !important; }
   html[data-ecran="telephone"] .page-droite .tel-fenetre { overflow: hidden !important; }
   .tel-fenetre-boutons { display: flex; justify-content: center; gap: 8px; margin: 4px 0; }
   .tel-fenetre-boutons[hidden], .tel-fenetre-boutons button[hidden] { display: none; }
+  /* les boutons d'une fenêtre cachée (par un panneau, une partie, l'appli) se cachent avec elle */
+  :is(.tel-panneau-cache, .tel-auto-cache, .cache, [hidden]) + :is(.tel-fenetre-boutons, .tel-galerie-pages + .tel-fenetre-boutons),
+  :is(.tel-panneau-cache, .tel-auto-cache, .cache, [hidden]) + .tel-galerie-pages + .tel-fenetre-boutons { display: none !important; }
   .tel-fenetre-boutons button { min-width: 64px; min-height: 44px; height: 44px; margin: 0; padding: 0 .6em; font-size: 1.1rem; }
 }
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {

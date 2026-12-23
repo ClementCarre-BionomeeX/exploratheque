@@ -168,9 +168,12 @@ function nomsQuiTiennent(bande) {
 /** Les boutons d'une fenêtre feuilletée : seulement ceux qui servent (◀ ▶ pour une fenêtre plus large), grisés au bord */
 function majFenetre(f, barre) {
   const [h, b, g, d] = barre.children;
-  const vue = !!f.getClientRects().length;
+  // (une fenêtre cachée — par un panneau — garde ce qu'on savait d'elle : sinon la barre apparaîtrait et disparaîtrait d'un
+  //  réglage à l'autre, et le réglage changerait d'avis à chaque fois ; qu'elle soit à l'écran, c'est la feuille de style)
+  if (!f.getClientRects().length) return;
   const haute = f.scrollHeight > f.clientHeight + 2, large = f.scrollWidth > f.clientWidth + 2;
-  barre.hidden = !vue || !(haute || large);
+  barre.dataset.sert = haute || large ? '1' : '';
+  barre.hidden = !(haute || large);
   h.hidden = b.hidden = !haute; g.hidden = d.hidden = !large;
   h.disabled = f.scrollTop <= 1; b.disabled = f.scrollTop + f.clientHeight >= f.scrollHeight - 1;
   g.disabled = f.scrollLeft <= 1; d.disabled = f.scrollLeft + f.clientWidth >= f.scrollWidth - 1;
@@ -763,7 +766,9 @@ class Telephone {
       agrandirCiblesSvg(a);
       for (const bande of d.querySelectorAll(':scope > .tel-panneaux')) nomsQuiTiennent(bande);
       // (les boutons des fenêtres feuilletées, une fois tout rangé : fenêtre cachée par un panneau, rétrécie par les colonnes…)
-      for (const f of a.querySelectorAll('.tel-fenetre')) if (f.telBarre) majFenetre(f, f.telBarre);
+      // (seulement montrer ou cacher selon que la fenêtre est à l'écran : recalculer ici si elle déborde relancerait le
+      //  réglage sans fin — la barre apparaît, l'appli rapetisse, la fenêtre ne déborde plus, la barre disparaît…)
+      for (const f of a.querySelectorAll('.tel-fenetre')) if (f.telBarre) f.telBarre.hidden = f.telBarre.dataset.sert !== '1';
       // (une image de l'appli pas encore chargée — on feuillette plus vite que le réseau — changera la mise en page :
       //  on refera le réglage quand elle arrivera, sinon la page ne serait pas réglée comme ouverte seule)
       for (const img of a.querySelectorAll('img')) {
