@@ -960,3 +960,6 @@ html[data-ecran="telephone"][data-sens="portrait"] .table-addition tr > td:nth-c
 html[data-ecran="telephone"][data-sens="portrait"] .table-addition tr > td:last-child { grid-row: 1; grid-column: 7 / 9; text-align: right; }
 html[data-ecran="telephone"][data-sens="portrait"] .table-addition tr > td:not(:first-child, :nth-child(2), :last-child) { grid-row: 2; }
 html[data-ecran="telephone"][data-sens="portrait"] .table-addition .bit-addition { min-width: 0; width: 100%; margin: 0; padding: 0; }
+/* téléphone : le tableau qui compare les cartes (aller plus loin) tient dans la largeur */
+html[data-ecran="telephone"] .defile-rob > table { font-size: .86em; }
+html[data-ecran="telephone"] .defile-rob > table :is(td, th) { overflow-wrap: anywhere; }

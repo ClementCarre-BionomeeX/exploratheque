@@ -7,7 +7,8 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const base = process.argv[2] || 'http://127.0.0.1:8790';
-const ECRANS = [[360, 740], [740, 360], [412, 915], [915, 412]];
+// (ECRANS=412x915,915x412 pour n'en scanner que certains)
+const ECRANS = (process.env.ECRANS || '360x740,740x360,412x915,915x412').split(',').map((e) => e.split('x').map(Number));
 const MESURE = () => {
   const vu = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && (!e.checkVisibility || e.checkVisibility({ visibilityProperty: true }));
   const nom = (e) => `${e.tagName.toLowerCase()}${e.classList.length ? '.' + [...e.classList].slice(0, 2).join('.') : ''}`;
@@ -50,7 +51,7 @@ const MESURE = () => {
             for (const x of m.coupes) { const k = `${onglet} coupé ${x}`; if (!vus.has(k)) { vus.add(k); erreurs.push(`${livre} ${w}×${h} p${i + 1} ${onglet} : nom coupé — ${x}`); console.log(erreurs[erreurs.length - 1]); } }
           }
         }
-      } catch (e) { erreurs.push(`${livre} ${w}×${h} : ${e.message.split('\n')[0]}`); }
+      } catch (e) { erreurs.push(`${livre} ${w}×${h} : ${e.message.split('\n')[0]}`); console.log(erreurs[erreurs.length - 1]); }
     }
     console.log(`${w}×${h} : ${livres.length} livres scannés, ${erreurs.length} défaut(s) en tout`);
     await ctx.close();
