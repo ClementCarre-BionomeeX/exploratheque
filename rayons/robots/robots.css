@@ -949,3 +949,14 @@ html[data-ecran="telephone"][data-sens="portrait"] .instr2-table { font-size: .7
 html[data-ecran="telephone"][data-sens="portrait"] .instr2-table :is(td, th) { padding: 2px 3px; }
 html[data-ecran="telephone"][data-sens="portrait"] .instr2-table tr > :first-child { width: 3.2em; }
 html[data-ecran="telephone"][data-sens="portrait"] .instr2-table tr > :last-child { width: 45%; }
+/* téléphone debout : l'addition en binaire, l'étiquette de chaque ligne AU-DESSUS de ses 8 bits (QUESTIONS.md T23) ;
+   la 9ᵉ colonne (le chiffre qui tombe) et le total à droite de l'étiquette ; les 8 bits se partagent toute la largeur */
+html[data-ecran="telephone"][data-sens="portrait"] .table-addition { display: block; width: 100%; }
+html[data-ecran="telephone"][data-sens="portrait"] .table-addition > tbody { display: block; }
+html[data-ecran="telephone"][data-sens="portrait"] .table-addition tr { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: center; margin-bottom: 4px; }
+html[data-ecran="telephone"][data-sens="portrait"] .table-addition td { min-width: 0; padding: .05em 0; }
+html[data-ecran="telephone"][data-sens="portrait"] .table-addition tr > td:first-child { grid-row: 1; grid-column: 1 / 6; text-align: left; white-space: normal; padding: 0; }
+html[data-ecran="telephone"][data-sens="portrait"] .table-addition tr > td:nth-child(2) { grid-row: 1; grid-column: 6; }
+html[data-ecran="telephone"][data-sens="portrait"] .table-addition tr > td:last-child { grid-row: 1; grid-column: 7 / 9; text-align: right; }
+html[data-ecran="telephone"][data-sens="portrait"] .table-addition tr > td:not(:first-child, :nth-child(2), :last-child) { grid-row: 2; }
+html[data-ecran="telephone"][data-sens="portrait"] .table-addition .bit-addition { min-width: 0; width: 100%; margin: 0; padding: 0; }

@@ -150,3 +150,7 @@ Cadrage : CADRAGE-TELEPHONE.md (audit, barres, inventaire de la navigation, verd
   « Faire défile » pour la spec 21 ; sur téléphone elle devient une fenêtre feuilletée (def.telephoneFenetres) : plus de
   défilement au doigt, des boutons ▲ ▼ (◀ ▶ si elle est plus large) l'avancent de 80 % de sa taille. L'atelier de BD a ses
   panneaux mais garde le bandeau tant que la spec 10 le demande (A-SIGNALER 6).
+- T23. Robots, « Le retourné plus 1 » (soustraction p. 2) sur téléphone debout : 8 bits de 44 px et l'étiquette de la
+  ligne ne tiennent pas côte à côte. Décision (coordinateur, 23/12) : l'étiquette de chaque ligne passe AU-DESSUS de ses
+  8 bits (avec, à sa droite, le 9ᵉ chiffre qui tombe et le total « = n ») ; la marge de l'appli ne change pas, les bits
+  gardent 44 px. Seulement sur téléphone debout (rayons/robots/robots.css) ; même table pour les autres livres d'opérations.
