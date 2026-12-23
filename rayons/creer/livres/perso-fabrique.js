@@ -212,6 +212,13 @@ const section = (id) => (app) => { if (!app.fiche()) app.nouvelle(); app.montrer
 
 export default avecLisMoi({
   titre: 'Fabrique ton personnage',
+  // sur téléphone, si la fabrique ne tient pas : les fiches, la fiche à remplir, la feuille A4 (commun/telephone.js)
+  telephonePanneaux: [
+    { nom: '📁 Fiches', el: '.cp-fabrique > .hs-barre' },
+    { nom: '✏️ Remplir', el: '.cp-fabrique-corps > .cp-fabrique-edit' },
+    { nom: '🖨️ Feuille A4', el: '.cp-fabrique-corps > .cp-fabrique-apercu' },
+  ],
+  telephonePanneauxSiBesoin: true,
   sousTitre: 'la fiche complète, à imprimer et à mettre en BD',
   appliLarge: true,
   // 💾 Mes projets (commun/projets.js) : un projet = un jeu de fiches personnage. Les autres livres (héros, mythes, BD…)

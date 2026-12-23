@@ -820,7 +820,7 @@ class Telephone {
       // un bloc seul ne tient pas : on le remplace par ses enfants, s'il en a ; sinon il faudra une vraie variante
       let x = b; // (une boîte qui n'enveloppe qu'une autre boîte : on descend jusqu'à celle qui a plusieurs enfants)
       while (visibles(x).length === 1 && !x.matches('svg, canvas, table, figure, .injectionDiv')) x = visibles(x)[0];
-      if (!ouvrable(x)) { this.raisonAuto = `trop grand : ${x.tagName.toLowerCase()}.${x.getAttribute('class') || ''}`; remettre(); return false; }
+      if (!ouvrable(x)) { this.raisonAuto = `trop grand : ${x.tagName.toLowerCase()}.${x.getAttribute('class') || ''} (dans ${x.parentElement ? x.parentElement.tagName.toLowerCase() + '.' + (x.parentElement.getAttribute('class') || '') : '?'}, ${Math.round(x.getBoundingClientRect().width)}×${Math.round(x.getBoundingClientRect().height)})`; remettre(); return false; }
       const enf = visibles(x);
       for (let y = b; y; y = y === x ? null : visibles(y)[0]) ouverts.add(y);
       b.classList.remove('tel-auto-cache');
