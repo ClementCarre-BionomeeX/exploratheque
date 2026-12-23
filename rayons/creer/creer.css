@@ -951,3 +951,5 @@ html[data-ecran="telephone"][data-sens="paysage"] .hs-apercu-bd { max-width: 34v
 html[data-ecran="telephone"][data-sens="paysage"] .ri-carte { columns: 2; column-gap: 14px; }
 html[data-ecran="telephone"][data-sens="paysage"] .ri-carte > * { break-inside: avoid; }
 html[data-ecran="telephone"] .page-droite .em-etape-texte { min-height: max(2.4em, var(--cible, 44px)) !important; }
+/* téléphone couché : le personnage (dessin debout) pas plus haut que la moitié de l'écran */
+html[data-ecran="telephone"][data-sens="paysage"] .cp-vue svg { max-height: 48vh; }

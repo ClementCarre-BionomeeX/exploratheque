@@ -123,3 +123,5 @@
 .legende-carte .pastille-legende.fragile { background: #ffd98a; border-color: var(--attention); border-radius: 50%; }
 .legende-carte .pastille-legende.impair { background: #ffd98a; border-color: var(--attention); }
 .legende-carte .pastille-legende.pair { background: var(--bon-doux); border-color: var(--bon); }
+/* téléphone : le côté de la carte n'a pas d'ascenseur à lui (commun/telephone.js le range en parties s'il est trop long) */
+html[data-ecran="telephone"] .cote-villes { max-height: none; overflow: visible; }

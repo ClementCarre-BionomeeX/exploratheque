@@ -159,10 +159,12 @@ function majFenetre(f, barre) {
 }
 
 /** Dans l'appli, une boîte qui coupe ce qui dépasse (overflow hidden/clip, ex. une fenêtre feuilletée) contient ce nœud : il peut sortir de l'écran */
-function dansUnDefilant(e, appli) {
+function dansUnDefilant(e, appli, deCote = false) {
   for (let x = e.parentElement; x && x !== appli; x = x.parentElement) {
     const o = getComputedStyle(x);
-    if (/(hidden|clip)/.test(o.overflowY + o.overflowX)) return true; // (une boîte à ascenseur, elle, défile : elle ne compte pas ici)
+    if (/(hidden|clip)/.test(o.overflowY + o.overflowX)) return true; // (une boîte à ascenseur vertical, elle, défile : elle ne compte pas ici)
+    // (ce qui ne dépasse que sur le côté, dans un grand tableau qui glisse de côté — la matrice des caractères — : permis)
+    if (deCote && /(auto|scroll)/.test(o.overflowX)) return true;
   }
   return false;
 }
@@ -176,7 +178,7 @@ export function toutVisible(zone, appli) {
     if (r.bottom > bas + 1 || r.right > droite + 1 || r.left < z.left - 1) {
       if (e.checkVisibility && !e.checkVisibility({ visibilityProperty: true })) continue;
       if (e.closest('[data-tel-hors-ecran]')) continue; // (rare) ce qui sort exprès, et le dit
-      if (dansUnDefilant(e, appli)) continue; // (le contenu d'une boîte qui défile exprès : la colonne d'eau de la descente…)
+      if (dansUnDefilant(e, appli, r.bottom <= bas + 1)) continue; // (le contenu d'une boîte qui coupe ou glisse de côté)
       return false;
     }
   }
