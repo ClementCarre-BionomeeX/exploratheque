@@ -543,3 +543,8 @@ html[data-ecran="telephone"][data-sens="paysage"] .etg-immeuble { max-height: 62
 /* téléphone debout : les étapes sur deux colonnes ; la flèche de la colonne de droite sortirait de l'écran */
 html[data-ecran="telephone"][data-sens="portrait"] .an-etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html[data-ecran="telephone"][data-sens="portrait"] .an-etapes > .an-etape:nth-child(2n) > .an-fleche { display: none; }
+/* téléphone couché : la carte d'atome plus large, ses caractéristiques sur deux colonnes (elle tient, quel que soit
+   l'atome tiré ; tests/telephone-hasard.cjs) */
+html[data-ecran="telephone"][data-sens="paysage"] .at-carte { width: min(100%, 400px); }
+html[data-ecran="telephone"][data-sens="paysage"] .at-carte ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .3em; }
+html[data-ecran="telephone"][data-sens="paysage"] .at-table-jeu > div { flex: 1 1 300px; max-width: 400px; }
