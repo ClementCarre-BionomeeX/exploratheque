@@ -62,11 +62,13 @@ const livreAtelier = {
   titre: 'L\'atelier des machines mystères',
   // Sur téléphone (commun/telephone.js) : la machine, la règle en blocs, la vérification et les mondes dans des panneaux
   telephonePanneaux: [
-    { nom: '🤖 Machine', el: '.at-panneau > .lb-bascule, .at-panneau > .mt-machine, .at-panneau > .carte-appli:has(.mt-entree)' },
+    { nom: '🤖 Machine', el: '.at-panneau > .lb-bascule, .at-panneau > .mt-machine, .at-panneau > .carte-appli:has(.mt-entree), .lb-labo > .mt-machine, .lb-labo > .carte-appli:has(.mt-entree)' },
     { nom: '💡 Idées', el: '.at-panneau > .mt-idees' },
-    { nom: '🧩 Ta règle', el: '.at-panneau > .carte-appli:has(.mt-choix) > .mt-choix', remplir: '.mb-blocs' },
+    // (le mode scientifique, sans liste d'idées : son carnet de labo et son modèle en blocs)
+    { nom: '📓 Carnet', el: '.lb-labo > .lb-carnet' },
+    { nom: '🧩 Ta règle', el: '.at-panneau > .carte-appli:has(.mt-choix) > .mt-choix, .lb-labo > .lb-modele', remplir: '.mb-blocs' },
     { nom: '✔️ Vérifier', el: '.at-panneau > .carte-appli:has(.mt-choix) > :not(.mt-choix), .at-panneau > .carte-appli:has(.mt-historique)' },
-    { nom: '🗺️ Mondes', el: '.mt-app > .at-onglets, .mt-app > .at-mode' },
+    { nom: '🗺️ Mondes', el: '.mt-app > .at-onglets, .mt-app > .at-mode, .lb-labo > .lb-liens' },
   ],
   sousTitre: `${NB} machines, une infinité d'inventées, et les tiennes`,
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)

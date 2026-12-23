@@ -844,10 +844,15 @@ class Telephone {
     this.groupesAuto = groupes; // (pour les relevés)
     const nom = (g, k) => {
       // (le titre du premier bloc qui en a un ; sinon son premier texte ; sinon celui du bloc suivant…)
-      const texte = (b) => { const t = b.querySelector('h3, h4, .titre-appli, legend, .etiquette, b, strong'); return ((t || b).textContent || '').split('\n').map((l) => l.trim()).find((l) => l.length > 1) || ''; };
+      const texte = (b) => { const t = b.querySelector('h3, h4, .titre-appli, legend, .etiquette, b, strong'); const morceaux = []; // (les textes, séparés : des boutons collés ne font pas un seul mot)
+        const w = document.createTreeWalker(t || b, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) { const m = w.currentNode.textContent.trim(); if (m && !w.currentNode.parentElement.closest('style, script')) morceaux.push(m); }
+        return morceaux.join(' ').replace(/\s+/g, ' ').trim(); };
       let x = g.map(texte).find(Boolean) || '';
       // (une partie qui continue la précédente — la suite d'une grille de cartes — porte son nom, « (suite) »)
-      if (k > 0 && x.length < 4 && !g[0].matches('h3, h4, .titre-appli, legend') && !g[0].querySelector('h3, h4, .titre-appli, legend')) {
+      const TITRE = 'h3, h4, .titre-appli, legend, .hyp-entete';
+      const avant = k > 0 ? groupes[k - 1][groupes[k - 1].length - 1] : null;
+      if (avant && !g[0].matches(TITRE) && !g[0].querySelector(TITRE) && (x.length < 4 || avant.parentElement === g[0].parentElement)) {
         const base = noms[k - 1].replace(/^\d+\. /, '').replace(/ \(suite\)$/, '').replace(/…$/, '');
         return (noms[k] = `${k + 1}. ${Array.from(base).slice(0, 9).join('')}${Array.from(base).length > 9 ? '…' : ''} (suite)`);
       }
