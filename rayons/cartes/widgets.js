@@ -556,9 +556,18 @@ export { carteParId };
 
 /** Range des panneaux dans la zone et permet de n'en montrer que certains : vue.montrer('grille', 'sim') */
 export function vues(zone, panneaux) {
-  for (const p of Object.values(panneaux)) zone.append(p);
+  for (const [nom, p] of Object.entries(panneaux)) { p.dataset.vue = nom; zone.append(p); } // (data-vue : les panneaux du téléphone)
   return {
     panneaux,
     montrer(...noms) { for (const [nom, p] of Object.entries(panneaux)) p.classList.toggle('cache', !noms.includes(nom)); },
   };
 }
+
+/** Sur téléphone (commun/telephone.js, def.telephonePanneaux) : chaque vue du rayon a son onglet nommé, s'il le faut
+ *  (une page où tout tient garde ses vues l'une sous l'autre) ; une vue cachée par la page n'a pas d'onglet */
+const VUES_TELEPHONE = [
+  ['pari', '🔬 Mon pari'], ['grille', '🃏 Le paquet'], ['choix', '✋ Choisir'], ['indices', '🔎 Indices'], ['jeu', '🎮 Le jeu'],
+  ['table', '📋 Tableau'], ['arbre', '🌳 Arbre'], ['ranger', '🗂️ Ranger'], ['machine', '⚙️ Machine'], ['paires', '👫 Paires'],
+  ['rv', '🔄 Recto-verso'], ['gl', '💰 Gros lot'], ['an', '🎂 Anniversaires'], ['sim', '🎲 Simulation'],
+];
+export const PANNEAUX_CARTES = VUES_TELEPHONE.map(([vue, nom]) => ({ nom, el: `.appli > [data-vue="${vue}"]` }));

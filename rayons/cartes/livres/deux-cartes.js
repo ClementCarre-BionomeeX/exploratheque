@@ -2,7 +2,7 @@
 // Livre 4 : deux cartes de suite, avec ou sans remise, et l'arbre des chances.
 import { el } from '../../../commun/outils.js';
 import { PAQUET, CONDITIONS as C, MOTS, mot, calcul, brute, simple, tirer, carteParId } from '../jeu.js';
-import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues, arbre, carteMini, questionCompacte, predireSimulation } from '../widgets.js';
+import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues, arbre, carteMini, questionCompacte, predireSimulation, PANNEAUX_CARTES } from '../widgets.js';
 
 const EVENEMENTS = ['as', 'coeur', 'rouge', 'figure', 'roi'];
 const REMISE = mot('remise', 'On remet la carte dans le paquet et on remélange avant de tirer la suivante.');
@@ -44,6 +44,7 @@ function cheminsUnAs(app) {
 
 export default {
   titre: 'Deux cartes de suite',
+  telephonePanneaux: PANNEAUX_CARTES, telephonePanneauxSiBesoin: true, // (téléphone : une vue par onglet, s'il le faut)
   sousTitre: 'avec ou sans remise, et l\'arbre des chances',
 
   monter(zone, livre) {

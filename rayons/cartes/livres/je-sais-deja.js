@@ -2,7 +2,7 @@
 // Livre 3 : « je sais déjà quelque chose » — un indice change les chances.
 import { el } from '../../../commun/outils.js';
 import { PAQUET, CONDITIONS as C, MOTS, mot, calcul, brute, simple, tirerUne, compter, phraseChance } from '../jeu.js';
-import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues, carteMini, questionCompacte, predireSimulation } from '../widgets.js';
+import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues, carteMini, questionCompacte, predireSimulation, PANNEAUX_CARTES } from '../widgets.js';
 import { noterHypothese } from '../../../commun/hypothese.js';
 
 const INDICES = ['rouge', 'noire', 'coeur', 'pique', 'figure', 'as', 'petite'];
@@ -24,6 +24,7 @@ function indicesSur(carte) {
 
 export default {
   titre: 'Je sais déjà quelque chose',
+  telephonePanneaux: PANNEAUX_CARTES, telephonePanneauxSiBesoin: true, // (téléphone : une vue par onglet, s'il le faut)
   sousTitre: 'quand un indice change les chances',
 
   monter(zone, livre) {

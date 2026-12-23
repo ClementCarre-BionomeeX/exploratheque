@@ -2,7 +2,7 @@
 // Livre 2 : et, ou, sauf — et le piège du double compte.
 import { el } from '../../../commun/outils.js';
 import { PAQUET, CONDITIONS as C, MOTS, mot, calcul, brute, simple, tirerUne, compter } from '../jeu.js';
-import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues, questionCompacte, predireSimulation } from '../widgets.js';
+import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues, questionCompacte, predireSimulation, PANNEAUX_CARTES } from '../widgets.js';
 
 const LISTE = ['coeur', 'pique', 'rouge', 'noire', 'figure', 'as', 'roi', 'dame', 'pair', 'petite'];
 const OPS = { et: 'ET', ou: 'OU', sauf: 'SAUF' };
@@ -23,6 +23,7 @@ function nomOp(op, a, b) {
 
 export default {
   titre: 'Et, ou, sauf',
+  telephonePanneaux: PANNEAUX_CARTES, telephonePanneauxSiBesoin: true, // (téléphone : une vue par onglet, s'il le faut)
   sousTitre: 'deux conditions… et un piège',
 
   monter(zone, livre) {

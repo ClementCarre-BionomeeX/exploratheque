@@ -2,7 +2,7 @@
 // Livre 1 : compter les chances avec un paquet de 52 cartes.
 import { el, simplifier } from '../../../commun/outils.js';
 import { CONDITIONS as C, MOTS, mot, calcul, brute, simple, tirerUne, pourcent, compter as PAQUET_COMPTE } from '../jeu.js';
-import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues, questionCompacte, predireSimulation } from '../widgets.js';
+import { grilleCartes, afficheFraction, pari, simulateur, panneau, vues, questionCompacte, predireSimulation, PANNEAUX_CARTES } from '../widgets.js';
 
 const DEFIS = [
   { texte: '<b>une carte rouge</b>', test: C.rouge.test, aide: '2 familles rouges (cœur et carreau) de 13 cartes : 2 × 13.' },
@@ -15,6 +15,7 @@ const CIBLES = [[1, 4], [1, 2], [1, 13], [3, 4], [1, 26], [5, 13]];
 
 export default {
   titre: 'Compter les chances',
+  telephonePanneaux: PANNEAUX_CARTES, telephonePanneauxSiBesoin: true, // (téléphone : une vue par onglet, s'il le faut)
   sousTitre: 'des cartes qui gagnent sur 52',
 
   monter(zone, livre) {

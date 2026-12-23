@@ -2,7 +2,7 @@
 // Livre 5 : combien de façons de ranger des cartes ? Jusqu'à 52 ! (avec des BigInt).
 import { el, melanger, nombre } from '../../../commun/outils.js';
 import { PAQUET, MOTS, mot, brute, simple, calcul, factorielle, grandEntier } from '../jeu.js';
-import { pari, simulateur, panneau, vues, carteMini, questionCompacte, predireSimulation } from '../widgets.js';
+import { pari, simulateur, panneau, vues, carteMini, questionCompacte, predireSimulation, PANNEAUX_CARTES } from '../widgets.js';
 
 const COEURS = PAQUET.filter((c) => c.f === 0);
 const AS = PAQUET.filter((c) => c.as);
@@ -26,6 +26,7 @@ function permutations(t) {
 
 export default {
   titre: 'Combien de façons ?',
+  telephonePanneaux: PANNEAUX_CARTES, telephonePanneauxSiBesoin: true, // (téléphone : une vue par onglet, s'il le faut)
   sousTitre: 'ranger des cartes… jusqu\'à 52 !',
 
   monter(zone, livre) {

@@ -3,7 +3,7 @@
 import { el, nombre, simplifier } from '../../../commun/outils.js';
 import { PAQUET, CONDITIONS as C, MOTS, mot, brute, simple, tirerUne } from '../jeu.js';
 import { joliNombre } from '../../../commun/hypothese.js';
-import { grilleCartes, pari, simulateur, panneau, vues, questionCompacte, predireSimulation } from '../widgets.js';
+import { grilleCartes, pari, simulateur, panneau, vues, questionCompacte, predireSimulation, PANNEAUX_CARTES } from '../widgets.js';
 
 /** Un nombre de jetons, avec le vrai signe moins (« −13 », comme dans les textes du livre) */
 const jetons = (v) => joliNombre(v).replace('-', '−');
@@ -32,6 +32,7 @@ function parPartieHTML(net) {
 
 export default {
   titre: 'Est-ce un jeu juste ?',
+  telephonePanneaux: PANNEAUX_CARTES, telephonePanneauxSiBesoin: true, // (téléphone : une vue par onglet, s'il le faut)
   sousTitre: 'qui gagne quand on joue longtemps',
 
   monter(zone, livre) {

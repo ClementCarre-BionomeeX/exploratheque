@@ -2,7 +2,7 @@
 // Livre 7 : les pièges du hasard — trois cartes recto-verso, le gros lot (Monty Hall), les anniversaires.
 import { el, hasard } from '../../../commun/outils.js';
 import { MOTS, mot, brute, simple, chanceAnniversaire, pourcent } from '../jeu.js';
-import { pari, simulateur, panneau, vues, carteMini, questionCompacte, predireSimulation } from '../widgets.js';
+import { pari, simulateur, panneau, vues, carteMini, questionCompacte, predireSimulation, PANNEAUX_CARTES } from '../widgets.js';
 
 const RECTO_VERSO = [
   { nom: 'rouge-rouge', faces: ['r', 'r'] },
@@ -64,6 +64,7 @@ function anniversaires(n) { return Array.from({ length: n }, () => hasard(365));
 
 export default {
   titre: 'Les pièges du hasard',
+  telephonePanneaux: PANNEAUX_CARTES, telephonePanneauxSiBesoin: true, // (téléphone : une vue par onglet, s'il le faut)
   sousTitre: 'là où l\'intuition se trompe',
 
   monter(zone, livre) {
