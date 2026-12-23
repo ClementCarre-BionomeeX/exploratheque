@@ -11,6 +11,15 @@
 const { chromium } = require('playwright');
 const A_EVITER = ['Supprimer', 'Copier', 'J\'abandonne', 'Recommencer'];
 
+/** Toucher un élément de l'appli ; sur téléphone, il peut être dans un autre panneau : on ouvre les panneaux un à un */
+async function toucher(p, sel) {
+  const vu = () => p.locator(sel).first().isVisible().catch(() => false);
+  if (!(await vu()) && await p.evaluate(() => document.documentElement.dataset.ecran === 'telephone')) {
+    const n = await p.locator('.page-droite [role="tab"]:visible').count();
+    for (let k = 0; k < n && !(await vu()); k++) { await p.locator('.page-droite [role="tab"]:visible').nth(k).click(); await p.waitForTimeout(300); }
+  }
+  await p.click(sel);
+}
 async function ouvrir(p, url) {
   await p.goto(url, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => window.livre && window.livre.app);
@@ -255,11 +264,15 @@ async function parcours(b, base, e = []) {
   if (!/#m=[A-Za-z0-9_-]+$/.test(lien)) e.push(`fabrique : lien ${lien}`);
   if (/derni|lettre/i.test(lien)) e.push('fabrique : la règle se lit dans le lien');
 
-  // l'autre joueur ouvre le lien (sur « son téléphone » : une autre page, mémoire vide)
-  const ctx = await b.newContext({ viewport: { width: 400, height: 800 } });
+  // l'autre joueur ouvre le lien (sur « son appareil » : une autre page, mémoire vide). Depuis le 22/12, sous 600 px de
+  // large c'est la mise en page téléphone (onglets, tiroir de blocs) : ce parcours-là est vérifié par
+  // specs/telephone/08-ateliers-blocs.feature ; ici, une petite tablette (620 px), la mise en page d'origine.
+  const ctx = await b.newContext({ viewport: { width: 620, height: 900 } });
   const q = await ctx.newPage();
   q.on('pageerror', (x) => e.push('page du lien : ' + x.message));
   await q.goto(lien, { waitUntil: 'networkidle' }); await q.waitForFunction(() => window.livre && window.livre.app);
+  // (400 px de large : depuis le 22/12, c'est la mise en page téléphone — l'appli est dans l'onglet 🛠 Faire)
+  if (await q.evaluate(() => document.documentElement.dataset.ecran === 'telephone')) { await q.click('[data-tel="onglet-faire"]'); await q.waitForTimeout(400); }
   const etat = await q.evaluate(() => ({ mode: window.livre.app.mode, source: window.livre.app.source, page: window.livre.pages[window.livre.page].id, texte: document.body.innerText }));
   if (etat.mode !== 'deux' || etat.source !== 'deux' || etat.page !== 'deux') e.push(`lien : mauvais écran (${etat.mode}, ${etat.page})`);
   if (/dernière lettre est un A/i.test(etat.texte)) e.push('lien : la règle est visible avant d\'avoir trouvé');
@@ -267,19 +280,19 @@ async function parcours(b, base, e = []) {
   for (const [m, pari] of [['koala', true], ['chat', false], ['lama', true]]) { await q.fill('.mt-champ-mot', m); await q.click(pari ? '.mt-tester.vert' : '.mt-tester.principal'); }
   const n = await q.evaluate(() => window.livre.app.panneau.tests.map((x) => `${x.t}:${x.oui}`).join());
   if (n !== 'koala:true,chat:false,lama:true') e.push(`lien : tests ${n}`);
-  await q.click('.mt-btn-briques');
+  await toucher(q, '.mt-btn-briques');
   await attendreBlocs(q, ED);
   await viderMachine(q, ED, 'mots');
   const rq = await boiteReserve(q, ED, `(b) => b.getFieldValue('SUJET') === '${im.lder}'`);
   await q.mouse.click(rq.x + 6, rq.y + rq.h / 2);
   await q.waitForTimeout(250);
   await choisirMenu(q, ED, 'VAL', 'A', e, "(b) => b.type === 'mm_mots_lettre'");
-  await q.click('.at-verifier');
+  await toucher(q, '.at-verifier');
   if (!/bonne règle/.test(await q.textContent('.mt-verdict'))) e.push(`lien : la règle écrite n'est pas acceptée : ${await q.textContent('.mt-verdict')}`);
   const revele = await q.textContent('.at-revele').catch(() => '');
   if (!/dernière lettre est un A/i.test(revele) || !/koala/.test(revele) || (revele.match(/→/g) || []).length !== 3) e.push(`lien : la règle et l'historique ne sont pas dévoilés : ${revele}`);
   const larg = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-  if (larg) e.push('lien : déborde en largeur sur un téléphone');
+  if (larg) e.push('lien : déborde en largeur sur une petite tablette');
   await ctx.close();
 
   // abandonner une machine à deux : la règle apparaît
