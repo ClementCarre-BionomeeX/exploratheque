@@ -147,6 +147,24 @@ export function liensCibles(racine) {
 export function retirerZonesSvg(racine) { for (const z of racine.querySelectorAll('rect.tel-zone')) z.remove(); }
 
 /** Contrôle générique : aucun élément visible de l'appli ne sort de la zone « Faire » (ni à droite, ni en bas, ni à gauche) */
+/** Les onglets d'une bande (panneaux du livre, parties automatiques) gardent des noms entiers : si l'un ne tient pas, toute la
+ *  bande passe au nom court (l'émoji, ou le numéro de la partie), le nom entier restant dans aria-label et title */
+const EMOJI = /^\p{Extended_Pictographic}/u;
+function nomsQuiTiennent(bande) {
+  if (!bande || bande.hidden) return;
+  const boutons = [...bande.querySelectorAll('[role="tab"]')];
+  for (const b of boutons) { if (!b.dataset.nom) b.dataset.nom = b.textContent; b.textContent = b.dataset.nom; b.removeAttribute('aria-label'); b.removeAttribute('title'); }
+  const coupe = () => boutons.some((b) => !b.hidden && b.getClientRects().length && b.scrollWidth > b.clientWidth + 1);
+  if (!coupe()) return;
+  const court = (n) => {
+    const m = n.match(/^(\d+\.)\s*(\S+)/); // « 3. 🔬 Mode… » → « 3. 🔬 », « 2. Bactérie… » → « 2 »
+    if (m) return EMOJI.test(m[2]) ? `${m[1]} ${m[2]}` : m[1].replace('.', '');
+    const e = n.trim().split(/\s+/)[0];
+    return EMOJI.test(e) ? e : n.trim().split(/\s+/)[0];
+  };
+  for (const b of boutons) { b.textContent = court(b.dataset.nom); b.setAttribute('aria-label', b.dataset.nom); b.title = b.dataset.nom; }
+}
+
 /** Les boutons d'une fenêtre feuilletée : seulement ceux qui servent (◀ ▶ pour une fenêtre plus large), grisés au bord */
 function majFenetre(f, barre) {
   const [h, b, g, d] = barre.children;
@@ -743,6 +761,7 @@ class Telephone {
     } finally {
       if (gardeHaut && d.scrollHeight > d.clientHeight + 1) d.scrollTop = gardeHaut;
       agrandirCiblesSvg(a);
+      for (const bande of d.querySelectorAll(':scope > .tel-panneaux')) nomsQuiTiennent(bande);
       // (les boutons des fenêtres feuilletées, une fois tout rangé : fenêtre cachée par un panneau, rétrécie par les colonnes…)
       for (const f of a.querySelectorAll('.tel-fenetre')) if (f.telBarre) majFenetre(f, f.telBarre);
       // (une image de l'appli pas encore chargée — on feuillette plus vite que le réseau — changera la mise en page :
@@ -855,12 +874,13 @@ class Telephone {
       // (une partie qui continue la précédente — la suite d'une grille de cartes — porte son nom, « (suite) »)
       const TITRE = 'h3, h4, .titre-appli, legend, .hyp-entete';
       const avant = k > 0 ? groupes[k - 1][groupes[k - 1].length - 1] : null;
+      // (des mots entiers, jamais coupés au milieu : si la bande est trop étroite, nomsQuiTiennent raccourcit tous les onglets)
+      const mots = (t, n) => t.split(' ').filter(Boolean).slice(0, n).join(' ');
       if (avant && !g[0].matches(TITRE) && !g[0].querySelector(TITRE) && (x.length < 4 || avant.parentElement === g[0].parentElement)) {
-        const base = noms[k - 1].replace(/^\d+\. /, '').replace(/ \(suite\)$/, '').replace(/…$/, '');
-        return (noms[k] = `${k + 1}. ${Array.from(base).slice(0, 9).join('')}${Array.from(base).length > 9 ? '…' : ''} (suite)`);
+        const base = noms[k - 1].replace(/^\d+\. /, '').replace(/ \(suite\)$/, '');
+        return (noms[k] = `${k + 1}. ${mots(base, 2)} (suite)`);
       }
-      const lettres = Array.from(x); // (par caractères : un émoji coupé en deux s'affichait « ? »)
-      return (noms[k] = x ? `${k + 1}. ${lettres.slice(0, 16).join('')}${lettres.length > 16 ? '…' : ''}` : `Partie ${k + 1}`);
+      return (noms[k] = x ? `${k + 1}. ${mots(x, 3)}` : `Partie ${k + 1}`);
     };
     const noms = [];
     // à l'arrivée sur la page, on ouvre le groupe le plus grand (l'appli elle-même, plutôt que son mode d'emploi)

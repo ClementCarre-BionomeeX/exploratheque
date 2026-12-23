@@ -68,7 +68,8 @@ const livreAtelier = {
     { nom: '📓 Carnet', el: '.lb-labo > .lb-carnet' },
     { nom: '🧩 Ta règle', el: '.at-panneau > .carte-appli:has(.mt-choix) > .mt-choix, .lb-labo > .lb-modele', remplir: '.mb-blocs' },
     { nom: '✔️ Vérifier', el: '.at-panneau > .carte-appli:has(.mt-choix) > :not(.mt-choix), .at-panneau > .carte-appli:has(.mt-historique)' },
-    { nom: '🗺️ Mondes', el: '.mt-app > .at-onglets, .mt-app > .at-mode, .lb-labo > .lb-liens' },
+    { nom: '🗺️ Mondes', el: '.mt-app > .at-onglets, .lb-labo > .lb-liens' },
+    { nom: '🎚️ Mode', el: '.mt-app > .at-mode' },
   ],
   sousTitre: `${NB} machines, une infinité d'inventées, et les tiennes`,
   appliLarge: true, // la réserve de blocs reste lisible à 1024 px (commun/reserve-blocs.js)
