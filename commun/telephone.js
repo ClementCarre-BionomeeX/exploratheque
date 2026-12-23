@@ -549,7 +549,7 @@ class Telephone {
     const L = this.livre, sel = L.def.telephoneFenetres;
     if (!sel) return;
     for (const f of L.zoneAppli.querySelectorAll(sel)) {
-      let barre = f.nextElementSibling && f.nextElementSibling.matches('.tel-fenetre-boutons') ? f.nextElementSibling : null;
+      let barre = f.telBarre && f.telBarre.isConnected ? f.telBarre : null; // (ses boutons ; une galerie peut se glisser entre eux)
       if (!this.actif) { f.classList.remove('tel-fenetre'); if (barre) barre.hidden = true; continue; }
       f.classList.add('tel-fenetre');
       if (!barre) {
@@ -557,7 +557,7 @@ class Telephone {
           onclick: () => f.scrollBy({ left: dx * f.clientWidth * 0.8, top: dy * f.clientHeight * 0.8, behavior: 'auto' }) }, txt);
         barre = el('div', { class: 'tel-fenetre-boutons tel-ui' },
           bouton('▲', 'Monter', 0, -1), bouton('▼', 'Descendre', 0, 1), bouton('◀', 'Vers la gauche', -1, 0), bouton('▶', 'Vers la droite', 1, 0));
-        f.after(barre);
+        f.after(barre); f.telBarre = barre;
         f.addEventListener('scroll', () => majFenetre(f, barre), { passive: true });
       }
       majFenetre(f, barre);
@@ -585,7 +585,8 @@ class Telephone {
     //  feuilletée en douce, et la page n'avait pas la même mise en page selon qu'on l'ouvrait seule ou en feuilletant)
     if (this.galerieVue && this.galerieVue !== g) { for (const c of this.galerieVue.children) c.classList.remove(HORS); this.galerieVue = null; }
     if (!g || !this.actif) { if (g) for (const c of g.children) c.classList.remove(HORS); this.pager.hidden = true; return; }
-    const apres = g.tagName === 'TBODY' ? g.parentElement : g; // (les boutons sous le tableau, pas dedans)
+    let apres = g.tagName === 'TBODY' ? g.parentElement : g; // (les boutons sous le tableau, pas dedans)
+    if (apres.parentElement && apres.parentElement.matches('.tel-fenetre')) apres = apres.parentElement; // (ni dans une fenêtre qui glisse)
     if (this.pager.previousElementSibling !== apres) apres.after(this.pager);
     if (this.galerieVue !== g || this.galerieN !== g.children.length) { this.pageGalerie = 0; this.galerieVue = g; this.galerieN = g.children.length; }
     // (entete : la première rangée reste, ex. l'en-tête d'un tableau ; garde : ce qui reste toujours, ex. la règle d'une frise)
@@ -742,6 +743,8 @@ class Telephone {
     } finally {
       if (gardeHaut && d.scrollHeight > d.clientHeight + 1) d.scrollTop = gardeHaut;
       agrandirCiblesSvg(a);
+      // (les boutons des fenêtres feuilletées, une fois tout rangé : fenêtre cachée par un panneau, rétrécie par les colonnes…)
+      for (const f of a.querySelectorAll('.tel-fenetre')) if (f.telBarre) majFenetre(f, f.telBarre);
       // (une image de l'appli pas encore chargée — on feuillette plus vite que le réseau — changera la mise en page :
       //  on refera le réglage quand elle arrivera, sinon la page ne serait pas réglée comme ouverte seule)
       for (const img of a.querySelectorAll('img')) {

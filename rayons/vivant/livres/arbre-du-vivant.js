@@ -315,7 +315,7 @@ export default {
   sousTitre: 'qui est cousin de qui ? fabrique ton arbre',
   monter: construire,
   // sur téléphone, la fenêtre ne défile pas au doigt : boutons ▲ ▼ (◀ ▶) (commun/telephone.js)
-  telephoneFenetres: '.vv-arbre-zone',
+  telephoneFenetres: '.vv-arbre-zone, .vv-matrice-zone',
   // sur téléphone : le tableau des caractères se feuillette par lignes ◀ ▶, l'en-tête reste (commun/telephone.js)
   telephoneGalerie: { el: '.vv-matrice', entete: true },
   actions: {

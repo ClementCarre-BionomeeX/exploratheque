@@ -252,6 +252,8 @@ export default {
   titre: 'Qui es-tu, petite bête ?',
   sousTitre: 'la clé de détermination, puis la tienne',
   monter,
+  // sur téléphone, l'arbre de la clé ne glisse plus au doigt : boutons ▲ ▼ ◀ ▶ (commun/telephone.js)
+  telephoneFenetres: '.arbre-defile',
   pages: [
     {
       chapitre: 'Comprendre', titre: 'Une clé pour reconnaître les bêtes',
