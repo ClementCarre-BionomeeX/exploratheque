@@ -41,6 +41,10 @@ export default {
       { id: 'raconter-images', titre: 'Raconter en images', couleur: '#c47200' },
       { id: 'atelier-bd', titre: 'L\'atelier de bande dessinée', couleur: '#b86a00', gros: true, icone: '🎨' },
     ] },
+    { titre: '🎲 Lire et jouer ensemble', livres: [
+      { id: 'telephone-dessine', titre: 'Le téléphone dessiné', couleur: '#d92b1c', gros: true, icone: '📞', url: 'gros-livres/telephone-dessine/', resume: 'Jeu à plusieurs sur un seul appareil : un joueur dessine un mot, le suivant devine, le suivant redessine… et on découvre la chaîne à la fin.' },
+      { id: 'livre-hero', titre: 'Les livres dont tu es le héros', couleur: '#6a3fa0', gros: true, icone: '📖', url: 'https://clementcarre-bionomeex.github.io/livre-hero/', resume: 'La bibliothèque des livres-jeux : à chaque page, c\'est toi qui choisis la suite de l\'histoire.' },
+    ] },
     { titre: '©️ Ce que je crée m\'appartient', livres: [
       { id: 'droit-auteur', titre: 'C\'est moi qui l\'ai créé !', couleur: '#3a6aa0', icone: '©️' },
       { id: 'permis-interdit', titre: 'Ce qu\'on peut faire, ce qu\'on ne peut pas', couleur: '#2f5a8a' },

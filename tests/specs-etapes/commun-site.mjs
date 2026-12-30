@@ -135,6 +135,7 @@ Then("chaque livre de l'étagère a un titre, et son fichier existe dans le rayo
   for (const { livre, rayon, cle } of this.v.livres) {
     if (!livre.titre) manque.push(`${cle} : pas de titre`);
     if (livre.bientot) continue;
+    if (/^https:\/\//.test(livre.url || '')) continue; // une autre appli en ligne (ex. livre-hero) : rien à trouver dans ce dépôt
     const f = livre.url ? path.join(RACINE, livre.url, 'index.html') : path.join(RACINE, 'rayons', rayon.id, 'livres', `${livre.id}.js`);
     if (!fs.existsSync(f)) manque.push(`${cle} : ${path.relative(RACINE, f)} absent`);
   }

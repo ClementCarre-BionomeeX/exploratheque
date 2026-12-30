@@ -22,7 +22,7 @@ Fonctionnalité: Crédits et licences
 
     Scénario: Ce qui vient d'ailleurs est cité avec sa licence
       Alors la page des crédits dit « Blockly (les blocs des ateliers), par Google et ses contributeurs — licence Apache-2.0 »
-      Et la page des crédits dit « Polices Baloo 2 et Nunito — licence SIL Open Font License 1.1 »
+      Et la page des crédits dit « Polices Baloo 2, Nunito et Grandstander — licence SIL Open Font License 1.1 »
       Et la page des crédits dit « L'Atelier de chimie (gros livre du rayon Atomes) — même licence (LGPL-3.0 et CC BY-SA 4.0) »
 
     Scénario: Une liste de crédits des photos, rayon par rayon
