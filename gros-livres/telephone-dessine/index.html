@@ -3,11 +3,15 @@
 <html lang="fr"><head><meta charset="utf-8">
 <title>Téléphone dessiné</title>
 <meta name="claude:search" content="Jeu de téléphone arabe en dessins, à jouer à plusieurs sur un seul appareil. Un joueur dessine un mot secret, le suivant devine le mot d'après le dessin, le suivant redessine ce mot, et ainsi de suite. À la fin, on découvre toute la chaîne des mots et des dessins avec le nom de chacun ; en plusieurs tours de table, on ajoute un détail puis un lieu ; un mode up/down repart en sens inverse ; la chaîne s'enregistre en image et se rouvre dans le jeu. Couleurs vives, feuilles de papier. Dans l'esprit de Est-ce qui sait, Gartic Phone ou Telestrations.">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock"><!-- le jeu a son propre thème nuit : l’extension Dark Reader ne doit pas recolorer la page -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../../vendor/polices/polices.css">
 <style>
-:root{color-scheme:only light;--ink:#1f1b33;--paper:#fff;--red:#d92b1c;--bg:#ffd02e}
+:root{color-scheme:only light;--ink:#1f1b33;--paper:#fff;--red:#d92b1c;--home:#ffd02e;--on:#1f1b33;--on-ink:#fff;--shade:#1f1b33;--alert:#8f1007;--hot:#d92b1c;--focus:#2440e0;--end:#1f1b33;
+  --h0:#ffd02e;--h1:#7cc8ff;--h2:#ff9a80;--h3:#86dfa6;--h4:#ffa6d6;--h5:#bfb0ff;--h6:#ffb65c;--h7:#8fe0dc;--bg:var(--home)}
+:root.night{color-scheme:dark;--ink:#fff3d6;--paper:#15122a;--home:#262048;--on:#ffd02e;--on-ink:#1f1b33;--shade:#0b0918;--alert:#ffb3a3;--hot:#ffd02e;--focus:#8fc2ff;--end:#15122a;
+  --h0:#5e4700;--h1:#0f4570;--h2:#74291a;--h3:#175a35;--h4:#6d2752;--h5:#43358a;--h6:#6b3c06;--h7:#0e5551}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 html,main{background:var(--bg)} /* main couvre toute la hauteur défilée, même si l'appli hôte peint son propre fond */
@@ -20,12 +24,13 @@ p{margin:0}
 main{min-height:100%;display:flex;flex-direction:column}
 button,input{font-size:17px;color:inherit;min-height:46px;border-radius:14px;border:2.5px solid var(--ink)}
 button{background:var(--paper);padding:8px 16px;cursor:pointer;line-height:1.15;touch-action:manipulation}
-button.go{background:var(--red);color:#fff;font-size:21px;min-height:58px;padding:10px 26px;box-shadow:0 5px 0 var(--ink)}
-button.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button.go{background:var(--red);color:#fff;font-size:21px;min-height:58px;padding:10px 26px;box-shadow:0 5px 0 var(--shade)}
+button.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
 button:disabled{opacity:.4;cursor:default}
 button.txt{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
-:focus-visible{outline:4px solid #2440e0;outline-offset:2px}
+:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
 input{width:100%;padding:8px 14px;background:var(--paper);font-family:Nunito,sans-serif;font-weight:700}
+::placeholder{color:var(--ink);opacity:.62}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 /* accueil */
 .home{display:grid;gap:28px;width:100%;max-width:1120px;margin:auto;padding:28px max(5vw,16px) 48px}
@@ -40,7 +45,7 @@ fieldset{border:0;padding:0;margin:0 0 18px}
 legend{padding:0;margin-bottom:8px;font-size:18px}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{font-size:16px}
-.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.seg [aria-pressed=true]{background:var(--on);color:var(--on-ink)}
 @media(min-width:820px){.set{grid-template-columns:1fr 1fr;gap:56px}.old{grid-column:1/-1}}
 .opt{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer;line-height:1.35}
 .opt input{flex:none;appearance:none;width:54px;min-height:0;height:32px;padding:0;border-radius:16px;position:relative;cursor:pointer}
@@ -48,13 +53,13 @@ legend{padding:0;margin-bottom:8px;font-size:18px}
 .opt input:checked{background:var(--red)}.opt input:checked::after{left:25px;background:#fff}
 .who{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:640px}
 .who button{font-size:24px;min-height:64px;padding:10px 24px;overflow-wrap:anywhere}
-.mid:has(.who){background:#fff}
+.mid:has(.who){background:var(--paper)}
 .hint{margin-top:8px;max-width:34em}
-.sheet mark{background:none;color:var(--red)}
+.sheet mark{background:none;color:var(--hot)}
 /* passage et mot */
 .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:28px 18px}
 .mid h1{font-size:clamp(44px,14vw,92px);overflow-wrap:anywhere}
-.sheet{background:var(--paper);border:3px solid var(--ink);border-radius:6px 30px 6px 6px;padding:26px 30px;width:min(100%,520px);box-shadow:0 7px 0 var(--ink)}
+.sheet{background:var(--paper);border:3px solid var(--ink);border-radius:6px 30px 6px 6px;padding:26px 30px;width:min(100%,520px);box-shadow:0 7px 0 var(--shade)}
 .big{font-size:clamp(30px,8vw,46px);line-height:1.1;overflow-wrap:anywhere}
 .mid form{width:min(100%,520px);display:flex;gap:8px}
 .mid form button{flex:none}
@@ -64,19 +69,19 @@ legend{padding:0;margin-bottom:8px;font-size:18px}
 .top .big{font-size:clamp(21px,5.6vw,32px)}
 .top button{flex:none;background:var(--red);color:#fff}
 .time{flex:none;font:800 22px Grandstander,cursive;min-width:2.4em;text-align:right}
-.time.low{color:#b3140a}
+.time.low{color:var(--alert)}
 .stage{container-type:size;display:grid;place-items:center}
 canvas{display:block;background:#fff}
 .stage canvas{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border:3px solid var(--ink);border-radius:8px;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .tools{display:grid;gap:8px;justify-content:center}
 .cols{display:grid;grid-template-columns:repeat(8,minmax(0,42px));gap:5px;justify-content:center}
 .cols button{padding:0;min-height:0;aspect-ratio:1;border-radius:50%}
-.cols [aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.cols [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
 .kit{display:grid;grid-template-columns:repeat(9,minmax(0,46px));gap:5px;justify-content:center}
 .kit button{padding:0;display:grid;place-items:center}
 .kit svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .kit b{display:block;border-radius:50%;background:currentColor}
-.kit [aria-pressed=true]{background:var(--ink);color:#fff}
+.kit [aria-pressed=true]{background:var(--on);color:var(--on-ink)}
 @media(min-aspect-ratio:1/1){.play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto}.top{grid-column:1/-1}.tools{align-content:center}.cols{grid-template-columns:repeat(4,42px)}.kit{grid-template-columns:repeat(4,46px)}}
 /* deviner */
 .guess{width:min(100%,620px);margin:auto;padding:14px 14px 28px;display:grid;gap:14px}
@@ -84,7 +89,7 @@ canvas{display:block;background:#fff}
 .guess canvas{max-width:min(100%,58vh);margin:auto}
 .guess form{display:grid;gap:12px}
 .guess input{font-size:22px;min-height:58px}
-#err{color:#8f1007;font-weight:700;min-height:1.5em}
+#err{color:var(--alert);font-weight:700;min-height:1.5em}
 /* album */
 .old p{margin:8px 0 12px;max-width:34em}
 .note{font-weight:700;margin-top:10px}
@@ -94,12 +99,12 @@ canvas{display:block;background:#fff}
 .step header p{font-size:19px;overflow-wrap:anywhere}
 .step .word{background:var(--paper);border-radius:8px;border:3px solid;padding:22px 14px;text-align:center}
 .step header button{min-height:44px;font-size:15px}
-.ends{display:grid;gap:12px;background:var(--ink);color:#fff;border-radius:20px;padding:20px}
+.ends{display:grid;gap:12px;background:var(--end);color:#fff;border-radius:20px;padding:20px}
 .ends dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline}
 .ends dd{margin:0}
 .ends .row button{color:var(--ink)}.ends .go{color:#fff!important;box-shadow:none}
 .ends .txt{color:#fff!important}
-dialog{border:3px solid var(--ink);border-radius:20px;padding:24px;max-width:min(420px,calc(100vw - 32px));color:var(--ink);background:#fff}
+dialog{border:3px solid var(--ink);border-radius:20px;padding:24px;max-width:min(420px,calc(100vw - 32px));color:var(--ink);background:var(--paper)}
 dialog::backdrop{background:#1f1b33b0}
 dialog p{margin:8px 0 18px}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s cubic-bezier(.2,1.5,.5,1)}@keyframes pop{from{transform:scale(.92);opacity:.3}}}
@@ -152,7 +157,8 @@ const join=(t,a)=>{t=t.trim().replace(/[\s.!?…]+$/,'');return t+(/^qui /.test(
 const addAt=k=>S.adds.find(a=>a.at===k);
 const items=()=>S.steps.flatMap((s,k)=>{const a=addAt(k);return a?[a,s]:[s]});
 const did=s=>s.ops?'a dessiné':s.add?'a ajouté « '+s.add+' »':'a deviné';
-const hue=i=>HUES[i%HUES.length];
+const hue=i=>`var(--h${i%8})`; // à l'écran, selon le thème ; l'image enregistrée garde toujours les couleurs claires (HUES)
+const tint=i=>HUES[i%HUES.length];
 const draws=k=>k%2===0;
 const target=()=>addAt(S.steps.length)?.text||(S.steps.length?S.steps[S.steps.length-1].text:S.word);
 
@@ -200,7 +206,7 @@ function chainCanvas(){
   x.lineJoin='round';
   for(let k=0;k<T;k++){
     const s=I[k-1],X=M+k%cols*W+10,Y=top+(k/cols|0)*H,w=W-20;
-    x.fillStyle=s?hue(s.p):S.pick?hue(S.first):'#fff';x.strokeStyle=INK;x.lineWidth=4;x.beginPath();x.roundRect(X,Y,w,H-20,20);x.fill();x.stroke();
+    x.fillStyle=s?tint(s.p):S.pick?tint(S.first):'#fff';x.strokeStyle=INK;x.lineWidth=4;x.beginPath();x.roundRect(X,Y,w,H-20,20);x.fill();x.stroke();
     x.fillStyle=INK;const t=(k?k+'. ':'')+(s?name(s.p)+' '+(s.add?'a ajouté':did(s)):S.pick?name(S.first)+' a choisi le mot':'Le mot de départ');fit(t,25,w-30);x.fillText(t,X+15,Y+42);
     const bx=X+15,by=Y+62,q=w-30;x.fillStyle='#fff';x.fillRect(bx,by,q,q);
     if(s?.ops){const d=document.createElement('canvas');paint(ctxOf(d),s.ops);x.imageSmoothingQuality='high';x.drawImage(d,bx,by,q,q)}
@@ -249,13 +255,19 @@ async function saveChain(){
 }
 const leave=()=>{S={...S,names:S.keep||S.names,keep:null,view:false,saved:false,steps:[]};show('home')};
 
+/* ---------- thème : celui choisi dans la page qui héberge le jeu, sinon celui de l'appareil ---------- */
+const root=document.documentElement,sombre=matchMedia('(prefers-color-scheme:dark)');
+const theme=()=>root.classList.toggle('night',(root.dataset.theme||(sombre.matches?'dark':'light'))==='dark');
+theme();sombre.addEventListener('change',theme);
+const themeObs=new MutationObserver(theme);themeObs.observe(root,{attributes:true,attributeFilter:['data-theme']});
+
 /* ---------- écrans ---------- */
 function ask(t,p,yes,no,fn){$('dt').textContent=t;$('dp').textContent=p;$('dy').textContent=yes;$('dn').textContent=no;$('dy').onclick=()=>{dlg.close();fn()};$('dn').onclick=()=>dlg.close();dlg.showModal()}
 function show(scr){S.scr=scr;save();draw();scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true})}
 function draw(){
   clearInterval(clock);cancelAnimationFrame(anim);if(dlg.open)dlg.close();
   const h=['home','album','first'].includes(S.scr);
-  document.documentElement.style.setProperty('--bg',h?HUES[0]:hue(who(S.steps.length)));
+  root.style.setProperty('--bg',h?'var(--home)':hue(who(S.steps.length)));
   app.style.height=S.scr==='draw'?'100%':'';
   VIEWS[S.scr]();
 }
@@ -400,7 +412,7 @@ end(){
   $('see').onclick=()=>{S.shown=0;show('album')};
 },
 album(){
-  app.innerHTML=`<div class="album"><h1 tabindex="-1">La chaîne</h1>${S.view?`<p>Partie du ${esc(S.date)}</p>`:''}<article class="step" style="background:${S.pick?hue(S.first):'#fff'}"><header><p>${S.pick?`<b>${esc(name(S.first))}</b> a choisi le mot de départ`:'Le mot de départ'}</p></header><p class="word big">${esc(S.word)}</p></article><div id="chain" style="display:grid;gap:22px"></div><div id="foot"></div></div>`;
+  app.innerHTML=`<div class="album"><h1 tabindex="-1">La chaîne</h1>${S.view?`<p>Partie du ${esc(S.date)}</p>`:''}<article class="step" style="background:${S.pick?hue(S.first):'var(--paper)'}"><header><p>${S.pick?`<b>${esc(name(S.first))}</b> a choisi le mot de départ`:'Le mot de départ'}</p></header><p class="word big">${esc(S.word)}</p></article><div id="chain" style="display:grid;gap:22px"></div><div id="foot"></div></div>`;
   const I=items();
   const card=(k,live)=>{const s=I[k],a=document.createElement('article');a.className='step'+(live?' pop':'');a.style.background=hue(s.p);
     a.innerHTML=`<header><p><b>${esc(name(s.p))}</b> ${esc(did(s))}</p>${s.ops?'<button>Revoir le tracé</button>':''}</header>${s.ops?`<canvas role="img" aria-label="Dessin de ${esc(name(s.p))}"></canvas>`:`<p class="word big">${esc(s.text)}</p>`}`;
