@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 <html lang="fr"><head><meta charset="utf-8">
 <title>Téléphone dessiné</title>
-<meta name="claude:search" content="Jeu de téléphone arabe en dessins, à jouer à plusieurs sur un seul appareil. Un joueur dessine un mot secret, le suivant devine le mot d'après le dessin, le suivant redessine ce mot, et ainsi de suite. À la fin, on découvre toute la chaîne des mots et des dessins avec le nom de chacun ; la chaîne s'enregistre en image et se rouvre dans le jeu. Couleurs vives, feuilles de papier. Dans l'esprit de Est-ce qui sait, Gartic Phone ou Telestrations.">
+<meta name="claude:search" content="Jeu de téléphone arabe en dessins, à jouer à plusieurs sur un seul appareil. Un joueur dessine un mot secret, le suivant devine le mot d'après le dessin, le suivant redessine ce mot, et ainsi de suite. À la fin, on découvre toute la chaîne des mots et des dessins avec le nom de chacun ; en plusieurs tours de table, on ajoute un détail puis un lieu ; la chaîne s'enregistre en image et se rouvre dans le jeu. Couleurs vives, feuilles de papier. Dans l'esprit de Est-ce qui sait, Gartic Phone ou Telestrations.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="only light">
 <link rel="stylesheet" href="../../vendor/polices/polices.css">
@@ -48,6 +48,8 @@ legend{padding:0;margin-bottom:8px;font-size:18px}
 .who{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:640px}
 .who button{font-size:24px;min-height:64px;padding:10px 24px;overflow-wrap:anywhere}
 .mid:has(.who){background:#fff}
+.hint{margin-top:8px;max-width:34em}
+.sheet mark{background:none;color:var(--red)}
 /* passage et mot */
 .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:28px 18px}
 .mid h1{font-size:clamp(44px,14vw,92px);overflow-wrap:anywhere}
@@ -113,23 +115,36 @@ const SIZES=[['Trait fin',5],['Trait moyen',12],['Gros trait',28],['Très gros t
 const WORDS={
 facile:'un chat|une maison|un soleil|un escargot|une fleur|un poisson|un bateau|une pomme|un bonhomme de neige|un papillon|une voiture|un arbre|une étoile|un parapluie|un gâteau|une tortue|un ballon|une fusée|un lapin|une banane|un éléphant|une chaussette|un serpent|une carotte|un vélo|une girafe|un champignon|un robot|une clé|un fantôme|une araignée|une glace|un château|un nuage|une guitare|un avion|une couronne|un hibou|un cactus|une coccinelle|un train|une échelle|un requin|une pizza|un chapeau|une lampe|un dinosaure|un arc-en-ciel|une baleine|un canard|une citrouille|une tente|un chien|une souris|une vache|un cochon|un mouton|un cheval|une poule|un coq|un lion|un tigre|un singe|un ours|un loup|un renard|une grenouille|un crocodile|un dauphin|une abeille|une fourmi|un scarabée|une chenille|un ver de terre|un crabe|une étoile de mer|une méduse|un pingouin|un perroquet|un cygne|un écureuil|un zèbre|un chameau|une poire|une fraise|une cerise|un ananas|un raisin|une orange|une pastèque|un citron|une tomate|un œuf|un fromage|une baguette|un croissant|une crêpe|un hamburger|des frites|un bonbon|une sucette|un verre|une bouteille|une tasse|une assiette|une fourchette|un couteau|une cuillère|une casserole|une table|une chaise|un lit|une porte|une fenêtre|un escalier|une cheminée|un balai|un seau|un miroir|une horloge|une montre|un téléphone|une télévision|un ordinateur|un livre|un crayon|une gomme|des ciseaux|une règle|un cartable|une lettre|un cadeau|une bougie|une ampoule|un marteau|une scie|un clou|une roue|un camion|un tracteur|une moto|un bus|un hélicoptère|un tambour|une trompette|un piano|une cloche|un drapeau|un cerf-volant|un ballon de foot|une balançoire|une poupée|un ours en peluche|un dé|un puzzle|un chapeau de paille|un bonnet|une écharpe|un gant|un pantalon|une robe|une chemise|une botte|des lunettes|une bague|un collier|un sac à dos|une valise|une main|un pied|un œil|une oreille|un nez|une bouche|une dent|un cœur|un bébé|une princesse|un clown|un monstre|une montagne|une plage|une rivière|un pont|une route|une feuille|un sapin|un palmier|une tulipe|une rose|un flocon de neige|la pluie|un éclair|la Lune|la Terre|le feu|une barrière|une niche|un nid|un aquarium',
 moyen:'un pirate|une sorcière|un volcan|une sirène|une montgolfière|un dragon|un chevalier|une île déserte|un pique-nique|un ours polaire|une toile d’araignée|un magicien|un sous-marin|un épouvantail|une licorne|un toboggan|une potion magique|un pompier|un extraterrestre|une chauve-souris|un trésor|un kangourou|une pieuvre|un vampire|un feu d’artifice|un coffre-fort|un astronaute|un labyrinthe|un hérisson|une tempête|un cuisinier|un moulin|une momie|un caméléon|un phare|un jongleur|une cascade|un squelette|un igloo|un dentiste|une poule qui pond|un pont-levis|une boussole|un roi|une fourmilière|un hamac|un facteur|une avalanche|un orchestre|un phoque|un paon|une autruche|un flamant rose|un toucan|un hippocampe|une raie|un homard|une libellule|une mante religieuse|un scorpion|une sauterelle|un moustique|un ver luisant|une taupe|un castor|un raton laveur|un panda|un koala|un paresseux|un hippopotame|un rhinocéros|un gorille|un chamois|un sanglier|un vautour|une cigogne|un pélican|un mammouth|un tyrannosaure|un narval|un poisson-lanterne|un calamar géant|un poisson-clown|un oursin|un corail|une ruche|un cocon|une termitière|un terrier|un barrage|une grotte|un iceberg|un glacier|un désert|une oasis|une jungle|un marécage|un arc de triomphe|la tour Eiffel|une pyramide|un temple|une cathédrale|un gratte-ciel|une cabane dans un arbre|un parc d’attractions|une grande roue|des montagnes russes|un manège|un cirque|un trapéziste|un dompteur|un musée|une bibliothèque|une école|un hôpital|une ferme|une gare|un aéroport|un marché|une boulangerie|un cinéma|une station spatiale|un satellite|un télescope|un microscope|une éprouvette|un aimant|un squelette de dinosaure|un fossile|une planète avec des anneaux|une comète|une éclipse|un trou noir|un tremblement de terre|une tornade|un orage|une inondation|un coucher de soleil|le brouillard|une marée basse|un détective|un espion|un roi sur son trône|un ninja|un viking|un gladiateur|un cow-boy|un mineur|un plongeur|un alpiniste|un jardinier|un peintre|un sculpteur|un photographe|un chef d’orchestre|un boulanger|un vétérinaire|un arbitre|un gardien de but|un surfeur|un skieur|une danseuse|un boxeur|un archer|un escrimeur|un pêcheur|un juge|un voleur|un prisonnier|un loup-garou|un cyclope|un centaure|un minotaure|un troll|un lutin|un génie dans une lampe|un tapis volant|une baguette magique|une boule de cristal|un grimoire|un chaudron|une armure|une catapulte|un canon|une oubliette|un drapeau de pirate|une carte au trésor|une longue-vue|un radeau|une gondole|un canoë|un dirigeable|une trottinette|un camping-car|une dépanneuse|une grue|un feu tricolore|une machine à laver|un aspirateur|un grille-pain',
-rigolo:'un poulpe qui tricote|une vache sur la Lune|un dragon enrhumé|une girafe dans une voiture|un escargot de course|un fantôme qui a peur|une sorcière à vélo|un chat pompier|un requin chez le dentiste|un éléphant en tutu|une pizza volante|un robot amoureux|un pingouin à la plage|un chevalier sous la douche|une vache qui saute à la corde|un vampire qui mange une glace|un ours qui fait du ski|une araignée en baskets|un pirate au supermarché|un lapin magicien|une baleine dans une baignoire|un dinosaure à l’école|un extraterrestre qui jardine|un hérisson et un ballon|une souris qui effraie un lion|un roi aux toilettes|un crocodile qui se brosse les dents|un mouton chez le coiffeur|une tortue qui fait du skate|un hibou qui dort la nuit|un champignon géant qui abrite des fourmis|un squelette qui danse|une licorne qui fait la vaisselle|un gâteau qui s’enfuit|un cactus qui veut un câlin|un poisson dans l’espace|une grenouille coiffée d’une couronne|un scarabée qui soulève une voiture|un bonhomme de neige au soleil|une chaussette qui parle|un chien qui conduit un bus|une poule sur un skateboard|un cochon qui vole|un éléphant sur une balançoire|une girafe avec une écharpe|un lion chez le coiffeur|un crabe qui joue du piano|un escargot en fusée|une tortue ninja à la retraite|un kangourou avec un bébé humain|un zèbre à pois|un singe qui fait la cuisine|un cheval en trottinette|un mouton qui compte des humains|une vache qui joue de la trompette|un loup végétarien|un renard qui lit le journal|un écureuil milliardaire|une taupe avec des lunettes de soleil|une chauve-souris qui a le vertige|un hippopotame sur un trampoline|un crocodile en pyjama|un dauphin qui surfe|une méduse chez le médecin|une pieuvre qui joue de la batterie|un homard en vacances|une moule amoureuse|une sardine dans un avion|un poisson qui a peur de l’eau|un requin végétarien|une baleine qui chante sous la douche|un pingouin serveur|un phoque qui jongle|un ours polaire dans le désert|un chameau sur la banquise|un panda qui fait du karaté|un paresseux qui court|un paon tout nu|une autruche qui se cache|un perroquet qui dit un secret|un pigeon facteur|un moustique géant|une fourmi qui porte un éléphant|une abeille allergique au miel|une chenille avec cent chaussures|une mouche dans la soupe|un ver de terre qui fait des nœuds|un scarabée en armure|une coccinelle sans points|une araignée qui joue à la corde à sauter|un tyrannosaure qui essaie d’applaudir|un dinosaure qui souffle ses bougies|un mammouth chez l’épilateur|un dragon pompier|un dragon qui fait griller des saucisses|une licorne au garage|une sirène avec des bottes|un troll qui prend un bain moussant|un loup-garou chauve|un cyclope chez l’opticien|une momie qui se déroule|un vampire chez le dentiste|un zombie qui fait un régime|un fantôme qui étend son linge|un squelette qui boit du lait|une sorcière en panne de balai|un magicien qui disparaît par erreur|un lutin trop grand|un géant dans un lit de bébé|un génie coincé dans sa lampe|un ogre qui mange de la salade|une princesse qui rote|un prince transformé en patate|un roi qui a perdu sa couronne|une reine en rollers|un chevalier qui a peur des souris|un cheval qui porte un canapé|un pirate qui a le mal de mer|un pirate avec deux jambes de bois|un cow-boy sur un mouton|un ninja qui éternue|un viking qui fait du tricot|un espion très mal caché|un voleur de chaussettes|un astronaute qui passe l’aspirateur|un extraterrestre qui mange des frites|un extraterrestre à l’école|un robot qui pleure|un robot sous la pluie|un robot qui fait un gâteau|un ordinateur qui dort|un téléphone qui a faim|une voiture avec des jambes|un vélo à dix roues|un train dans la neige qui grelotte|un avion en papier géant|une fusée en carton|un bateau dans un arbre|un sous-marin dans une piscine|une maison qui marche|une maison à l’envers|un château de sable habité|un igloo avec le chauffage|un volcan de chocolat|une montagne de spaghettis|une pluie de grenouilles|un nuage qui fait pipi|un soleil avec des lunettes de soleil|une Lune en fromage|la Terre qui a de la fièvre|une étoile qui tombe amoureuse|un arc-en-ciel en noir et blanc|un arbre à saucisses|un sapin de Noël en été|une fleur qui sent mauvais|une rose qui se bat|une carotte qui fuit un lapin|une banane qui glisse sur une banane|une pomme avec un ver bavard|un ananas chez le coiffeur|une tomate en colère|une patate sur un canapé|un oignon qui fait pleurer tout le monde|un brocoli culturiste|une citrouille qui a peur d’Halloween|un champignon sous un parapluie|un œuf qui a le vertige|une crêpe collée au plafond|une tartine qui tombe|un hamburger plus grand qu’un immeuble|une saucisse qui prend un bain|un fromage qui pue très fort|un spaghetti interminable|une glace qui a chaud|un bonbon qui a mal aux dents|une chaise qui s’assoit|un lit volant|un frigo qui a froid|une baignoire à moteur|un aspirateur qui avale un chat|une brosse à dents pour requin|des toilettes dans l’espace|un parapluie troué|une chaussure qui mord|un pantalon à trois jambes|un pull pour serpent|une moustache qui s’envole|un bébé qui soulève des haltères|un papi en skateboard|une mamie sur une moto|un père Noël coincé dans la cheminée|un père Noël à la plage|un bonhomme de neige qui se fait bronzer|un clown triste|un musicien avec quatre bras|un plongeur dans un bol de soupe|un pompier qui arrose des fleurs|un boulanger couvert de farine|un coiffeur qui rate une coupe|un dentiste qui a mal aux dents'
+rigolo:'un poulpe qui tricote|une vache sur la Lune|un dragon enrhumé|une girafe dans une voiture|un escargot de course|un fantôme qui a peur|une sorcière à vélo|un chat pompier|un requin chez le dentiste|un éléphant en tutu|une pizza volante|un robot amoureux|un pingouin à la plage|un chevalier sous la douche|une vache qui saute à la corde|un vampire qui mange une glace|un ours qui fait du ski|une araignée en baskets|un pirate au supermarché|un lapin magicien|une baleine dans une baignoire|un dinosaure à l’école|un extraterrestre qui jardine|un hérisson et un ballon|une souris qui effraie un lion|un roi aux toilettes|un crocodile qui se brosse les dents|un mouton chez le coiffeur|une tortue qui fait du skate|un hibou qui dort la nuit|un champignon géant qui abrite des fourmis|un squelette qui danse|une licorne qui fait la vaisselle|un gâteau qui s’enfuit|un cactus qui veut un câlin|un poisson dans l’espace|une grenouille coiffée d’une couronne|un scarabée qui soulève une voiture|un bonhomme de neige au soleil|une chaussette qui parle|un chien qui conduit un bus|une poule sur un skateboard|un cochon qui vole|un éléphant sur une balançoire|une girafe avec une écharpe|un lion chez le coiffeur|un crabe qui joue du piano|un escargot en fusée|une tortue ninja à la retraite|un kangourou avec un bébé humain|un zèbre à pois|un singe qui fait la cuisine|un cheval en trottinette|un mouton qui compte des humains|une vache qui joue de la trompette|un loup végétarien|un renard qui lit le journal|un écureuil milliardaire|une taupe avec des lunettes de soleil|une chauve-souris qui a le vertige|un hippopotame sur un trampoline|un crocodile en pyjama|un dauphin qui surfe|une méduse chez le médecin|une pieuvre qui joue de la batterie|un homard en vacances|une moule amoureuse|une sardine dans un avion|un poisson qui a peur de l’eau|un requin végétarien|une baleine qui chante sous la douche|un pingouin serveur|un phoque qui jongle|un ours polaire dans le désert|un chameau sur la banquise|un panda qui fait du karaté|un paresseux qui court|un paon tout nu|une autruche qui se cache|un perroquet qui dit un secret|un pigeon facteur|un moustique géant|une fourmi qui porte un éléphant|une abeille allergique au miel|une chenille avec cent chaussures|une mouche dans la soupe|un ver de terre qui fait des nœuds|un scarabée en armure|une coccinelle sans points|une araignée qui joue à la corde à sauter|un tyrannosaure qui essaie d’applaudir|un dinosaure qui souffle ses bougies|un mammouth chez l’épilateur|un dragon pompier|un dragon qui fait griller des saucisses|une licorne au garage|une sirène avec des bottes|un troll qui prend un bain moussant|un loup-garou chauve|un cyclope chez l’opticien|une momie qui se déroule|un vampire chez le dentiste|un zombie qui fait un régime|un fantôme qui étend son linge|un squelette qui boit du lait|une sorcière en panne de balai|un magicien qui disparaît par erreur|un lutin trop grand|un géant dans un lit de bébé|un génie coincé dans sa lampe|un ogre qui mange de la salade|une princesse qui rote|un prince transformé en patate|un roi qui a perdu sa couronne|une reine en rollers|un chevalier qui a peur des souris|un cheval qui porte un canapé|un pirate qui a le mal de mer|un pirate avec deux jambes de bois|un cow-boy sur un mouton|un ninja qui éternue|un viking qui fait du tricot|un espion très mal caché|un voleur de chaussettes|un astronaute qui passe l’aspirateur|un extraterrestre qui mange des frites|un extraterrestre à l’école|un robot qui pleure|un robot sous la pluie|un robot qui fait un gâteau|un ordinateur qui dort|un téléphone qui a faim|une voiture avec des jambes|un vélo à dix roues|un train dans la neige qui grelotte|un avion en papier géant|une fusée en carton|un bateau dans un arbre|un sous-marin dans une piscine|une maison qui marche|une maison à l’envers|un château de sable habité|un igloo avec le chauffage|un volcan de chocolat|une montagne de spaghettis|une pluie de grenouilles|un nuage qui fait pipi|un soleil avec des lunettes de soleil|une Lune en fromage|la Terre qui a de la fièvre|une étoile qui tombe amoureuse|un arc-en-ciel en noir et blanc|un arbre à saucisses|un sapin de Noël en été|une fleur qui sent mauvais|une rose qui se bat|une carotte qui fuit un lapin|une banane qui glisse sur une banane|une pomme avec un ver bavard|un ananas chez le coiffeur|une tomate en colère|une patate sur un canapé|un oignon qui fait pleurer tout le monde|un brocoli culturiste|une citrouille qui a peur d’Halloween|un champignon sous un parapluie|un œuf qui a le vertige|une crêpe collée au plafond|une tartine qui tombe|un hamburger plus grand qu’un immeuble|une saucisse qui prend un bain|un fromage qui pue très fort|un spaghetti interminable|une glace qui a chaud|un bonbon qui a mal aux dents|une chaise qui s’assoit|un lit volant|un frigo qui a froid|une baignoire à moteur|un aspirateur qui avale un chat|une brosse à dents pour requin|des toilettes dans l’espace|un parapluie troué|une chaussure qui mord|un pantalon à trois jambes|un pull pour serpent|une moustache qui s’envole|un bébé qui soulève des haltères|un papi en skateboard|une mamie sur une moto|un père Noël coincé dans la cheminée|un père Noël à la plage|un bonhomme de neige qui se fait bronzer|un clown triste|un musicien avec quatre bras|un plongeur dans un bol de soupe|un pompier qui arrose des fleurs|un boulanger couvert de farine|un coiffeur qui rate une coupe|un dentiste qui a mal aux dents',
+/* tours de table : mot simple, puis un détail au 2e tour, un lieu au 3e */
+simple:'un chat|un chien|un lapin|une souris|un cheval|une vache|un cochon|un mouton|une poule|un canard|un singe|un lion|un tigre|un éléphant|une girafe|un zèbre|un ours|un loup|un renard|un hérisson|un écureuil|un kangourou|un panda|un koala|un crocodile|un serpent|une tortue|une grenouille|un escargot|un scarabée|une coccinelle|une abeille|une fourmi|une araignée|un papillon|une chenille|un poisson|un requin|une baleine|un dauphin|une pieuvre|un crabe|une méduse|un pingouin|un hibou|un perroquet|une autruche|un flamant rose|un dinosaure|un dragon|une licorne|un bébé|un papi|une mamie|un roi|une reine|une princesse|un chevalier|un pirate|une sorcière|un magicien|un clown|un cuisinier|un pompier|un policier|un docteur|une danseuse|un astronaute|un ninja|un cow-boy|un robot|un fantôme|un vampire|un monstre|un extraterrestre|un géant|une sirène|un bonhomme de neige|un père Noël|un épouvantail|un squelette|une momie|quelqu’un qui dort|quelqu’un qui danse|quelqu’un qui court|quelqu’un qui nage|quelqu’un qui saute|quelqu’un qui pleure|quelqu’un qui rit|quelqu’un qui chante|quelqu’un qui lit|quelqu’un qui pêche|quelqu’un qui jongle|quelqu’un qui tombe|quelqu’un qui se cache|quelqu’un qui fait du vélo|une pomme|une banane|une carotte|un champignon|un gâteau|un œuf|une fleur|un arbre|un cactus|un nuage|une étoile|une voiture|une chaussette|une chaise',
+detail:'avec des baskets|avec un chapeau de cow-boy|avec des lunettes de soleil|avec une moustache|avec une couronne|avec un parapluie|avec des bottes trop grandes|avec une écharpe|avec un nœud papillon|avec un sac à dos|avec une cape de super-héros|avec des ailes|avec trois yeux|avec un très long nez|avec des bras de robot|avec des oreilles de lapin|avec une queue de poisson|avec un ballon|avec une épée|avec une guitare|avec un cadeau|avec un seau sur la tête|avec une fleur dans les cheveux|avec des moufles|avec des palmes|avec un masque|avec un bonnet de Noël|avec un tutu|avec des patins à roulettes|avec des échasses|avec un parachute|avec une canne à pêche|avec un pansement|avec des boutons partout|avec une jambe dans le plâtre|avec une longue barbe|avec un oiseau sur la tête|avec un bébé dans les bras|en colère|en pyjama|en maillot de bain|en armure|en retard|en larmes|en chocolat|en feu|à rayures|à pois|à trois têtes|à l’envers|à vélo|à moto|sur un skateboard|sur des skis|sur une trottinette|sur un cheval|sous la pluie|qui mange du chocolat|qui mange des spaghettis|qui mange une glace|qui mange un énorme hamburger|qui boit du lait|qui dort debout|qui rit aux éclats|qui tire la langue|qui a peur|qui a froid|qui a très chaud|qui a mal aux dents|qui a faim|qui rêve|qui danse|qui chante très fort|qui joue du tambour|qui joue au foot|qui joue aux cartes|qui saute à la corde|qui fait des bulles|qui fait la vaisselle|qui se brosse les dents|qui se regarde dans un miroir|qui lit un livre|qui téléphone|qui prend une photo|qui porte un éléphant|qui jongle|qui éternue|qui ronfle|qui rote|qui fait un bisou|qui pousse une brouette|qui promène un chien|qui tricote|qui peint un tableau|qui souffle des bougies|qui attrape un papillon|qui lance une tarte|qui glisse sur une banane|qui court après un bus|qui cherche ses clés',
+lieu:'à la plage|à la piscine|à l’école|à la ferme|à l’hôpital|au cirque|au zoo|au supermarché|au cinéma|au restaurant|au musée|au marché|au pôle Nord|chez le coiffeur|chez le dentiste|chez le docteur|dans la cuisine|dans la salle de bains|dans la baignoire|dans les toilettes|dans le jardin|dans la forêt|dans la jungle|dans le désert|dans l’espace|dans une grotte|dans un château|dans un igloo|dans un volcan|dans un arbre|dans une cabane|dans un sous-marin|dans un bateau|dans un avion|dans un train|dans un bus|dans un ascenseur|dans une cheminée|dans une prison|dans un cimetière|dans un labyrinthe|dans une bibliothèque|dans un garage|dans un grenier|dans un nid|dans une fourmilière|dans une bouteille|dans un frigo|dans le ventre d’une baleine|sur la Lune|sur un toit|sur un pont|sur un nuage|sur une île déserte|sur une montagne|sur un iceberg|sur une scène de théâtre|sur un terrain de foot|sur un manège|sur une autoroute|sur un gâteau géant|sous la mer|sous un lit|sous une tente|en haut de la tour Eiffel|au bord d’une rivière|au milieu d’un champ|au sommet d’une pyramide|devant une maison hantée|derrière une cascade'
 };
 for(const k in WORDS)WORDS[k]=WORDS[k].split('|');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const fresh=()=>({scr:'home',names:['','','',''],rounds:1,timer:0,level:'facile',word:'',steps:[],shown:0,ops:[],text:'',left:0,used:[],first:0,saved:false,view:false,keep:null,endWord:false,askFirst:false,pick:false,picked:false});
+const fresh=()=>({scr:'home',names:['','','',''],rounds:1,timer:0,level:'facile',word:'',steps:[],shown:0,ops:[],text:'',left:0,used:[],first:0,saved:false,view:false,keep:null,endWord:false,askFirst:false,pick:false,picked:false,laps:1,per:0,extra:'',adds:[]});
 let S=fresh(), clock=0, anim=0;
 let tool={mode:'pen',color:INKS[0][1],size:12};
 
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const name=i=>S.names[i].trim()||'Joueur '+(i+1);
-const total=()=>S.names.length*S.rounds;
-// « Toujours finir sur un mot » : avec un nombre de tours impair, le premier tour sert seulement à choisir le mot (S.pick).
-const choosing=()=>S.pick&&!S.picked;
-const who=k=>(S.first+k+(S.pick&&S.picked?1:0))%S.names.length;
+// Une partie fait S.laps tours de table. Chaque tour de table compte S.per dessins et devinettes, et finit sur un mot dès qu'il y en a plusieurs.
+// S.pick : le premier joueur ne fait que choisir le mot (ou l'ajout), pour qu'un nombre impair de joueurs finisse quand même sur un mot.
+// S.adds : ce que le premier joueur ajoute au début du 2e tour (un détail) et du 3e (un lieu) ; at = numéro du dessin qui suit.
+const ADD=[null,['detail','un détail'],['lieu','un lieu']];
+const picks=()=>S.names.length%2===1&&(S.rounds>1||S.endWord);
+const lapStart=()=>S.steps.length%S.per===0;
+const choosing=()=>S.pick&&!S.picked&&lapStart();
+const who=k=>(S.first+k%S.per+(S.pick&&!choosing()?1:0))%S.names.length;
+const lap=()=>Math.floor(S.steps.length/S.per);
+const join=(t,a)=>{t=t.trim().replace(/[\s.!?…]+$/,'');return t+(/^qui /.test(a)&&/ qui /.test(t)?' et ':' ')+a};
+const addAt=k=>S.adds.find(a=>a.at===k);
+const items=()=>S.steps.flatMap((s,k)=>{const a=addAt(k);return a?[a,s]:[s]});
+const did=s=>s.ops?'a dessiné':s.add?'a ajouté « '+s.add+' »':'a deviné';
 const hue=i=>HUES[i%HUES.length];
 const draws=k=>k%2===0;
-const target=()=>S.steps.length?S.steps[S.steps.length-1].text:S.word;
+const target=()=>addAt(S.steps.length)?.text||(S.steps.length?S.steps[S.steps.length-1].text:S.word);
 
 /* ---------- tracé : le même code sert en direct, à l'annulation et à la relecture ---------- */
 const ctxOf=c=>{c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});blank(x);return x};
@@ -167,16 +182,16 @@ function replay(x,ops){
 const TAG='telephone-dessine',day=()=>new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const crc=b=>{let c=-1;for(const v of b){c^=v;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xEDB88320:0)}return~c>>>0};
 function chainCanvas(){
-  const T=S.steps.length+1,cols=T<=4?2:T<=12?3:T<=20?4:6,W=420,H=490,M=30,top=130,rows=Math.ceil(T/cols);
+  const I=items(),T=I.length+1,cols=T<=4?2:T<=12?3:T<=20?4:6,W=420,H=490,M=30,top=130,rows=Math.ceil(T/cols);
   const c=document.createElement('canvas');c.width=cols*W+M*2;c.height=top+rows*H+M;const x=c.getContext('2d');
   const F=n=>`800 ${n}px Grandstander,"Comic Sans MS",cursive`,INK='#1f1b33';
   const fit=(t,n,w)=>{do x.font=F(n);while(x.measureText(t).width>w&&--n>12)};
   x.fillStyle=HUES[0];x.fillRect(0,0,c.width,c.height);x.fillStyle=INK;x.font=F(50);x.fillText('Téléphone dessiné',M+10,72);x.font='700 24px Nunito,sans-serif';x.fillText(day(),M+10,108);
   x.lineJoin='round';
   for(let k=0;k<T;k++){
-    const s=S.steps[k-1],X=M+k%cols*W+10,Y=top+(k/cols|0)*H,w=W-20;
+    const s=I[k-1],X=M+k%cols*W+10,Y=top+(k/cols|0)*H,w=W-20;
     x.fillStyle=s?hue(s.p):S.pick?hue(S.first):'#fff';x.strokeStyle=INK;x.lineWidth=4;x.beginPath();x.roundRect(X,Y,w,H-20,20);x.fill();x.stroke();
-    x.fillStyle=INK;const t=(k?k+'. ':'')+(s?name(s.p)+(s.ops?' a dessiné':' a deviné'):S.pick?name(S.first)+' a choisi le mot':'Le mot de départ');fit(t,25,w-30);x.fillText(t,X+15,Y+42);
+    x.fillStyle=INK;const t=(k?k+'. ':'')+(s?name(s.p)+' '+(s.add?'a ajouté':did(s)):S.pick?name(S.first)+' a choisi le mot':'Le mot de départ');fit(t,25,w-30);x.fillText(t,X+15,Y+42);
     const bx=X+15,by=Y+62,q=w-30;x.fillStyle='#fff';x.fillRect(bx,by,q,q);
     if(s?.ops){const d=document.createElement('canvas');paint(ctxOf(d),s.ops);x.imageSmoothingQuality='high';x.drawImage(d,bx,by,q,q)}
     x.strokeRect(bx,by,q,q);
@@ -190,7 +205,7 @@ function chainCanvas(){
 async function chainFile(){
   await Promise.all(['800 40px Grandstander','700 24px Nunito'].map(f=>document.fonts.load(f))).catch(()=>{});
   const png=new Uint8Array(await (await new Promise(r=>chainCanvas().toBlob(r,'image/png'))).arrayBuffer());
-  const json=JSON.stringify({v:1,date:day(),names:S.names.map((n,i)=>name(i)),word:S.word,picker:S.pick?S.first:undefined,steps:S.steps}).replace(/[^\x20-\x7e]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+  const json=JSON.stringify({v:1,date:day(),names:S.names.map((n,i)=>name(i)),word:S.word,picker:S.pick?S.first:undefined,adds:S.adds.length?S.adds:undefined,steps:S.steps}).replace(/[^\x20-\x7e]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
   const body=new TextEncoder().encode('tEXt'+TAG+'\0'+json),out=new Uint8Array(body.length+8),v=new DataView(out.buffer);
   v.setUint32(0,body.length-4);out.set(body,4);v.setUint32(out.length-4,crc(body));
   return new Blob([png.subarray(0,-12),out,png.subarray(-12)],{type:'image/png'});
@@ -204,10 +219,11 @@ async function readChain(f){
   const names=g.names.slice(0,12).map(n=>str(n,16));
   const steps=g.steps.slice(0,36).map((s,k)=>{const p=num(s.p,0,names.length-1);
     return draws(k)?{p,ops:s.ops.map(o=>{if(o.k==='clear')return{k:'clear'};if(!/^#[0-9a-f]{6}$/.test(o.c))throw Error('bad');
-      return o.k==='fill'?{k:'fill',c:o.c,p:[num(o.p[0],0,N-1),num(o.p[1],0,N-1)]}:{k:'pen',c:o.c,s:num(o.s,1,100),p:o.p.map(z=>num(z,-9*N,9*N))}})}:{p,text:str(s.text,60)}});
+      return o.k==='fill'?{k:'fill',c:o.c,p:[num(o.p[0],0,N-1),num(o.p[1],0,N-1)]}:{k:'pen',c:o.c,s:num(o.s,1,100),p:o.p.map(z=>num(z,-9*N,9*N))}})}:{p,text:str(s.text,200)}});
+  const adds=(g.adds||[]).slice(0,2).map(a=>({at:num(a.at,1,steps.length-1),p:num(a.p,0,names.length-1),add:str(a.add,60),text:str(a.text,200)}));
   if(steps.length<2)throw Error('bad');
   const pick=g.picker!=null;
-  return{names,steps,pick,picked:pick,first:pick?num(g.picker,0,names.length-1):0,word:str(g.word,60),date:str(g.date,40)};
+  return{names,steps,adds,pick,picked:pick,first:pick?num(g.picker,0,names.length-1):0,word:str(g.word,60),date:str(g.date,40)};
 }
 const saver=Promise.resolve(window.claude?.use?.('downloads')).catch(()=>null);
 async function saveChain(){
@@ -233,14 +249,20 @@ function draw(){
   app.style.height=S.scr==='draw'?'100%':'';
   VIEWS[S.scr]();
 }
-function pickWord(){
-  const all=WORDS[S.level];let free=all.filter(w=>!S.used.includes(w));
-  if(!free.length){S.used=S.used.filter(w=>!all.includes(w));free=all.filter(w=>w!==S.word)}
-  S.word=free[Math.random()*free.length|0];S.used.push(S.word);
+function draft(list,cur){
+  const all=WORDS[list];let free=all.filter(w=>!S.used.includes(w));
+  if(!free.length){S.used=S.used.filter(w=>!all.includes(w));free=all.filter(w=>w!==cur)}
+  const w=free[Math.random()*free.length|0];S.used.push(w);return w;
 }
-function begin(){S.pick=S.endWord&&total()%2===1;S.picked=false;S.steps=[];S.saved=false;S.shown=0;S.ops=[];S.text='';S.left=S.timer;pickWord();show('pass')}
+function pickWord(){
+  S.word=draft(S.laps>1?'simple':S.level,S.word);
+}
+function begin(){S.laps=S.rounds;S.pick=picks();S.per=S.names.length-(S.pick?1:0);S.picked=false;S.adds=[];S.steps=[];S.saved=false;S.shown=0;S.ops=[];S.text='';S.left=S.timer;pickWord();show('pass')}
 const launch=()=>{if(S.askFirst){S.steps=[];show('first')}else begin()};
-function next(step){S.steps.push(step);S.ops=[];S.text='';S.left=S.timer;show(S.steps.length>=total()-(S.pick?1:0)?'end':'pass')}
+function next(step){S.steps.push(step);S.ops=[];S.text='';S.left=S.timer;
+  if(S.steps.length>=S.per*S.laps)return show('end');
+  if(lapStart()){S.picked=false;S.extra=draft(ADD[lap()][0],'')}
+  show('pass')}
 function tick(done){
   const el=$('time');if(!S.timer)return;
   const put=()=>{el.textContent=S.left+' s';el.classList.toggle('low',S.left<=10)};put();
@@ -255,9 +277,9 @@ home(){
   ${ART}
   <div class="set"><section><h2>Qui joue ?</h2><ol id="names"></ol>
   <div class="row"><button id="add">Ajouter un joueur</button><button id="mix">Mélanger l’ordre</button></div></section>
-  <section><fieldset><legend>Les mots</legend>${seg3('lv','level',[['facile','Faciles'],['moyen','Moyens'],['rigolo','Rigolos et difficiles']])}</fieldset>
-  <fieldset><legend>Combien de fois chacun joue</legend>${seg3('rd','rounds',[[1,'1 fois'],[2,'2 fois'],[3,'3 fois']])}</fieldset>
-  <fieldset><legend>Temps par tour</legend>${seg3('tm','timer',[[0,'Sans limite'],[60,'1 minute'],[120,'2 minutes']])}</fieldset>
+  <section><fieldset id="lvs"><legend>Les mots</legend>${seg3('lv','level',[['facile','Faciles'],['moyen','Moyens'],['rigolo','Rigolos et difficiles']])}</fieldset>
+  <fieldset><legend>Tours de table</legend>${seg3('rd','rounds',[[1,'1 tour'],[2,'2 tours'],[3,'3 tours']])}<p class="hint" id="rdt"></p></fieldset>
+  <fieldset><legend>Temps pour chacun</legend>${seg3('tm','timer',[[0,'Sans limite'],[60,'1 minute'],[120,'2 minutes']])}</fieldset>
   <fieldset><legend>Options</legend>
   <label class="opt"><input type="checkbox" role="switch" id="ew" ${S.endWord?'checked':''}><span><b>Toujours finir sur un mot</b><br><span id="ewt"></span></span></label>
   <label class="opt"><input type="checkbox" role="switch" id="af" ${S.askFirst?'checked':''}><span><b>Choix du premier joueur</b><br>On choisit qui commence avant chaque partie.</span></label></fieldset>
@@ -265,7 +287,10 @@ home(){
   <section class="old"><h2>Revoir une ancienne chaîne</h2><p>Choisis une image enregistrée à la fin d’une partie : les dessins se rejouent comme au premier jour.</p>
   <button id="open">Ouvrir une image de chaîne</button><input type="file" id="file" hidden><p id="err" role="alert"></p></section></div></div>`;
   const list=()=>{$('names').innerHTML=S.names.map((n,i)=>`<li><i style="background:${hue(i)}">${i+1}</i><input id="n${i}" maxlength="16" autocomplete="off" aria-label="Prénom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(n)}"><button data-i="${i}" aria-label="Retirer le joueur ${i+1}" ${S.names.length<3?'disabled':''}>✕</button></li>`).join('');$('add').disabled=S.names.length>=12;save();say()};
-  const say=()=>{$('ewt').textContent=!S.endWord?'S’il y a un nombre impair de tours, le premier joueur choisit seulement le mot.':total()%2?'Avec ces réglages, le premier joueur choisit seulement le mot.':'Avec ces réglages, on finit déjà sur un mot : rien ne change.'};
+  const say=()=>{const odd=S.names.length%2,many=S.rounds>1;
+    $('rdt').textContent=many?`On part d’un mot simple. Au 2e tour, le premier joueur reçoit le dernier mot et ajoute un détail${S.rounds>2?', et au 3e tour un lieu':''}. On découvre tout à la fin.`:'Chacun joue une fois, puis on découvre la chaîne.';
+    $('lvs').hidden=many;
+    $('ewt').textContent=many?'Avec plusieurs tours de table, c’est toujours le cas.':!S.endWord?'Si on est un nombre impair, le premier joueur choisit seulement le mot.':odd?'Vous êtes un nombre impair : le premier joueur choisit seulement le mot.':'Vous êtes un nombre pair : on finit déjà sur un mot.'};
   list();
   $('ew').onchange=e=>{S.endWord=e.target.checked;save();say()};
   $('af').onchange=e=>{S.askFirst=e.target.checked;save()};
@@ -287,12 +312,23 @@ first(){
   $('hm').onclick=()=>show('home');
 },
 pass(){
-  const k=S.steps.length,c=choosing(),t=k+(S.pick&&S.picked?1:0),n=esc(name(who(k)));
+  const k=S.steps.length,c=choosing(),L=lap(),t=k+(S.pick?L+(c?0:1):0),setup=lapStart()&&!S.ops.length&&!(S.pick&&S.picked),more=setup&&k?ADD[L][1]:'',n=esc(name(who(k)));
   app.innerHTML=`<div class="mid"><p class="big" style="font-size:24px">${t?'Passe l’appareil à':'On commence avec'}</p><h1 tabindex="-1" class="pop">${n}</h1>
-  <p>${c?'Tu vas choisir un mot ou une phrase pour lancer la partie.':draws(k)?(t?'Tu vas lire un mot et le dessiner.':'Tu vas recevoir un mot secret et le dessiner.'):'Tu vas voir un dessin et deviner ce que c’est.'}<br>Les autres ne regardent pas !</p>
-  <button class="go" id="me">C’est moi, je suis prêt(e)</button><p>Tour ${t+1} sur ${total()}</p><button class="txt" id="quit">Arrêter la partie</button></div>`;
-  $('me').onclick=()=>show(c||!t&&!S.ops.length?'word':draws(k)?'draw':'guess');
+  <p>${more?`Nouveau tour de table ! Tu vas lire le dernier mot et y ajouter ${more}${c?'.':', puis dessiner le tout.'}`:c?'Tu vas choisir un mot ou une phrase pour lancer la partie.':draws(k)?(t?'Tu vas lire un mot et le dessiner.':'Tu vas recevoir un mot secret et le dessiner.'):'Tu vas voir un dessin et deviner ce que c’est.'}<br>Les autres ne regardent pas !</p>
+  <button class="go" id="me">C’est moi, je suis prêt(e)</button><p>${S.laps>1?`Tour de table ${L+1} sur ${S.laps}, passage`:'Tour'} ${t+1} sur ${(S.per+(S.pick?1:0))*S.laps}</p><button class="txt" id="quit">Arrêter la partie</button></div>`;
+  $('me').onclick=()=>show(setup?(k?'extra':'word'):draws(k)?'draw':'guess');
   $('quit').onclick=()=>ask('Arrêter la partie ?','Les dessins de cette partie seront perdus.','Arrêter','Continuer',()=>{S.steps=[];S.ops=[];show('home')});
+},
+extra(){
+  const base=S.steps[S.steps.length-1],what=ADD[lap()][1],place=lap()===2;
+  app.innerHTML=`<div class="mid"><h2 tabindex="-1">Ajoute ${what}</h2><p>${esc(name(base.p))} a écrit « ${esc(base.text)} ».</p><p class="sheet big" id="w"></p>
+  <div class="row" style="justify-content:center"><button id="other">Une autre idée</button><button class="go" id="ok">${choosing()?'Je garde ça':'Je le dessine'}</button></div>
+  <form id="own"><input id="mine" maxlength="60" autocomplete="off" aria-label="Ton idée" placeholder="${place?'Ou ton idée : dans…':'Ou ton idée : avec…'}"><button>Ajouter</button></form></div>`;
+  const put=()=>{const full=join(base.text,S.extra);$('w').innerHTML=esc(full.slice(0,-S.extra.length))+'<mark>'+esc(S.extra)+'</mark>'};put();
+  const go=()=>{const at=S.steps.length;S.adds=S.adds.filter(a=>a.at!==at).concat({at,p:S.first,add:S.extra,text:join(base.text,S.extra)});if(choosing()){S.picked=true;show('pass')}else show('draw')};
+  $('other').onclick=()=>{S.extra=draft(ADD[lap()][0],S.extra);put();save()};
+  $('ok').onclick=go;
+  $('own').onsubmit=e=>{e.preventDefault();const v=$('mine').value.trim();if(v){S.extra=v;go()}};
 },
 word(){
   app.innerHTML=`<div class="mid"><h2 tabindex="-1">${choosing()?'Choisis le mot de départ':'Ton mot secret'}</h2><p class="sheet big" id="w">${esc(S.word)}</p>
@@ -341,7 +377,7 @@ draw(){
 },
 guess(){
   app.innerHTML=`<div class="guess"><div class="top"><h2 tabindex="-1">Qu’est-ce que c’est ?</h2><span class="time" id="time"></span></div><canvas id="cv" role="img" aria-label="Dessin à deviner"></canvas>
-  <form id="f"><input id="g" maxlength="60" autocomplete="off" aria-label="Ta réponse" placeholder="Je pense que c’est…"><p id="err" role="alert"></p><button class="go">Valider ma réponse</button></form></div>`;
+  <form id="f"><input id="g" maxlength="120" autocomplete="off" aria-label="Ta réponse" placeholder="Je pense que c’est…"><p id="err" role="alert"></p><button class="go">Valider ma réponse</button></form></div>`;
   paint(ctxOf($('cv')),S.steps[S.steps.length-1].ops);
   $('g').value=S.text;$('g').oninput=e=>{S.text=e.target.value;$('err').textContent='';save()};
   const go=()=>{const v=S.text.trim();if(v)next({p:who(S.steps.length),text:v})};
@@ -354,17 +390,18 @@ end(){
 },
 album(){
   app.innerHTML=`<div class="album"><h1 tabindex="-1">La chaîne</h1>${S.view?`<p>Partie du ${esc(S.date)}</p>`:''}<article class="step" style="background:${S.pick?hue(S.first):'#fff'}"><header><p>${S.pick?`<b>${esc(name(S.first))}</b> a choisi le mot de départ`:'Le mot de départ'}</p></header><p class="word big">${esc(S.word)}</p></article><div id="chain" style="display:grid;gap:22px"></div><div id="foot"></div></div>`;
-  const card=(k,live)=>{const s=S.steps[k],a=document.createElement('article');a.className='step'+(live?' pop':'');a.style.background=hue(s.p);
-    a.innerHTML=`<header><p><b>${esc(name(s.p))}</b> a ${s.ops?'dessiné':'deviné'}</p>${s.ops?'<button>Revoir le tracé</button>':''}</header>${s.ops?`<canvas role="img" aria-label="Dessin de ${esc(name(s.p))}"></canvas>`:`<p class="word big">${esc(s.text)}</p>`}`;
+  const I=items();
+  const card=(k,live)=>{const s=I[k],a=document.createElement('article');a.className='step'+(live?' pop':'');a.style.background=hue(s.p);
+    a.innerHTML=`<header><p><b>${esc(name(s.p))}</b> ${esc(did(s))}</p>${s.ops?'<button>Revoir le tracé</button>':''}</header>${s.ops?`<canvas role="img" aria-label="Dessin de ${esc(name(s.p))}"></canvas>`:`<p class="word big">${esc(s.text)}</p>`}`;
     $('chain').append(a);
     if(s.ops){const x=ctxOf(a.querySelector('canvas'));paint(x,s.ops);a.querySelector('button').onclick=()=>{if(card.last&&card.last[0]!==x)paint(...card.last);card.last=[x,s.ops];replay(x,s.ops)}}
     return a};
-  const foot=()=>{const T=S.steps.length;
+  const foot=()=>{const T=I.length;
     if(S.shown<T){$('foot').innerHTML=`<div class="row"><button class="go" id="nx">${S.shown?'Et après ?':'Voir la suite'}</button><button class="txt" id="all">Tout montrer</button>${S.view?'<button class="txt" id="bk">Retour à l’accueil</button>':''}</div>`;if(S.view)$('bk').onclick=leave;
       const to=n=>{let a;while(S.shown<n)a=card(S.shown++,true);save();foot();a.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
       $('nx').onclick=()=>to(S.shown+1);$('all').onclick=()=>{const k=S.shown;to(T);$('chain').children[k].scrollIntoView()};
     }else{const g=S.steps.filter(s=>s.text).pop();
-      $('foot').innerHTML=`<div class="ends"><h2>Du début à la fin</h2><dl><dt>Départ</dt><dd class="big">${esc(S.word)}</dd><dt>Arrivée</dt><dd class="big">${esc(g.text)}</dd></dl><div class="row">${S.view?'<button class="go" id="bk">Retour à l’accueil</button>':'<button id="sv">Enregistrer la chaîne en image</button><button class="go" id="re">Rejouer</button><button class="txt" id="hm">Changer les joueurs</button>'}</div><p class="note" id="msg" role="status"></p></div>`;
+      $('foot').innerHTML=`<div class="ends"><h2>Du début à la fin</h2><dl><dt>Départ</dt><dd class="big">${esc(S.word)}</dd>${S.adds.length?`<dt>Prévu</dt><dd class="big">${esc(S.adds.reduce((t,a)=>join(t,a.add),S.word))}</dd>`:''}<dt>Arrivée</dt><dd class="big">${esc(g.text)}</dd></dl><div class="row">${S.view?'<button class="go" id="bk">Retour à l’accueil</button>':'<button id="sv">Enregistrer la chaîne en image</button><button class="go" id="re">Rejouer</button><button class="txt" id="hm">Changer les joueurs</button>'}</div><p class="note" id="msg" role="status"></p></div>`;
       if(S.view){$('bk').onclick=leave;return}
       $('sv').onclick=saveChain;
       const lose=fn=>()=>S.saved?fn():ask('Partir sans enregistrer ?','Cette chaîne n’est pas enregistrée : ses dessins seront effacés.','Oui, l’effacer','Rester ici',fn);
@@ -388,8 +425,8 @@ const ART=`<svg viewBox="0 0 1000 330" role="img" aria-label="Un dessin de chat 
 /* ---------- démarrage : après un rechargement, on repasse par l'écran « passe l'appareil » ---------- */
 function boot(d){
   let o=d?.game;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(o&&Array.isArray(o.names))S={...fresh(),...o};
-  if(['draw','guess','word'].includes(S.scr))S.scr='pass';
+  if(o&&Array.isArray(o.names)){S={...fresh(),...o};if(!S.per)S.per=Math.max(1,S.names.length*S.rounds-(S.pick?1:0))} // parties commencées avant les tours de table à ajouts
+  if(['draw','guess','word','extra'].includes(S.scr))S.scr='pass';
   draw();
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({game:S}));
