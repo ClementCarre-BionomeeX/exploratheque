@@ -72,8 +72,7 @@ canvas{display:block;background:#fff}
 .stage{container-type:size;display:grid;place-items:center}
 .fold{--w:min(100cqw,calc((100cqh - 6px)*var(--r)));width:var(--w);border:3px solid var(--ink);border-radius:8px;overflow:hidden}
 .fold canvas{width:100%;height:auto}
-.fold #strip{border-bottom:3px dashed #8c8c99}
-/* repère posé sur la feuille, hors du dessin : ce que verra le joueur suivant */
+/* repères posés sur la feuille, hors du dessin : les bandes partagées avec le joueur d'avant et avec le suivant */
 .fold{position:relative}.fold hr{position:absolute;left:0;right:0;bottom:var(--b);margin:0;border:0;border-top:2px dashed #8c8c99;opacity:.6;pointer-events:none}
 #cv{touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .tools{display:grid;gap:8px;justify-content:center}
@@ -146,14 +145,16 @@ const bits=()=>S.pieces.map((s,k)=>({p:s.p,t:(S.parts[k]==='fin'?', ':k?' ':'')+
 const sentence=()=>{const t=bits().map(b=>b.t).join('');return t+(/[!?]$/.test(t)?'':'.')};
 
 /* ---------- tracé : le même code sert en direct, à l'annulation et à la découverte ---------- */
-const blank=x=>{x.fillStyle='#fff';x.fillRect(0,0,W,H)};
-const ctxOf=c=>{c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});blank(x);return x};
+// La bande du bas d'un morceau est partagée : le joueur suivant la reçoit en haut de sa feuille et peut dessiner dessus.
+// y=0 reste le haut du morceau, la bande partagée va de -STRIP à 0. x.base est ce qu'il y avait dessus en arrivant.
+const blank=x=>{x.fillStyle='#fff';x.fillRect(0,-x.haut,W,H+x.haut);if(x.base)x.drawImage(x.base,0,-x.haut)};
+const ctxOf=(c,base,haut=base?STRIP:0)=>{c.width=W;c.height=H+haut;const x=c.getContext('2d',{willReadFrequently:true});x.haut=haut;x.base=base;x.translate(0,haut);blank(x);return x};
 function seg(x,o,i){
   const p=o.p;x.lineCap='round';x.strokeStyle=x.fillStyle=o.c;x.lineWidth=o.s;x.beginPath();
   if(!i){x.arc(p[0],p[1],o.s/2,0,7);x.fill()}else{x.moveTo(p[i*2-2],p[i*2-1]);x.lineTo(p[i*2],p[i*2+1]);x.stroke()}
 }
 function flood(x,o){
-  const im=x.getImageData(0,0,W,H),d=im.data,[px,py]=o.p,s=(py*W+px)*4,r=d[s],g=d[s+1],b=d[s+2],T=W*H;
+  const im=x.getImageData(0,0,W,H+x.haut),d=im.data,px=o.p[0],py=o.p[1]+x.haut,s=(py*W+px)*4,r=d[s],g=d[s+1],b=d[s+2],T=W*(H+x.haut);
   const mask=new Uint8Array(T),st=new Int32Array(T);let n=0;
   const add=i=>{if(!mask[i]&&Math.abs(d[i*4]-r)<70&&Math.abs(d[i*4+1]-g)<70&&Math.abs(d[i*4+2]-b)<70){mask[i]=1;st[n++]=i}};
   add(py*W+px);
@@ -164,7 +165,13 @@ function flood(x,o){
 }
 function op(x,o){if(o.k==='clear')blank(x);else if(o.k==='fill')flood(x,o);else for(let i=0;i<o.p.length/2;i++)seg(x,o,i)}
 const paint=(x,ops)=>{blank(x);ops.forEach(o=>op(x,o));return x.canvas};
-const drawn=ops=>paint(ctxOf(document.createElement('canvas')),ops);
+const drawn=(ops,base)=>paint(ctxOf(document.createElement('canvas'),base),ops);
+const part=(c,y,h)=>{const d=document.createElement('canvas');d.width=W;d.height=h;d.getContext('2d').drawImage(c,0,y,W,h,0,0,W,h);return d};
+const bas=c=>part(c,c.height-STRIP,STRIP);
+// Chaque morceau : son dessin (c) et ce qu'il a changé en bas du morceau précédent (haut).
+// Les morceaux sans « lie » viennent d'une partie commencée avant la bande partagée.
+const dessous=()=>{let f=null;for(const s of S.pieces)f=drawn(s.ops,s.lie&&f?bas(f):null);return f}; // la feuille du dernier morceau fait
+const feuilles=P=>{let base=null;return P.map(s=>{const f=drawn(s.ops,s.lie?base:null),h=f.height-H;base=bas(f);return{c:part(f,h,H),haut:h?part(f,0,h):null}})};
 
 /* ---------- image à garder ---------- */
 function poster(){
@@ -173,7 +180,7 @@ function poster(){
   const head=()=>{x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle=INK;x.font=F(50);x.fillText('Cadavre exquis',M,76);x.font='700 24px Nunito,sans-serif';x.fillText(date,M,114)};
   if(S.mode==='dessin'){
     c.width=W+M*2+230;c.height=150+n*H+M;head();
-    S.pieces.forEach((s,k)=>{const y=150+k*H;x.drawImage(drawn(s.ops),M,y);
+    const D=feuilles(S.pieces);S.pieces.forEach((s,k)=>{const y=150+k*H;x.drawImage(D[k].c,M,y);if(D[k].haut)x.drawImage(D[k].haut,M,y-STRIP);
       x.fillStyle=HUES[s.p%8];x.strokeStyle=INK;x.lineWidth=4;x.beginPath();x.roundRect(M+W+20,y+20,210-M/2,64,16);x.fill();x.stroke();
       x.fillStyle=INK;let z=26;do x.font=F(z);while(x.measureText(name(s.p)).width>165&&--z>10);x.fillText(name(s.p),M+W+32,y+62)});
     x.strokeStyle=INK;x.lineWidth=4;x.strokeRect(M,150,W,n*H);
@@ -261,9 +268,9 @@ write(){
   $('f').onsubmit=e=>{e.preventDefault();if(clean(S.text,1))next({text:S.text});else{$('err').textContent='Écris quelque chose, même un seul mot !';g.focus()}};
 },
 draw(){
-  const k=S.pieces.length,prev=S.pieces[k-1],end=k===S.parts.length-1;
-  app.innerHTML=`<div class="play"><div class="top"><div><h2 tabindex="-1" class="big">Dessine ${esc(S.parts[k])}</h2><p>${k?'Pars des traits du haut'+(end?'.':', et descends jusqu’en bas.'):'Fais descendre tes traits jusqu’en bas.'}${end?'':' Le suivant verra seulement ce qui est sous les pointillés.'}</p></div><button id="done">J’ai fini</button></div>
-  <div class="stage"><div class="fold" style="--r:${W/(H+(k?STRIP:0))}">${k?`<canvas id="strip" width="${W}" height="${STRIP}" role="img" aria-label="Le bas du dessin précédent"></canvas>`:''}<canvas id="cv" aria-label="Feuille à dessin"></canvas>${end?'':`<hr style="--b:${STRIP/(H+(k?STRIP:0))*100}%">`}</div></div>
+  const k=S.pieces.length,end=k===S.parts.length-1;
+  app.innerHTML=`<div class="play"><div class="top"><div><h2 tabindex="-1" class="big">Dessine ${esc(S.parts[k])}</h2><p>${end?'Relie les traits du haut : tu peux dessiner dessus.':(k?'Relie les traits du haut, puis descends':'Descends')+' sous les pointillés du bas : le suivant partira de là.'}</p></div><button id="done">J’ai fini</button></div>
+  <div class="stage"><div class="fold" style="--r:${W/(H+(k?STRIP:0))}"><canvas id="cv" aria-label="Feuille à dessin"></canvas>${k?`<hr style="--b:${H/(H+STRIP)*100}%">`:''}${end?'':`<hr style="--b:${STRIP/(H+(k?STRIP:0))*100}%">`}</div></div>
   <div class="tools"><div class="cols" id="cols">${INKS.map(([n,c])=>`<button data-c="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('')}</div>
   <div class="kit" id="kit">${SIZES.map(([n,s],i)=>`<button data-s="${s}" aria-label="${n}" title="${n}"><b style="width:${6+i*6}px;height:${6+i*6}px"></b></button>`).join('')}
   <button data-m="fill" aria-label="Pot de peinture" title="Pot de peinture"><svg viewBox="0 0 24 24"><path d="M10 3l9 9-7.5 7.5a2 2 0 0 1-3 0L3 14a2 2 0 0 1 0-3l7-7M3.500 12.500H18.500"/><path d="M21 16c1 1.600 1.500 2.400 1.500 3.200a1.500 1.500 0 0 1-3 0c0-.8.5-1.600 1.500-3.200z" fill="currentColor"/></svg></button>
@@ -271,19 +278,19 @@ draw(){
   <button id="undo" aria-label="Annuler" title="Annuler"><svg viewBox="0 0 24 24"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12H9"/></svg></button>
   <button id="redo" aria-label="Refaire" title="Refaire"><svg viewBox="0 0 24 24"><path d="M16 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h5"/></svg></button>
   <button id="wipe" aria-label="Tout effacer" title="Tout effacer"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div></div></div>`;
-  if(k)$('strip').getContext('2d').drawImage(drawn(prev.ops),0,H-STRIP,W,STRIP,0,0,W,STRIP);
-  const cv=$('cv'),x=ctxOf(cv);let cur=null,pid=null,redo=[];paint(x,S.ops);
+  const base=k?bas(dessous()):null;
+  const cv=$('cv'),x=ctxOf(cv,base);let cur=null,pid=null,redo=[];paint(x,S.ops);
   const inked=()=>S.ops.length&&S.ops[S.ops.length-1].k!=='clear';
   const ui=()=>{for(const b of $('cols').children)b.setAttribute('aria-pressed',tool.mode!=='rub'&&b.dataset.c===tool.color);
     for(const b of $('kit').children)if(b.dataset.s)b.setAttribute('aria-pressed',tool.mode!=='fill'&&+b.dataset.s===tool.size);else if(b.dataset.m)b.setAttribute('aria-pressed',b.dataset.m===tool.mode);
     $('undo').disabled=!S.ops.length;$('redo').disabled=!redo.length;$('wipe').disabled=$('done').disabled=!inked()};
   const push=o=>{S.ops.push(o);redo=[];save();ui()};
-  const at=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*W),Math.round((e.clientY-r.top)/r.height*H)]};
+  const at=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*W),Math.round((e.clientY-r.top)/r.height*(H+x.haut))-x.haut]};
   const stop=()=>{if(cur){const o=cur;cur=pid=null;push(o)}};
   const undo=()=>{if(cur||!S.ops.length)return;redo.push(S.ops.pop());paint(x,S.ops);save();ui()};
   const again=()=>{if(cur||!redo.length)return;const o=redo.pop();S.ops.push(o);op(x,o);save();ui()};
   cv.onpointerdown=e=>{if(cur||e.button)return;e.preventDefault();const p=at(e);
-    if(tool.mode==='fill'){const o={k:'fill',c:tool.color,p:[Math.max(0,Math.min(W-1,p[0])),Math.max(0,Math.min(H-1,p[1]))]};op(x,o);push(o);return}
+    if(tool.mode==='fill'){const o={k:'fill',c:tool.color,p:[Math.max(0,Math.min(W-1,p[0])),Math.max(-x.haut,Math.min(H-1,p[1]))]};op(x,o);push(o);return}
     pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}
     cur={k:'pen',c:tool.mode==='rub'?'#ffffff':tool.color,s:tool.size,p};seg(x,cur,0)};
   cv.onpointermove=e=>{if(!cur||e.pointerId!==pid)return;
@@ -294,7 +301,7 @@ draw(){
     if(b.dataset.s){tool.size=+b.dataset.s;if(tool.mode==='fill')tool.mode='pen'}else if(b.dataset.m)tool.mode=tool.mode===b.dataset.m?'pen':b.dataset.m;ui()};
   $('undo').onclick=undo;$('redo').onclick=again;$('wipe').onclick=()=>{const o={k:'clear'};op(x,o);push(o)};
   VIEWS.keys=e=>{if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();e.shiftKey||/y/i.test(e.key)?again():undo()}};
-  $('done').onclick=()=>ask('Morceau terminé ?',end?'C’est le dernier : on va pouvoir tout découvrir.':'Le joueur suivant ne verra que le tout petit bord du bas.','Oui, j’ai fini','Encore un peu',()=>{stop();next({ops:S.ops})});
+  $('done').onclick=()=>ask('Morceau terminé ?',end?'C’est le dernier : on va pouvoir tout découvrir.':'Le joueur suivant ne verra que le tout petit bord du bas.','Oui, j’ai fini','Encore un peu',()=>{stop();next({ops:S.ops,lie:k>0})});
   ui();
 },
 end(){
@@ -305,9 +312,10 @@ album(){
   const T=S.pieces.length,ph=S.mode==='phrase';
   app.innerHTML=`<div class="album"><h1 tabindex="-1">${ph?'La phrase':'Le personnage'}</h1><div id="out" class="${ph?'album':'body'}" ${ph?'style="padding:0;width:100%"':''}></div><div id="foot"></div></div>`;
   const out=$('out');
+  const F=ph?[]:feuilles(S.pieces);
   const add=k=>{const s=S.pieces[k],a=document.createElement('div');
     if(ph){a.className='piece pop';a.style.background=hue(s.p);a.innerHTML=`<p>${esc(name(s.p))}, ${esc(label(S.parts[k]).toLowerCase())}</p><p class="big">${esc(clean(s.text,k))}</p>`}
-    else{const c=drawn(s.ops);c.setAttribute('role','img');c.setAttribute('aria-label',`${name(s.p)} a dessiné ${S.parts[k]}`);a.append(c);a.insertAdjacentHTML('beforeend',`<b style="background:${hue(s.p)}">${esc(name(s.p))}</b>`)}
+    else{const c=F[k].c;if(F[k].haut)F[k-1].c.getContext('2d').drawImage(F[k].haut,0,H-STRIP);c.setAttribute('role','img');c.setAttribute('aria-label',`${name(s.p)} a dessiné ${S.parts[k]}`);a.append(c);a.insertAdjacentHTML('beforeend',`<b style="background:${hue(s.p)}">${esc(name(s.p))}</b>`)}
     out.append(a);return a};
   const move=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
   const foot=()=>{
