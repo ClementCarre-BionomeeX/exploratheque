@@ -43,6 +43,7 @@ export default {
     ] },
     { titre: '🎲 Lire et jouer ensemble', livres: [
       { id: 'telephone-dessine', titre: 'Le téléphone dessiné', couleur: '#d92b1c', gros: true, icone: '📞', url: 'gros-livres/telephone-dessine/', resume: 'Jeu à plusieurs sur un seul appareil : un joueur dessine un mot, le suivant devine, le suivant redessine… et on découvre la chaîne à la fin.' },
+      { id: 'cadavre-exquis', titre: 'Le cadavre exquis', couleur: '#e0662f', gros: true, icone: '✂️', url: 'gros-livres/cadavre-exquis/', resume: 'Jeu à plusieurs sur un seul appareil : chacun ajoute son morceau de phrase ou de personnage sans voir les autres, puis on déplie le tout.' },
       { id: 'livre-hero', titre: 'Les livres dont tu es le héros', couleur: '#6a3fa0', gros: true, icone: '📖', url: 'https://clementcarre-bionomeex.github.io/livre-hero/', resume: 'La bibliothèque des livres-jeux : à chaque page, c\'est toi qui choisis la suite de l\'histoire.' },
     ] },
     { titre: '©️ Ce que je crée m\'appartient', livres: [
