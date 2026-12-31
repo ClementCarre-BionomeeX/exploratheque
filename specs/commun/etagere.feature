@@ -27,7 +27,7 @@ Fonctionnalité: L'étagère de la bibliothèque
         | Faire de la science       | 12     |
         | Les robots                | 60     |
         | L'énergie                 | 12     |
-        | Créer et raconter         | 31     |
+        | Créer et raconter         | 33     |
 
     Scénario: Le rayon « Créer et raconter » a six planches
       Alors le rayon « Créer et raconter » range ses livres sur ces planches :
@@ -37,7 +37,7 @@ Fonctionnalité: L'étagère de la bibliothèque
         | 📜 Mythes, légendes et genres    | 5      |
         | 🛠️ Les méthodes des écrivains    | 6      |
         | 🎨 La bande dessinée             | 3      |
-        | 🎲 Lire et jouer ensemble        | 3      |
+        | 🎲 Lire et jouer ensemble        | 5      |
         | ©️ Ce que je crée m'appartient   | 4      |
 
     Scénario: Le pied de page dit où va ma progression, et mène aux crédits
