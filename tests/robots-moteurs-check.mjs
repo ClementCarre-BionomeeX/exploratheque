@@ -36,7 +36,7 @@ for (const f of readdirSync(path.join(PL, 'donnees/brut'))) {
 // ---------- 2. Les photos : Commons, ≤ 640 px, créditées, utilisées ----------
 const CREDITS = (await imp('rayons/robots/moteurs/images/credits.js')).default;
 const md = readFileSync(path.join(PL, 'images/CREDITS.md'), 'utf8');
-const livres = readdirSync(path.join(RACINE, 'rayons/robots/livres')).filter((f) => /^(electroaimant|moteur|vitesse-sens|actionneurs|engrenages|securite|fabriquer-led|fabriquer-electroaimant|moteur-simple|aller-plus-loin)\.js$/.test(f));
+const livres = readdirSync(path.join(RACINE, 'rayons/robots/livres')).filter((f) => /^(electroaimant|piezo-cristal|piezo-inverse|piezo-moteurs|moteur|vitesse-sens|actionneurs|engrenages|securite|fabriquer-led|fabriquer-electroaimant|moteur-simple|aller-plus-loin)\.js$/.test(f));
 const sourcesLivres = livres.map((f) => readFileSync(path.join(RACINE, 'rayons/robots/livres', f), 'utf8')).join('\n');
 for (const [id, c] of Object.entries(CREDITS)) {
   vrai(`image ${id} : fichier présent`, existsSync(path.join(PL, 'images', c.fichier)));
@@ -137,6 +137,31 @@ if (textes['fabriquer-led.js']) {
   vrai('LED : 1 pile n\'allume pas la LED rouge du modèle', C.courantLED(V.pile, COULEURS.rouge.tension, 100) === 0);
   vrai('LED : 2 piles et 47 Ω, c\'est trop (plus de 20 mA)', C.courantLED(3, 2, 47) > V.ledCourantMax);
 }
+// ---------- 10. La piézoélectricité (modèles jouets de moteurs/piezo.js) ----------
+{
+  const P = await imp('rayons/robots/moteurs/piezo.js');
+  const m0 = P.maille(0);
+  egal('maille au repos : centre des + = centre des − (en x)', m0.plus.x, m0.moins.x, 1e-9);
+  egal('maille au repos : centre des + = centre des − (en y)', m0.plus.y, m0.moins.y, 1e-9);
+  egal('maille au repos : tension nulle', P.tensionMaille(0), 0);
+  vrai('écraser : le centre des + descend sous celui des −', P.maille(0.6).plus.y > P.maille(0.6).moins.y);
+  vrai('écraser donne une tension, tirer donne la tension opposée', P.tensionMaille(0.6) > 0 && P.tensionMaille(-0.6) === -P.tensionMaille(0.6));
+  egal('Becquerel : 2 dictionnaires → 3 crans', P.tensionPoids(2), 3);
+  egal('Becquerel : 6 dictionnaires → 9 crans (3 fois plus)', P.tensionPoids(6), 3 * P.tensionPoids(2));
+  egal('montre : 32768 → 1 en 15 bascules', P.diviseurs(F.quartz32768.v).length - 1, 15);
+  egal('montre : 2 puissance 15 = 32768', 2 ** 15, F.quartz32768.v);
+  egal('montre : au plus 15 s par 30 jours → 182,5 s par an', F.quartzDerive.v[0] * 365 / F.quartzDerive.v[1], 182.5);
+  egal('chenille : le cycle de la source fait avancer d\'1 pas', P.chenille(P.CYCLE_AVANT).avance, 1);
+  egal('chenille : 5 cycles = 5 pas', P.chenille(P.CYCLE_AVANT, 5).avance, 5);
+  vrai('chenille : le cycle ne coince jamais (ni bloqué ni flottant)', P.chenille(P.CYCLE_AVANT, 5).etapes.every((e) => e.quoi !== 'bloque' && e.quoi !== 'flotte'));
+  egal('chenille : rôles des pinces échangés → elle recule de 5 pas', P.chenille(['serrerB', 'lacherA', 'allonger', 'serrerA', 'lacherB', 'raccourcir'], 5).avance, -5);
+  vrai('chenille : deux pinces serrées → le pousseur est bloqué', P.pasChenille({ ...P.ETAT_CHENILLE(), B: true }, 'allonger').quoi === 'bloque');
+  egal('glissement : lent puis vite, 5 fois → 5 pas', P.glissement(Array.from({ length: 5 }, () => ['lent+', 'vite-']).flat()).chariot, 5);
+  egal('glissement : lent puis lent, 5 fois → 0 pas', P.glissement(Array.from({ length: 5 }, () => ['lent+', 'lent-']).flat()).chariot, 0);
+  egal('glissement : vite puis lent, 5 fois → recule de 5 pas', P.glissement(Array.from({ length: 5 }, () => ['vite+', 'lent-']).flat()).chariot, -5);
+  vrai('ultrasons : 40 kHz est au-dessus de 32768 Hz (déjà inaudible)', F.ultrasonsKHz.v[0] * 1000 > F.quartz32768.v);
+}
+
 // aucune année ni nombre de l'histoire écrit en dur dans un livre : ils viennent des faits (commentaires exclus)
 for (const [f, t] of Object.entries(textes)) {
   const sansCommentaires = t.replace(/^\s*\/\/.*$/gm, '');

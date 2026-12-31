@@ -25,15 +25,21 @@ IMAGES = {  # id : fichier Commons
     'microbit': 'BBC micro bit v2.jpg',
     'arduino': 'Arduino Uno - R3.jpg',
     'pico': 'Raspberry Pi Pico top and bottom.jpg',
-    'pelleteuse': 'Blmexcavsm.jpg',  # « Les vérins », choix Huile : une pelleteuse et ses vérins hydrauliques
+    'pelleteuse': 'Blmexcavsm.jpg',
+    # planche « Les cristaux qui bougent » (piézoélectricité)
+    'allume-gaz': 'Allume gaz gros plan 1.jpg',
+    'balance-curie': 'Piezoelectric balance presented by Pierre Curie to Lord Kelvin, Hunterian Museum, Glasgow.jpg',
+    'interrupteur-sans-pile': 'Batteryless & Wireless Wallswitch.jpg',
+    'moteur-piezo': 'Insides of a piezoelectric motor.JPG',
+    'quartz-diapason': 'Inside QuartzCrystal-Tuningfork.jpg',  # « Les vérins », choix Huile : une pelleteuse et ses vérins hydrauliques
 }
 
-def get(url, essais=6):
+def get(url, essais=10):
     for k in range(essais):
         try: return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
         except Exception:
             if k == essais - 1: raise
-            time.sleep(10 + 20 * k)
+            time.sleep(30 + 40 * k)
 
 def texte(h): return html.unescape(re.sub(r'<[^>]+>', '', h or '')).strip()
 AUTEURS = {'henry': 'auteur inconnu', 'oersted': 'auteur inconnu (ETH-Bibliothek Zürich)'}  # champs Commons trop longs ou vides
@@ -47,8 +53,9 @@ for id_, fichier in IMAGES.items():
     q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'prop': 'imageinfo', 'iiprop': 'url|extmetadata',
                                 'iiurlwidth': 640, 'titles': 'File:' + fichier})
     p = next(iter(json.loads(get('https://commons.wikimedia.org/w/api.php?' + q))['query']['pages'].values()))
+    if 'imageinfo' not in p: print('   ABSENTE :', fichier); continue
     i = p['imageinfo'][0]; m = i['extmetadata']
-    url = i.get('thumburl') or i['url']
+    url = i['url']  # l'original (upload.wikimedia.org) : on le réduit nous-mêmes à 640 px
     ext = '.jpg'
     im = Image.open(io.BytesIO(get(url)))
     if im.mode in ('RGBA', 'LA', 'P'):  # transparence : fond blanc
@@ -57,7 +64,7 @@ for id_, fichier in IMAGES.items():
     im.save(os.path.join(IMG, id_ + ext), quality=85)
     credits[id_] = {'fichier': id_ + ext, 'titre': fichier, 'auteur': AUTEURS.get(id_) or texte(m.get('Artist', {}).get('value')) or 'inconnu',
                     'licence': texte(m.get('LicenseShortName', {}).get('value')), 'page': i['descriptionurl']}
-    print(id_, credits[id_]['licence']); time.sleep(4)
+    print(id_, credits[id_]['licence']); time.sleep(20)
 
 json.dump(credits, open(os.path.join(IMG, 'credits.json'), 'w'), ensure_ascii=False, indent=1)
 with open(os.path.join(IMG, 'CREDITS.md'), 'w') as f:

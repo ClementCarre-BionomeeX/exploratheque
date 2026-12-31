@@ -47,6 +47,18 @@ export default {
     p('robots/tension-courant', 'la vitesse suit la tension'),
   ],
   'robots/actionneurs': [p('robots/vitesse-sens', 'servos et pas à pas, des moteurs commandés')],
+  // ---------- Robots : les cristaux qui bougent (piézoélectricité) ----------
+  'robots/piezo-cristal': [
+    p('robots/tension-courant', 'le cristal écrasé fabrique une tension'),
+  ],
+  'robots/piezo-inverse': [
+    p('robots/piezo-cristal', 'l\'effet direct, avant l\'effet inverse'),
+    p('robots/registres', 'les bascules qui divisent par 2 dans la montre'),
+  ],
+  'robots/piezo-moteurs': [
+    p('robots/piezo-inverse', 'le cristal qui s\'allonge quand on l\'allume'),
+    p('robots/moteur', 'pour comparer avec les moteurs à aimants'),
+  ],
   'robots/engrenages': [p('robots/vitesse-sens', 'même modèle de moteur que « Plus vite, moins vite »')],
 
   // ---------- Robots : sentir et décider ----------

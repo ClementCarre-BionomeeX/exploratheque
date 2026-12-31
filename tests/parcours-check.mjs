@@ -76,7 +76,7 @@ for (const def of parcours) {
 for (const { cle, livre, rayon } of livres.values()) {
   if (livre.bientot) continue;
   const fichier = livre.url ? path.join(racine, livre.url, 'index.html') : path.join(racine, 'rayons', rayon.id, 'livres', `${livre.id}.js`);
-  if (!fs.existsSync(fichier)) ko(`${cle} : fichier introuvable (${path.relative(racine, fichier)})`);
+  if (!/^https:\/\//.test(livre.url || '') && !fs.existsSync(fichier)) ko(`${cle} : fichier introuvable (${path.relative(racine, fichier)})`);
 }
 
 // 6. Les états se calculent comme prévu (sur le parcours principal)

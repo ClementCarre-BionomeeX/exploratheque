@@ -137,6 +137,9 @@ Fonctionnalité: Les invariants du téléphone sur tous les livres de l'étagèr
         | robots/vitesse-sens            | Plus vite, moins vite, à l'envers               |
         | robots/actionneurs             | Les muscles des robots                          |
         | robots/engrenages              | Engrenages : vite ou fort ?                     |
+        | robots/piezo-cristal           | Le cristal qu'on écrase                         |
+        | robots/piezo-inverse           | Le cristal qui bouge quand on l'allume          |
+        | robots/piezo-moteurs           | Les moteurs à cristaux                          |
         | robots/capteurs                | Les sens des robots                             |
         | robots/suiveur-ligne           | Voir une ligne noire                            |
         | robots/ultrason                | Voir avec des échos                             |
@@ -339,6 +342,9 @@ Fonctionnalité: Les invariants du téléphone sur tous les livres de l'étagèr
         | robots/vitesse-sens            | Plus vite, moins vite, à l'envers               |
         | robots/actionneurs             | Les muscles des robots                          |
         | robots/engrenages              | Engrenages : vite ou fort ?                     |
+        | robots/piezo-cristal           | Le cristal qu'on écrase                         |
+        | robots/piezo-inverse           | Le cristal qui bouge quand on l'allume          |
+        | robots/piezo-moteurs           | Les moteurs à cristaux                          |
         | robots/capteurs                | Les sens des robots                             |
         | robots/suiveur-ligne           | Voir une ligne noire                            |
         | robots/ultrason                | Voir avec des échos                             |
@@ -541,6 +547,9 @@ Fonctionnalité: Les invariants du téléphone sur tous les livres de l'étagèr
         | robots/vitesse-sens            | Plus vite, moins vite, à l'envers               |
         | robots/actionneurs             | Les muscles des robots                          |
         | robots/engrenages              | Engrenages : vite ou fort ?                     |
+        | robots/piezo-cristal           | Le cristal qu'on écrase                         |
+        | robots/piezo-inverse           | Le cristal qui bouge quand on l'allume          |
+        | robots/piezo-moteurs           | Les moteurs à cristaux                          |
         | robots/capteurs                | Les sens des robots                             |
         | robots/suiveur-ligne           | Voir une ligne noire                            |
         | robots/ultrason                | Voir avec des échos                             |
@@ -743,6 +752,9 @@ Fonctionnalité: Les invariants du téléphone sur tous les livres de l'étagèr
         | robots/vitesse-sens            | Plus vite, moins vite, à l'envers               |
         | robots/actionneurs             | Les muscles des robots                          |
         | robots/engrenages              | Engrenages : vite ou fort ?                     |
+        | robots/piezo-cristal           | Le cristal qu'on écrase                         |
+        | robots/piezo-inverse           | Le cristal qui bouge quand on l'allume          |
+        | robots/piezo-moteurs           | Les moteurs à cristaux                          |
         | robots/capteurs                | Les sens des robots                             |
         | robots/suiveur-ligne           | Voir une ligne noire                            |
         | robots/ultrason                | Voir avec des échos                             |
@@ -945,6 +957,9 @@ Fonctionnalité: Les invariants du téléphone sur tous les livres de l'étagèr
         | robots/vitesse-sens            | Plus vite, moins vite, à l'envers               |
         | robots/actionneurs             | Les muscles des robots                          |
         | robots/engrenages              | Engrenages : vite ou fort ?                     |
+        | robots/piezo-cristal           | Le cristal qu'on écrase                         |
+        | robots/piezo-inverse           | Le cristal qui bouge quand on l'allume          |
+        | robots/piezo-moteurs           | Les moteurs à cristaux                          |
         | robots/capteurs                | Les sens des robots                             |
         | robots/suiveur-ligne           | Voir une ligne noire                            |
         | robots/ultrason                | Voir avec des échos                             |

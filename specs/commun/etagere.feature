@@ -25,7 +25,7 @@ Fonctionnalité: L'étagère de la bibliothèque
         | Villes et réseaux         | 8      |
         | Le vivant                 | 28     |
         | Faire de la science       | 12     |
-        | Les robots                | 57     |
+        | Les robots                | 60     |
         | L'énergie                 | 12     |
         | Créer et raconter         | 30     |
 

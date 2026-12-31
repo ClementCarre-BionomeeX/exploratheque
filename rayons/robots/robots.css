@@ -963,3 +963,17 @@ html[data-ecran="telephone"][data-sens="portrait"] .table-addition .bit-addition
 /* téléphone : le tableau qui compare les cartes (aller plus loin) tient dans la largeur */
 html[data-ecran="telephone"] .defile-rob > table { font-size: .86em; }
 html[data-ecran="telephone"] .defile-rob > table :is(td, th) { overflow-wrap: anywhere; }
+
+/* ---- Planche « Les cristaux qui bougent » (piézoélectricité) ---- */
+.chaine-piezo { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5em, 1fr)); gap: .3em; }
+.maillon-piezo { background: #fff; border: 2px solid var(--trait); border-radius: 10px; padding: .2em .4em; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.maillon-piezo b { font-family: var(--police-titre); font-size: 1.15em; }
+.maillon-piezo small { font-size: .75em; color: var(--encre-douce); }
+.maillon-piezo.cache-piezo { display: none; }
+.maillon-piezo.fin-piezo { border-color: #2f8a4a; background: #e6f6ea; }
+.programme-piezo { display: flex; flex-wrap: wrap; gap: .3em; min-height: 52px; padding: .3em; border: 2px dashed var(--trait); border-radius: 10px; background: #fff; align-items: center; }
+.programme-piezo:empty::before { content: 'Touche les blocs ci-dessous pour écrire le programme.'; color: var(--encre-douce); font-size: .9em; }
+.bloc-piezo { min-height: 44px; border-radius: 8px; border: 2px solid #3b6fb0; background: #4c97ff; color: #fff; font-weight: 800; padding: .2em .6em; }
+.bloc-piezo.pousse { background: #9966ff; border-color: #774dcb; }
+.bloc-piezo.actif { outline: 4px solid #ffbf00; }
+.reserve-piezo { display: flex; flex-wrap: wrap; gap: .3em; }

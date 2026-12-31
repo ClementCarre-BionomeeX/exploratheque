@@ -354,3 +354,11 @@ Règle de Clément du 19/12 (voir ECRIRE-UN-LIVRE.md) appliquée aux planches É
 - H-S8. Suiveur de ligne « Vite ou bien ? » : l'hypothèse porte sur le virage (à 15 cm/s, seul « moyen » fait le tour) ; le défi < 40 s reste une application (choisir la vitesse), pas une question.
 - H-S9. Gardés : niveau à bulle et bille (adresse, vraie tablette), balle dans le gobelet (manipulation vérifiée sur le résultat), explorations (infrarouge, écho, cône, Mars, boussole, commande directe, tortues), boucle pas à pas, dix mesures.
 - H-S10. Thermostat : la réponse est calculée avec la consigne choisie au moment du verrou ; la pièce repart de 15 °C pour l'heure simulée.
+
+## Planche « 💎 Les cristaux qui bougent » (piézoélectricité, 31/12)
+- PZ1 : trois livres (effet direct, effet inverse, moteurs) plutôt qu'un seul. Faits dans `moteurs/faits.js`, modèles jouets dans `moteurs/piezo.js` (testés par `tests/robots-moteurs-check.mjs`, section 10).
+- PZ2 : la maille du quartz est un hexagone jouet en 2D (3 Si +, 3 O −) ; le vrai quartz est en spirales 3D. Dit dans le livre.
+- PZ3 : tension en « crans » (unité du modèle) : pas de volts inventés pour l'allume-gaz.
+- PZ4 : le sonar de la Grande Guerre n'est pas raconté (thème de guerre) : l'échographie le remplace.
+- PZ5 : moteur à onde : on ne dit pas dans quel sens tourne le rotor par rapport à la vague (pas trouvé de source) ; la question porte sur les ultrasons inaudibles.
+- PZ6 : photos (allume-gaz, balance de Curie, interrupteur sans pile, quartz de montre, moteur piézo) prévues dans `donnees/images.py`, mais Commons refusait les téléchargements depuis le serveur cloud le 31/12 : `photoPiezo()` n'affiche rien tant que l'image manque. Relancer `python3 rayons/robots/moteurs/donnees/images.py` depuis Iule, puis remplacer `photoPiezo(` par `figure(`.

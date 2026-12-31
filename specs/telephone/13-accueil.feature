@@ -6,7 +6,7 @@
 
 @telephone @navigateur
 Fonctionnalité: L'étagère et les parcours sur téléphone
-  L'étagère range 195 livres dans 10 rayons : c'est une liste, elle défile de haut en bas (et seulement de haut en
+  L'étagère range 198 livres dans 10 rayons : c'est une liste, elle défile de haut en bas (et seulement de haut en
   bas). Pour ne pas chercher, une rangée de raccourcis en haut amène à chaque rayon en un toucher.
 
   Règle: Rien ne dépasse en largeur (c'est déjà vrai aujourd'hui, ça doit le rester)

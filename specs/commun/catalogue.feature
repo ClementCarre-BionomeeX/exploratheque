@@ -8,11 +8,11 @@ Fonctionnalité: Le catalogue de la bibliothèque
 
   Règle: Un livre rangé sur l'étagère existe pour de vrai (sans navigateur)
 
-    # (Les totaux « 10 rayons et 195 livres » sont voulus : ajouter un livre oblige à repasser ici. Ils changent à chaque
+    # (Les totaux « 10 rayons et 198 livres » sont voulus : ajouter un livre oblige à repasser ici. Ils changent à chaque
     #  nouveau livre : c'est normal, et ce n'est pas un défaut du site.)
     Scénario: Tous les livres rangés existent, une seule fois
       Étant donné le catalogue de la bibliothèque
-      Alors le catalogue compte 10 rayons et 195 livres
+      Alors le catalogue compte 10 rayons et 198 livres
       Et aucun livre n'est rangé deux fois
       Et chaque livre de l'étagère a un titre, et son fichier existe dans le rayon
 

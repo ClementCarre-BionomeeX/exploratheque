@@ -17,6 +17,9 @@ PAGES = [
     ('en', 'Homopolar motor'), ('en', 'Lithium-ion battery'), ('en', 'Light-emitting diode'), ('en', 'Neodymium magnet'),
     ('en', 'Micro Bit'), ('en', 'Arduino'), ('en', 'Raspberry Pi'), ('en', 'Fused filament fabrication'),
     ('en', 'AA battery'), ('en', 'Relay'), ('en', 'Electric bell'), ('en', 'Short circuit'), ('en', 'Mains electricity'),
+    ('en', 'Piezoelectric motor'), ('en', 'Quartz clock'), ('en', 'Piezoelectric speaker'),
+    ('en', 'Crystal oscillator'), ('en', 'Pierre Curie'), ('en', 'Jacques Curie'), ('en', 'Inchworm motor'),
+    ('en', 'Scanning tunneling microscope'), ('en', 'Lighter'), ('fr', 'Piézoélectricité'), ('en', 'Ultrasonic motor'),
     ('fr', 'Électroaimant'), ('fr', 'Pont en H'), ('fr', 'Moteur à courant continu'), ('fr', 'Servomoteur'),
 ]
 

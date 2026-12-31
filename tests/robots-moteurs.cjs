@@ -9,7 +9,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const TOUS = ['electroaimant', 'moteur', 'vitesse-sens', 'actionneurs', 'engrenages', 'securite', 'fabriquer-led', 'fabriquer-electroaimant', 'moteur-simple', 'aller-plus-loin'];
+const TOUS = ['electroaimant', 'piezo-cristal', 'piezo-inverse', 'piezo-moteurs', 'moteur', 'vitesse-sens', 'actionneurs', 'engrenages', 'securite', 'fabriquer-led', 'fabriquer-electroaimant', 'moteur-simple', 'aller-plus-loin'];
 const A_EVITER = ['Imprimer', 'Appuie et garde']; // gestes testés à part (window.print bloquerait)
 
 // seuls les livres publiés (sans « bientot ») sont testés

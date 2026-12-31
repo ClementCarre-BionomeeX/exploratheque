@@ -29,6 +29,11 @@ export default {
       { id: 'actionneurs', titre: 'Les muscles des robots', couleur: '#40607f' },
       { id: 'engrenages', titre: 'Engrenages : vite ou fort ?', couleur: '#35556f' },
     ] },
+    { titre: '💎 Les cristaux qui bougent', livres: [
+      { id: 'piezo-cristal', titre: 'Le cristal qu\'on écrase', couleur: '#2a7a8a', icone: '💎' },
+      { id: 'piezo-inverse', titre: 'Le cristal qui bouge quand on l\'allume', couleur: '#256d7c' },
+      { id: 'piezo-moteurs', titre: 'Les moteurs à cristaux', couleur: '#20606e', icone: '🐛' },
+    ] },
     { titre: '👁️ Sentir', livres: [
       { id: 'capteurs', titre: 'Les sens des robots', couleur: '#5a3a7a', icone: '👁️' },
       { id: 'suiveur-ligne', titre: 'Voir une ligne noire', couleur: '#553575' },

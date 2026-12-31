@@ -70,6 +70,10 @@ export function figure(id, legende, { classe = '' } = {}) {
     el('figcaption', { html: `${legende} <small class="credit">Photo : ${c.auteur}, ${c.licence}, <a href="${c.page}" target="_blank" rel="noopener">Wikimedia Commons</a></small>` }));
 }
 
+/** Photo de la planche des cristaux : rien ('') tant que l'image n'est pas encore dans images/credits.js.
+ * (Commons refusait les téléchargements depuis le serveur le 31/12 : les photos seront ajoutées ensuite.) */
+export const photoPiezo = (id, legende) => (CREDITS[id] ? figure(id, legende) : '');
+
 /** Petite marque « schéma » en bas à droite d'un dessin (un dessin simplifié, pas une photo) */
 export function schema(svg, w, h) {
   svg.append(s('text', { x: w - 6, y: h - 6, 'text-anchor': 'end', class: 'marque-schema', texte: 'schéma' }));
