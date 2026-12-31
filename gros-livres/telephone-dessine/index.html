@@ -41,6 +41,13 @@ legend{padding:0;margin-bottom:8px;font-size:18px}
 .seg button{font-size:16px}
 .seg [aria-pressed=true]{background:var(--ink);color:#fff}
 @media(min-width:820px){.set{grid-template-columns:1fr 1fr;gap:56px}.old{grid-column:1/-1}}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer;line-height:1.35}
+.opt input{flex:none;appearance:none;width:54px;min-height:0;height:32px;padding:0;border-radius:16px;position:relative;cursor:pointer}
+.opt input::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:var(--ink)}
+.opt input:checked{background:var(--red)}.opt input:checked::after{left:25px;background:#fff}
+.who{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:640px}
+.who button{font-size:24px;min-height:64px;padding:10px 24px;overflow-wrap:anywhere}
+.mid:has(.who){background:#fff}
 /* passage et mot */
 .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:28px 18px}
 .mid h1{font-size:clamp(44px,14vw,92px);overflow-wrap:anywhere}
@@ -110,14 +117,16 @@ rigolo:'un poulpe qui tricote|une vache sur la Lune|un dragon enrhumé|une giraf
 };
 for(const k in WORDS)WORDS[k]=WORDS[k].split('|');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const fresh=()=>({scr:'home',names:['','','',''],rounds:1,timer:0,level:'facile',word:'',steps:[],shown:0,ops:[],text:'',left:0,used:[],first:0,saved:false,view:false,keep:null});
+const fresh=()=>({scr:'home',names:['','','',''],rounds:1,timer:0,level:'facile',word:'',steps:[],shown:0,ops:[],text:'',left:0,used:[],first:0,saved:false,view:false,keep:null,endWord:false,askFirst:false,pick:false,picked:false});
 let S=fresh(), clock=0, anim=0;
 let tool={mode:'pen',color:INKS[0][1],size:12};
 
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const name=i=>S.names[i].trim()||'Joueur '+(i+1);
 const total=()=>S.names.length*S.rounds;
-const who=k=>(S.first+k)%S.names.length;
+// « Toujours finir sur un mot » : avec un nombre de tours impair, le premier tour sert seulement à choisir le mot (S.pick).
+const choosing=()=>S.pick&&!S.picked;
+const who=k=>(S.first+k+(S.pick&&S.picked?1:0))%S.names.length;
 const hue=i=>HUES[i%HUES.length];
 const draws=k=>k%2===0;
 const target=()=>S.steps.length?S.steps[S.steps.length-1].text:S.word;
@@ -166,8 +175,8 @@ function chainCanvas(){
   x.lineJoin='round';
   for(let k=0;k<T;k++){
     const s=S.steps[k-1],X=M+k%cols*W+10,Y=top+(k/cols|0)*H,w=W-20;
-    x.fillStyle=s?hue(s.p):'#fff';x.strokeStyle=INK;x.lineWidth=4;x.beginPath();x.roundRect(X,Y,w,H-20,20);x.fill();x.stroke();
-    x.fillStyle=INK;const t=(k?k+'. ':'')+(s?name(s.p)+(s.ops?' a dessiné':' a deviné'):'Le mot de départ');fit(t,25,w-30);x.fillText(t,X+15,Y+42);
+    x.fillStyle=s?hue(s.p):S.pick?hue(S.first):'#fff';x.strokeStyle=INK;x.lineWidth=4;x.beginPath();x.roundRect(X,Y,w,H-20,20);x.fill();x.stroke();
+    x.fillStyle=INK;const t=(k?k+'. ':'')+(s?name(s.p)+(s.ops?' a dessiné':' a deviné'):S.pick?name(S.first)+' a choisi le mot':'Le mot de départ');fit(t,25,w-30);x.fillText(t,X+15,Y+42);
     const bx=X+15,by=Y+62,q=w-30;x.fillStyle='#fff';x.fillRect(bx,by,q,q);
     if(s?.ops){const d=document.createElement('canvas');paint(ctxOf(d),s.ops);x.imageSmoothingQuality='high';x.drawImage(d,bx,by,q,q)}
     x.strokeRect(bx,by,q,q);
@@ -181,7 +190,7 @@ function chainCanvas(){
 async function chainFile(){
   await Promise.all(['800 40px Grandstander','700 24px Nunito'].map(f=>document.fonts.load(f))).catch(()=>{});
   const png=new Uint8Array(await (await new Promise(r=>chainCanvas().toBlob(r,'image/png'))).arrayBuffer());
-  const json=JSON.stringify({v:1,date:day(),names:S.names.map((n,i)=>name(i)),word:S.word,steps:S.steps}).replace(/[^\x20-\x7e]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+  const json=JSON.stringify({v:1,date:day(),names:S.names.map((n,i)=>name(i)),word:S.word,picker:S.pick?S.first:undefined,steps:S.steps}).replace(/[^\x20-\x7e]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
   const body=new TextEncoder().encode('tEXt'+TAG+'\0'+json),out=new Uint8Array(body.length+8),v=new DataView(out.buffer);
   v.setUint32(0,body.length-4);out.set(body,4);v.setUint32(out.length-4,crc(body));
   return new Blob([png.subarray(0,-12),out,png.subarray(-12)],{type:'image/png'});
@@ -197,7 +206,8 @@ async function readChain(f){
     return draws(k)?{p,ops:s.ops.map(o=>{if(o.k==='clear')return{k:'clear'};if(!/^#[0-9a-f]{6}$/.test(o.c))throw Error('bad');
       return o.k==='fill'?{k:'fill',c:o.c,p:[num(o.p[0],0,N-1),num(o.p[1],0,N-1)]}:{k:'pen',c:o.c,s:num(o.s,1,100),p:o.p.map(z=>num(z,-9*N,9*N))}})}:{p,text:str(s.text,60)}});
   if(steps.length<2)throw Error('bad');
-  return{names,steps,word:str(g.word,60),date:str(g.date,40)};
+  const pick=g.picker!=null;
+  return{names,steps,pick,picked:pick,first:pick?num(g.picker,0,names.length-1):0,word:str(g.word,60),date:str(g.date,40)};
 }
 const saver=Promise.resolve(window.claude?.use?.('downloads')).catch(()=>null);
 async function saveChain(){
@@ -218,7 +228,7 @@ function ask(t,p,yes,no,fn){$('dt').textContent=t;$('dp').textContent=p;$('dy').
 function show(scr){S.scr=scr;save();draw();scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true})}
 function draw(){
   clearInterval(clock);cancelAnimationFrame(anim);if(dlg.open)dlg.close();
-  const h=S.scr==='home'||S.scr==='album';
+  const h=['home','album','first'].includes(S.scr);
   document.body.style.setProperty('--bg',h?HUES[0]:hue(who(S.steps.length)));
   app.style.height=S.scr==='draw'?'100%':'';
   VIEWS[S.scr]();
@@ -228,8 +238,9 @@ function pickWord(){
   if(!free.length){S.used=S.used.filter(w=>!all.includes(w));free=all.filter(w=>w!==S.word)}
   S.word=free[Math.random()*free.length|0];S.used.push(S.word);
 }
-function begin(){S.steps=[];S.saved=false;S.shown=0;S.ops=[];S.text='';S.left=S.timer;pickWord();show('pass')}
-function next(step){S.steps.push(step);S.ops=[];S.text='';S.left=S.timer;show(S.steps.length>=total()?'end':'pass')}
+function begin(){S.pick=S.endWord&&total()%2===1;S.picked=false;S.steps=[];S.saved=false;S.shown=0;S.ops=[];S.text='';S.left=S.timer;pickWord();show('pass')}
+const launch=()=>{if(S.askFirst){S.steps=[];show('first')}else begin()};
+function next(step){S.steps.push(step);S.ops=[];S.text='';S.left=S.timer;show(S.steps.length>=total()-(S.pick?1:0)?'end':'pass')}
 function tick(done){
   const el=$('time');if(!S.timer)return;
   const put=()=>{el.textContent=S.left+' s';el.classList.toggle('low',S.left<=10)};put();
@@ -247,37 +258,50 @@ home(){
   <section><fieldset><legend>Les mots</legend>${seg3('lv','level',[['facile','Faciles'],['moyen','Moyens'],['rigolo','Rigolos et difficiles']])}</fieldset>
   <fieldset><legend>Combien de fois chacun joue</legend>${seg3('rd','rounds',[[1,'1 fois'],[2,'2 fois'],[3,'3 fois']])}</fieldset>
   <fieldset><legend>Temps par tour</legend>${seg3('tm','timer',[[0,'Sans limite'],[60,'1 minute'],[120,'2 minutes']])}</fieldset>
+  <fieldset><legend>Options</legend>
+  <label class="opt"><input type="checkbox" role="switch" id="ew" ${S.endWord?'checked':''}><span><b>Toujours finir sur un mot</b><br><span id="ewt"></span></span></label>
+  <label class="opt"><input type="checkbox" role="switch" id="af" ${S.askFirst?'checked':''}><span><b>Choix du premier joueur</b><br>On choisit qui commence avant chaque partie.</span></label></fieldset>
   <button class="go" id="start">Commencer</button></section>
   <section class="old"><h2>Revoir une ancienne chaîne</h2><p>Choisis une image enregistrée à la fin d’une partie : les dessins se rejouent comme au premier jour.</p>
   <button id="open">Ouvrir une image de chaîne</button><input type="file" id="file" hidden><p id="err" role="alert"></p></section></div></div>`;
-  const list=()=>{$('names').innerHTML=S.names.map((n,i)=>`<li><i style="background:${hue(i)}">${i+1}</i><input id="n${i}" maxlength="16" autocomplete="off" aria-label="Prénom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(n)}"><button data-i="${i}" aria-label="Retirer le joueur ${i+1}" ${S.names.length<3?'disabled':''}>✕</button></li>`).join('');$('add').disabled=S.names.length>=12;save()};
+  const list=()=>{$('names').innerHTML=S.names.map((n,i)=>`<li><i style="background:${hue(i)}">${i+1}</i><input id="n${i}" maxlength="16" autocomplete="off" aria-label="Prénom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(n)}"><button data-i="${i}" aria-label="Retirer le joueur ${i+1}" ${S.names.length<3?'disabled':''}>✕</button></li>`).join('');$('add').disabled=S.names.length>=12;save();say()};
+  const say=()=>{$('ewt').textContent=!S.endWord?'S’il y a un nombre impair de tours, le premier joueur choisit seulement le mot.':total()%2?'Avec ces réglages, le premier joueur choisit seulement le mot.':'Avec ces réglages, on finit déjà sur un mot : rien ne change.'};
   list();
+  $('ew').onchange=e=>{S.endWord=e.target.checked;save();say()};
+  $('af').onchange=e=>{S.askFirst=e.target.checked;save()};
   $('names').oninput=e=>{S.names[+e.target.id.slice(1)]=e.target.value;save()};
   $('names').onclick=e=>{const b=e.target.closest('button');if(b){S.names.splice(+b.dataset.i,1);list()}};
   $('add').onclick=()=>{S.names.push('');list();$('n'+(S.names.length-1)).focus()};
   $('mix').onclick=()=>{for(let i=S.names.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[S.names[i],S.names[j]]=[S.names[j],S.names[i]]}list()};
-  for(const [id,k] of [['lv','level'],['rd','rounds'],['tm','timer']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=k==='level'?b.dataset.v:+b.dataset.v;for(const o of $(id).children)o.setAttribute('aria-pressed',o===b);save()};
-  $('start').onclick=()=>{S.first=0;begin()};
+  for(const [id,k] of [['lv','level'],['rd','rounds'],['tm','timer']])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=k==='level'?b.dataset.v:+b.dataset.v;for(const o of $(id).children)o.setAttribute('aria-pressed',o===b);save();say()};
+  $('start').onclick=()=>{S.first=0;launch()};
   $('open').onclick=()=>$('file').click();
   $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('err').textContent='Ouverture…';
     try{const g=await readChain(f);S={...S,keep:S.names,...g,shown:0,view:true,saved:true};show('album')}
     catch(x){$('err').textContent=x.message==='none'?'Cette image ne contient pas de chaîne. Il faut le fichier d’origine enregistré par le jeu : une capture d’écran ou une image passée par une messagerie perd les tracés.':'Impossible d’ouvrir ce fichier.'}};
 },
+first(){
+  app.innerHTML=`<div class="mid"><h1 tabindex="-1" style="font-size:clamp(36px,9vw,56px)">Qui commence ?</h1><p>Ensuite, on suit l’ordre de la liste.</p>
+  <div class="who" id="who">${S.names.map((n,i)=>`<button data-i="${i}" style="background:${hue(i)}">${esc(name(i))}</button>`).join('')}</div><button class="txt" id="hm">Changer les joueurs</button></div>`;
+  $('who').onclick=e=>{const b=e.target.closest('button');if(b){S.first=+b.dataset.i;begin()}};
+  $('hm').onclick=()=>show('home');
+},
 pass(){
-  const k=S.steps.length,n=esc(name(who(k)));
-  app.innerHTML=`<div class="mid"><p class="big" style="font-size:24px">${k?'Passe l’appareil à':'On commence avec'}</p><h1 tabindex="-1" class="pop">${n}</h1>
-  <p>${draws(k)?(k?'Tu vas lire un mot et le dessiner.':'Tu vas recevoir un mot secret et le dessiner.'):'Tu vas voir un dessin et deviner ce que c’est.'}<br>Les autres ne regardent pas !</p>
-  <button class="go" id="me">C’est moi, je suis prêt(e)</button><p>Tour ${k+1} sur ${total()}</p><button class="txt" id="quit">Arrêter la partie</button></div>`;
-  $('me').onclick=()=>show(!k&&!S.ops.length?'word':draws(k)?'draw':'guess');
+  const k=S.steps.length,c=choosing(),t=k+(S.pick&&S.picked?1:0),n=esc(name(who(k)));
+  app.innerHTML=`<div class="mid"><p class="big" style="font-size:24px">${t?'Passe l’appareil à':'On commence avec'}</p><h1 tabindex="-1" class="pop">${n}</h1>
+  <p>${c?'Tu vas choisir un mot ou une phrase pour lancer la partie.':draws(k)?(t?'Tu vas lire un mot et le dessiner.':'Tu vas recevoir un mot secret et le dessiner.'):'Tu vas voir un dessin et deviner ce que c’est.'}<br>Les autres ne regardent pas !</p>
+  <button class="go" id="me">C’est moi, je suis prêt(e)</button><p>Tour ${t+1} sur ${total()}</p><button class="txt" id="quit">Arrêter la partie</button></div>`;
+  $('me').onclick=()=>show(c||!t&&!S.ops.length?'word':draws(k)?'draw':'guess');
   $('quit').onclick=()=>ask('Arrêter la partie ?','Les dessins de cette partie seront perdus.','Arrêter','Continuer',()=>{S.steps=[];S.ops=[];show('home')});
 },
 word(){
-  app.innerHTML=`<div class="mid"><h2 tabindex="-1">Ton mot secret</h2><p class="sheet big" id="w">${esc(S.word)}</p>
-  <div class="row" style="justify-content:center"><button id="other">Un autre mot</button><button class="go" id="ok">Je le dessine</button></div>
-  <form id="own"><input id="mine" maxlength="60" autocomplete="off" aria-label="Ton propre mot" placeholder="Ou écris ton propre mot"><button>Choisir</button></form></div>`;
+  app.innerHTML=`<div class="mid"><h2 tabindex="-1">${choosing()?'Choisis le mot de départ':'Ton mot secret'}</h2><p class="sheet big" id="w">${esc(S.word)}</p>
+  <div class="row" style="justify-content:center"><button id="other">Un autre mot</button><button class="go" id="ok">${choosing()?'Je garde ce mot':'Je le dessine'}</button></div>
+  <form id="own"><input id="mine" maxlength="60" autocomplete="off" aria-label="Ton propre mot" placeholder="Ou écris le tien"><button>Choisir</button></form></div>`;
   $('other').onclick=()=>{pickWord();$('w').textContent=S.word;save()};
-  $('ok').onclick=()=>show('draw');
-  $('own').onsubmit=e=>{e.preventDefault();const v=$('mine').value.trim();if(v){S.word=v;show('draw')}};
+  const go=()=>{if(choosing()){S.picked=true;show('pass')}else show('draw')};
+  $('ok').onclick=go;
+  $('own').onsubmit=e=>{e.preventDefault();const v=$('mine').value.trim();if(v){S.word=v;go()}};
 },
 draw(){
   app.innerHTML=`<div class="play"><div class="top"><h2 tabindex="-1" class="big">${esc(target())}</h2><span class="time" id="time"></span><button id="done">J’ai fini</button></div>
@@ -329,7 +353,7 @@ end(){
   $('see').onclick=()=>{S.shown=0;show('album')};
 },
 album(){
-  app.innerHTML=`<div class="album"><h1 tabindex="-1">La chaîne</h1>${S.view?`<p>Partie du ${esc(S.date)}</p>`:''}<article class="step" style="background:#fff"><header><p>Le mot de départ</p></header><p class="word big">${esc(S.word)}</p></article><div id="chain" style="display:grid;gap:22px"></div><div id="foot"></div></div>`;
+  app.innerHTML=`<div class="album"><h1 tabindex="-1">La chaîne</h1>${S.view?`<p>Partie du ${esc(S.date)}</p>`:''}<article class="step" style="background:${S.pick?hue(S.first):'#fff'}"><header><p>${S.pick?`<b>${esc(name(S.first))}</b> a choisi le mot de départ`:'Le mot de départ'}</p></header><p class="word big">${esc(S.word)}</p></article><div id="chain" style="display:grid;gap:22px"></div><div id="foot"></div></div>`;
   const card=(k,live)=>{const s=S.steps[k],a=document.createElement('article');a.className='step'+(live?' pop':'');a.style.background=hue(s.p);
     a.innerHTML=`<header><p><b>${esc(name(s.p))}</b> a ${s.ops?'dessiné':'deviné'}</p>${s.ops?'<button>Revoir le tracé</button>':''}</header>${s.ops?`<canvas role="img" aria-label="Dessin de ${esc(name(s.p))}"></canvas>`:`<p class="word big">${esc(s.text)}</p>`}`;
     $('chain').append(a);
@@ -344,7 +368,7 @@ album(){
       if(S.view){$('bk').onclick=leave;return}
       $('sv').onclick=saveChain;
       const lose=fn=>()=>S.saved?fn():ask('Partir sans enregistrer ?','Cette chaîne n’est pas enregistrée : ses dessins seront effacés.','Oui, l’effacer','Rester ici',fn);
-      $('re').onclick=lose(()=>{S.first=(S.first+1)%S.names.length;begin()});$('hm').onclick=lose(()=>{S.steps=[];show('home')})}};
+      $('re').onclick=lose(()=>{S.first=(S.first+1)%S.names.length;launch()});$('hm').onclick=lose(()=>{S.steps=[];show('home')})}};
   for(let k=0;k<S.shown;k++)card(k);foot();
 }};
 addEventListener('keydown',e=>{if(S.scr==='draw'&&!dlg.open)VIEWS.keys?.(e)});
