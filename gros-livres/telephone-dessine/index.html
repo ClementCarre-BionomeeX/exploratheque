@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 <html lang="fr"><head><meta charset="utf-8">
 <title>Téléphone dessiné</title>
-<meta name="claude:search" content="Jeu de téléphone arabe en dessins, à jouer à plusieurs sur un seul appareil. Un joueur dessine un mot secret, le suivant devine le mot d'après le dessin, le suivant redessine ce mot, et ainsi de suite. À la fin, on découvre toute la chaîne des mots et des dessins avec le nom de chacun ; en plusieurs tours de table, on ajoute un détail puis un lieu ; la chaîne s'enregistre en image et se rouvre dans le jeu. Couleurs vives, feuilles de papier. Dans l'esprit de Est-ce qui sait, Gartic Phone ou Telestrations.">
+<meta name="claude:search" content="Jeu de téléphone arabe en dessins, à jouer à plusieurs sur un seul appareil. Un joueur dessine un mot secret, le suivant devine le mot d'après le dessin, le suivant redessine ce mot, et ainsi de suite. À la fin, on découvre toute la chaîne des mots et des dessins avec le nom de chacun ; en plusieurs tours de table, on ajoute un détail puis un lieu ; un mode up/down repart en sens inverse ; la chaîne s'enregistre en image et se rouvre dans le jeu. Couleurs vives, feuilles de papier. Dans l'esprit de Est-ce qui sait, Gartic Phone ou Telestrations.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="only light">
 <link rel="stylesheet" href="../../vendor/polices/polices.css">
@@ -122,22 +122,31 @@ detail:'avec des baskets|avec un chapeau de cow-boy|avec des lunettes de soleil|
 lieu:'à la plage|à la piscine|à l’école|à la ferme|à l’hôpital|au cirque|au zoo|au supermarché|au cinéma|au restaurant|au musée|au marché|au pôle Nord|chez le coiffeur|chez le dentiste|chez le docteur|dans la cuisine|dans la salle de bains|dans la baignoire|dans les toilettes|dans le jardin|dans la forêt|dans la jungle|dans le désert|dans l’espace|dans une grotte|dans un château|dans un igloo|dans un volcan|dans un arbre|dans une cabane|dans un sous-marin|dans un bateau|dans un avion|dans un train|dans un bus|dans un ascenseur|dans une cheminée|dans une prison|dans un cimetière|dans un labyrinthe|dans une bibliothèque|dans un garage|dans un grenier|dans un nid|dans une fourmilière|dans une bouteille|dans un frigo|dans le ventre d’une baleine|sur la Lune|sur un toit|sur un pont|sur un nuage|sur une île déserte|sur une montagne|sur un iceberg|sur une scène de théâtre|sur un terrain de foot|sur un manège|sur une autoroute|sur un gâteau géant|sous la mer|sous un lit|sous une tente|en haut de la tour Eiffel|au bord d’une rivière|au milieu d’un champ|au sommet d’une pyramide|devant une maison hantée|derrière une cascade'
 };
 for(const k in WORDS)WORDS[k]=WORDS[k].split('|');
+WORDS.perso=WORDS.simple.slice(0,WORDS.simple.indexOf('quelqu’un qui dort'));
+WORDS.action=WORDS.detail.filter(w=>/^qui /.test(w));WORDS.attribut=WORDS.detail.filter(w=>!/^qui /.test(w));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const fresh=()=>({scr:'home',names:['','','',''],rounds:1,timer:0,level:'facile',word:'',steps:[],shown:0,ops:[],text:'',left:0,used:[],first:0,saved:false,view:false,keep:null,endWord:false,askFirst:false,pick:false,picked:false,laps:1,per:0,extra:'',adds:[]});
+const fresh=()=>({scr:'home',names:['','','',''],rounds:1,timer:0,level:'facile',word:'',steps:[],shown:0,ops:[],text:'',left:0,used:[],first:0,saved:false,view:false,keep:null,endWord:false,askFirst:false,pick:false,picked:false,legs:null,extra:'',adds:[]});
 let S=fresh(), clock=0, anim=0;
 let tool={mode:'pen',color:INKS[0][1],size:12};
 
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const name=i=>S.names[i].trim()||'Joueur '+(i+1);
-// Une partie fait S.laps tours de table. Chaque tour de table compte S.per dessins et devinettes, et finit sur un mot dès qu'il y en a plusieurs.
-// S.pick : le premier joueur ne fait que choisir le mot (ou l'ajout), pour qu'un nombre impair de joueurs finisse quand même sur un mot.
-// S.adds : ce que le premier joueur ajoute au début du 2e tour (un détail) et du 3e (un lieu) ; at = numéro du dessin qui suit.
-const ADD=[null,['detail','un détail'],['lieu','un lieu']];
-const picks=()=>S.names.length%2===1&&(S.rounds>1||S.endWord);
-const lapStart=()=>S.steps.length%S.per===0;
-const choosing=()=>S.pick&&!S.picked&&lapStart();
-const who=k=>(S.first+k%S.per+(S.pick&&!choosing()?1:0))%S.names.length;
-const lap=()=>Math.floor(S.steps.length/S.per);
+// Une partie est une suite de parcours (S.legs). len : nombre de dessins et devinettes ; dir : 1 dans l'ordre des joueurs, -1 en sens inverse ;
+// pick : celui qui ouvre le parcours choisit seulement le mot (ou l'ajout), il ne dessine pas ; add : ce qu'il ajoute au dernier mot.
+// Un dessin est toujours à un rang pair, une devinette à un rang impair.
+const UPDOWN=0; // valeur de S.rounds pour le mode up/down ; 1, 2 et 3 sont des tours de table
+const ADD={detail:'un détail',lieu:'un lieu',suite:'une action ou un lieu'};
+const plan=()=>{
+  const n=S.names.length,odd=n%2===1,leg=(pick,dir,add)=>({len:n-(pick?1:0),pick,dir,add});
+  if(S.rounds===UPDOWN)return[leg(odd,1,''),leg(odd&&S.endWord,-1,'suite')];
+  return['','detail','lieu'].slice(0,S.rounds).map(add=>leg(odd&&(S.rounds>1||S.endWord),1,add));
+};
+const at=k=>{let start=0,i=0;while(i<S.legs.length-1&&k>=start+S.legs[i].len)start+=S.legs[i++].len;return{i,start,leg:S.legs[i]}};
+const lap=()=>at(S.steps.length).i;
+const lapStart=()=>at(S.steps.length).start===S.steps.length;
+const choosing=()=>at(S.steps.length).leg.pick&&!S.picked&&lapStart();
+const who=k=>{const {start,leg}=at(k),n=S.names.length,o=k-start+(leg.pick&&!choosing()?1:0);return(S.first+(leg.dir>0?o:2*n-1-o))%n};
+const need=()=>S.legs.reduce((a,l)=>a+l.len,0);
 const join=(t,a)=>{t=t.trim().replace(/[\s.!?…]+$/,'');return t+(/^qui /.test(a)&&/ qui /.test(t)?' et ':' ')+a};
 const addAt=k=>S.adds.find(a=>a.at===k);
 const items=()=>S.steps.flatMap((s,k)=>{const a=addAt(k);return a?[a,s]:[s]});
@@ -250,18 +259,19 @@ function draw(){
   VIEWS[S.scr]();
 }
 function draft(list,cur){
-  const all=WORDS[list];let free=all.filter(w=>!S.used.includes(w));
+  const all=WORDS[list];if(!all)return draft(Math.random()<.5?'action':'lieu',cur);let free=all.filter(w=>!S.used.includes(w));
   if(!free.length){S.used=S.used.filter(w=>!all.includes(w));free=all.filter(w=>w!==cur)}
   const w=free[Math.random()*free.length|0];S.used.push(w);return w;
 }
 function pickWord(){
-  S.word=draft(S.laps>1?'simple':S.level,S.word);
+  S.word=S.rounds===UPDOWN?join(draft('perso',''),draft('attribut','')):draft(S.rounds>1?'simple':S.level,S.word);
 }
-function begin(){S.laps=S.rounds;S.pick=picks();S.per=S.names.length-(S.pick?1:0);S.picked=false;S.adds=[];S.steps=[];S.saved=false;S.shown=0;S.ops=[];S.text='';S.left=S.timer;pickWord();show('pass')}
+function begin(){S.legs=plan();S.pick=S.legs[0].pick;S.picked=false;S.adds=[];S.steps=[];S.saved=false;S.shown=0;S.ops=[];S.text='';S.left=S.timer;pickWord();show('pass')}
 const launch=()=>{if(S.askFirst){S.steps=[];show('first')}else begin()};
 function next(step){S.steps.push(step);S.ops=[];S.text='';S.left=S.timer;
-  if(S.steps.length>=S.per*S.laps)return show('end');
-  if(lapStart()){S.picked=false;S.extra=draft(ADD[lap()][0],'')}
+  if(S.steps.length>=need())return show('end');
+  if(lapStart()){S.picked=false;S.extra=draft(at(S.steps.length).leg.add,'');
+    if(who(S.steps.length)===step.p)return show('extra')} // le même joueur enchaîne : inutile de se passer l'appareil
   show('pass')}
 function tick(done){
   const el=$('time');if(!S.timer)return;
@@ -278,7 +288,7 @@ home(){
   <div class="set"><section><h2>Qui joue ?</h2><ol id="names"></ol>
   <div class="row"><button id="add">Ajouter un joueur</button><button id="mix">Mélanger l’ordre</button></div></section>
   <section><fieldset id="lvs"><legend>Les mots</legend>${seg3('lv','level',[['facile','Faciles'],['moyen','Moyens'],['rigolo','Rigolos et difficiles']])}</fieldset>
-  <fieldset><legend>Tours de table</legend>${seg3('rd','rounds',[[1,'1 tour'],[2,'2 tours'],[3,'3 tours']])}<p class="hint" id="rdt"></p></fieldset>
+  <fieldset><legend>Mode de jeu</legend>${seg3('rd','rounds',[[1,'1 tour'],[2,'2 tours'],[3,'3 tours'],[UPDOWN,'Up/down']])}<p class="hint" id="rdt"></p></fieldset>
   <fieldset><legend>Temps pour chacun</legend>${seg3('tm','timer',[[0,'Sans limite'],[60,'1 minute'],[120,'2 minutes']])}</fieldset>
   <fieldset><legend>Options</legend>
   <label class="opt"><input type="checkbox" role="switch" id="ew" ${S.endWord?'checked':''}><span><b>Toujours finir sur un mot</b><br><span id="ewt"></span></span></label>
@@ -287,10 +297,10 @@ home(){
   <section class="old"><h2>Revoir une ancienne chaîne</h2><p>Choisis une image enregistrée à la fin d’une partie : les dessins se rejouent comme au premier jour.</p>
   <button id="open">Ouvrir une image de chaîne</button><input type="file" id="file" hidden><p id="err" role="alert"></p></section></div></div>`;
   const list=()=>{$('names').innerHTML=S.names.map((n,i)=>`<li><i style="background:${hue(i)}">${i+1}</i><input id="n${i}" maxlength="16" autocomplete="off" aria-label="Prénom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(n)}"><button data-i="${i}" aria-label="Retirer le joueur ${i+1}" ${S.names.length<3?'disabled':''}>✕</button></li>`).join('');$('add').disabled=S.names.length>=12;save();say()};
-  const say=()=>{const odd=S.names.length%2,many=S.rounds>1;
-    $('rdt').textContent=many?`On part d’un mot simple. Au 2e tour, le premier joueur reçoit le dernier mot et ajoute un détail${S.rounds>2?', et au 3e tour un lieu':''}. On découvre tout à la fin.`:'Chacun joue une fois, puis on découvre la chaîne.';
-    $('lvs').hidden=many;
-    $('ewt').textContent=many?'Avec plusieurs tours de table, c’est toujours le cas.':!S.endWord?'Si on est un nombre impair, le premier joueur choisit seulement le mot.':odd?'Vous êtes un nombre impair : le premier joueur choisit seulement le mot.':'Vous êtes un nombre pair : on finit déjà sur un mot.'};
+  const say=()=>{const odd=S.names.length%2,many=S.rounds>1,ud=S.rounds===UPDOWN;
+    $('rdt').textContent=ud?'On part d’un personnage avec un attribut. Le dernier joueur devine, reçoit une action ou un lieu en plus, dessine le tout, et on repasse par tous les joueurs dans l’ordre inverse.':many?`On part d’un mot simple. Au 2e tour, le premier joueur reçoit le dernier mot et ajoute un détail${S.rounds>2?', et au 3e tour un lieu':''}. On découvre tout à la fin.`:'Chacun joue une fois, puis on découvre la chaîne.';
+    $('lvs').hidden=many||ud;
+    $('ewt').textContent=ud&&odd?(S.endWord?'Vous êtes un nombre impair : le dernier joueur fait son ajout, et c’est le joueur d’avant qui le dessine.':'Vous êtes un nombre impair : sans cette option, le premier joueur termine par un dessin.'):many?'Avec plusieurs tours de table, c’est toujours le cas.':!S.endWord?'Si on est un nombre impair, le premier joueur choisit seulement le mot.':odd?'Vous êtes un nombre impair : le premier joueur choisit seulement le mot.':'Vous êtes un nombre pair : on finit déjà sur un mot.'};
   list();
   $('ew').onchange=e=>{S.endWord=e.target.checked;save();say()};
   $('af').onchange=e=>{S.askFirst=e.target.checked;save()};
@@ -312,21 +322,21 @@ first(){
   $('hm').onclick=()=>show('home');
 },
 pass(){
-  const k=S.steps.length,c=choosing(),L=lap(),t=k+(S.pick?L+(c?0:1):0),setup=lapStart()&&!S.ops.length&&!(S.pick&&S.picked),more=setup&&k?ADD[L][1]:'',n=esc(name(who(k)));
+  const k=S.steps.length,c=choosing(),L=lap(),G=S.legs[L],ud=G.dir<0||S.legs[1]?.dir<0,t=k+S.legs.filter((l,i)=>l.pick&&(i<L||i===L&&!c)).length,setup=lapStart()&&!S.ops.length&&!(G.pick&&S.picked),more=setup&&k?ADD[G.add]:'',n=esc(name(who(k)));
   app.innerHTML=`<div class="mid"><p class="big" style="font-size:24px">${t?'Passe l’appareil à':'On commence avec'}</p><h1 tabindex="-1" class="pop">${n}</h1>
-  <p>${more?`Nouveau tour de table ! Tu vas lire le dernier mot et y ajouter ${more}${c?'.':', puis dessiner le tout.'}`:c?'Tu vas choisir un mot ou une phrase pour lancer la partie.':draws(k)?(t?'Tu vas lire un mot et le dessiner.':'Tu vas recevoir un mot secret et le dessiner.'):'Tu vas voir un dessin et deviner ce que c’est.'}<br>Les autres ne regardent pas !</p>
-  <button class="go" id="me">C’est moi, je suis prêt(e)</button><p>${S.laps>1?`Tour de table ${L+1} sur ${S.laps}, passage`:'Tour'} ${t+1} sur ${(S.per+(S.pick?1:0))*S.laps}</p><button class="txt" id="quit">Arrêter la partie</button></div>`;
+  <p>${more?`${ud?'On repart dans l’autre sens !':'Nouveau tour de table !'} Tu vas lire le dernier mot et y ajouter ${more}${c?'.':', puis dessiner le tout.'}`:c?'Tu vas choisir un mot ou une phrase pour lancer la partie.':draws(k)?(t?'Tu vas lire un mot et le dessiner.':'Tu vas recevoir un mot secret et le dessiner.'):'Tu vas voir un dessin et deviner ce que c’est.'}<br>Les autres ne regardent pas !</p>
+  <button class="go" id="me">C’est moi, je suis prêt(e)</button><p>${ud?(L?'Retour':'Aller')+', passage':S.legs.length>1?`Tour de table ${L+1} sur ${S.legs.length}, passage`:'Tour'} ${t+1} sur ${need()+S.legs.filter(l=>l.pick).length}</p><button class="txt" id="quit">Arrêter la partie</button></div>`;
   $('me').onclick=()=>show(setup?(k?'extra':'word'):draws(k)?'draw':'guess');
   $('quit').onclick=()=>ask('Arrêter la partie ?','Les dessins de cette partie seront perdus.','Arrêter','Continuer',()=>{S.steps=[];S.ops=[];show('home')});
 },
 extra(){
-  const base=S.steps[S.steps.length-1],what=ADD[lap()][1],place=lap()===2;
-  app.innerHTML=`<div class="mid"><h2 tabindex="-1">Ajoute ${what}</h2><p>${esc(name(base.p))} a écrit « ${esc(base.text)} ».</p><p class="sheet big" id="w"></p>
+  const base=S.steps[S.steps.length-1],{leg}=at(S.steps.length),me=who(S.steps.length),what=ADD[leg.add],place=leg.add==='lieu';
+  app.innerHTML=`<div class="mid"><h2 tabindex="-1">Ajoute ${what}</h2><p>${base.p===me?'Tu as':esc(name(base.p))+' a'} écrit « ${esc(base.text)} ».</p><p class="sheet big" id="w"></p>
   <div class="row" style="justify-content:center"><button id="other">Une autre idée</button><button class="go" id="ok">${choosing()?'Je garde ça':'Je le dessine'}</button></div>
-  <form id="own"><input id="mine" maxlength="60" autocomplete="off" aria-label="Ton idée" placeholder="${place?'Ou ton idée : dans…':'Ou ton idée : avec…'}"><button>Ajouter</button></form></div>`;
+  <form id="own"><input id="mine" maxlength="60" autocomplete="off" aria-label="Ton idée" placeholder="${place?'Ou ton idée : dans…':leg.add==='suite'?'Ou ton idée : qui…':'Ou ton idée : avec…'}"><button>Ajouter</button></form></div>`;
   const put=()=>{const full=join(base.text,S.extra);$('w').innerHTML=esc(full.slice(0,-S.extra.length))+'<mark>'+esc(S.extra)+'</mark>'};put();
-  const go=()=>{const at=S.steps.length;S.adds=S.adds.filter(a=>a.at!==at).concat({at,p:S.first,add:S.extra,text:join(base.text,S.extra)});if(choosing()){S.picked=true;show('pass')}else show('draw')};
-  $('other').onclick=()=>{S.extra=draft(ADD[lap()][0],S.extra);put();save()};
+  const go=()=>{const k=S.steps.length;S.adds=S.adds.filter(a=>a.at!==k).concat({at:k,p:me,add:S.extra,text:join(base.text,S.extra)});if(choosing()){S.picked=true;show('pass')}else show('draw')};
+  $('other').onclick=()=>{S.extra=draft(leg.add,S.extra);put();save()};
   $('ok').onclick=go;
   $('own').onsubmit=e=>{e.preventDefault();const v=$('mine').value.trim();if(v){S.extra=v;go()}};
 },
@@ -425,7 +435,9 @@ const ART=`<svg viewBox="0 0 1000 330" role="img" aria-label="Un dessin de chat 
 /* ---------- démarrage : après un rechargement, on repasse par l'écran « passe l'appareil » ---------- */
 function boot(d){
   let o=d?.game;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(o&&Array.isArray(o.names)){S={...fresh(),...o};if(!S.per)S.per=Math.max(1,S.names.length*S.rounds-(S.pick?1:0))} // parties commencées avant les tours de table à ajouts
+  if(o&&Array.isArray(o.names)){S={...fresh(),...o};if(!S.legs){ // partie commencée avec une version précédente du jeu
+    const pick=!!S.pick,old=o.per?{len:o.per,n:o.laps}:{len:Math.max(1,S.names.length*S.rounds-(pick?1:0)),n:1};
+    S.legs=['','detail','lieu'].slice(0,old.n).map(add=>({len:old.len,pick,dir:1,add}))}}
   if(['draw','guess','word','extra'].includes(S.scr))S.scr='pass';
   draw();
 }
