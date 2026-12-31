@@ -275,6 +275,8 @@ class Telephone {
     this.construire();
     this.observer = new MutationObserver((l) => this.texteChange(l));
     this.observerTexte();
+    // (un toucher réarme le disjoncteur des réglages en boucle, voir ajusterPlusTard)
+    for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () => { this.boucle = []; this.gele = false; }, true);
     this.taille = new ResizeObserver(() => this.redimensionne());
     this.taille.observe(livre.zoneTexte);
     this.tailleBulle = new ResizeObserver(() => this.majBulle());
@@ -527,8 +529,12 @@ class Telephone {
       // l'appli se redessine (changement de mode…) : on range à nouveau ses éléments
       // (un dessin SVG remplacé par un autre — l'appli le redessine quand sa taille change — ne compte pas : sinon le réglage
       //  et le dessin se relancent sans fin ; un changement de taille passe par la signature de l'appli)
-      const redessin = (m) => [...m.addedNodes, ...m.removedNodes].every((n) => n instanceof SVGElement);
-      new MutationObserver((l) => { if (this.actif && l.some((m) => !(m.target instanceof SVGElement) && !m.target.closest('svg, .injectionDiv') && !redessin(m))) this.ajusterPlusTard(); })
+      // (un texte qui change — un score, un compteur réécrit à chaque image d'un jeu — non plus : s'il fait déborder, la
+      //  surveillance du débordement s'en charge ; sinon le réglage tournait à chaque image, 31/12)
+      const redessin = (m) => [...m.addedNodes, ...m.removedNodes].every((n) => n instanceof SVGElement || n.nodeType === 3);
+      // (nos propres boutons — numéro de la galerie… — ne comptent pas : sinon réglage et numéro se relancent sans fin,
+      //  l'écran clignote, 31/12)
+      new MutationObserver((l) => { if (this.actif && l.some((m) => !(m.target instanceof SVGElement) && !m.target.closest('svg, .injectionDiv, .tel-ui') && !redessin(m))) this.ajusterPlusTard(); })
         .observe(L.zoneAppli, { childList: true, subtree: true });
     }
     const a = L.zoneAppli;
@@ -592,7 +598,13 @@ class Telephone {
     // (plusieurs galeries possibles, une par panneau : celle qui est à l'écran)
     const tous = [...L.zoneAppli.querySelectorAll(G.el)];
     let g = tous.find((x) => x.getClientRects().length && !x.closest('.tel-panneau-cache, .tel-auto-cache')) || tous[0] || null;
-    if (!g && !L.def.telephoneGalerie) g = listeHomogene(L.zoneAppli, L.droite.clientHeight); // (une liste de cartes pareilles)
+    if (!g && !L.def.telephoneGalerie) {
+      // (une liste de cartes pareilles ; choisie une fois par page et par largeur : sinon, selon l'échelle ou les panneaux
+      //  essayés, elle était galerie un coup sur deux, et la page clignotait entre deux mises en page, 31/12)
+      const cle = `${L.page}:${L.droite.clientWidth}`;
+      if (this.listeCle !== cle || (this.listeG && !this.listeG.isConnected)) { this.listeCle = cle; this.listeG = listeHomogene(L.zoneAppli, L.droite.clientHeight); }
+      g = this.listeG;
+    }
     for (const x of tous) if (x !== g) for (const c of x.children) c.classList.remove(HORS);
     if (g && g.tagName === 'TABLE' && g.tBodies.length === 1 && !g.querySelector(':scope > tr')) g = g.tBodies[0]; // (lignes dans un <tbody>)
     if (!this.pager) {
@@ -643,7 +655,8 @@ class Telephone {
     cartes.forEach((c, k) => c.classList.toggle(HORS, k < de || k > a));
     this.pagePrec.disabled = this.pageGalerie === 0;
     this.pageSuiv.disabled = this.pageGalerie >= pages.length - 1;
-    this.pageNum.textContent = `${this.pageGalerie + 1} / ${pages.length}`;
+    const num = `${this.pageGalerie + 1} / ${pages.length}`;
+    if (this.pageNum.textContent !== num) this.pageNum.textContent = num;
     this.pager.hidden = pages.length < 2; // (une seule page : pas de boutons)
   }
 
@@ -682,6 +695,15 @@ class Telephone {
 
   ajusterPlusTard() {
     if (!this.actif || this.ajustement) return;
+    // Disjoncteur : des réglages qui s'enchaînent sans que l'enfant touche à rien, c'est une boucle (deux mises en page qui
+    // se renvoient la balle : galerie, panneaux, échelle…) : l'écran clignote. On s'arrête sur la dernière ; un toucher ou
+    // une autre page/onglet réarme (31/12, « Le problème et le méchant », page 4)
+    const t = performance.now(), cle = `${this.livre.page}:${this.onglet}:${this.sousPage}`;
+    if (cle !== this.boucleCle) { this.boucleCle = cle; this.boucle = []; this.gele = false; }
+    if (this.gele) return;
+    this.boucle = (this.boucle || []).filter((x) => t - x < 1500);
+    this.boucle.push(t);
+    if (this.boucle.length > 12) { this.gele = true; console.info('téléphone : réglage en boucle, arrêté'); return; }
     this.ajustement = requestAnimationFrame(() => { this.ajustement = 0; this.ajuster(); });
   }
   /** Ajuste l'appli : elle tient telle quelle ; sinon dans une colonne plus étroite (un dessin proportionnel rapetisse),
