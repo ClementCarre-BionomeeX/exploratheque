@@ -695,6 +695,13 @@ class Telephone {
 
   ajusterPlusTard() {
     if (!this.actif || this.ajustement) return;
+    // Pendant qu'on écrit (clavier ouvert, il change la hauteur de l'écran) : on ne refait pas la mise en page, trop lente
+    // sur un téléphone et qui peut déplacer le champ ; on la refait quand le champ est quitté (31/12, « Mon plan d'histoire »)
+    const actif = document.activeElement;
+    if (actif && actif.matches('textarea, input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]), [contenteditable]') && this.livre.zoneAppli.contains(actif)) {
+      if (!this.apresSaisie) { this.apresSaisie = true; actif.addEventListener('blur', () => { this.apresSaisie = false; setTimeout(() => this.ajusterPlusTard(), 50); }, { once: true }); }
+      return;
+    }
     // Disjoncteur : des réglages qui s'enchaînent sans que l'enfant touche à rien, c'est une boucle (deux mises en page qui
     // se renvoient la balle : galerie, panneaux, échelle…) : l'écran clignote. On s'arrête sur la dernière ; un toucher ou
     // une autre page/onglet réarme (31/12, « Le problème et le méchant », page 4)

@@ -86,9 +86,18 @@ function monter(zone, livre) {
       liste.replaceChildren(...etapesDuPlan(p).map((e) => {
         const zoneTexte = el('textarea', { rows: '2', maxlength: '220', 'data-etape': e.id, placeholder: `${ETAPES.find((x) => x.nom === e.nom || (e.id === 'pe2' && x.id === 'pe')).debut}`, oninput: () => { p.textes[e.id] = zoneTexte.value; sauver(); } });
         zoneTexte.value = e.texte;
-        let k = -1;
+        let k = -1, dejaProposee = null;
+        const bulleIdee = el('p', { class: 'hs-dit hs-idee-proposee', hidden: true });
         return el('div', { class: 'hs-plan-etape', style: { '--c': e.couleur } }, el('label', { class: 'hs-case-nom' }, e.nom, zoneTexte),
-          el('button', { type: 'button', class: 'petit', 'data-idee': e.id, onclick: () => { k = (k + 1) % IDEES[e.id].length; zoneTexte.value = idee(e.id, k); p.textes[e.id] = zoneTexte.value; sauver(); } }, '🃏 Une idée'));
+          el('button', { type: 'button', class: 'petit', 'data-idee': e.id, onclick: () => {
+            k = (k + 1) % IDEES[e.id].length;
+            const proposee = idee(e.id, k);
+            // (ce que l'enfant a écrit n'est JAMAIS remplacé : un appui par erreur faisait tout perdre, 31/12. Champ vide, ou
+            //  qui ne contient qu'une idée déjà proposée : l'idée y va ; sinon, elle s'affiche à côté, à recopier si on veut)
+            if (!zoneTexte.value.trim() || zoneTexte.value === dejaProposee) {
+              zoneTexte.value = proposee; dejaProposee = proposee; p.textes[e.id] = zoneTexte.value; sauver(); bulleIdee.hidden = true;
+            } else { bulleIdee.textContent = `🃏 Une idée, si tu veux : ${proposee}`; bulleIdee.hidden = false; }
+          } }, '🃏 Une idée'), bulleIdee);
       }));
     };
     const idee = (etape, k) => {
@@ -182,7 +191,7 @@ export default avecLisMoi({
         <p>Ton plan reste sur cet appareil. Tu peux suivre les cinq étapes… ou pas du tout !</p>
         ${JAMAIS_OBLIGE}`,
       entree(app) { app.planifier(); },
-      quand: { plan(p, livre) { if (Object.values(p.textes || {}).filter((t) => t.trim()).length >= 5) livre.reussir('plan'); } },
+      quand: { plan(p, livre) { if (!livre.reussites().plan && Object.values(p.textes || {}).filter((t) => t.trim()).length >= 5) livre.reussir('plan'); } },
     },
     {
       chapitre: 'Mon plan', titre: 'De mon plan à ma BD',

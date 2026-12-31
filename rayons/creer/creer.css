@@ -126,6 +126,9 @@ button.grand { min-height: 56px; font-size: 1.2em; }
 .hs-mini-histoire .hs-etiquette { font-family: var(--police-texte); }
 .hs-plan { display: flex; flex-direction: column; gap: 8px; }
 .hs-plan-etape { border-left: 6px solid var(--c); background: color-mix(in srgb, var(--c) 7%, #fff); border-radius: 10px; padding: 6px 8px; display: flex; gap: 8px; align-items: flex-end; }
+.hs-plan-etape { flex-wrap: wrap; }
+.hs-plan-etape > .hs-idee-proposee { flex-basis: 100%; margin: 0; font-style: italic; user-select: text; }
+.hs-plan-etape > .hs-idee-proposee[hidden] { display: none; }
 .hs-plan-etape label { flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .hs-plan-etape textarea { font: inherit; font-weight: 400; color: var(--encre); width: 100%; border: 2px solid var(--trait); border-radius: 8px; padding: 6px; min-height: 52px; resize: vertical; }
 .hs-plan-etape button { min-height: 48px; flex-shrink: 0; }
