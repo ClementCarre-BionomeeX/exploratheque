@@ -9,6 +9,9 @@ import { dessinerPerso, MORCEAUX, lireFiches, garderFiches, nouvelleFiche, compl
 import { adresseDocument, casesModele, validerDocument } from '../bd/format.js';
 import { feuilleHTML, imprimerFeuille, ajusterFeuille, SYMBOLES_FEUILLE } from '../personnage/feuille.js';
 
+// (une idée touchée par erreur ne doit pas effacer ce que l'enfant a écrit lui-même : on demande, 31/12)
+const peutRemplacer = (v, idees) => !v.trim() || idees.includes(v) || confirm('Remplacer ce que tu as écrit par cette idée ?');
+
 const CHAMPS = Object.fromEntries([...CHAMPS_FICHE, ...CHAMPS_FICHE_PLUS].map((c) => [c.cle, c]));
 // Libellés de la feuille papier quand ils diffèrent de ceux du livre « Le héros »
 const LIBELLES = { nom: 'Nom ou surnom', veut: 'Son rêve (ce qu\'il ou elle veut le plus)', peur: 'Il ou elle a peur de', aime: 'Il ou elle aime', defaut: 'Son défaut' };
@@ -97,7 +100,7 @@ function monter(zone, livre) {
       oninput: () => { f[cle] = champ.value; maj(); } });
     champ.value = f[cle] || '';
     return el('div', { class: 'hs-champ' }, el('label', {}, LIBELLES[cle] || c.label, champ),
-      el('div', { class: 'hs-idees' }, ...c.idees.slice(0, 5).map((i) => el('button', { type: 'button', class: 'petit', onclick: () => { champ.value = i; f[cle] = i; maj(); } }, i))));
+      el('div', { class: 'hs-idees' }, ...c.idees.slice(0, 5).map((i) => el('button', { type: 'button', class: 'petit', onclick: () => { if (!peutRemplacer(champ.value, c.idees)) return; champ.value = i; f[cle] = i; maj(); } }, i))));
   };
 
   function dessinerEditeur() {

@@ -8,6 +8,9 @@ import { JAMAIS_OBLIGE, avecLisMoi, lireFiches, garderFiches, nouvelleFiche, com
 import { ficheDeTravail } from '../personnage/commun.js';
 import { noterHypothese } from '../../../commun/hypothese.js';
 
+// (une idée touchée par erreur ne doit pas effacer ce que l'enfant a écrit lui-même : on demande, 31/12)
+const peutRemplacer = (v, idees) => !v.trim() || idees.includes(v) || confirm('Remplacer ce que tu as écrit par cette idée ?');
+
 export const HISTOIRES = {
   noisette: { nom: 'Noisette, l\'écureuil', veut: 'construire la plus belle cabane du concours', empeche: 'un coup de vent éparpille ses planches la veille du concours', defaut: 'elle veut toujours tout faire toute seule',
     debut: 'Noisette refuse l\'aide de ses voisins : « Je n\'ai besoin de personne ! »', milieu: 'Le vent a tout éparpillé. Seule, elle n\'y arrivera jamais à temps.', fin: 'Elle ose demander de l\'aide. La cabane faite à plusieurs est la plus belle… et Noisette s\'est fait des amis.', apprend: 'qu\'on va plus loin à plusieurs' },
@@ -101,7 +104,7 @@ function monter(zone, livre) {
     };
     const champ = (cle, label) => {
       const i = el('input', { type: 'text', maxlength: '80', value: app.arc[cle] || '', 'data-cle': cle, placeholder: 'écris ici, ou touche une idée', oninput: () => { app.arc[cle] = i.value; dessiner(); } });
-      return el('div', { class: 'hs-champ' }, el('label', {}, label, i), IDEES[cle] ? el('div', { class: 'hs-idees' }, ...IDEES[cle].map((x) => el('button', { type: 'button', class: 'petit', onclick: () => { i.value = x; app.arc[cle] = x; dessiner(); } }, x))) : '');
+      return el('div', { class: 'hs-champ' }, el('label', {}, label, i), IDEES[cle] ? el('div', { class: 'hs-idees' }, ...IDEES[cle].map((x) => el('button', { type: 'button', class: 'petit', onclick: () => { if (!peutRemplacer(i.value, IDEES[cle])) return; i.value = x; app.arc[cle] = x; dessiner(); } }, x))) : '');
     };
     const choixFiche = el('select', { 'data-role': 'fiche', onchange: () => { app.arc.fiche = choixFiche.value; livre.garder('arc', app.arc); } },
       el('option', { value: '' }, '➕ une nouvelle fiche'), ...fiches.map((f) => el('option', { value: f.id, selected: f.id === app.arc.fiche }, f.nom || 'sans nom')));

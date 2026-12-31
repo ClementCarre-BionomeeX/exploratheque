@@ -6,6 +6,9 @@ import { dessinerPerso, dessinerDecor, LIEUX, MOMENTS, rangeeChoix, JAMAIS_OBLIG
 import { sourceHTML } from '../histoire/faits.js';
 import { noterHypothese } from '../../../commun/hypothese.js';
 
+// (une idée touchée par erreur ne doit pas effacer ce que l'enfant a écrit lui-même : on demande, 31/12)
+const peutRemplacer = (v, idees) => !v.trim() || idees.includes(v) || confirm('Remplacer ce que tu as écrit par cette idée ?');
+
 const PLUME = { perso: { espece: 'lapin', peau: '#f3ede4', habit: '#2e8b57', accessoire: 'sac', expression: 'content' }, nom: 'Plume', veut: 'voir la mer' };
 const GRIGNOT = { espece: 'chat', peau: '#e08a3c', habit: '#5e3a1f', accessoire: 'aucun', expression: 'fache' };
 
@@ -168,7 +171,7 @@ function monter(zone, livre) {
       const champ = (cle, label, idees) => {
         const i = el('input', { type: 'text', maxlength: '90', value: brouillon[cle] || '', 'data-cle': cle, oninput: () => { brouillon[cle] = i.value; dessiner(); } });
         return el('div', { class: 'hs-champ' }, el('label', {}, label, i),
-          idees ? el('div', { class: 'hs-idees' }, ...idees.map((x) => el('button', { type: 'button', class: 'petit', onclick: () => { i.value = x; brouillon[cle] = x; dessiner(); } }, x))) : null);
+          idees ? el('div', { class: 'hs-idees' }, ...idees.map((x) => el('button', { type: 'button', class: 'petit', onclick: () => { if (!peutRemplacer(i.value, idees)) return; i.value = x; brouillon[cle] = x; dessiner(); } }, x))) : null);
       };
       p.append(image, phrase,
         f ? '' : el('p', { class: 'hs-dit', html: 'Pas encore de fiche ? Tu peux en créer une dans <a href="livre.html?l=creer/histoire-heros#p6">Le héros et ce qu\'il veut</a>, ou écrire ici.' }),

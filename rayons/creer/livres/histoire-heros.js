@@ -5,6 +5,9 @@ import { el, echapper } from '../../../commun/outils.js';
 import { dessinerPerso, MORCEAUX, CHAMPS_FICHE, lireFiches, garderFiches, nouvelleFiche, deQuoi, rangeeChoix, JAMAIS_OBLIGE, avecLisMoi } from '../histoire/commun.js';
 import { sourceHTML } from '../histoire/faits.js';
 
+// (une idée touchée par erreur ne doit pas effacer ce que l'enfant a écrit lui-même : on demande, 31/12)
+const peutRemplacer = (v, idees) => !v.trim() || idees.includes(v) || confirm('Remplacer ce que tu as écrit par cette idée ?');
+
 const EXEMPLE = {
   perso: { espece: 'lapin', peau: '#f3ede4', cheveux: 'aucun', couleurCheveux: '#8a4b1c', habit: '#2e8b57', accessoire: 'sac', expression: 'content' },
   nom: 'Plume', aime: 'les cailloux brillants', peur: 'l\'eau profonde', veut: 'voir la mer', pourquoi: 'parce que sa grand-mère lui en parle tous les soirs',
@@ -56,7 +59,7 @@ function monter(zone, livre) {
       const champ = el('input', { type: 'text', maxlength: '80', value: f[c.cle] || '', 'data-cle': c.cle, placeholder: 'écris ici, ou touche une idée',
         oninput: () => { f[c.cle] = champ.value; maj(); } });
       editeur.append(el('div', { class: 'hs-champ' }, el('label', {}, c.label, champ),
-        el('div', { class: 'hs-idees' }, ...c.idees.map((i) => el('button', { type: 'button', class: 'petit', onclick: () => { champ.value = i; f[c.cle] = i; maj(); } }, i)))));
+        el('div', { class: 'hs-idees' }, ...c.idees.map((i) => el('button', { type: 'button', class: 'petit', onclick: () => { if (!peutRemplacer(champ.value, c.idees)) return; champ.value = i; f[c.cle] = i; maj(); } }, i)))));
     }
   }
 
