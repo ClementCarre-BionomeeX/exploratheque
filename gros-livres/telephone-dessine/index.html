@@ -3,14 +3,15 @@
 <html lang="fr"><head><meta charset="utf-8">
 <title>Téléphone dessiné</title>
 <meta name="claude:search" content="Jeu de téléphone arabe en dessins, à jouer à plusieurs sur un seul appareil. Un joueur dessine un mot secret, le suivant devine le mot d'après le dessin, le suivant redessine ce mot, et ainsi de suite. À la fin, on découvre toute la chaîne des mots et des dessins avec le nom de chacun ; en plusieurs tours de table, on ajoute un détail puis un lieu ; un mode up/down repart en sens inverse ; la chaîne s'enregistre en image et se rouvre dans le jeu. Couleurs vives, feuilles de papier. Dans l'esprit de Est-ce qui sait, Gartic Phone ou Telestrations.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../../vendor/polices/polices.css">
 <style>
-:root{--ink:#1f1b33;--paper:#fff;--red:#d92b1c;--bg:#ffd02e}
+:root{color-scheme:only light;--ink:#1f1b33;--paper:#fff;--red:#d92b1c;--bg:#ffd02e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+html,main{background:var(--bg)} /* main couvre toute la hauteur défilée, même si l'appli hôte peint son propre fond */
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big,button,legend{font-family:Grandstander,"Comic Sans MS",cursive;font-weight:800}
 h1{font-size:clamp(36px,8vw,52px);line-height:1.02;margin:0}
 h2{font-size:26px;line-height:1.1;margin:0}
@@ -254,7 +255,7 @@ function show(scr){S.scr=scr;save();draw();scrollTo(0,0);app.querySelector('h1,h
 function draw(){
   clearInterval(clock);cancelAnimationFrame(anim);if(dlg.open)dlg.close();
   const h=['home','album','first'].includes(S.scr);
-  document.body.style.setProperty('--bg',h?HUES[0]:hue(who(S.steps.length)));
+  document.documentElement.style.setProperty('--bg',h?HUES[0]:hue(who(S.steps.length)));
   app.style.height=S.scr==='draw'?'100%':'';
   VIEWS[S.scr]();
 }
