@@ -20,9 +20,9 @@ Fonctionnalité: Le catalogue de la bibliothèque
       Étant donné le catalogue de la bibliothèque
       Alors le rayon « Créer et raconter » compte 33 livres sur 7 planches
 
-    Scénario: Six « gros livres » s'ouvrent à part : l'Atelier de chimie, le téléphone dessiné, le cadavre exquis (sur un appareil et à plusieurs téléphones) et les livres dont tu es le héros
+    Scénario: Six « gros livres » s'ouvrent à part : l'Atelier de chimie, le Double D, le cadavre exquis (sur un appareil et à plusieurs téléphones) et les livres dont tu es le héros
       Étant donné le catalogue de la bibliothèque
-      Alors les seuls livres qui s'ouvrent ailleurs que dans la double page sont : L'atelier de chimie (gros-livres/atelier-chimie/) ; Le téléphone dessiné (gros-livres/telephone-dessine/) ; Le cadavre exquis (gros-livres/cadavre-exquis/) ; Le téléphone dessiné à plusieurs téléphones (https://telephone-dessine.telephone-dessine-en-ligne.workers.dev) ; Le cadavre exquis à plusieurs téléphones (https://cadavre-exquis.telephone-dessine-en-ligne.workers.dev) ; Les livres dont tu es le héros (https://clementcarre-bionomeex.github.io/livre-hero/)
+      Alors les seuls livres qui s'ouvrent ailleurs que dans la double page sont : L'atelier de chimie (gros-livres/atelier-chimie/) ; Le Double D : Devine ou Dessine (gros-livres/telephone-dessine/) ; Le cadavre exquis (gros-livres/cadavre-exquis/) ; Le Double D à plusieurs téléphones (https://telephone-dessine.telephone-dessine-en-ligne.workers.dev) ; Le cadavre exquis à plusieurs téléphones (https://cadavre-exquis.telephone-dessine-en-ligne.workers.dev) ; Les livres dont tu es le héros (https://clementcarre-bionomeex.github.io/livre-hero/)
 
     Scénario: Les liens de l'Atelier de chimie marchent partout, pas seulement sur le site en ligne
       Alors aucun lien de la page « gros-livres/atelier-chimie/index.html » ne part de la racine du serveur

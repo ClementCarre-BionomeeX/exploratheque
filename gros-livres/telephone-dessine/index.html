@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
 <html lang="fr"><head><meta charset="utf-8">
-<title>Téléphone dessiné</title>
+<title>Le Double D : Devine ou Dessine</title>
 <meta name="claude:search" content="Jeu de téléphone arabe en dessins, à jouer à plusieurs sur un seul appareil. Un joueur dessine un mot secret, le suivant devine le mot d'après le dessin, le suivant redessine ce mot, et ainsi de suite. À la fin, on découvre toute la chaîne des mots et des dessins avec le nom de chacun ; en plusieurs tours de table, on ajoute un détail puis un lieu ; un mode up/down repart en sens inverse ; la chaîne s'enregistre en image et se rouvre dans le jeu. Couleurs vives, feuilles de papier. Dans l'esprit de Est-ce qui sait, Gartic Phone ou Telestrations.">
 <meta name="color-scheme" content="light dark">
 <meta name="darkreader-lock"><!-- le jeu a son propre thème nuit : l’extension Dark Reader ne doit pas recolorer la page -->
@@ -35,6 +35,7 @@ input{width:100%;padding:8px 14px;background:var(--paper);font-family:Nunito,san
 /* accueil */
 .home{display:grid;gap:28px;width:100%;max-width:1120px;margin:auto;padding:28px max(5vw,16px) 48px}
 .home svg{display:block;width:100%;height:auto}
+.soustitre{font-size:clamp(24px,6vw,34px);margin-top:4px}
 .lead{max-width:34em;margin-top:12px}
 .set{display:grid;gap:28px}
 #names{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
@@ -202,7 +203,7 @@ function chainCanvas(){
   const c=document.createElement('canvas');c.width=cols*W+M*2;c.height=top+rows*H+M;const x=c.getContext('2d');
   const F=n=>`800 ${n}px Grandstander,"Comic Sans MS",cursive`,INK='#1f1b33';
   const fit=(t,n,w)=>{do x.font=F(n);while(x.measureText(t).width>w&&--n>12)};
-  x.fillStyle=HUES[0];x.fillRect(0,0,c.width,c.height);x.fillStyle=INK;x.font=F(50);x.fillText('Téléphone dessiné',M+10,72);x.font='700 24px Nunito,sans-serif';x.fillText(day(),M+10,108);
+  x.fillStyle=HUES[0];x.fillRect(0,0,c.width,c.height);x.fillStyle=INK;x.font=F(50);x.fillText('Le Double D : Devine ou Dessine',M+10,72);x.font='700 24px Nunito,sans-serif';x.fillText(day(),M+10,108);
   x.lineJoin='round';
   for(let k=0;k<T;k++){
     const s=I[k-1],X=M+k%cols*W+10,Y=top+(k/cols|0)*H,w=W-20;
@@ -248,7 +249,7 @@ async function saveChain(){
   const say=t=>{if($('msg'))$('msg').textContent=t},b=$('sv');b.disabled=true;say('Préparation de l’image…');
   try{const d=await saver;
     const slug=S.word.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'chaine',n=new Date(),z=v=>String(v).padStart(2,'0');
-    const filename=`telephone-dessine-${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())}-${z(n.getHours())}h${z(n.getMinutes())}-${slug}.png`,data=await chainFile();
+    const filename=`doud-${n.getFullYear()}-${z(n.getMonth()+1)}-${z(n.getDate())}-${z(n.getHours())}h${z(n.getMinutes())}-${slug}.png`,data=await chainFile();
     if(d)await d.save({filename,data});
     else{/* sur le site : simple téléchargement, rien n'est envoyé sur Internet */const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
     S.saved=true;save();say(d?'Enregistrée ! Tu peux la rouvrir depuis l’accueil du jeu.':'Enregistrée dans les téléchargements ! Tu peux la rouvrir depuis l’accueil du jeu.');
@@ -411,7 +412,7 @@ const seg3=(id,key,list)=>`<div class="seg" id="${id}">${list.map(([v,t])=>`<but
 
 const VIEWS={
 home(){
-  app.innerHTML=`<div class="home"><div><a class="retour-explo" href="../../index.html#creer">📚 L’Exploratheque</a><h1 tabindex="-1">Téléphone dessiné</h1>
+  app.innerHTML=`<div class="home"><div><a class="retour-explo" href="../../index.html#creer">📚 L’Exploratheque</a><h1 tabindex="-1">Le Double D</h1><p class="big soustitre">Devine ou Dessine</p>
   <p class="lead">On dessine un mot secret, le suivant le devine, le suivant redessine ce qu’il a lu… et à la fin, on regarde comment le mot s’est transformé.</p></div>
   ${ART}
   <div class="set"><section><h2>Qui joue ?</h2><p class="hint">Touche un rond pour choisir la couleur du joueur et dessiner son portrait.</p><ol id="names"></ol>

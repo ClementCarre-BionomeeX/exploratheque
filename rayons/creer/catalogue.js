@@ -42,9 +42,9 @@ export default {
       { id: 'atelier-bd', titre: 'L\'atelier de bande dessinée', couleur: '#b86a00', gros: true, icone: '🎨' },
     ] },
     { titre: '🎲 Lire et jouer ensemble', livres: [
-      { id: 'telephone-dessine', titre: 'Le téléphone dessiné', couleur: '#d92b1c', gros: true, icone: '📞', url: 'gros-livres/telephone-dessine/', resume: 'Jeu à plusieurs sur un seul appareil : un joueur dessine un mot, le suivant devine, le suivant redessine… et on découvre la chaîne à la fin.' },
+      { id: 'telephone-dessine', titre: 'Le Double D : Devine ou Dessine', couleur: '#d92b1c', gros: true, icone: '📞', url: 'gros-livres/telephone-dessine/', resume: 'Jeu à plusieurs sur un seul appareil : un joueur dessine un mot, le suivant devine, le suivant redessine… et on découvre la chaîne à la fin.' },
       { id: 'cadavre-exquis', titre: 'Le cadavre exquis', couleur: '#e0662f', gros: true, icone: '✂️', url: 'gros-livres/cadavre-exquis/', resume: 'Jeu à plusieurs sur un seul appareil : chacun ajoute son morceau de phrase ou de personnage sans voir les autres, puis on déplie le tout.' },
-      { id: 'telephone-dessine-en-ligne', titre: 'Le téléphone dessiné à plusieurs téléphones', couleur: '#b8241a', gros: true, icone: '📲', url: 'https://telephone-dessine.telephone-dessine-en-ligne.workers.dev', resume: 'La version avec invitation : chacun joue sur son propre appareil. Les dessins passent par Internet.' },
+      { id: 'telephone-dessine-en-ligne', titre: 'Le Double D à plusieurs téléphones', couleur: '#b8241a', gros: true, icone: '📲', url: 'https://telephone-dessine.telephone-dessine-en-ligne.workers.dev', resume: 'La version avec invitation : chacun joue sur son propre appareil. Les dessins passent par Internet.' },
       { id: 'cadavre-exquis-en-ligne', titre: 'Le cadavre exquis à plusieurs téléphones', couleur: '#c0521f', gros: true, icone: '📲', url: 'https://cadavre-exquis.telephone-dessine-en-ligne.workers.dev', resume: 'La version avec invitation : chacun joue sur son propre appareil. Les morceaux passent par Internet.' },
       { id: 'livre-hero', titre: 'Les livres dont tu es le héros', couleur: '#6a3fa0', gros: true, icone: '📖', url: 'https://clementcarre-bionomeex.github.io/livre-hero/', resume: 'La bibliothèque des livres-jeux : à chaque page, c\'est toi qui choisis la suite de l\'histoire.' },
     ] },
