@@ -401,6 +401,15 @@ const gens=()=>{const L=Comptes.liste();return L.length?`<div class="who" id="wh
 const surChoix=fn=>{const w=document.getElementById('who');if(w)w.onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)fn(b.dataset.id,b)}};
 async function partir(){
   const q=new URLSearchParams(location.hash.slice(1).replace(/\+/g,'%2B')),u=retour(q.get('prendre')||q.get('retour')||'');
+  if(q.has('portrait')){ // depuis « Qui joue ? » du site : dessiner son portrait et choisir sa couleur, pour tout le compte
+    const id=q.get('portrait'),c=Comptes.liste().find(x=>x.id===id),r0=q.get('revenir')||'',revenir=/^\/[^\/\\]/.test(r0)?r0:'../../index.html?joueur';
+    if(!c)return ecran(`<h1 tabindex="-1">Ce joueur n’est pas sur cet appareil</h1><a class="b" href="${esc(revenir)}">Revenir</a>`);
+    ecran(`<h1 tabindex="-1">Le portrait de ${esc(c.nom)}</h1><a class="b" href="${esc(revenir)}">Revenir</a>`);
+    let fait=false;const avant={...c.look};
+    Portrait.ouvrir({titre:`Le portrait de ${c.nom}`,look:{...c.look,c:c.look.c===-1?0:c.look.c},echange:true,album:Comptes.album(id),fini:r=>{fait=true;Comptes.noter({...r,id},avant);setTimeout(()=>location.replace(revenir),400)}});
+    document.querySelector('dialog.atelier')?.addEventListener('close',()=>{if(!fait)location.replace(revenir)},{once:true});
+    return;
+  }
   if(q.has('prendre')&&u){
     ecran(`<h1 tabindex="-1">Qui es-tu ?</h1><p>Ton prénom, ta couleur et ton portrait partent avec toi dans la partie.</p>${gens()}<a class="b" href="${esc(u.href)}">Revenir sans compte</a>`);
     return surChoix(async id=>{const c=Comptes.liste().find(x=>x.id===id),salon=/^#[a-z0-9]{12}$/.test(u.hash)?u.hash.slice(1):'';

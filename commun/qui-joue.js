@@ -219,8 +219,8 @@ export function ouvrirQuiJoue({ retour = null } = {}) {
     let avatar = p ? p.avatar : Pr().AVATARS[Pr().liste().length % Pr().AVATARS.length];
     let couleur = p ? p.couleur : Pr().COULEURS[Pr().liste().length % Pr().COULEURS.length];
     const champ = el('input', { type: 'text', maxlength: '30', value: p ? p.nom : '', placeholder: 'Prénom ou surnom', 'aria-label': 'Nom ou surnom', autocomplete: 'off' });
-    const apercu = el('span', { class: 'joueur-avatar' }, avatar);
-    const majApercu = () => { apercu.textContent = avatar; apercu.parentElement.style.setProperty('--c', couleur); };
+    const apercu = el('span', { class: 'joueur-avatar' }, p ? visage(p) : avatar);
+    const majApercu = () => { if (!apercu.querySelector('img')) apercu.textContent = avatar; apercu.parentElement.style.setProperty('--c', couleur); };
     const grille = (choix, actuel, mettre, rendu) => el('div', { class: 'qui-joue-grille' }, ...choix.map((c) => {
       const b = el('button', { class: `choix${c === actuel() ? ' oui' : ''}`, onclick: () => { mettre(c); for (const x of b.parentElement.children) x.classList.toggle('oui', x === b); majApercu(); } });
       rendu(b, c);
@@ -237,7 +237,13 @@ export function ouvrirQuiJoue({ retour = null } = {}) {
       el('h2', {}, p ? 'Changer le joueur' : 'Nouveau joueur'),
       el('div', { class: 'joueur-apercu', style: { '--c': couleur } }, apercu),
       champ,
-      el('h3', {}, 'Ton animal'),
+      // (le compte suit l'enfant partout : ce portrait et cette couleur sont aussi ceux des jeux de dessin, 01/01)
+      p ? el('button', { class: 'principal', 'data-outil': 'portrait', onclick: () => {
+        const nom = champ.value.trim() || p.nom;
+        Pr().modifier(p.id, { nom, avatar, couleur });
+        location.href = `${new URL('../gros-livres/joueurs/', import.meta.url).href}#portrait=${encodeURIComponent(p.id)}&revenir=${encodeURIComponent(`${location.pathname}?joueur`)}`;
+      } }, '🎨 Dessiner mon portrait, toutes les couleurs') : el('p', { class: 'qui-joue-note' }, 'Après avoir créé ce joueur, touche-le dans « ⚙️ Gérer les joueurs » pour dessiner son portrait.'),
+      el('h3', {}, p ? 'Ou un animal' : 'Ton animal'),
       grille(Pr().AVATARS, () => avatar, (c) => { avatar = c; }, (b, c) => { b.textContent = c; b.setAttribute('aria-label', `Avatar ${c}`); }),
       el('h3', {}, 'Ta couleur'),
       grille(Pr().COULEURS, () => couleur, (c) => { couleur = c; }, (b, c) => { b.style.background = c; b.setAttribute('aria-label', 'Couleur'); b.classList.add('couleur'); }),

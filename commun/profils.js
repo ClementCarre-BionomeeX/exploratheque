@@ -119,7 +119,14 @@
     a.setAttribute('aria-label', `Changer de joueur (joueur actuel : ${p.nom})`);
     const rond = document.createElement('span');
     rond.className = 'profil-avatar';
-    rond.textContent = p.avatar;
+    // (le portrait dessiné du compte, s'il y en a un ; sinon l'animal)
+    const portrait = brut.get(`${prefixe(p.id)}exploratheque.portrait`) || '';
+    if (/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(portrait)) {
+      const img = document.createElement('img');
+      img.src = portrait; img.alt = '';
+      img.style.cssText = 'width:88%;height:88%;border-radius:50%;background:#fff';
+      rond.append(img);
+    } else rond.textContent = p.avatar;
     rond.style.cssText = `display:inline-flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;border-radius:50%;background:${p.couleur};font-size:1.05em;line-height:1`;
     const nom = document.createElement('span');
     nom.className = 'profil-nom';
