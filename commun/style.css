@@ -356,7 +356,7 @@ body.qui-joue-ouvert { overflow: hidden; }
 .famille-erreur { color: var(--erreur); font-weight: 700; }
 .famille .famille-erreur[data-etat] { background: var(--erreur-doux); border-radius: var(--rayon); padding: .6em .9em; color: #7a2218; }
 .famille-qr { text-align: center; }
-.famille-qr-image svg { width: min(260px, 70vw); height: auto; background: #fff; border-radius: 8px; }
+.famille-qr-image :is(svg, img) { display: block; margin: 0 auto; width: min(260px, 70vw); height: auto; background: #fff; border-radius: 8px; padding: 12px; box-sizing: border-box; filter: none; color-scheme: only light; }
 .famille-qr input { width: 100%; font: .8em var(--police-code); padding: .4em; margin-top: .5em; border: 1px solid var(--trait); border-radius: 8px; text-align: left; }
 .qui-joue input[data-champ=parent] { width: 6em; }
 

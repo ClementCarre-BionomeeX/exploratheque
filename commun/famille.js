@@ -52,7 +52,10 @@ function ecran(cadre, retour) {
           } }, '📱 Brancher un autre appareil')),
         qr ? el('div', { class: 'famille-qr' },
           el('p', { class: 'famille-petit' }, 'Sur l\'autre téléphone ou tablette, vise ce code avec l\'appareil photo (ou ouvre le lien) : L\'Exploratheque s\'ouvre et se branche toute seule. Ce code contient la clé : ne le montre qu\'à tes propres appareils.'),
-          qr === '…' ? el('p', {}, '…') : qr === 'erreur' ? el('p', { class: 'famille-erreur' }, 'Le code n\'a pas pu être dessiné : utilise le lien.') : el('div', { class: 'famille-qr-image', html: qr }),
+          qr === '…' ? el('p', {}, '…') : qr === 'erreur' ? el('p', { class: 'famille-erreur' }, 'Le code n\'a pas pu être dessiné : utilise le lien.') : el('div', { class: 'famille-qr-image' },
+            // (une image, pas un dessin dans la page : les modes sombres forcés des navigateurs — et Dark Reader — repeignent
+            //  le fond d'un dessin mais laissent les images tranquilles ; le code restait noir sur noir, illisible, 01/01)
+            el('img', { alt: 'Code à viser avec l\'appareil photo', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr.includes('xmlns=') ? qr : qr.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'))}` })),
           el('input', { type: 'text', readonly: true, value: Sync.lien(), 'aria-label': 'Lien pour brancher un autre appareil', 'data-champ': 'lien', onfocus: (ev) => ev.target.select() })) : null,
         el('div', { class: 'qui-joue-bas' }, el('button', { class: 'petit', 'data-outil': 'debrancher', onclick: () => { Sync.debrancher(); qr = null; dessiner(); } }, 'Débrancher cet appareil')),
         el('p', { class: 'famille-petit' }, 'Débrancher n\'efface rien : les joueurs restent ici et dans le dossier. Pour couper l\'accès partout, supprime la clé « Livre-jeu sauvegardes » sur GitHub (Settings → Developer settings → Fine-grained tokens).'),

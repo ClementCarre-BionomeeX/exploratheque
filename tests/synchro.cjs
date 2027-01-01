@@ -203,7 +203,9 @@ const profilDistant = (nom) => donnees().profils.find((p) => p.profil.nom === no
     verifier(/trop lourde/.test(await A.p.locator('[data-etat=exclues]').textContent().catch(() => '')), 'réglages : image trop lourde signalée');
     // Brancher un autre appareil : QR + lien
     await A.p.click('[data-outil=autre-appareil]');
-    await A.p.waitForSelector('.famille-qr-image svg');
+    await A.p.waitForSelector('.famille-qr-image img');
+    // (une image, pas un dessin : les modes sombres forcés ne la repeignent pas ; elle se charge et se décode bien)
+    verifier(await A.p.$eval('.famille-qr-image img', (i) => i.decode().then(() => i.naturalWidth > 50 && i.src.startsWith('data:image/svg+xml')).catch(() => false)), 'QR : image qui se charge');
     const lienB = await A.p.inputValue('[data-champ=lien]');
     verifier(lienB.startsWith(`${E}/#sync=`), `lien pour brancher B ${lienB.slice(0, 60)}`);
     for (const [W, H] of TAILLES) {
