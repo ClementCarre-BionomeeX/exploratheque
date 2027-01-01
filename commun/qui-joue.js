@@ -10,7 +10,13 @@ import { reglagesFamille } from './famille.js';
 
 const Pr = () => window.Profils;
 const FORMAT = 'exploratheque-profil';
-const BASES_CONNUES = ['exploratheque-bd']; // pour les navigateurs sans indexedDB.databases()
+const BASES_CONNUES = ['exploratheque-bd', 'exploratheque-parties']; // pour les navigateurs sans indexedDB.databases()
+
+/** Portrait dessiné par le joueur dans un jeu (Le Double D, le Cadavre exquis), sinon son animal. */
+const visage = (p) => {
+  const t = Pr().brut.get(`${Pr().prefixe(p.id)}exploratheque.portrait`) || '';
+  return /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(t) ? el('img', { class: 'joueur-portrait', src: t, alt: '' }) : p.avatar;
+};
 
 // ---------- Données d'un joueur ----------
 function clesDu(id) {
@@ -193,7 +199,7 @@ export function ouvrirQuiJoue({ retour = null } = {}) {
       el('div', { class: 'qui-joue-liste' },
         ...liste.map((p) => el('div', { class: `joueur${p.id === actif ? ' actif' : ''}`, 'data-id': p.id },
           el('button', { class: 'joueur-choisir', style: { '--c': p.couleur }, onclick: () => (gerer ? editer(p) : jouer(p)), 'aria-label': gerer ? `Modifier ${p.nom}` : `Jouer : ${p.nom}` },
-            el('span', { class: 'joueur-avatar' }, p.avatar), el('span', { class: 'joueur-nom' }, p.nom)),
+            el('span', { class: 'joueur-avatar' }, visage(p)), el('span', { class: 'joueur-nom' }, p.nom)),
           gerer ? el('div', { class: 'joueur-outils' },
             el('button', { class: 'petit', 'data-outil': 'renommer', onclick: () => editer(p) }, '✏️ Changer'),
             el('button', { class: 'petit', 'data-outil': 'exporter', onclick: () => telecharger(p) }, '💾 Sauver'),

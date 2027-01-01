@@ -31,7 +31,7 @@ Fonctionnalité: Réglages de la famille, sans réseau
     Scénario: La bonne réponse ouvre l'explication en trois étapes
       Quand je réponds juste à la question pour les parents
       Alors l'écran « Qui joue ? » dit « Un dossier privé sur GitHub garde les joueurs de la famille ; chaque appareil branché s'y retrouve. »
-      Et l'écran « Qui joue ? » dit « Le dossier privé (déjà créé : exploratheque-donnees). »
+      Et l'écran « Qui joue ? » dit « Le dossier privé (c'est celui des livres dont tu es le héros : livre-hero-sauvegardes). »
       Et l'écran « Qui joue ? » dit « La clé : ouvrir GitHub pour créer la clé ↗ »
       Et l'écran « Qui joue ? » dit « Coller la clé ici »
       Et l'écran « Qui joue ? » dit « La clé reste dans ce navigateur, jamais dans le site. »

@@ -325,6 +325,7 @@ body.qui-joue-ouvert { overflow: hidden; }
   display: inline-flex; align-items: center; justify-content: center; width: 92px; height: 92px; border-radius: 50%;
   background: var(--c, #ccc); font-size: 54px; line-height: 1; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .15);
 }
+.joueur-portrait { width: 88%; height: 88%; border-radius: 50%; background: #fff; }
 .joueur-ajouter .joueur-avatar { background: transparent; border: 3px dashed var(--bois-clair); color: var(--bois-fonce); font-size: 48px; }
 .joueur-nom { font-size: 1.15rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qui-joue .joueur.actif .joueur-choisir { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-doux), 0 2px 0 var(--accent); }

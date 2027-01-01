@@ -4,7 +4,13 @@
 // fine-grained limitée à ce seul dossier. La clé reste dans le localStorage de l'appareil (clé commune
 // « exploratheque.profil.synchro », jamais dans le code). Sans clé : rien ne part sur Internet, aucun appel réseau.
 //
-// Un seul fichier sauvegarde.json à la racine du dossier :
+// Le dossier est celui de l'app des livres dont tu es le héros (« livre-hero-sauvegardes », demande de Clément, 01/01/2027) :
+// elle y écrit sauvegarde.json, L'Exploratheque y écrit SON fichier, exploratheque.json (jamais celui des livres). Les deux
+// sites sont à la même adresse : un appareil branché pour les livres l'est donc tout seul ici (reprendreCle()), sauf si on l'a
+// débranché exprès. L'ancien dossier (exploratheque-donnees, fichier sauvegarde.json) marche encore pour un appareil qui n'a que lui ;
+// dès que la clé des livres est là, on vide l'ancien dans l'appareil une dernière fois, puis on change de dossier.
+//
+// Un seul fichier à la racine du dossier :
 //   { format: 'exploratheque-sauvegarde', version: 1, exporte, profils: [<export d'un joueur> + { id, maj }], tombes }
 // (un joueur = exactement le fichier de « Sauver un joueur » de qui-joue.js, plus son id et sa date « maj »).
 // Fusion clé par clé (dates tenues par commun/profils.js dans « @dates ») : la plus fraîche gagne ; la progression
@@ -20,8 +26,11 @@ import { nomsBases, ouvrirBrut, emballer, deballer, req } from './qui-joue.js';
 import { reunirProjets } from './projets.js';
 
 const Pr = () => window.Profils;
-export const DEPOT = 'exploratheque-donnees';
-const FICHIER = 'sauvegarde.json';
+export const DEPOT = 'livre-hero-sauvegardes';
+const FICHIER = 'exploratheque.json';
+const ANCIEN_FICHIER = 'sauvegarde.json';                  // dans exploratheque-donnees (configurations sans « fichier »)
+const CLE_LIVRES = 'livre-heros:sync';                     // réglage de l'app des livres (livre-hero), sur ce même appareil
+const CLE_NON = 'exploratheque.profil.synchro.non';        // « 1 » : débranché exprès, ne pas reprendre la clé des livres
 const FORMAT = 'exploratheque-sauvegarde';
 const PROPRIO = 'ClementCarre-BionomeeX';
 // Adresse de l'API : GitHub ; un faux serveur seulement pour les tests, et seulement sur la machine (127.0.0.1)
@@ -34,9 +43,9 @@ const BASES_MAX = 8e6;                   // et au-delà de 8 Mo d'images en tout
 const ESSAIS = 3;
 const CLE_CONNUS = 'exploratheque.profil.synchro.connus'; // entrées de BD déjà échangées (pour reconnaître un effacement)
 
-export const NOUVEAU_DEPOT = `https://github.com/new?name=${DEPOT}&visibility=private&description=${encodeURIComponent('Joueurs de L\'Exploratheque (progression, BD, carnets), partagés entre les appareils de la famille')}`;
-export const NOUVELLE_CLE = `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent('Exploratheque donnees')}`
-  + `&description=${encodeURIComponent(`Lit et écrit sauvegarde.json dans ${DEPOT} (joueurs de L'Exploratheque).`)}&target_name=${PROPRIO}&expires_in=none&contents=write`;
+export const NOUVEAU_DEPOT = `https://github.com/new?name=${DEPOT}&visibility=private&description=${encodeURIComponent('Sauvegardes de la famille : livres dont tu es le héros et joueurs de L\'Exploratheque')}`;
+export const NOUVELLE_CLE = `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent('Livre-jeu sauvegardes')}`
+  + `&description=${encodeURIComponent(`Lit et écrit les sauvegardes des livres et de L'Exploratheque dans ${DEPOT}.`)}&target_name=${PROPRIO}&expires_in=none&contents=write`;
 
 // ---------- Petit état ----------
 const lireJ = (k, d) => { try { return JSON.parse(Pr().brut.get(k)) ?? d; } catch { return d; } };
@@ -98,14 +107,37 @@ export async function connecter(jeton) {
   if (!depot.private) throw new Error(`le dossier ${depot.full_name} est public : les données des enfants n'y vont pas. Rends-le privé (Settings → Danger zone → Change visibility)`);
   if (!depot.permissions || !depot.permissions.push) throw new Error(`la clé ne peut que lire ${depot.full_name} : donne-lui « Contents : Read and write »`);
   Object.assign(c, { owner: depot.owner.login, repo: depot.name, since: Date.now() });
+  if (c.repo === DEPOT) c.fichier = FICHIER;
   ecrireJ(Pr().CLES.synchro, c);
+  Pr().brut.remove(CLE_NON);
   Pr().brut.remove(CLE_CONNUS);
   await lancer();
   return c;
 }
 
+/** La clé de l'app des livres est sur cet appareil : s'en servir. Vrai si le dossier de L'Exploratheque a changé. */
+async function reprendreCle() {
+  const l = lireJ(CLE_LIVRES, null), c = config();
+  if (!l || !l.token || !l.owner || !l.repo || Pr().brut.get(CLE_NON) || typeof fetch !== 'function') return false;
+  if (c && c.fichier === FICHIER && c.owner === l.owner && c.repo === l.repo) {
+    if (c.token !== l.token && c.livres) { ecrireJ(Pr().CLES.synchro, { ...c, token: l.token }); } // clé refaite dans l'app des livres
+    return false;
+  }
+  if (c && c.fichier === FICHIER) return false; // branché autrement, exprès
+  try {
+    const r = await api(l, 'GET', `/repos/${l.owner}/${l.repo}`);
+    const d = r.ok ? await r.json() : null;
+    if (!d || !d.private || (d.permissions && !d.permissions.push)) return false;
+  } catch { return false; } // pas de réseau : à la prochaine ouverture
+  if (c && c.token) { await lancer(); const e = etat(); if (!e || !e.ok) return false; } // d'abord tout reprendre de l'ancien dossier
+  ecrireJ(Pr().CLES.synchro, { token: l.token, owner: l.owner, repo: l.repo, fichier: FICHIER, livres: true, since: Date.now() });
+  Pr().brut.remove(CLE_CONNUS);
+  return true;
+}
+
 /** Débrancher : la clé et l'état quittent l'appareil ; les joueurs restent ici et dans le dossier. */
 export function debrancher() {
+  Pr().brut.set(CLE_NON, '1');
   for (const k of [Pr().CLES.synchro, Pr().CLES.etatSynchro, CLE_CONNUS]) Pr().brut.remove(k);
   document.querySelectorAll('.profil-bouton').forEach((b) => Pr().marqueSynchro(b));
 }
@@ -113,7 +145,7 @@ export function debrancher() {
 /** Lien qui branche un autre appareil (contient la clé : seulement pour ses propres appareils). */
 export function lien() {
   const c = config();
-  const code = b64(JSON.stringify({ t: c.token, o: c.owner, r: c.repo })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const code = b64(JSON.stringify({ t: c.token, o: c.owner, r: c.repo, ...(c.fichier ? { f: 1 } : {}) })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   return `${new URL('./', new URL('../', import.meta.url)).href}#sync=${code}`;
 }
 export async function qr() {
@@ -138,14 +170,15 @@ export function depuisLien() {
   try {
     const c = JSON.parse(deb64(m[1].replace(/-/g, '+').replace(/_/g, '/')));
     if (!c.t || !c.o || !c.r) return false;
-    ecrireJ(Pr().CLES.synchro, { token: c.t, owner: c.o, repo: c.r, since: Date.now() });
+    ecrireJ(Pr().CLES.synchro, { token: c.t, owner: c.o, repo: c.r, ...(c.f ? { fichier: FICHIER } : {}), since: Date.now() });
     Pr().brut.remove(CLE_CONNUS);
+    Pr().brut.remove(CLE_NON);
     return true;
   } catch { return false; }
 }
 
 async function tirer(c) {
-  const chemin = `/repos/${c.owner}/${c.repo}/contents/${FICHIER}`;
+  const chemin = `/repos/${c.owner}/${c.repo}/contents/${c.fichier || ANCIEN_FICHIER}`;
   const r = await api(c, 'GET', chemin);
   if (r.status === 404) {
     // 404 aussi quand le dossier lui-même a disparu : le distinguer d'un dossier encore vide
@@ -164,7 +197,7 @@ async function tirer(c) {
 async function pousser(c, sha, donnees) {
   const corps = { message: `Sauvegarde du ${new Date().toLocaleString('fr-FR')}`, content: b64(JSON.stringify(donnees)) };
   if (sha) corps.sha = sha;
-  const r = await api(c, 'PUT', `/repos/${c.owner}/${c.repo}/contents/${FICHIER}`, corps);
+  const r = await api(c, 'PUT', `/repos/${c.owner}/${c.repo}/contents/${c.fichier || ANCIEN_FICHIER}`, corps);
   if (r.status === 409 || r.status === 422) return 'conflit';
   if (!r.ok) throw new Error(pourquoi(r));
   return 'ok';
@@ -520,7 +553,13 @@ let demarre = false;
 /** Page ouverte : lien #sync=…, puis synchro à l'ouverture, au retour sur la page, en partant, toutes les 5 min. */
 export function demarrer() {
   const viaLien = depuisLien();
-  if (!branche() || demarre) return viaLien;
+  if (demarre) return viaLien;
+  if (viaLien) { suivre(true); return true; }
+  reprendreCle().then((change) => suivre(change));
+  return false;
+}
+function suivre(viaLien) {
+  if (!branche() || demarre) return;
   demarre = true;
   const c = config();
   if (viaLien || sale() || !c.last || Date.now() - c.last > PAS_AVANT_MS) lancer();
@@ -530,5 +569,4 @@ export function demarrer() {
     if (document.visibilityState === 'hidden') { if (sale()) lancer(); } else lancer();
   });
   window.addEventListener('exploratheque-modif', () => { modifIdb = true; });
-  return viaLien;
 }

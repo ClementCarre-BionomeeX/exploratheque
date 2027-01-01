@@ -1,0 +1,9 @@
+<!doctype html><!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
+<!-- Page invisible que les jeux de gros-livres/ ouvrent dans un cadre : elle synchronise les joueurs avec le dossier de la famille.
+     Elle est à part parce que commun/profils.js change la façon de lire le stockage, ce qui déplacerait les parties en cours des jeux. -->
+<html lang="fr"><head><meta charset="utf-8"><title>Synchronisation</title><script src="profils.js"></script></head><body>
+<script type="module">
+import { demarrer, lancer } from './synchro.js';
+window.lancerSynchro = lancer;
+demarrer();
+</script></body></html>

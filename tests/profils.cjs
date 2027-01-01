@@ -53,10 +53,10 @@ const verifier = (cond, msg) => { if (cond) ok++; else { echecs++; console.log('
       const p = await nouvellePage(ctx);
       await p.goto(`${E}/credits.html`);
       await semer(p);
-      if (ordre === 'chimie') { await p.goto(`${base}/atelier-chimie/`); await p.waitForTimeout(300); }
+      if (ordre === 'chimie') { await p.goto(`${E}/gros-livres/atelier-chimie/`); await p.waitForTimeout(300); }
       await p.goto(`${E}/`);
       await p.waitForSelector('.qui-joue');
-      if (ordre === 'chimie') { await p.goto(`${base}/atelier-chimie/`); await p.waitForTimeout(300); await p.goto(`${E}/`); await p.waitForSelector('.qui-joue'); }
+      if (ordre === 'chimie') { await p.goto(`${E}/gros-livres/atelier-chimie/`); await p.waitForTimeout(300); await p.goto(`${E}/`); await p.waitForSelector('.qui-joue'); }
       const liste = await p.evaluate(() => Profils.liste());
       verifier(liste.length === 1 && liste[0].nom === 'Joueur 1', `${ordre} : un seul « Joueur 1 » (${JSON.stringify(liste)})`);
       const r = await brut(p);
@@ -70,7 +70,7 @@ const verifier = (cond, msg) => { if (cond) ok++; else { echecs++; console.log('
       await p.waitForTimeout(800);
       verifier((await listeBD(p)).includes('BD ancienne'), `${ordre} : BD d'avant retrouvée`);
       // Rejouer la couche ne refait pas de migration
-      await p.goto(`${base}/atelier-chimie/`); await p.reload();
+      await p.goto(`${E}/gros-livres/atelier-chimie/`); await p.reload();
       verifier((await p.evaluate(() => Profils.liste())).length === 1, `${ordre} : migration faite une seule fois`);
       await ctx.close();
     }
@@ -111,7 +111,7 @@ const verifier = (cond, msg) => { if (cond) ok++; else { echecs++; console.log('
         const c = await import('./rayons/creer/methodes/carnet.js');
         const carnet = c.lireCarnet(); c.ajouter(carnet, Object.keys(c.carnetVide())[0], { texte: 'carnet de ' + n }); c.garderCarnet(carnet);
       }, nom);
-      await p.goto(`${base}/atelier-chimie/`);
+      await p.goto(`${E}/gros-livres/atelier-chimie/`);
       await p.evaluate((n) => localStorage.setItem('mol-builder', JSON.stringify({ found: ['m-' + n] })), nom);
     };
     const lireTout = async () => {
@@ -194,7 +194,7 @@ const verifier = (cond, msg) => { if (cond) ok++; else { echecs++; console.log('
         ['livre', `${E}/livre.html?l=probabilites/somme-deux-des`, '.barre-livre .profil-bouton'],
         ['bd', `${E}/livre.html?l=creer/atelier-bd`, '.barre-livre .profil-bouton'],
         ['chimie-copie', `${E}/gros-livres/atelier-chimie/`, '.profil-bouton'],
-        ['chimie', `${base}/atelier-chimie/`, '.profil-bouton'],
+        ['chimie', `${E}/gros-livres/atelier-chimie/`, '.profil-bouton'],
       ]) {
         await p.goto(adr);
         await p.waitForTimeout(700);
@@ -216,7 +216,7 @@ const verifier = (cond, msg) => { if (cond) ok++; else { echecs++; console.log('
     await p.click(`.joueur[data-id="${B}"] .joueur-choisir`);
     await p.waitForURL(/somme-deux-des/);
     verifier(await p.evaluate(() => Profils.actif().id) === B, 'retour au livre avec le nouveau joueur');
-    await p.goto(`${base}/atelier-chimie/`);
+    await p.goto(`${E}/gros-livres/atelier-chimie/`);
     await p.click('.profil-bouton');
     await p.waitForSelector('.qui-joue');
     await p.click(`.joueur[data-id="${A}"] .joueur-choisir`);

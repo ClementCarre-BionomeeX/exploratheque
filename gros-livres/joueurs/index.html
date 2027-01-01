@@ -1,0 +1,422 @@
+<!doctype html><!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
+<!-- Fabriquée par jeux-en-ligne/fabriquer.py (source : joueurs/page.html). Passerelle entre les jeux avec invitation, qui sont à une
+     autre adresse, et les comptes de L'Exploratheque gardés sur cet appareil. Tout passe par la partie de l'adresse après le #, qui
+     n'est envoyée à aucun serveur.
+       #prendre=<adresse de retour>               choisir un compte et repartir avec son prénom, sa couleur et son portrait
+       #garder=<partie>&retour=<adresse>          ranger une partie finie chez un compte -->
+<html lang="fr"><head><meta charset="utf-8"><title>Les joueurs de L’Exploratheque</title>
+<meta name="color-scheme" content="light dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../vendor/polices/polices.css">
+<style>
+:root{color-scheme:only light;--ink:#1f1b33;--paper:#fff;--red:#d92b1c;--home:#ffd02e;--on:#1f1b33;--on-ink:#fff;--shade:#1f1b33;--alert:#8f1007;--hot:#d92b1c;--focus:#2440e0;--end:#1f1b33;
+  --h0:#ffd02e;--h1:#7cc8ff;--h2:#ff9a80;--h3:#86dfa6;--h4:#ffa6d6;--h5:#bfb0ff;--h6:#ffb65c;--h7:#8fe0dc;--h8:#d6e25a;--h9:#dfb48c;--h10:#c3cbd8;--h11:#ff7f9f;--bg:var(--home)}
+:root.night{color-scheme:dark;--ink:#fff3d6;--paper:#15122a;--home:#262048;--on:#ffd02e;--on-ink:#1f1b33;--shade:#0b0918;--alert:#ffb3a3;--hot:#ffd02e;--focus:#8fc2ff;--end:#15122a;
+  --h0:#5e4700;--h1:#0f4570;--h2:#74291a;--h3:#175a35;--h4:#6d2752;--h5:#43358a;--h6:#6b3c06;--h7:#0e5551;--h8:#4c5200;--h9:#5a3d22;--h10:#3f4756;--h11:#7a1f3d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html,main{background:var(--bg)} /* main couvre toute la hauteur défilée, même si l'appli hôte peint son propre fond */
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,button,legend{font-family:Grandstander,"Comic Sans MS",cursive;font-weight:800}
+h1{font-size:clamp(36px,8vw,52px);line-height:1.02;margin:0}
+h2{font-size:26px;line-height:1.1;margin:0}
+h1:focus,h2:focus{outline:0}
+p{margin:0}
+main{min-height:100%;display:flex;flex-direction:column}
+button,input{font-size:17px;color:inherit;min-height:46px;border-radius:14px;border:2.5px solid var(--ink)}
+button{background:var(--paper);padding:8px 16px;cursor:pointer;line-height:1.15;touch-action:manipulation}
+button.go{background:var(--red);color:#fff;font-size:21px;min-height:58px;padding:10px 26px;box-shadow:0 5px 0 var(--shade)}
+button.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shade)}
+button:disabled{opacity:.4;cursor:default}
+button.txt{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+input{width:100%;padding:8px 14px;background:var(--paper);font-family:Nunito,sans-serif;font-weight:700}
+::placeholder{color:var(--ink);opacity:.62}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* accueil */
+.home{display:grid;gap:28px;width:100%;max-width:1120px;margin:auto;padding:28px max(5vw,16px) 48px}
+.home svg{display:block;width:100%;height:auto}
+.soustitre{font-size:clamp(24px,6vw,34px);margin-top:4px}
+.lead{max-width:34em;margin-top:12px}
+.set{display:grid;gap:28px}
+#names{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
+#names li{display:flex;gap:8px;align-items:center}
+#names i{flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid;display:grid;place-items:center;font:800 16px Grandstander,cursive}
+#names button{flex:none;width:46px;padding:0}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{padding:0;margin-bottom:8px;font-size:18px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{font-size:16px}
+.seg [aria-pressed=true]{background:var(--on);color:var(--on-ink)}
+@media(min-width:820px){.set{grid-template-columns:1fr 1fr;gap:56px}.old{grid-column:1/-1}}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:8px 0;cursor:pointer;line-height:1.35}
+.opt input{flex:none;appearance:none;width:54px;min-height:0;height:32px;padding:0;border-radius:16px;position:relative;cursor:pointer}
+.opt input::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:var(--ink)}
+.opt input:checked{background:var(--red)}.opt input:checked::after{left:25px;background:#fff}
+.who{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:640px}
+.who button{font-size:24px;min-height:64px;padding:10px 24px;overflow-wrap:anywhere}
+.mid:has(.who){background:var(--paper)}
+.hint{margin-top:8px;max-width:34em}
+.sheet mark{background:none;color:var(--hot)}
+/* passage et mot */
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:28px 18px}
+.mid h1{font-size:clamp(44px,14vw,92px);overflow-wrap:anywhere}
+.sheet{background:var(--paper);border:3px solid var(--ink);border-radius:6px 30px 6px 6px;padding:26px 30px;width:min(100%,520px);box-shadow:0 7px 0 var(--shade)}
+.big{font-size:clamp(30px,8vw,46px);line-height:1.1;overflow-wrap:anywhere}
+.mid form{width:min(100%,520px);display:flex;gap:8px}
+.mid form button{flex:none}
+/* dessin */
+.play{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:8px;padding:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top .big{font-size:clamp(21px,5.6vw,32px)}
+.top button{flex:none;background:var(--red);color:#fff}
+.time{flex:none;font:800 22px Grandstander,cursive;min-width:2.4em;text-align:right}
+.time.low{color:var(--alert)}
+.stage{container-type:size;display:grid;place-items:center}
+canvas{display:block;background:#fff}
+.stage canvas{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border:3px solid var(--ink);border-radius:8px;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.tools{display:grid;gap:8px;justify-content:center}
+.cols{display:grid;grid-template-columns:repeat(8,minmax(0,42px));gap:5px;justify-content:center}
+.cols button{padding:0;min-height:0;aspect-ratio:1;border-radius:50%}
+.cols [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.kit{display:grid;grid-template-columns:repeat(9,minmax(0,46px));gap:5px;justify-content:center}
+.kit button{padding:0;display:grid;place-items:center}
+.kit svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kit b{display:block;border-radius:50%;background:currentColor}
+.kit [aria-pressed=true]{background:var(--on);color:var(--on-ink)}
+@media(min-aspect-ratio:1/1){.play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto}.top{grid-column:1/-1}.tools{align-content:center}.cols{grid-template-columns:repeat(4,42px)}.kit{grid-template-columns:repeat(4,46px)}}
+/* deviner */
+.guess{width:min(100%,620px);margin:auto;padding:14px 14px 28px;display:grid;gap:14px}
+.guess canvas,.step canvas{width:100%;height:auto;aspect-ratio:1;border:3px solid var(--ink);border-radius:8px}
+.guess canvas{max-width:min(100%,58vh);margin:auto}
+.guess form{display:grid;gap:12px}
+.guess input{font-size:22px;min-height:58px}
+#err{color:var(--alert);font-weight:700;min-height:1.5em}
+/* album */
+.old p{margin:8px 0 12px;max-width:34em}
+.note{font-weight:700;margin-top:10px}
+.album{width:min(100%,640px);margin:auto;padding:24px 16px 56px;display:grid;gap:22px}
+.step{border:3px solid var(--ink);border-radius:20px;padding:14px;display:grid;gap:12px}
+.step header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.step header p{font-size:19px;overflow-wrap:anywhere}
+.step .word{background:var(--paper);border-radius:8px;border:3px solid;padding:22px 14px;text-align:center}
+.step header button{min-height:44px;font-size:15px}
+.ends{display:grid;gap:12px;background:var(--end);color:#fff;border-radius:20px;padding:20px}
+.ends dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline}
+.ends dd{margin:0}
+.ends .row button{color:var(--ink)}.ends .go{color:#fff!important;box-shadow:none}
+.ends .txt{color:#fff!important}
+dialog{border:3px solid var(--ink);border-radius:20px;padding:24px;max-width:min(420px,calc(100vw - 32px));color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#1f1b33b0}
+dialog p{margin:8px 0 18px}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s cubic-bezier(.2,1.5,.5,1)}@keyframes pop{from{transform:scale(.92);opacity:.3}}}
+
+.mid h1{font-size:clamp(34px,9vw,56px)}
+.who .nomme{gap:12px}
+a.b{display:inline-flex;align-items:center;min-height:46px;color:inherit;font-weight:700;text-underline-offset:4px}
+</style></head><body><main id="app"></main>
+<script>
+{
+const HUES=['#ffd02e','#7cc8ff','#ff9a80','#86dfa6','#ffa6d6','#bfb0ff','#ffb65c','#8fe0dc','#d6e25a','#dfb48c','#c3cbd8','#ff7f9f'];
+const INKS=[['Noir','#1f1b33'],['Gris','#8c8c99'],['Marron','#8a4b22'],['Rouge','#e02418'],['Orange','#ff8a1f'],['Jaune','#ffd62e'],['Vert clair','#7ed348'],['Vert foncé','#148a45'],['Bleu clair','#62c6f5'],['Bleu','#2450e0'],['Violet','#8436c9'],['Rose','#ff7dbb'],['Beige','#f7cfa6'],['Bordeaux','#8c1238'],['Turquoise','#12a5a0'],['Blanc','#ffffff']];
+const SIZES=[['Trait fin',5],['Trait moyen',12],['Gros trait',28],['Très gros trait',60]];
+const WORDS={
+facile:'un chat|une maison|un soleil|un escargot|une fleur|un poisson|un bateau|une pomme|un bonhomme de neige|un papillon|une voiture|un arbre|une étoile|un parapluie|un gâteau|une tortue|un ballon|une fusée|un lapin|une banane|un éléphant|une chaussette|un serpent|une carotte|un vélo|une girafe|un champignon|un robot|une clé|un fantôme|une araignée|une glace|un château|un nuage|une guitare|un avion|une couronne|un hibou|un cactus|une coccinelle|un train|une échelle|un requin|une pizza|un chapeau|une lampe|un dinosaure|un arc-en-ciel|une baleine|un canard|une citrouille|une tente|un chien|une souris|une vache|un cochon|un mouton|un cheval|une poule|un coq|un lion|un tigre|un singe|un ours|un loup|un renard|une grenouille|un crocodile|un dauphin|une abeille|une fourmi|un scarabée|une chenille|un ver de terre|un crabe|une étoile de mer|une méduse|un pingouin|un perroquet|un cygne|un écureuil|un zèbre|un chameau|une poire|une fraise|une cerise|un ananas|un raisin|une orange|une pastèque|un citron|une tomate|un œuf|un fromage|une baguette|un croissant|une crêpe|un hamburger|des frites|un bonbon|une sucette|un verre|une bouteille|une tasse|une assiette|une fourchette|un couteau|une cuillère|une casserole|une table|une chaise|un lit|une porte|une fenêtre|un escalier|une cheminée|un balai|un seau|un miroir|une horloge|une montre|un téléphone|une télévision|un ordinateur|un livre|un crayon|une gomme|des ciseaux|une règle|un cartable|une lettre|un cadeau|une bougie|une ampoule|un marteau|une scie|un clou|une roue|un camion|un tracteur|une moto|un bus|un hélicoptère|un tambour|une trompette|un piano|une cloche|un drapeau|un cerf-volant|un ballon de foot|une balançoire|une poupée|un ours en peluche|un dé|un puzzle|un chapeau de paille|un bonnet|une écharpe|un gant|un pantalon|une robe|une chemise|une botte|des lunettes|une bague|un collier|un sac à dos|une valise|une main|un pied|un œil|une oreille|un nez|une bouche|une dent|un cœur|un bébé|une princesse|un clown|un monstre|une montagne|une plage|une rivière|un pont|une route|une feuille|un sapin|un palmier|une tulipe|une rose|un flocon de neige|la pluie|un éclair|la Lune|la Terre|le feu|une barrière|une niche|un nid|un aquarium',
+moyen:'un pirate|une sorcière|un volcan|une sirène|une montgolfière|un dragon|un chevalier|une île déserte|un pique-nique|un ours polaire|une toile d’araignée|un magicien|un sous-marin|un épouvantail|une licorne|un toboggan|une potion magique|un pompier|un extraterrestre|une chauve-souris|un trésor|un kangourou|une pieuvre|un vampire|un feu d’artifice|un coffre-fort|un astronaute|un labyrinthe|un hérisson|une tempête|un cuisinier|un moulin|une momie|un caméléon|un phare|un jongleur|une cascade|un squelette|un igloo|un dentiste|une poule qui pond|un pont-levis|une boussole|un roi|une fourmilière|un hamac|un facteur|une avalanche|un orchestre|un phoque|un paon|une autruche|un flamant rose|un toucan|un hippocampe|une raie|un homard|une libellule|une mante religieuse|un scorpion|une sauterelle|un moustique|un ver luisant|une taupe|un castor|un raton laveur|un panda|un koala|un paresseux|un hippopotame|un rhinocéros|un gorille|un chamois|un sanglier|un vautour|une cigogne|un pélican|un mammouth|un tyrannosaure|un narval|un poisson-lanterne|un calamar géant|un poisson-clown|un oursin|un corail|une ruche|un cocon|une termitière|un terrier|un barrage|une grotte|un iceberg|un glacier|un désert|une oasis|une jungle|un marécage|un arc de triomphe|la tour Eiffel|une pyramide|un temple|une cathédrale|un gratte-ciel|une cabane dans un arbre|un parc d’attractions|une grande roue|des montagnes russes|un manège|un cirque|un trapéziste|un dompteur|un musée|une bibliothèque|une école|un hôpital|une ferme|une gare|un aéroport|un marché|une boulangerie|un cinéma|une station spatiale|un satellite|un télescope|un microscope|une éprouvette|un aimant|un squelette de dinosaure|un fossile|une planète avec des anneaux|une comète|une éclipse|un trou noir|un tremblement de terre|une tornade|un orage|une inondation|un coucher de soleil|le brouillard|une marée basse|un détective|un espion|un roi sur son trône|un ninja|un viking|un gladiateur|un cow-boy|un mineur|un plongeur|un alpiniste|un jardinier|un peintre|un sculpteur|un photographe|un chef d’orchestre|un boulanger|un vétérinaire|un arbitre|un gardien de but|un surfeur|un skieur|une danseuse|un boxeur|un archer|un escrimeur|un pêcheur|un juge|un voleur|un prisonnier|un loup-garou|un cyclope|un centaure|un minotaure|un troll|un lutin|un génie dans une lampe|un tapis volant|une baguette magique|une boule de cristal|un grimoire|un chaudron|une armure|une catapulte|un canon|une oubliette|un drapeau de pirate|une carte au trésor|une longue-vue|un radeau|une gondole|un canoë|un dirigeable|une trottinette|un camping-car|une dépanneuse|une grue|un feu tricolore|une machine à laver|un aspirateur|un grille-pain',
+rigolo:'un poulpe qui tricote|une vache sur la Lune|un dragon enrhumé|une girafe dans une voiture|un escargot de course|un fantôme qui a peur|une sorcière à vélo|un chat pompier|un requin chez le dentiste|un éléphant en tutu|une pizza volante|un robot amoureux|un pingouin à la plage|un chevalier sous la douche|une vache qui saute à la corde|un vampire qui mange une glace|un ours qui fait du ski|une araignée en baskets|un pirate au supermarché|un lapin magicien|une baleine dans une baignoire|un dinosaure à l’école|un extraterrestre qui jardine|un hérisson et un ballon|une souris qui effraie un lion|un roi aux toilettes|un crocodile qui se brosse les dents|un mouton chez le coiffeur|une tortue qui fait du skate|un hibou qui dort la nuit|un champignon géant qui abrite des fourmis|un squelette qui danse|une licorne qui fait la vaisselle|un gâteau qui s’enfuit|un cactus qui veut un câlin|un poisson dans l’espace|une grenouille coiffée d’une couronne|un scarabée qui soulève une voiture|un bonhomme de neige au soleil|une chaussette qui parle|un chien qui conduit un bus|une poule sur un skateboard|un cochon qui vole|un éléphant sur une balançoire|une girafe avec une écharpe|un lion chez le coiffeur|un crabe qui joue du piano|un escargot en fusée|une tortue ninja à la retraite|un kangourou avec un bébé humain|un zèbre à pois|un singe qui fait la cuisine|un cheval en trottinette|un mouton qui compte des humains|une vache qui joue de la trompette|un loup végétarien|un renard qui lit le journal|un écureuil milliardaire|une taupe avec des lunettes de soleil|une chauve-souris qui a le vertige|un hippopotame sur un trampoline|un crocodile en pyjama|un dauphin qui surfe|une méduse chez le médecin|une pieuvre qui joue de la batterie|un homard en vacances|une moule amoureuse|une sardine dans un avion|un poisson qui a peur de l’eau|un requin végétarien|une baleine qui chante sous la douche|un pingouin serveur|un phoque qui jongle|un ours polaire dans le désert|un chameau sur la banquise|un panda qui fait du karaté|un paresseux qui court|un paon tout nu|une autruche qui se cache|un perroquet qui dit un secret|un pigeon facteur|un moustique géant|une fourmi qui porte un éléphant|une abeille allergique au miel|une chenille avec cent chaussures|une mouche dans la soupe|un ver de terre qui fait des nœuds|un scarabée en armure|une coccinelle sans points|une araignée qui joue à la corde à sauter|un tyrannosaure qui essaie d’applaudir|un dinosaure qui souffle ses bougies|un mammouth chez l’épilateur|un dragon pompier|un dragon qui fait griller des saucisses|une licorne au garage|une sirène avec des bottes|un troll qui prend un bain moussant|un loup-garou chauve|un cyclope chez l’opticien|une momie qui se déroule|un vampire chez le dentiste|un zombie qui fait un régime|un fantôme qui étend son linge|un squelette qui boit du lait|une sorcière en panne de balai|un magicien qui disparaît par erreur|un lutin trop grand|un géant dans un lit de bébé|un génie coincé dans sa lampe|un ogre qui mange de la salade|une princesse qui rote|un prince transformé en patate|un roi qui a perdu sa couronne|une reine en rollers|un chevalier qui a peur des souris|un cheval qui porte un canapé|un pirate qui a le mal de mer|un pirate avec deux jambes de bois|un cow-boy sur un mouton|un ninja qui éternue|un viking qui fait du tricot|un espion très mal caché|un voleur de chaussettes|un astronaute qui passe l’aspirateur|un extraterrestre qui mange des frites|un extraterrestre à l’école|un robot qui pleure|un robot sous la pluie|un robot qui fait un gâteau|un ordinateur qui dort|un téléphone qui a faim|une voiture avec des jambes|un vélo à dix roues|un train dans la neige qui grelotte|un avion en papier géant|une fusée en carton|un bateau dans un arbre|un sous-marin dans une piscine|une maison qui marche|une maison à l’envers|un château de sable habité|un igloo avec le chauffage|un volcan de chocolat|une montagne de spaghettis|une pluie de grenouilles|un nuage qui fait pipi|un soleil avec des lunettes de soleil|une Lune en fromage|la Terre qui a de la fièvre|une étoile qui tombe amoureuse|un arc-en-ciel en noir et blanc|un arbre à saucisses|un sapin de Noël en été|une fleur qui sent mauvais|une rose qui se bat|une carotte qui fuit un lapin|une banane qui glisse sur une banane|une pomme avec un ver bavard|un ananas chez le coiffeur|une tomate en colère|une patate sur un canapé|un oignon qui fait pleurer tout le monde|un brocoli culturiste|une citrouille qui a peur d’Halloween|un champignon sous un parapluie|un œuf qui a le vertige|une crêpe collée au plafond|une tartine qui tombe|un hamburger plus grand qu’un immeuble|une saucisse qui prend un bain|un fromage qui pue très fort|un spaghetti interminable|une glace qui a chaud|un bonbon qui a mal aux dents|une chaise qui s’assoit|un lit volant|un frigo qui a froid|une baignoire à moteur|un aspirateur qui avale un chat|une brosse à dents pour requin|des toilettes dans l’espace|un parapluie troué|une chaussure qui mord|un pantalon à trois jambes|un pull pour serpent|une moustache qui s’envole|un bébé qui soulève des haltères|un papi en skateboard|une mamie sur une moto|un père Noël coincé dans la cheminée|un père Noël à la plage|un bonhomme de neige qui se fait bronzer|un clown triste|un musicien avec quatre bras|un plongeur dans un bol de soupe|un pompier qui arrose des fleurs|un boulanger couvert de farine|un coiffeur qui rate une coupe|un dentiste qui a mal aux dents',
+/* tours de table : mot simple, puis un détail au 2e tour, un lieu au 3e */
+simple:'un chat|un chien|un lapin|une souris|un cheval|une vache|un cochon|un mouton|une poule|un canard|un singe|un lion|un tigre|un éléphant|une girafe|un zèbre|un ours|un loup|un renard|un hérisson|un écureuil|un kangourou|un panda|un koala|un crocodile|un serpent|une tortue|une grenouille|un escargot|un scarabée|une coccinelle|une abeille|une fourmi|une araignée|un papillon|une chenille|un poisson|un requin|une baleine|un dauphin|une pieuvre|un crabe|une méduse|un pingouin|un hibou|un perroquet|une autruche|un flamant rose|un dinosaure|un dragon|une licorne|un bébé|un papi|une mamie|un roi|une reine|une princesse|un chevalier|un pirate|une sorcière|un magicien|un clown|un cuisinier|un pompier|un policier|un docteur|une danseuse|un astronaute|un ninja|un cow-boy|un robot|un fantôme|un vampire|un monstre|un extraterrestre|un géant|une sirène|un bonhomme de neige|un père Noël|un épouvantail|un squelette|une momie|quelqu’un qui dort|quelqu’un qui danse|quelqu’un qui court|quelqu’un qui nage|quelqu’un qui saute|quelqu’un qui pleure|quelqu’un qui rit|quelqu’un qui chante|quelqu’un qui lit|quelqu’un qui pêche|quelqu’un qui jongle|quelqu’un qui tombe|quelqu’un qui se cache|quelqu’un qui fait du vélo|une pomme|une banane|une carotte|un champignon|un gâteau|un œuf|une fleur|un arbre|un cactus|un nuage|une étoile|une voiture|une chaussette|une chaise',
+detail:'avec des baskets|avec un chapeau de cow-boy|avec des lunettes de soleil|avec une moustache|avec une couronne|avec un parapluie|avec des bottes trop grandes|avec une écharpe|avec un nœud papillon|avec un sac à dos|avec une cape de super-héros|avec des ailes|avec trois yeux|avec un très long nez|avec des bras de robot|avec des oreilles de lapin|avec une queue de poisson|avec un ballon|avec une épée|avec une guitare|avec un cadeau|avec un seau sur la tête|avec une fleur dans les cheveux|avec des moufles|avec des palmes|avec un masque|avec un bonnet de Noël|avec un tutu|avec des patins à roulettes|avec des échasses|avec un parachute|avec une canne à pêche|avec un pansement|avec des boutons partout|avec une jambe dans le plâtre|avec une longue barbe|avec un oiseau sur la tête|avec un bébé dans les bras|en colère|en pyjama|en maillot de bain|en armure|en retard|en larmes|en chocolat|en feu|à rayures|à pois|à trois têtes|à l’envers|à vélo|à moto|sur un skateboard|sur des skis|sur une trottinette|sur un cheval|sous la pluie|qui mange du chocolat|qui mange des spaghettis|qui mange une glace|qui mange un énorme hamburger|qui boit du lait|qui dort debout|qui rit aux éclats|qui tire la langue|qui a peur|qui a froid|qui a très chaud|qui a mal aux dents|qui a faim|qui rêve|qui danse|qui chante très fort|qui joue du tambour|qui joue au foot|qui joue aux cartes|qui saute à la corde|qui fait des bulles|qui fait la vaisselle|qui se brosse les dents|qui se regarde dans un miroir|qui lit un livre|qui téléphone|qui prend une photo|qui porte un éléphant|qui jongle|qui éternue|qui ronfle|qui rote|qui fait un bisou|qui pousse une brouette|qui promène un chien|qui tricote|qui peint un tableau|qui souffle des bougies|qui attrape un papillon|qui lance une tarte|qui glisse sur une banane|qui court après un bus|qui cherche ses clés',
+lieu:'à la plage|à la piscine|à l’école|à la ferme|à l’hôpital|au cirque|au zoo|au supermarché|au cinéma|au restaurant|au musée|au marché|au pôle Nord|chez le coiffeur|chez le dentiste|chez le docteur|dans la cuisine|dans la salle de bains|dans la baignoire|dans les toilettes|dans le jardin|dans la forêt|dans la jungle|dans le désert|dans l’espace|dans une grotte|dans un château|dans un igloo|dans un volcan|dans un arbre|dans une cabane|dans un sous-marin|dans un bateau|dans un avion|dans un train|dans un bus|dans un ascenseur|dans une cheminée|dans une prison|dans un cimetière|dans un labyrinthe|dans une bibliothèque|dans un garage|dans un grenier|dans un nid|dans une fourmilière|dans une bouteille|dans un frigo|dans le ventre d’une baleine|sur la Lune|sur un toit|sur un pont|sur un nuage|sur une île déserte|sur une montagne|sur un iceberg|sur une scène de théâtre|sur un terrain de foot|sur un manège|sur une autoroute|sur un gâteau géant|sous la mer|sous un lit|sous une tente|en haut de la tour Eiffel|au bord d’une rivière|au milieu d’un champ|au sommet d’une pyramide|devant une maison hantée|derrière une cascade'
+};
+for(const k in WORDS)WORDS[k]=WORDS[k].split('|');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),app=document.getElementById('app');
+/* Couleur et portrait des joueurs, commun à tous les jeux (source : jeux-en-ligne/commun/portrait.js, recopiée par fabriquer.py).
+   Une allure (look) = {c: numéro de couleur 0 à 11, ou couleur libre '#rrggbb', img: portrait rond en PNG (data:) ou ''}, et pour un joueur
+   venu d'un compte de L'Exploratheque id (le compte) et av (son animal). La page fournit --h0 à --h11, HUES et INKS. */
+const Portrait=(()=>{
+  const D=300,POIDS=8e4,NOMS=['Jaune','Bleu','Corail','Vert','Rose','Violet','Orange','Turquoise','Citron vert','Sable','Gris','Framboise'],NB=NOMS.length;
+  const TAILLES=[['Trait fin',4],['Trait moyen',10],['Gros trait',24]],bon=t=>typeof t==='string'&&t.length<=POIDS&&/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(t)?t:'';
+  const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const css=document.createElement('style');css.textContent=`
+.tete{--t:46px;flex:none;display:inline-grid;place-items:center;position:relative;width:var(--t);height:var(--t);min-height:0;padding:0;border:max(2.5px,calc(var(--t)*.06)) solid var(--ink);border-radius:50%;background:var(--c);color:var(--ink);font:800 calc(var(--t)*.42)/1 Grandstander,"Comic Sans MS",cursive;vertical-align:middle}
+.tete img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;background:#fff;box-shadow:0 0 0 calc(var(--t)*.05) var(--c) inset}
+.tete::after{content:"";position:absolute;inset:0;border-radius:50%;border:calc(var(--t)*.07) solid var(--c);pointer-events:none}
+.tete svg{position:absolute;right:calc(var(--t)*-.1 - 3px);bottom:calc(var(--t)*-.1 - 3px);z-index:1;width:max(20px,calc(var(--t)*.32));height:max(20px,calc(var(--t)*.32));padding:3px;border-radius:50%;background:var(--ink);fill:none;stroke:var(--paper);stroke-width:2.6;stroke-linejoin:round}
+/* toutes les couleurs, et l'album : ils se posent sur la feuille, sans rien faire défiler */
+.atelier .arc{grid-column:-2;grid-row:1/3;height:auto!important;aspect-ratio:auto!important;border-radius:12px!important;background:conic-gradient(#f33,#fd3,#3c5,#3cf,#45f,#e3e,#f33);display:grid;place-items:center}
+.atelier .arc::after{content:"";width:60%;aspect-ratio:1;border-radius:50%;background:var(--libre,transparent);border:2.5px solid var(--ink)}
+.atelier .pose{grid-area:3/1;z-index:2;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:8px;display:grid;gap:8px;min-height:0}
+.atelier .pose header{min-height:0}.atelier .pose h3{flex:1;margin:0;font:800 17px/1.15 Grandstander,"Comic Sans MS",cursive}
+.atelier .teintes{grid-template-rows:auto minmax(0,1fr) auto}
+.atelier .teintes canvas{width:100%;height:100%;border:2.5px solid var(--ink);border-radius:10px;cursor:crosshair}
+.atelier .forces{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.atelier .forces button{padding:0;min-height:40px;font-size:15px}
+.atelier .forces [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.atelier .album-p{grid-template-rows:auto minmax(0,1fr)}
+.atelier .album-p>div{container-type:size;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:6px;place-items:center}
+.atelier .album-p>div button{padding:0;min-height:0;width:min(100%,29cqh);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff}
+.atelier .album-p img{display:block;width:100%;height:100%}
+.atelier .album-p p{grid-column:1/-1;grid-row:1/-1;text-align:center;font-size:17px}
+#names button.tete{width:var(--t);border-radius:50%}
+.nomme{display:inline-flex;align-items:center;gap:10px;max-width:100%}
+dialog.atelier{padding:10px;width:min(100vw,460px);height:min(100dvh,760px);max-width:none;max-height:none;background:var(--c);border-radius:20px;overflow:hidden;touch-action:none}
+dialog.atelier form{height:100%;display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr);gap:8px}
+.atelier header{display:flex;gap:8px;align-items:center}.atelier h2{flex:1;font-size:21px;overflow-wrap:anywhere}
+.atelier header button{flex:none;padding:6px 12px}.atelier header .ok{background:#d92b1c;color:#fff}
+.atelier p{margin:0 0 4px;font-size:15px;font-weight:700;line-height:1.2}
+.atelier .toi,.atelier .encres,.atelier .outils{display:grid;gap:5px;justify-content:center}
+.atelier .toi{grid-template-columns:repeat(7,minmax(0,52px))}.atelier .encres{gap:5px 3px;grid-template-columns:repeat(9,minmax(0,40px))}.atelier .outils{grid-template-columns:repeat(7,minmax(0,52px))}
+.atelier .toi button{padding:0;min-height:36px;height:36px;border-radius:10px;font-size:15px}
+.atelier .encres button{padding:0;min-height:0;aspect-ratio:1;border-radius:50%}
+.atelier .outils button{padding:0;display:grid;place-items:center;min-height:42px}
+.atelier .toi [aria-pressed=true],.atelier .encres [aria-pressed=true]{box-shadow:0 0 0 3px var(--c),0 0 0 6px var(--ink)}
+.atelier .outils [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.atelier .outils b{display:block;border-radius:50%;background:currentColor}
+.atelier .outils svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.atelier .rond{grid-area:3/1;container-type:size;display:grid;place-items:center;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.atelier canvas{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border:4px solid var(--ink);border-radius:50%;background:#fff;touch-action:none}
+@media(min-aspect-ratio:1/1) and (max-height:620px){dialog.atelier{width:min(100vw,760px)}dialog.atelier form{grid-template:auto auto auto auto/minmax(0,1fr) auto;align-content:center;gap:8px 14px}.atelier header{grid-column:1/-1}.atelier .rond{grid-column:1;grid-row:2/5;height:min(100%,calc(100dvh - 90px));min-height:calc(100dvh - 100px)}.atelier .pose{grid-column:1;grid-row:2/5}}`;
+  document.head.append(css);
+  const PINCEAU=svg('<path d="M5 19l1-5L16 4l4 4L10 18z"/>');
+
+  // Une couleur différente pour chacun : on garde celle qui est choisie, sinon son rang, sinon la première libre.
+  const libre=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/.test(c),sait=c=>Number.isInteger(c)&&c>=0&&c<NB||libre(c);
+  const habiller=(n,L)=>{const pris=new Set(),comptes=new Set(),R=Array.from({length:n},(_,i)=>{const l=L?.[i],c=l?.c,ok=sait(c)&&!pris.has(c),r={c:ok?c:-1,img:bon(l?.img)};if(ok)pris.add(c);
+      if(typeof l?.id==='string'&&/^[\w-]{1,24}$/.test(l.id)&&!comptes.has(l.id)){comptes.add(r.id=l.id);r.av=String(l.av||'').slice(0,8)}return r});
+    R.forEach((l,i)=>{if(l.c===-1){l.c=!pris.has(i%NB)?i%NB:[...NOMS.keys()].find(c=>!pris.has(c))??i%NB;pris.add(l.c)}});return R};
+  /* Une couleur libre est éclaircie (ou assombrie la nuit) juste ce qu'il faut pour que le texte posé dessus reste lisible. */
+  const rvb=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),hexa=v=>'#'+v.map(z=>Math.round(Math.max(0,Math.min(255,z))).toString(16).padStart(2,'0')).join('');
+  const lum=v=>{const [a,b,c]=v.map(z=>(z/=255)<=.04045?z/12.92:((z+.055)/1.055)**2.4);return .2126*a+.7152*b+.0722*c};
+  const vers=(c,but,ok)=>{const v=rvb(c);for(let k=0;k<=20;k++){const w=v.map(z=>z+(but-z)*k/20);if(ok(lum(w)))return hexa(w)}return hexa([but,but,but])};
+  const clair=c=>libre(c)?vers(c,255,l=>l>=.3):HUES[c]; // pour les images enregistrées, toujours claires
+  const connues=new Set();
+  const teinte=c=>{if(!libre(c))return`var(--h${c})`;const n='--l'+c.slice(1);if(!connues.has(c)){connues.add(c);css.append(`\n:root{${n}:${clair(c)}}:root.night{${n}:${vers(c,0,l=>l<=.11)}}`)}return`var(${n})`};
+  const numero=c=>{c=String(c).toLowerCase();const i=HUES.indexOf(c);return i>=0?i:libre(c)?c:-1}; // '#rrggbb' d'un compte → couleur du jeu
+  const fond=l=>teinte(l.c);
+  const dedans=(l,t)=>l.img?`<img src="${l.img}" alt="">`:e(l.av||t);
+  // Le rond d'un joueur : portrait, ou sinon son numéro ou son initiale. Avec un geste (attr), c'est un bouton marqué d'un crayon.
+  const tete=(l,t,taille=46,attr='',aide='')=>attr?`<button type="button" class="tete" ${attr} aria-label="${e(aide)}" title="${e(aide)}" style="--t:${taille}px;--c:${fond(l)}">${dedans(l,t)}${PINCEAU}</button>`:`<span class="tete" aria-hidden="true" style="--t:${taille}px;--c:${fond(l)}">${dedans(l,t)}</span>`;
+  const visage=(l,taille)=>l.img?tete(l,'',taille):''; // rien si le joueur n'a pas de portrait
+
+  /* dans les images enregistrées : on charge d'abord, on peint ensuite */
+  const cache=new Map(),charge=async t=>{if(!t||cache.has(t))return;const im=new Image();im.src=t;try{await im.decode();cache.set(t,im)}catch{}};
+  const charger=L=>Promise.all(L.map(l=>charge(l.img)));
+  const peindre=(x,l,cx,cy,r)=>{const im=cache.get(l.img);if(!im)return false;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#fff';x.fill();x.clip();x.imageSmoothingQuality='high';x.drawImage(im,cx-r,cy-r,2*r,2*r);x.restore();
+    x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.lineWidth=Math.max(3,r*.07);x.strokeStyle='#1f1b33';x.stroke();x.restore();return true};
+
+  /* ---------- l'atelier ---------- */
+  const DANS=(()=>{const m=new Uint8Array(D*D);for(let i=0;i<D*D;i++)m[i]=Math.hypot(i%D-D/2+.5,(i/D|0)-D/2+.5)<=D/2;return m})();
+  function pot(x,px,py,c){
+    const im=x.getImageData(0,0,D,D),d=im.data,s=(py*D+px)*4,[r,g,b]=d.slice(s,s+3),m=new Uint8Array(D*D),p=[];
+    const add=i=>{if(DANS[i]&&!m[i]&&Math.abs(d[i*4]-r)<70&&Math.abs(d[i*4+1]-g)<70&&Math.abs(d[i*4+2]-b)<70){m[i]=1;p.push(i)}};
+    add(py*D+px);while(p.length){const i=p.pop(),k=i%D;if(k)add(i-1);if(k<D-1)add(i+1);if(i>=D)add(i-D);if(i<D*D-D)add(i+D)}
+    const C=[1,3,5].map(k=>parseInt(c.slice(k,k+2),16));
+    for(let i=0;i<D*D;i++){const k=i%D;if(m[i]||(k&&m[i-1])||(k<D-1&&m[i+1])||(i>=D&&m[i-D])||(i<D*D-D&&m[i+D]))d.set(C,i*4)}
+    x.putImageData(im,0,0);
+  }
+  const rogner=(c,n)=>{const o=document.createElement('canvas');o.width=o.height=n;const x=o.getContext('2d');x.beginPath();x.arc(n/2,n/2,n/2,0,7);x.clip();x.imageSmoothingQuality='high';x.drawImage(c,0,0,n,n);return o.toDataURL('image/png')};
+  const image=c=>{for(const n of [D,200,130,80]){const t=rogner(c,n);if(t.length<=POIDS)return t}return''};
+  // Pour ranger une partie : des portraits plus petits, sans lien vers les comptes.
+  const reduire=async L=>{await charger(L);return L.map(l=>{const im=cache.get(l.img);return{c:l.c,img:im?rogner(im,130):''}})};
+  const tsl=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h*12)%12;return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))};return[f(0),f(8),f(4)]};
+  let boite=null;const fermer=()=>{boite?.close();boite?.remove();boite=null};
+  // album : {lire() → images déjà faites, la plus récente d'abord ; ajouter(image)} ; un portrait fini n'est jamais perdu.
+  // prises : {couleur: prénom} des autres joueurs ; echange : choisir une couleur prise l'échange, sinon elle est bloquée.
+  function ouvrir({titre,look,prises={},echange=false,album,fini}){
+    fermer();let c=look.c,encre=INKS[0][1],taille=10,mode='pen',vide=!look.img,change=false,trait=null,doigt=null;const passe=[];
+    const b=boite=document.createElement('dialog');b.className='atelier';b.setAttribute('aria-label',titre);
+    b.innerHTML=`<form method="dialog"><header><h2>${e(titre)}</h2><button type="button" class="non">Annuler</button><button type="button" class="ok">OK</button></header>
+    <div><p class="dit" role="status"></p><div class="toi">${NOMS.map((n,i)=>`<button type="button" data-c="${i}" style="background:var(--h${i})" aria-label="${n}${prises[i]?', couleur de '+e(prises[i]):''}" title="${n}" ${prises[i]&&!echange?'disabled':''}>${prises[i]?e([...prises[i]][0].toUpperCase()):''}</button>`).join('')}<button type="button" class="arc" data-arc="toi" aria-label="Toutes les couleurs pour ton joueur" title="Toutes les couleurs"></button></div></div>
+    <div class="rond"><canvas width="${D}" height="${D}" aria-label="Portrait à dessiner"></canvas></div>
+    <div class="encres">${INKS.map(([n,v])=>`<button type="button" data-e="${v}" style="background:${v}" aria-label="${n}" title="${n}"></button>`).join('')}<button type="button" class="arc" data-arc="encre" aria-label="Toutes les couleurs pour dessiner" title="Toutes les couleurs"></button></div>
+    <div class="outils">${TAILLES.map(([n,s],i)=>`<button type="button" data-s="${s}" aria-label="${n}" title="${n}"><b style="width:${6+i*7}px;height:${6+i*7}px"></b></button>`).join('')}
+    <button type="button" class="pot" aria-label="Pot de peinture" title="Pot de peinture">${svg('<path d="M10 3l9 9-7.5 7.5a2 2 0 0 1-3 0L3 14a2 2 0 0 1 0-3l7-7M3.5 12.5H18.5"/><path d="M21 16c1 1.600 1.500 2.400 1.500 3.200a1.500 1.500 0 0 1-3 0c0-.8.5-1.600 1.500-3.200z" fill="currentColor"/>')}</button>
+    <button type="button" class="undo" aria-label="Annuler le trait" title="Annuler le trait">${svg('<path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12H9"/>')}</button>
+    <button type="button" class="wipe" aria-label="Tout effacer" title="Tout effacer">${svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>')}</button>
+    <button type="button" class="galerie" aria-label="Mes portraits" title="Mes portraits">${svg('<circle cx="7.500" cy="7.500" r="4.500"/><circle cx="17" cy="7.500" r="3.500"/><circle cx="7.500" cy="17.500" r="3.500"/><circle cx="17" cy="17" r="4.500"/>')}</button></div></form>`;
+    document.body.append(b);
+    const q=s=>b.querySelector(s),cv=q('canvas'),x=cv.getContext('2d',{willReadFrequently:true}),zone=q('.rond');
+    const blanc=()=>{x.fillStyle='#fff';x.fillRect(0,0,D,D)};blanc();
+    let repris='';const ui=()=>{b.style.setProperty('--c',teinte(c));q('.dit').textContent=prises[c]?`Ta couleur : tu échanges avec ${prises[c]}`:'Ta couleur dans le jeu';
+      for(const o of q('.toi').children)o.setAttribute('aria-pressed',o.dataset.arc?libre(c):+o.dataset.c===c);
+      for(const o of q('.encres').children)o.setAttribute('aria-pressed',o.dataset.arc?!INKS.some(([,v])=>v===encre):o.dataset.e===encre);
+      q('[data-arc=toi]').style.setProperty('--libre',libre(c)?c:'');q('[data-arc=encre]').style.setProperty('--libre',INKS.some(([,v])=>v===encre)?'':encre);
+      for(const o of b.querySelectorAll('[data-s]'))o.setAttribute('aria-pressed',mode==='pen'&&+o.dataset.s===taille);
+      q('.pot').setAttribute('aria-pressed',mode==='pot');q('.undo').disabled=!passe.length;q('.wipe').disabled=vide};
+    const garde=()=>{passe.push([x.getImageData(0,0,D,D),vide]);if(passe.length>40)passe.shift()};
+    const fait=()=>{vide=false;change=true;repris='';ui()};
+    if(look.img){const im=new Image();im.onload=()=>{if(!passe.length&&!trait)x.drawImage(im,0,0,D,D)};im.src=look.img}
+    const ou=v=>{const r=cv.getBoundingClientRect(),l=cv.clientLeft;return[(v.clientX-r.left-l)/cv.clientWidth*D,(v.clientY-r.top-l)/cv.clientHeight*D]};
+    const ligne=(a,o)=>{x.strokeStyle=encre;x.lineWidth=taille;x.lineCap='round';x.beginPath();x.moveTo(...a);x.lineTo(...o);x.stroke();
+      if(!trait.vu)trait.vu=Array.from({length:21},(_,i)=>Math.hypot(a[0]+(o[0]-a[0])*i/20-D/2,a[1]+(o[1]-a[1])*i/20-D/2)<D/2+taille/2).some(Boolean)};
+    const stop=()=>{if(!trait)return;const vu=trait.vu;trait=doigt=null;if(vu)fait();else{x.putImageData(passe.pop()[0],0,0);ui()}};
+    b.addEventListener('touchmove',v=>v.cancelable&&v.preventDefault(),{passive:false});
+    zone.addEventListener('touchstart',v=>v.cancelable&&v.preventDefault(),{passive:false}); // sans cela, Chrome peut ignorer le bouton touché juste après un trait rapide
+    zone.onpointerdown=v=>{if(trait||v.button)return;v.preventDefault();const p=ou(v);
+      if(mode==='pot'){const [a,o]=p.map(Math.floor);if(a<0||o<0||a>=D||o>=D||!DANS[o*D+a])return;garde();pot(x,a,o,encre);return fait()}
+      garde();doigt=v.pointerId;try{zone.setPointerCapture(doigt)}catch{}trait={p};ligne(p,p)};
+    zone.onpointermove=v=>{if(!trait||v.pointerId!==doigt)return;const l=v.getCoalescedEvents?.()||[];for(const w of l.length?l:[v]){const p=ou(w);ligne(trait.p,p);trait.p=p}};
+    zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=v=>{if(v.pointerId===doigt)stop()};
+    const range=()=>q('.pose')?.remove(),poser=(cl,titre,dans)=>{range();const d=document.createElement('div');d.className='pose '+cl;d.innerHTML=`<header><h3>${titre}</h3><button type="button" class="ferme">Fermer</button></header>${dans}`;zone.after(d);d.querySelector('.ferme').onclick=range;return d};
+    // Toutes les couleurs : on touche la bonne, et c'est choisi. À droite, du blanc au noir ; en bas, plus ou moins vives.
+    function teintes(pour){
+      const d=poser('teintes',pour==='toi'?'Ta couleur, au choix':'Ta couleur pour dessiner','<canvas width="312" height="160" aria-label="Toutes les couleurs"></canvas><div class="forces"><button type="button" data-f="1">Vives</button><button type="button" data-f=".55">Douces</button><button type="button" data-f=".25">Grisées</button></div>');
+      const k=d.querySelector('canvas'),y=k.getContext('2d'),L=k.width,H=k.height,G=24;let f=1,ptr=null;
+      const la=(px,py)=>{const l=.97-.92*py/(H-1);return px>=L-G?Array(3).fill(255*(1-py/(H-1))):tsl(px/(L-G),f,l)};
+      const peint=()=>{const im=y.createImageData(L,H);for(let j=0;j<H;j++)for(let i=0;i<L;i++)im.data.set([...la(i,j),255],(j*L+i)*4);y.putImageData(im,0,0);for(const o of d.querySelectorAll('[data-f]'))o.setAttribute('aria-pressed',+o.dataset.f===f)};peint();
+      const vise=v=>{const r=k.getBoundingClientRect(),z=(a,m)=>Math.max(0,Math.min(m-1,Math.floor(a*m))),h=hexa(la(z((v.clientX-r.left)/r.width,L),z((v.clientY-r.top)/r.height,H)));if(pour==='toi')c=numero(h);else encre=h;ui()};
+      k.addEventListener('touchstart',v=>v.cancelable&&v.preventDefault(),{passive:false});
+      k.onpointerdown=v=>{if(v.button||ptr!==null)return;v.preventDefault();ptr=v.pointerId;try{k.setPointerCapture(ptr)}catch{}vise(v)};
+      k.onpointermove=v=>{if(v.pointerId===ptr)vise(v)};k.onpointerup=v=>{if(v.pointerId===ptr){vise(v);range()}};k.onpointercancel=()=>{ptr=null};
+      d.querySelector('.forces').onclick=v=>{const o=v.target.closest('button');if(o){f=+o.dataset.f;peint()}};
+    }
+    // Les anciens portraits : en toucher un le remet sur la feuille. « Annuler le trait » revient à ce qu'on avait.
+    async function anciens(page=0){
+      const l=[...new Set([look.img,...await album.lire()].map(bon).filter(Boolean))];if(!b.isConnected)return;const n=Math.ceil(l.length/12)||1;
+      const d=poser('album-p','Mes portraits',`<div>${l.length?l.slice(page*12,page*12+12).map((t,i)=>`<button type="button" data-p="${page*12+i}" aria-label="Portrait ${page*12+i+1}"><img src="${t}" alt=""></button>`).join(''):'<p>Ton album est vide. Chaque portrait que tu finis y sera gardé.</p>'}</div>`);
+      if(n>1){const s=document.createElement('button');s.type='button';s.className='suite';s.textContent=`Suite (${page+1} sur ${n})`;s.onclick=()=>anciens((page+1)%n);d.querySelector('.ferme').before(s)}
+      d.querySelector('div').onclick=v=>{const o=v.target.closest('[data-p]');if(!o)return;const im=new Image(),t=l[+o.dataset.p];im.onload=()=>{if(!b.isConnected)return;garde();blanc();x.drawImage(im,0,0,D,D);fait();repris=t;range()};im.src=t};
+    }
+    q('.toi').onclick=v=>{const o=v.target.closest('button');if(o?.dataset.arc)teintes('toi');else if(o){range();c=+o.dataset.c;ui()}};
+    q('.encres').onclick=v=>{const o=v.target.closest('button');if(o?.dataset.arc)teintes('encre');else if(o){range();encre=o.dataset.e;ui()}};
+    q('.galerie').onclick=()=>q('.album-p')?range():anciens();q('.galerie').hidden=!album;
+    q('.outils').onclick=v=>{const o=v.target.closest('button');if(o?.dataset.s){taille=+o.dataset.s;mode='pen';ui()}};
+    q('.pot').onclick=()=>{mode=mode==='pot'?'pen':'pot';ui()};
+    q('.undo').onclick=()=>{if(trait||!passe.length)return;const [im,v]=passe.pop();x.putImageData(im,0,0);vide=v;change=true;repris='';ui()};
+    q('.wipe').onclick=()=>{if(trait)return;garde();blanc();vide=change=true;repris='';ui()};
+    const ok=()=>{stop();const r={...look,c,img:vide?'':repris||(change?image(cv):look.img)};if(album&&r.img!==look.img)for(const t of [look.img,r.img])if(t)album.ajouter(t);fermer();fini(r)};
+    q('.ok').onclick=ok;q('.non').onclick=()=>{const m=passe.length&&!vide;if(m&&!b.dataset.sur){b.dataset.sur=1;q('.dit').textContent='Ton dessin sera perdu. Touche encore Annuler pour quitter.';return}fermer()};q('form').onsubmit=v=>v.preventDefault();
+    b.addEventListener('cancel',v=>{v.preventDefault();ok()}); // Échap ou le bouton retour du téléphone : on garde le dessin plutôt que de le perdre
+    ui();b.showModal();q('h2').tabIndex=-1;q('h2').focus();
+  }
+  return{habiller,tete,visage,charger,peindre,ouvrir,fermer,teinte,clair,numero,reduire,bon,sait};
+})();
+
+/* Lien avec L'Exploratheque, commun à tous les jeux (source : jeux-en-ligne/commun/comptes.js, recopiée par fabriquer.py).
+   Sur le site, le jeu lit directement les comptes de l'appareil (« exploratheque.profils », voir commun/profils.js du site). Il n'utilise
+   pas window.Profils : ce script-là changerait l'endroit où sont gardées les parties en cours. Pour chaque compte :
+     joueur:<id>:exploratheque.portrait   le portrait du moment (image), daté dans joueur:<id>:@dates
+     base exploratheque-parties           parties (les parties finies) et portraits (l'album)
+   La synchronisation de la famille (commun/synchro.js du site) les emporte avec le reste du compte.
+   Ailleurs (Claude, versions avec invitation), il n'y a pas de comptes : seul l'album de l'appareil sert. */
+const Comptes=(()=>{
+  const SITE=location.pathname.includes('/gros-livres/'),BASE='exploratheque-parties',CLE_IMG='exploratheque.portrait',ALBUM='jeux-portraits';
+  const lis=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},ecris=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
+  const P=id=>`joueur:${id}:`,profils=()=>{const l=SITE?lis('exploratheque.profils',[]):[];return Array.isArray(l)?l.filter(p=>p&&/^[\w-]{1,24}$/.test(p.id)):[]};
+  const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const dater=(id,k)=>{const d=lis(P(id)+'@dates',{});d[k]=Date.now();ecris(P(id)+'@dates',JSON.stringify(d))};
+  const liste=()=>profils().map(p=>({id:p.id,nom:String(p.nom||'Joueur').trim().slice(0,16),look:{c:Portrait.numero(p.couleur),img:Portrait.bon(localStorage.getItem(P(p.id)+CLE_IMG)),id:p.id,av:String(p.avatar||'').slice(0,8)}}));
+
+  /* ---------- la base de chaque compte ---------- */
+  const nomBase=p=>p.anciennesBases?BASE:P(p.id)+BASE,MAGASINS=['parties','portraits'];
+  const attends=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+  const ouvre=(nom,v)=>new Promise((ok,ko)=>{const r=v?indexedDB.open(nom,v):indexedDB.open(nom);r.onupgradeneeded=()=>{for(const m of MAGASINS)if(!r.result.objectStoreNames.contains(m))r.result.createObjectStore(m,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);r.onblocked=()=>ko(Error('base occupée'))});
+  async function base(p){let b=await ouvre(nomBase(p));if(MAGASINS.some(m=>!b.objectStoreNames.contains(m))){const v=b.version+1;b.close();b=await ouvre(nomBase(p),v)}return b}
+  const avec=async(id,m,mode,fn)=>{const p=profils().find(x=>x.id===id);if(!p)throw Error('compte');const b=await base(p);try{const t=b.transaction(m,mode),fini=new Promise((ok,ko)=>{t.oncomplete=ok;t.onerror=t.onabort=()=>ko(t.error||Error('base'))}),r=await attends(fn(t.objectStore(m)));await fini;return r}finally{b.close()}};
+  const range=async(id,m,o)=>{await avec(id,m,'readwrite',s=>s.put(o));marque(id)};
+  const marque=id=>{ecris(P(id)+'exploratheque.parties',String(Date.now()));dater(id,'exploratheque.parties');synchro()}; // la synchronisation voit ainsi qu'il y a du nouveau
+  const neuf=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+  /* ---------- synchronisation : une page invisible du site, qui a tout le nécessaire ---------- */
+  let cadre=null;
+  const branche=()=>SITE&&!!(lis('exploratheque.profil.synchro',null)||lis('livre-heros:sync',null));
+  function synchro(){if(!branche())return;if(cadre)return cadre.contentWindow?.lancerSynchro?.();
+    cadre=document.createElement('iframe');cadre.hidden=true;cadre.title='Synchronisation';cadre.src='../../commun/synchro-cachee.html';document.body.append(cadre)}
+  // fn est appelée quand les comptes changent ailleurs (synchronisation, autre onglet).
+  const ecouter=fn=>{let t=0;addEventListener('storage',v=>{if(v.key===null||v.key==='exploratheque.profils'||/^joueur:[\w-]+:exploratheque\.(portrait|parties)$/.test(v.key)){clearTimeout(t);t=setTimeout(fn,150)}})};
+
+  /* ---------- portraits ---------- */
+  // Le portrait ou la couleur choisis dans un jeu deviennent ceux du compte.
+  function noter(l,avant){const p=l.id&&profils().find(x=>x.id===l.id);if(!p)return;
+    if(l.img!==avant.img){const k=P(p.id)+CLE_IMG;if(l.img)ecris(k,l.img);else localStorage.removeItem(k);dater(p.id,CLE_IMG)}
+    if(l.c!==avant.c)ecris('exploratheque.profils',JSON.stringify(lis('exploratheque.profils',[]).map(x=>x.id===p.id?{...x,couleur:typeof l.c==='number'?HUES[l.c]:l.c,maj:Date.now()}:x)));
+    synchro()}
+  // L'album d'un compte, ou celui de l'appareil pour un joueur sans compte.
+  const album=id=>{
+    if(id&&profils().some(p=>p.id===id))return{lire:async()=>{try{return(await avec(id,'portraits','readonly',s=>s.getAll())).sort((a,b)=>b.modifie-a.modifie).map(o=>o.image)}catch{return[]}},
+      ajouter:image=>{const q=ajouts.then(async()=>{const l=await avec(id,'portraits','readonly',s=>s.getAll());if(!l.some(o=>o.image===image))await range(id,'portraits',{id:neuf(),modifie:Date.now(),image})});ajouts=q.catch(()=>{});return ajouts}};
+    return{lire:async()=>{const l=lis(ALBUM,[]);return Array.isArray(l)?l:[]},ajouter:image=>{let l=lis(ALBUM,[]);if(!Array.isArray(l))l=[];if(!l.includes(image))ecris(ALBUM,JSON.stringify([image,...l]))}}};
+  let ajouts=Promise.resolve();
+
+  /* ---------- choisir les joueurs parmi les comptes ---------- */
+  // S.names et S.looks suivent les comptes : prénom, couleur et portrait à jour à chaque passage par l'accueil.
+  function rafraichir(S){const L=new Map(liste().map(c=>[c.id,c]));S.looks=(S.looks||[]).map((l,i)=>{const c=l&&L.get(l.id);if(!c)return l?{c:l.c,img:l.img}:l;S.names[i]=c.nom;return{...c.look,c:c.look.c===-1||S.looks.some((o,j)=>j!==i&&o?.c===c.look.c)?l.c:c.look.c}})}
+  function basculer(S,id,max){const i=S.looks.findIndex(l=>l.id===id),vide=j=>!S.names[j].trim()&&!S.looks[j].img&&!S.looks[j].id,ote=j=>{S.names.splice(j,1);S.looks.splice(j,1)};
+    if(i>=0){if(S.names.length>2)ote(i);else{S.names[i]='';S.looks[i]={c:S.looks[i].c,img:''}}return true}
+    const c=liste().find(x=>x.id===id);if(!c)return false;
+    let j=S.names.findIndex((n,k)=>vide(k));if(j<0){if(S.names.length>=max)return false;j=S.names.length}
+    for(const l of S.looks)if(l.c===c.look.c&&!l.id)l.c=-1; // sa couleur lui revient, sauf si un autre compte l'a déjà
+    S.names[j]=c.nom;S.looks[j]={...c.look};
+    for(let k=S.names.length-1;k>=0&&S.names.length>2;k--)if(vide(k))ote(k); // les places restées vides s'en vont : on joue avec ceux qu'on a touchés
+    return true}
+  const css=document.createElement('style');css.textContent=`
+.comptes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.comptes button{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;border-radius:30px}
+.comptes [aria-pressed=true]{background:var(--on);color:var(--on-ink)}.comptes .tete{color:var(--ink)}
+.comptes a,.lien{display:inline-flex;align-items:center;min-height:46px;color:inherit;font-weight:700;text-underline-offset:4px}
+.rangees{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}.rangees li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;padding:8px}
+.rangees img,.rangees i{display:block;width:64px;height:64px;border-radius:8px;background:#fff;object-fit:contain}.rangees i{background:var(--home);border:2.5px solid var(--ink)}
+.rangees b{display:block;overflow-wrap:anywhere;line-height:1.2}.rangees small{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.rangees .jeter{padding:0;width:46px}.rangees .voir{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.rangees .voir button{flex:1;white-space:nowrap}`;
+  document.head.append(css);
+  const choix=S=>{if(!SITE)return'';const L=liste();return`${L.length?'<p class="hint">Touche un compte pour l’ajouter ou le retirer.</p>':''}<div class="comptes" id="cpt">${L.map(c=>`<button type="button" data-id="${c.id}" aria-pressed="${S.looks.some(l=>l.id===c.id)}">${Portrait.tete(c.look,[...c.nom][0].toUpperCase(),34)}<span>${e(c.nom)}</span></button>`).join('')}<a href="../../index.html?joueur&retour=${encodeURIComponent(location.pathname)}">${L.length?'Nouveau compte':'Créer un compte'}</a></div>`};
+
+  /* ---------- parties finies : tout le contenu, compressé ---------- */
+  const b64=o=>{let s='';for(let i=0;i<o.length;i+=0x8000)s+=String.fromCharCode.apply(null,o.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+  const de64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const passe=async(o,t)=>new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(t)).arrayBuffer());
+  const plier=async o=>{const t=new TextEncoder().encode(JSON.stringify(o));return window.CompressionStream?'g'+b64(await passe(t,new CompressionStream('gzip'))):'j'+b64(t)};
+  const deplier=async s=>{const o=de64(s.slice(1));return JSON.parse(new TextDecoder().decode(s[0]==='g'?await passe(o,new DecompressionStream('gzip')):o))};
+  const mini=c=>{try{const k=Math.min(1,160/Math.max(c.width,c.height)),o=document.createElement('canvas');o.width=Math.round(c.width*k);o.height=Math.round(c.height*k);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.imageSmoothingQuality='high';x.drawImage(c,0,0,o.width,o.height);return o.toDataURL('image/jpeg',.7)}catch{return''}};
+  // partie : {id?, jeu, date, titres: [un par feuille], noms, mini, contenu: {names, looks, feuilles: […]}}
+  const actif=()=>{const L=profils();let a;try{a=sessionStorage.getItem('exploratheque.profil.actif')}catch{}return(L.find(p=>p.id===a)||L.find(p=>p.id===localStorage.getItem('exploratheque.profil.actif'))||L[0])?.id};
+  const str=(t,n)=>String(t??'').slice(0,n);
+  async function ranger(id,o){const clef=str(o.id||neuf(),60),p={id:clef,modifie:Date.now(),jeu:str(o.jeu,20),date:Number(o.date)||Date.now(),titres:(o.titres||[]).slice(0,12).map(t=>str(t,140)),noms:(o.noms||[]).slice(0,12).map(t=>str(t,16)),mini:/^data:image\/(jpeg|png);base64,[\w+/]+=*$/.test(o.mini)&&o.mini.length<4e4?o.mini:'',zip:await plier(o.contenu)};await range(id,'parties',p);return clef}
+  async function parties(jeu){const t=await Promise.all(profils().map(async p=>{try{return(await avec(p.id,'parties','readonly',s=>s.getAll())).map(o=>({...o,chez:p.id}))}catch{return[]}}));return t.flat().filter(o=>!jeu||o.jeu===jeu).sort((a,b)=>b.date-a.date)}
+  const jeter=async o=>{await avec(o.chez,'parties','readwrite',s=>s.delete(o.id));marque(o.chez)};
+  const quand=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  // La galerie d'un jeu. ouvrir(contenu, feuille, partie) montre une partie ; demander(titre, texte, oui, non, fn) est la question du jeu.
+  async function galerie(el,jeu,{ouvrir,demander,rate}){
+    if(!SITE)return;const tout=el.dataset.tout,L=await parties(jeu);if(!el.isConnected)return;const l=tout?L:L.slice(0,4);
+    el.innerHTML=`<h2>Nos parties</h2>${L.length?`<ul class="rangees">${l.map((o,i)=>`<li>${o.mini&&/^data:image\/(jpeg|png);base64,[\w+/]+=*$/.test(o.mini)?`<img src="${o.mini}" alt="">`:'<i></i>'}<div><b>${e(o.titres?.[0]||'Partie')}</b><small>${e((o.noms||[]).join(', '))}</small><small>${quand(o.date)}</small></div><button type="button" class="jeter" data-j="${i}" aria-label="Jeter cette partie">✕</button><div class="voir">${o.titres.length>1?o.titres.map((t,k)=>`<button type="button" data-o="${i}" data-k="${k}" aria-label="Revoir la feuille ${k+1}">${k+1}</button>`).join(''):`<button type="button" data-o="${i}" data-k="0">Revoir</button>`}</div></li>`).join('')}</ul>${L.length>l.length?`<button type="button" id="tout">Voir les ${L.length} parties</button>`:''}`:'<p class="hint">Les parties finies avec un compte se rangent ici toutes seules, avec leurs dessins.</p>'}`;
+    el.onclick=async v=>{const b=v.target.closest('button');if(!b)return;if(b.id==='tout'){el.dataset.tout=1;return galerie(el,jeu,{ouvrir,demander,rate})}
+      if(b.dataset.j){const o=l[+b.dataset.j];return demander('Jeter cette partie ?',`« ${o.titres[0]} » sera effacée de L’Exploratheque, sur tous les appareils.`,'Oui, la jeter','La garder',async()=>{await jeter(o).catch(()=>{});galerie(el,jeu,{ouvrir,demander,rate})})}
+      if(b.dataset.o){const o=l[+b.dataset.o];try{ouvrir(await deplier(o.zip),+b.dataset.k,o)}catch{rate?.('Impossible d’ouvrir cette partie.')}}};
+  }
+  return{SITE,liste,noter,album,rafraichir,basculer,choix,ecouter,synchro,plier,deplier,mini,ranger,parties,jeter,galerie,actif,quand};
+})();
+
+/* ---------- thème : celui choisi dans la page qui héberge le jeu, sinon celui de l'appareil ---------- */
+const root=document.documentElement,sombre=matchMedia('(prefers-color-scheme:dark)');
+const theme=()=>root.classList.toggle('night',(root.dataset.theme||(sombre.matches?'dark':'light'))==='dark');
+theme();sombre.addEventListener('change',theme);
+const themeObs=new MutationObserver(theme);themeObs.observe(root,{attributes:true,attributeFilter:['data-theme']});
+
+
+root.style.setProperty('--bg','var(--home)');
+const JEUX={doud:['../telephone-dessine/','Le Double D'],cadavre:['../cadavre-exquis/','le Cadavre exquis']};
+// On ne repart que vers nos deux jeux avec invitation.
+const PERMIS=['https://telephone-dessine.telephone-dessine-en-ligne.workers.dev','https://cadavre-exquis.telephone-dessine-en-ligne.workers.dev'];
+const retour=t=>{try{const u=new URL(t);return PERMIS.includes(u.origin)||(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&u.hostname==='localhost')?u:null}catch{return null}};
+const ecran=h=>{app.innerHTML=`<div class="mid">${h}</div>`;app.querySelector('h1').focus?.()};
+const gens=()=>{const L=Comptes.liste();return L.length?`<div class="who" id="who">${L.map(c=>`<button data-id="${c.id}" style="background:${Portrait.teinte(c.look.c===-1?0:c.look.c)}"><span class="nomme">${Portrait.tete(c.look.c===-1?{...c.look,c:0}:c.look,[...c.nom][0].toUpperCase(),52)}${esc(c.nom)}</span></button>`).join('')}</div>`:`<p>Il n’y a pas encore de compte sur cet appareil.</p><a class="b" href="../../index.html?joueur">Créer un compte</a>`};
+const surChoix=fn=>{const w=document.getElementById('who');if(w)w.onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)fn(b.dataset.id,b)}};
+async function partir(){
+  const q=new URLSearchParams(location.hash.slice(1).replace(/\+/g,'%2B')),u=retour(q.get('prendre')||q.get('retour')||'');
+  if(q.has('prendre')&&u){
+    ecran(`<h1 tabindex="-1">Qui es-tu ?</h1><p>Ton prénom, ta couleur et ton portrait partent avec toi dans la partie.</p>${gens()}<a class="b" href="${esc(u.href)}">Revenir sans compte</a>`);
+    return surChoix(async id=>{const c=Comptes.liste().find(x=>x.id===id),salon=/^#[a-z0-9]{12}$/.test(u.hash)?u.hash.slice(1):'';
+      location.replace(u.origin+'/#'+salon+'~joueur='+await Comptes.plier({nom:c.nom,c:c.look.c===-1?0:c.look.c,img:c.look.img}))});
+  }
+  if(q.has('garder')){
+    let o;try{const t=q.get('garder');if(t.length>2e6)throw 0;o=await Comptes.deplier(t);if(!JEUX[o.jeu]||!Array.isArray(o.titres)||!o.contenu?.feuilles?.length)throw 0}catch{return ecran(`<h1 tabindex="-1">Cette partie n’a pas pu être lue</h1>${u?`<a class="b" href="${esc(u.href)}">Revenir à la partie</a>`:''}`)}
+    const [dossier,nom]=JEUX[o.jeu],liens=`<a class="b" href="${dossier}">Voir nos parties</a>${u?`<a class="b" href="${esc(u.href)}">Revenir à la partie</a>`:''}`;
+    if((await Comptes.parties(o.jeu)).some(p=>p.id===o.id))return ecran(`<h1 tabindex="-1">Déjà rangée !</h1><p>Cette partie est dans L’Exploratheque, à l’accueil du jeu.</p>${liens}`);
+    ecran(`<h1 tabindex="-1">Chez qui ranger cette partie ?</h1><p>${esc(String(o.titres[0]).slice(0,140))}</p>${gens()}<p id="dit" role="status"></p>${u?`<a class="b" href="${esc(u.href)}">Revenir sans ranger</a>`:''}`);
+    return surChoix(async(id,b)=>{for(const x of document.getElementById('who').children)x.disabled=true;
+      try{await Comptes.ranger(id,o);ecran(`<h1 tabindex="-1">C’est rangé !</h1><p>Tu la retrouveras à l’accueil du jeu, avec ses dessins.</p>${liens}`)}
+      catch{document.getElementById('dit').textContent='Impossible de ranger la partie sur cet appareil.';for(const x of document.getElementById('who').children)x.disabled=false}});
+  }
+  ecran(`<h1 tabindex="-1">Les joueurs</h1>${Object.values(JEUX).map(([d,n])=>`<a class="b" href="${d}">Jouer : ${n}</a>`).join('')}`);
+}
+addEventListener('hashchange',partir);partir();Comptes.synchro();
+}
+</script></body></html>

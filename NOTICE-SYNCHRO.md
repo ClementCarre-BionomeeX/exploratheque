@@ -1,7 +1,9 @@
-# Retrouver les joueurs sur tous les appareils (une seule fois)
-1. Créer la clé : https://github.com/settings/personal-access-tokens/new?name=Exploratheque%20donnees&target_name=ClementCarre-BionomeeX&expires_in=none&contents=write
-2. Sur cette page : Repository access → « Only select repositories » → exploratheque-donnees ; Permissions → Contents : « Read and write » (déjà rempli) ; Expiration : « No expiration » (ou ton choix).
-3. « Generate token », copier la clé (github_pat_…).
-4. Sur chaque appareil : Qui joue ? → 👪 Réglages de la famille → répondre à la multiplication → coller la clé → Brancher.
-5. Plus simple pour les suivants : sur un appareil branché, « 📱 Brancher un autre appareil » et scanner le QR avec l'autre (ne le montrer qu'à tes appareils).
-6. Couper l'accès : supprimer la clé sur GitHub, ou « Débrancher cet appareil ».
+# Retrouver les joueurs sur tous les appareils
+L'Exploratheque range ses joueurs dans le dossier privé de l'app des livres dont tu es le héros (`livre-hero-sauvegardes`), dans son
+propre fichier (`exploratheque.json`). Le fichier des livres (`sauvegarde.json`) n'est jamais touché.
+
+- Appareil déjà branché dans l'app des livres : rien à faire, L'Exploratheque se branche toute seule à l'ouverture.
+- Autre appareil : sur un appareil branché, Qui joue ? → 👪 Réglages de la famille → « 📱 Brancher un autre appareil », et scanner le QR (ne le montrer qu'à tes appareils).
+- Aucun appareil branché : 👪 Réglages de la famille donne les liens pour créer la clé (Only select repositories → livre-hero-sauvegardes, Contents : Read and write).
+- Couper l'accès : supprimer la clé sur GitHub, ou « Débrancher cet appareil ».
+- Un appareil branché sur l'ancien dossier `exploratheque-donnees` continue ; il change de dossier tout seul dès que la clé des livres est là.

@@ -41,7 +41,7 @@ function ecran(cadre, retour) {
         el('p', { class: 'famille-ok', 'data-etat': 'branche' }, '✔ Cet appareil est branché sur le dossier privé ', el('b', {}, `${c.owner}/${c.repo}`), '.'),
         el('p', { class: 'famille-petit' }, Sync.enCours() ? 'Synchronisation en cours…' : e && e.ok ? `Dernière synchronisation : ${quand(e.quand)}.` : ''),
         e && !e.ok ? el('p', { class: 'famille-erreur', 'data-etat': 'erreur' }, `⚠ La dernière synchronisation n'a pas abouti : ${e.erreur}.`) : null,
-        e && e.exclues ? el('p', { class: 'famille-petit', 'data-etat': 'exclues' }, `${e.exclues} image${e.exclues > 1 ? 's' : ''} de BD trop lourde${e.exclues > 1 ? 's' : ''} (plus de 1 Mo, ou plus de 8 Mo en tout) reste${e.exclues > 1 ? 'nt' : ''} seulement sur cet appareil.`) : null,
+        e && e.exclues ? el('p', { class: 'famille-petit', 'data-etat': 'exclues' }, `${e.exclues} image${e.exclues > 1 ? 's' : ''} de BD ou partie de jeu trop lourde${e.exclues > 1 ? 's' : ''} (plus de 1 Mo, ou plus de 8 Mo en tout) reste${e.exclues > 1 ? 'nt' : ''} seulement sur cet appareil.`) : null,
         el('p', { class: 'famille-petit' }, 'Les joueurs (étoiles, livres lus, programmes, BD, carnets, Atelier de chimie) se retrouvent sur chaque appareil branché : à l\'ouverture, en revenant sur la page, en changeant de joueur, et toutes les cinq minutes. La progression s\'additionne ; pour le reste, le plus récent l\'emporte.'),
         el('div', { class: 'qui-joue-bas' },
           el('button', { class: 'principal', 'data-outil': 'synchroniser', disabled: Sync.enCours(), onclick: async () => { await Sync.lancer(); dessiner(); } }, '🔄 Synchroniser maintenant'),
@@ -55,7 +55,7 @@ function ecran(cadre, retour) {
           qr === '…' ? el('p', {}, '…') : qr === 'erreur' ? el('p', { class: 'famille-erreur' }, 'Le code n\'a pas pu être dessiné : utilise le lien.') : el('div', { class: 'famille-qr-image', html: qr }),
           el('input', { type: 'text', readonly: true, value: Sync.lien(), 'aria-label': 'Lien pour brancher un autre appareil', 'data-champ': 'lien', onfocus: (ev) => ev.target.select() })) : null,
         el('div', { class: 'qui-joue-bas' }, el('button', { class: 'petit', 'data-outil': 'debrancher', onclick: () => { Sync.debrancher(); qr = null; dessiner(); } }, 'Débrancher cet appareil')),
-        el('p', { class: 'famille-petit' }, 'Débrancher n\'efface rien : les joueurs restent ici et dans le dossier. Pour couper l\'accès partout, supprime la clé « Exploratheque donnees » sur GitHub (Settings → Developer settings → Fine-grained tokens).'),
+        el('p', { class: 'famille-petit' }, 'Débrancher n\'efface rien : les joueurs restent ici et dans le dossier. Pour couper l\'accès partout, supprime la clé « Livre-jeu sauvegardes » sur GitHub (Settings → Developer settings → Fine-grained tokens).'),
         bas));
       return;
     }
@@ -69,9 +69,9 @@ function ecran(cadre, retour) {
     champ.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') brancher(); });
     cadre.replaceChildren(el('div', { class: 'famille' },
       el('h2', {}, '👪 Réglages de la famille'),
-      el('p', { class: 'qui-joue-aide' }, 'Un dossier privé sur GitHub garde les joueurs de la famille ; chaque appareil branché s\'y retrouve. À faire une seule fois ; ensuite, pour chaque autre appareil, il suffit de scanner un code.'),
+      el('p', { class: 'qui-joue-aide' }, 'Un dossier privé sur GitHub garde les joueurs de la famille ; chaque appareil branché s\'y retrouve. À faire une seule fois ; ensuite, pour chaque autre appareil, il suffit de scanner un code. Un appareil déjà branché dans l\'app des livres dont tu es le héros l\'est aussi ici, tout seul.'),
       el('ol', { class: 'famille-etapes' },
-        el('li', {}, el('b', {}, 'Le dossier privé'), ' (déjà créé : ', el('code', {}, Sync.DEPOT), '). Sinon : ',
+        el('li', {}, el('b', {}, 'Le dossier privé'), ' (c\'est celui des livres dont tu es le héros : ', el('code', {}, Sync.DEPOT), '). Sinon : ',
           el('a', { href: Sync.NOUVEAU_DEPOT, target: '_blank', rel: 'noopener' }, 'créer le dossier ↗'), ' (tout est rempli, cliquer « Create repository »).'),
         el('li', {}, el('b', {}, 'La clé'), ' : ', el('a', { href: Sync.NOUVELLE_CLE, target: '_blank', rel: 'noopener', 'data-lien': 'cle' }, 'ouvrir GitHub pour créer la clé ↗'),
           '. Tout est rempli ; dans « Repository access », choisir « Only select repositories » puis ', el('code', {}, Sync.DEPOT), '. Cliquer « Generate token » et copier la clé (elle commence par github_pat_).'),

@@ -37,6 +37,7 @@ input,textarea{width:100%;padding:8px 14px;background:var(--paper);font-family:N
 .home svg{display:block;width:100%;height:auto;max-height:46vh}
 .lead{max-width:34em;margin-top:12px}
 .set{display:grid;gap:28px}
+.old{grid-column:1/-1}
 #names{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
 #names li{display:flex;gap:8px;align-items:center}
 #names i{flex:none;width:34px;height:34px;border-radius:50%;border:2.5px solid;display:grid;place-items:center;font:800 16px Grandstander,cursive}
@@ -129,12 +130,12 @@ phrase:[,,['qui','fait'],['qui','fait','ou'],['qui','fait','avec','ou'],['qui','
 dessin:[,,['la tête et les bras','les jambes et les pieds'],['la tête','le corps et les bras','les jambes et les pieds'],['la tête','le corps et les bras','le ventre','les jambes et les pieds'],['les cheveux ou le chapeau','le visage','le corps et les bras','le ventre','les jambes et les pieds'],['les cheveux ou le chapeau','le visage','le corps et les bras','le ventre','les jambes','les pieds'],['les cheveux ou le chapeau','le visage','le cou','le corps et les bras','le ventre','les jambes','les pieds'],['les cheveux ou le chapeau','le visage','le cou','le corps et les bras','le ventre','les jambes','les pieds','ce qu’il y a sous les pieds']]
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const fresh=()=>({scr:'home',mode:'phrase',names:['','',''],looks:null,askFirst:false,first:0,parts:[],pieces:[],shown:0,ops:[],text:'',saved:false});
+const fresh=()=>({scr:'home',mode:'phrase',names:['','',''],looks:null,keep:null,view:false,date:'',garde:null,askFirst:false,first:0,parts:[],pieces:[],shown:0,ops:[],text:'',saved:false});
 let S=fresh(),tool={mode:'pen',color:INK,size:12};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const name=i=>S.names[i].trim()||'Joueur '+(i+1);
 const who=k=>(S.first+k)%S.names.length;
-const hue=i=>`var(--h${S.looks[i].c})`,tint=i=>HUES[S.looks[i].c]; // tint : couleurs claires des images enregistrées
+const hue=i=>Portrait.teinte(S.looks[i].c),tint=i=>Portrait.clair(S.looks[i].c); // tint : couleurs claires des images enregistrées
 const plan=()=>PLANS[S.mode][S.names.length];
 const label=p=>S.mode==='phrase'?PH[p].t:p;
 
@@ -176,7 +177,7 @@ const feuilles=P=>{let base=null;return P.map(s=>{const f=drawn(s.ops,s.lie?base
 /* ---------- image à garder ---------- */
 function poster(){
   const c=document.createElement('canvas'),x=c.getContext('2d'),F=n=>`800 ${n}px Grandstander,"Comic Sans MS",cursive`,n=S.pieces.length,M=40;
-  const date=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  const date=S.date||new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
   const head=()=>{x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle=INK;x.font=F(50);x.fillText('Cadavre exquis',M,76);x.font='700 24px Nunito,sans-serif';x.fillText(date,M,114)};
   if(S.mode==='dessin'){
     c.width=W+M*2+230;c.height=150+n*H+M;head();
@@ -212,7 +213,8 @@ async function keep(){
 
 /*<portrait>*/
 /* Couleur et portrait des joueurs, commun à tous les jeux (source : jeux-en-ligne/commun/portrait.js, recopiée par fabriquer.py).
-   Une allure (look) = {c: numéro de couleur 0 à 11, img: portrait rond en PNG (data:) ou ''}. La page fournit --h0 à --h11, HUES et INKS. */
+   Une allure (look) = {c: numéro de couleur 0 à 11, ou couleur libre '#rrggbb', img: portrait rond en PNG (data:) ou ''}, et pour un joueur
+   venu d'un compte de L'Exploratheque id (le compte) et av (son animal). La page fournit --h0 à --h11, HUES et INKS. */
 const Portrait=(()=>{
   const D=300,POIDS=8e4,NOMS=['Jaune','Bleu','Corail','Vert','Rose','Violet','Orange','Turquoise','Citron vert','Sable','Gris','Framboise'],NB=NOMS.length;
   const TAILLES=[['Trait fin',4],['Trait moyen',10],['Gros trait',24]],bon=t=>typeof t==='string'&&t.length<=POIDS&&/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(t)?t:'';
@@ -222,6 +224,20 @@ const Portrait=(()=>{
 .tete img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;background:#fff;box-shadow:0 0 0 calc(var(--t)*.05) var(--c) inset}
 .tete::after{content:"";position:absolute;inset:0;border-radius:50%;border:calc(var(--t)*.07) solid var(--c);pointer-events:none}
 .tete svg{position:absolute;right:calc(var(--t)*-.1 - 3px);bottom:calc(var(--t)*-.1 - 3px);z-index:1;width:max(20px,calc(var(--t)*.32));height:max(20px,calc(var(--t)*.32));padding:3px;border-radius:50%;background:var(--ink);fill:none;stroke:var(--paper);stroke-width:2.6;stroke-linejoin:round}
+/* toutes les couleurs, et l'album : ils se posent sur la feuille, sans rien faire défiler */
+.atelier .arc{grid-column:-2;grid-row:1/3;height:auto!important;aspect-ratio:auto!important;border-radius:12px!important;background:conic-gradient(#f33,#fd3,#3c5,#3cf,#45f,#e3e,#f33);display:grid;place-items:center}
+.atelier .arc::after{content:"";width:60%;aspect-ratio:1;border-radius:50%;background:var(--libre,transparent);border:2.5px solid var(--ink)}
+.atelier .pose{grid-area:3/1;z-index:2;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:8px;display:grid;gap:8px;min-height:0}
+.atelier .pose header{min-height:0}.atelier .pose h3{flex:1;margin:0;font:800 17px/1.15 Grandstander,"Comic Sans MS",cursive}
+.atelier .teintes{grid-template-rows:auto minmax(0,1fr) auto}
+.atelier .teintes canvas{width:100%;height:100%;border:2.5px solid var(--ink);border-radius:10px;cursor:crosshair}
+.atelier .forces{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.atelier .forces button{padding:0;min-height:40px;font-size:15px}
+.atelier .forces [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.atelier .album-p{grid-template-rows:auto minmax(0,1fr)}
+.atelier .album-p>div{container-type:size;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:6px;place-items:center}
+.atelier .album-p>div button{padding:0;min-height:0;width:min(100%,29cqh);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fff}
+.atelier .album-p img{display:block;width:100%;height:100%}
+.atelier .album-p p{grid-column:1/-1;grid-row:1/-1;text-align:center;font-size:17px}
 #names button.tete{width:var(--t);border-radius:50%}
 .nomme{display:inline-flex;align-items:center;gap:10px;max-width:100%}
 dialog.atelier{padding:10px;width:min(100vw,460px);height:min(100dvh,760px);max-width:none;max-height:none;background:var(--c);border-radius:20px;overflow:hidden;touch-action:none}
@@ -230,7 +246,7 @@ dialog.atelier form{height:100%;display:grid;grid-template:auto auto minmax(0,1f
 .atelier header button{flex:none;padding:6px 12px}.atelier header .ok{background:#d92b1c;color:#fff}
 .atelier p{margin:0 0 4px;font-size:15px;font-weight:700;line-height:1.2}
 .atelier .toi,.atelier .encres,.atelier .outils{display:grid;gap:5px;justify-content:center}
-.atelier .toi{grid-template-columns:repeat(6,minmax(0,52px))}.atelier .encres{grid-template-columns:repeat(8,minmax(0,40px))}.atelier .outils{grid-template-columns:repeat(6,minmax(0,52px))}
+.atelier .toi{grid-template-columns:repeat(7,minmax(0,52px))}.atelier .encres{gap:5px 3px;grid-template-columns:repeat(9,minmax(0,40px))}.atelier .outils{grid-template-columns:repeat(7,minmax(0,52px))}
 .atelier .toi button{padding:0;min-height:36px;height:36px;border-radius:10px;font-size:15px}
 .atelier .encres button{padding:0;min-height:0;aspect-ratio:1;border-radius:50%}
 .atelier .outils button{padding:0;display:grid;place-items:center;min-height:42px}
@@ -238,17 +254,27 @@ dialog.atelier form{height:100%;display:grid;grid-template:auto auto minmax(0,1f
 .atelier .outils [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .atelier .outils b{display:block;border-radius:50%;background:currentColor}
 .atelier .outils svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.atelier .rond{container-type:size;display:grid;place-items:center;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.atelier .rond{grid-area:3/1;container-type:size;display:grid;place-items:center;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .atelier canvas{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border:4px solid var(--ink);border-radius:50%;background:#fff;touch-action:none}
-@media(min-aspect-ratio:1/1) and (max-height:620px){dialog.atelier{width:min(100vw,760px)}dialog.atelier form{grid-template:auto auto auto auto/minmax(0,1fr) auto;align-content:center;gap:8px 14px}.atelier header{grid-column:1/-1}.atelier .rond{grid-column:1;grid-row:2/5;height:min(100%,calc(100dvh - 90px));min-height:calc(100dvh - 100px)}}`;
+@media(min-aspect-ratio:1/1) and (max-height:620px){dialog.atelier{width:min(100vw,760px)}dialog.atelier form{grid-template:auto auto auto auto/minmax(0,1fr) auto;align-content:center;gap:8px 14px}.atelier header{grid-column:1/-1}.atelier .rond{grid-column:1;grid-row:2/5;height:min(100%,calc(100dvh - 90px));min-height:calc(100dvh - 100px)}.atelier .pose{grid-column:1;grid-row:2/5}}`;
   document.head.append(css);
   const PINCEAU=svg('<path d="M5 19l1-5L16 4l4 4L10 18z"/>');
 
   // Une couleur différente pour chacun : on garde celle qui est choisie, sinon son rang, sinon la première libre.
-  const habiller=(n,L)=>{const pris=new Set(),R=Array.from({length:n},(_,i)=>{const l=L?.[i],c=l?.c,ok=Number.isInteger(c)&&c>=0&&c<NB&&!pris.has(c);if(ok)pris.add(c);return{c:ok?c:-1,img:bon(l?.img)}});
-    R.forEach((l,i)=>{if(l.c<0){l.c=!pris.has(i%NB)?i%NB:[...NOMS.keys()].find(c=>!pris.has(c))??i%NB;pris.add(l.c)}});return R};
-  const fond=l=>`var(--h${l.c})`;
-  const dedans=(l,t)=>l.img?`<img src="${l.img}" alt="">`:e(t);
+  const libre=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/.test(c),sait=c=>Number.isInteger(c)&&c>=0&&c<NB||libre(c);
+  const habiller=(n,L)=>{const pris=new Set(),comptes=new Set(),R=Array.from({length:n},(_,i)=>{const l=L?.[i],c=l?.c,ok=sait(c)&&!pris.has(c),r={c:ok?c:-1,img:bon(l?.img)};if(ok)pris.add(c);
+      if(typeof l?.id==='string'&&/^[\w-]{1,24}$/.test(l.id)&&!comptes.has(l.id)){comptes.add(r.id=l.id);r.av=String(l.av||'').slice(0,8)}return r});
+    R.forEach((l,i)=>{if(l.c===-1){l.c=!pris.has(i%NB)?i%NB:[...NOMS.keys()].find(c=>!pris.has(c))??i%NB;pris.add(l.c)}});return R};
+  /* Une couleur libre est éclaircie (ou assombrie la nuit) juste ce qu'il faut pour que le texte posé dessus reste lisible. */
+  const rvb=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),hexa=v=>'#'+v.map(z=>Math.round(Math.max(0,Math.min(255,z))).toString(16).padStart(2,'0')).join('');
+  const lum=v=>{const [a,b,c]=v.map(z=>(z/=255)<=.04045?z/12.92:((z+.055)/1.055)**2.4);return .2126*a+.7152*b+.0722*c};
+  const vers=(c,but,ok)=>{const v=rvb(c);for(let k=0;k<=20;k++){const w=v.map(z=>z+(but-z)*k/20);if(ok(lum(w)))return hexa(w)}return hexa([but,but,but])};
+  const clair=c=>libre(c)?vers(c,255,l=>l>=.3):HUES[c]; // pour les images enregistrées, toujours claires
+  const connues=new Set();
+  const teinte=c=>{if(!libre(c))return`var(--h${c})`;const n='--l'+c.slice(1);if(!connues.has(c)){connues.add(c);css.append(`\n:root{${n}:${clair(c)}}:root.night{${n}:${vers(c,0,l=>l<=.11)}}`)}return`var(${n})`};
+  const numero=c=>{c=String(c).toLowerCase();const i=HUES.indexOf(c);return i>=0?i:libre(c)?c:-1}; // '#rrggbb' d'un compte → couleur du jeu
+  const fond=l=>teinte(l.c);
+  const dedans=(l,t)=>l.img?`<img src="${l.img}" alt="">`:e(l.av||t);
   // Le rond d'un joueur : portrait, ou sinon son numéro ou son initiale. Avec un geste (attr), c'est un bouton marqué d'un crayon.
   const tete=(l,t,taille=46,attr='',aide='')=>attr?`<button type="button" class="tete" ${attr} aria-label="${e(aide)}" title="${e(aide)}" style="--t:${taille}px;--c:${fond(l)}">${dedans(l,t)}${PINCEAU}</button>`:`<span class="tete" aria-hidden="true" style="--t:${taille}px;--c:${fond(l)}">${dedans(l,t)}</span>`;
   const visage=(l,taille)=>l.img?tete(l,'',taille):''; // rien si le joueur n'a pas de portrait
@@ -271,29 +297,35 @@ dialog.atelier form{height:100%;display:grid;grid-template:auto auto minmax(0,1f
   }
   const rogner=(c,n)=>{const o=document.createElement('canvas');o.width=o.height=n;const x=o.getContext('2d');x.beginPath();x.arc(n/2,n/2,n/2,0,7);x.clip();x.imageSmoothingQuality='high';x.drawImage(c,0,0,n,n);return o.toDataURL('image/png')};
   const image=c=>{for(const n of [D,200,130,80]){const t=rogner(c,n);if(t.length<=POIDS)return t}return''};
+  // Pour ranger une partie : des portraits plus petits, sans lien vers les comptes.
+  const reduire=async L=>{await charger(L);return L.map(l=>{const im=cache.get(l.img);return{c:l.c,img:im?rogner(im,130):''}})};
+  const tsl=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h*12)%12;return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))};return[f(0),f(8),f(4)]};
   let boite=null;const fermer=()=>{boite?.close();boite?.remove();boite=null};
+  // album : {lire() → images déjà faites, la plus récente d'abord ; ajouter(image)} ; un portrait fini n'est jamais perdu.
   // prises : {couleur: prénom} des autres joueurs ; echange : choisir une couleur prise l'échange, sinon elle est bloquée.
-  function ouvrir({titre,look,prises={},echange=false,fini}){
+  function ouvrir({titre,look,prises={},echange=false,album,fini}){
     fermer();let c=look.c,encre=INKS[0][1],taille=10,mode='pen',vide=!look.img,change=false,trait=null,doigt=null;const passe=[];
     const b=boite=document.createElement('dialog');b.className='atelier';b.setAttribute('aria-label',titre);
     b.innerHTML=`<form method="dialog"><header><h2>${e(titre)}</h2><button type="button" class="non">Annuler</button><button type="button" class="ok">OK</button></header>
-    <div><p class="dit" role="status"></p><div class="toi">${NOMS.map((n,i)=>`<button type="button" data-c="${i}" style="background:var(--h${i})" aria-label="${n}${prises[i]?', couleur de '+e(prises[i]):''}" title="${n}" ${prises[i]&&!echange?'disabled':''}>${prises[i]?e([...prises[i]][0].toUpperCase()):''}</button>`).join('')}</div></div>
+    <div><p class="dit" role="status"></p><div class="toi">${NOMS.map((n,i)=>`<button type="button" data-c="${i}" style="background:var(--h${i})" aria-label="${n}${prises[i]?', couleur de '+e(prises[i]):''}" title="${n}" ${prises[i]&&!echange?'disabled':''}>${prises[i]?e([...prises[i]][0].toUpperCase()):''}</button>`).join('')}<button type="button" class="arc" data-arc="toi" aria-label="Toutes les couleurs pour ton joueur" title="Toutes les couleurs"></button></div></div>
     <div class="rond"><canvas width="${D}" height="${D}" aria-label="Portrait à dessiner"></canvas></div>
-    <div class="encres">${INKS.map(([n,v])=>`<button type="button" data-e="${v}" style="background:${v}" aria-label="${n}" title="${n}"></button>`).join('')}</div>
+    <div class="encres">${INKS.map(([n,v])=>`<button type="button" data-e="${v}" style="background:${v}" aria-label="${n}" title="${n}"></button>`).join('')}<button type="button" class="arc" data-arc="encre" aria-label="Toutes les couleurs pour dessiner" title="Toutes les couleurs"></button></div>
     <div class="outils">${TAILLES.map(([n,s],i)=>`<button type="button" data-s="${s}" aria-label="${n}" title="${n}"><b style="width:${6+i*7}px;height:${6+i*7}px"></b></button>`).join('')}
     <button type="button" class="pot" aria-label="Pot de peinture" title="Pot de peinture">${svg('<path d="M10 3l9 9-7.5 7.5a2 2 0 0 1-3 0L3 14a2 2 0 0 1 0-3l7-7M3.5 12.5H18.5"/><path d="M21 16c1 1.600 1.500 2.400 1.500 3.200a1.500 1.500 0 0 1-3 0c0-.8.5-1.600 1.500-3.200z" fill="currentColor"/>')}</button>
     <button type="button" class="undo" aria-label="Annuler le trait" title="Annuler le trait">${svg('<path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12H9"/>')}</button>
-    <button type="button" class="wipe" aria-label="Tout effacer" title="Tout effacer">${svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>')}</button></div></form>`;
+    <button type="button" class="wipe" aria-label="Tout effacer" title="Tout effacer">${svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>')}</button>
+    <button type="button" class="galerie" aria-label="Mes portraits" title="Mes portraits">${svg('<circle cx="7.500" cy="7.500" r="4.500"/><circle cx="17" cy="7.500" r="3.500"/><circle cx="7.500" cy="17.500" r="3.500"/><circle cx="17" cy="17" r="4.500"/>')}</button></div></form>`;
     document.body.append(b);
     const q=s=>b.querySelector(s),cv=q('canvas'),x=cv.getContext('2d',{willReadFrequently:true}),zone=q('.rond');
     const blanc=()=>{x.fillStyle='#fff';x.fillRect(0,0,D,D)};blanc();
-    const ui=()=>{b.style.setProperty('--c',`var(--h${c})`);q('.dit').textContent=prises[c]?`Ta couleur : tu échanges avec ${prises[c]}`:'Ta couleur dans le jeu';
-      for(const o of q('.toi').children)o.setAttribute('aria-pressed',+o.dataset.c===c);
-      for(const o of q('.encres').children)o.setAttribute('aria-pressed',o.dataset.e===encre);
+    let repris='';const ui=()=>{b.style.setProperty('--c',teinte(c));q('.dit').textContent=prises[c]?`Ta couleur : tu échanges avec ${prises[c]}`:'Ta couleur dans le jeu';
+      for(const o of q('.toi').children)o.setAttribute('aria-pressed',o.dataset.arc?libre(c):+o.dataset.c===c);
+      for(const o of q('.encres').children)o.setAttribute('aria-pressed',o.dataset.arc?!INKS.some(([,v])=>v===encre):o.dataset.e===encre);
+      q('[data-arc=toi]').style.setProperty('--libre',libre(c)?c:'');q('[data-arc=encre]').style.setProperty('--libre',INKS.some(([,v])=>v===encre)?'':encre);
       for(const o of b.querySelectorAll('[data-s]'))o.setAttribute('aria-pressed',mode==='pen'&&+o.dataset.s===taille);
       q('.pot').setAttribute('aria-pressed',mode==='pot');q('.undo').disabled=!passe.length;q('.wipe').disabled=vide};
     const garde=()=>{passe.push([x.getImageData(0,0,D,D),vide]);if(passe.length>40)passe.shift()};
-    const fait=()=>{vide=false;change=true;ui()};
+    const fait=()=>{vide=false;change=true;repris='';ui()};
     if(look.img){const im=new Image();im.onload=()=>{if(!passe.length&&!trait)x.drawImage(im,0,0,D,D)};im.src=look.img}
     const ou=v=>{const r=cv.getBoundingClientRect(),l=cv.clientLeft;return[(v.clientX-r.left-l)/cv.clientWidth*D,(v.clientY-r.top-l)/cv.clientHeight*D]};
     const ligne=(a,o)=>{x.strokeStyle=encre;x.lineWidth=taille;x.lineCap='round';x.beginPath();x.moveTo(...a);x.lineTo(...o);x.stroke();
@@ -306,29 +338,168 @@ dialog.atelier form{height:100%;display:grid;grid-template:auto auto minmax(0,1f
       garde();doigt=v.pointerId;try{zone.setPointerCapture(doigt)}catch{}trait={p};ligne(p,p)};
     zone.onpointermove=v=>{if(!trait||v.pointerId!==doigt)return;const l=v.getCoalescedEvents?.()||[];for(const w of l.length?l:[v]){const p=ou(w);ligne(trait.p,p);trait.p=p}};
     zone.onpointerup=zone.onpointercancel=zone.onlostpointercapture=v=>{if(v.pointerId===doigt)stop()};
-    q('.toi').onclick=v=>{const o=v.target.closest('button');if(o){c=+o.dataset.c;ui()}};
-    q('.encres').onclick=v=>{const o=v.target.closest('button');if(o){encre=o.dataset.e;ui()}};
+    const range=()=>q('.pose')?.remove(),poser=(cl,titre,dans)=>{range();const d=document.createElement('div');d.className='pose '+cl;d.innerHTML=`<header><h3>${titre}</h3><button type="button" class="ferme">Fermer</button></header>${dans}`;zone.after(d);d.querySelector('.ferme').onclick=range;return d};
+    // Toutes les couleurs : on touche la bonne, et c'est choisi. À droite, du blanc au noir ; en bas, plus ou moins vives.
+    function teintes(pour){
+      const d=poser('teintes',pour==='toi'?'Ta couleur, au choix':'Ta couleur pour dessiner','<canvas width="312" height="160" aria-label="Toutes les couleurs"></canvas><div class="forces"><button type="button" data-f="1">Vives</button><button type="button" data-f=".55">Douces</button><button type="button" data-f=".25">Grisées</button></div>');
+      const k=d.querySelector('canvas'),y=k.getContext('2d'),L=k.width,H=k.height,G=24;let f=1,ptr=null;
+      const la=(px,py)=>{const l=.97-.92*py/(H-1);return px>=L-G?Array(3).fill(255*(1-py/(H-1))):tsl(px/(L-G),f,l)};
+      const peint=()=>{const im=y.createImageData(L,H);for(let j=0;j<H;j++)for(let i=0;i<L;i++)im.data.set([...la(i,j),255],(j*L+i)*4);y.putImageData(im,0,0);for(const o of d.querySelectorAll('[data-f]'))o.setAttribute('aria-pressed',+o.dataset.f===f)};peint();
+      const vise=v=>{const r=k.getBoundingClientRect(),z=(a,m)=>Math.max(0,Math.min(m-1,Math.floor(a*m))),h=hexa(la(z((v.clientX-r.left)/r.width,L),z((v.clientY-r.top)/r.height,H)));if(pour==='toi')c=numero(h);else encre=h;ui()};
+      k.addEventListener('touchstart',v=>v.cancelable&&v.preventDefault(),{passive:false});
+      k.onpointerdown=v=>{if(v.button||ptr!==null)return;v.preventDefault();ptr=v.pointerId;try{k.setPointerCapture(ptr)}catch{}vise(v)};
+      k.onpointermove=v=>{if(v.pointerId===ptr)vise(v)};k.onpointerup=v=>{if(v.pointerId===ptr){vise(v);range()}};k.onpointercancel=()=>{ptr=null};
+      d.querySelector('.forces').onclick=v=>{const o=v.target.closest('button');if(o){f=+o.dataset.f;peint()}};
+    }
+    // Les anciens portraits : en toucher un le remet sur la feuille. « Annuler le trait » revient à ce qu'on avait.
+    async function anciens(page=0){
+      const l=[...new Set([look.img,...await album.lire()].map(bon).filter(Boolean))];if(!b.isConnected)return;const n=Math.ceil(l.length/12)||1;
+      const d=poser('album-p','Mes portraits',`<div>${l.length?l.slice(page*12,page*12+12).map((t,i)=>`<button type="button" data-p="${page*12+i}" aria-label="Portrait ${page*12+i+1}"><img src="${t}" alt=""></button>`).join(''):'<p>Ton album est vide. Chaque portrait que tu finis y sera gardé.</p>'}</div>`);
+      if(n>1){const s=document.createElement('button');s.type='button';s.className='suite';s.textContent=`Suite (${page+1} sur ${n})`;s.onclick=()=>anciens((page+1)%n);d.querySelector('.ferme').before(s)}
+      d.querySelector('div').onclick=v=>{const o=v.target.closest('[data-p]');if(!o)return;const im=new Image(),t=l[+o.dataset.p];im.onload=()=>{if(!b.isConnected)return;garde();blanc();x.drawImage(im,0,0,D,D);fait();repris=t;range()};im.src=t};
+    }
+    q('.toi').onclick=v=>{const o=v.target.closest('button');if(o?.dataset.arc)teintes('toi');else if(o){range();c=+o.dataset.c;ui()}};
+    q('.encres').onclick=v=>{const o=v.target.closest('button');if(o?.dataset.arc)teintes('encre');else if(o){range();encre=o.dataset.e;ui()}};
+    q('.galerie').onclick=()=>q('.album-p')?range():anciens();q('.galerie').hidden=!album;
     q('.outils').onclick=v=>{const o=v.target.closest('button');if(o?.dataset.s){taille=+o.dataset.s;mode='pen';ui()}};
     q('.pot').onclick=()=>{mode=mode==='pot'?'pen':'pot';ui()};
-    q('.undo').onclick=()=>{if(trait||!passe.length)return;const [im,v]=passe.pop();x.putImageData(im,0,0);vide=v;change=true;ui()};
-    q('.wipe').onclick=()=>{if(trait)return;garde();blanc();vide=change=true;ui()};
-    const ok=()=>{stop();const r={c,img:vide?'':change?image(cv):look.img};fermer();fini(r)};
-    q('.ok').onclick=ok;q('.non').onclick=fermer;q('form').onsubmit=v=>v.preventDefault();
+    q('.undo').onclick=()=>{if(trait||!passe.length)return;const [im,v]=passe.pop();x.putImageData(im,0,0);vide=v;change=true;repris='';ui()};
+    q('.wipe').onclick=()=>{if(trait)return;garde();blanc();vide=change=true;repris='';ui()};
+    const ok=()=>{stop();const r={...look,c,img:vide?'':repris||(change?image(cv):look.img)};if(album&&r.img!==look.img)for(const t of [look.img,r.img])if(t)album.ajouter(t);fermer();fini(r)};
+    q('.ok').onclick=ok;q('.non').onclick=()=>{const m=passe.length&&!vide;if(m&&!b.dataset.sur){b.dataset.sur=1;q('.dit').textContent='Ton dessin sera perdu. Touche encore Annuler pour quitter.';return}fermer()};q('form').onsubmit=v=>v.preventDefault();
     b.addEventListener('cancel',v=>{v.preventDefault();ok()}); // Échap ou le bouton retour du téléphone : on garde le dessin plutôt que de le perdre
     ui();b.showModal();q('h2').tabIndex=-1;q('h2').focus();
   }
-  return{habiller,tete,visage,charger,peindre,ouvrir,fermer};
+  return{habiller,tete,visage,charger,peindre,ouvrir,fermer,teinte,clair,numero,reduire,bon,sait};
 })();
 /*</portrait>*/
+/*<comptes>*/
+/* Lien avec L'Exploratheque, commun à tous les jeux (source : jeux-en-ligne/commun/comptes.js, recopiée par fabriquer.py).
+   Sur le site, le jeu lit directement les comptes de l'appareil (« exploratheque.profils », voir commun/profils.js du site). Il n'utilise
+   pas window.Profils : ce script-là changerait l'endroit où sont gardées les parties en cours. Pour chaque compte :
+     joueur:<id>:exploratheque.portrait   le portrait du moment (image), daté dans joueur:<id>:@dates
+     base exploratheque-parties           parties (les parties finies) et portraits (l'album)
+   La synchronisation de la famille (commun/synchro.js du site) les emporte avec le reste du compte.
+   Ailleurs (Claude, versions avec invitation), il n'y a pas de comptes : seul l'album de l'appareil sert. */
+const Comptes=(()=>{
+  const SITE=location.pathname.includes('/gros-livres/'),BASE='exploratheque-parties',CLE_IMG='exploratheque.portrait',ALBUM='jeux-portraits';
+  const lis=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},ecris=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
+  const P=id=>`joueur:${id}:`,profils=()=>{const l=SITE?lis('exploratheque.profils',[]):[];return Array.isArray(l)?l.filter(p=>p&&/^[\w-]{1,24}$/.test(p.id)):[]};
+  const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const dater=(id,k)=>{const d=lis(P(id)+'@dates',{});d[k]=Date.now();ecris(P(id)+'@dates',JSON.stringify(d))};
+  const liste=()=>profils().map(p=>({id:p.id,nom:String(p.nom||'Joueur').trim().slice(0,16),look:{c:Portrait.numero(p.couleur),img:Portrait.bon(localStorage.getItem(P(p.id)+CLE_IMG)),id:p.id,av:String(p.avatar||'').slice(0,8)}}));
+
+  /* ---------- la base de chaque compte ---------- */
+  const nomBase=p=>p.anciennesBases?BASE:P(p.id)+BASE,MAGASINS=['parties','portraits'];
+  const attends=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+  const ouvre=(nom,v)=>new Promise((ok,ko)=>{const r=v?indexedDB.open(nom,v):indexedDB.open(nom);r.onupgradeneeded=()=>{for(const m of MAGASINS)if(!r.result.objectStoreNames.contains(m))r.result.createObjectStore(m,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);r.onblocked=()=>ko(Error('base occupée'))});
+  async function base(p){let b=await ouvre(nomBase(p));if(MAGASINS.some(m=>!b.objectStoreNames.contains(m))){const v=b.version+1;b.close();b=await ouvre(nomBase(p),v)}return b}
+  const avec=async(id,m,mode,fn)=>{const p=profils().find(x=>x.id===id);if(!p)throw Error('compte');const b=await base(p);try{const t=b.transaction(m,mode),fini=new Promise((ok,ko)=>{t.oncomplete=ok;t.onerror=t.onabort=()=>ko(t.error||Error('base'))}),r=await attends(fn(t.objectStore(m)));await fini;return r}finally{b.close()}};
+  const range=async(id,m,o)=>{await avec(id,m,'readwrite',s=>s.put(o));marque(id)};
+  const marque=id=>{ecris(P(id)+'exploratheque.parties',String(Date.now()));dater(id,'exploratheque.parties');synchro()}; // la synchronisation voit ainsi qu'il y a du nouveau
+  const neuf=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+  /* ---------- synchronisation : une page invisible du site, qui a tout le nécessaire ---------- */
+  let cadre=null;
+  const branche=()=>SITE&&!!(lis('exploratheque.profil.synchro',null)||lis('livre-heros:sync',null));
+  function synchro(){if(!branche())return;if(cadre)return cadre.contentWindow?.lancerSynchro?.();
+    cadre=document.createElement('iframe');cadre.hidden=true;cadre.title='Synchronisation';cadre.src='../../commun/synchro-cachee.html';document.body.append(cadre)}
+  // fn est appelée quand les comptes changent ailleurs (synchronisation, autre onglet).
+  const ecouter=fn=>{let t=0;addEventListener('storage',v=>{if(v.key===null||v.key==='exploratheque.profils'||/^joueur:[\w-]+:exploratheque\.(portrait|parties)$/.test(v.key)){clearTimeout(t);t=setTimeout(fn,150)}})};
+
+  /* ---------- portraits ---------- */
+  // Le portrait ou la couleur choisis dans un jeu deviennent ceux du compte.
+  function noter(l,avant){const p=l.id&&profils().find(x=>x.id===l.id);if(!p)return;
+    if(l.img!==avant.img){const k=P(p.id)+CLE_IMG;if(l.img)ecris(k,l.img);else localStorage.removeItem(k);dater(p.id,CLE_IMG)}
+    if(l.c!==avant.c)ecris('exploratheque.profils',JSON.stringify(lis('exploratheque.profils',[]).map(x=>x.id===p.id?{...x,couleur:typeof l.c==='number'?HUES[l.c]:l.c,maj:Date.now()}:x)));
+    synchro()}
+  // L'album d'un compte, ou celui de l'appareil pour un joueur sans compte.
+  const album=id=>{
+    if(id&&profils().some(p=>p.id===id))return{lire:async()=>{try{return(await avec(id,'portraits','readonly',s=>s.getAll())).sort((a,b)=>b.modifie-a.modifie).map(o=>o.image)}catch{return[]}},
+      ajouter:image=>{const q=ajouts.then(async()=>{const l=await avec(id,'portraits','readonly',s=>s.getAll());if(!l.some(o=>o.image===image))await range(id,'portraits',{id:neuf(),modifie:Date.now(),image})});ajouts=q.catch(()=>{});return ajouts}};
+    return{lire:async()=>{const l=lis(ALBUM,[]);return Array.isArray(l)?l:[]},ajouter:image=>{let l=lis(ALBUM,[]);if(!Array.isArray(l))l=[];if(!l.includes(image))ecris(ALBUM,JSON.stringify([image,...l]))}}};
+  let ajouts=Promise.resolve();
+
+  /* ---------- choisir les joueurs parmi les comptes ---------- */
+  // S.names et S.looks suivent les comptes : prénom, couleur et portrait à jour à chaque passage par l'accueil.
+  function rafraichir(S){const L=new Map(liste().map(c=>[c.id,c]));S.looks=(S.looks||[]).map((l,i)=>{const c=l&&L.get(l.id);if(!c)return l?{c:l.c,img:l.img}:l;S.names[i]=c.nom;return{...c.look,c:c.look.c===-1||S.looks.some((o,j)=>j!==i&&o?.c===c.look.c)?l.c:c.look.c}})}
+  function basculer(S,id,max){const i=S.looks.findIndex(l=>l.id===id),vide=j=>!S.names[j].trim()&&!S.looks[j].img&&!S.looks[j].id,ote=j=>{S.names.splice(j,1);S.looks.splice(j,1)};
+    if(i>=0){if(S.names.length>2)ote(i);else{S.names[i]='';S.looks[i]={c:S.looks[i].c,img:''}}return true}
+    const c=liste().find(x=>x.id===id);if(!c)return false;
+    let j=S.names.findIndex((n,k)=>vide(k));if(j<0){if(S.names.length>=max)return false;j=S.names.length}
+    for(const l of S.looks)if(l.c===c.look.c&&!l.id)l.c=-1; // sa couleur lui revient, sauf si un autre compte l'a déjà
+    S.names[j]=c.nom;S.looks[j]={...c.look};
+    for(let k=S.names.length-1;k>=0&&S.names.length>2;k--)if(vide(k))ote(k); // les places restées vides s'en vont : on joue avec ceux qu'on a touchés
+    return true}
+  const css=document.createElement('style');css.textContent=`
+.comptes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.comptes button{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;border-radius:30px}
+.comptes [aria-pressed=true]{background:var(--on);color:var(--on-ink)}.comptes .tete{color:var(--ink)}
+.comptes a,.lien{display:inline-flex;align-items:center;min-height:46px;color:inherit;font-weight:700;text-underline-offset:4px}
+.rangees{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}.rangees li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--paper);border:2.5px solid var(--ink);border-radius:14px;padding:8px}
+.rangees img,.rangees i{display:block;width:64px;height:64px;border-radius:8px;background:#fff;object-fit:contain}.rangees i{background:var(--home);border:2.5px solid var(--ink)}
+.rangees b{display:block;overflow-wrap:anywhere;line-height:1.2}.rangees small{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.rangees .jeter{padding:0;width:46px}.rangees .voir{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.rangees .voir button{flex:1;white-space:nowrap}`;
+  document.head.append(css);
+  const choix=S=>{if(!SITE)return'';const L=liste();return`${L.length?'<p class="hint">Touche un compte pour l’ajouter ou le retirer.</p>':''}<div class="comptes" id="cpt">${L.map(c=>`<button type="button" data-id="${c.id}" aria-pressed="${S.looks.some(l=>l.id===c.id)}">${Portrait.tete(c.look,[...c.nom][0].toUpperCase(),34)}<span>${e(c.nom)}</span></button>`).join('')}<a href="../../index.html?joueur&retour=${encodeURIComponent(location.pathname)}">${L.length?'Nouveau compte':'Créer un compte'}</a></div>`};
+
+  /* ---------- parties finies : tout le contenu, compressé ---------- */
+  const b64=o=>{let s='';for(let i=0;i<o.length;i+=0x8000)s+=String.fromCharCode.apply(null,o.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+  const de64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const passe=async(o,t)=>new Uint8Array(await new Response(new Blob([o]).stream().pipeThrough(t)).arrayBuffer());
+  const plier=async o=>{const t=new TextEncoder().encode(JSON.stringify(o));return window.CompressionStream?'g'+b64(await passe(t,new CompressionStream('gzip'))):'j'+b64(t)};
+  const deplier=async s=>{const o=de64(s.slice(1));return JSON.parse(new TextDecoder().decode(s[0]==='g'?await passe(o,new DecompressionStream('gzip')):o))};
+  const mini=c=>{try{const k=Math.min(1,160/Math.max(c.width,c.height)),o=document.createElement('canvas');o.width=Math.round(c.width*k);o.height=Math.round(c.height*k);const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.imageSmoothingQuality='high';x.drawImage(c,0,0,o.width,o.height);return o.toDataURL('image/jpeg',.7)}catch{return''}};
+  // partie : {id?, jeu, date, titres: [un par feuille], noms, mini, contenu: {names, looks, feuilles: […]}}
+  const actif=()=>{const L=profils();let a;try{a=sessionStorage.getItem('exploratheque.profil.actif')}catch{}return(L.find(p=>p.id===a)||L.find(p=>p.id===localStorage.getItem('exploratheque.profil.actif'))||L[0])?.id};
+  const str=(t,n)=>String(t??'').slice(0,n);
+  async function ranger(id,o){const clef=str(o.id||neuf(),60),p={id:clef,modifie:Date.now(),jeu:str(o.jeu,20),date:Number(o.date)||Date.now(),titres:(o.titres||[]).slice(0,12).map(t=>str(t,140)),noms:(o.noms||[]).slice(0,12).map(t=>str(t,16)),mini:/^data:image\/(jpeg|png);base64,[\w+/]+=*$/.test(o.mini)&&o.mini.length<4e4?o.mini:'',zip:await plier(o.contenu)};await range(id,'parties',p);return clef}
+  async function parties(jeu){const t=await Promise.all(profils().map(async p=>{try{return(await avec(p.id,'parties','readonly',s=>s.getAll())).map(o=>({...o,chez:p.id}))}catch{return[]}}));return t.flat().filter(o=>!jeu||o.jeu===jeu).sort((a,b)=>b.date-a.date)}
+  const jeter=async o=>{await avec(o.chez,'parties','readwrite',s=>s.delete(o.id));marque(o.chez)};
+  const quand=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  // La galerie d'un jeu. ouvrir(contenu, feuille, partie) montre une partie ; demander(titre, texte, oui, non, fn) est la question du jeu.
+  async function galerie(el,jeu,{ouvrir,demander,rate}){
+    if(!SITE)return;const tout=el.dataset.tout,L=await parties(jeu);if(!el.isConnected)return;const l=tout?L:L.slice(0,4);
+    el.innerHTML=`<h2>Nos parties</h2>${L.length?`<ul class="rangees">${l.map((o,i)=>`<li>${o.mini&&/^data:image\/(jpeg|png);base64,[\w+/]+=*$/.test(o.mini)?`<img src="${o.mini}" alt="">`:'<i></i>'}<div><b>${e(o.titres?.[0]||'Partie')}</b><small>${e((o.noms||[]).join(', '))}</small><small>${quand(o.date)}</small></div><button type="button" class="jeter" data-j="${i}" aria-label="Jeter cette partie">✕</button><div class="voir">${o.titres.length>1?o.titres.map((t,k)=>`<button type="button" data-o="${i}" data-k="${k}" aria-label="Revoir la feuille ${k+1}">${k+1}</button>`).join(''):`<button type="button" data-o="${i}" data-k="0">Revoir</button>`}</div></li>`).join('')}</ul>${L.length>l.length?`<button type="button" id="tout">Voir les ${L.length} parties</button>`:''}`:'<p class="hint">Les parties finies avec un compte se rangent ici toutes seules, avec leurs dessins.</p>'}`;
+    el.onclick=async v=>{const b=v.target.closest('button');if(!b)return;if(b.id==='tout'){el.dataset.tout=1;return galerie(el,jeu,{ouvrir,demander,rate})}
+      if(b.dataset.j){const o=l[+b.dataset.j];return demander('Jeter cette partie ?',`« ${o.titres[0]} » sera effacée de L’Exploratheque, sur tous les appareils.`,'Oui, la jeter','La garder',async()=>{await jeter(o).catch(()=>{});galerie(el,jeu,{ouvrir,demander,rate})})}
+      if(b.dataset.o){const o=l[+b.dataset.o];try{ouvrir(await deplier(o.zip),+b.dataset.k,o)}catch{rate?.('Impossible d’ouvrir cette partie.')}}};
+  }
+  return{SITE,liste,noter,album,rafraichir,basculer,choix,ecouter,synchro,plier,deplier,mini,ranger,parties,jeter,galerie,actif,quand};
+})();
+/*</comptes>*/
 /* ---------- thème : celui choisi dans la page qui héberge le jeu, sinon celui de l'appareil ---------- */
 const sombre=matchMedia('(prefers-color-scheme:dark)'),theme=()=>root.classList.toggle('night',(root.dataset.theme||(sombre.matches?'dark':'light'))==='dark');
 theme();sombre.addEventListener('change',theme);
 const themeObs=new MutationObserver(theme);themeObs.observe(root,{attributes:true,attributeFilter:['data-theme']});
 
+/* ---------- ranger une partie dans L'Exploratheque, et la rouvrir ---------- */
+let rangement=null;
+const ranger=chez=>rangement||=(async()=>{try{
+  const partie=S.pieces,papier={mode:S.mode,parts:S.parts,pieces:S.pieces},titre=S.mode==='phrase'?sentence():'Un personnage dessiné';
+  const ph=S.mode==='phrase',date=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),noms=S.names.map((n,i)=>name(i));let c=null;
+  if(!ph){const F=feuilles(S.pieces);c=document.createElement('canvas');c.width=W;c.height=H*F.length;const x=c.getContext('2d');F.forEach((f,k)=>{x.drawImage(f.c,0,k*H);if(f.haut)x.drawImage(f.haut,0,k*H-STRIP)})}
+  const garde=await Comptes.ranger(chez,{jeu:'cadavre',date:Date.now(),titres:[titre],noms,mini:c?Comptes.mini(c):'',contenu:{date,names:noms,looks:await Portrait.reduire(S.looks),feuilles:[papier]}});
+  if(S.pieces===partie){S.garde=garde;S.saved=true;save()}}catch{}rangement=null;if(S.scr==='album'&&$('rg'))$('rg').outerHTML=rangee()})();
+const compte=()=>S.looks.find(l=>l.id&&Comptes.liste().some(c=>c.id===l.id))?.id;
+// Une partie finie se range toute seule chez le premier joueur qui a un compte ; sans compte, un bouton le propose.
+const rangerSeul=()=>{const c=!S.garde&&!S.view&&S.parts.length&&S.pieces.length>=S.parts.length&&compte();if(c)ranger(c)};
+const rangee=()=>S.view||!Comptes.SITE||!Comptes.actif()?'<span id="rg" hidden></span>':S.garde?'<p id="rg"><b>Rangé dans L’Exploratheque.</b> Tu le retrouveras à l’accueil du jeu.</p>':rangement?'<p id="rg">Rangement dans L’Exploratheque…</p>':'<button id="rg" type="button" data-rg="1">Ranger dans L’Exploratheque</button>';
+function lirePapier(g){
+  const str=(t,n)=>String(t).slice(0,n),num=(z,a,b)=>{if(!Number.isFinite(z))throw Error('bad');return Math.max(a,Math.min(b,Math.round(z)))},mode=g.mode==='dessin'?'dessin':'phrase';
+  const names=g.names.slice(0,MAX).map(n=>str(n,16)),looks=Portrait.habiller(names.length,Array.isArray(g.looks)?g.looks.map(l=>({c:l?.c,img:l?.img})):[]);
+  const parts=g.parts.slice(0,MAX).map(p=>{p=str(p,60);if(mode==='phrase'&&!Object.hasOwn(PH,p))throw Error('bad');return p});
+  const pieces=g.pieces.slice(0,parts.length).map((s,k)=>{const p=num(s.p,0,names.length-1);if(mode==='phrase')return{p,text:str(s.text,200)};
+    return{p,lie:!!s.lie&&k>0,ops:s.ops.map(o=>{if(o.k==='clear')return{k:'clear'};if(!/^#[0-9a-f]{6}$/.test(o.c))throw Error('bad');
+      return o.k==='fill'?{k:'fill',c:o.c,p:[num(o.p[0],0,W-1),num(o.p[1],s.lie&&k?-STRIP:0,H-1)]}:{k:'pen',c:o.c,s:num(o.s,1,100),p:o.p.map(z=>num(z,-9*W,9*W))}})}});
+  if(names.length<2||!pieces.length||pieces.length<parts.length)throw Error('bad');
+  return{mode,names,looks,parts,pieces,date:str(g.date||'',40)};
+}
+const leave=()=>{const k=S.keep;S={...S,names:k?.names||S.names,looks:k?.looks||S.looks,mode:k?.mode||S.mode,keep:null,view:false,date:'',garde:null,saved:false,pieces:[],parts:[]};show('home')};
+
 /* ---------- écrans ---------- */
 // Changer sa couleur et son portrait. Une couleur déjà prise s'échange avec celle de l'autre joueur.
 const relooker=(i,apres)=>{const prises={};S.looks.forEach((l,j)=>{if(j!==i)prises[l.c]=name(j)});
-  Portrait.ouvrir({titre:'Portrait de '+name(i),look:S.looks[i],prises,echange:true,fini(l){const a=S.looks.find((o,j)=>j!==i&&o.c===l.c);if(a)a.c=S.looks[i].c;S.looks[i]=l;save();apres()}})};
+  Portrait.ouvrir({titre:'Portrait de '+name(i),look:S.looks[i],prises,echange:true,album:Comptes.album(S.looks[i].id),fini(l){const a=S.looks.find((o,j)=>j!==i&&o.c===l.c);if(a)a.c=S.looks[i].c;Comptes.noter(l,S.looks[i]);S.looks[i]=l;save();apres()}})};
 const bouton=(i,t,taille)=>Portrait.tete(S.looks[i],t,taille,`data-tete="${i}"`,'Couleur et portrait de '+name(i));
 function ask(t,p,yes,no,fn){$('dt').textContent=t;$('dp').textContent=p;$('dy').textContent=yes;$('dn').textContent=no;$('dy').onclick=()=>{dlg.close();fn()};$('dn').onclick=()=>dlg.close();dlg.showModal()}
 function show(scr){S.scr=scr;save();draw();scrollTo(0,0);app.querySelector('h1,h2')?.focus({preventScroll:true})}
@@ -337,21 +508,25 @@ function draw(){
   root.style.setProperty('--bg',['pass','write','draw'].includes(S.scr)?hue(who(S.pieces.length)):'var(--home)');
   app.style.height=S.scr==='draw'?'100%':'';VIEWS[S.scr]();
 }
-function begin(){S.parts=plan();S.pieces=[];S.shown=0;S.ops=[];S.text='';S.saved=false;show('pass')}
+function begin(){S.parts=plan();S.pieces=[];S.shown=0;S.ops=[];S.text='';S.saved=false;S.garde=null;show('pass')}
 const launch=()=>{if(S.askFirst){S.pieces=[];show('first')}else begin()};
-function next(piece){S.pieces.push({p:who(S.pieces.length),...piece});S.ops=[];S.text='';show(S.pieces.length>=S.parts.length?'end':'pass')}
+function next(piece){S.pieces.push({p:who(S.pieces.length),...piece});S.ops=[];S.text='';const f=S.pieces.length>=S.parts.length;if(f)rangerSeul();show(f?'end':'pass')}
 
 const VIEWS={
 home(){
   app.innerHTML=`<div class="home"><div><a class="retour-explo" href="../../index.html#creer">📚 L’Exploratheque</a><h1 tabindex="-1">Cadavre exquis</h1><p class="lead">Chacun ajoute son morceau sans voir celui des autres. À la fin, on déplie le papier et on découvre le résultat, souvent très bizarre !</p></div>${ART}
-  <div class="set"><section><h2>Qui joue ?</h2><p class="hint">Touche un rond pour choisir la couleur du joueur et dessiner son portrait.</p><ol id="names"></ol><div class="row"><button id="add">Ajouter un joueur</button><button id="mix">Mélanger l’ordre</button></div></section>
+  <div class="set"><section><h2>Qui joue ?</h2><p class="hint">Touche un rond pour choisir la couleur du joueur et dessiner son portrait.</p><div id="ch"></div><ol id="names"></ol><div class="row"><button id="add">Ajouter un joueur</button><button id="mix">Mélanger l’ordre</button></div></section>
   <section><fieldset><legend>On fait quoi ?</legend><div class="seg" id="md"><button type="button" data-v="phrase">Une phrase</button><button type="button" data-v="dessin">Un personnage dessiné</button></div><ol id="parts" aria-label="Morceaux"></ol></fieldset>
   <fieldset><legend>Option</legend><label class="opt"><input type="checkbox" role="switch" id="af" ${S.askFirst?'checked':''}><span><b>Choix du premier joueur</b><br>On choisit qui commence avant chaque partie.</span></label></fieldset>
-  <button class="go" id="start">Commencer</button></section></div></div>`;
-  const list=()=>{S.looks=Portrait.habiller(S.names.length,S.looks);$('names').innerHTML=S.names.map((n,i)=>`<li>${bouton(i,i+1,46)}<input id="n${i}" maxlength="16" autocomplete="off" aria-label="Prénom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(n)}"><button data-i="${i}" aria-label="Retirer le joueur ${i+1}" ${S.names.length<3?'disabled':''}>✕</button></li>`).join('');$('add').disabled=S.names.length>=MAX;say()};
+  <button class="go" id="start">Commencer</button></section>${Comptes.SITE?'<section class="old" id="gal"></section><p id="err" role="alert"></p>':''}</div></div>`;
+  const list=()=>{S.looks=Portrait.habiller(S.names.length,S.looks);$('names').innerHTML=S.names.map((n,i)=>`<li>${bouton(i,i+1,46)}<input id="n${i}" maxlength="16" autocomplete="off" aria-label="Prénom du joueur ${i+1}" placeholder="Joueur ${i+1}" value="${esc(n)}"><button data-i="${i}" aria-label="Retirer le joueur ${i+1}" ${S.names.length<3?'disabled':''}>✕</button></li>`).join('');$('add').disabled=S.names.length>=MAX;$('ch').innerHTML=Comptes.choix(S);say()};
   const say=()=>{for(const b of $('md').children)b.setAttribute('aria-pressed',b.dataset.v===S.mode);$('parts').innerHTML=plan().map((p,i)=>`<li style="background:${hue(i)}">${esc(label(p))}</li>`).join('');save()};
-  list();
-  $('names').oninput=e=>{S.names[+e.target.id.slice(1)]=e.target.value;save()};
+  const comptes=()=>{Comptes.rafraichir(S);list()};comptes();
+  const ouvrir=(g,k)=>{const v=lirePapier({...g,...g.feuilles[k]});S={...S,keep:{names:S.names,looks:S.looks,mode:S.mode},...v,shown:0,view:true,saved:true};show('album')};
+  const galerie=()=>$('gal')&&Comptes.galerie($('gal'),'cadavre',{ouvrir,demander:ask,rate:t=>{$('err').textContent=t}});galerie();
+  VIEWS.comptes=()=>{if(!app.contains(document.activeElement)||document.activeElement.tagName!=='INPUT')comptes();galerie()};
+  $('ch').onclick=e=>{const b=e.target.closest('[data-id]');if(b&&Comptes.basculer(S,b.dataset.id,MAX))list()};
+  $('names').oninput=e=>{const i=+e.target.id.slice(1),l=S.looks[i];S.names[i]=e.target.value;if(l.id){S.looks[i]={c:l.c,img:l.img};$('ch').innerHTML=Comptes.choix(S)}save()};
   $('names').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.tete)relooker(+b.dataset.tete,list);else if(b){S.names.splice(+b.dataset.i,1);S.looks.splice(+b.dataset.i,1);list()}};
   $('add').onclick=()=>{S.names.push('');list();$('n'+(S.names.length-1)).focus()};
   $('mix').onclick=()=>{for(let i=S.names.length-1;i>0;i--){const j=Math.random()*(i+1)|0;for(const l of [S.names,S.looks])[l[i],l[j]]=[l[j],l[i]]}list()};
@@ -443,10 +618,11 @@ album(){
       $('nx').onclick=()=>{add(S.shown++);save();foot();$('foot').scrollIntoView({block:'end',behavior:move})}}
     else{
       $('foot').innerHTML=`<div class="album" style="padding:0;width:100%">${ph?`<p class="sheet big" id="full">${bits().map(b=>`<span style="border-color:${tint(b.p)}">${esc(b.t)}</span>`).join('')}${/[!?]$/.test(sentence())?'':'.'}</p>`:'<div><button id="tag">Cacher les prénoms</button></div>'}
-      <div class="row"><button id="sv">Enregistrer l’image</button><button class="go" id="re">Rejouer</button><button class="txt" id="hm">Changer les joueurs</button></div><p class="note" id="msg" role="status"></p></div>`;
+      <div class="row"><button id="sv">Enregistrer l’image</button>${S.view?'<button class="go" id="bk">Retour à l’accueil</button>':'<button class="go" id="re">Rejouer</button><button class="txt" id="hm">Changer les joueurs</button>'}</div>${rangee()}<p class="note" id="msg" role="status"></p></div>`;
       if(!ph)$('tag').onclick=()=>{$('tag').textContent=out.classList.toggle('clean')?'Montrer les prénoms':'Cacher les prénoms'};
       const lose=fn=>()=>S.saved?fn():ask('Partir sans enregistrer ?','Ce résultat n’est pas enregistré : il sera effacé.','Oui, l’effacer','Rester ici',fn);
-      $('sv').onclick=keep;
+      $('sv').onclick=keep;if(S.view){$('bk').onclick=leave;return}
+      $('foot').onclick=e=>{if(e.target.dataset?.rg){ranger(Comptes.actif());$('rg').outerHTML=rangee()}};
       $('re').onclick=lose(()=>{S.first=(S.first+1)%S.names.length;launch()});$('hm').onclick=lose(()=>{S.pieces=[];show('home')});
     }};
   for(let k=0;k<S.shown;k++)add(k);foot();
@@ -473,7 +649,7 @@ function boot(d){
   else try{const t=JSON.parse(localStorage.getItem('telephone-dessine-1'));if(t?.names?.length>1){S.names=t.names.slice(0,MAX).map(String);S.looks=t.looks}}catch{} // mêmes joueurs qu'au Téléphone dessiné, si on y a joué ici
   S.looks=Portrait.habiller(S.names.length,S.looks);
   if(['draw','write'].includes(S.scr))S.scr='pass';
-  draw();
+  draw();rangerSeul();Comptes.ecouter(()=>{if(S.scr==='home')VIEWS.comptes()});Comptes.synchro();
 }
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({game:S}));
 hot?.ready?hot.ready(boot):boot(hot?.data);

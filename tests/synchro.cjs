@@ -171,7 +171,7 @@ const profilDistant = (nom) => donnees().profils.find((p) => p.profil.nom === no
       await s.garderDoc({ id: 'bd-jetee', titre: 'BD à jeter' });
       await s.ecrire('images', 'img-lourde', `data:image/png;base64,${'A'.repeat(1.2e6)}`); // trop lourde : reste sur A
     });
-    await A.p.goto(`${base}/atelier-chimie/`);
+    await A.p.goto(`${E}/gros-livres/atelier-chimie/`);
     await A.p.evaluate(() => localStorage.setItem('jeux-chimie', JSON.stringify({ st: { eau: 2 }, disc: ['H2O'], best: 10 })));
 
     for (const [W, H] of TAILLES) {
@@ -182,7 +182,7 @@ const profilDistant = (nom) => donnees().profils.find((p) => p.profil.nom === no
     }
     await A.p.setViewportSize({ width: 1280, height: 800 });
     const lienCle = await A.p.getAttribute('[data-lien=cle]', 'href');
-    verifier(/personal-access-tokens\/new\?name=Exploratheque%20donnees.*expires_in=none&contents=write/.test(lienCle), `lien de création de clé pré-rempli ${lienCle}`);
+    verifier(/personal-access-tokens\/new\?name=Livre-jeu%20sauvegardes.*expires_in=none&contents=write/.test(lienCle), `lien de création de clé pré-rempli ${lienCle}`);
     verifier(/Pas encore : ce n'est pas une clé/.test(await coller(A, 'bonjour')), 'clé sans préfixe refusée');
     verifier(/est public/.test(await coller(A, CLES.PUBLIC)), 'dossier public refusé');
     verifier(/ne peut que lire/.test(await coller(A, CLES.LECTURE)), 'clé en lecture seule refusée');
@@ -241,7 +241,7 @@ const profilDistant = (nom) => donnees().profils.find((p) => p.profil.nom === no
     const bdB = await bd(B, async () => { const s = await import('./rayons/creer/bd/stockage.js'); return { docs: (await s.listeDocs()).map((d) => d.titre), img: await s.lire('images', 'img-a'), lourde: await s.lire('images', 'img-lourde'), patrons: (await s.listePatrons()).map((x) => x.nom) }; });
     verifier(bdB.patrons.includes('Patron de Alice'), `B : patron d'Alice arrivé ${JSON.stringify(bdB.patrons)}`);
     verifier(bdB.docs.includes('BD de Alice') && bdB.img && !bdB.lourde, `B : BD et image d'Alice arrivées (pas la lourde) ${JSON.stringify(bdB).slice(0, 120)}`);
-    await B.p.goto(`${base}/atelier-chimie/`);
+    await B.p.goto(`${E}/gros-livres/atelier-chimie/`);
     verifier(JSON.parse(await B.p.evaluate(() => localStorage.getItem('jeux-chimie'))).disc[0] === 'H2O', 'B : Atelier de chimie d\'Alice arrivé');
     verifier(await marque(B) === '✓', `Atelier de chimie : indicateur ✓ sur le bouton joueur ${await B.p.evaluate(() => document.querySelector('.profil-bouton')?.outerHTML)}`);
     await synchro(A); // A reçoit le carnet de Joueur 1 venu de B
